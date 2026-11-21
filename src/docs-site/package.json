@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "prepare-site": "node prepare.ts",
-    "dev": "node prepare.ts && next dev",
+    "dev": "node prepare.ts --dev",
     "build": "node prepare.ts && next build"
   },
   "dependencies": {

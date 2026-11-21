@@ -1,0 +1,290 @@
+---
+title: How switches stay in step
+description: How a switch your crewmate flips moves in your cockpit, and why it doesn't flip back.
+reader: anyone
+level: any
+need: "Anyone curious: how does a switch my crewmate flips move in my cockpit, without bouncing back?"
+sources:
+  - record/areas/sync/01-profile-entries.md
+  - record/areas/sync/02-live-sync.md
+  - record/areas/sync/03-catch-up.md
+  - record/areas/sync/04-order-and-recovery.md
+  - record/areas/sync/05-units.md
+  - record/areas/product/03-v1-scope.md
+  - record/areas/architecture/02-code-map.md
+  - record/decisions/039-cut-link-replays-others-late-join.md
+  - record/decisions/040-catch-up-first-final-value-order.md
+  - record/decisions/042-vector-clock-records-what-applied.md
+  - record/decisions/043-driven-entries-and-putting-back.md
+  - record/decisions/048-settled-30s-after-ready-to-fly.md
+  - profiles/aircraft/bksq-baronpro.yaml
+  - src/engines/sync-engine/
+  - src/engines/messages/src/sync.rs
+  - src/engines/messages/src/cockpit.rs
+  - src/platform/cockpit-stream/
+  - src/features/state-sync/
+  - src/packages/crew/src/ready.tsx
+---
+
+When your crewmate flips a switch, Dual Input sends the switch's new value to your PC, not the way their hand moved it, and your PC sets your switch to that value and checks that it got there.
+Your PC knows that the change it just made in your cockpit came from your crewmate, so it doesn't send the change back.
+This page follows one switch, the battery switch of the Black Square Baron 58P, from your crewmate's cockpit into yours.
+
+## What you notice from your seat
+
+When your crewmate flips the battery switch in their 58P, yours flips a moment later, and theirs stays where they put it.
+The same holds for every switch, knob, and lever the aircraft's profile names, from either seat.
+The engine levers and trims are the exception: they answer only to the <Term>pilot flying</Term>.
+If you're the <Term>pilot monitoring</Term> and you move your throttle lever, your aircraft's throttle goes back to the pilot flying's at once.
+
+If you and your crewmate flip the battery switch opposite ways at the same moment, both cockpits end up the same way, and the pilot whose change lost sees their switch move back a moment later.
+
+Dual Input shows you in the sim what sync is doing.
+The following table lists what you see, when you see it, and what happens next.
+
+| You see | When | What happens next |
+| --- | --- | --- |
+| **Ready** is unavailable, and its tooltip says "Ready opens once your aircraft has settled, about 30s after Ready to fly" | In preflight, before your aircraft has settled after you selected **Ready to fly** in the sim | **Ready** becomes available 30s after **Ready to fly**. |
+| "Catching up with *name*", with "Anything you move in the cockpit now will be reset." | You joined a <Term>session</Term> late, came back after your sim or PC went down, or your connection to *name* came back after a cut | Your cockpit takes the changes you missed, and the notification gives way to "Caught up with *name*". |
+| "Caught up with *name*", and after a catch-up, "Pages and FMS entries may still differ from *name*'s." | Your cockpit has caught up | Nothing more: a display's page and the flight management system's (FMS's) contents aren't caught up. |
+| "Couldn't sync *control*", such as "Couldn't sync Battery", with "Yours may differ from *name*'s." | Dual Input's write to that control never showed in its reading, or the control stopped syncing because every aircraft kept changing it on its own | That control may differ between the cockpits. Dual Input tells you once per control each time the aircraft loads, and controls that fail within 6s of each other share one notification, such as "Couldn't sync 3 controls", which lists them. |
+
+## How it works
+
+In the rest of this page, you're the <Term>pilot flying</Term>, and your crewmate, the <Term>pilot monitoring</Term>, flips the battery switch on.
+On each PC, the <Term>core</Term>, Dual Input's main program, does the work.
+
+### What the profile names
+
+Dual Input knows the battery switch from the aircraft's profile, a file that names each control Dual Input syncs, where to read its value, and how to set it.
+The 58P's profile names the battery like this:
+
+```yaml
+battery:
+  name: Battery
+  watch: B('ELECTRICAL_Battery_1')
+  write: {toggle: B('ELECTRICAL_Battery_1_Toggle')}
+```
+
+- `name` is the switch's name for people, which notifications and the preflight checklist use.
+- `watch` says where its value comes from: `B:ELECTRICAL_Battery_1`, an input event, one of the names MSFS 2024 gives a cockpit control.
+- `write` says how to set it.
+  A `toggle` names what flips the switch, here `B:ELECTRICAL_Battery_1_Toggle`, so Dual Input compares the value it wants with the switch's reading and flips the switch only when the two differ.
+  On the 58P, writing a value straight to `B:ELECTRICAL_Battery_1` left the battery as it was, while the toggle flipped it.
+- The entry names no `owner`, so the battery is shared: either pilot can flip it.
+  The 58P's throttles, propellers, mixtures, and trims say `owner: pilot_flying`, so only the pilot flying's core sends them.
+
+The battery sits in the profile's `state:` block, which holds the controls whose value Dual Input can read.
+A control Dual Input can only see happen, such as the 58P's transponder ident, `K:XPNDR_IDENT_ON`, sits in the `events:` block instead.
+Dual Input forwards each of those as it happens, can't check that it landed, and never catches it up for a pilot who joins later.
+
+### Reading a change
+
+Your crewmate's core watches every entry the profile names.
+For the battery, it reads `B:ELECTRICAL_Battery_1` once when the profile loads, because MSFS reports an input event only when its value changes, and from then on hears each change.
+Other entries come by other routes: an `L:` or `A:` variable as its value changes, a `K:` event through a listener of the core's own, and an `H:` event through a small module in one cockpit panel.
+
+When the battery's reading goes from off to on, the core checks whether a write of its own explains the change.
+None does, so the change is your crewmate's, and the core sends it.
+How your crewmate flipped the switch doesn't matter: a mouse, a key binding, and a home-cockpit switch all change the same value, and only the value travels.
+
+### Sending it
+
+Your crewmate's core sends "battery is on" on the cockpit stream, the one stream that carries every switch change, every event, and every press on a display between the pilots' cores.
+It sends over a link of its own to each other pilot's core.
+
+Every message on the stream carries a vector clock: a count, for each pilot's core, of how many of that core's messages the sender had sent or applied when it sent this one.
+A core that receives a message holds it until it has applied every message the sender had applied first, so a key press that opens a display's page always lands before a press on that page.
+
+A lever moved through a hundred positions doesn't send a hundred messages.
+The core sends each entry's newest value at most 20 times a second, and sends any value it's holding before the next event or press, so a lever's value always goes out before a starter press that follows it.
+
+### Applying it and checking it landed
+
+Your core reads your battery, finds it off, and fires the toggle.
+`B:ELECTRICAL_Battery_1_Toggle` is a name only code inside the sim can fire, so your core hands it to Dual Input's module in the sim, which fires it there.
+Had your battery been on already, your core would have fired nothing.
+
+Your core then waits for the battery to read on.
+The value it wrote stays pending until a reading equals it.
+If no reading equals it within 1.5s, your core gives up on that write, writes a line in its log, and shows "Couldn't sync Battery".
+A write gets one attempt: in our tests, every write that landed did so on the first try.
+The 1.5s leaves time for an aircraft that updates what Dual Input reads more slowly than it takes the write.
+
+### Why your own change doesn't come back
+
+Your sim reports that your battery changed, just as your crewmate's sim did.
+Your core tells the two apart by the pending value: a reading that equals a value it wrote is the echo of its own write, which it clears and doesn't send.
+A reading that equals no pending value is your own change, and goes out.
+
+So if you switch the battery back off a second later, your change reaches your crewmate.
+Each pending value clears as soon as its reading arrives, and in our tests on six aircraft, a write showed in its reading within 2 frames.
+A guard that ignored the sim's reports for a while after each write would have dropped your change, as one dropped two real pilot inputs in our earlier work on FS Copilot, another shared-cockpit app.
+
+Three more guards keep a change from applying twice:
+
+- A message that reaches your PC twice, directly and through Dual Input's relay server, drops as a copy, because your core's vector clock already counts it.
+- An event has no value to compare, so when your core fires an event for your crewmate, it keeps a token, and the next matching event on your PC uses the token up instead of going out.
+  A token that nothing uses expires after 1s, so it never swallows your next press.
+- On the A2A PA-24, the sim reported most clicks' input events twice, one frame apart, so your core drops a report with the same name and value as one from the last 3 frames, but never one more than 200ms later.
+
+### When you both move the same control
+
+Say you switch the battery off as your crewmate switches it on, both within the time a message takes between your PCs.
+Each core applies its own change at once and then receives the other's, so without a rule your battery would end on and theirs off, for the rest of the flight.
+
+So each core keeps, for every entry, the stamp of the change that set its value: that change's vector clock, which pilot made it, and who was pilot flying then.
+A change that arrives for a shared entry applies only if its stamp wins:
+
+- If one pilot made their change after seeing the other's, the later change wins.
+- If neither saw the other's, the pilot flying's change wins.
+- Between two pilots who aren't flying, the change from the pilot whose ID, the random identifier each pilot's core has for the <Term>session</Term>, sorts first wins.
+
+Every core compares the same two stamps by the same rules, so every core picks the same winner, whatever order the messages arrived in.
+Here your change wins, because you're flying: both batteries end off, and your crewmate sees their switch move back.
+
+The throttles, propellers, mixtures, and trims never conflict, because only your core sends them.
+If your crewmate's throttle lever moves their aircraft's throttle, their core writes your value back at once and sends nothing.
+On the 58P, the autopilot in your crewmate's aircraft can move its trim, so their trim wheel can drift from yours while you fly, and when control passes to them, their core sets each lever and trim to your last value.
+
+An event carries no value to compare, so two pilots who fire the same toggle event at once flip it twice, and the two flips cancel out.
+
+### When you join late
+
+A cockpit that missed changes catches up in one of two ways.
+If your crewmate's link to you was cut for up to 30 minutes while their sim ran on, your core replays every change they missed, in order, each after the gap you left before it, capped at 2s.
+If they joined late, or came back after their sim, core, or PC went down, their core takes your cockpit's state as it stands, which is called catch-up.
+The end of preflight runs the same catch-up for every pilot but the pilot flying.
+
+Say your crewmate's sim crashed, and their 58P loads again with its battery off.
+Before the crash, you turned the battery on, then the avionics master, then switched the battery off and on again.
+
+Once your crewmate is back in the flight, their core asks yours for its catch-up.
+Your core answers with every entry's value and stamp, listed in the order your cockpit first took each value it holds.
+Their core skips each entry their cockpit already matches, and writes each other entry once, at your value, in that order.
+It holds the battery's toggle until its first reading of their battery arrives, so it never flips the switch without knowing which way it stands.
+Your battery first took "on" before your avionics master did, so their battery goes first, and the avionics master's toggle waits until the battery's write has read back.
+Their core checks each write as it checks a live one.
+
+The order matters on an aircraft where a switch acts once, when it's set, and only if another switch is already on.
+Picture an aircraft whose auxiliary power unit (APU) master, set while the battery is off, tries to start the APU, fails, and still reads on: the check would find nothing wrong, and the APU would stay off.
+We haven't found a real aircraft that behaves this way, and where order doesn't matter, it costs nothing.
+Writing each entry once, at its last value, also keeps a catching-up cockpit from running your history: an APU you started, stopped, and started again starts once.
+
+While catch-up runs, your crewmate's own changes aren't sent, and their core moves them back to your state.
+Changes you make meanwhile wait, and apply on top once catch-up's writes are made.
+Control can't pass to your crewmate while their catch-up runs and their link to you is up, since their cockpit's own changes haven't reached anyone.
+
+An aircraft that has just loaded goes on changing its own switches for a while, as it restores the state it saved when it last flew.
+Changes that landed after catch-up would look like your crewmate's, and override yours.
+So catch-up lasts until its last write is made and their aircraft has settled, which Dual Input counts as 30s after they selected **Ready to fly**.
+On six aircraft we tested, loaded from the menu, the switches made their last change 1.6s to 12.1s after **Ready to fly**.
+
+Catch-up brings back what the profile can read.
+Events and presses from before it began aren't recovered, so a display's page and an FMS's contents can differ, as the "Caught up" notification says.
+
+### Controls that stop syncing
+
+Some things in a cockpit change on their own, such as a timer, a blinking light, or an `H:` event that a gauge fires on a timer.
+An entry for one is a mistake in the profile, because every core would send a change at every tick and fill every replay.
+On an A220 nobody touched, 21 input events reported four times a second.
+
+A core catches such an entry by a sign no pilot makes: every PC's own aircraft keeps changing it.
+When, in every 3s for 30s, a core's own aircraft changed a shared entry or fired an event entry, other than by Dual Input's write, and the core also received another core's change to it, that core stops syncing the entry until the aircraft next loads.
+Each aircraft then drives its own copy, as it would anyway, and the core logs the entry and shows "Couldn't sync" with its name.
+
+The battery never trips this test, because a pilot's hand changes it on one PC only, and the other PCs' aircraft only take Dual Input's writes.
+The test leaves out the levers and trims that belong to the pilot flying, because the pilot monitoring's core puts them back, and a hand resting on a throttle would trip it.
+So a lever or trim that the aircraft drives itself isn't caught while you fly, only by the profile's author.
+
+## Where it lives in the code
+
+State sync is three folders under `src/`, one in each tier of the code: an engine that knows nothing of the app, a part of the platform that every feature uses, and the feature itself.
+It also reads two folders it shares with other features: the profile engine and the messages between cores.
+
+Follow the battery through them.
+On your crewmate's PC, state sync's `watch.rs` hands the battery's new reading to the sync engine, whose `state.rs` finds no pending write that explains it and answers with a change to send.
+State sync's `carry.rs` passes the change to the cockpit stream, whose `lib.rs` sends it.
+On your PC, the stream's `order.rs` decides when the change applies, the engine's `state.rs` decides whether it wins and turns the `toggle` into one flip, and `carry.rs` hands the flip to state sync's routine in Dual Input's module in the sim.
+
+Each link opens the folder or file on GitHub:
+
+- [`profiles/aircraft/bksq-baronpro.yaml`](https://github.com/dual-input/dualinput/blob/main/profiles/aircraft/bksq-baronpro.yaml): the Baron 58P's profile, with the battery's entry.
+- [`src/engines/profile-engine/`](https://github.com/dual-input/dualinput/tree/main/src/engines/profile-engine): the profile format and its checker.
+  Its `names.rs` reads names such as `B('ELECTRICAL_Battery_1')`.
+- [`src/engines/sync-engine/`](https://github.com/dual-input/dualinput/tree/main/src/engines/sync-engine): the sync engine, one for each loaded profile.
+  It reads no clock and does no input or output of its own, so the bench can run it alone.
+  - [`src/lib.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/sync-engine/src/lib.rs): what the engine takes and answers, and its timings, such as the 1.5s check and the 30s wait for an aircraft to settle.
+  - [`src/state.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/sync-engine/src/state.rs): state entries, telling an echo from a pilot's change, who may send and putting back, the conflict rule, the check, and catch-up's order.
+  - [`src/events.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/sync-engine/src/events.rs): event entries, their tokens, the filter for an input event reported twice, and the test for an entry the aircraft drives itself.
+  - [`src/runs.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/sync-engine/src/runs.rs): a write in progress, such as a knob stepped one detent a frame.
+  - [`src/script.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/sync-engine/src/script.rs): a profile's write functions, run in their sandbox.
+  - [`tests/engine.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/sync-engine/tests/engine.rs): the engine's tests.
+- [`src/engines/messages/src/`](https://github.com/dual-input/dualinput/tree/main/src/engines/messages/src): the messages between cores.
+  - [`sync.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/messages/src/sync.rs): an entry's value, the stamp the conflict rule compares, and the state a catch-up hands over.
+  - [`cockpit.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/messages/src/cockpit.rs): the cockpit stream's messages.
+  - [`state_sync.rs`](https://github.com/dual-input/dualinput/blob/main/src/engines/messages/src/state_sync.rs): state sync's kinds of message.
+- [`src/platform/cockpit-stream/`](https://github.com/dual-input/dualinput/tree/main/src/platform/cockpit-stream): the cockpit stream.
+  - [`src/lib.rs`](https://github.com/dual-input/dualinput/blob/main/src/platform/cockpit-stream/src/lib.rs): holding each entry's newest value, keeping sent messages for a replay, catch-up's exchange, the rule that holds control back during a catch-up, and the "Catching up" notification.
+  - [`src/order.rs`](https://github.com/dual-input/dualinput/blob/main/src/platform/cockpit-stream/src/order.rs): the order a core applies messages in, dropping copies, and pacing each message by its gap.
+  - [`src/hooks.rs`](https://github.com/dual-input/dualinput/blob/main/src/platform/cockpit-stream/src/hooks.rs): what a feature registers with the stream.
+- [`src/features/state-sync/`](https://github.com/dual-input/dualinput/tree/main/src/features/state-sync): state sync, the feature that joins the engine to the sim and the stream.
+  - [`core/src/`](https://github.com/dual-input/dualinput/tree/main/src/features/state-sync/core/src): its part of the <Term>core</Term>, with `watch.rs` for what it watches, `carry.rs` for carrying out the engine's writes, `notices.rs` for "Couldn't sync", and `lib.rs` for holding **Ready** until the aircraft has settled.
+  - [`routines/`](https://github.com/dual-input/dualinput/tree/main/src/features/state-sync/routines): its routine in Dual Input's module in the sim, which fires `H:` events and input events' presets, such as `B:ELECTRICAL_Battery_1_Toggle`.
+  - [`panel/`](https://github.com/dual-input/dualinput/tree/main/src/features/state-sync/panel): two modules for cockpit panels, one that hears `H:` events and one that reads values from a gauge's JavaScript.
+  - [`efb/part.tsx`](https://github.com/dual-input/dualinput/blob/main/src/features/state-sync/efb/part.tsx): the <Term>pilot flying</Term>'s checklist on the **Session** tab during preflight.
+
+## Why it's built this way
+
+### How the stream counts what each core applied
+
+Each <Term>core</Term>'s vector clock is its one record of what it has applied: it drops copies, tells the other cores which messages they can stop keeping, and travels with a catch-up.
+We passed over counting a message once the core received it, as FS Copilot did, because a press counted when the core handed it to a display could let the next event land before the display had played the press.
+We also passed over a separate count of applied messages beside the vector clock, which let a late joiner's queued changes apply a second time on top of its catch-up.
+
+A message names its entry, such as `battery`, and each pilot in its clock, in full.
+Naming them by their place in the profile and in the list of pilots took 27 bytes for a sample change, against 84 in full, but that depends on what the receiving core publishes, and needs rebuilding after a reconnect.
+At an assumed 5 to 20 changes a second, full names cost 285 bytes to 1.1 KB a second more.
+
+Sending every change of a state entry as it happens was the other option for how often to send.
+A hardware axis that jitters with no dead zone changes its lever every frame, which for the 58P's six engine levers at 60 frames a second is up to 360 messages a second.
+The cap of 20 a second loses only a change undone within 50ms, which no pilot's hand makes.
+
+### The order catch-up writes in
+
+Writing each entry in the order the <Term>pilot flying</Term> last changed it would have needed nothing new, because the stamps already record it.
+In the example above, your battery's last change came after your avionics master's, so that order writes the avionics master first, while your crewmate's battery is still off.
+On the APU aircraft above, the APU would stay off, and nothing would be flagged.
+The order each entry first took its value writes the battery first, and costs nothing where order doesn't matter.
+
+We also passed over reading that order from the pilot flying's recording of the flight: the recording holds the inputs, not when the cockpit took each value, so each catch-up would have to run the sync engine over the whole flight.
+Each core keeps the order in memory instead, for each entry's last 16 distinct values.
+
+A catch-up ends once its last write is made and the aircraft has settled, whichever comes later, rather than once the aircraft has settled.
+An aircraft that settled long ago, such as one whose core restarted mid-flight, would otherwise end its catch-up the moment it began, while its writes were still landing.
+
+### When an aircraft counts as settled
+
+An earlier rule had four parts: 30s after **Ready to fly** at the least, 15s with no change to any entry, a cap at 1.5 minutes, and a rule that left out an entry changing more than 5 times.
+On six aircraft loaded from the menu, the Black Square Baron 58P, the A2A PA-24, the Synaptic A220, the iniBuilds A350, the PMDG 777-300ER, and the Fenix A320, that rule called each one settled at 30s, so we kept only the 30s.
+A restore that lands later syncs as a change, and moves that control in every cockpit, the pilot flying's included.
+Of those six aircraft, only the Fenix's ground power and door locks did that, flipping back 46s to 54s after **Ready to fly**.
+We chose a fast join every time over a slow join every time, and if late restores prove common, the fallback is a longer wait for late joins alone.
+
+### Controls the aircraft drives, and changes a core may not send
+
+Leaving the entries an aircraft drives to the profile's author would still let one the author missed send a change at every tick and fill every replay.
+A test of state entries alone would miss an `H:` event that a gauge fires on a timer, so the test covers event entries too.
+
+When a core's sim reports a change that the core may not send, the core writes back the value it holds.
+That covers a lever or trim on the <Term>pilot monitoring</Term>'s PC, any entry during that PC's own catch-up, and the sim rate on any PC but the pilot flying's.
+FS Copilot put nothing back, so a pilot monitoring's throttle could spool up their own engine until the pilot flying next moved theirs.
+One rule replaced three: catch-up's, the sim rate's, and the levers'.
+
+### How a replay is paced
+
+A replay keeps the gaps the pilot flying left between changes, each capped at 2s, so a page that opens after a key press has time to draw before the next press lands.
+Kept for every change, those gaps would replay each step of a throttle the pilot flying moved, up to 2s apart.
+Replaying each state entry at its newest value, and keeping the gaps only for events and presses, would have been shorter.
+But a lever set at once to its newest value wouldn't hold, at each event replayed after it, the value it had when the pilot flying made that event, such as the mixture behind a starter press.
+So of each run of changes to the pilot flying's levers and trims, with nothing else between them, only the last applies, in the run's place.

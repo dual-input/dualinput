@@ -79,7 +79,7 @@
 # record/areas/sync/03-catch-up.md; record/areas/interface/decisions.md, "The apps' words follow a few rules"
 - term: catch-up
   also: [catching up, catches up]
-  definition: How a pilot who joins late, or comes back after a drop, takes the cockpit as the pilot flying has it before flying on.
+  definition: How a pilot's cockpit takes the cockpit as the pilot flying has it, after the pilot joins late, after their sim or Dual Input closed or crashed, or after a change of control dropped a change they had made.
 
 # decision 039
 - term: replay

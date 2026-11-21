@@ -32,6 +32,9 @@ export default async function Page({ params }: Props) {
   )
 }
 
+// A path no page has is a 404, as the exported site's would be, rather than an error from the dev server.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return pages.generateParams()
 }

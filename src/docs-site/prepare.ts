@@ -7,9 +7,12 @@
 // - a picture for each <Shot> a page holds, the whole frame or a crop around one element, at 1x and 2x,
 //   with generated/shots.json saying which picture each <Shot> shows.
 //
-//   node prepare.ts
+//   node prepare.ts                 before a build
+//   node prepare.ts --dev [args]    then runs `next dev` with args, writing the pictures again as pages change
+import { spawn } from "node:child_process"
 import crypto from "node:crypto"
 import fs from "node:fs"
+import { createRequire } from "node:module"
 import path from "node:path"
 
 import sharp from "sharp"
@@ -20,7 +23,23 @@ import { layoutOf, parseFocus, shotKey, type Shot, type ShotPicture } from "./li
 
 fs.mkdirSync(GENERATED, { recursive: true })
 writePalette()
-await writeShots()
+const dev = process.argv.indexOf("--dev")
+if (dev < 0) {
+  await writeShots()
+} else {
+  // A page edited while the dev server runs can add a <Shot>, so the pictures are written again after each change to
+  // docs/, and a mistake in one, such as a focus the scene lacks, is printed rather than stopping the server.
+  const write = () => writeShots().catch((error: Error) => console.error(`prepare.ts: ${error.message}`))
+  await write()
+  let pending: NodeJS.Timeout | undefined
+  fs.watch(DOCS, { recursive: true }, (_event, name) => {
+    if (!name || !/\.mdx$|\.json$/.test(name)) return
+    clearTimeout(pending)
+    pending = setTimeout(write, 300)
+  })
+  const next = createRequire(import.meta.url).resolve("next/dist/bin/next")
+  spawn(process.execPath, [next, "dev", ...process.argv.slice(dev + 1)], { stdio: "inherit" }).on("exit", (code) => process.exit(code ?? 0))
+}
 
 function writePalette(): void {
   const dark = { ...colors, border: washes.border, input: washes.input }

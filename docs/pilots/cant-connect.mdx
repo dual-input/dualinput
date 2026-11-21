@@ -1,0 +1,345 @@
+---
+title: Can't connect to your crewmate
+description: What each message about hosting, joining, or a lost connection means, and how to fix it.
+reader: pilot
+level: new
+need: "Pilot: my crewmate and I can't connect, and I want to fix it."
+sources:
+  - record/areas/interface/decisions.md
+  - record/areas/network/01-between-machines.md
+  - record/areas/network/02-units.md
+  - record/areas/product/03-v1-scope.md
+  - record/areas/recording/01-recording-and-bug-reports.md
+  - record/areas/install/01-installing-and-updating.md
+  - src/platform/efb-shell/src/frame.tsx
+  - src/platform/efb-shell/src/session/start-side.tsx
+  - src/platform/efb-shell/src/session/session-tab.tsx
+  - src/platform/efb-shell/src/session/session-side.tsx
+  - src/platform/efb-shell/src/session/differences.tsx
+  - src/platform/efb-shell/src/header/issues.tsx
+  - src/platform/efb-shell/src/header/header.tsx
+  - src/platform/efb-shell/src/header/phase.tsx
+  - src/platform/efb-shell/src/setup/setup-flow.tsx
+  - src/platform/efb-shell/src/lost-service.tsx
+  - src/platform/efb-shell/src/settings/settings-page.tsx
+  - src/platform/efb-shell/src/desktop-link.ts
+  - src/packages/ui/src/controls/code-input.tsx
+  - src/engines/page-client/src/core-link.ts
+  - src/platform/session/src/joining.rs
+  - src/platform/session/src/members.rs
+  - src/platform/network/src/lib.rs
+  - src/platform/network/src/backend.rs
+  - src/platform/network/src/reach.rs
+  - src/platform/network/src/links.rs
+  - src/backend/src/index.ts
+  - src/engines/messages/src/backend.rs
+  - src/engines/messages/src/clients.rs
+  - src/apps/core/src/edges/jobs.rs
+  - src/apps/core/src/data_folder.rs
+  - src/apps/core/src/log.rs
+  - src/apps/desktop/src/jobs.rs
+  - src/apps/desktop/src/jobs/keeper.rs
+  - src/features/take-control/core/src/lib.rs
+  - src/features/take-control/efb/strip.tsx
+  - src/features/pointer-sync/panel/src/module.ts
+---
+
+Start with the <Term>header</Term>, the top row of Dual Input's <Term>EFB app</Term>, on each PC.
+A word with an icon at the header's right end, such as **Internet**, **Servers**, or **Firewall**, names something wrong on that PC, and selecting the word shows what it costs.
+Then find the message you see below: each entry gives its cause, then the fixes in order, quickest first, each starting with who does it.
+
+<Shot
+  scene="efb/header-offline"
+  focus='button "Internet"'
+  ring
+  alt="The right end of the EFB app's header, showing the word Internet with a red icon."
+  caption="Internet at the right of the header: select it to read what's wrong with this PC."
+/>
+
+Beyond the header, Dual Input shows its messages in these places:
+
+- On the **Session** tab, the first icon in the EFB app's tab bar: in a red box under **Host a session**, or under the code box beside **Join**, when hosting or joining fails, and in a line with **Cancel** while it's slow.
+- Under your crewmate's name in the crew, once you're in a <Term>session</Term>.
+- In first-time setup, the screens the EFB app shows the first time you open it, during its system check.
+- In place of the EFB app's tabs, when the EFB app can't reach the <Term>Dual Input service</Term>, Dual Input's main program on your PC, or when the sim loaded another version of Dual Input's add-on.
+- Over a dimmed page, while the EFB app reconnects to the Dual Input service.
+- On the <Term>banner</Term>, Dual Input's cards at the top right of the sim's screen, during a session.
+
+## Hosting or joining
+
+### Your PC seems offline
+
+None of our servers answered your PC, so Dual Input takes it to be off the internet.
+The <Term>EFB app</Term> says so in the red box under **Host a session** or **Join**, in the <Term>header</Term> as **Internet**, and in first-time setup, the screens the EFB app shows the first time you open it.
+Under its title, the red box says "Dual Input needs the internet to connect you and your crew. Check your connection and try again?"
+
+1. You: check your PC's internet connection, for example by opening a website.
+2. You: once websites open, look at the header.
+   You should see **Internet** leave the header within a few seconds, or first-time setup go on to its next check.
+3. You: select **Host a session** or **Join** again.
+4. You: if websites open but **Internet** stays in the header, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), and send your log, as [What to send us](#what-to-send-us) says.
+
+During a <Term>session</Term>, the header says "You've lost the connection to the others. When it's back, Dual Input will reconnect you and catch you up."
+Once your PC is online again, you have nothing more to do.
+
+### Couldn't reach our servers
+
+Your PC is online, but our servers didn't answer it, and Dual Input needs them to start a session and to let a pilot join one.
+The EFB app shows this one problem in three places, each in its own words:
+
+- The red box under **Host a session** or **Join** says "Couldn't reach our servers", then "Dual Input needs them to connect you and your crew. Try again in a moment."
+- The header shows **Servers**, which opens "Can't reach our servers".
+- First-time setup says "Can't reach our servers", with **Continue anyway** under it.
+
+<Shot
+  scene="efb/servers-refuse"
+  alt="The Session tab with a red box under Host a session: Couldn't reach our servers. Dual Input needs them to connect you and your crew."
+  caption="The red box opens under the button that asked, here Host a session."
+/>
+
+1. You: wait a moment, then select **Host a session** or **Join** again.
+2. You: if it keeps failing, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), whether our servers are down.
+
+During a session, the header says "Pilots can't join or rejoin your session until our servers are back."
+
+### Windows Firewall is blocking Dual Input
+
+Windows Firewall has no rule that lets other pilots' PCs reach Dual Input on yours, or has a rule that blocks it.
+You can still connect, through our <Term>relay servers</Term>, which carry the connection when two PCs can't reach each other directly, but with more latency.
+The header shows it as **Firewall**, and first-time setup shows it with **Fix** and **Continue anyway**.
+Each PC has its own rule, so each pilot whose EFB app shows it does the fix on their own PC.
+
+1. You: in the header, select **Firewall**, then **Fix**, or in first-time setup, select **Fix**.
+   You should see "Waiting for Windows" while Windows asks you to allow the change.
+2. You: allow the change in Windows' prompt.
+   The prompt opens on the desktop, behind the sim, so switch to the desktop to answer it, and if you fly in VR, remove your headset to see it.
+   You should see **Firewall** leave the header, or first-time setup continue.
+3. You: if **Firewall** stays after you allowed the change, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT).
+   Until it's fixed, you can still connect through the relay servers, and in first-time setup, **Continue anyway** goes on without the fix.
+
+<Shot
+  scene="efb/setup-firewall"
+  alt="First-time setup's system check: Windows Firewall is blocking Dual Input, with a Fix button and a Continue anyway link."
+  caption="First-time setup offers Fix when Windows Firewall blocks Dual Input."
+/>
+
+### No session has this code
+
+Our servers have no session with the code you entered: a character is wrong, or the session ended when its last pilot left it.
+The message says "Check it with your host and try again.", and the EFB app also marks the code box in red.
+
+<Shot
+  scene="efb/no-session-has-the-code"
+  alt="The Session tab after joining with K7R-4XM: the code boxes outlined in red, and a red box under them saying No session has this code."
+  caption="The code boxes turn red, and the box under them says No session has this code."
+/>
+
+1. You: check the code with your <Term>host</Term>.
+   A code never holds the letters I, L, O, or U, or the digits 0 or 1, so if you entered one of those, a character is wrong.
+   Each wrong code counts toward a [limit on wrong codes](#too-many-wrong-codes), so check before you try again.
+2. You: copy the code from your host's message rather than typing it, and copy only its six characters, without the dash or any other text.
+   Dual Input takes a code from your clipboard only when the clipboard holds exactly those six characters.
+3. You: if the code box still holds the wrong code, delete its characters with `Backspace`, then select outside the box.
+4. You: select the empty code box.
+   You should see Dual Input fill the box from your clipboard and join.
+5. Your host: if their **Session** tab shows **Host a session** rather than an <Term>invite code</Term>, the session has ended, so they select **Host a session** and send you the new code.
+6. You: if your host's **Session** tab shows the code you entered and you still see this message, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT).
+
+### Your Dual Input is older than the host's
+
+Your host has a newer version of Dual Input than you, and pilots on different versions can't fly together.
+The message says "Your host has *their version* while you have *your version*."
+
+1. You: under the message, select **Restart the sim to update**, then **Restart now**.
+   Dual Input's <Term>tray app</Term> downloads the update, closes the sim, installs the update, and starts the sim again.
+   If you see "Dual Input's tray app isn't running. Open it from the Start menu.", open **Dual Input** from the Windows Start menu, then select **Restart the sim to update** again.
+2. You: once the sim is at its main menu, load a flight or open the world map, then press `Tab` and select **Dual Input** in the EFB.
+3. You: on the **Session** tab, the first icon in the tab bar, enter the code.
+4. You: select **Join**.
+5. You: if the sim doesn't restart, or the message shows again after the restart, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT).
+
+### The host's Dual Input is older than yours
+
+Your host has an older version of Dual Input than you, and pilots on different versions can't fly together.
+The message says "Your host has *their version* while you have *your version*. They need to leave the session and update before you can join."
+
+1. Your host: on the **Session** tab, the first icon in the tab bar, select **Leave**.
+2. Your host: on the **Settings** tab, the last icon in the tab bar, look under **Dual Input** for a box that says "Dual Input *version* is available".
+3. Your host: if there's no such box, select **Check now**.
+   They should see the box once Dual Input finds the update.
+4. Your host: in that box, select **Install and restart**, then **Restart now**.
+   Dual Input's tray app closes the sim, installs the update, and starts the sim again.
+5. Your host: once the sim is at its main menu, load a flight or open the world map, then press `Tab` and select **Dual Input** in the EFB.
+6. Your host: on the **Session** tab, select **Host a session**.
+7. Your host: send you the new invite code.
+8. You: enter the new code.
+9. You: select **Join**.
+10. Your host: if **Check now** leaves "Up to date" under the version instead of the box, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT).
+
+### Too many wrong codes
+
+Our servers count the wrong codes entered from each internet address in each clock hour.
+After too many, they refuse every code from that address, even a right one, until the time the message gives, by your PC's clock.
+The message says "You are being rate limited because you've tried too many wrong codes in an hour. Joining is paused until *time*. If you think this is a mistake, please contact us on our Discord."
+
+1. You: if your host's PC is on another internet connection than yours, swap roles: your host selects **Leave** on their **Session** tab, then you select **Host a session** and send them the new invite code.
+   Our servers count only the codes entered to join, so your PC can still host.
+2. You: if you share one internet connection, wait until that time, then join with the code copied from your host's message, as [No session has this code](#no-session-has-this-code) says.
+3. You: if you didn't enter many wrong codes yourself, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT).
+   Everyone who shares your internet address counts toward the same limit, and some internet providers put many homes behind one address.
+
+### Dual Input couldn't open its connection to other pilots
+
+On your PC, Dual Input couldn't start the connection it uses to reach other pilots, or couldn't save the session to your drive, so it stopped hosting or joining.
+The message says "Try again in a moment. If it keeps failing, ask on our Discord."
+
+<Shot
+  scene="efb/connection-wont-open"
+  alt="The Session tab with K7R-4XM in the code boxes and a red box under them: Dual Input couldn't open its connection to other pilots."
+  caption="The red box under the code boxes, after Join."
+/>
+
+1. You: wait a moment, then select **Host a session** or **Join** again.
+2. You: if it keeps failing, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), and send us your log, as [What to send us](#what-to-send-us) says.
+
+### This is taking longer than usual
+
+The line under the button reads "This is taking longer than usual.", with **Cancel** after it, because our servers haven't answered yet.
+Both times here count from when you selected **Host a session** or **Join**: the line opens at 6s, and if our servers still haven't answered at 10s, Dual Input stops waiting, and within 2s shows [Your PC seems offline](#your-pc-seems-offline) or [Couldn't reach our servers](#couldnt-reach-our-servers).
+
+1. You: wait for the answer.
+2. You: to stop waiting, select **Cancel**, which keeps the code you entered, then try again.
+
+### Still trying to reach the host…
+
+Our servers found the session, but 6s after you selected **Join**, your PC still hasn't reached your host's PC.
+The line under the code box reads "Still trying to reach the host…", with **Cancel** after it.
+Dual Input tries to reach the host every 2s.
+About 10s after it found the session, if it hasn't reached anyone, it asks our servers whether the session still has another pilot in it.
+If it has none, the join stops with [No session has this code](#no-session-has-this-code).
+Otherwise, Dual Input keeps trying until you select **Cancel**, and stops by itself after 30 minutes.
+Your host's Dual Input can also refuse your PC, which stops the join with a message that says why, such as [Your Dual Input is older than the host's](#your-dual-input-is-older-than-the-hosts).
+
+<Shot
+  scene="efb/too-slow-to-answer"
+  alt="The Session tab during a join: the code boxes and Join locked, and under them, Still trying to reach the host… with a Cancel link."
+  caption="Under the code boxes, the line that says the join is still trying, with Cancel to stop it."
+/>
+
+1. You: wait a little longer.
+2. Your host: check the header of their EFB app, and act on the word it shows:
+   - **Internet**: their PC is offline, and [Your PC seems offline](#your-pc-seems-offline) says what to do.
+   - **Servers**: their PC can't reach our servers, which include the relay servers that carry a connection when two PCs can't reach each other directly, and [Couldn't reach our servers](#couldnt-reach-our-servers) says what to do.
+   - **Firewall**: Windows Firewall on their PC is blocking Dual Input, and [Windows Firewall is blocking Dual Input](#windows-firewall-is-blocking-dual-input) says how to fix it.
+3. You: check the header of your own EFB app the same way.
+4. You: select **Cancel**, which keeps the code, then select **Join** again.
+5. You: if it keeps happening, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), and each of you sends your log, as [What to send us](#what-to-send-us) says.
+
+## During a session
+
+### Connection lost
+
+Nothing has arrived from your crewmate's PC for 5s, so the <Term>EFB app</Term> shows "Connection lost" under their name in the crew, and both PCs try to reconnect by themselves.
+While the connection is lost:
+
+- The <Term>pilot flying</Term> keeps flying.
+- On the <Term>pilot monitoring</Term>'s PC, the <Term>banner</Term>, Dual Input's cards at the top right of the sim's screen, says "Reconnecting to" and the pilot flying's name.
+  Dual Input also locks the cockpit displays it syncs there, which say "Lost the connection to the pilot flying. Take control to keep flying, or wait for the connection to come back."
+- When the connection returns, each PC <Term>catches up</Term> on what the other pilot changed in the meantime.
+
+In the picture of the pilot monitoring's **Session** tab while the connection is lost, "SYNC ACTIVE" at the top is the <Term>header</Term>'s sign that the flight has started.
+The counts under the crew are differences between the two pilots' setups, such as their aircraft's versions, which open as a list when you select them.
+Neither is about the connection.
+
+<Shot
+  scene="efb/james-link-lost"
+  alt="The pilot monitoring's Session tab: James, the pilot flying, with Connection lost under the name, and a warning under the take-control bar."
+  caption="Connection lost under James's name, and under the take-control bar, the warning that James may still be flying."
+/>
+
+<Shot
+  scene="banner/notification-reconnecting-to-james"
+  focus='button "Open Dual Input on the EFB"'
+  alt="A banner card: Reconnecting to James. James may still be flying. If you take control, their aircraft will jump to yours when they reconnect."
+  caption="The banner on the pilot monitoring's screen while the connection to the pilot flying is lost."
+/>
+
+1. Each of you: wait, since Dual Input reconnects with nothing for you to select.
+2. Each of you: check the header of your EFB app.
+   If it shows **Internet**, that PC is offline, and Dual Input reconnects once it's online again.
+3. You, if you're the pilot monitoring and need to fly before the connection returns: hold the bar under the EFB app's tabs that reads "Hold to take control", or the take-control key you set on the **Settings** tab, the last icon in the tab bar.
+   When your crewmate reconnects, their aircraft jumps to yours, and the banner on their screen says "*your name* took control while you were disconnected".
+4. Each of you: to fly together again without waiting for the connection, on the **Session** tab, the first icon in the tab bar, select **Leave**, then **Leave** again to answer "Leave the session?".
+   If you wait instead, Dual Input leaves the <Term>session</Term> on both PCs once the connection has been lost for 30 minutes.
+5. One of you: select **Host a session**, and send the other the new <Term>invite code</Term>.
+   The new session starts as your first one did, as [Host or join a session](/pilots/host-or-join-a-session) describes.
+6. Each of you: if the connection keeps dropping, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), and each of you sends your log, as [What to send us](#what-to-send-us) says.
+
+## The EFB app can't reach the Dual Input service
+
+The <Term>EFB app</Term> does everything through the <Term>Dual Input service</Term>, Dual Input's main program on your PC.
+Without it, the EFB app shows one of the first three messages below, and you can't host or join.
+The fourth, "Add-on version mismatch", shows when the sim loaded another version of Dual Input's add-on than the service runs.
+
+### Dual Input service isn't running
+
+The EFB app can't find the Dual Input service on your PC, so it shows this message in place of its tabs.
+The message says "Open it from the Start menu.", with "Waiting for the service to start" under it.
+
+1. You: wait.
+   The EFB app's tabs return once the service starts.
+2. You: open **Dual Input** from the Windows Start menu.
+3. You: if the tabs don't return, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), and send the log from File Explorer, as [What to send us](#what-to-send-us) says for when the tabs are gone.
+
+### Dual Input is closed
+
+Dual Input was quit on this PC, with **Quit** in the <Term>tray app</Term>'s menu, so the EFB app shows this message in place of its tabs.
+The message says "Open it from the Start menu to fly together."
+
+1. You: open **Dual Input** from the Windows Start menu.
+2. You: if the message stays, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), and send the log from File Explorer, as [What to send us](#what-to-send-us) says for when the tabs are gone.
+
+### Reconnecting to the Dual Input service
+
+The EFB app lost the Dual Input service a moment ago, so it dims its page and takes no presses until the service returns.
+
+1. You: wait.
+   If the service crashed, the tray app starts it again 2s later.
+   If the EFB app hasn't reached the service after 10s, the EFB app shows [Dual Input service isn't running](#dual-input-service-isnt-running).
+
+### Add-on version mismatch
+
+The sim loaded another version of Dual Input's add-on than the Dual Input service runs, so the EFB app shows this message in place of its tabs, or in first-time setup.
+The message says "The sim loaded version *add-on version* of Dual Input's add-on when Dual Input is *version*. Restart the sim to load the right one."
+
+1. You: under the message, select **Restart the sim**, then **Restart now**.
+   Dual Input's tray app closes the sim, writes the right add-on into the sim's Community folder, and starts the sim again.
+   If you see "Dual Input's tray app isn't running. Open it from the Start menu.", open **Dual Input** from the Windows Start menu, then select **Restart the sim** again.
+2. You: once the sim is at its main menu, load a flight or open the world map, then press `Tab` and select **Dual Input** in the EFB.
+3. You: if the message shows again, ask on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT).
+
+## What to send us
+
+When nothing on this page worked, tell us on our Discord server, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT).
+A connection has two ends, so each of you sends the log of the run in which it happened: Dual Input starts a new run, with its own folder, each time the <Term>Dual Input service</Term> starts.
+
+1. Each of you: on the **Settings** tab, the last icon in the <Term>EFB app</Term>'s tab bar, under **Recordings**, find the run that was running when the problem happened.
+   The list shows each run by when it started, by your PC's clock, newest first, and marks the run in progress "Recording".
+2. Each of you: select the open-folder button beside that run.
+   You should see "Opened in File Explorer, on your desktop", and the run's folder opens on the desktop, behind the sim.
+3. Each of you: send us `log.txt` from that folder, and say when the problem happened.
+
+If your EFB app shows no tabs, as when the Dual Input service won't start, open the run's folder from File Explorer instead:
+
+1. You: open File Explorer from the Windows Start menu.
+2. You: in File Explorer's address bar, enter `%APPDATA%\DualInput\recordings`, then press `Enter`.
+   You should see one folder for each run, named by when the run started, in UTC, such as `2026-10-20_14-02-11`.
+3. You: open the folder of the run that was running when the problem happened, which is the newest folder if the problem is happening now.
+4. You: send us `log.txt` from that folder, and say when the problem happened.
+
+Each run's folder also holds `inputs.zst`, the run's recording.
+Send `inputs.zst` only when we ask for it.
+`log.txt` writes `%USERPROFILE%` in place of your home folder's path, which names your Windows account, but `inputs.zst` keeps the path.
+
+A useful screenshot shows the message on the EFB app: the red box under **Host a session** or **Join**, the <Term>header</Term>'s rows opened by selecting its word, or the crew with your crewmate's row.
+Take it of the EFB app alone, since a screenshot of the whole screen can show your Windows username or a folder's path.

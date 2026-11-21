@@ -72,6 +72,20 @@
   also: [profiles]
   definition: The file that tells Dual Input which controls of one aircraft to sync, where to read each one, and how to set it.
 
+# record/areas/sync/01-profile-entries.md, "State entries" and "Event entries"
+- term: state entry
+  also: [state entries]
+  definition: A control in a profile whose value Dual Input reads. Dual Input sets the value in the other cockpits whenever it changes, and again for a pilot who joins late or reconnects.
+
+- term: event entry
+  also: [event entries]
+  definition: Something in a profile that Dual Input can only see happen, such as a button's event. Dual Input repeats it in the other cockpits as it happens, but not for a pilot who joins later.
+
+# record/areas/profiles/01-format-and-delivery.md, "Write functions"
+- term: write function
+  also: [write functions]
+  definition: JavaScript in a profile entry's write, which Dual Input runs with the value to set, for a control that needs more than one write or a condition.
+
 # record/areas/sync/02-live-sync.md
 - term: cockpit stream
   definition: The one stream that carries every switch change, event, and display press between the pilots' cores, in an order every core agrees on.

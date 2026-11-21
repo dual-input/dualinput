@@ -252,6 +252,7 @@ export const SCENES: Record<string, Slices> = {
   "atc-nobody-shares": { ...netUp, session: flying(JAMES) },
   "figures": { ...netUp, session: flying(JAMES) },
   "settings": { ...netUp, ...boundTo("F9"), session: flying(JAMES) },
+  "settings-no-key-bound": { ...netUp, session: flying(JAMES) },
 }
 
 /**
@@ -281,6 +282,7 @@ export const SCENE_TABS: Partial<Record<string, string>> = {
   "no-tray-app": "Settings",
   "turned-off-in-windows": "Settings",
   "settings": "Settings",
+  "settings-no-key-bound": "Settings",
 }
 
 /** One line of a situation's block: a state by its ID, or the connection to the core lost or back, on top of the state shown. */
@@ -339,7 +341,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
         { situation: "Traffic", entries: [state("Nobody shares", "traffic-nobody-shares"), state("James shares, some missing", "traffic-james-shares-some-missing"), state("You share", "traffic-you-share")] },
         { situation: "ATC audio", entries: [state("Nobody shares", "atc-nobody-shares"), state("You share", "atc-you-share"), state("James shares", "atc-james-shares")] },
         { situation: "Figures", entries: [state("Plain", "figures"), state("Model can't be read", "figures-model-cant-be-read"), state("No seats", "figures-no-seats")] },
-        { situation: "Settings", entries: [state("Plain", "settings"), state("Recording stopped", "recording-stopped"), state("Output device missing", "output-device-missing"), state("Update available", "update-available"), state("Update ready", "update-ready"), state("No tray app", "no-tray-app"), state("Off in Windows", "turned-off-in-windows")] },
+        { situation: "Settings", entries: [state("Plain", "settings"), state("No key bound", "settings-no-key-bound"), state("Recording stopped", "recording-stopped"), state("Output device missing", "output-device-missing"), state("Update available", "update-available"), state("Update ready", "update-ready"), state("No tray app", "no-tray-app"), state("Off in Windows", "turned-off-in-windows")] },
       ],
     },
   ],

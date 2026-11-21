@@ -11,6 +11,8 @@ interface Props {
   focus?: string
   /** Draws a ring around the focused element. */
   ring?: boolean
+  /** "row" crops the frame's full width around the focused element, and "none" keeps the whole frame for its ring. */
+  crop?: "row" | "none"
   /** What the picture shows, in under 155 characters, for a reader who can't see it. */
   alt: string
   /** What to look at in it, under the picture. */
@@ -18,9 +20,9 @@ interface Props {
 }
 
 /** A screenshot of our apps, which prepare.ts cropped and sized before the build. */
-export function Shot({ scene, focus, ring, alt, caption }: Props) {
+export function Shot({ scene, focus, ring, crop, alt, caption }: Props) {
   const manifest = JSON.parse(fs.readFileSync(path.join(GENERATED, "shots.json"), "utf8")) as Record<string, ShotPicture>
-  const picture = manifest[shotKey({ scene, focus, ring })]
+  const picture = manifest[shotKey({ scene, focus, ring, crop })]
   if (!picture) throw new Error(`<Shot scene="${scene}"> has no picture: run \`npm run prepare-site\` in src/docs-site`)
   return (
     <figure className="my-6">

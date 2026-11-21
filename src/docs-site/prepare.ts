@@ -19,7 +19,7 @@ import sharp from "sharp"
 
 import { colors, lightColors, lightWashes, washes } from "../packages/ui/palette/palette.ts"
 import { DOCS, GENERATED, SCREENSHOTS, SHOTS_OUT } from "./lib/paths.ts"
-import { layoutOf, parseFocus, shotKey, type Shot, type ShotPicture } from "./lib/shots.ts"
+import { layoutOf, parseFocus, shotFromTag, shotKey, type Shot, type ShotPicture } from "./lib/shots.ts"
 
 fs.mkdirSync(GENERATED, { recursive: true })
 writePalette()
@@ -88,18 +88,22 @@ function shotsInPages(): { file: string; shot: Shot }[] {
     if (!name.endsWith(".mdx")) continue
     const file = path.join(DOCS, name)
     for (const [, attributes] of fs.readFileSync(file, "utf8").matchAll(/<Shot\b([^>]*?)\/>/g)) {
-      const values = Object.fromEntries([...attributes.matchAll(/(\w+)=(?:"([^"]*)"|'([^']*)')/g)].map(([, k, a, b]) => [k, a ?? b]))
-      if (!values.scene) throw new Error(`${name}: a <Shot> has no scene`)
-      found.push({ file, shot: { scene: values.scene, focus: values.focus, ring: /\bring\b/.test(attributes) } })
+      const { shot } = shotFromTag(attributes)
+      if (!shot.scene) throw new Error(`${name}: a <Shot> has no scene`)
+      if (shot.crop && !shot.focus) throw new Error(`${name}: a <Shot> of ${shot.scene} has crop="${shot.crop}" but no focus`)
+      if (shot.crop && shot.crop !== "row" && shot.crop !== "none") throw new Error(`${name}: a <Shot> of ${shot.scene} has crop="${shot.crop}", which isn't "row" or "none"`)
+      found.push({ file, shot })
     }
   }
   return found
 }
 
 /**
- * Crops a screenshot around the element `focus` names, with a margin of 48px of the page around it, or keeps the whole
- * frame, and writes it at the screenshot's own 2x and at half that. A ring is the palette's foreground white, since
- * the primary sky would vanish around a primary button.
+ * Crops a screenshot around the element `focus` names, with a margin of 48px of the page around it, across the frame's
+ * full width for crop="row", or keeps the whole frame, with no focus or crop="none", and writes it at the screenshot's
+ * own 2x and at half that. A ring is
+ * red, Tailwind's red-500, the color every reader knows from a circle drawn on a screenshot, and apart from the
+ * palette's own sky, which would vanish around a primary button.
  */
 async function writeShot(shot: Shot): Promise<ShotPicture> {
   const png = path.join(SCREENSHOTS, `${shot.scene}.png`)
@@ -114,22 +118,20 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
       const labels = layout.elements.filter((e) => e.role === role).map((e) => `"${e.label}"`)
       throw new Error(`${shot.scene} shows no ${role} "${label}"; its ${role}s are ${labels.join(", ") || "none"}`)
     }
-    const margin = 48 * layout.scale
-    const left = Math.max(0, element.x - margin)
-    const top = Math.max(0, element.y - margin)
-    region = {
-      left,
-      top,
-      width: Math.min(layout.width, element.x + element.width + margin) - left,
-      height: Math.min(layout.height, element.y + element.height + margin) - top,
+    if (shot.crop !== "none") {
+      const margin = 48 * layout.scale
+      const left = shot.crop === "row" ? 0 : Math.max(0, element.x - margin)
+      const right = shot.crop === "row" ? layout.width : Math.min(layout.width, element.x + element.width + margin)
+      const top = Math.max(0, element.y - margin)
+      region = { left, top, width: right - left, height: Math.min(layout.height, element.y + element.height + margin) - top }
     }
-    if (shot.ring) ring = { x: element.x - left, y: element.y - top, width: element.width, height: element.height }
+    if (shot.ring) ring = { x: element.x - region.left, y: element.y - region.top, width: element.width, height: element.height }
   }
   let image = sharp(png).extract(region)
   if (ring) {
     const stroke = 3 * layout.scale
     const pad = 4 * layout.scale
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${region.width}" height="${region.height}"><rect x="${ring.x - pad}" y="${ring.y - pad}" width="${ring.width + 2 * pad}" height="${ring.height + 2 * pad}" rx="${6 * layout.scale}" fill="none" stroke="${colors.foreground}" stroke-width="${stroke}"/></svg>`
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${region.width}" height="${region.height}"><rect x="${ring.x - pad}" y="${ring.y - pad}" width="${ring.width + 2 * pad}" height="${ring.height + 2 * pad}" rx="${6 * layout.scale}" fill="none" stroke="#ef4444" stroke-width="${stroke}"/></svg>`
     image = sharp(await image.png().toBuffer()).composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
   }
   const full = await image.png().toBuffer()

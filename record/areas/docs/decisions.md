@@ -56,6 +56,23 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - How the section is arranged inside.
   - The tray app's own explanations, which may shrink to a link to the page, later (user, 2026-11-21).
 
+## The profile authors' section teaches the format to anyone, with a page for authors of other tools
+
+- **Decided:** the profile authors' section covers:
+  - Writing a profile, for an author who knows no other tool's format, each page saying why the format works as it does where it's unusual.
+  - Coming from FS Copilot or YourControls: their concepts mapped to ours, each with its reason, such as a setter their format implies from its getter where ours writes every `write` out, their RPN where ours has JavaScript functions, a name on every entry, and `inc`, `dec`, `wrap`, and `range`.
+    It says what differs and why we chose it, and never that their format is worse.
+  - The sim itself: its variables and events, and how to find a control's with the sim's developer mode and the panels' debugger.
+  - Testing a profile, as test sessions work today, with a crewmate.
+  - One entry for each error a profile's check reports, giving the message, its cause, and the fix, for [stage 22d](../build/plan.md#22d-the-profile-extension)'s extension to show or link.
+
+  The teaching pages follow a profile for the Cessna 172, which comes with the sim, so every author can follow along; the user writes it to test-drive stage 22d's extension, and the pages wait for it.
+  Settled by the user on 2026-11-21.
+- **Because:**
+  - Most of the first authors will come from FS Copilot or YourControls, and a page for them keeps the other pages for anyone, newcomers most (user, 2026-11-21).
+  - A sample page written for new authors read as a catalog of the format, and the Baron 58P it followed is payware (user, 2026-11-21).
+- **Leaves out:** testing alone, which Dual Input can't do yet, and how the section is arranged inside.
+
 ## Inside Dual Input goes from the parts, to the cockpit inward, to the architecture
 
 - **Decided:** the section has three parts:
@@ -115,31 +132,21 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 - **Because:** a pilot who lands mid-page from a link misses a definition given at the top, and Stripe's hover definitions print inline in its Markdown copies, so one paragraph defines a term twice ([model sites][sites], P8 and open questions).
 - **Leaves out:** whether Fumadocs lets a component choose how it prints in the Markdown copy, which is unverified until the site is built.
 
-## The guide's rules come from the measured findings, and the frameworks are checklists
+## The guide gives context, not rules
 
-- **Decided:** the guide holds these rules, each from a finding that was measured:
-  - Where a step commonly fails, the step says what the reader sees and what to do.
-  - A task page carries the concept its steps need, and its examples are real: a profile's example comes from a real profile and names its aircraft and control, and a command works as typed (user, 2026-11-21).
-  - A page aims at one level of reader, and puts the other level's help where it can be skipped.
-  - A page is checked against the product before its prose, and the path from installing Dual Input to a first shared flight is followed on a PC that has never had it.
-  - A page speaks to the reader as "you", with no humor, anecdotes, or trivia.
-  - A term is defined in its own sentence before the sentence that uses it, unless its definition is a few words.
-  - A heading starts with the words a reader would search for.
+- **Decided:** the guide holds what a writer can't learn from the code, and leaves how to shape each page to the writer's judgment:
+  - who reads the pages, and what each reader wants;
+  - one test, the reader's time, with wrong content worse than long content;
+  - what we like, in a few lines, such as pages that get to the point and no stories;
+  - what went wrong when agents wrote the first sample pages, as observations;
+  - the mechanics, such as the front matter, `<Shot>`, and `<Term>`.
 
-  Diátaxis's four kinds of page, tutorial, how-to, reference, and explanation, stay as a check on what each sentence is for, not as walls between pages.
+  It holds no procedure for a kind of page, no rule of the form "only when", and no model page to copy.
   Settled by the user on 2026-11-21.
-- **Because:** the frameworks are their authors' opinion, and where they conflict with a measurement, the measurement wins ([log][research]).
-- **Leaves out:** the other rules the style guides and the model sites suggest ([style][style], section 8; [model sites][sites], patterns), which the guide's draft weighs one by one.
-
-## The guide works out what no source covers
-
-- **Decided:** the guide sets rules for three things that are ours:
-  - A task two pilots do on two PCs says, at each step, which pilot acts and what the other pilot sees meanwhile.
-  - Three interfaces each keep their own words: Dual Input's apps, the sim's menus, and the cockpit's panel labels.
-  - Troubleshooting across two PCs gives its checks cheapest first, and ends with which files to send us and where they are.
-
-  Settled by the user on 2026-11-21.
-- **Because:** no source covers a task two people do on two PCs, and the nearest is Stripe tagging each section of a task `Client-side` or `Server-side` ([model sites][sites], P2).
+- **Because:** the first guide was rules, each from a measured finding or one of our own, such as saying what the other pilot sees at each step, and the four sample pages written to it wasted their readers' time with everything the rules asked for ([log][samples]).
+  The user: "the more rules you add, the worse outcome you get", and the pages "will be written by an agent just as capable as you are".
+  A model page was left out because an agent would lean too far into it (user, 2026-11-21).
+- **Leaves out:** whether the short guide does better, which a new page written to it by an agent that didn't see the samples settles.
 
 ## The guide leaves out these widely followed rules
 
@@ -167,6 +174,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 - **Leaves out:** whether an agent's friction log catches what a person's would, which no one has tested; comparing the two on the first-flight path settles it.
 
 [research]: log.md#2026-11-21-the-frameworks-are-untested-and-the-few-measured-findings-agree-on-what-writingmd-lacks-for-the-docs
+[samples]: log.md#2026-11-21-sample-pages-written-to-a-guide-of-rules-wasted-their-readers-time
 [frameworks]: results/2026-11-21-frameworks-and-evidence.md
 [style]: results/2026-11-21-style-and-reading.md
 [sites]: results/2026-11-21-model-sites.md

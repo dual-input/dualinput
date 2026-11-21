@@ -2,6 +2,16 @@
 
 What we found while working out how Dual Input's documentation is written, newest entry first.
 
+## 2026-11-21: Sample pages written to a guide of rules wasted their readers' time
+
+We wrote four sample pages to the first writing guide, one of each kind, for the user to judge the guide by, and expected its rules, drawn from the research below, to make them good.
+The user found the first, "Host or join a session", wasted their time: about 190 lines for 8 actions, describing what the screen already showed, giving rare cases and fallbacks the weight of the main path, explaining how the code decides, and opening by restating the title and description.
+Each fault came from a rule that asked for more, such as a "you should see" after every step and what the other pilot sees meanwhile, and no rule said what to leave out.
+Rewriting the page with the user, one note at a time, cut it to a sixth of its length, and the user then had all four samples deleted, so the next pages come from the new guide alone.
+The faults that took longest to see were in its structure: the page split a task by the app's features, so a convenience read as a required step, and it never said where each pilot was.
+The user: "the more rules you add, the worse outcome you get".
+So the guide now gives context instead of rules ([decisions](decisions.md#the-guide-gives-context-not-rules)), which changes `.claude/rules/docs-writing.md`.
+
 ## 2026-11-21: The frameworks are untested, and the few measured findings agree on what writing.md lacks for the docs
 
 We asked how excellent docs are written, as research for the docs' writing guide that stage 22e's [designs first](../build/plan.md#22e-the-docs) asks for, and the user asked that no source be trusted blindly.

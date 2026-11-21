@@ -12,3 +12,15 @@
 html {
   scrollbar-gutter: stable;
 }
+
+/*
+ * Fumadocs' popovers, such as a page's Open menu and the section switcher, are see-through and blurred. They take the
+ * solid card a term's definition opens on (components/term-popover.tsx), so every popover on the site looks alike.
+ * This rule sits outside Tailwind's layers, so it wins over the utility classes Fumadocs' popover is drawn with.
+ */
+.bg-fd-popover\/60 {
+  background-color: var(--color-fd-popover);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}

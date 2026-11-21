@@ -193,6 +193,7 @@ A name says what something in the sim is, and never acts.
 - `none` names nothing, and `write: none` marks a watch-only entry ([state entries](#state-entries)).
 - An aircraft's client data, such as the PMDG 777's `ELEC_Battery_Sw_ON` (documented in pmdg-aircraft-77w 2.4.143's SDK header, `PMDG_777X_SDK.h`), has no name call: what its bytes mean comes from a layout only that aircraft has, so a plugin would read it and export what the profile needs, and plugins wait for plugins' design ([plugins](#plugins)).
 
+Names are JavaScript calls, rather than the sim's calculator code (RPN) that FS Copilot's profiles write, so an author never meets RPN's pitfalls, and Dual Input can check each call and add protections around it (user, 2026-11-21).
 Names are quoted because they're JavaScript strings, and the same JavaScript runs everywhere a profile has script.
 
 ## Writing

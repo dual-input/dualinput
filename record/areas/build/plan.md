@@ -1137,9 +1137,22 @@ Done on 2026-11-22.
 
 ## 22e The docs
 
-Builds: the documentation for pilots, for developers of Dual Input's code, and for profile authors ([the product plan](../product/plan.md#3-v1-or-later)).
+Builds: the documentation for pilots, for developers of Dual Input's code, and for profile authors ([the product plan](../product/plan.md#3-v1-or-later)):
+
+- the docs' writing guide, `.claude/rules/docs-writing.md`, with a section for each reader ([the docs' tentative decisions](../docs/decisions.md)), the `friction-logger` agent it runs, the `doc-reviewer` reading it for pages in `docs/`, and prose-lint reading `.mdx` pages
+- `.github/CONTRIBUTING.md`, a line that links to the docs' Contributing section
+- the pages in `docs/`, in four sections: Pilots, Profile authors, Inside Dual Input, and Contributing
+- the docs' site in `src/docs-site/`, with its `<Shot>` and `<Term>` components and its generated page of supported aircraft, the Worker that serves it at `docs.dualinput.app`, `docs.yml`, and `ci.yml`'s docs' job ([the docs](01-the-build.md#the-docs))
+
 Designs first: a guide to how each of the three is written, from research the user directs, where the docs are published, and what `CLAUDE.md` says of `docs/` once agents write there.
+The user settled the last two on 2026-11-21:
+
+- The docs are a Fumadocs site at `docs.dualinput.app`, apart from the homepage `dualinput.app` will have, served by a Cloudflare Worker, and deployed on every push to `main` ([decision 049](../../decisions/049-docs-fumadocs-site-on-cloudflare.md)).
+- `CLAUDE.md`'s [layout](../../../CLAUDE.md#layout) says what `docs/` holds and how its pages are kept.
+
 Needs: nothing for the guides; for the profile authors' documentation, 22b, 22c, 22d, 22g, 22h, 22i, and 22o, the last four for what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
+Tests: [the build's cases on a desk](01-the-build.md#cases-for-the-bench) for the docs' job.
+Exit: `docs.dualinput.app` serves the docs' four sections, built from `main`, each page reviewed against the guide, and the docs' job's cases have run on GitHub's runners.
 
 ## 22f The graphics
 

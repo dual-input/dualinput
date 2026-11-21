@@ -54,7 +54,7 @@ export type ColorName = keyof typeof colors
 // since Tailwind would replace their alpha rather than multiply it, so each strength the kit draws
 // has a name: shadcn's `border` and `input` at 10% and 15% of white, and `input` at the 50% a field
 // fills with, the 90% a switch's track fills with, and the 30% an outline button hovers at.
-const washes = {
+export const washes = {
   border: "rgba(255, 255, 255, 0.1)",
   input: "rgba(255, 255, 255, 0.15)",
   field: "rgba(255, 255, 255, 0.075)",
@@ -66,7 +66,8 @@ const washes = {
 
 /**
  * The light palette, which a root takes with `palette="light"`, for a page outside the sim whose host is light, such as
- * the profile extension's panel in a light VS Code theme; the apps in the sim stay dark (record/areas/interface/decisions.md,
+ * the profile extension's panel in a light VS Code theme, and which src/docs-site/prepare.ts writes for the docs' light
+ * mode, with `lightWashes`' border and input; the apps in the sim stay dark (record/areas/interface/decisions.md,
  * "The apps are dark only"). It takes Tailwind's neutral grays at the steps shadcn's light theme uses, sky-700 as the main
  * color, since sky-300 is too pale for text on white, and the status colors at the steps that read as text on white.
  */
@@ -101,7 +102,7 @@ export const lightColors: Record<ColorName, string> = {
 }
 
 /** The washes in black for the light palette, at strengths that read on white. */
-const lightWashes: Record<keyof typeof washes, string> = {
+export const lightWashes: Record<keyof typeof washes, string> = {
   border: "rgba(0, 0, 0, 0.1)",
   input: "rgba(0, 0, 0, 0.15)",
   field: "rgba(0, 0, 0, 0.05)",

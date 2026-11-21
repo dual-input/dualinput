@@ -1,0 +1,16 @@
+// Where the site finds what it builds from, from its own folder, src/docs-site/, which is where
+// `npm run build` and `npm run dev` run.
+import path from "node:path"
+
+/** The repository's root. */
+export const ROOT = path.resolve(process.cwd(), "..", "..")
+/** The pages, which docs-writing.md governs. */
+export const DOCS = path.join(ROOT, "docs")
+/** The pictures and layout files tools/screenshots.ts writes from made-up sessions. */
+export const SCREENSHOTS = path.join(DOCS, "screenshots")
+/** Every definition <Term> shows, and the glossary page lists. */
+export const GLOSSARY = path.join(DOCS, "glossary.yaml")
+/** What prepare.ts writes for the build to read, which git ignores. */
+export const GENERATED = path.resolve(process.cwd(), "generated")
+/** The crops prepare.ts writes, which the export copies to the site. */
+export const SHOTS_OUT = path.resolve(process.cwd(), "public", "generated", "shots")

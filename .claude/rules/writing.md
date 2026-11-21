@@ -4,7 +4,8 @@
 Purpose:  How everything an agent writes for people to read is written.
 Covers:   The record, code comments, commit messages, instructions for agents,
           pages we publish, and replies in chat. A rule made for files, such as one
-          sentence per line, holds only in files.
+          sentence per line, holds only in files. A page in docs/ also follows
+          docs-writing.md, which overrides this file where the two differ.
 Loaded:   Into every session, by Claude Code, from .claude/rules/.
 ```
 

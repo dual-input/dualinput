@@ -8,7 +8,9 @@
 //                                              as context, and the edit itself is never blocked.
 //
 // The word list is the table between the prose-lint markers in .claude/rules/writing.md, so the guide and
-// the lint can't disagree about what gets flagged. Judgment calls belong to the doc-reviewer agent.
+// the lint can't disagree about what gets flagged. A page in docs/ also meets the table in
+// .claude/rules/docs-writing.md, and that guide's rules for it: every label is bold, so the one-bold rule
+// doesn't hold, and a link from the root is a page of the site. Judgment calls belong to the doc-reviewer agent.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
@@ -16,6 +18,9 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const GUIDE = resolve(ROOT, '.claude/rules/writing.md')
+const DOCS_GUIDE = resolve(ROOT, '.claude/rules/docs-writing.md')
+const DOCS = resolve(ROOT, 'docs')
+const MARKDOWN_FILE = /\.mdx?$/i
 const TERMS_START = '<!-- prose-lint: terms -->'
 const TERMS_END = '<!-- prose-lint: end -->'
 const HOOK_MAX = 25
@@ -31,12 +36,12 @@ const SKIPPED = /(?:^|\/)node_modules\/|^\.claude\/worktrees\//
 // ("used to tell"), or a variable named NOW.
 const HISTORY = /(?<![.\w])(?:previously|no longer|used to be|for now|we changed|was changed)(?![\w(])/gi
 
-function loadTerms() {
-  const guide = readFileSync(GUIDE, 'utf8').replace(/\r\n/g, '\n')
+function loadTerms(path = GUIDE) {
+  const guide = readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
   const start = guide.indexOf(TERMS_START)
   const end = guide.indexOf(TERMS_END)
   if (start < 0 || end < start) {
-    throw new Error(`.claude/rules/writing.md has no table between ${TERMS_START} and ${TERMS_END}`)
+    throw new Error(`${relative(ROOT, path).replace(/\\/g, '/')} has no table between ${TERMS_START} and ${TERMS_END}`)
   }
   const terms = []
   for (const row of guide.slice(start, end).split('\n')) {
@@ -222,13 +227,20 @@ function scanHashComments(text) {
   return out
 }
 
-function loadTermsInto(add) {
+function loadTermsInto(add, file) {
   try {
-    return loadTerms()
+    return inDocs(file) ? [...loadTerms(), ...loadTerms(DOCS_GUIDE)] : loadTerms()
   } catch (error) {
     add(1, error.message)
     return []
   }
+}
+
+/** Whether a file is a page of the docs' site, which .claude/rules/docs-writing.md governs too. */
+function inDocs(file) {
+  if (!file) return false
+  const rel = relative(DOCS, file)
+  return !rel.startsWith('..') && !isAbsolute(rel)
 }
 
 function lintTerms(l, terms, add) {
@@ -265,7 +277,7 @@ function lintMarkdown(file, text, ranges) {
   const findings = []
   const add = (line, message) => findings.push({ line, message })
   const inRange = (first, last = first) => !ranges || ranges.some(([s, e]) => first <= e && last >= s)
-  const terms = loadTermsInto(add)
+  const terms = loadTermsInto(add, file)
   const lines = scan(text)
   const slugCache = new Map()
 
@@ -297,7 +309,7 @@ function lintMarkdown(file, text, ranges) {
     const dashes = (joined.match(/—/g) || []).length
     if (dashes > 1) add(first, `${dashes} em dashes in one paragraph. Keep one at most.`)
     const bold = (joined.match(/\*\*[^*\n]+\*\*|__[^_\n]+__/g) || []).length
-    if (bold > 1) add(first, `${bold} bold phrases in one paragraph. Bold only the one a skimmer must catch.`)
+    if (bold > 1 && !inDocs(file)) add(first, `${bold} bold phrases in one paragraph. Bold only the one a skimmer must catch.`)
   }
 
   checkReferences(lines, add, inRange)
@@ -347,6 +359,12 @@ function checkLink(file, dest, cache) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(dest) || dest.startsWith('//')) return null
   const [path, anchor] = dest.split('#')
   let target = file
+  if (path && path.startsWith('/') && inDocs(file)) {
+    // On the docs' site, a link from the root is a page, such as /glossary for docs/glossary.mdx, and its anchor
+    // may be one a component writes, such as a glossary entry's, so only the page is checked.
+    const page = resolve(DOCS, `.${decodeURIComponent(path)}`)
+    return [`${page}.mdx`, resolve(page, 'index.mdx')].some(existsSync) ? null : `Link target ${dest} is no page in docs/.`
+  }
   if (path) {
     // GitHub resolves a leading slash from the repository root.
     const decoded = decodeURIComponent(path)
@@ -412,7 +430,7 @@ async function hook() {
   const payload = JSON.parse(await readStdin())
   const input = payload.tool_input || {}
   const file = input.file_path && resolve(input.file_path)
-  if (!file || !(/\.md$/i.test(file) || CODE_FILE.test(file) || HASH_FILE.test(file)) || !existsSync(file)) return null
+  if (!file || !(MARKDOWN_FILE.test(file) || CODE_FILE.test(file) || HASH_FILE.test(file)) || !existsSync(file)) return null
   const rel = relative(ROOT, file).replace(/\\/g, '/')
   if (rel.startsWith('..') || isAbsolute(rel) || SKIPPED.test(rel)) return null
   const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n')

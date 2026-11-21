@@ -1,0 +1,172 @@
+# Docs: tentative decisions
+
+What the docs' design has settled so far, how they're arranged and how they're written, each with the findings behind it and what it leaves out.
+The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22e-the-docs) writes, confirm each one, change it, or drop it, and the user leads that design.
+
+## One guide covers every page, with a section for each reader
+
+- **Decided:** one writing guide covers the docs for pilots, for developers of Dual Input's code, and for profile authors, with a short section for what differs by reader, rather than a guide for each.
+  Settled by the user on 2026-11-21.
+- **Because:** the measured findings and most of the style guides' rules held for all three readers in the research, and what differs is narrower, such as which words a reader already knows and whose steps a page holds ([log][research]).
+- **Leaves out:** where the guide lives and how it relates to writing.md, which the guide's design settles.
+
+## The docs' top level is Pilots, Profile authors, Inside Dual Input, and Contributing
+
+- **Decided:** the docs have four sections:
+  - **Pilots:** using Dual Input.
+  - **Profile authors:** writing and testing a profile.
+  - **Inside Dual Input:** how it's built, for curious pilots, for profile authors who want to go deeper, and for developers.
+    Each page goes from what a pilot notices from their seat, to how it works, to where it lives in the code, so a reader stops once they've had enough.
+    It restates the record for people rather than sending readers into `record/`.
+  - **Contributing:** setting up a PC, building, the bench, our conventions, how a change gets merged, and working in the repository with an AI agent, for developers and for profile authors who send a pull request.
+    A one-line `.github/CONTRIBUTING.md` links to it, since GitHub shows that file to someone opening a pull request.
+
+  Something two sections need lives in one, and the other links to it or restates it at its own reader's depth, which each case decides.
+  Settled by the user on 2026-11-21.
+- **Because:**
+  - The readers of the first two sections need almost nothing in common before they start, and Romero's critique of Diátaxis splits by audience before it splits by kind of page when what readers need beforehand differs this much ([frameworks][frameworks], C2).
+  - A link from the app lands a pilot in a section that holds only pilot pages, as FlyByWire's pilot and contributor sections do ([model sites][sites], FlyByWire).
+  - One section on how Dual Input works serves everyone curious about it, where a section for developers alone would leave the rest to the record (user, 2026-11-21).
+  - `record/` is written for agents and holds far more than a person needs, so a person reading only the record would have to ask an agent and hope it brings the right parts in the right order (user, 2026-11-21).
+- **Leaves out:**
+  - How each section is arranged inside, by task or by kind of page, which the user left for each section's outline (user, 2026-11-21).
+  - A mechanism to keep the docs and the record in step beyond `CLAUDE.md`'s rule that a change which makes a page wrong corrects it, which a change follows by searching `docs/` for its file's path, since each page lists the sources it restates in its front matter (user, 2026-11-21).
+
+## The pilots' section covers Dual Input from installing it to sending a bug report
+
+- **Decided:** the pilots' section covers:
+  - What Dual Input does, with a page of supported aircraft that the site's build generates from `profiles/`.
+    It lists only profiles at a level a release supports, the rule the profiles' publish follows, so it matches what pilots can download, and it gives each aircraft's name, maturity, and authors.
+  - What a pilot needs: MSFS 2024 on each PC, the same aircraft, and multiplayer off.
+  - Installing, first-time setup, updating, uninstalling, and Windows' firewall prompt.
+  - What Dual Input runs on a pilot's PC: the tray app, what it does for them and what it costs, and what quitting it or turning off Start with Windows costs; the core, while the sim runs; the package in the Community folder; and what Dual Input writes to disk.
+  - A session: finding Dual Input in the EFB, hosting and joining with an invite code, getting into the same flight from the world map, preflight, who's flying and taking control, what moves in both cockpits and what doesn't, sharing traffic and ATC audio, figures, time, date, sim rate, and pause, and dropping out, reconnecting, joining late, and leaving.
+  - When something's wrong: what each notification means, problems by what the pilot sees, and sending a bug report.
+  - Reference: the EFB app's five tabs, the tray app, and known limits.
+
+  A page goes a level deeper than its EFB tab's "How it works", and the tab can link to it.
+  Settled by the user on 2026-11-21.
+- **Because:**
+  - These are v1's features as pilots meet them ([03-v1-scope](../product/03-v1-scope.md)), in the apps' words ([the interface's tentative decisions](../interface/decisions.md)).
+  - A generated list of aircraft can't drift from the profiles, and needs no page kept by hand for each one (user, 2026-11-21).
+  - The build reads `profiles/` at its own commit rather than fetching `profiles.dualinput.app`, so it needs no network and doesn't race the profiles' publish on the same push.
+  - A pilot finds a program they never opened running from login, and deserves a plain answer about why.
+- **Leaves out:**
+  - The voice phrases, which aren't in v1, and a page written by hand for each profile.
+  - How the section is arranged inside.
+  - The tray app's own explanations, which may shrink to a link to the page, later (user, 2026-11-21).
+
+## Inside Dual Input goes from the parts, to the cockpit inward, to the architecture
+
+- **Decided:** the section has three parts:
+  - **The parts and how they talk:** on each PC, the tray app, the core, and our package in the sim, and how they find each other.
+  - **From the cockpit in:** a page per subject, each going from idea to mechanism to code: how two PCs connect; a session, its roles, preflight, and catching up; how a profile says what to sync; switches, knobs, and displays; the aircraft's motion; the pointer, the figures, traffic, and ATC audio; time, sim rate, pause, and Go to; taking control; recordings and replays; installing and updating; and where it all lives in the code.
+  - **The architecture:** the core's one loop; engines, platform, and features; messages and versions; talking to the sim; the network; order and catch-up; the sandbox; and recordings and the build.
+
+  A page for developers walks the architecture's pages in order, and each architecture page says which alternatives we passed over and why, from the numbered decisions.
+  The cockpit's pages link down to the architecture at their own depth, and the architecture's pages link up to the subjects that use them.
+  Settled by the user on 2026-11-21.
+- **Because:**
+  - What lies deepest cuts across features, so it needs pages of its own (user, 2026-11-21).
+  - Developers first built an overall picture of an API, then went looking for details ([frameworks][frameworks], F29), and the intent behind a design was among what they most wanted and least found ([frameworks][frameworks], F24).
+- **Leaves out:** a way to keep these pages in step with the code beyond `CLAUDE.md`'s rule and each page's list of sources, though they restate the record's most code-heavy parts and are the likeliest to drift (user, 2026-11-21).
+
+## Contributing says what each tool is for, and leaves its instructions to its own files
+
+- **Decided:** Contributing covers setting up a PC to build Dual Input; building, and running a development build in the sim; checking a change with the checks and the bench; working in the repository with an AI agent; the rules a newcomer can't guess, such as how names the sim shares are spelled, Coherent GT's limits, and code in the pilot's input path failing open; how a change gets merged; and how a release ships.
+  - It says what each of our agent tools is for and when a contributor uses it, and not what its instructions say.
+  - It leaves out tools only our own workflow uses, such as the stage maps and the aircraft studies.
+  - It holds no documentation of single functions, and points to folders and files instead.
+  - It holds nothing from the private studies or decompiled code, and takes no position on another developer's license.
+
+  Settled by the user on 2026-11-21.
+- **Because:**
+  - A tool's own file is its source and changes often, so a copy in the docs would drift.
+  - Instruction files for coding agents helped through the unusual rules they stated, not through describing the repository's folders ([frameworks][frameworks], F33).
+
+## Our apps' screenshots come from stage 22f's tool, cropped by element when the site builds
+
+- **Decided:**
+  - A page shows our apps through a `<Shot>` component, from the screenshots `tools/screenshots.ts` renders from made-up sessions into `docs/screenshots/`, so nobody takes a screenshot of our apps by hand.
+  - The whole frame is the default, and `focus` names one element by its role and label, which the site's build crops around with `sharp`, with a margin and an optional ring, at 1x and 2x for the size the page shows it at.
+  - The tool records each labeled element's box beside each screenshot, and the site's build fails when a page names a label the app no longer shows.
+  - A screenshot goes wherever it helps the reader picture what the text says, and every fact in it is also in the text.
+  - Screenshots of the cockpit and of the sim's menus, which the tool can't render, are taken by hand, and stay few.
+
+  Settled by the user on 2026-11-21, who asked stage 22f to build the boxes into its tool.
+- **Because:**
+  - Screenshots that the tool renders from the app stay current at no cost, and a renamed label fails the build rather than leaving a page wrong.
+  - Captures of the whole window taught better than cropped ones ([style][style], R9).
+- **Leaves out:** the boxes' file format, which the tool's design sets.
+
+## The docs have a light mode and a dark mode, and follow the reader's system
+
+- **Decided:** the docs' site follows the reader's system between a light mode and a dark mode, with a switch in its sidebar.
+  The dark mode takes the apps' colors, and the light mode takes the palette's `lightColors`, which only the docs use: shadcn's neutral light theme in Tailwind's grays, with sky-700 as the main color.
+  Settled by the user on 2026-11-21, who asked for the light mode; its colors are a first proposal for the user to judge by eye.
+- **Because:** the apps' sky-300 gives 1.67:1 on white, and sky-700 gives 5.86:1, past the 4.5:1 that WCAG asks of text.
+- **Leaves out:** the apps, which stay dark only ([the interface's tentative decisions](../interface/decisions.md#the-apps-are-dark-only)).
+
+## A term's definition opens from the term, out of one glossary
+
+- **Decided:** a `<Term>` component marks a glossary term with a dotted underline, and its definition opens on hover, on a tap, or on keyboard focus.
+  Every definition lives in one glossary file, which the glossary page renders too, and the page's Markdown copy prints the term with a link to its entry.
+  Settled by the user on 2026-11-21.
+- **Because:** a pilot who lands mid-page from a link misses a definition given at the top, and Stripe's hover definitions print inline in its Markdown copies, so one paragraph defines a term twice ([model sites][sites], P8 and open questions).
+- **Leaves out:** whether Fumadocs lets a component choose how it prints in the Markdown copy, which is unverified until the site is built.
+
+## The guide's rules come from the measured findings, and the frameworks are checklists
+
+- **Decided:** the guide holds these rules, each from a finding that was measured:
+  - Where a step commonly fails, the step says what the reader sees and what to do.
+  - A task page carries the concept its steps need, and its examples are real: a profile's example comes from a real profile and names its aircraft and control, and a command works as typed (user, 2026-11-21).
+  - A page aims at one level of reader, and puts the other level's help where it can be skipped.
+  - A page is checked against the product before its prose, and the path from installing Dual Input to a first shared flight is followed on a PC that has never had it.
+  - A page speaks to the reader as "you", with no humor, anecdotes, or trivia.
+  - A term is defined in its own sentence before the sentence that uses it, unless its definition is a few words.
+  - A heading starts with the words a reader would search for.
+
+  Diátaxis's four kinds of page, tutorial, how-to, reference, and explanation, stay as a check on what each sentence is for, not as walls between pages.
+  Settled by the user on 2026-11-21.
+- **Because:** the frameworks are their authors' opinion, and where they conflict with a measurement, the measurement wins ([log][research]).
+- **Leaves out:** the other rules the style guides and the model sites suggest ([style][style], section 8; [model sites][sites], patterns), which the guide's draft weighs one by one.
+
+## The guide works out what no source covers
+
+- **Decided:** the guide sets rules for three things that are ours:
+  - A task two pilots do on two PCs says, at each step, which pilot acts and what the other pilot sees meanwhile.
+  - Three interfaces each keep their own words: Dual Input's apps, the sim's menus, and the cockpit's panel labels.
+  - Troubleshooting across two PCs gives its checks cheapest first, and ends with which files to send us and where they are.
+
+  Settled by the user on 2026-11-21.
+- **Because:** no source covers a task two people do on two PCs, and the nearest is Stripe tagging each section of a task `Client-side` or `Server-side` ([model sites][sites], P2).
+
+## The guide leaves out these widely followed rules
+
+- **Decided:** the guide holds none of these:
+  - One kind of content per page, which readers in two studies and two teams that adopted Diátaxis pushed against.
+  - Designing for the F-pattern, which NN/g, who named it, describes as what a wall of text produces.
+  - NN/g's "users read 20 to 28% of a page", readability scores, and fixed sentence-length limits, which rest on casual browsing in 2005, surface features, and no traceable source.
+  - A warm or humorous voice, which the seductive-details studies count against.
+  - A page for each variant of a task, since Dual Input runs on one sim on one OS.
+  - Instructions to AI agents inside pages people read, which push the page's content down.
+  - A version marker on a page that goes up before its release, since the user accepted that gap ([decision 049](../../decisions/049-docs-fumadocs-site-on-cloudflare.md)) and the marker is noise once pilots have updated.
+  - Date markers with a scheduled report of old ones, a new mechanism, where `CLAUDE.md`'s rule that a change which makes a page wrong corrects it covers Dual Input's own changes.
+  - Tabs for each input device in steps, since Dual Input's own controls are in its apps.
+  - Evidence markers inline, which serve a reader auditing a design; a review checks a page's claims against the record instead.
+
+  Settled by the user on 2026-11-21.
+- **Because:** the reasons above, from the [frameworks][frameworks], [style][style], and [model sites][sites] notes.
+
+## An agent's friction log tests each task page, and a person tests the first flight
+
+- **Decided:** before a task page is published, an agent that didn't write it, with no context of the project, follows it and writes a friction log, which marks where it slowed down or would have stopped, and each mark is fixed or answered.
+  A person follows the path from installing Dual Input to a first shared flight in the sessions with friends the build already runs.
+  Settled by the user on 2026-11-21.
+- **Because:** every source that tested pages designed them by watching readers use them (Carroll and others, 1987; friction logs at Google; play testing in Bhat and others, 2026; [frameworks][frameworks], F17a, F42, F33a), and a sim session for each page costs more than it finds, as `CLAUDE.md`'s rule on batching the sim's sessions says.
+- **Leaves out:** whether an agent's friction log catches what a person's would, which no one has tested; comparing the two on the first-flight path settles it.
+
+[research]: log.md#2026-11-21-the-frameworks-are-untested-and-the-few-measured-findings-agree-on-what-writingmd-lacks-for-the-docs
+[frameworks]: results/2026-11-21-frameworks-and-evidence.md
+[style]: results/2026-11-21-style-and-reading.md
+[sites]: results/2026-11-21-model-sites.md

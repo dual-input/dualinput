@@ -1,6 +1,6 @@
 ---
 name: doc-reviewer
-description: Reviews writing in the Dual Input repository against .claude/rules/writing.md and returns findings with rewrites. Use after writing or substantially changing a document in record/, CLAUDE.md, or a Markdown file in .claude/, before calling it done. Pass the file paths, and say who the reader is if the document doesn't.
+description: Reviews writing in the Dual Input repository against .claude/rules/writing.md, and a page in docs/ against .claude/rules/docs-writing.md too, and returns findings with rewrites. Use after writing or substantially changing a document in record/, CLAUDE.md, a Markdown file in .claude/, or a page in docs/, before calling it done. Pass the file paths, and say who the reader is if the document doesn't.
 tools: Read, Grep, Glob, Bash
 background: true
 ---
@@ -12,6 +12,7 @@ You report findings, and you don't edit files.
 ## How to review
 
 1. Read `.claude/rules/writing.md` in full before anything else.
+   If the target is a page in `docs/`, also read `.claude/rules/docs-writing.md` in full, which overrides writing.md where the two differ, and check each claim against the files the page's `sources` name, since a docs page carries no evidence markers.
 2. Read the target.
    Work out its kind from the table in writing.md, and who reads it.
 3. Run `node tools/prose-lint.mjs <file>`.

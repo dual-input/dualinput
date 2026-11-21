@@ -1,7 +1,7 @@
 # Record
 
 The documents agents write for Dual Input live here, in the kinds [writing.md](../.claude/rules/writing.md) describes.
-Documentation written for people lives in `docs/` instead.
+Documentation written deliberately for people lives in `docs/` instead: for pilots, developers of Dual Input's code, and profile authors.
 
 - [learn/foundations/outline.md](learn/foundations/outline.md): the foundations course, the concepts we need to build Dual Input, in the order we'll learn them, with the depth each one gets.
 - [areas/commbus/log.md](areas/commbus/log.md): what our experiments found about reading an aircraft's CommBus traffic from panel JavaScript, on the Synaptic A220, the A2A PA-24, and the iniBuilds A350, and listening and publishing on the avionics framework's `wt.eb.evt`.
@@ -90,6 +90,9 @@ Documentation written for people lives in `docs/` instead.
 - [decisions/044-table-of-roles.md](decisions/044-table-of-roles.md): v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand.
 - [decisions/045-profile-format-yaml-and-javascript.md](decisions/045-profile-format-yaml-and-javascript.md): A profile is YAML whose script is JavaScript, where names only name and only `write()` writes.
 - [decisions/046-sandbox-runtimes-and-limits.md](decisions/046-sandbox-runtimes-and-limits.md): Each aircraft's profile and plugin run in runtimes of their own, with 64 MB each, 100ms a call, and 4 KB a value.
+- [decisions/047-sandbox-time-limit-counts-interrupt-checks.md](decisions/047-sandbox-time-limit-counts-interrupt-checks.md): The sandbox's time limit counts QuickJS-ng's interrupt checks, not the clock.
+- [decisions/048-settled-30s-after-ready-to-fly.md](decisions/048-settled-30s-after-ready-to-fly.md): An aircraft counts as settled 30s after Ready to fly.
+- [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.
 - [areas/architecture/plan.md](areas/architecture/plan.md): how we design Dual Input's v1 architecture, step 7, and v1's code map, systems, tests, and build order, step 8, as a tree of questions that goes a level deeper only when the work shows a need, and where each question stands.
 - [areas/architecture/01-spine.md](areas/architecture/01-spine.md): the spine every other part of Dual Input rests on, one section for each child of the architecture plan's node 1.
@@ -113,4 +116,6 @@ Documentation written for people lives in `docs/` instead.
 - [areas/build/01-the-build.md](areas/build/01-the-build.md): what a release holds, how every program links its C runtime and which SDK it builds against, where the sim's stock files live, our package's name and order, the Coherent GT check, the message crate's hash, and how CI builds, checks, and publishes each release.
 - [areas/build/02-testing.md](areas/build/02-testing.md): how Dual Input is tested at four levels, what CI keeps green, the bench and what it touches, the stand-in sim and core helper, replays, the loop under load, and what runs at a stage's end.
 - [areas/build/plan.md](areas/build/plan.md): the stages that build v1, in the order they're built, what each builds, needs, and tests, its exit, and where each stands.
+- [areas/docs/decisions.md](areas/docs/decisions.md): what the docs' design has settled so far: four sections and what each covers, one guide with a section per reader, the rules it takes from measured findings, what it works out for two pilots, what it leaves out, and how pages are tested.
+- [areas/docs/log.md](areas/docs/log.md): what we found about writing Dual Input's docs: how little evidence the frameworks have, and what the few measured studies, the style guides, and seven docs sites agree on.
 - [areas/build/log.md](areas/build/log.md): what we found about building Dual Input: the sim's stock files on disk, what `fspackagetool` compiles, older SDKs, a static C runtime through Cargo's config, the check's building blocks, and how `vpk` publishes.

@@ -45,6 +45,12 @@
       "port": 5183
     },
     {
+      "name": "docs-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace", "@dualinput/docs-site", "--", "--port", "5191"],
+      "port": 5191
+    },
+    {
       "name": "figure-viewer",
       "runtimeExecutable": "node",
       "runtimeArgs": ["tools/figure-viewer/serve.ts"],

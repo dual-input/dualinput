@@ -3,7 +3,7 @@
 ```text
 Purpose:     How one repository's code becomes a checked, published release.
 Depends on:  ../architecture/02-code-map.md, ../architecture/01-spine.md, ../architecture/coherent-gt.md, ../install/01-installing-and-updating.md, ../profiles/02-units.md, ../core/01-loop-and-edge.md, ../core/02-clients-and-panel-bridge.md, ../avatars/01-avatars.md, ../network/02-units.md, 02-testing.md, log.md
-Decides:     What a release holds; how every x86_64 program links the C runtime statically; which SDK the build uses; where the sim's stock files live and how a sim update that changes them shows; our package's folder name, order hint, and contents, and how a development build reaches the sim; how the files only the sim compiles get built; how the Coherent GT check is built and when it runs, and that no for-of rewrite runs; how the message crate is hashed, and how the version and the hash reach each component; how a release is built, checked, and published, when the backend deploys, and how its tests hold a released path's bodies; that v1 ships no authoring tools (node 6.18); and how the icons, the screenshots, and the social preview are drawn (stage 22f).
+Decides:     What a release holds; how every x86_64 program links the C runtime statically; which SDK the build uses; where the sim's stock files live and how a sim update that changes them shows; our package's folder name, order hint, and contents, and how a development build reaches the sim; how the files only the sim compiles get built; how the Coherent GT check is built and when it runs, and that no for-of rewrite runs; how the message crate is hashed, and how the version and the hash reach each component; how a release is built, checked, and published, when the backend deploys, and how its tests hold a released path's bodies; how the docs' site builds and deploys; that v1 ships no authoring tools (node 6.18); and how the icons, the screenshots, and the social preview are drawn (stage 22f).
 ```
 
 > **Note**
@@ -38,7 +38,7 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 `tools/build.ts` lays out one folder, which becomes a release's `current\`: the desktop app, the core, the core helper, the SDK's `SimConnect.dll` and the three C runtime DLLs it imports, and our one Community package, `dualinput`.
 One line of Cargo config links every x86_64 program's C runtime statically, the build installs the SDK version the repository names, and the sim's stock files that our `VCockpit.js` and BlurPage copy start from live in the tree.
 The Coherent GT check is a Node tool of its own on acorn, run on every bundle after each edit and in CI, and the message crate's hash is SHA-256 over its own source and the locked versions of what it depends on.
-A release is merging the release pull request, which a workflow keeps open with the next version and its notes; once CI passes on the merged commit, a job that can't write to the repository builds and packs it, and a job that can uploads it as a draft, checks the draft, and publishes it, while the backend deploys whenever CI passes on `main`.
+A release is merging the release pull request, which a workflow keeps open with the next version and its notes; once CI passes on the merged commit, a job that can't write to the repository builds and packs it, and a job that can uploads it as a draft, checks the draft, and publishes it, while the backend deploys whenever CI passes on `main`, and the docs on every push to it.
 
 This answers node 6.18 of the [architecture plan](../architecture/plan.md#618-the-build).
 The docs in its Depends on line and decisions [025](../../decisions/025-messages-in-one-rust-crate.md), [026](../../decisions/026-first-message-carries-version-and-hash.md), [030](../../decisions/030-in-sim-code-es2017-esbuild.md), and [031](../../decisions/031-coherent-gt-check-tool.md) give the rules this design builds on, and it holds only what they leave out.
@@ -224,11 +224,12 @@ Beside the code map's [CI](../architecture/02-code-map.md#ci):
 
 - **The runner** is `windows-latest`, Windows Server 2025 with Visual Studio 2026, which in its image of 2026-10-07 holds .NET SDKs 8 to 10, rustup, Node 22, LLVM 20.1.8, the GitHub CLI, the C++ workload, and the Windows SDK (documented, [Windows2025-VS2026's readme](https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-VS2026-Readme.md)).
   It sets no `LIBCLANG_PATH`, so CI sets it to the image's LLVM for bindgen (read, [results][velopack]).
-- **The workflows** are in `.github/workflows/`: `ci.yml` for every pull request and every push to `main`; `release-pr.yml` on every push to `main`; `release.yml` and `backend.yml`, which start when a run of `ci.yml` on `main` passes; and `profiles.yml`, the profiles' job.
+- **The workflows** are in `.github/workflows/`: `ci.yml` for every pull request and every push to `main`; `release-pr.yml` on every push to `main`; `release.yml` and `backend.yml`, which start when a run of `ci.yml` on `main` passes; `docs.yml`, which deploys the docs on every push to `main`; and `profiles.yml`, the profiles' job.
 - **A pull request that changes code also runs** the unit tests and the bench, as [what keeps CI green](02-testing.md#what-keeps-ci-green) gives them.
-  A change is code unless every file it changes is in `profiles/`, `record/`, `docs/`, `experiments/`, or `.claude/`, or is Markdown, which `node tools/ci.ts changes` reads from the pull request's merge commit, and a push to `main` runs every job.
+  A change is code unless every file it changes is in `profiles/`, `record/`, `docs/`, `experiments/`, or `.claude/`, or is Markdown, which `node tools/ci.ts changes` reads from the pull request's merge commit, and a push to `main` runs every job but the docs'.
 - **`ci.yml`'s jobs:** one runs `node tools/check.ts`; one builds the bench's programs, and one runs each scenario; the profiles' job runs for a pull request that changes `profiles/` and no code, and publishes on every push to `main`; and the last, `ci`, named "All checks passed", fails when any other failed or was canceled.
   The profiles publish on every push rather than on those that change a bundle, since a newer push cancels the run before it, and publishing adds nothing when no bundle changed, so a canceled run's bundles publish with the next.
+  The docs' job runs only on a pull request that changes `docs/` or `src/docs-site/`, and builds the site without deploying it; on `main`, `docs.yml` builds and deploys it, so a page that fails to build there holds neither the backend's deploy nor a release ([the docs](#the-docs)).
 - **`main`'s branch protection requires "All checks passed" alone,** the `ci` job's name, since GitHub counts a job its condition skipped as passed, and a skipped matrix job reports under no scenario's name, so a required check named for a scenario would never report on a pull request that changes no code.
 - **A pull request also checks** the files compiled with the sim against `source.json`, and the stock files against `stock.json`.
 - **`tools/check.ts`** builds the module and fails unless it exports what p03 checked, as [CI](../architecture/02-code-map.md#ci) has a pull request do, runs [the Coherent GT check](#the-coherent-gt-check), and checks the stock files against `stock.json`.
@@ -305,6 +306,20 @@ A third job, which needs the publish job, calls the profiles' workflow, which pu
 - `wrangler.jsonc` names the D1 database that `wrangler d1 create` made in Cloudflare once, by hand, since a deploy makes no database.
 - The backend answers older releases' cores too, so a change to a released path's request or answer goes on a new path beside it, such as `/v2/lookup` ([its requests](../network/02-units.md#its-requests)).
   Each path's tests send its request written out as literal JSON, which once a release serves that path is never edited, only added to, so the backend's own tests catch a change that would break an older core, with no job of their own (user, 2026-10-22; [build plan](plan.md#7-the-network)).
+
+## The docs
+
+The docs' site is a static export that Fumadocs builds on Next.js, in `src/docs-site/`, from the Markdown in `docs/`, and a Cloudflare Worker serves it at `docs.dualinput.app` ([decision 049](../../decisions/049-docs-fumadocs-site-on-cloudflare.md)).
+
+- The docs deploy on their own, apart from releases and CI: on every push to `main`, `docs.yml` builds the site and runs `wrangler deploy`, with the Cloudflare token the backend's deploy uses (user, 2026-11-21).
+  Nothing else CI runs reads `docs/`, so waiting for it would only hold a fix.
+- A build that fails deploys nothing, so `docs.dualinput.app` keeps serving the last site that built.
+  It fails only `docs.yml`'s run, so it holds neither the backend's deploy nor a release, which start only when a run of `ci.yml` passes.
+- A newer push to `main` cancels a deploy still running, since the newest commit's site is the one to serve.
+- On a pull request that changes `docs/` or `src/docs-site/`, `ci.yml`'s docs' job builds the site without deploying it, and "All checks passed" needs it, so a fix from someone outside the team that breaks the build fails before it merges (user, 2026-11-21).
+- The Worker serves static assets and runs no script of ours, so Cloudflare bills none of its requests (documented, [Billing and limitations](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)).
+- The site also serves an `llms.txt` index, one file of every page, and a Markdown copy of each page, which Fumadocs' integration for AI builds (documented, [AI & LLMs](https://www.fumadocs.dev/docs/integrations/llms)), so an assistant a reader asks can read the docs without the site's navigation (user, 2026-11-21).
+  Whether its routes for them export as static files is unverified, and building the site settles it.
 
 ## Authoring tools
 
@@ -398,6 +413,8 @@ On a desk:
 - A stock file the sim changed stops a developer's build on the public branch, warns on a beta branch, and `tools/stock.ts` brings it in only from the public one.
 - A release with none before it publishes with no delta, the next publishes with one, and one whose upload fails leaves a draft that the next run deletes before it publishes.
 - A release run for a version that's published stops at its first step.
+- A pull request that changes only `docs/` runs the docs' job alone, and one whose page fails to build fails "All checks passed".
+- A push to `main` deploys the docs' site, and one whose build fails leaves `docs.dualinput.app` serving the site before it, while the backend still deploys once CI passes.
 
 ## Left open
 

@@ -717,7 +717,7 @@ A unit that needs a name of a new kind adds the kind to this table.
 
 One repository holds all of Dual Input: its programs, our WASM module, our code in the sim, the backend, and the profiles (user, 2026-10-15).
 Its code sits in `src/`, in folders that follow the [tiers](#tiers), and each feature keeps every part it has in one folder; what builds and checks the code sits beside `src/` in `tools/` (user, 2026-10-23; [decisions](decisions.md#one-repository-holds-all-of-dual-input-its-folders-by-tier-with-each-features-parts-in-one-folder)).
-One Cargo workspace builds every Rust crate, the module's among them, and one npm lockfile covers every TypeScript folder; `tools/build.ts`, run by Node, builds every target but the backend and the profiles, and every build that reads the SDK reads the one copy `tools/setup.ts` installs.
+One Cargo workspace builds every Rust crate, the module's among them, and one npm lockfile covers every TypeScript folder; `tools/build.ts`, run by Node, builds every target but the backend, the profiles, and the docs' site, and every build that reads the SDK reads the one copy `tools/setup.ts` installs.
 CI runs on Windows, and one script checks both the crates and the TypeScript imports against this map.
 
 ```text
@@ -746,12 +746,14 @@ dualinput/
       stock/             the sim's stock files our copies start from
     backend/             the Cloudflare Worker, on D1, with no framework
     relays/              each relay's region, URL, and cap, and the script that deploys them
+    docs-site/           the docs' site: Fumadocs on Next.js, which builds docs/ into static files
+  docs/                  the docs' pages, for pilots, developers of Dual Input's code, and profile authors
   profiles/              aircraft/ and modules/, as 01-format-and-delivery's repository
   tools/                 build.ts, check.ts, setup.ts, stock.ts, release.ts, replay.ts, ci.ts, backend.ts,
                          the map check, and prose-lint; profile-builder/, profile-author/, msfs-sdk/,
                          and the bench
-  .github/workflows/     CI's, the release pull request's, the release's, the backend's, and the
-                         profiles' workflows
+  .github/workflows/     CI's, the release pull request's, the release's, the backend's, the docs',
+                         and the profiles' workflows
 ```
 
 A feature has only the parts it needs: pointer sync has a crate in the core and panel modules, and no routines or part in the EFB app.
@@ -774,6 +776,7 @@ A feature's block that a released level of the profile format holds stays in the
 | The backend | wrangler | `src/backend/` |
 | The messages' TypeScript types | ts-rs, which writes them during `cargo test` into the folder `TS_RS_EXPORT_DIR` names (documented, [ts-rs 12.0.1](https://docs.rs/ts-rs/12.0.1/ts_rs/)) | `src/engines/messages/` |
 | The profiles' bundles | `tools/profile-builder`, on `profile-build` | `profiles/` |
+| The docs' site | Next.js, through Fumadocs, as a static export ([decision 049](../../decisions/049-docs-fumadocs-site-on-cloudflare.md)) | `src/docs-site/`, from `docs/` |
 
 - **Our WASM module is a member of the workspace,** left out of `default-members` with the rest of `src/sim-package/` because its build script needs what cargo-msfs sets, and cargo-msfs builds it from its own folder.
   p11 built it that way against the same message crate as the Windows side, in one `target/` folder and one `Cargo.lock`, and building either side after the other compiled no crate ([architecture log][p11]).
@@ -793,11 +796,12 @@ A feature's block that a released level of the profile format holds stays in the
   The types are committed and imported from there, and CI generates them again and fails on any difference, which answers the spine's [left open](01-spine.md#left-open) item on that check.
   ts-rs's derives built into the module in p11, so the message crate needs no second form for wasm32.
   The message crate's build script writes its hash, running again only when what it hashes changes, and the `cargo test` that writes ts-rs's types also writes `ts/stamp.ts`, with the version and the hash, which that check covers ([the message crate's hash](../build/01-the-build.md#the-message-crates-hash)).
-- **TypeScript** has one lockfile at the root, and one npm workspace glob, `src/packages/*`, whose packages each have a `package.json` of their own; the root's `package.json` holds the rest of what we install, wrangler among them.
+- **TypeScript** has one lockfile at the root, and two npm workspace entries, the glob `src/packages/*` and `src/docs-site`, each of whose packages has a `package.json` of its own; the root's `package.json` holds the rest of what we install, wrangler among them.
+  The docs' site brings its own Next.js and Tailwind CSS 4, which npm installs inside its folder, apart from the Tailwind 3 our kit builds with ([decision 049](../../decisions/049-docs-fumadocs-site-on-cloudflare.md)).
   A feature's TypeScript folders have no `package.json` of their own.
   Each target's tsconfig sets its own `lib`: ES2017 for our code in the sim, as decision 030 sets it, the latest with the DOM for the desktop app's pages, and the Workers' types for the backend.
 - **One version** lives in the root `Cargo.toml`'s `[workspace.package]`, which every crate of its workspace inherits, as [decision 026](../../decisions/026-first-message-carries-version-and-hash.md) asks; the desktop app's `Cargo.toml` names it again, which `tools/check.ts` compares, and a plain `cargo build` carries it into the program's Windows version resource ([each component's version and hash](../build/01-the-build.md#each-components-version-and-hash)); the build writes it into the Community package's `manifest.json`, where p08's build script wrote a fixed one (read in `experiments/areas/architecture/flight/build.mjs`, `finish`).
-- **`tools/build.ts`** builds every row of the table but the backend's and the profiles', then lays out the Community package with its `layout.json` and `manifest.json`, as p08's build script does.
+- **`tools/build.ts`** builds every row of the table but the backend's, the profiles', and the docs' site's, then lays out the Community package with its `layout.json` and `manifest.json`, as p08's build script does.
   Node 22.18 or later runs it by stripping its types, so our build scripts use no `enum` and name each import's `.ts` (documented, [Node's TypeScript support](https://nodejs.org/api/typescript.html)).
   `node tools/build.ts install` copies a development build's package into `Community`, since only an installed desktop app writes it ([our package](../build/01-the-build.md#our-package)).
 - **Packing a release** takes `vpk`, which needs the .NET 8 SDK on the build machine (documented, [Velopack's Rust guide](https://docs.velopack.io/getting-started/rust)).
@@ -850,6 +854,7 @@ Windows runners build slower than Linux ones: in one report, a project's crates 
 A pull request that changes code runs Rustfmt, Clippy, and the tests of the default members; builds the module and checks its exports against the list p03 checked; type-checks each tsconfig and runs the Coherent GT check on every file we ship into the sim; generates the messages' types and checks for a difference; runs the map check; checks the files compiled with the sim against their sources' hashes, and the stock files against `stock.json`; and checks and builds the profiles.
 `node tools/check.ts` runs each of these checks that the tree has something for ([build log][stage-1]).
 A pull request that changes only `profiles/` runs the profiles' job alone, through conditions on each job rather than on the workflow, so the checks a merge requires still report, and it needs no SDK, so a new SDK can't fail it.
+A pull request that changes only `docs/` runs the docs' job alone, in the same way ([the docs](../build/01-the-build.md#the-docs)).
 CI installs Rust with rustup and sets `LIBCLANG_PATH`, each step runs one command, and the profiles' job is a reusable workflow the release workflow calls too ([CI](../build/01-the-build.md#ci)).
 
 ### The map check

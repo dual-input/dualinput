@@ -1,0 +1,47 @@
+import { createRelativeLink } from "fumadocs-ui/mdx"
+import { DocsBody, DocsDescription, DocsPage, DocsTitle, MarkdownCopyButton, ViewOptionsPopover } from "fumadocs-ui/layouts/docs/page"
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+
+import { mdxComponents } from "@/components/mdx"
+import { siteName, sourceUrl } from "@/lib/site"
+import { pages } from "@/lib/source"
+
+interface Props {
+  params: Promise<{ slug?: string[] }>
+}
+
+export default async function Page({ params }: Props) {
+  const { slug } = await params
+  const page = pages.getPage(slug)
+  if (!page) notFound()
+  const Body = page.data.body
+  const markdownUrl = `/llms.mdx${page.url === "/" ? "/index" : page.url}.md`
+  return (
+    <DocsPage toc={page.data.toc} full={page.data.full}>
+      <DocsTitle>{page.data.title}</DocsTitle>
+      <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+      <div className="flex flex-row items-center gap-2 border-b pb-6">
+        <MarkdownCopyButton markdownUrl={markdownUrl} />
+        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={sourceUrl(page.path)} />
+      </div>
+      <DocsBody>
+        <Body components={mdxComponents({ a: createRelativeLink(pages, page) })} />
+      </DocsBody>
+    </DocsPage>
+  )
+}
+
+export function generateStaticParams() {
+  return pages.generateParams()
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const page = pages.getPage(slug)
+  if (!page) notFound()
+  return {
+    title: page.url === "/" ? siteName : `${page.data.title} | ${siteName}`,
+    description: page.data.description,
+  }
+}

@@ -1,0 +1,27 @@
+# Every definition a page's <Term> opens, and the glossary page lists, written once here
+# (.claude/rules/docs-writing.md, "Words"). `also` lists other forms a page may wrap, such as a plural.
+# Each definition names its source in a comment, as a page's `sources` does.
+
+# record/areas/architecture/01-spine.md, "Components"; decision 002
+- term: core
+  also: [cores]
+  definition: Dual Input's main program. It runs on each pilot's PC while the sim runs, and talks to the sim and to the other pilots' cores.
+
+# record/areas/interface/decisions.md, "The desktop app shows Velopack's windows and its own figures"
+- term: tray app
+  definition: Dual Input's program that starts with Windows and sits among the icons in the taskbar's corner. It gets Dual Input ready each time the sim starts, and installs updates.
+
+# record/areas/product/03-v1-scope.md, the pilot flying and the pilot monitoring
+- term: pilot flying
+  definition: The pilot whose yoke, rudder, toe brakes, engine levers, and trim fly the aircraft.
+
+- term: pilot monitoring
+  definition: The other pilot in the front seats, who isn't flying the aircraft.
+
+# record/areas/product/03-v1-scope.md, "A session from start to finish" and "Invite code"
+- term: session
+  also: [sessions]
+  definition: Pilots flying together in Dual Input, from the moment one of them hosts until the last of them leaves.
+
+- term: invite code
+  definition: The code a session's host shares, which the other pilot enters to join the session.

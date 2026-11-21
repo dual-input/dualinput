@@ -2,14 +2,39 @@
 # (.claude/rules/docs-writing.md, "Words"). `also` lists other forms a page may wrap, such as a plural.
 # Each definition names its source in a comment, as a page's `sources` does.
 
-# record/areas/architecture/01-spine.md, "Components"; decision 002
+# record/areas/architecture/01-spine.md, "Components"; decision 002; src/platform/efb-shell/src/lost-service.tsx
 - term: core
   also: [cores]
-  definition: Dual Input's main program. It runs on each pilot's PC while the sim runs, and talks to the sim and to the other pilots' cores.
+  definition: Dual Input's main program, which the EFB app calls the Dual Input service. It runs on each pilot's PC while the sim runs, and talks to the sim and to the other pilots' cores.
+
+- term: Dual Input service
+  also: [service]
+  definition: What the EFB app calls the core, Dual Input's main program on each pilot's PC, which runs while the sim runs.
 
 # record/areas/interface/decisions.md, "The desktop app shows Velopack's windows and its own figures"
 - term: tray app
   definition: Dual Input's program that starts with Windows and sits among the icons in the taskbar's corner. It gets Dual Input ready each time the sim starts, and installs updates.
+
+# record/areas/core/04-core-helper.md; src/apps/core-helper
+- term: Windows helper
+  definition: Dual Input's program beside the Dual Input service that reads your keyboard, mouse, and controllers, and handles audio.
+
+# record/areas/interface/decisions.md, "Dual Input's one full window is its EFB app"
+- term: EFB app
+  definition: Dual Input's app in the sim's EFB, which you open with Tab in any flight and at the world map.
+
+# record/areas/interface/decisions.md, "The header shows only what needs the pilot"
+- term: header
+  definition: The EFB app's top row, which shows only what needs your attention on this PC.
+
+# record/areas/interface/decisions.md, "The banner is a box of opaque cards at the screen's top right"
+- term: banner
+  definition: Dual Input's panel at the top right of the sim's screen, which shows notifications.
+
+# record/areas/interface/decisions.md, "The Figures tab holds the pilot's figure"; record/areas/avatars/01-avatars.md
+- term: figure
+  also: [figures]
+  definition: The figure Dual Input draws for each pilot in the cockpit, so you see your crewmate in their seat.
 
 # record/areas/product/03-v1-scope.md, the pilot flying and the pilot monitoring
 - term: pilot flying
@@ -18,10 +43,48 @@
 - term: pilot monitoring
   definition: The other pilot in the front seats, who isn't flying the aircraft.
 
-# record/areas/product/03-v1-scope.md, "A session from start to finish" and "Invite code"
+# record/areas/product/03-v1-scope.md, "A session from start to finish", "Invite code", and "Take-control key"
 - term: session
   also: [sessions]
   definition: Pilots flying together in Dual Input, from the moment one of them hosts until the last of them leaves.
 
+- term: host
+  definition: The pilot who starts a session and shares its invite code, and who is the pilot flying when it starts.
+
 - term: invite code
   definition: The code a session's host shares, which the other pilot enters to join the session.
+
+# record/areas/product/03-v1-scope.md, "Preflight"
+- term: preflight
+  definition: The part of a session before the crew flies, when each pilot's aircraft is held still at the pilot flying's position until everyone selects Ready.
+
+# decision 048
+- term: settled
+  definition: An aircraft counts as settled 30s after Ready to fly, by when the aircraft has restored its own switches.
+
+# record/areas/network/01-between-machines.md
+- term: relay server
+  also: [relay servers, relay, relays]
+  definition: One of our servers, which carries the connection between two PCs that can't reach each other directly, with more delay.
+
+# record/areas/sync/01-profile-entries.md
+- term: profile
+  also: [profiles]
+  definition: The file that tells Dual Input which controls of one aircraft to sync, where to read each one, and how to set it.
+
+# record/areas/sync/02-live-sync.md
+- term: cockpit stream
+  definition: The one stream that carries every switch change, event, and display press between the pilots' cores, in an order every core agrees on.
+
+# record/areas/sync/03-catch-up.md; record/areas/interface/decisions.md, "The apps' words follow a few rules"
+- term: catch-up
+  also: [catching up, catches up]
+  definition: How a pilot who joins late, or comes back after a drop, takes the cockpit as the pilot flying has it before flying on.
+
+# decision 039
+- term: replay
+  definition: How a cockpit comes back after a drop of up to 30 minutes, with Dual Input playing every change it missed, in order.
+
+# record/areas/interface/01-apps.md
+- term: WASM module
+  definition: The part of Dual Input that runs inside the sim, from its package in the Community folder.

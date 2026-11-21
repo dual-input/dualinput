@@ -4,7 +4,9 @@ import type { ReactNode } from "react"
 
 /**
  * A term with a dotted underline whose definition opens on hover, on a tap, since a phone has no hover, or from the
- * keyboard, since the trigger is a button.
+ * keyboard, since the trigger is a button. Fumadocs' popover is see-through and blurred, and as wide as what opened it,
+ * which suits its menus; a definition sits over text, so it takes the solid surface of the cards Fumadocs draws on the
+ * page, at a width of its own.
  */
 export function TermPopover({ children, term, definition, href }: { children: ReactNode; term: string; definition: string; href: string }) {
   return (
@@ -16,10 +18,14 @@ export function TermPopover({ children, term, definition, href }: { children: Re
       >
         {children}
       </PopoverTrigger>
-      <PopoverContent className="max-w-80 text-sm">
-        <p className="font-medium text-fd-foreground">{term}</p>
+      <PopoverContent
+        align="start"
+        sideOffset={6}
+        className="w-72 min-w-0 max-w-[90vw] bg-fd-card p-3 text-fd-card-foreground shadow-md backdrop-blur-none"
+      >
+        <p className="font-medium">{term}</p>
         <p className="mt-1 text-fd-muted-foreground">{definition}</p>
-        <a href={href} className="mt-2 inline-block text-xs text-fd-primary">
+        <a href={href} className="mt-2 inline-block text-xs font-medium text-fd-primary hover:underline">
           In the glossary
         </a>
       </PopoverContent>

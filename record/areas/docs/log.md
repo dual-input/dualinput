@@ -2,6 +2,34 @@
 
 What we found while working out how Dual Input's documentation is written, newest entry first.
 
+## 2026-11-23: Two thirds of the user's fixes to Getting started could move ahead of the user's reading
+
+We asked what the user's fixes to the batch's first five pages say about how pages get written.
+The user read Requirements, Supported aircraft, Install Dual Input, Start a flight together, and Preflight one by one, and we fixed each page as the notes came: 66 changes, each with its cause in [the fixes](results/2026-11-22-pilots-fixes.md).
+
+| Cause | Changes | Such as |
+| --- | --- | --- |
+| The writer wrote what the sources hold | about 18 | the installer's splash, how Ready works, Join now's stand and livery |
+| The site had no shape for the content | about 13 | requirements as cards, preflight's differences, the aircraft list |
+| The guide left something out | about 11 | what a description is for, captions that repeat the text, an order where a recommendation fits |
+| The outline turned into the page | about 8 | Owns as headings, a step per welcome screen, lines the outline asked for |
+| The writer misread the code | about 7 | one of the clock warning's two wordings, whom a line reaches |
+| Only the user knew the product's purpose | about 6 | what preflight is for, Join as a convenience |
+| Taste in wording | about 7 | "For example" first, "if something behaves oddly" |
+
+The guide already named the first cause, and the writers made it anyway, with an inventory of every string and number open beside them, and nothing after them that cut.
+The site's shapes are built.
+The rest of the guide's gaps, the outline's, and the misreadings can be fixed or caught before the user reads, and what only the user knew, and taste, can't.
+
+What changed:
+
+- The guide says what a description is for, what the site draws around a page, when a caption earns its place, that a person gives a rule's reason and recommends what concerns the reader's own PC, that the main path's picture comes first, what each of our components is for, and a fourth trap, describing the app from part of the code.
+  Each names both edges, as [the entry of 2026-11-22](#2026-11-22-about-half-of-what-was-wrong-with-the-first-real-pages-came-from-how-we-planned-and-briefed-them) asks.
+- The outline's Owns says what other pages link to a page for, rather than its sections; a title is the word pilots search for; and its review asks whether each page's reader needs what a Decision has the page say.
+- A page goes through a writer, then a cutter, then a checker, each a fresh agent ([briefs](results/2026-11-23-flying-together-brief.md)).
+
+Flying together's five pages are the test: the user reads them as Getting started was read, and the count of fixes per page, about 13 on Getting started, says how much carried over.
+
 ## 2026-11-22: About half of what was wrong with the first real pages came from how we planned and briefed them
 
 We asked whether the guide of context writes pages a pilot wants, once writers have an inventory of what pilots meet and an outline of the section.

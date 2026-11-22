@@ -46,10 +46,14 @@ Wrong content is worse than long content, so never say anything the sources don'
 ## What we like
 
 - Pages that get to the point.
-  The site shows the title and description above the page, so don't repeat them.
+  The site shows the title and description above the page, and a card for the sidebar's next page below it, so a page repeats neither.
   Start with what the reader needs.
+- A description that gives the page's gist in one sentence, since search results and the next-page card show it to a reader deciding whether to open the page: "Host a session or join someone else's."
+  It doesn't walk through the page's steps, and it doesn't restate the title.
 - Writing that sounds like a person explaining something to a friend at the next desk.
   Say "you" to the reader and "we" for the Dual Input team, and use contractions.
+  A person says why a rule holds, in a few words from the reader's side, and stops before how it works inside: "Dual Input is built on what only MSFS 2024 offers, such as apps in the sim's EFB, so it doesn't support MSFS 2020."
+  They recommend what concerns the reader's own PC and choices, "We recommend turning off Smart App Control to use Dual Input.", where an order reads as us overruling them, and a step stays an instruction.
 - Things named the way the reader names them.
   Say "an error", not "a red box".
   Spell every label exactly as the app shows it.
@@ -57,6 +61,7 @@ Wrong content is worse than long content, so never say anything the sources don'
   So no idioms.
 - Screenshots of our apps wherever a picture helps the reader find something or picture it, framed to what they need to see, from one button to a whole screen they haven't opened before.
   A picture costs a reader who doesn't need it a glance, and saves one who's lost, so any step where someone could get lost gets one.
+  Where a page has pictures, the main path's comes first: Preflight pictured Go without, the exception, before the banner a pilot sees in every preflight.
 - Tables a reader can scan: a few words in each cell.
   If a cell needs a sentence, or a condition such as "while you're the pilot flying", the table needs another shape.
 - No stories, personas, or invented scenarios.
@@ -64,7 +69,7 @@ Wrong content is worse than long content, so never say anything the sources don'
 
 ## What went wrong before
 
-Agents writing pages made three kinds of mistake, and each one cost the page's readers (user, 2026-11-21 and 2026-11-22).
+Agents writing pages made four kinds of mistake, and each one cost the page's readers (user, 2026-11-21 to 2026-11-23).
 Each comes with what to aim for instead.
 
 - **They wrote what their sources hold, not what the reader needs.**
@@ -82,6 +87,11 @@ Each comes with what to aim for instead.
   They wedged an explanation into the middle of one: "If a guard, one of the checks features register on the session crate's `TakeControl` request, denies it".
   They tacked a second fact onto the end with "which": "Send your crewmate the code under **Invite code**, which the button beside it copies for you."
   And they used our internal names, such as "the core's loop", before explaining them.
+- **They described what the app does from part of the code that does it.**
+  Aim to read the whole function behind what you describe, and who it reaches, then write what the pilot meets.
+  Preflight's clock warning has a wording for a date and one for a time, and the page gave only the first.
+  It called a line about a streamed copy yours, though every pilot in the crew sees it.
+  And it said figures stop reaching for controls when one PC can't read the aircraft's model, where only that PC's pilot's figure does.
 
 ## Mechanics
 
@@ -125,10 +135,19 @@ Each comes with what to aim for instead.
   `tools/screenshots.ts` keeps those current, so never use one taken by hand.
   `scene` names the screenshot, as in `efb/before-a-session`.
   `focus='button "Host a session"'` crops around one element, by its role and name in the layout file beside the picture, and keeps 48 CSS pixels on each side.
+  `focus='button "Ready", button "Go without"'` crops around several together, and `margin="12"` keeps 12 CSS pixels instead of 48.
   `crop="row"` widens the crop to the frame's full width, and `crop="none"` keeps the whole frame.
   `ring` draws a red ring around the element.
-  Give each one `alt` text under 155 characters, and a `caption`.
+  `wide` fills the page's width, for a picture that opens a page, and `sky` gives a banner's picture the sky around it, as a pilot sees it.
+  Give each one `alt` text under 155 characters, and a `caption` when it says what the text around it doesn't, such as which state the picture shows.
   Also say in the text what the picture shows, because a screen reader and the page's Markdown copy for assistants only get the alt text.
+- **Our components** each hold one shape of content, and most of a page is prose: two boxes back to back read as clutter.
+  - `<Cards>` holds a few parallel items, a line each, such as Requirements' requirements.
+    Each `<Card icon="Plane" title="…">` names an icon from `src/docs-site/lib/icons.ts`, and `<Cards optional>` draws its cards dashed, to set what's recommended apart from what's required.
+  - `<Question title="…">` answers a side question a reader may have, in a few sentences, beside what it's about.
+    It has no anchor, so something another page links to is a section with a heading.
+  - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.
+  - `<SupportedAircraft>` draws the list of supported aircraft.
 - Fumadocs' own components are available, such as `Steps`, `Tabs`, and `TypeTable`.
   A code block takes a `title`, and Shiki's line annotations, such as `# [!code highlight]` at the end of a YAML line.
 - Link to another page by its path on the site, as in `/pilots/handing-over-control`.

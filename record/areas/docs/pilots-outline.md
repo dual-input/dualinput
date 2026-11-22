@@ -7,10 +7,15 @@ The section's pages and why are in [the docs' decisions](decisions.md#the-pilots
 Each entry has:
 
 - **Need:** the pilot's question, in their words.
-- **Owns:** what only this page covers, which other pages link to.
+  It decides what the page covers.
+- **Owns:** what other pages link here for, so they say a line and link rather than explain it.
+  It isn't a list of the page's sections: Requirements turned each item of its list into a heading, and Install Dual Input gave each of the welcome window's screens a step.
 - **Decisions:** the user's calls for the page.
 - **Settled:** answers to what the sources don't settle, so a writer doesn't make one up.
 - **Map:** the inventory's items around the page.
+
+A page's title is the word pilots search for, such as Requirements or Common issues, where "What you need" and "Fix a problem" were ours.
+Before writers start, the outline's review asks of each Decision that has a page say something whether that page's reader needs it there: Requirements' line that profiles arrive by themselves, and Supported aircraft's paragraph on what the badges mean, both went once the user read them.
 
 ## For every page
 
@@ -64,13 +69,13 @@ Each entry has:
 ### Handing over control, `/pilots/handing-over-control`
 
 - **Need:** "How do I take control, or hand it to my crewmate?"
-- **Owns:** taking control with the button or a key, binding the key, what happens at a handover, control passing when the pilot flying leaves, and taking control while the connection is down.
+- **Owns:** taking control, the take-control key, and taking control while the connection is down.
 - **Map:** 25, 26, 35, 37.
 
 ### What syncs, `/pilots/what-syncs`
 
 - **Need:** "What does my crewmate see when I move something, and what stays mine?"
-- **Owns:** what syncs and what doesn't, displays and their locks, pause, sim rate, time, weather, and what "Couldn't sync" means and what to do about it.
+- **Owns:** what syncs and what doesn't, a display's lock, and "Couldn't sync".
 - **Decisions:** a short table, then a section for each kind of thing Dual Input syncs, each starting with how it works; a kind's details, such as a display's lock, inside its section (user, 2026-11-22).
 - **Settled:** after "Couldn't sync", the pilot checks with their crewmate whether the control differs, and tells the profile's author either way, on our Discord, since it can be a false alarm (user, 2026-11-22).
 - **Map:** 27, 28, 33.
@@ -78,20 +83,20 @@ Each entry has:
 ### Crewmate figures, `/pilots/crewmate-figures`
 
 - **Need:** "What is my crewmate's figure doing, and how do I set up mine?"
-- **Owns:** figures, seats, hands, and the Figures tab.
+- **Owns:** figures, and the Figures tab.
 - **Decisions:** hiding the sim's own avatar is left out until issue 7 settles it.
 - **Map:** 31.
 
 ### Sharing AI traffic, `/pilots/sharing-ai-traffic`
 
 - **Need:** "How do we see the same AI traffic?"
-- **Owns:** sharing traffic and taking it over, what the receiving pilot sets up, and the counts that say something's missing.
+- **Owns:** sharing traffic, and the counts that say some is missing.
 - **Map:** 29.
 
 ### Sharing ATC audio, `/pilots/sharing-atc-audio`
 
 - **Need:** "How do we hear the same ATC?"
-- **Owns:** sharing ATC, choosing the ATC app, the volume, and the output device.
+- **Owns:** sharing ATC audio, and where Dual Input plays it.
 - **Map:** 30, 32.
 
 ### Catching up, `/pilots/catching-up`

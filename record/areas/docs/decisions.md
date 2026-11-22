@@ -189,6 +189,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
   It holds no procedure for a kind of page, no rule of the form "only when", and no model page to copy.
   It's written in the plain, spoken voice it asks of pages, since writers echo the voice of what they read (user, 2026-11-22).
+  It changes by the method in [the log of 2026-11-22](log.md#2026-11-22-about-half-of-what-was-wrong-with-the-first-real-pages-came-from-how-we-planned-and-briefed-them), so a fix doesn't swing too far the other way.
   Settled by the user on 2026-11-21.
 - **Because:** the first guide was rules, each from a measured finding or one of our own, such as saying what the other pilot sees at each step, and the four sample pages written to it wasted their readers' time with everything the rules asked for ([log][samples]).
   The user: "the more rules you add, the worse outcome you get", and the pages "will be written by an agent just as capable as you are".

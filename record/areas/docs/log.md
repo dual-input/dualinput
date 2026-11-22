@@ -2,6 +2,52 @@
 
 What we found while working out how Dual Input's documentation is written, newest entry first.
 
+## 2026-11-22: About half of what was wrong with the first real pages came from how we planned and briefed them
+
+We asked whether the guide of context writes pages a pilot wants, once writers have an inventory of what pilots meet and an outline of the section.
+Four agents first took inventory of every section, 213 items in all ([inventory](results/2026-11-22-inventory.md)), and the user agreed an outline of the pilots' section ([outline](results/2026-11-22-pilots-outline.md)).
+Three fresh agents then wrote one page each: Start a flight together, What moves in both cockpits, and Notifications.
+We expected the guide's traps to keep out what the samples of 2026-11-21 did.
+
+The user's reading found these, in notes 47 to 58 of the [reading notes](results/2026-11-22-reading-notes.md):
+
+- Popovers on words the sentence itself was explaining, because the guide said to wrap a term's first use in each section.
+- Sentences that described Dual Input's model instead of what the pilots do: "The host starts as the pilot flying, and in the session you both fly the aircraft the host loads".
+- A second fact tacked onto a sentence with "which", nine times in three pages, as in "Send your crewmate the code under Invite code, which the button beside it copies for you".
+  The guide itself was written that way.
+- The app's own explanations restated, because a writer meets them only as strings in the code.
+- The screen's order instead of the reader's: joining led with typing the code, though most joiners have it copied.
+- Preflight, a state, written as steps for its Ready button, when pilots need why it exists and its quirks.
+- Four of 2026-11-21's notes back almost word for word, in a section about Join, which no source said was a convenience.
+
+About half of these came from us rather than the guide.
+The outline's rows listed contents, such as who's in the session and how the banner's cards behave, and the writers covered them.
+The briefs handed each writer its inventory items as its material, so the writers wrote down what the inventory held, numbers included.
+Two writers working at once both explained the same notifications in full, because no brief said which page owns what.
+And the record described how Join works in detail, but never what it's for.
+
+What changed:
+
+- The guide is written in the plain voice it asks of pages, its test is about effort, and its traps hold the examples above ([decisions](decisions.md#the-guide-gives-context-not-rules)).
+- A brief gives the page's need and the user's decisions for it, calls the inventory a map that's mostly not for the page, and names the neighboring pages and what each covers.
+- An outline row gives the reader's need, not a list of contents.
+- The pilots' section gained Preflight and Direct versus relay connections, and Start a flight together lost who's in the session ([decisions](decisions.md#the-pilots-section-is-nineteen-pages-in-the-order-a-pilot-meets-them)).
+- `record/areas/interface/decisions.md` says what Join is for.
+- The site gained `<Ui>`, so a page shows an EFB tab's icon, and a picture of it on hover ([decisions](decisions.md#a-place-in-our-apps-shows-its-icon-and-a-picture-of-it-on-hover)).
+
+How we change the guide from here, so a fix doesn't swing too far the other way, as the first guide's rules did:
+
+- A fix names the target the reader experiences, not a direction such as "shorter", and where both failures have happened, it names both edges.
+- We fix what feeds the writer first: the brief, the outline, the record, and the guide's own voice.
+  A new line in the guide comes last.
+- A pattern goes into the guide only once it repeats, and a one-off is fixed on its page.
+- Each round rewrites the same pages with fresh writers, so a difference comes from the guide rather than the topic.
+- Each round is read against every earlier note, and a change that brings an old problem back is reworked rather than stacked with another line.
+- When a line goes into the guide, one is merged or dropped, so the guide stays short.
+
+The batch's pages stay in `docs/pilots/` until the next round rewrites them, and the Join section gets corrected by hand in the final pass (user).
+How to plan and brief pages becomes a skill once a few more rounds have settled it (user).
+
 ## 2026-11-21: Sample pages written to a guide of rules wasted their readers' time
 
 We wrote four sample pages to the first writing guide, one of each kind, for the user to judge the guide by, and expected its rules, drawn from the research below, to make them good.

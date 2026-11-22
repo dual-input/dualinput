@@ -178,7 +178,8 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
 ## Join takes a joiner from the world map into the PF's flight, or only sets it up
 
-- **Decided:** Go to, which the EFB app labels Join, sits at the end of the pilot flying's (PF's) row in a joiner's crew list, offered at Free flight's world map, and a press asks first, in the kit's confirm popover, with two answers:
+- **Decided:** Join is a convenience: it lets a following pilot spawn in at the pilot flying with a single click (user, 2026-11-22).
+  Go to, which the EFB app labels Join, sits at the end of the pilot flying's (PF's) row in a joiner's crew list, offered at Free flight's world map, and a press asks first, in the kit's confirm popover, with two answers:
   - Set up only: the menu script sets the PF's departure airport, their stand while their engines are off or a runway there while they run, their aircraft, and their livery where the joiner has it, and the joiner starts the flight.
   - Join now: the same, then the script starts the flight and presses Ready to fly.
     Its button takes the sim's own flight-button yellow, `#FFDE03` with `#242934` text, the world map's Start flight button's `--colorSpecial` and `--colorSpecial_Content` (read in fs-base-ui 0.1.10, `components/shared/variables.css`).

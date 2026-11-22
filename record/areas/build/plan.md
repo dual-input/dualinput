@@ -1142,7 +1142,7 @@ Builds: the documentation for pilots, for developers of Dual Input's code, and f
 - the docs' writing guide, `.claude/rules/docs-writing.md`, with a section for each reader ([the docs' tentative decisions](../docs/decisions.md)), the `friction-logger` agent it runs, the `doc-reviewer` reading it for pages in `docs/`, and prose-lint reading `.mdx` pages
 - `.github/CONTRIBUTING.md`, a line that links to the docs' Contributing section
 - the pages in `docs/`, in four sections: Pilots, Profile authors, How things work, and Contributing
-- the docs' site in `src/docs-site/`, with its `<Shot>` and `<Term>` components and its generated page of supported aircraft, the Worker that serves it at `docs.dualinput.app`, `docs.yml`, and `ci.yml`'s docs' job ([the docs](01-the-build.md#the-docs))
+- the docs' site in `src/docs-site/`, with its `<Shot>`, `<Term>`, and `<Ui>` components, its generated page of supported aircraft, and its generated list of relays, the Worker that serves it at `docs.dualinput.app`, `docs.yml`, and `ci.yml`'s docs' job ([the docs](01-the-build.md#the-docs))
 
 Designs first: a guide to how each of the three is written, from research the user directs, where the docs are published, and what `CLAUDE.md` says of `docs/` once agents write there.
 The user settled the last two on 2026-11-21:

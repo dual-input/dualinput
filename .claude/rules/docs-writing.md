@@ -80,6 +80,7 @@ Agents writing pages did these things, and each one cost the page's readers (use
   The host needed "you start the flight, and your crewmate joins you in it".
 - They shaped a page after the code or the screen instead of the reader.
   Splitting a task by the app's features made a convenience look required, and a state look like a task.
+  A state like preflight needed why it exists, what it does, and its quirks, and got steps for its buttons instead.
   Following the screen's order put the path most readers take last.
   Joining a session led with typing the code, but most joiners have it copied, and only select the empty boxes.
   The page lost track of where the reader was and which pilot was acting.

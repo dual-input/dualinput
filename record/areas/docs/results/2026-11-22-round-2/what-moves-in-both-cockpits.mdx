@@ -1,0 +1,95 @@
+---
+title: What moves in both cockpits
+description: What your crewmate sees when you move something in the cockpit, and what stays yours.
+reader: pilot
+level: any
+need: "Pilot: know what my crewmate sees when I move something, and what stays mine."
+sources:
+  - record/areas/product/03-v1-scope.md
+  - record/areas/sync/02-live-sync.md
+  - record/areas/sync/04-order-and-recovery.md
+  - record/areas/pointer-sync/01-pointer-sync.md
+  - record/areas/flight-model/01-flight-model-sync.md
+  - profiles/aircraft/bksq-baronpro.yaml
+  - src/engines/sync-engine/src/state.rs
+  - src/platform/cockpit-stream/src/lib.rs
+  - src/features/state-sync/core/src/carry.rs
+  - src/features/state-sync/core/src/notices.rs
+  - src/features/pointer-sync/core/src/lib.rs
+  - src/features/pointer-sync/panel/src/module.ts
+  - src/platform/panel-bridge/src/locks.ts
+  - src/features/rate-and-pause/core/src/lib.rs
+  - src/features/rate-and-pause/core/src/time.rs
+  - src/features/go-to/core/src/lib.rs
+---
+
+Dual Input syncs the switches, knobs, levers, and displays that the aircraft's <Term>profile</Term> names, and the rest of the cockpit stays yours.
+Either of you can work what it syncs, but only the <Term>pilot flying</Term> flies the aircraft.
+
+| What you do | What happens |
+| --- | --- |
+| Flip a switch, turn a knob, or move the flaps or gear | It moves in your crewmate's cockpit too. |
+| Move a throttle, propeller, or mixture lever, or the trim | While you're the pilot flying, it moves in your crewmate's cockpit too. Otherwise, Dual Input moves yours back to theirs. |
+| Fly with the yoke, rudder, and toe brakes | While you're the pilot flying, your crewmate sees the aircraft move about 0.4s after you do. Otherwise, yours don't move the aircraft. |
+| Press, hold, or drag on a cockpit display | It plays at the same spot on your crewmate's display, as you make it. |
+| Turn on active pause | Your crewmate's sim pauses too, and either of you can turn it off for both. |
+| Open the pause menu | Only your sim pauses. If you're the pilot flying, the aircraft also holds still for your crewmate, and their banner says you've paused. |
+| Change the sim rate | While you're the pilot flying, your crewmate's sim rate follows yours. Otherwise, Dual Input sets yours back to theirs. |
+| Change the time, date, or weather | Nothing reaches your crewmate. |
+| Use the sim's EFB, other than Dual Input's app | Nothing reaches your crewmate. |
+| Look around, or select a control | Your <Term>figure</Term> turns its head, or reaches for the control. |
+
+## Switches, knobs, and levers
+
+If you both move the same control at the same moment, both cockpits end on the <Term>pilot flying</Term>'s choice, and the other pilot sees theirs move back.
+
+Nothing you move reaches your crewmate before the flight starts.
+When it starts, every control takes the position it has in the pilot flying's cockpit, as [Preflight](/pilots/preflight) explains.
+
+[Hand the controls to your crewmate](/pilots/hand-the-controls-to-your-crewmate) covers what your engine levers and trim do as control passes to you.
+[Supported aircraft](/pilots/supported-aircraft) covers what still works in an aircraft with no profile, where nothing in the cockpit syncs.
+
+## Cockpit displays
+
+The displays that sync are the ones the profile names, such as the tablet in Black Square's Baron 58P.
+Only your presses and drags travel: Dual Input never copies a display's page or what an FMS holds.
+So a press does what you meant only when both displays show the same page.
+
+Scrolling with the mouse wheel, and hovering, stay on your own display.
+
+While your crewmate's press plays on a display, that display ignores yours, and turns red-orange under your press until you let go.
+If you both press one display at the same moment, it can end on a different page on each PC.
+To line them up, one of you selects the button for the page you both want, and both displays open it.
+
+## Locked displays
+
+While you aren't the <Term>pilot flying</Term>, a red-orange cover can lock the displays that sync, with a message that says why.
+The pilot flying's displays never lock.
+
+- "Lost the connection to the pilot flying. Take control to keep flying, or wait for the connection to come back."
+  Your PC has lost its connection to the pilot flying, so your presses can't reach them.
+  [When a connection drops](/pilots/when-a-connection-drops) says what happens while you wait.
+- "Catching up with the pilot flying's cockpit. This display unlocks when it's done."
+  It shows while your cockpit takes the pilot flying's: as the flight starts, and whenever you join late or come back after a drop.
+- "Dual Input stopped responding, so presses on this display aren't shared with the other pilot."
+  This one is gray, and lets your presses through to your own display.
+  It takes the place of either lock when the <Term>Dual Input service</Term> stops answering, which [Fix a problem](/pilots/fix-a-problem) covers.
+
+## Controls that couldn't sync
+
+<Shot scene="banner/notification-couldnt-sync-3-controls" focus='button "Open Dual Input on the EFB"' alt="A banner card: Couldn't sync 3 controls. Yours may differ from James's: Beacon, Taxi light, Fuel pump 2." caption="Three controls that failed together, on one card." />
+
+When the <Term>banner</Term> says "Couldn't sync" and names a control, Dual Input couldn't make that control in your cockpit match your crewmate's.
+It may stay different for the rest of the flight.
+When several controls fail together, one card lists them all.
+
+Ask your crewmate where each one is in their cockpit, and set yours to match.
+Each control gets one card each time you load the flight, so if it fails again later, you won't see another.
+After the flight, [send us a bug report](/pilots/send-a-bug-report), since it usually means the aircraft's profile needs a fix.
+
+## Time, date, and weather
+
+Each sim keeps its own time, date, and weather, and **Join** doesn't set them.
+Set them alike in both sims before you start the flight.
+[Preflight](/pilots/preflight) warns you when your sims' times are more than 10 minutes apart or on different dates.
+Clocks you set alike stay together, since active pause and the sim rate are shared.

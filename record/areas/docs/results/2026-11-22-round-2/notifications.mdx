@@ -1,0 +1,183 @@
+---
+title: Notifications
+description: What each message on Dual Input's banner means, and what to do about it.
+reader: pilot
+level: any
+need: "Pilot: look up a message Dual Input showed me."
+sources:
+  - src/platform/banner/src/note.ts
+  - src/platform/banner/src/preflight-card.tsx
+  - src/features/take-control/core/src/lib.rs
+  - src/features/take-control/efb/strip.tsx
+  - src/features/take-control/efb/binding.tsx
+  - src/platform/session/src/control.rs
+  - src/platform/session/src/members.rs
+  - src/platform/cockpit-stream/src/lib.rs
+  - src/features/state-sync/core/src/notices.rs
+  - src/features/rate-and-pause/core/src/lib.rs
+  - src/features/avatars/core/src/crew.rs
+  - src/features/avatars/efb/part.tsx
+  - src/features/atc-audio/core/src/lib.rs
+  - src/platform/sim-service/src/announce.rs
+  - src/platform/clients/src/panels.rs
+  - src/platform/core-helper-service/src/lib.rs
+  - src/platform/core-helper-service/src/life.rs
+  - src/apps/core-helper/src/input.rs
+  - src/apps/core-helper/src/audio/capture.rs
+  - src/platform/profile-loader/src/test_sessions.rs
+  - record/areas/interface/decisions.md
+  - record/areas/network/01-between-machines.md
+  - record/areas/install/01-installing-and-updating.md
+  - record/areas/architecture/02-code-map.md
+---
+
+Each message here is the title of a card on Dual Input's <Term>banner</Term>, and some cards add a line under the title.
+Where a message names your crewmate, this page calls them James.
+
+<Shot scene="banner/each-kind" alt="Three cards on Dual Input's banner: James has paused, Reconnecting to James with a line under it, and You have control." caption="Three of the banner's cards. The middle one has a line under its title." />
+
+## Control
+
+[Hand the controls to your crewmate](/pilots/hand-the-controls-to-your-crewmate) covers taking control.
+
+### You have control
+
+You're flying the aircraft now.
+With "James left the flight." under the title, Dual Input passed you control because James left the flight while flying.
+
+### James has control
+
+James is flying the aircraft now.
+
+### Couldn't take control
+
+Dual Input doesn't give you control while your cockpit is <Term>catching up</Term> with James's.
+Take control again once "Caught up with James" shows.
+
+### James took control while you were disconnected
+
+You were flying when your connection to James dropped, and James took control before it came back.
+When you reconnected, your aircraft jumped to James's.
+Before you rely on your displays, compare their pages and FMS entries with James's.
+[When a connection drops](/pilots/when-a-connection-drops) covers what happens while you're cut off.
+
+## Your crewmate
+
+[When a connection drops](/pilots/when-a-connection-drops) covers a lost connection and a crewmate who leaves.
+
+### Reconnecting to James
+
+Your PC has lost its connection to James, who's flying.
+Dual Input keeps trying to reconnect by itself.
+If you know James can't fly on, take control.
+
+### James left the flight, closed their sim, or their sim crashed
+
+If James was flying, you have control now.
+James can come back into the flight, starting the sim again first if it closed or crashed.
+When they do, "James is back in the flight" shows.
+
+### James left the session
+
+James selected **Leave**, quit Dual Input, or their PC had no connection to yours for 30 minutes.
+
+### James has paused
+
+James, who's flying, has the sim's pause menu open, so they're away from the controls.
+Your aircraft holds still until they close it, but your sim doesn't pause, since Dual Input syncs only active pause.
+[What moves in both cockpits](/pilots/what-moves-in-both-cockpits) covers pausing together.
+
+### This seat is taken
+
+Your camera is in the seat your crewmate's <Term>figure</Term> sits in, so Dual Input hides their figure while you're there.
+Move your camera out of that seat, and their figure shows again.
+[Your crewmate's figure](/pilots/your-crewmates-figure) explains seats.
+
+## Your cockpit
+
+[What moves in both cockpits](/pilots/what-moves-in-both-cockpits) covers what syncs and what doesn't.
+
+### Catching up with James
+
+Your cockpit catches up after you join late, after your sim or Dual Input restarts, and when your connection comes back after a drop.
+Keep your hands off the cockpit until "Caught up with James" shows.
+[When a connection drops](/pilots/when-a-connection-drops) explains catching up.
+
+### Caught up with James
+
+You can use your cockpit again.
+After you joined late, or after your sim or Dual Input restarted, the line under the title says pages and FMS entries may still differ.
+Dual Input then sets your controls to James's, but doesn't copy a display's pages or an FMS's entries.
+Compare your displays and FMS with James's before you rely on them.
+[Cockpit displays](/pilots/what-moves-in-both-cockpits#cockpit-displays) says how to line up a display that shows another page.
+
+### Couldn't sync Beacon
+
+Dual Input couldn't make that control in your cockpit match James's.
+The card names the control, or counts several that failed together, as in "Couldn't sync 3 controls".
+[Controls that couldn't sync](/pilots/what-moves-in-both-cockpits#controls-that-couldnt-sync) says what to do.
+
+## Dual Input on your PC
+
+Each of these means part of Dual Input on your PC isn't working.
+[What Dual Input runs on your PC](/pilots/what-dual-input-runs-on-your-pc) says what each part does.
+If one of these stays after you've done what this page says, [send us a bug report](/pilots/send-a-bug-report).
+
+### Reconnecting to the Dual Input service
+
+The banner has lost its connection to the <Term>Dual Input service</Term>, which happens while the service starts again after a crash.
+It's usually back within seconds.
+
+### Dual Input service isn't running
+
+The <Term>Dual Input service</Term> has stopped.
+Open Dual Input from the Windows Start menu to start it again.
+
+### Dual Input's WASM module is missing
+
+The sim didn't load Dual Input's <Term>WASM module</Term>, or loaded one from another version of Dual Input.
+[Update or remove Dual Input](/pilots/update-or-remove-dual-input) says how to reinstall.
+
+### Dual Input's WASM module stopped
+
+Dual Input's <Term>WASM module</Term> has stopped running in the sim, and only a restart of the sim starts it again.
+You stay in the session while the sim restarts, and [When a connection drops](/pilots/when-a-connection-drops) covers getting back into the flight.
+
+### Cockpit screens aren't syncing
+
+Find the other add-on that replaces `VCockpit.js`, take it out of your Community folder, and restart the sim.
+Its folder holds a `VCockpit.js` under `html_ui\Pages\VCockpit\Core\`, as our `dualinput` folder does.
+[What Dual Input runs on your PC](/pilots/what-dual-input-runs-on-your-pc) covers add-ons that clash with ours.
+
+### Dual Input's Windows helper is down
+
+Dual Input keeps starting the <Term>Windows helper</Term> again by itself, and the card goes once it's running.
+
+### Your take-control key isn't working
+
+Take control with **Hold to take control**, the button under the EFB app's tabs, instead.
+The same trouble shows as "take-control's binding of a key or button isn't working" when you select **Bind** or **Change** in the <Ui>Settings tab</Ui>.
+[Hand the controls to your crewmate](/pilots/hand-the-controls-to-your-crewmate) covers the key.
+
+### avatars's mouse isn't working
+
+Your <Term>figure</Term>'s hand doesn't reach for what you select in the cockpit, so your crewmate can't see what you're pointing at.
+
+### atc-audio's audio capture isn't working
+
+Dual Input can't capture the sound of your ATC app, so your crewmate doesn't hear the ATC you share.
+[Share ATC audio](/pilots/share-atc-audio) covers sharing it.
+
+## Test sessions
+
+### James's profile edit is loaded on both PCs
+
+James is testing an edit to the aircraft's <Term>profile</Term> in a <Term>test session</Term>.
+Both PCs now run their newest save, which the line under the title names.
+There's nothing for you to do.
+
+## The preflight summary
+
+During <Term>preflight</Term>, a summary card leads the banner, with each pilot's head and your **Ready** button.
+A line such as "1 error and 2 warnings between your setups" counts the differences the EFB app's <Ui>Session tab</Ui> lists.
+[Preflight](/pilots/preflight) explains why your aircraft is held still until everyone's ready, and what each difference means.

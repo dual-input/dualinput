@@ -1,0 +1,79 @@
+---
+title: Crewmate figures
+description: You and your crewmate see each other as figures that sit in your seats, look where you look, and reach for what you change.
+reader: pilot
+level: any
+need: "Pilot: understand what my crewmate's figure is doing, and set up how mine looks."
+sources:
+  - src/features/avatars/efb/part.tsx
+  - src/features/avatars/core/src/lib.rs
+  - src/features/avatars/core/src/crew.rs
+  - src/features/avatars/core/src/figures.rs
+  - src/features/avatars/core/src/seats.rs
+  - src/features/avatars/core/src/sim.rs
+  - src/features/avatars/core/src/hands.rs
+  - src/platform/efb-shell/src/setup/identity-card.tsx
+  - src/platform/session/src/lib.rs
+  - record/areas/product/03-v1-scope.md
+  - record/areas/avatars/01-avatars.md
+  - record/areas/interface/decisions.md
+---
+
+Your crewmate's figure is a few plain shapes in the color they picked.
+Its head sits where their camera is and turns where they look, with or without a head tracker, so you see them lean toward a display or glance outside.
+When they select a switch, knob, or lever, a hand reaches for it.
+A control they move with a hardware panel or a key brings a hand too, if the aircraft's <Term>profile</Term> marks where that control is.
+The figure of the <Term>pilot flying</Term> keeps a hand on the yoke, and when control passes, it lets go and the new pilot flying's figure takes hold.
+On a walkaround, the figure walks, runs, and crouches beside the aircraft as its pilot does, and reaches toward what they select on the aircraft's outside.
+
+[Known limits](/pilots/known-limits) lists what figures can't do yet.
+
+## Seats
+
+Your figure sits in the seat your camera is in.
+Move your camera to where a seated pilot's head would be, and your figure will take that seat.
+It keeps the seat while you lean toward the panel, and gives it up when your camera moves into another seat or back into the cabin.
+If your camera is inside the aircraft but in no seat, your crewmate sees your head on its own, floating where your camera is.
+In an outside view, your figure stays in its seat, facing forward.
+
+### This seat is taken
+
+Each seat holds one figure.
+If your camera moves into the seat your crewmate's figure holds, their figure hides on your screen, and the <Term>banner</Term> shows "This seat is taken".
+Move your camera to a free seat, and their figure will show again.
+If you both take the same seat at the same moment, the pilot flying keeps it.
+
+## When a figure turns gray
+
+Your crewmate's figure slumps in its seat and turns gray while your connection to them is lost, and while they're out of the flight, such as after their sim closes or crashes.
+When they leave the <Term>session</Term>, their figure goes.
+
+If it's your own PC that lost its connection, your own figure turns gray without slumping, and your crewmate's figure rests in its own colors, still holding the yoke if they're flying.
+
+## Aircraft where figures do less
+
+The <Ui>Figures tab</Ui> says at its top when the aircraft you're in limits what figures can do.
+
+Dual Input finds what a pilot selected in the aircraft's model files, and Marketplace aircraft usually ship them encrypted.
+When a PC can't read them, its pilot's figure doesn't reach for what they select, or hold the yoke while they fly.
+On that PC, no figure holds the yoke.
+[Preflight](/pilots/preflight) lists this among the differences between your setups as "Figures won't be able to interact with the cockpit", or as "Some figures won't be able to interact with the cockpit" when only some of your PCs can't read them.
+
+In an aircraft whose profile has no seats, every figure in the cockpit is a floating head.
+In an aircraft with no profile, figures don't show ([flying without a profile](/pilots/supported-aircraft#flying-without-a-profile)).
+
+## The Figures tab
+
+The <Ui>Figures tab</Ui> in the <Term>EFB app</Term> holds the name and color you picked in first-time setup, and which figures you see.
+
+<Shot scene="efb/figures" alt="The Figures tab: a name field and eight colors beside a portrait of the figure, then switches for your figure and the crew's figures." />
+
+Your crewmate sees your name and color in their EFB app and on the banner, and your figure wears your color.
+A new name reaches them a moment after you stop typing, and a new color at once.
+Two pilots can pick the same color, and then both figures wear it.
+
+You see your own figure too, so you know what your crewmate sees of you.
+Its head would sit where your camera is, so Dual Input leaves the head out, and fades the hands.
+
+The switches turn figures off **Inside the aircraft** or on a **Walkaround**: those under **Your figure** for yours, and those under **The crew's figures** for everyone else's.
+They change only what you see, so with **Your figure** off, your crewmate still sees you.

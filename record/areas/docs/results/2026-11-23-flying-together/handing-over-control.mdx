@@ -1,0 +1,114 @@
+---
+title: Handing over control
+description: Whoever wants to fly takes control, by holding a button in the EFB app or pressing a key they've bound.
+reader: pilot
+level: any
+need: "How do I take control, or hand it to my crewmate?"
+sources:
+  - src/features/take-control/efb/strip.tsx
+  - src/features/take-control/efb/hold.ts
+  - src/features/take-control/efb/binding.tsx
+  - src/features/take-control/core/src/lib.rs
+  - src/platform/session/src/control.rs
+  - src/platform/session/src/members.rs
+  - src/platform/session/src/joining.rs
+  - src/platform/cockpit-stream/src/lib.rs
+  - src/features/state-sync/core/src/lib.rs
+  - src/features/flight-model/routines/src/follow.rs
+  - src/features/pointer-sync/core/src/lib.rs
+  - src/features/pointer-sync/panel/src/module.ts
+  - src/apps/core-helper/src/input.rs
+  - src/apps/core-helper/src/input/keys.rs
+  - record/areas/control/01-take-control.md
+  - record/areas/product/03-v1-scope.md
+  - record/areas/core/04-core-helper.md
+  - record/areas/network/01-between-machines.md
+---
+
+Control passes the moment a pilot takes it, without the <Term>pilot flying</Term> having to agree.
+There's no button to give control away: to hand it over, tell your crewmate, and they take it.
+Whoever hosted the session has control when the session starts.
+
+## Taking control
+
+Once preflight has ended, **Hold to take control** sits under the tabs of the <Term>EFB app</Term>, whichever tab is open.
+Select it and keep holding until it takes, about a third of a second.
+If you let go sooner, nothing happens, so a stray press can't take control.
+
+<Shot
+  scene="efb/james-flying"
+  focus='button "Session", button "Hold to take control"'
+  crop="row"
+  alt="The EFB app's tab bar, and under it a wide button that reads Hold to take control."
+/>
+
+While you have control, the button reads **You have control**.
+
+When control passes, everyone in the flight hears a short sound.
+The <Term>banner</Term> tells the new pilot flying "You have control", and tells everyone else who has it, as in "James has control".
+
+From then on, your yoke, rudder, toe brakes, engine levers, and trim fly the aircraft.
+Each lever Dual Input syncs stays where your crewmate left it until you move yours, and then jumps to where yours is.
+To keep a lever from jumping, set yours close to the aircraft's before you take control.
+
+While Dual Input is catching up your cockpit, the button is dimmed and says "Taking control disabled while you catch up".
+If you press your take-control key then, you hear a refusal sound, and the banner says "Couldn't take control".
+The button works again once the catch-up ends, and [Catching up](/pilots/catching-up) says what it's doing.
+
+If the pilot flying leaves the flight, closes their sim, or leaves the session, or their sim crashes, control passes to you at once, with the same sound and "You have control".
+
+## The take-control key
+
+Bind a key, or a button on your flight hardware, to take control without opening the EFB.
+
+1. In the <Ui>Settings tab</Ui>, under **Take control**, select **Bind**.
+2. Press the key or button.
+   Its name shows beside **Key or button**.
+3. Choose whether it takes control on a **Press**, or on a **Hold** of about a third of a second.
+   Hold is the default, so a button you brush against doesn't take control.
+
+<Shot
+  scene="efb/settings"
+  focus='heading "Take control", radio "Hold"'
+  alt="The Settings tab's Take control section: F9 bound as the key, with Change, and Hold chosen over Press."
+/>
+
+Before you pick one:
+
+- Keep it unbound in the sim's own controls.
+  Dual Input can't see the sim's bindings, and a key bound in both does both.
+- Pick a key you won't type.
+  A bound key typed into a text box in the sim, such as a search field in the EFB, takes control too.
+- A key counts only while the sim's window, or one of its popped-out displays, is in front.
+  A button on your flight hardware counts whatever window is in front.
+- Bind ignores Shift, Ctrl, Alt, and the Windows key, and any key pressed while one of them is held, so you can't bind a combination.
+- An Xbox controller's buttons don't reach Dual Input, so you can't bind one.
+
+If your key does nothing, see [Common issues](/pilots/common-issues).
+
+## Taking control while the connection is down
+
+If your PC loses its connection to the pilot flying's, they fly on.
+On your PC:
+
+- The banner says "Reconnecting to James", with your crewmate's name.
+- Your aircraft carries on for about 2s, and then holds still where it is.
+- The displays Dual Input syncs lock, and say "Lost the connection to the pilot flying. Take control to keep flying, or wait for the connection to come back."
+
+If you wait, Dual Input reconnects and catches your cockpit up with everything you missed, as [Catching up](/pilots/catching-up) describes.
+
+If you take control, it passes at once, even during a catch-up, and the warning under the button says what follows:
+
+<Shot
+  scene="efb/james-link-lost"
+  focus='button "Hold to take control F9"'
+  alt="Hold to take control, with a warning under it: James may still be flying, and their aircraft will jump to yours when they reconnect."
+/>
+
+"James may still be flying. If you take control, their aircraft will jump to yours when they reconnect."
+
+Once you have control, your aircraft is yours to fly, and your displays unlock.
+When your crewmate reconnects, control stays with you, their aircraft jumps to yours, and what they changed in the cockpit while they were cut off is undone.
+
+If you were the pilot flying and your crewmate took control while you were cut off, the banner says so when you reconnect, as in "Adam took control while you were disconnected".
+Your displays' pages and FMS entries may then differ from your crewmate's, so check them against theirs.

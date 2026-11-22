@@ -60,8 +60,8 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 ## The pilots' section is nineteen pages, in the order a pilot meets them
 
 - **Decided:** the section's pages, in the groups its sidebar shows:
-  - **Getting started:** What you need; Supported aircraft; Install Dual Input, which ends at Dual Input in the sim's EFB; Start a flight together.
-  - **Flying together:** Preflight; Hand the controls to your crewmate; What moves in both cockpits; Your crewmate's figure; Share AI traffic; Share ATC audio; When a connection drops or a crewmate leaves; Direct versus relay connections.
+  - **Getting started:** What you need; Supported aircraft; Install Dual Input, which ends at Dual Input in the sim's EFB; Start a flight together; Preflight.
+  - **Flying together:** Hand the controls to your crewmate; What moves in both cockpits; Your crewmate's figure; Share AI traffic; Share ATC audio; When a connection drops or a crewmate leaves; Direct versus relay connections.
   - **Your PC:** What Dual Input runs on your PC, which holds the tray app's window and menu; Update or remove Dual Input.
   - **When something's wrong:** Fix a problem; Notifications; Send a bug report.
   - **Reference:** The EFB app; Known limits.

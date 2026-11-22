@@ -1,0 +1,101 @@
+---
+title: What moves in both cockpits
+description: Either of you can work the switches, knobs, and displays, the pilot flying's levers fly the aircraft, and time and weather stay each sim's own.
+reader: pilot
+level: any
+need: "Pilot: know what my crewmate sees when I move something, and what stays mine."
+sources:
+  - record/areas/product/03-v1-scope.md
+  - record/areas/sync/02-live-sync.md
+  - record/areas/pointer-sync/01-pointer-sync.md
+  - record/areas/session/02-units.md
+  - record/areas/flight-model/log.md
+  - profiles/aircraft/bksq-baronpro.yaml
+  - src/engines/sync-engine/src/state.rs
+  - src/features/state-sync/core/src/notices.rs
+  - src/features/flight-model/core/src/lib.rs
+  - src/features/flight-model/routines/src/follow.rs
+  - src/features/pointer-sync/core/src/lib.rs
+  - src/features/pointer-sync/panel/src/module.ts
+  - src/platform/panel-bridge/src/locks.ts
+  - src/features/rate-and-pause/core/src/lib.rs
+  - src/features/rate-and-pause/core/src/time.rs
+---
+
+Dual Input syncs the switches, knobs, levers, and displays that the aircraft's <Term>profile</Term> names, from the moment <Term>preflight</Term> ends.
+Until then, what you move stays in your own cockpit, and as preflight ends, every other cockpit takes the <Term>pilot flying</Term>'s.
+In an aircraft with no profile, the cockpits don't sync, and [Supported aircraft](/pilots/supported-aircraft) says what still does.
+
+| What | Who sets it for both of you |
+| --- | --- |
+| Switches, knobs, flaps, gear, lights, radios, and the autopilot | Either of you |
+| The yoke, rudder, toe brakes, throttles, propellers, mixtures, and trim | The pilot flying |
+| Presses and drags on the displays the profile names | Either of you |
+| Active pause | Either of you |
+| The simulation rate | The pilot flying |
+| A display's page and an FMS's entries | Nobody, apart from the presses that change them |
+| The pause menu, time, date, weather, and the sim's own EFB | Nobody: each sim keeps its own |
+| Any control the profile leaves out | Nobody: each sim keeps its own |
+
+## The levers that fly the aircraft
+
+The <Term>pilot flying</Term>'s yoke, rudder, toe brakes, throttles, propellers, mixtures, and trim fly the aircraft, and each moves in your cockpit as they move theirs.
+While you're the <Term>pilot monitoring</Term>, your own yoke, rudder, and toe brakes don't move the aircraft, and when you move a throttle, propeller, mixture, or trim, Dual Input puts it back where the pilot flying has it.
+You see the aircraft move about 0.4s after the pilot flying does.
+
+To fly it yourself, take control: [Hand the controls to your crewmate](/pilots/hand-the-controls-to-your-crewmate) says how, and what each lever does at a handover.
+
+In the Baron 58P, taking control while the autopilot is engaged makes the autopilot roll the aircraft up to about 8° of bank and run its trim.
+Within about 9s it's back on heading and level, up to about 110 ft above or below where it was.
+
+## When you both move one control
+
+If you both move one switch or knob at nearly the same moment, before either change reaches the other PC, both cockpits end where the <Term>pilot flying</Term> put it.
+The other pilot sees theirs move back a moment later.
+
+## Presses on displays
+
+A press, long press, or drag on a display the aircraft's <Term>profile</Term> names plays at the same spot on your crewmate's display.
+In the Baron 58P, that's the tablet.
+Dual Input doesn't sync which page a display shows, so a press does what you meant only while both displays show the same page.
+Scrolling and hovering stay on your own PC.
+
+If you both press one display at nearly the same moment, the two copies can end on different pages: press the button for the page you want again, and both show it.
+
+While your crewmate's press or drag plays on a display, that display takes no press from you, and it flashes red-orange while your button is down.
+
+### Locked displays
+
+On the <Term>pilot monitoring</Term>'s PC, every display Dual Input syncs locks in red-orange, with a message:
+
+- While the connection to the <Term>pilot flying</Term> is lost: "Lost the connection to the pilot flying. Take control to keep flying, or wait for the connection to come back."
+- While your cockpit is <Term>catching up</Term> with the pilot flying's: "Catching up with the pilot flying's cockpit. This display unlocks when it's done."
+
+[When a connection drops or a crewmate leaves](/pilots/when-a-connection-drops) says what happens at each.
+
+If the <Term>Dual Input service</Term> stops responding while a display is locked, the lock turns gray, the display takes your presses again, and the lock says "Dual Input stopped responding, so presses on this display aren't shared with the other pilot."
+
+## Pause, sim rate, time, and weather
+
+Active pause is the pause both sims share, so either of you turns it on or off for both.
+The sim's pause menu pauses only the sim it's opened in.
+When the <Term>pilot flying</Term> opens it, their aircraft stops, so yours stops with it, and your <Term>banner</Term> says so, as "James has paused", until they close it.
+
+If you change the simulation rate while you're the <Term>pilot monitoring</Term>, Dual Input steps it back to the pilot flying's.
+
+Time, date, and weather stay each sim's own.
+<Term>Preflight</Term> warns when your sims' times are more than 10 minutes apart or on different dates, as in "Adam's sim is 20 minutes ahead of yours".
+
+## "Couldn't sync"
+
+When Dual Input can't make a control in your cockpit match your crewmate's, your <Term>banner</Term> names the control and your crewmate, as "Couldn't sync Beacon" over "Yours may differ from James's."
+Controls that fail within 6s of each other share one card, which lists them.
+
+<Shot
+  scene="banner/notification-couldnt-sync-3-controls"
+  focus='button "Open Dual Input on the EFB"'
+  alt="A banner card: Couldn't sync 3 controls. Yours may differ from James's: Beacon, Taxi light, and Fuel pump 2."
+  caption="Three controls that couldn't sync, on one card."
+/>
+
+Check that control against your crewmate's cockpit, since the banner names each control only once each time the flight loads.

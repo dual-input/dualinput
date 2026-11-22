@@ -1,0 +1,148 @@
+---
+title: Start a flight together
+description: One of you hosts a session and sends its invite code, the other joins and loads into the same flight, and the flight starts once you're both ready.
+reader: pilot
+level: new
+need: "Pilot: start a session and get both of us into the same flight."
+sources:
+  - src/platform/efb-shell/src/session/start-side.tsx
+  - src/platform/efb-shell/src/session/session-tab.tsx
+  - src/platform/efb-shell/src/session/session-side.tsx
+  - src/platform/efb-shell/src/session/guide.tsx
+  - src/platform/efb-shell/src/session/differences.tsx
+  - src/platform/efb-shell/src/session/checklist.tsx
+  - src/platform/efb-shell/src/header/phase.tsx
+  - src/platform/banner/src/preflight-card.tsx
+  - src/packages/crew/src/ready.tsx
+  - src/packages/crew/src/in-preflight.ts
+  - src/features/go-to/efb/join.tsx
+  - src/features/go-to/efb/words.ts
+  - src/features/go-to/core/src/lib.rs
+  - src/features/go-to/core/src/join.rs
+  - src/features/flight-model/core/src/lib.rs
+  - src/features/state-sync/core/src/lib.rs
+  - src/features/rate-and-pause/core/src/time.rs
+  - src/features/avatars/core/src/lib.rs
+  - src/platform/session/src/preflight.rs
+  - src/platform/session/src/members.rs
+  - src/platform/session/src/matching.rs
+  - src/platform/profile-loader/src/lib.rs
+  - record/areas/product/03-v1-scope.md
+  - record/areas/session/02-units.md
+  - record/areas/interface/decisions.md
+  - record/decisions/048-settled-30s-after-ready-to-fly.md
+---
+
+If this is your first flight together, check [What you need](/pilots) first, since you both need the same aircraft and the same version of Dual Input.
+
+## Host a session
+
+As the host, you start the flight, and your crewmate joins you in it, in the same aircraft.
+
+1. In the <Term>EFB app</Term>'s <Ui>Session tab</Ui>, select **Host a session**.
+2. Send your crewmate the code under **Invite code**, which the button beside it copies for you.
+3. If you haven't already, load your flight in the aircraft you'll fly together, preferably cold and dark.
+
+<Shot scene="efb/alone-in-a-session" focus='button "Copy the invite code"' crop="row" ring alt="The session card's top row: the invite code K7R-4XM, its copy button ringed, and Leave on the right." caption="The invite code, with the button that copies it." />
+
+The <Term>invite code</Term> stays the same until the last of you leaves the session.
+
+Above **Host a session**, the card names the aircraft you have loaded.
+**Not supported yet** beside it means Dual Input has no <Term>profile</Term> for that aircraft: you can still fly it together, sharing its position, who's flying, traffic, and ATC, but your switches, knobs, and displays won't sync.
+[Supported aircraft](/pilots/supported-aircraft) lists the aircraft that have one.
+
+## Join your crewmate's session
+
+1. In the <Term>EFB app</Term>'s <Ui>Session tab</Ui>, type the <Term>invite code</Term> into the boxes under **or join with a code**.
+2. Select **Join** beside the boxes, or press Enter.
+
+If you've copied the code, select the empty boxes instead, and Dual Input takes the code from your clipboard and joins at once.
+If Dual Input can't join, it says why under the boxes, and [Fix a problem](/pilots/fix-a-problem) covers each reason.
+
+## Get into your crewmate's flight
+
+Your crewmate is the <Term>pilot flying</Term>, and you join their flight.
+Their row is marked **Pilot flying**, and under their name it says where they are, such as **At KSEA, Parking 140**, or **Hasn't loaded a flight yet** until they've loaded one.
+You can get into their flight with **Join** from the world map, or load it yourself.
+
+### With Join
+
+At the world map, the pilot flying's row ends with a **Join** button of its own.
+
+<Shot scene="efb/join-james-at-a-stand" focus='button "Join"' crop="row" ring alt="James's crew row, marked Pilot flying, reads At KSEA, Parking 140, and ends with a ringed Join button." caption="Join, at the end of the pilot flying's row." />
+
+Select it, then choose how far it goes:
+
+- **Set up only** selects their airport, their stand, their aircraft, and their livery if you have it, and leaves loading the flight to you, so you can set fuel, payload, or weather first.
+- **Join now** does the same, then loads the flight and selects **Ready to fly** for you.
+
+If the pilot flying's engines are running, Join picks a runway at their airport instead of their stand, so your aircraft starts with its engines running too.
+A message says what Join did, or which step it couldn't do, and you can then try again or load the flight yourself.
+When **Join** is disabled, its tooltip says why, such as that your crewmate hasn't loaded a flight yet, that you don't have their aircraft installed, or that you're in a flight and need to end it first.
+
+### By hand
+
+Load a flight from the world map in the same aircraft as the pilot flying, at their airport, and on a runway if their engines are running, so yours run too.
+Pick the same variant of the aircraft, since Dual Input counts a Baron 58P and its base model as different aircraft.
+Once you're in the flight, Dual Input moves your aircraft to the pilot flying's.
+
+In any other aircraft, you stay in the session but out of the flight, and your aircraft doesn't follow theirs until you load the same one.
+
+## Preflight and Ready
+
+Preflight starts once the <Term>pilot flying</Term> is in a flight on the ground.
+Until the flight starts, each aircraft holds still at the pilot flying's position, theirs included, and the <Term>header</Term> reads **PREFLIGHT** and "Sync starts when everyone's ready".
+Leave the cockpit alone until then, since a switch either of you moves now may end up different in the two cockpits.
+
+Each of you selects **Ready** at the end of your own row.
+It opens once your aircraft has settled, about 30s after you select **Ready to fly**, and selecting it again takes it back.
+
+<Shot scene="efb/preflight" focus='button "Ready"' crop="row" ring alt="Preflight's crew: your row, marked Pilot flying, ends with a ringed Ready button, and James's row with a green Ready badge." caption="Ready, at the end of your own row." />
+
+While Dual Input isn't open in the EFB, the <Term>banner</Term> at the top right of your screen shows the crew and **Ready** too.
+
+<Shot scene="banner/summary-not-pilot-flying" focus='button "Open Dual Input on the EFB"' alt="The banner's preflight card: two pilots' heads, a Ready button, and the line about cockpit interactions." caption="The banner's preflight card, with its own Ready." />
+
+When you're both ready, a green ring before your **Ready** counts down 3s, and if either of you takes back **Ready**, the countdown stops.
+When it ends, the flight starts: the other pilot's cockpit takes the pilot flying's switches, knobs, and displays, the aircraft is free to move, and the header reads **SYNC ACTIVE**.
+[Hand the controls to your crewmate](/pilots/hand-the-controls-to-your-crewmate) and [What moves in both cockpits](/pilots/what-moves-in-both-cockpits) cover flying from there.
+
+A few things change how preflight goes:
+
+- If you load the flight again, your Ready clears, and you select it again once your aircraft has settled.
+- If your crewmate drops out of the flight, or hasn't reached it yet, preflight waits for them.
+  Once you're ready, their row offers **Go without**, and once you select it, reads **Not counted**: the flight can start without them, and when they get back into it, their cockpit <Term>catches up</Term>.
+  Nobody can go without the pilot flying.
+- If the pilot flying is already in the air when they host, or loads a flight in the air, there's no preflight: the flight starts at once, and their crewmate joins it late, as [When a connection drops or a crewmate leaves](/pilots/when-a-connection-drops) describes.
+- If the aircraft's <Term>profile</Term> lists controls for the pilot flying to check, the pilot flying sees them under the session card as a **Preflight Checklist**.
+
+### Differences between your setups
+
+Under the crew, preflight lists what differs between your two setups.
+An error, with a red cross, means something will likely go wrong, and a warning, with a triangle, means it might, but none of them keeps you from flying.
+Once the flight starts, the list folds to a count of each kind, which you select to open it again.
+
+| What preflight lists | Kind | What it means |
+| --- | --- | --- |
+| "No profile for this aircraft" | Error | Dual Input has no profile for the aircraft, so your switches, knobs, and displays won't sync, while the aircraft's position, who's flying, traffic, and ATC still do. |
+| "Your PC couldn't download this aircraft's profile", or the same about a crewmate | Error | That pilot's switches, knobs, and displays won't sync. Dual Input tries the download again each time that pilot loads the flight. |
+| "Aircraft versions differ" | Error | Your copies of the aircraft may work differently, so some controls may not sync. Updating to the same version clears it. |
+| "Aircraft copies come from different places", or "Aircraft copies come from different packages" | Warning | You got the aircraft from different places, such as the Marketplace and the Community folder, and the same version can differ between them. |
+| "A streamed copy of the aircraft keeps no version Dual Input can read" | Warning | One of you streams the aircraft, so Dual Input can't compare your versions. Compare them yourselves, since copies that differ may not sync every control. |
+| "Liveries differ" | Warning | You picked different liveries. Join picks the pilot flying's livery when you have it. |
+| One sim is ahead of the other's, or on another date | Warning | Your sims' clocks are more than 10 minutes apart, or on different dates. Dual Input doesn't sync the time and date, so each of you sets your own. |
+| "Figures won't be able to interact with the cockpit" | Info | Dual Input can't read the aircraft's model files on a PC, as with some Marketplace aircraft, so figures won't reach for the cockpit's controls. |
+
+## Who's in the session
+
+Each row under **Crew** starts with the pilot's head, in the color of their <Term>figure</Term>, and your own row comes first, as **You**.
+The <Term>pilot flying</Term>'s row is marked **Pilot flying**.
+
+<Shot scene="efb/flying-together" focus='generic "Shares traffic"' crop="row" alt="James's crew row: Pilot flying, Relay · 120ms, a plane for sharing traffic, and In the flight under the name." caption="A crewmate's row, with how your PCs connect and what they share." />
+
+After a crewmate's name, **Direct** or **Relay** says how your PCs connect, with the round trip, such as **Relay · 120ms**.
+**Relay** goes through one of our <Term>relay servers</Term>, with more delay, and [Fix a problem](/pilots/fix-a-problem) says what to do about it.
+A plane marks the pilot who shares their AI traffic, and a headset the pilot who shares their ATC audio, as [Share AI traffic](/pilots/share-ai-traffic) and [Share ATC audio](/pilots/share-atc-audio) explain.
+
+Under a crewmate's name is where they are, such as **At the main menu**, **Loading a flight**, or **In the flight**.
+In amber, **Connection lost** or **Sim crashed** takes its place, and [When a connection drops or a crewmate leaves](/pilots/when-a-connection-drops) says what happens then.

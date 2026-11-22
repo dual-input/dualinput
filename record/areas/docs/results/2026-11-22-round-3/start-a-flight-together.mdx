@@ -1,0 +1,94 @@
+---
+title: Start a flight together
+description: One of you hosts and starts the flight, and the other joins with the invite code and spawns into it.
+reader: pilot
+level: new
+need: "Pilot: start a session and get both of us into the same flight."
+sources:
+  - src/platform/efb-shell/src/session/start-side.tsx
+  - src/platform/efb-shell/src/session/session-tab.tsx
+  - src/platform/efb-shell/src/session/session-side.tsx
+  - src/platform/efb-shell/src/session/guide.tsx
+  - src/platform/session/src/joining.rs
+  - src/platform/session/src/preflight.rs
+  - src/engines/messages/src/backend.rs
+  - src/features/go-to/efb/join.tsx
+  - src/features/go-to/efb/words.ts
+  - src/features/go-to/core/src/lib.rs
+  - src/features/go-to/core/src/join.rs
+  - record/areas/interface/decisions.md
+  - record/areas/product/03-v1-scope.md
+  - record/areas/session/02-units.md
+---
+
+The <Term>host</Term> flies first, in their choice of aircraft, so agree on who hosts before you begin.
+Either of you can take the controls once you're flying, as [Hand the controls to your crewmate](/pilots/hand-the-controls-to-your-crewmate) explains.
+
+You each need Dual Input and the same aircraft, as [What you need](/pilots) lists.
+You host and join in Dual Input's app in the sim's EFB: press Tab, then open **Dual Input**.
+
+## Host a session
+
+<Steps>
+<Step>
+On the <Ui>Session tab</Ui>, select **Host a session**.
+
+<Shot scene="efb/before-a-session" focus='button "Host a session"' crop="row" alt="The Host a session button on the Session tab" caption="Host a session, on the Session tab." />
+</Step>
+<Step>
+Select the copy button beside your <Term>invite code</Term>, and paste the code into a message to your crewmate.
+
+<Shot scene="efb/alone-in-a-session" focus='button "Copy the invite code"' crop="row" ring alt="The invite code K7R-4XM with its copy button ringed, and the Leave button to the right" caption="Your invite code, and the button that copies it." />
+</Step>
+<Step>
+If you're not in a flight yet, start one on the ground, in the aircraft you'll fly together.
+The session flies that aircraft until it ends.
+[Supported aircraft](/pilots/supported-aircraft) lists the aircraft Dual Input supports.
+</Step>
+</Steps>
+
+If you host in the air, or start your flight in the air, there's no <Term>preflight</Term>, and your crewmate joins you in the air.
+
+## Join your crewmate
+
+### Join the session
+
+<Steps>
+<Step>
+Copy the invite code your crewmate sent you, and only the code.
+</Step>
+<Step>
+On the <Ui>Session tab</Ui>, select the code boxes under **or join with a code**.
+Dual Input reads the code from your clipboard and joins the session at once.
+
+If nothing happens, type the code into the boxes and select **Join**.
+
+<Shot scene="efb/before-a-session" focus='button "Join"' crop="row" alt="Six empty code boxes in two groups of three, with the Join button beside them" caption="The code boxes, where you join a session." />
+</Step>
+</Steps>
+
+If Dual Input can't join, [Fix a problem](/pilots/fix-a-problem) says what to do.
+
+### Get into their flight
+
+To get into your crewmate's flight, start a flight in their aircraft, in the same variant.
+Once you're in it, Dual Input moves your aircraft to theirs.
+
+At the world map, **Join** does all of this for you, once your crewmate is in their flight.
+Select **Join** at the end of their row, the one marked **Pilot flying**.
+
+<Shot scene="efb/join-james-at-a-stand" focus='button "Join"' crop="row" ring alt="James's row, marked Pilot flying and reading At KSEA, Parking 140, with the Join button at its end ringed" caption="Join, at the end of your crewmate's row." />
+
+**Join** asks how far to go:
+
+- **Join now** sets the world map to your crewmate's airport and stand, their aircraft, and their livery if you have it, then starts the flight and presses the sim's **Ready to fly**.
+- **Set up only** sets the world map the same way, so you can change your fuel, payload, or weather before you start the flight.
+
+If your crewmate's engines are running, **Join** picks a runway at their airport instead of their stand, so your engines are running too.
+
+If you're already in a flight in their aircraft when you join the session, there's nothing more to do.
+
+## Once you're both in the flight
+
+Dual Input holds both aircraft still until each of you selects **Ready**, so you start together.
+[Preflight](/pilots/preflight) explains what to check before you do.

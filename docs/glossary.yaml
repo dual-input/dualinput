@@ -46,6 +46,11 @@
   also: [sessions]
   definition: Pilots flying together in Dual Input, from the moment one of them hosts until the last of them leaves.
 
+# record/areas/product/03-v1-scope.md, "Test sessions"; src/platform/profile-loader/src/test_sessions.rs
+- term: test session
+  also: [test sessions]
+  definition: A session in which a pilot edits the aircraft's profile, and every PC in the flight loads each save.
+
 - term: host
   definition: The pilot who starts a session and shares its invite code, and who is the pilot flying when it starts.
 

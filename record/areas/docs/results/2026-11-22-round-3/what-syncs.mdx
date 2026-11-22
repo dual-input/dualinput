@@ -1,0 +1,154 @@
+---
+title: What syncs
+description: What your crewmate sees when you move something in the cockpit, and what stays yours.
+reader: pilot
+level: any
+need: "Pilot: know what my crewmate sees when I move something, and what stays mine."
+sources:
+  - record/areas/product/03-v1-scope.md
+  - record/areas/flight-model/01-flight-model-sync.md
+  - record/areas/flight-model/log.md
+  - record/areas/sync/02-live-sync.md
+  - record/areas/sync/04-order-and-recovery.md
+  - record/areas/pointer-sync/01-pointer-sync.md
+  - record/areas/session/02-units.md
+  - profiles/aircraft/bksq-baronpro.yaml
+  - src/platform/cockpit-stream/src/lib.rs
+  - src/engines/sync-engine/src/state.rs
+  - src/engines/messages/src/sync.rs
+  - src/features/state-sync/core/src/carry.rs
+  - src/features/state-sync/core/src/notices.rs
+  - src/features/pointer-sync/core/src/lib.rs
+  - src/features/pointer-sync/panel/src/module.ts
+  - src/platform/panel-bridge/src/locks.ts
+  - src/platform/clients/src/panels.rs
+  - src/features/rate-and-pause/core/src/lib.rs
+  - src/features/rate-and-pause/core/src/time.rs
+---
+
+Once you're flying together, here's who sets what:
+
+| What | Who sets it |
+| --- | --- |
+| Where the aircraft goes | The <Term>pilot flying</Term> |
+| Yoke, rudder pedals, and toe brakes | The pilot flying |
+| Throttles, propellers, mixtures, and trim | The pilot flying |
+| Flaps, gear, and the profile's other switches and knobs | Either of you |
+| Controls the profile leaves out | Each of you, for yourself |
+| Presses on the profile's displays | Either of you |
+| The sim's own EFB | Each of you, for yourself |
+| Active pause | Either of you |
+| Sim rate | The pilot flying |
+| Time, date, and weather | Each of you, for yourself |
+
+The aircraft's <Term>profile</Term> names the switches, knobs, and displays that sync, so in an aircraft with no profile, the cockpits don't sync at all.
+[Supported aircraft](/pilots/supported-aircraft) lists the aircraft that have one, and what still works in those that don't.
+
+Switches, knobs, and presses start syncing when the flight starts, at the end of <Term>preflight</Term>.
+Until then, what you move stays in your cockpit, and when the flight starts, every other cockpit takes the pilot flying's settings.
+[Preflight](/pilots/preflight) explains why.
+
+One of you can also share your AI traffic or ATC audio with the other, as [Share AI traffic](/pilots/share-ai-traffic) and [Share ATC audio](/pilots/share-atc-audio) explain.
+
+## The pilot flying's controls
+
+The <Term>pilot flying</Term> flies the aircraft from their PC, and the other pilot's aircraft follows theirs about 0.4s behind.
+
+While you're the pilot flying, your crewmate's yoke, rudder pedals, and toe brakes move with yours.
+Their throttles, propellers, mixtures, and trim follow yours too.
+
+While your crewmate is the pilot flying, yours follow theirs the same way.
+Your own yoke, pedals, and toe brakes don't fly the aircraft.
+If you move a throttle, propeller, mixture, or trim, Dual Input moves it back to the pilot flying's setting at once.
+
+To fly, take control.
+[Hand the controls to your crewmate](/pilots/hand-the-controls-to-your-crewmate) says how, and what each lever does when control passes.
+
+## Switches and knobs
+
+Either of you can move a switch, knob, or button that the <Term>profile</Term> names, and the other cockpit follows.
+Flaps and gear are among them, so either of you can set them, from the cockpit or from your own hardware.
+Changes the aircraft makes by itself sync too, such as the Baron 58P taking its wheel chocks away once it starts to move.
+
+If you both move one control at the same moment, before either change reaches the other PC, both cockpits end on the pilot flying's setting.
+
+A control the profile leaves out stays yours: moving it changes your cockpit only.
+
+### Couldn't sync
+
+When Dual Input sets a control to match your crewmate's and your sim doesn't take the change, the <Term>banner</Term> shows "Couldn't sync Beacon" with the control's name, and "Yours may differ from James's." with your crewmate's.
+
+<Shot
+  scene="banner/notification-couldnt-sync-beacon"
+  focus='button "Open Dual Input on the EFB"'
+  alt="A banner card with a warning icon, reading Couldn't sync Beacon, and under it, Yours may differ from James's."
+  caption="The banner's card for a control that didn't sync."
+/>
+
+The same card shows when the aircraft keeps changing a control by itself, in both cockpits.
+Dual Input then stops syncing that control for the rest of the flight, and each aircraft moves its own.
+
+Dual Input shows each control once per flight.
+Controls that fail within a few seconds of each other share one card, such as "Couldn't sync 3 controls", which lists them.
+
+Check those controls with your crewmate.
+Dual Input notes each one in its log, so [a bug report](/pilots/send-a-bug-report) helps us find the cause.
+
+## Displays
+
+A profile's author picks which of the aircraft's displays sync, such as the Baron 58P's tablet.
+When you press one of them, hold it, or drag across it, the same gesture plays at the same spot on your crewmate's display as you make it.
+Their display then does whatever is at that spot.
+
+A display's page, and what you've typed into an FMS, don't sync themselves.
+So a press does what you meant only while both displays show the same page.
+The scroll wheel, and pointing without pressing, stay on your display.
+
+If you both press one display at the same moment, it can end up on a different page in each cockpit.
+One of you pressing that page's button again puts both displays on the same page.
+
+The sim's own EFB, where you open Dual Input, isn't synced.
+
+If the banner says "Cockpit screens aren't syncing", your presses aren't reaching your crewmate, and [Fix a problem](/pilots/fix-a-problem) says what to do.
+
+### Locked displays
+
+While your crewmate's press or drag plays on a display, that display doesn't take yours.
+If you press it then, it turns red-orange until you let go, and your press does nothing in either cockpit.
+
+While you're not the pilot flying, every synced display also locks in red-orange, with a line saying why:
+
+- When Dual Input has lost the connection to the pilot flying: "Lost the connection to the pilot flying. Take control to keep flying, or wait for the connection to come back."
+- While your cockpit is <Term>catching up</Term> with theirs: "Catching up with the pilot flying's cockpit. This display unlocks when it's done."
+
+[When a connection drops](/pilots/when-a-connection-drops) says what happens at those times.
+
+If the <Term>Dual Input service</Term> stops responding while a display is locked, the lock turns gray and says "Dual Input stopped responding, so presses on this display aren't shared with the other pilot."
+The display then takes your presses again, in your cockpit only.
+
+## Pause and sim rate
+
+Active pause syncs: when either of you turns it on or off, both sims follow.
+
+The sim rate follows the pilot flying's.
+If you change yours while you're not the pilot flying, Dual Input steps it back to theirs.
+
+The pause menu, which Esc opens, doesn't sync.
+When the pilot flying opens it, their aircraft stops, and yours stops with it.
+Your banner then shows "James has paused", with their name, until they close the menu.
+
+<Shot
+  scene="banner/notification-james-has-paused"
+  focus='button "Open Dual Input on the EFB"'
+  alt="A banner card with a pilot's head in teal, reading James has paused."
+  caption="While the pilot flying is in the pause menu, the banner says so."
+/>
+
+When you open the pause menu while you're not the pilot flying, your crewmate flies on.
+To stop together, use active pause.
+
+## Time, date, and weather
+
+Each sim keeps its own time, date, and weather, and Dual Input changes none of them, so set the same in both sims before you fly.
+[Preflight](/pilots/preflight) warns you when your sims' times are more than 10 minutes apart, or on different dates, and still lets you fly.
+With different weather, what each of you sees out the window can differ.

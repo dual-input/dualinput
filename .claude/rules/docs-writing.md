@@ -91,11 +91,11 @@ Each comes with what to aim for instead.
   List the sources the page restates, and the build checks that each one exists:
 
   ```yaml
-  title: Hand over or take control
+  title: Handing over control
   description: Whoever wants to fly takes control, by holding a button in the EFB app or a key they've bound.
   reader: pilot
   level: any
-  need: "Pilot: hand the controls to my crewmate, or take them."
+  need: "Pilot: take control, or hand it to my crewmate."
   sources:
     - src/features/take-control/efb/strip.tsx
   ```
@@ -132,7 +132,7 @@ Each comes with what to aim for instead.
   Also say in the text what the picture shows, because a screen reader and the page's Markdown copy for assistants only get the alt text.
 - Fumadocs' own components are available, such as `Steps`, `Tabs`, and `TypeTable`.
   A code block takes a `title`, and Shiki's line annotations, such as `# [!code highlight]` at the end of a YAML line.
-- Link to another page by its path on the site, as in `/pilots/hand-the-controls-to-your-crewmate`.
+- Link to another page by its path on the site, as in `/pilots/handing-over-control`.
 - Never include anything from a private study or from decompiled code.
   Never take a position on another developer's license.
 - prose-lint flags the words in this table in a page, as well as writing.md's:

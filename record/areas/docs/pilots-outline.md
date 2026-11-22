@@ -25,14 +25,14 @@ Each entry has:
 - **Need:** "Can my crewmate and I fly together, and what do we each need?"
 - **Owns:** what both pilots need: MSFS 2024 on each PC, the same aircraft in the same variant, the same version of Dual Input, multiplayer off, and the same scenery.
 - **Decisions:** what Dual Input does is the site's home page's. Profiles arrive by themselves, so a line says so.
-- **Settled:** multiplayer off is a requirement; the record's reason for it is unverified, so the page gives none.
+- **Settled:** multiplayer off is a requirement, because with multiplayer on, each pilot sees the aircraft twice: their own, and their crewmate's through the sim's multiplayer (user, 2026-11-22).
 - **Map:** 1, 2, 4.
 
 ### Supported aircraft, `/pilots/supported-aircraft`
 
 - **Need:** "Does Dual Input support the aircraft we want to fly?"
 - **Owns:** the list of supported aircraft, the badge each one carries, and what still works in an aircraft with no profile.
-- **Decisions:** the site's build generates the list from `profiles/`, and the page's words sit around it. A pilot reads this page while choosing an aircraft, outside the sim, so it says what works without a profile though the Session tab says it too.
+- **Decisions:** the site's build generates the list from `profiles/`, and the page's words sit around it. The list should be something nicer than a plain table, whose design is settled when it's built (user, 2026-11-22), and building it is part of the site, not the page's writer's. A pilot reads this page while choosing an aircraft, outside the sim, so it says what works without a profile though the Session tab says it too.
 - **Settled:** the list shows the one profile there is, the experimental Baron 58P, as it is. Stable and Experimental are the profile author's own call, with no criteria behind them, and more levels are planned (issue 5), so the page says that and doesn't define them (user, 2026-11-22).
 - **Map:** 3.
 
@@ -48,7 +48,7 @@ Each entry has:
 
 - **Need:** "How do we start a session and get into the same flight?"
 - **Owns:** hosting, sending the invite code, joining, and getting into the pilot flying's flight.
-- **Decisions:** Join is a convenience: it lets a following pilot spawn in at the pilot flying with a single click. Preflight gets a line and a link. Who's in the session isn't covered, since the crew rows show it. Leaving a session gets a line, with a link to When a connection drops or a crewmate leaves (user, 2026-11-22).
+- **Decisions:** the page is about starting a flight, not about leaving one (user, 2026-11-22). Join is a convenience: it lets a following pilot spawn in at the pilot flying with a single click. Preflight gets a line and a link. Who's in the session isn't covered, since the crew rows show it (user, 2026-11-22).
 - **Settled:** Set up only's reason is left for the user to write by hand after the batch.
 - **Map:** 19 to 21.
 
@@ -61,11 +61,11 @@ Each entry has:
 
 ## Flying together
 
-### Hand the controls to your crewmate, `/pilots/hand-the-controls-to-your-crewmate`
+### Handing over control, `/pilots/handing-over-control`
 
-- **Need:** "How do I take the controls, or hand them to my crewmate?"
-- **Owns:** taking control with the button or a key, binding the key, what happens at a handover, and taking control while the connection is down.
-- **Map:** 25, 26.
+- **Need:** "How do I take control, or hand it to my crewmate?"
+- **Owns:** taking control with the button or a key, binding the key, what happens at a handover, control passing when the pilot flying leaves, and taking control while the connection is down.
+- **Map:** 25, 26, 35, 37.
 
 ### What syncs, `/pilots/what-syncs`
 
@@ -75,30 +75,31 @@ Each entry has:
 - **Settled:** after "Couldn't sync", the pilot checks with their crewmate whether the control differs, and tells the profile's author either way, on our Discord, since it can be a false alarm (user, 2026-11-22).
 - **Map:** 27, 28, 33.
 
-### Your crewmate's figure, `/pilots/your-crewmates-figure`
+### Crewmate figures, `/pilots/crewmate-figures`
 
 - **Need:** "What is my crewmate's figure doing, and how do I set up mine?"
 - **Owns:** figures, seats, hands, and the Figures tab.
 - **Decisions:** hiding the sim's own avatar is left out until issue 7 settles it.
 - **Map:** 31.
 
-### Share AI traffic, `/pilots/share-ai-traffic`
+### Sharing AI traffic, `/pilots/sharing-ai-traffic`
 
 - **Need:** "How do we see the same AI traffic?"
 - **Owns:** sharing traffic and taking it over, what the receiving pilot sets up, and the counts that say something's missing.
 - **Map:** 29.
 
-### Share ATC audio, `/pilots/share-atc-audio`
+### Sharing ATC audio, `/pilots/sharing-atc-audio`
 
 - **Need:** "How do we hear the same ATC?"
 - **Owns:** sharing ATC, choosing the ATC app, the volume, and the output device.
 - **Map:** 30, 32.
 
-### When a connection drops or a crewmate leaves, `/pilots/when-a-connection-drops`
+### Catching up, `/pilots/catching-up`
 
-- **Need:** "What happens when one of us drops out or leaves, and what do we do?"
-- **Owns:** a dropped connection and catching up, a crewmate who leaves the flight, closes the sim, or crashes, joining a crew that's already flying, leaving a session, and when a session ends.
-- **Map:** 34 to 37.
+- **Need:** "One of us dropped out, crashed, or joined late: how does Dual Input get us back in step?"
+- **Owns:** how Dual Input brings a cockpit back in step after a dropped connection, after a crewmate's sim closes or crashes and they come back, and when a pilot joins a crew that's already flying.
+- **Decisions:** the page is about recovery, not about dropping out or leaving (user, 2026-11-22).
+- **Map:** 34 to 36.
 
 ### Direct versus relay connections, `/pilots/direct-versus-relay-connections`
 

@@ -56,10 +56,8 @@ Wrong content is worse than long content, so never say anything the sources don'
   Spell every label exactly as the app shows it.
 - English that reads well to someone whose first language isn't English, and that survives the browser's translation.
   So no idioms.
-- Screenshots of our apps wherever a picture helps the reader find something or picture it.
-  Frame each one to what the reader needs to see, from one button to a whole screen they haven't opened before.
-  A picture costs a reader who doesn't need it a glance, and it saves a reader who's lost.
-  So give a picture to any step where someone could get lost, even if most readers won't.
+- Screenshots of our apps wherever a picture helps the reader find something or picture it, framed to what they need to see, from one button to a whole screen they haven't opened before.
+  A picture costs a reader who doesn't need it a glance, and saves one who's lost, so any step where someone could get lost gets one.
 - Tables a reader can scan: a few words in each cell.
   If a cell needs a sentence, or a condition such as "while you're the pilot flying", the table needs another shape.
 - No stories, personas, or invented scenarios.
@@ -67,30 +65,24 @@ Wrong content is worse than long content, so never say anything the sources don'
 
 ## What went wrong before
 
-Agents writing pages did these things, and each one cost the page's readers (user, 2026-11-21 and 2026-11-22):
+Agents writing pages made three kinds of mistake, and each one cost the page's readers (user, 2026-11-21 and 2026-11-22).
+Each comes with what to aim for instead.
 
-- They wrote down everything their sources hold: every button state, timeout, and code path, every rare case and fallback, and notes meant for whoever edits the code.
-  The reader only needed what to do or understand.
-- They told readers what they already knew or could see: what was on their screen, how ordinary UI works, such as pointing at a grayed-out button to see why, and prerequisites nobody would miss.
-  That included what the app already explains where it shows it.
-  For example, the Session tab lists what still works in an aircraft with no profile.
-  A writer meets those words only as strings in the code, but the pilot reads them in the app.
-  A page is for what the screen can't tell them.
-  They also repeated what another page covers, where a link does better.
-- They described Dual Input's own model, its roles and states, when the reader thinks about what they and their crewmate do.
-  They wrote "The host starts as the pilot flying, and in the session you both fly the aircraft the host loads".
-  The host needed "you start the flight, and your crewmate joins you in it".
-- They shaped a page after the code or the screen instead of the reader.
-  Splitting a task by the app's features made a convenience look required, and a state look like a task.
-  A state like preflight needed why it exists, what it does, and its quirks, and got steps for its buttons instead.
-  Following the screen's order put the path most readers take last.
-  Joining a session led with typing the code, but most joiners have it copied, and only select the empty boxes.
-  The page lost track of where the reader was and which pilot was acting.
-  Lead with what most readers do.
-- They wrote sentences readers had to untangle.
+- **They wrote what their sources hold, not what the reader needs.**
+  Aim for what the reader needs and the screen can't tell them.
+  The code, the record, and the inventory hold every state, timeout, and rare case, and every string the app already shows the pilot, and pages copied them.
+  Pages also explained what any app teaches, such as pointing at a grayed-out button to see why, and repeated what another page covers, where a link does better.
+  And they described Dual Input's own model, its roles and states: "The host starts as the pilot flying", where the host needed "you start the flight, and your crewmate joins you in it".
+- **They shaped a page after the code or the screen, not the reader.**
+  Aim to lead with what most readers do, to explain a state such as preflight by what it's for, and to divide a page one way the reader can predict.
+  Following the app's features and the screen's order made a convenience look required, turned preflight into steps for its Ready button, and led joining with typing a code most joiners have already copied.
+  One page divided itself by thing, by state, and by event at once, so a display's lock got a section apart from the displays it belongs to.
+  Pages also lost track of where the reader was and which pilot was acting.
+- **They wrote sentences the reader had to untangle.**
+  Aim for sentences a person would say aloud.
   They wedged an explanation into the middle of one: "If a guard, one of the checks features register on the session crate's `TakeControl` request, denies it".
-  They tacked a second fact onto the end of one: "Send your crewmate the code under **Invite code**, which the button beside it copies for you."
-  And they used our internal names, such as "the core's loop", before the page explained them.
+  They tacked a second fact onto the end with "which": "Send your crewmate the code under **Invite code**, which the button beside it copies for you."
+  And they used our internal names, such as "the core's loop", before explaining them.
 
 ## Mechanics
 

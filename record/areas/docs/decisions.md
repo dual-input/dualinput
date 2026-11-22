@@ -41,8 +41,8 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - Installing, updating, uninstalling, and Windows' firewall prompt.
   - What Dual Input runs on a pilot's PC: the tray app, what it does for them and what it costs, and what quitting it or turning off Start with Windows costs; the core, while the sim runs; the package in the Community folder; and what Dual Input writes to disk.
   - A session: finding Dual Input in the EFB, hosting and joining with an invite code, getting into the same flight from the world map, preflight, who's flying and taking control, what moves in both cockpits and what doesn't, sharing traffic and ATC audio, figures, time, date, sim rate, and pause, and dropping out, reconnecting, joining late, and leaving.
-  - When something's wrong: what each notification means, problems by what the pilot sees, and sending a bug report.
-  - Reference: the EFB app's five tabs, the tray app, and known limits.
+  - When something's wrong: the notifications that need explaining, problems by what the pilot sees, and sending a bug report.
+  - Reference: known limits.
 
   A page goes a level deeper than its EFB tab's "How it works", and the tab can link to it.
   Settled by the user on 2026-11-21.
@@ -55,32 +55,33 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - The voice phrases, which aren't in v1, and a page written by hand for each profile.
   - The tray app's own explanations, which may shrink to a link to the page, later (user, 2026-11-21).
 
-  [The pilots' section's pages](#the-pilots-section-is-nineteen-pages-in-the-order-a-pilot-meets-them) say how it's arranged.
+  [The pilots' pages](#the-pilots-pages-follow-the-order-a-pilot-meets-them) say how it's arranged.
 
-## The pilots' section is nineteen pages, in the order a pilot meets them
+## The pilots' pages follow the order a pilot meets them
 
-- **Decided:** the section's pages, in the groups its sidebar shows:
-  - **Getting started:** What you need; Supported aircraft; Install Dual Input, which ends at Dual Input in the sim's EFB; Start a flight together; Preflight.
+- **Decided:** the section's eighteen pages, in the groups its sidebar shows:
+  - **Getting started:** What you need; Supported aircraft; Install Dual Input; Start a flight together; Preflight.
   - **Flying together:** Hand the controls to your crewmate; What syncs; Your crewmate's figure; Share AI traffic; Share ATC audio; When a connection drops or a crewmate leaves; Direct versus relay connections.
-  - **Your PC:** What Dual Input runs on your PC, which holds the tray app's window and menu; Update or remove Dual Input.
+  - **Your PC:** What Dual Input runs on your PC; Update or remove Dual Input.
   - **When something's wrong:** Fix a problem; Notifications; Send a bug report.
-  - **Reference:** The EFB app; Known limits.
+  - **Reference:** Known limits.
 
-  What Dual Input does is the site's home page's.
-  Preflight has a page of its own, with the differences it lists between the pilots' setups, for a pilot who wonders why their aircraft is held still or what a difference means; Start a flight together gives it a line and a link.
-  Start a flight together leaves out who's in the session, which the crew rows show; When a connection drops or a crewmate leaves covers a crewmate's lost connection or crashed sim.
-  Direct versus relay connections says what each means for a pilot, why a connection ends up relayed and what gets it direct, where our relays are and what distance to one costs, and that a group who wants to run its own relay contacts us for help, since we have no instructions for it yet.
-  The site's build generates its list of relays from `src/relays/relays.toml`, the list each release carries, so a new relay shows without an edit; how two PCs connect is How things work's, and Fix a problem links here for a connection marked Relay.
-  A test session gets a line on the EFB app's page, with a link to the profile authors' page on it.
-  First-time setup in the EFB app gets no page time, since it checks the PC by itself and asks only for a name and a color, and the header shows each check's failure too.
+  [The pilots' outline](pilots-outline.md) gives each page's need, what it owns, the user's decisions for it, and the answers its sources don't give, and each writer's brief comes from it.
+  Across the section:
+  - A page covers Dual Input with any aircraft, not one aircraft's behavior, such as the Baron 58P's autopilot after a handover.
+  - Pages say nothing yet about the Windows version, the Microsoft Store edition, or voice chat.
+  - Notifications covers only the messages with something behind them to explain.
+  - The site's build generates the lists of supported aircraft and of relays.
+
   Settled by the user on 2026-11-22.
 - **Because:**
   - Each page answers one thing a pilot needs, named as the pilot would ask it, from an inventory of what pilots meet in the apps and the record.
-  - First-time setup is "dead simple" (user, 2026-11-22).
-  - A pilot wondering about preflight, or troubleshooting it, won't look under Start a flight together, and needs why preflight exists, what it does, and its quirks, rather than steps for Ready (user, 2026-11-22).
-  - Anyone can tell who's in the session from the crew rows (user, 2026-11-22).
-  - A crew row's "Relay · 120ms" raises questions the screen can't answer, and the relays' places and distance decide a relayed crew's delay (user, 2026-11-22).
-- **Leaves out:** the questions each page's writer meets, such as whether to tell crews to bring their own voice chat and which link the install page gives, which wait for their pages.
+  - Three rounds of the first pages showed what a writer needs besides the guide: the user's decisions for the page, what each neighboring page owns, and answers to what the sources don't settle, which writers otherwise made up ([log](log.md#2026-11-22-about-half-of-what-was-wrong-with-the-first-real-pages-came-from-how-we-planned-and-briefed-them)).
+  - Docs for every aircraft aren't the place for one aircraft's quirks (user, 2026-11-22).
+  - The Windows version and the Store edition wait for testing, and crews choose their own voice chat (user, 2026-11-22).
+  - A message that says all there is to say needs no entry, and listing every message made entries restate their titles three rounds running (user, 2026-11-22).
+  - A page called The EFB app owned nothing once each tab had its page.
+- **Leaves out:** the pages' open questions, which the outline lists until the user answers them.
 
 ## The profile authors' section teaches the format to anyone, with a page for authors of other tools
 

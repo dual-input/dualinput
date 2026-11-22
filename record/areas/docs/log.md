@@ -31,7 +31,7 @@ What changed:
 - The guide is written in the plain voice it asks of pages, its test is about effort, and its traps hold the examples above ([decisions](decisions.md#the-guide-gives-context-not-rules)).
 - A brief gives the page's need and the user's decisions for it, calls the inventory a map that's mostly not for the page, and names the neighboring pages and what each covers.
 - An outline row gives the reader's need, not a list of contents.
-- The pilots' section gained Preflight and Direct versus relay connections, and Start a flight together lost who's in the session ([decisions](decisions.md#the-pilots-section-is-nineteen-pages-in-the-order-a-pilot-meets-them)).
+- The pilots' section gained Preflight and Direct versus relay connections, and Start a flight together lost who's in the session ([decisions](decisions.md#the-pilots-pages-follow-the-order-a-pilot-meets-them)).
 - `record/areas/interface/decisions.md` says what Join is for.
 - The site gained `<Ui>`, so a page shows an EFB tab's icon, and a picture of it on hover ([decisions](decisions.md#a-place-in-our-apps-shows-its-icon-and-a-picture-of-it-on-hover)).
 

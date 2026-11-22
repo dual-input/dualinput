@@ -63,3 +63,15 @@ Each one has been guessed at by a writer at least once, or waits on a decision; 
 The user wants each audience's pages written as one batch, pilots first, then profile authors once stage 22d's extension lands, then How things work.
 Eighteen pilots' pages, at about 300,000 tokens a writer, cost about 5 million tokens, and would run in waves of six.
 Start a flight together has its round 3 draft, which could be fixed by hand rather than written again.
+
+## The user's answers
+
+- Notifications: "maybe we don't actually need notifications as a reference necessarily ... some of the notifications are just so simple that they don't really need an explanation ... maybe we just limit it to the few notifications that are actually complicated, or that actually have something behind them that needs explaining." Done.
+- The EFB app: "Okay", dropped.
+- Voice chat: "I don't think we need to talk about this ... they will choose on their own."
+- Windows: "Just defer saying anything about this. We will see with further testing." The Store edition: "Same."
+- After "Couldn't sync": "verify and report to the profile author whether it's actually not syncing or if it's a false positive." How a pilot reaches the author stays open.
+- The 58P's autopilot after a handover: "What does 58 Papa have anything to do with the general documentation?" So no page covers one aircraft's behavior.
+- The proposals the user didn't answer stand: the owners of the four overlaps, the download link, the 58P shown as it is on Supported aircraft, and hiding the sim's avatar left out until issue 7.
+
+The second pass is [the pilots' outline](../pilots-outline.md), in the new entry shape.

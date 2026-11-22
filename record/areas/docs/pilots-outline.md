@@ -1,0 +1,158 @@
+# Docs: the pilots' outline
+
+What each page in the pilots' section is for, and what its writer needs besides the guide.
+A writer's brief for a page is its entry here, the list of every other page with what it owns, and the inventory as a map: [2026-11-22-inventory-pilots.md](results/2026-11-22-inventory-pilots.md), whose item numbers each entry's map gives.
+The section's pages and why are in [the docs' decisions](decisions.md#the-pilots-pages-follow-the-order-a-pilot-meets-them).
+
+Each entry has:
+
+- **Need:** the pilot's question, in their words.
+- **Owns:** what only this page covers, which other pages link to.
+- **Decisions:** the user's calls for the page.
+- **Settled:** answers to what the sources don't settle, so a writer doesn't make one up.
+- **Map:** the inventory's items around the page.
+
+## For every page
+
+- A page covers Dual Input with any aircraft, not one aircraft's behavior, such as the Baron 58P's autopilot after a handover (user, 2026-11-22).
+- Pages say nothing yet about the Windows version, the Microsoft Store edition, or voice chat (user, 2026-11-22).
+- A subject belongs to the page that owns it, and another page says what its reader needs in a line and links there.
+
+## Getting started
+
+### What you need, `/pilots`
+
+- **Need:** "Can my crewmate and I fly together, and what do we each need?"
+- **Owns:** what both pilots need: MSFS 2024 on each PC, the same aircraft in the same variant, the same version of Dual Input, multiplayer off, and the same scenery.
+- **Decisions:** what Dual Input does is the site's home page's. Profiles arrive by themselves, so a line says so.
+- **Settled:** multiplayer off is a requirement; the record's reason for it is unverified, so the page gives none.
+- **Map:** 1, 2, 4.
+
+### Supported aircraft, `/pilots/supported-aircraft`
+
+- **Need:** "Does Dual Input support the aircraft we want to fly?"
+- **Owns:** the list of supported aircraft, what Stable and Experimental mean, and what still works in an aircraft with no profile.
+- **Decisions:** the site's build generates the list from `profiles/`, and the page's words sit around it. A pilot reads this page while choosing an aircraft, outside the sim, so it says what works without a profile though the Session tab says it too.
+- **Settled:** the list shows the one profile there is, the experimental Baron 58P, as it is.
+- **Map:** 3.
+
+### Install Dual Input, `/pilots/install-dual-input`
+
+- **Need:** "How do I install Dual Input, and where do I find it in the sim?"
+- **Owns:** downloading, Windows' warning about an unsigned app, the welcome window, adding the firewall rule when you install, and finding Dual Input in the sim's EFB.
+- **Decisions:** the page ends at Dual Input in the sim's EFB, which Tab opens. First-time setup in the EFB app gets no page time, since it checks the PC by itself and asks only for a name and a color (user, 2026-11-22).
+- **Settled:** the download is on GitHub Releases, until a homepage exists.
+- **Map:** 5, 6, 7, 16.
+
+### Start a flight together, `/pilots/start-a-flight-together`
+
+- **Need:** "How do we start a session and get into the same flight?"
+- **Owns:** hosting, sending the invite code, joining, and getting into the pilot flying's flight.
+- **Decisions:** Join is a convenience: it lets a following pilot spawn in at the pilot flying with a single click. Preflight gets a line and a link. Who's in the session isn't covered, since the crew rows show it. Leaving a session gets a line, with a link to When a connection drops or a crewmate leaves (user, 2026-11-22).
+- **Settled:** Set up only's reason is left for the user to write by hand after the batch.
+- **Map:** 19 to 21.
+
+### Preflight, `/pilots/preflight`
+
+- **Need:** "Why is my aircraft held still before the flight starts, and what do preflight's differences mean?"
+- **Owns:** why preflight exists and what it does, Ready and why it waits, Go without, and the differences between the pilots' setups.
+- **Decisions:** what preflight is for, not steps for its Ready button (user, 2026-11-22).
+- **Map:** 22, 23.
+
+## Flying together
+
+### Hand the controls to your crewmate, `/pilots/hand-the-controls-to-your-crewmate`
+
+- **Need:** "How do I take the controls, or hand them to my crewmate?"
+- **Owns:** taking control with the button or a key, binding the key, what happens at a handover, and taking control while the connection is down.
+- **Map:** 25, 26.
+
+### What syncs, `/pilots/what-syncs`
+
+- **Need:** "What does my crewmate see when I move something, and what stays mine?"
+- **Owns:** what syncs and what doesn't, displays and their locks, pause, sim rate, time, weather, and what "Couldn't sync" means and what to do about it.
+- **Decisions:** a short table, then a section for each kind of thing Dual Input syncs, each starting with how it works; a kind's details, such as a display's lock, inside its section (user, 2026-11-22).
+- **Settled:** after "Couldn't sync", the pilot checks with their crewmate whether the control differs, and tells the profile's author either way, since it can be a false alarm (user, 2026-11-22). How a pilot reaches the author is open.
+- **Map:** 27, 28, 33.
+
+### Your crewmate's figure, `/pilots/your-crewmates-figure`
+
+- **Need:** "What is my crewmate's figure doing, and how do I set up mine?"
+- **Owns:** figures, seats, hands, and the Figures tab.
+- **Decisions:** hiding the sim's own avatar is left out until issue 7 settles it.
+- **Map:** 31.
+
+### Share AI traffic, `/pilots/share-ai-traffic`
+
+- **Need:** "How do we see the same AI traffic?"
+- **Owns:** sharing traffic and taking it over, what the receiving pilot sets up, and the counts that say something's missing.
+- **Map:** 29.
+
+### Share ATC audio, `/pilots/share-atc-audio`
+
+- **Need:** "How do we hear the same ATC?"
+- **Owns:** sharing ATC, choosing the ATC app, the volume, and the output device.
+- **Map:** 30, 32.
+
+### When a connection drops or a crewmate leaves, `/pilots/when-a-connection-drops`
+
+- **Need:** "What happens when one of us drops out or leaves, and what do we do?"
+- **Owns:** a dropped connection and catching up, a crewmate who leaves the flight, closes the sim, or crashes, joining a crew that's already flying, leaving a session, and when a session ends.
+- **Map:** 34 to 37.
+
+### Direct versus relay connections, `/pilots/direct-versus-relay-connections`
+
+- **Need:** "What does Relay mean on our connection, and can we get a direct one?"
+- **Owns:** what Direct and Relay mean, why a connection ends up relayed and the header's Fix for the firewall, where our relays are and what distance to one costs, and running your own relay.
+- **Decisions:** the site's build generates the list of relays from `src/relays/relays.toml`. A group who wants its own relay contacts us for help, since there are no instructions yet (user, 2026-11-22). How two PCs connect is How things work's.
+- **Map:** 7, 24, 34.
+
+## Your PC
+
+### What Dual Input runs on your PC, `/pilots/what-dual-input-runs-on-your-pc`
+
+- **Need:** "What's this program that runs from login, and what does it cost me?"
+- **Owns:** the tray app, Start with Windows and quitting, the Dual Input service and the Windows helper, our package in the Community folder and add-ons that replace `VCockpit.js`, and what Dual Input keeps on disk.
+- **Map:** 11 to 15, 44.
+
+### Update or remove Dual Input, `/pilots/update-or-remove-dual-input`
+
+- **Need:** "How do I update Dual Input, or remove it?"
+- **Owns:** updates and why both pilots need the same version, uninstalling, and repairing.
+- **Map:** 9, 10.
+
+## When something's wrong
+
+### Fix a problem, `/pilots/fix-a-problem`
+
+- **Need:** "Something's wrong right now: how do I fix it?"
+- **Owns:** problems that show no banner message, such as Dual Input missing from the EFB, the EFB app's screens for a missing service, a key that does nothing, or no ATC or traffic, and the header's warnings.
+- **Decisions:** a banner message links to Notifications, and a relayed connection to Direct versus relay connections.
+- **Map:** 18, 39, 41.
+
+### Notifications, `/pilots/notifications`
+
+- **Need:** "Dual Input showed me a message I don't understand: what does it mean, and what do I do?"
+- **Owns:** the banner's messages that have something behind them to explain, and what to do about each.
+- **Decisions:** a message that says all there is to say, such as "You have control", isn't listed. How the banner's cards behave isn't covered, since every pilot knows it from other apps (user, 2026-11-22).
+- **Map:** 17, 40.
+
+### Send a bug report, `/pilots/send-a-bug-report`
+
+- **Need:** "How do I send the team what they need to fix a problem?"
+- **Owns:** the recordings in the Settings tab, sending a run's `log.txt`, and our Discord.
+- **Map:** 42.
+
+## Reference
+
+### Known limits, `/pilots/known-limits`
+
+- **Need:** "What can't Dual Input do yet?"
+- **Owns:** the list of Dual Input's limits, a line each, with a link to the page that explains it.
+- **Decisions:** Dual Input's own limits, not one aircraft's.
+- **Map:** 45, 46, 47.
+
+## Open
+
+- **How a pilot reaches a profile's author** after "Couldn't sync": through our Discord, or another way.
+- **What Stable and Experimental mean to a pilot:** the record gives no criteria for either.

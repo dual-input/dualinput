@@ -2,5 +2,30 @@
   "title": "Pilots",
   "description": "Flying together with Dual Input.",
   "icon": "Plane",
-  "root": true
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "index",
+    "supported-aircraft",
+    "install-dual-input",
+    "start-a-flight-together",
+    "preflight",
+    "---Flying together---",
+    "handing-over-control",
+    "what-syncs",
+    "crewmate-figures",
+    "sharing-ai-traffic",
+    "sharing-atc-audio",
+    "catching-up",
+    "direct-versus-relay-connections",
+    "---Your PC---",
+    "what-dual-input-runs-on-your-pc",
+    "update-or-remove-dual-input",
+    "---When something's wrong---",
+    "fix-a-problem",
+    "notifications",
+    "send-a-bug-report",
+    "---Reference---",
+    "known-limits"
+  ]
 }

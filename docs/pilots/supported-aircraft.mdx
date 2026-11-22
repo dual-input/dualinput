@@ -1,0 +1,66 @@
+---
+title: Supported aircraft
+description: The aircraft whose cockpits Dual Input syncs, and what still works in the others.
+reader: pilot
+level: any
+need: "Pilot: find out whether Dual Input supports the aircraft we want to fly."
+sources:
+  - profiles/
+  - src/engines/profile-engine/src/format.rs
+  - src/platform/profile-loader/src/lib.rs
+  - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/interface/decisions.md
+  - src/platform/efb-shell/src/session/start-side.tsx
+  - src/platform/efb-shell/src/session/home-rest.tsx
+  - src/platform/efb-shell/src/session/aircraft-picker.tsx
+  - src/features/state-sync/core/src/lib.rs
+  - src/features/pointer-sync/core/src/lib.rs
+  - src/features/avatars/efb/part.tsx
+  - src/features/flight-model/core/src/lib.rs
+  - src/features/take-control/core/src/lib.rs
+  - src/features/traffic/core/src/lib.rs
+  - src/features/atc-audio/core/src/lib.rs
+---
+
+Dual Input syncs an aircraft's cockpit through its <Term>profile</Term>, a file that names which switches, knobs, and displays to sync.
+These aircraft have one:
+
+{/* The list of supported aircraft goes here. */}
+
+Each aircraft's badge, **Stable** or **Experimental**, is the judgment of the people who wrote its profile.
+No set criteria decide it, and we plan to add more levels.
+
+You don't install a profile: Dual Input downloads each one by itself.
+[What you need](/pilots) lists what else you both need.
+
+## Check an aircraft in the sim
+
+A package can hold several models, and a profile may cover only some of them, so check yours in the sim to be sure.
+Select the aircraft at the world map, then open Dual Input in the sim's EFB, as [Install Dual Input](/pilots/install-dual-input) shows.
+The <Ui>Session tab</Ui> shows the aircraft's name and its badge, or **Not supported yet** if Dual Input has no profile for it.
+
+## Fly an aircraft with no profile
+
+You can fly together in any aircraft you both have, with a profile or without one.
+Without one, two things are missing:
+
+- The cockpit doesn't sync. A switch, knob, or display moves only in the cockpit of the pilot who moved it.
+- You don't see each other's <Term>figures</Term> in the cockpit.
+
+Everything else works as it does in a supported aircraft.
+The aircraft moves the same on both PCs, flown by the <Term>pilot flying</Term>.
+You can [hand over control](/pilots/handing-over-control), and share [AI traffic](/pilots/sharing-ai-traffic) and [ATC audio](/pilots/sharing-atc-audio).
+
+The Session tab says the same in the sim:
+
+<Shot
+  scene="efb/no-profile-for-the-aircraft"
+  alt="The Session tab in an aircraft with no profile: a Not supported yet badge, and a list of what you can still do together."
+  caption="In an aircraft with no profile, the Session tab lists what still works, and offers Switch to a supported aircraft."
+/>
+
+To fly a supported aircraft instead, select **Switch to a supported aircraft** on the Session tab.
+It lists the supported aircraft, the ones you have installed first.
+At the world map, selecting one you have installed loads it in the sim.
+
+If you'd like to write a profile for an aircraft, the [profile authors' section](/profile-authors) shows how.

@@ -1,0 +1,147 @@
+---
+title: Preflight
+description: Before the flight starts, Dual Input holds every aircraft still at the pilot flying's spot until the whole crew is ready, so you all start from one cockpit.
+reader: pilot
+level: any
+need: "Pilot: know why my aircraft is held still before the flight starts, and what preflight's differences mean."
+sources:
+  - src/platform/session/src/preflight.rs
+  - src/platform/session/src/members.rs
+  - src/platform/session/src/matching.rs
+  - src/platform/efb-shell/src/session/session-tab.tsx
+  - src/platform/efb-shell/src/session/session-side.tsx
+  - src/platform/efb-shell/src/session/differences.tsx
+  - src/platform/efb-shell/src/session/checklist.tsx
+  - src/platform/efb-shell/src/header/phase.tsx
+  - src/platform/banner/src/preflight-card.tsx
+  - src/packages/crew/src/ready.tsx
+  - src/packages/crew/src/in-preflight.ts
+  - src/packages/crew/src/badged-head.tsx
+  - src/features/state-sync/core/src/lib.rs
+  - src/features/state-sync/efb/part.tsx
+  - src/engines/sync-engine/src/state.rs
+  - src/engines/sync-engine/src/events.rs
+  - src/platform/profile-loader/src/lib.rs
+  - src/features/rate-and-pause/core/src/lib.rs
+  - src/features/rate-and-pause/core/src/time.rs
+  - src/features/avatars/core/src/lib.rs
+  - record/areas/product/03-v1-scope.md
+  - record/areas/product/ideas.md
+  - record/areas/sync/03-catch-up.md
+  - record/decisions/048-settled-30s-after-ready-to-fly.md
+---
+
+Each of you loads the aircraft in your own sim, and until the flight starts, Dual Input doesn't sync your cockpits.
+So it keeps every aircraft still at one spot, the <Term>pilot flying</Term>'s included, while the crew gets into the flight, and the top of Dual Input's EFB app reads **PREFLIGHT**.
+
+When everyone has selected **Ready**, a 3s countdown runs, and then the flight starts.
+Your aircraft are free to move, and each crewmate's switches and knobs move to where the pilot flying's are.
+From then on, what one of you moves in the cockpit, the other sees move, and the top of the EFB app reads **SYNC ACTIVE**.
+So you don't need to set up your cockpit to match your crewmate's before you start: Dual Input does that when the flight starts.
+
+## The cockpit during preflight
+
+The <Ui>Session tab</Ui> and the <Term>banner</Term> both ask every pilot, the pilot flying included, to "Avoid unnecessary cockpit interactions until the flight starts, as some may not sync."
+Dual Input sends nothing you do in the cockpit during preflight.
+When the flight starts, it copies the pilot flying's switches and knobs to every other cockpit, but not what it can't read, such as which page a display shows.
+So if you switch a display to another page during preflight, it stays on that page while your crewmate's shows the one it was on.
+
+## Ready
+
+<Shot scene="efb/preflight" focus='button "Ready"' crop="row" alt="The crew on the Session tab: your row, as the pilot flying, ends with a Ready button, and James's row is marked Ready." caption="James is ready, so the countdown starts once you select Ready." />
+
+Each crewmate's row ends with **Ready** or **Not ready**, and yours ends with your own **Ready** button.
+Select it once you've looked over the [differences between your setups](#differences-between-your-setups), and select it again to take it back.
+
+Your **Ready** stays unavailable until your aircraft has <Term>settled</Term>, about 30s after you select **Ready to fly** in the sim.
+For several seconds after it loads, an aircraft goes on moving its own switches as it restores its saved state.
+If the flight started then, Dual Input would take those moves for yours and send them to your crewmate.
+
+Once everyone is ready, a ring before your **Ready** counts down the 3s.
+If anyone takes their **Ready** back during it, the countdown stops, and the flight waits until everyone is ready again.
+If you leave the flight, or your connection to a crewmate drops, your **Ready** clears, and you'll need to select it again.
+
+While Dual Input's EFB app isn't open, the banner at the top right of your screen shows the same **Ready**.
+Beside it, each pilot's head gets a green check once they're ready, or a red cross while they're out of the flight.
+Under them, a line counts the differences between your setups.
+Selecting the banner's card opens the EFB app at the Session tab.
+
+<Shot scene="banner/summary-not-pilot-flying" focus='button "Open Dual Input on the EFB"' alt="The banner during preflight: two pilots' heads, one with a green check, a Ready button, the cockpit line, and 1 warning between your setups." caption="The banner's preflight card, with your Ready and a count of the differences." />
+
+## Go without
+
+<Shot scene="efb/preflight-james-dropped" focus='button "Ready"' crop="row" alt="The crew on the Session tab: you're ready, and James's row reads Connection lost and offers Go without." caption="James's connection dropped, so you can wait for James or go without." />
+
+A crewmate who isn't in the flight still counts, so the crew waits for them, whether they're still loading the flight, back at the main menu, or cut off by a dropped connection.
+Once you're ready, their row offers **Go without**.
+Select it, and their row reads **Not counted**, so the flight can start once everyone else is ready.
+
+When they get into the flight later, Dual Input puts their aircraft at the pilot flying's and brings their cockpit in step, with no **Ready** for them to select, as [Catching up](/pilots/catching-up) explains.
+
+Nobody can go without the pilot flying, so while the pilot flying's connection is down, the crew waits for them.
+
+## The pilot flying's checklist
+
+Some aircraft's <Term>profiles</Term> give the pilot flying a **Preflight Checklist** on the Session tab, under the crew.
+It lists controls whose position Dual Input can't read.
+The aircraft starts each one at the value the list gives, and Dual Input counts each move from there.
+If one starts somewhere else in the pilot flying's cockpit, the count is off, and so is that control in every cockpit.
+
+So if you're the pilot flying, check that each control on the list shows its value before you select **Ready**.
+The boxes are there to keep your place, and **Ready** doesn't wait for them.
+
+## Differences between your setups
+
+Under the crew, preflight lists how your setup differs from your crewmate's, so you can decide whether to fix anything before you select **Ready**:
+
+- A red cross marks an error, where something will likely go wrong.
+- An amber triangle marks a warning, where something might.
+- A gray **i** in a circle marks something to know about.
+
+Nothing on the list stops the flight.
+Some lines end, after a dot, with what the difference can cause.
+Only a different aircraft, or another variant of it, keeps a pilot out of the flight, as [What you need](/pilots) explains.
+Once the flight starts, the list folds into a count of each kind, which you select to open the list again.
+
+### The aircraft
+
+- "Aircraft versions differ", an error, gives each pilot's version of the aircraft.
+  Some controls may not sync between two versions, so if you can, get the same version on both PCs.
+- "A streamed copy of the aircraft keeps no version Dual Input can read", a warning, means one of you streams the aircraft rather than installing it.
+  Dual Input can't tell whether your versions match, so compare them with your crewmate.
+- "Aircraft copies come from different places", a warning, gives where each copy is installed, such as Community or the Marketplace.
+  Two stores can sell the same version of an aircraft with different files inside.
+- "Aircraft copies come from different packages", a warning, means your copies are installed in the same place from different packages, so they may differ.
+
+### The livery
+
+"Liveries differ", a warning, gives each pilot's livery.
+In some aircraft a livery changes more than the paint, so a display may not sync.
+
+### The profile
+
+"No profile for this aircraft", an error, means Dual Input has no profile for the aircraft, so your cockpits won't sync.
+You can still fly together, and [Supported aircraft](/pilots/supported-aircraft) says what still works.
+
+A line that a PC "couldn't download this aircraft's profile", an error, means that PC doesn't have the profile the session flies with, so that pilot's switches, knobs, and displays won't sync.
+
+A line about an unpublished profile comes up only in a <Term>test session</Term>, while someone is editing the aircraft's profile.
+
+### The time of day
+
+A warning such as "Adam's sim is 20 minutes ahead of yours" or "Adam's sim is on 2 November" means your sims' clocks are more than 10 minutes apart, or on different dates.
+Dual Input doesn't sync the time or the date, as [What syncs](/pilots/what-syncs) explains, so each of you sets them in your own sim.
+Dual Input reads each sim's time when a pilot enters the flight, so the warning stays after you change your time, until one of you enters the flight again.
+
+### Figures
+
+"Figures won't be able to interact with the cockpit", with a gray **i**, means Dual Input can't read the aircraft's model files on a PC, as happens with Marketplace aircraft.
+So figures' hands won't reach for what a pilot selects in the cockpit, as [Crewmate figures](/pilots/crewmate-figures) explains.
+
+## A flight with no preflight
+
+If the pilot flying is already in the air when the session starts, there's no preflight, since an aircraft the sim holds still in the air keeps gaining speed.
+The flight starts at once, and the rest of the crew joins it as they arrive.
+
+Preflight comes only once, at a session's start.
+A pilot who joins after the flight has started has no **Ready** to select: Dual Input puts their aircraft at the pilot flying's and brings their cockpit in step, as [Catching up](/pilots/catching-up) explains.

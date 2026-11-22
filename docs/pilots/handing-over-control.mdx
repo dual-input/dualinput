@@ -1,0 +1,127 @@
+---
+title: Handing over control
+description: Whoever wants to fly takes control, by holding a button in the EFB app or pressing a key they've bound.
+reader: pilot
+level: any
+need: "Pilot: take control, or hand it to my crewmate."
+sources:
+  - src/features/take-control/efb/strip.tsx
+  - src/features/take-control/efb/hold.ts
+  - src/features/take-control/efb/binding.tsx
+  - src/features/take-control/core/src/lib.rs
+  - src/platform/session/src/control.rs
+  - src/platform/session/src/members.rs
+  - src/platform/session/src/joining.rs
+  - src/platform/cockpit-stream/src/lib.rs
+  - src/engines/sync-engine/src/state.rs
+  - src/features/flight-model/routines/src/follow.rs
+  - src/features/pointer-sync/core/src/lib.rs
+  - record/areas/control/01-take-control.md
+  - record/areas/product/03-v1-scope.md
+  - record/areas/core/04-core-helper.md
+  - record/areas/network/01-between-machines.md
+  - record/areas/interface/decisions.md
+---
+
+Taking control makes you the <Term>pilot flying</Term>: your yoke, rudder, toe brakes, engine levers, and trim fly the aircraft.
+Control passes the moment you take it, with nothing for your crewmate to accept.
+There's no way to give control away, so to hand over, tell your crewmate, and they take it.
+
+## Take control
+
+The **Hold to take control** button sits under the tabs, on every tab of the <Term>EFB app</Term>.
+It appears once <Term>preflight</Term> has ended.
+Hold it until the ring beside its label fills, which takes 0.35s.
+If you let go sooner, nothing happens, so you can't take control by accident.
+If you've bound a key, or a button on your flight hardware, you can press it instead.
+
+<Shot
+  scene="efb/james-flying-a-key-bound"
+  focus='button "Hold to take control F9"'
+  crop="row"
+  alt="The Hold to take control button under the EFB app's tabs, with the bound key, F9, at its right end."
+  caption="A key you've bound shows at the button's right end."
+/>
+
+Once you have control, the button says **You have control**.
+
+## Bind a key or button
+
+1. In the EFB app, open the <Ui>Settings tab</Ui>.
+2. Under **Take control**, select **Bind**.
+3. Press the key, or the button on your flight hardware.
+   Its name takes the place of **Not set**.
+4. Beside **Take control with a**, choose how the key takes control:
+   - **Hold**, the default, takes control once you've held the key for 0.35s, as the button does, so brushing it does nothing.
+   - **Press** takes control the moment you press the key.
+
+<Shot
+  scene="efb/settings-no-key-bound"
+  focus='button "Bind"'
+  ring
+  crop="row"
+  alt="The Take control section of the Settings tab, with Key or button reading Not set beside the Bind button, and Press or Hold below."
+  caption="The Take control section, at the top of the Settings tab."
+/>
+
+To use another key, select **Change**.
+To remove it, select the cross beside it.
+
+### Which keys and buttons work
+
+Pick a key or button the sim's own controls don't use, or unbind it in the sim first.
+Dual Input can't see the sim's bindings, so a key bound in both does both.
+
+- Dual Input binds one key on its own: not Shift, Ctrl, or Alt, and not a key pressed with one of them.
+- A key takes control only while the sim's window, or one of its popped-out displays, is in front.
+  It also takes control if you type it into one of the sim's text boxes, such as a search field in the EFB.
+- A button on your flight hardware takes control whatever window is in front.
+- An Xbox controller's buttons don't reach Dual Input, so you can't bind one.
+- If you have two devices of the same model, a button bound on one also takes control from the other.
+
+If the key you bound does nothing, see [Fix a problem](/pilots/fix-a-problem).
+
+## At a handover
+
+Both of you hear a short sound.
+The <Term>banner</Term> says "You have control" to the pilot who took it, and tells the other pilot who has control.
+
+If you took control, each of the aircraft's levers, such as the throttles, stays where it was until you move yours.
+Then it jumps to where your lever is.
+So before you take control, set your own levers where the aircraft's are.
+
+If you handed over, your yoke, rudder, and levers stop flying the aircraft, and your aircraft follows your crewmate's.
+[What syncs](/pilots/what-syncs) says what each of you can still move.
+
+## While your cockpit catches up
+
+Your cockpit <Term>catches up</Term> with your crewmate's after you join late or come back, and you can't take control until it's done.
+The button dims, and a line under it says "Taking control disabled while you catch up".
+If you press your key, you hear a short refusal sound, and the banner says "Couldn't take control" with the reason.
+The catch-up ends by itself.
+[Catching up](/pilots/catching-up) says how Dual Input gets your cockpit back in step.
+
+## When the pilot flying leaves
+
+If the <Term>pilot flying</Term> leaves the flight, control passes to you at once.
+They leave the flight when they go to the sim's main menu, load another flight, or their sim closes or crashes.
+You hear the handover sound, and the banner says "You have control", with a line saying they left the flight.
+When they come back, control stays with you until they take it.
+
+If they leave the session, with **Leave** or by quitting the <Term>tray app</Term>, they hand control to you first, as at any handover.
+
+## When the connection drops
+
+When the connection between you drops, the <Term>pilot flying</Term> keeps flying, and nobody's sim pauses.
+If you're the other pilot, your aircraft flies on for 2s, then holds still where it is.
+Your cockpit's displays lock too, as [What syncs](/pilots/what-syncs) explains.
+Your banner says Dual Input is reconnecting, and warns that the pilot flying may still be flying.
+
+You can wait, or take control:
+
+- If you wait, your cockpit catches up with theirs once the connection comes back, as [Catching up](/pilots/catching-up) explains.
+- If you take control, you fly on from where your aircraft is, and your displays unlock.
+  When your crewmate reconnects, their aircraft jumps to yours, and what they changed while the connection was down is undone.
+
+If you were the pilot flying and your crewmate took control while the connection was down, the banner tells you when you reconnect.
+By then your aircraft has jumped to theirs, and your pages and FMS entries may differ from theirs.

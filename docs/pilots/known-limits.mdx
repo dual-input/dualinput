@@ -1,0 +1,116 @@
+---
+title: Known limits
+description: What Dual Input can't do yet, in any aircraft.
+reader: pilot
+level: any
+need: "Pilot: know what Dual Input can't do yet."
+sources:
+  - record/areas/product/03-v1-scope.md
+  - record/areas/docs/pilots-outline.md
+  - record/areas/install/01-installing-and-updating.md
+  - record/areas/control/01-take-control.md
+  - record/areas/core/04-core-helper.md
+  - record/areas/pointer-sync/01-pointer-sync.md
+  - record/areas/avatars/01-avatars.md
+  - record/areas/traffic-atc/01-traffic-and-atc.md
+  - record/areas/sync/04-order-and-recovery.md
+  - record/areas/interface/decisions.md
+  - src/platform/efb-shell/src/session/start-side.tsx
+  - src/platform/clients/src/panels.rs
+  - src/platform/session/src/members.rs
+  - src/platform/efb-shell/src/session/session-tab.tsx
+  - src/platform/efb-shell/src/session/home-rest.tsx
+  - src/features/take-control/core/src/lib.rs
+  - src/features/take-control/efb/binding.tsx
+  - src/apps/core-helper/src/input.rs
+  - src/apps/core-helper/src/input/keys.rs
+  - src/features/pointer-sync/panel/src/module.ts
+  - src/features/rate-and-pause/core/src/lib.rs
+  - src/features/avatars/efb/part.tsx
+  - src/features/avatars/core/src/crew.rs
+  - src/features/traffic/efb/part.tsx
+  - src/features/traffic/core/src/host.rs
+  - src/features/traffic/core/src/packs.rs
+  - src/platform/network/src/links.rs
+  - src/platform/cockpit-stream/src/lib.rs
+  - src/platform/efb-shell/src/header/issues.tsx
+  - src/platform/efb-shell/src/settings/settings-page.tsx
+---
+
+## Your PCs
+
+- You can't fly with the sim's multiplayer on, since each of you would see the aircraft twice. [What you need](/pilots)
+- You both need the same scenery.
+  With different scenery, the aircraft sits above or below the ground on one PC, and shared AI traffic floats or sinks. [What you need](/pilots)
+- You can't fly together on two different versions of Dual Input. [Update or remove Dual Input](/pilots/update-or-remove-dual-input)
+- Dual Input isn't signed yet, so Windows warns you when you install it.
+  On a PC with Smart App Control on, Windows won't run Dual Input until you turn Smart App Control off. [Install Dual Input](/pilots/install-dual-input)
+- Another add-on that replaces `VCockpit.js` can stop Dual Input from loading into the cockpit's panels, and then you'll see "Cockpit screens aren't syncing". [What Dual Input runs on your PC](/pilots/what-dual-input-runs-on-your-pc)
+
+## Sessions
+
+- A session flies one aircraft.
+  To fly another, start a new session. [Start a flight together](/pilots/start-a-flight-together)
+- Switches you move before the flight starts may not reach your crewmate's cockpit. [Preflight](/pilots/preflight)
+- In an aircraft with no <Term>profile</Term>, you can still fly together, pass control, and share traffic and ATC.
+  Switches, knobs, and displays don't sync, and figures don't show. [Supported aircraft](/pilots/supported-aircraft)
+
+## Handing over control
+
+- There's no button to give control away.
+  You tell your crewmate, and they take it. [Handing over control](/pilots/handing-over-control)
+- When you take control, each of the aircraft's levers stays where it was until you move your own, and then it jumps to match yours. [Handing over control](/pilots/handing-over-control)
+- If you take control while the connection to the <Term>pilot flying</Term> is down, their aircraft jumps to yours when they reconnect, and what they changed in that time is undone. [Handing over control](/pilots/handing-over-control)
+- The take-control key is a single key: not Shift, Ctrl, Alt, or the Windows key, and not a combination. [Handing over control](/pilots/handing-over-control)
+- A key takes control only while the sim's window is in front, and it also takes control when you type it into a text box in the sim, such as a search box in the EFB. [Handing over control](/pilots/handing-over-control)
+- Dual Input can't see the sim's own control bindings, so a key or button bound in both does both. [Handing over control](/pilots/handing-over-control)
+- You can't bind a button on an Xbox controller. [Handing over control](/pilots/handing-over-control)
+- If you have two devices of the same model, a button bound on one takes control from the other too. [Handing over control](/pilots/handing-over-control)
+
+## Syncing
+
+- Only the switches, knobs, and displays the aircraft's <Term>profile</Term> names sync. [What syncs](/pilots/what-syncs)
+- A display's page and an FMS's entries don't sync.
+  Your presses on a display play at the same spot on your crewmate's, so they do what you meant only when both displays show the same page. [What syncs](/pilots/what-syncs)
+- Scrolling the wheel over a display, and hovering over it, don't sync. [What syncs](/pilots/what-syncs)
+- If you both press one display at the same moment, it can end up different on your two PCs.
+  Select the page you want again, and both PCs show it. [What syncs](/pilots/what-syncs)
+- Some aircraft draw several screens as one display.
+  While your crewmate presses one of those screens, all of them block your presses. [What syncs](/pilots/what-syncs)
+- Weather, the time of day, and the date don't sync, so each of you sets your own. [What syncs](/pilots/what-syncs)
+- The sim's pause menu doesn't pause your crewmate's sim, so use active pause to pause you both. [What syncs](/pilots/what-syncs)
+
+## Figures
+
+- In most Marketplace aircraft, your figure's hands stay at rest, since Dual Input can't read those aircraft's model files. [Crewmate figures](/pilots/crewmate-figures)
+- Your figure's hand reaches into the cockpit when you select something in the sim's own menus, or in another window over the sim, such as a popped-out display. [Crewmate figures](/pilots/crewmate-figures)
+- Your own figure's arms can block your view of what's behind them.
+  To hide your figure from your own view in the cockpit, turn off **Inside the aircraft** under **Your figure** on the <Ui>Figures tab</Ui>. [Crewmate figures](/pilots/crewmate-figures)
+- A figure on foot doesn't look right yet when it walks, runs, or crouches. [Crewmate figures](/pilots/crewmate-figures)
+
+## Traffic and ATC
+
+- Dual Input doesn't hide or remove your own AI traffic, so turn it off while your crewmate shares theirs. [Sharing AI traffic](/pilots/sharing-ai-traffic)
+- The <Ui>Traffic tab</Ui> detects only FSLTL's traffic pack so far.
+  Compare any other packs with your crewmate yourselves. [Sharing AI traffic](/pilots/sharing-ai-traffic)
+- Of the vehicles around an airport, Dual Input shares only the sim's own pushback tugs, so GSX's vehicles and people show only in the sim that runs GSX. [Sharing AI traffic](/pilots/sharing-ai-traffic)
+- Dual Input can't share the sim's own ATC, only an ATC app's, such as BeyondATC's. [Sharing ATC audio](/pilots/sharing-atc-audio)
+- If you hear your crewmate's ATC and also run an ATC app of your own, you hear both. [Sharing ATC audio](/pilots/sharing-atc-audio)
+
+## Dropped connections
+
+- Dual Input doesn't pause the flight when one of you drops out: the <Term>pilot flying</Term> flies on. [Catching up](/pilots/catching-up)
+- After 30 minutes without a connection, you leave the session, and you join again with the <Term>invite code</Term>. [Catching up](/pilots/catching-up)
+- After your sim closes or crashes, Dual Input sets your switches and knobs back to the pilot flying's, but your pages and FMS entries come back as the aircraft loads them. [Catching up](/pilots/catching-up)
+
+## Bug reports
+
+- Dual Input can't send a bug report for you yet, so you send us the run's `log.txt` on our Discord. [Send a bug report](/pilots/send-a-bug-report)
+
+## VR
+
+We haven't tried Dual Input in VR yet, so there may be limits we don't know of.
+
+- The **Fix** for a blocked firewall asks for Windows' permission in a prompt on your desktop, where you can't see it in VR. [Direct versus relay connections](/pilots/direct-versus-relay-connections)
+- A recording's folder opens in File Explorer on your desktop, where you can't see it in VR. [Send a bug report](/pilots/send-a-bug-report)
+- When you select something in VR, your figure's hand may reach for the wrong spot. [Crewmate figures](/pilots/crewmate-figures)

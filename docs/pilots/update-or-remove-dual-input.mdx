@@ -1,0 +1,81 @@
+---
+title: Update or remove Dual Input
+description: Dual Input installs its updates by itself while the sim is closed, and you and your crewmate need the same version to fly together.
+reader: pilot
+level: any
+need: "Pilot: update Dual Input, or remove it."
+sources:
+  - src/apps/desktop/src/jobs.rs
+  - src/apps/desktop/src/jobs/firewall.rs
+  - src/apps/desktop/src/main.rs
+  - src/platform/efb-shell/src/frame.tsx
+  - src/platform/efb-shell/src/header/issues.tsx
+  - src/platform/efb-shell/src/settings/settings-page.tsx
+  - src/platform/efb-shell/src/session/start-side.tsx
+  - tools/lib/release.ts
+  - record/areas/install/01-installing-and-updating.md
+  - record/areas/install/log.md
+  - record/areas/product/03-v1-scope.md
+  - record/decisions/026-first-message-carries-version-and-hash.md
+---
+
+## Keep Dual Input up to date
+
+The <Term>tray app</Term> looks for a new version of Dual Input as it starts with Windows, each time you close the sim, and every 3 hours.
+It installs one only while the sim is closed, because Dual Input updates its package in the Community folder along with its programs, and the sim reads that package only as it starts.
+It also waits while you're in a <Term>session</Term>, even after your sim closes, because on a newer version you couldn't rejoin your crewmate.
+While it installs, a small window shows the install's progress.
+
+### Install an update now
+
+While the sim runs, Dual Input doesn't download a new version until the sim closes, so an update never uses your connection mid-flight.
+Outside a session, **Update** shows at the top right of the <Term>EFB app</Term> once Dual Input has found one.
+
+<Shot scene="efb/update-ready" focus='button "Update"' crop="row" alt="The top of the EFB app, with Update at its right." caption="Update shows at the top of the EFB app when a new version is out." />
+
+1. Select **Update**, then **View update**.
+   The <Ui>Settings tab</Ui> opens at **Dual Input**.
+2. Select **Install and restart**, then **Restart now**.
+
+Dual Input closes the sim, installs the update, and starts the sim again.
+Or close the sim yourself, and the update installs then.
+
+To look for a new version before Dual Input's next check, select **Check now** under **Dual Input** in the <Ui>Settings tab</Ui>.
+It downloads what it finds at once, even while the sim runs.
+
+## Match your crewmate's version
+
+Each release can change the messages that Dual Input on your PC and on your crewmate's send each other, so you can fly together only on the same version.
+When you join a session, Dual Input compares your version with the <Term>host</Term>'s, and if they differ, it says whose is older:
+
+- "Your Dual Input is older than the host's": select **Restart the sim to update**, then **Restart now**.
+  Dual Input closes your sim, installs the update, and starts the sim again, ready for you to join.
+- "The host's Dual Input is older than yours": tell your host.
+  They leave the session, update as [Install an update now](#install-an-update-now) says, and host a new session for you to join.
+
+## Repair Dual Input
+
+When Dual Input's files on your PC are damaged or missing, install Dual Input again over the copy you have.
+A repair puts back its programs and keeps your settings and recordings.
+
+1. Close the sim, because Dual Input writes its package into the Community folder only while the sim is closed.
+2. If you want a fresh copy of that package too, delete the `dualinput` folder from the Community folder.
+   Otherwise the repair keeps it, unless it's from another version of Dual Input.
+3. Download the installer again, as [Install Dual Input](/pilots/install-dual-input) says, and run it.
+4. When it says Dual Input is already installed, select **Repair**, or **Update** if the installer is newer than the version you have.
+
+Dual Input's welcome window then opens, as after your first install.
+If you turned off **Start with Windows** in Dual Input, the repair turns it back on.
+
+## Uninstall Dual Input
+
+Uninstall **Dual Input** from Windows' list of installed apps, in **Settings**, under **Apps**.
+It deletes Dual Input's programs, its package in the Community folder, your settings, and your recordings and logs.
+So if you have a problem to tell us about, send us the run's log first, as [Send a bug report](/pilots/send-a-bug-report) says.
+
+The uninstall leaves one thing behind: the Windows Firewall rule named **Dual Input**, because removing it would need Windows' permission prompt.
+The rule names a program the uninstall deleted, so it lets nothing through.
+If you install Dual Input again, the new copy uses the rule without asking.
+To remove the rule too, open **Windows Defender Firewall with Advanced Security**, select **Inbound Rules**, and delete **Dual Input**.
+
+To keep Dual Input but stop it running, quit the tray app or turn off **Start with Windows**, as [What Dual Input runs on your PC](/pilots/what-dual-input-runs-on-your-pc) explains.

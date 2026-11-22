@@ -1,0 +1,117 @@
+---
+title: Install Dual Input
+description: Download Dual Input, get past Windows' warning, add the firewall rule, and open Dual Input in the sim's EFB.
+reader: pilot
+level: new
+need: "Pilot: install Dual Input, and find it in the sim."
+sources:
+  - record/areas/install/01-installing-and-updating.md
+  - record/areas/install/log.md
+  - record/areas/interface/decisions.md
+  - tools/lib/release.ts
+  - tools/release.ts
+  - src/apps/desktop/src/main.rs
+  - src/apps/desktop/src/jobs.rs
+  - src/apps/desktop/src/jobs/firewall.rs
+  - src/platform/desktop-shell/src/welcome.tsx
+  - src/platform/efb-shell/src/header/issues.tsx
+  - src/sim-package/pages/efb.tsx
+---
+
+You and your crewmate each install Dual Input on your own PC.
+[What you need](/pilots) lists everything else you both need.
+
+<Steps>
+<Step>
+
+### Download Dual Input
+
+Open [Dual Input's latest release on GitHub](https://github.com/dual-input/dualinput/releases/latest), and under **Assets**, select `DualInput-win-Setup.exe` to download it.
+
+If your browser warns that the file isn't commonly downloaded, choose to keep it.
+The next step says why Windows warns about it.
+
+</Step>
+<Step>
+
+### Run the installer
+
+Open `DualInput-win-Setup.exe`.
+Windows shows "Windows protected your PC".
+Dual Input isn't signed, so Windows doesn't recognize it.
+Select **More info**, then **Run anyway**.
+
+If the installer asks to install WebView2 first, let it, since Dual Input's windows need it.
+The installer then shows a splash for about 3s while it installs Dual Input and adds it to the Start menu.
+You don't choose a folder, because Dual Input finds the sim's Community folder by itself.
+
+If Windows says Smart App Control blocked the installer, there's no way to run it anyway.
+Smart App Control can be turned off only for the whole PC, not for one app, so Dual Input runs on that PC only with it off.
+Before you turn it off, [Microsoft's Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) explains what it protects you from.
+
+An antivirus can flag an unsigned app too.
+If yours quarantines one of Dual Input's files, Dual Input won't start or update until you restore the file and allow Dual Input in your antivirus.
+
+</Step>
+<Step>
+
+### Add the firewall rule
+
+Once the installer finishes, Dual Input's welcome opens.
+Its first step, **Let other pilots reach you**, offers to add a Windows Firewall rule so your crewmate's PC can connect to yours directly.
+
+<Shot
+  scene="welcome/firewall"
+  focus='button "Add the rule"'
+  ring
+  crop="none"
+  alt="Dual Input's welcome at Let other pilots reach you: two PCs joined by a line with a shield on it, and the Add the rule button ringed."
+  caption="Add the rule starts Windows' prompt."
+/>
+
+Select **Add the rule**, and when Windows asks whether to let the app make changes to your device, select **Yes**.
+Windows shows the publisher as unknown, for the same reason it warned you about the installer.
+Once the rule is in, the welcome moves to its next step.
+If you selected **No** in Windows' prompt, select **Try again**.
+
+Without the rule you can still fly together, but your connection may run through our <Term>relay servers</Term>, with more delay.
+[Direct versus relay connections](/pilots/direct-versus-relay-connections) explains why.
+If you choose **Not now**, Dual Input offers the rule again in the sim, with **Fix**.
+Windows' prompt then opens on your desktop, behind the sim, so add the rule now if you can.
+
+If the welcome opens on **Dual Input lives in your tray**, your PC already has the rule, so skip this step.
+
+</Step>
+<Step>
+
+### Finish the welcome
+
+The next step, **Dual Input lives in your tray**, says Dual Input's <Term>tray app</Term> starts with Windows and gets everything ready each time you start the sim.
+[What Dual Input runs on your PC](/pilots/what-dual-input-runs-on-your-pc) says more about it.
+
+Select **Next**, and on the last step, **Done**.
+
+</Step>
+<Step>
+
+### Open Dual Input in the sim
+
+If the sim was running while you installed, close it and start it again.
+Dual Input adds itself to your Community folder only while the sim is closed.
+
+At the world map or in any flight, press Tab to open the sim's EFB, and select **Dual Input**.
+Its icon is two white lines joining into one, as the welcome's last step showed.
+Tab opens the sim's own EFB in every aircraft, whatever tablet the aircraft has in its cockpit.
+
+<Shot
+  scene="welcome/efb"
+  alt="The welcome's last step, Fly from the EFB: the Tab key, a plus sign, and Dual Input's icon, two white lines joining into one on a blue tile."
+  caption="Dual Input's icon, as the sim's EFB shows it."
+/>
+
+If Dual Input isn't among the EFB's apps, see [Fix a problem](/pilots/fix-a-problem).
+
+</Step>
+</Steps>
+
+Next, [start a flight together](/pilots/start-a-flight-together).

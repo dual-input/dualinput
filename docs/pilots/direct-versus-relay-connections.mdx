@@ -1,0 +1,68 @@
+---
+title: Direct versus relay connections
+description: Your PC connects to your crewmate's directly when it can, and through one of our relay servers, with more delay, when it can't.
+reader: pilot
+level: any
+need: "Pilot: know what Relay on our connection means, and get a direct one if we can."
+sources:
+  - src/platform/efb-shell/src/session/session-side.tsx
+  - src/platform/efb-shell/src/header/issues.tsx
+  - src/apps/desktop/src/jobs/firewall.rs
+  - src/engines/transport/src/lib.rs
+  - src/relays/relays.toml
+  - src/engines/messages/src/clients.rs
+  - record/areas/network/01-between-machines.md
+  - record/areas/interface/decisions.md
+---
+
+Your crewmate's row on the <Ui>Session tab</Ui> says which kind of connection you have, **Direct** or **Relay**, then the round trip: the time a message takes to reach their PC and come back.
+
+<Shot scene="efb/flying" alt="The Session tab in a flight, with Relay · 120ms beside James's name in the crew." caption="Your PC reaches James's through a relay, with a 120ms round trip." />
+
+Everything Dual Input does works the same over both, and a relay only adds delay.
+How much depends on how far you are from the relay, as [Where our relays are](#where-our-relays-are) explains.
+
+## Why a connection goes through a relay
+
+A connection goes through a <Term>relay server</Term> when:
+
+- Windows Firewall is blocking Dual Input on one of your PCs.
+  You can [fix the firewall](#how-to-fix-the-firewall) in two steps.
+- A direct connection stopped working.
+  Dual Input moves it to a relay within about 2s, and your session carries on.
+  Once the direct way works again, the connection moves back within about a minute.
+- Your routers or internet providers don't let your PCs reach each other directly.
+  The relay is then how you fly together, and Dual Input tries the direct way again every minute.
+
+## How to fix the firewall
+
+The <Term>header</Term> at the top of Dual Input's EFB app shows **Firewall** while Windows Firewall is blocking Dual Input on your PC.
+It shows only what's wrong on your own PC, so ask your crewmate to check theirs too.
+
+<Shot scene="efb/header-several-things" focus='button "Servers Firewall Update"' alt="The EFB app's header with three warnings: Servers, Firewall, and Update." caption="Firewall in the header, beside two other warnings." />
+
+1. Select **Firewall** in the header, then **Fix** beside "Windows Firewall is blocking Dual Input".
+   The app says "Waiting for Windows".
+2. Windows asks for your permission on your desktop, behind the sim, so switch to the desktop and select **Yes**.
+   In VR, take off your headset to answer it.
+
+Once Windows adds the rule, the **Firewall** warning leaves the header, and your connection can move to **Direct** within about a minute, even mid-flight.
+If you select **No** instead, nothing changes, and you can select **Fix** again.
+
+## Where our relays are
+
+We run our <Term>relay servers</Term> in these places:
+
+{/* The list of relays goes here. */}
+
+Each PC uses the relay it reaches fastest, usually the nearest, and a relayed connection runs through one of your two PCs' relays.
+A relayed message travels from one PC to the relay and on to the other, so the further the relay is from you both, the more delay it adds.
+
+Lost data costs more through a relay.
+A message lost on the way to or from the relay stops everything behind it until it's sent again, and sending it again takes a trip to the relay and back.
+So on a connection that loses data, the further you are from the relay, the longer everything between your PCs waits behind each lost message.
+
+## How to run a relay of your own
+
+If your group flies far from all of our relays, you can run one of your own, nearer to you.
+There are no instructions for it yet, so ask us on [our Discord](https://discord.gg/Z8MqaSFczT), and we'll help you set it up.

@@ -14,6 +14,51 @@ html {
 }
 
 /*
+ * A page whose body opens with a section's heading keeps the 48px above it that every later section's heading has:
+ * the page's header and body sit 16px apart, and the prose drops its first child's margin, so this adds the other 32px.
+ */
+.prose > h2:first-child {
+  margin-top: 2rem;
+}
+
+/*
+ * A link in running text takes the color of the text around it, so a link in a muted line, such as a difference's
+ * explanation on the preflight page, doesn't stand out brighter than its sentence, and the accent underline Fumadocs
+ * draws is what marks it. Cards and headings' anchors, which Fumadocs marks `data-card`, keep their own colors.
+ */
+.prose :where(a:not([data-card])):not(:where(.not-prose, .not-prose *)) {
+  color: inherit;
+}
+
+/*
+ * The plus on the supported aircraft list's last row (components/supported-aircraft.tsx) sends out a faint ring every
+ * few seconds, so the eye finds the way to add a missing aircraft without the row itself standing out. A reader who
+ * asks their system for less motion gets the plus alone.
+ */
+@keyframes add-aircraft-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  40%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.add-aircraft-ring {
+  opacity: 0;
+  animation: add-aircraft-ring 3.5s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-aircraft-ring {
+    animation: none;
+  }
+}
+
+/*
  * Fumadocs' popovers, such as a page's Open menu and the section switcher, are see-through and blurred. They take the
  * solid card a term's definition opens on (components/term-popover.tsx), so every popover on the site looks alike.
  * This rule sits outside Tailwind's layers, so it wins over the utility classes Fumadocs' popover is drawn with.

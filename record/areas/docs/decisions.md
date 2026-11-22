@@ -60,10 +60,10 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 ## The pilots' pages follow the order a pilot meets them
 
 - **Decided:** the section's eighteen pages, in the groups its sidebar shows:
-  - **Getting started:** What you need; Supported aircraft; Install Dual Input; Start a flight together; Preflight.
+  - **Getting started:** Requirements; Supported aircraft; Install Dual Input; Start a flight together; Preflight.
   - **Flying together:** Handing over control; What syncs; Crewmate figures; Sharing AI traffic; Sharing ATC audio; Catching up; Direct versus relay connections.
   - **Your PC:** What Dual Input runs on your PC; Update or remove Dual Input.
-  - **When something's wrong:** Fix a problem; Notifications; Send a bug report.
+  - **When something's wrong:** Common issues; Notifications; Send a bug report.
   - **Reference:** Known limits.
 
   [The pilots' outline](pilots-outline.md) gives each page's need, what it owns, the user's decisions for it, and the answers its sources don't give, and each writer's brief comes from it.

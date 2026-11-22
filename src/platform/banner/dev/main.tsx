@@ -61,15 +61,18 @@ const page = document.getElementById("page") as HTMLElement
 page.style.cssText = "display:flex;padding:16px;align-items:flex-start"
 const sky = document.createElement("div")
 sky.style.cssText = `flex-shrink:0;padding:16px;background:${SKY}`
+const address = new URLSearchParams(window.location.search)
+// A line marks the banner's box for a person in the dev loop, who needs to see how much room the cards have. A picture
+// for the docs, which tools/screenshots.ts asks for with `&still`, leaves it out, since no pilot sees it in the sim.
 const host = document.createElement("div")
-host.style.cssText = `position:relative;width:${BOX.width}px;height:${BOX.height}px;box-shadow:0 0 0 1px rgba(125,211,252,0.8)`
+host.style.cssText = `position:relative;width:${BOX.width}px;height:${BOX.height}px${address.has("still") ? "" : ";box-shadow:0 0 0 1px rgba(125,211,252,0.8)"}`
 sky.appendChild(host)
 const aside = document.createElement("div")
 aside.style.cssText = "margin-left:16px"
 page.append(sky, aside)
 
 const core = new StandInCore()
-const asked = new URLSearchParams(window.location.search).get("scene")
+const asked = address.get("scene")
 if (asked !== null && asked in SCENES) core.sceneName = asked
 const link = new CoreLink("banner", core.env())
 link.start()

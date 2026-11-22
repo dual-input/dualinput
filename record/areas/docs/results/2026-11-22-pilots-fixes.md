@@ -1,0 +1,208 @@
+# The pilots' pages, fixed by hand
+
+The user read the pilots' batch (9a1c0325) page by page from 2026-11-22, and we fixed each page as the notes came.
+`git diff 9a1c0325 -- docs/pilots` shows what changed, and this file says why.
+Each change names where its cause lies: the guide, the outline or the brief, wrong or missing sources, or a one-off.
+
+## Requirements, `/pilots`
+
+- The title "What you need" became "Requirements", the word pilots search for.
+  Cause: the outline, which named the page.
+- The page gave every item the same heading and paragraph, in the outline's order, so it couldn't say which differences stop the pilots flying together and which only make something go wrong.
+  It became two groups of cards, Required and Recommended, each card one line on what happens without it, linking to the page that owns more.
+  Cause: the outline, whose Owns list the writer turned into the page's headings.
+  The guide names Steps, Tabs, and TypeTable as components to use, but not Cards.
+- Cards take an icon by name, `icon="Plane"`, from the list in `src/docs-site/lib/icons.ts`, which the sidebar's icons share.
+  The guide's mechanics need a line on it before the next batch.
+- Multiplayer off stays under Required, where the outline put it, after a turn under Recommended.
+- The card on the same version of Dual Input went: a reader of this page hasn't installed Dual Input yet, both pilots install the latest, and it updates itself, so the version matters only later, where Update or remove Dual Input covers it.
+  Cause: the outline, which listed it among what both pilots need without asking when the reader meets it.
+- The line saying profiles download by themselves went.
+  Cause: the outline, which asked for it.
+- Each card gives the reason behind it: MSFS 2024 offers what Dual Input is built on, such as apps in the sim's EFB; each aircraft and variant keeps its state its own way; two versions of Dual Input may not understand each other's messages; a new aircraft version can change how it keeps its state.
+  A requirement with no reason reads as arbitrary, and "doesn't support MSFS 2020" alone reads as if we hadn't bothered.
+  Cause: the guide, which doesn't ask for the reason a reader would want behind a rule, and the inventory, which lists the rules without their reasons.
+- The scenery card went from two lines to one, and the titles dropped "The", as in "Same aircraft, same variant".
+  Cause: one-offs.
+- Each card lost what the reader knows or doesn't need there: that each pilot needs their own copy of the sim, that a different aircraft keeps you out of the flight (the title says it's required), that Dual Input updates itself, where to turn multiplayer off, and that preflight shows two aircraft versions as an error.
+  A card holds the reason, and nothing else.
+  Cause: the writer's habit of adding the consequence and the next step to each fact, which the guide's "what the reader needs and the screen can't tell them" doesn't stop.
+- Recommended cards are dashed, on no background, with plain icons, and Required ones keep their background with icons in the accent color, so the two groups look different at a glance.
+  Cause: none of the writer's; the site had one look for cards.
+
+## Install Dual Input, `/pilots/install-dual-input`
+
+- The description listed the page's steps, and became one sentence with the page's gist: "Install Dual Input and find it in your sim's EFB."
+  Earlier tries spent words on what every reader knows ("Each of you installs Dual Input on your own PC") or what the first step says ("from GitHub").
+- The browser's warning that the download isn't commonly downloaded went: pilots know it, it comes up rarely, and no source gave it (the writer added it from general knowledge).
+  Cause: the guide, which tells writers to cover any step where someone could get lost, and the writer read that as every warning a step might show.
+- "Windows shows" became "Windows might show", since which Windows a pilot runs decides whether it does, and the reason became its own sentence opening "That's because".
+  Cause: one-offs, though stating a maybe as a fact is worth watching for.
+- The WebView2 prompt went, as rare, and so did the installer's splash, its Start menu shortcut, and not choosing a folder, which explain the installer's mechanics to a pilot who only needs it to finish.
+  Cause: the guide, which already names writing what the sources hold; the inventory listed each of these.
+- Smart App Control and the antivirus went from two paragraphs explaining each into a `<Question>` card, "Blocked by Smart App Control or your antivirus?", that gives the reader's options: turn Smart App Control off, or restore the files and allow Dual Input's folder.
+  A rare blocker stays beside the step it blocks, as an aside the reader who isn't blocked can pass.
+  Cause: the guide, which has no shape for a rare case, so writers explain it in the step's own text.
+- The card first told the reader to turn Smart App Control off, which a pilot who wants it on reads as us overruling them.
+  It became one recommendation, "We recommend turning off Smart App Control to use Dual Input.", with no case for or against it and no directions: a recommendation leaves the choice with the reader, and a pilot who weighs it knows Windows better than the page can tell them.
+  A middle version, which gave the fact, Microsoft's page on what it protects, and where to turn it off, read as us arguing the case.
+  Cause: the guide, which doesn't say how to word advice the reader may not want.
+- The firewall step lost the welcome step's name, the paragraph walking through Windows' prompt (Yes, the unknown publisher, Try again), what Not now and the header's Fix do later, and the case of a PC that already has the rule.
+  The screenshot rings the button, and the app handles each of the rest when it comes.
+  Cause: the guide, which already names explaining what the app shows and writing every case the sources hold.
+- The step "Finish the welcome" went, since selecting Next and Done is what every reader does without being told.
+  Cause: the outline, whose entry said the page owns the welcome window, so the writer gave each of its screens a step.
+- The last step became "Find Dual Input in the sim", and opens with where the app lives and how to open it.
+  Restarting a sim that ran during the install moved after that, as one line, from first place with its reason (the package goes into Community only while the sim is closed).
+  Cause: the guide, which already says to lead with what most readers do; the writer put the case first because it comes first in time.
+- The closing "Next, start a flight together" went, since the site's next-page card says the same below it.
+  Cause: the guide, which doesn't tell writers what the site draws around a page, apart from the title and description.
+  The page's first line said the same, so it became a pointer to Requirements.
+  Cause: the guide, which says the site shows the description but not what it's for: the gist a reader decides by, which the next-page cards and search results show too.
+
+## Common issues, `/pilots/common-issues`
+
+- The title "Fix a problem" became "Common issues", and its path `/pilots/common-issues`, the name pilots know such pages by.
+  Cause: the outline, which named the page.
+
+## Across pages
+
+- What happens after the reader acts went from the present to the future, on every page fixed so far: "Dual Input moves you to your crewmate" became "will move you", and so on.
+  The guide asked for it in one example under what we like, but writing.md, loaded into every session, says the present is for how things work, and the guide's list of what writing.md doesn't hold here left tense out, so writers, and our own hand fixes, followed writing.md.
+  The guide now lists tense among its overrides, with the example, and drops the line under what we like.
+  Cause: the guide, whose rule lost to writing.md's.
+- The first version of that override put everything after the reader acts in the future, and Preflight's start paragraph came out as "a 3s countdown will run".
+  A general rule of how something works stays in the present, "a 3s countdown runs", and only what the reader's own action will lead to goes in the future (user, 2026-11-22).
+  Join's two bullets, which say what each answer does, went back to the present with it.
+
+## Start a flight together, `/pilots/start-a-flight-together`
+
+- The description walked through who does what ("One of you hosts a session and starts the flight, and the other joins with its invite code and spawns into that flight"), and became "Host a session or join someone else's."
+  Cause: as on Install Dual Input and Supported aircraft, the guide doesn't say what a description is for.
+- The opening advice, that the pilot who'll fly first should host, went, and so did the line that the invite code lasts until the last pilot leaves.
+  Cause: the guide, which already names writing what the sources hold; both are true, and neither is something a pilot starting a flight needs.
+- "Join your crewmate's session" became "Join a session", "Get into your crewmate's flight" became "Spawn into the flight", and "If you can't copy the code on this PC" became "If you don't have the code in your clipboard".
+  Cause: the writer named things from the code's view (a crewmate's session, copying on this PC) rather than the pilot's.
+- The section on spawning in now opens with the choice, loading the flight yourself or letting Dual Input load it, then where Join is, a picture of its two answers, and a list saying what each does.
+  It had opened with a requirement Requirements covers, then Join's row, then steps that led only to Join now, with Set up only as an afterthought and loading yourself last.
+  Cause: the inputs, which the log's entry of 2026-11-22 already traces: the record didn't say Join is a convenience until the user did, and the writer followed the screen's order.
+- The Join picture lost its caption, which said what the picture and the list below it say.
+  Cause: the guide, which asks every `<Shot>` for a caption.
+- Join now's bullet lost the stand, the livery, Ready to fly, and the runway a joiner starts on when the pilot flying's engines run, since Dual Input moves the joiner to the pilot flying either way: "Join now will load a flight in your crewmate's aircraft at their airport, and start it for you."
+  Cause: the guide, which already names writing what the sources hold.
+- The paragraph after the list explained preflight's hold, skipping preflight when the crewmate is already flying, and catching up, and became one line leading on: "Once you're both in the flight, the next step is preflight."
+  A reader on their first flight needs to know what comes next, not the cases around it.
+  Cause: the guide, which already names repeating what another page covers.
+
+## Preflight, `/pilots/preflight`
+
+- The user's direction before reading the page: explain preflight by what it's for, not by how it works.
+  It exists so the crew can prepare and start in sync: go through the checklists and make sure everything is ready before the flight starts.
+- The description told how preflight works (holding every aircraft at the pilot flying's spot until the crew is ready), and became its purpose: "Get ready together before the flight starts, so you all start in sync."
+- The opening explained the hold as a consequence of the cockpits not syncing yet, and named the header's **PREFLIGHT**.
+  It became preflight's purpose in one sentence: it holds every aircraft still and doesn't sync the cockpits yet, so each crew member can align their setup.
+  Cause: the guide, which already names explaining a state by what it's for, with preflight as its example.
+- The paragraph on the flight's start kept the countdown and that the pilot flying's state goes to every other cockpit, and lost the header's **SYNC ACTIVE**, a sentence on what syncing means, and the reassurance that nobody needs to match their cockpit by hand.
+  Cause: the guide, which already names writing what the sources hold.
+- The section "The cockpit during preflight" went: it quoted the app's own request to avoid cockpit interactions, and explained what the start's copy leaves out, such as a display's page.
+  Cause: the guide, which already names repeating what the app shows and writing what the sources hold.
+- The Ready section went: its screenshot, the rows' Ready and Not ready, taking Ready back, the countdown's ring, what clears a Ready, and the banner's preflight card with its screenshot.
+  Pilots know how a Ready button and a countdown work.
+  What's left is the one thing they can't work out, why Ready is unavailable at first, as a `<Question>` card on the aircraft settling.
+  Cause: the guide, which already names explaining what any app teaches; the outline also gave the page "Ready" to own, which the writer read as all of it.
+- Go without kept its screenshot and became what happens when you use it: the crew member who dropped out will be brought into sync as best Dual Input can when they come back, and a crew that loses the pilot flying waits, or leaves and starts a new session.
+  How the row offers it and what it reads after were cut.
+  Cause: the same.
+- Go without's picture centers both crew rows: a `<Shot>` can focus several elements, `focus='button "Ready", button "Go without"'`, and keep a smaller margin, `margin="12"`, where the default 48px took in half of the line below.
+  It had focused Ready alone, so James's row sat at the frame's bottom edge.
+  The guide's mechanics need a line on both before the next batch.
+  Cause: the site, whose `<Shot>` could frame only one element.
+- The main path got a picture after the opening, the banner's preflight card, where only the exception, Go without, had one.
+  The banner shows preflight at a glance, heads, Ready, and the count of differences, where the Session tab first tried needed a crop.
+  Cause: the guide, which asks for a picture where a reader could get lost, so the writer pictured the unusual case and not the usual one.
+- "The pilot flying's checklist" became "Preflight checklist", two sentences: profile authors can add one, and Dual Input adds some items itself.
+  It describes the checklist as the interface decisions have it, every pilot's, with items an author writes, which the code doesn't do yet; issues #13 and #14 track both, and the user will ship them before v1 (user, 2026-11-22).
+  The section had explained counted controls and why their starting value matters, which a pilot doesn't need.
+  Cause: the guide, which already names writing what the sources hold.
+- The banner picture sat right above the question card, two boxes back to back.
+  It moved to the top of the page and fills its width, with `<Shot wide>`, so it opens the page rather than sitting among its boxes.
+  With `sky`, the banner sits at the top right of more of the sky behind it, as it does on a pilot's screen, and the wider picture stays sharp at the page's width.
+- The checklist picture's made-up items first named controls a profile syncs well (fuel selector, trim, flaps, cowl flaps), which no checklist would hold.
+  They became the two kinds a real one holds: controls the sim can't read, which Dual Input counts and adds itself (a pressurization rate knob, a panel dimmer), and a display page an author asks for (a GPS page).
+- "Differences between your setups" became "Differences between setups".
+  A picture of the list under its heading was tried, and went once the `<Differences>` box below showed every line with the app's icons, which made the picture a second copy.
+  The accessible name the EFB app's list gained so the screenshot tool could frame it went with the picture.
+  The dev page's made-up differences, which the pictures show, became worded as the core words them ("Aircraft versions differ: James 2.1.2, Jordan 2.1.3"), so the picture and the page's quotes agree.
+- The section's opening lost "Under the crew" and "so you can decide whether to fix anything before you select Ready", and "your crewmate's" became "your crew's".
+- The legend for the icons' colors went, since every reader knows red, amber, and gray, and so did the paragraph that nothing on the list stops the flight, how a line ends after a dot, and how the list folds once the flight starts.
+  Cause: the guide, which already names explaining what any app teaches.
+- The differences, five subsections of quoted lines in bullets and paragraphs, became one list in a `<Differences>` box: each line as the app words it, beside the app's icon for its level, and under it what it means or what to do, in a sentence or two.
+  The download line gained what to do, from the profile loader: Dual Input downloads profiles at each start, so check the connection and restart the sim.
+  Cause: the site, which had no shape for a reference list like this, so the writer used headings and bullets.
+- The section opens "Preflight also lists how your setups differ, though none of them stops you from flying. Here's every difference it can show.", so the reader knows the box is the whole set.
+  That no difference stops the flight came back in that clause after its paragraph went with the legend, since the paragraph held the one fact a pilot needs before reading the list: the countdown waits only on each counted pilot's Ready, link, and being in the flight (`count` in session/src/preflight.rs).
+- The explanations under the lines copied the app's short notes, or wedged a clause into the middle.
+  The app keeps a line short so the pilot gets it at a glance, and a page can spend a few more words saying what's happening in plain terms (user, 2026-11-22).
+  - The streamed-copy line says when it shows up, one of you streaming the aircraft, and that Dual Input then can't tell whether your versions match.
+    Every pilot in the crew sees it, the one who streams and the rest, since `compare_version` in session/src/matching.rs words it the same for every reader.
+    "Compare them with your crew" became "You might want to compare them yourselves", since a bare order reads as demanding (user, 2026-11-22).
+  - The line on copies from different places opens with "For example", where it had closed the sentence, so the reader doesn't take the Community folder and the Marketplace as a fact about their own copies.
+  - That line and the livery's end "if something behaves oddly, this may be why", where the livery's "a display may not sync" named one consequence of many.
+    A first try for the places line said "if something doesn't sync", and the user ruled it out: the odd thing may not be a sync problem, and a pilot chasing a sync problem shouldn't blame this line for it.
+  - The line on copies from different packages said only that they "may differ", and the user couldn't tell what it meant.
+    The app compares the name of the package that holds each pilot's aircraft, where both are installed in the same place (`compare_package` in session/src/matching.rs), and compares no aircraft names, so the line also shows a crew flying different aircraft.
+    It says both: you may be flying different aircraft, or one of you may have this one from another source.
+  - The download line kept its one sentence; a second that sent a pilot to our Discord was tried and went (user, 2026-11-22).
+  - The line on another pilot's unpublished profile went: in a test session the pilot flying's core sends the pinned unpublished profile to every member who lacks it, and again when a member's link comes up (profile-loader/src/test_sessions.rs), so a pilot sees the line only if the pilot flying's own copy has gone.
+  - The clock line covered two lines the app shows apart, a date ("James's sim is on 2 March") and a time more than 10 minutes apart, and became two rows.
+  - The figures line says that only the figures of pilots on PCs that can't read the model files stop interacting, and puts encrypted Marketplace aircraft, the usual case, in a sentence of its own.
+    Each pilot's pose carries where their own hand reaches, which their own PC finds from the model (`Hand` and `AircraftNote::Model` in messages/src/avatars.rs), so a PC that can't read it costs only its own pilot's figure.
+    A first rewrite, "on your PC or a crew member's, so figures won't interact", read as every figure stopping.
+  - The no-profile line links to Supported aircraft's section on flying without a profile, which What syncs and Known limits link to as well.
+  Cause: the guide, which already names writing what the sources hold and sentences the reader has to untangle; the clock line also shows a writer reading one function's first branch for all of it, and the packages and figures lines a writer who didn't ask what the line meant to a pilot.
+- "James's" stays: the user asked whether a name ending in s takes only an apostrophe, and Chicago style, which American books follow, gives "James's", as the app does.
+- A link in a muted line, such as the one to Supported aircraft under "No profile for this aircraft", showed in the page's brightest text color.
+  The site's links take the color of the text around them, and Fumadocs' accent underline marks them, in app/global.css.
+  Cause: the site.
+- "A flight with no preflight" became "When preflight is skipped", its two cases as a list: the pilot flying already in the air, and a pilot joining a flight under way.
+  The user proposed "When is preflight skipped?", and writing.md's headings are never a question, so it's a statement.
+- The question on Ready tried Fumadocs' info and idea callouts and a quiet look with no card, and went back to the `<Question>` card: the callouts' colors and edge bar were too much, and the quiet look read as less than the card.
+- "Crewmate" will become "crew member" on the docs site, the title Crewmate figures and the glossary included, as a pass of its own once the pages are read (user, 2026-11-22).
+  The record and the code keep their words.
+  The apps don't show the word, so no label holds it back.
+
+## Supported aircraft, `/pilots/supported-aircraft`
+
+- The description gave half its words to the side question, "and what still works in the others", and became "The aircraft whose cockpits Dual Input syncs."
+  Requirements' description became "What both PCs need, and what to pay attention to."
+  Cause: the guide, which doesn't say a description names the page's main subject only; the writers summed up every part of the page.
+
+- The aircraft list became a component with hard-coded examples, grouped by maker, each with its maturity as a pill, until the build generates it from `profiles/`.
+  Cause: none of the writer's, since the outline left the list to the site.
+- The paragraph on the Stable and Experimental badges went, and the user will show them another way.
+  Cause: the outline, which asked the page to say what the badges are.
+- "You don't install a profile" went, since Requirements says it.
+  Cause: the guide, which already names repeating another page.
+- The section on checking an aircraft in the sim went: a package holding several models is a rare case the reader doesn't need.
+  Cause: the guide, which already names writing what the sources hold.
+- "Flown by the pilot flying" went from what works without a profile, since the reader asked whether the flight works, not who flies it.
+  Cause: the guide, which already names describing Dual Input's roles.
+- The screenshot of the Session tab and the paragraph on its **Switch to a supported aircraft** button went, since the tab shows both to a pilot who's in the sim.
+  Cause: the guide, which already names explaining what the app shows.
+- The section on aircraft with no profile became the reader's question, "Can I fly an aircraft without a profile?", in a `<Question>` card, a full-width card with the answer always shown, so it reads as an aside to the page's subject rather than as one more section.
+  An accordion would have hidden the answer, and a heading worded as a question still looked like a section.
+  Cause: the guide, which has no shape for a side question, and writing.md, which rules out a question as a heading.
+- The answer became one paragraph of three sentences, the way a person answers a question in passing: yes, this works, but not that.
+  It had been a lead-in, a two-item list, a summary line, and a sentence of three links, which made a quick answer look like a section to study.
+  Cause: the guide, which doesn't say that a short answer is better as plain sentences than as a list, or that links belong where the reader will want to go next.
+- The card went back to a section, "Flying without a profile", once preflight's no-profile line wanted to link straight to it: a `<Question>` card has no anchor, and a heading does, and shows in the page's table of contents.
+  Its opening "Yes, in any aircraft you both have" lost the question it answered, and became "You can fly together in any aircraft you both have, even without a profile."
+  What syncs and Known limits, which sent a reader to the whole page for what still works, link to the section too.
+  So a `<Question>` card suits an aside no other page points to.
+- The maturity pills became the EFB app's badges, Stable filled gray and Experimental outlined, in place of the green and amber pills with a dot the list was first drawn with.
+  Cause: none of the writer's; the list's first design didn't follow the app's own marks.
+- The line on writing a profile became the list's last row, "Missing an aircraft? You can write its profile yourself.", drawn as the empty slot a new aircraft would fill and linking to the profile authors' section, so a pilot who doesn't find theirs meets it where they looked.
+  A Fumadocs callout tried first looked sloppy beside the list's box.
+  Cause: the writer had no way to draw it, since the list didn't exist yet.
+- The intro doesn't say most profiles will come from the community: none do yet, and each row's "Profile by" will show it once they do.
+  Cause: none; the user asked whether it should.

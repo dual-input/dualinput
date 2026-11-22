@@ -1,6 +1,6 @@
 ---
-title: What you need
-description: Both PCs need MSFS 2024, the same aircraft and scenery, the same version of Dual Input, and multiplayer off.
+title: Requirements
+description: What both PCs need, and what to pay attention to.
 reader: pilot
 level: new
 need: "Pilot: find out whether my crewmate and I can fly together, and what we each need."
@@ -8,47 +8,34 @@ sources:
   - record/areas/product/03-v1-scope.md
   - record/areas/product/ideas.md
   - record/areas/docs/pilots-outline.md
-  - record/areas/profiles/01-format-and-delivery.md
-  - record/areas/install/01-installing-and-updating.md
   - src/platform/session/src/lib.rs
   - src/platform/session/src/matching.rs
-  - src/platform/profile-loader/src/lib.rs
-  - src/platform/profile-loader/src/cache.rs
   - src/platform/efb-shell/src/session/start-side.tsx
 ---
 
-## MSFS 2024
+## Required
 
-Each of you flies from your own PC, with your own copy of MSFS 2024.
-Dual Input doesn't support MSFS 2020.
+<Cards>
+  <Card icon="Monitor" title="MSFS 2024">
+    Dual Input is built on what only MSFS 2024 offers, such as apps in the sim's EFB, so it doesn't support MSFS 2020.
+  </Card>
+  <Card icon="Plane" title="Same aircraft, same variant" href="/pilots/supported-aircraft">
+    Dual Input syncs an aircraft by how it keeps its state, and that differs between aircraft, and sometimes between variants of one.
+  </Card>
+  <Card icon="Users" title="Multiplayer off">
+    With it on, you'll each see the aircraft twice: your own, and your crewmate's through multiplayer.
+  </Card>
+</Cards>
 
-## The same aircraft
+## Recommended
 
-You each need the aircraft installed, and you both fly the same variant of it.
-To Dual Input, each variant is a different aircraft, even the iniBuilds A350-900 with a cabin and without one.
+You can fly together without these, but something may go wrong.
 
-Have the same version of the aircraft too, if you can, since some controls may not sync between two versions.
-Two versions don't stop you flying together, and [preflight](/pilots/preflight) lists the difference.
-
-You can fly together in any aircraft, but your switches, knobs, and displays sync only in one Dual Input supports.
-[Supported aircraft](/pilots/supported-aircraft) lists them.
-Dual Input downloads aircraft <Term>profiles</Term> by itself each time you start the sim, so there's nothing extra to install for each aircraft.
-
-## The same scenery
-
-Use the same scenery on both PCs: the same add-on airports and other scenery add-ons, or none.
-Where your scenery differs, the ground can sit at a different height on each PC, so the pilot who isn't flying sees the aircraft float above the ground or sink into it.
-AI traffic you share floats or sinks the same way.
-
-## The same version of Dual Input
-
-[Install Dual Input](/pilots/install-dual-input) on both PCs.
-Pilots on two versions can't fly together: Dual Input won't let the pilot who's joining in, and tells them which of you is behind.
-
-Dual Input installs its updates by itself while the sim is closed.
-If one of you is still behind, [Update or remove Dual Input](/pilots/update-or-remove-dual-input) says what to do.
-
-## Multiplayer off
-
-Turn off multiplayer in the sim on both PCs.
-With it on, you each see the aircraft twice: your own, and your crewmate's through multiplayer.
+<Cards optional>
+  <Card icon="Tag" title="Same aircraft version">
+    Dual Input relies on how the aircraft keeps its state, and a new version can change that, so some controls may not sync.
+  </Card>
+  <Card icon="Mountain" title="Same scenery">
+    Where your sceneries put the ground at different heights, the aircraft can float above it or sink into it.
+  </Card>
+</Cards>

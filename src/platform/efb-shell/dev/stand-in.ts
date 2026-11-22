@@ -39,9 +39,13 @@ const james = (status: Status, rest: Partial<SliceMember> = {}) => member(JAMES,
 const extra = (name: string, seed: number, rest: Partial<SliceMember> = {}) => member(pilotId(seed), name, inFlight, { color: seed % 8, ready: true, ...rest })
 
 const CODE = "K7R4XM"
+/**
+ * Worded as the core words them, `compare_version` and `compare_livery` in src/platform/session/src/matching.rs, with
+ * each member's own name, so change these when those change: the docs' pictures quote them.
+ */
 const DIFFERENCES: Difference[] = [
-  { item: 1, level: "error", words: "James has version 2.1.2 of the aircraft, you have 2.1.3", note: "Some controls may not sync" },
-  { item: 2, level: "warning", words: "Different liveries may alter the aircraft's configuration and cause sync issues" },
+  { item: 1, level: "error", words: "Aircraft versions differ: James 2.1.2, Jordan 2.1.3" },
+  { item: 2, level: "warning", words: "Liveries differ: James Classic, Jordan Bahama blue" },
   { item: 3, level: "warning", words: "James's sim is 4 hours ahead of yours" },
 ]
 
@@ -129,6 +133,16 @@ const flying = (pf: string, holders: { traffic?: string; atc?: string } = {}): S
 const TRAFFIC = "traffic"
 const ATC = "atc-audio"
 const GO_TO = "go-to"
+const STATE_SYNC = "state-sync"
+/**
+ * A made-up checklist of the two kinds a real one holds: controls the sim can't read, which Dual Input counts from a
+ * starting value and adds itself, then a display page a profile's author asks for.
+ */
+const CHECKLIST = [
+  { id: "rate-knob", name: "Pressurization rate knob", default: "Center", description: null },
+  { id: "panel-dimmer", name: "Panel lights dimmer", default: "Full bright", description: null },
+  { id: "gps", name: "GPS", default: "Map page", description: null },
+]
 const noTraffic = { missing: 0, others: 0, packs: null }
 const PACKS = [{ name: "fsltl-traffic-base", version: "1.0.0" }]
 const noJoin = { spot: null, join: { as: "hidden" }, said: null }
@@ -181,6 +195,7 @@ export const SCENES: Record<string, Slices> = {
   "alone-in-a-session": { session: held({ members: [me(atMenu)] }) },
   "james-joins": { session: held({ members: [me(atMenu), james({ ...atMenu, stage: "loading" })] }) },
   "preflight": { ...netUp, session: held({ members: [me(inFlight), james(inFlight, { ready: true })], preflight: running, differences: DIFFERENCES }) },
+  "preflight-a-checklist": { ...netUp, session: held({ members: [me(inFlight), james(inFlight, { ready: true })], preflight: running, differences: DIFFERENCES }), [STATE_SYNC]: { checklist: CHECKLIST } },
   "preflight-aircraft-settling": { ...netUp, session: held({ members: [me(inFlight), james(inFlight)], preflight: running, differences: DIFFERENCES, ready: ["Ready opens once your aircraft has settled, about 30s after Ready to fly"] }) },
   "preflight-james-dropped": {
     network: { members: [{ pilot: JAMES, up: false, path: null, round_trip_ms: null }], ...reach },
@@ -225,6 +240,7 @@ export const SCENES: Record<string, Slices> = {
   "atc-you-share": { ...netUp, session: flying(ME, { atc: ME }), [ATC]: { capturing: "BeyondATC" } },
   "atc-james-shares": { ...netUp, session: flying(JAMES, { atc: JAMES }) },
   "join-james-at-a-stand": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
+  "join-james-at-a-stand-asked": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
   "join-another-aircraft": { ...netUp, sim: { ...fenix, stage: "ready-to-fly", where: "flight" }, session: jamesElsewhere, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "unavailable", why: "other-aircraft" } } },
   "header-offline": { network: { members: [], internet: false, servers: null } },
   "header-several-things": { network: { members: [], internet: true, servers: "unreachable" }, [DESKTOP]: { ...LOCAL, firewall: "blocks", update: { state: "ready", next: "1.0.3" } } },
@@ -285,6 +301,12 @@ export const SCENE_TABS: Partial<Record<string, string>> = {
   "settings-no-key-bound": "Settings",
 }
 
+/** The button a scene presses once its tab is open, by its words or its label, where the scene is of what it opens or folds. */
+export const SCENE_PRESSES: Partial<Record<string, string>> = {
+  "join-james-at-a-stand-asked": "Join",
+  "preflight-a-checklist": "Fold the session card",
+}
+
 /** One line of a situation's block: a state by its ID, or the connection to the core lost or back, on top of the state shown. */
 export type NavigatorEntry = { label: string; scene: string } | { label: string; connection: LostService }
 /** A situation and its states, each named for what sets it apart from the rest of the block. */
@@ -315,8 +337,8 @@ export const NAVIGATOR: NavigatorSection[][] = [
   [
     {
       blocks: [
-        { situation: "In the session", entries: [state("Alone", "alone-in-a-session"), state("James joins", "james-joins"), state("Join James at a stand", "join-james-at-a-stand"), state("Join in another aircraft", "join-another-aircraft")] },
-        { situation: "Preflight", entries: [state("Ready", "preflight"), state("Aircraft settling", "preflight-aircraft-settling"), state("James dropped", "preflight-james-dropped"), state("James at the menu", "preflight-james-at-the-menu"), state("Big crew", "preflight-big-crew")] },
+        { situation: "In the session", entries: [state("Alone", "alone-in-a-session"), state("James joins", "james-joins"), state("Join James at a stand", "join-james-at-a-stand"), state("Join James at a stand, asked", "join-james-at-a-stand-asked"),state("Join in another aircraft", "join-another-aircraft")] },
+        { situation: "Preflight", entries: [state("Ready", "preflight"), state("A checklist", "preflight-a-checklist"),state("Aircraft settling", "preflight-aircraft-settling"), state("James dropped", "preflight-james-dropped"), state("James at the menu", "preflight-james-at-the-menu"), state("Big crew", "preflight-big-crew")] },
         { situation: "You fly", entries: [state("Alone at the controls", "flying"), state("Together", "flying-together")] },
         { situation: "Test session", entries: [state("Loaded", "test-session"), state("Save loading", "test-session-a-save-loading")] },
       ],

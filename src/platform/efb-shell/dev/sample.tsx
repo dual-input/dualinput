@@ -12,10 +12,10 @@ import { FigureStill } from "../src/figure/standing-figure.tsx"
 import { Frame } from "../src/frame.tsx"
 import type { Part } from "../src/part.ts"
 import type { SimWindow } from "../src/sim-window.ts"
-import { NAVIGATOR, SCENE_TABS, SCENES, StandInCore } from "./stand-in.ts"
+import { NAVIGATOR, SCENE_PRESSES, SCENE_TABS, SCENES, StandInCore } from "./stand-in.ts"
 import type { NavigatorEntry } from "./stand-in.ts"
 
-/** How often, and how many times, showing a scene looks for its tab's button, which the frame draws only once the core is heard. */
+/** How often, and how many times, showing a scene looks for a button it presses, which the frame draws only once the core is heard. */
 const TAB_LOOK = { every: 50, times: 40 }
 
 /** The view's sizes the navigator offers, the one shown, and how to change it, where the page has them. */
@@ -116,19 +116,41 @@ type Sample = { host: HTMLElement; aside?: HTMLElement; version: string; parts: 
 export function mountSample({ host, aside, version, parts, scene, still, sizes, shown }: Sample): { core: StandInCore; show: (scene: string) => void } {
   const core = new StandInCore()
   if (scene !== undefined && scene in SCENES) core.sceneName = scene
-  /** Opens a tab by pressing its button, as a pilot would, since the open tab is the app's own and no slice of the core's. */
-  const openTab = (label: string) => {
+  /** Presses the button `find` finds, as a pilot would, looking again until the frame draws it, then runs `then`. */
+  const press = (find: () => HTMLButtonElement | null | undefined, then?: () => void) => {
     let looks = 0
     const look = () => {
-      const button = host.querySelector<HTMLButtonElement>(`nav button[aria-label="${label}"]`)
-      if (button) button.click()
-      else if (++looks < TAB_LOOK.times) window.setTimeout(look, TAB_LOOK.every)
+      const button = find()
+      if (button) {
+        button.click()
+        then?.()
+      } else if (++looks < TAB_LOOK.times) window.setTimeout(look, TAB_LOOK.every)
     }
     look()
   }
+  /**
+   * Opens a scene's tab by pressing its button, since the open tab is the app's own and no slice of the core's, and then
+   * presses the button the scene names in SCENE_PRESSES, so a picture can show what it opens or folds, such as Join's
+   * question. A button with only an icon goes by its `aria-label`, as the session card's fold does. One with words goes
+   * by them, among the buttons that open a popup, since only those carry `aria-expanded`, which tells the crew row's Join
+   * from the start card's, drawn before the scene's slices arrive.
+   */
+  const arrange = (name: string, tab: string | undefined) => {
+    const words = SCENE_PRESSES[name]
+    const ask = () => {
+      if (!words) return
+      press(
+        () =>
+          host.querySelector<HTMLButtonElement>(`button[aria-label="${words}"]`) ??
+          Array.from(host.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")).find((button) => button.textContent?.trim() === words),
+      )
+    }
+    if (tab) press(() => host.querySelector<HTMLButtonElement>(`nav button[aria-label="${tab}"]`), ask)
+    else ask()
+  }
   const show = (name: string) => {
     core.scene(name)
-    openTab(SCENE_TABS[name] ?? "Session")
+    arrange(name, SCENE_TABS[name] ?? "Session")
     shown?.(name)
   }
   const link = new CoreLink("efb-app", core.env())
@@ -155,7 +177,6 @@ export function mountSample({ host, aside, version, parts, scene, still, sizes, 
   const mount = document.createElement("div")
   host.appendChild(mount)
   createRoot(mount).render(tree)
-  const tab = SCENE_TABS[core.sceneName]
-  if (tab) openTab(tab)
+  arrange(core.sceneName, SCENE_TABS[core.sceneName])
   return { core, show }
 }

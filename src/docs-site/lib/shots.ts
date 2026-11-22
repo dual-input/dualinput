@@ -5,10 +5,13 @@ import path from "node:path"
 
 import { SCREENSHOTS } from "./paths.ts"
 
-/** What a page's <Shot> asks for: a scene, such as "efb/preflight", and optionally one element to crop around. */
+/** What a page's <Shot> asks for: a scene, such as "efb/preflight", and optionally the elements to crop around. */
 export interface Shot {
   scene: string
-  /** A role and an accessible name, as the scene's layout file lists them: `button "Host a session"`. */
+  /**
+   * A role and an accessible name, as the scene's layout file lists them: `button "Host a session"`. Several, with
+   * commas between, crop around them all, as `button "Ready", button "Go without"` keeps two crew rows centered.
+   */
   focus?: string
   /** Whether to draw a ring around the focused element. */
   ring?: boolean
@@ -19,8 +22,13 @@ export interface Shot {
    * the reader hasn't seen.
    */
   crop?: "row" | "none"
-  /** The page's pixels kept around the focused element, 48 by default; <Ui> keeps fewer around a tab bar. */
+  /**
+   * The page's pixels kept around the focused element, 48 by default; <Ui> keeps fewer around a tab bar, and a page sets
+   * fewer, as `margin="12"`, where 48 would take in half of the next line.
+   */
   margin?: number
+  /** For a banner picture: sets the banner in more of the sky behind it, on its left and below, as it sits on a screen. */
+  sky?: boolean
 }
 
 /**
@@ -32,7 +40,8 @@ export function shotFromTag(attributes: string): { shot: Shot; values: Record<st
   const value = /(\w+)=(?:"((?:[^"\\]|\\.)*)"|'([^']*)')/g
   const values = Object.fromEntries([...attributes.matchAll(value)].map(([, k, a, b]) => [k, a !== undefined ? a.replace(/\\(.)/g, "$1") : b]))
   const bare = new Set(attributes.replace(value, " ").match(/\w+/g))
-  return { shot: { scene: values.scene, focus: values.focus, ring: bare.has("ring"), crop: values.crop as Shot["crop"] }, values }
+  const margin = values.margin === undefined ? undefined : Number(values.margin)
+  return { shot: { scene: values.scene, focus: values.focus, ring: bare.has("ring"), crop: values.crop as Shot["crop"], margin, sky: bare.has("sky") }, values }
 }
 
 /** A picture prepare.ts wrote for a <Shot>, at 1x and 2x, sized in the page's pixels. */
@@ -56,13 +65,16 @@ export function layoutOf(scene: string): Layout {
   return JSON.parse(fs.readFileSync(file, "utf8")) as Layout
 }
 
-export function parseFocus(focus: string): { role: string; label: string } {
-  const match = /^(\S+)\s+"(.*)"$/.exec(focus.trim())
-  if (!match) throw new Error(`focus '${focus}' isn't a role and a quoted name, as in focus='button "Host a session"'`)
-  return { role: match[1], label: match[2] }
+export function parseFocus(focus: string): { role: string; label: string }[] {
+  const one = /(\S+)\s+"([^"]*)"/g
+  const found = [...focus.matchAll(one)].map(([, role, label]) => ({ role, label }))
+  if (found.length === 0 || focus.replace(one, "").replace(/[\s,]/g, "") !== "") {
+    throw new Error(`focus '${focus}' isn't a role and a quoted name, or several with commas between, as in focus='button "Host a session"'`)
+  }
+  return found
 }
 
 /** The key generated/shots.json files a <Shot>'s picture under. */
 export function shotKey(shot: Shot): string {
-  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}${shot.margin === undefined ? "" : `|${shot.margin}`}`
+  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}${shot.margin === undefined ? "" : `|${shot.margin}`}${shot.sky ? "|sky" : ""}`
 }

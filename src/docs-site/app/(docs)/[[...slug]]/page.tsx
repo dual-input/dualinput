@@ -18,7 +18,9 @@ export default async function Page({ params }: Props) {
   const Body = page.data.body
   const markdownUrl = `/llms.mdx${page.url === "/" ? "/index" : page.url}.md`
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    // The links to the previous and next page sit as far below the page as a section's heading sits below the text
+    // before it, so they read as apart from the page's last section rather than part of it.
+    <DocsPage toc={page.data.toc} full={page.data.full} footer={{ className: "mt-8" }}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row items-center gap-2 border-b pb-6">

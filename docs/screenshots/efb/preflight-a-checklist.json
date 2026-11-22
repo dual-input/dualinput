@@ -1,0 +1,12 @@
+{ "width": 1074, "height": 1518, "scale": 2, "elements": [
+  {"role":"button","label":"Session","x":0,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"Traffic","x":215,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"ATC audio","x":430,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"Figures","x":644,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"Settings","x":859,"y":1403,"width":215,"height":115},
+  {"role":"heading","label":"Preflight Checklist","x":42,"y":430,"width":991,"height":50},
+  {"role":"button","label":"Reset checklist","x":25,"y":838,"width":306,"height":67},
+  {"role":"checkbox","label":"Pressurization rate knob ................................................................................ Center","x":25,"y":546,"width":1024,"height":92},
+  {"role":"checkbox","label":"Panel lights dimmer ................................................................................ Full bright","x":25,"y":638,"width":1024,"height":92},
+  {"role":"checkbox","label":"GPS ................................................................................ Map page","x":25,"y":730,"width":1024,"height":92}
+] }

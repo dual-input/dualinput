@@ -111,7 +111,7 @@ export function slug(scene: string): string {
 type Dev = { DUALINPUT_DEV?: { scenes: string[]; names?: Record<string, string>; times?: Partial<Record<string, number>>; show: (name: string) => void; shot: HTMLElement } }
 type Scenes = { scenes: string[]; names: Record<string, string>; times: Partial<Record<string, number>> }
 
-/** A page's address, starting on `scene` with the standing figure held still. */
+/** A page's address, starting on `scene` as a picture shows it: the EFB app's standing figure held still, and the banner's box with no line around it. */
 const fileHref = (file: string) => pathToFileURL(file).href
 const fileUrl = (page: string, scene?: string) => `${fileHref(path.join(BUILT, page, "index.html"))}${scene === undefined ? "" : `?scene=${encodeURIComponent(scene)}&still`}`
 

@@ -50,7 +50,6 @@ Wrong content is worse than long content, so never say anything the sources don'
   Start with what the reader needs.
 - Writing that sounds like a person explaining something to a friend at the next desk.
   Say "you" to the reader and "we" for the Dual Input team, and use contractions.
-  Use the tense a person would use, such as "Dual Input will load your flight" for what happens after the reader acts.
 - Things named the way the reader names them.
   Say "an error", not "a red box".
   Spell every label exactly as the app shows it.
@@ -149,6 +148,8 @@ Each comes with what to aim for instead.
 
 ## What writing.md doesn't hold here
 
+- **Tense:** writing.md puts how things work in the present, and a page does too for a general rule: "when everyone has selected **Ready**, a 3s countdown runs".
+  What the reader's own action will lead to goes in the future, as a person would say it: "load a flight, and Dual Input will move you to your crewmate", not "Dual Input moves you".
 - **Evidence markers:** a page carries none.
   Its reader acts on it rather than auditing it, and its `sources` say where each claim comes from.
 - **Bold:** every label from our apps and the sim's menus is bold, wherever it appears.

@@ -5,16 +5,16 @@ import path from "node:path"
 import { llms, loader } from "fumadocs-core/source"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 import { defineDocs } from "fumadocs-mdx/macro"
-import { Cpu, FileCode, Plane } from "lucide-react"
 import { createElement } from "react"
 import { z } from "zod"
 
+import { icons } from "./icons.ts"
 import { forAssistants } from "./markdown.ts"
 import { ROOT } from "./paths.ts"
 
 /**
  * A page lists the record's documents, the code, and the vendor pages it restates, so a change to one of them finds
- * the page by searching docs/ for its path. A path that no longer exists fails the build, since the page it names is
+ * the page by searching docs/ for its path. A path the repository doesn't have fails the build, since the page it names is
  * then restating something that moved or went.
  */
 const source = z.string().refine((s) => /^https?:\/\//.test(s) || fs.existsSync(path.join(ROOT, s.split("#")[0])), {
@@ -42,16 +42,11 @@ const docs = defineDocs({
   },
 })
 
-/**
- * A section's meta.json names its icon in the sidebar, as `"icon": "Plane"`, from lucide-react, whose icons
- * Fumadocs draws its own with. Only the icons listed here reach the site, so a section with a new icon adds it here.
- */
-const icons = { Cpu, FileCode, Plane }
-
+/** A section's meta.json names its icon in the sidebar, from the icons lib/icons.ts lists. */
 export const pages = loader({
   baseUrl: "/",
   source: docs.toFumadocsSource(),
-  icon: (name) => (name && name in icons ? createElement(icons[name as keyof typeof icons]) : undefined),
+  icon: (name) => (name && name in icons ? createElement(icons[name]) : undefined),
 })
 
 /** llms.txt, one file of every page, and each page's Markdown copy (record/areas/build/01-the-build.md, "The docs"). */

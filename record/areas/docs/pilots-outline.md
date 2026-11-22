@@ -20,7 +20,7 @@ Each entry has:
 
 ## Getting started
 
-### What you need, `/pilots`
+### Requirements, `/pilots`
 
 - **Need:** "Can my crewmate and I fly together, and what do we each need?"
 - **Owns:** what both pilots need: MSFS 2024 on each PC, the same aircraft in the same variant, the same version of Dual Input, multiplayer off, and the same scenery.
@@ -124,7 +124,7 @@ Each entry has:
 
 ## When something's wrong
 
-### Fix a problem, `/pilots/fix-a-problem`
+### Common issues, `/pilots/common-issues`
 
 - **Need:** "Something's wrong right now: how do I fix it?"
 - **Owns:** problems that show no banner message, such as Dual Input missing from the EFB, the EFB app's screens for a missing service, a key that does nothing, or no ATC or traffic, and the header's warnings.

@@ -124,6 +124,7 @@ function shotsInPages(): { file: string; shot: Shot }[] {
       if (!shot.scene) throw new Error(`${name}: a <Shot> has no scene`)
       if (shot.crop && !shot.focus) throw new Error(`${name}: a <Shot> of ${shot.scene} has crop="${shot.crop}" but no focus`)
       if (shot.crop && shot.crop !== "row" && shot.crop !== "none") throw new Error(`${name}: a <Shot> of ${shot.scene} has crop="${shot.crop}", which isn't "row" or "none"`)
+      if (shot.margin !== undefined && !(shot.margin >= 0)) throw new Error(`${name}: a <Shot> of ${shot.scene} has a margin that isn't a number of pixels`)
       found.push({ file, shot })
     }
   }
@@ -131,7 +132,7 @@ function shotsInPages(): { file: string; shot: Shot }[] {
 }
 
 /**
- * Crops a screenshot around the element `focus` names, with a margin of 48px of the page around it, across the frame's
+ * Crops a screenshot around the elements `focus` names, with a margin of 48px of the page around it, across the frame's
  * full width for crop="row", or keeps the whole frame, with no focus or crop="none", and writes it at the screenshot's
  * own 2x and at half that. A ring is
  * red, Tailwind's red-500, the color every reader knows from a circle drawn on a screenshot, and apart from the
@@ -144,12 +145,18 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
   let region = { left: 0, top: 0, width: layout.width, height: layout.height }
   let ring: { x: number; y: number; width: number; height: number } | null = null
   if (shot.focus) {
-    const { role, label } = parseFocus(shot.focus)
-    const element = layout.elements.find((e) => e.role === role && e.label === label)
-    if (!element) {
-      const labels = layout.elements.filter((e) => e.role === role).map((e) => `"${e.label}"`)
-      throw new Error(`${shot.scene} shows no ${role} "${label}"; its ${role}s are ${labels.join(", ") || "none"}`)
-    }
+    const boxes = parseFocus(shot.focus).map(({ role, label }) => {
+      const found = layout.elements.find((e) => e.role === role && e.label === label)
+      if (!found) {
+        const labels = layout.elements.filter((e) => e.role === role).map((e) => `"${e.label}"`)
+        throw new Error(`${shot.scene} shows no ${role} "${label}"; its ${role}s are ${labels.join(", ") || "none"}`)
+      }
+      return found
+    })
+    // Several focused elements are cropped and ringed as the one box that holds them all.
+    const x = Math.min(...boxes.map((b) => b.x))
+    const y = Math.min(...boxes.map((b) => b.y))
+    const element = { x, y, width: Math.max(...boxes.map((b) => b.x + b.width)) - x, height: Math.max(...boxes.map((b) => b.y + b.height)) - y }
     if (shot.crop !== "none") {
       const margin = (shot.margin ?? 48) * layout.scale
       const left = shot.crop === "row" ? 0 : Math.max(0, element.x - margin)
@@ -159,6 +166,11 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
     }
     if (shot.ring) ring = { x: element.x - region.left, y: element.y - region.top, width: element.width, height: element.height }
   }
+  // A banner picture with `sky` sits in more of the sky behind it, as the banner sits at the top right of a pilot's
+  // screen: the crop runs half its height further down the frame, and half its width of sky goes on its left, copied
+  // from the frame's left edge, since the backdrop's gradient is the same color all along each row.
+  const skyLeft = shot.sky ? Math.round(region.width / 2) : 0
+  if (shot.sky) region.height = Math.min(layout.height - region.top, Math.round(region.height * 1.5))
   let image = sharp(png).extract(region)
   if (ring) {
     const stroke = 3 * layout.scale
@@ -173,14 +185,16 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${region.width}" height="${region.height}"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="${6 * layout.scale}" fill="none" stroke="#ef4444" stroke-width="${stroke}"/></svg>`
     image = sharp(await image.png().toBuffer()).composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
   }
+  if (skyLeft) image = sharp(await image.png().toBuffer()).extend({ left: skyLeft, extendWith: "copy" })
+  const width = region.width + skyLeft
   const full = await image.png().toBuffer()
   const name = `${shot.scene.replace(/[^a-z0-9]+/gi, "-")}-${crypto.createHash("sha256").update(shotKey(shot)).digest("hex").slice(0, 8)}`
   fs.writeFileSync(path.join(SHOTS_OUT, `${name}@2x.png`), full)
-  await sharp(full).resize(Math.round(region.width / layout.scale)).png().toFile(path.join(SHOTS_OUT, `${name}.png`))
+  await sharp(full).resize(Math.round(width / layout.scale)).png().toFile(path.join(SHOTS_OUT, `${name}.png`))
   return {
     src: `/generated/shots/${name}.png`,
     src2x: `/generated/shots/${name}@2x.png`,
-    width: Math.round(region.width / layout.scale),
+    width: Math.round(width / layout.scale),
     height: Math.round(region.height / layout.scale),
   }
 }

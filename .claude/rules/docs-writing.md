@@ -69,7 +69,7 @@ Agents writing pages did these things, and each one cost the page's readers (use
 
 - They wrote down everything their sources hold: every button state, timeout, and code path, every rare case and fallback, and notes meant for whoever edits the code.
   The reader only needed what to do or understand.
-- They told readers what they already knew or could see: what was on their screen, how ordinary UI works, and prerequisites nobody would miss.
+- They told readers what they already knew or could see: what was on their screen, how ordinary UI works, such as pointing at a grayed-out button to see why, and prerequisites nobody would miss.
   That included what the app already explains where it shows it.
   For example, the Session tab lists what still works in an aircraft with no profile.
   A writer meets those words only as strings in the code, but the pilot reads them in the app.

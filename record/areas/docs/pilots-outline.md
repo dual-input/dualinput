@@ -31,9 +31,9 @@ Each entry has:
 ### Supported aircraft, `/pilots/supported-aircraft`
 
 - **Need:** "Does Dual Input support the aircraft we want to fly?"
-- **Owns:** the list of supported aircraft, what Stable and Experimental mean, and what still works in an aircraft with no profile.
+- **Owns:** the list of supported aircraft, the badge each one carries, and what still works in an aircraft with no profile.
 - **Decisions:** the site's build generates the list from `profiles/`, and the page's words sit around it. A pilot reads this page while choosing an aircraft, outside the sim, so it says what works without a profile though the Session tab says it too.
-- **Settled:** the list shows the one profile there is, the experimental Baron 58P, as it is.
+- **Settled:** the list shows the one profile there is, the experimental Baron 58P, as it is. Stable and Experimental are the profile author's own call, with no criteria behind them, and more levels are planned (issue 5), so the page says that and doesn't define them (user, 2026-11-22).
 - **Map:** 3.
 
 ### Install Dual Input, `/pilots/install-dual-input`
@@ -72,7 +72,7 @@ Each entry has:
 - **Need:** "What does my crewmate see when I move something, and what stays mine?"
 - **Owns:** what syncs and what doesn't, displays and their locks, pause, sim rate, time, weather, and what "Couldn't sync" means and what to do about it.
 - **Decisions:** a short table, then a section for each kind of thing Dual Input syncs, each starting with how it works; a kind's details, such as a display's lock, inside its section (user, 2026-11-22).
-- **Settled:** after "Couldn't sync", the pilot checks with their crewmate whether the control differs, and tells the profile's author either way, since it can be a false alarm (user, 2026-11-22). How a pilot reaches the author is open.
+- **Settled:** after "Couldn't sync", the pilot checks with their crewmate whether the control differs, and tells the profile's author either way, on our Discord, since it can be a false alarm (user, 2026-11-22).
 - **Map:** 27, 28, 33.
 
 ### Your crewmate's figure, `/pilots/your-crewmates-figure`
@@ -151,8 +151,3 @@ Each entry has:
 - **Owns:** the list of Dual Input's limits, a line each, with a link to the page that explains it.
 - **Decisions:** Dual Input's own limits, not one aircraft's.
 - **Map:** 45, 46, 47.
-
-## Open
-
-- **How a pilot reaches a profile's author** after "Couldn't sync": through our Discord, or another way.
-- **What Stable and Experimental mean to a pilot:** the record gives no criteria for either.

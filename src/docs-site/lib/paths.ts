@@ -10,6 +10,10 @@ export const DOCS = path.join(ROOT, "docs")
 export const SCREENSHOTS = path.join(DOCS, "screenshots")
 /** Every definition <Term> shows, and the glossary page lists. */
 export const GLOSSARY = path.join(DOCS, "glossary.yaml")
+/** Every place in our apps that <Ui> names. */
+export const UI = path.join(DOCS, "ui.yaml")
+/** The source the EFB app's tabs are listed in, whose icons <Ui> shows. */
+export const EFB_TABS = [path.join(ROOT, "src", "platform", "efb-shell", "src"), path.join(ROOT, "src", "features")]
 /** What prepare.ts writes for the build to read, which git ignores. */
 export const GENERATED = path.resolve(process.cwd(), "generated")
 /** The crops prepare.ts writes, which the export copies to the site. */

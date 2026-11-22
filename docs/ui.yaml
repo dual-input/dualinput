@@ -1,0 +1,34 @@
+# Places in our apps that a page names with <Ui>, as in <Ui>Session tab</Ui>, which shows the place's icon beside its
+# name, and a picture of it in place when the reader points at it or taps it (.claude/rules/docs-writing.md).
+#
+# name    what a page writes, and `also` other forms it may write
+# label   the words the app shows, which the page sets in bold
+# tab     an EFB app tab: its icon comes from the app's own list of tabs, and the picture is the tab bar with it ringed
+# scene, focus, crop, ring   the picture, as a <Shot> takes them, for a place that isn't a tab
+# note    a line under the picture, where the picture alone doesn't say enough
+
+# The EFB app's tabs, along its foot, each an icon with no words.
+- name: Session tab
+  label: Session
+  tab: true
+  scene: efb/before-a-session
+
+- name: Traffic tab
+  label: Traffic
+  tab: true
+  scene: efb/before-a-session
+
+- name: ATC audio tab
+  label: ATC audio
+  tab: true
+  scene: efb/before-a-session
+
+- name: Figures tab
+  label: Figures
+  tab: true
+  scene: efb/before-a-session
+
+- name: Settings tab
+  label: Settings
+  tab: true
+  scene: efb/before-a-session

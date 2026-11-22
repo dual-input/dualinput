@@ -138,6 +138,17 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - Captures of the whole window taught better than cropped ones ([style][style], R9).
 - **Leaves out:** the boxes' file format, which the tool's design sets.
 
+## A place in our apps shows its icon, and a picture of it on hover
+
+- **Decided:** a page names a place in our apps that a reader may not find with a `<Ui>` component, from one list, `docs/ui.yaml`: the place's icon beside its name, the app's label in bold, and a dotted underline, as a glossary term has, whose card shows a picture of the place where it sits, ringed, with a line under it where the picture needs one.
+  An EFB app tab's icon comes from the app's own list of tabs, and its picture is the whole tab bar with that tab ringed.
+  The site's build fails when a place's tab or label is gone from the app.
+  Settled by the user on 2026-11-22, who asked for the tab bar whole, with the tab ringed, so the reader sees the context and the tab in it.
+- **Because:**
+  - The EFB app's tabs show an icon and no words, so "the Session tab" names something a pilot never reads; the icon is what they look for.
+  - A reader who can't find a place gets its picture where they're stuck, and a reader who can skims past an icon, where a screenshot in the page would cost every reader its room.
+- **Leaves out:** the list's places beyond the five tabs, which pages add as they need them.
+
 ## The docs have a light mode and a dark mode, and follow the reader's system
 
 - **Decided:** the docs' site follows the reader's system between a light mode and a dark mode, with a switch in its sidebar.

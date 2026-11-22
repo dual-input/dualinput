@@ -45,14 +45,16 @@ Wrong content is worse than long content, so a page says nothing its sources don
 - Things named as the reader names them, such as "an error" rather than "a red box", and every label exactly as the app shows it.
 - English that reads well to someone whose first language isn't English, and survives the browser's translation, so no idioms.
 - Screenshots of our apps wherever a picture helps the reader find something or picture it, framed to what they need to see, from one button to a whole screen they haven't opened before.
+  A picture costs a reader who doesn't need it a glance, and saves one who's lost, so a step where someone could get lost gets one, even when most readers won't.
 - No stories, personas, or invented scenarios, no humor, and no praise of Dual Input.
 
 ## What went wrong before
 
-Agents writing sample pages did these, and each cost the page's readers (user, 2026-11-21):
+Agents writing pages did these, and each cost the page's readers (user, 2026-11-21 and 2026-11-22):
 
 - They wrote down everything their sources hold, where the reader needed what to do or understand: every button state, timeout, and code path, every rare case and fallback, and notes meant for whoever edits the code.
 - They told readers what they already knew or could see: what was on their screen, how ordinary UI works, prerequisites nobody would miss, and what another page covers, which a link does better.
+- They described Dual Input's own model, its roles and states, where the reader thinks in what they and their crewmate do: "The host starts as the pilot flying, and in the session you both fly the aircraft the host loads", where the host needed "you start the flight, and your crewmate joins you in it".
 - They shaped a page after the code rather than the reader: splitting a task by the app's features made a convenience look required and a state look like a task, and the page lost track of where the reader was and which pilot was acting.
 - They made readers untangle sentences, with an explanation wedged into the middle of one, as in "If a guard, one of the checks features register on the session crate's `TakeControl` request, denies it", or our internal names, such as "the core's loop", before the page explained them.
 
@@ -78,8 +80,11 @@ Agents writing sample pages did these, and each cost the page's readers (user, 2
   The code calls them the core, the core helper, and the desktop app, which a developer's page gives once beside the apps' names, and the glossary maps both.
 - **`<Term>`** wraps a term from `docs/glossary.yaml`, and opens its definition when the reader points at or taps it.
   It matches the entry's term or one of its `also` forms, ignoring case, and a term the glossary lacks fails the build.
-  Wrap a term at its first use in each section, since readers land mid-page from search, the table of contents, or a link to a heading.
+  It's for a reader who may not know the word, and readers land mid-page from search, the table of contents, or a link to a heading, so a popover in an earlier section is no sign they've seen it.
   A term that several pages use, and that a reader may not know, gets an entry: add it.
+- **`<Ui>`** names a place in our apps from `docs/ui.yaml`, as in `<Ui>Session tab</Ui>`: it shows the place's icon beside its name, with the app's label in bold, and a picture of it in place when the reader points at it or taps it.
+  It's for a place a reader may not find, such as the EFB app's tabs, which show an icon and no words, and every one underlined would make the underline mean nothing, so a label in a step the reader is already looking at stays bold text.
+  A place several pages name gets an entry: add it.
 - **`<Shot>`** shows a screenshot from `docs/screenshots/`, which `tools/screenshots.ts` keeps current, so never use one taken by hand.
   `scene` names it, as in `efb/before-a-session`; `focus='button "Host a session"'` crops around an element, keeping 48 CSS pixels on each side, by its role and name in the scene's layout file beside the picture; `crop="row"` widens that crop to the frame's full width, and `crop="none"` keeps the whole frame; and `ring` draws a red ring around the element.
   Give it `alt` text under 155 characters, and a `caption`.

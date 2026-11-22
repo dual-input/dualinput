@@ -5,7 +5,8 @@
 //   (record/decisions/049-docs-fumadocs-site-on-cloudflare.md): the apps' colors for the dark mode, and
 //   the palette's light colors for the light one;
 // - a picture for each <Shot> a page holds, the whole frame or a crop around one element, at 1x and 2x,
-//   with generated/shots.json saying which picture each <Shot> shows.
+//   with generated/shots.json saying which picture each <Shot> shows;
+// - for each place in docs/ui.yaml, its picture and its icon, which <Ui> shows, in generated/ui.json.
 //
 //   node prepare.ts                 before a build
 //   node prepare.ts --dev [args]    then runs `next dev` with args, writing the pictures again as pages change
@@ -15,11 +16,15 @@ import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
 
+import { icons } from "lucide-react"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
 import sharp from "sharp"
 
 import { colors, lightColors, lightWashes, washes } from "../packages/ui/palette/palette.ts"
 import { DOCS, GENERATED, SCREENSHOTS, SHOTS_OUT } from "./lib/paths.ts"
 import { layoutOf, parseFocus, shotFromTag, shotKey, type Shot, type ShotPicture } from "./lib/shots.ts"
+import { altOf, pictureOf, tabIcons, uiEntries, type UiPlace } from "./lib/ui.ts"
 
 fs.mkdirSync(GENERATED, { recursive: true })
 writePalette()
@@ -33,7 +38,7 @@ if (dev < 0) {
   await write()
   let pending: NodeJS.Timeout | undefined
   fs.watch(DOCS, { recursive: true }, (_event, name) => {
-    if (!name || !/\.mdx$|\.json$/.test(name)) return
+    if (!name || !/\.mdx$|\.json$|\.yaml$/.test(name)) return
     clearTimeout(pending)
     pending = setTimeout(write, 300)
   })
@@ -79,6 +84,33 @@ async function writeShots(): Promise<void> {
     }
   }
   fs.writeFileSync(path.join(GENERATED, "shots.json"), `${JSON.stringify(manifest, null, 2)}\n`)
+  await writeUi()
+}
+
+/**
+ * Each place in docs/ui.yaml, with its picture and, for a tab, the icon the app gives it, written as SVG markup here so
+ * the site never bundles lucide-react's thousands of icons to show five. A tab the app no longer lists, or a place its
+ * scene no longer shows, fails here, as a <Shot> does.
+ */
+async function writeUi(): Promise<void> {
+  const tabs = tabIcons()
+  const places: Record<string, UiPlace> = {}
+  for (const place of uiEntries()) {
+    let icon: string | undefined
+    if (place.tab) {
+      const name = tabs.get(place.label)
+      if (!name) throw new Error(`docs/ui.yaml: the EFB app has no tab "${place.label}"; its tabs are ${[...tabs.keys()].join(", ")}`)
+      const component = icons[name as keyof typeof icons]
+      if (!component) throw new Error(`docs/ui.yaml: lucide-react has no icon ${name}, which the tab "${place.label}" shows`)
+      icon = renderToStaticMarkup(createElement(component, { size: "1em", "aria-hidden": true }))
+    }
+    try {
+      places[place.name] = { icon, picture: await writeShot(pictureOf(place)), alt: altOf(place) }
+    } catch (error) {
+      throw new Error(`docs/ui.yaml, ${place.name}: ${(error as Error).message}`)
+    }
+  }
+  fs.writeFileSync(path.join(GENERATED, "ui.json"), `${JSON.stringify(places, null, 2)}\n`)
 }
 
 /** The <Shot> tags in every page, read with a pattern, since a page writes each attribute as a plain string. */
@@ -119,7 +151,7 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
       throw new Error(`${shot.scene} shows no ${role} "${label}"; its ${role}s are ${labels.join(", ") || "none"}`)
     }
     if (shot.crop !== "none") {
-      const margin = 48 * layout.scale
+      const margin = (shot.margin ?? 48) * layout.scale
       const left = shot.crop === "row" ? 0 : Math.max(0, element.x - margin)
       const right = shot.crop === "row" ? layout.width : Math.min(layout.width, element.x + element.width + margin)
       const top = Math.max(0, element.y - margin)
@@ -131,7 +163,14 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
   if (ring) {
     const stroke = 3 * layout.scale
     const pad = 4 * layout.scale
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${region.width}" height="${region.height}"><rect x="${ring.x - pad}" y="${ring.y - pad}" width="${ring.width + 2 * pad}" height="${ring.height + 2 * pad}" rx="${6 * layout.scale}" fill="none" stroke="#ef4444" stroke-width="${stroke}"/></svg>`
+    // An element at the frame's edge, such as the first tab, would have its ring cut off there, so the ring stays a
+    // stroke's width inside the picture.
+    const inside = stroke / 2
+    const left = Math.max(inside, ring.x - pad)
+    const top = Math.max(inside, ring.y - pad)
+    const right = Math.min(region.width - inside, ring.x + ring.width + pad)
+    const bottom = Math.min(region.height - inside, ring.y + ring.height + pad)
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${region.width}" height="${region.height}"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="${6 * layout.scale}" fill="none" stroke="#ef4444" stroke-width="${stroke}"/></svg>`
     image = sharp(await image.png().toBuffer()).composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
   }
   const full = await image.png().toBuffer()

@@ -19,6 +19,8 @@ export interface Shot {
    * the reader hasn't seen.
    */
   crop?: "row" | "none"
+  /** The page's pixels kept around the focused element, 48 by default; <Ui> keeps fewer around a tab bar. */
+  margin?: number
 }
 
 /**
@@ -62,5 +64,5 @@ export function parseFocus(focus: string): { role: string; label: string } {
 
 /** The key generated/shots.json files a <Shot>'s picture under. */
 export function shotKey(shot: Shot): string {
-  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}`
+  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}${shot.margin === undefined ? "" : `|${shot.margin}`}`
 }

@@ -3,21 +3,19 @@
 # Each definition names its source in a comment, as a page's `sources` does.
 
 # record/areas/architecture/01-spine.md, "Components"; decision 002; src/platform/efb-shell/src/lost-service.tsx
-- term: core
-  also: [cores]
-  definition: Dual Input's main program, which the EFB app calls the Dual Input service. It runs on each pilot's PC while the sim runs, and talks to the sim and to the other pilots' cores.
-
 - term: Dual Input service
-  also: [service]
-  definition: What the EFB app calls the core, Dual Input's main program on each pilot's PC, which runs while the sim runs.
+  also: [service, core, cores]
+  definition: Dual Input's main program on each pilot's PC. It runs while the sim runs, and talks to the sim and to the other pilots' PCs. Its code calls it the core.
 
 # record/areas/interface/decisions.md, "The desktop app shows Velopack's windows and its own figures"
 - term: tray app
-  definition: Dual Input's program that starts with Windows and sits among the icons in the taskbar's corner. It gets Dual Input ready each time the sim starts, and installs updates.
+  also: [desktop app]
+  definition: Dual Input's program that starts with Windows and sits among the icons in the taskbar's corner. It gets Dual Input ready each time the sim starts, and installs updates. Its code calls it the desktop app.
 
 # record/areas/core/04-core-helper.md; src/apps/core-helper
 - term: Windows helper
-  definition: Dual Input's program beside the Dual Input service that reads your keyboard, mouse, and controllers, and handles audio.
+  also: [core helper]
+  definition: Dual Input's program beside the Dual Input service that reads your keyboard, mouse, and controllers, and handles audio. Its code calls it the core helper.
 
 # record/areas/interface/decisions.md, "Dual Input's one full window is its EFB app"
 - term: EFB app

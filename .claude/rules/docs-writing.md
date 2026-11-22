@@ -74,6 +74,8 @@ Agents writing sample pages did these, and each cost the page's readers (user, 2
   Where the record and the code disagree on what Dual Input does, pilots get what the code does, so write that, and tell the user the record differs.
 - **Labels** from our apps and the sim's menus are bold, spelled as shown, and a message the app shows goes in quotes, worded as it is there.
   Write "select" for anything clicked, tapped, or pointed at, since pilots use a mouse, a touchscreen, or a VR controller.
+- **Dual Input's parts** go by the apps' names: the Dual Input service, the Windows helper, and the tray app.
+  The code calls them the core, the core helper, and the desktop app, which a developer's page gives once beside the apps' names, and the glossary maps both.
 - **`<Term>`** wraps a term from `docs/glossary.yaml`, and opens its definition when the reader points at or taps it.
   It matches the entry's term or one of its `also` forms, ignoring case, and a term the glossary lacks fails the build.
   Wrap a term at its first use in each section, since readers land mid-page from search, the table of contents, or a link to a heading.

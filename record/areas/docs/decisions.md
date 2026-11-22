@@ -35,10 +35,10 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 ## The pilots' section covers Dual Input from installing it to sending a bug report
 
 - **Decided:** the pilots' section covers:
-  - What Dual Input does, with a page of supported aircraft that the site's build generates from `profiles/`.
+  - A page of supported aircraft that the site's build generates from `profiles/`.
     It lists only profiles at a level a release supports, the rule the profiles' publish follows, so it matches what pilots can download, and it gives each aircraft's name, maturity, and authors.
   - What a pilot needs: MSFS 2024 on each PC, the same aircraft, and multiplayer off.
-  - Installing, first-time setup, updating, uninstalling, and Windows' firewall prompt.
+  - Installing, updating, uninstalling, and Windows' firewall prompt.
   - What Dual Input runs on a pilot's PC: the tray app, what it does for them and what it costs, and what quitting it or turning off Start with Windows costs; the core, while the sim runs; the package in the Community folder; and what Dual Input writes to disk.
   - A session: finding Dual Input in the EFB, hosting and joining with an invite code, getting into the same flight from the world map, preflight, who's flying and taking control, what moves in both cockpits and what doesn't, sharing traffic and ATC audio, figures, time, date, sim rate, and pause, and dropping out, reconnecting, joining late, and leaving.
   - When something's wrong: what each notification means, problems by what the pilot sees, and sending a bug report.
@@ -53,8 +53,27 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - A pilot finds a program they never opened running from login, and deserves a plain answer about why.
 - **Leaves out:**
   - The voice phrases, which aren't in v1, and a page written by hand for each profile.
-  - How the section is arranged inside.
   - The tray app's own explanations, which may shrink to a link to the page, later (user, 2026-11-21).
+
+  [The pilots' section's pages](#the-pilots-section-is-seventeen-pages-in-the-order-a-pilot-meets-them) say how it's arranged.
+
+## The pilots' section is seventeen pages, in the order a pilot meets them
+
+- **Decided:** the section's pages, in the groups its sidebar shows:
+  - **Getting started:** What you need; Supported aircraft; Install Dual Input, which ends at Dual Input in the sim's EFB; Start a flight together.
+  - **Flying together:** Hand the controls to your crewmate; What moves in both cockpits; Your crewmate's figure; Share AI traffic; Share ATC audio; When a connection drops or a crewmate leaves.
+  - **Your PC:** What Dual Input runs on your PC, which holds the tray app's window and menu; Update or remove Dual Input.
+  - **When something's wrong:** Fix a problem; Notifications; Send a bug report.
+  - **Reference:** The EFB app; Known limits.
+
+  What Dual Input does is the site's home page's.
+  A test session gets a line on the EFB app's page, with a link to the profile authors' page on it.
+  First-time setup in the EFB app gets no page time, since it checks the PC by itself and asks only for a name and a color, and the header shows each check's failure too.
+  Settled by the user on 2026-11-22.
+- **Because:**
+  - Each page answers one thing a pilot needs, named as the pilot would ask it, from an inventory of what pilots meet in the apps and the record.
+  - First-time setup is "dead simple" (user, 2026-11-22).
+- **Leaves out:** the questions each page's writer meets, such as whether to tell crews to bring their own voice chat and which link the install page gives, which wait for their pages.
 
 ## The profile authors' section teaches the format to anyone, with a page for authors of other tools
 
@@ -63,11 +82,13 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - Coming from FS Copilot or YourControls: their concepts mapped to ours, each with its reason, such as a setter their format implies from its getter where ours writes every `write` out, their RPN where ours has JavaScript functions, a name on every entry, and `inc`, `dec`, `wrap`, and `range`.
     It says what differs and why we chose it, and never that their format is worse.
   - The sim itself: its variables and events, and how to find a control's with the sim's developer mode and the panels' debugger.
-  - Testing a profile, as test sessions work today, with a crewmate.
-  - One entry for each error a profile's check reports, giving the message, its cause, and the fix, for [stage 22d](../build/plan.md#22d-the-profile-extension)'s extension to show or link.
+  - Testing a profile, as test sessions work today, with a crewmate; the pilots' section gives the crewmate a line and a link here.
+  - One entry for each code a profile's check reports, with its messages, their cause, and the fix, for [stage 22d](../build/plan.md#22d-the-profile-extension)'s extension to show or link by the code the report prints.
+  - Sending a profile's pull request, which Contributing links to.
 
   The teaching pages follow a profile for the Cessna 172, which comes with the sim, so every author can follow along; the user writes it to test-drive stage 22d's extension, and the pages wait for it.
-  Settled by the user on 2026-11-21.
+  Every page here waits for stage 22d, since the pilots' pages come first and 22d will likely have landed by then, and whether a page may show the 58P's entries for forms the 172 lacks waits for the 172's profile (user, 2026-11-22).
+  Settled by the user on 2026-11-21 and 2026-11-22.
 - **Because:**
   - Most of the first authors will come from FS Copilot or YourControls, and a page for them keeps the other pages for anyone, newcomers most (user, 2026-11-21).
   - A sample page written for new authors read as a catalog of the format, and the Baron 58P it followed is payware (user, 2026-11-21).
@@ -81,6 +102,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - **The architecture:** the core's one loop; engines, platform, and features; messages and versions; talking to the sim; the network; order and catch-up; the sandbox; and recordings and the build.
 
   A page for developers walks the architecture's pages in order, and each architecture page says which alternatives we passed over and why, from the numbered decisions.
+  Each alternative is described on its own terms, such as "a fixed port, which another program can take", and FS Copilot, another developer's app that we forked, is named only where a reader knows it, saying what it does and never that it failed (user, 2026-11-22).
   The cockpit's pages link down to the architecture at their own depth, and the architecture's pages link up to the subjects that use them.
   Settled by the user on 2026-11-21.
 - **Because:**
@@ -131,6 +153,12 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   Settled by the user on 2026-11-21.
 - **Because:** a pilot who lands mid-page from a link misses a definition given at the top, and Stripe's hover definitions print inline in its Markdown copies, so one paragraph defines a term twice ([model sites][sites], P8 and open questions).
 - **Leaves out:** whether Fumadocs lets a component choose how it prints in the Markdown copy, which is unverified until the site is built.
+
+## Pages name Dual Input's parts as the apps do
+
+- **Decided:** every page calls the parts the Dual Input service, the Windows helper, and the tray app, as the apps do, and a developer's page gives the code's names, the core, the core helper, and the desktop app, once beside them; the glossary maps both.
+  Settled by the user on 2026-11-22.
+- **Because:** a pilot meets only the apps' names, and a developer reading the code meets the others, so one word for each part on every page, with the code's beside it where a developer needs it, keeps the two from reading as different programs.
 
 ## The guide gives context, not rules
 

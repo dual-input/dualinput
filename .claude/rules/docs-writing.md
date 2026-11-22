@@ -60,6 +60,8 @@ Wrong content is worse than long content, so never say anything the sources don'
   Frame each one to what the reader needs to see, from one button to a whole screen they haven't opened before.
   A picture costs a reader who doesn't need it a glance, and it saves a reader who's lost.
   So give a picture to any step where someone could get lost, even if most readers won't.
+- Tables a reader can scan: a few words in each cell.
+  If a cell needs a sentence, or a condition such as "while you're the pilot flying", the table needs another shape.
 - No stories, personas, or invented scenarios.
   No humor, and no praise of Dual Input.
 

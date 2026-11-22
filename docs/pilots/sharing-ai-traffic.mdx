@@ -1,111 +1,84 @@
 ---
 title: Sharing AI traffic
-description: One pilot shares the AI traffic in their sim, and Dual Input shows the same aircraft in their crewmate's.
+description: One pilot shares the AI traffic in their sim, and Dual Input shows it in everyone else's.
 reader: pilot
 level: any
 need: "Pilot: see the same AI traffic as my crewmate."
 sources:
   - src/features/traffic/efb/part.tsx
   - src/platform/efb-shell/src/roles/role-card.tsx
-  - src/platform/efb-shell/src/session/session-side.tsx
+  - src/platform/efb-shell/src/header/phase.tsx
+  - src/features/traffic/core/src/lib.rs
   - src/features/traffic/core/src/host.rs
   - src/features/traffic/core/src/receive.rs
   - src/features/traffic/core/src/count.rs
   - src/features/traffic/core/src/packs.rs
+  - src/platform/session/src/slice.rs
+  - src/platform/session/src/members.rs
+  - record/areas/interface/decisions.md
   - record/areas/traffic-atc/01-traffic-and-atc.md
   - record/areas/traffic-atc/log.md
-  - record/areas/interface/decisions.md
   - record/areas/product/03-v1-scope.md
-  - record/areas/session/01-roles-and-members.md
 ---
 
-The pilot whose sim has the traffic you want shares it, usually the one who runs an AI traffic app.
-Any AI traffic works, the sim's own included, because Dual Input reads the aircraft from the sim rather than from the app that made them.
-Sharing is separate from control, so it stays with the same pilot when the other pilot takes control.
+Share from the sim that has the traffic you want to fly with: usually the one running your AI traffic app, such as BeyondATC.
+
+Sharing traffic doesn't share ATC audio.
+That has a switch of its own on the <Ui>ATC audio tab</Ui>, as [Sharing ATC audio](/pilots/sharing-atc-audio) explains.
+If your ATC app also brings your traffic, as BeyondATC does, the pilot who runs it shares both.
+
+## Set up the other sims
+
+If you're not sharing, set up your sim before the flight:
+
+- Turn off your own AI traffic, in the sim and in any AI traffic app.
+  Otherwise you'd see your own traffic and the shared traffic together.
+- Install the same traffic packs as the sharing pilot.
+  An aircraft whose model your sim doesn't have shows as a stand-in model, or not at all.
+- Use the same scenery as the sharing pilot.
+  Shared aircraft keep the height they have in the sharing pilot's sim, so over other scenery they float or sink.
 
 ## Share your traffic
 
-In a session, open the <Ui>Traffic tab</Ui> and turn on **Share my traffic**.
-Your crewmate's sim then shows the AI aircraft in yours, out of the window and on traffic displays.
-While anyone shares, a green plane shows in the <Term>header</Term>.
-On the <Ui>Session tab</Ui>, a plane beside a pilot's name marks who shares.
+Open the <Ui>Traffic tab</Ui> and turn on **Share my traffic**.
 
-Some apps, such as BeyondATC, make both AI traffic and ATC.
-If yours does, the pilot who runs it shares ATC too, so the ATC you hear talks about the aircraft you both see.
-[Sharing ATC audio](/pilots/sharing-atc-audio) says how.
+<Shot scene="efb/traffic-nobody-shares" focus='button "Share my traffic"' margin="12" alt="The Share my traffic switch at the top of the Traffic tab, turned off." />
 
-## Set up the receiving pilot's sim
+While another pilot shares, you can share instead by selecting **Take over** on the Traffic tab.
+The traffic then comes from your sim, so turn your AI traffic on, and the pilot who was sharing turns theirs off.
 
-If you're receiving traffic, set up your sim before you fly:
+If the sharing pilot leaves the flight, loses their connection, or their sim crashes, their traffic goes from the other sims, and comes back when they do.
 
-- Turn off your own AI traffic, in the sim and in any AI traffic app you run.
-  Dual Input doesn't hide aircraft it didn't place, so you'd see your own traffic beside the shared aircraft.
-- Install the traffic packs the sharing pilot has.
-  An aircraft whose model your sim lacks shows as a stand-in, or not at all.
-- Use the same scenery as the sharing pilot.
-  Dual Input places each shared aircraft at the height it has in the sharing pilot's sim.
-  If your scenery puts the ground higher or lower, the aircraft sinks into it or floats above it.
-  The Traffic tab's check can't see scenery, so compare it yourselves.
+## Missing or extra aircraft
 
-## Check the shared traffic
+If you're receiving, your <Ui>Traffic tab</Ui> compares your sim with the sharing pilot's, under **Check**.
+The shared traffic arrives as soon as you and the sharing pilot are in the flight, preflight included, so you can check before anyone flies.
 
-Once your crewmate shares, your <Ui>Traffic tab</Ui> checks the shared traffic in your sim, under **Check**.
-It starts in <Term>preflight</Term>, so you see a problem before you fly.
-While either of its two lines finds aircraft, an amber dot shows on the tab's icon, whichever tab you're on.
+<Shot scene="efb/traffic-james-shares-some-missing" focus='heading "Check", heading "Detected traffic packs on this PC"' crop="row" alt="The Check on a receiving pilot's Traffic tab, counting missing aircraft and extra aircraft, above this PC's detected traffic packs." />
 
-<Shot
-  scene="efb/traffic-james-shares-some-missing"
-  alt="The Traffic tab while James shares: 3 aircraft missing or shown incorrectly, 12 not from James, and an amber dot on the tab's icon."
-  caption="A receiving pilot's Traffic tab, with both lines under Check finding aircraft, and the amber dot on the tab's icon."
-/>
+<Differences>
+  <Difference level="warning" title="3 aircraft from James are missing or shown incorrectly">
+    Those aircraft show as a plain Citation CJ4, or Bell 505 for a helicopter, or not at all.
+    That usually means your traffic packs differ: compare **Detected traffic packs on this PC**, versions included, with the sharing pilot's list, and install what you're missing.
+  </Difference>
+  <Difference level="warning" title="12 aircraft in your sim aren't coming from James">
+    Your sim has AI traffic of its own, from the sim or from an AI traffic app.
+    Turn it off.
+  </Difference>
+</Differences>
 
-### Aircraft missing or shown incorrectly
+**Detected traffic packs on this PC** can show only FSLTL's `fsltl-traffic-base`, the one traffic pack Dual Input knows, so compare any others between yourselves.
 
-The first line reads like "3 aircraft from James are missing or shown incorrectly".
-It counts your crewmate's aircraft that your sim couldn't load, usually because it has no model for them.
-Dual Input shows each one as a stand-in: a Citation CJ4, or a Bell 505 for a helicopter.
-If the stand-in fails too, the aircraft is missing.
+The check can't see scenery: an aircraft that floats or sinks means your scenery differs from the sharing pilot's.
 
-To fix it, install the traffic packs your crewmate has, at the same versions, and restart the sim.
-To compare, each of you looks at **Detected traffic packs on this PC**, at the bottom of the Traffic tab.
-It lists the packs Dual Input recognizes, with their versions.
-Dual Input recognizes only FSLTL's base pack, `fsltl-traffic-base`, so compare any other pack yourselves.
+<Question title="Will shared traffic slow down my sim?">
+  Each shared aircraft costs a receiving sim about what it costs the sharing pilot's.
+  If one of your PCs struggles, the sharing pilot lowers the traffic density in their AI traffic app.
+</Question>
 
-### Aircraft that aren't from your crewmate
+## Limits
 
-The second line reads like "12 aircraft in your sim aren't coming from James".
-It counts the AI aircraft in your sim that Dual Input didn't place there, from the sim's own AI traffic or an AI traffic app on your PC.
-Turn them off in the sim and in the app.
-The line counts every 10s, so it clears within 10s of the last of them leaving your sim.
-
-## Take over or stop sharing
-
-To share your traffic in place of your crewmate's, select **Take over** at the top of your Traffic tab.
-Sharing passes to you at once, without asking your crewmate.
-Their aircraft leave every sim, and the AI traffic in your sim appears in theirs.
-You had your own AI traffic off while receiving, so turn it back on.
-Your crewmate is receiving now, so they turn theirs off.
-
-To stop sharing, turn off the switch beside **You're sharing traffic**.
-Your aircraft leave your crewmate's sim, and nobody shares until one of you turns sharing on.
-
-## When a pilot is out of the flight
-
-Sharing stays with the sharing pilot until they turn it off or leave the session.
-If their connection drops, their sim crashes, or they leave the flight, their aircraft leave your sim within about 15s.
-They may stand still until they go.
-When the sharing pilot is back in the flight, their traffic comes back without anyone turning sharing on again.
-
-The same holds for you: while you're out of the flight, the shared aircraft leave your sim, and they come back when you do.
-
-## Known limits
-
-- Each shared aircraft costs your sim about what it costs the sharing pilot's.
-  If a slower PC struggles, the sharing pilot lowers the traffic density in their AI traffic app.
-- Shared aircraft show about 1s later in your sim than in the sharing pilot's.
-- The sim reports no flap position for some AI aircraft, so they show with their flaps up in your sim.
-- Of the vehicles on the ground, only the sim's own pushback tugs travel, within 1km of the sharing pilot's aircraft.
+- Dual Input shares AI aircraft and helicopters within 200km of the sharing pilot's aircraft.
+- Ground vehicles aren't shared, except the sim's own pushback tugs within 1km of the sharing pilot's aircraft.
   GSX's vehicles and people show only in the sim that runs GSX.
-  An AI aircraft that another tug pushes back moves with no tug in your sim.
-- Only the <Term>pilot flying</Term>'s sim moves your aircraft, so take control before you start a pushback from GSX, an ATC app, or the sim.
-  [Handing over control](/pilots/handing-over-control) says how.
+- Shared traffic moves about 1s behind the sharing pilot's sim.

@@ -8,7 +8,7 @@ paths:
 ```text
 Purpose:  What you need to know to write a page in docs/, the docs at docs.dualinput.app.
 Covers:   Every page in docs/, in its four sections: Pilots, Profile authors,
-          Inside Dual Input, and Contributing.
+          How things work, and Contributing.
 Loaded:   By Claude Code when a file in docs/ is read, beside writing.md, which this
           file overrides where the two differ.
 ```

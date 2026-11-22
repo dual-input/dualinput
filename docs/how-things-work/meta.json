@@ -1,5 +1,6 @@
 {
-  "title": "Inside Dual Input",
+  "title": "How things work",
   "description": "How Dual Input is built, from what you notice in the cockpit to the code.",
+  "icon": "Cpu",
   "root": true
 }

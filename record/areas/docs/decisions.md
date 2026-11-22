@@ -10,19 +10,19 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 - **Because:** the measured findings and most of the style guides' rules held for all three readers in the research, and what differs is narrower, such as which words a reader already knows and whose steps a page holds ([log][research]).
 - **Leaves out:** where the guide lives and how it relates to writing.md, which the guide's design settles.
 
-## The docs' top level is Pilots, Profile authors, Inside Dual Input, and Contributing
+## The docs' top level is Pilots, Profile authors, How things work, and Contributing
 
 - **Decided:** the docs have four sections:
   - **Pilots:** using Dual Input.
   - **Profile authors:** writing and testing a profile.
-  - **Inside Dual Input:** how it's built, for curious pilots, for profile authors who want to go deeper, and for developers.
+  - **How things work:** how Dual Input is built, for curious pilots, for profile authors who want to go deeper, and for developers.
     Each page goes from what a pilot notices from their seat, to how it works, to where it lives in the code, so a reader stops once they've had enough.
     It restates the record for people rather than sending readers into `record/`.
   - **Contributing:** setting up a PC, building, the bench, our conventions, how a change gets merged, and working in the repository with an AI agent, for developers and for profile authors who send a pull request.
     A one-line `.github/CONTRIBUTING.md` links to it, since GitHub shows that file to someone opening a pull request.
 
   Something two sections need lives in one, and the other links to it or restates it at its own reader's depth, which each case decides.
-  Settled by the user on 2026-11-21.
+  Settled by the user on 2026-11-21, who renamed the third section from Inside Dual Input on 2026-11-22, since "inside" wasn't clear enough, and then chose How things work over Dual Input internals.
 - **Because:**
   - The readers of the first two sections need almost nothing in common before they start, and Romero's critique of Diátaxis splits by audience before it splits by kind of page when what readers need beforehand differs this much ([frameworks][frameworks], C2).
   - A link from the app lands a pilot in a section that holds only pilot pages, as FlyByWire's pilot and contributor sections do ([model sites][sites], FlyByWire).
@@ -94,7 +94,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - A sample page written for new authors read as a catalog of the format, and the Baron 58P it followed is payware (user, 2026-11-21).
 - **Leaves out:** testing alone, which Dual Input can't do yet, and how the section is arranged inside.
 
-## Inside Dual Input goes from the parts, to the cockpit inward, to the architecture
+## How things work goes from the parts, to the cockpit inward, to the architecture
 
 - **Decided:** the section has three parts:
   - **The parts and how they talk:** on each PC, the tray app, the core, and our package in the sim, and how they find each other.

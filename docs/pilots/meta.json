@@ -1,5 +1,6 @@
 {
   "title": "Pilots",
   "description": "Flying together with Dual Input.",
+  "icon": "Plane",
   "root": true
 }

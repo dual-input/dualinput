@@ -5,6 +5,8 @@ import path from "node:path"
 import { llms, loader } from "fumadocs-core/source"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 import { defineDocs } from "fumadocs-mdx/macro"
+import { Cpu, FileCode, Plane } from "lucide-react"
+import { createElement } from "react"
 import { z } from "zod"
 
 import { forAssistants } from "./markdown.ts"
@@ -40,9 +42,16 @@ const docs = defineDocs({
   },
 })
 
+/**
+ * A section's meta.json names its icon in the sidebar, as `"icon": "Plane"`, from lucide-react, whose icons
+ * Fumadocs draws its own with. Only the icons listed here reach the site, so a section with a new icon adds it here.
+ */
+const icons = { Cpu, FileCode, Plane }
+
 export const pages = loader({
   baseUrl: "/",
   source: docs.toFumadocsSource(),
+  icon: (name) => (name && name in icons ? createElement(icons[name as keyof typeof icons]) : undefined),
 })
 
 /** llms.txt, one file of every page, and each page's Markdown copy (record/areas/build/01-the-build.md, "The docs"). */

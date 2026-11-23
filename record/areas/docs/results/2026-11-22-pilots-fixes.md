@@ -170,6 +170,9 @@ Each change names where its cause lies: the guide, the outline or the brief, wro
 - "Crewmate" will become "crew member" on the docs site, the title Crewmate figures and the glossary included, as a pass of its own once the pages are read (user, 2026-11-22).
   The record and the code keep their words.
   The apps don't show the word, so no label holds it back.
+- Go without's picture sat between its heading and its text, where the checklist's comes after its text.
+  It moved below the paragraph it shows, and above the one on the pilot flying dropping out, which the picture doesn't show (user, 2026-11-23).
+  Cause: the guide, which says where a page's main picture goes among the others but not where a picture goes in its section.
 
 ## Supported aircraft, `/pilots/supported-aircraft`
 

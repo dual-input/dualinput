@@ -162,6 +162,7 @@ Each comes with what to aim for instead.
 | `easy`, `easily` | What's easy for one reader isn't for another | Delete |
 | `please` | A step is an instruction, not a request | Delete |
 | `click` | Pilots use a mouse, a touchscreen, or a VR controller | select |
+| `crewmate`, `crewmate's` | It sounds casual, not professional | crew member |
 | `the image below`, `the image above`, `the screenshot below`, `the screenshot above` | A reader who can't see the page's layout can't follow it | Name what the image shows |
 <!-- prose-lint: end -->
 

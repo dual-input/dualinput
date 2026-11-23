@@ -170,6 +170,7 @@ Each change names where its cause lies: the guide, the outline or the brief, wro
 - "Crewmate" will become "crew member" on the docs site, the title Crewmate figures and the glossary included, as a pass of its own once the pages are read (user, 2026-11-22).
   The record and the code keep their words.
   The apps don't show the word, so no label holds it back.
+  The guide's word table lists "crewmate", so prose-lint flags it on any page and new pages use "crew member" from 2026-11-23 (user); the user's reason is that "crewmate" doesn't sound professional.
 - Go without's picture stays between its heading and its text, and lost its caption, which repeated the paragraph below it (user, 2026-11-23).
   Moving it below the text was tried, the way the checklist's sits: between the two paragraphs it left the one on the pilot flying dropping out alone under the picture, easy to miss, and at the section's end it came after that exception.
   Cause: the guide, which already names a caption that says only what the text does.

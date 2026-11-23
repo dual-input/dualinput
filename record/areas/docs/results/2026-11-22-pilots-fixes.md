@@ -171,7 +171,8 @@ Each change names where its cause lies: the guide, the outline or the brief, wro
   The record and the code keep their words.
   The apps don't show the word, so no label holds it back.
 - Go without's picture sat between its heading and its text, where the checklist's comes after its text.
-  It moved below the paragraph it shows, and above the one on the pilot flying dropping out, which the picture doesn't show (user, 2026-11-23).
+  It moved to the section's end, below both paragraphs.
+  A first move put it between them, and the paragraph on the pilot flying dropping out, left alone under the picture, was easy to miss (user, 2026-11-23).
   Cause: the guide, which says where a page's main picture goes among the others but not where a picture goes in its section.
 
 ## Supported aircraft, `/pilots/supported-aircraft`

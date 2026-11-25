@@ -461,6 +461,8 @@ import:
 
 - A module is a profile without `aircraft:`: it holds `authors`, `state`, `events`, and `displays`.
   FS Copilot's 11 modules include the GNS 430, PMS50's and TDS's GTNs, the KFC 150 autopilot, and fuel and payload (read in the FS Copilot fork, `Definitions/modules/`).
+- Dual Input ships a fuel module and a payload module, whose state entries the pilot flying owns, and a profile imports them, or leaves them out and syncs fuel and payload its own way (user, 2026-11-25).
+  How the fuel module keeps a burning tank from sending a change at every tick waits for the module, since an entry for something that changes on its own fills the stream ([04-order-and-recovery](../sync/04-order-and-recovery.md)).
 - An import is the module's path from `profiles/`, without `.yaml`, so `modules/gns-430` names `profiles/modules/gns-430.yaml`.
 - A module can't use `only` or `location`: variant IDs belong to each profile, and a GNS 430 sits somewhere different in every cockpit.
   So an imported entry's control gets no reach from a hardware change, and a click on it still brings the hand; a profile could give its imported entries locations by key later, as an added field.

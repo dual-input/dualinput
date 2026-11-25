@@ -13,6 +13,9 @@ Decides:     What Dual Input must allow for each Soon and Later pick, and what v
 > v1's pointer sync plays presses on any WASM instrument a profile names, and whether one takes them depends on how its aircraft builds it, which the profile's author tests ([profiles log](../profiles/log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs); user, 2026-11-26).
 > So [code inside the sim](#code-inside-the-sim)'s mouse-enter events, which v1's pointer sync doesn't send, still serve displays like the iniBuilds A380's, and [plugins](#plugins)' module patch serves those like the A350's, which ignore a sent position.
 
+> **Note**
+> Node 3's second review took syncing the time of day and date out of v1 (user, 2026-10-13; [time, date, sim rate, and pause](03-v1-scope.md#time-date-sim-rate-and-pause)), so a late joiner takes only the PF's simulation rate as a session key, where [A catch-up pipeline](#a-catch-up-pipeline) gives it the time of day and date too.
+
 v1 builds what each Soon and Later pick in [the plan](plan.md) needs from it, so no pick rebuilds part of v1, because v1 gives up features, never design ([01-aims](01-aims.md#aims)).
 That's channels that each declare how they travel, catch-up as a pipeline of steps, hosts inside the sim that load modules by name, one table of roles, a session that holds passengers, one protocol for every client, a profile format with room to grow, and a recording that's a replay log of every input.
 v1 doesn't build the input layer, but it builds the two things the layer starts from: a core that starts with every sim run, and a connection to the sim that comes up with no flight loaded.

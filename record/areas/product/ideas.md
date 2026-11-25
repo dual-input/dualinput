@@ -446,6 +446,9 @@ The analogy stops at testing: DefinitelyTyped's CI checks every change, and fsc-
 - **Learn by demonstration in the Dual Input IDE:** the IDE would list what changed when the author flipped a switch, and propose a profile entry.
   We set it aside while we build the core product.
 - **Cockpit diff and resync:** we don't know how reliably Dual Input can read an aircraft's state, and a resync prompt interrupts the pilots.
+- **A display desync check:** each cockpit would compare what a synced display shows with the other cockpits', and warn on the banner when one has ended up on another page, since pointer sync repeats presses and can't read a display's state (user, 2026-11-25).
+  Panel code can't read a display's pixels, since Coherent GT's canvas returns none ([Coherent GT's limits](../architecture/coherent-gt.md)), and a display drawn by WASM code has no document to read either.
+  Comparing pixels, even by the share that differ, would also count live readouts, such as an altitude tape on a cockpit drawn a moment behind, and naming each display's page would take a profile or plugin per display, so the idea went (user, 2026-11-25).
 - **Multiplayer kept on:** other players in the session would see the shared aircraft twice, and Dual Input can't hide anything on their machines (unverified: nobody has looked from a third machine).
   In multiplayer each pilot also sees the other pilot's copy of the aircraft (unverified: from our FS Copilot sessions), and hiding that copy would fix only the two pilots' own view.
   [Avatar sync](#avatar-sync) gives the walkaround presence that keeping multiplayer on was for.

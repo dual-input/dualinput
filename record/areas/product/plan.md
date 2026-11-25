@@ -55,7 +55,7 @@ The picks, picked on 2026-10-02:
   - [Pointer sync](ideas.md#pointer-sync)
   - [Traffic sync](ideas.md#traffic-sync)
   - Hearing ATC, from [ATC sync](ideas.md#atc-sync)
-  - Time, date, sim rate, and pause, from [Environment sync](ideas.md#environment-sync)
+  - Sim rate and pause, from [Environment sync](ideas.md#environment-sync); time and date left v1 on 2026-10-13 for preflight's warning when they differ, because the time of day goes stale as a session key, and no list holds them (user)
   - [Preflight match check](ideas.md#preflight-match-check)
   - The two-step start, joining and then starting to fly, from [Pre-sync checklist](ideas.md#pre-sync-checklist), moved from Soon on 2026-10-03, because it's better built in from the start than added later
   - The PF's checklist of the profile's starting values, from [Pre-sync checklist](ideas.md#pre-sync-checklist), moved from Soon on 2026-10-04, because [catch-up](../sync/03-catch-up.md#when-preflight-ends) is right only if the PF's aircraft starts at them

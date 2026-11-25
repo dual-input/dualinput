@@ -14,6 +14,29 @@ The count of changes per page, against about 13 on Getting started, is the test 
   The user asked whether it said one thing twice, and it did: the description's "Whoever wants to fly takes control", then "Control passes the moment a pilot takes it", then "tell your crewmate, and they take it".
   A rewrite that cut the repeats left two rules, what the pilot flying doesn't have to do and what button there isn't, and the user asked for the main path first.
   Two main-path openings followed: one with Dual Input's roles ("Whoever hosted the session has control when it starts"), and one that opened "One of you flies at a time", which the user ruled out.
+- The opening became the user's: "The pilot flying flies.", a plain fact that shows the rule is as simple as it sounds, then that the host starts as the pilot flying, and that anyone can take control at any time with the take-control button (user, 2026-11-25).
+  The key waits for its own section.
+  Cause: the writer, who opened with the rules around taking control rather than who flies.
+- Taking control says only where the button is: "During the flight, select **Hold to take control** in the EFB app."
+  How long to hold, that it shows on every tab, the sound and banner when control passes, the levers jumping, and that a catch-up blocks taking control went: the label says hold, the button shows on every tab, a pilot learns the rest the first time, and Catching up owns the catch-up (user, 2026-11-25).
+  The section ends with a link to What syncs for what follows the pilot flying, and keeps that control passes at once when the pilot flying leaves or their sim closes or crashes.
+  Cause: the writer, who described what the app shows and what happens inside, which the guide already names.
+- "The take-control key" became "Binding a key": one sentence that a key or hardware button takes control without opening the EFB, and where Bind is, in place of three steps that told simmers how binding works (user, 2026-11-25).
+  Its notes went from four sentences of two lines each to four short lines, and the link to Common issues goes to its section on a key that does nothing.
+  The user asked why a combination can't be bound: the Settings tab's decision says one key only (user, 2026-10-31; interface/decisions.md), with no reason, and `binds` in core-helper's `keys.rs` ignores a key pressed with Shift, Ctrl, Alt, or the Windows key held.
+  Cause: the writer, who wrote what the sources hold.
+- Taking control while the connection is down said Dual Input reconnects, which it doesn't, and put taking control after the reconnection, though it happens before.
+  It now offers both choices from the moment the connection drops, "Until the connection comes back, you can wait, or take control.", then "If you wait, Dual Input will catch your cockpit up with everything you missed once you reconnect", then "If you take control instead" (user, 2026-11-25).
+  "Even during a catch-up" went with Taking control's catch-up line.
+  Cause: the writer, who wrote each case from its code path, and lost the order the pilot meets them in.
+- The opening names the host in parentheses, "whoever started the session (the host)", where the appositive read as said twice, and Taking control's last line became "To see what the pilot flying controls, and what anyone in the crew can change, see What syncs." (user, 2026-11-25).
+- The user decided that the binding takes combinations with Shift, Ctrl, and Alt, and still not the Windows key (user, 2026-11-25), and a session of its own, "Allow Shift, Ctrl, Alt combos for take control", changes the code and the record and pushes it to main.
+  The page says so already: its notes lost the line on combinations and the one on typing a bound key into a text box, which a combination avoids, and say only that the Windows key can't be bound; Known limits' two lines on the key say the same.
+- Taking control while the connection is down puts the popover on "pilot flying", since a link can land a reader there first, and says "your shared displays lock" (user, 2026-11-25).
+  Taking control there says what the pilot gives up, where it had handed the reader to the screenshot's warning: take control if you don't expect the connection back soon; you give up the catch-up; the flight goes on from your aircraft; and whatever the pilot flying flew and changed while you were apart is lost when they reconnect.
+  The warning in the screenshot, "their aircraft will jump to yours when they reconnect", says the same too weakly to stop a pilot who'd rather fly on, in the user's words.
+  The user then reworded it: "You'll become the pilot flying", where "control stays with you" was said after the other pilot reconnected; "the previous pilot flying"; "whatever they changed in their cockpit"; no "where it stopped" after "the flight will go on from your aircraft"; and no "so check them together" (user, 2026-11-25).
+  The app's warning under the button is to become "If you take control, your session might desync." with a Learn more that opens this section, so the warning makes a pilot stop and the page explains the trade-off (user, 2026-11-25); it's `warning` in `src/features/take-control/core/src/lib.rs`, not changed yet, and the screenshot and its alt text follow it once it is.
 
 ## What syncs, `/pilots/what-syncs`
 
@@ -68,3 +91,15 @@ The count of changes per page, against about 13 on Getting started, is the test 
 - Pause, sim rate, time, and weather became Pause, with a paragraph for the pilot flying's pause menu: their aircraft stops, so everyone's does, and the banner says "James has paused" (`pause_menu` in rate-and-pause's `lib.rs`) (user, 2026-11-25).
   The rest went, since the table holds it.
 - The user's idea of a check that compares what each display shows across cockpits, and warns of a display desync early, went into `product/ideas.md`, and then, with a share-of-pixels version weighed too, under its Ideas left out, since panel code can't read a display's pixels (user, 2026-11-25).
+
+## Figures, `/pilots/figures`
+
+- The title "Crewmate figures" became "Figures", and its path `/pilots/figures`, since the docs drop "crewmate" and the Figures tab and the glossary already use the word (user, 2026-11-25).
+  "Figures (avatars)", the user's first idea, waits on the user: the interface decisions keep "avatar" for the sim's own, which the Figures tab's guide on hiding the sim's default avatar shows.
+  Cause: the guide's word table, which rules out "crewmate" since 2026-11-23.
+
+## Across pages
+
+- Descriptions keep summing up their pages, or the wrong part of them: What syncs' first said "controls" for a page that holds AI traffic and ATC audio.
+  The user's read: a writer writes the description first, before the page has settled, so it summarizes a plan rather than the page (user, 2026-11-25).
+  For the lessons pass: the description comes last, once the page is done.

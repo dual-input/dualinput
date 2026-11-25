@@ -80,7 +80,7 @@ Before writers start, the outline's review asks of each Decision that has a page
 - **Settled:** after "Couldn't sync", the pilot checks with their crewmate whether the control differs, and tells the profile's author either way, on our Discord, since it can be a false alarm (user, 2026-11-22).
 - **Map:** 27, 28, 33.
 
-### Crewmate figures, `/pilots/crewmate-figures`
+### Figures, `/pilots/figures`
 
 - **Need:** "What is my crewmate's figure doing, and how do I set up mine?"
 - **Owns:** figures, and the Figures tab.

@@ -25,14 +25,13 @@ sources:
   - record/areas/network/01-between-machines.md
 ---
 
-Control passes the moment a pilot takes it, without the <Term>pilot flying</Term> having to agree.
-There's no button to give control away: to hand it over, tell your crewmate, and they take it.
-Whoever hosted the session has control when the session starts.
+The <Term>pilot flying</Term> flies.
+At the start, that's whoever started the session (the <Term>host</Term>).
+During the flight, anyone can take control at any time with the take-control button.
 
 ## Taking control
 
-Once preflight has ended, **Hold to take control** sits under the tabs of the <Term>EFB app</Term>, whichever tab is open.
-Select it and keep holding until it takes, about a third of a second.
+During the flight, select **Hold to take control** in the <Term>EFB app</Term>.
 
 <Shot
   scene="efb/james-flying"
@@ -41,24 +40,14 @@ Select it and keep holding until it takes, about a third of a second.
   alt="The EFB app's tab bar, and under it a wide button that reads Hold to take control."
 />
 
-When control passes, everyone in the flight hears a short sound, and the <Term>banner</Term> says who has control.
-
-From then on, your yoke, rudder, toe brakes, engine levers, and trim fly the aircraft.
-Each lever Dual Input syncs stays where your crewmate left it until you move yours, and then jumps to where yours is.
-To keep a lever from jumping, set yours close to the aircraft's before you take control.
-
-You can't take control while Dual Input is catching up your cockpit, and [Catching up](/pilots/catching-up) says what it's doing.
-
 If the pilot flying leaves the flight or the session, or their sim closes or crashes, control passes to you at once.
 
-## The take-control key
+To see what the pilot flying controls, and what anyone in the crew can change, see [What syncs](/pilots/what-syncs).
 
-Bind a key, or a button on your flight hardware, to take control without opening the EFB.
+## Binding a key
 
-1. In the <Ui>Settings tab</Ui>, under **Take control**, select **Bind**.
-2. Press the key or button.
-3. Choose whether it takes control on a **Press**, or on a **Hold** of about a third of a second.
-   Hold is the default, so a button you brush against doesn't take control.
+You can bind a key, or a button on your flight hardware, to take control without opening the EFB.
+In the <Ui>Settings tab</Ui>, under **Take control**, select **Bind**.
 
 <Shot
   scene="efb/settings"
@@ -68,30 +57,27 @@ Bind a key, or a button on your flight hardware, to take control without opening
 
 Before you pick one:
 
-- Pick a key you won't type.
-  On a **Press**, a bound key typed into a text box in the sim, such as a search field in the EFB, takes control too.
-- A key counts only while the sim's window, or one of its popped-out displays, is in front.
-  A button on your flight hardware counts whatever window is in front.
-- Bind ignores Shift, Ctrl, Alt, and the Windows key, and any key pressed while one of them is held, so you can't bind a combination.
-- Buttons on an Xbox controller connected by USB don't reach Dual Input, so you can't bind one.
+- A key works only while the sim is in front, and a hardware button works whatever is.
+- You can't bind the Windows key, alone or in a combination.
+- You can't bind a button on an Xbox controller connected by USB.
 
-If your key does nothing, see [Common issues](/pilots/common-issues).
+If your key does nothing, see [Common issues](/pilots/common-issues#the-take-control-key-does-nothing).
 
 ## Taking control while the connection is down
 
-If your PC loses its connection to the pilot flying's, they fly on.
-On your PC, your aircraft carries on for about 2s and then holds still where it is, and the displays Dual Input syncs lock.
+If your PC loses its connection to the <Term>pilot flying</Term>'s, they fly on.
+On your PC, your aircraft carries on for about 2s and then holds still where it is, and your shared displays lock.
+Until the connection comes back, you can wait, or take control.
 
-If you wait, Dual Input reconnects and catches your cockpit up with everything you missed, as [Catching up](/pilots/catching-up) describes.
+If you wait, Dual Input will catch your cockpit up with everything you missed once you reconnect, as [Catching up](/pilots/catching-up) describes.
 
-If you take control, it passes at once, even during a catch-up, and the warning under the button says what follows:
+If you don't expect the connection back soon, you can take control instead and fly on.
+You'll become the pilot flying, but you'll give up that catch-up: the flight will go on from your aircraft, and your displays will unlock.
+When the previous pilot flying reconnects, their aircraft will jump to yours, and whatever they changed in their cockpit while you were apart will be lost.
+Their displays' pages and FMS entries may differ from yours.
 
 <Shot
   scene="efb/james-link-lost"
   focus='button "Hold to take control F9"'
   alt="Hold to take control, with a warning under it: James may still be flying, and their aircraft will jump to yours when they reconnect."
 />
-
-Once you have control, your aircraft is yours to fly, and your displays unlock.
-When your crewmate reconnects, control stays with you, their aircraft jumps to yours, and what they changed in the cockpit while they were cut off is undone.
-Their displays' pages and FMS entries may still differ from yours, so check them together.

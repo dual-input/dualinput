@@ -16,9 +16,18 @@ import { GlossaryList, Term } from "@/components/term"
 import { Ui } from "@/components/ui"
 import { iconOf } from "@/lib/icons"
 
-/** A page names a card's icon, as `icon="Plane"`, since a page in docs/ imports nothing. */
-function Card({ icon, ...props }: CardProps) {
-  return <FumadocsCard icon={typeof icon === "string" ? createElement(iconOf(icon)) : icon} {...props} />
+/**
+ * A page names a card's icon, as `icon="Plane"`, since a page in docs/ imports nothing. `<Card wide>` spans both of the
+ * grid's columns, for a card whose words would make it tower over the one beside it.
+ */
+function Card({ icon, wide, className, ...props }: CardProps & { wide?: boolean }) {
+  return (
+    <FumadocsCard
+      icon={typeof icon === "string" ? createElement(iconOf(icon)) : icon}
+      className={[wide && "col-span-2", className].filter(Boolean).join(" ")}
+      {...props}
+    />
+  )
 }
 
 /**

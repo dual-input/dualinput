@@ -143,7 +143,7 @@ Each comes with what to aim for instead.
   Also say in the text what the picture shows, because a screen reader and the page's Markdown copy for assistants only get the alt text.
 - **Our components** each hold one shape of content, and most of a page is prose: two boxes back to back read as clutter.
   - `<Cards>` holds a few parallel items, a line each, such as Requirements' requirements.
-    Each `<Card icon="Plane" title="…">` names an icon from `src/docs-site/lib/icons.ts`, and `<Cards optional>` draws its cards dashed, to set what's recommended apart from what's required.
+    Each `<Card icon="Plane" title="…">` names an icon from `src/docs-site/lib/icons.ts`, `<Card wide>` spans the row, and `<Cards optional>` draws its cards dashed, to set what's recommended apart from what's required.
   - `<Question title="…">` answers a side question a reader may have, in a few sentences, beside what it's about.
     It has no anchor, so something another page links to is a section with a heading.
   - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.

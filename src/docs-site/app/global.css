@@ -31,6 +31,20 @@ html {
 }
 
 /*
+ * A bold label, and a place in our apps, which components/ui-popover.tsx marks `data-ui-place`, take the color of the
+ * text around them too, so in a muted line, such as a card's, a label doesn't stand out brighter than its sentence: its
+ * weight marks it, and a place's icon and dotted underline. Fumadocs draws bold at 500, one step above the text's 400,
+ * which barely shows once a label's color matches its line, so a label is 600.
+ */
+.prose :where(strong, [data-ui-place]):not(:where(.not-prose, .not-prose *)) {
+  color: inherit;
+}
+
+.prose :where(strong):not(:where(.not-prose, .not-prose *)) {
+  font-weight: 600;
+}
+
+/*
  * The plus on the supported aircraft list's last row (components/supported-aircraft.tsx) sends out a faint ring every
  * few seconds, so the eye finds the way to add a missing aircraft without the row itself standing out. A reader who
  * asks their system for less motion gets the plus alone.

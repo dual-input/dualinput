@@ -15,6 +15,7 @@ export function UiPopover({ children, icon, picture, alt, note }: { children: Re
       <PopoverTrigger
         openOnHover
         delay={150}
+        data-ui-place=""
         className="cursor-help underline decoration-fd-muted-foreground decoration-dotted underline-offset-4 hover:decoration-fd-foreground"
       >
         {icon ? <span className="me-1 inline-block align-[-0.125em]" dangerouslySetInnerHTML={{ __html: icon }} /> : null}

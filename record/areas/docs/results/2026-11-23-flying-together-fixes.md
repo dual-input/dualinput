@@ -117,6 +117,37 @@ The count of changes per page, against about 13 on Getting started, is the test 
 - Known limits lost its Figures section and its VR line on a figure's hand, since the user plans to fix most of them before v1, and the rest needn't be disclosed (user, 2026-11-25).
 - Cause, across these: the writer, who described what the figures look like and what the app shows, which the guide already names.
 
+## Sharing AI traffic, `/pilots/sharing-ai-traffic`
+
+- The opening says what the feature does, "Dual Input lets you share the AI traffic in your sim with your crew, from any source (the sim's own, BeyondATC, SayIntentions, and others).", and how to use it, the Traffic tab's **Share my traffic**, with the switch's picture and Take over under it (user, 2026-11-25).
+  It had opened with advice on whose sim to share from, then a paragraph that sharing traffic doesn't share ATC audio, which the ATC audio page beside it covers.
+  "Any source" is the record's: the host carries the sim's own AI traffic and any injector on its PC (`traffic-atc/01-traffic-and-atc.md`), and a tester flew SayIntentions' traffic through FS Copilot (`traffic-atc/log.md`).
+  The section "Share your traffic" went into the opening, and its line on the sharing pilot leaving went, since pilots see it happen.
+  Take over went too, since a pilot who wants it sees the button (user, 2026-11-25).
+- "Set up the other sims" became "Set up your sim", opening "If you're the one sharing, you can skip this. If you're receiving, set up your sim before the flight, so the shared traffic shows as it should." (user, 2026-11-25).
+  Its three items became three cards, as Requirements shows what both PCs need, so rules that matter catch the eye without a callout's colors: your own AI traffic off, the same traffic packs, and the same scenery, each with its reason.
+  The site gained the icons `CircleOff` and `Package` for them.
+  The traffic packs card ends with a tip that the Traffic tab lists the packs it detects on your PC, to compare with the sharing pilot's (user, 2026-11-25); the user's idea had it list everyone's, but the tab lists this PC's alone, which pilots compare by hand (`PacksOnThisPc` in traffic's `efb/part.tsx`).
+  With the tip, that card stood taller than the one beside it, so it moved below the other two and spans the row, with `<Card wide>`, which the site gained for it (user, 2026-11-25).
+  The tip's "Traffic tab" showed its bold label white in the card's gray line, so a place in our apps takes the color of the text around it, as a link does, and its icon and dotted underline mark it (user, 2026-11-25; `app/global.css`).
+  Every bold label then took its line's color too, so a label in a gray line, such as a message's explanation, marks itself by weight alone, at 600, where Fumadocs' 500 barely showed (user, 2026-11-25).
+  "Tip:" stays plain, since bold on these pages means a label on screen.
+- A section, How it works, follows the opening: Dual Input reads the AI aircraft in the sharing pilot's sim, the way any add-on can, adds a copy of each to everyone else's, never connects to the traffic app, and takes each copy's model from the receiving sim and its height from the sharing pilot's, which is why the setup matters (user, 2026-11-25).
+  Its "such as BeyondATC" went, since the opening names the sources (user, 2026-11-25).
+  Its last line named only the copy's height from the sharing pilot's sim, and now names what a copy follows, its position, attitude, speed, gear, flaps, lights, and engines, and what it takes from the receiving sim, its model and livery (user, 2026-11-25; Polling in `traffic-atc/01-traffic-and-atc.md`).
+  Simmers asked of FS Copilot's traffic sharing whether it was fine with BeyondATC's terms, and the answer was that it reads aircraft from the sim and inserts them on the other side, so the page says what it touches, as fact, and takes no position on anyone's terms.
+- The page runs Set up your sim, Missing or extra aircraft, Performance, and Known limits, renamed from Limits and moved to the end (user, 2026-11-25).
+  The traffic packs card lost its tip, since Missing or extra aircraft, right under it, names the list.
+- Missing or extra aircraft opens "If your Traffic tab shows one of these warnings, here's what it means and what to do.", where it said what the tab compares and when traffic arrives, and lost the Check's screenshot, which showed the same two warnings as the box under it, as Preflight's differences did (user, 2026-11-25).
+  The line that the list knows only FSLTL's pack, and to compare others between yourselves, became a list of the packs it looks for, since the user means to add more before release; it looks among every installed package, the Marketplace's included (`packs.rs`).
+  The line that the check can't see scenery went.
+  Keeping the heading a statement, not "Missing or extra aircraft?", follows writing.md's rule on questions, as Preflight's "When preflight is skipped" did; the user offered the question as a maybe.
+- The question card on whether shared traffic slows a sim became a section, Performance: shared traffic costs each receiving PC about what it costs the sharing pilot's, so traffic that doesn't strain a fast PC can weigh on a slower one, and a struggling crew can turn the sharing pilot's density down or have the slowest PC share, offered as options, not orders (user, 2026-11-25).
+  A first version gave our measurement, a median 30.9 fps with about 105 copies against 30.4 with none, and 2.6KB/s to 7.1KB/s for 144 to 277 objects (measured on MSFS 2024, 2026-11-16, traffic-atc/log.md); the user doubted it, and one session with a stand-in second pilot is no benchmark to publish, so the page gives none.
+- Limits says "within 200km" and "the sim's own pushback tugs", dropping "of the sharing pilot's aircraft", since every aircraft in a session is in one place, and the tugs' 1km, which covers every tug a pilot could see (user, 2026-11-25).
+- The rest of the page runs from what to know to troubleshooting: Set up the other sims, then Limits, moved up from the end, then Missing or extra aircraft (user, 2026-11-25).
+- Cause: the writer, who led with advice and a neighbor's subject rather than what the feature is.
+
 ## Across pages
 
 - Descriptions keep summing up their pages, or the wrong part of them: What syncs' first said "controls" for a page that holds AI traffic and ATC audio.

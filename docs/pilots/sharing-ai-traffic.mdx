@@ -21,40 +21,37 @@ sources:
   - record/areas/product/03-v1-scope.md
 ---
 
-Share from the sim that has the traffic you want to fly with: usually the one running your AI traffic app, such as BeyondATC.
-
-Sharing traffic doesn't share ATC audio.
-That has a switch of its own on the <Ui>ATC audio tab</Ui>, as [Sharing ATC audio](/pilots/sharing-atc-audio) explains.
-If your ATC app also brings your traffic, as BeyondATC does, the pilot who runs it shares both.
-
-## Set up the other sims
-
-If you're not sharing, set up your sim before the flight:
-
-- Turn off your own AI traffic, in the sim and in any AI traffic app.
-  Otherwise you'd see your own traffic and the shared traffic together.
-- Install the same traffic packs as the sharing pilot.
-  An aircraft whose model your sim doesn't have shows as a stand-in model, or not at all.
-- Use the same scenery as the sharing pilot.
-  Shared aircraft keep the height they have in the sharing pilot's sim, so over other scenery they float or sink.
-
-## Share your traffic
-
-Open the <Ui>Traffic tab</Ui> and turn on **Share my traffic**.
+Dual Input lets you share the AI traffic in your sim with your crew, from any source (the sim's own, BeyondATC, SayIntentions, and others).
+To share yours, open the <Ui>Traffic tab</Ui> and turn on **Share my traffic**.
 
 <Shot scene="efb/traffic-nobody-shares" focus='button "Share my traffic"' margin="12" alt="The Share my traffic switch at the top of the Traffic tab, turned off." />
 
-While another pilot shares, you can share instead by selecting **Take over** on the Traffic tab.
-The traffic then comes from your sim, so turn your AI traffic on, and the pilot who was sharing turns theirs off.
+## How it works
 
-If the sharing pilot leaves the flight, loses their connection, or their sim crashes, their traffic goes from the other sims, and comes back when they do.
+Dual Input reads the AI aircraft in the sharing pilot's sim, the way any add-on can read the sim, and adds a copy of each to everyone else's sim.
+It doesn't connect to your traffic app: it sees only the aircraft the app puts in the sim.
+Each copy follows its original's position, attitude, speed, gear, flaps, lights, and engines, and takes its model and livery from the receiving sim's own packages, which is why the setup below matters.
+
+## Set up your sim
+
+If you're the one sharing, you can skip this.
+If you're receiving, set up your sim before the flight, so the shared traffic shows as it should.
+
+<Cards>
+  <Card icon="CircleOff" title="Your own AI traffic off">
+    In the sim and in any AI traffic app, or you'll see your own traffic and the shared traffic together.
+  </Card>
+  <Card icon="Mountain" title="Same scenery">
+    Shared aircraft keep their height from the sharing pilot's sim, so over other scenery they float or sink.
+  </Card>
+  <Card icon="Package" title="Same traffic packs" wide>
+    An aircraft whose model your sim doesn't have shows as a stand-in, or not at all.
+  </Card>
+</Cards>
 
 ## Missing or extra aircraft
 
-If you're receiving, your <Ui>Traffic tab</Ui> compares your sim with the sharing pilot's, under **Check**.
-The shared traffic arrives as soon as you and the sharing pilot are in the flight, preflight included, so you can check before anyone flies.
-
-<Shot scene="efb/traffic-james-shares-some-missing" focus='heading "Check", heading "Detected traffic packs on this PC"' crop="row" alt="The Check on a receiving pilot's Traffic tab, counting missing aircraft and extra aircraft, above this PC's detected traffic packs." />
+If your <Ui>Traffic tab</Ui> shows one of these warnings, here's what it means and what to do.
 
 <Differences>
   <Difference level="warning" title="3 aircraft from James are missing or shown incorrectly">
@@ -67,18 +64,19 @@ The shared traffic arrives as soon as you and the sharing pilot are in the fligh
   </Difference>
 </Differences>
 
-**Detected traffic packs on this PC** can show only FSLTL's `fsltl-traffic-base`, the one traffic pack Dual Input knows, so compare any others between yourselves.
+**Detected traffic packs on this PC** looks for these packs among your installed packages:
 
-The check can't see scenery: an aircraft that floats or sinks means your scenery differs from the sharing pilot's.
+- FSLTL `fsltl-traffic-base`
 
-<Question title="Will shared traffic slow down my sim?">
-  Each shared aircraft costs a receiving sim about what it costs the sharing pilot's.
-  If one of your PCs struggles, the sharing pilot lowers the traffic density in their AI traffic app.
-</Question>
+## Performance
 
-## Limits
+Shared traffic costs each receiving PC about as much as the same traffic costs the sharing pilot's.
+So traffic that doesn't strain a fast PC can weigh on a slower one in the crew.
+If a PC struggles, the sharing pilot can turn their traffic density down, or the crew member with the slowest PC can share instead.
 
-- Dual Input shares AI aircraft and helicopters within 200km of the sharing pilot's aircraft.
-- Ground vehicles aren't shared, except the sim's own pushback tugs within 1km of the sharing pilot's aircraft.
+## Known limits
+
+- Dual Input shares AI aircraft and helicopters within 200km.
+- Ground vehicles aren't shared, except the sim's own pushback tugs.
   GSX's vehicles and people show only in the sim that runs GSX.
 - Shared traffic moves about 1s behind the sharing pilot's sim.

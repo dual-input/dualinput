@@ -1,6 +1,6 @@
 ---
 title: Catching up
-description: After a dropped connection, a sim that closed or crashed, or a late join, Dual Input brings your cockpit back in step with the pilot flying's by itself.
+description: How your cockpit gets back in step after a dropped connection, a crash, or a late join.
 reader: pilot
 level: any
 need: "Pilot: one of us dropped out, crashed, or joined late, and I want to know how Dual Input gets us back in step."
@@ -8,109 +8,63 @@ sources:
   - src/platform/cockpit-stream/src/lib.rs
   - src/platform/session/src/members.rs
   - src/features/take-control/core/src/lib.rs
-  - src/features/take-control/efb/strip.tsx
   - src/features/pointer-sync/core/src/lib.rs
   - src/features/pointer-sync/panel/src/module.ts
   - src/features/flight-model/routines/src/follow.rs
   - src/features/go-to/core/src/lib.rs
   - src/platform/network/src/links.rs
-  - src/platform/efb-shell/src/header/issues.tsx
-  - src/platform/efb-shell/src/lost-service.tsx
-  - src/apps/desktop/src/jobs/keeper.rs
   - record/areas/network/01-between-machines.md
   - record/areas/sync/03-catch-up.md
   - record/areas/sync/04-order-and-recovery.md
   - record/areas/product/03-v1-scope.md
   - record/areas/session/02-units.md
-  - record/decisions/041-core-crash-comes-back-as-late-joiner.md
+  - record/decisions/039-cut-link-replays-others-late-join.md
   - record/decisions/048-settled-30s-after-ready-to-fly.md
 ---
 
-How much of your cockpit comes back depends on whether your sim kept running:
+Whenever your cockpit has missed something, such as after a dropped connection, Dual Input tries to bring it back in step.
+What comes back, and how, depends on whether your sim kept running:
 
-- If your sim kept running and only the connection dropped, Dual Input plays back every change you missed, in order.
-  Presses on the displays Dual Input syncs play back too, so those displays' pages and entries come back as well.
-- If your sim closed or crashed, or you joined a crew that's already flying, Dual Input sets every control it syncs to match the <Term>pilot flying</Term>'s.
-  Your displays' pages and FMS entries start as your aircraft loaded them.
-
-Either way, leave the cockpit alone until the <Term>banner</Term> says you've caught up.
+<Table>
+  <thead>
+    <tr>
+      <th>What</th>
+      <th>Sim kept running</th>
+      <th>Sim crashed or <Term>late join</Term></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Cockpit state</td><td>Every change, played back in order</td><td>Set in one go<Hint>If an aircraft needs some steps in a set order, a control may not take.</Hint></td></tr>
+    <tr><td>Displays</td><td>Played back in order</td><td>**Not caught up**: pages and FMS entries start as your aircraft loads them</td></tr>
+    <tr><td>Aircraft position</td><Merged cols={2}>Moved to the <Term>pilot flying</Term>'s</Merged></tr>
+    <tr><td>Sim rate and active pause</td><Merged cols={2}>Set to the crew's</Merged></tr>
+  </tbody>
+</Table>
 
 ## After a dropped connection
 
-While the connection is down, nobody pauses.
-The pilot flying flies on, and after 2s the other pilot's aircraft holds still where it is.
-If it's your own internet that dropped, the <Term>EFB app</Term>'s <Term>header</Term> says "Your PC seems offline".
-Dual Input keeps trying to reconnect, and you don't need to do anything.
+If your PC loses its connection to the <Term>pilot flying</Term>, they fly on, while your aircraft holds still and your shared displays lock.
 
-When the connection comes back, Dual Input moves the other pilot's aircraft to the pilot flying's, and plays back what each of you changed while you were apart.
-It keeps the order and the pace of the changes, but shortens any pause longer than 2s, so the more you missed, the longer it takes.
-Either of you can see the card that [While you catch up](#while-you-catch-up) describes.
+When it comes back, your aircraft will move to the pilot flying's, and Dual Input will play back everything they did in the cockpit while you were apart, in the order they did it.
+It keeps the pauses between their changes, up to 2s each, so a key they pressed right after opening an FMS page still lands on that page.
+Your sim kept running, so your cockpit is still as you left it, and each change lands as it did in theirs, display presses included.
 
-- While the connection is down, the pilot who isn't flying can take control and fly on.
-  Then, when the connection comes back, the pilot who was flying sees their aircraft jump to the new pilot flying's, and what they changed alone is undone, as [Who flies](/pilots/who-flies) explains.
-- If the connection drops before the flight starts, you come back to preflight not ready, and select **Ready** again, as [Preflight](/pilots/preflight) describes.
-- After 30 minutes without a connection, both your PCs leave the session.
-  To fly on together, one of you hosts a new session and the other joins it, as in [Start a flight together](/pilots/start-a-flight-together).
+If the connection isn't back within 30 minutes, Dual Input will leave the session for you.
 
-## After a sim closes or crashes
+### Taking control instead of waiting
 
-If one of you closes the sim, or it crashes, that pilot stays in the session.
-Their crewmate's banner says the sim closed or crashed, and adds "They're still in the session."
-If they were the pilot flying, control passes to their crewmate at once, and stays there when they come back, as [Who flies](/pilots/who-flies) explains.
+Taking control while the connection is dropped makes you the pilot flying and unlocks your shared displays.
+When the connection comes back, the previous pilot flying's aircraft will jump to yours, and their cockpit will be set to match yours.
+Your displays' pages and FMS entries may then differ.
+In practice, this is intended for when you lose connection, can't recover it, and decide to complete the flight alone.
 
-To come back:
+## After a crash or a late join
 
-1. Start the sim again.
-   Dual Input keeps you in the session while your sim is closed, so there's no code to type.
-2. At the world map, open Dual Input in the EFB, and select **Join** on the pilot flying's row in the <Ui>Session tab</Ui>, as in [Start a flight together](/pilots/start-a-flight-together).
-   You can also start a flight in the session's aircraft yourself.
-3. Leave the cockpit alone until the banner says you've caught up.
-   Dual Input moves your aircraft to the pilot flying's, in the air if they're flying, and sets every control it syncs to match theirs.
+When your sim restarts, your aircraft starts as the sim loads it, not as you left it, so playing back what you missed wouldn't bring it in step.
+The same holds when you join late.
 
-What your sim lost when it closed doesn't come back: your displays' pages and your FMS entries start as your aircraft loaded them.
-The banner reminds you once you've caught up, as in "Pages and FMS entries may still differ from James's."
-Before either of you presses a display Dual Input syncs, check with your crewmate that it shows the same page on both PCs, because a press lands at the same spot on the other display.
-[What syncs](/pilots/what-syncs) explains how displays sync.
+Instead, once you're in the session's aircraft and in the flight, Dual Input will set each control to where the pilot flying has it, in one go, without pauses.
 
-You come back the same way after other things that take you out of the flight:
+Displays don't come back: Dual Input can't read a display's state, such as its page, so pages and FMS entries start as your aircraft loads them.
 
-- If you went back to the main menu or loaded another flight, come back from step 2.
-- If your whole PC went down, start it and the sim again, then come back from step 2.
-  Meanwhile your crewmate sees a dropped connection, so the 30 minutes in [After a dropped connection](#after-a-dropped-connection) apply.
-- If the <Term>Dual Input service</Term> stopped while your sim kept running, the EFB app says "Reconnecting to the Dual Input service", and the <Term>tray app</Term> starts the service again within about 2s.
-  Your cockpit then catches up with nothing for you to do.
-  The service shouldn't stop, so [send us a bug report](/pilots/send-a-bug-report) when it does.
-
-Once the flight has started, the session lasts while at least one of you is in the flight.
-If you're both out of the flight at the same time, the session ends, and you start a new one.
-
-## When you join a crew that's already flying
-
-You join with the invite code and get into the flight as you would before takeoff, as [Start a flight together](/pilots/start-a-flight-together) describes.
-There's no preflight for you, and no **Ready** to select.
-Once you're in the session's aircraft, Dual Input moves you to the pilot flying's, on the ground or in the air, and your cockpit catches up as it does [after a sim closes or crashes](#after-a-sim-closes-or-crashes), with the same limit on pages and FMS entries.
-
-This is also how you join a host who started the session in the air, and how you come back after your crewmate selected **Go without** in preflight.
-
-## While you catch up
-
-The banner shows a card naming the pilot flying, such as "Catching up with James", with "Anything you move in the cockpit now will be reset."
-
-<Shot
-  scene="banner/notification-catching-up-with-james"
-  focus='button "Open Dual Input on the EFB"'
-  alt="A banner card with a spinner: Catching up with James. Anything you move in the cockpit now will be reset."
-  caption="The banner's card while your cockpit catches up with James, the pilot flying."
-/>
-
-Until the card changes to "Caught up with James":
-
-- Leave the cockpit alone.
-  If your sim closed or crashed, or you joined late, Dual Input sets back anything you move, and anything your aircraft restores on its own as it loads.
-- The displays Dual Input syncs stay locked, with "Catching up with the pilot flying's cockpit. This display unlocks when it's done."
-- You can't take control, and under the **Hold to take control** button the EFB app says "Taking control disabled while you catch up".
-
-If your sim closed or crashed, or you joined late, catching up lasts until at least 30s after your aircraft's **Ready to fly**, because an aircraft goes on restoring its own saved switches for a while after it loads.
-
-If a control won't take the pilot flying's setting, the banner says "Couldn't sync" and names it.
-[What syncs](/pilots/what-syncs) says what to do then.
+An aircraft goes on restoring its own switches for a while after it loads, so Dual Input keeps setting them back to the pilot flying's until at least 30s after you select **Ready to fly**.

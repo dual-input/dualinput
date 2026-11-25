@@ -102,6 +102,11 @@
 - term: replay
   definition: How a cockpit comes back after a drop of up to 30 minutes, with Dual Input playing every change it missed, in order.
 
+# record/areas/sync/03-catch-up.md
+- term: late join
+  also: [joins late, joined late, join late]
+  definition: Joining a session whose crew is already flying, where Dual Input moves your aircraft to the pilot flying's and catches your cockpit up.
+
 # record/areas/interface/01-apps.md
 - term: WASM module
   definition: The part of Dual Input that runs inside the sim, from its package in the Community folder.

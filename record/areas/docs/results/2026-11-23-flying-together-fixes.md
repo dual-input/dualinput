@@ -16,6 +16,7 @@ The count of changes per page, against about 13 on Getting started, is the test 
   Two main-path openings followed: one with Dual Input's roles ("Whoever hosted the session has control when it starts"), and one that opened "One of you flies at a time", which the user ruled out.
 - The opening became the user's: "The pilot flying flies.", a plain fact that shows the rule is as simple as it sounds, then that the host starts as the pilot flying, and that anyone can take control at any time with the take-control button (user, 2026-11-25).
   The key waits for its own section.
+  The first line ends "(heh)", the user's nod to how obvious it sounds, and the one exception to the guide's "no humor" (user, 2026-11-25).
   Cause: the writer, who opened with the rules around taking control rather than who flies.
 - Taking control says only where the button is: "During the flight, select **Hold to take control** in the EFB app."
   How long to hold, that it shows on every tab, the sound and banner when control passes, the levers jumping, and that a catch-up blocks taking control went: the label says hold, the button shows on every tab, a pilot learns the rest the first time, and Catching up owns the catch-up (user, 2026-11-25).

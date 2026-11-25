@@ -4,8 +4,8 @@
 // app's label in bold (record/areas/docs/decisions.md, "A term's definition opens from the term").
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
-// supported aircraft as a list, followed by the row that closes it, and preflight's differences as a list, each with
-// its level.
+// supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
+// level, a check mark as "Yes", and a table written as HTML as plain HTML, its merged cells as <td>s with their spans.
 import fs from "node:fs"
 import path from "node:path"
 
@@ -31,6 +31,16 @@ export function forAssistants(text: string): string {
     .replace(/<SupportedAircraft\b([^>]*?)(?:\/>|>([\s\S]*?)<\/SupportedAircraft>)/g, (_, attributes: string, body?: string) =>
       aircraftAsList(/href="([^"]*)"/.exec(attributes)?.[1], body),
     )
+    .replace(/<Check\s*\/>/g, "Yes")
+    .replace(/<(\/?)Table>/g, "<$1table>")
+    .replace(/\sstyle=\{\{\s*textAlign:\s*"(\w+)"\s*\}\}/g, ' align="$1"')
+    .replace(/<Merged\b([^>]*)>([\s\S]*?)<\/Merged>/g, (_, attributes: string, body: string) => mergedAsCell(attributes, body))
+}
+
+function mergedAsCell(attributes: string, body: string): string {
+  const rows = /rows=\{(\d+)\}/.exec(attributes)?.[1] ?? "1"
+  const cols = /cols=\{(\d+)\}/.exec(attributes)?.[1] ?? "1"
+  return `<td rowspan="${rows}" colspan="${cols}">${body.trim()}</td>`
 }
 
 function calloutAsQuote(attributes: string, body: string): string {

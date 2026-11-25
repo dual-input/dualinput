@@ -1,0 +1,66 @@
+# Flying together's pages, fixed by hand
+
+The user read the five Flying together pages that [the writer, cutter, and checker](2026-11-23-flying-together.md) produced (0e10acb2), and we fixed each page as the notes came.
+`git diff 0e10acb2 -- docs/pilots` shows what changed, and this file says why.
+Each change names where its cause lies: the guide, the outline or the brief, one of the three passes, or a one-off.
+The count of changes per page, against about 13 on Getting started, is the test of the three passes.
+
+## Handing over control, `/pilots/handing-over-control`
+
+- The opening is back as the writer wrote it, after three rewrites the user found worse (user, 2026-11-23).
+  The user asked whether it said one thing twice, and it did: the description's "Whoever wants to fly takes control", then "Control passes the moment a pilot takes it", then "tell your crewmate, and they take it".
+  A rewrite that cut the repeats left two rules, what the pilot flying doesn't have to do and what button there isn't, and the user asked for the main path first.
+  Two main-path openings followed: one with Dual Input's roles ("Whoever hosted the session has control when it starts"), and one that opened "One of you flies at a time", which the user ruled out.
+
+## What syncs, `/pilots/what-syncs`
+
+- The opening table's one column of words, "Syncs from", became two columns, "Pilot flying" and "Anyone", with a green check under the one each row syncs from, so a reader scans marks rather than reads words (user, 2026-11-25).
+  "Either of you", tried first, holds only for a crew of two, and Dual Input is built for larger crews, for older and more complex aircraft (user, 2026-11-25).
+  "Everyone" was the user's other choice, and "Anyone" says that one pilot's move is enough.
+  The rows are grouped by column, the pilot flying's first, so the checks form two blocks.
+  The two "Doesn't sync" rows would have had a check in neither column, so they became a sentence under the table.
+  The site gained `<Check />` for the mark, and the guide's list of components a line for it.
+  Cause: the site, which had no mark for a yes in a table, so the writer wrote the answer in words.
+- The table lists everything that syncs and what doesn't, since it's the page's one full list, and a page that splits that list reads as fragments (user, 2026-11-25).
+  The yoke, pedals, and toe brakes, and the sim rate, are checked for the pilot flying; active pause, cockpit displays, AI traffic, and ATC audio for anyone, the last two linking to their pages, since any pilot can share theirs.
+  The throttle, propeller, and mixture levers, the trim, and the flaps, gear, switches, and knobs, each a row, share one merged cell across both columns, "Depends on the profile", with the glossary's popover on "profile".
+  Time and date, weather, and the pause menu share another, "Not synced", each a row of its own; the user preferred it to "Doesn't sync".
+  A row for the controls the profile doesn't name went, since a page on what syncs needn't list what it doesn't name (user, 2026-11-25).
+  "Doesn't sync yet" was tried for time, date, and weather, and went, with no promises (user, 2026-11-25): weather is a Later pick in product/plan.md, but time and date left v1 at node 3's second review (8e24df3d, 2026-10-13), when the time of day went stale as a session key, and no plan lists them since.
+  The record still had them in v1: product/plan.md's v1 line now says they left, and 04-room-for-later.md has a note on its late joiner who took the time of day and date.
+  Nothing follows the table: the sentences that said the profile decides who moves each control, that engine levers and trim usually follow the pilot flying, and that AI traffic and ATC audio sync once shared went, the last into the table's rows (user, 2026-11-25).
+  The rows run by what a pilot reaches for most: the yoke, then the profile's block, then cockpit displays, AI traffic and ATC audio, active pause and the sim rate, and the "Not synced" block last, where the order had followed the checks' columns (user, 2026-11-25).
+  Fuel and payload joined the profile's block: Dual Input will ship a fuel module and a payload module, state entries the pilot flying owns, which a profile imports or replaces with its own, and the profile format's Modules section says so (user, 2026-11-25).
+  No profile imports them yet, and the code syncs neither, so the row holds once the modules ship.
+  Markdown can't merge cells, so the table is HTML in the page, inside `<Table>`, Fumadocs' frame for a Markdown table, with `<Merged>` for the merged cells; the Markdown copy prints it as plain HTML, and the guide's components list both.
+  The table had put the throttles, propeller and mixture levers, and trim beside the yoke, as if Dual Input always gave them to the pilot flying, and the flaps, gear, and switches under anyone.
+  Only the yoke, pedals, toe brakes, sim rate, and active pause are built in (`follow.rs`, rate-and-pause); every control a profile names takes `owner: pilot_flying` or `shared`, the default, whatever the control is (`check.rs`), and the 58P's profile gives its levers and trim to the pilot flying.
+  A display's presses come from anyone whichever displays a profile names.
+  Flying the aircraft first lost its sentence that a throttle or the trim goes back to the pilot flying's, and then went whole, since the table says who flies (user, 2026-11-25).
+  Tried on the way, each dropped: a third column, "Depends on profile", proposed by the user; the rows in two groups, "Any aircraft" and "What the aircraft's profile names", which still showed one owner for the levers and for the switches; and the groups' headings drawn by a `TableBody` component, as a muted band and then as semibold text, which the user found ugly, then four treatments side by side, before the user saw that the profile's rows have no answer to put in the table; and then only the fixed rows in the table, with the profile's controls and what doesn't sync in a paragraph under it, which split the list.
+  Cause: the writer, likely from the record's definition of the pilot flying, whose "yoke, rudder, toe brakes, engine levers, and trim fly the aircraft" (03-v1-scope.md) doesn't say that a profile decides who moves each lever; the checker didn't catch it either.
+- The description listed the page's parts, "The pilot flying flies the aircraft, and either of you can work the switches, knobs, and displays that its profile names", and became its gist: "Which controls are shared, and who can move what." (user, 2026-11-25).
+  Cause: the guide already says a description gives the gist, and the writer summed up the page anyway.
+- Switches and knobs became "What the profile decides", which says what "Depends on the profile" means: a profile is a file its author writes, listing the levers, switches, and knobs that sync and whether anyone can move each or it follows the pilot flying, and a control it doesn't list stays separate in each cockpit (user, 2026-11-25).
+  Its line on two pilots moving one control at the same moment went, since the moves would have to come within milliseconds of each other.
+  Cause: the writer, who wrote what the sources hold, a rare case among it, and the table, which named the profile without the page saying what it decides.
+- Couldn't sync opens with its picture, and under it says when the card shows up: when Dual Input sets a control to match another pilot's and the aircraft doesn't take the change (`NeverLanded` in `state.rs`).
+  That sentence opened "Your banner shows this", which the user found odd, since the reader knows where it showed, and became "This is shown when" (user, 2026-11-25).
+  The sentence above the picture, which described the card, went, and "Send a bug report has the link to our Discord" became a link to the Discord itself (user, 2026-11-25).
+  The checker's reason for telling the profile's author, "since the profile may need a fix even when the control matches", stays: the user read it and found the rest of the section fine.
+  Cause: the guide already names describing what the app shows; the link was a one-off.
+- Displays dropped "as you make it", the mouse wheel and hovering, which the sim doesn't sync on a display and which a pilot sees at once, and two pilots pressing one display at once, and says why presses are all it syncs: Dual Input can't read a display's underlying state, such as its page, the way it reads a switch (user, 2026-11-25).
+  Advice for displays on different pages was left out, since pilots find it themselves.
+  "So it simply repeats your presses" keeps the lint's "simply", at the user's wording, since it means "only" there.
+  Cause: the writer, who wrote what the sources hold, where the reader needed the one reason behind the display's behavior.
+- Locked displays opens with what the section is about and why: Dual Input sometimes locks your displays to keep them in sync, where it opened on one case (user, 2026-11-25).
+  Each case says what its lock protects: another pilot's press playing, so yours doesn't mix with it; a lost connection to the pilot flying, since your presses can't reach their displays, where it had sent the reader to Handing over control; and catching up, linked.
+  The lost connection's case links instead to a new section under it, "Why displays lock while you're disconnected", by a "why" in parentheses (user, 2026-11-25): when the connection comes back, Dual Input plays the pilot flying's presses on your displays, since it can't read a display's state, and they land right only on a display still on the page it was on, which the lock keeps.
+  The record names the lock (pointer-sync/01-pointer-sync.md, "On a machine other than the PF's") but not this reason, which follows from the replay; a link to Catching up's "After a dropped connection" was tried first.
+  The flash became "If you press a locked display, it will flash red-orange until you let go.", where it read as an order, and the sentence on the message a lock shows went, since the lock explains itself.
+  "Desync", the user's word, became "keep them in sync", which survives translation.
+  No screenshot: the screenshot tool renders our apps, and a lock covers the aircraft's display in the sim, which needs a sim session.
+  Cause: the guide already names leading with what most readers need and repeating what the app shows; the link and the phrasing were one-offs.
+- Pause, sim rate, time, and weather became Pause, with a paragraph for the pilot flying's pause menu: their aircraft stops, so everyone's does, and the banner says "James has paused" (`pause_menu` in rate-and-pause's `lib.rs`) (user, 2026-11-25).
+  The rest went, since the table holds it.
+- The user's idea of a check that compares what each display shows across cockpits, and warns of a display desync early, went into `product/ideas.md`, and then, with a share-of-pixels version weighed too, under its Ideas left out, since panel code can't read a display's pixels (user, 2026-11-25).

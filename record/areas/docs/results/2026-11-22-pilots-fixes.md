@@ -171,6 +171,7 @@ Each change names where its cause lies: the guide, the outline or the brief, wro
   The record and the code keep their words.
   The apps don't show the word, so no label holds it back.
   The guide's word table lists "crewmate", so prose-lint flags it on any page and new pages use "crew member" from 2026-11-23 (user); the user's reason is that "crewmate" doesn't sound professional.
+  The same pass rewrites wording that assumes a crew of two, such as "either of you" and "the other cockpit", for a crew of any size, since Dual Input is built for larger crews, for older and more complex aircraft (user, 2026-11-25).
 - Go without's picture stays between its heading and its text, and lost its caption, which repeated the paragraph below it (user, 2026-11-23).
   Moving it below the text was tried, the way the checklist's sits: between the two paragraphs it left the one on the pilot flying dropping out alone under the picture, easy to miss, and at the section's end it came after that exception.
   Cause: the guide, which already names a caption that says only what the text does.

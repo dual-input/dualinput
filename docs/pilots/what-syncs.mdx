@@ -1,12 +1,13 @@
 ---
 title: What syncs
-description: The pilot flying flies the aircraft, and either of you can work the switches, knobs, and displays that its profile names.
+description: Which controls are shared, and who can move what.
 reader: pilot
 level: any
 need: "Pilot: what does my crewmate see when I move something, and what stays mine?"
 sources:
   - src/features/flight-model/core/src/lib.rs
   - src/features/flight-model/routines/src/follow.rs
+  - src/engines/profile-engine/src/check.rs
   - src/engines/sync-engine/src/state.rs
   - src/engines/messages/src/sync.rs
   - src/features/state-sync/core/src/carry.rs
@@ -17,74 +18,80 @@ sources:
   - src/features/rate-and-pause/core/src/lib.rs
   - src/features/rate-and-pause/core/src/time.rs
   - record/areas/product/03-v1-scope.md
+  - record/areas/session/01-roles-and-members.md
   - record/areas/sync/04-order-and-recovery.md
   - record/areas/pointer-sync/01-pointer-sync.md
 ---
 
-| What | Syncs from |
-| --- | --- |
-| Yoke, rudder pedals, and toe brakes | The <Term>pilot flying</Term> |
-| Throttles, propeller and mixture levers, and trim | The pilot flying |
-| Flaps, gear, and the other switches and knobs the aircraft's <Term>profile</Term> names | Either of you |
-| Presses on the displays the profile names | Either of you |
-| Active pause | Either of you |
-| Simulation rate | The pilot flying |
-| Controls the profile doesn't name | Doesn't sync |
-| Time, date, weather, and the pause menu | Doesn't sync |
+<Table>
+  <thead>
+    <tr>
+      <th>What</th>
+      <th style={{ textAlign: "center" }}><Term>Pilot flying</Term></th>
+      <th style={{ textAlign: "center" }}>Anyone</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Yoke, rudder pedals, and toe brakes</td><td><Check /></td><td></td></tr>
+    <tr><td>Throttle, propeller, and mixture levers</td><Merged rows={4} cols={2}>Depends on the <Term>profile</Term></Merged></tr>
+    <tr><td>Trim</td></tr>
+    <tr><td>Flaps, gear, switches, and knobs</td></tr>
+    <tr><td>Fuel and payload</td></tr>
+    <tr><td>Cockpit displays</td><td></td><td><Check /></td></tr>
+    <tr><td>[AI traffic](/pilots/sharing-ai-traffic)</td><td></td><td><Check /></td></tr>
+    <tr><td>[ATC audio](/pilots/sharing-atc-audio)</td><td></td><td><Check /></td></tr>
+    <tr><td>Active pause</td><td></td><td><Check /></td></tr>
+    <tr><td>Simulation rate</td><td><Check /></td><td></td></tr>
+    <tr><td>Time and date</td><Merged rows={3} cols={2}>Not synced</Merged></tr>
+    <tr><td>Weather</td></tr>
+    <tr><td>The pause menu</td></tr>
+  </tbody>
+</Table>
 
-AI traffic and ATC audio sync once one of you shares them, as [Sharing AI traffic](/pilots/sharing-ai-traffic) and [Sharing ATC audio](/pilots/sharing-atc-audio) explain.
+## What the profile decides
 
-## Flying the aircraft
+Each supported aircraft has a profile: a file its author writes, which lists what syncs in that aircraft, such as its levers, switches, knobs, fuel, and payload.
+For each one, the profile says whether anyone can move it, or it follows the <Term>pilot flying</Term>.
+If you move one that follows the pilot flying, it goes back to where they have it.
 
-The <Term>pilot flying</Term>'s yoke, pedals, levers, and trim fly the aircraft, and the other cockpit follows.
-There, the aircraft moves about 0.4s behind the pilot flying's, and its yoke, pedals, and levers move with theirs.
-
-While your crewmate flies, your own yoke and pedals don't move the aircraft.
-If you move a throttle, a propeller or mixture lever, or the trim, it goes straight back to where the pilot flying has it.
-To fly, take control, as [Handing over control](/pilots/handing-over-control) explains.
-
-## Switches and knobs
-
-Flaps, gear, and every other switch and knob the aircraft's <Term>profile</Term> names work from either cockpit, and the other cockpit follows.
-If you both move the same one at the same moment, both cockpits end up where the pilot flying put it.
-
-A control the profile doesn't name stays separate in each cockpit.
+A control the profile doesn't list stays separate in each cockpit.
 For an aircraft with no profile, see [Flying without a profile](/pilots/supported-aircraft#flying-without-a-profile).
 
 ### Couldn't sync
 
-When Dual Input can't sync a control in your cockpit, your <Term>banner</Term> says "Couldn't sync" and the control's name, or lists several controls on one card.
-
 <Shot scene="banner/notification-couldnt-sync-beacon" focus='button "Open Dual Input on the EFB"' alt="A banner card with a warning sign: Couldn't sync Beacon, and under it, Yours may differ from James's." />
 
-Check with your crewmate whether that control differs in your two cockpits.
-Either way, tell the profile's author on our Discord, since the profile may need a fix even when the control matches.
-[Send a bug report](/pilots/send-a-bug-report) has the link to our Discord.
+This is shown when Dual Input sets a control in your cockpit to match another pilot's, and your aircraft doesn't take the change.
+
+Check with your crew whether that control differs between your cockpits.
+Either way, tell the profile's author on [our Discord](https://discord.gg/Z8MqaSFczT), since the profile may need a fix even when the control matches.
 
 ## Displays
 
-When you press, hold, or drag on a display the aircraft's <Term>profile</Term> names, the same press plays at the same spot on your crewmate's display as you make it.
-Dual Input syncs the presses, not what the display shows, so a press does the same thing on both only while both show the same page.
-Turning the mouse wheel over a display, or hovering over it, doesn't reach your crewmate's.
-
-If you both press one display at the same moment, the two can end up on different pages.
-Select that page's button again, and both displays go to it.
+When you press, hold, or drag on a cockpit display that the aircraft's profile lists, Dual Input plays the same press at the same spot on the other pilots' displays.
+Dual Input can't read a display's underlying state, such as which page it's on, the way it reads a switch, so it simply repeats your presses instead.
+A press does the same thing in every cockpit only while the displays are on the same page.
 
 ### Locked displays
 
-While your crewmate's press plays on a display, the display ignores yours: press it, and it flashes red-orange until you let go.
+Dual Input sometimes locks your displays to keep them in sync.
+That happens:
 
-If you aren't the <Term>pilot flying</Term>, every display that syncs also locks, red-orange with a message across it:
+- on one display, while another pilot's press plays on it, so your press doesn't mix with theirs;
+- on every display, while your PC has lost its connection to the <Term>pilot flying</Term> ([why](#why-displays-lock-while-youre-disconnected));
+- on every display, while your cockpit is [catching up](/pilots/catching-up).
 
-- while your PC has lost its connection to the pilot flying, as [Handing over control](/pilots/handing-over-control) explains;
-- while Dual Input brings your cockpit back in step with the pilot flying's, as [Catching up](/pilots/catching-up) explains.
+If you press a locked display, it will flash red-orange until you let go.
 
-## Pause, sim rate, time, and weather
+### Why displays lock while you're disconnected
 
-Active pause syncs: when either of you turns it on or off, both sims follow.
-The simulation rate follows the <Term>pilot flying</Term>'s, and if you change yours while your crewmate flies, Dual Input sets it back.
+When the connection comes back, Dual Input plays the presses the pilot flying made meanwhile on your displays, in order, since it can't read what a display shows.
+Each press lands where they meant it only if your display is still on the page it was on when the connection dropped.
+Locking your displays keeps them that way, so nothing you press in the meantime can clash with what the pilot flying did.
 
-The sim's pause menu pauses only the sim it's opened in, so pause together with active pause.
+## Pause
 
-Time, date, and weather don't sync, so each of you sets them in your own sim.
-[Preflight](/pilots/preflight) warns you when your times are more than 10 minutes apart or your dates differ.
+When anyone turns active pause on or off, every sim follows.
+
+If the <Term>pilot flying</Term> opens the sim's pause menu, their aircraft stops, and so does everyone else's, since it follows theirs.
+Your banner then shows a line such as "James has paused".

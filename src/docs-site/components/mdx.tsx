@@ -4,7 +4,9 @@ import defaultComponents from "fumadocs-ui/mdx"
 import type { MDXComponents } from "mdx/types"
 import { type ComponentProps, createElement } from "react"
 
+import { Check } from "@/components/check"
 import { Difference, Differences } from "@/components/differences"
+import { Merged } from "@/components/merged"
 import { Question } from "@/components/question"
 import { Shot } from "@/components/shot"
 import { SupportedAircraft } from "@/components/supported-aircraft"
@@ -44,8 +46,10 @@ export function mdxComponents(overrides?: MDXComponents) {
     ...defaultComponents,
     Card,
     Cards,
+    Check,
     Difference,
     Differences,
+    Merged,
     Steps,
     Step,
     Shot,
@@ -54,6 +58,9 @@ export function mdxComponents(overrides?: MDXComponents) {
     GlossaryList,
     Question,
     SupportedAircraft,
+    // A table a page writes as HTML, such as one with merged cells, gets the frame a Markdown table gets, since MDX
+    // gives a page's own <table> no component.
+    Table: defaultComponents.table,
     ...overrides,
   } satisfies MDXComponents
 }

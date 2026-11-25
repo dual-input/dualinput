@@ -4,6 +4,7 @@ import defaultComponents from "fumadocs-ui/mdx"
 import type { MDXComponents } from "mdx/types"
 import { type ComponentProps, createElement } from "react"
 
+import { Caution } from "@/components/caution"
 import { Check } from "@/components/check"
 import { Difference, Differences } from "@/components/differences"
 import { Merged } from "@/components/merged"
@@ -57,6 +58,7 @@ export function mdxComponents(overrides?: MDXComponents) {
     ...defaultComponents,
     Card,
     Cards,
+    Caution,
     Check,
     Difference,
     Differences,

@@ -148,6 +148,41 @@ The count of changes per page, against about 13 on Getting started, is the test 
 - The rest of the page runs from what to know to troubleshooting: Set up the other sims, then Limits, moved up from the end, then Missing or extra aircraft (user, 2026-11-25).
 - Cause: the writer, who led with advice and a neighbor's subject rather than what the feature is.
 
+## Sharing ATC audio, `/pilots/sharing-atc-audio`
+
+The user had us take a first pass with what the other four pages taught, before reading it (user, 2026-11-25), so these changes are ours, for the user's read.
+
+- The page takes Sharing AI traffic's shape: an opening with what sharing does and how to turn it on, with the switch's picture; How it works; Hearing the shared ATC, the receiving pilot's part; and If the crew hears nothing.
+- The opening had led with which apps qualify and a limit; Automatic, which finds BeyondATC and SayIntentions, and picking another app under **Playing audio** follow the picture as two lines, where they were a numbered step.
+- How it works goes a level deeper than the tab's own: Dual Input records the app's sound, the way streaming software captures one app's (process loopback in core-helper's `audio/capture.rs`), never connects to the app, so only the sharing pilot needs it, and can't share the sim's own ATC, which plays mixed into the sim's sound; turning the app down in the Windows mixer lowers it for you alone, since the capture divides the mixer's level back out, up to +20dB.
+- The screen's description went: the green dot and "Automatic · BeyondATC" as confirmation, sharing staying on through every flight, and Take over, as on the traffic page.
+- The receiving pilot's part opens with turning off one's own ATC app, as the traffic page's setup does, then Volume, and the output device, which had a section of its own.
+- The green dot and the gray headset became If the crew hears nothing, one check for each side.
+- The question card on sharing traffic and ATC from one PC went: pilots have their own setups, and the page needn't tell them which (user, 2026-11-25).
+- The description, written last, follows the traffic page's, which the user kept: "One pilot shares their ATC app's audio, and Dual Input plays it on everyone else's PC."
+
+The user's read of that pass (2026-11-25):
+
+- The opening lost "so everyone hears the same controller", as too specific, and its picture became the sharing tab with the switch on and the ATC app row, "Automatic · BeyondATC", since the lines under it talk about that row.
+- How it works lost its sentence that only the sharing pilot needs the app and that the sim's own ATC can't be shared.
+- Hearing the shared ATC became Adjusting volume: each crew member sets **Volume** on their own tab, and when the sharing pilot turns the app down in the Windows mixer, Dual Input makes up for it, unless it's nearly all the way down, which moved here from How it works.
+  Its line telling receivers to turn their own ATC app off went, since nobody plays two sources and wonders why they hear both, and the output device paragraph went.
+- If the crew hears nothing describes the green dot as it will be once issue #18 lands: it shows that the app's sound reaches the crew, and while a capture fails it's off and the header warns, which links to Common issues.
+
+The user's second read (2026-11-25):
+
+- "For another ATC app, pick it" became "For other ATC apps, pick yours".
+- Adjusting volume's first line ends at **Volume** on your own tab, and a sentence of its own, beside the sharing pilot's mixer line, says to avoid turning Dual Input down in the Windows volume mixer, since its other sounds would go down too.
+- The green dot shows that Dual Input is capturing your app's sound, not that it reaches the crew: once #18 lands, it lights when the capture's stream starts on the sharing pilot's PC, which says nothing of the network.
+- If the crew hears nothing had one bullet holding three problems, and now lists them apart for the sharing pilot, no dot, an app missing from the list, and the header's warning, then the receiving pilot's muted headset, which a picture shows rather than the text describing it.
+  The EFB app's dev page gained the scene "ATC: James shares, muted", with the ATC volume at 0, for that picture.
+  The no-dot bullet opens "If there's no green dot", as the other two open with "If", and ends at "start your ATC app", since "before or after you share" says only that the order doesn't matter (user, 2026-11-25).
+  The bullet on the header's capture warning went: its link landed on Common issues' header-warnings section, a table whose last row mentions audio only in passing, with nothing to act on (user, 2026-11-25).
+  When Common issues is rewritten, a failed audio capture needs an entry a pilot can act on, and this page can link to it again.
+- The line to avoid the Windows volume mixer was tried as a full-width card, first with the accent's blue icon and then an amber one, since it's a caution, and went back to a sentence: as a card it split the receiving pilot's advice from the sharing pilot's line under it (user, 2026-11-25).
+  The sentence then opened with an inline amber warning sign, so it catches the eye and stays in its paragraph; the site gained `<Caution />` for it, the sign and amber of preflight's warnings, read as "Caution:" (user, 2026-11-25).
+- A Known limits section ends the page, as on the traffic page: the sim's own ATC can't be shared, which the first pass had cut too early; only the sharing pilot can talk to ATC, since the second pilot's mic reaching ATC is a Later pick (product/plan.md); and shared ATC reaches the others a fraction of a second later, about 130ms for the capture plus the network, at times past 300ms on a lossy relay (03-v1-scope.md; FS Copilot fork, `record/traffic-atc/docs/build/log.md`) (user, 2026-11-25).
+
 ## Across pages
 
 - Descriptions keep summing up their pages, or the wrong part of them: What syncs' first said "controls" for a page that holds AI traffic and ATC audio.

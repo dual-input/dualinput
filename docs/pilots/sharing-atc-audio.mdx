@@ -1,6 +1,6 @@
 ---
 title: Sharing ATC audio
-description: The pilot who runs the ATC app shares it, and Dual Input plays it on their crewmate's PC.
+description: One pilot shares their ATC app's audio, and Dual Input plays it on everyone else's PC.
 reader: pilot
 level: any
 need: "Pilot: hear the same ATC as my crewmate."
@@ -18,51 +18,41 @@ sources:
   - record/areas/product/03-v1-scope.md
 ---
 
-Dual Input shares an ATC app that runs as its own program on your PC, such as BeyondATC or SayIntentions.
-Only one of you needs the app: the one who shares it.
-If your crewmate runs an ATC app too, they'll hear it on top of yours.
-Dual Input can't share the sim's own ATC, which plays mixed into the rest of the sim's sound.
+Dual Input lets you share your ATC app's audio with your crew.
+To share yours, open the <Ui>ATC audio tab</Ui> and turn on **Share my ATC**.
 
-## Share your ATC
+<Shot scene="efb/atc-you-share" focus='image "Sharing ATC", button "Automatic · BeyondATC"' margin="24" crop="row" alt="The ATC audio tab while you share: the sharing switch on, and ATC app reading Automatic · BeyondATC with a green dot." />
 
-1. In the <Ui>ATC audio tab</Ui>, select **Share my ATC**.
-2. Under **ATC app**, use **Automatic** for BeyondATC or SayIntentions, or select another ATC app from the list under **Playing audio**.
+Dual Input finds BeyondATC and SayIntentions by itself.
+For other ATC apps, pick yours under **ATC app**, from the list under **Playing audio**.
 
-Once Dual Input is sharing your app, a green dot shows in the box, and **Automatic** names the app it found, as in **Automatic · BeyondATC**.
+## How it works
 
-<Shot scene="efb/atc-you-share" focus='image "Sharing ATC", button "Automatic · BeyondATC"' margin="24" alt="The ATC audio tab while you share: You're sharing ATC with its switch on, and ATC app reading Automatic · BeyondATC with a green dot." />
+Dual Input records the sound your ATC app plays on the sharing pilot's PC, the way streaming software can capture one app's sound, and plays it on everyone else's PC.
+It doesn't connect to the ATC app: it only hears what the app plays.
 
-With no green dot, Dual Input hasn't found your app, and your crewmate hears nothing.
-Dual Input keeps looking for it, so you can start the app before or after you share, and restart it when you need to.
-If your app isn't in the list under **Playing audio**, start the app and open the tab again.
+## Adjusting volume
 
-Sharing stays on through every flight of the session, until you turn it off or your crewmate takes over.
-Only one of you shares at a time: while your crewmate shares, select **Take over** to share yours instead.
-
-Turning your ATC app down in the Windows volume mixer turns it down for you alone, unless you turn it nearly all the way down.
-
-<Question title="Should one pilot share both traffic and ATC?">
-Dual Input shares traffic and ATC separately, so each can come from either PC.
-If your ATC app also makes your AI traffic, as BeyondATC can, share your traffic too, so ATC talks about aircraft your crewmate sees.
-[Sharing AI traffic](/pilots/sharing-ai-traffic) says how to share traffic.
-</Question>
-
-## Hear your crewmate's ATC
-
-While your crewmate shares, Dual Input plays their ATC app on your PC, and a green headset shows in the <Term>header</Term>.
-Set how loud it plays with **Volume** in the <Ui>ATC audio tab</Ui>, since the Windows volume mixer would turn Dual Input's other sounds down with it.
+Each crew member sets how loud the shared ATC plays for them with **Volume** on their own <Ui>ATC audio tab</Ui>.
 
 <Shot scene="efb/atc-james-shares" focus='image "Sharing ATC", button "Headset (USB Audio)"' margin="24" alt="The ATC audio tab while James shares: James is sharing ATC with Take over, Volume at 100%, and the device ATC plays on, Headset (USB Audio)." />
 
-With **Volume** at 0%, the header's headset turns gray and crossed out, so if you hear no ATC while your crewmate shares, check the headset first.
+<Caution /> Avoid turning Dual Input down in the Windows volume mixer, since its other sounds would go down too.
+If the sharing pilot turns their ATC app down in the Windows volume mixer, Dual Input makes up for it, so the others still hear it at full volume, unless it's turned nearly all the way down.
 
-## Choose where Dual Input plays sound
+## If the crew hears nothing
 
-Dual Input plays all its sound on one device: your crewmate's ATC, and its own sounds, such as the cue when control passes.
-You choose the device in **Output device**, under **Sound** in the <Ui>Settings tab</Ui>.
+If you're sharing:
 
-**Windows default** moves when you switch headsets in Windows.
-To keep Dual Input on one device, select that device instead.
-In VR, select your headset, unless Windows already plays sound there.
+- If there's no green dot in the **ATC app** box, Dual Input isn't capturing your app's sound yet: start your ATC app.
+- If your app isn't in the list under **Playing audio**, start it and open the tab again.
 
-While you share, your own ATC app plays where it always does, whatever this setting says.
+If you're receiving, and the headset in the header is gray and crossed out, your **Volume** is at 0%:
+
+<Shot scene="efb/atc-james-shares-muted" focus='image "ATC muted", button "Headset (USB Audio)"' margin="12" crop="row" alt="The ATC audio tab with the header's headset gray and crossed out, and Volume reading Muted." />
+
+## Known limits
+
+- Dual Input can't share the sim's own ATC, since it plays mixed into the rest of the sim's sound.
+- Only the sharing pilot can talk to ATC: the others hear it, but their mic doesn't reach the app.
+- Shared ATC reaches the others a fraction of a second after the sharing pilot hears it.

@@ -124,6 +124,8 @@ const testSession = (yours: Runs, james: Runs): ProfilesSlice => ({
 const TAKE_CONTROL = "take-control"
 const STREAM = "cockpit-stream"
 const INPUT = "take-control.input"
+/** `VOLUME` in src/features/atc-audio/efb/part.tsx names the same setting, so change both together. */
+const ATC_VOLUME = "atc-audio.volume"
 const control = (rest: Record<string, unknown>) => ({ live: true, mine: false, denied: [], warning: null, waiting: false, next_press: null, ...rest })
 const ended = { aircraft: inFlight.aircraft, phase: "ended" as const }
 const flying = (pf: string, holders: { traffic?: string; atc?: string } = {}): SessionSlice =>
@@ -239,7 +241,12 @@ export const SCENES: Record<string, Slices> = {
   "traffic-you-share": { ...netUp, session: flying(ME, { traffic: ME }) },
   "atc-you-share": { ...netUp, session: flying(ME, { atc: ME }), [ATC]: { capturing: "BeyondATC" } },
   "atc-james-shares": { ...netUp, session: flying(JAMES, { atc: JAMES }) },
-  "join-james-at-a-stand": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
+  "atc-james-shares-muted": {
+    ...netUp,
+    session: flying(JAMES, { atc: JAMES }),
+    settings: [...settings(true, true), { ...setting(ATC_VOLUME, false), kind: { type: "number", min: 0, max: 100 }, value: 0, default: 100 }],
+  },
+  "join-james-at-a-stand":{ ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
   "join-james-at-a-stand-asked": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
   "join-another-aircraft": { ...netUp, sim: { ...fenix, stage: "ready-to-fly", where: "flight" }, session: jamesElsewhere, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "unavailable", why: "other-aircraft" } } },
   "header-offline": { network: { members: [], internet: false, servers: null } },
@@ -287,6 +294,7 @@ export const SCENE_TABS: Partial<Record<string, string>> = {
   "traffic-nobody-shares": "Traffic",
   "atc-you-share": "ATC audio",
   "atc-james-shares": "ATC audio",
+  "atc-james-shares-muted": "ATC audio",
   "atc-nobody-shares": "ATC audio",
   "figures-model-cant-be-read": "Figures",
   "figures-no-seats": "Figures",
@@ -361,7 +369,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
       heading: "Other tabs",
       blocks: [
         { situation: "Traffic", entries: [state("Nobody shares", "traffic-nobody-shares"), state("James shares, some missing", "traffic-james-shares-some-missing"), state("You share", "traffic-you-share")] },
-        { situation: "ATC audio", entries: [state("Nobody shares", "atc-nobody-shares"), state("You share", "atc-you-share"), state("James shares", "atc-james-shares")] },
+        { situation: "ATC audio", entries: [state("Nobody shares", "atc-nobody-shares"), state("You share", "atc-you-share"), state("James shares", "atc-james-shares"), state("James shares, muted", "atc-james-shares-muted")] },
         { situation: "Figures", entries: [state("Plain", "figures"), state("Model can't be read", "figures-model-cant-be-read"), state("No seats", "figures-no-seats")] },
         { situation: "Settings", entries: [state("Plain", "settings"), state("No key bound", "settings-no-key-bound"), state("Recording stopped", "recording-stopped"), state("Output device missing", "output-device-missing"), state("Update available", "update-available"), state("Update ready", "update-ready"), state("No tray app", "no-tray-app"), state("Off in Windows", "turned-off-in-windows")] },
       ],

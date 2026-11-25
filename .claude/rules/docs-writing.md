@@ -149,6 +149,7 @@ Each comes with what to aim for instead.
   - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.
   - `<SupportedAircraft>` draws the list of supported aircraft, and `<SeatBubbles />` the Figures tab's drawing of how seats work.
   - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet, such as one from inside the sim.
+  - `<Caution />` at the start of a sentence draws an amber warning sign, for one thing a reader should watch out for, without a box.
   - `<Check />` draws a green check mark in a table cell whose answer is yes, and a screen reader reads it as "Yes".
   - Markdown can't merge a table's cells, so a table that needs to is written as HTML inside `<Table>`, which frames it as the site frames a Markdown table, and `<Merged rows={2} cols={2}>` is a cell spanning two rows and two columns, as What syncs' "Depends on the profile" is.
 - Fumadocs' own components are available, such as `Steps`, `Tabs`, and `TypeTable`.

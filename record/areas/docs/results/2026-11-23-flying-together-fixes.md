@@ -95,8 +95,25 @@ The count of changes per page, against about 13 on Getting started, is the test 
 ## Figures, `/pilots/figures`
 
 - The title "Crewmate figures" became "Figures", and its path `/pilots/figures`, since the docs drop "crewmate" and the Figures tab and the glossary already use the word (user, 2026-11-25).
-  "Figures (avatars)", the user's first idea, waits on the user: the interface decisions keep "avatar" for the sim's own, which the Figures tab's guide on hiding the sim's default avatar shows.
+  It then became "Figures (Avatars)", the one place the docs say "avatar" for Dual Input's figures, so a new pilot recognizes the page, and the page says "figure" from there on (user, 2026-11-25); the interface decisions keep "avatar" for the sim's own.
+  "Avatars" takes a capital as an alternative title, not as a word in a sentence-case title (user, 2026-11-25).
   Cause: the guide's word table, which rules out "crewmate" since 2026-11-23.
+- The opening, five lines on what a figure's head and hands do, became one: "Dual Input includes optional figures for the crew, both on a walkaround and while flying.", since everyone knows a character model from games (user, 2026-11-25).
+  The link to Known limits went with it.
+  That line then became the description, "Optional figures for the crew, both on a walkaround and while flying.", where the old one listed what figures do, and a placeholder for a picture of the crew's figures on a walkaround opens the page, until someone takes it in the sim (user, 2026-11-25).
+  The site gained `<Placeholder>` for it.
+  Seats and Interacting with the aircraft each open with a placeholder too, for a figure in its seat and a figure's hand on a switch, all three to be taken in the sim (user, 2026-11-25).
+- Seats says how a figure takes a seat, and drops what the figures look like: a bubble around each seat, which the camera entering a free seat's takes, and the seat kept while leaning and freed on taking another, walking out, or moving back behind it (user, 2026-11-25).
+  The user had it freed on leaving the bubble; the record keeps it until the pilot takes another seat, goes on foot, or moves the camera 0.8m behind its hip (`avatars/01-avatars.md`, "Holding it").
+  The app's seat drawing, in the Figures tab's "How seats work" guide, has no screenshot, since no scene opens the guide, so the site copies it as `<SeatBubbles />`, and each copy says the other exists (user, 2026-11-25).
+  "This seat is taken" and "When a figure turns gray" went, since the banner and the crew rows say both (user, 2026-11-25).
+- "Aircraft where figures do less" became "Interacting with the aircraft": a hand reaches for what its pilot selects where Dual Input can read the model files, a hardware control can bring a hand depending on the profile, a pilot whose PC can't read the model files doesn't reach, and with no profile, figures don't show (user, 2026-11-25).
+  Its line that the Figures tab says so went, since the app links to the docs and not the other way round, and so did the yoke and the preflight difference.
+  It then speaks to the pilot who selects: "when you select something in the cockpit or on a walkaround, your figure's hand will reach for it", in the future since it follows the reader's own action, and "can bring your figure's hand too", where "a figure's hand reaches for what its pilot selects" described the mechanism from outside (user, 2026-11-25).
+  "As with most Marketplace aircraft" became "Marketplace aircraft ship their model files encrypted": both Marketplace aircraft the record checked, the A380 and the Phenom 300E, ship `.fsc` files we can't read (`avatars/01-avatars.md`), we know of none we can, and the Figures tab's note says "Marketplace aircraft" with no "most" (user, 2026-11-25).
+- The Figures tab section went (user, 2026-11-25).
+- Known limits lost its Figures section and its VR line on a figure's hand, since the user plans to fix most of them before v1, and the rest needn't be disclosed (user, 2026-11-25).
+- Cause, across these: the writer, who described what the figures look like and what the app shows, which the guide already names.
 
 ## Across pages
 

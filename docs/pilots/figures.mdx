@@ -1,6 +1,6 @@
 ---
-title: Figures
-description: You and your crewmate see each other as figures that sit in your seats, look where you look, and reach for what you change.
+title: Figures (Avatars)
+description: Optional figures for the crew, both on a walkaround and while flying.
 reader: pilot
 level: any
 need: "Pilot: understand what my crewmate's figure is doing, and set up how mine looks."
@@ -19,49 +19,24 @@ sources:
   - record/areas/interface/decisions.md
 ---
 
-The head of your crewmate's figure sits where their camera is and turns where they look, with or without a head tracker.
-When they select a switch, knob, or lever, a hand reaches for it.
-A control they move with a hardware panel or a key brings a hand too, if the aircraft's <Term>profile</Term> marks where that control is.
-The figure of the <Term>pilot flying</Term> keeps a hand on the yoke.
-On a walkaround, the figure walks, runs, and crouches beside the aircraft as its pilot does, and reaches toward what they select on the aircraft's outside.
-
-[Known limits](/pilots/known-limits) lists what figures can't do yet.
+<Placeholder>the crew's figures standing around the aircraft on a walkaround</Placeholder>
 
 ## Seats
 
-Your figure sits in the seat your camera is in, and keeps it while you lean toward the panel.
-If your camera is inside the aircraft but in no seat, your crewmate sees only your head and hands, floating where your camera is.
-In an outside view, your figure stays in its seat, facing forward.
+<Placeholder>a figure sitting in its seat in the cockpit</Placeholder>
 
-### This seat is taken
+Figures take seats on their own, by where each pilot's camera is.
+Every seat has an invisible bubble around it, and when your camera enters the bubble of a seat no other figure holds, your figure takes that seat.
+Your figure keeps the seat while you lean around in it, and frees it when you take another seat, walk out, or move your camera back behind it.
 
-If your camera moves into the seat your crewmate's figure holds, their figure hides on your screen, and the <Term>banner</Term> shows "This seat is taken".
-Move your camera to a free seat, and their figure will show again.
+<SeatBubbles />
 
-## When a figure turns gray
+## Interacting with the aircraft
 
-Your crewmate's figure slumps and turns gray while your connection to them is lost, and while they're out of the flight, such as after their sim closes or crashes.
+<Placeholder>a figure's hand on a switch in the cockpit</Placeholder>
 
-If it's your own PC that lost its connection, your own figure turns gray, and your crewmate's figure rests in its own colors.
+In an aircraft whose model files Dual Input can read, when you select something in the cockpit or on a walkaround, your figure's hand will reach for it.
+Depending on the aircraft's <Term>profile</Term>, moving a control with your hardware or a key can bring your figure's hand too.
 
-## Aircraft where figures do less
-
-The <Ui>Figures tab</Ui> says at its top when the aircraft you're in limits what figures can do on your PC.
-
-Dual Input finds what a pilot selected in the aircraft's model files, and Marketplace aircraft usually ship them encrypted.
-When a PC can't read them, its pilot's figure doesn't reach for what they select, or hold the yoke while they fly.
-On that PC, no figure holds the yoke.
-[Preflight](/pilots/preflight) lists this among the differences between your setups.
-
-In an aircraft with no profile, figures don't show ([flying without a profile](/pilots/supported-aircraft#flying-without-a-profile)).
-
-## The Figures tab
-
-The <Ui>Figures tab</Ui> in the <Term>EFB app</Term> holds the name and color you picked in first-time setup, and which figures you see.
-
-<Shot scene="efb/figures" alt="The Figures tab: a name field and eight colors beside a portrait of the figure, then switches for your figure and the crew's figures." />
-
-Your crewmate sees your name and color in their EFB app and on the banner, and your figure wears your color.
-
-You see your own figure too, so you know what your crewmate sees of you.
-The switches change only what you see, so with the switches under **Your figure** off, your crewmate still sees you.
+Marketplace aircraft ship their model files encrypted, so in those, your figure's hand stays at rest when you select something.
+In an aircraft with no profile, figures don't show at all.

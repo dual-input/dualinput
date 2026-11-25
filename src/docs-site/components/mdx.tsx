@@ -7,7 +7,9 @@ import { type ComponentProps, createElement } from "react"
 import { Check } from "@/components/check"
 import { Difference, Differences } from "@/components/differences"
 import { Merged } from "@/components/merged"
+import { Placeholder } from "@/components/placeholder"
 import { Question } from "@/components/question"
+import { SeatBubbles } from "@/components/seat-bubbles"
 import { Shot } from "@/components/shot"
 import { SupportedAircraft } from "@/components/supported-aircraft"
 import { GlossaryList, Term } from "@/components/term"
@@ -50,6 +52,8 @@ export function mdxComponents(overrides?: MDXComponents) {
     Difference,
     Differences,
     Merged,
+    Placeholder,
+    SeatBubbles,
     Steps,
     Step,
     Shot,

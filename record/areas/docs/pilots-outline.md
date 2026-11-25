@@ -82,7 +82,7 @@ Before writers start, the outline's review asks of each Decision that has a page
 
 ### Figures, `/pilots/figures`
 
-- **Need:** "What is my crewmate's figure doing, and how do I set up mine?"
+- **Need:** "How do the crew's figures take seats, and when do they reach for things?"
 - **Owns:** figures, how they take seats, and how they interact with the aircraft.
 - **Decisions:** hiding the sim's own avatar is left out until issue 7 settles it.
 - **Map:** 31.

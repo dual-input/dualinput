@@ -66,7 +66,7 @@ Before writers start, the outline's review asks of each Decision that has a page
 
 ## Flying together
 
-### Handing over control, `/pilots/handing-over-control`
+### Who flies, `/pilots/who-flies`
 
 - **Need:** "How do I take control, or hand it to my crewmate?"
 - **Owns:** taking control, the take-control key, and taking control while the connection is down.

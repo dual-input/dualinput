@@ -5,7 +5,10 @@ The user read the five Flying together pages that [the writer, cutter, and check
 Each change names where its cause lies: the guide, the outline or the brief, one of the three passes, or a one-off.
 The count of changes per page, against about 13 on Getting started, is the test of the three passes.
 
-## Handing over control, `/pilots/handing-over-control`
+## Who flies, `/pilots/who-flies`
+
+- The title "Handing over control" became "Who flies", and its path `/pilots/who-flies`, which pairs with What syncs and names the question the page answers, where the old title named an action, handing control over, that has no button (user, 2026-11-25).
+  Cause: the outline, which named the page.
 
 - The opening is back as the writer wrote it, after three rewrites the user found worse (user, 2026-11-23).
   The user asked whether it said one thing twice, and it did: the description's "Whoever wants to fly takes control", then "Control passes the moment a pilot takes it", then "tell your crewmate, and they take it".

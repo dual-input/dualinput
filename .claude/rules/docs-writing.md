@@ -100,7 +100,7 @@ Each comes with what to aim for instead.
   List the sources the page restates, and the build checks that each one exists:
 
   ```yaml
-  title: Handing over control
+  title: Who flies
   description: Whoever wants to fly takes control, by holding a button in the EFB app or a key they've bound.
   reader: pilot
   level: any
@@ -152,7 +152,7 @@ Each comes with what to aim for instead.
   - Markdown can't merge a table's cells, so a table that needs to is written as HTML inside `<Table>`, which frames it as the site frames a Markdown table, and `<Merged rows={2} cols={2}>` is a cell spanning two rows and two columns, as What syncs' "Depends on the profile" is.
 - Fumadocs' own components are available, such as `Steps`, `Tabs`, and `TypeTable`.
   A code block takes a `title`, and Shiki's line annotations, such as `# [!code highlight]` at the end of a YAML line.
-- Link to another page by its path on the site, as in `/pilots/handing-over-control`.
+- Link to another page by its path on the site, as in `/pilots/who-flies`.
 - Never include anything from a private study or from decompiled code.
   Never take a position on another developer's license.
 - prose-lint flags the words in this table in a page, as well as writing.md's:

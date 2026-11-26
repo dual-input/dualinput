@@ -373,6 +373,15 @@ What matters is that the answer is there when something stops working, not a row
   Another package's `VCockpit.js` override winning the mount order would show as a panel bridge that never connects ([installing and updating](03-v1-scope.md#installing-and-updating)).
 - **Open questions:** what counts as trouble for each component, and where the pilot sees it: the desktop app, the EFB app for a pilot in VR, or a notification on the banner when it costs them a feature.
 
+### Connection check
+
+When a crew member's connection runs through a relay, the app says why, such as a router that answers no UPnP and gives each destination its own public port, and what the pilot can do about it, so a pilot stuck on Relay doesn't work through the docs' checks by hand (user, 2026-11-26).
+
+- **Tech:** what decides it is what p03 measured of each home router: whether it answers UPnP, NAT-PMP, or PCP, whether its public port changes with the destination, and whether the PC has a public IPv6 address ([network log](../network/log.md#2026-10-10-iroh-moves-to-the-relay-one-path-idle-timeout-after-a-direct-link-dies-and-back-within-60s-and-at-3-loss-its-tcp-relays-p99-lateness-grows-with-the-round-trip-to-the-relay-from-53ms-at-22ms-away-to-534ms-at-131ms)).
+  iroh measures these for its own hole punching, and whether it hands them to the application is unverified.
+- **Product:** the docs' "If you're always on Relay" gives the checks a pilot can make by hand, and an app that names the cause saves them the reading.
+- **Open questions:** how to tell which pilot's network is to blame, since two networks go direct together or not at all.
+
 ### Dual Input objects in the cockpit
 
 Dual Input places objects of its own in the cockpit, which a pilot in VR reaches without a tablet, such as a take-control button the pilot puts above the glareshield or sticks to a window.

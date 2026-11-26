@@ -162,6 +162,9 @@ const boundTo = (name: string) => ({ settings: [...settings(true, true), { ...se
 
 /** The up link to James the session's scenes share, over a relay at 120ms. */
 const netUp = { network: { members: [{ pilot: JAMES, up: true, path: { Relay: { url: "https://relay.example" } }, round_trip_ms: 120 }], ...reach } }
+/** A crew of three, so a crew row shows each path: James over a relay at 120ms, and Adam direct at 32ms. */
+const ADAM = 3
+const netUpThree = { network: { members: [...netUp.network.members, { pilot: pilotId(ADAM), up: true, path: "Direct", round_trip_ms: 32 }], ...reach } }
 const DESKTOP = "desktop"
 const LOCAL: DesktopState = { update: { state: "current", checked: "4 minutes ago" }, firewall: "allows", start_with_windows: "on" }
 
@@ -216,6 +219,12 @@ export const SCENES: Record<string, Slices> = {
     }),
   },
   "flying": { ...netUp, ...boundTo("F9"), session: flying(ME), [TAKE_CONTROL]: control({ mine: true }) },
+  "flying-a-crew-of-three": {
+    ...netUpThree,
+    ...boundTo("F9"),
+    session: { ...flying(ME), members: [me(inFlight), james(inFlight), extra("Adam", ADAM)] },
+    [TAKE_CONTROL]: control({ mine: true }),
+  },
   "james-flying": { ...netUp, session: flying(JAMES), [TAKE_CONTROL]: control({}) },
   "flying-together": {
     ...netUp,
@@ -250,7 +259,8 @@ export const SCENES: Record<string, Slices> = {
   "join-james-at-a-stand-asked": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
   "join-another-aircraft": { ...netUp, sim: { ...fenix, stage: "ready-to-fly", where: "flight" }, session: jamesElsewhere, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "unavailable", why: "other-aircraft" } } },
   "header-offline": { network: { members: [], internet: false, servers: null } },
-  "header-several-things": { network: { members: [], internet: true, servers: "unreachable" }, [DESKTOP]: { ...LOCAL, firewall: "blocks", update: { state: "ready", next: "1.0.3" } } },
+  "header-firewall": { ...netUp, session: flying(ME), [DESKTOP]: { ...LOCAL, firewall: "blocks" } },
+  "header-several-things":{ network: { members: [], internet: true, servers: "unreachable" }, [DESKTOP]: { ...LOCAL, firewall: "blocks", update: { state: "ready", next: "1.0.3" } } },
   "header-our-own-parts": {
     session: held({ members: [me(inFlight), james(inFlight)], preflight: { aircraft: inFlight.aircraft, phase: "ended" }, ready: null }),
     network: { members: [], internet: true, servers: "unreachable" },
@@ -347,7 +357,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
       blocks: [
         { situation: "In the session", entries: [state("Alone", "alone-in-a-session"), state("James joins", "james-joins"), state("Join James at a stand", "join-james-at-a-stand"), state("Join James at a stand, asked", "join-james-at-a-stand-asked"),state("Join in another aircraft", "join-another-aircraft")] },
         { situation: "Preflight", entries: [state("Ready", "preflight"), state("A checklist", "preflight-a-checklist"),state("Aircraft settling", "preflight-aircraft-settling"), state("James dropped", "preflight-james-dropped"), state("James at the menu", "preflight-james-at-the-menu"), state("Big crew", "preflight-big-crew")] },
-        { situation: "You fly", entries: [state("Alone at the controls", "flying"), state("Together", "flying-together")] },
+        { situation: "You fly", entries: [state("Alone at the controls", "flying"), state("A crew of three", "flying-a-crew-of-three"),state("Together", "flying-together")] },
         { situation: "Test session", entries: [state("Loaded", "test-session"), state("Save loading", "test-session-a-save-loading")] },
       ],
     },
@@ -356,7 +366,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
     {
       blocks: [
         { situation: "James flies", entries: [state("Plain", "james-flying"), state("Key bound", "james-flying-a-key-bound"), state("Long key name", "james-flying-a-long-key-name"), state("Catching up", "james-flying-catching-up"), state("Guard refuses", "james-flying-another-guard-refuses"), state("Link lost", "james-link-lost")] },
-        { situation: "Header", entries: [state("Offline", "header-offline"), state("Several things", "header-several-things"), state("Our own parts", "header-our-own-parts")] },
+        { situation: "Header", entries: [state("Offline", "header-offline"), state("Firewall", "header-firewall"),state("Several things", "header-several-things"), state("Our own parts", "header-our-own-parts")] },
       ],
     },
     {

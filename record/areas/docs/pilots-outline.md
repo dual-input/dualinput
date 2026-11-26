@@ -106,11 +106,11 @@ Before writers start, the outline's review asks of each Decision that has a page
 - **Decisions:** the page is about recovery, not about dropping out or leaving (user, 2026-11-22).
 - **Map:** 34 to 36.
 
-### Direct versus relay connections, `/pilots/direct-versus-relay-connections`
+### Direct vs. Relay, `/pilots/direct-vs-relay`
 
 - **Need:** "What does Relay mean on our connection, and can we get a direct one?"
-- **Owns:** what Direct and Relay mean, why a connection ends up relayed and the header's Fix for the firewall, where our relays are and what distance to one costs, and running your own relay.
-- **Decisions:** the site's build generates the list of relays from `src/relays/relays.toml`. A group who wants its own relay contacts us for help, since there are no instructions yet (user, 2026-11-22). How two PCs connect is How things work's.
+- **Owns:** what Direct and Relay mean, why a connection ends up relayed and the header's Fix for the firewall, what keeps a connection on a relay and what to check, where our relays are and which one a connection uses and what distance to one costs, and self-hosting a relay.
+- **Decisions:** the list of relays is a table written by hand while there's one (user, 2026-11-26). A group who wants its own relay contacts us for help, since there are no instructions yet (user, 2026-11-22). How a direct connection gets through is explained only as far as a pilot stuck on Relay needs, with checks they can make; the rest is How things work's (user, 2026-11-26).
 - **Map:** 7, 24, 34.
 
 ## Your PC
@@ -133,7 +133,7 @@ Before writers start, the outline's review asks of each Decision that has a page
 
 - **Need:** "Something's wrong right now: how do I fix it?"
 - **Owns:** problems that show no banner message, such as Dual Input missing from the EFB, the EFB app's screens for a missing service, a key that does nothing, or no ATC or traffic, and the header's warnings.
-- **Decisions:** a banner message links to Notifications, and a relayed connection to Direct versus relay connections.
+- **Decisions:** a banner message links to Notifications, and a relayed connection to Direct vs. Relay.
 - **Map:** 18, 39, 41.
 
 ### Notifications, `/pilots/notifications`

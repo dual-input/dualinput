@@ -2,6 +2,18 @@
 
 What we found about connecting the crew's machines, directly or through our relay, newest entry first.
 
+## 2026-11-26: our PC sits behind carrier-grade NAT, so p03's direct connections to it likely crossed one
+
+**Asked:** whether our PC, the peer in [p03's run](#2026-10-10-iroh-moves-to-the-relay-one-path-idle-timeout-after-a-direct-link-dies-and-back-within-60s-and-at-3-loss-its-tcp-relays-p99-lateness-grows-with-the-round-trip-to-the-relay-from-53ms-at-22ms-away-to-534ms-at-131ms), sits behind carrier-grade NAT, as the user believed while we wrote the pilots' page on relays (user, 2026-11-26).
+
+**Expected:** no, since that entry says its sample had no carrier-grade NAT.
+
+**Found:** a traceroute from our PC shows our router at a private address, then the provider's next hop at an address in 100.64.0.0/10, the range set aside for carrier-grade NAT (measured 2026-11-26 with `tracert`).
+If the provider's setup was the same on 2026-10-10, which the user believes, both friends reached our PC directly through it, 10 of 10 times each, with no UPnP, NAT-PMP, or PCP answering on our side, because it keeps one public port for every destination, as that entry's table shows for our router (unverified for 2026-10-10).
+
+**Changes:** the 2026-10-10 entry's "no carrier-grade NAT" is likely wrong, and [01-between-machines](01-between-machines.md#the-way-through-home-routers)'s line that carrier-grade NAT is unmeasured holds only for one that gives each destination its own port.
+The pilots' page on relays says carrier-grade NAT doesn't always stop a direct connection.
+
 ## 2026-11-21: our relay in Frankfurt answers `/ping` over HTTPS on the certificate it took from Let's Encrypt
 
 **Asked:** whether `node src/relays/deploy.ts fra` deploys the relay that [their configuration](02-units.md#their-configuration) describes, once `fra.relay.dualinput.app` points at a droplet of ours, the test stage 7 left to [stage 22](../build/plan.md#22-github).

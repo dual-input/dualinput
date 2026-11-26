@@ -246,7 +246,7 @@ export function SessionSide({ session, started, turnedIn, folded, onEase, roles,
               Crew
             </span>
             <ScrollWindow max={preflight && !started ? CREW_WINDOW : undefined}>
-              <ul className="space-y-2">
+              <ul aria-label="Crew" className="space-y-2">
                 {everyone.map((member, at) => (
                   <CrewRow
                     key={member.pilot}

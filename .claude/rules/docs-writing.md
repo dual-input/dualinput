@@ -147,6 +147,7 @@ Each comes with what to aim for instead.
   - `<Question title="…">` answers a side question a reader may have, in a few sentences, beside what it's about.
     It has no anchor, so something another page links to is a section with a heading.
   - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.
+  - `<Limits>` around `<Limit title="…" href="…">` lists what Dual Input can't do yet as rows a reader scans, each titled by its subject, with a plain line under it and its whole row linking where `href` names a page, whose title shows beside its arrow.
   - `<SupportedAircraft>` draws the list of supported aircraft, and `<SeatBubbles />` the Figures tab's drawing of how seats work.
   - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet, such as one from inside the sim.
   - `<Caution />` at the start of a sentence draws an amber warning sign, for one thing a reader should watch out for, without a box.

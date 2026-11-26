@@ -211,3 +211,17 @@ Each change names where its cause lies: the guide, the outline or the brief, wro
   Cause: the writer had no way to draw it, since the list didn't exist yet.
 - The intro doesn't say most profiles will come from the community: none do yet, and each row's "Profile by" will show it once they do.
   Cause: none; the user asked whether it should.
+
+## What runs on your PC, `/pilots/what-runs-on-your-pc`
+
+The batch's draft, which the user had us review before reading it (user, 2026-11-26), so the changes below are our first pass, for the user's read.
+
+- The title "What Dual Input runs on your PC" became "What runs on your PC", and its path `/pilots/what-runs-on-your-pc` (user, 2026-11-26); the four pages that link it, the sidebar, the docs' decisions, and the outline follow.
+- The description listed the page's parts, and became its gist, written last: "Everything Dual Input runs and keeps on your PC."
+- The opening, its table, and its 5 MB stay: the tray app measured 4.9 MB to 6.0 MB with its window closed, and under 0.2% of one core (`install/log.md`), and the welcome window says "about 5 MB of memory and practically no CPU".
+- The tray app lost where its icon sits and that selecting it opens the window, which any tray app teaches; the dots on its chart kept one line, since a pilot who sees the memory jump wants to know why, and the picture lost its caption, "The tray app's window", which said only what the text did.
+- Quitting lost how to quit from the icon's menu and the window's Quit anyway and Keep running, which the app shows, and "your crewmate sees you leave"; turning Dual Input off in Windows' startup apps lost what the switch then says.
+- The package lost when the tray app writes it and the line on installing while the sim runs, which Install Dual Input covers, and keeps that you never install it and a copy you delete comes back.
+- The Windows helper's privacy line leads with what it reads and then what it passes on.
+- "Crewmate" went, for "your crew's" and "the shared ATC".
+- Cause, across these: the writer, who described what the app shows and wrote what the sources hold.

@@ -115,7 +115,7 @@ Before writers start, the outline's review asks of each Decision that has a page
 
 ## Your PC
 
-### What Dual Input runs on your PC, `/pilots/what-dual-input-runs-on-your-pc`
+### What runs on your PC, `/pilots/what-runs-on-your-pc`
 
 - **Need:** "What's this program that runs from login, and what does it cost me?"
 - **Owns:** the tray app, Start with Windows and quitting, the Dual Input service and the Windows helper, our package in the Community folder and add-ons that replace `VCockpit.js`, and what Dual Input keeps on disk.

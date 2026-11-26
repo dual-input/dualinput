@@ -1,6 +1,6 @@
 ---
-title: What Dual Input runs on your PC
-description: The tray app that runs from login, the two programs it starts for your flights, the package in your Community folder, and the files Dual Input keeps.
+title: What runs on your PC
+description: Everything Dual Input runs and keeps on your PC.
 reader: pilot
 level: any
 need: "Pilot: know what the program that runs from login is, what else Dual Input runs and keeps on my PC, and what it costs me."
@@ -26,6 +26,7 @@ sources:
   - src/apps/core/src/data_folder.rs
   - src/apps/core/src/log.rs
   - record/areas/install/01-installing-and-updating.md
+  - record/areas/install/log.md
   - record/areas/core/04-core-helper.md
   - record/areas/recording/01-recording-and-bug-reports.md
 ---
@@ -37,16 +38,12 @@ It starts Dual Input's other two programs when your flights need them:
 | Program | Program file | Runs | Does |
 | --- | --- | --- | --- |
 | Tray app | `dualinput-desktop.exe` | From login until you quit it | Starts the service, installs updates |
-| Dual Input service | `dualinput-core.exe` | While the sim runs | Links your sim to your crewmate's |
+| Dual Input service | `dualinput-core.exe` | While the sim runs | Links your sim to your crew's |
 | Windows helper | `dualinput-core-helper.exe` | In a session | Your take-control key, your figure's hand, sound |
 
 Task Manager's Details tab lists them by their program files.
 
 ## The tray app
-
-The tray app's icon sits in the corner of the taskbar, or among the hidden icons there.
-Select the icon to open the tray app's window.
-Opening **Dual Input** from the Start menu opens the same window, and starts the tray app if it isn't running.
 
 The tray app has two jobs:
 
@@ -54,40 +51,34 @@ The tray app has two jobs:
   Some aircraft run flight control systems of their own, and Dual Input has to start ahead of them.
 - It installs Dual Input's updates while the sim is closed, as [Update or remove Dual Input](/pilots/update-or-remove-dual-input) explains.
 
-Its window shows what it has used over the last 24 hours, measured the way Task Manager measures memory and CPU:
-
-<Shot scene="desktop/main" alt="The tray app's window: memory, CPU, and network over the last 24 hours, what it does, Start with Windows, and the version." caption="The tray app's window" />
-
-Memory and CPU count the window itself while it's open, so they jump at each dot, which marks a time you opened the window.
-Network counts only the updates the tray app downloaded, with a dot at each one.
+Its window shows what the tray app has used over the last 24 hours, measured the way Task Manager measures memory and CPU.
+Memory and CPU jump while the window is open, and each of their dots marks a time you opened it.
+Network counts only the updates the tray app downloaded.
 The figures leave out the Dual Input service and the Windows helper.
+
+<Shot scene="desktop/main" alt="The tray app's window: memory, CPU, and network over the last 24 hours, what it does, Start with Windows, and the version." />
 
 ## Quitting it, or turning off Start with Windows
 
-To quit the tray app, open its icon's menu with the right mouse button, and select **Quit**.
-Before it quits, the window shows what quitting would cost you at that moment, with **Quit anyway** and **Keep running**.
-
-Quitting stops the Dual Input service too.
-If you're in a <Term>session</Term>, you leave it, and your crewmate sees you leave.
-The <Term>EFB app</Term> doesn't work, and Dual Input installs no updates, until the tray app runs again: open Dual Input from the Start menu, or log in to Windows again with **Start with Windows** on.
+Quitting the tray app stops the Dual Input service too, and takes you out of any <Term>session</Term> you're in.
+The <Term>EFB app</Term> doesn't work, and Dual Input installs no updates, until the tray app runs again: open **Dual Input** from the Start menu, or log in to Windows again with **Start with Windows** on.
 Open it before you start the sim: if the service starts after the aircraft has loaded, some features may not work in some aircraft.
 
 **Start with Windows** is on from the moment you install Dual Input.
 Its switch is in the tray app's window, and in the EFB app's <Ui>Settings tab</Ui>.
 With it off, you'll need to open Dual Input from the Start menu before each flight.
 The tray app then checks for updates only while it's running, so it may find one just as you're about to fly, and installing it means restarting the sim.
-
-Turning Dual Input off in Windows' list of startup apps does the same, and the switch then says where to turn it back on.
+Turning Dual Input off in Windows' list of startup apps does the same as the switch.
 
 ## The Dual Input service
 
 The <Term>Dual Input service</Term> is Dual Input's main program.
-The EFB app and the <Term>banner</Term> show what it's doing, and it talks to the sim, to your crewmate's PC, and to our servers.
+The EFB app and the <Term>banner</Term> show what it's doing, and it talks to the sim, to your crew's PCs, and to our servers.
 The tray app starts it each time you start the sim, whether or not you fly with anyone, so Dual Input is ready in the EFB app.
 Each time it starts, it downloads the latest aircraft <Term>profiles</Term>.
 
 Once the sim has closed, the service stops, unless you're still in a session.
-Then it keeps running, so you can come back to your crewmate's flight.
+Then it keeps running, so you can come back to the flight.
 
 If the service crashes, the tray app starts it again about 2s later, and Dual Input [catches your cockpit up](/pilots/catching-up).
 
@@ -100,9 +91,9 @@ It does three things:
 
 - It listens for your take-control key or button, as [Who flies](/pilots/who-flies) explains.
 - It reads your mouse in the sim's window, so your <Term>figure</Term>'s hand reaches for what you select, as [Figures](/pilots/figures) explains.
-- It plays Dual Input's sounds and your crewmate's ATC, and captures your ATC app's sound when you share ATC, as [Sharing ATC audio](/pilots/sharing-atc-audio) explains.
+- It plays Dual Input's sounds and the shared ATC, and captures your ATC app's sound when you share ATC, as [Sharing ATC audio](/pilots/sharing-atc-audio) explains.
 
-Of what it reads from your keyboard, mouse, and controllers, it passes the service only presses of your take-control key, the key you press while you bind it, and your mouse while you use it in the sim's window.
+It reads your keyboard, mouse, and controllers, but passes the service only presses of your take-control key, the key you press while you bind it, and your mouse while you use it in the sim's window.
 Nothing else you type leaves the Windows helper.
 
 ## Our package in the Community folder
@@ -111,9 +102,7 @@ Dual Input's part inside the sim is a package, a folder named `dualinput` in you
 It holds the EFB app, the banner, the <Term>WASM module</Term>, and the crew's figures.
 
 You never install or update the package yourself.
-Whenever the tray app starts, and each time the sim closes, the tray app writes the package if it's missing or from another version of Dual Input, so a copy you delete comes back.
-It writes the package only while the sim is closed, since the sim reads its packages as it starts.
-So if you install Dual Input while the sim runs, Dual Input shows in the sim's EFB once you restart the sim.
+The tray app writes it whenever it's missing or from another version of Dual Input, while the sim is closed, so a copy you delete comes back.
 
 ### Add-ons that replace `VCockpit.js`
 

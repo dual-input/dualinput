@@ -8,7 +8,6 @@ import { Caution } from "@/components/caution"
 import { Check } from "@/components/check"
 import { Difference, Differences } from "@/components/differences"
 import { Hint } from "@/components/hint"
-import { Limit, Limits } from "@/components/limits"
 import { Merged } from "@/components/merged"
 import { Placeholder } from "@/components/placeholder"
 import { Question } from "@/components/question"
@@ -65,8 +64,6 @@ export function mdxComponents(overrides?: MDXComponents) {
     Difference,
     Differences,
     Hint,
-    Limit,
-    Limits,
     Merged,
     Placeholder,
     SeatBubbles,

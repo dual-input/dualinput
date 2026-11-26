@@ -5,7 +5,7 @@
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
-// level, known limits as a list as cards are, a check mark as "Yes", a caution sign as "Caution:", a hint's note in parentheses, and a table written as
+// level, a check mark as "Yes", a caution sign as "Caution:", a hint's note in parentheses, and a table written as
 // HTML as plain HTML, its merged
 // cells as <td>s with their spans. It leaves out a picture still to come and the seats' drawing, since the text around
 // each says what it shows.
@@ -30,8 +30,6 @@ export function forAssistants(text: string): string {
     .replace(/<Callout\b([^>]*?)>([\s\S]*?)<\/Callout>/g, (_, attributes: string, body: string) => calloutAsQuote(attributes, body))
     .replace(/^[ \t]*<\/?Differences>[ \t]*\n?/gm, "")
     .replace(/<Difference\s+level="(\w+)"\s+title="([^"]*)"\s*>([\s\S]*?)<\/Difference>/g, (_, level: string, title: string, body: string) => `- **${title}** (${level}): ${body.replace(/\s+/g, " ").trim()}`)
-    .replace(/^[ \t]*<\/?Limits>[ \t]*\n?/gm, "")
-    .replace(/[ \t]*<Limit\b([^>]*?)(?:\/>|>([\s\S]*?)<\/Limit>)/g, (_, attributes: string, body?: string) => cardAsItem(attributes, body))
     .replace(/<Question\b[^>]*?\btitle="([^"]*)"[^>]*>([\s\S]*?)<\/Question>/g, (_, title: string, body: string) => `**${title}**\n\n${body.trim()}`)
     .replace(/<SupportedAircraft\b([^>]*?)(?:\/>|>([\s\S]*?)<\/SupportedAircraft>)/g, (_, attributes: string, body?: string) =>
       aircraftAsList(/href="([^"]*)"/.exec(attributes)?.[1], body),

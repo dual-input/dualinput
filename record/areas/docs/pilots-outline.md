@@ -14,7 +14,7 @@ Each entry has:
 - **Settled:** answers to what the sources don't settle, so a writer doesn't make one up.
 - **Map:** the inventory's items around the page.
 
-What runs on your PC, Update or remove Dual Input, Common issues, and Notifications are off the site for now, as [the docs' decisions](decisions.md#the-pilots-pages-follow-the-order-a-pilot-meets-them) say, and their entries wait here for them to come back.
+What runs on your PC, Update or remove Dual Input, Common issues, Notifications, and Known limits are off the site for now, as [the docs' decisions](decisions.md#the-pilots-pages-follow-the-order-a-pilot-meets-them) say, and their entries wait here for them to come back.
 A page's title is the word pilots search for, such as Requirements or Common issues, where "What you need" and "Fix a problem" were ours.
 Before writers start, the outline's review asks of each Decision that has a page say something whether that page's reader needs it there: Requirements' line that profiles arrive by themselves, and Supported aircraft's paragraph on what the badges mean, both went once the user read them.
 

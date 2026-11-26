@@ -144,7 +144,9 @@ Before writers start, the outline's review asks of each Decision that has a page
 - **Decisions:** a message that says all there is to say, such as "You have control", isn't listed. How the banner's cards behave isn't covered, since every pilot knows it from other apps (user, 2026-11-22).
 - **Map:** 17, 40.
 
-### Send a bug report, `/pilots/send-a-bug-report`
+### Send a bug report, `/send-a-bug-report`
+
+The page sits at the docs' top level, since anyone running Dual Input reports bugs the same way, and the pilots' sidebar links to it ([the docs' decisions](decisions.md#the-pilots-pages-follow-the-order-a-pilot-meets-them)).
 
 - **Need:** "How do I send the team what they need to fix a problem?"
 - **Owns:** the recordings in the Settings tab, sending a run's `log.txt`, and our Discord.

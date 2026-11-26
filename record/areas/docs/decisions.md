@@ -79,6 +79,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   The first users are profile authors, who fly too, so their section comes before more pilots' pages; most of these pages serve the curious or say what common sense does, and Common issues comes back as pilots meet real issues.
   The page that drafted each is in the history, What runs on your PC with a first pass (4460c266).
   Known limits went too, after its rework as rows of what people want and can't do yet (8c8a0d1d): What syncs' table already answers whether something syncs, a feature's limits belong on its page, and what Dual Input doesn't do yet may come back as a roadmap (user, 2026-11-26).
+  Send a bug report moved to the docs' top level, at `/send-a-bug-report` beside the glossary, since profile authors and developers report bugs too and its steps are anyone's; the Pilots sidebar keeps a link to it under When something's wrong, and Profile authors' gets one once it has pages (user, 2026-11-26).
 - **Because:**
   - Each page answers one thing a pilot needs, named as the pilot would ask it, from an inventory of what pilots meet in the apps and the record.
   - Three rounds of the first pages showed what a writer needs besides the guide: the user's decisions for the page, what each neighboring page owns, and answers to what the sources don't settle, which writers otherwise made up ([log](log.md#2026-11-22-about-half-of-what-was-wrong-with-the-first-real-pages-came-from-how-we-planned-and-briefed-them)).

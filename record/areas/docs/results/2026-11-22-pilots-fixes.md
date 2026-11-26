@@ -282,3 +282,6 @@ The batch's draft, which the user had us review (user, 2026-11-26), so the chang
   Multiplayer stays on Requirements; the VR row and the `VCockpit.js` row have no page now, beyond the app's own "Cockpit screens aren't syncing".
 - Send a bug report then moved out of Pilots, to the docs' top level at `/send-a-bug-report`, listed after How things work, since profile authors, the first users, and developers report bugs the same way (user, 2026-11-26); its reader became anyone.
   The Pilots sidebar keeps it under When something's wrong as a link, since a section's sidebar shows only its own pages; Profile authors and How things work have no pages yet, so their links wait until they do.
+  The page then showed the Pilots sidebar, where it should show the top level's (user, 2026-11-26): Fumadocs gives a page to the first sidebar entry whose address is the page's, and Pilots' link came first.
+  The link now opens the page's "Sending the log", so its address isn't the page's, and the page template takes the footer's previous and next pages from the shown sidebar as Fumadocs does, minus such a link on the page it points into, which had made the page its own previous page; Direct vs. Relay keeps it as its next.
+  Marking the link `external:` was tried in reading only, since Fumadocs then opens it in a new tab with an external icon.

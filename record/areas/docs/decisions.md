@@ -74,6 +74,10 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - The site's build generates the lists of supported aircraft and of relays.
 
   Settled by the user on 2026-11-22.
+
+  Your PC's two pages, Common issues, and Notifications are off the site for now, and keep their entries in the outline (user, 2026-11-26).
+  The first users are profile authors, who fly too, so their section comes before more pilots' pages; most of these pages serve the curious or say what common sense does, and Common issues comes back as pilots meet real issues.
+  The page that drafted each is in the history, What runs on your PC with a first pass (4460c266).
 - **Because:**
   - Each page answers one thing a pilot needs, named as the pilot would ask it, from an inventory of what pilots meet in the apps and the record.
   - Three rounds of the first pages showed what a writer needs besides the guide: the user's decisions for the page, what each neighboring page owns, and answers to what the sources don't settle, which writers otherwise made up ([log](log.md#2026-11-22-about-half-of-what-was-wrong-with-the-first-real-pages-came-from-how-we-planned-and-briefed-them)).

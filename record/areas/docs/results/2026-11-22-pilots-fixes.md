@@ -225,3 +225,25 @@ The batch's draft, which the user had us review before reading it (user, 2026-11
 - The Windows helper's privacy line leads with what it reads and then what it passes on.
 - "Crewmate" went, for "your crew's" and "the shared ATC".
 - Cause, across these: the writer, who described what the app shows and wrote what the sources hold.
+- The page then went off the site, before the user read the pass, with Update or remove Dual Input, Common issues, and Notifications (user, 2026-11-26), as the docs' decisions say; the pass is in 4460c266.
+  The pages that linked them lost the links: Install Dual Input took Common issues' one fix for a missing app in a line, closing the sim, opening Dual Input from the Start menu, and starting the sim again, so the tray app puts the package back; Who flies lost its link for a key that does nothing, since the notes above it give the likeliest reasons; and Known limits' lines on versions and `VCockpit.js` lost theirs.
+
+## Send a bug report, `/pilots/send-a-bug-report`
+
+The batch's draft, which the user asked us to go over quickly (user, 2026-11-26), so the changes below are our first pass, for the user's read.
+
+- The opening says a run begins each time the Dual Input service starts, usually with the sim, in one sentence, and asks the reader's crew, not their crewmate, for their logs.
+- Step 2 lost how runs are listed and that the run in progress is marked **Recording**, which the list shows, and the picture lost its caption, which said what step 3 does.
+- Runs on your PC went, keeping its uninstall line beside sending the log soon: deleting a run with its trash icon is what any list teaches.
+- A stopped recording went: its two messages say what happened in the list itself, and the next run records again on its own.
+- Our Discord went: step 4 links the Discord itself, and the EFB app's own Discord links explain themselves.
+- Cause, across these: the writer, who described what the app shows.
+- On the user's read (user, 2026-11-26): the description, which read badly, became "How to send us what we need to fix a problem."; the opening lost asking the crew for their logs; and the recording "holds every action Dual Input took during the run", the user's wording, a compromise for a reader who doesn't think in inputs, where it holds what Dual Input took in.
+- The 1 GB line read as deleting runs before the cap: it now says that once the runs together pass 1 GB, about 8 to 22 hours of flying, Dual Input deletes the oldest each time it starts, which is what the recording crate does at the core's start (`recording/01-recording-and-bug-reports.md`, "What each PC keeps").
+- The user asked whether a link on the page could open the recordings folder: a website can't follow a `file:` link to a PC's files, and no `dualinput://` scheme is registered for the tray app to answer, since v1 left those links out (`product/03-v1-scope.md`), so the path sits in a code block with its copy button, opened with Windows+R.
+- The home folder's path became a Privacy section, the user's idea: `log.txt` holds little more than what Dual Input did, and replaces the home folder's path, so the Windows username shows in it only where it's also the pilot's name in Dual Input, which the log keeps on purpose (`log.rs`, `home`; the recording design's note of 2026-10-25); the recording keeps paths as they came, username and all; the clipboard gives up only an invite code; and neither file leaves the PC unless the pilot sends it.
+  The user had asked whether the username is kept only when it's the Dual Input name: true of the log, and not of the recording.
+- Privacy then shrank to three sentences, since the username's rules were many words for little (user, 2026-11-26): the log and the recording hold only what Dual Input did during the run, such as which aircraft it loaded and from which folder; that folder's path can include the Windows username; and neither file leaves the PC unless the pilot sends it.
+  The user's first wording, that Dual Input collects nothing apart from the Windows username when it's also the Dual Input name, held for the log alone, since the recording keeps paths from the home folder as the sim sent them, so the page names the path instead, at the user's call.
+- That framing read wrong, and Privacy became the user's own: the log and the recording hold what Dual Input did during the run, and may contain paths on the computer, such as an aircraft's location on the disk; besides that, nothing personal; and neither file leaves the PC unless the pilot sends it (user, 2026-11-26).
+  Two changes keep it true: "they hold nothing personal", where "Dual Input collects nothing personal" would cover our servers too, which get the pilot's Dual Input name and see their address as any server does; and the sound devices' names joined the paths, since the recording keeps every frame from the Windows helper as it came (`core/01-loop-and-edge.md`), device names among them (`core_helper.rs`), and a pilot can name a headset after themselves.

@@ -1,14 +1,12 @@
 ---
 title: Send a bug report
-description: Send us the log of the run where something went wrong, on our Discord.
+description: How to send us what we need to fix a problem.
 reader: pilot
 level: any
 need: "Pilot: send the team what they need to fix a problem I hit."
 sources:
   - src/platform/efb-shell/src/settings/settings-page.tsx
-  - src/platform/efb-shell/src/header/header.tsx
   - src/platform/efb-shell/src/discord.ts
-  - src/engines/messages/src/clients.rs
   - src/apps/core/src/edges/jobs.rs
   - src/apps/core/src/data_folder.rs
   - src/apps/core/src/log.rs
@@ -20,55 +18,38 @@ sources:
   - record/areas/install/01-installing-and-updating.md#the-sim-and-the-core
 ---
 
-The <Term>Dual Input service</Term> usually starts with the sim, and each time it starts, it begins a new run.
-It keeps each run's log and full recording on your PC.
-If you were flying together, ask your crewmate to send their log too, since each PC records only its own side.
+Each time the <Term>Dual Input service</Term> starts, usually with the sim, it begins a new run, and keeps the run's log and full recording on your PC.
 
 ## Sending the log
 
 1. In the <Term>EFB app</Term>, select the <Ui>Settings tab</Ui>.
 2. Under **Recordings**, find the run where the problem happened: the newest one that started before it.
-   Runs are listed by when they started, newest first, and the run in progress is marked **Recording**.
 3. Select the folder icon beside that run.
    File Explorer opens the run's folder on your desktop, behind the sim.
-4. Send us `log.txt` from that folder on [our Discord](#our-discord), and tell us what went wrong and about when.
+4. Send us `log.txt` from that folder on [our Discord](https://discord.gg/Z8MqaSFczT), and tell us what went wrong and about when.
 
-<Shot scene="efb/settings" focus='button "Open folder"' crop="row" ring alt="The Recordings list in the Settings tab, with the folder icon ringed beside the run in progress, which is marked Recording." caption="The folder icon beside a run opens its folder in File Explorer." />
+<Shot scene="efb/settings" focus='button "Open folder"' crop="row" ring alt="The Recordings list in the Settings tab, with the folder icon ringed beside the run in progress, which is marked Recording." />
 
-If you can't open the EFB app, type `%APPDATA%\DualInput\recordings` into File Explorer's address bar instead.
+If you can't open the EFB app, press Windows+R, paste this, and press Enter:
+
+```text
+%APPDATA%\DualInput\recordings
+```
+
 Each folder there is one run, named by when it started in UTC, such as `2026-10-20_14-02-11`.
 
 Send the log soon after the flight.
-Each time a new run starts, Dual Input deletes the oldest runs until the rest fit in 1 GB.
+Once your runs together pass 1 GB, about 8 to 22 hours of flying, Dual Input deletes the oldest each time it starts.
+Uninstalling Dual Input deletes every run, so if you're uninstalling because of a problem, send us the log first.
 
 ## The full recording
 
 We ask for a run's full recording only when its log isn't enough.
 The recording is `inputs.zst`, in the same folder as `log.txt`.
-It holds everything Dual Input took in during the run, so we can play the run back through Dual Input on our own PCs and watch what it did.
+It holds every action Dual Input took during the run, so we can play the run back on our own PCs.
 
-In `log.txt`, Dual Input replaces your home folder's path, such as `C:\Users\<you>`, with `%USERPROFILE%`.
-The recording keeps everything as it came in, so it can hold that path, and with it your Windows username.
+## Privacy
 
-## Runs on your PC
-
-Dual Input keeps runs only for bug reports, so deleting one loses nothing else.
-You can delete any run except the one in progress, with the trash icon beside it.
-Uninstalling Dual Input deletes every run, so if you're uninstalling because of a problem, send us the log first.
-
-## A stopped recording
-
-When the run in progress stops recording, **Recordings** shows one of two messages.
-Either way, only the recording stops, and your flight goes on as before.
-
-- "Recording stopped: your drive has under 1 GB free" means Dual Input stopped recording so it wouldn't fill the drive Windows is on.
-  The run's log goes on, so you can still send it.
-  Free up space on that drive, and the next run records again.
-- "Recording stopped: Dual Input couldn't write to your drive" means a write to the recording failed.
-  The next run tries again, and if it keeps happening, tell us on [our Discord](#our-discord).
-
-## Our Discord
-
-Our Discord, at [discord.gg/Z8MqaSFczT](https://discord.gg/Z8MqaSFczT), is where you can tell us about a problem or ask for help.
-In the EFB app, the **Discord** link under **Recordings** opens it, and so does **Ask on our Discord**, under the warnings the <Term>header</Term> shows.
-Either link opens it outside the sim: in the Discord app if you have it, or else in your browser.
+The log and the recording hold what Dual Input did during the run, and may contain paths on your computer, such as an aircraft's location on your disk, and the names of your sound devices.
+Besides that, they hold nothing personal from your PC.
+Neither file leaves your PC unless you send it to us.

@@ -285,3 +285,11 @@ The batch's draft, which the user had us review (user, 2026-11-26), so the chang
   The page then showed the Pilots sidebar, where it should show the top level's (user, 2026-11-26): Fumadocs gives a page to the first sidebar entry whose address is the page's, and Pilots' link came first.
   The link now opens the page's "Sending the log", so its address isn't the page's, and the page template takes the footer's previous and next pages from the shown sidebar as Fumadocs does, minus such a link on the page it points into, which had made the page its own previous page; Direct vs. Relay keeps it as its next.
   Marking the link `external:` was tried in reading only, since Fumadocs then opens it in a new tab with an external icon.
+
+## Supported aircraft, again (2026-11-26)
+
+- The list's badges follow main's change from a profile's maturity, Stable or Experimental, to its status, Flawless, Complete, Partial, or Experimental, by how well a shared cockpit works in the aircraft (921e2112 on main), with the EFB app's badge for each: the kit's `pearl` with a gem, `soft` with a circled check, `faint` with a half-filled circle, and `warning`'s amber with a flask (user, 2026-11-26).
+  The docs copy the kit's classes under Fumadocs' names; the kit draws the pearl for the dark palette alone, so the site's light theme gives it violet text, and the amber is the app's in the dark theme and Fumadocs' in the light one.
+  The Baron says Partial, as its profile does on main; the made-up examples spread over Flawless, Complete, and Partial, and none says Experimental, which would judge a real developer's aircraft as built against a shared cockpit.
+- The made-up examples then took Lorem ipsum names for their makers, aircraft, and authors, such as Lorem Aero's Ipsum 200 by Dolor Sit, so that one reaching the live site can't pass for a real aircraft, developer, or profile (user, 2026-11-26).
+  With no real developer named, one example says Experimental, so the list shows all four badges; the Baron stays the one real row.

@@ -36,7 +36,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
 - **Decided:** the pilots' section covers:
   - A page of supported aircraft that the site's build generates from `profiles/`.
-    It lists only profiles at a level a release supports, the rule the profiles' publish follows, so it matches what pilots can download, and it gives each aircraft's name, maturity, and authors.
+    It lists only profiles at a level a release supports, the rule the profiles' publish follows, so it matches what pilots can download, and it gives each aircraft's name, status, and authors.
   - What a pilot needs: MSFS 2024 on each PC, the same aircraft, and multiplayer off.
   - Installing, updating, uninstalling, and Windows' firewall prompt.
   - What Dual Input runs on a pilot's PC: the tray app, what it does for them and what it costs, and what quitting it or turning off Start with Windows costs; the core, while the sim runs; the package in the Community folder; and what Dual Input writes to disk.

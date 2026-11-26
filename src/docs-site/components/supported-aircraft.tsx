@@ -1,8 +1,8 @@
-import { ChevronRight, Plus } from "lucide-react"
+import { ChevronRight, CircleCheck, Contrast, FlaskConical, Gem, Plus, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { byMaker, maturityLabel, supportedAircraft, type SupportedAircraft as Aircraft } from "@/lib/aircraft"
+import { byMaker, statusLabel, supportedAircraft, type SupportedAircraft as Aircraft } from "@/lib/aircraft"
 
 /**
  * The supported aircraft, as a page writes it: `<SupportedAircraft href="/profile-authors">Missing an
@@ -23,7 +23,7 @@ export function SupportedAircraft({ href, children }: { href?: string; children?
                   <p className="text-sm font-medium">{entry.name}</p>
                   {entry.authors && <p className="text-xs text-fd-muted-foreground">Profile by {entry.authors}</p>}
                 </div>
-                <Maturity maturity={entry.maturity} />
+                <Status status={entry.status} />
               </li>
             ))}
           </ul>
@@ -47,16 +47,30 @@ export function SupportedAircraft({ href, children }: { href?: string; children?
 }
 
 /**
- * The maturity as the EFB app's badge draws it, so a pilot meets the same mark in the docs and in the sim: Stable
- * filled gray, Experimental outlined. The app's `maturityBadge` in src/platform/efb-shell/src/session/aircraft-picker.tsx
- * picks those two variants of the UI kit's Badge (src/packages/ui/src/marks.tsx), whose classes this copies under
- * Fumadocs' names for the same colors, so change this when either changes.
+ * The status as the EFB app's badge draws it, so a pilot meets the same mark in the docs and in the sim: Flawless in a
+ * pearl's sheen with a gem, Complete and Partial in soft chips at two strengths, and Experimental in amber with a flask.
+ * The app's `StatusBadge` in src/platform/efb-shell/src/session/aircraft-picker.tsx picks those variants of the UI kit's
+ * Badge (src/packages/ui/src/marks.tsx), `pearl`, `soft`, `faint`, and `warning`, whose classes these copy under
+ * Fumadocs' names for the same colors, so change these when either changes. The kit draws the pearl for the dark
+ * palette alone, as the apps in the sim are, so its text in the site's light theme is ours, and the amber is the app's
+ * in the dark theme and Fumadocs' in the light one, as preflight's differences have it.
  */
-function Maturity({ maturity }: { maturity: Aircraft["maturity"] }) {
-  const variant = maturity === "stable" ? "border-transparent bg-fd-secondary text-fd-secondary-foreground" : "border-fd-border text-fd-foreground"
+const STATUSES: Record<Aircraft["status"], [string, LucideIcon]> = {
+  flawless: ["border-transparent bg-[linear-gradient(90deg,rgba(196,181,253,0.2),rgba(125,211,252,0.2))] text-violet-700 dark:text-[#e9e5ff]", Gem],
+  complete: ["border-transparent bg-fd-foreground/10 text-fd-foreground", CircleCheck],
+  partial: ["border-transparent bg-fd-foreground/5 text-fd-muted-foreground", Contrast],
+  experimental: [
+    "border-transparent bg-[color-mix(in_oklab,var(--warning,var(--color-fd-warning))_15%,transparent)] text-[var(--warning,var(--color-fd-warning))]",
+    FlaskConical,
+  ],
+}
+
+function Status({ status }: { status: Aircraft["status"] }) {
+  const [variant, Icon] = STATUSES[status]
   return (
-    <span className={`inline-flex h-5 shrink-0 items-center justify-center whitespace-nowrap rounded-3xl border px-2 py-0.5 text-xs font-medium ${variant}`}>
-      {maturityLabel(maturity)}
+    <span className={`inline-flex h-5 shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-3xl border px-2 py-0.5 text-xs font-medium ${variant}`}>
+      <Icon aria-hidden className="pointer-events-none mr-1 size-3" />
+      {statusLabel(status)}
     </span>
   )
 }

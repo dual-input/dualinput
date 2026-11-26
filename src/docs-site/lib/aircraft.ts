@@ -1,32 +1,34 @@
 // The aircraft the Supported aircraft page lists, each with the fields its profile gives it
 // (src/engines/profile-engine/src/format.rs), grouped by maker as the page and its Markdown copy show them.
 // TODO: until prepare.ts generates this list from profiles/, every entry but the Baron 58P is a made-up example that
-// shows the list's design, so the site can't go live with them.
+// shows the list's design, named in Lorem ipsum so that, if one reached the live site, no pilot would take it for a
+// real aircraft, developer, or profile.
 
 export type SupportedAircraft = {
   /** Who makes the aircraft, such as "Black Square". */
   maker: string
   /** The aircraft's model, such as "Baron 58P". */
   name: string
-  maturity: "stable" | "experimental"
+  /** How well a shared cockpit works in the aircraft, as its profile's authors judge it, best first. */
+  status: "flawless" | "complete" | "partial" | "experimental"
   /** Who wrote the profile, where the profile says. */
   authors?: string
 }
 
 export const supportedAircraft: SupportedAircraft[] = [
-  // The one real entry, from profiles/aircraft/bksq-baronpro.yaml.
-  { maker: "Black Square", name: "Baron 58P", maturity: "experimental", authors: "Dual Input" },
-  { maker: "Asobo", name: "Cessna 172 Skyhawk", maturity: "stable", authors: "Dual Input" },
-  { maker: "Fenix Simulations", name: "A320", maturity: "stable", authors: "Dual Input" },
-  { maker: "iniBuilds", name: "A350-900", maturity: "stable", authors: "Dual Input" },
-  { maker: "PMDG", name: "737-800", maturity: "experimental", authors: "Dual Input" },
-  { maker: "Synaptic Simulations", name: "A220-300", maturity: "experimental", authors: "Dual Input" },
-  { maker: "A2A", name: "PA-24 Comanche 250", maturity: "stable", authors: "Dual Input" },
+  // The one real entry, from profiles/aircraft/bksq-baronpro.yaml, whose status is partial, since only seven of its
+  // breakers sync.
+  { maker: "Black Square", name: "Baron 58P", status: "partial", authors: "Dual Input" },
+  { maker: "Lorem Aero", name: "Ipsum 200", status: "flawless", authors: "Dolor Sit" },
+  { maker: "Lorem Aero", name: "Ipsum 300", status: "complete", authors: "Dolor Sit" },
+  { maker: "Consectetur Simulations", name: "Adipiscing A1", status: "complete", authors: "Elit Sed" },
+  { maker: "Tempor Works", name: "Incididunt Twin", status: "partial", authors: "Labore Magna" },
+  { maker: "Aliqua Aviation", name: "Veniam Jet", status: "experimental", authors: "Nostrud Ullamco" },
 ]
 
-/** The maturity as the EFB app's badge spells it. */
-export function maturityLabel(maturity: SupportedAircraft["maturity"]): string {
-  return maturity === "stable" ? "Stable" : "Experimental"
+/** The status as the EFB app's badge spells it. */
+export function statusLabel(status: SupportedAircraft["status"]): string {
+  return status.charAt(0).toUpperCase() + status.slice(1)
 }
 
 /** The aircraft by maker, makers and models each in alphabetical order, ignoring case, so "iniBuilds" sorts under I. */

@@ -475,7 +475,7 @@ fn prefixed(call: &str) -> String {
     match read_name(call) {
         Some(Name::L { name, .. }) => format!("L:{name}"),
         Some(Name::A { name, .. }) => format!("A:{name}"),
-        Some(Name::B { name }) => format!("B:{name}"),
+        Some(Name::B { name, .. }) => format!("B:{name}"),
         Some(Name::K { name, .. }) => format!("K:{name}"),
         Some(Name::H { name }) => format!("H:{name}"),
         Some(Name::Instrument { key, path, .. }) => format!("{key}.{path}"),

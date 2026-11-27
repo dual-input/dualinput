@@ -8,6 +8,39 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-27: The C172's pitot cover takes `K:COVER_SET` from calculator code and not through SimConnect, and flips only when its preset gets 1, so `B()` takes a value of its own
+
+The user's Cessna 172 profile watched `A:COVER ON:2` and wrote `K('COVER_SET', 2, value)`, and 31 Runs of it left the pitot cover where it was.
+The cover's click runs `p0 if{ (A:COVER ON:2, Bool) ! 2 (>K:2:COVER_SET) }` (as the user read it in the sim, 2026-11-27), so the event takes the cover's index as parameter `[0]` and the new state as `[1]`, and the entry sends the same as `dwData0` and `dwData1` of SimConnect's `_EX1` call.
+We expected the cover to move.
+
+[p07-cover-set.mjs](../../../experiments/areas/profiles/p07-cover-set.mjs) sent the event both ways in the C172SP Classic, read `A:COVER ON:0` to `3` after each, and listened on `K:COVER_SET` (measured on MSFS 2024, 2026-11-27, results [at 16:25](../../../experiments/areas/profiles/results/p07-cover-set-2026-11-27-16-25-58.txt) and [at 16:54](../../../experiments/areas/profiles/results/p07-cover-set-2026-11-27-16-54-06.txt), UTC):
+
+| Sent | `K:COVER_SET` heard | Cover 2 |
+| --- | --- | --- |
+| `_EX1`, `[2 0 0 0 0]`, as the core sends the entry | `[2 0 0 0 0]` | stayed at 1, at 16:25 |
+| `_EX1`, `[2 1 0 0 0]` | `[2 1 0 0 0]` | stayed at 0, at 16:54 |
+| `0 2 (>K:2:COVER_SET)`, through fsc-editor's link module | `[2 0 0 0 0]` | 1 to 0 |
+| `1 (>B:UNKNOWN_COVER_PITOT_Set)` | `[2 1 0 0 0]` | 0 to 1 |
+| `0 (>B:UNKNOWN_COVER_PITOT_Set)`, and the same with no value | nothing | unchanged |
+| `(>B:UNKNOWN_COVER_PITOT_Toggle)` | nothing | unchanged |
+
+The static port's cover, index 3, did the same: `_EX1` sent `[3 0 0 0 0]` and left `A:COVER ON:3` at 1, and `1 (>B:UNKNOWN_COVER_STATIC_PORT_Set)` flipped it to 0 and back.
+The sim passed the event on with the same values both ways, and a cover moved only for the one from calculator code.
+The user's other Runs named the event `2:COVER_SET`, and SimConnect refused each with exception 7, `NAME_UNRECOGNIZED`, since `2:` is calculator code's count of the values an event takes (measured on MSFS 2024, 2026-11-27, in the core's log).
+`UNKNOWN_COVER_PITOT_Set` is the click's own preset: called with 1, it fired the event as `[2 1]`, and its input event read 0 throughout, so the cover's state is in `A:COVER ON:2` alone.
+The C172's input events, as SimConnect enumerated them, also hold `UNKNOWN_COVER_ENGINE` and `UNKNOWN_CHOCKS`, which we haven't tried (measured on MSFS 2024, 2026-11-27).
+
+A `toggle` fires its name with no value, and a `write` that's a name sends the entry's value, which is 0 when the cover comes off, so neither moves this cover, and only a write function that compares the reading and sends 1 could.
+So the user decided that `B()` takes one value of its own, which it always sends, as `toggle: B('UNKNOWN_COVER_PITOT_Set', 1)` (user, 2026-11-27).
+Sending 1 from every `toggle` of a `B()` instead would change what the 58P's 11 toggles of `_Toggle` presets send, and whether those presets ignore a value is untested.
+The change stays at level 1, since CI holds a level's files only to release tags from 1.0.0 on ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
+
+Whether other events lose values sent through `_EX1` is open: this is one event in one aircraft, and `K:KOHLSMAN_SET`'s index went through calculator code alone ([names](01-format-and-delivery.md#names)).
+Sending other events that take an index through `_EX1` would settle it for those.
+
+Changed: [stage 22l](../build/plan.md#22l-a-presets-own-value-in-b) builds `B()`'s own value, and [01-format-and-delivery](01-format-and-delivery.md) gains a note of it.
+
 ## 2026-11-26: A `WasmInstrument` display loads and ticks like any other, and its profile's author tests whether it syncs
 
 The profile engine failed a load on a `displays` key whose identifier is `WasmInstrument`, and the display picker showed such a row as "Can't sync" and wouldn't tick it.

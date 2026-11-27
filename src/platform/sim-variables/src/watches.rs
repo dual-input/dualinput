@@ -43,7 +43,7 @@ impl Source {
                 name: name.clone(),
                 unit: unit.clone(),
             },
-            Name::B { name } => Source::Input(name.clone()),
+            Name::B { name, .. } => Source::Input(name.clone()),
             Name::K { name, .. } => Source::Key(name.clone()),
             Name::H { name } => Source::Html(name.clone()),
             Name::Instrument { key, path, text } => Source::Instrument {
@@ -217,7 +217,10 @@ mod tests {
 
     fn b(name: &str, reads: Reads) -> Watch {
         Watch {
-            name: Name::B { name: name.into() },
+            name: Name::B {
+                name: name.into(),
+                value: None,
+            },
             reads,
         }
     }

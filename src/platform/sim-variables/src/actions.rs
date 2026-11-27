@@ -33,13 +33,13 @@ fn steps(actions: Vec<Action>) -> Vec<Step> {
                 name: Name::H { name },
             } => Some(HtmlOrInputEvent::H(name.clone())),
             Action::Fire {
-                name: Name::B { name },
+                name: Name::B { name, .. },
             } => Some(HtmlOrInputEvent::Preset {
                 name: name.clone(),
                 value: None,
             }),
             Action::Set {
-                name: Name::B { name },
+                name: Name::B { name, .. },
                 value,
             } => Some(HtmlOrInputEvent::Preset {
                 name: name.clone(),
@@ -154,7 +154,10 @@ mod tests {
 
     fn toggle(name: &str) -> Action {
         Action::Fire {
-            name: Name::B { name: name.into() },
+            name: Name::B {
+                name: name.into(),
+                value: None,
+            },
         }
     }
 
@@ -254,6 +257,7 @@ mod tests {
         let preset = Action::Set {
             name: Name::B {
                 name: "INSTRUMENT_HEADING_BUG_Set".into(),
+                value: None,
             },
             value: Value::Number(180.0),
         };

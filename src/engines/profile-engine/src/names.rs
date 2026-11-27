@@ -22,9 +22,13 @@ pub enum Name {
         name: String,
         unit: String,
     },
-    /// An input event: watched, its value; written, the preset its name gives.
+    /// An input event: watched, its value; written, the preset its name gives. `value`, when the
+    /// name gives one, is what every write of the preset sends, since the C172's pitot cover flips
+    /// only on `1 (>B:UNKNOWN_COVER_PITOT_Set)` and a toggle sends its name with no value
+    /// (record/areas/profiles/log.md, 2026-11-27).
     B {
         name: String,
+        value: Option<f64>,
     },
     /// A `K:` event, with the values it sends after the one a write passes.
     K {
@@ -185,7 +189,7 @@ impl Name {
         match self {
             Name::L { name, .. } => ('L', name.clone()),
             Name::A { name, .. } => ('A', name.clone()),
-            Name::B { name } => ('B', name.clone()),
+            Name::B { name, .. } => ('B', name.clone()),
             Name::K { name, .. } => ('K', name.clone()),
             Name::H { name } => ('H', name.clone()),
             Name::Instrument { key, path, .. } => ('I', format!("{key}.{path}")),
@@ -195,6 +199,12 @@ impl Name {
     /// Whether a write passes its value into one of the name's own values.
     pub fn takes_value(&self) -> bool {
         matches!(self, Name::K { values, .. } if values.contains(&Arg::Value))
+    }
+
+    /// Whether the name carries a value it always sends, as `B('X_Set', 1)` does, so a write
+    /// passes it no other.
+    pub fn has_own_value(&self) -> bool {
+        matches!(self, Name::B { value: Some(_), .. })
     }
 }
 
@@ -325,7 +335,24 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
                 "`A()` takes a unit every time, since the unit sets the scale".into(),
             )),
         },
-        "B" => none(&rest).map(|()| Name::B { name }),
+        // A preset's first value, `p0`, is the only one we've seen a preset take, so `B()` takes
+        // at most one.
+        "B" => match rest.as_slice() {
+            [] => Ok(Name::B { name, value: None }),
+            [Raw::Number(n)] => Ok(Name::B {
+                name,
+                value: Some(*n),
+            }),
+            [Raw::Str(_), ..] => Err(NotAName("`B()` takes no unit".into())),
+            [Raw::Value] => Err(NotAName(
+                "`B()` takes a number, which every write of the preset sends, and `value` goes only in `K()`"
+                    .into(),
+            )),
+            _ => Err(NotAName(
+                "`B()` takes its name, and at most one number, which every write of the preset sends"
+                    .into(),
+            )),
+        },
         "H" => none(&rest).map(|()| Name::H { name }),
         "K" => {
             let mut values = Vec::new();
@@ -517,7 +544,11 @@ impl fmt::Display for Name {
                 unit: Some(unit),
             } => write!(f, "L({}, {})", quoted(name), quoted(unit)),
             Name::A { name, unit } => write!(f, "A({}, {})", quoted(name), quoted(unit)),
-            Name::B { name } => write!(f, "B({})", quoted(name)),
+            Name::B { name, value: None } => write!(f, "B({})", quoted(name)),
+            Name::B {
+                name,
+                value: Some(n),
+            } => write!(f, "B({}, {n})", quoted(name)),
             Name::H { name } => write!(f, "H({})", quoted(name)),
             Name::K { name, values } => {
                 write!(f, "K({}", quoted(name))?;
@@ -589,6 +620,8 @@ mod tests {
             "L('X', 'Bool')",
             "A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Percent')",
             "B('ELECTRICAL_Battery_1_Toggle')",
+            "B('UNKNOWN_COVER_PITOT_Set', 1)",
+            "B('X', -0.5)",
             "K('KOHLSMAN_SET', 2)",
             "K('SOME_EVENT', 3, value)",
             "H('bksq_wradar1_radarAlertToggle')",
@@ -607,6 +640,28 @@ mod tests {
         assert!(parse("K('X', 'Bool')").is_err());
         assert!(parse("A('PLANE ALTITUDE')").is_err());
         assert!(parse("K('X', value, value)").is_err());
+    }
+
+    #[test]
+    fn b_takes_at_most_one_number_of_its_own() {
+        let p = parse("B('UNKNOWN_COVER_PITOT_Set', 1)").expect("a name");
+        assert_eq!(
+            p,
+            Name::B {
+                name: "UNKNOWN_COVER_PITOT_Set".into(),
+                value: Some(1.0)
+            }
+        );
+        assert!(p.has_own_value());
+        assert!(!parse("B('X')").expect("a name").has_own_value());
+        for text in [
+            "B('X', 'Bool')",
+            "B('X', value)",
+            "B('X', 1, 2)",
+            "B('X', 1, 'Bool')",
+        ] {
+            assert!(parse(text).is_err(), "{text}");
+        }
     }
 
     #[test]

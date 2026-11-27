@@ -1,0 +1,35 @@
+{"t":1795796758038,"s":0.022,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1795796758061,"s":0.045,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1795796758062,"s":0.046,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1795796758062,"s":0.046,"kind":"system","text":"View 0 (none)","event":"View","data":0}
+{"t":1795796758084,"s":0.068,"kind":"start","text":"C172SP Classic Passengers; COVER ON:0..3 read 1 1 1 1"}
+{"t":1795796758128,"s":0.112,"kind":"send","text":"K:COVER_SET 2 1 at priority highest","event":"COVER_SET","values":[2,1],"priority":1,"tagged":false}
+{"t":1795796758129,"s":0.113,"kind":"key","text":"K:COVER_SET 2 [1 0 0 0], ours (by match)","event":"COVER_SET","data":[2,1,0,0,0],"ex1":true,"ours":"match"}
+{"t":1795796758951,"s":0.935,"kind":"step","text":"A  _EX1 [2 1 0 0 0]: covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 1 0 0 0]"}
+{"t":1795796758988,"s":0.972,"kind":"send","text":"K:COVER_SET 2 0 at priority highest","event":"COVER_SET","values":[2,0],"priority":1,"tagged":false}
+{"t":1795796758988,"s":0.972,"kind":"key","text":"K:COVER_SET 2 [0 0 0 0], ours (by match)","event":"COVER_SET","data":[2,0,0,0,0],"ex1":true,"ours":"match"}
+{"t":1795796759806,"s":1.79,"kind":"step","text":"B  _EX1 [2 0 0 0 0]: covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 0 0 0 0]"}
+{"t":1795796759858,"s":1.842,"kind":"link","text":"1 2 (>K:2:COVER_SET) → ok 0 (34ms)","code":"1 2 (>K:2:COVER_SET)","token":7580400,"ok":true,"value":0,"ms":34}
+{"t":1795796759859,"s":1.843,"kind":"key","text":"K:COVER_SET 2 [1 0 0 0], not ours","event":"COVER_SET","data":[2,1,0,0,0],"ex1":true,"ours":null}
+{"t":1795796760703,"s":2.687,"kind":"step","text":"C  1 2 (>K:2:COVER_SET): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 1 0 0 0]"}
+{"t":1795796760753,"s":2.737,"kind":"link","text":"0 2 (>K:2:COVER_SET) → ok 0 (33ms)","code":"0 2 (>K:2:COVER_SET)","token":7580401,"ok":true,"value":0,"ms":33}
+{"t":1795796760754,"s":2.738,"kind":"key","text":"K:COVER_SET 2 [0 0 0 0], not ours","event":"COVER_SET","data":[2,0,0,0,0],"ex1":true,"ours":null}
+{"t":1795796761611,"s":3.595,"kind":"step","text":"D  0 2 (>K:2:COVER_SET): covers 1 1 1 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 0 0 0 0]"}
+{"t":1795796761627,"s":3.611,"kind":"send","text":"K:COVER_SET 2 at priority highest","event":"COVER_SET","values":[2],"priority":1,"tagged":false}
+{"t":1795796761628,"s":3.612,"kind":"key","text":"K:COVER_SET 2 [0 0 0 0], ours (by match)","event":"COVER_SET","data":[2,0,0,0,0],"ex1":true,"ours":"match"}
+{"t":1795796762446,"s":4.43,"kind":"step","text":"E  legacy 2: covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 0 0 0 0]"}
+{"t":1795796762479,"s":4.463,"kind":"link","text":"(>B:UNKNOWN_COVER_PITOT_Toggle) → ok 0 (15ms)","code":"(>B:UNKNOWN_COVER_PITOT_Toggle)","token":7580402,"ok":true,"value":0,"ms":15}
+{"t":1795796763330,"s":5.314,"kind":"step","text":"F  (>B:UNKNOWN_COVER_PITOT_Toggle): covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing"}
+{"t":1795796763367,"s":5.351,"kind":"link","text":"(>B:UNKNOWN_COVER_PITOT_Toggle) → ok 0 (19ms)","code":"(>B:UNKNOWN_COVER_PITOT_Toggle)","token":7580403,"ok":true,"value":0,"ms":19}
+{"t":1795796764212,"s":6.196,"kind":"step","text":"G  (>B:UNKNOWN_COVER_PITOT_Toggle): covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing"}
+{"t":1795796764248,"s":6.232,"kind":"link","text":"0 (>B:UNKNOWN_COVER_PITOT_Set) → ok 0 (17ms)","code":"0 (>B:UNKNOWN_COVER_PITOT_Set)","token":7580404,"ok":true,"value":0,"ms":17}
+{"t":1795796765115,"s":7.099,"kind":"step","text":"H  0 (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing"}
+{"t":1795796765164,"s":7.148,"kind":"link","text":"1 (>B:UNKNOWN_COVER_PITOT_Set) → ok 0 (32ms)","code":"1 (>B:UNKNOWN_COVER_PITOT_Set)","token":7580405,"ok":true,"value":0,"ms":32}
+{"t":1795796765165,"s":7.149,"kind":"key","text":"K:COVER_SET 2 [1 0 0 0], not ours","event":"COVER_SET","data":[2,1,0,0,0],"ex1":true,"ours":null}
+{"t":1795796766000,"s":7.984,"kind":"step","text":"I  1 (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 0 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 1 0 0 0]"}
+{"t":1795796766052,"s":8.036,"kind":"link","text":"0 (>B:UNKNOWN_COVER_PITOT_Set) → ok 0 (33ms)","code":"0 (>B:UNKNOWN_COVER_PITOT_Set)","token":7580406,"ok":true,"value":0,"ms":33}
+{"t":1795796766925,"s":8.909,"kind":"step","text":"J  0 (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing"}
+{"t":1795796766960,"s":8.944,"kind":"link","text":"(>B:UNKNOWN_COVER_PITOT_Set) → ok 0 (17ms)","code":"(>B:UNKNOWN_COVER_PITOT_Set)","token":7580407,"ok":true,"value":0,"ms":17}
+{"t":1795796767842,"s":9.826,"kind":"step","text":"K  (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing"}
+{"t":1795796767887,"s":9.871,"kind":"link","text":"(>B:UNKNOWN_COVER_PITOT_Set) → ok 0 (44ms)","code":"(>B:UNKNOWN_COVER_PITOT_Set)","token":7580408,"ok":true,"value":0,"ms":44}
+{"t":1795796768736,"s":10.72,"kind":"step","text":"L  (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing"}

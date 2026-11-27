@@ -509,6 +509,133 @@ fn a_toggle_over_a_lamp_that_lights_late_flips_once_and_is_flagged() {
     assert_eq!(pm.flags(), 1);
 }
 
+/// The C172's pitot cover flips only when its preset gets 1 (record/areas/profiles/log.md,
+/// 2026-11-27), so its toggle sends the preset's own value, whichever way the cover goes.
+#[test]
+fn a_toggle_of_a_b_with_its_own_value_sends_that_value_only_where_the_readings_differ() {
+    let cover = Name::A {
+        name: "COVER ON:2".into(),
+        unit: "Bool".into(),
+    };
+    let preset = Name::B {
+        name: "UNKNOWN_COVER_PITOT_Set".into(),
+        value: Some(1.0),
+    };
+    let p = profile(
+        vec![state(
+            "pitot_cover",
+            cover.clone(),
+            Write::Toggle(preset.clone()),
+        )],
+        vec![],
+    );
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&cover, 1.0);
+    pm.arrive("pitot_cover", 0.0, stamp(PF, 1, &[]));
+    pm.frame();
+    assert_eq!(pm.acts(), vec![set(&preset, 1.0)], "off sends 1 too");
+    pm.read(&cover, 0.0);
+    pm.arrive("pitot_cover", 1.0, stamp(PF, 2, &[]));
+    pm.frame();
+    assert_eq!(pm.acts(), vec![set(&preset, 1.0)]);
+    pm.read(&cover, 1.0);
+    pm.arrive("pitot_cover", 1.0, stamp(PF, 3, &[]));
+    pm.frame();
+    assert!(pm.acts().is_empty(), "the cover already matches");
+}
+
+#[test]
+fn write_sends_a_b_with_its_own_value_and_takes_no_other() {
+    let x = l("X");
+    let preset = Name::B {
+        name: "X_Set".into(),
+        value: Some(1.0),
+    };
+    let p = profile(
+        vec![state(
+            "x",
+            x.clone(),
+            Write::Function("(value) => { write(B('X_Set', 1)) }".into()),
+        )],
+        vec![],
+    );
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&x, 1.0);
+    pm.arrive("x", 0.0, stamp(PF, 1, &[]));
+    pm.frame();
+    assert_eq!(pm.acts(), vec![set(&preset, 1.0)]);
+
+    let p = profile(
+        vec![state(
+            "x",
+            x.clone(),
+            Write::Function("(value) => { write(B('X_Set', 1), value) }".into()),
+        )],
+        vec![],
+    );
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&x, 1.0);
+    let failed = pm.engine.plan("x", number(0.0)).unwrap_err();
+    assert!(
+        failed.contains("write() sends a B() with its own value, and takes no other"),
+        "{failed}"
+    );
+    pm.arrive("x", 0.0, stamp(PF, 1, &[]));
+    pm.frame();
+    let out = pm.take();
+    assert!(!out.iter().any(|o| matches!(o, Out::Act(_))), "{out:?}");
+}
+
+/// A counting watch looks its token up by name, and a preset's report carries the input event's
+/// value rather than the one sent, so a counted entry's own `B('KNOB_Inc', 1)` steps stay home.
+#[test]
+fn a_counted_entry_stepping_with_a_b_of_its_own_value_sends_none_of_its_own_steps_back() {
+    let inc = Name::B {
+        name: "KNOB_Inc".into(),
+        value: None,
+    };
+    let knob = Watches::Count(Box::new(Count {
+        default: 0.0,
+        inc: Some(inc.clone()),
+        dec: Some(Name::B {
+            name: "KNOB_Dec".into(),
+            value: None,
+        }),
+        step: 1.0,
+        set: None,
+        count: None,
+        wrap: false,
+        range: (0.0, 10.0),
+    }));
+    let write = Write::Steps(Steps {
+        inc: Name::B {
+            name: "KNOB_Inc".into(),
+            value: Some(1.0),
+        },
+        dec: Name::B {
+            name: "KNOB_Dec".into(),
+            value: Some(1.0),
+        },
+        step: 1.0,
+        wrap: None,
+        range: None,
+        pace: None,
+    });
+    let mut entry = state("knob", l("unused"), write);
+    entry.watch = knob;
+    let p = profile(vec![entry], vec![]);
+    let mut pm = Machine::new(PM, &p);
+    pm.arrive("knob", 2.0, stamp(PF, 1, &[]));
+    pm.wait(SECOND / 10);
+    assert_eq!(pm.acts().len(), 2);
+    for reported in [5.0, 6.0] {
+        pm.fired(&inc, Some(reported));
+        pm.wait(SECOND / 10);
+    }
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+    assert_eq!(pm.engine.give().entries[0].value, Value::Number(2.0));
+}
+
 #[test]
 fn a_write_function_that_writes_nothing_is_flagged_and_one_behind_the_battery_in_catch_up_waits_for_it()
  {
@@ -851,6 +978,7 @@ fn a_reading_that_matches_what_a_write_function_returned_is_its_read_back() {
     pm.frame();
     let preset = Name::B {
         name: "INSTRUMENT_Heading_Bug_Set".into(),
+        value: None,
     };
     assert_eq!(pm.acts(), vec![set(&preset, 1.0)]);
     pm.read(&bug, rounded);
@@ -1241,6 +1369,7 @@ fn an_event_entry_doesnt_send_back_what_its_write_fires_and_stops_when_it_comes_
     };
     let b = Name::B {
         name: "SOME_KEY_PRESS_1".into(),
+        value: None,
     };
     let p = profile(
         vec![],
@@ -1357,6 +1486,7 @@ fn a_write_function_that_doesnt_compile_loads_and_stops_its_entry_at_its_first_w
 fn an_input_event_reported_twice_a_frame_apart_goes_out_once() {
     let b = Name::B {
         name: "ELECTRICAL_Battery_1".into(),
+        value: None,
     };
     let p = profile(
         vec![],
@@ -2480,6 +2610,7 @@ fn an_event_entrys_write_uses_its_token_on_its_row_and_an_unused_one_expires() {
     };
     let b = Name::B {
         name: "SOME_KEY_PRESS_1".into(),
+        value: None,
     };
     let p = profile(
         vec![],
@@ -2609,6 +2740,7 @@ fn an_entry_the_aircraft_drives_logs_stopped_driven_on_its_local_change() {
     };
     let b = Name::B {
         name: "SOME_KEY_PRESS_1".into(),
+        value: None,
     };
     let p = profile(
         vec![],

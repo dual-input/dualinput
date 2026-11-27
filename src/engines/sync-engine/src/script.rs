@@ -32,7 +32,7 @@ const PRELUDE: &str = r#"(function (g) {
   g.value = marker;
   g.L = (name, unit) => ({ kind: "L", name, unit });
   g.A = (name, unit) => ({ kind: "A", name, unit });
-  g.B = (name) => ({ kind: "B", name });
+  g.B = (name, ...values) => ({ kind: "B", name, values: values.map((v) => (v === marker ? null : v)) });
   g.K = (name, ...values) => ({ kind: "K", name, values: values.map((v) => (v === marker ? null : v)) });
   g.H = (name) => ({ kind: "H", name });
   g.write = function (target, value) {
@@ -297,7 +297,14 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                 name,
                 unit: raw.unit.clone().ok_or("A() takes a unit every time")?,
             },
-            Some("B") => Name::B { name },
+            Some("B") => Name::B {
+                name,
+                value: match raw.values.as_deref().unwrap_or_default() {
+                    [] => None,
+                    [Some(n)] if n.is_finite() => Some(*n),
+                    _ => return Err("B() takes its name, and at most one number".into()),
+                },
+            },
             Some("H") => Name::H { name },
             Some("K") => Name::K {
                 name,
@@ -334,6 +341,9 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
     let value = match (&name, value) {
         (Name::L { .. } | Name::A { .. }, None) => {
             return Err("write() sets a variable to a value, and got none".into());
+        }
+        (Name::B { value: Some(_), .. }, Some(_)) => {
+            return Err("write() sends a B() with its own value, and takes no other".into());
         }
         // `write(K('X', 3, value))` puts the value the function was given where `value` marks,
         // as a name written on its own does with the value it writes.

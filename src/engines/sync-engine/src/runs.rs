@@ -160,9 +160,17 @@ pub(crate) fn written_of(action: &Action) -> crate::Written {
 
 /// The action that writes `value` into `name`, as a name on its own writes: a variable or an
 /// input event set, a `K:` event sent with the value before its own values, or where `value`
-/// marks, and an `H:` event fired.
+/// marks, and an `H:` event fired. A `B()` with its own value sends that one, as a toggle needs
+/// for a preset that flips only on 1, and the checker and `write()` keep any other from it
+/// (record/areas/profiles/log.md, 2026-11-27).
 pub(crate) fn action(name: &Name, value: Option<&Value>) -> Action {
     match name {
+        Name::B {
+            value: Some(own), ..
+        } => Action::Set {
+            name: name.clone(),
+            value: Value::Number(*own),
+        },
         Name::L { .. } | Name::A { .. } | Name::B { .. } => match value {
             Some(v) => Action::Set {
                 name: name.clone(),

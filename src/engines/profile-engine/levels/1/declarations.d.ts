@@ -3488,7 +3488,7 @@ interface Variable {
 interface Event {
   readonly __name: "event";
 }
-/** An event with `value` among its values, where the written value goes. */
+/** An event whose values say what a write sends, so write() takes no value: a K: event with `value` among them, or a B() with its own. */
 interface ValueEvent {
   readonly __name: "value-event";
 }
@@ -3504,6 +3504,8 @@ declare function L(name: string, unit?: string): Variable;
 declare function A(name: string, unit: string): Variable;
 /** An input event. */
 declare function B(name: string): Event;
+/** An input event's preset, with the value every write of it sends, as B('UNKNOWN_COVER_PITOT_Set', 1). */
+declare function B(name: string, value: number): ValueEvent;
 /** A K: event, with the values it sends after the one a write passes. */
 declare function K(name: string, ...values: number[]): Event;
 declare function K(name: string, ...values: (number | Value)[]): ValueEvent;
@@ -3523,7 +3525,7 @@ interface Chain {
 
 /** Hands the engine one action: a variable set to the value. */
 declare function write(target: Variable, value: number | string): Chain;
-/** Hands the engine one action: the name's own values, or the value, then the name's. */
+/** Hands the engine one action: the name's values, or the value, then the name's. */
 declare function write(target: Event, value?: number | string): Chain;
-/** Hands the engine one action: the name's values, with the function's own value where `value` marks. */
+/** Hands the engine one action: the name's values, with the function's own value where a K: event's `value` marks. */
 declare function write(target: ValueEvent): Chain;

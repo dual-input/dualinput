@@ -508,7 +508,9 @@ impl Checker {
                 "watch" => {
                     if let (Kind::Map(_), false) = (&value.kind, event) {
                         count = self.count(value, &mut placed);
-                    } else if let Some(n) = self.name(value, "`watch`", takes(field), false) {
+                    } else if let Some(n) =
+                        self.name(value, "`watch`", takes(field), Sends::Nothing)
+                    {
                         placed.watches.push((n.clone(), value.at.clone()));
                         watch = Some((Watch::Name(n), value.at.clone()));
                     }
@@ -542,7 +544,7 @@ impl Checker {
                 }
                 "ignore" => {
                     for item in Self::items(value) {
-                        if let Some(n) = self.name(item, "`ignore`", takes(field), false) {
+                        if let Some(n) = self.name(item, "`ignore`", takes(field), Sends::Nothing) {
                             placed.ignore.push((n, item.at.clone()));
                         }
                     }
@@ -668,7 +670,7 @@ impl Checker {
             let what = format!("`{}`", field.key);
             match field.key {
                 "inc" | "dec" | "set" => {
-                    let n = self.name(value, &what, takes(field), false);
+                    let n = self.name(value, &what, takes(field), Sends::Nothing);
                     if let Some(n) = &n {
                         placed.watches.push((n.clone(), value.at.clone()));
                     }
@@ -679,7 +681,7 @@ impl Checker {
                     }
                 }
                 "count" => {
-                    c.count = self.name(value, &what, takes(field), false);
+                    c.count = self.name(value, &what, takes(field), Sends::Nothing);
                     if let Some(n) = &c.count {
                         placed.watches.push((n.clone(), value.at.clone()));
                     }
@@ -769,7 +771,7 @@ impl Checker {
                 Some((WriteAt::Ready(Write::None), None))
             }
             Kind::Str(t) if names::looks_like_name(&t.text) => {
-                let n = self.name(node, "`write`", allowed, true)?;
+                let n = self.name(node, "`write`", allowed, Sends::Value)?;
                 Some((WriteAt::Ready(Write::Name(n)), None))
             }
             Kind::Str(t) => {
@@ -812,7 +814,7 @@ impl Checker {
                     if let Some(field) =
                         self.field(blocks::TOGGLE, k, module, "field of a `toggle` map")
                     {
-                        toggle = self.name(value, "`toggle`", takes(field), false);
+                        toggle = self.name(value, "`toggle`", takes(field), Sends::Name);
                     }
                 }
                 Some((WriteAt::Ready(Write::Toggle(toggle?)), None))
@@ -836,8 +838,8 @@ impl Checker {
                     };
                     let what = format!("`{}`", field.key);
                     match field.key {
-                        "inc" => s.inc = self.name(value, &what, takes(field), false),
-                        "dec" => s.dec = self.name(value, &what, takes(field), false),
+                        "inc" => s.inc = self.name(value, &what, takes(field), Sends::Name),
+                        "dec" => s.dec = self.name(value, &what, takes(field), Sends::Name),
                         "step" => s.step = self.step(value).unwrap_or(1.0),
                         "wrap" => s.wrap = self.wrap(value).map(|w| (w, value.at.clone())),
                         "range" => s.range = self.range(value).map(|r| (r, value.at.clone())),
@@ -927,7 +929,7 @@ impl Checker {
         }))
     }
 
-    fn name(&mut self, node: &Node, what: &str, allowed: Allowed, value_ok: bool) -> Option<Name> {
+    fn name(&mut self, node: &Node, what: &str, allowed: Allowed, sends: Sends) -> Option<Name> {
         let Some(text) = node.str() else {
             self.error(
                 &node.at,
@@ -955,11 +957,19 @@ impl Checker {
             self.error(&node.at, "name-kind", format!("{what}: {why}"));
             return None;
         }
-        if name.takes_value() && !value_ok {
+        if name.takes_value() && sends != Sends::Value {
             self.error(
                 &node.at,
                 "value-place",
                 "Only a `write` that's a name takes `value`, the place the written value goes",
+            );
+            return None;
+        }
+        if name.has_own_value() && sends != Sends::Name {
+            self.error(
+                &node.at,
+                "own-value",
+                "`B()` with a value of its own goes only in a `toggle`, a stepping write's `inc` or `dec`, or a write function's `write()`, since a `write` that's a name sends the entry's value, and a watch or an ignore names what the sim reports",
             );
             return None;
         }
@@ -1105,6 +1115,18 @@ struct CountAt {
     count: Option<Name>,
     wrap: bool,
     range: (f64, f64),
+}
+
+/// What a field sends with the name it holds, which decides the values the name may carry there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Sends {
+    /// Nothing: a watch or an ignore names what the sim reports.
+    Nothing,
+    /// The entry's value: a `write` that's a name, where `value` in a `K()` places it.
+    Value,
+    /// The name alone: a `toggle`, or a stepping write's `inc` or `dec`, where a `B()` may carry
+    /// the value every write of its preset sends.
+    Name,
 }
 
 /// The names `field` takes, from its table, which the checker reads it with.

@@ -33,7 +33,7 @@ pub(crate) fn ident(name: &Name) -> (char, &str) {
     match name {
         Name::L { name, .. } => ('L', name),
         Name::A { name, .. } => ('A', name),
-        Name::B { name } => ('B', name),
+        Name::B { name, .. } => ('B', name),
         Name::K { name, .. } => ('K', name),
         Name::H { name } => ('H', name),
         Name::Instrument { key, .. } => ('I', key),
@@ -149,9 +149,16 @@ impl Engine {
     }
 
     /// Leaves a token for the occurrence an action of the engine's will make, for `slot`'s write
-    /// of `row`.
+    /// of `row`. An input event's report carries the input event's own value, not the one its
+    /// preset was sent, and a counting watch looks its token up by name alone, so a preset's
+    /// token takes no value, or a counted entry's own step would go back to the crew as the
+    /// pilot's.
     pub(crate) fn token(&mut self, action: &Action, cx: Ctx, slot: Slot, row: u32) {
         let (name, value) = match action {
+            Action::Set {
+                name: name @ Name::B { .. },
+                ..
+            } => (name, None),
             Action::Set { name, value } => (name, value.number()),
             Action::Key { name, .. } | Action::Fire { name } => (name, None),
         };
@@ -278,7 +285,7 @@ impl Engine {
     /// Whether an input event's report is the sim reporting one it already reported, which logs
     /// `reported twice` on the first report's row.
     pub(crate) fn double_fire(&mut self, name: &Name, value: Option<f64>, cx: Ctx) -> Reported {
-        let Name::B { name } = name else {
+        let Name::B { name, .. } = name else {
             return Reported::NotInput;
         };
         let frame = self.frame;

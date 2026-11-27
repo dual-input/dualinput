@@ -1,0 +1,18 @@
+p07 · K:COVER_SET through SimConnect _EX1 and through calculator code, MSFS 2024
+2026-11-27T16:25:58.016Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+COVER ON:0..3 at the start: 1 1 1 1
+A  _EX1 [2 1 0 0 0]: covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 1 0 0 0]
+B  _EX1 [2 0 0 0 0]: covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 0 0 0 0]
+C  1 2 (>K:2:COVER_SET): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 1 0 0 0]
+D  0 2 (>K:2:COVER_SET): covers 1 1 1 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 0 0 0 0]
+E  legacy 2: covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 0 0 0 0]
+F  (>B:UNKNOWN_COVER_PITOT_Toggle): covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing
+G  (>B:UNKNOWN_COVER_PITOT_Toggle): covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing
+H  0 (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 0 1 → 1 1 0 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing
+I  1 (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 0 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard [2 1 0 0 0]
+J  0 (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing
+K  (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing
+L  (>B:UNKNOWN_COVER_PITOT_Set): covers 1 1 1 1 → 1 1 1 1; UNKNOWN_COVER_PITOT 0 → 0; K:COVER_SET heard nothing
+COVER ON:0..3 at the end, after putting cover 2 back: 1 1 1 1
+Exceptions: none

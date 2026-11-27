@@ -52,7 +52,16 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > **Note**
 > In [displays](#displays), a `WasmInstrument|` key loads as any display does, and [what fails a load](#what-fails-a-load) holds no `WasmInstrument|` display, since whether a WASM instrument takes a replayed press depends on how its aircraft builds it, which the profile's author tests ([profiles log][wasm]; user, 2026-11-26).
 
+> **Note**
+> From stage 22l, in [names](#names), `B(name, value)` names an input event's preset with the value it always sends, as `B('UNKNOWN_COVER_PITOT_Set', 1)`, since the Cessna 172's pitot cover flips only when its preset gets 1, and a `toggle` fires its name with no value ([profiles log][22l]; user, 2026-11-27):
+>
+> - It goes only where the engine sends a name with no value of the entry's: a `toggle`, a stepping write's `inc` and `dec`, and `write()` in a function, which then takes no value of its own.
+>   In a `watch`, an `ignore`, or a `write` that's a name, it fails the load.
+> - It takes at most one value, a number, since a preset's first, `p0`, is the only one we've measured.
+> - The probe that found this sent `K:COVER_SET` through `_EX1` as `[2 1]`, the order [names](#names)' `K('SOME_EVENT', 3, value)` sends, and the C172 ignored it, while it acted on the same values from calculator code, so that form failed for this event; whether an index sent through `_EX1` works for other events, `K:KOHLSMAN_SET` among them, stays unverified.
+
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs
+[22l]: log.md#2026-11-27-the-c172s-pitot-cover-takes-kcover_set-from-calculator-code-and-not-through-simconnect-and-flips-only-when-its-preset-gets-1-so-b-takes-a-value-of-its-own
 [22d]: log.md#2026-11-22-the-profile-extensions-design-finds-what-vs-code-reads-of-a-vsix-and-a-language-what-vsce-costs-and-what-zed-allows-and-the-format-puts-seats-last-and-takes-single-quotes
 
 A profile is one YAML file, and wherever a value names or writes something in the sim, it's JavaScript calling functions Dual Input defines.

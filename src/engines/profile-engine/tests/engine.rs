@@ -108,6 +108,49 @@ fn a_profile_and_its_module_check_with_nothing_to_report() {
     assert!(report.diagnostics.is_empty(), "{report}");
 }
 
+/// A `B()` with its own value goes where a write sends the name alone, as the C172's pitot cover
+/// needs (record/areas/profiles/log.md, 2026-11-27), and a bundle keeps the value.
+#[test]
+fn a_b_with_its_own_value_loads_in_a_toggle_an_inc_and_a_dec() {
+    let yaml = "\
+maker: M
+name: C
+status: experimental
+aircraft:
+  variants:
+    a: x
+state:
+  pitot_cover:
+    name: Pitot cover
+    watch: A('COVER ON:2', 'Bool')
+    write:
+      toggle: B('UNKNOWN_COVER_PITOT_Set', 1)
+  knob:
+    name: Knob
+    watch: L('KNOB')
+    write:
+      inc: B('KNOB_Inc', 1)
+      dec: B('KNOB_Dec', 1)
+      wrap: false
+";
+    let s = source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads");
+    let report = check(&s, LEVEL);
+    assert!(report.diagnostics.is_empty(), "{report}");
+    let p = read(&write(&s, &compiled(&s)), LEVEL).expect("reads");
+    let cover = p
+        .state
+        .iter()
+        .find(|e| e.key == "pitot_cover")
+        .expect("the cover's entry");
+    assert_eq!(
+        cover.write,
+        Write::Toggle(Name::B {
+            name: "UNKNOWN_COVER_PITOT_Set".into(),
+            value: Some(1.0),
+        })
+    );
+}
+
 /// The builder compiles each script; here each script stands for its own JavaScript.
 fn compiled(s: &profile_engine::Source) -> Compiled {
     Compiled {
@@ -387,6 +430,45 @@ fn each_error_is_reported_at_its_place_with_its_code() {
         (
             entry("    watch: L('X')\n    write:\n      toggle: L('X')\n"),
             "name-kind",
+            13,
+            15,
+        ),
+        (
+            entry("    watch: B('X', 1)\n    write: B('X_Set')\n"),
+            "own-value",
+            11,
+            12,
+        ),
+        (
+            entry("    watch: L('X')\n    write: B('X_Set', 1)\n"),
+            "own-value",
+            12,
+            12,
+        ),
+        (
+            entry("    watch: L('X')\n    write: L('X')\n    ignore: B('X', 1)\n"),
+            "own-value",
+            13,
+            13,
+        ),
+        (
+            entry(
+                "    default: 0\n    watch:\n      inc: B('I', 1)\n      dec: K('D')\n      wrap: false\n    write: none\n",
+            ),
+            "own-value",
+            13,
+            12,
+        ),
+        (
+            "state:\n  x:\n    name: X\n    watch: L('X')\n    write: L('X')\nevents:\n  y:\n    name: Y\n    watch: H('Y')\n    write: B('Y_Set', 1)\n"
+                .to_string(),
+            "own-value",
+            17,
+            12,
+        ),
+        (
+            entry("    watch: L('X')\n    write:\n      toggle: B('X_Set', 1, 2)\n"),
+            "name",
             13,
             15,
         ),

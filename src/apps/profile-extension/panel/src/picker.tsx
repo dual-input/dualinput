@@ -8,6 +8,7 @@ import { Button, Checkbox, cx, fadeMask, NO_SCROLLBAR, useScroller } from "@dual
 import { useEffect } from "react"
 import type { KeyboardEvent } from "react"
 
+import { CUT, FOOT, PIECE } from "./island.ts"
 import { Keys } from "./keys.tsx"
 import type { DisplayRow, PanelHost, PickerView } from "./view.ts"
 
@@ -57,40 +58,43 @@ export function Picker({ picker, host }: { picker: PickerView; host: PanelHost }
   })
 
   return (
-    // The line under the island's title and the buttons stay put, and the list scrolls between them.
+    // The line under the island's title and the buttons stay put, and the list scrolls between them. The list's piece
+    // paints on a wrapper, since the list's fade would take its background with it.
     <section className="flex min-h-0 flex-1 flex-col">
-      <p className="shrink-0 px-4 pb-2 pt-3 text-sm text-muted-foreground">Select the panels Dual Input should sync.</p>
-      <div
-        ref={list}
-        role="listbox"
-        aria-multiselectable
-        tabIndex={0}
-        aria-label="The cockpit's panels"
-        onKeyDown={onKeyDown}
-        onScroll={scroller.onScroll}
-        onWheel={scroller.onWheel}
-        onMouseDown={scroller.onMouseDown}
-        style={fadeMask(scroller.above, scroller.below, 24, 24)}
-        className={cx("min-h-0 flex-1 overflow-y-auto px-2 pb-2 outline-none", NO_SCROLLBAR, scroller.cursor)}
-      >
-        {picker.groups.map((group) => {
-          if (group.kind === "single") {
-            const { row } = group
-            return <Row key={row.key} id={row.key} checked={row.ticked} row={row} {...stop(row.key)} />
-          }
-          const all = group.rows.every((row) => row.ticked)
-          const some = group.rows.some((row) => row.ticked)
-          return (
-            <div key={group.identifier} role="group" aria-label={group.identifier}>
-              <Row id={group.identifier} checked={all ? true : some ? "mixed" : false} label={group.identifier} meta={`${group.rows.length} instruments`} {...stop(group.identifier)} />
-              {group.rows.map((row) => (
-                <Row key={row.key} id={row.key} indent checked={row.ticked} row={row} {...stop(row.key)} />
-              ))}
-            </div>
-          )
-        })}
+      <div className={cx("flex min-h-0 flex-1 flex-col", PIECE)}>
+        <p className="shrink-0 px-4 pb-2 pt-4 text-sm text-muted-foreground">Select the panels Dual Input should sync.</p>
+        <div
+          ref={list}
+          role="listbox"
+          aria-multiselectable
+          tabIndex={0}
+          aria-label="The cockpit's panels"
+          onKeyDown={onKeyDown}
+          onScroll={scroller.onScroll}
+          onWheel={scroller.onWheel}
+          onMouseDown={scroller.onMouseDown}
+          style={fadeMask(scroller.above, scroller.below, 24, 24)}
+          className={cx("min-h-0 flex-1 overflow-y-auto px-2 pb-2 outline-none", NO_SCROLLBAR, scroller.cursor)}
+        >
+          {picker.groups.map((group) => {
+            if (group.kind === "single") {
+              const { row } = group
+              return <Row key={row.key} id={row.key} checked={row.ticked} row={row} {...stop(row.key)} />
+            }
+            const all = group.rows.every((row) => row.ticked)
+            const some = group.rows.some((row) => row.ticked)
+            return (
+              <div key={group.identifier} role="group" aria-label={group.identifier}>
+                <Row id={group.identifier} checked={all ? true : some ? "mixed" : false} label={group.identifier} meta={`${group.rows.length} instruments`} {...stop(group.identifier)} />
+                {group.rows.map((row) => (
+                  <Row key={row.key} id={row.key} indent checked={row.ticked} row={row} {...stop(row.key)} />
+                ))}
+              </div>
+            )
+          })}
+        </div>
       </div>
-      <div className="shrink-0 border-t border-border px-4 pb-2 pt-3">
+      <div className={cx("shrink-0 px-4 pb-3 pt-4", CUT, FOOT)}>
         <Button size="sm" onClick={() => host.write()}>
           {`Select ${ticked} ${ticked === 1 ? "display" : "displays"}`}
         </Button>

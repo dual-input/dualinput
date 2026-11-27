@@ -9,6 +9,26 @@
 export const ISLAND = "rounded-[8px] bg-background"
 
 /**
+ * An island cut into pieces: a head, such as a tool's title or the Sync log's filter, over the rest, and a foot, such as
+ * the picker's button, under it. Every divider in these webviews is such a cut, 1px between two pieces, which shows
+ * VS Code's color behind the view, as the gap between islands does, where a drawn line would add one more color over the
+ * theme's (user, 2026-11-27). So each piece paints our background and the island around them paints nothing. A piece
+ * whose ends fade as it scrolls paints on a wrapper, since the fade would take its background with it.
+ */
+export const HEAD = "rounded-t-[8px] bg-background"
+/** A piece between an island's head and its foot. */
+export const PIECE = "bg-background"
+export const FOOT = "rounded-b-[8px] bg-background"
+/** The cut, on the piece under it. */
+export const CUT = "mt-px"
+
+/**
+ * A head's line, 44px in every island: the Sync log's filter field and the space it keeps around it, which leaves a
+ * tool's title as much room above and below as at its left.
+ */
+export const HEAD_LINE = "flex h-11 shrink-0 items-center"
+
+/**
  * The inset around a view's islands, on every side, and the gap between them: VS Code's own between its cards,
  * `panels.spacing`, whose default is `spacing.size40`, 4px (read in the same file).
  */

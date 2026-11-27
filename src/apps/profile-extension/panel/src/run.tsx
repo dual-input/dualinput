@@ -7,6 +7,7 @@ import { CircleAlert, Lock, Play, RotateCcw } from "lucide-react"
 import { useState } from "react"
 import type { ReactNode } from "react"
 
+import { FOOT } from "./island.ts"
 import type { Action, PanelHost, Preview, Reading, Refusal, Revert, RunView } from "./view.ts"
 
 /** How long the mouse rests on a control before its tooltip opens, in milliseconds, here and in the picker. */
@@ -27,51 +28,54 @@ export function Run({ run, host }: { run: RunView; host: PanelHost }) {
   // It scrolls as our apps' pages do, with no scrollbar and a fade at an end that has more past it.
   const scroller = useScroller()
   return (
-    <section
-      ref={scroller.ref}
-      // Escape closes Run, as its title's button does.
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return
-        event.preventDefault()
-        host.leave()
-      }}
-      onScroll={scroller.onScroll}
-      onWheel={scroller.onWheel}
-      onMouseDown={scroller.onMouseDown}
-      style={fadeMask(scroller.above, scroller.below, 24, 24)}
-      className={cx("min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-3", NO_SCROLLBAR, scroller.cursor)}
-    >
-      <h2 className="text-base font-semibold leading-snug">{run.name}</h2>
-      <p className="font-mono text-xs text-muted-foreground">{run.key}</p>
-      <Live readings={run.live} />
-      {/* A form, so Enter runs through its submit and the field keeps both the focus and its own key handling. */}
-      <form
-        className="mt-4 flex items-center"
-        onSubmit={(event) => {
+    // The island's last piece, painted on a wrapper, since the section's fade would take its background with it.
+    <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", FOOT)}>
+      <section
+        ref={scroller.ref}
+        // Escape closes Run, as its title's button does.
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return
           event.preventDefault()
-          if (canRun(text)) host.run(text)
+          host.leave()
         }}
+        onScroll={scroller.onScroll}
+        onWheel={scroller.onWheel}
+        onMouseDown={scroller.onMouseDown}
+        style={fadeMask(scroller.above, scroller.below, 24, 24)}
+        className={cx("min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-4", NO_SCROLLBAR, scroller.cursor)}
       >
-        {/* At 13px, as the variant's field in Add this aircraft is, since a monospaced value reads larger than the kit
-            field's 14px words; a style, since the field's own class sets its size. */}
-        <Input autoFocus aria-label="Value" className="mr-2 flex-1 font-mono" style={{ fontSize: 13 }} placeholder={PLACEHOLDERS[run.takes]} value={text} onChange={(event) => type(event.target.value)} />
-        <Button type="submit" disabled={!canRun(text)}>
-          <Play />
-          Run
-        </Button>
-      </form>
-      <Seen
-        seen={run.seen}
-        onPick={type}
-        onRun={(value) => {
-          type(value)
-          if (canRun(value)) host.run(value)
-        }}
-      />
-      {run.refused && <Refused refusal={run.refused} />}
-      <Sends preview={run.preview} onReveal={host.reveal} />
-      {run.revert && <PutBack revert={run.revert} />}
-    </section>
+        <h2 className="text-base font-semibold leading-snug">{run.name}</h2>
+        <p className="font-mono text-xs text-muted-foreground">{run.key}</p>
+        <Live readings={run.live} />
+        {/* A form, so Enter runs through its submit and the field keeps both the focus and its own key handling. */}
+        <form
+          className="mt-4 flex items-center"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (canRun(text)) host.run(text)
+          }}
+        >
+          {/* At 13px, as the variant's field in Add this aircraft is, since a monospaced value reads larger than the
+              kit field's 14px words; a style, since the field's own class sets its size. */}
+          <Input autoFocus aria-label="Value" className="mr-2 flex-1 font-mono" style={{ fontSize: 13 }} placeholder={PLACEHOLDERS[run.takes]} value={text} onChange={(event) => type(event.target.value)} />
+          <Button type="submit" disabled={!canRun(text)}>
+            <Play />
+            Run
+          </Button>
+        </form>
+        <Seen
+          seen={run.seen}
+          onPick={type}
+          onRun={(value) => {
+            type(value)
+            if (canRun(value)) host.run(value)
+          }}
+        />
+        {run.refused && <Refused refusal={run.refused} />}
+        <Sends preview={run.preview} onReveal={host.reveal} />
+        {run.revert && <PutBack revert={run.revert} />}
+      </section>
+    </div>
   )
 }
 

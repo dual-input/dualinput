@@ -4,12 +4,12 @@
 // (record/areas/profiles/06-the-sync-log.md, "The Sync log view"). It draws from rows alone, so the extension wires it to
 // `serve` by posting them, and it never follows the editor's cursor.
 
-import { Button, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Root, Separator } from "@dualinput/ui"
+import { Button, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Root } from "@dualinput/ui"
 import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronRight, CircleCheck, Clock, Eraser, Info, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
-import { INSET, ISLAND } from "../../panel/src/island.ts"
+import { CUT, FOOT, HEAD, HEAD_LINE, INSET } from "../../panel/src/island.ts"
 import type { Syntax, SyntaxPart } from "../../src/syntax.ts"
 import type { Part, Word } from "../../src/words.ts"
 import { Definitions, WordText } from "./definitions.tsx"
@@ -63,12 +63,13 @@ export function SyncLog({ rows, palette, syntax, host, filter: first = "", open 
       <Tokens.Provider value={syntax}>
         {/* The same inset on every side as the Dual Input panel's islands, VS Code's own, so the log sits evenly inside its card. */}
         <Definitions className={cx("flex h-full flex-col", INSET)}>
-          <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", ISLAND)}>
+          {/* The island's head holds the toolbar and, over rows, the columns' names. */}
+          <div className={cx("shrink-0", HEAD)}>
             {/*
               The toolbar's padding is the header's, and the search icon with its margin is the chevrons' 20px column, so the
               filter's text starts where the Time column does.
             */}
-            <div className="flex shrink-0 items-center px-3.5 py-1.5">
+            <div className={cx(HEAD_LINE, "px-3.5")}>
               <label className="flex w-72 shrink items-center text-muted-foreground">
                 <Search className="mr-1.5 size-3.5 shrink-0" />
                 <Input look="flat" aria-label="Filter by entry" placeholder="Filter: battery, throttle" value={filter} onChange={(event) => setFilter(event.target.value)} className="text-foreground" />
@@ -81,7 +82,8 @@ export function SyncLog({ rows, palette, syntax, host, filter: first = "", open 
               </Button>
             </div>
             {shown.length > 0 && <Header />}
-            <Separator />
+          </div>
+          <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", CUT, FOOT)}>
             {shown.length ? <List rows={shown} opened={opened.current} host={host} /> : <Nothing filter={rows.length > 0 ? filter.trim() : null} clearFilter={() => setFilter("")} />}
           </div>
         </Definitions>

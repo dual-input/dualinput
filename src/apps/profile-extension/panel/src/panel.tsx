@@ -9,7 +9,7 @@ import { Info, Plane, Play, SquareMousePointer, X } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Add } from "./add.tsx"
-import { GAP, INSET, ISLAND } from "./island.ts"
+import { CUT, GAP, HEAD, HEAD_LINE, INSET, ISLAND, PIECE } from "./island.ts"
 import { Picker } from "./picker.tsx"
 import { Recorder } from "./recorder.tsx"
 import { Run } from "./run.tsx"
@@ -51,6 +51,7 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
         Click <Lens icon={<Play />}>Run</Lens> above an entry to test its write, or <Lens icon={<SquareMousePointer />}>Pick displays</Lens> above <span className="font-mono">displays:</span> to select the panels Dual Input should sync.
       </p>
     ) : null
+  const notice = runs && status.crew && view.unpinned && <Unpinned />
   return (
     // Each island keeps our own background, so our colors read the same in any theme, with rounded corners rather than
     // edge to edge, so the panel reads as windows onto our app instead of a block of another theme's color. Between them
@@ -68,12 +69,22 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
         </div>
         {/* Run's island takes the height between the status island and the recorder's, where the picker's list and
             adding an aircraft scroll. With no tool open, as outside a flight, it stays empty, so the panel keeps its
-            shape. */}
-        <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", GAP, ISLAND)}>
-          {title}
-          {runs && status.crew && view.unpinned && <Unpinned />}
-          {tool}
-        </div>
+            shape. A tool's title is the island's head, and under its cut the tool paints its own pieces, the last
+            taking the island's bottom corners. */}
+        {title ? (
+          <>
+            <div className={cx(GAP, HEAD)}>{title}</div>
+            <div className={cx("flex min-h-0 flex-1 flex-col", CUT)}>
+              {notice}
+              {tool}
+            </div>
+          </>
+        ) : (
+          <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", GAP, ISLAND)}>
+            {notice}
+            {tool}
+          </div>
+        )}
         <Recorder recorder={view.recorder} host={host} />
       </div>
     </Root>
@@ -81,18 +92,17 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
 }
 
 /**
- * An island's name, in the type of the status line's label. Unlike that label, which belongs with the line under it, it
- * names the whole island, so it keeps as much room below it as above. Its close button sits at its right, the same on
- * every tool island, and takes no more height than the name, so the island's first line stays where it was.
+ * An island's name, in the type of the status line's label, on the island's head. Its close button sits at its right,
+ * the same on every tool island, as far from the head's right edge as from its top and bottom.
  */
 function IslandTitle({ icon, children, onClose }: { icon: ReactNode; children: string; onClose: () => void }) {
   return (
-    <div className="flex shrink-0 items-center px-4 pt-3">
+    <div className={cx(HEAD_LINE, "px-4")}>
       <p className="flex min-w-0 flex-1 items-center whitespace-nowrap text-[10px] font-semibold uppercase leading-4 tracking-widest text-muted-foreground [&>svg]:mr-2 [&>svg]:size-3">
         {icon}
         {children}
       </p>
-      <Button variant="ghost" size="icon-sm" aria-label="Close" className="-my-2 -mr-2 ml-2 text-muted-foreground" onClick={onClose}>
+      <Button variant="ghost" size="icon-sm" aria-label="Close" className="-mr-2.5 ml-2 text-muted-foreground" onClick={onClose}>
         <X className="size-3.5" />
       </Button>
     </div>
@@ -111,11 +121,13 @@ function Lens({ icon, children }: { icon: ReactNode; children: string }) {
 
 function Unpinned() {
   return (
-    <Card flush tint="bg-info/10 text-info" className="mx-4 mt-3 shrink-0">
-      <p className="flex items-start px-3 py-2.5 text-xs">
-        <Info className="mr-2.5 size-4 shrink-0" />
-        <span>Unsaved edits run on this PC only. Your crew gets them when you save.</span>
-      </p>
-    </Card>
+    <div className={cx("shrink-0 px-4 pt-4", PIECE)}>
+      <Card flush tint="bg-info/10 text-info">
+        <p className="flex items-start px-3 py-2.5 text-xs">
+          <Info className="mr-2.5 size-4 shrink-0" />
+          <span>Unsaved edits run on this PC only. Your crew gets them when you save.</span>
+        </p>
+      </Card>
+    </div>
   )
 }

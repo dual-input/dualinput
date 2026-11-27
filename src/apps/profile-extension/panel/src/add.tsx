@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
 
 import type { Syntax } from "../../src/syntax.ts"
+import { CUT, FOOT, PIECE } from "./island.ts"
 import { Keys } from "./keys.tsx"
 import type { AddView, PanelHost } from "./view.ts"
 
@@ -72,47 +73,50 @@ export function Add({ add, syntax, host }: { add: AddView; syntax: Syntax; host:
   }
 
   return (
-    // The choices scroll, and the variant's field and Add stay put under them.
+    // The choices scroll, and the variant's field and Add stay put under them. The choices' piece paints on a wrapper,
+    // since their fade would take its background with it.
     <section ref={island} tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none" onKeyDown={onKeyDown}>
-      <div
-        ref={scroller.ref}
-        onScroll={scroller.onScroll}
-        onWheel={scroller.onWheel}
-        onMouseDown={scroller.onMouseDown}
-        style={fadeMask(scroller.above, scroller.below, 24, 24)}
-        className={cx("min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3", NO_SCROLLBAR, scroller.cursor)}
-      >
-        {/* Its path shows under each choice, so the name stands alone here. */}
-        <h2 className="text-base font-semibold leading-snug">{add.title}</h2>
-        <Explained add={add} variant={variant} path={path} />
-        {/* 16px above the choices, under the box or the name alike, reads as the 12px over the box does: the name's line
-            leaves air under its letters, and a picked choice's ring reaches a pixel past its row. */}
-        <RadioGroup ref={group} aria-label="What to add" className="mt-4 space-y-2">
-          {add.preset !== null && (
+      <div className={cx("flex min-h-0 flex-1 flex-col", PIECE)}>
+        <div
+          ref={scroller.ref}
+          onScroll={scroller.onScroll}
+          onWheel={scroller.onWheel}
+          onMouseDown={scroller.onMouseDown}
+          style={fadeMask(scroller.above, scroller.below, 24, 24)}
+          className={cx("min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-4", NO_SCROLLBAR, scroller.cursor)}
+        >
+          {/* Its path shows under each choice, so the name stands alone here. */}
+          <h2 className="text-base font-semibold leading-snug">{add.title}</h2>
+          <Explained add={add} variant={variant} path={path} />
+          {/* 16px above the choices, under the box or the name alike, reads as the 12px over the box does: the name's
+              line leaves air under its letters, and a picked choice's ring reaches a pixel past its row. */}
+          <RadioGroup ref={group} aria-label="What to add" className="mt-4 space-y-2">
+            {add.preset !== null && (
+              <Option
+                what="preset"
+                picked={picked === "preset"}
+                closedBy={add.named.preset}
+                label="This preset only"
+                path={add.preset}
+                why="This aircraft alone, for entries of its own, such as a lever only it has."
+                colors={colors}
+                onPick={() => setChosen("preset")}
+              />
+            )}
             <Option
-              what="preset"
-              picked={picked === "preset"}
-              closedBy={add.named.preset}
-              label="This preset only"
-              path={add.preset}
-              why="This aircraft alone, for entries of its own, such as a lever only it has."
+              what="folder"
+              picked={picked === "folder"}
+              closedBy={add.named.folder}
+              label={add.preset === null ? "Its folder" : "Its whole folder"}
+              path={add.folder}
+              why={add.preset === null ? "This aircraft, in each of its liveries." : "Every aircraft in the folder, for entries they all share."}
               colors={colors}
-              onPick={() => setChosen("preset")}
+              onPick={() => setChosen("folder")}
             />
-          )}
-          <Option
-            what="folder"
-            picked={picked === "folder"}
-            closedBy={add.named.folder}
-            label={add.preset === null ? "Its folder" : "Its whole folder"}
-            path={add.folder}
-            why={add.preset === null ? "This aircraft, in each of its liveries." : "Every aircraft in the folder, for entries they all share."}
-            colors={colors}
-            onPick={() => setChosen("folder")}
-          />
-        </RadioGroup>
+          </RadioGroup>
+        </div>
       </div>
-      <div className="shrink-0 border-t border-border px-4 pb-2 pt-3">
+      <div className={cx("shrink-0 px-4 pb-3 pt-4", CUT, FOOT)}>
         {/* A form, so Enter in the field adds through its submit. */}
         <form
           className="flex items-center"

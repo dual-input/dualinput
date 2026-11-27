@@ -7,7 +7,19 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 ```
 
 > **Note**
+> In [the box](#the-box), a live value shows right after the line's YAML value and before any trailing comment, where this design has it at the line's end; when an edit adds or removes no lines, the extension draws the boxes again at once, so a comment typed after the name stays after its box ([profiles log](log.md#2026-11-28-a-live-values-box-sits-after-the-name-before-a-trailing-comment-and-keeps-its-place-as-the-line-is-edited); user, 2026-11-28).
+
+> **Note**
 > From stage 22m, in [reaching the sim by name](#reaching-the-sim-by-name), `K()` acts as calculator code through the routine host's routine that fires `H:` events and calls presets, renamed `Events` for the three kinds it carries, with its slot `DUALINPUT_ROUTINE_EVENTS`, so a write function's `K:`, `B:`, and `H:` actions run in its call order ([profiles log](log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code); user, 2026-11-27).
+
+> **Note**
+> In [the Dual Input panel](#the-dual-input-panel), the status line's island has a lower part under a 1px cut, the profile's build: its short hash, and `In the sim`, `Loading`, or `Not in the sim`, or a failed build's errors with a link to the Problems panel, or that it isn't built yet ([profiles log](log.md#2026-11-27-the-status-island-shows-the-profiles-build-and-whether-the-sim-runs-it); user, 2026-11-27).
+
+> **Note**
+> A name the sim refuses also shows no error box on an entry whose `only` leaves out the loaded aircraft's variant, in a profile that covers that aircraft; the entry's values still show ([profiles log](log.md#2026-11-27-an-entry-for-another-variant-shows-no-error-box-for-a-name-the-loaded-aircraft-lacks); user, 2026-11-27).
+
+> **Note**
+> In [the Dual Input panel](#the-dual-input-panel), Run's island is as tall as its content, up to the room down to the recorder's island, and an empty island fills the rest, where stage 22h's note has it fill the room; every divider in the panel and the Sync log is a 1px cut between two pieces of an island, and a tool's title sits in a head of 44px ([profiles log](log.md#2026-11-27-the-extensions-islands-are-cut-rather-than-lined-and-a-tools-island-ends-at-its-content); user, 2026-11-27).
 
 > **Note**
 > In a profile whose variants don't cover the loaded aircraft, a name the sim refuses shows no box, since that profile names what its own aircraft has; its values still show ([profiles log](log.md#2026-11-26-a-profile-for-another-aircraft-shows-no-box-for-a-name-the-sim-refuses); user, 2026-11-26).

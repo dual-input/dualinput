@@ -7,6 +7,12 @@ Decides:     What the sync engine logs, and that it costs nothing while nobody w
 ```
 
 > **Note**
+> In [the Sync log view](#the-sync-log-view), an Export menu beside Filters copies the whole log as text, or saves it to a file the author picks, every row whatever the filters hide, for an author to send us ([profiles log](log.md#2026-11-28-the-sync-log-exports-itself-as-text-every-row-whatever-its-filters-hide); user, 2026-11-27).
+
+> **Note**
+> In [the Sync log view](#the-sync-log-view), a Filters menu holds `Hide playback catch-up`, on by default, which hides the catch-up a playback starts with, and the row count sits beside it at the toolbar's right ([profiles log](log.md#2026-11-27-the-sync-log-hides-a-playbacks-catch-up-from-a-filters-menu-and-its-toolbar-keeps-its-place); user, 2026-11-27).
+
+> **Note**
 > Building stage 22i changed five parts of this design ([profiles log](log.md#2026-11-25-building-stage-22is-sync-log-changed-five-parts-of-its-design-and-its-log-costs-nothing-while-off); user, 2026-11-25):
 >
 > - When a newer row takes over an older row's stepping write, the older row's pending values and tokens belong to the newer row from then on, whether the log is on or not.

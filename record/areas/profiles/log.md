@@ -8,6 +8,26 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: A live value's box sits after the name, before a trailing comment, and keeps its place as the line is edited
+
+The user saw a box drawn after the comment of `watch: B('ELECTRICAL_BREAKER_XPNDR') # Not a typo`, away from the name it reads (user, 2026-11-28).
+[The box](04-the-extension-in-the-sim.md#the-box) put each live value at the end of its line, so a trailing comment came between the name and its value.
+The extension draws the box right after the line's YAML value instead, before the first `#` that starts a YAML comment, which is one after a space and outside quotes, so the `#` of `L('LIGHT #1')` stays part of the name.
+
+When the user deleted the comment and typed it again, the comment landed before the box once more, and stayed there until the file was next shown: VS Code moves a drawn decoration as its line is typed in, and `serve` sends no new boxes while their lines stay the same.
+So when an edit adds or removes no lines, the extension draws every box in the file again at once, each after its line's YAML value as the line then reads.
+When an edit adds or removes lines, the extension waits for `serve`'s next boxes, whose lines take the change into account.
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
+
+## 2026-11-28: The Sync log exports itself as text, every row whatever its filters hide
+
+The user asked for a way for an author to send us the Sync log of a sync that went wrong (user, 2026-11-27).
+An Export menu beside Filters copies the whole log as text, or saves it to a file the author picks, as `sync-log-2026-11-27-1942.txt`.
+The text reads as the log does, a line for each row by its time, entry, cause, value, and latest step, then each of its steps and notes, in the view's words, so it reads in a message or an issue with no tool.
+It holds every row the log keeps, a playback's catch-up included, since the row someone filtered out is often the one that explains the rest, and the menu says how many rows that is.
+The extension makes the text from its own copy of the rows and copies or saves it, so the webview never touches the clipboard or the disk.
+[06-the-sync-log](06-the-sync-log.md) gains a note of it.
+
 ## 2026-11-27: `L:1:` is `Z:`, MSFS 2024's own templates keep their state in it, and the format gains `Z()`
 
 We asked which kinds of variable an aircraft keeps state in that the format can't name, starting with `Z:` and `L:1:`, which the format has no call for.
@@ -60,6 +80,62 @@ The platform's own `K:` events keep their routes, since each works where we meas
 [Stage 22m](../build/plan.md#22m-a-profiles-k-events-as-calculator-code) builds it, and [01-format-and-delivery](01-format-and-delivery.md) and [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gain notes of it.
 
 [cover]: #2026-11-27-the-c172s-pitot-cover-takes-kcover_set-from-calculator-code-and-not-through-simconnect-and-flips-only-when-its-preset-gets-1-so-b-takes-a-value-of-its-own
+
+## 2026-11-27: The status island shows the profile's build, and whether the sim runs it
+
+The status bar's `Dual Input 1a2b3c4` says a save built, but not whether the sim took the build up.
+An author had to read that off the EFB app's session card, and the user found the build's state too hidden (user, 2026-11-27).
+The Dual Input panel's status island gains a lower part, under a 1px cut, which speaks of the sim rather than the flight, since an author works in the sim (user, 2026-11-27):
+
+| When | It says |
+| --- | --- |
+| The sim runs the bundle in the local folder | `Profile 1a2b3c4`, a check, and `In the sim`, with the build's time |
+| The sim runs another bundle, up to 10s after the build | `Profile 1a2b3c4` and `Loading`, with the build's time |
+| The sim still runs another bundle after 10s | `Profile 1a2b3c4` and `Not in the sim`, with the build's time |
+| The last build failed | `Profile build failed · 2 errors`, then `An older build is in the sim.` when it is, and `Show problems`, which opens the Problems panel |
+| No bundle and no errors | `Profile not built yet` and `Save with Ctrl+S to build it` |
+| Outside the session's flight | `Profile 1a2b3c4`, with the build's time |
+
+- The hash is always the local bundle's, never the one the sim runs.
+- It shows the build of the panel's file when that's a profile, and the session's profile's when it's a module that profile imports; in any other module, the cut and the lower part go.
+- The 10s covers a save's way to the sim, up to 2s for the build and about 3s more for the reload ([test sessions](02-units.md#test-sessions)).
+- `serve` reports a build only once it's done, so there's no "Building" state; one would need a message of its own when a build starts.
+- `serve` keeps when each bundle in the local folder was built, and the panel's view carries the bundle's hash, its last build's errors, and the hash the session pinned.
+- The status bar keeps its item, which says a save built where the panel is closed, and for every profile a module's save builds (user, 2026-11-27).
+
+We drew it as an island of its own, first under the recorder's and then under the status island, before the user folded it into the status island.
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
+
+## 2026-11-27: The Sync log hides a playback's catch-up from a Filters menu, and its toolbar keeps its place
+
+A playback starts by putting every entry where the recording began, so a profile of 200 entries opens each playback with 200 catch-up rows above the changes it plays, and the user asked for a filter (user, 2026-11-27):
+
+- A Filters menu at the toolbar's right holds `Hide playback catch-up`, on by default, with the count of such rows; a crew member's catch-up and a playback's recorded changes always show.
+- The button tints and counts the filters hiding rows now, rather than those turned on, so it lights up only once a playback's catch-up arrives.
+- A log of nothing but hidden catch-up says `Playback catch-up filtered out`, with a link that shows it.
+- The row count sits beside Filters, first in the group at the right, so it grows leftward and Filters and Clear stay put; a switch left of the count moved each time the count changed width.
+- A later filter becomes a line of the menu rather than a control in the toolbar.
+
+We tried a switch in the toolbar first, shown only over a playback's catch-up, before the menu.
+[06-the-sync-log](06-the-sync-log.md) gains a note of it.
+
+## 2026-11-27: An entry for another variant shows no error box for a name the loaded aircraft lacks
+
+The user saw "the loaded aircraft has no input event of this name" boxed on `standby_battery`, whose `only: g1000` leaves out the variant that covers the loaded C172 (user, 2026-11-27).
+[The entry of 2026-11-26](#2026-11-26-a-profile-for-another-aircraft-shows-no-box-for-a-name-the-sim-refuses) left out error boxes only in a profile none of whose variants covers the loaded aircraft.
+`serve` also leaves out the error box of each entry whose `only` doesn't name the variant that covers it; an entry with no `only` is every variant's and keeps its errors, and values show in every entry.
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
+
+## 2026-11-27: The extension's islands are cut rather than lined, and a tool's island ends at its content
+
+Trying the extension in the sim, the user reworked the islands of the Dual Input panel and the Sync log (user, 2026-11-27):
+
+- Every divider in the two webviews is a 1px cut between two pieces of an island, which shows VS Code's color behind the view as the gap between islands does, rather than a line of one more color.
+- An island's head, a tool's title or the Sync log's toolbar, is 44px, the Sync log's filter field and the room around it, and the content under a cut starts 16px down, as far as it sits from the sides.
+- A tool's island, Run, Pick displays, or Add this aircraft, is as tall as its content, up to the room between the status island and the recorder's, where a long list scrolls, and an empty island fills the rest, so its buttons sit under what they act on and the panel keeps its shape.
+
+We tried a tool's island at its content with nothing below it, and its buttons right under its content in an island that filled the room; the user found both odd.
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
 
 ## 2026-11-27: The C172's pitot cover takes `K:COVER_SET` from calculator code and not through SimConnect, and flips only when its preset gets 1, so `B()` takes a value of its own
 

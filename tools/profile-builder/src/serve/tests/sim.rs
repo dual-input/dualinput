@@ -488,6 +488,45 @@ fn each_name_gets_its_box_on_its_line_and_a_files_boxes_go_only_when_they_change
 }
 
 #[test]
+fn an_entry_only_for_another_variant_shows_no_error_box() {
+    // The profile covers the loaded aircraft as `a`, and the radio is only `b`'s, whose aircraft has
+    // the instrument the loaded one lacks, so its name failing says nothing, and the battery's
+    // value, which every variant has, still shows.
+    let text = PROFILE
+        .replace(
+            "    a: test-aircraft\n",
+            "    a: test-aircraft\n    b: test-aircraft-b\n",
+        )
+        .replace(
+            "    watch: instrument('KX155B_9', 'freq')\n    write: none\n",
+            "    watch: instrument('KX155B_9', 'freq')\n    write: none\n    only: b\n",
+        );
+    let mut s = Session::start("sim-boxes-only", &[(FILE, &text)], json!({}));
+    s.open(FILE, &text);
+    s.settle();
+    let window = s.connect(messages::VERSION).expect("a window");
+    let mut values = slice(&window, flying());
+    values.names = vec![
+        watched("L('BATTERY')", number(1.0)),
+        watched(
+            "instrument('KX155B_9', 'freq')",
+            Got::Error {
+                error: "no panel holds `KX155B_9`".into(),
+            },
+        ),
+    ];
+    s.slice(&values);
+    let uri = s.uri(FILE);
+    let shown = s.wait("dualInput/values", |p| {
+        p["uri"] == uri.as_str() && p["boxes"].as_array().is_some_and(|b| !b.is_empty())
+    });
+    assert_eq!(
+        shown["boxes"],
+        json!([{ "line": line_of(&text, "L('BATTERY')"), "text": "1", "kind": "value" }])
+    );
+}
+
+#[test]
 fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_with_a_crew() {
     let other = "maker: X\nname: Other\nstatus: experimental\n\naircraft:\n  variants:\n    x: other-aircraft\n\nstate:\n  lamp:\n    name: Lamp\n    watch: L('LAMP')\n    write: L('LAMP')\n";
     let files = [(FILE, PROFILE), ("aircraft/other.yaml", other)];

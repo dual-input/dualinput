@@ -742,10 +742,15 @@ impl Server {
             let boxes = match (self.sim.ours(), self.sim.facts.get(&file)) {
                 (Some(slice), Some(facts)) => {
                     let mut shown = boxes(slice, facts);
-                    // A profile for another aircraft names what that aircraft has, so the loaded
-                    // one refusing its names says nothing an author can act on.
-                    if !covers_loaded(&file, facts, slice) {
-                        shown.retain(|b| b.kind != BoxKind::Error);
+                    // A profile for another aircraft, or an entry whose `only` leaves out the
+                    // loaded aircraft's variant, names what its own aircraft has, so the loaded
+                    // one refusing those names says nothing an author can act on.
+                    match loaded(&file, facts, slice) {
+                        Loaded::Unknown => {}
+                        Loaded::Variant(id) => shown.retain(|b| {
+                            b.kind != BoxKind::Error || entry_of_variant(facts, b.line, id)
+                        }),
+                        Loaded::Other => shown.retain(|b| b.kind != BoxKind::Error),
                     }
                     shown
                 }
@@ -1279,20 +1284,40 @@ fn is_profile(file: &Path) -> bool {
     locate(file).is_some_and(|(_, rel)| rel.starts_with("aircraft/"))
 }
 
-/// Whether `file` is meant for the aircraft `slice` says is loaded: a profile whose variants cover
-/// it, or any file that isn't a profile, as a module any aircraft's profile may import.
-fn covers_loaded(file: &Path, facts: &Facts, slice: &AuthoringSlice) -> bool {
+/// What the aircraft `slice` says is loaded is to a file.
+enum Loaded<'a> {
+    /// Nothing the file says: no aircraft is loaded, or the file isn't a profile, as a module any
+    /// aircraft's profile may import.
+    Unknown,
+    /// The profile's variant that covers it.
+    Variant(&'a str),
+    /// None of the profile's variants covers it.
+    Other,
+}
+
+fn loaded<'a>(file: &Path, facts: &'a Facts, slice: &AuthoringSlice) -> Loaded<'a> {
     let Some(path) = slice
         .status
         .aircraft
         .as_deref()
         .filter(|_| is_profile(file))
     else {
-        return true;
+        return Loaded::Unknown;
     };
     let named = facts.variants.as_ref().map_or(&[][..], |(_, v)| &v[..]);
     let each = named.iter().map(|(id, p)| (id.as_str(), p.as_slice()));
-    profile_engine::covering(each, path).is_some()
+    match profile_engine::covering(each, path) {
+        Some((id, _)) => Loaded::Variant(id),
+        None => Loaded::Other,
+    }
+}
+
+/// Whether the entry that holds `line`, from 0, is the variant `id`'s: one whose `only` names it,
+/// or one with no `only`, which is every variant's.
+fn entry_of_variant(facts: &Facts, line: usize, id: &str) -> bool {
+    facts
+        .entry_at(line)
+        .is_none_or(|e| e.only.is_empty() || e.only.iter().any(|o| o == id))
 }
 /// The boxes of one file's watch lines, from the slice.
 fn boxes(slice: &AuthoringSlice, facts: &Facts) -> Vec<LineBox> {

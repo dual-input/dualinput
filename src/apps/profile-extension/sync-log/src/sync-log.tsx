@@ -5,7 +5,7 @@
 // `serve` by posting them, and it never follows the editor's cursor.
 
 import { Button, Checkbox, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Popover, PopoverContent, PopoverTrigger, Root } from "@dualinput/ui"
-import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronRight, CircleCheck, Clock, Eraser, Info, ListFilter, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"
+import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronRight, CircleCheck, Clock, Copy, Eraser, FileDown, FileOutput, Info, ListFilter, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
@@ -85,6 +85,7 @@ export function SyncLog({ rows, palette, syntax, host, filter: first = "", open 
               {/* An empty log says so in the middle, so the count shows only over rows. */}
               {rows.length > 0 && <span className="mr-2 whitespace-nowrap pl-3 text-xs tabular-nums text-muted-foreground">{counted(shown.length, rows.length)}</span>}
               <Filters hideCatchUp={hideCatchUp} setHideCatchUp={setHideCatchUp} catchUps={catchUps} />
+              <Export rows={rows.length} host={host} />
               <Button size="xs" variant="ghost" disabled={!rows.length} onClick={host.clear}>
                 <Eraser />
                 Clear
@@ -155,6 +156,58 @@ function Filters({ hideCatchUp, setHideCatchUp, catchUps }: { hideCatchUp: boole
         </div>
       </PopoverContent>
     </Popover>
+  )
+}
+
+/**
+ * The log's Export, in a menu as Filters is: the whole log as text, every row whatever the filters hide, copied or saved
+ * to a file, for an author to send us when a sync goes wrong (user, 2026-11-27). The extension makes the text from its
+ * own copy of the rows, and the menu shuts once an item is picked.
+ */
+function Export({ rows, host }: { rows: number; host: SyncLogHost }) {
+  const [open, setOpen] = useState(false)
+  const pick = (act: () => void) => () => {
+    setOpen(false)
+    act()
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger>
+        <Button size="xs" variant="ghost" disabled={!rows} className="mr-1">
+          <FileOutput />
+          Export
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-60 p-1.5">
+        <MenuItem icon={<Copy />} onPick={pick(host.copy)} trailing={counted(rows, rows)}>
+          Copy log
+        </MenuItem>
+        <MenuItem icon={<FileDown />} onPick={pick(host.save)}>
+          Save to a file…
+        </MenuItem>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/** A line of a toolbar's menu, the whole line the target, by mouse or by Enter or Space. */
+function MenuItem({ icon, onPick, trailing, children }: { icon: ReactNode; onPick: () => void; trailing?: string; children: string }) {
+  return (
+    <div
+      role="menuitem"
+      tabIndex={0}
+      onClick={onPick}
+      onKeyDown={(event) => {
+        if (event.key !== " " && event.key !== "Enter") return
+        event.preventDefault()
+        onPick()
+      }}
+      className="flex cursor-default items-center rounded-xl px-2 py-1.5 text-xs outline-none hover:bg-muted/50 focus-visible:bg-muted/50 [&>svg]:mr-2.5 [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
+    >
+      {icon}
+      <span className="flex-1">{children}</span>
+      {trailing && <span className="ml-2 tabular-nums text-muted-foreground">{trailing}</span>}
+    </div>
   )
 }
 

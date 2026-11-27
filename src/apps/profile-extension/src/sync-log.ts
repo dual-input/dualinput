@@ -2,13 +2,21 @@
 // `serve` sends each row that changed in its `dualInput/syncLog` notification, whose JSON the types in
 // ../sync-log/src/view.ts read, and the mirror posts the webview what changed, at most every 100ms, and the whole log
 // when the webview loads, since VS Code drops a hidden webview's page; Clear and each link's reveal go back to `serve`
-// as its commands (record/areas/profiles/06-the-sync-log.md, "What `serve` keeps" and "The Sync log view"). It imports
-// nothing of VS Code's, so Node's test runner tests it alone.
+// as its commands, and Export's copy and save go to the extension with the log's text
+// (record/areas/profiles/06-the-sync-log.md, "What `serve` keeps" and "The Sync log view"). It imports nothing of VS
+// Code's, so Node's test runner tests it alone.
 
 import type { FromSyncLog, ToSyncLog } from "../sync-log/src/messages.ts"
 import type { Palette, RowView, Update } from "../sync-log/src/view.ts"
 import type { Command } from "./bridge.ts"
+import { logText } from "./sync-log-text.ts"
 import type { Syntax } from "./syntax.ts"
+
+/**
+ * What the mirror asks of the extension: sending `serve` a command, and handing it the log's text for Export, to copy or
+ * to save, which only VS Code can do.
+ */
+export type SyncLogEnds = { execute(command: Command): void; exported(how: "copy" | "save", text: string): void }
 
 /**
  * The server's command for each of the log's calls. `serve` takes each by this name, in
@@ -37,17 +45,20 @@ export class SyncLogMirror {
   private dropped = false
   private post: ((message: ToSyncLog) => void) | null = null
   private palette: Palette
-  private readonly execute: (command: Command) => void
+  private readonly ends: SyncLogEnds
   /** The token colors each palette gives keys, values, and a name call's parts, which the extension reads from its manifest. */
   private readonly syntax: Record<Palette, Syntax>
+  /** The extension's version, which heads an exported log. */
+  private readonly version: string
   private readonly clock: Clock
   private lastPost = Number.NEGATIVE_INFINITY
   private waiting = false
 
-  constructor(palette: Palette, execute: (command: Command) => void, syntax: Record<Palette, Syntax>, clock: Clock = SYSTEM) {
+  constructor(palette: Palette, ends: SyncLogEnds, syntax: Record<Palette, Syntax>, version: string, clock: Clock = SYSTEM) {
     this.palette = palette
-    this.execute = execute
+    this.ends = ends
     this.syntax = syntax
+    this.version = version
     this.clock = clock
   }
 
@@ -108,9 +119,13 @@ export class SyncLogMirror {
         this.post?.({ kind: "rows", rows: [...this.rows.values()], first: this.first, whole: true })
         return
       case "clear":
-        return this.execute({ command: SYNC_LOG_COMMANDS.clear, arguments: [] })
+        return this.ends.execute({ command: SYNC_LOG_COMMANDS.clear, arguments: [] })
       case "reveal":
-        return this.execute({ command: SYNC_LOG_COMMANDS.reveal, arguments: [message.entry] })
+        return this.ends.execute({ command: SYNC_LOG_COMMANDS.reveal, arguments: [message.entry] })
+      // Export takes every row the mirror holds, which are all `serve` keeps, whatever the view's filters hide.
+      case "copy":
+      case "save":
+        return this.ends.exported(message.kind, logText([...this.rows.values()], this.version, this.clock.now()))
     }
   }
 

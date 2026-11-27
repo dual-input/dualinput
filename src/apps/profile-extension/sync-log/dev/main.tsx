@@ -104,6 +104,8 @@ function Page() {
       setHeard((calls) => ["clear()", ...calls].slice(0, 6))
     },
     reveal: (entry) => setHeard((calls) => [`reveal(${JSON.stringify(entry)})`, ...calls].slice(0, 6)),
+    copy: () => setHeard((calls) => ["copy()", ...calls].slice(0, 6)),
+    save: () => setHeard((calls) => ["save()", ...calls].slice(0, 6)),
   }))
   const show = (next: string) => {
     setName(next)

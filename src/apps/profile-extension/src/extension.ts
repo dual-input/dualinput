@@ -25,6 +25,7 @@ import { webviewPage } from "./page.ts"
 import { isForced, type Palette, paletteFor, type Rule, palettes, uiThemeOf, withPalette } from "./palette.ts"
 import { type Build, Builds, kindOf, PATTERNS, profileName } from "./status.ts"
 import { SyncLogMirror } from "./sync-log.ts"
+import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
 import { type Fold, type Folds, foldChanges, pickItems, shifted } from "./variant-filter.ts"
 
@@ -139,7 +140,12 @@ export function activate(context: vscode.ExtensionContext): void {
     },
     syntax,
   )
-  const syncLog = new SyncLogMirror(currentPalette(), ({ command, arguments: args }) => tell(command, args), syntax)
+  const syncLog = new SyncLogMirror(
+    currentPalette(),
+    { execute: ({ command, arguments: args }) => tell(command, args), exported: (how, text) => void exportLog(how, text) },
+    syntax,
+    String(context.extension.packageJSON.version),
+  )
   const boxes = new Boxes(currentPalette())
   const filtered = new Filtered()
   const repaint = (): void => {
@@ -430,6 +436,33 @@ function registerSyncLog(context: vscode.ExtensionContext, mirror: SyncLogMirror
       })
     },
   })
+}
+
+/**
+ * The Sync log's Export: its text on the clipboard, or in a file the author picks, named for the time, as
+ * `sync-log-2026-11-27-1942.txt`, in the first workspace folder unless they pick another. Either says it's done in the
+ * status bar for a few seconds, since the log itself shows nothing of it.
+ */
+async function exportLog(how: "copy" | "save", text: string): Promise<void> {
+  if (how === "copy") {
+    await vscode.env.clipboard.writeText(text)
+    vscode.window.setStatusBarMessage("Copied the Sync log", 4000)
+    return
+  }
+  const name = logFileName(Date.now())
+  const folder = vscode.workspace.workspaceFolders?.[0]?.uri
+  const uri = await vscode.window.showSaveDialog({
+    defaultUri: folder ? vscode.Uri.joinPath(folder, name) : vscode.Uri.file(name),
+    filters: { Text: ["txt"] },
+    saveLabel: "Save Sync log",
+  })
+  if (!uri) return
+  try {
+    await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(text))
+    vscode.window.setStatusBarMessage(`Saved the Sync log to ${path.basename(uri.fsPath)}`, 4000)
+  } catch (error) {
+    void vscode.window.showErrorMessage(`Dual Input couldn't save the Sync log: ${error instanceof Error ? error.message : String(error)}`)
+  }
 }
 
 /**

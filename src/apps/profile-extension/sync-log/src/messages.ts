@@ -12,4 +12,4 @@ import type { Palette, RowView } from "./view.ts"
 export type ToSyncLog = { kind: "palette"; palette: Palette; syntax: Syntax } | { kind: "rows"; rows: RowView[]; first: number; whole: boolean }
 
 /** From the webview: `ready` once its script listens, since a message posted before then is lost; or a call of `SyncLogHost`'s. */
-export type FromSyncLog = { kind: "ready" } | { kind: "clear" } | { kind: "reveal"; entry: string }
+export type FromSyncLog = { kind: "ready" } | { kind: "clear" } | { kind: "reveal"; entry: string } | { kind: "copy" } | { kind: "save" }

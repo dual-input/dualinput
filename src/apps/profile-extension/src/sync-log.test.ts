@@ -13,6 +13,7 @@ import type { RowView, StepView } from "../sync-log/src/view.ts"
 import type { Command } from "./bridge.ts"
 import { type Palette, palettes } from "./palette.ts"
 import { type Clock, PACE, SyncLogMirror } from "./sync-log.ts"
+import { logFileName, logText } from "./sync-log-text.ts"
 import { SCOPES, type Syntax, syntaxOf } from "./syntax.ts"
 import { textOf, WORDS } from "./words.ts"
 
@@ -56,14 +57,15 @@ const SYNTAX: Record<Palette, Syntax> = {
   light: { entry: { color: "#025eb8", bold: true, italic: false } },
 }
 
-/** A mirror in the dark palette with a webview attached, and what it posted and sent. */
+/** A mirror in the dark palette with a webview attached, and what it posted, sent, and exported. */
 function mirrored() {
   const posted: ToSyncLog[] = []
   const sent: Command[] = []
+  const exported: { how: "copy" | "save"; text: string }[] = []
   const { clock, pass } = fakeClock()
-  const mirror = new SyncLogMirror("dark", (command) => sent.push(command), SYNTAX, clock)
+  const mirror = new SyncLogMirror("dark", { execute: (command) => sent.push(command), exported: (how, text) => exported.push({ how, text }) }, SYNTAX, "0.1.0", clock)
   const detach = mirror.attach((message) => posted.push(message))
-  return { mirror, posted, sent, pass, detach }
+  return { mirror, posted, sent, exported, pass, detach }
 }
 
 test("a webview that's ready gets the palette and every row the mirror holds", () => {
@@ -279,6 +281,41 @@ test("a filter names entries by any part of their key, separated by commas", () 
   assert.ok(named(row(0), ["batt"]))
   assert.ok(named(row(0), ["gear", "battery"]))
   assert.ok(!named(row(0), ["gear"]))
+})
+
+test("Export hands the extension every row the mirror holds as text, and sends the server nothing", () => {
+  const { mirror, sent, exported } = mirrored()
+  const caughtUp: RowView = { ...row(1), cause: { kind: "catch-up", from: null, playback: true } }
+  mirror.show({ rows: [row(0), caughtUp], first: 0 })
+  mirror.heard({ kind: "copy" })
+  mirror.heard({ kind: "save" })
+  assert.deepEqual(
+    exported.map(({ how }) => how),
+    ["copy", "save"],
+  )
+  assert.equal(exported[0]!.text, logText([row(0), caughtUp], "0.1.0", 1_000), "a playback's catch-up, which the view may hide, goes too")
+  assert.deepEqual(sent, [])
+})
+
+test("the log's text reads as the log does: a line for each row, with its steps and notes under it", () => {
+  const ran: RowView = { ...row(1), cause: { kind: "local-change" }, steps: [{ ms: 0, word: "local-change", detail: "0.6", also: null, links: [] }, { ms: 0, word: "sent", detail: null, also: null, links: [] }], verdict: "sent", value: "0.6", entry: "mixture_1", notes: [{ kind: "ran", ms: 40 }] }
+  const lines = logText([row(0), ran], "0.1.0", new Date(2026, 10, 27, 19, 42, 10).getTime()).split("\n")
+  assert.equal(lines[0], "Dual Input Sync log · profile extension 0.1.0 · exported 2026-11-27 19:42:10 · 2 rows")
+  assert.equal(lines[2], `${timeOfDay(row(0).time)}  battery    from Ana      1    landed`)
+  assert.equal(lines[3], "                      arrived from Ana 1")
+  assert.equal(lines[5], "              +84ms   read back 1, landed")
+  assert.equal(lines[6], `${timeOfDay(ran.time)}  mixture_1  local change  0.6  sent`)
+  assert.match(lines[9]!, /^ {14}Note: You ran mixture_1's write 40ms before this\./)
+  assert.equal(lines.at(-1), "", "the text ends with a line break")
+  assert.equal(logFileName(new Date(2026, 10, 27, 19, 42).getTime()), "sync-log-2026-11-27-1942.txt")
+})
+
+test("a value past 32 characters is cut in its row's line, and its first step carries it whole", () => {
+  const atis = "KILO 1350Z WIND 270 AT 12 VISIBILITY 10 SKY CLEAR"
+  const long: RowView = { ...row(0), value: atis, steps: [{ ms: 0, word: "arrived", detail: atis, also: null, links: [] }] }
+  const [, , line, step] = logText([long], "0.1.0", 0).split("\n")
+  assert.ok(line!.includes(`${atis.slice(0, 31)}…`), line)
+  assert.ok(step!.endsWith(atis), step)
 })
 
 test("only a playback's catch-up is the catch-up the log hides, not a crew member's or a playback's recorded change", () => {

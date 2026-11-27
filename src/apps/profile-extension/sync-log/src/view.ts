@@ -59,4 +59,8 @@ export type SyncLogHost = {
   clear(): void
   /** Opens the line of the entry with this key in the editor. */
   reveal(entry: string): void
+  /** Copies the whole log as text, every row whatever the filters hide, for an author to send us. */
+  copy(): void
+  /** Saves the whole log as text to a file the author picks. */
+  save(): void
 }

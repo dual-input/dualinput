@@ -1,6 +1,6 @@
 // The Sync log in its VS Code webview: it holds the rows the extension posts and draws them, and posts Clear and each
-// link's reveal back, which the extension sends on to `serve`. tools/lib/profile-extension.ts bundles this file as the
-// webview's script.
+// link's reveal back, which the extension sends on to `serve`, and Export's copy and save, which the extension does
+// itself. tools/lib/profile-extension.ts bundles this file as the webview's script.
 
 import { createRoot } from "react-dom/client"
 
@@ -19,6 +19,8 @@ const send = (message: FromSyncLog) => vscode.postMessage(message)
 const host: SyncLogHost = {
   clear: () => send({ kind: "clear" }),
   reveal: (entry) => send({ kind: "reveal", entry }),
+  copy: () => send({ kind: "copy" }),
+  save: () => send({ kind: "save" }),
 }
 
 const held: Held = new Map()

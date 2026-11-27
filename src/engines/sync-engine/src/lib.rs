@@ -183,7 +183,7 @@ pub enum Out {
 pub enum Action {
     /// Sets an `L:` or `A:` variable, or an input event, to a value.
     Set { name: Name, value: Value },
-    /// Sends a `K:` event with its values, the legacy call for one or none.
+    /// Sends a `K:` event with its values, in the event's order.
     Key { name: Name, values: Vec<f64> },
     /// Fires an `H:` event, or an input event's preset with no value.
     Fire { name: Name },

@@ -57,10 +57,17 @@ pub(crate) enum Fired {
         name: String,
         value: Option<f64>,
     },
-    /// One of the sim's events with its value, by its name with no `K:`.
+    /// One of the sim's events the platform sends with its value, such as the flight model's
+    /// axes, by its name with no `K:`.
     Key {
         name: String,
         value: i32,
+    },
+    /// A `K:` event a profile names, with its values, which the module fires as calculator
+    /// code, by its name with no `K:`.
+    Named {
+        name: String,
+        values: Vec<i64>,
     },
 }
 
@@ -208,6 +215,15 @@ impl World {
         self.fired.push(Fired::Key {
             name: name.to_string(),
             value,
+        });
+    }
+
+    /// The module fired a profile's `K:` event `name` with `values` as calculator code, which
+    /// the stand-in carries out once the module's frame ends.
+    pub fn fire_key(&mut self, name: &str, values: &[i64]) {
+        self.fired.push(Fired::Named {
+            name: name.to_string(),
+            values: values.to_vec(),
         });
     }
 

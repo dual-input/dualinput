@@ -11,7 +11,7 @@
 pub mod slots;
 
 use bytemuck::{Pod, Zeroable};
-use slots::{HTML_AND_INPUT_EVENT_BYTES, HtmlAndInputEventsSlot};
+use slots::{EVENT_BYTES, EventsSlot};
 
 /// The name of the module's status slot.
 pub const STATUS: &str = "DUALINPUT_MODULE_STATUS";
@@ -53,48 +53,70 @@ pub const CAMERA: RoutineId = RoutineId {
     freezes: false,
 };
 
-/// The platform's routine that fires `H:` events, the HTML events, and calls input events'
-/// presets, for whichever features act through sim variables.
-pub const HTML_AND_INPUT_EVENTS: RoutineId = RoutineId {
-    name: "HTML_AND_INPUT_EVENTS",
+/// The platform's routine that makes the events only code in the sim can, or that an aircraft
+/// takes only from there, for whichever features act through sim variables: `H:` events, the
+/// HTML events; input events' presets; and a profile's `K:` events.
+pub const EVENTS: RoutineId = RoutineId {
+    name: "EVENTS",
     freezes: false,
 };
 
-/// One event `HtmlAndInputEvents` makes in the sim, in call order.
+/// One event `Events` makes in the sim, in call order.
 #[derive(Clone, Debug, PartialEq)]
-pub enum HtmlOrInputEvent {
+pub enum SimEvent {
     /// An `H:` event, its name with no `H:`, as an instrument receives it: the L-1011's engineer
     /// panel answers `onInteractionEvent("FUEL")` for `H:FUEL` (read in inibuilds-aircraft-l1011
     /// 1.0.8, html_ui/Pages/VCockpit/Instruments/L1011_COCKPIT/ENGINEER_PANEL/L1011_ENGINEER_PANEL.js).
     H(String),
     /// An input event's preset, its name with no `B:`, with the value `_Set` takes.
     Preset { name: String, value: Option<f64> },
+    /// A `K:` event, its name with no `K:`, with its values in the event's order, each an
+    /// integer, as SimConnect's `DWORD` carries one.
+    Key { name: String, values: Vec<i64> },
 }
 
-impl HtmlOrInputEvent {
+impl SimEvent {
     /// How the event is written into a slot, with no 0 byte.
     fn text(&self) -> String {
         match self {
-            HtmlOrInputEvent::H(name) => format!("H{name}"),
-            HtmlOrInputEvent::Preset { name, value: None } => format!("B{name}"),
-            HtmlOrInputEvent::Preset {
+            SimEvent::H(name) => format!("H{name}"),
+            SimEvent::Preset { name, value: None } => format!("B{name}"),
+            SimEvent::Preset {
                 name,
                 value: Some(value),
             } => format!("B{name}={value}"),
+            SimEvent::Key { name, values } if values.is_empty() => format!("K{name}"),
+            SimEvent::Key { name, values } => {
+                let values: Vec<String> = values.iter().map(i64::to_string).collect();
+                format!("K{name}={}", values.join(","))
+            }
         }
     }
 
-    fn read(text: &str) -> Option<HtmlOrInputEvent> {
+    fn read(text: &str) -> Option<SimEvent> {
         match text.split_at_checked(1)? {
-            ("H", name) => Some(HtmlOrInputEvent::H(name.to_string())),
+            ("H", name) => Some(SimEvent::H(name.to_string())),
             ("B", rest) => Some(match rest.split_once('=') {
-                Some((name, value)) => HtmlOrInputEvent::Preset {
+                Some((name, value)) => SimEvent::Preset {
                     name: name.to_string(),
                     value: Some(value.parse().ok()?),
                 },
-                None => HtmlOrInputEvent::Preset {
+                None => SimEvent::Preset {
                     name: rest.to_string(),
                     value: None,
+                },
+            }),
+            ("K", rest) => Some(match rest.split_once('=') {
+                Some((name, values)) => SimEvent::Key {
+                    name: name.to_string(),
+                    values: values
+                        .split(',')
+                        .map(|v| v.parse().ok())
+                        .collect::<Option<_>>()?,
+                },
+                None => SimEvent::Key {
+                    name: rest.to_string(),
+                    values: Vec::new(),
                 },
             }),
             _ => None,
@@ -104,14 +126,14 @@ impl HtmlOrInputEvent {
 
 /// `events` as the slots they take, each batch in call order, since a batch longer than one slot
 /// goes in several feeds.
-pub fn html_and_input_event_slots(events: &[HtmlOrInputEvent]) -> Vec<HtmlAndInputEventsSlot> {
+pub fn event_slots(events: &[SimEvent]) -> Vec<EventsSlot> {
     let mut slots = Vec::new();
-    let mut slot: HtmlAndInputEventsSlot = Zeroable::zeroed();
+    let mut slot: EventsSlot = Zeroable::zeroed();
     let mut used = 0;
     for event in events {
         let text = event.text();
         let bytes = text.as_bytes();
-        if used + bytes.len() + 1 > HTML_AND_INPUT_EVENT_BYTES && used > 0 {
+        if used + bytes.len() + 1 > EVENT_BYTES && used > 0 {
             slots.push(std::mem::replace(&mut slot, Zeroable::zeroed()));
             used = 0;
         }
@@ -130,11 +152,11 @@ pub fn html_and_input_event_slots(events: &[HtmlOrInputEvent]) -> Vec<HtmlAndInp
 
 /// The events one slot holds, in call order. A name that doesn't read is left out, which only a
 /// feed from another build could hold, and a slots hash keeps those out.
-pub fn html_and_input_events(slot: &HtmlAndInputEventsSlot) -> Vec<HtmlOrInputEvent> {
+pub fn slot_events(slot: &EventsSlot) -> Vec<SimEvent> {
     slot.names
         .split(|&b| b == 0)
         .take(usize::from(slot.count))
-        .filter_map(|text| HtmlOrInputEvent::read(std::str::from_utf8(text).ok()?))
+        .filter_map(|text| SimEvent::read(std::str::from_utf8(text).ok()?))
         .collect()
 }
 
@@ -184,42 +206,51 @@ mod tests {
     #[test]
     fn a_batch_reads_back_in_call_order() {
         let events = vec![
-            HtmlOrInputEvent::H("FUEL".into()),
-            HtmlOrInputEvent::Preset {
+            SimEvent::H("FUEL".into()),
+            SimEvent::Preset {
                 name: "ELECTRICAL_Battery_1_Toggle".into(),
                 value: None,
             },
-            HtmlOrInputEvent::Preset {
+            SimEvent::Key {
+                name: "COVER_SET".into(),
+                values: vec![2, 1],
+            },
+            SimEvent::Preset {
                 name: "INSTRUMENT_ALTIMETER_1_Set".into(),
                 value: Some(16_272.5),
             },
+            SimEvent::Key {
+                name: "ELEVATOR_TRIM_SET".into(),
+                values: vec![-16_383],
+            },
+            SimEvent::Key {
+                name: "TOGGLE_EXTERNAL_POWER".into(),
+                values: Vec::new(),
+            },
         ];
-        let slots = html_and_input_event_slots(&events);
+        let slots = event_slots(&events);
         assert_eq!(slots.len(), 1);
-        assert_eq!(html_and_input_events(&slots[0]), events);
+        assert_eq!(slot_events(&slots[0]), events);
     }
 
     #[test]
     fn a_batch_longer_than_a_slot_goes_in_several_in_order() {
-        let events: Vec<HtmlOrInputEvent> = (0..2_000)
-            .map(|i| HtmlOrInputEvent::H(format!("EVENT_{i}")))
+        let events: Vec<SimEvent> = (0..2_000)
+            .map(|i| SimEvent::H(format!("EVENT_{i}")))
             .collect();
-        let slots = html_and_input_event_slots(&events);
+        let slots = event_slots(&events);
         assert!(slots.len() > 1);
-        let back: Vec<HtmlOrInputEvent> = slots.iter().flat_map(html_and_input_events).collect();
+        let back: Vec<SimEvent> = slots.iter().flat_map(slot_events).collect();
         assert_eq!(back, events);
     }
 
     #[test]
     fn a_name_too_long_for_a_slot_is_left_out_and_the_rest_go() {
         let events = vec![
-            HtmlOrInputEvent::H("X".repeat(HTML_AND_INPUT_EVENT_BYTES + 1)),
-            HtmlOrInputEvent::H("FUEL".into()),
+            SimEvent::H("X".repeat(EVENT_BYTES + 1)),
+            SimEvent::H("FUEL".into()),
         ];
-        let back: Vec<HtmlOrInputEvent> = html_and_input_event_slots(&events)
-            .iter()
-            .flat_map(html_and_input_events)
-            .collect();
-        assert_eq!(back, [HtmlOrInputEvent::H("FUEL".into())]);
+        let back: Vec<SimEvent> = event_slots(&events).iter().flat_map(slot_events).collect();
+        assert_eq!(back, [SimEvent::H("FUEL".into())]);
     }
 }

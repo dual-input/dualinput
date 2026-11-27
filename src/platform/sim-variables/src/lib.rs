@@ -5,9 +5,9 @@
 //! | Name | Watch | Act |
 //! | --- | --- | --- |
 //! | `L:`, `A:` | the sim service's watch, every frame, on change | a write |
-//! | `B:` | `input`, then its subscription | its preset, through `HtmlAndInputEvents` |
-//! | `K:` | `listen` | `key`, the legacy call with one value or none |
-//! | `H:` | the `h-events` panel module, in one panel | through `HtmlAndInputEvents` |
+//! | `B:` | `input`, then its subscription | its preset, through `Events` |
+//! | `K:` | `listen` | through `Events` |
+//! | `H:` | the `h-events` panel module, in one panel | through `Events` |
 //! | `instrument()` | the `instrument-reads` panel module, in its instrument's panel | nothing writes one |
 //!
 //! A feature watches and acts through `cx.variables()`, and hears what it watches through

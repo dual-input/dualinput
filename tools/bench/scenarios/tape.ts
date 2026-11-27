@@ -12,6 +12,7 @@ import { type TestContext, test } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 
 import type { Called } from "../../../src/engines/messages/ts/bench/Called.ts"
+import type { FiredKey } from "../../../src/engines/messages/ts/bench/FiredKey.ts"
 import type { Notification } from "../../../src/engines/messages/ts/clients/Notification.ts"
 import type { SessionSlice } from "../../../src/engines/messages/ts/session/SessionSlice.ts"
 import type { TapeSlice } from "../../../src/engines/messages/ts/tape/TapeSlice.ts"
@@ -319,12 +320,9 @@ async function settles<T>(what: string, get: () => Promise<T>, want: T, ms = 10_
   assert.fail(`${what}: wanted ${String(want)}, had ${String(last)}`)
 }
 
-/** Each `TransmitClientEvent` the core made of the client event `name`, as its index in `calls`. */
-function sends(calls: Called[], name: string): number[] {
-  const mapped = calls.find((c) => c.function === "MapClientEventToSimEvent" && c.arguments.includes(`"${name}"`))
-  if (!mapped) return []
-  const id = /event: (\d+)/.exec(mapped.arguments)![1]
-  return calls.flatMap((c, i) => (c.function === "TransmitClientEvent" && c.unit === mapped.unit && c.arguments.includes(`event: ${id},`) ? [i] : []))
+/** Each time our module fired the `K:` event `name`, as its index in `keys`, the module's `K:` events in order. */
+function sends(keys: FiredKey[], name: string): number[] {
+  return keys.flatMap((k, i) => (k.name === name ? [i] : []))
 }
 
 /** How many times the core wrote the variable `name`, through the definition its watch made. */
@@ -340,8 +338,8 @@ const WRITTEN = ["L:BATTERY", "L:BEACON", "L:THROTTLE"] as const
 
 /** How many times the core sent each event of the profile's writes and wrote each variable, so far. */
 async function counts(p: Pilot): Promise<Record<string, number>> {
-  const { calls } = await p.core.report()
-  return Object.fromEntries([...EVENTS.map((e) => [e, sends(calls, e).length]), ...WRITTEN.map((v) => [v, writes(calls, v)])])
+  const { calls, keys } = await p.core.report()
+  return Object.fromEntries([...EVENTS.map((e) => [e, sends(keys, e).length]), ...WRITTEN.map((v) => [v, writes(calls, v)])])
 }
 
 function minus(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
@@ -383,7 +381,7 @@ function when(frames: Frame[], name: Tracked, ...steps: ((v: number) => boolean)
 const is = (want: number) => (v: number) => v === want
 
 /** What one Play did: the stand-in's frames from the press, the calls it made, and what the deck received. */
-type Played = { frames: Frame[]; calls: Record<string, number>; order: Called[]; slices: TapeSlice[]; notes: Notification[] }
+type Played = { frames: Frame[]; calls: Record<string, number>; order: FiredKey[]; slices: TapeSlice[]; notes: Notification[] }
 
 /** The 5.7s from the throttle's last value to the beacon's change, in ms. */
 function pause(f: Frame[]): number {
@@ -447,7 +445,7 @@ test("Play puts the cockpit back as it stood at Record, then plays each change a
     await playThrough(p)
     // The last change's write reads back.
     await sleep(500)
-    const order = (await p.core.report()).calls
+    const order = (await p.core.report()).keys
     return { frames: frames(p, at), calls: minus(await counts(p), before), order, slices: tapes(p, seen), notes: notifications(p, seen) }
   }
 

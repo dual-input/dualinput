@@ -1,0 +1,112 @@
+p08 · the Baron's index K: events, the core's way and as calculator code, MSFS 2024
+2026-11-27T19:09:44.914Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: Black Square Baron 58P Professional N513LW
+
+Sends that flipped the watched value, of 2 each:
+breaker_gear_relay                           core 2/2  calc 2/2
+breaker_gear_motor                           core 2/2  calc 2/2
+breaker_flap_relay                           core 2/2  calc 2/2
+breaker_flap_motor                           core 2/2  calc 2/2
+breaker_avionics_relay                       core 2/2  calc 2/2
+breaker_avionics_relay, FS Copilot's event   core 0/2  calc 0/2
+breaker_volt_meter                           core 2/2  calc 2/2
+breaker_starter                              core 2/2  calc 2/2
+pitot_heat_1                                 core 2/2  calc 2/2
+pitot_heat_2                                 core 2/2  calc 2/2
+door_seal_pump_power                         core 2/2  calc 2/2
+com1_power                                   core 2/2  calc 2/2
+com2_power                                   core 2/2  calc 2/2
+adf_power                                    core 2/2  calc 2/2
+rnav_power                                   core 2/2  calc 2/2
+
+breaker_gear_relay, L:var_Breaker_LandingGearRelay_readonly, starts 1:
+  _EX1 [2 6]: 1 → 0; heard [2 6 0 0 0]
+  _EX1 [2 6]: 0 → 1; heard [2 6 0 0 0]
+  6 2 (>K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE): 1 → 0; heard [2 6 0 0 0]
+  6 2 (>K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE): 0 → 1; heard [2 6 0 0 0]
+  ends 1
+breaker_gear_motor, L:var_Breaker_LandingGearMonitor_readonly, starts 1:
+  _EX1 [6 6]: 1 → 0; heard [6 6 0 0 0]
+  _EX1 [6 6]: 0 → 1; heard [6 6 0 0 0]
+  6 6 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 1 → 0; heard [6 6 0 0 0]
+  6 6 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 0 → 1; heard [6 6 0 0 0]
+  ends 1
+breaker_flap_relay, L:var_Breaker_FlapRelay_readonly, starts 1:
+  _EX1 [2 4]: 1 → 0; heard [2 4 0 0 0]
+  _EX1 [2 4]: 0 → 1; heard [2 4 0 0 0]
+  4 2 (>K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE): 1 → 0; heard [2 4 0 0 0]
+  4 2 (>K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE): 0 → 1; heard [2 4 0 0 0]
+  ends 1
+breaker_flap_motor, L:var_Breaker_FlapMotor_readonly, starts 1:
+  _EX1 [4 3]: 1 → 0; heard [4 3 0 0 0]
+  _EX1 [4 3]: 0 → 1; heard [4 3 0 0 0]
+  3 4 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 1 → 0; heard [4 3 0 0 0]
+  3 4 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 0 → 1; heard [4 3 0 0 0]
+  ends 1
+breaker_avionics_relay, L:var_Breaker_AvionicsPowerRelay_readonly, starts 1:
+  _EX1 [3 5]: 1 → 0; heard [3 5 0 0 0]
+  _EX1 [3 5]: 0 → 1; heard [3 5 0 0 0]
+  5 3 (>K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE): 1 → 0; heard [3 5 0 0 0]
+  5 3 (>K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE): 0 → 1; heard [3 5 0 0 0]
+  ends 1
+breaker_avionics_relay, FS Copilot's event, L:var_Breaker_AvionicsPowerRelay_readonly, starts 1:
+  _EX1 [3 5]: 1 → 1; heard [3 5 0 0 0]
+  _EX1 [3 5]: 1 → 1; heard [3 5 0 0 0]
+  5 3 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 1 → 1; heard [3 5 0 0 0]
+  5 3 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 1 → 1; heard [3 5 0 0 0]
+  ends 1
+breaker_volt_meter, L:var_Breaker_VoltMeter_readonly, starts 1:
+  _EX1 [2 17]: 1 → 0; heard [2 17 0 0 0]
+  _EX1 [2 17]: 0 → 1; heard [2 17 0 0 0]
+  17 2 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 1 → 0; heard [2 17 0 0 0]
+  17 2 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 0 → 1; heard [2 17 0 0 0]
+  ends 1
+breaker_starter, L:var_Breaker_Starter_readonly, starts 1:
+  _EX1 [1 1] + _EX1 [1 32]: 1 → 0; heard [1 1 0 0 0], [1 32 0 0 0]
+  _EX1 [1 1] + _EX1 [1 32]: 0 → 1; heard [1 1 0 0 0], [1 32 0 0 0]
+  1 1 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE) 32 1 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 1 → 0; heard [1 1 0 0 0], [1 32 0 0 0]
+  1 1 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE) 32 1 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE): 0 → 1; heard [1 1 0 0 0], [1 32 0 0 0]
+  ends 1
+pitot_heat_1, A:CIRCUIT SWITCH ON:29, starts 0:
+  legacy 1: 0 → 1; heard [1 0 0 0 0]
+  legacy 1: 1 → 0; heard [1 0 0 0 0]
+  1 (>K:PITOT_HEAT_TOGGLE): 0 → 1; heard [1 0 0 0 0]
+  1 (>K:PITOT_HEAT_TOGGLE): 1 → 0; heard [1 0 0 0 0]
+  ends 0
+pitot_heat_2, A:CIRCUIT SWITCH ON:37, starts 0:
+  legacy 2: 0 → 1; heard [2 0 0 0 0]
+  legacy 2: 1 → 0; heard [2 0 0 0 0]
+  2 (>K:PITOT_HEAT_TOGGLE): 0 → 1; heard [2 0 0 0 0]
+  2 (>K:PITOT_HEAT_TOGGLE): 1 → 0; heard [2 0 0 0 0]
+  ends 0
+door_seal_pump_power, A:CIRCUIT SWITCH ON:34, starts 0:
+  legacy 34: 0 → 1; heard [34 0 0 0 0]
+  legacy 34: 1 → 0; heard [34 0 0 0 0]
+  34 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 0 → 1; heard [34 0 0 0 0]
+  34 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 1 → 0; heard [34 0 0 0 0]
+  ends 0
+com1_power, A:CIRCUIT SWITCH ON:63, starts 1:
+  legacy 63: 1 → 0; heard [63 0 0 0 0]
+  legacy 63: 0 → 1; heard [63 0 0 0 0]
+  63 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 1 → 0; heard [63 0 0 0 0]
+  63 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 0 → 1; heard [63 0 0 0 0]
+  ends 1
+com2_power, A:CIRCUIT SWITCH ON:64, starts 1:
+  legacy 64: 1 → 0; heard [64 0 0 0 0]
+  legacy 64: 0 → 1; heard [64 0 0 0 0]
+  64 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 1 → 0; heard [64 0 0 0 0]
+  64 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 0 → 1; heard [64 0 0 0 0]
+  ends 1
+adf_power, A:CIRCUIT SWITCH ON:74, starts 1:
+  legacy 74: 1 → 0; heard [74 0 0 0 0]
+  legacy 74: 0 → 1; heard [74 0 0 0 0]
+  74 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 1 → 0; heard [74 0 0 0 0]
+  74 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 0 → 1; heard [74 0 0 0 0]
+  ends 1
+rnav_power, A:CIRCUIT SWITCH ON:69, starts 1:
+  legacy 69: 1 → 0; heard [69 0 0 0 0]
+  legacy 69: 0 → 1; heard [69 0 0 0 0]
+  69 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 1 → 0; heard [69 0 0 0 0]
+  69 (>K:ELECTRICAL_CIRCUIT_TOGGLE): 0 → 1; heard [69 0 0 0 0]
+  ends 1
+Exceptions: none

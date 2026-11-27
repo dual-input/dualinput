@@ -13,7 +13,7 @@
 
 use std::collections::BTreeMap;
 
-use profile_engine::{Arg, Name, Pace};
+use profile_engine::{Arg, Name, Pace, count_in_k_name};
 use sandbox::rquickjs::{Array, Ctx, Function, Object, Persistent, Value as JsValue};
 use sandbox::{Failed, Sandbox};
 
@@ -306,16 +306,21 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                 },
             },
             Some("H") => Name::H { name },
-            Some("K") => Name::K {
-                name,
-                values: raw
-                    .values
-                    .clone()
-                    .unwrap_or_default()
-                    .into_iter()
-                    .map(|v| v.map_or(Arg::Value, Arg::Number))
-                    .collect(),
-            },
+            Some("K") => {
+                if let Some(message) = count_in_k_name(&name) {
+                    return Err(message);
+                }
+                Name::K {
+                    name,
+                    values: raw
+                        .values
+                        .clone()
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|v| v.map_or(Arg::Value, Arg::Number))
+                        .collect(),
+                }
+            }
             _ => return Err("write() takes a name from L(), A(), B(), K(), or H()".into()),
         })
     };

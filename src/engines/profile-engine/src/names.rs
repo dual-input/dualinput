@@ -300,6 +300,21 @@ enum Raw {
     Value,
 }
 
+/// The error for a `K()` name that carries calculator code's count of the event's values, as
+/// `'2:COVER_SET'`, or `'K:2:COVER_SET'` behind a `K:` that sim variables drops. The engine
+/// writes the count from the values it sends, as `1 2 (>K:2:COVER_SET)`, so a count an author
+/// writes would be a second one, and would go stale the day they add a value. A write function
+/// builds its names at run time, so the sync engine checks them here too.
+pub fn count_in_k_name(name: &str) -> Option<String> {
+    let name = name.strip_prefix("K:").unwrap_or(name);
+    let (count, bare) = name.split_once(':')?;
+    (!count.is_empty() && count.bytes().all(|b| b.is_ascii_digit())).then(|| {
+        format!(
+            "Leave out `{count}:`: Dual Input counts the event's values and writes the count itself, so the name is '{bare}'"
+        )
+    })
+}
+
 fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
     let mut args = args.into_iter();
     let Some(Raw::Str(name)) = args.next() else {
@@ -355,6 +370,9 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
         },
         "H" => none(&rest).map(|()| Name::H { name }),
         "K" => {
+            if let Some(message) = count_in_k_name(&name) {
+                return Err(NotAName(message));
+            }
             let mut values = Vec::new();
             for arg in rest {
                 values.push(match arg {
@@ -640,6 +658,24 @@ mod tests {
         assert!(parse("K('X', 'Bool')").is_err());
         assert!(parse("A('PLANE ALTITUDE')").is_err());
         assert!(parse("K('X', value, value)").is_err());
+    }
+
+    #[test]
+    fn a_count_in_a_k_name_is_an_error_that_names_the_event_without_it() {
+        let Err(NotAName(message)) = parse("K('2:COVER_SET', 2, value)") else {
+            panic!("a count in the name should fail");
+        };
+        assert!(message.contains("`2:`"), "{message}");
+        assert!(message.contains("'COVER_SET'"), "{message}");
+        assert!(parse("K('COVER_SET', 2, value)").is_ok());
+        assert!(
+            parse("K('A:B')").is_ok(),
+            "only digits before the colon are a count"
+        );
+        let Err(NotAName(message)) = parse("K('K:2:COVER_SET', 2, value)") else {
+            panic!("a count behind a K: should fail");
+        };
+        assert!(message.contains("'COVER_SET'"), "{message}");
     }
 
     #[test]

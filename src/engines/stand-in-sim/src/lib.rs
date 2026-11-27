@@ -235,6 +235,10 @@ pub struct Report {
     pub opened: Vec<Connection>,
     /// Every call made of it, in order.
     pub calls: Vec<Called>,
+    /// Every `K:` event a profile names that our module fired, in order, by its name with no
+    /// `K:` and its values, since a profile's writes send them through the module rather than
+    /// through a call.
+    pub keys: Vec<(String, Vec<i64>)>,
     /// The aircraft's variables, each with its value as text.
     pub variables: Vec<(String, String)>,
     /// The aircraft's input events, each with its value.

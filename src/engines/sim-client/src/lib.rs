@@ -115,14 +115,6 @@ pub enum Op {
         group: u32,
         flags: u32,
     },
-    /// `SimConnect_TransmitClientEvent_EX1`, with up to five values, the rest 0.
-    TransmitClientEventEx1 {
-        object: u32,
-        event: u32,
-        group: u32,
-        flags: u32,
-        data: [u32; 5],
-    },
     /// `SimConnect_EnumerateInputEvents`, whose answers carry `request`.
     EnumerateInputEvents { request: u32 },
     /// `SimConnect_GetInputEvent`, whose answer carries `request` and no hash.

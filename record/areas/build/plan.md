@@ -1425,6 +1425,39 @@ Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts
 
 Done on 2026-11-27: `node tools/check.ts` passed, the `.vsix` installed in VS Code, and in the sim both the pitot cover and the static port's cover, written `toggle: B('UNKNOWN_COVER_STATIC_PORT_Set', 1)`, followed a Run both ways. The user skipped the bench (user, 2026-11-27).
 
+## 22m A profile's `K:` events as calculator code
+
+The C172's covers ignored `K:COVER_SET` sent through SimConnect and took it as calculator code, while the Baron took each of its profile's index events both ways ([profiles log](../profiles/log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code)).
+The user decided that every `K:` event a profile writes goes as calculator code from our module, as presets and `H:` events go, and that the engine writes calculator code's count of the values, so an author never does (user, 2026-11-27).
+[01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of stage 22m gives the format's side, and [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md)'s gives the route.
+
+Builds:
+
+- in `src/engines/profile-engine`: a `K()` name that starts with a count, as `K('2:COVER_SET', 2, value)`, fails the load, with an error that says Dual Input writes the count and names the event without it
+- in `src/engines/sync-engine`: the same name in a write function, whose names exist only as it runs, fails its run with the same error
+- in `src/engines/messages`: the routine `HtmlAndInputEvents` renamed `Events`, with its slot `DUALINPUT_ROUTINE_EVENTS`, and a `K:` event with its values among the events a feed holds
+- in `src/platform/routine-host` and `src/sim-package/wasm-module`: `Events` runs a `K:` event as calculator code, each value an integer, as SimConnect's `DWORD` carried it, pushed last to first, with their count before the name when there's more than one, so `K('COVER_SET', 2, value)` with 1 runs `1 2 (>K:2:COVER_SET)`
+- in `src/platform/sim-variables`: a `K()` action goes into `Events`' feed, in call order with presets and `H:` events, rather than through the sim service's `key`
+- in `src/engines/stand-in-sim`: a `K:` event from our module carries its values, and reaches a listener as `_EX1`'s message when it carries more than one, as the sim's did in p08; the stand-in's report lists each one in order, and the bench counts a profile's `K:` events there rather than among the core's SimConnect calls
+
+The platform's own `K:` events keep their routes, since each works where we measured it: avatars' and traffic's freezes of their objects, rate and pause's sim rate, and our module's freeze and flight-control axes (user, 2026-11-27).
+Each of those sends one value or none, so the sim service's `key` takes one value and sends it by the legacy call alone, and sim-client's `_EX1` send goes, since nothing calls it (user, 2026-11-27).
+
+Needs: 22l.
+
+Tests:
+
+- As the profile engine's own tests: `K('2:X', 1, value)` and `K('K:2:X', 1, value)` fail with a message that names `'X'`, and `K('X', 1, value)` loads.
+- As the sync engine's own tests: a Run of a function that writes `K('2:COVER_SET', 2, value)` fails with that message.
+- As the message crate's own tests: a feed's `K:` events read back with their values, in call order among `H:` events and presets.
+- As the routine host's own tests: `Events` runs a feed's `K:` event among an `H:` event and a preset in the order fed, once; `K('X', 2, value)` with 1 runs as `1 2 (>K:2:X)`, `K('X')` as `(>K:X)`, and a negative value as a negative integer.
+- As sim variables' own tests: a function's `write(K('X', 2, value))` between two presets goes into one feed between them, and nothing goes through `key`.
+- In the sim, by hand: with the C172's `pitot_cover` written `write: K('COVER_SET', 2, value)`, a Run moves `A:COVER ON:2` both ways; in the Baron, Runs move `breaker_gear_relay` and `com1_power` both ways; and the Baron's elevator trim takes a negative value.
+
+It changes how state sync's and Run's `K:` writes reach the sim, so it closes on `state-sync` and `authoring`.
+
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's pitot cover and the Baron's breaker, circuit switch, and trim follow a Run of their entries.
+
 ## 23 v1's release
 
 Builds: v1's release, through the release workflow, after the last sessions with friends.

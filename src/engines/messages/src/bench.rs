@@ -545,11 +545,21 @@ pub enum FromCore {
         /// that unit's count of opens.
         opens: Vec<(u32, u32)>,
         calls: Vec<Called>,
+        /// Each `K:` event our module fired, in order, as a profile's writes send them.
+        keys: Vec<FiredKey>,
         variables: Vec<(String, String)>,
         inputs: Vec<(String, f64)>,
         objects: Vec<Made>,
         module_stopped: bool,
     },
+}
+
+/// A `K:` event our module fired in the stand-in, by its name with no `K:`, with its values.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "bench/")]
+pub struct FiredKey {
+    pub name: String,
+    pub values: Vec<f64>,
 }
 
 /// One call the core made of the stand-in.

@@ -22,16 +22,16 @@
 )]
 
 mod camera;
+mod events;
 mod freeze;
 mod hold;
-mod html_and_input_events;
 mod key;
 mod vars;
 
 pub use camera::Camera;
+pub use events::{Events, key_code};
 pub use freeze::Flag;
 pub use hold::Hold;
-pub use html_and_input_events::HtmlAndInputEvents;
 pub use key::Key;
 pub use vars::{AVATAR, Ids, Named, Space, USER, VarRef};
 
@@ -65,6 +65,9 @@ pub trait Sim {
     /// Calls the preset of an input event `name` names, such as `ELECTRICAL_Battery_1_Toggle`,
     /// with `value` when it takes one.
     fn call_preset(&mut self, name: &str, value: Option<f64>);
+    /// Fires the `K:` event `name`, its name with no `K:`, with `values` in the event's order,
+    /// as a cockpit's own code fires it.
+    fn fire_key(&mut self, name: &str, values: &[i64]);
     /// Sends the pilot's aircraft the event `key` with `value`, as its hardware would.
     fn key(&mut self, key: Key, value: i32);
     /// The camera now, in `referential`, `REFERENTIAL_SIMOBJECT` or `REFERENTIAL_WORLD` of the
@@ -72,11 +75,13 @@ pub trait Sim {
     fn camera(&mut self, referential: u32) -> Option<CameraRead>;
 }
 
-/// An `H:` event or a preset a routine asked for, carried out once every routine's frame has
-/// run, in the order asked, so a write function's two kinds keep their call order.
+/// An `H:` event, a preset, or a `K:` event a routine asked for, carried out once every
+/// routine's frame has run, in the order asked, so a write function's three kinds keep their
+/// call order.
 enum Fire {
     H(String),
     Preset { name: String, value: Option<f64> },
+    Key { name: String, values: Vec<i64> },
 }
 
 /// A slot that goes this long with no write from the core leaves its routine unfed, and the
@@ -231,6 +236,14 @@ impl Wants<'_> {
             value,
         });
     }
+
+    /// Fires the `K:` event `name` with `values`, once every routine's frame has run.
+    pub fn fire_key(&mut self, name: &str, values: &[i64]) {
+        self.fires.push(Fire::Key {
+            name: name.to_string(),
+            values: values.to_vec(),
+        });
+    }
 }
 
 /// A routine of the module's list, with its type erased, so one list holds every routine.
@@ -303,9 +316,9 @@ pub struct Host {
     vars: Vars,
     /// The frame's writes, kept from frame to frame so a frame allocates nothing.
     writes: Vec<Write>,
-    /// The frame's events with values, kept the same way.
+    /// The frame's `Key` events, the platform's own, such as an axis, kept the same way.
     keys: Vec<(Key, i32)>,
-    /// The frame's `H:` events and presets, kept the same way.
+    /// The frame's `H:` events, presets, and `K:` events a profile names, kept the same way.
     fires: Vec<Fire>,
     /// The frame's reports, which the module's edge takes with `reports` and writes into
     /// each routine's report slot.
@@ -458,6 +471,7 @@ impl Host {
             match fire {
                 Fire::H(name) => sim.fire_h(&name),
                 Fire::Preset { name, value } => sim.call_preset(&name, value),
+                Fire::Key { name, values } => sim.fire_key(&name, &values),
             }
         }
         self.freeze.carry_out(freeze, sim);

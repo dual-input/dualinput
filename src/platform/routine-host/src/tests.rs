@@ -131,6 +131,10 @@ impl Sim for Aircraft {
         self.fired.push(format!("B {name} {value:?}"));
     }
 
+    fn fire_key(&mut self, name: &str, values: &[i64]) {
+        self.fired.push(key_code(name, values));
+    }
+
     fn key(&mut self, key: Key, value: i32) {
         self.fired.push(format!("K {} {value}", key.name()));
     }
@@ -266,13 +270,74 @@ impl Routine for Fires {
         if std::mem::take(&mut self.due) {
             want.fire_h("FUEL");
             want.call_preset("ELECTRICAL_Battery_1_Toggle", None);
+            want.fire_key("COVER_SET", &[2, 1]);
             want.call_preset("INSTRUMENT_HEADING_BUG_Set", Some(180.0));
         }
     }
 }
 
 #[test]
-fn h_events_and_presets_go_after_the_frames_in_the_order_asked() {
+fn events_makes_a_feeds_k_event_h_event_and_preset_once_in_the_order_fed() {
+    use messages::module::{EVENTS, SimEvent, event_slots};
+
+    let mut host = Host::new(vec![kind::<Events>()], HASH, "");
+    let mut sim = Aircraft::default();
+    let slots = event_slots(&[
+        SimEvent::Key {
+            name: "COVER_SET".into(),
+            values: vec![2, 1],
+        },
+        SimEvent::H("FUEL".into()),
+        SimEvent::Preset {
+            name: "ELECTRICAL_Battery_1_Toggle".into(),
+            value: None,
+        },
+    ]);
+    let feed = |counter: u64| {
+        let mut bytes = bytemuck::bytes_of(&SlotHeader {
+            feeds: 1,
+            end: 0,
+            slots_hash: HASH,
+            counter,
+        })
+        .to_vec();
+        bytes.extend_from_slice(bytemuck::bytes_of(&slots[0]));
+        bytes
+    };
+    host.written(EVENTS, &feed(0), 0);
+    host.frame(0, &mut sim);
+    assert_eq!(
+        sim.fired,
+        [
+            "1 2 (>K:2:COVER_SET)",
+            "H FUEL",
+            "B ELECTRICAL_Battery_1_Toggle None"
+        ]
+    );
+    host.written(EVENTS, &feed(200_000), 200_000);
+    host.frame(200_001, &mut sim);
+    assert_eq!(sim.fired.len(), 3, "the feed's rewrite makes nothing again");
+}
+
+#[test]
+fn a_k_event_is_calculator_code_with_its_values_last_to_first_and_their_count() {
+    assert_eq!(key_code("COVER_SET", &[2, 1]), "1 2 (>K:2:COVER_SET)");
+    assert_eq!(
+        key_code("PITOT_HEAT_TOGGLE", &[1]),
+        "1 (>K:PITOT_HEAT_TOGGLE)"
+    );
+    assert_eq!(
+        key_code("TOGGLE_EXTERNAL_POWER", &[]),
+        "(>K:TOGGLE_EXTERNAL_POWER)"
+    );
+    assert_eq!(
+        key_code("ELEVATOR_TRIM_SET", &[-16_383]),
+        "-16383 (>K:ELEVATOR_TRIM_SET)"
+    );
+}
+
+#[test]
+fn h_events_presets_and_k_events_go_after_the_frames_in_the_order_asked() {
     let mut host = Host::new(vec![kind::<Fires>()], HASH, "");
     let mut sim = Aircraft::default();
     let mut bytes = bytemuck::bytes_of(&SlotHeader {
@@ -290,11 +355,12 @@ fn h_events_and_presets_go_after_the_frames_in_the_order_asked() {
         [
             "H FUEL",
             "B ELECTRICAL_Battery_1_Toggle None",
+            "1 2 (>K:2:COVER_SET)",
             "B INSTRUMENT_HEADING_BUG_Set Some(180.0)"
         ]
     );
     host.frame(1, &mut sim);
-    assert_eq!(sim.fired.len(), 3, "each fires once, not each frame");
+    assert_eq!(sim.fired.len(), 4, "each fires once, not each frame");
 }
 
 #[test]
@@ -303,18 +369,18 @@ fn a_routine_whose_feed_goes_once_starts_again_after_a_gap_without_it() {
     let mut sim = Aircraft::default();
     host.written(FIRES, &write(1, 0, HASH, 0, 1), 0);
     host.frame(0, &mut sim);
-    assert_eq!(sim.fired.len(), 3);
+    assert_eq!(sim.fired.len(), 4);
     host.frame(1_100_000, &mut sim);
     host.written(FIRES, &write(1, 0, HASH, 1_200_000, 1), 1_200_000);
     host.frame(1_200_001, &mut sim);
     assert_eq!(
         sim.fired.len(),
-        3,
+        4,
         "the rewrite after the gap fired nothing again"
     );
     host.written(FIRES, &write(2, 0, HASH, 1_400_000, 2), 1_400_000);
     host.frame(1_400_001, &mut sim);
-    assert_eq!(sim.fired.len(), 6, "the next feed fires");
+    assert_eq!(sim.fired.len(), 8, "the next feed fires");
 }
 
 #[test]
@@ -648,7 +714,7 @@ fn a_report_and_events_with_values_go_out_once_every_frame_has_run() {
     assert_eq!(
         sim.fired[..2],
         ["K AXIS_AILERONS_SET 8000", "K AXIS_ELEVATOR_SET -16383"],
-        "the events go before the H: events and presets"
+        "the axis events go before the H: events, presets, and K: events"
     );
     host.frame(2_000, &mut sim);
     host.frame(3_000, &mut sim);

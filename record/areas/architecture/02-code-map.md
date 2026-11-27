@@ -54,6 +54,9 @@ Decides:     The tiers, the tests that keep each unit apart, every unit with its
 > In [features](#features), state sync uses `sim-variables` and holds no routine or panel module: its routine `NamedEvents` becomes the routine host's own, as `Hold` and `Camera` are, renamed `HtmlAndInputEvents`, so the module's list gains `routine_host::HtmlAndInputEvents` and [names the sim shares](#names-the-sim-shares) `DUALINPUT_ROUTINE_HTML_AND_INPUT_EVENTS`, and its two panel modules are `sim-variables`'.
 
 > **Note**
+> From stage 22m, the routine host's `HtmlAndInputEvents` carries a profile's `K:` events too, renamed `Events`, so the module's list holds `routine_host::Events` and [names the sim shares](#names-the-sim-shares) `DUALINPUT_ROUTINE_EVENTS` ([profiles log](../profiles/log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code); user, 2026-11-27).
+
+> **Note**
 > In [the map check](#the-map-check), the engines that only tools link are a list in the script, `profile-language` alone, and the loop's I/O rule skips them, since none runs on the loop: `profile-language` reaches `windows-sys` through the parser of dprint-plugin-typescript, [the formatter's](../profiles/03-the-extension.md#scripts), which grows its stack with `stacker` (read in `Cargo.lock`: stacker 0.1.25 depends on windows-sys 0.61.2).
 > The script fails any crate outside `tools/` that depends on one, so none comes onto the loop unchecked (user, 2026-11-25).
 

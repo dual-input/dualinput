@@ -211,23 +211,9 @@ function sent(p: Pilot, key: string): number {
   return p.core.heard().filter((l) => at.test(l)).length
 }
 
-/** How many times `p` sent the client event `name`. */
-async function keysSent(p: Pilot, name: string): Promise<number> {
-  const calls = (await p.core.report()).calls
-  const mapped = calls.find((c) => c.function === "MapClientEventToSimEvent" && c.arguments.includes(`"${name}"`))
-  if (!mapped) return 0
-  const id = /event: (\d+)/.exec(mapped.arguments)![1]
-  return calls.filter((c) => c.function === "TransmitClientEvent" && c.unit === mapped.unit && c.arguments.includes(`event: ${id},`)).length
-}
-
-/** How many times `p` sent the client event `name` with `data` as its value. */
-async function keysSentWith(p: Pilot, name: string, data: number): Promise<number> {
-  const calls = (await p.core.report()).calls
-  const mapped = calls.find((c) => c.function === "MapClientEventToSimEvent" && c.arguments.includes(`"${name}"`))
-  if (!mapped) return 0
-  const id = /event: (\d+)/.exec(mapped.arguments)![1]
-  const value = new RegExp(`data: ${data}\\b`)
-  return calls.filter((c) => c.function === "TransmitClientEvent" && c.unit === mapped.unit && c.arguments.includes(`event: ${id},`) && value.test(c.arguments)).length
+/** How many times `p` sent the `K:` event `name`, with `data` as its value when given. */
+function keysSent(p: Pilot, name: string, data?: number): Promise<number> {
+  return p.core.keysFired(name, data)
 }
 
 function setVariable(p: Pilot, name: string, value: number): void {
@@ -281,12 +267,12 @@ test("a following machine never flags what the PF owns, and writes it at the old
   // friends 14 of state sync's writes read another value 1.5s later, 11 on the following
   // machine, the elevator trim and autopilot modes among them").
   setVariable(pf, "L:TRIM", 5)
-  await settles("the PM's write of the PF's trim", () => keysSentWith(pm, "SET_TRIM", 5), 1)
+  await settles("the PM's write of the PF's trim", () => keysSent(pm, "SET_TRIM", 5), 1)
   await sleep(2_000)
   assert.doesNotMatch(pm.core.log(), /a write never landed entry="trim"/, "the PM's own systems moving the PF's trim isn't flagged")
   cockpit(pm, { act: "take-control" })
   await until(pm, (s) => s.pf === s.me, "the PM flies")
-  await settles("the new PF's write of the old PF's trim", () => keysSentWith(pm, "SET_TRIM", 5), 2)
+  await settles("the new PF's write of the old PF's trim", () => keysSent(pm, "SET_TRIM", 5), 2)
 })
 
 test("an input event is read once and then by its subscription, and written through its preset", { timeout: 120_000 }, async (t) => {

@@ -274,14 +274,9 @@ async function settles<T>(what: string, get: () => Promise<T>, want: T, ms = 10_
   assert.fail(`${what}: wanted ${String(want)}, had ${String(last)}`)
 }
 
-/** How many times `p` sent the client event `name`, with `data` as its value when given. */
-async function keysSent(p: Pilot, name: string, data?: number): Promise<number> {
-  const calls = (await p.core.report()).calls
-  const mapped = calls.find((c) => c.function === "MapClientEventToSimEvent" && c.arguments.includes(`"${name}"`))
-  if (!mapped) return 0
-  const id = /event: (\d+)/.exec(mapped.arguments)![1]
-  const value = new RegExp(`data: ${data}\\b`)
-  return calls.filter((c) => c.function === "TransmitClientEvent" && c.unit === mapped.unit && c.arguments.includes(`event: ${id},`) && (data === undefined || value.test(c.arguments))).length
+/** How many times `p` sent the `K:` event `name`, with `data` as its value when given. */
+function keysSent(p: Pilot, name: string, data?: number): Promise<number> {
+  return p.core.keysFired(name, data)
 }
 
 /** How many times `p`'s core wrote the variable `name`, through the definition its watch made. */
@@ -516,10 +511,10 @@ test("with a crew: a Run reaches the other core through state sync, a pilot moni
   // Leaving the flight closes sim variables' connection, and its routine with it.
   await toMenu(pm.core)
   await sleep(500)
-  const fed = await pm.core.routineWrites("HTML_AND_INPUT_EVENTS")
+  const fed = await pm.core.routineWrites("EVENTS")
   assert.ok(fed > 0, "the routine was fed")
   await sleep(1_000)
-  assert.equal(await pm.core.routineWrites("HTML_AND_INPUT_EVENTS"), fed, "the routine's slot is written no more")
+  assert.equal(await pm.core.routineWrites("EVENTS"), fed, "the routine's slot is written no more")
   await pmServe.state((s) => !s.status.in_flight, "the pilot monitoring out of the flight")
   assert.deepEqual((await ran(pmServe, "battery", number(0))).outcome, { t: "refused", why: "you're not in a session's flight" })
 })

@@ -427,42 +427,20 @@ impl<K: Clone> Client<K> {
         self.key_on(by, SIMCONNECT_OBJECT_ID_USER, name, data)
     }
 
-    /// Sends the sim's event `name` to the object `object`, as avatars freezes each figure
-    /// it creates.
+    /// Sends the sim's event `name` to the object `object`, as avatars freezes each figure it
+    /// creates, by the legacy call, which carries one value, since the PMDG 777's module dropped
+    /// a masked axis sent with `_EX1` and acted on the same event sent with the legacy call
+    /// (measured on MSFS 2024, 2026-10-01, record/areas/flight-controls/log.md, "The PMDG 777
+    /// takes a value sent back with the legacy transmit call"). Delivery starts at the highest
+    /// priority, so our own sends reach the group `listen` adds its events to.
     pub fn key_on(&mut self, by: &K, object: u32, name: &str, data: u32) -> Vec<Op> {
-        self.key_values(by, object, name, &[data])
-    }
-
-    /// Sends the sim's event `name` with `values`, by the legacy call for one value or none and
-    /// by `_EX1` only for more, since the PMDG 777's module dropped a masked axis sent with
-    /// `_EX1` and acted on the same event sent with the legacy call (measured on MSFS 2024,
-    /// 2026-10-01, record/areas/flight-controls/log.md, "The PMDG 777 takes a value sent back
-    /// with the legacy transmit call"). Delivery starts at the highest priority, so our own
-    /// sends reach the group `listen` adds its events to.
-    pub fn key_values(&mut self, by: &K, object: u32, name: &str, values: &[u32]) -> Vec<Op> {
         let (event, mut ops) = self.event(by, name);
-        let group = SIMCONNECT_GROUP_PRIORITY_HIGHEST;
-        let flags = SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY;
-        ops.push(if values.len() <= 1 {
-            Op::TransmitClientEvent {
-                object,
-                event,
-                data: values.first().copied().unwrap_or(0),
-                group,
-                flags,
-            }
-        } else {
-            let mut data = [0; 5];
-            for (to, from) in data.iter_mut().zip(values) {
-                *to = *from;
-            }
-            Op::TransmitClientEventEx1 {
-                object,
-                event,
-                group,
-                flags,
-                data,
-            }
+        ops.push(Op::TransmitClientEvent {
+            object,
+            event,
+            data,
+            group: SIMCONNECT_GROUP_PRIORITY_HIGHEST,
+            flags: SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY,
         });
         ops
     }
@@ -930,24 +908,6 @@ mod tests {
                 (1, Value::Number(41.7))
             ])
         );
-    }
-
-    #[test]
-    fn a_key_with_several_values_goes_by_ex1_and_one_or_none_by_the_legacy_call() {
-        let mut client = Client::<()>::default();
-        let ops = client.key_values(&(), 0, "K:KOHLSMAN_SET", &[16_272, 2]);
-        assert!(matches!(
-            ops[1],
-            Op::TransmitClientEventEx1 {
-                data: [16_272, 2, 0, 0, 0],
-                ..
-            }
-        ));
-        let none = client.key_values(&(), 0, "K:KOHLSMAN_SET", &[]);
-        assert!(matches!(
-            none[..],
-            [Op::TransmitClientEvent { data: 0, .. }]
-        ));
     }
 
     #[test]

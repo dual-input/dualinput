@@ -7,6 +7,9 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 ```
 
 > **Note**
+> From stage 22m, in [reaching the sim by name](#reaching-the-sim-by-name), `K()` acts as calculator code through the routine host's routine that fires `H:` events and calls presets, renamed `Events` for the three kinds it carries, with its slot `DUALINPUT_ROUTINE_EVENTS`, so a write function's `K:`, `B:`, and `H:` actions run in its call order ([profiles log](log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code); user, 2026-11-27).
+
+> **Note**
 > In a profile whose variants don't cover the loaded aircraft, a name the sim refuses shows no box, since that profile names what its own aircraft has; its values still show ([profiles log](log.md#2026-11-26-a-profile-for-another-aircraft-shows-no-box-for-a-name-the-sim-refuses); user, 2026-11-26).
 
 > **Note**

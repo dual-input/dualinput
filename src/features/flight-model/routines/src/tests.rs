@@ -60,6 +60,7 @@ impl Sim for World {
     }
     fn fire_h(&mut self, _: &str) {}
     fn call_preset(&mut self, _: &str, _: Option<f64>) {}
+    fn fire_key(&mut self, _: &str, _: &[i64]) {}
     fn key(&mut self, key: Key, value: i32) {
         self.keys.push((key, value));
     }

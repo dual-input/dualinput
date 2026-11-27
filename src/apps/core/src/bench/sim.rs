@@ -65,7 +65,7 @@ impl Probe {
                     .write(watch, values.into_iter().map(Value::Number).collect());
             }
             SimCall::Key { event, value } => {
-                cx.sim().key(&event, &[value]);
+                cx.sim().key(&event, value);
             }
             SimCall::Feed { routine, mode } => match routine.as_str() {
                 "HOLD" => cx.module().feed(HOLD, &HoldSlot {}),

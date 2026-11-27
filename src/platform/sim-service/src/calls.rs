@@ -154,19 +154,20 @@ impl Sim<'_, '_> {
         handle
     }
 
-    /// Sends the sim's event `event`, such as `K:KOHLSMAN_SET`, with `values`, to the pilot's
-    /// aircraft, by the legacy call for one value or none and by `_EX1` for more.
-    pub fn key(&self, event: &str, values: &[u32]) -> Handle {
-        self.key_on(SIMCONNECT_OBJECT_ID_USER, event, values)
+    /// Sends the sim's event `event`, such as `K:SIM_RATE_INCR`, with `value`, 0 for an event
+    /// that takes none, to the pilot's aircraft. A profile's `K:` events go through our module
+    /// instead, as sim variables sends them.
+    pub fn key(&self, event: &str, value: u32) -> Handle {
+        self.key_on(SIMCONNECT_OBJECT_ID_USER, event, value)
     }
 
     /// Sends the sim's event `event` to the object `object`, as avatars freezes each figure
     /// it creates.
-    pub fn key_on(&self, object: u32, event: &str, values: &[u32]) -> Handle {
+    pub fn key_on(&self, object: u32, event: &str, value: u32) -> Handle {
         let (handle, origin) = self.origin();
         self.cx.call(
             SimService::key_for,
-            (origin, object, event.to_string(), values.to_vec()),
+            (origin, object, event.to_string(), value),
         );
         handle
     }
@@ -536,13 +537,13 @@ impl SimService {
 
     fn key_for(
         me: &mut SimService,
-        (origin, object, event, values): (Origin, u32, String, Vec<u32>),
+        (origin, object, event, value): (Origin, u32, String, u32),
         cx: &mut Cx,
     ) {
         let Some(client) = me.client(origin, cx) else {
             return;
         };
-        let ops = client.key_values(&origin, object, &event, &values);
+        let ops = client.key_on(&origin, object, &event, value);
         me.make(origin, ops, cx);
     }
 

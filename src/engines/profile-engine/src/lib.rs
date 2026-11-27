@@ -34,7 +34,7 @@ pub use format::{
 };
 pub use index::{Covering, Index, IndexBundle, IndexProfile, Shown, covering, covers};
 pub use levels::{Schema, declarations, schema};
-pub use names::{Allowed, Arg, Call, Name, key_names, read_name};
+pub use names::{Allowed, Arg, Call, Name, count_in_k_name, key_names, read_name};
 pub use program::{Compiled, Program, ProgramFile, ProgramPlace, TypeError};
 pub use report::{Diagnostic, Place, Report, Severity};
 pub use source::{Files, Source, module_file, module_source, source};

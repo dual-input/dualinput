@@ -2,8 +2,8 @@
 //! (record/areas/sync/05-units.md, "Reaching the sim").
 
 use kernel::Cx;
-use messages::module::slots::HtmlAndInputEventsSlot;
-use messages::module::{HTML_AND_INPUT_EVENTS, HtmlOrInputEvent, html_and_input_event_slots};
+use messages::module::slots::EventsSlot;
+use messages::module::{EVENTS, SimEvent, event_slots};
 use messages::sync::Value;
 use profile_engine::Name;
 use sim_service::{SimCx, Value as SimValue};
@@ -14,16 +14,16 @@ use crate::{Action, SimVariables};
 /// One step of carrying out a list of actions.
 #[derive(Debug, PartialEq)]
 enum Step {
-    /// A batch for `HtmlAndInputEvents`, which makes them in its order.
-    Events(Vec<HtmlOrInputEvent>),
+    /// A batch for `Events`, which makes them in its order.
+    Events(Vec<SimEvent>),
     /// An action SimConnect makes itself.
     Call(Action),
 }
 
-/// `actions` as the steps that carry them out, in their order. `H:` events and input events'
-/// presets go to the routine as a batch, ended by each action SimConnect makes, so a write
-/// function's actions go out in its call order, though whether the sim keeps that order
-/// between two routes is unverified (record/areas/sync/05-units.md, "Reaching the sim").
+/// `actions` as the steps that carry them out, in their order. `H:` events, input events'
+/// presets, and `K:` events go to the routine as a batch, ended by each action SimConnect makes,
+/// so a write function's actions go out in its call order, though whether the sim keeps that
+/// order between two routes is unverified (record/areas/sync/05-units.md, "Reaching the sim").
 fn steps(actions: Vec<Action>) -> Vec<Step> {
     let mut steps = Vec::new();
     let mut batch = Vec::new();
@@ -31,19 +31,30 @@ fn steps(actions: Vec<Action>) -> Vec<Step> {
         let event = match &action {
             Action::Fire {
                 name: Name::H { name },
-            } => Some(HtmlOrInputEvent::H(name.clone())),
+            } => Some(SimEvent::H(name.clone())),
             Action::Fire {
                 name: Name::B { name, .. },
-            } => Some(HtmlOrInputEvent::Preset {
+            } => Some(SimEvent::Preset {
                 name: name.clone(),
                 value: None,
             }),
             Action::Set {
                 name: Name::B { name, .. },
                 value,
-            } => Some(HtmlOrInputEvent::Preset {
+            } => Some(SimEvent::Preset {
                 name: name.clone(),
                 value: value.number(),
+            }),
+            // A name written with its `K:`, as `K('K:AP_MASTER')`, loses it here, as the sim
+            // client's `listen` drops it, or the code would read `(>K:K:AP_MASTER)`. Each value
+            // goes as an integer, as SimConnect's `DWORD` carried it, and the cast from `f64`
+            // saturates.
+            Action::Key {
+                name: Name::K { name, .. },
+                values,
+            } => Some(SimEvent::Key {
+                name: name.strip_prefix("K:").unwrap_or(name).to_string(),
+                values: values.iter().map(|v| *v as i64).collect(),
             }),
             _ => None,
         };
@@ -66,8 +77,8 @@ fn steps(actions: Vec<Action>) -> Vec<Step> {
 /// One thing carrying out actions sends.
 #[derive(Debug, PartialEq)]
 enum Sent {
-    /// A feed of `HtmlAndInputEvents`, boxed, since a slot holds 8,000 bytes of names.
-    Feed(Box<HtmlAndInputEventsSlot>),
+    /// A feed of `Events`, boxed, since a slot holds 8,000 bytes of names.
+    Feed(Box<EventsSlot>),
     /// An action SimConnect makes itself.
     Call(Action),
 }
@@ -81,7 +92,7 @@ impl SimVariables {
                 // slot would each read as new and fire a `_Toggle` preset again (read in
                 // src/platform/sim-service/src/module.rs, `feeds`). This handler runs as sim
                 // variables' own unit, whichever feature acted.
-                Sent::Feed(slot) => cx.module().feed(HTML_AND_INPUT_EVENTS, &*slot),
+                Sent::Feed(slot) => cx.module().feed(EVENTS, &*slot),
                 Sent::Call(action) => me.call(action, cx),
             }
         }
@@ -96,7 +107,7 @@ impl SimVariables {
         for step in steps(actions) {
             match step {
                 Step::Events(events) => sent.extend(
-                    html_and_input_event_slots(&events)
+                    event_slots(&events)
                         .into_iter()
                         .map(|slot| Sent::Feed(Box::new(slot))),
                 ),
@@ -120,15 +131,8 @@ impl SimVariables {
                 };
                 cx.sim().write(handle, vec![value]);
             }
-            Action::Key { name, values } => {
-                let Name::K { name, .. } = name else {
-                    tracing::warn!(?name, "a key action named no K: event");
-                    return;
-                };
-                // A DWORD on the wire: a negative value goes as its `i32` bits, as an axis's
-                // low end does, and the cast from `f64` saturates.
-                let values: Vec<u32> = values.iter().map(|v| *v as i64 as u32).collect();
-                cx.sim().key(&name, &values);
+            Action::Key { name, .. } => {
+                tracing::warn!(?name, "a key action named no K: event");
             }
             Action::Fire { name } => {
                 tracing::warn!(
@@ -142,7 +146,7 @@ impl SimVariables {
 
 #[cfg(test)]
 mod tests {
-    use messages::module::html_and_input_events;
+    use messages::module::slot_events;
 
     use super::*;
 
@@ -161,18 +165,28 @@ mod tests {
         }
     }
 
-    fn toggled(name: &str) -> HtmlOrInputEvent {
-        HtmlOrInputEvent::Preset {
+    fn toggled(name: &str) -> SimEvent {
+        SimEvent::Preset {
             name: name.into(),
             value: None,
         }
     }
 
+    fn key(name: &str, values: &[f64]) -> Action {
+        Action::Key {
+            name: Name::K {
+                name: name.into(),
+                values: Vec::new(),
+            },
+            values: values.to_vec(),
+        }
+    }
+
     /// The events the routine's feeds among `sent` hold, in the order fed.
-    fn fed(sent: &[Sent]) -> Vec<HtmlOrInputEvent> {
+    fn fed(sent: &[Sent]) -> Vec<SimEvent> {
         sent.iter()
             .flat_map(|s| match s {
-                Sent::Feed(slot) => html_and_input_events(slot),
+                Sent::Feed(slot) => slot_events(slot),
                 Sent::Call(_) => Vec::new(),
             })
             .collect()
@@ -188,13 +202,7 @@ mod tests {
                 },
                 value: Value::Number(1.0),
             },
-            Action::Key {
-                name: Name::K {
-                    name: "AP_MASTER".into(),
-                    values: Vec::new(),
-                },
-                values: Vec::new(),
-            },
+            key("AP_MASTER", &[]),
             h("FUEL"),
             toggle("LIGHTING_NAV_1_Toggle"),
         ];
@@ -204,14 +212,51 @@ mod tests {
         let sent = me.sent(actions);
         assert_eq!(
             sent.len(),
-            3,
-            "in a flight: the write, the key, and one feed for the H: event and the preset"
+            2,
+            "in a flight: the write, and one feed for the K: event, the H: event, and the preset"
         );
         assert_eq!(
             fed(&sent),
             [
-                HtmlOrInputEvent::H("FUEL".into()),
+                SimEvent::Key {
+                    name: "AP_MASTER".into(),
+                    values: Vec::new()
+                },
+                SimEvent::H("FUEL".into()),
                 toggled("LIGHTING_NAV_1_Toggle")
+            ]
+        );
+    }
+
+    #[test]
+    fn a_k_event_between_two_presets_goes_in_their_feed_between_them_as_integers() {
+        let me = SimVariables {
+            in_flight: true,
+            ..SimVariables::default()
+        };
+        let sent = me.sent(vec![
+            toggle("UNKNOWN_COVER_PITOT_Set"),
+            key("K:COVER_SET", &[2.0, 1.0]),
+            key("ELEVATOR_TRIM_SET", &[-16_383.7]),
+            toggle("UNKNOWN_COVER_STATIC_PORT_Set"),
+        ]);
+        assert!(
+            sent.iter().all(|s| matches!(s, Sent::Feed(_))),
+            "nothing goes through SimConnect's key"
+        );
+        assert_eq!(
+            fed(&sent),
+            [
+                toggled("UNKNOWN_COVER_PITOT_Set"),
+                SimEvent::Key {
+                    name: "COVER_SET".into(),
+                    values: vec![2, 1]
+                },
+                SimEvent::Key {
+                    name: "ELEVATOR_TRIM_SET".into(),
+                    values: vec![-16_383]
+                },
+                toggled("UNKNOWN_COVER_STATIC_PORT_Set"),
             ]
         );
     }
@@ -222,7 +267,7 @@ mod tests {
     /// routine host carries out each new feed once, and a rewrite of the last not at all (read
     /// in src/platform/routine-host/src/lib.rs, `written`).
     #[test]
-    fn html_and_input_events_fed_by_two_features_in_one_input_fires_each_event_once() {
+    fn events_fed_by_two_features_in_one_input_fires_each_event_once() {
         let me = SimVariables {
             in_flight: true,
             ..SimVariables::default()
@@ -238,7 +283,7 @@ mod tests {
             [fed(&state_sync), fed(&run)].concat(),
             [
                 toggled("LIGHTING_NAV_1_Toggle"),
-                HtmlOrInputEvent::H("FUEL".into()),
+                SimEvent::H("FUEL".into()),
                 toggled("LIGHTING_BEACON_1_Toggle")
             ],
             "each event once, in the order acted"
@@ -266,14 +311,14 @@ mod tests {
             steps,
             [
                 Step::Events(vec![
-                    HtmlOrInputEvent::H("FUEL".into()),
-                    HtmlOrInputEvent::Preset {
+                    SimEvent::H("FUEL".into()),
+                    SimEvent::Preset {
                         name: "INSTRUMENT_HEADING_BUG_Set".into(),
                         value: Some(180.0),
                     },
                 ]),
                 Step::Call(set),
-                Step::Events(vec![HtmlOrInputEvent::H("adf_bfo".into())]),
+                Step::Events(vec![SimEvent::H("adf_bfo".into())]),
             ]
         );
     }

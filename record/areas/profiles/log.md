@@ -8,6 +8,32 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-27: The Baron took each index event of its profile through SimConnect and as calculator code, so a profile's `K:` events go as calculator code
+
+After the C172's covers ignored `K:COVER_SET` sent through SimConnect's `_EX1` ([entry below][cover]), we asked whether the Baron 58P takes its own profile's `K:` events that carry an index, the way the core sends them, and as calculator code.
+The profile writes 7 breakers with two-value events, which the core sends by `_EX1`, and 7 circuit switches with one-value events, which it sends by the legacy call, and nobody had run the breakers in the sim.
+We expected the breakers might not move.
+
+[p08-baron-index-keys.mjs](../../../experiments/areas/profiles/p08-baron-index-keys.mjs) read each entry's watched variable, sent its write the core's way twice, then as calculator code twice through fsc-editor's link module, and listened on each event (measured on MSFS 2024, 2026-11-27, in bksq-aircraft-baronpro 0.1.1, [results](../../../experiments/areas/profiles/results/p08-baron-index-keys-2026-11-27-19-09-44.txt)):
+
+| Entries | The core's way | Calculator code |
+| --- | --- | --- |
+| 7 breakers, through `ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE` and `ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE` | `_EX1`, two values: each flipped and flipped back, 2 of 2 | `value index (>K:2:NAME)`: each flipped and flipped back, 2 of 2 |
+| 7 circuit switches, through `PITOT_HEAT_TOGGLE` and `ELECTRICAL_CIRCUIT_TOGGLE` | The legacy call, one value: the same | `index (>K:NAME)`: the same |
+
+Our listener heard each event with the values sent, both ways, and from calculator code a two-value event came as `_EX1`'s message and a one-value event as the legacy call's.
+FS Copilot's profile writes the avionics relay's breaker as `5 3 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE)` (read in the FS Copilot profiles, `definitions/bksq-aircraft-baronpro.yaml`), and that event left the breaker where it was both ways, while ours, `ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE` with 3 and 5, moved it.
+
+So `_EX1` with two values works in the Baron, and the C172's covers are the one case we've measured where an aircraft ignored an event through SimConnect; calculator code acted in every case, there and here.
+[01-format-and-delivery](01-format-and-delivery.md#which-call-sends-an-event) leaned on "FS Copilot sends every `K:` event with `_EX1`", which is half of what it does: its `Set` also runs every `L:`, `A:`, and `K:` write as calculator code, since its branches are `if`s with no `else` (read in the FS Copilot fork, `FsCopilot/Connection/SimClient.cs`, `Set`), so every write FS Copilot made ran as calculator code.
+
+Changed: the user decided that every `K:` event a profile writes goes as calculator code from our module, in the feed that carries presets and `H:` events, and that the engine writes calculator code's count of the values itself, so a count in a `K()` name, such as `K('2:COVER_SET', 2, value)`, fails the load (user, 2026-11-27).
+The user chose an error over dropping the count with a warning, since a count an author writes goes stale when they add a value.
+The platform's own `K:` events keep their routes, since each works where we measured it: avatars' and traffic's freezes of their objects, rate and pause's sim rate, and our module's freeze and flight-control axes.
+[Stage 22m](../build/plan.md#22m-a-profiles-k-events-as-calculator-code) builds it, and [01-format-and-delivery](01-format-and-delivery.md) and [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gain notes of it.
+
+[cover]: #2026-11-27-the-c172s-pitot-cover-takes-kcover_set-from-calculator-code-and-not-through-simconnect-and-flips-only-when-its-preset-gets-1-so-b-takes-a-value-of-its-own
+
 ## 2026-11-27: The C172's pitot cover takes `K:COVER_SET` from calculator code and not through SimConnect, and flips only when its preset gets 1, so `B()` takes a value of its own
 
 The user's Cessna 172 profile watched `A:COVER ON:2` and wrote `K('COVER_SET', 2, value)`, and 31 Runs of it left the pitot cover where it was.

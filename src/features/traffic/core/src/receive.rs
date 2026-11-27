@@ -362,7 +362,7 @@ impl Receiving {
         let calls = cx.sim();
         calls.release(sim);
         for event in FREEZES {
-            calls.key_on(sim, event, &[1]);
+            calls.key_on(sim, event, 1);
         }
         self.dress(object, cx);
         let first = self.shown.and_then(|s| self.from.get(&s)).and_then(|from| {

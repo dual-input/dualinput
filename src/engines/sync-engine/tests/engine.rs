@@ -2147,6 +2147,7 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
     let lamp = l("LAMP");
     let x = l("X");
     let y = l("Y");
+    let z = l("Z");
     let p = profile(
         vec![
             state("battery", battery.clone(), Write::Name(battery.clone())),
@@ -2157,6 +2158,11 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
                 Write::Function("(value) => { null.x }".into()),
             ),
             state(
+                "counts",
+                z.clone(),
+                Write::Function("(value) => { write(K('2:COVER_SET', 2, value)) }".into()),
+            ),
+            state(
                 "loops",
                 y.clone(),
                 Write::Function("(value) => { while (true) { write(K('Y'), value) } }".into()),
@@ -2165,7 +2171,7 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
         vec![],
     );
     let mut m = Machine::new(PF, &p);
-    for name in [&lamp, &x, &y] {
+    for name in [&lamp, &x, &y, &z] {
         m.read(name, 0.0);
     }
     let why = |m: &mut Machine, entry: &str| {
@@ -2183,6 +2189,11 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
     assert!(
         threw.starts_with("`throws`'s write function failed: TypeError"),
         "{threw}"
+    );
+    let counted = why(&mut m, "counts");
+    assert!(
+        counted.starts_with("`counts`'s write function failed: Leave out `2:`"),
+        "{counted}"
     );
     // Each pass keeps an action, so the loop can reach the memory limit before the time limit.
     let looped = why(&mut m, "loops");

@@ -21,7 +21,7 @@ pub fn list() -> Vec<Kind> {
     routines![
         routine_host::Hold,
         routine_host::Camera,
-        routine_host::HtmlAndInputEvents,
+        routine_host::Events,
         flight_model_routines::Lead,
         flight_model_routines::Follow,
         avatars_routines::Figure,

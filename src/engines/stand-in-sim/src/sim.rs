@@ -90,6 +90,8 @@ pub(crate) struct Sim {
     due: Vec<(Instant, Due)>,
     opened: Vec<Connection>,
     calls: Vec<Called>,
+    /// Each `K:` event a profile names that the module fired, in order, with its values.
+    keys: Vec<(String, Vec<i64>)>,
     /// The rules a scenario scripted for the aircraft.
     rules: Vec<Rule>,
     /// How many more by-type requests have their last answer held back.
@@ -205,6 +207,7 @@ impl Sim {
             due: Vec::new(),
             opened: Vec::new(),
             calls: Vec::new(),
+            keys: Vec::new(),
             rules: Vec::new(),
             hold_polls: 0,
         }
@@ -431,6 +434,7 @@ impl Sim {
         Report {
             opened: self.opened.clone(),
             calls: self.calls.clone(),
+            keys: self.keys.clone(),
             variables: self.world.aircraft.variables(),
             inputs: self
                 .world
@@ -473,10 +477,6 @@ impl Sim {
                     self.move_control(&name, data as i32);
                 }
                 self.event_sent(&name, [data, 0, 0, 0, 0], false);
-            }
-            Op::TransmitClientEventEx1 { event, data, .. } => {
-                let name = conn.events.get(&event).cloned().unwrap_or_default();
-                self.event_sent(&name, data, true);
             }
             Op::EnumerateInputEvents { request } => self.list_inputs(connection, request),
             Op::GetInputEvent { request, hash } => {
@@ -799,6 +799,22 @@ impl Sim {
                     Fired::Key { name, value } => {
                         self.move_control(&name, value);
                         self.event_sent(&name, [value as u32, 0, 0, 0, 0], false);
+                    }
+                    Fired::Named { name, values } => {
+                        // A DWORD each, as SimConnect hands an event on: a negative value as
+                        // its two's complement.
+                        let mut data = [0; 5];
+                        for (to, from) in data.iter_mut().zip(&values) {
+                            *to = *from as u32;
+                        }
+                        self.move_control(&name, data[0] as i32);
+                        // From calculator code, the sim handed a listener an event of two
+                        // values as `_EX1`'s message, and one of one value as the legacy
+                        // call's (measured on MSFS 2024, 2026-11-27,
+                        // record/areas/profiles/log.md, "The Baron took each index event of
+                        // its profile through SimConnect and as calculator code").
+                        self.event_sent(&name, data, values.len() > 1);
+                        self.keys.push((name, values));
                     }
                 }
             }

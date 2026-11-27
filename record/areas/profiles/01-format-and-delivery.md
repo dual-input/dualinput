@@ -60,6 +60,14 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - It takes at most one value, a number, since a preset's first, `p0`, is the only one we've measured.
 > - The probe that found this sent `K:COVER_SET` through `_EX1` as `[2 1]`, the order [names](#names)' `K('SOME_EVENT', 3, value)` sends, and the C172 ignored it, while it acted on the same values from calculator code, so that form failed for this event; whether an index sent through `_EX1` works for other events, `K:KOHLSMAN_SET` among them, stays unverified.
 
+> **Note**
+> From stage 22m, every `K:` event a profile writes goes as calculator code from our module, where [which call sends an event](#which-call-sends-an-event) sends it by SimConnect's legacy call or `_EX1`, since the C172's covers ignored `K:COVER_SET` through SimConnect and took it as calculator code ([profiles log][22m]; user, 2026-11-27):
+>
+> - The engine writes the event's values last to first, with calculator code's count of them before the name when there's more than one, so `K('COVER_SET', 2, value)` with 1 runs `1 2 (>K:2:COVER_SET)`.
+> - In [names](#names), a `K()` name that starts with a count, as `'2:COVER_SET'`, fails the load, since a count an author writes goes stale when they add a value.
+> - FS Copilot, which [which call sends an event](#which-call-sends-an-event) cites as sending every `K:` event with `_EX1`, runs each one as calculator code too, as it runs every write it makes.
+
+[22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs
 [22l]: log.md#2026-11-27-the-c172s-pitot-cover-takes-kcover_set-from-calculator-code-and-not-through-simconnect-and-flips-only-when-its-preset-gets-1-so-b-takes-a-value-of-its-own
 [22d]: log.md#2026-11-22-the-profile-extensions-design-finds-what-vs-code-reads-of-a-vsix-and-a-language-what-vsce-costs-and-what-zed-allows-and-the-format-puts-seats-last-and-takes-single-quotes

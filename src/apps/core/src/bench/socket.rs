@@ -10,7 +10,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use messages::bench::{
-    AiKind, Called, FromCore, Hello, RuleThen, RuleWhen, Signal as BenchSignal, StandInAct, ToCore,
+    AiKind, Called, FiredKey, FromCore, Hello, RuleThen, RuleWhen, Signal as BenchSignal,
+    StandInAct, ToCore,
 };
 use sim_client::Op;
 use simconnect_types::{
@@ -262,6 +263,14 @@ impl Bench {
                 self.to_bench.send(&FromCore::StandIn {
                     opens: report.opened.iter().map(|c| (c.unit, c.open)).collect(),
                     calls,
+                    keys: report
+                        .keys
+                        .into_iter()
+                        .map(|(name, values)| FiredKey {
+                            name,
+                            values: values.into_iter().map(|v| v as f64).collect(),
+                        })
+                        .collect(),
                     variables: report.variables,
                     inputs: report.inputs,
                     objects: report

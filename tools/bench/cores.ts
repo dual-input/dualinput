@@ -396,6 +396,16 @@ export class Core {
     throw new Error("the stand-in didn't report within 5s")
   }
 
+  /**
+   * How many times our module fired the `K:` event `name`, its name with no `K:`, with `value` as its first value when
+   * given. A profile's `K:` writes go through our module as calculator code, so no SimConnect call of the core's shows
+   * them.
+   */
+  async keysFired(name: string, value?: number): Promise<number> {
+    const { keys } = await this.report()
+    return keys.filter((k) => k.name === name && (value === undefined || k.values[0] === value)).length
+  }
+
   /** How many times the core's flight-model sync has written `Follow`'s slot, feeds and the sim service's rewrites together, or 0 before its first. */
   async followWrites(): Promise<number> {
     return this.routineWrites("FOLLOW")

@@ -79,6 +79,9 @@ Decides:     What each of sync's three units holds and offers; a cockpit message
 >   So state sync holds no routine or panel module, and [the units](#the-units)' `state-sync` row runs only its crate in the core; it ends its watches at the profile's unload, and keeps `frames` on its own connection.
 > - The sync engine gains `write_once`, one entry's write outside a sync, `plan`, the same actions changing nothing, and the mark of an engine that only runs the writes it's asked for, for the profile extension's Run and its preview.
 
+> **Note**
+> From stage 22m, in [reaching the sim](#reaching-the-sim), a profile's `K:` event goes as calculator code from our module, through the routine that fires `H:` events and calls presets, renamed `Events`, rather than through `key`, which keeps the platform's own events and sends each by the legacy call alone, since the C172's covers ignored `K:COVER_SET` through SimConnect and took it as calculator code ([04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md); [profiles log](../profiles/log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code); user, 2026-11-27).
+
 The sync engine is one state machine for each loaded profile, with no I/O, so the IDE and the bench link it on their own.
 The cockpit stream, in the platform, carries every cockpit message in causal order, holds each state entry's newest value, paces what it applies, keeps what it sent for a replay, and runs catch-up, which the catching-up machine asks for.
 State sync is the feature that joins the engine to the sim, the stream, and the session.

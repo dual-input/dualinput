@@ -223,7 +223,7 @@ impl RateAndPause {
         };
         tracing::debug!(rate, wanted, step, "stepping the simulation rate");
         self.stepped_at = Some(rate);
-        cx.sim().key(step, &[]);
+        cx.sim().key(step, 0);
     }
 
     fn on_sim(me: &mut RateAndPause, event: SimEvent, cx: &mut Cx) {

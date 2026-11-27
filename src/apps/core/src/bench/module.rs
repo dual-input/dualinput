@@ -274,6 +274,10 @@ impl Sim for Plane<'_> {
         self.0.call_preset(name, value);
     }
 
+    fn fire_key(&mut self, name: &str, values: &[i64]) {
+        self.0.fire_key(name, values);
+    }
+
     fn key(&mut self, key: Key, value: i32) {
         self.0.key(key.name(), value);
     }

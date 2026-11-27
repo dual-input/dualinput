@@ -1,4 +1,4 @@
-// The boxes at the end of `watch:` lines, which show each watched name's value during a session's flight, in the kit's
+// The boxes after the name on `watch:` lines, which show each watched name's value during a session's flight, in the kit's
 // lime for a live value on a 10% tint of it, in the shape of fsc-editor's box, with 3px corners
 // (record/areas/profiles/04-the-extension-in-the-sim.md, "The box"). `serve` sends each open file's boxes, and this gives
 // each kind its look in each palette. It imports nothing of VS Code's, so Node's test runner tests it alone.
@@ -8,7 +8,7 @@ import type { Palette } from "./palette.ts"
 /** What a box holds: a variable's value, an event's firings, as `×3`, or the words of the error that named it wrongly. */
 export type BoxKind = "value" | "firing" | "error"
 
-/** One box, after line `line`, counted from 0 as LSP counts lines. */
+/** One box, on line `line`, counted from 0 as LSP counts lines, after the line's value, as `boxColumn` finds it. */
 export type Box = { line: number; text: string; kind: BoxKind }
 
 /** The server's `dualInput/values` notification: every box of one open file, which replace the file's last. */
@@ -45,6 +45,28 @@ export function boxStyle(kind: BoxKind, palette: Palette): BoxStyle {
   const { live, warning } = COLORS[palette]
   const color = kind === "error" ? warning : live
   return { after: { color, backgroundColor: tinted(color), margin: "0 0 0 0.75ch", textDecoration: "none; border-radius: 3px; padding: 0 0.4ch" } }
+}
+
+/**
+ * Where a box goes on its line, in UTF-16 code units as VS Code counts a line's characters: after the line's value and
+ * before a trailing comment, so `watch: L('X') # why` shows its value beside the name rather than after the comment
+ * (user, 2026-11-28). YAML starts a comment at a `#` after a space or at the line's start, and never inside quotes, as
+ * the `#` of `L('LIGHT #1')` is, where a quote's `\` or a doubled quote doesn't end it.
+ */
+export function boxColumn(text: string): number {
+  let quote: string | null = null
+  for (let at = 0; at < text.length; at++) {
+    const char = text[at]!
+    if (quote !== null) {
+      if (char === "\\") at++
+      else if (char === quote) quote = null
+    } else if (char === "'" || char === '"') {
+      quote = char
+    } else if (char === "#" && (at === 0 || text[at - 1] === " " || text[at - 1] === "\t")) {
+      return text.slice(0, at).trimEnd().length
+    }
+  }
+  return text.trimEnd().length
 }
 
 /** A file's boxes by kind, since VS Code draws a kind's boxes with one decoration type and each box gives only its text. */

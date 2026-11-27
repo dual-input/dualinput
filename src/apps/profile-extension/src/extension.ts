@@ -19,7 +19,7 @@ import { ExecuteCommandRequest, LanguageClient, State } from "vscode-languagecli
 import type { FromPanel, ToPanel } from "../panel/src/messages.ts"
 import type { FromSyncLog, ToSyncLog } from "../sync-log/src/messages.ts"
 import type { Update } from "../sync-log/src/view.ts"
-import { type Box, type BoxKind, boxStyle, byKind, KINDS, type Values } from "./boxes.ts"
+import { type Box, type BoxKind, boxColumn, boxStyle, byKind, KINDS, type Values } from "./boxes.ts"
 import { PanelBridge, placeOf, type ServerView } from "./bridge.ts"
 import { webviewPage } from "./page.ts"
 import { isForced, type Palette, paletteFor, type Rule, palettes, uiThemeOf, withPalette } from "./palette.ts"
@@ -633,7 +633,7 @@ class Boxes implements vscode.Disposable {
     const { document } = editor
     const boxes = (this.files.get(document.uri.toString()) ?? []).filter((box) => box.line >= 0 && box.line < document.lineCount)
     const at = (box: Box) => {
-      const end = document.lineAt(box.line).range.end
+      const end = new vscode.Position(box.line, boxColumn(document.lineAt(box.line).text))
       return new vscode.Range(end, end)
     }
     const kinds = byKind(boxes)

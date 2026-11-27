@@ -60,8 +60,8 @@ export function Picker({ picker, host }: { picker: PickerView; host: PanelHost }
   return (
     // The line under the island's title and the buttons stay put, and the list scrolls between them. The list's piece
     // paints on a wrapper, since the list's fade would take its background with it.
-    <section className="flex min-h-0 flex-1 flex-col">
-      <div className={cx("flex min-h-0 flex-1 flex-col", PIECE)}>
+    <section className="flex min-h-0 flex-col">
+      <div className={cx("flex min-h-0 flex-col", PIECE)}>
         <p className="shrink-0 px-4 pb-2 pt-4 text-sm text-muted-foreground">Select the panels Dual Input should sync.</p>
         <div
           ref={list}
@@ -74,7 +74,7 @@ export function Picker({ picker, host }: { picker: PickerView; host: PanelHost }
           onWheel={scroller.onWheel}
           onMouseDown={scroller.onMouseDown}
           style={fadeMask(scroller.above, scroller.below, 24, 24)}
-          className={cx("min-h-0 flex-1 overflow-y-auto px-2 pb-2 outline-none", NO_SCROLLBAR, scroller.cursor)}
+          className={cx("min-h-0 overflow-y-auto px-2 pb-2 outline-none", NO_SCROLLBAR, scroller.cursor)}
         >
           {picker.groups.map((group) => {
             if (group.kind === "single") {

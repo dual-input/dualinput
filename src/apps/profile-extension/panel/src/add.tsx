@@ -75,15 +75,15 @@ export function Add({ add, syntax, host }: { add: AddView; syntax: Syntax; host:
   return (
     // The choices scroll, and the variant's field and Add stay put under them. The choices' piece paints on a wrapper,
     // since their fade would take its background with it.
-    <section ref={island} tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none" onKeyDown={onKeyDown}>
-      <div className={cx("flex min-h-0 flex-1 flex-col", PIECE)}>
+    <section ref={island} tabIndex={-1} className="flex min-h-0 flex-col outline-none" onKeyDown={onKeyDown}>
+      <div className={cx("flex min-h-0 flex-col", PIECE)}>
         <div
           ref={scroller.ref}
           onScroll={scroller.onScroll}
           onWheel={scroller.onWheel}
           onMouseDown={scroller.onMouseDown}
           style={fadeMask(scroller.above, scroller.below, 24, 24)}
-          className={cx("min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-4", NO_SCROLLBAR, scroller.cursor)}
+          className={cx("min-h-0 overflow-y-auto p-4", NO_SCROLLBAR, scroller.cursor)}
         >
           {/* Its path shows under each choice, so the name stands alone here. */}
           <h2 className="text-base font-semibold leading-snug">{add.title}</h2>

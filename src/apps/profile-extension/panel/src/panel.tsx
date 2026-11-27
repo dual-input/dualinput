@@ -67,24 +67,35 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
         <div className={cx("shrink-0", ISLAND)}>
           <StatusLine status={status} />
         </div>
-        {/* Run's island takes the height between the status island and the recorder's, where the picker's list and
-            adding an aircraft scroll. With no tool open, as outside a flight, it stays empty, so the panel keeps its
-            shape. A tool's title is the island's head, and under its cut the tool paints its own pieces, the last
-            taking the island's bottom corners. */}
-        {title ? (
-          <>
-            <div className={cx(GAP, HEAD)}>{title}</div>
-            <div className={cx("flex min-h-0 flex-1 flex-col", CUT)}>
-              {notice}
-              {tool}
-            </div>
-          </>
-        ) : (
-          <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", GAP, ISLAND)}>
-            {notice}
-            {tool}
+        {/* The room between the status island and the recorder's. A tool's island is as tall as its content, so its
+            buttons sit under what they act on, up to the room's height, where the picker's list and adding an
+            aircraft's choices scroll, and an empty island fills the rest, so the panel keeps its shape (user,
+            2026-11-27). With no tool open, as outside a flight, the empty island fills it all. A tool's title is the
+            island's head, and under its cut the tool paints its own pieces, the last taking the island's bottom
+            corners. */}
+        <div className="flex min-h-0 flex-1 flex-col">
+          {title ? (
+            <>
+              <div className={cx("shrink-0", GAP, HEAD)}>{title}</div>
+              <div className={cx("flex min-h-0 flex-col", CUT)}>
+                {notice}
+                {tool}
+              </div>
+            </>
+          ) : (
+            (notice || tool) && (
+              <div className={cx("flex min-h-0 flex-col overflow-hidden", GAP, ISLAND)}>
+                {notice}
+                {tool}
+              </div>
+            )
+          )}
+          {/* The gap above the empty island is inside its box, so a tool that takes the whole room leaves it no
+              height and no gap, rather than the gap alone, which would double the one above the recorder. */}
+          <div className="relative min-h-0 flex-1">
+            <div className={cx("absolute inset-x-0 bottom-0 top-1", ISLAND)} />
           </div>
-        )}
+        </div>
         <Recorder recorder={view.recorder} host={host} />
       </div>
     </Root>

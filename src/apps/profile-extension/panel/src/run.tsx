@@ -29,7 +29,7 @@ export function Run({ run, host }: { run: RunView; host: PanelHost }) {
   const scroller = useScroller()
   return (
     // The island's last piece, painted on a wrapper, since the section's fade would take its background with it.
-    <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", FOOT)}>
+    <div className={cx("flex min-h-0 flex-col overflow-hidden", FOOT)}>
       <section
         ref={scroller.ref}
         // Escape closes Run, as its title's button does.
@@ -42,7 +42,7 @@ export function Run({ run, host }: { run: RunView; host: PanelHost }) {
         onWheel={scroller.onWheel}
         onMouseDown={scroller.onMouseDown}
         style={fadeMask(scroller.above, scroller.below, 24, 24)}
-        className={cx("min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-4", NO_SCROLLBAR, scroller.cursor)}
+        className={cx("min-h-0 overflow-y-auto p-4", NO_SCROLLBAR, scroller.cursor)}
       >
         <h2 className="text-base font-semibold leading-snug">{run.name}</h2>
         <p className="font-mono text-xs text-muted-foreground">{run.key}</p>

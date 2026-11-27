@@ -593,7 +593,21 @@ class Boxes implements vscode.Disposable {
     this.listening = [
       vscode.window.onDidChangeVisibleTextEditors((editors) => editors.forEach((editor) => this.draw(editor))),
       vscode.workspace.onDidCloseTextDocument((document) => this.files.delete(document.uri.toString())),
+      vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => this.edited(document, contentChanges)),
     ]
+  }
+
+  /**
+   * A box drawn after a line's value stays where VS Code's tracking moves it as the line is typed in, so a comment typed
+   * after the name lands before the box, and `serve` sends no new boxes while their lines stay the same. So an edit within
+   * lines draws the file's boxes again at once, each after its line's value as it now reads. An edit that adds or takes
+   * away lines leaves them to `serve`'s next boxes, which come with their lines counted again.
+   */
+  private edited(document: vscode.TextDocument, changes: readonly vscode.TextDocumentContentChangeEvent[]): void {
+    const uri = document.uri.toString()
+    if (!this.files.get(uri)?.length) return
+    if (changes.some((change) => change.range.start.line !== change.range.end.line || change.text.includes("\n"))) return
+    this.drawEach((editor) => editor.document.uri.toString() === uri)
   }
 
   /** The server's `dualInput/values`, whose boxes replace every box the file had. */
@@ -626,7 +640,7 @@ class Boxes implements vscode.Disposable {
   }
 
   /**
-   * Each box after the end of its line. The boxes come as typing pauses, so they can name a line past the file's end after
+   * Each box after its line's value. The boxes come as typing pauses, so they can name a line past the file's end after
    * the author deletes lines, and such a box is skipped.
    */
   private draw(editor: vscode.TextEditor): void {

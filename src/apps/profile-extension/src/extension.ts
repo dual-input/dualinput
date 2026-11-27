@@ -130,7 +130,15 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   const syntax = syntaxes(context.extension.packageJSON)
-  const bridge = new PanelBridge(currentPalette(), { execute: ({ command, arguments: args }) => tell(command, args), reveal: (where) => void reveal(where) }, syntax)
+  const bridge = new PanelBridge(
+    currentPalette(),
+    {
+      execute: ({ command, arguments: args }) => tell(command, args),
+      reveal: (where) => void reveal(where),
+      problems: () => void vscode.commands.executeCommand("workbench.actions.view.problems"),
+    },
+    syntax,
+  )
   const syncLog = new SyncLogMirror(currentPalette(), ({ command, arguments: args }) => tell(command, args), syntax)
   const boxes = new Boxes(currentPalette())
   const filtered = new Filtered()

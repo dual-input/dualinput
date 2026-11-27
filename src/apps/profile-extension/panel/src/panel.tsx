@@ -1,5 +1,6 @@
-// The Dual Input panel, the extension's view in VS Code's secondary side bar: an island for the status line, one for Run
-// on one entry, or the display picker or adding the loaded aircraft in its place, and the recorder's, drawn with the kit
+// The Dual Input panel, the extension's view in VS Code's secondary side bar: an island for the status line and the
+// profile's build, one for Run on one entry, or the display picker or adding the loaded aircraft in its place, and the
+// recorder's, drawn with the kit
 // in the palette that matches VS Code's theme (record/areas/profiles/04-the-extension-in-the-sim.md, "The Dual Input
 // panel"). It draws from a
 // `PanelView` alone, so the extension wires it to `serve` by posting views and answering the host's calls.
@@ -9,6 +10,7 @@ import { Info, Plane, Play, SquareMousePointer, X } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Add } from "./add.tsx"
+import { Build } from "./build.tsx"
 import { CUT, GAP, HEAD, HEAD_LINE, INSET, ISLAND, PIECE } from "./island.ts"
 import { Picker } from "./picker.tsx"
 import { Recorder } from "./recorder.tsx"
@@ -64,9 +66,11 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
           makes the bottom's gap (measured in a screenshot of VS Code 1.148.0, 2026-11-26: 4px at the sides, 9px below
           with our inset; the rule behind it is unverified). */}
       <div className={cx("flex h-full flex-col pb-0", INSET)}>
-        <div className={cx("shrink-0", ISLAND)}>
+        {/* The status island, with the profile's build as its lower part, under a cut, whenever there's a build to show. */}
+        <div className={cx("shrink-0", view.build ? HEAD : ISLAND)}>
           <StatusLine status={status} />
         </div>
+        {view.build && <Build build={view.build} host={host} />}
         {/* The room between the status island and the recorder's. A tool's island is as tall as its content, so its
             buttons sit under what they act on, up to the room's height, where the picker's list and adding an
             aircraft's choices scroll, and an empty island fills the rest, so the panel keeps its shape (user,

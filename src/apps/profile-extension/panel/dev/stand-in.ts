@@ -3,7 +3,7 @@
 // and tick. The entries are the Black Square Baron 58P's, from profiles/aircraft/bksq-baronpro.yaml, except the counting
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
-import type { Action, AddView, DisplayRow, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../src/view.ts"
+import type { Action, AddView, BuildView, DisplayRow, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../src/view.ts"
 
 export type Scene = Omit<PanelView, "palette" | "syntax">
 
@@ -17,8 +17,17 @@ function recorderFor(status: Status): RecorderView {
   return status.crew ? { kind: "off", why: "crew", lengthMs: null } : { kind: "empty" }
 }
 
-const nothing: Scene = { status: flying, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" } }
-const at = (status: Status): Scene => ({ ...nothing, status, recorder: recorderFor(status) })
+/** The bundle the sim runs, and a save after it, each as its 64 hex digits, made up. */
+const PINNED = "1a2b3c4".padEnd(64, "0")
+const SAVED = "7c9e01f".padEnd(64, "0")
+/** The profile's build as the sim runs it, built at 14:32 on the day the island was drawn. */
+const IN_SIM: BuildView = { hash: PINNED, errors: 0, builtAt: new Date(2026, 10, 27, 14, 32, 5).toISOString(), sim: PINNED }
+
+/** The build as a status leaves it: one the sim runs in the session's flight in its profile, and otherwise one no sim does. */
+const buildFor = (status: Status): BuildView => (status.kind === "in-flight" && status.runs ? IN_SIM : { ...IN_SIM, sim: null })
+
+const nothing: Scene = { status: flying, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" }, build: IN_SIM }
+const at = (status: Status): Scene => ({ ...nothing, status, recorder: recorderFor(status), build: buildFor(status) })
 
 /** A recording of 42s, the length the recorder's scenes show. */
 const RECORDED_MS = 42_000
@@ -65,7 +74,7 @@ const PLANS: Record<string, (text: string) => Preview> = {
 
 /** A scene of Run on one entry, in a flight alone unless `status` says otherwise. */
 function entry({ status = flying, ...run }: Omit<RunView, "preview" | "refused" | "revert"> & Partial<RunView> & { status?: Status }): Scene {
-  return { status, unpinned: false, body: { kind: "run", run: { preview: PLANS[run.key]!(run.field), refused: null, revert: null, ...run } }, recorder: recorderFor(status) }
+  return { status, unpinned: false, body: { kind: "run", run: { preview: PLANS[run.key]!(run.field), refused: null, revert: null, ...run } }, recorder: recorderFor(status), build: buildFor(status) }
 }
 
 const SWITCH = entry({ name: "Prop sync", key: "prop_sync", takes: "value", live: [{ of: null, value: "0" }], field: "", seen: ["0", "1"] })
@@ -111,7 +120,7 @@ const PANELS: PickerGroup[] = [
  * gives: a preset's title words that its folder's name doesn't hold, separators aside, and a folder's last part.
  */
 function adding(view: Omit<AddView, "cover" | "named" | "variants"> & Partial<AddView>, status: Status): Scene {
-  return { status, unpinned: false, body: { kind: "add", add: { cover: null, named: { preset: null, folder: null }, variants: [], ...view } }, recorder: recorderFor(status) }
+  return { status, unpinned: false, body: { kind: "add", add: { cover: null, named: { preset: null, folder: null }, variants: [], ...view } }, recorder: recorderFor(status), build: buildFor(status) }
 }
 
 const SKIS = {
@@ -191,6 +200,16 @@ export const SCENES: Record<string, Scene> = {
   "Run, doesn't build": entry({ name: "Left ignition", key: "ignition_1", takes: "value", live: [{ of: null, value: "3" }], field: "4", seen: ["0", "1", "2", "3", "4"], preview: { kind: "error", message: "Cannot find name 'valu'. Did you mean 'value'?", where: "bksq-baronpro.yaml:270:45" } }),
   "Pick displays": { ...nothing, body: { kind: "picker", picker: { groups: PANELS, active: "KX155B|Index=1" } } },
   ...ADDING,
+  "Build, in the sim": nothing,
+  // Built as the scene shows, so it reads as loading for its first 10s, then as not in the sim.
+  get "Build, loading"(): Scene {
+    return { ...nothing, build: { ...IN_SIM, hash: SAVED, builtAt: new Date().toISOString() } }
+  },
+  "Build, not in the sim": { ...nothing, build: { ...IN_SIM, hash: SAVED } },
+  "Build, failed": { ...nothing, build: { ...IN_SIM, errors: 2 } },
+  "Build, failed, nothing built": { ...nothing, build: { hash: null, errors: 1, builtAt: null, sim: PINNED } },
+  "Build, not built yet": { ...nothing, build: { hash: null, errors: 0, builtAt: null, sim: PINNED } },
+  "Build, outside a session": at({ kind: "no-session" }),
 }
 
 /** How long the 58P's stand-in takes to put a variable back after a Run of the scene that shows it. */
@@ -256,6 +275,9 @@ export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (
     },
     reveal(where) {
       heard(`reveal(${JSON.stringify(where)})`)
+    },
+    problems() {
+      heard("problems()")
     },
     write() {
       const { body } = view()

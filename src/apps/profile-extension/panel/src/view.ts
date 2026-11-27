@@ -16,8 +16,25 @@ export type PanelView = {
   /** Whether the open text differs from the bundle the session pinned, so a Run runs edits the crew's cockpits don't have until a save. */
   unpinned: boolean
   body: Body
-  /** The recorder's island, under the status island. */
+  /** The recorder's island, at the panel's bottom. */
   recorder: RecorderView
+  /** The profile's build, the status island's lower part, or null when the panel's file is a module outside the session's profile. */
+  build: BuildView | null
+}
+
+/**
+ * The profile's build, as the status island shows it: its bundle in the local folder, its last build's errors, and
+ * the bundle the sim runs, so an author sees whether a save reached the sim.
+ */
+export type BuildView = {
+  /** The hash of the profile's bundle in the local folder, as 64 hex digits, or null when it holds none. */
+  hash: string | null
+  /** The last build's count of errors, which kept the bundle before it in the local folder. */
+  errors: number
+  /** When the bundle in the local folder was built, as an ISO time. */
+  builtAt: string | null
+  /** The hash of the bundle the sim runs, while the profile is the session's and you're in its flight, or null. */
+  sim: string | null
 }
 
 /**
@@ -177,6 +194,8 @@ export type PanelHost = {
   run(text: string): void
   /** Opens the file at a build error's place, as `Preview`'s `where` names it. */
   reveal(where: string): void
+  /** Opens VS Code's Problems panel, which lists a failed build's errors. */
+  problems(): void
   /** Moves the picker to a row or a heading, which the sim outlines in place of the last. */
   move(row: string): void
   /** Ticks a row, or unticks a ticked one; on a heading, ticks every row under it, or unticks them all once all are ticked. */

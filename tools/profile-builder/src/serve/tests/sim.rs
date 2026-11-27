@@ -20,7 +20,7 @@ use tokio::sync::mpsc::error::TryRecvError;
 use super::{PATIENCE, Session};
 use crate::serve::connection::{Down, Up};
 use crate::serve::facts;
-use crate::serve::sim::{Inputs, PanelState, panel_view};
+use crate::serve::sim::{Inputs, PanelState, Saved, panel_view};
 use crate::serve::worker::{Bundle, Failure};
 
 /// A profile with an entry of each kind a box and Run show: a value, a `Bool`, an entry the pilot
@@ -1069,6 +1069,7 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
             panel: &PanelState::Nothing,
             facts: Some(&facts),
             rel: Some(FILE.into()),
+            saved: None,
         };
         serde_json::to_value(panel_view(&inputs)).expect("encodes")["recorder"].clone()
     };
@@ -1268,7 +1269,19 @@ fn the_views_serve_sends_are_the_extensions_types() {
         panel,
         facts: Some(&facts),
         rel: Some(FILE.into()),
+        saved: None,
     };
+    // The profile whose build the status island shows, the session's own, with its bundle in the
+    // local folder.
+    fn saved(hash: Option<&str>, errors: usize) -> Option<Saved<'_>> {
+        Some(Saved {
+            hash,
+            errors,
+            built_at: hash.map(|_| "2026-11-27T14:32:05.000Z"),
+            session: true,
+        })
+    }
+    let loading = "c".repeat(64);
     let flying_with = |tape| Inputs {
         tape: Some(tape),
         ..base(Some(Some(&core)), Some(&flight), true, &nothing)
@@ -1334,6 +1347,34 @@ fn the_views_serve_sends_are_the_extensions_types() {
             "in a flight, no profile",
             base(Some(Some(&core)), Some(&uncovered), false, &nothing),
         ),
+        (
+            "a build in the sim",
+            Inputs {
+                saved: saved(Some(PINNED), 0),
+                ..base(Some(Some(&core)), Some(&flight), true, &nothing)
+            },
+        ),
+        (
+            "a build loading",
+            Inputs {
+                saved: saved(Some(&loading), 0),
+                ..base(Some(Some(&core)), Some(&flight), true, &nothing)
+            },
+        ),
+        (
+            "a failed build",
+            Inputs {
+                saved: saved(Some(PINNED), 2),
+                ..base(Some(Some(&core)), Some(&flight), true, &nothing)
+            },
+        ),
+        (
+            "not built yet, with no session",
+            Inputs {
+                saved: saved(None, 0),
+                ..base(Some(Some(&core)), Some(&away), true, &nothing)
+            },
+        ),
         ("recording", flying_with(&recording)),
         ("recorded, stopped by a join", flying_with(&recorded)),
         ("restoring", flying_with(&restoring)),
@@ -1356,10 +1397,14 @@ fn the_views_serve_sends_are_the_extensions_types() {
     );
     let mut kinds = Vec::new();
     let mut recorders = Vec::new();
+    let mut sims = Vec::new();
     for (name, inputs) in &views {
         let view = serde_json::to_value(panel_view(inputs)).expect("encodes");
         kinds.push((view["status"]["kind"].clone(), view["body"]["kind"].clone()));
         recorders.push(view["recorder"]["kind"].clone());
+        if !view["build"].is_null() {
+            sims.push(view["build"]["sim"].clone());
+        }
         let text = serde_json::to_string_pretty(&view).expect("encodes");
         let indented = text.replace('\n', "\n  ");
         out.push_str(&format!("  {name:?}: {indented} satisfies ServerView,\n"));
@@ -1384,10 +1429,19 @@ fn the_views_serve_sends_are_the_extensions_types() {
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
+            ("no-session", "nothing"),
+            ("in-flight", "nothing"),
+            ("in-flight", "nothing"),
+            ("in-flight", "nothing"),
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
         ]
         .map(|(status, body)| (json!(status), json!(body)))
+    );
+    // The island names the bundle the sim runs only in the session's flight.
+    assert_eq!(
+        sims,
+        [json!(PINNED), json!(PINNED), json!(PINNED), json!(null)]
     );
     assert_eq!(
         recorders.get(recorders.len() - 5..),

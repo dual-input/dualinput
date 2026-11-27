@@ -356,6 +356,8 @@ pub(crate) struct Server {
     /// bundle is that one and the session still flies another, the author has saved and the
     /// session is loading the save, so the recorder waits rather than asking for a save.
     written: BTreeMap<PathBuf, String>,
+    /// When each profile's bundle in the local folder was built, as an ISO time.
+    built_at: BTreeMap<PathBuf, String>,
     /// The files whose diagnostics were last published with any in them.
     published: BTreeSet<PathBuf>,
     sim: Sim,
@@ -401,6 +403,7 @@ impl Server {
             next_build: 0,
             errors: BTreeMap::new(),
             written: BTreeMap::new(),
+            built_at: BTreeMap::new(),
             published: BTreeSet::new(),
             sim,
         }
@@ -663,6 +666,8 @@ impl Server {
             };
             self.notify_build(&profile, &profile, held.as_ref(), errors);
         }
+        // The panel's status island shows the bundles just read.
+        self.show_sim();
     }
 
     fn notify_build(
@@ -675,6 +680,10 @@ impl Server {
         match held {
             Some(h) => self.written.insert(profile.to_path_buf(), h.hash.clone()),
             None => self.written.remove(profile),
+        };
+        match held.and_then(|h| h.built_at.clone()) {
+            Some(at) => self.built_at.insert(profile.to_path_buf(), at),
+            None => self.built_at.remove(profile),
         };
         self.notify(
             "dualInput/build",

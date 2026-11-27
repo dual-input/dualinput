@@ -545,6 +545,7 @@ impl Server {
         }
         let errors = self.errors.get(profile).copied().unwrap_or(0);
         self.notify_build(profile, profile, None, errors);
+        self.show_sim();
         Ok(())
     }
 }

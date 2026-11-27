@@ -17,6 +17,7 @@ const host: PanelHost = {
   typed: (text) => send({ kind: "typed", text }),
   run: (text) => send({ kind: "run", text }),
   reveal: (where) => send({ kind: "reveal", where }),
+  problems: () => send({ kind: "problems" }),
   move: (row) => send({ kind: "move", row }),
   tick: (row) => send({ kind: "tick", row }),
   write: () => send({ kind: "write" }),

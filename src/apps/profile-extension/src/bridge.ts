@@ -13,10 +13,10 @@ import type { Syntax } from "./syntax.ts"
 export type ServerView = Omit<PanelView, "palette" | "syntax">
 
 /** What the panel shows until the server sends a view, and again once the server stops. */
-export const NOT_RUNNING: ServerView = { status: { kind: "not-running" }, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "off", why: "no-flight", lengthMs: null } }
+export const NOT_RUNNING: ServerView = { status: { kind: "not-running" }, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "off", why: "no-flight", lengthMs: null }, build: null }
 
 /**
- * The server's command for each of the panel's calls but `reveal`, which takes the call's one value, or none. `serve`
+ * The server's command for each of the panel's calls but `reveal` and `problems`, which takes the call's one value, or none. `serve`
  * takes each by this name, in tools/profile-builder/src/serve.rs, so change both together.
  */
 export const PANEL_COMMANDS = {
@@ -35,10 +35,13 @@ export const PANEL_COMMANDS = {
 /** A command for the server, as LSP's `workspace/executeCommand` carries it. */
 export type Command = { command: string; arguments: unknown[] }
 
-/** What the bridge asks of the extension: sending the server a command, and opening a file at a build error's place. */
-export type Ends = { execute(command: Command): void; reveal(where: string): void }
+/**
+ * What the bridge asks of the extension: sending the server a command, opening a file at a build error's place, and
+ * opening the Problems panel.
+ */
+export type Ends = { execute(command: Command): void; reveal(where: string): void; problems(): void }
 
-/** The server's command for one of the panel's calls, or null for the two that stay in the extension. */
+/** The server's command for one of the panel's calls, or null for those that stay in the extension. */
 export function commandFor(message: FromPanel): Command | null {
   switch (message.kind) {
     case "typed":
@@ -57,6 +60,7 @@ export function commandFor(message: FromPanel): Command | null {
       return { command: PANEL_COMMANDS[message.kind], arguments: [] }
     case "ready":
     case "reveal":
+    case "problems":
       return null
   }
 }
@@ -110,6 +114,7 @@ export class PanelBridge {
   heard(message: FromPanel): void {
     if (message.kind === "ready") return this.send()
     if (message.kind === "reveal") return this.ends.reveal(message.where)
+    if (message.kind === "problems") return this.ends.problems()
     const command = commandFor(message)
     if (command) this.ends.execute(command)
   }

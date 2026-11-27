@@ -14,6 +14,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -28,6 +29,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -45,6 +47,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -59,6 +62,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -73,6 +77,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -87,6 +92,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "empty"
     },
@@ -102,6 +108,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "empty"
     },
@@ -150,6 +157,7 @@ export const VIEWS = {
         "takes": "value"
       }
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -188,6 +196,7 @@ export const VIEWS = {
         "takes": "event"
       }
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -228,6 +237,7 @@ export const VIEWS = {
         "takes": "steps"
       }
     },
+    "build": null,
     "recorder": {
       "kind": "empty"
     },
@@ -293,6 +303,7 @@ export const VIEWS = {
         ]
       }
     },
+    "build": null,
     "recorder": {
       "kind": "empty"
     },
@@ -328,6 +339,7 @@ export const VIEWS = {
       },
       "kind": "add"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -342,6 +354,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -354,10 +367,94 @@ export const VIEWS = {
     },
     "unpinned": false
   } satisfies ServerView,
+  "a build in the sim": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "builtAt": "2026-11-27T14:32:05.000Z",
+      "errors": 0,
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "recorder": {
+      "kind": "empty"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "a build loading": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "builtAt": "2026-11-27T14:32:05.000Z",
+      "errors": 0,
+      "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "recorder": {
+      "kind": "empty"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "a failed build": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "builtAt": "2026-11-27T14:32:05.000Z",
+      "errors": 2,
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "recorder": {
+      "kind": "empty"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "not built yet, with no session": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "builtAt": null,
+      "errors": 0,
+      "hash": null,
+      "sim": null
+    },
+    "recorder": {
+      "kind": "off",
+      "lengthMs": null,
+      "why": "no-flight"
+    },
+    "status": {
+      "kind": "no-session"
+    },
+    "unpinned": false
+  } satisfies ServerView,
   "recording": {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "elapsedMs": 12000,
       "kind": "recording"
@@ -374,6 +471,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "recorded",
       "lengthMs": 42000,
@@ -397,6 +495,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "putting-back",
       "lengthMs": 42000
@@ -413,6 +512,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "atMs": 15000,
       "kind": "playing",
@@ -430,6 +530,7 @@ export const VIEWS = {
     "body": {
       "kind": "nothing"
     },
+    "build": null,
     "recorder": {
       "kind": "off",
       "lengthMs": 42000,

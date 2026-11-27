@@ -17,6 +17,7 @@ export type FromPanel =
   | { kind: "typed"; text: string }
   | { kind: "run"; text: string }
   | { kind: "reveal"; where: string }
+  | { kind: "problems" }
   | { kind: "move"; row: string }
   | { kind: "tick"; row: string }
   | { kind: "write" }

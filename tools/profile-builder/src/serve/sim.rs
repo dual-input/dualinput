@@ -33,9 +33,9 @@ use super::facts::{self, EntryKind, Facts};
 use super::sync_log::SyncLogRows;
 use super::variants;
 use super::view::{
-    Body, BoxKind, LineBox, PickerView, Preview, Recorder, RecorderOff, Refusal, Revert, RunView,
-    Seen, ServerView, Status, Stopped, StoppedBy, Stopping, Takes, Update, action, box_text, given,
-    reading, shown, typed,
+    Body, BoxKind, BuildView, LineBox, PickerView, Preview, Recorder, RecorderOff, Refusal, Revert,
+    RunView, Seen, ServerView, Status, Stopped, StoppedBy, Stopping, Takes, Update, action,
+    box_text, given, reading, shown, typed,
 };
 use super::worker::{Bundle, Failure, Job};
 use super::{PAUSE, Server, full, locate};
@@ -783,9 +783,21 @@ impl Server {
     fn show_view(&mut self) {
         let runs = self.runs();
         let file = self.panel_file().map(Path::to_path_buf);
-        let written = self
-            .program()
-            .and_then(|p| self.written.get(&full(&p.root, &p.rel)));
+        let session = self.program().map(|p| full(&p.root, &p.rel));
+        let written = session.as_ref().and_then(|p| self.written.get(p));
+        // The profile whose build the status island shows: the panel's file when it's a profile, or the
+        // session's profile when the panel's file is a module it imports.
+        let profile = match &file {
+            Some(f) if is_profile(f) => Some(f.clone()),
+            _ if runs => session.clone(),
+            _ => None,
+        };
+        let saved = profile.as_ref().map(|p| Saved {
+            hash: self.written.get(p).map(String::as_str),
+            errors: self.errors.get(p).copied().unwrap_or(0),
+            built_at: self.built_at.get(p).map(String::as_str),
+            session: session.as_ref() == Some(p),
+        });
         let view = panel_view(&Inputs {
             socket: self.sim.socket.as_ref().map(|s| s.core.as_ref()),
             slice: self.sim.slice.as_ref(),
@@ -797,6 +809,7 @@ impl Server {
             panel: &self.sim.panel,
             facts: file.as_ref().and_then(|f| self.sim.facts.get(f)),
             rel: file.as_ref().and_then(|f| locate(f)).map(|(_, rel)| rel),
+            saved,
         });
         let value = serde_json::to_value(&view).expect("the panel's view should encode");
         if self.sim.view.as_ref() != Some(&value) {
@@ -1370,6 +1383,20 @@ pub(crate) struct Inputs<'a> {
     /// The panel's file's facts and its path from `profiles/`.
     pub(crate) facts: Option<&'a Facts>,
     pub(crate) rel: Option<String>,
+    /// The profile whose build the status island shows, or none to show no build.
+    pub(crate) saved: Option<Saved<'a>>,
+}
+
+/// The profile whose build the status island shows, as the server last knew its builds.
+pub(crate) struct Saved<'a> {
+    /// The hash of its bundle in the local folder.
+    pub(crate) hash: Option<&'a str>,
+    /// Its last build's count of errors.
+    pub(crate) errors: usize,
+    /// When its bundle in the local folder was built, as an ISO time.
+    pub(crate) built_at: Option<&'a str>,
+    /// Whether it's the profile the session flies.
+    pub(crate) session: bool,
 }
 
 /// The panel's view. Run and the picker show only in the session's flight, in a file of its
@@ -1452,11 +1479,24 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
         }
         _ => Body::Nothing,
     };
+    // The sim runs the bundle the session pinned, which the island compares only in the session's
+    // own profile, since another aircraft's profile is never in the sim.
+    let build = i.saved.as_ref().map(|saved| BuildView {
+        hash: saved.hash.map(str::to_string),
+        errors: saved.errors,
+        built_at: saved.built_at.map(str::to_string),
+        sim: s
+            .profile
+            .as_ref()
+            .filter(|_| saved.session && matches!(status, Status::InFlight { .. }))
+            .map(|p| p.hash.clone()),
+    });
     ServerView {
         status,
         unpinned,
         body,
         recorder,
+        build,
     }
 }
 

@@ -976,7 +976,7 @@ function watchedNames(file: string): OpenName[] {
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
     block = /^(\w+):/.exec(line)?.[1] ?? block
     if (/^\s+watch:\s*(?:#.*)?$/.test(line)) throw new Failed(`${path.relative(ROOT, file)} has a counting map on a watch line, which this script doesn't read`)
-    const name = /^\s+watch:\s*((?:L|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)?.[1]
+    const name = /^\s+watch:\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)?.[1]
     if (name && !names.some((n) => n.name === name)) names.push(block === "state" ? value(name) : occurrences(name))
   }
   return names

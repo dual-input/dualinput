@@ -7,8 +7,8 @@ use sync_engine::{Seen, Watching};
 
 use crate::Live;
 
-/// The engine's watches, in its order. A pulse is an `L:` variable's value, whose every rise
-/// from 0 the engine counts as one occurrence.
+/// The engine's watches, in its order. A pulse is an `L:` or `Z:` variable's value, whose every
+/// rise from 0 the engine counts as one occurrence.
 pub(crate) fn watches(watches: &[sync_engine::Watch]) -> Vec<Watch> {
     watches
         .iter()

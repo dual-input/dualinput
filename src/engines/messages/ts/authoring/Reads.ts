@@ -2,7 +2,7 @@
 
 /**
  * How a line watches its name: a state entry's variable and a counting map's `count:` as a
- * value, and an event entry's event, an `L:` pulse, and a counting map's `inc:`, `dec:`, and
- * `set:` as occurrences.
+ * value, and an event entry's event, an `L:` or `Z:` pulse, and a counting map's `inc:`,
+ * `dec:`, and `set:` as occurrences.
  */
 export type Reads = "value" | "occurrences";

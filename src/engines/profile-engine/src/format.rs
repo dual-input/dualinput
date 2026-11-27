@@ -72,7 +72,8 @@ pub struct StateEntry {
 pub struct EventEntry {
     pub key: String,
     pub name: String,
-    /// A `K:`, `H:`, or `B:` event, or an `L:` variable, each rise of it from 0 one occurrence.
+    /// A `K:`, `H:`, or `B:` event, or an `L:` or `Z:` variable, each rise of it from 0 one
+    /// occurrence.
     pub watch: Name,
     pub write: Write,
     pub only: Vec<String>,

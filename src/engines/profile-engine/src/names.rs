@@ -331,17 +331,19 @@ pub fn count_in_k_name(name: &str) -> Option<String> {
     })
 }
 
-/// The error for an `L()` name that starts with `1:`, as `L('1:X')`, which SimConnect reads as the
-/// `Z:` variable `X`, so the profile would name one variable two ways, and its two names would
-/// show as two variables wherever names are compared (user, 2026-11-27, record/areas/profiles/
-/// log.md, "`L:1:` is `Z:`"). A write function builds its names at run time, so the sync engine
-/// checks them here too.
-pub fn scope_in_l_name(name: &str) -> Option<String> {
+/// The error for an `L()` name that starts with `1:`, as `L('1:X', 'Bool')`, which names the
+/// `Z()` to write, unit and all. SimConnect reads `L:1:X` as the `Z:` variable `X`, so the
+/// profile would name one variable two ways, and its two names would show as two variables
+/// wherever names are compared. A write function builds its names at run time, so the sync
+/// engine checks them here too (record/areas/profiles/log.md, "2026-11-27: `L:1:` is `Z:`, MSFS
+/// 2024's own templates keep their state in it, and the format gains `Z()`").
+pub fn scope_in_l_name(name: &str, unit: Option<&str>) -> Option<String> {
     name.strip_prefix("1:").map(|bare| {
-        format!(
-            "`1:` makes this a Z: variable, which has one name: write Z({})",
-            quoted(bare)
-        )
+        let z = Name::Z {
+            name: bare.to_string(),
+            unit: unit.map(str::to_string),
+        };
+        format!("`1:` makes this a Z: variable, which has one name: write {z}")
     })
 }
 
@@ -371,13 +373,11 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
     };
     match call {
         "L" => {
-            if let Some(message) = scope_in_l_name(&name) {
+            let unit = unit(&rest)?;
+            if let Some(message) = scope_in_l_name(&name, unit.as_deref()) {
                 return Err(NotAName(message));
             }
-            Ok(Name::L {
-                name,
-                unit: unit(&rest)?,
-            })
+            Ok(Name::L { name, unit })
         }
         "Z" => Ok(Name::Z {
             name,
@@ -733,7 +733,10 @@ mod tests {
             message.contains("Z('Anim_CARGO_LEFT_Position')"),
             "{message}"
         );
-        assert!(parse("L('1:X', 'Percent')").is_err());
+        let Err(NotAName(message)) = parse("L('1:X', 'Percent')") else {
+            panic!("L('1:X', unit) should fail");
+        };
+        assert!(message.contains("Z('X', 'Percent')"), "{message}");
         assert!(parse("L('A32NX_AUTOTHRUST_TLA:1')").is_ok());
         assert!(parse("Z('X', 'Bool', 2)").is_err());
         let z = parse("Z('X')").expect("a name");

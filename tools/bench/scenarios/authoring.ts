@@ -697,7 +697,7 @@ function namesOf(file: string): OpenName[] {
   for (const line of fs.readFileSync(file, "utf8").split("\n")) {
     const top = /^(\w+):/.exec(line)
     if (top) block = top[1]!
-    const m = /^\s*(watch|inc|dec|set|count):\s*((?:L|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
+    const m = /^\s*(watch|inc|dec|set|count):\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
     if (!m) continue
     const reads = m[1] === "count" || (m[1] === "watch" && block === "state") ? "value" : "occurrences"
     if (!names.some((n) => n.name === m[2])) names.push({ name: m[2]!, reads })

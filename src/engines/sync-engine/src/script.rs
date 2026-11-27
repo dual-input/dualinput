@@ -291,7 +291,7 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
             .ok_or("write() takes a name from L(), Z(), A(), B(), K(), or H()")?;
         Ok(match raw.kind.as_deref() {
             Some("L") => {
-                if let Some(message) = scope_in_l_name(&name) {
+                if let Some(message) = scope_in_l_name(&name, raw.unit.as_deref()) {
                     return Err(message);
                 }
                 Name::L {

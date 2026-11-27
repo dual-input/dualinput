@@ -52,8 +52,8 @@ pub struct OpenName {
 }
 
 /// How a line watches its name: a state entry's variable and a counting map's `count:` as a
-/// value, and an event entry's event, an `L:` pulse, and a counting map's `inc:`, `dec:`, and
-/// `set:` as occurrences.
+/// value, and an event entry's event, an `L:` or `Z:` pulse, and a counting map's `inc:`,
+/// `dec:`, and `set:` as occurrences.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "authoring/")]
@@ -283,7 +283,7 @@ pub struct Planned {
 #[serde(tag = "t", rename_all = "kebab-case")]
 #[ts(export, export_to = "authoring/")]
 pub enum Action {
-    /// Sets an `L:` or `A:` variable, or calls an input event's preset with a value.
+    /// Sets an `L:`, `Z:`, or `A:` variable, or calls an input event's preset with a value.
     Set { name: String, value: Value },
     /// Sends a `K:` event with its values.
     Key { name: String, values: Vec<f64> },

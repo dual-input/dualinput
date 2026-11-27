@@ -13,11 +13,12 @@ None needs the sim.
 We asked which kinds of variable an aircraft keeps state in that the format can't name, starting with `Z:` and `L:1:`, which the format has no call for.
 We expected `L:1:X` and `Z:X` to be one variable, as our foundations chapter has it ([03-01](../../learn/foundations/03-01-units-and-variables.md#l-and-z-local-variables)).
 
-They are, by three sources and two runs:
+They are, by three sources and three runs:
 
 - The SDK names them as one three times: the Reverse Polish Notation page's `L:1` row, "Local Variable (Scoped)", gives each instance of an aircraft its own copy, where an `L:` "is shared between aircraft" (documented, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/), "Variable Types"); `SimConnect_AddToDataDefinition` takes "Z:VARIABLE_NAME" and "L:1:VARIABLE_NAME" alike (documented, [SimConnect_AddToDataDefinition](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_addtodatadefinition/), "Z (or L:1) variables"); and each `Z:` function in `MSFS_Vars.h` is "same as L:1 Var" (read in the MSFS 2024 SDK 1.8.1, `WASM/include/MSFS/MSFS_Vars.h`).
 - A model of our own read the variables our module wrote on its object through `fsVarsZVarSet` under both spellings, `(Z:CROSSCHECK_SCALE)` and `(L:1:CROSSCHECK_COLOR)` (measured on MSFS 2024, 2026-10-03, [avatars log](../avatars/log.md#2026-10-03-a-model-of-our-own-compiles-from-generated-gltf-and-its-size-and-color-follow-variables-of-its-own-object)).
 - The user wrote `L('1:Anim_CARGO_LEFT_Position')` in a profile of the C172, which they call the C172 basic, and it worked (measured by the user on MSFS 2024, 2026-11-27): the core sends an `L()` to SimConnect as `L:` and the name, `L:1:Anim_CARGO_LEFT_Position`, which SimConnect reads as the `Z:` variable.
+- With stage 22n's core, which sends a `Z()` to SimConnect as `Z:` and the name, a Run of an entry written `write: Z('Anim_CARGO_LEFT_Position')` moved the same C172's cargo door, so SimConnect takes the `Z:` spelling too (measured by the user on MSFS 2024, 2026-11-28).
 
 MSFS 2024's own behavior templates keep their state in these variables.
 The 2024 set, `ModelBehaviorDefs/Asobo_EX1`, reads or writes `L:1:` 30 times and `L:` twice, in names such as `L:1:XMLVAR_3D_EFB_Hidden` and `L:1:XMLVAR_WIPER_POSITION`, while the 2020 set, `Asobo`, has `L:` 289 times and `L:1:` 9 (counted in the MSFS 2024 SDK 1.8.1, every `(L:` and `(>L:` in each set's XML).

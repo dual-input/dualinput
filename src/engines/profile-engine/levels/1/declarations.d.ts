@@ -3500,6 +3500,8 @@ declare const value: Value;
 
 /** An L: variable, in its unit, Number when left out. */
 declare function L(name: string, unit?: string): Variable;
+/** A Z: variable, which the SDK also calls L:1:, one for each instance of an aircraft, in its unit, Number when left out. */
+declare function Z(name: string, unit?: string): Variable;
 /** An A: variable, with its index in the name, in its unit. */
 declare function A(name: string, unit: string): Variable;
 /** An input event. */

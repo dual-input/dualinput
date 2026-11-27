@@ -366,6 +366,9 @@ pub(crate) fn boolean(name: &Name) -> bool {
         Name::L {
             unit: Some(unit), ..
         }
+        | Name::Z {
+            unit: Some(unit), ..
+        }
         | Name::A { unit, .. } => unit.eq_ignore_ascii_case("bool"),
         _ => false,
     }
@@ -495,6 +498,7 @@ pub(crate) fn action(planned: &wire::Planned) -> Action {
 fn prefixed(call: &str) -> String {
     match read_name(call) {
         Some(Name::L { name, .. }) => format!("L:{name}"),
+        Some(Name::Z { name, .. }) => format!("Z:{name}"),
         Some(Name::A { name, .. }) => format!("A:{name}"),
         Some(Name::B { name, .. }) => format!("B:{name}"),
         Some(Name::K { name, .. }) => format!("K:{name}"),

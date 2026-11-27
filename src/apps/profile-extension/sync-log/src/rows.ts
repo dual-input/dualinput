@@ -95,10 +95,10 @@ export function stepParts(row: RowView, step: StepView, at: number): StepPart[] 
 export type ActionPart = { part: "kind" | "name" | "argument" | "number" | "given" | "punctuation" | "value" | "space"; text: string }
 
 /** The kinds a name call opens with, as the profile grammar's `name-call` reads them. */
-const CALL = /^(L|A|B|K|H|instrument)\(/
+const CALL = /^(L|Z|A|B|K|H|instrument)\(/
 const QUOTED = /^(['"])((?:\\.|(?!\1).)*)\1/
 /** Where the next action starts after an action's values: `, ` before a name call. */
-const NEXT = /, (?=(?:L|A|B|K|H|instrument)\()/
+const NEXT = /, (?=(?:L|Z|A|B|K|H|instrument)\()/
 
 /**
  * A `writes` step's detail in pieces. `serve` writes each action as the profile writes its name, then the values it

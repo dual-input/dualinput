@@ -291,6 +291,25 @@ mod tests {
     }
 
     #[test]
+    fn a_z_write_goes_through_simconnect_by_its_prefix_as_an_l_write_does() {
+        let set = Action::Set {
+            name: Name::Z {
+                name: "Anim_CARGO_LEFT_Position".into(),
+                unit: None,
+            },
+            value: Value::Number(1.0),
+        };
+        assert_eq!(steps(vec![set.clone()]), [Step::Call(set.clone())]);
+        let Action::Set { name, .. } = &set else {
+            unreachable!()
+        };
+        assert!(matches!(
+            Source::of(name),
+            Source::Variable { name, .. } if name == "Z:Anim_CARGO_LEFT_Position"
+        ));
+    }
+
+    #[test]
     fn events_and_presets_batch_until_a_call_and_keep_their_order() {
         let set = Action::Set {
             name: Name::L {

@@ -4,7 +4,7 @@
 //!
 //! | Name | Watch | Act |
 //! | --- | --- | --- |
-//! | `L:`, `A:` | the sim service's watch, every frame, on change | a write |
+//! | `L:`, `Z:`, `A:` | the sim service's watch, every frame, on change | a write |
 //! | `B:` | `input`, then its subscription | its preset, through `Events` |
 //! | `K:` | `listen` | through `Events` |
 //! | `H:` | the `h-events` panel module, in one panel | through `Events` |
@@ -46,8 +46,9 @@ pub struct Watch {
     pub reads: Reads,
 }
 
-/// How a watch reads a name. Only an input event can be read either way: an `L:`, an `A:`, and
-/// an `instrument()` always give values, and a `K:` and an `H:` event always occurrences.
+/// How a watch reads a name. Only an input event can be read either way: an `L:`, a `Z:`, an
+/// `A:`, and an `instrument()` always give values, and a `K:` and an `H:` event always
+/// occurrences.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reads {
     /// Its value as watching starts, and at each change.
@@ -60,7 +61,7 @@ pub enum Reads {
 /// One action, as the sync engine's writes give them, in call order.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
-    /// Sets an `L:` or `A:` variable, or an input event through its preset, to a value.
+    /// Sets an `L:`, `Z:`, or `A:` variable, or an input event through its preset, to a value.
     Set { name: Name, value: Value },
     /// Sends a `K:` event with its values.
     Key { name: Name, values: Vec<f64> },

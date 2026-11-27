@@ -171,7 +171,7 @@ pub(crate) fn action(name: &Name, value: Option<&Value>) -> Action {
             name: name.clone(),
             value: Value::Number(*own),
         },
-        Name::L { .. } | Name::A { .. } | Name::B { .. } => match value {
+        Name::L { .. } | Name::Z { .. } | Name::A { .. } | Name::B { .. } => match value {
             Some(v) => Action::Set {
                 name: name.clone(),
                 value: v.clone(),

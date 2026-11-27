@@ -32,6 +32,7 @@ const DRIVEN_WINDOWS: u64 = 10;
 pub(crate) fn ident(name: &Name) -> (char, &str) {
     match name {
         Name::L { name, .. } => ('L', name),
+        Name::Z { name, .. } => ('Z', name),
         Name::A { name, .. } => ('A', name),
         Name::B { name, .. } => ('B', name),
         Name::K { name, .. } => ('K', name),
@@ -131,7 +132,7 @@ impl Engine {
         let i = self.events.len();
         self.keys.insert(entry.key.clone(), Slot::Event(i));
         let (watching, role) = match entry.watch {
-            Name::L { .. } => (Watching::Pulse, Role::Pulse(i)),
+            Name::L { .. } | Name::Z { .. } => (Watching::Pulse, Role::Pulse(i)),
             _ => (Watching::Occurrence, Role::Event(i)),
         };
         self.watches.push(Watch {
@@ -503,7 +504,9 @@ impl Engine {
         value: Option<&Value>,
     ) -> Result<Vec<Chain>, Unfired> {
         match write {
-            Write::Name(name @ (Name::L { .. } | Name::A { .. })) if value.is_none() => {
+            Write::Name(name @ (Name::L { .. } | Name::Z { .. } | Name::A { .. }))
+                if value.is_none() =>
+            {
                 Err(Unfired::NoValue(name))
             }
             Write::Name(name) => Ok(vec![Chain {

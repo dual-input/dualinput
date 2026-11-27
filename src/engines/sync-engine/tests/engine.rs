@@ -2148,6 +2148,10 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
     let x = l("X");
     let y = l("Y");
     let z = l("Z");
+    let cargo = Name::Z {
+        name: "CARGO".into(),
+        unit: None,
+    };
     let p = profile(
         vec![
             state("battery", battery.clone(), Write::Name(battery.clone())),
@@ -2167,11 +2171,16 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
                 y.clone(),
                 Write::Function("(value) => { while (true) { write(K('Y'), value) } }".into()),
             ),
+            state(
+                "scoped",
+                cargo.clone(),
+                Write::Function("(value) => { write(L('1:CARGO'), value) }".into()),
+            ),
         ],
         vec![],
     );
     let mut m = Machine::new(PF, &p);
-    for name in [&lamp, &x, &y, &z] {
+    for name in [&lamp, &x, &y, &z, &cargo] {
         m.read(name, 0.0);
     }
     let why = |m: &mut Machine, entry: &str| {
@@ -2194,6 +2203,12 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
     assert!(
         counted.starts_with("`counts`'s write function failed: Leave out `2:`"),
         "{counted}"
+    );
+    let scoped = why(&mut m, "scoped");
+    assert!(
+        scoped.starts_with("`scoped`'s write function failed: `1:` makes this a Z: variable")
+            && scoped.contains("Z('CARGO')"),
+        "{scoped}"
     );
     // Each pass keeps an action, so the loop can reach the memory limit before the time limit.
     let looped = why(&mut m, "loops");
@@ -2892,6 +2907,39 @@ fn a_write_function_whose_value_the_cockpit_already_reads_ends_its_row_already_m
         )],
         "no reading comes for a check to match, so the row ends"
     );
+}
+
+#[test]
+fn a_z_variable_syncs_as_an_l_does_from_a_name_and_from_a_function() {
+    let cargo = Name::Z {
+        name: "Anim_CARGO_LEFT_Position".into(),
+        unit: None,
+    };
+    let door = Name::Z {
+        name: "DOOR".into(),
+        unit: None,
+    };
+    let p = profile(
+        vec![
+            state("cargo", cargo.clone(), Write::Name(cargo.clone())),
+            state(
+                "door",
+                door.clone(),
+                Write::Function("(value) => { write(Z('DOOR'), value) }".into()),
+            ),
+        ],
+        vec![],
+    );
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&cargo, 0.0);
+    pm.read(&door, 0.0);
+    pm.arrive("cargo", 1.0, stamp(PF, 1, &[]));
+    pm.frame();
+    assert_eq!(pm.acts(), vec![set(&cargo, 1.0)]);
+    pm.read(&cargo, 1.0);
+    pm.arrive("door", 1.0, stamp(PF, 2, &[]));
+    pm.frame();
+    assert_eq!(pm.acts(), vec![set(&door, 1.0)]);
 }
 
 #[test]

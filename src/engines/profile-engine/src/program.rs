@@ -226,11 +226,9 @@ fn doc(name: &str) -> String {
 /// The type a state entry's value has in `state`, from what it watches.
 fn value_type(watch: &Watch) -> &'static str {
     match watch {
-        Watch::Name(Name::L { unit: Some(u), .. } | Name::A { unit: u, .. })
-            if u.eq_ignore_ascii_case("string") =>
-        {
-            "string"
-        }
+        Watch::Name(
+            Name::L { unit: Some(u), .. } | Name::Z { unit: Some(u), .. } | Name::A { unit: u, .. },
+        ) if u.eq_ignore_ascii_case("string") => "string",
         Watch::Name(Name::Instrument { text: true, .. }) => "string",
         _ => "number",
     }

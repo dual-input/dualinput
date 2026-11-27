@@ -477,6 +477,9 @@ fn blanks(call: Call) -> String {
 fn about(call: Call) -> &'static str {
     match call {
         Call::L => "An L: variable, in its unit, Number unless given",
+        Call::Z => {
+            "A Z: variable, also called L:1:, one for each instance of an aircraft, in its unit, Number unless given"
+        }
         Call::A => "An A: variable, in its unit",
         Call::B => "An input event",
         Call::K => "A K: event",

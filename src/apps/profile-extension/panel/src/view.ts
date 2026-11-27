@@ -146,7 +146,7 @@ export type Preview =
 
 /** One action of a Run, or a run of the same action from a chain's `.repeat()` or a counting entry's steps. */
 export type Action = {
-  /** Sets an `L:` or `A:` variable, fires a `K:` or `H:` event, or calls a `B:` input event's preset. */
+  /** Sets an `L:`, `Z:`, or `A:` variable, fires a `K:` or `H:` event, or calls a `B:` input event's preset. */
   does: "set" | "fire" | "call"
   /** The name with its prefix, as `L:BKSQ_MixtureLeverPosition_1`. */
   name: string

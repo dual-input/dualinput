@@ -17,6 +17,12 @@ pub enum Name {
         name: String,
         unit: Option<String>,
     },
+    /// A `Z:` variable, which the SDK also calls `L:1:`: a local variable of which each instance
+    /// of an aircraft has its own copy, in its unit, `Number` when the name gives none.
+    Z {
+        name: String,
+        unit: Option<String>,
+    },
     /// An `A:` variable, with its index in the name, as `GENERAL ENG THROTTLE LEVER POSITION:1`.
     A {
         name: String,
@@ -68,6 +74,7 @@ pub(crate) enum Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Call {
     L,
+    Z,
     A,
     B,
     K,
@@ -77,8 +84,9 @@ pub enum Call {
 
 impl Call {
     /// Every call, in the order the format's documents list them.
-    pub const ALL: [Call; 6] = [
+    pub const ALL: [Call; 7] = [
         Call::L,
+        Call::Z,
         Call::A,
         Call::B,
         Call::K,
@@ -90,6 +98,7 @@ impl Call {
     pub fn word(self) -> &'static str {
         match self {
             Call::L => "L",
+            Call::Z => "Z",
             Call::A => "A",
             Call::B => "B",
             Call::K => "K",
@@ -103,6 +112,7 @@ impl Call {
     pub fn blank(self) -> &'static str {
         match self {
             Call::L => "L('')",
+            Call::Z => "Z('')",
             Call::A => "A('', '')",
             Call::B => "B('')",
             Call::K => "K('')",
@@ -118,7 +128,7 @@ impl Call {
 pub enum Allowed {
     /// A state entry's `watch`: a variable, an input event, or an `instrument()` value.
     StateWatch,
-    /// An event entry's `watch`: an event, or an `L:` variable as a pulse.
+    /// An event entry's `watch`: an event, or an `L:` or `Z:` variable as a pulse.
     EventWatch,
     /// A `write` that's a name.
     Write,
@@ -133,11 +143,13 @@ impl Allowed {
     /// The calls it takes, in `Call::ALL`'s order.
     pub fn calls(self) -> &'static [Call] {
         match self {
-            Allowed::StateWatch => &[Call::L, Call::A, Call::B, Call::Instrument],
-            Allowed::EventWatch => &[Call::L, Call::B, Call::K, Call::H],
-            Allowed::Write | Allowed::Ignore => &[Call::L, Call::A, Call::B, Call::K, Call::H],
+            Allowed::StateWatch => &[Call::L, Call::Z, Call::A, Call::B, Call::Instrument],
+            Allowed::EventWatch => &[Call::L, Call::Z, Call::B, Call::K, Call::H],
+            Allowed::Write | Allowed::Ignore => {
+                &[Call::L, Call::Z, Call::A, Call::B, Call::K, Call::H]
+            }
             Allowed::Event => &[Call::B, Call::K, Call::H],
-            Allowed::Variable => &[Call::L, Call::A],
+            Allowed::Variable => &[Call::L, Call::Z, Call::A],
         }
     }
 
@@ -151,13 +163,15 @@ impl Allowed {
                 "a state entry watches a variable, an input event, or an instrument() value, and {name} is an event, which an event entry watches"
             ),
             Allowed::EventWatch => format!(
-                "an event entry watches a K:, H:, or B: event, or an L: variable as a pulse, and {name} isn't one"
+                "an event entry watches a K:, H:, or B: event, or an L: or Z: variable as a pulse, and {name} isn't one"
             ),
             Allowed::Write | Allowed::Ignore => {
                 "instrument() can be watched but never written or ignored; write the gauge through its H: events".to_string()
             }
             Allowed::Event => format!("this takes an event, K(), H(), or B(), and {name} isn't one"),
-            Allowed::Variable => format!("this takes a variable, L() or A(), and {name} isn't one"),
+            Allowed::Variable => {
+                format!("this takes a variable, L(), Z(), or A(), and {name} isn't one")
+            }
         })
     }
 }
@@ -165,7 +179,7 @@ impl Allowed {
 impl Name {
     pub(crate) fn kind(&self) -> Kind {
         match self {
-            Name::L { .. } | Name::A { .. } => Kind::Variable,
+            Name::L { .. } | Name::Z { .. } | Name::A { .. } => Kind::Variable,
             Name::B { .. } | Name::K { .. } | Name::H { .. } => Kind::Event,
             Name::Instrument { .. } => Kind::Instrument,
         }
@@ -175,6 +189,7 @@ impl Name {
     pub fn call(&self) -> Call {
         match self {
             Name::L { .. } => Call::L,
+            Name::Z { .. } => Call::Z,
             Name::A { .. } => Call::A,
             Name::B { .. } => Call::B,
             Name::K { .. } => Call::K,
@@ -188,6 +203,7 @@ impl Name {
     pub(crate) fn identity(&self) -> (char, String) {
         match self {
             Name::L { name, .. } => ('L', name.clone()),
+            Name::Z { name, .. } => ('Z', name.clone()),
             Name::A { name, .. } => ('A', name.clone()),
             Name::B { name, .. } => ('B', name.clone()),
             Name::K { name, .. } => ('K', name.clone()),
@@ -315,6 +331,20 @@ pub fn count_in_k_name(name: &str) -> Option<String> {
     })
 }
 
+/// The error for an `L()` name that starts with `1:`, as `L('1:X')`, which SimConnect reads as the
+/// `Z:` variable `X`, so the profile would name one variable two ways, and its two names would
+/// show as two variables wherever names are compared (user, 2026-11-27, record/areas/profiles/
+/// log.md, "`L:1:` is `Z:`"). A write function builds its names at run time, so the sync engine
+/// checks them here too.
+pub fn scope_in_l_name(name: &str) -> Option<String> {
+    name.strip_prefix("1:").map(|bare| {
+        format!(
+            "`1:` makes this a Z: variable, which has one name: write Z({})",
+            quoted(bare)
+        )
+    })
+}
+
 fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
     let mut args = args.into_iter();
     let Some(Raw::Str(name)) = args.next() else {
@@ -340,7 +370,16 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
         }
     };
     match call {
-        "L" => Ok(Name::L {
+        "L" => {
+            if let Some(message) = scope_in_l_name(&name) {
+                return Err(NotAName(message));
+            }
+            Ok(Name::L {
+                name,
+                unit: unit(&rest)?,
+            })
+        }
+        "Z" => Ok(Name::Z {
             name,
             unit: unit(&rest)?,
         }),
@@ -561,6 +600,11 @@ impl fmt::Display for Name {
                 name,
                 unit: Some(unit),
             } => write!(f, "L({}, {})", quoted(name), quoted(unit)),
+            Name::Z { name, unit: None } => write!(f, "Z({})", quoted(name)),
+            Name::Z {
+                name,
+                unit: Some(unit),
+            } => write!(f, "Z({}, {})", quoted(name), quoted(unit)),
             Name::A { name, unit } => write!(f, "A({}, {})", quoted(name), quoted(unit)),
             Name::B { name, value: None } => write!(f, "B({})", quoted(name)),
             Name::B {
@@ -636,6 +680,8 @@ mod tests {
         for text in [
             "L('BKSQ_MixtureLeverPosition_1')",
             "L('X', 'Bool')",
+            "Z('Anim_CARGO_LEFT_Position')",
+            "Z('X', 'Percent')",
             "A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Percent')",
             "B('ELECTRICAL_Battery_1_Toggle')",
             "B('UNKNOWN_COVER_PITOT_Set', 1)",
@@ -676,6 +722,43 @@ mod tests {
             panic!("a count behind a K: should fail");
         };
         assert!(message.contains("'COVER_SET'"), "{message}");
+    }
+
+    #[test]
+    fn a_z_variable_has_one_name_so_l_with_1_is_an_error_that_names_the_z() {
+        let Err(NotAName(message)) = parse("L('1:Anim_CARGO_LEFT_Position')") else {
+            panic!("L('1:X') should fail");
+        };
+        assert!(
+            message.contains("Z('Anim_CARGO_LEFT_Position')"),
+            "{message}"
+        );
+        assert!(parse("L('1:X', 'Percent')").is_err());
+        assert!(parse("L('A32NX_AUTOTHRUST_TLA:1')").is_ok());
+        assert!(parse("Z('X', 'Bool', 2)").is_err());
+        let z = parse("Z('X')").expect("a name");
+        assert_eq!(z.call(), Call::Z);
+        assert_eq!(z.kind(), Kind::Variable);
+        assert_ne!(
+            z.identity(),
+            parse("L('X')").expect("a name").identity(),
+            "a Z: and an L: of one name are two variables"
+        );
+    }
+
+    #[test]
+    fn a_z_goes_wherever_an_l_goes() {
+        let z = parse("Z('X')").expect("a name");
+        for allowed in [
+            Allowed::StateWatch,
+            Allowed::EventWatch,
+            Allowed::Write,
+            Allowed::Ignore,
+            Allowed::Variable,
+        ] {
+            assert!(allowed.refuses(&z).is_none(), "{allowed:?}");
+        }
+        assert!(Allowed::Event.refuses(&z).is_some());
     }
 
     #[test]

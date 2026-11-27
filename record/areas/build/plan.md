@@ -1458,6 +1458,36 @@ It changes how state sync's and Run's `K:` writes reach the sim, so it closes on
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's pitot cover and the Baron's breaker, circuit switch, and trim follow a Run of their entries.
 
+## 22n A `Z:` variable in the format
+
+MSFS 2024's own behavior templates keep their state in `L:1:` variables, which are `Z:` variables, one for each instance of an aircraft, and the format had no call for them, though `L('1:X')` reached one ([profiles log](../profiles/log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z)).
+The user decided that the format gains `Z(name, unit)`, supported wherever `L()` is, and that a `Z:` variable has one spelling, `Z('X')` (user, 2026-11-27).
+[01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of stage 22n gives the format's side.
+It goes into level 1, since no release before 1.0.0 holds a level ([the repository](../profiles/01-format-and-delivery.md#the-repository)).
+
+Builds:
+
+- in `src/engines/profile-engine`: `Z(name, unit)`, with its unit `Number` when left out, taken everywhere `L()` is, in a state entry's watch, an event entry's watch as a pulse, a write, an ignore, and a count; an `L()` name that starts with `1:` fails the load, with an error that names the `Z()` to write; and level 1's declarations and schemas, with `Z` among the names a script may not declare
+- in `src/engines/sync-engine`: `Z` in the prelude write functions run with, and a `Z:` variable handled as an `L:` one, in a set, a pulse, and a check of a write, with the same error for `L('1:X')` in a write function
+- in `src/platform/sim-variables`: a `Z()` watch and write go to SimConnect as `Z:` and the name, on the user's aircraft, by the route an `L()` takes
+- in `src/engines/profile-language`, `src/apps/profile-extension`, and `tools/profile-builder`: `Z()` in completion, hover, and highlighting, in the Sync log's names and colors, and in the panel's text
+- in `tools/bench`: a state-sync case that syncs a `Z:` switch between two cores, which the stand-in sim takes as it is, since it holds each of the aircraft's variables by the name SimConnect takes, `Z:` and all, as the module's `Z:` calls on the aircraft reach it
+
+Needs: 22m.
+
+Tests:
+
+- As the profile engine's own tests: `Z('X')` and `Z('X', 'Percent')` read and write back; `Z()` loads in each place `L()` does; `L('1:X')` fails with a message that names `Z('X')`; and a script that declares `Z` fails the build.
+- As the sync engine's own tests: a function's `write(Z('X'), 1)` sets `Z:X`, and `write(L('1:X'), 1)` fails its run with the load's message.
+- As sim variables' own tests: a `Z()` watch reads `Z:X` and a `Z()` write sets it.
+- As the extension's own tests: `Z('X')` highlights as a name, and the Sync log parts it with its own kind.
+- On the bench: in `state-sync`, a `Z:` switch flipped on one core lands on the other.
+- In the sim, by hand: in the C172, an entry with `watch: Z('Anim_CARGO_LEFT_Position')` reads the cargo door as it moves, and a Run of its write moves the door.
+
+It changes how a profile names a variable, and the route a `Z:` takes to the sim, so it closes on `state-sync` and `authoring`.
+
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's cargo door follows a `Z()` entry's watch and its Run.
+
 ## 23 v1's release
 
 Builds: v1's release, through the release workflow, after the last sessions with friends.

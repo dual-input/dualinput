@@ -331,11 +331,11 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     assert_eq!(labels("import: ", 1, false), ["modules/radio"]);
     assert_eq!(
         words("watch: "),
-        ["L('')", "A('', '')", "B('')", "instrument('', '')"]
+        ["L('')", "Z('')", "A('', '')", "B('')", "instrument('', '')"]
     );
-    assert_eq!(words("write: ")[..2], ["none", "L('')"]);
+    assert_eq!(words("write: ")[..3], ["none", "L('')", "Z('')"]);
     let write = offered(&format!("{entry}write: "), 8, false);
-    assert_eq!(write[2].insert, "A('$1', '$2')");
+    assert_eq!(write[3].insert, "A('$1', '$2')");
     let forms = &write[write.len() - 3..];
     assert_eq!(
         forms.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),
@@ -373,6 +373,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         [
             "H('X')",
             "L('')",
+            "Z('')",
             "A('', '')",
             "B('')",
             "K('')",
@@ -382,7 +383,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     );
     assert_eq!(
         labels("events:\n  a:\n    watch: ", 3, false),
-        ["L('')", "B('')", "K('')", "H('')"]
+        ["L('')", "Z('')", "B('')", "K('')", "H('')"]
     );
 
     let map = format!("{entry}write:\n      ");

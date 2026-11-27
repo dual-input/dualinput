@@ -104,6 +104,13 @@ state:
   cover:
     name: Cover
     write: K('COVER_SET', 2, value)
+  cargo_door:
+    name: Cargo door
+    watch: Z('Anim_CARGO_LEFT_Position')
+    write: |
+      (value) => {
+        write(Z('DOOR'), value)
+      }
   hsi_course:
     name: HSI course
     write:
@@ -271,6 +278,9 @@ test("a name call's kind, name, texts, and punctuation each take their own scope
   await looks(marked, "value", GIVEN)
   await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "instrument", KIND)
   await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "KAS297B_1|Index=1", NAME)
+  await looks("    watch: Z('Anim_CARGO_LEFT_Position')", "Z", KIND)
+  await looks("    watch: Z('Anim_CARGO_LEFT_Position')", "Anim_CARGO_LEFT_Position", NAME)
+  await looks("        write(Z('DOOR'), value)", "Z", KIND)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "K", KIND)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "TOGGLE_FLIGHT_DIRECTOR", NAME)
   const nested = "    watch: K('NESTED', round(value))"

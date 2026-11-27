@@ -155,7 +155,7 @@
     },
     "plain": {
       "comment": "Any other value, such as an entry's `name: Left alternator`, up to a trailing comment. A value that opens with a quote, a bracket, a block scalar's `|` or `>`, or a name call takes its own pattern.",
-      "match": "\\G[ \\t]*((?![|>'\"\\[]|(?:L|A|B|K|H|instrument)\\()[^ \\t#](?:[^ \\t]|[ \\t]+(?=[^ \\t#]))*)",
+      "match": "\\G[ \\t]*((?![|>'\"\\[]|(?:L|Z|A|B|K|H|instrument)\\()[^ \\t#](?:[^ \\t]|[ \\t]+(?=[^ \\t#]))*)",
       "captures": {
         "1": { "name": "string.unquoted.plain.dualinput-profile" }
       }
@@ -220,7 +220,7 @@
     },
     "name-call": {
       "comment": "A name call by its shape, a kind and a bracket, as in `L('BKSQ_MixtureLeverPosition_1')`, in a value and in a script alike. It ends at its line's end, so one left open while typing doesn't run on into the lines below.",
-      "begin": "(?<![\\w$.])(L|A|B|K|H|instrument)(\\()",
+      "begin": "(?<![\\w$.])(L|Z|A|B|K|H|instrument)(\\()",
       "beginCaptures": {
         "1": { "name": "entity.name.function.kind.dualinput-profile" },
         "2": { "name": "punctuation.name-call.dualinput-profile" }

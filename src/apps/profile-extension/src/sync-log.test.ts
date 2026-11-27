@@ -216,6 +216,19 @@ test("a write's actions split into the parts the profile grammar colors, a comma
   ])
   assert.deepEqual(parts("K('HEADING_BUG_SET', 1, value) 270"), ["kind:K", "punctuation:('", "name:HEADING_BUG_SET", "punctuation:', ", "number:1", "punctuation:, ", "given:value", "punctuation:)", "space: ", "value:270"])
   assert.deepEqual(parts("K('BUS_TOGGLE', -2, 0.5)").slice(3, 6), ["punctuation:', ", "number:-2", "punctuation:, "])
+  assert.deepEqual(parts("H('CARGO'), Z('Anim_CARGO_LEFT_Position') 1"), [
+    "kind:H",
+    "punctuation:('",
+    "name:CARGO",
+    "punctuation:'),",
+    "space: ",
+    "kind:Z",
+    "punctuation:('",
+    "name:Anim_CARGO_LEFT_Position",
+    "punctuation:')",
+    "space: ",
+    "value:1",
+  ])
   // A K event's arguments come after its call too, as its values, which `serve` joins with spaces, as one piece.
   assert.deepEqual(parts("K('BUS_TOGGLE', 2, 6) 2 6").slice(-2), ["space: ", "value:2 6"])
   // A text value, a tab and a comma among its words, is one value up to the next action.

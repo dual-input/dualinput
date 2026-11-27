@@ -41,6 +41,10 @@ state:
     name: Beacon
     watch: L('BEACON')
     write: L('BEACON')
+  cargo:
+    name: Cargo door
+    watch: Z('CARGO')
+    write: Z('CARGO')
   throttle:
     name: Throttle
     owner: pilot_flying
@@ -251,6 +255,10 @@ test("a switch flipped on one core's aircraft moves on the other's, and nothing 
   await sleep(500)
   assert.equal(sent(pf, "beacon"), 1, "the PF sent its one flip and not the echo of the PM's")
   assert.equal(sent(pm, "beacon"), 1, "the PM sent its one flip and not the echo of the PF's")
+  // A Z: variable, the aircraft's own copy, goes by the route an L: takes, under its prefix.
+  setVariable(pf, "Z:CARGO", 1)
+  await settles("the PM's cargo door, a Z: variable", () => variable(pm, "Z:CARGO"), 1)
+  assert.equal(await variable(pm, "L:CARGO"), 0, "the sim-wide L: of the same name stays as it was")
   assert.equal(await variable(pm, "L:THROTTLE"), 0)
   setVariable(pm, "L:THROTTLE", 0.5)
   await settles("the PM's own throttle, put back", () => variable(pm, "L:THROTTLE"), 0)

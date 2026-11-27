@@ -67,6 +67,14 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - In [names](#names), a `K()` name that starts with a count, as `'2:COVER_SET'`, fails the load, since a count an author writes goes stale when they add a value.
 > - FS Copilot, which [which call sends an event](#which-call-sends-an-event) cites as sending every `K:` event with `_EX1`, runs each one as calculator code too, as it runs every write it makes.
 
+> **Note**
+> From stage 22n, in [names](#names), `Z(name, unit)` names a `Z:` variable, which the SDK also calls `L:1:`: a local variable of which each instance of an aircraft has its own copy, where an `L:` is one for the whole sim, and in which MSFS 2024's own behavior templates keep their state ([profiles log][22n]; user, 2026-11-27):
+>
+> - It takes a unit as `L()` does, `Number` if left out, and goes wherever `L()` goes.
+> - A `Z:` variable has one spelling: an `L()` name that starts with `1:`, as `L('1:X')`, fails the load, with an error that names `Z('X')`, though SimConnect reads `L:1:X` as the same variable.
+> - In [what fails a load](#what-fails-a-load), a script that declares `Z` fails the build, as one that declares `L` does.
+
+[22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs
 [22l]: log.md#2026-11-27-the-c172s-pitot-cover-takes-kcover_set-from-calculator-code-and-not-through-simconnect-and-flips-only-when-its-preset-gets-1-so-b-takes-a-value-of-its-own

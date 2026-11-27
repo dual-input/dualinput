@@ -68,6 +68,7 @@ var dualInputBuild = {
     state: "holds the profile's entries",
     write: "hands Dual Input an action",
     L: "names an `L:` variable",
+    Z: "names a `Z:` variable",
     A: "names an `A:` variable",
     B: "names an input event",
     K: "names a `K:` event",

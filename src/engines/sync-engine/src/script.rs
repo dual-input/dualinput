@@ -13,7 +13,7 @@
 
 use std::collections::BTreeMap;
 
-use profile_engine::{Arg, Name, Pace, count_in_k_name};
+use profile_engine::{Arg, Name, Pace, count_in_k_name, scope_in_l_name};
 use sandbox::rquickjs::{Array, Ctx, Function, Object, Persistent, Value as JsValue};
 use sandbox::{Failed, Sandbox};
 
@@ -31,6 +31,7 @@ const PRELUDE: &str = r#"(function (g) {
   const marker = Object.freeze({});
   g.value = marker;
   g.L = (name, unit) => ({ kind: "L", name, unit });
+  g.Z = (name, unit) => ({ kind: "Z", name, unit });
   g.A = (name, unit) => ({ kind: "A", name, unit });
   g.B = (name, ...values) => ({ kind: "B", name, values: values.map((v) => (v === marker ? null : v)) });
   g.K = (name, ...values) => ({ kind: "K", name, values: values.map((v) => (v === marker ? null : v)) });
@@ -287,9 +288,18 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
         let name = raw
             .name
             .clone()
-            .ok_or("write() takes a name from L(), A(), B(), K(), or H()")?;
+            .ok_or("write() takes a name from L(), Z(), A(), B(), K(), or H()")?;
         Ok(match raw.kind.as_deref() {
-            Some("L") => Name::L {
+            Some("L") => {
+                if let Some(message) = scope_in_l_name(&name) {
+                    return Err(message);
+                }
+                Name::L {
+                    name,
+                    unit: raw.unit.clone(),
+                }
+            }
+            Some("Z") => Name::Z {
                 name,
                 unit: raw.unit.clone(),
             },
@@ -321,7 +331,7 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                         .collect(),
                 }
             }
-            _ => return Err("write() takes a name from L(), A(), B(), K(), or H()".into()),
+            _ => return Err("write() takes a name from L(), Z(), A(), B(), K(), or H()".into()),
         })
     };
     let name = name_of()?;
@@ -344,7 +354,7 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
         })?),
     };
     let value = match (&name, value) {
-        (Name::L { .. } | Name::A { .. }, None) => {
+        (Name::L { .. } | Name::Z { .. } | Name::A { .. }, None) => {
             return Err("write() sets a variable to a value, and got none".into());
         }
         (Name::B { value: Some(_), .. }, Some(_)) => {

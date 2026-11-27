@@ -8,6 +8,32 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-27: `L:1:` is `Z:`, MSFS 2024's own templates keep their state in it, and the format gains `Z()`
+
+We asked which kinds of variable an aircraft keeps state in that the format can't name, starting with `Z:` and `L:1:`, which the format has no call for.
+We expected `L:1:X` and `Z:X` to be one variable, as our foundations chapter has it ([03-01](../../learn/foundations/03-01-units-and-variables.md#l-and-z-local-variables)).
+
+They are, by three sources and two runs:
+
+- The SDK names them as one three times: the Reverse Polish Notation page's `L:1` row, "Local Variable (Scoped)", gives each instance of an aircraft its own copy, where an `L:` "is shared between aircraft" (documented, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/), "Variable Types"); `SimConnect_AddToDataDefinition` takes "Z:VARIABLE_NAME" and "L:1:VARIABLE_NAME" alike (documented, [SimConnect_AddToDataDefinition](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_addtodatadefinition/), "Z (or L:1) variables"); and each `Z:` function in `MSFS_Vars.h` is "same as L:1 Var" (read in the MSFS 2024 SDK 1.8.1, `WASM/include/MSFS/MSFS_Vars.h`).
+- A model of our own read the variables our module wrote on its object through `fsVarsZVarSet` under both spellings, `(Z:CROSSCHECK_SCALE)` and `(L:1:CROSSCHECK_COLOR)` (measured on MSFS 2024, 2026-10-03, [avatars log](../avatars/log.md#2026-10-03-a-model-of-our-own-compiles-from-generated-gltf-and-its-size-and-color-follow-variables-of-its-own-object)).
+- The user wrote `L('1:Anim_CARGO_LEFT_Position')` in a profile of the C172, which they call the C172 basic, and it worked (measured by the user on MSFS 2024, 2026-11-27): the core sends an `L()` to SimConnect as `L:` and the name, `L:1:Anim_CARGO_LEFT_Position`, which SimConnect reads as the `Z:` variable.
+
+MSFS 2024's own behavior templates keep their state in these variables.
+The 2024 set, `ModelBehaviorDefs/Asobo_EX1`, reads or writes `L:1:` 30 times and `L:` twice, in names such as `L:1:XMLVAR_3D_EFB_Hidden` and `L:1:XMLVAR_WIPER_POSITION`, while the 2020 set, `Asobo`, has `L:` 289 times and `L:1:` 9 (counted in the MSFS 2024 SDK 1.8.1, every `(L:` and `(>L:` in each set's XML).
+The page's `L` row says of sharing between instances, "In general this is not what you want and you should use the scoped L:1 variable type instead."
+Third-party aircraft use them less: of the installed aircraft whose behavior XML we can read, the A220 has 10, the Aerostar 600 8, the PA-24 4, and the Fenix A320 1, the Baron, the Bonanza, the 777, and the L-1011 none, and none has a `Z:` (counted on 2026-11-27).
+FS Copilot's 128 profiles hold 26 `Z:` lines, nearly all `Z:AUDIO_Knob_Selector_1`, and no `L:1:` (counted on 2026-11-27).
+The WASM API's `Z:` calls only register, look up, read, and write a name (read in the same header), and nothing lists them, as the gauge API's `get_name_of_named_variable` lists `L:` names, so an author finds them in the aircraft's XML.
+
+Two other gaps came up, which no aircraft we fly needs yet:
+
+- An `O:` or `I:` variable, local to one component or one instrument, which SimConnect takes with the component's path, as `O:Path:To:Component@alias:NAME` (documented, same `SimConnect_AddToDataDefinition` page, "I and O Vars"); the L-1011 has 14,241 `O:` names in its XML, the Bonanza 623, and the Baron 386, the commonest drag and animation helpers such as `O:_MouseDownRelativePosX` and `O:lastAnimValue`.
+- An `A:` variable with a second parameter, which calculator code pops from the stack, as `2 (A:1:WEAR AND TEAR LEVER:39, Percent)` (documented, [Simulation Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), "SimVars With Multiple Indices"), and which we haven't found SimConnect's form for, so whether `A()` can name one is unknown.
+
+Changed: the user decided that the format gains `Z(name, unit)`, supported wherever `L()` is, and that a `Z:` variable has one spelling, so `L('1:X')` fails the load with an error that names `Z('X')` (user, 2026-11-27).
+[Stage 22n](../build/plan.md#22n-a-z-variable-in-the-format) builds it, and [01-format-and-delivery](01-format-and-delivery.md) gains a note of it.
+
 ## 2026-11-27: The Baron took each index event of its profile through SimConnect and as calculator code, so a profile's `K:` events go as calculator code
 
 After the C172's covers ignored `K:COVER_SET` sent through SimConnect's `_EX1` ([entry below][cover]), we asked whether the Baron 58P takes its own profile's `K:` events that carry an index, the way the core sends them, and as calculator code.

@@ -15,8 +15,10 @@ use crate::{Got, Reads, Watch};
 /// What the sim, or a panel module, reads for a name, which every watch of that name shares.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Source {
-    /// An `L:` or `A:` variable, by its name as SimConnect takes it and its unit, so `L('X')` and
-    /// `L('X', 'Number')` are one.
+    /// An `L:`, `Z:`, or `A:` variable, by its name as SimConnect takes it and its unit, so
+    /// `L('X')` and `L('X', 'Number')` are one. SimConnect takes a `Z:` by its prefix, on the
+    /// object a request names, which for a profile is the user's aircraft (documented,
+    /// SimConnect_AddToDataDefinition, "Z (or L:1) variables").
     Variable { name: String, unit: String },
     /// A `K:` event, which one listen hears.
     Key(String),
@@ -37,6 +39,10 @@ impl Source {
         match name {
             Name::L { name, unit } => Source::Variable {
                 name: format!("L:{name}"),
+                unit: unit.clone().unwrap_or_else(|| "Number".to_string()),
+            },
+            Name::Z { name, unit } => Source::Variable {
+                name: format!("Z:{name}"),
                 unit: unit.clone().unwrap_or_else(|| "Number".to_string()),
             },
             Name::A { name, unit } => Source::Variable {
@@ -227,6 +233,26 @@ mod tests {
 
     fn strobe() -> Source {
         Source::of(&l("STROBE", None).name)
+    }
+
+    #[test]
+    fn a_z_reads_by_its_prefix_in_number_and_apart_from_an_l_of_its_name() {
+        let z = Source::of(&Name::Z {
+            name: "Anim_CARGO_LEFT_Position".into(),
+            unit: None,
+        });
+        assert_eq!(
+            z,
+            Source::Variable {
+                name: "Z:Anim_CARGO_LEFT_Position".into(),
+                unit: "Number".into(),
+            }
+        );
+        assert_ne!(
+            z,
+            Source::of(&l("Anim_CARGO_LEFT_Position", None).name),
+            "an L: of the same name is the sim-wide variable"
+        );
     }
 
     #[test]

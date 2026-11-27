@@ -1400,6 +1400,31 @@ Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts
 
 Done on 2026-11-26: `node tools/check.ts` passed. The `authoring` scenario's 58P case missed its handler budget, with 3 inputs over 1ms and the slowest at 1,560µs, while MSFS 2024 used about 5.5 of the PC's cores; it passed with none over 1ms on a quiet PC earlier that day, and the stage changes no code the core runs, so the user skipped its rerun (user, 2026-11-26).
 
+## 22l A preset's own value in `B()`
+
+The Cessna 172's pitot cover flips only when its input event's preset gets 1, and a `toggle` fires its name with no value, so at level 1 only a write function could sync it ([profiles log](../profiles/log.md#2026-11-27-the-c172s-pitot-cover-takes-kcover_set-from-calculator-code-and-not-through-simconnect-and-flips-only-when-its-preset-gets-1-so-b-takes-a-value-of-its-own)).
+The user settled with us that `B()` takes one value of its own, which it always sends, as `toggle: B('UNKNOWN_COVER_PITOT_Set', 1)`, and that it's small enough to build from this stage alone (user, 2026-11-27).
+[01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of stage 22l gives where it goes.
+
+Builds:
+
+- in `src/engines/profile-engine`: `B()`'s value in the name, the check that keeps it to a `toggle`, an `inc`, and a `dec`, and level 1's declarations, where `B(name, value)` gives a name that `write()` sends with no other value ([names](../profiles/01-format-and-delivery.md#names))
+- in `src/engines/sync-engine`: the action that sends a `B()`'s own value, from a toggle, a stepping write, or a function's `write()`
+
+Needs: 22k.
+
+Tests:
+
+- As the profile engine's own tests: `B('X', 1)` reads and writes back; `B()` with a unit, with `value`, or with two numbers fails; and `B('X', 1)` loads in a `toggle`, an `inc`, and a `dec`, and fails in a `watch`, an `ignore`, and a state entry's or an event entry's `write` that's a name.
+- As the sync engine's own tests: a toggle of `B('X', 1)` sends the preset 1 when the reading differs from the wanted value, and nothing when it matches; and a function's `write(B('X', 1))` sends 1, while `write(B('X', 1), 2)` fails its run.
+- In the sim, by hand: with the C172's `pitot_cover` written `toggle: B('UNKNOWN_COVER_PITOT_Set', 1)`, a Run with 0 moves `A:COVER ON:2` to 0, and a Run with 1 moves it back to 1.
+
+It changes the sync engine only where a name becomes an action, so it closes on `state-sync`, for a toggle's writes, and `authoring`, for the builder and Run.
+
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's pitot cover follows a Run of its entry both ways.
+
+Done on 2026-11-27: `node tools/check.ts` passed, the `.vsix` installed in VS Code, and in the sim both the pitot cover and the static port's cover, written `toggle: B('UNKNOWN_COVER_STATIC_PORT_Set', 1)`, followed a Run both ways. The user skipped the bench (user, 2026-11-27).
+
 ## 23 v1's release
 
 Builds: v1's release, through the release workflow, after the last sessions with friends.

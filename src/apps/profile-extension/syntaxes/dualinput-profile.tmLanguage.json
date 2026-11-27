@@ -219,7 +219,7 @@
       ]
     },
     "name-call": {
-      "comment": "A name call by its shape, a kind and a bracket, as in `L('BKSQ_MixtureLeverPosition_1')`, in a value and in a script alike. It ends at its line's end, so one left open while typing doesn't run on into the lines below.",
+      "comment": "A name call by its shape, a kind and a bracket, as in `L('BKSQ_MixtureLeverPosition_1')`, in a value and in a script alike. It ends at its line's end, so one left open while typing doesn't run on into the lines below. `Call::ALL` in src/engines/profile-engine/src/names.rs lists the calls, so change this list and `plain`'s with it.",
       "begin": "(?<![\\w$.])(L|Z|A|B|K|H|instrument)(\\()",
       "beginCaptures": {
         "1": { "name": "entity.name.function.kind.dualinput-profile" },

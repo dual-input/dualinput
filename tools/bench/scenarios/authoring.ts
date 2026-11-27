@@ -26,7 +26,7 @@ import { app, BenchNetwork, host, join } from "../network.ts"
 import { type FakeApp, FakePage, fakeMenuScript } from "../pages.ts"
 import { FakeCockpitPanel } from "../panel.ts"
 import { builtHashes, runBuilder } from "../profiles.ts"
-import { FakeServe, MESSAGE_BUDGET, number, occurrences, value } from "../serve.ts"
+import { FakeServe, MESSAGE_BUDGET, number, occurrences, openNames, value } from "../serve.ts"
 
 /** A write function that engages altitude hold with a chain and a pace, and the one a later edit gives it. */
 const ALT_HOLD = "write(K('AP_ALT_HOLD')).repeat(2).every('3 frames')"
@@ -690,21 +690,6 @@ test("a serve whose core restarted gets its boxes and Run back with no edit", { 
   await settles("the battery on the pilot flying's core", () => variable(pf, "L:BATTERY"), 1, 15_000)
 })
 
-/** Every name call on a watch line of `file`, and on its counting maps' lines, as `serve` sends them, each once. */
-function namesOf(file: string): OpenName[] {
-  const names: OpenName[] = []
-  let block = ""
-  for (const line of fs.readFileSync(file, "utf8").split("\n")) {
-    const top = /^(\w+):/.exec(line)
-    if (top) block = top[1]!
-    const m = /^\s*(watch|inc|dec|set|count):\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
-    if (!m) continue
-    const reads = m[1] === "count" || (m[1] === "watch" && block === "state") ? "value" : "occurrences"
-    if (!names.some((n) => n.name === m[2])) names.push({ name: m[2]!, reads })
-  }
-  return names
-}
-
 test("the slice for the 58P's profile stays under a message's 64 KiB, and each round under a handler's 1ms", { timeout: 120_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
@@ -717,7 +702,7 @@ test("the slice for the 58P's profile stays under a message's 64 KiB, and each r
   await core.hear("stage Starting aircraft none")
   core.cockpit({ act: "ready", on: true })
   await flying(p)
-  const names = namesOf(path.join(ROOT, "profiles", FILE))
+  const names = openNames(path.join(ROOT, "profiles", FILE))
   assert.ok(names.length > 150, `${names.length} names`)
   const serve = await serving(t, p)
   assert.equal(await serve.open(names), null)

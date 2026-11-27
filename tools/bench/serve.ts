@@ -165,5 +165,24 @@ export class FakeServe {
 export const value = (name: string): OpenName => ({ name, reads: "value" })
 export const occurrences = (name: string): OpenName => ({ name, reads: "occurrences" })
 
+/**
+ * Every name call on a watch line of `file`, and on its counting maps' lines, each once, as `serve` sends them for an
+ * open file: a state entry's watch and a counting map's `count:` as a value, and the rest as occurrences. `Call::ALL` in
+ * src/engines/profile-engine/src/names.rs lists the calls, so change both together.
+ */
+export function openNames(file: string): OpenName[] {
+  const names: OpenName[] = []
+  let block = ""
+  for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+    block = /^(\w+):/.exec(line)?.[1] ?? block
+    const m = /^\s*(watch|inc|dec|set|count):\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
+    if (!m) continue
+    const name = m[2]!
+    const reads = m[1] === "count" || (m[1] === "watch" && block === "state") ? value(name) : occurrences(name)
+    if (!names.some((n) => n.name === name)) names.push(reads)
+  }
+  return names
+}
+
 /** A number as Run takes it. */
 export const number = (n: number): Given => ({ t: "value", value: { as: "number", value: n } })

@@ -83,7 +83,11 @@ pub enum Call {
 }
 
 impl Call {
-    /// Every call, in the order the format's documents list them.
+    /// Every call, in the order the format's documents list them. The profile extension's grammar
+    /// (src/apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json, `name-call` and
+    /// `plain`), its Sync log's `CALL` and `NEXT` (src/apps/profile-extension/sync-log/src/rows.ts),
+    /// and the bench's `openNames` (tools/bench/serve.ts) list the calls too, so change them
+    /// together.
     pub const ALL: [Call; 7] = [
         Call::L,
         Call::Z,

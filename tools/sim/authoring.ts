@@ -43,7 +43,7 @@ import { app, BenchNetwork, join } from "../bench/network.ts"
 import { FakeApp } from "../bench/pages.ts"
 import { FakeCockpitPanel } from "../bench/panel.ts"
 import { builtHashes, runBuilder } from "../bench/profiles.ts"
-import { FakeServe, MESSAGE_BUDGET, number, occurrences, value } from "../bench/serve.ts"
+import { FakeServe, MESSAGE_BUDGET, number, openNames, value } from "../bench/serve.ts"
 import { shoot } from "../lib/dev-window.ts"
 import { SIM_PROCESS } from "../lib/install.ts"
 import { ROOT } from "../lib/repo.ts"
@@ -170,8 +170,8 @@ async function run(program: string): Promise<void> {
   const hash = [...builtHashes(runBuilder(["build", PROFILE, "--out", built])).values()][0]
   if (!hash) throw new Failed(`${path.relative(ROOT, PROFILE)} didn't build`)
   const bundle: OpenBundle = { t: "built", text: fs.readFileSync(path.join(built, path.basename(PROFILE)), "utf8") }
-  const names = [...watchedNames(PROFILE), value(MISSPELLED)]
-  say(`the open text is ${path.relative(ROOT, PROFILE)}, with ${names.length - 1} names on its watch lines, one misspelled name besides, and the bundle ${hash}`)
+  const names = [...openNames(PROFILE), value(MISSPELLED)]
+  say(`the open text is ${path.relative(ROOT, PROFILE)}, with ${names.length - 1} names on its watch and counting lines, one misspelled name besides, and the bundle ${hash}`)
 
   const net = await BenchNetwork.start(1)
   const { settings } = net.core()
@@ -962,24 +962,6 @@ function simPid(): number | undefined {
   const rows = output("tasklist", ["/FI", `IMAGENAME eq ${SIM_PROCESS}`, "/FO", "CSV", "/NH"])
   const pid = /^"[^"]*","(\d+)"/m.exec(rows)?.[1]
   return pid === undefined ? undefined : Number(pid)
-}
-
-/**
- * Every name call on a `watch:` line of `file`, each once, as `serve` sends them for an open
- * file: a state entry's as a value, and an event entry's as occurrences. A counting map's lines
- * go too, which this doesn't read, so a profile with one stops the script rather than leave them
- * out.
- */
-function watchedNames(file: string): OpenName[] {
-  const names: OpenName[] = []
-  let block = ""
-  for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
-    block = /^(\w+):/.exec(line)?.[1] ?? block
-    if (/^\s+watch:\s*(?:#.*)?$/.test(line)) throw new Failed(`${path.relative(ROOT, file)} has a counting map on a watch line, which this script doesn't read`)
-    const name = /^\s+watch:\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)?.[1]
-    if (name && !names.some((n) => n.name === name)) names.push(block === "state" ? value(name) : occurrences(name))
-  }
-  return names
 }
 
 function steps(r: Readings, place: number): [number, number][] {

@@ -94,7 +94,10 @@ export function stepParts(row: RowView, step: StepView, at: number): StepPart[] 
  */
 export type ActionPart = { part: "kind" | "name" | "argument" | "number" | "given" | "punctuation" | "value" | "space"; text: string }
 
-/** The kinds a name call opens with, as the profile grammar's `name-call` reads them. */
+/**
+ * The kinds a name call opens with, as the profile grammar's `name-call` reads them. `Call::ALL` in
+ * src/engines/profile-engine/src/names.rs lists the calls, so change both together.
+ */
 const CALL = /^(L|Z|A|B|K|H|instrument)\(/
 const QUOTED = /^(['"])((?:\\.|(?!\1).)*)\1/
 /** Where the next action starts after an action's values: `, ` before a name call. */

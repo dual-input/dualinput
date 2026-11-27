@@ -187,6 +187,14 @@ export function namesIn(filter: string): string[] {
     .filter(Boolean)
 }
 
+/**
+ * Whether a row is a playback's catch-up, one of the writes a playback makes as it starts, to put each entry where the
+ * recording began, which the log hides until asked, since a profile of 200 entries makes 200 rows of it.
+ */
+export function playbackCatchUp(row: RowView): boolean {
+  return row.cause.kind === "catch-up" && row.cause.playback
+}
+
 /** Whether a row's entry is one of `names`, by any part of its key, as the Problems panel's filter matches. */
 export function named(row: RowView, names: string[]): boolean {
   const key = row.entry.toLowerCase()

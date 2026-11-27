@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import type { ToSyncLog } from "../sync-log/src/messages.ts"
-import { actionParts, causeOf, type Held, isBug, later, named, namesIn, noteOf, type StepPart, stepParts, take, timeOfDay } from "../sync-log/src/rows.ts"
+import { actionParts, causeOf, type Held, isBug, later, named, namesIn, noteOf, playbackCatchUp, type StepPart, stepParts, take, timeOfDay } from "../sync-log/src/rows.ts"
 import type { RowView, StepView } from "../sync-log/src/view.ts"
 import type { Command } from "./bridge.ts"
 import { type Palette, palettes } from "./palette.ts"
@@ -266,4 +266,11 @@ test("a filter names entries by any part of their key, separated by commas", () 
   assert.ok(named(row(0), ["batt"]))
   assert.ok(named(row(0), ["gear", "battery"]))
   assert.ok(!named(row(0), ["gear"]))
+})
+
+test("only a playback's catch-up is the catch-up the log hides, not a crew member's or a playback's recorded change", () => {
+  const caused = (cause: RowView["cause"]): RowView => ({ ...row(0), cause })
+  assert.ok(playbackCatchUp(caused({ kind: "catch-up", from: null, playback: true })))
+  assert.ok(!playbackCatchUp(caused({ kind: "catch-up", from: "Ana", playback: false })))
+  assert.ok(!playbackCatchUp(caused({ kind: "arrived", from: null, playback: true })))
 })

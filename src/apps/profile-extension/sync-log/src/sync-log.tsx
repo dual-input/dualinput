@@ -4,8 +4,8 @@
 // (record/areas/profiles/06-the-sync-log.md, "The Sync log view"). It draws from rows alone, so the extension wires it to
 // `serve` by posting them, and it never follows the editor's cursor.
 
-import { Button, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Root } from "@dualinput/ui"
-import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronRight, CircleCheck, Clock, Eraser, Info, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"
+import { Button, Checkbox, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Popover, PopoverContent, PopoverTrigger, Root } from "@dualinput/ui"
+import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronRight, CircleCheck, Clock, Eraser, Info, ListFilter, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
@@ -13,7 +13,7 @@ import { CUT, FOOT, HEAD, HEAD_LINE, INSET } from "../../panel/src/island.ts"
 import type { Syntax, SyntaxPart } from "../../src/syntax.ts"
 import type { Part, Word } from "../../src/words.ts"
 import { Definitions, WordText } from "./definitions.tsx"
-import { actionParts, causeOf, isBug, later, named, namesIn, noteOf, stepParts, timeOfDay, TROUBLE } from "./rows.ts"
+import { actionParts, causeOf, isBug, later, named, namesIn, noteOf, playbackCatchUp, stepParts, timeOfDay, TROUBLE } from "./rows.ts"
 import type { Cause, Palette, RowView, StepView, SyncLogHost } from "./view.ts"
 
 /**
@@ -53,10 +53,15 @@ const STEPS_AT = "pl-[100px]"
 /** The log, which starts with `filter` in its filter box and the rows `open` names open, as the dev page's scenes do. */
 export function SyncLog({ rows, palette, syntax, host, filter: first = "", open = [] }: { rows: RowView[]; palette: Palette; syntax: Syntax; host: SyncLogHost; filter?: string; open?: number[] }) {
   const [filter, setFilter] = useState(first)
+  // A playback's catch-up hides from the start, since it's one row for each of a profile's entries at every playback's
+  // start, and the Filters button lights up while it hides any (user, 2026-11-27).
+  const [hideCatchUp, setHideCatchUp] = useState(true)
   // Which rows are open, by id, kept here so a row stays open when it scrolls out of drawing and back, or a filter hides it.
   const opened = useRef(new Set(open))
   const names = useMemo(() => namesIn(filter), [filter])
-  const shown = useMemo(() => (names.length ? rows.filter((row) => named(row, names)) : rows), [rows, names])
+  const catchUps = useMemo(() => rows.filter(playbackCatchUp).length, [rows])
+  const shown = useMemo(() => rows.filter((row) => !(hideCatchUp && playbackCatchUp(row)) && (!names.length || named(row, names))), [rows, names, hideCatchUp])
+  const why: Why = !rows.length ? { kind: "empty" } : names.length ? { kind: "filter", text: filter.trim() } : { kind: "catch-up" }
   return (
     // An island with rounded corners, as the Dual Input panel is, so it reads as a window onto our app in any theme.
     <Root palette={palette} style={{ height: "100%" }}>
@@ -67,15 +72,19 @@ export function SyncLog({ rows, palette, syntax, host, filter: first = "", open 
           <div className={cx("shrink-0", HEAD)}>
             {/*
               The toolbar's padding is the header's, and the search icon with its margin is the chevrons' 20px column, so the
-              filter's text starts where the Time column does.
+              filter's text starts where the Time column does. The count sits beside the filters that change it, first in the
+              group at the right, so it grows leftward into the room there and Filters and Clear keep their place whatever
+              it says.
             */}
             <div className={cx(HEAD_LINE, "px-3.5")}>
               <label className="flex w-72 shrink items-center text-muted-foreground">
                 <Search className="mr-1.5 size-3.5 shrink-0" />
                 <Input look="flat" aria-label="Filter by entry" placeholder="Filter: battery, throttle" value={filter} onChange={(event) => setFilter(event.target.value)} className="text-foreground" />
               </label>
+              <span className="ml-auto" />
               {/* An empty log says so in the middle, so the count shows only over rows. */}
-              <span className="ml-auto mr-3 whitespace-nowrap pl-3 text-xs text-muted-foreground">{rows.length > 0 && counted(shown.length, rows.length)}</span>
+              {rows.length > 0 && <span className="mr-2 whitespace-nowrap pl-3 text-xs tabular-nums text-muted-foreground">{counted(shown.length, rows.length)}</span>}
+              <Filters hideCatchUp={hideCatchUp} setHideCatchUp={setHideCatchUp} catchUps={catchUps} />
               <Button size="xs" variant="ghost" disabled={!rows.length} onClick={host.clear}>
                 <Eraser />
                 Clear
@@ -84,7 +93,7 @@ export function SyncLog({ rows, palette, syntax, host, filter: first = "", open 
             {shown.length > 0 && <Header />}
           </div>
           <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", CUT, FOOT)}>
-            {shown.length ? <List rows={shown} opened={opened.current} host={host} /> : <Nothing filter={rows.length > 0 ? filter.trim() : null} clearFilter={() => setFilter("")} />}
+            {shown.length ? <List rows={shown} opened={opened.current} host={host} /> : <Nothing why={why} clearFilter={() => setFilter("")} showCatchUp={() => setHideCatchUp(false)} />}
           </div>
         </Definitions>
       </Tokens.Provider>
@@ -109,30 +118,80 @@ function Header() {
   )
 }
 
+/**
+ * The log's filters, in a menu under one button, so a filter added later is one more line in it rather than one more control
+ * in the toolbar. The button tints and counts the filters hiding rows now, rather than those turned on, so it lights up only
+ * when rows are hidden: Hide playback catch-up is on from the start and hides nothing before a playback. Each line of the
+ * menu is the whole target, as a row of the display picker is, with how many rows its filter covers.
+ */
+function Filters({ hideCatchUp, setHideCatchUp, catchUps }: { hideCatchUp: boolean; setHideCatchUp: (hide: boolean) => void; catchUps: number }) {
+  const hiding = hideCatchUp && catchUps > 0 ? 1 : 0
+  const toggle = () => setHideCatchUp(!hideCatchUp)
+  return (
+    <Popover>
+      <PopoverTrigger>
+        <Button size="xs" variant="ghost" className={cx("mr-1", hiding > 0 && "bg-primary/15 text-primary hover:bg-primary/20")}>
+          <ListFilter />
+          Filters
+          {hiding > 0 && <span className="ml-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-semibold leading-4 text-primary-foreground">{hiding}</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-64 p-1.5">
+        <div
+          role="menuitemcheckbox"
+          aria-checked={hideCatchUp}
+          tabIndex={0}
+          onClick={toggle}
+          onKeyDown={(event) => {
+            if (event.key !== " " && event.key !== "Enter") return
+            event.preventDefault()
+            toggle()
+          }}
+          className="flex cursor-default items-center rounded-xl px-2 py-1.5 text-xs outline-none hover:bg-muted/50 focus-visible:bg-muted/50"
+        >
+          <Checkbox checked={hideCatchUp} tabIndex={-1} aria-hidden className="pointer-events-none mr-2.5" />
+          <span className="flex-1">Hide playback catch-up</span>
+          <span className="ml-2 tabular-nums text-muted-foreground">{catchUps.toLocaleString("en-US")}</span>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function counted(shown: number, all: number): string {
   const rows = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "row" : "rows"}`
   return shown === all ? rows(all) : `${shown.toLocaleString("en-US")} of ${rows(all)}`
 }
 
+/** Why the log shows no rows: it has none, the filter's text matches none, or every row is a playback's catch-up. */
+type Why = { kind: "empty" } | { kind: "filter"; text: string } | { kind: "catch-up" }
+
 /**
- * The log with no rows to show: none yet, or none the filter's text matches, with a way to clear it. The bottom panel
- * opens about 160px tall under the toolbar, so this takes the kit's compact empty state, and clears the filter from a
- * link in its line rather than a button under it.
+ * The log with no rows to show, and a way to show the ones a filter hides. The bottom panel opens about 160px tall under
+ * the toolbar, so this takes the kit's compact empty state, and clears a filter from a link in its line rather than a
+ * button under it.
  */
-function Nothing({ filter, clearFilter }: { filter: string | null; clearFilter: () => void }) {
+function Nothing({ why, clearFilter, showCatchUp }: { why: Why; clearFilter: () => void; showCatchUp: () => void }) {
   return (
     <Empty compact>
       <EmptyHeader>
-        <EmptyMedia variant="icon">{filter === null ? <ArrowRightLeft /> : <SearchX />}</EmptyMedia>
-        <EmptyTitle>{filter === null ? "Nothing synced yet" : `No results for ${filter}`}</EmptyTitle>
+        <EmptyMedia variant="icon">{why.kind === "empty" ? <ArrowRightLeft /> : why.kind === "filter" ? <SearchX /> : <RotateCcw />}</EmptyMedia>
+        <EmptyTitle>{why.kind === "empty" ? "Nothing synced yet" : why.kind === "filter" ? `No results for ${why.text}` : "Playback catch-up filtered out"}</EmptyTitle>
         <EmptyDescription>
-          {filter === null ? (
+          {why.kind === "empty" ? (
             "Fly in a session, and each change the sync engine handles shows here, step by step."
-          ) : (
+          ) : why.kind === "filter" ? (
             <>
               No entry in the log matches your filter.{" "}
               <Link className="font-medium" onClick={clearFilter}>
                 Clear filter
+              </Link>
+            </>
+          ) : (
+            <>
+              A playback starts by restoring every entry to its value when the recording began.{" "}
+              <Link className="font-medium" onClick={showCatchUp}>
+                Show playback catch-up
               </Link>
             </>
           )}

@@ -27,6 +27,13 @@
       "url": "http://127.0.0.1:5190"
     },
     {
+      "name": "sync-log",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev.ts", "sync-log"],
+      "port": 5190,
+      "url": "http://127.0.0.1:5190"
+    },
+    {
       "name": "figure-dev",
       "runtimeExecutable": "node",
       "runtimeArgs": ["experiments/areas/avatars/figure/serve.mjs"],

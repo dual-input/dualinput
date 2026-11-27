@@ -99,7 +99,11 @@ state:
     write: |
       (value) => {
         if (steps > 0) write(H('kas297b_100_INC')).repeat(steps)
+        write(K('COVER_SET', state.hsi_course, steps, -1, value))
       }
+  cover:
+    name: Cover
+    write: K('COVER_SET', 2, value)
   hsi_course:
     name: HSI course
     write:
@@ -252,22 +256,26 @@ const SECTION = "markup.heading.section.dualinput-profile"
 const SUBSECTION = "markup.heading.subsection.dualinput-profile"
 const COMMENT = "comment.line.number-sign.dualinput-profile"
 
-test("a name call's kind, name, other arguments, and punctuation each take their own scope", async () => {
+test("a name call's kind, name, texts, and punctuation each take their own scope, and its numbers and `value` theirs from outside a call", async () => {
   const line = "    watch: A('EXTERNAL POWER ON:1', 'Bool')"
   await looks(line, "A", KIND)
   await looks(line, "EXTERNAL POWER ON:1", NAME)
   await looks(line, "Bool", ARGUMENT)
   for (const at of ["(", "'", ",", ")"]) await looks(line, at, PUNCTUATION)
+  await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "optionalArmingMode", ARGUMENT)
   const numbers = "      toggle: K('ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE', 2, 6)"
-  await looks(numbers, "2", ARGUMENT)
-  await looks(numbers, "6", ARGUMENT)
+  await looks(numbers, "2", NUMBER)
+  await looks(numbers, "6", NUMBER)
+  const marked = "    write: K('COVER_SET', 2, value)"
+  await looks(marked, "2", NUMBER)
+  await looks(marked, "value", GIVEN)
   await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "instrument", KIND)
   await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "KAS297B_1|Index=1", NAME)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "K", KIND)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "TOGGLE_FLIGHT_DIRECTOR", NAME)
   const nested = "    watch: K('NESTED', round(value))"
-  await looks(nested, "round", ARGUMENT)
-  await looks(nested, "value", ARGUMENT)
+  await lacks(nested, "round", ARGUMENT)
+  await looks(nested, "value", GIVEN)
   await looks(nested, "))", PUNCTUATION)
 })
 
@@ -282,7 +290,15 @@ test("a script is JavaScript, with Dual Input's names painted at every depth", a
   await looks(call, "write", BUILTIN)
   await looks(call, "K", KIND)
   await looks(call, "ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE", NAME)
-  await looks(call, "1", ARGUMENT)
+  await looks(call, "1", NUMBER)
+  // In a call's arguments, `state`, its keys, and `value` look as they do in the rest of the script, and a script's own
+  // variable takes the text color.
+  const given = "        write(K('COVER_SET', state.hsi_course, steps, -1, value))"
+  await looks(given, "state", GIVEN)
+  await looks(given, "hsi_course", STATE_KEY)
+  await looks(given, "-1", NUMBER)
+  await looks(given, "value", GIVEN)
+  await lacks(given, "steps", "variable")
   const chain = "        if (steps > 0) write(H('kas297b_100_INC')).repeat(steps)"
   await looks(chain, "repeat", BUILTIN)
   await looks(chain, "kas297b_100_INC", NAME)
@@ -420,11 +436,17 @@ for (const palette of ["dark", "light"] as const) {
     assert.deepEqual(entry, block)
     assert.notDeepEqual(field, entry)
     assert.deepEqual(lookOf(painted, "        if (value == state.breaker_starter) return", "breaker_starter"), entry)
+    assert.deepEqual(lookOf(painted, "        write(K('COVER_SET', state.hsi_course, steps, -1, value))", "hsi_course"), entry)
+    // `value` looks the same in a script and in a name call, on a YAML line or in a script.
+    const given = lookOf(painted, "        if (value == state.breaker_starter) return", "value")
+    assert.deepEqual(lookOf(painted, "    write: K('COVER_SET', 2, value)", "value"), given)
+    assert.deepEqual(lookOf(painted, "        write(K('COVER_SET', state.hsi_course, steps, -1, value))", "value"), given)
+    assert.deepEqual(lookOf(painted, "        write(K('COVER_SET', state.hsi_course, steps, -1, value))", "steps"), lookOf(painted, "        if (steps > 0) write(H('kas297b_100_INC')).repeat(steps)", "steps"))
     // A variant ID looks the same where it's declared and where it's used, as a value the format reads does.
     const variant = lookOf(painted, "    press: bksq-aircraft-baronpropress", "press")
     for (const line of ["    only: [press]", "    only: press", "      - press", "      press: [0.21, 0.55, 1.92]"]) assert.deepEqual(lookOf(painted, line, "press"), variant)
     const number = lookOf(painted, "      range: [0, 359]", "359")
-    for (const [line, text] of [["  pace: 2 frames", "2 frames"], ["        write(K('AP_MASTER'), value).every('2 frames')", "2 frames"], ["    write: none", "none"], ["    owner: pilot_flying", "pilot_flying"]]) {
+    for (const [line, text] of [["  pace: 2 frames", "2 frames"], ["        write(K('AP_MASTER'), value).every('2 frames')", "2 frames"], ["    write: none", "none"], ["    owner: pilot_flying", "pilot_flying"], ["    write: K('COVER_SET', 2, value)", "2"], ["        write(K('ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE', 1, 1))", "1"]]) {
       assert.deepEqual(lookOf(painted, line!, text!), number, `${text} looks like a number`)
     }
     assert.deepEqual(variant, number)

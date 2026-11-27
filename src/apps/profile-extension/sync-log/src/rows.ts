@@ -89,10 +89,10 @@ export function stepParts(row: RowView, step: StepView, at: number): StepPart[] 
 
 /**
  * A piece of a write's actions as the log colors it, after the parts the profile grammar gives a name call in the editor:
- * the call's kind, as `K`, its name, its other arguments, as a unit or an index, the punctuation around them, and the
- * values the write sends after the call.
+ * the call's kind, as `K`, its name, a text among its other arguments, as a unit, a number or `value` among them, the
+ * punctuation around them, and the values the write sends after the call.
  */
-export type ActionPart = { part: "kind" | "name" | "argument" | "punctuation" | "value" | "space"; text: string }
+export type ActionPart = { part: "kind" | "name" | "argument" | "number" | "given" | "punctuation" | "value" | "space"; text: string }
 
 /** The kinds a name call opens with, as the profile grammar's `name-call` reads them. */
 const CALL = /^(L|A|B|K|H|instrument)\(/
@@ -153,7 +153,7 @@ export function actionParts(text: string): ActionPart[] {
       at += 1
     } else {
       const argument = /^[^\s,()'"]+/.exec(rest)?.[0] ?? char
-      add("argument", argument)
+      add(argument === "value" ? "given" : /^-?(?:\d+\.?\d*|\.\d+)$/.test(argument) ? "number" : "argument", argument)
       at += argument.length
     }
   }

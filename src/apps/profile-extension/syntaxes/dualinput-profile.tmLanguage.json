@@ -250,7 +250,7 @@
       "patterns": [{ "match": "\\\\." }]
     },
     "arguments": {
-      "comment": "A name call's arguments after its name, such as a unit, an index, or `value`.",
+      "comment": "A name call's arguments after its name. A text, a unit or an instrument's path, takes the argument's look. A number looks as one does in the YAML, and `state` and `value` as they do in a script, so the `2` and `value` of `K('COVER_SET', 2, value)` look as they do outside a call. Any other word, which only a script's call can hold, takes the text color, as a script's own variables do.",
       "patterns": [
         {
           "begin": "(['\"])",
@@ -264,8 +264,8 @@
           "name": "variable.parameter.argument.dualinput-profile",
           "patterns": [{ "match": "\\\\." }]
         },
-        { "match": "(?<![\\w$.])-?(?:\\d+\\.?\\d*|\\.\\d+)(?![\\w$])", "name": "variable.parameter.argument.dualinput-profile" },
-        { "match": "[A-Za-z_$][\\w$]*", "name": "variable.parameter.argument.dualinput-profile" },
+        { "match": "(?<![\\w$.])-?(?:\\d+\\.?\\d*|\\.\\d+)(?![\\w$])", "name": "constant.numeric.dualinput-profile" },
+        { "include": "#given" },
         {
           "begin": "\\(",
           "beginCaptures": {
@@ -294,8 +294,11 @@
     },
     "script-names": {
       "comment": "What Dual Input gives every script. A script may not declare `state` or `write` (the `reserved-name` check), so each one in a script is Dual Input's.",
+      "patterns": [{ "include": "#name-call" }, { "include": "#given" }, { "include": "#write-chain" }]
+    },
+    "given": {
+      "comment": "`state`, with the entry's key after its `.`, and `value`, the value a script is given, or in a name call the place the written value goes.",
       "patterns": [
-        { "include": "#name-call" },
         {
           "match": "(?<![\\w$.])(state)(\\.)([A-Za-z_][\\w$]*)",
           "captures": {
@@ -304,8 +307,7 @@
             "3": { "name": "variable.other.property.entry.dualinput-profile" }
           }
         },
-        { "match": "(?<![\\w$.])(?:state|value)(?![\\w$])", "name": "variable.language.given.dualinput-profile" },
-        { "include": "#write-chain" }
+        { "match": "(?<![\\w$.])(?:state|value)(?![\\w$])", "name": "variable.language.given.dualinput-profile" }
       ]
     },
     "write-chain": {

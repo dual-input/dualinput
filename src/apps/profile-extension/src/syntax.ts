@@ -16,6 +16,7 @@ export const SCOPES = {
   kind: "entity.name.function.kind.dualinput-profile",
   name: "string.other.name.dualinput-profile",
   argument: "variable.parameter.argument.dualinput-profile",
+  given: "variable.language.given.dualinput-profile",
   punctuation: "punctuation.name-call.dualinput-profile",
   number: "constant.numeric.dualinput-profile",
   text: "string.quoted.single.dualinput-profile",

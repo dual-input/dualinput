@@ -41,6 +41,18 @@ Sending other events that take an index through `_EX1` would settle it for those
 
 Changed: [stage 22l](../build/plan.md#22l-a-presets-own-value-in-b) builds `B()`'s own value, and [01-format-and-delivery](01-format-and-delivery.md) gains a note of it.
 
+## 2026-11-27: A name call's numbers and `value` look as they do outside a call
+
+Writing a profile with the sim running, the user saw `value` in `K('COVER_SET', 2, value)` take a name call's muted violet rather than the salmon it takes in a write function, and the `2` take it rather than a number's teal (user, 2026-11-27).
+[Highlighting](03-the-extension.md#highlighting) gave every argument after a call's name one muted violet, with `K('KOHLSMAN_SET', 2, value)` as its example, and the grammar kept a script's `value` rule out of a name call.
+The user decided that in a name call, on a YAML line or in a script, a number looks as one does in the YAML, and `state`, an entry's key after it, and `value` look as they do in a script (user, 2026-11-27).
+A script's own variable in a call takes the text color, as it does outside one, so only a text among a name's other arguments, a unit or an instrument's path, keeps the muted violet, and the Sync log paints a write's name calls the same way.
+
+The user also asked why a name call shows no hover.
+The design gives a hover to a field's key, `state.<key>` in a script, and a variant ID, and inside a script TypeScript shows the declaration only on the call's letter, and nothing on its arguments.
+We proposed a card on each call naming what each of its arguments is, in the order a write sends a `K:` event's values, and the user took only the colors (user, 2026-11-27).
+[03-the-extension](03-the-extension.md) gains a note of the colors.
+
 ## 2026-11-26: A `WasmInstrument` display loads and ticks like any other, and its profile's author tests whether it syncs
 
 The profile engine failed a load on a `displays` key whose identifier is `WasmInstrument`, and the display picker showed such a row as "Can't sync" and wouldn't tick it.

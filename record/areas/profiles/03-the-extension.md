@@ -11,6 +11,10 @@ Decides:     What the extension does for an author; the profile language and its
 > [Commands and settings](#commands-and-settings) gain "Dual Input: Run entry", "Dual Input: Pick displays", and the setting `dualInput.dataFolder`, empty for `%APPDATA%\DualInput\`, which names a development core's data folder, where `serve` finds its `port.json`.
 > In [the extension](#the-extension), the lowest VS Code is 1.106.0, and `@types/vscode` 1.106.0, since the Dual Input panel's view container sits in the secondary side bar, which VS Code takes from an extension from 1.106.0.
 
+> **Note**
+> In [highlighting](#highlighting), a name call's numbers, such as the `2` in `K('COVER_SET', 2, value)`, are teal, and its `state`, an entry's key after it, and `value` look as they do in a script, on a YAML line and in a script alike ([profiles log](log.md#2026-11-27-a-name-calls-numbers-and-value-look-as-they-do-outside-a-call); user, 2026-11-27).
+> A script's own variable in a call takes the text color, so only a text among a name's other arguments, a unit or an instrument's path, is muted violet.
+
 The profile extension is a VS Code extension for writing profiles.
 It knows the format, shows the profile builder's errors as you type, and builds each profile you save into Dual Input's local folder, so a test session reloads it on every PC in the flight.
 It's a thin client in TypeScript of a language server in Rust, `dualinput-profile-builder serve`, which runs the profile engine and TypeScript 6.0.3 inside QuickJS-ng, the code CI builds profiles with, so its checks and its bundles are those of CI at the extension's release ([known limits](#known-limits)).

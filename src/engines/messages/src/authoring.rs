@@ -1,7 +1,7 @@
 //! Authoring's messages: what the profile extension's language server, `dualinput-profile-builder
 //! serve`, sends the core's feature `authoring` as commands, the slice `authoring` it watches, and
-//! what `authoring` tells its panel module `outline` (record/areas/profiles/04-the-extension-in-the-sim.md,
-//! "The connection").
+//! what `authoring` and its panel modules `outline` and `inspector` tell each other
+//! (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -13,6 +13,11 @@ pub const NAME: &str = "authoring";
 /// feature's messages to it go under. `NAME` in src/features/authoring/panel/src/outline.ts names
 /// it too, and so does the module's file, panel/outline.ts, so change all three together.
 pub const OUTLINE: &str = "outline";
+
+/// The panel module that walks the instrument the instrument inspector shows, and the name the
+/// feature's messages to it go under. `NAME` in src/features/authoring/panel/src/inspector.ts
+/// names it too, and so does the module's file, panel/inspector.ts, so change all three together.
+pub const INSPECTOR: &str = "inspector";
 
 /// Authoring's commands, which only `profile-extension` clients of this core's release send.
 pub mod command {
@@ -91,6 +96,21 @@ pub enum Panel {
         #[ts(optional)]
         active: Option<String>,
     },
+    /// The instrument inspector: the row `active` of its list of instruments, which the sim
+    /// outlines, and while it shows one instrument's fields, that instrument, with the closed
+    /// objects the author opened, by path, and whether the fields Asobo's base classes assign show.
+    Inspector {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        active: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        instrument: Option<String>,
+        #[serde(default)]
+        opened: Vec<String>,
+        #[serde(default)]
+        base: bool,
+    },
 }
 
 /// `authoring.run`'s arguments.
@@ -138,8 +158,103 @@ pub struct AuthoringSlice {
     pub run: Option<RunState>,
     /// The last Run's result.
     pub last: Option<RunResult>,
-    /// Every open cockpit panel, while the panel shows the picker.
+    /// Every open cockpit panel, while the panel shows the picker or the instrument inspector.
     pub panels: Vec<CockpitPanel>,
+    /// The fields of the instrument the inspector shows, while it shows one.
+    pub fields: Option<Fields>,
+}
+
+/// One instrument's fields, as the inspector lists them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "authoring/")]
+pub struct Fields {
+    /// The instrument, by the full key its panel's `hello` names it by.
+    pub instrument: String,
+    /// The list, or none until the instrument's panel has walked it.
+    pub items: Option<Vec<FieldItem>>,
+}
+
+/// One line of an instrument's flat list, in the order the list shows them: the instrument's own
+/// fields first, under no heading, then each object as a heading by its whole path over its fields
+/// and the closed objects in it (record/areas/profiles/log.md, "2026-11-28: An instrument's own
+/// fields are those its base classes don't assign, and the instrument inspector lists them flat
+/// with big groups closed").
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "t", rename_all = "kebab-case")]
+#[ts(export, export_to = "authoring/")]
+pub enum FieldItem {
+    /// `opened` is whether the author opened it from closed, so it can close again.
+    Heading { path: String, opened: bool },
+    /// `base` marks a field Asobo's base classes assign, sent only while they show.
+    Field {
+        path: String,
+        value: FieldValue,
+        base: bool,
+    },
+    /// An object of more than 50 rows, which opens in place.
+    Closed { path: String },
+    /// The last item of a list the walk stopped short of the instrument's end, at its ceiling.
+    Cut,
+}
+
+/// A field's value as the list shows it, its text cut short when it's long.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "authoring/")]
+pub struct FieldValue {
+    pub kind: FieldKind,
+    /// The value as text, or for an `object`, its class's name.
+    pub text: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+#[ts(export, export_to = "authoring/")]
+pub enum FieldKind {
+    Number,
+    Boolean,
+    /// A string, which `instrument()` reads with `'string'`.
+    Text,
+    /// `null` or `undefined`, which can take a value later.
+    Empty,
+    /// An object with nothing a path reaches, such as a `Map`.
+    Object,
+}
+
+/// What `authoring` tells a panel's `inspector` module: each walk it runs, which replace those
+/// it ran before, so none stops them.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "authoring/")]
+pub struct Walks {
+    pub walks: Vec<Walk>,
+}
+
+/// One client's walk of one instrument.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "authoring/")]
+pub struct Walk {
+    /// The client's number, which the module's readings carry back.
+    pub number: u32,
+    /// The instrument's key, as the module's `start` was given it.
+    pub instrument: String,
+    /// The closed objects the author opened, by path.
+    pub opened: Vec<String>,
+    /// Whether the fields Asobo's base classes assign are listed.
+    pub base: bool,
+}
+
+/// What the `inspector` module tells the core.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "t", rename_all = "kebab-case")]
+#[ts(export, export_to = "authoring/")]
+pub enum FromInspector {
+    /// The module started, so it runs no walk yet.
+    Started,
+    /// A walk's list, whenever it differs from the last one sent.
+    Walked {
+        number: u32,
+        instrument: String,
+        items: Vec<FieldItem>,
+    },
 }
 
 /// What the status line says.
@@ -373,5 +488,30 @@ mod tests {
                 active: Some("KX155B".into())
             }
         );
+        let inspector: Panel = serde_json::from_str(r#"{"t":"inspector","active":"KR87"}"#)
+            .expect("an inspector with no instrument should read");
+        assert_eq!(
+            inspector,
+            Panel::Inspector {
+                active: Some("KR87".into()),
+                instrument: None,
+                opened: Vec::new(),
+                base: false
+            }
+        );
+    }
+
+    /// The `inspector` module and the bench's fake write these by hand too.
+    #[test]
+    fn the_inspectors_readings_read_as_its_module_writes_them() {
+        let walked: FromInspector = serde_json::from_str(
+            r#"{"t":"walked","number":1,"instrument":"KR87","items":[{"t":"field","path":"AntMode","value":{"kind":"number","text":"1"},"base":false},{"t":"heading","path":"a.b","opened":true},{"t":"closed","path":"a.b.c"},{"t":"cut"}]}"#,
+        )
+        .expect("a walk should read");
+        let FromInspector::Walked { items, .. } = walked else {
+            panic!("a walk");
+        };
+        assert_eq!(items.len(), 4);
+        assert_eq!(items[3], FieldItem::Cut);
     }
 }

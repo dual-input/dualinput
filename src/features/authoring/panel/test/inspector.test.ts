@@ -194,6 +194,11 @@ test("a browser object, such as a typed array or a style, is one row by its clas
   assert.equal(asked, 0)
 })
 
+test("a text longer than an instrument() reads shows its length alone, and one it reads is cut", () => {
+  const items = rows({ log: "x".repeat(5_000), ident: "y".repeat(500), short: "ADF" })
+  assert.deepEqual(items, [field("log", 0, "object", "Text of 5000 characters"), field("ident", 0, "text", `${"y".repeat(120)}…`), field("short", 0, "text", "ADF")])
+})
+
 test("an object with more names than a walk can still read cuts the list short there", () => {
   const started = performance.now()
   const listed = list({ mode: 1, facilities: numbers(100_000) }, { opened: [], closed: [], base: false }, [])

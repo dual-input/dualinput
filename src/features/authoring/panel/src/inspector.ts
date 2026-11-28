@@ -51,6 +51,12 @@ const MOST_BYTES = 32 * 1024
 /** The most of a text value the list shows, cut with an ellipsis. */
 const MOST_TEXT = 120
 
+/**
+ * The longest text an `instrument()` reads. `MOST_TEXT` in
+ * src/platform/sim-variables/panel/src/instrument-reads.ts is the same cap, so change both together.
+ */
+const READ_TEXT = 4 * 1024
+
 // Asobo's base classes are top-level class declarations, global bindings but not properties of
 // `window`, so the module names them directly, guarded by `typeof`.
 declare const UIElement: unknown
@@ -223,7 +229,15 @@ function valueOf(v: unknown): FieldValue {
   if (v === null || v === undefined) return { kind: "empty", text: String(v) }
   if (typeof v === "number") return { kind: "number", text: String(v) }
   if (typeof v === "boolean") return { kind: "boolean", text: String(v) }
-  if (typeof v === "string") return { kind: "text", text: v.length > MOST_TEXT ? `${v.substring(0, MOST_TEXT)}…` : v }
+  if (typeof v === "string") {
+    // A text no `instrument()` reads shows its length alone, and the walk never reads its
+    // characters. A string a gauge builds by joining pieces, as a log it keeps adding to, stays
+    // those pieces until something reads its characters, which then copies the whole, and the
+    // module's walk every 250ms took the sim down on the PMS50 GTN 750 where one walk didn't
+    // (measured on MSFS 2024, 2026-11-28, record/areas/profiles/log.md).
+    if (v.length > READ_TEXT) return { kind: "object", text: `Text of ${v.length} characters` }
+    return { kind: "text", text: v.length > MOST_TEXT ? `${v.substring(0, MOST_TEXT)}…` : v }
+  }
   return { kind: "object", text: isObject(v) ? className(v) : typeof v }
 }
 

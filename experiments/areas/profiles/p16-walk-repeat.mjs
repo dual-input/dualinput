@@ -1,0 +1,105 @@
+/*
+ * Runs the instrument inspector module's own walk, bundled from src/ with esbuild, inside a
+ * cockpit panel every 250ms for a minute, as the module does, but with no bridge and no send, and
+ * writes each second's walks, their slowest time, and the list's size to a file as they come.
+ * The sim crashed when the module ran on the PMS50 GTN 750 for about nine seconds, while one walk
+ * (p13) and large sends (p14) each ran clean, so a crash here puts the cause in the walk's
+ * repetition, and none puts it in sending through the bridge. Reads only.
+ *
+ *   node experiments/areas/profiles/p16-walk-repeat.mjs <page id or title> <instrument key> [seconds]
+ */
+
+import { appendFileSync } from "node:fs"
+import { createRequire } from "node:module"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+import { Inspector, listPages, selectPage } from "../../tools/inspector.mjs"
+import { repoRelative, resultFile, slug } from "../../tools/results.mjs"
+
+const require = createRequire(import.meta.url)
+const esbuild = require("esbuild")
+
+const [target, key] = process.argv.slice(2)
+const SECONDS = Number(process.argv[4] ?? 60)
+if (!target || !key) {
+  console.error("give the panel's page and the instrument's key, such as 32 GTN750_INT")
+  process.exit(1)
+}
+
+const built = await esbuild.build({
+  entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "p16-walk-repeat-entry.ts")],
+  bundle: true,
+  format: "iife",
+  target: "es2017",
+  write: false,
+})
+const WALK = built.outputFiles[0].text
+
+// Written for Coherent GT, so ES5. The timer is the module's 250ms, and stop() clears it.
+const START = `(function () {
+  var api = window.DUALINPUT_P16_WALK, s = window.DUALINPUT_P16 = { walks: 0, slowest: 0, size: 0, cut: false, error: null, last: null, longTexts: 0, longest: 0 }
+  var el = null, all = document.querySelectorAll("*")
+  for (var i = 0; i < all.length; i++) if (all[i].instrumentIdentifier === ${JSON.stringify(key)}) el = all[i]
+  if (!el) return "no instrument"
+  var base = api.baseNames()
+  s.timer = setInterval(function () {
+    var t0 = Date.now()
+    try {
+      var listed = api.list(el, { opened: [], closed: [], base: false }, base)
+      var text = JSON.stringify(listed)
+      if (text !== s.last) s.last = text
+      s.size = text.length
+      s.cut = listed.cut
+      // A text the walk shows by its length alone, as "Text of N characters".
+      s.longTexts = 0
+      for (var j = 0; j < listed.items.length; j++) {
+        var m = listed.items[j].t === "field" && /^Text of (\\d+) characters$/.exec(listed.items[j].value.text)
+        if (m) { s.longTexts++; if (Number(m[1]) > s.longest) s.longest = Number(m[1]) }
+      }
+    } catch (e) {
+      s.error = String(e)
+    }
+    s.walks++
+    var ms = Date.now() - t0
+    if (ms > s.slowest) s.slowest = ms
+  }, 250)
+  s.stop = function () { clearInterval(s.timer) }
+  return "walking"
+})()`
+
+const page = selectPage(await listPages(), target)
+const file = resultFile("profiles", `p16-walk-repeat-${slug(page.title)}`)
+const note = (line) => appendFileSync(file, `${new Date().toISOString().slice(11, 23)} ${line}\n`)
+note(`page ${page.id} ${page.title}, walking ${key} every 250ms for ${SECONDS}s`)
+console.log(`writing to ${repoRelative(file)}`)
+
+const insp = new Inspector(page.id)
+insp.on("Console.messageAdded", ({ message }) => note(`console ${message.level}: ${String(message.text).slice(0, 300)}`))
+await insp.open()
+await insp.send("Console.enable", {})
+await insp.evaluate(WALK)
+note(`started: ${await insp.evaluate(START)}`)
+
+const STATS = `JSON.stringify({ walks: DUALINPUT_P16.walks, slowest: DUALINPUT_P16.slowest, size: DUALINPUT_P16.size, cut: DUALINPUT_P16.cut, longTexts: DUALINPUT_P16.longTexts, longest: DUALINPUT_P16.longest, error: DUALINPUT_P16.error })`
+const until = Date.now() + SECONDS * 1000
+let alive = true
+while (alive && Date.now() < until) {
+  try {
+    note(await insp.evaluate(STATS))
+  } catch (e) {
+    note(`the panel stopped answering: ${e.message}`)
+    alive = false
+  }
+  await new Promise((r) => setTimeout(r, 1000))
+}
+if (alive) {
+  try {
+    await insp.evaluate("DUALINPUT_P16.stop(); delete window.DUALINPUT_P16; delete window.DUALINPUT_P16_WALK; 'stopped'")
+  } catch (e) {
+    // A panel that went down has nothing to stop.
+  }
+}
+note(alive ? "ended: time up, the panel still answering" : "ended: the panel stopped answering")
+console.log(alive ? "ended: time up, the panel still answering" : "ended: the panel stopped answering")
+insp.close()

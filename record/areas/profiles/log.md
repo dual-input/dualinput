@@ -25,8 +25,12 @@ So no one read, one walk, or one large message takes the sim down by itself, and
 The bridge connected and started `inspector` and `outline` at 19:00:49.9; the panel answered every poll for nine seconds, stopped answering at about 19:00:59, and the sim went down at 19:01:07; the panel logged nothing to its console.
 So the panel's JavaScript ran for nine seconds and then stopped for eight before the crash, which reads as work or memory growing until the engine gives up, not one bad read.
 The core sends a panel its walks only when they change (read in `src/features/authoring/core/src/lib.rs`, `send_walks`, and `inspecting.rs`, `told`), so no loop through the core drives the module.
-Next: run p13's walk inside the panel every 250ms for a minute, with no bridge and no send; a crash puts the cause in the walk's repetition, and none puts it in sending through the bridge.
-Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
+[p16-walk-repeat.mjs](../../../experiments/areas/profiles/p16-walk-repeat.mjs) then ran the module's own `list()`, bundled from `src/`, inside the GTN panel every 250ms, with no bridge and no send, and the sim crashed a fourth time: 15 walks in about four seconds, the slowest 8ms, each list about 40 KB, then the panel stopped answering and the sim went down seven seconds later.
+So repeating the walk takes the sim down by itself, where one walk (p13) didn't.
+The module's walk does one thing p13's didn't: it cuts each text over 120 characters with `substring`, and a string a gauge builds by joining pieces stays those pieces until something reads its characters, which copies the whole (unverified for Coherent GT's engine; p16's rerun counts the long texts it meets).
+
+Changed: a text longer than the 4 KB an `instrument()` reads shows as "Text of N characters", by its length alone, and the walk never reads its characters.
+Until p16 runs a minute clean with that change, opening the inspector on the PMS50 GTN 750 can crash the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays
 

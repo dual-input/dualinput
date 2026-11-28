@@ -483,7 +483,8 @@ fn unheld<'n>(name: Option<&'n Name>, me: &Authoring, view: &View) -> Option<&'n
     (view.read::<Profiles>().loaded().is_some() && !held).then_some(key.as_str())
 }
 
-/// The names a client's open files name, each once, before this pilot is in the flight.
+/// The names a client's open files name, each once, before `authoring` has read them: before this
+/// pilot is in the flight, and in it until a `Live`'s first read lands.
 fn waiting(names: &[OpenName]) -> Vec<Watched> {
     let mut out: Vec<Watched> = Vec::new();
     for n in names {

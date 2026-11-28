@@ -92,9 +92,6 @@ impl Live {
     /// Stops every watch and clears the outline. `Authoring` holds the frames for every `Live`,
     /// so ending one leaves the others' Runs going.
     pub(crate) fn end(mut self, cx: &Cx) {
-        if let Some(job) = self.opening.take() {
-            cx.cancel_job(job);
-        }
         self.names.end(cx);
         self.outline(None, &[], cx);
     }
@@ -119,11 +116,15 @@ impl Live {
         self.preview.as_ref()
     }
 
-    /// The open files' names, which a job reads off the loop, as `load` reads a bundle: reading
-    /// the 58P's 230 names took 426 to 586µs of a handler's 1ms, in the same input as `clients`'
-    /// read of the command and the watch's start (record/areas/profiles/log.md, "2026-11-28: An
-    /// open's names are read in a job, off the loop"). Until the job's first read, the slice shows
-    /// the names as waiting; a newer open's job takes the place of an older one's.
+    /// The open files' names, which an open sends each time the author's typing pauses. Read on
+    /// the loop, they took that input to a handler's 1ms and past it, so a job reads them, as
+    /// `load` reads a bundle, and its result only starts their watch. The 58P's 230 names took
+    /// 426 to 586µs of an input of 817 to 1,070µs (record/areas/profiles/log.md, "2026-11-28: An
+    /// open's names are read in a job, off the loop").
+    ///
+    /// Until a `Live`'s first read lands, the slice shows the client's names as waiting, and
+    /// after it, the last read's names until the next lands. A newer open's job takes the place
+    /// of an older one's.
     pub(crate) fn open(&mut self, names: &[OpenName], cx: &Cx) {
         if let Some(job) = self.opening.take() {
             cx.cancel_job(job);
@@ -148,7 +149,8 @@ impl Live {
         }
     }
 
-    /// Whether this `Live` has had no open's names read yet.
+    /// Whether the slice shows the client's names as waiting: a job is reading them, and the last
+    /// read, if one landed, held none, as before a `Live`'s first read lands.
     pub(crate) fn unread(&self) -> bool {
         self.opening.is_some() && self.names.opened().is_empty()
     }

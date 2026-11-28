@@ -1,9 +1,9 @@
 //! A file's symbols and folding ranges, from which an editor draws its outline, breadcrumbs,
 //! sticky scroll, and Go to Symbol (record/areas/profiles/03-the-extension.md, "The outline").
 //!
-//! The tree holds `aircraft` with its variants; `state` and `events`, each holding its sections,
-//! each section its subsections, and each its entries; and `seats`, each seat by its `name:`. An
-//! entry shows its `name:` with its key beside it, so the outline reads as the cockpit does.
+//! The tree holds `aircraft` with its variants; `entries`, holding its sections, each section its
+//! subsections, and each its entries; and `seats`, each seat by its `name:`. An entry shows its
+//! `name:` with its key beside it, so the outline reads as the cockpit does.
 
 use crate::Range;
 use crate::comments::{self, Level};
@@ -11,7 +11,7 @@ use crate::outline::{self, Item, Outline, comment_text, is_comment};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SymbolKind {
-    /// A top-level block, as `state`.
+    /// A top-level block, as `entries`.
     Block,
     /// `# ═══ TITLE`
     Section,
@@ -55,8 +55,7 @@ pub fn symbols(text: &str) -> Vec<Symbol> {
                 .child("variants")
                 .map(|v| v.children.iter().filter_map(|c| variant(&o, c)).collect())
                 .unwrap_or_default(),
-            "state" => entries(&o, item, false),
-            "events" => entries(&o, item, true),
+            "entries" => entries(&o, item),
             "seats" => item.children.iter().filter_map(|c| seat(&o, c)).collect(),
             _ => continue,
         };
@@ -144,9 +143,11 @@ fn seat(o: &Outline, item: &Item) -> Option<Symbol> {
     })
 }
 
-fn entry(o: &Outline, item: &Item, event: bool) -> Option<Symbol> {
+/// An entry's symbol, an event entry's when it has `on:` and no `read:`, as the checker tells them.
+fn entry(o: &Outline, item: &Item) -> Option<Symbol> {
     let token = item.key_token()?;
     let key = item.key()?;
+    let event = item.child("on").is_some() && item.child("read").is_none();
     Some(Symbol {
         name: item.child_text("name").unwrap_or_else(|| key.clone()),
         detail: Some(key),
@@ -164,13 +165,13 @@ fn entry(o: &Outline, item: &Item, event: bool) -> Option<Symbol> {
 /// A block's entries under the sections and subsections their headings open. A section holds the
 /// entries below it until the next section, a subsection those below it until the next heading,
 /// and entries before the block's first heading sit under the block.
-fn entries(o: &Outline, block: &Item, event: bool) -> Vec<Symbol> {
+fn entries(o: &Outline, block: &Item) -> Vec<Symbol> {
     let mut tree = Tree::default();
     for item in &block.children {
         for &l in &item.above {
             tree.heading(o, l);
         }
-        if let Some(symbol) = entry(o, item, event) {
+        if let Some(symbol) = entry(o, item) {
             tree.push(symbol);
         }
     }

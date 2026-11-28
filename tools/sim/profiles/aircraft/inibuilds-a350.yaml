@@ -10,10 +10,10 @@ aircraft:
     a350: A350
   pace: 2 frames
 
-state:
+entries:
   baro:
     name: Captain's baro
-    watch: A('KOHLSMAN SETTING MB:1', 'Millibars')
+    read: A('KOHLSMAN SETTING MB:1', 'Millibars')
     write: |
       (value) => {
         const steps = Math.round(value - state.baro)

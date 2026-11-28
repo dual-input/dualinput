@@ -2,6 +2,6 @@
 import type { Value } from "./Value.ts";
 
 /**
- * The values the entry's watch has read since it was watched.
+ * The values the entry's `read:` or `on:` names have shown since they were watched.
  */
 export type Seen = { "t": "values", values: Array<Value>, } | { "t": "many" };

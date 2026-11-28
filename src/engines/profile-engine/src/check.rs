@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use crate::blocks::{self, Field};
 use crate::features::{self, EntryFields, Module};
 use crate::format::{
-    Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, StateEntry, Steps, Variant,
-    Watch, Write,
+    Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Read, StateEntry, Steps,
+    Variant, Write,
 };
 use crate::names::{self, Allowed, Name};
 use crate::report::{Diagnostic, Place, Report};
@@ -35,7 +35,7 @@ pub(crate) struct File<'a> {
 #[derive(Clone, Debug)]
 pub(crate) struct Script {
     pub(crate) event: bool,
-    /// Its entry's place in `state` or `events`.
+    /// Its entry's place among the state entries or the event entries.
     pub(crate) entry: usize,
     pub(crate) text: Text,
 }
@@ -103,7 +103,7 @@ pub(crate) struct Checker {
     pub(crate) variants_named: Vec<(String, Place)>,
 }
 
-/// A stepping write's map, read before the entry's watch says whether it's counted.
+/// A stepping write's map, read before the entry's `read` says whether it's counted.
 struct StepsAt {
     at: Place,
     inc: Option<Name>,
@@ -329,8 +329,7 @@ impl Checker {
                         self.text(item, "Each import");
                     }
                 }
-                "state" => self.entries(node, false),
-                "events" => self.entries(node, true),
+                "entries" => self.entries(node),
                 other => match features::owner(other, |m| m.blocks) {
                     Some((m, _)) => (m.check_block)(self, key, node),
                     None => unreachable!("every block in blocks::TOP is read above"),
@@ -449,9 +448,10 @@ impl Checker {
         pace
     }
 
-    fn entries(&mut self, node: &Node, event: bool) {
-        let block = if event { "`events`" } else { "`state`" };
-        let Some(entries) = self.map(node, block) else {
+    /// Each entry in `entries`, a state entry when it has `read` and an event entry when it has
+    /// `on`, so an author groups a panel's switches and its buttons under one heading.
+    fn entries(&mut self, node: &Node) {
+        let Some(entries) = self.map(node, "`entries`") else {
             return;
         };
         for (key, value) in entries {
@@ -466,18 +466,42 @@ impl Checker {
                 );
                 continue;
             }
-            self.entry(key, value, event);
+            self.entry(key, value);
         }
     }
 
-    fn entry(&mut self, key: &crate::tree::Key, node: &Node, event: bool) {
+    fn entry(&mut self, key: &crate::tree::Key, node: &Node) {
         let Some(fields) = self.map(node, "An entry") else {
             return;
         };
-        let (table, of): (_, fn(&Module) -> &'static [Field]) = if event {
-            (blocks::EVENT_ENTRY, |m| m.event_fields)
+        let has = |f: &str| fields.iter().find(|(k, _)| k.text == f);
+        let event = match (has("read"), has("on")) {
+            (Some(_), Some((on, _))) => {
+                self.error(
+                    &on.at,
+                    "entry-kind",
+                    format!(
+                        "`{}` has both `read` and `on`: an entry reads a value with `read`, or follows an event with `on`",
+                        key.text
+                    ),
+                );
+                return;
+            }
+            (None, Some(_)) => true,
+            _ => false,
+        };
+        let (table, of, what): (_, fn(&Module) -> &'static [Field], _) = if event {
+            (
+                blocks::EVENT_ENTRY,
+                |m| m.event_fields,
+                "field of an event entry",
+            )
         } else {
-            (blocks::STATE_ENTRY, |m| m.state_fields)
+            (
+                blocks::STATE_ENTRY,
+                |m| m.state_fields,
+                "field of a state entry",
+            )
         };
         let module = self.module;
         let mut entry_features = EntryFields::default();
@@ -491,28 +515,30 @@ impl Checker {
         };
         let mut name = None;
         let mut description = None;
-        let mut watch: Option<(Watch, Place)> = None;
+        let mut watch: Option<(Read, Place)> = None;
         let mut count: Option<CountAt> = None;
         let mut write: Option<(WriteAt, Place)> = None;
         let mut script: Option<Text> = None;
         let mut default: Option<(f64, Place)> = None;
         let mut owner = Owner::Shared;
         for (k, value) in fields {
-            let Some(field) = self.field_with_features(table, of, k, module, "field of an entry")
-            else {
+            let Some(field) = self.field_with_features(table, of, k, module, what) else {
                 continue;
             };
             match field.key {
                 "name" => name = self.text(value, "`name`"),
                 "description" => description = self.text(value, "`description`"),
-                "watch" => {
+                "read" | "on" => {
                     if let (Kind::Map(_), false) = (&value.kind, event) {
                         count = self.count(value, &mut placed);
-                    } else if let Some(n) =
-                        self.name(value, "`watch`", takes(field), Sends::Nothing)
-                    {
+                    } else if let Some(n) = self.name(
+                        value,
+                        &format!("`{}`", field.key),
+                        takes(field),
+                        Sends::Nothing,
+                    ) {
                         placed.watches.push((n.clone(), value.at.clone()));
-                        watch = Some((Watch::Name(n), value.at.clone()));
+                        watch = Some((Read::Name(n), value.at.clone()));
                     }
                 }
                 "write" => {
@@ -560,7 +586,7 @@ impl Checker {
             match default {
                 Some((d, _)) => {
                     watch = Some((
-                        Watch::Count(Box::new(Count {
+                        Read::Count(Box::new(Count {
                             default: d,
                             inc: c.inc,
                             dec: c.dec,
@@ -576,7 +602,7 @@ impl Checker {
                 None => self.error(
                     &c.at,
                     "default",
-                    "A counting `watch` needs a `default`, the value the shadow starts from, which goes on the pilot flying's preflight checklist",
+                    "A counting `read` needs a `default`, the value the shadow starts from, which goes on the pilot flying's preflight checklist",
                 ),
             }
         } else if let Some((_, at)) = &default {
@@ -584,40 +610,46 @@ impl Checker {
             self.error(
                 &at,
                 "default",
-                "`default` goes only with a `watch` that counts events into a shadow value",
+                "`default` goes only with a `read` that counts events into a shadow value",
             );
         }
         let write = write.and_then(|(w, _)| self.finish_write(w, counted));
-        let missing: Vec<&str> = [
+        // An entry with neither `read` nor `on` is checked as a state entry, so its error names
+        // both, since either might be what its author left out.
+        let kind = if event { "on" } else { "read" };
+        let neither = has("read").is_none() && has("on").is_none();
+        let missing: Vec<String> = [
             ("name", name.is_none()),
-            ("watch", watch.is_none() && !counted),
+            (kind, watch.is_none() && !counted),
             ("write", write.is_none()),
         ]
         .iter()
-        .filter(|(f, missing)| *missing && !fields.iter().any(|(k, _)| k.text == *f))
-        .map(|(f, _)| *f)
+        .filter(|(f, missing)| *missing && has(f).is_none())
+        .map(|(f, _)| match *f {
+            "read" if neither => "`read` (or `on`, for an event)".to_string(),
+            f => format!("`{f}`"),
+        })
         .collect();
         if !missing.is_empty() {
-            let list: Vec<String> = missing.iter().map(|f| format!("`{f}`")).collect();
             self.error(
                 &key.at,
                 "required",
-                format!("`{}` needs {}", key.text, list.join(" and ")),
+                format!("`{}` needs {}", key.text, missing.join(" and ")),
             );
         }
-        let (Some(name), Some((watch, _)), Some(write)) = (name, watch, write) else {
+        let (Some(name), Some((read, _)), Some(write)) = (name, watch, write) else {
             return;
         };
         let only: Vec<String> = placed.only.iter().map(|(id, _)| id.clone()).collect();
         let ignore: Vec<Name> = placed.ignore.iter().map(|(n, _)| n.clone()).collect();
         let index = if event {
-            let Watch::Name(watch) = watch else {
-                unreachable!("an event entry's watch is a name")
+            let Read::Name(on) = read else {
+                unreachable!("an event entry's `on` is a name")
             };
             self.profile.events.push(EventEntry {
                 key: key.text.clone(),
                 name,
-                watch,
+                on,
                 write,
                 only,
                 ignore,
@@ -629,7 +661,7 @@ impl Checker {
                 key: key.text.clone(),
                 name,
                 description,
-                watch,
+                read,
                 write,
                 owner,
                 only,
@@ -649,7 +681,7 @@ impl Checker {
     }
 
     fn count(&mut self, node: &Node, placed: &mut Placed) -> Option<CountAt> {
-        let fields = self.map(node, "A counting `watch`")?;
+        let fields = self.map(node, "A counting `read`")?;
         let module = self.module;
         let mut c = CountAt {
             at: node.at.clone(),
@@ -663,7 +695,7 @@ impl Checker {
         };
         let (mut wrap, mut range) = (false, false);
         for (k, value) in fields {
-            let Some(field) = self.field(blocks::COUNT, k, module, "field of a counting `watch`")
+            let Some(field) = self.field(blocks::COUNT, k, module, "field of a counting `read`")
             else {
                 continue;
             };
@@ -702,14 +734,14 @@ impl Checker {
             self.error(
                 &node.at,
                 "required",
-                "A counting `watch` counts at least one of `inc`, `dec`, `set`, or `count`",
+                "A counting `read` counts at least one of `inc`, `dec`, `set`, or `count`",
             );
         }
         if !wrap || !range {
             self.error(
                 &node.at,
                 "wrap",
-                "A counting `watch` needs `wrap` and `range`, so the count stops, or goes round, where the aircraft's does",
+                "A counting `read` needs `wrap` and `range`, so the count stops, or goes round, where the aircraft's does",
             );
         }
         Some(c)
@@ -969,7 +1001,7 @@ impl Checker {
             self.error(
                 &node.at,
                 "own-value",
-                "`B()` with a value of its own goes only in a `toggle`, a stepping write's `inc` or `dec`, or a write function's `write()`, since a `write` that's a name sends the entry's value, and a watch or an ignore names what the sim reports",
+                "`B()` with a value of its own goes only in a `toggle`, a stepping write's `inc` or `dec`, or a write function's `write()`, since a `write` that's a name sends the entry's value, and a `read`, an `on`, or an `ignore` names what the sim reports",
             );
             return None;
         }
@@ -1096,7 +1128,7 @@ impl Checker {
                         at.clone(),
                         "ignore-watched",
                         format!(
-                            "A state entry watches {name}, so it needs no `ignore`: a value written twice stays the same"
+                            "A state entry reads {name}, so it needs no `ignore`: a value written twice stays the same"
                         ),
                     ));
                 }
@@ -1120,7 +1152,7 @@ struct CountAt {
 /// What a field sends with the name it holds, which decides the values the name may carry there.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Sends {
-    /// Nothing: a watch or an ignore names what the sim reports.
+    /// Nothing: a `read`, an `on`, or an `ignore` names what the sim reports.
     Nothing,
     /// The entry's value: a `write` that's a name, where `value` in a `K()` places it.
     Value,

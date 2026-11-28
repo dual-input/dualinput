@@ -361,7 +361,7 @@ mod tests {
 
     #[test]
     fn places_are_lines_and_columns_from_1() {
-        let root = parse("a.yaml", "state:\n  battery:\n    name: Battery\n").expect("parses");
+        let root = parse("a.yaml", "entries:\n  battery:\n    name: Battery\n").expect("parses");
         let (key, state) = &map(&root)[0];
         assert_eq!((key.at.line, key.at.column), (1, 1));
         let (battery, entry) = &map(state)[0];
@@ -429,7 +429,8 @@ mod tests {
 
     #[test]
     fn every_bracketed_map_in_a_file_is_reported_at_once() {
-        let yaml = "state:\n  a:\n    write: {toggle: K('A')}\n  b:\n    write: {toggle: K('B')}\n";
+        let yaml =
+            "entries:\n  a:\n    write: {toggle: K('A')}\n  b:\n    write: {toggle: K('B')}\n";
         let errors = parse("a.yaml", yaml).expect_err("brackets");
         let lines: Vec<usize> = errors.iter().map(|e| e.at.line).collect();
         assert_eq!(lines, [3, 5]);
@@ -437,7 +438,7 @@ mod tests {
 
     #[test]
     fn an_empty_bracketed_map_is_left_out_and_one_past_its_line_is_written_out_in_general() {
-        let error = only(parse("a.yaml", "events: {}\n").expect_err("brackets"));
+        let error = only(parse("a.yaml", "entries: {}\n").expect_err("brackets"));
         assert!(
             error.message.contains("delete its key"),
             "{}",

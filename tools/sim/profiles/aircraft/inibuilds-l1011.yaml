@@ -10,10 +10,10 @@ aircraft:
   variants:
     l1011: inibuilds-l1011
 
-state:
+entries:
   fuel_pump_1_1:
     name: Fuel pump 1-1
-    watch: L('SWITCH_FUEL_PUMP_1_1')
+    read: L('SWITCH_FUEL_PUMP_1_1')
     write: |
       (value) => {
         write(L('SWITCH_FUEL_PUMP_1_1'), value)

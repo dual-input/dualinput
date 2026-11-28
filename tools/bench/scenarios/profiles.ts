@@ -448,14 +448,13 @@ test("a start with nothing new published costs one answer of headers", { timeout
  * aircraft has none of them.
  */
 function largeProfile(): string {
-  let yaml = "maker: M\nname: A\nstatus: complete\nauthors: Dual Input\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\nstate:\n"
+  let yaml = "maker: M\nname: A\nstatus: complete\nauthors: Dual Input\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\nentries:\n"
   for (let i = 0; i < 300; i++) {
-    yaml += `  switch_${i}:\n    name: Switch ${i}, a control the bench made up\n    watch: L('BENCH_SWITCH_${i}')\n    write: |\n`
+    yaml += `  switch_${i}:\n    name: Switch ${i}, a control the bench made up\n    read: L('BENCH_SWITCH_${i}')\n    write: |\n`
     yaml += `      (value) => {\n        if (value > 0) {\n          write(L('BENCH_SWITCH_${i}'), value)\n          write(H('BENCH_SWITCH_${i}_ON'))\n        } else {\n          write(L('BENCH_SWITCH_${i}'), 0)\n          write(H('BENCH_SWITCH_${i}_OFF'))\n        }\n      }\n`
   }
-  yaml += "events:\n"
   for (let i = 0; yaml.length < 210_000; i++) {
-    yaml += `  event_${i}:\n    name: Event ${i}, an occurrence the bench made up\n    watch: H('BENCH_EVENT_${i}')\n    write: H('BENCH_EVENT_${i}')\n`
+    yaml += `  event_${i}:\n    name: Event ${i}, an occurrence the bench made up\n    on: H('BENCH_EVENT_${i}')\n    write: H('BENCH_EVENT_${i}')\n`
   }
   return yaml
 }

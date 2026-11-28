@@ -22,7 +22,7 @@ use kernel::{Cx, Exit, Input, Job, JobId, Registry, TimerId};
 use messages::cockpit::{Origin, VectorClock};
 use messages::session::Control;
 use messages::sync::{Stamp, Value};
-use profile_engine::{Name, Owner, Resolved, StateEntry, Watch, Write};
+use profile_engine::{Name, Owner, Read, Resolved, StateEntry, Write};
 use sandbox::Sandbox;
 use serde::Serialize;
 use sync_engine::{Action, Arrived, Ctx, Engine, Load as EngineLoad, Out, Ready, SETTLE, Seen};
@@ -122,7 +122,7 @@ fn entry(place: u16) -> StateEntry {
         key: format!("e{place}"),
         name: format!("Entry {place}"),
         description: None,
-        watch: Watch::Name(Name::L { name, unit: None }),
+        read: Read::Name(Name::L { name, unit: None }),
         write: Write::Function(function),
         owner: Owner::Shared,
         only: Vec::new(),

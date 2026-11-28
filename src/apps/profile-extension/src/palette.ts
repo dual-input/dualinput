@@ -51,8 +51,8 @@ export function paletteOf(uiTheme: string): Palette {
 
 /**
  * The palette the setting `dualInput.colors` forces, `dark` or `light`, or else the one the active theme's kind calls
- * for, from the `uiTheme` a theme of that kind declares. The token colors, the boxes after `watch:` lines, and the Dual
- * Input panel all take it, so a profile reads in one palette.
+ * for, from the `uiTheme` a theme of that kind declares. The token colors, the boxes after `read:` and `on:` lines, and
+ * the Dual Input panel all take it, so a profile reads in one palette.
  */
 export function paletteFor(forced: unknown, uiTheme: string): Palette {
   return isForced(forced) ? forced : paletteOf(uiTheme)

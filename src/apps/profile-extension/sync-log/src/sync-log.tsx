@@ -607,7 +607,7 @@ function useLook(part: SyntaxPart): CSSProperties | undefined {
 
 /**
  * A value, in the profile's color for a number or a text, as the editor colors one. Each is what a step saw or wrote at
- * its time, so none takes the kit's lime, which the box after a `watch:` line and the Dual Input panel keep for the
+ * its time, so none takes the kit's lime, which the box after a `read:` line and the Dual Input panel keep for the
  * sim's value right now.
  */
 function Value({ text }: { text: string }) {

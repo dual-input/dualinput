@@ -1,7 +1,8 @@
-// The boxes after the name on `watch:` lines, which show each watched name's value during a session's flight, in the kit's
-// lime for a live value on a 10% tint of it, in the shape of fsc-editor's box, with 3px corners
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The box"). `serve` sends each open file's boxes, and this gives
-// each kind its look in each palette. It imports nothing of VS Code's, so Node's test runner tests it alone.
+// The boxes after the name on `read:` and `on:` lines and on a counting map's lines, which show each name's value or
+// firings during a session's flight, in the kit's lime for a live value on a 10% tint of it, in the shape of fsc-editor's
+// box, with 3px corners (record/areas/profiles/04-the-extension-in-the-sim.md, "The box"). `serve` sends each open file's
+// boxes, and this gives each kind its look in each palette. It imports nothing of VS Code's, so Node's test runner tests
+// it alone.
 
 import type { Palette } from "./palette.ts"
 
@@ -49,7 +50,7 @@ export function boxStyle(kind: BoxKind, palette: Palette): BoxStyle {
 
 /**
  * Where a box goes on its line, in UTF-16 code units as VS Code counts a line's characters: after the line's value and
- * before a trailing comment, so `watch: L('X') # why` shows its value beside the name rather than after the comment
+ * before a trailing comment, so `read: L('X') # why` shows its value beside the name rather than after the comment
  * (user, 2026-11-28). YAML starts a comment at a `#` after a space or at the line's start, and never inside quotes, as
  * the `#` of `L('LIGHT #1')` is, where a quote's `\` or a doubled quote doesn't end it.
  */

@@ -2,7 +2,7 @@
 //! and putting back, the conflict rule, the check, shadow values, and catch-up
 //! (record/areas/sync/05-units.md, "The sync engine").
 
-use profile_engine::{Owner, StateEntry, Steps, Watch as Watches, Write};
+use profile_engine::{Owner, Read, StateEntry, Steps, Write};
 
 use crate::events::{Driven, Reported};
 use crate::runs::{Chain, Count, Run, action, steps, wrapped};
@@ -44,7 +44,7 @@ pub(crate) struct StateSlot {
     driven: Driven,
     /// A counting entry's `count` variable, as last read.
     count_at: Option<f64>,
-    /// A watch-only entry's values from other machines, each with when to compare it and its
+    /// A read-only entry's values from other machines, each with when to compare it and its
     /// row.
     compare: Vec<(Value, u64, u32)>,
     refused: bool,
@@ -125,9 +125,9 @@ impl How {
 
 impl StateSlot {
     pub(crate) fn counted(&self) -> Option<&profile_engine::Count> {
-        match &self.entry.watch {
-            Watches::Count(c) => Some(c),
-            Watches::Name(_) => None,
+        match &self.entry.read {
+            Read::Count(c) => Some(c),
+            Read::Name(_) => None,
         }
     }
 
@@ -177,12 +177,12 @@ impl Engine {
             });
             self.roles.push(role);
         };
-        let reading = match &entry.watch {
-            Watches::Name(name) => {
+        let reading = match &entry.read {
+            Read::Name(name) => {
                 watch(name, Watching::Value, Role::Value(i));
                 None
             }
-            Watches::Count(c) => {
+            Read::Count(c) => {
                 for (name, role) in [
                     (&c.inc, Role::Inc(i)),
                     (&c.dec, Role::Dec(i)),
@@ -1050,7 +1050,7 @@ impl Engine {
         }
     }
 
-    /// Values pending past their check, and watch-only values to compare.
+    /// Values pending past their check, and read-only values to compare.
     pub(crate) fn check(&mut self, cx: Ctx, out: &mut Vec<Out>) {
         let logging = self.log.is_on();
         for i in 0..self.state.len() {
@@ -1340,7 +1340,7 @@ impl Engine {
                 continue;
             };
             let missed = self.ready == Ready::Missed;
-            // Catch-up writes no watch-only entry, so it starts no row for one.
+            // Catch-up writes no read-only entry, so it starts no row for one.
             if self.state.get(i).is_none_or(|s| s.watch_only()) {
                 continue;
             }

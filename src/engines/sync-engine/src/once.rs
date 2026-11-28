@@ -50,7 +50,7 @@ impl Engine {
                 }
             }
             Slot::Event(i) => {
-                if let Some(watched) = self.events.get(i).map(|e| e.entry.watch.clone()) {
+                if let Some(watched) = self.events.get(i).map(|e| e.entry.on.clone()) {
                     self.leave_token(&watched, None, cx, slot, 0);
                 }
             }
@@ -84,7 +84,7 @@ impl Engine {
         let write = slot.entry.write.clone();
         if matches!(write, Write::None) {
             return Err(format!(
-                "`{entry}` is watch-only, with `write: none`, so it has nothing to write"
+                "`{entry}` is read-only, with `write: none`, so it has nothing to write"
             ));
         }
         if slot.counted().is_some() {
@@ -125,7 +125,7 @@ impl Engine {
             }])
         };
         let (mut run, reads) = match write {
-            Write::None => unreachable!("a watch-only entry returned above"),
+            Write::None => unreachable!("a read-only entry returned above"),
             // A name writes only a value the cockpit doesn't already read, as in a sync, since a
             // name that sends no value, such as an `H:` event, would flip a switch that already
             // matches.

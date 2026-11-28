@@ -203,8 +203,8 @@ pub fn schema(level: u32, file: Schema) -> String {
             with_features(
                 fields(table, &|f| match f.key {
                     "name" | "description" => json!({ "type": "string" }),
-                    "watch" if event => name(Allowed::EventWatch),
-                    "watch" => json!({ "anyOf": [name(Allowed::StateWatch), count.clone()] }),
+                    "on" => name(Allowed::On),
+                    "read" => json!({ "anyOf": [name(Allowed::Read), count.clone()] }),
                     "write" if event => event_write.clone(),
                     "write" => state_write.clone(),
                     "default" => json!({ "type": "number" }),
@@ -218,13 +218,16 @@ pub fn schema(level: u32, file: Schema) -> String {
             &required(table),
         )
     };
-    let entries = |table: &[Field], of: fn(&Module) -> &'static [Field], event: bool| {
-        json!({
-            "type": "object",
-            "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
-            "additionalProperties": entry(table, of, event),
-        })
-    };
+    // Each entry is one kind or the other: a state entry requires `read`, an event entry `on`,
+    // and neither takes the other's, so an entry matches exactly one.
+    let entries = json!({
+        "type": "object",
+        "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+        "additionalProperties": { "oneOf": [
+            entry(blocks::STATE_ENTRY, |m| m.state_fields, false),
+            entry(blocks::EVENT_ENTRY, |m| m.event_fields, true),
+        ] },
+    });
     let aircraft = object(
         fields(blocks::AIRCRAFT, &|f| match f.key {
             "variants" => {
@@ -242,8 +245,7 @@ pub fn schema(level: u32, file: Schema) -> String {
                 "status" => json!({ "enum": f.words }),
                 "aircraft" => aircraft.clone(),
                 "import" => text_or_texts.clone(),
-                "state" => entries(blocks::STATE_ENTRY, |m| m.state_fields, false),
-                "events" => entries(blocks::EVENT_ENTRY, |m| m.event_fields, true),
+                "entries" => entries.clone(),
                 _ => json!({}),
             }),
             |m| m.blocks,

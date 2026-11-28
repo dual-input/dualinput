@@ -65,7 +65,7 @@ impl Live {
                 entry,
                 theirs,
                 mine,
-            } => tracing::info!(entry, ?theirs, ?mine, "a watch-only entry differs"),
+            } => tracing::info!(entry, ?theirs, ?mine, "a read-only entry differs"),
             Out::Stop { entry, name, why } => {
                 let why_text = match &why {
                     Why::Driven => "the aircraft keeps changing it on every machine",

@@ -176,28 +176,56 @@ pub(crate) fn siblings(
         .collect()
 }
 
-/// The table whose fields an item at `path` holds.
-pub(crate) fn table_of<'p>(path: &[&'p str]) -> Option<Table<'p>> {
+/// The table whose fields an item at `path` holds, where `event` says whether the entry it's in
+/// is an event entry, since `entries` holds both kinds.
+pub(crate) fn table_of<'p>(path: &[&'p str], event: bool) -> Option<Table<'p>> {
     Some(match path {
         [] => Table::Top,
         ["aircraft"] => Table::Aircraft,
-        ["state", _] => Table::StateEntry,
-        ["events", _] => Table::EventEntry,
-        ["state", _, "write"] => Table::Steps,
-        ["state", _, "watch"] => Table::Count,
+        ["entries", _] if event => Table::EventEntry,
+        ["entries", _] => Table::StateEntry,
+        ["entries", _, "write"] if !event => Table::Steps,
+        ["entries", _, "read"] => Table::Count,
         [block, _] if !fields(Table::Item(block)).is_empty() => Table::Item(block),
         _ => return None,
     })
 }
 
 /// The field `key` names at `path`, a write map's `toggle` among them.
-pub(crate) fn field_at(path: &[&str], key: &str) -> Option<Field> {
-    let table = table_of(path)?;
+pub(crate) fn field_at(path: &[&str], key: &str, event: bool) -> Option<Field> {
+    let table = table_of(path, event)?;
     let mut found = fields(table);
     if table == Table::Steps {
         found.extend(fields(Table::Toggle));
     }
     found.into_iter().find(|f| f.key == key)
+}
+
+/// Whether the entry that holds line `l`, from 0, is an event entry: one with `on:` and no
+/// `read:`, as the checker tells them. It leaves out line `l`, which may be half typed, so a new
+/// entry with neither is a state entry until its author types `on`.
+pub(crate) fn event_entry(o: &Outline, l: usize) -> bool {
+    let Some(entry) = (0..=l).rev().find(|&k| {
+        let text = o.line(k);
+        !is_blank(text) && !is_comment(text) && indent_of(text) <= 2
+    }) else {
+        return false;
+    };
+    let mut keys = Vec::new();
+    for k in entry + 1..o.lines.len() {
+        let text = o.line(k);
+        if is_blank(text) || is_comment(text) {
+            continue;
+        }
+        let at = indent_of(text);
+        if at <= 2 {
+            break;
+        }
+        if let (4, true, Head::Key { key, .. }) = (at, k != l, outline::head(text, at).0) {
+            keys.push(key.text().unwrap_or(key.raw));
+        }
+    }
+    keys.iter().any(|k| k == "on") && !keys.iter().any(|k| k == "read")
 }
 
 /// The profile's variants' IDs, in its file's order.
@@ -222,6 +250,7 @@ fn keys(
         .collect();
     let has = |key: &str| present.iter().any(|p| p == key);
     let p: Vec<&str> = path.iter().map(String::as_str).collect();
+    let event = event_entry(o, l);
     let mut out = Vec::new();
     let snippets = |list: &[&Snippet], out: &mut Vec<Completion>| {
         for (n, s) in list.iter().enumerate() {
@@ -230,12 +259,21 @@ fn keys(
     };
     match p.as_slice() {
         ["aircraft", "variants"] => snippets(&[&VARIANT], &mut out),
-        ["state"] => snippets(
-            &[&STATE_ENTRY, &WATCH_ONLY, &COUNTED, &SECTION, &SUBSECTION],
+        ["entries"] => snippets(
+            &[
+                &STATE_ENTRY,
+                &READ_ONLY,
+                &COUNTED,
+                &EVENT_ENTRY,
+                &SECTION,
+                &SUBSECTION,
+            ],
             &mut out,
         ),
-        ["events"] => snippets(&[&EVENT_ENTRY, &SECTION, &SUBSECTION], &mut out),
-        ["state", _, "write"] => {
+        // An event entry's write takes no map, since an event has no value of the cockpit's to
+        // compare or step from.
+        ["entries", _, "write"] if event => {}
+        ["entries", _, "write"] => {
             let counted = counted_entry(o, l, indent);
             if present.is_empty() {
                 out.push(field(&fields(Table::Toggle)[0], 0, replace));
@@ -250,7 +288,7 @@ fn keys(
                 }
             }
         }
-        ["state" | "events", _, "location"] => {
+        ["entries", _, "location"] => {
             for (n, id) in variant_ids(o).into_iter().enumerate() {
                 if !has(&id) {
                     out.push(Completion {
@@ -267,10 +305,23 @@ fn keys(
         }
         ["seats"] => snippets(&[&SEAT], &mut out),
         _ => {
-            let Some(table) = table_of(&p) else {
+            let Some(table) = table_of(&p, event) else {
                 return out;
             };
-            for (n, f) in fields(table).iter().enumerate() {
+            let mut offered = fields(table);
+            // A new entry, with neither `read` nor `on` yet, may be either kind, so it's offered
+            // `on` beside `read`.
+            if table == Table::StateEntry && !has("read") {
+                let at = offered
+                    .iter()
+                    .position(|f| f.key == "read")
+                    .map_or(offered.len(), |i| i + 1);
+                let on = fields(Table::EventEntry)
+                    .into_iter()
+                    .filter(|f| f.key == "on");
+                offered.splice(at..at, on);
+            }
+            for (n, f) in offered.iter().enumerate() {
                 let refused = f.level > LEVEL || (cx.module && f.profile_only);
                 if !has(f.key) && !refused {
                     out.push(field(f, n, replace));
@@ -300,11 +351,11 @@ fn holds_lines_below(o: &Outline, l: usize) -> bool {
 }
 
 /// Whether the entry whose field is on line `l`, at `indent`, counts events into a shadow value:
-/// its `watch:` is a map, on the lines below it.
+/// its `read:` is a map, on the lines below it.
 fn counts(o: &Outline, l: usize, indent: usize) -> bool {
     siblings(o, l, indent)
         .iter()
-        .any(|(k, v, _)| k == "watch" && v.is_none())
+        .any(|(k, v, _)| k == "read" && v.is_none())
 }
 
 /// A field's completion, which writes its key and offers its value next.
@@ -312,7 +363,7 @@ fn field(f: &Field, n: usize, replace: Range) -> Completion {
     let key = f.key;
     let insert = match key {
         "aircraft" => "aircraft:\n  variants:\n    $0".to_string(),
-        "state" | "events" | "seats" | "variants" => format!("{key}:\n  $0"),
+        "entries" | "seats" | "variants" => format!("{key}:\n  $0"),
         "location" | "hip" => format!("{key}: [${{1:0}}, ${{2:0}}, ${{3:0}}]"),
         "knees" | "feet" | "eye" => format!("{key}: [${{1:0}}, ${{2:0}}]"),
         "range" => "range: [${1:0}, ${2:359}]".to_string(),
@@ -403,21 +454,28 @@ fn values(
         }
         return Some(out);
     }
-    let f = field_at(&p, &key)?;
+    // The key being valued decides the entry's kind where it's `read` or `on`, since the entry's
+    // other lines may not say yet.
+    let event = match (p.as_slice(), key.as_str()) {
+        (["entries", _], "on") => true,
+        (["entries", _], "read") => false,
+        _ => event_entry(o, l),
+    };
+    let f = field_at(&p, &key, event)?;
     for (n, word) in f.words.iter().enumerate() {
         let w = word.to_string();
         push(w.clone(), CompletionKind::Word, None, w, format!("0{n:02}"));
     }
     if let Some(allowed) = f.names {
-        // An event entry's write is most often the name its watch gives.
-        if key == "write" && matches!(p.as_slice(), ["events", _]) {
-            let watch = siblings(o, l, indent)
+        // An event entry's write is most often the name it's on.
+        if key == "write" && event && matches!(p.as_slice(), ["entries", _]) {
+            let on = siblings(o, l, indent)
                 .into_iter()
-                .find(|(k, _, _)| k == "watch")
+                .find(|(k, _, _)| k == "on")
                 .and_then(|(_, v, _)| read_name(&outline::unquote(&v?)?));
-            if let Some(name) = watch {
+            if let Some(name) = on {
                 let name = name.to_string();
-                let detail = Some("The name the entry's watch gives".to_string());
+                let detail = Some("The event the entry is on".to_string());
                 push(
                     name.clone(),
                     CompletionKind::Name,
@@ -444,9 +502,9 @@ fn values(
     // already holds a map or a block on the lines below gets none, since a form would add a second.
     if key == "write" && !holds_lines_below(o, l) {
         let forms: &[&Snippet] = match p.as_slice() {
-            ["state", _] if counts(o, l, indent) => &[&TOGGLE, &COUNTED_STEPPING, &FUNCTION],
-            ["state", _] => &[&TOGGLE, &STEPPING, &FUNCTION],
-            ["events", _] => &[&FUNCTION],
+            ["entries", _] if event => &[&FUNCTION],
+            ["entries", _] if counts(o, l, indent) => &[&TOGGLE, &COUNTED_STEPPING, &FUNCTION],
+            ["entries", _] => &[&TOGGLE, &STEPPING, &FUNCTION],
             _ => &[],
         };
         for (n, s) in forms.iter().enumerate() {
@@ -510,44 +568,44 @@ impl Snippet {
     }
 }
 
-/// The checker refuses an empty `state:`, so a new file's snippet writes one entry with blanks.
+/// The checker refuses an empty `entries:`, so a new file's snippet writes one entry with blanks.
 /// Its variant, `id: folder` with its placeholders untouched, is one the profile extension's Add
 /// takes the place of, as `PLACEHOLDER` in tools/profile-builder/src/serve/variants.rs has it, so
 /// change both together.
 pub(crate) const NEW_PROFILE: Snippet = Snippet {
     label: "new profile",
     detail: "A profile: its maker, name, status, authors, one variant, and one state entry",
-    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|partial,complete,flawless,experimental|}\nauthors: ${4:authors}\n\naircraft:\n  variants:\n    ${5:id}: ${6:folder}\n\nstate:\n  ${7:key}:\n    name: ${8:name}\n    watch: L('${9}')\n    write: L('${9}')\n",
+    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|partial,complete,flawless,experimental|}\nauthors: ${4:authors}\n\naircraft:\n  variants:\n    ${5:id}: ${6:folder}\n\nentries:\n  ${7:key}:\n    name: ${8:name}\n    read: L('${9}')\n    write: L('${9}')\n",
 };
 
 pub(crate) const NEW_MODULE: Snippet = Snippet {
     label: "new module",
     detail: "A module: its authors and one state entry",
-    body: "authors: ${1:authors}\n\nstate:\n  ${2:key}:\n    name: ${3:name}\n    watch: L('${4}')\n    write: L('${4}')\n",
+    body: "authors: ${1:authors}\n\nentries:\n  ${2:key}:\n    name: ${3:name}\n    read: L('${4}')\n    write: L('${4}')\n",
 };
 
 const STATE_ENTRY: Snippet = Snippet {
     label: "state entry",
-    detail: "A state entry whose write takes the name its watch gives",
-    body: "${1:key}:\n  name: ${2:name}\n  watch: L('${3}')\n  write: L('${3}')",
+    detail: "A state entry whose write takes the name it reads",
+    body: "${1:key}:\n  name: ${2:name}\n  read: L('${3}')\n  write: L('${3}')",
 };
 
-const WATCH_ONLY: Snippet = Snippet {
-    label: "watch-only entry",
-    detail: "A state entry that's watched and never written",
-    body: "${1:key}:\n  name: ${2:name}\n  watch: L('${3}')\n  write: none",
+const READ_ONLY: Snippet = Snippet {
+    label: "read-only entry",
+    detail: "A state entry that's read and never written",
+    body: "${1:key}:\n  name: ${2:name}\n  read: L('${3}')\n  write: none",
 };
 
 const COUNTED: Snippet = Snippet {
     label: "counted entry",
     detail: "A state entry that counts events into a shadow value, and steps it",
-    body: "${1:key}:\n  name: ${2:name}\n  watch:\n    inc: K('${3}')\n    dec: K('${4}')\n    wrap: ${5|false,true|}\n    range: [${6:0}, ${7:100}]\n  write:\n    inc: K('${3}')\n    dec: K('${4}')\n  default: ${8:0}",
+    body: "${1:key}:\n  name: ${2:name}\n  read:\n    inc: K('${3}')\n    dec: K('${4}')\n    wrap: ${5|false,true|}\n    range: [${6:0}, ${7:100}]\n  write:\n    inc: K('${3}')\n    dec: K('${4}')\n  default: ${8:0}",
 };
 
 const EVENT_ENTRY: Snippet = Snippet {
     label: "event entry",
-    detail: "An event entry whose write sends the event its watch gives",
-    body: "${1:key}:\n  name: ${2:name}\n  watch: K('${3}')\n  write: K('${3}')",
+    detail: "An event entry whose write sends the event it's on",
+    body: "${1:key}:\n  name: ${2:name}\n  on: K('${3}')\n  write: K('${3}')",
 };
 
 // The four forms below are `write:`'s value, so each starts after `write:`, a map on the line

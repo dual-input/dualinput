@@ -32,10 +32,10 @@ aircraft:
   variants:
     base: bksq-aircraft-baronpro
     press: bksq-aircraft-baronpropress
-state:
+entries:
   mixture_1:
     name: Left mixture
-    watch: L('BKSQ_MixtureLeverPosition_1')
+    read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
     location:
       base: [0.21, 0.55, 1.92]
@@ -43,13 +43,12 @@ state:
     deadband: 2
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
     location: [0.4, 0.6, 1.8]
-events:
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
     location: [0, 0.7, 1.95]
 seats:
@@ -117,17 +116,16 @@ seats:
     knees: [0.05, 0.45]
     feet: [-0.42, 0.62]
     eye: [0.63, -0.05]
-events:
+entries:
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
-displays: BlackSquareTablet
-state:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
+displays: BlackSquareTablet
 aircraft:
   variants:
     base: bksq-aircraft-baronpro
@@ -181,7 +179,7 @@ fn a_variant_gets_its_own_seats_and_locations() {
 fn each_error_avatars_adds_is_reported_at_its_place() {
     let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n";
     let entry = |rest: &str| {
-        format!("{head}state:\n  x:\n    name: X\n    watch: L('X')\n    write: L('X')\n{rest}")
+        format!("{head}entries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n{rest}")
     };
     let seat = |rest: &str| format!("{head}seats:\n  pilot:\n    name: Pilot\n{rest}");
     let full = "    hip: [0, 0, 0]\n    knees: [0, 0]\n    feet: [0, 0]\n    eye: [0, 0]\n";
@@ -236,7 +234,7 @@ fn a_module_holds_no_seats_or_locations() {
         ),
         (
             "modules/m.yaml",
-            "state:\n  y:\n    name: Y\n    watch: L('Y')\n    write: L('Y')\n    location: [0, 0, 0]\n    deadband: 1\nseats:\n  pilot:\n    name: Pilot\n",
+            "entries:\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    location: [0, 0, 0]\n    deadband: 1\nseats:\n  pilot:\n    name: Pilot\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);

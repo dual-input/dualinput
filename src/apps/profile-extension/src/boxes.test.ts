@@ -40,15 +40,15 @@ test("a file's boxes split by kind, each kind's in the order the server sent the
 
 test("a box goes after its line's value, before a trailing comment, and a # in quotes or a word starts none", () => {
   const at = (line: string, after: string) => line.indexOf(after) + after.length
-  const commented = "    watch: B('ELECTRICAL_BREAKER_XPNDR') # Not a typo"
+  const commented = "    read: B('ELECTRICAL_BREAKER_XPNDR') # Not a typo"
   assert.equal(boxColumn(commented), at(commented, "XPNDR')"))
   const plain = "      inc: K('COM_INC')"
   assert.equal(boxColumn(plain), plain.length)
   assert.equal(boxColumn(`${plain}   `), plain.length, "trailing spaces don't push it")
-  const quoted = "    watch: L('LIGHT #1') # the first"
+  const quoted = "    read: L('LIGHT #1') # the first"
   assert.equal(boxColumn(quoted), at(quoted, "#1')"))
-  const escaped = "    watch: L('it\\'s # here') #why"
+  const escaped = "    read: L('it\\'s # here') #why"
   assert.equal(boxColumn(escaped), at(escaped, "here')"))
-  const word = "    watch: L('A')#not-a-comment"
+  const word = "    on: K('A')#not-a-comment"
   assert.equal(boxColumn(word), word.length)
 })

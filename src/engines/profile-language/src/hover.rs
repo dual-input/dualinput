@@ -2,7 +2,7 @@
 //! a field, its description and whether it's required, and on a variant ID, the SimObjects
 //! folders or presets it covers. Inside a script, the server asks TypeScript.
 
-use crate::complete::{field_at, parents, variant_ids};
+use crate::complete::{event_entry, field_at, parents, variant_ids};
 use crate::outline::{self, Head, Outline, flow_items, indent_of};
 use crate::{Pos, Range};
 
@@ -24,11 +24,16 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
             if on(&key) {
                 let range = key.range(l);
                 let by_variant = matches!(p.as_slice(), ["aircraft", "variants"])
-                    || matches!(p.as_slice(), ["state" | "events", _, "location"]);
+                    || matches!(p.as_slice(), ["entries", _, "location"]);
                 if by_variant {
                     return variant(&o, &name).map(|m| (m, range));
                 }
-                let field = field_at(&p, &name)?;
+                let event = match name.as_str() {
+                    "on" => true,
+                    "read" => false,
+                    _ => event_entry(&o, l),
+                };
+                let field = field_at(&p, &name, event)?;
                 let required = if field.required {
                     "Required."
                 } else {

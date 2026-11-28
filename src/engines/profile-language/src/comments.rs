@@ -309,7 +309,7 @@ mod tests {
                 " prose",
                 "   diagram",
                 " a  table",
-                " watch: L('X')",
+                " read: L('X')",
                 " A known limit: as",
                 " goes on",
             ],
@@ -321,7 +321,7 @@ mod tests {
                 "# prose",
                 "#   diagram",
                 "# a  table",
-                "# watch: L('X')",
+                "# read: L('X')",
                 "# A known limit: as goes on"
             ]
         );

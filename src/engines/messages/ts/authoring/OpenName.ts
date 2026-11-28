@@ -2,7 +2,7 @@
 import type { Reads } from "./Reads.ts";
 
 /**
- * One name call on a `watch:` line, such as `L('BKSQ_MixtureLeverPosition_1')`, and how its
- * line watches it.
+ * One name call on a `read:` or `on:` line, such as `L('BKSQ_MixtureLeverPosition_1')`, and how
+ * its line watches it.
  */
 export type OpenName = { name: string, reads: Reads, };

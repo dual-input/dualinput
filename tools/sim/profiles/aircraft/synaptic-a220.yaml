@@ -10,8 +10,8 @@ aircraft:
     a220: Synaptic_A220
 displays: DisplayUnits
 
-state:
+entries:
   taxi_lights:
     name: Taxi lights
-    watch: B('AIRLINER_OVH_LTS_TAXI')
+    read: B('AIRLINER_OVH_LTS_TAXI')
     write: B('AIRLINER_OVH_LTS_TAXI_Set')

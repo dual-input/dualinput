@@ -1,5 +1,5 @@
-//! What `authoring` watches through sim variables: every name the open files' `watch:` lines
-//! name, and every name its engine's bundle reads, so a write function sees `state` as this
+//! What `authoring` watches through sim variables: every name the open files' `read:` and `on:`
+//! lines name, and every name its engine's bundle reads, so a write function sees `state` as this
 //! cockpit stands. For each it keeps the last reading or error, its firings, and its distinct
 //! values (record/areas/profiles/04-the-extension-in-the-sim.md, "What `authoring` does").
 

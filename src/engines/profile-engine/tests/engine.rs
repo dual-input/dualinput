@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use profile_engine::{
-    Compiled, Files, LEVEL, Name, Owner, ProfileStatus, Severity, Watch, Write, check, program,
+    Compiled, Files, LEVEL, Name, Owner, ProfileStatus, Read, Severity, Write, check, program,
     read, source, write,
 };
 
@@ -35,17 +35,17 @@ aircraft:
     press: bksq-aircraft-baronpropress
   pace: 2 frames
 import: modules/radio
-state:
+entries:
   mixture_1:
     name: Left mixture
     description: 'Full rich: the lever at its top'
-    watch: L('BKSQ_MixtureLeverPosition_1')
+    read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
     owner: pilot_flying
     only: press
   heading_bug:
     name: Heading bug
-    watch: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
+    read: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
     write:
       inc: K('HEADING_BUG_INC')
       dec: K('HEADING_BUG_DEC')
@@ -53,7 +53,7 @@ state:
       range: [0, 359]
   fuel_pump:
     name: Fuel pump
-    watch: L('SWITCH_FUEL_PUMP_1_1')
+    read: L('SWITCH_FUEL_PUMP_1_1')
     write: |
       (value) => {
         write(L('SWITCH_FUEL_PUMP_1_1'), value)
@@ -65,7 +65,7 @@ state:
   fcu_heading:
     name: FCU heading
     default: 0
-    watch:
+    read:
       inc: K('SOME_AC_HDG_INC')
       dec: K('SOME_AC_HDG_DEC')
       wrap: true
@@ -73,20 +73,19 @@ state:
     write:
       inc: K('SOME_AC_HDG_INC')
       dec: K('SOME_AC_HDG_DEC')
-events:
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
     ignore: K('TOGGLE_FLIGHT_DIRECTOR')
 ";
 
 const RADIO: &str = "\
 authors: Someone else
-state:
+entries:
   com_1:
     name: COM 1
-    watch: A('COM ACTIVE FREQUENCY:1', 'MHz')
+    read: A('COM ACTIVE FREQUENCY:1', 'MHz')
     write: K('COM_RADIO_SET_HZ', value)
 ";
 
@@ -119,15 +118,15 @@ status: experimental
 aircraft:
   variants:
     a: x
-state:
+entries:
   pitot_cover:
     name: Pitot cover
-    watch: A('COVER ON:2', 'Bool')
+    read: A('COVER ON:2', 'Bool')
     write:
       toggle: B('UNKNOWN_COVER_PITOT_Set', 1)
   knob:
     name: Knob
-    watch: L('KNOB')
+    read: L('KNOB')
     write:
       inc: B('KNOB_Inc', 1)
       dec: B('KNOB_Dec', 1)
@@ -195,7 +194,7 @@ fn a_bundle_written_and_read_back_gives_the_profile_it_was_written_from() {
         js,
         "(value) => {\n  write(L('SWITCH_FUEL_PUMP_1_1'), value)\n\n  write(H('FUEL'))\n}\n"
     );
-    let Watch::Count(count) = &p.state[3].watch else {
+    let Read::Count(count) = &p.state[3].read else {
         panic!("a count")
     };
     assert_eq!(
@@ -229,7 +228,7 @@ fn a_script_with_blank_lines_at_its_end_or_none_comes_back_the_same() {
             .collect();
         let trailing = "\n".repeat(text.len() - text.trim_end_matches('\n').len());
         let yaml = format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    watch: L('X')\n    write: {block}\n{body}{}",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: {block}\n{body}{}",
             if trailing.len() > 1 {
                 &trailing[1..]
             } else {
@@ -246,106 +245,138 @@ fn a_script_with_blank_lines_at_its_end_or_none_comes_back_the_same() {
     }
 }
 
+/// An entry's kind comes from its fields, so one with neither `read` nor `on` names both, and
+/// one with both names the conflict.
+#[test]
+fn an_entry_without_read_or_on_names_both_and_one_with_both_is_an_error() {
+    let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n";
+    let message = |body: &str, code: &str| {
+        let yaml = format!("{head}entries:\n  x:\n    name: X\n{body}");
+        let report = check(
+            &source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads"),
+            LEVEL,
+        );
+        report
+            .errors()
+            .find(|d| d.code == code)
+            .unwrap_or_else(|| panic!("{code} in {report}"))
+            .message
+            .clone()
+    };
+    assert_eq!(
+        message("    write: L('X')\n", "required"),
+        "`x` needs `read` (or `on`, for an event)"
+    );
+    assert_eq!(message("    on: K('X')\n", "required"), "`x` needs `write`");
+    assert!(
+        message(
+            "    read: L('X')\n    on: K('X')\n    write: L('X')\n",
+            "entry-kind"
+        )
+        .contains("both `read` and `on`")
+    );
+}
+
 /// Each error a profile's own blocks can have, at the line and column of what's wrong.
 #[test]
 fn each_error_is_reported_at_its_place_with_its_code() {
     let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n    b: y\n";
-    let entry = |rest: &str| format!("state:\n  x:\n    name: X\n{rest}");
+    let entry = |rest: &str| format!("entries:\n  x:\n    name: X\n{rest}");
     for (body, code, line, column) in [
         ("unknown: 1\n".to_string(), "unknown-block", 8, 1),
         (
-            entry("    watch: L('X')\n    write: L('X')\n    colour: red\n"),
+            entry("    read: L('X')\n    write: L('X')\n    colour: red\n"),
             "unknown-field",
             13,
             5,
         ),
-        ("state:\n  X:\n    name: X\n".to_string(), "key-form", 9, 3),
-        (entry("    watch: L('X')\n"), "required", 9, 3),
+        ("entries:\n  X:\n    name: X\n".to_string(), "key-form", 9, 3),
+        (entry("    read: L('X')\n"), "required", 9, 3),
         (
-            "state:\n  x:\n    name: 5\n    watch: L('X')\n    write: L('X')\n".to_string(),
+            "entries:\n  x:\n    name: 5\n    read: L('X')\n    write: L('X')\n".to_string(),
             "type",
             10,
             11,
         ),
         (
-            "state:\n  x:\n    name: \"\"\n    watch: L('X')\n    write: L('X')\n".to_string(),
+            "entries:\n  x:\n    name: \"\"\n    read: L('X')\n    write: L('X')\n".to_string(),
             "type",
             10,
             11,
         ),
         (
-            entry("    watch: K('X')\n    write: K('X')\n"),
+            entry("    read: K('X')\n    write: K('X')\n"),
             "name-kind",
             11,
-            12,
+            11,
         ),
         (
-            "events:\n  x:\n    name: X\n    watch: A('X', 'Bool')\n    write: K('X')\n"
+            "entries:\n  x:\n    name: X\n    on: A('X', 'Bool')\n    write: K('X')\n"
                 .to_string(),
             "name-kind",
             11,
-            12,
+            9,
         ),
         (
-            "events:\n  x:\n    name: X\n    watch: instrument('G', 'a')\n    write: H('X')\n"
+            "entries:\n  x:\n    name: X\n    on: instrument('G', 'a')\n    write: H('X')\n"
                 .to_string(),
             "name-kind",
             11,
-            12,
+            9,
         ),
         (
-            entry("    watch: L('X')\n    write: instrument('G', 'a')\n"),
+            entry("    read: L('X')\n    write: instrument('G', 'a')\n"),
             "name-kind",
             12,
             12,
         ),
         (
-            entry("    watch: L('X')\n    write: L('X')\n    ignore: instrument('G', 'a')\n"),
+            entry("    read: L('X')\n    write: L('X')\n    ignore: instrument('G', 'a')\n"),
             "name-kind",
             13,
             13,
         ),
         (
-            entry("    watch: L('X')\n    write: H('X', 'Bool')\n"),
+            entry("    read: L('X')\n    write: H('X', 'Bool')\n"),
             "name",
             12,
             12,
         ),
         (
-            entry("    watch: A('X')\n    write: L('X')\n"),
-            "name",
-            11,
-            12,
-        ),
-        (
-            entry("    watch: instrument('G', 'f()')\n    write: H('X')\n"),
+            entry("    read: A('X')\n    write: L('X')\n"),
             "name",
             11,
-            12,
+            11,
         ),
         (
-            entry("    watch: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n"),
+            entry("    read: instrument('G', 'f()')\n    write: H('X')\n"),
+            "name",
+            11,
+            11,
+        ),
+        (
+            entry("    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n"),
             "wrap",
             13,
             7,
         ),
         (
             entry(
-                "    watch: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n",
+                "    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n",
             ),
             "range",
             13,
             7,
         ),
         (
-            entry("    watch: L('X')\n    wrap: true\n    write: L('X')\n"),
+            entry("    read: L('X')\n    wrap: true\n    write: L('X')\n"),
             "unknown-field",
             12,
             5,
         ),
         (
             entry(
-                "    watch:\n      inc: K('I')\n      wrap: true\n      range: [0, 9]\n    write: none\n",
+                "    read:\n      inc: K('I')\n      wrap: true\n      range: [0, 9]\n    write: none\n",
             ),
             "default",
             12,
@@ -353,7 +384,7 @@ fn each_error_is_reported_at_its_place_with_its_code() {
         ),
         (
             entry(
-                "    default: 0\n    watch:\n      inc: K('I')\n      wrap: true\n    write: none\n",
+                "    default: 0\n    read:\n      inc: K('I')\n      wrap: true\n    write: none\n",
             ),
             "wrap",
             13,
@@ -361,59 +392,59 @@ fn each_error_is_reported_at_its_place_with_its_code() {
         ),
         (
             entry(
-                "    default: 0\n    watch:\n      inc: K('I')\n      wrap: true\n      range: [0, 9]\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n",
+                "    default: 0\n    read:\n      inc: K('I')\n      wrap: true\n      range: [0, 9]\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n",
             ),
             "wrap",
             19,
             13,
         ),
         (
-            entry("    default: 0\n    watch: L('X')\n    write: L('X')\n"),
+            entry("    default: 0\n    read: L('X')\n    write: L('X')\n"),
             "default",
             11,
             14,
         ),
         (
-            entry("    watch: L('X')\n    write: L('X')\n    only: c\n"),
+            entry("    read: L('X')\n    write: L('X')\n    only: c\n"),
             "variant-unknown",
             13,
             11,
         ),
         (
             entry(
-                "    watch: L('X')\n    write: L('X')\n  y:\n    name: Y\n    watch: L('X')\n    write: L('Y')\n",
+                "    read: L('X')\n    write: L('X')\n  y:\n    name: Y\n    read: L('X')\n    write: L('Y')\n",
             ),
             "watch-twice",
             15,
-            12,
+            11,
         ),
         (
-            entry("    watch: L('X')\n    write: K('X', value, value)\n"),
+            entry("    read: L('X')\n    write: K('X', value, value)\n"),
             "name",
             12,
             12,
         ),
         (
-            entry("    watch: L('X')\n    write: L('X')\n    ignore: K('X', value)\n"),
+            entry("    read: L('X')\n    write: L('X')\n    ignore: K('X', value)\n"),
             "value-place",
             13,
             13,
         ),
         (
-            "events:\n  x:\n    name: X\n    watch: K('X')\n    write: none\n".to_string(),
+            "entries:\n  x:\n    name: X\n    on: K('X')\n    write: none\n".to_string(),
             "write",
             12,
             12,
         ),
         (
-            "events:\n  x:\n    name: X\n    watch: K('X')\n    write:\n      toggle: K('X')\n"
+            "entries:\n  x:\n    name: X\n    on: K('X')\n    write:\n      toggle: K('X')\n"
                 .to_string(),
             "write",
             13,
             7,
         ),
         (
-            "events:\n  x:\n    name: X\n    watch: K('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n"
+            "entries:\n  x:\n    name: X\n    on: K('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n"
                 .to_string(),
             "write",
             13,
@@ -421,62 +452,76 @@ fn each_error_is_reported_at_its_place_with_its_code() {
         ),
         (
             entry(
-                "    watch: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: false\n      pace: 2 frame\n",
+                "    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: false\n      pace: 2 frame\n",
             ),
             "pace",
             16,
             13,
         ),
         (
-            entry("    watch: L('X')\n    write:\n      toggle: L('X')\n"),
+            entry("    read: L('X')\n    write:\n      toggle: L('X')\n"),
             "name-kind",
             13,
             15,
         ),
         (
-            entry("    watch: B('X', 1)\n    write: B('X_Set')\n"),
+            entry("    read: B('X', 1)\n    write: B('X_Set')\n"),
             "own-value",
             11,
-            12,
+            11,
         ),
         (
-            entry("    watch: L('X')\n    write: B('X_Set', 1)\n"),
+            entry("    read: L('X')\n    write: B('X_Set', 1)\n"),
             "own-value",
             12,
             12,
         ),
         (
-            entry("    watch: L('X')\n    write: L('X')\n    ignore: B('X', 1)\n"),
+            entry("    read: L('X')\n    write: L('X')\n    ignore: B('X', 1)\n"),
             "own-value",
             13,
             13,
         ),
         (
             entry(
-                "    default: 0\n    watch:\n      inc: B('I', 1)\n      dec: K('D')\n      wrap: false\n    write: none\n",
+                "    default: 0\n    read:\n      inc: B('I', 1)\n      dec: K('D')\n      wrap: false\n    write: none\n",
             ),
             "own-value",
             13,
             12,
         ),
         (
-            "state:\n  x:\n    name: X\n    watch: L('X')\n    write: L('X')\nevents:\n  y:\n    name: Y\n    watch: H('Y')\n    write: B('Y_Set', 1)\n"
+            "entries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n  y:\n    name: Y\n    on: H('Y')\n    write: B('Y_Set', 1)\n"
                 .to_string(),
             "own-value",
-            17,
+            16,
             12,
         ),
         (
-            entry("    watch: L('X')\n    write:\n      toggle: B('X_Set', 1, 2)\n"),
+            entry("    read: L('X')\n    write:\n      toggle: B('X_Set', 1, 2)\n"),
             "name",
             13,
             15,
         ),
         (
-            entry("    watch: L('X')\n    write: L('X')\n    owner: captain\n"),
+            entry("    read: L('X')\n    write: L('X')\n    owner: captain\n"),
             "owner",
             13,
             12,
+        ),
+        (
+            "entries:\n  x:\n    name: X\n    read: L('X')\n    on: K('X')\n    write: L('X')\n"
+                .to_string(),
+            "entry-kind",
+            12,
+            5,
+        ),
+        (
+            "entries:\n  x:\n    name: X\n    on: K('X')\n    write: K('X')\n    owner: shared\n"
+                .to_string(),
+            "unknown-field",
+            13,
+            5,
         ),
         ("import: modules/none\n".to_string(), "module-missing", 8, 9),
     ] {
@@ -583,7 +628,7 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_holds_none() {
 
 #[test]
 fn only_a_state_entry_takes_a_description() {
-    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nevents:\n  x:\n    name: X\n    description: An event\n    watch: K('X')\n    write: K('X')\n";
+    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    description: An event\n    on: K('X')\n    write: K('X')\n";
     let report = check(
         &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
         LEVEL,
@@ -596,11 +641,11 @@ fn a_key_defined_in_a_profile_and_its_module_and_a_module_with_only_fail_in_the_
     let files = tree(&[
         (
             "p.yaml",
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: [modules/m]\nstate:\n  x:\n    name: X\n    watch: L('X')\n    write: L('X')\n",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: [modules/m]\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
         ),
         (
             "modules/m.yaml",
-            "state:\n  x:\n    name: X\n    watch: L('Y')\n    write: L('Y')\n    only: a\n",
+            "entries:\n  x:\n    name: X\n    read: L('Y')\n    write: L('Y')\n    only: a\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);
@@ -626,7 +671,7 @@ fn an_import_cycle_fails_at_the_import_that_closes_it() {
 
 #[test]
 fn an_ignore_on_a_watched_variable_is_a_warning() {
-    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    watch: L('X')\n    write: L('X')\n  y:\n    name: Y\n    watch: L('Y')\n    write: L('Y')\n    ignore: L('X')\n";
+    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    ignore: L('X')\n";
     let report = check(
         &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
         LEVEL,
@@ -712,19 +757,27 @@ fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_no_aircraf
         assert!(profile["properties"].get(key).is_some(), "{key}");
         assert!(module["properties"].get(key).is_none(), "{key}");
     }
-    let state = |s: &serde_json::Value| s["properties"]["state"]["additionalProperties"].clone();
+    // An entry is a state entry or an event entry, the first and second of `oneOf`.
+    let kind = |s: &serde_json::Value, at: usize| {
+        s["properties"]["entries"]["additionalProperties"]["oneOf"][at].clone()
+    };
+    let state = |s: &serde_json::Value| kind(s, 0);
     for key in ["only", "location"] {
         assert!(state(&profile)["properties"].get(key).is_some(), "{key}");
         assert!(state(&module)["properties"].get(key).is_none(), "{key}");
     }
     assert_eq!(
         state(&profile)["required"],
-        serde_json::json!(["name", "watch", "write"])
+        serde_json::json!(["name", "read", "write"])
     );
     // An event entry neither counts nor toggles nor steps, which the checker refuses.
-    let event = &profile["properties"]["events"]["additionalProperties"]["properties"];
-    assert_eq!(event["write"]["type"], "string");
-    assert_eq!(event["watch"]["type"], "string");
+    let event = kind(&profile, 1);
+    assert_eq!(
+        event["required"],
+        serde_json::json!(["name", "on", "write"])
+    );
+    assert_eq!(event["properties"]["write"]["type"], "string");
+    assert_eq!(event["properties"]["on"]["type"], "string");
 }
 
 #[test]
@@ -736,7 +789,9 @@ fn the_levels_files_name_every_field() {
         "description",
         "authors",
         "variants",
-        "watch",
+        "entries",
+        "read",
+        "on",
         "toggle",
         "range",
         "pace",
@@ -766,7 +821,7 @@ fn quotes(yaml: &str) -> Vec<(usize, usize, String)> {
 #[test]
 fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
     let yaml = format!(
-        "{HEAD}state:\n  radio:\n    name: \"Radio: COM1\"\n    description: \"Pilot's\"\n    watch: L('X')\n    write: L('X')\n    only: [\"a\"]\n"
+        "{HEAD}entries:\n  radio:\n    name: \"Radio: COM1\"\n    description: \"Pilot's\"\n    read: L('X')\n    write: L('X')\n    only: [\"a\"]\n"
     );
     let found = quotes(&yaml);
     let places: Vec<(usize, usize)> = found.iter().map(|(l, c, _)| (*l, *c)).collect();
@@ -781,11 +836,11 @@ fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
 #[test]
 fn a_name_call_with_a_double_quoted_text_fails_at_that_text() {
     let yaml = format!(
-        "{HEAD}state:\n  x:\n    name: X\n    watch: A('X', \"Bool\")\n    write: K(\"it's\", value)\n"
+        "{HEAD}entries:\n  x:\n    name: X\n    read: A('X', \"Bool\")\n    write: K(\"it's\", value)\n"
     );
     let found = quotes(&yaml);
     assert_eq!(found.len(), 2, "{found:?}");
-    assert_eq!((found[0].0, found[0].1), (10, 19));
+    assert_eq!((found[0].0, found[0].1), (10, 18));
     assert_eq!(
         found[0].2,
         "Outside a script, a profile writes text in single quotes, as `A('X', 'Bool')`"
@@ -804,10 +859,10 @@ fn a_name_call_with_a_double_quoted_text_fails_at_that_text() {
 #[test]
 fn a_script_other_than_a_literal_block_fails_with_script_block() {
     let entry = |key: &str, write: &str| {
-        format!("  {key}:\n    name: X\n    watch: L('{key}')\n    write: {write}\n")
+        format!("  {key}:\n    name: X\n    read: L('{key}')\n    write: {write}\n")
     };
     let yaml = format!(
-        "{HEAD}state:\n{}{}{}{}{}",
+        "{HEAD}entries:\n{}{}{}{}{}",
         entry(
             "literal",
             "|\n      (value) => {\n        write(L('A'), value)\n      }"
@@ -835,7 +890,7 @@ fn a_script_other_than_a_literal_block_fails_with_script_block() {
 #[test]
 fn a_script_and_a_comment_take_double_quotes() {
     let yaml = format!(
-        "{HEAD}state:\n  x:\n    name: X # \"a comment\"\n    watch: L('X')\n    write: |\n      (value) => write(L(\"X\"), value + \"'\".length)\n"
+        "{HEAD}entries:\n  x:\n    name: X # \"a comment\"\n    read: L('X')\n    write: |\n      (value) => write(L(\"X\"), value + \"'\".length)\n"
     );
     assert!(quotes(&yaml).is_empty());
 }
@@ -845,7 +900,7 @@ fn a_script_and_a_comment_take_double_quotes() {
 #[test]
 fn a_bundle_that_holds_double_quotes_reads_back() {
     let yaml =
-        format!("{HEAD}state:\n  x:\n    name: 'true'\n    watch: L('X')\n    write: L('X')\n");
+        format!("{HEAD}entries:\n  x:\n    name: 'true'\n    read: L('X')\n    write: L('X')\n");
     let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
     let bytes = write(&s, &compiled(&s));
     let text = String::from_utf8(bytes.clone()).expect("UTF-8");
@@ -859,7 +914,7 @@ fn a_bundle_that_holds_double_quotes_reads_back() {
 #[test]
 fn each_key_of_state_carries_its_entrys_name_as_a_doc_comment() {
     let yaml = format!(
-        "{HEAD}state:\n  battery_1:\n    name: Battery 1\n    watch: L('X')\n    write: L('X')\n  odd:\n    name: Ends */ here\n    watch: L('Y')\n    write: |\n      (value) => write(L('Y'), value)\n"
+        "{HEAD}entries:\n  battery_1:\n    name: Battery 1\n    read: L('X')\n    write: L('X')\n  odd:\n    name: Ends */ here\n    read: L('Y')\n    write: |\n      (value) => write(L('Y'), value)\n"
     );
     let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
     let p = program(&s, LEVEL);
@@ -904,7 +959,7 @@ fn a_place_in_a_script_maps_to_the_program_and_back() {
     let one_line = source(
         &tree(&[(
             "p.yaml",
-            &format!("{HEAD}state:\n  x:\n    name: X\n    watch: L('X')\n    write: '(value) => write(L(''X''), value)'\n"),
+            &format!("{HEAD}entries:\n  x:\n    name: X\n    read: L('X')\n    write: '(value) => write(L(''X''), value)'\n"),
         )]),
         "p.yaml",
     )
@@ -944,9 +999,9 @@ fn the_tables_give_each_fields_names_words_and_whether_its_required() {
     use profile_engine::{Allowed, Call, Table, fields};
     let state = fields(Table::StateEntry);
     let field = |key: &str| *state.iter().find(|f| f.key == key).expect("a field");
-    assert_eq!(field("watch").names, Some(Allowed::StateWatch));
-    assert!(!Allowed::StateWatch.calls().contains(&Call::K));
-    assert!(field("watch").required && !field("owner").required);
+    assert_eq!(field("read").names, Some(Allowed::Read));
+    assert!(!Allowed::Read.calls().contains(&Call::K));
+    assert!(field("read").required && !field("owner").required);
     assert_eq!(field("owner").words, ["pilot_flying", "shared"]);
     assert_eq!(field("write").words, ["none"]);
     let toggle = fields(Table::Toggle);

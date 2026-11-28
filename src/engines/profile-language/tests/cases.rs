@@ -27,9 +27,9 @@ fn line_of(text: &str, holding: &str) -> usize {
 fn the_58ps_outline_holds_its_sections_subsections_and_entries_by_name() {
     let found = symbols(BARON);
     let names: Vec<&str> = found.iter().map(|s| s.name.as_str()).collect();
-    assert_eq!(names, ["aircraft", "state", "events", "seats"]);
-    let state = &found[1];
-    let electrical = &state.children[0];
+    assert_eq!(names, ["aircraft", "entries", "seats"]);
+    let entries = &found[1];
+    let electrical = &entries.children[0];
     assert_eq!(
         (electrical.kind, electrical.name.as_str()),
         (SymbolKind::Section, "ELECTRICAL")
@@ -48,9 +48,15 @@ fn the_58ps_outline_holds_its_sections_subsections_and_entries_by_name() {
         breakers.children[0].detail.as_deref(),
         Some("breaker_gear_relay")
     );
-    let events = &found[2];
-    assert_eq!(events.children[0].children[0].kind, SymbolKind::EventEntry);
-    let seats: Vec<&str> = found[3].children.iter().map(|s| s.name.as_str()).collect();
+    // A section holds a feature's state entries and its event entries together.
+    let autopilot = entries
+        .children
+        .iter()
+        .find(|s| s.name == "AUTOPILOT")
+        .expect("the autopilot");
+    let kinds: Vec<SymbolKind> = autopilot.children.iter().map(|c| c.kind).collect();
+    assert!(kinds.contains(&SymbolKind::StateEntry) && kinds.contains(&SymbolKind::EventEntry));
+    let seats: Vec<&str> = found[2].children.iter().map(|s| s.name.as_str()).collect();
     assert_eq!(seats, ["Copilot", "Pilot"]);
     assert_eq!(found[0].children[0].name, "press");
     // Each heading folds, down to the last entry before the next heading at its level or above.
@@ -73,7 +79,7 @@ fn the_58ps_outline_holds_its_sections_subsections_and_entries_by_name() {
 
 #[test]
 fn the_formatter_writes_every_rule_of_layout() {
-    let out_of_layout = "state:   \r\n    # === ELECTRICAL ===\r\n\r\n    battery:\r\n        write: {toggle: B('BAT_TOGGLE')}\r\n        watch: B('BAT')\r\n        name: \"Battery\"\r\n        only:\r\n        - press\r\n        - turbo\r\n\r\n    # Above the starter.\r\n    starter:\r\n        name: 'Starter'\r\n        watch: L('STARTER')\r\n        ignore: [K('A'), K('B')]\r\n        write: |\r\n            (value) => {\r\n              write(L('STARTER'), value)\r\n            }\r\n    # ─── Breakers ──────────\r\n    breaker:\r\n        name: Breaker\r\n        watch: L('BR')\r\n        write:\r\n            dec: K('BR_DEC')\r\n            inc: K('BR_INC')\r\n            range:\r\n            - 0\r\n            - 10\r\n            wrap: true\r\naircraft:\r\n    variants:\r\n        press: a-press\r\n        turbo: a-turbo\r\nstatus: complete\r\nname: Model\r\nmaker: Maker";
+    let out_of_layout = "entries:   \r\n    # === ELECTRICAL ===\r\n\r\n    battery:\r\n        write: {toggle: B('BAT_TOGGLE')}\r\n        read: B('BAT')\r\n        name: \"Battery\"\r\n        only:\r\n        - press\r\n        - turbo\r\n\r\n    # Above the starter.\r\n    starter:\r\n        name: 'Starter'\r\n        read: L('STARTER')\r\n        ignore: [K('A'), K('B')]\r\n        write: |\r\n            (value) => {\r\n              write(L('STARTER'), value)\r\n            }\r\n    # ─── Breakers ──────────\r\n    breaker:\r\n        name: Breaker\r\n        read: L('BR')\r\n        write:\r\n            dec: K('BR_DEC')\r\n            inc: K('BR_INC')\r\n            range:\r\n            - 0\r\n            - 10\r\n            wrap: true\r\naircraft:\r\n    variants:\r\n        press: a-press\r\n        turbo: a-turbo\r\nstatus: complete\r\nname: Model\r\nmaker: Maker";
     // A heading's rule runs on to column 100.
     let in_layout = "maker: Maker
 name: Model
@@ -84,18 +90,18 @@ aircraft:
     press: a-press
     turbo: a-turbo
 
-state:
+entries:
   # ═══ ELECTRICAL
   battery:
     name: Battery
-    watch: B('BAT')
+    read: B('BAT')
     write:
       toggle: B('BAT_TOGGLE')
     only: [press, turbo]
   # Above the starter.
   starter:
     name: Starter
-    watch: L('STARTER')
+    read: L('STARTER')
     write: |
       (value) => {
         write(L('STARTER'), value)
@@ -107,7 +113,7 @@ state:
   # ── Breakers
   breaker:
     name: Breaker
-    watch: L('BR')
+    read: L('BR')
     write:
       inc: K('BR_INC')
       dec: K('BR_DEC')
@@ -135,7 +141,7 @@ fn the_formatter_writes_the_58ps_profile_as_it_stands() {
 fn comments_reflow_by_paragraph_and_lines_laid_out_by_hand_keep_theirs() {
     let long = "word ".repeat(30);
     let text = format!(
-        "state:\n  # {long}\n  # tail of the paragraph.\n  #\n  # - a list item\n  #   that goes on\n  #   under its first word\n  # 1. a numbered one\n  #   a diagram's line\n  # a  table's line\n  # watch: L('X')\n  # A known limit: as\n  # it reflows.\n  a:\n    name: A  # a comment after a value\n    watch: L('X')\n    write: none\n"
+        "entries:\n  # {long}\n  # tail of the paragraph.\n  #\n  # - a list item\n  #   that goes on\n  #   under its first word\n  # 1. a numbered one\n  #   a diagram's line\n  # a  table's line\n  # read: L('X')\n  # A known limit: as\n  # it reflows.\n  a:\n    name: A  # a comment after a value\n    read: L('X')\n    write: none\n"
     );
     let out = formatted(&text);
     let comments: Vec<&str> = out
@@ -153,7 +159,7 @@ fn comments_reflow_by_paragraph_and_lines_laid_out_by_hand_keep_theirs() {
             "  # 1. a numbered one",
             "  #   a diagram's line",
             "  # a  table's line",
-            "  # watch: L('X')",
+            "  # read: L('X')",
             "  # A known limit: as it reflows.",
         ]
     );
@@ -171,11 +177,11 @@ fn comments_reflow_by_paragraph_and_lines_laid_out_by_hand_keep_theirs() {
 
 #[test]
 fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
-    let text = "state:\n  a:\n    name: \"Left mixture\"\n    description: \"Radio: COM1\"\n    watch: L(\"it's\")\n    write: |\n      (value) => write(L(\"'\"), value)\n";
+    let text = "entries:\n  a:\n    name: \"Left mixture\"\n    description: \"Radio: COM1\"\n    read: L(\"it's\")\n    write: |\n      (value) => write(L(\"'\"), value)\n";
     let out = formatted(text);
     assert!(out.contains("    name: Left mixture\n"), "{out}");
     assert!(out.contains("    description: 'Radio: COM1'\n"), "{out}");
-    assert!(out.contains("    watch: L('it\\'s')\n"), "{out}");
+    assert!(out.contains("    read: L('it\\'s')\n"), "{out}");
     assert!(
         out.contains("      (value) => write(L(\"'\"), value)\n"),
         "{out}"
@@ -185,7 +191,7 @@ fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
 #[test]
 fn a_file_that_doesnt_parse_gets_no_edits() {
     assert!(matches!(
-        format("state:\n  a: [1, 2\n  b: 3\n"),
+        format("entries:\n  a: [1, 2\n  b: 3\n"),
         Err(Unformatted::Yaml(_))
     ));
 }
@@ -201,10 +207,10 @@ aircraft:
 
 import: modules/radio
 
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: |
       (value) => {
         if (value == state.battery) return
@@ -212,10 +218,10 @@ state:
       }
 ";
 
-const MODULE: &str = "state:
+const MODULE: &str = "entries:
   com_power:
     name: COM power
-    watch: L('COM_POWER')
+    read: L('COM_POWER')
     write: |
       (value) => write(L('COM_POWER'), state.battery ? value : 0)
 ";
@@ -226,7 +232,7 @@ fn workspace<'a>() -> Workspace<'a> {
             ("aircraft/a.yaml", PROFILE),
             ("aircraft/b.yaml", "import: modules/radio\n"),
             ("modules/radio.yaml", MODULE),
-            ("modules/lone.yaml", "state: {}\n"),
+            ("modules/lone.yaml", "entries: {}\n"),
         ]),
     }
 }
@@ -307,12 +313,13 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
             .any(|k| matches!(k.as_str(), "maker" | "aircraft" | "seats")),
         "{module:?}"
     );
-    assert!(module.contains(&"state".to_string()));
+    assert!(module.contains(&"entries".to_string()));
 
     let entry =
-        "aircraft:\n  variants:\n    press: x\n    turbo: y\nstate:\n  a:\n    name: A\n    ";
+        "aircraft:\n  variants:\n    press: x\n    turbo: y\nentries:\n  a:\n    name: A\n    ";
     let fields = labels(entry, 8, false);
-    assert_eq!(fields[..3], ["description", "watch", "write"]);
+    // A new entry may be either kind, so it's offered `on` beside `read`.
+    assert_eq!(fields[..4], ["description", "read", "on", "write"]);
     assert!(
         !fields
             .iter()
@@ -330,7 +337,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     assert_eq!(words("only: [press, "), ["press", "turbo"]);
     assert_eq!(labels("import: ", 1, false), ["modules/radio"]);
     assert_eq!(
-        words("watch: "),
+        words("read: "),
         ["L('')", "Z('')", "A('', '')", "B('')", "instrument('', '')"]
     );
     assert_eq!(words("write: ")[..3], ["none", "L('')", "Z('')"]);
@@ -352,7 +359,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     };
     assert!(insert("write function").starts_with(" |\n  (value) => {"));
     assert!(insert("toggle").starts_with("\n  toggle:"));
-    let counted = "state:\n  c:\n    name: C\n    watch:\n      inc: K('A')\n      dec: K('B')\n      wrap: false\n      range: [0, 10]\n    write: ";
+    let counted = "entries:\n  c:\n    name: C\n    read:\n      inc: K('A')\n      dec: K('B')\n      wrap: false\n      range: [0, 10]\n    write: ";
     let steps = offered(counted, 9, false);
     let stepping = steps.iter().find(|c| c.label == "stepping write");
     assert_eq!(
@@ -367,7 +374,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         held.iter().map(|c| &c.label).collect::<Vec<_>>()
     );
 
-    let event = "events:\n  a:\n    name: A\n    watch: H('X')\n    write: ";
+    let event = "entries:\n  a:\n    name: A\n    on: H('X')\n    write: ";
     assert_eq!(
         labels(event, 5, false),
         [
@@ -382,7 +389,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         ]
     );
     assert_eq!(
-        labels("events:\n  a:\n    watch: ", 3, false),
+        labels("entries:\n  a:\n    on: ", 3, false),
         ["L('')", "Z('')", "B('')", "K('')", "H('')"]
     );
 
@@ -402,21 +409,21 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     let location = format!("{entry}location:\n      ");
     assert_eq!(labels(&location, 9, false), ["press", "turbo"]);
 
-    let snippets: Vec<CompletionKind> = offered("state:\n  ", 2, false)
+    let snippets: Vec<CompletionKind> = offered("entries:\n  ", 2, false)
         .iter()
         .map(|c| c.kind)
         .collect();
     assert!(snippets.iter().all(|k| *k == CompletionKind::Snippet));
-    assert_eq!(labels("state:\n  ", 2, false)[0], "state entry");
+    assert_eq!(labels("entries:\n  ", 2, false)[0], "state entry");
     assert_eq!(labels("", 1, false), ["new profile"]);
     assert_eq!(labels("", 1, true), ["new module"]);
 }
 
 #[test]
 fn enter_indents_as_the_formatter_writes_and_a_closing_brace_moves_back() {
-    let text = "state:\n  a:\n    name: A\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        const f = (\n          1)\n        const g = () =>\n";
+    let text = "entries:\n  a:\n    name: A\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        const f = (\n          1)\n        const g = () =>\n";
     let after = |line: &str| indent_after(text, line_of(text, line) + 1);
-    assert_eq!(after("state:"), Some(2));
+    assert_eq!(after("entries:"), Some(2));
     assert_eq!(after("  a:"), Some(4));
     assert_eq!(after("name: A"), Some(4));
     assert_eq!(after("write: |"), Some(6));
@@ -424,9 +431,9 @@ fn enter_indents_as_the_formatter_writes_and_a_closing_brace_moves_back() {
     assert_eq!(after("if (value)"), Some(8));
     assert_eq!(after("const f = ("), Some(10));
     assert_eq!(after("const g"), Some(10));
-    let closed = "state:\n  a:\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        }\n";
+    let closed = "entries:\n  a:\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        }\n";
     assert_eq!(indent_closing(closed, 6), Some(6));
-    let empty = "state:\n  a:\n    write: |\n      (value) => {\n        }\n";
+    let empty = "entries:\n  a:\n    write: |\n      (value) => {\n        }\n";
     assert_eq!(indent_closing(empty, 5), Some(6));
     assert_eq!(indent_closing(closed, 2), None);
 }

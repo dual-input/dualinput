@@ -29,7 +29,7 @@ pub mod command {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "authoring/")]
 pub struct Open {
-    /// Every name call on a `watch:` line of each open file, as the line writes it.
+    /// Every name call on a `read:` or `on:` line of each open file, as the line writes it.
     pub names: Vec<OpenName>,
     /// The open text's bundle of the session's profile, when it differs from the last this
     /// socket sent, and none when it doesn't.
@@ -38,8 +38,8 @@ pub struct Open {
     pub bundle: Option<OpenBundle>,
 }
 
-/// One name call on a `watch:` line, such as `L('BKSQ_MixtureLeverPosition_1')`, and how its
-/// line watches it.
+/// One name call on a `read:` or `on:` line, such as `L('BKSQ_MixtureLeverPosition_1')`, and how
+/// its line watches it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "authoring/")]
 pub struct OpenName {
@@ -246,7 +246,7 @@ pub struct RunState {
     pub preview: Preview,
 }
 
-/// The values the entry's watch has read since it was watched.
+/// The values the entry's `read:` or `on:` names have shown since they were watched.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "t", rename_all = "kebab-case")]
 #[ts(export, export_to = "authoring/")]

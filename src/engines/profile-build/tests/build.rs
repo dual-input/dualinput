@@ -45,15 +45,15 @@ aircraft:
   variants:
     base: bksq-aircraft-baronpro
     press: bksq-aircraft-baronpropress
-state:
+entries:
   mixture_1:
     name: Left mixture
-    watch: L('BKSQ_MixtureLeverPosition_1')
+    read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
     only: press
   fuel_pump:
     name: Fuel pump
-    watch: L('SWITCH_FUEL_PUMP_1_1')
+    read: L('SWITCH_FUEL_PUMP_1_1')
     write: |
       (value: number) => {
         write(L('SWITCH_FUEL_PUMP_1_1'), value)
@@ -61,7 +61,7 @@ state:
       }
   heading_bug:
     name: Heading bug
-    watch: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
+    read: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
     write: |
       (value) => write(K('HEADING_BUG_INC')).repeat(value).every('2 frames')
 ";
@@ -113,7 +113,7 @@ fn a_function_reading_a_key_one_variant_lacks_fails_at_its_line() {
 fn an_instrument_entry_is_typed_as_a_number_or_with_string_as_text() {
     let entry = |watch: &str, body: &str| {
         format!(
-            "{PROFILE}  knob:\n    name: Knob\n    watch: {watch}\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
+            "{PROFILE}  knob:\n    name: Knob\n    read: {watch}\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
         )
     };
     let number = entry(
@@ -182,7 +182,7 @@ fn a_chain_takes_every_only_after_repeat_and_each_once() {
 fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
     let profile = |body: &str| {
         format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n    b: y\nstate:\n  x:\n    name: X\n    watch: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n    b: y\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
         )
     };
     // Each body, the reserved name it declares, and the column of that name, on line 14.
@@ -268,7 +268,7 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
 fn a_write_function_types_what_the_sandbox_runs_and_nothing_it_lacks() {
     let profile = |body: &str| {
         format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    watch: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
         )
     };
     let fine = [

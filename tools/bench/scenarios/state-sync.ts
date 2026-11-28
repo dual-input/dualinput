@@ -28,51 +28,51 @@ aircraft:
   variants:
     press: bksq-aircraft-baronpropress
 displays: BlackSquareTablet
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
   apu:
     name: APU master
-    watch: L('APU')
+    read: L('APU')
     write: L('APU')
   beacon:
     name: Beacon
-    watch: L('BEACON')
+    read: L('BEACON')
     write: L('BEACON')
   cargo:
     name: Cargo door
-    watch: Z('CARGO')
+    read: Z('CARGO')
     write: Z('CARGO')
   throttle:
     name: Throttle
     owner: pilot_flying
-    watch: L('THROTTLE')
+    read: L('THROTTLE')
     write: L('THROTTLE')
   trim:
     name: Trim
     owner: pilot_flying
-    watch: L('TRIM')
+    read: L('TRIM')
     write: K('SET_TRIM')
   lamp:
     name: Lamp
-    watch: L('LAMP')
+    read: L('LAMP')
     write:
       toggle: K('TOGGLE_LAMP')
   nav:
     name: Nav lights
-    watch: B('LIGHTING_NAV_1')
+    read: B('LIGHTING_NAV_1')
     write:
       toggle: B('LIGHTING_NAV_1_Toggle')
   adf_bfo:
     name: ADF BFO
-    watch: instrument('KR87A', 'bfoMode')
+    read: instrument('KR87A', 'bfoMode')
     write:
       toggle: H('adf_bfo')
   alt_hold:
     name: Altitude hold
-    watch: L('ALT_HOLD')
+    read: L('ALT_HOLD')
     write: |
       (value) => {
         if (value == state.alt_hold) return
@@ -80,29 +80,28 @@ state:
       }
   vs_hold:
     name: Vertical speed mode
-    watch: L('VS_HOLD')
+    read: L('VS_HOLD')
     write:
       toggle: K('AP_PANEL_VS_HOLD', 1)
   com1:
     name: COM 1 frequency
-    watch: A('COM ACTIVE FREQUENCY:1', 'Hz')
+    read: A('COM ACTIVE FREQUENCY:1', 'Hz')
     write: K('COM_RADIO_SET_HZ')
   altimeter:
     name: Altimeter
-    watch: L('ALTIMETER')
+    read: L('ALTIMETER')
     write: B('ALTIMETER_Set')
-events:
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
   fuel:
     name: Fuel pump press
-    watch: H('FUEL')
+    on: H('FUEL')
     write: H('FUEL')
   ticker:
     name: Ticker
-    watch: L('TICK')
+    on: L('TICK')
     write: K('DO_TICK')
 `
 

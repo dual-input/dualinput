@@ -1,5 +1,5 @@
-//! `serve`'s side of the features that need the sim: live values on `watch:` lines, Run, and the
-//! display picker, through the core's feature `authoring`
+//! `serve`'s side of the features that need the sim: live values on `read:` and `on:` lines, Run,
+//! and the display picker, through the core's feature `authoring`
 //! (record/areas/profiles/04-the-extension-in-the-sim.md).
 //!
 //! `serve` sends `authoring` the open files' names, the open text's bundle of the session's

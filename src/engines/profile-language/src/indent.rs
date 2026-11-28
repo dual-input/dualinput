@@ -1,6 +1,6 @@
 //! Indentation as you type, from the formatter's rules: a new line goes where the formatter would
 //! put it (record/areas/profiles/03-the-extension.md, "Formatting"). Under a key that holds a map
-//! or a list, as `state:` or an entry's key, it goes 2 deeper; under a field with a value, at the
+//! or a list, as `entries:` or an entry's key, it goes 2 deeper; under a field with a value, at the
 //! field's; and after `write: |`, 2 deeper than `write:`. Inside a script, it keeps the indent of
 //! the line above, and goes 2 deeper after a line that ends in `{`, `(`, or `=>`, and a `}` typed
 //! at a line's start moves it back 2.
@@ -67,7 +67,7 @@ fn rule(o: &Outline, above: usize) -> usize {
 mod tests {
     use super::*;
 
-    const PROFILE: &str = "state:\n  mixture_1:\n    name: Left mixture\n    write: |\n      (value) => {\n        write(L('X'), value)\n";
+    const PROFILE: &str = "entries:\n  mixture_1:\n    name: Left mixture\n    write: |\n      (value) => {\n        write(L('X'), value)\n";
 
     #[test]
     fn enter_indents_as_the_formatter_writes() {

@@ -1,7 +1,8 @@
 //! Authoring, the feature that serves the profile extension's language server, `serve`, which
-//! connects to the author's own core as a client: live values on the open files' `watch:` lines,
-//! Run, which writes one entry with a value the author types, and the display picker's list of
-//! panels and its outline in the sim (record/areas/profiles/04-the-extension-in-the-sim.md).
+//! connects to the author's own core as a client: live values on the open files' `read:` and
+//! `on:` lines, Run, which writes one entry with a value the author types, and the display
+//! picker's list of panels and its outline in the sim
+//! (record/areas/profiles/04-the-extension-in-the-sim.md).
 //!
 //! It serves every `serve` whose `hello` carries this core's version at once, a VS Code
 //! window's and each MCP server's, each with a `Live` of its own and a slice built for it, and

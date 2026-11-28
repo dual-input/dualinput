@@ -131,12 +131,12 @@ impl Engine {
     pub(crate) fn add_event(&mut self, entry: &EventEntry) {
         let i = self.events.len();
         self.keys.insert(entry.key.clone(), Slot::Event(i));
-        let (watching, role) = match entry.watch {
+        let (watching, role) = match entry.on {
             Name::L { .. } | Name::Z { .. } => (Watching::Pulse, Role::Pulse(i)),
             _ => (Watching::Occurrence, Role::Event(i)),
         };
         self.watches.push(Watch {
-            name: entry.watch.clone(),
+            name: entry.on.clone(),
             watching,
             entry: entry.key.clone(),
         });
@@ -151,7 +151,7 @@ impl Engine {
 
     /// Leaves a token for the occurrence an action of the engine's will make, for `slot`'s write
     /// of `row`. An input event's report carries the input event's own value, not the one its
-    /// preset was sent, and a counting watch looks its token up by name alone, so a preset's
+    /// preset was sent, and a counting read looks its token up by name alone, so a preset's
     /// token takes no value, or a counted entry's own step would go back to the crew as the
     /// pilot's.
     pub(crate) fn token(&mut self, action: &Action, cx: Ctx, slot: Slot, row: u32) {
@@ -329,7 +329,7 @@ impl Engine {
         cx: Ctx,
         out: &mut Vec<Out>,
     ) {
-        let Some(name) = self.events.get(i).map(|e| e.entry.watch.clone()) else {
+        let Some(name) = self.events.get(i).map(|e| e.entry.on.clone()) else {
             return;
         };
         let reported = self.double_fire(&name, value, cx);
@@ -356,7 +356,7 @@ impl Engine {
         if before != Some(0.0) || now == 0.0 {
             return;
         }
-        let name = slot.entry.watch.clone();
+        let name = slot.entry.on.clone();
         if self.use_token(&name, None, cx).is_some() || self.use_ignore(&name, cx).is_some() {
             return;
         }
@@ -428,7 +428,7 @@ impl Engine {
             return Applied::Skipped;
         };
         slot.driven.received(cx.at);
-        let watched = slot.entry.watch.clone();
+        let watched = slot.entry.on.clone();
         let write = slot.entry.write.clone();
         let chains = match self.firing(i, write, value.as_ref()) {
             Ok(chains) => chains,

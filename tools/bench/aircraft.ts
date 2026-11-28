@@ -218,7 +218,7 @@ export function writeProfiles(folder: string, { seats = true } = {}): string {
   const profiles = path.join(folder, "profiles")
   fs.mkdirSync(path.join(profiles, "aircraft"), { recursive: true })
   const entry = (key: string, { at, deadband }: { at: V3; deadband?: number }): string =>
-    [`  ${key}:`, `    name: ${key}`, `    watch: L('BENCH_${key}')`, `    write: L('BENCH_${key}')`, `    location: [${at.join(", ")}]`, ...(deadband === undefined ? [] : [`    deadband: ${deadband}`])].join("\n")
+    [`  ${key}:`, `    name: ${key}`, `    read: L('BENCH_${key}')`, `    write: L('BENCH_${key}')`, `    location: [${at.join(", ")}]`, ...(deadband === undefined ? [] : [`    deadband: ${deadband}`])].join("\n")
   const seat = (key: string, name: string, { hip }: { hip: V3 }): string =>
     [`  ${key}:`, `    name: ${name}`, `    hip: [${hip.join(", ")}]`, "    knees: [0.05, 0.45]", "    feet: [-0.42, 0.62]", "    eye: [0.63, -0.05]"].join("\n")
   const lines = [
@@ -229,7 +229,7 @@ export function writeProfiles(folder: string, { seats = true } = {}): string {
     "aircraft:",
     "  variants:",
     `    plane: ${PLANE.path}`,
-    "state:",
+    "entries:",
     ...Object.entries(LOCATED).map(([key, located]) => entry(key, located)),
     ...(seats ? ["seats:", seat("pilot", "Pilot", SEATS.pilot), seat("copilot", "Copilot", SEATS.copilot)] : []),
   ]

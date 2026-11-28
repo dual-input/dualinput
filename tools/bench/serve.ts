@@ -159,24 +159,24 @@ export class FakeServe {
   }
 }
 
-/** A name on a `watch:` line, read as a value or as occurrences. */
+/** A name on a `read:` or `on:` line, read as a value or as occurrences. */
 export const value = (name: string): OpenName => ({ name, reads: "value" })
 export const occurrences = (name: string): OpenName => ({ name, reads: "occurrences" })
 
 /**
- * Every name call on a watch line of `file`, and on its counting maps' lines, each once, as `serve` sends them for an
- * open file: a state entry's watch and a counting map's `count:` as a value, and the rest as occurrences. `Call::ALL` in
- * src/engines/profile-engine/src/names.rs lists the calls, so change both together.
+ * Every name call on a `read:` or `on:` line of `file`, and on its maps' `inc:`, `dec:`, `set:`, and `count:` lines, each
+ * once, as `serve` sends them for an open file: a state entry's `read:` and a counting map's `count:` as a value, and an
+ * event entry's `on:` and the rest as occurrences. It also takes a `write:` map's `inc:` and `dec:`, which `serve` leaves
+ * out, so a few of its names get no box in an editor. `Call::ALL` in src/engines/profile-engine/src/names.rs lists the
+ * calls, so change both together.
  */
 export function openNames(file: string): OpenName[] {
   const names: OpenName[] = []
-  let block = ""
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
-    block = /^(\w+):/.exec(line)?.[1] ?? block
-    const m = /^\s*(watch|inc|dec|set|count):\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
+    const m = /^\s*(read|on|inc|dec|set|count):\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
     if (!m) continue
     const name = m[2]!
-    const reads = m[1] === "count" || (m[1] === "watch" && block === "state") ? value(name) : occurrences(name)
+    const reads = m[1] === "read" || m[1] === "count" ? value(name) : occurrences(name)
     if (!names.some((n) => n.name === name)) names.push(reads)
   }
   return names

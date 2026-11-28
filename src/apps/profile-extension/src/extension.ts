@@ -3,8 +3,8 @@
 // Dual Input's local folder. The server owns building and the local folder, so another editor
 // needs only a client of its own, and this holds what only VS Code draws: the commands, the
 // Output panel, where the server's log and each build's report go, the palette each theme needs
-// in the author's settings, and in a session's flight, the boxes after `watch:` lines, the Dual
-// Input panel, and the Sync log
+// in the author's settings, and in a session's flight, the boxes after `read:` and `on:` lines,
+// the Dual Input panel, and the Sync log
 // (record/areas/profiles/03-the-extension.md, "How it works", 04-the-extension-in-the-sim.md,
 // "The connection", and 06-the-sync-log.md, "The Sync log view").
 

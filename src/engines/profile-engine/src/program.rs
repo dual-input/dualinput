@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::check::Checked;
-use crate::format::{Profile, Watch};
+use crate::format::{Profile, Read};
 use crate::names::Name;
 use crate::report::{Diagnostic, Place, Report};
 
@@ -152,11 +152,7 @@ pub(crate) fn program(
         let mut text = String::from("export {};\ndeclare const state: {\n");
         for e in p.state.iter().filter(|e| applies(&e.only)) {
             text.push_str(&format!("  /** {} */\n", doc(&e.name)));
-            text.push_str(&format!(
-                "  readonly {}: {};\n",
-                e.key,
-                value_type(&e.watch)
-            ));
+            text.push_str(&format!("  readonly {}: {};\n", e.key, value_type(&e.read)));
         }
         text.push_str("};\n");
         for script in &checked.scripts {
@@ -170,7 +166,7 @@ pub(crate) fn program(
                 // as no value, and without `Write` and `RepeatedWrite` here TypeScript refuses
                 // that form.
                 let e = &p.state[script.entry];
-                let t = value_type(&e.watch);
+                let t = value_type(&e.read);
                 (
                     &e.key,
                     &e.only,
@@ -224,13 +220,13 @@ fn doc(name: &str) -> String {
     name.replace("*/", "*\\/")
 }
 
-/// The type a state entry's value has in `state`, from what it watches.
-fn value_type(watch: &Watch) -> &'static str {
-    match watch {
-        Watch::Name(
+/// The type a state entry's value has in `state`, from what it reads.
+fn value_type(read: &Read) -> &'static str {
+    match read {
+        Read::Name(
             Name::L { unit: Some(u), .. } | Name::Z { unit: Some(u), .. } | Name::A { unit: u, .. },
         ) if u.eq_ignore_ascii_case("string") => "string",
-        Watch::Name(Name::Instrument { text: true, .. }) => "string",
+        Read::Name(Name::Instrument { text: true, .. }) => "string",
         _ => "number",
     }
 }

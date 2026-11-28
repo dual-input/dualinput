@@ -671,7 +671,7 @@ mod tests {
     #[test]
     fn a_comment_goes_with_the_item_below_it_or_stays_in_its_block() {
         let o = parse(
-            "state:\n  # ═══ A\n  a:\n    name: A\n    # owner: shared\n  # ── B\n  b:\n    name: B\n# end\n",
+            "entries:\n  # ═══ A\n  a:\n    name: A\n    # owner: shared\n  # ── B\n  b:\n    name: B\n# end\n",
         );
         let state = &o.items[0];
         assert_eq!(state.children[0].above, [1]);

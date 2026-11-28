@@ -599,9 +599,9 @@ fn owner_of(profile: &Resolved, entry: &str) -> Option<Owner> {
 /// counting entry's shadow and an event's firings have no value the panel shows.
 fn watch_of(profile: &Resolved, entry: &str) -> Option<Key> {
     let state = profile.state.iter().find(|e| e.key == entry)?;
-    match &state.watch {
-        profile_engine::Watch::Name(name) => Some(key_of(name, wire::Reads::Value)),
-        profile_engine::Watch::Count(_) => None,
+    match &state.read {
+        profile_engine::Read::Name(name) => Some(key_of(name, wire::Reads::Value)),
+        profile_engine::Read::Count(_) => None,
     }
 }
 

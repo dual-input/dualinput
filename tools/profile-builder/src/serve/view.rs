@@ -1,5 +1,5 @@
-//! What the editor shows of the sim: the boxes after `watch:` lines, which `dualInput/values`
-//! carries, and the Dual Input panel's view, which `dualInput/panel` carries
+//! What the editor shows of the sim: the boxes after `read:` and `on:` lines, which
+//! `dualInput/values` carries, and the Dual Input panel's view, which `dualInput/panel` carries
 //! (record/areas/profiles/04-the-extension-in-the-sim.md, "Live values" and "The Dual Input
 //! panel").
 //!

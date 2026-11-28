@@ -1,5 +1,5 @@
 //! What the sim's features read of a profile's or a module's text: its maker and model, each name
-//! call on a `watch:` line with how its line watches it, each entry with whether it writes and
+//! call on a `read:` or `on:` line with how its line watches it, each entry with whether it writes and
 //! who owns it, its `displays`, and its `aircraft:` and `variants:`
 //! (record/areas/profiles/04-the-extension-in-the-sim.md, 07-adding-an-aircraft.md).
 //!
@@ -30,7 +30,7 @@ pub(crate) struct Facts {
     pub(crate) variants: Option<(usize, Vec<Variant>)>,
 }
 
-/// One name call on a `watch:` line, or on a counting map's line under it.
+/// One name call on a `read:` or `on:` line, or on a counting map's line under a `read:`.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct WatchLine {
     /// From 0, as the protocol counts lines.
@@ -40,7 +40,7 @@ pub(crate) struct WatchLine {
     pub(crate) text: String,
     pub(crate) name: Name,
     pub(crate) reads: Reads,
-    /// The counting map's field it's on, as `inc`, or none on a `watch:` line itself.
+    /// The counting map's field it's on, as `inc`, or none on a `read:` or `on:` line itself.
     pub(crate) of: Option<String>,
     /// The key of the entry it's in.
     pub(crate) entry: String,
@@ -49,7 +49,7 @@ pub(crate) struct WatchLine {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum EntryKind {
     State,
-    /// A state entry whose `watch:` counts events into a shadow value.
+    /// A state entry whose `read:` counts events into a shadow value.
     Counting,
     Event,
 }
@@ -122,15 +122,15 @@ pub(crate) fn read(text: &str) -> Option<Facts> {
                     facts.variants = Some((key.at.line - 1, named));
                 }
             }
-            "state" => entries(&mut facts, node, false, next, &all),
-            "events" => entries(&mut facts, node, true, next, &all),
+            "entries" => entries(&mut facts, node, next, &all),
             _ => {}
         }
     }
     Some(facts)
 }
 
-fn entries(facts: &mut Facts, block: &Node, event: bool, end: usize, text: &[&str]) {
+/// Each entry, a state entry with `read:` and an event entry with `on:`, as the checker tells them.
+fn entries(facts: &mut Facts, block: &Node, end: usize, text: &[&str]) {
     let Kind::Map(entries) = &block.kind else {
         return;
     };
@@ -147,7 +147,8 @@ fn entries(facts: &mut Facts, block: &Node, event: bool, end: usize, text: &[&st
             })
             .unwrap_or(key.at.line - 1);
         let field = |name: &str| child(node, name);
-        let watch = field("watch");
+        let event = field("read").is_none() && field("on").is_some();
+        let watch = field(if event { "on" } else { "read" });
         let counting = watch.is_some_and(|w| matches!(w.kind, Kind::Map(_)));
         let kind = match (event, counting) {
             (true, _) => EntryKind::Event,
@@ -174,8 +175,8 @@ fn entries(facts: &mut Facts, block: &Node, event: bool, end: usize, text: &[&st
     }
 }
 
-/// The name calls an entry's `watch:` names: a state entry's variable as a value, an event
-/// entry's event as occurrences, and a counting map's `inc:`, `dec:`, and `set:` as occurrences
+/// The name calls an entry's `read:` or `on:` names: a state entry's variable as a value, an
+/// event entry's event as occurrences, and a counting map's `inc:`, `dec:`, and `set:` as occurrences
 /// and its `count:` as a value.
 fn watch_lines(facts: &mut Facts, entry: &str, watch: &Node, kind: EntryKind) {
     let mut push = |node: &Node, reads: Reads, of: Option<&str>| {
@@ -239,34 +240,33 @@ name: Baron 58P
 displays:
   - BlackSquareTablet
   - 'KX155B|Index=1'
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')   # the master
+    read: L('BATTERY')   # the master
     write: L('BATTERY')
 
   throttle:
     owner: pilot_flying
-    watch: L('THROTTLE', 'Percent over 100')
+    read: L('THROTTLE', 'Percent over 100')
     write: none
   com:
     name: COM
-    watch:
+    read:
       inc: K('COM_INC')
       dec: K('COM_DEC')
       count: L('COM_COUNT')
     write:
       inc: K('COM_INC')
       dec: K('COM_DEC')
-events:
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
 ";
 
     #[test]
-    fn a_files_watch_lines_entries_and_displays_read_with_their_lines() {
+    fn a_files_read_and_on_lines_entries_and_displays_read_with_their_lines() {
         let facts = read(TEXT).expect("parses");
         assert_eq!(facts.maker.as_deref(), Some("Black Square"));
         assert_eq!(facts.model.as_deref(), Some("Baron 58P"));
@@ -293,7 +293,7 @@ events:
                 (18, "K('COM_INC')", Reads::Occurrences, Some("inc")),
                 (19, "K('COM_DEC')", Reads::Occurrences, Some("dec")),
                 (20, "L('COM_COUNT')", Reads::Value, Some("count")),
-                (27, "K('AP_MASTER')", Reads::Occurrences, None),
+                (26, "K('AP_MASTER')", Reads::Occurrences, None),
             ]
         );
         let battery = facts.entry("battery").expect("battery");
@@ -306,14 +306,14 @@ events:
             Some(EntryKind::Counting)
         );
         let ap = facts.entry("ap_master").expect("the event");
-        assert_eq!((ap.kind, ap.last), (EntryKind::Event, 29));
+        assert_eq!((ap.kind, ap.last), (EntryKind::Event, 28));
         assert_eq!(facts.entry_at(9).map(|e| e.key.as_str()), Some("battery"));
         assert_eq!(facts.entry_at(4).map(|e| e.key.as_str()), None);
     }
 
     #[test]
     fn an_entrys_own_end_leaves_the_comments_above_the_next_and_its_only_reads() {
-        let text = "state:\n  battery:\n    watch: L('B')\n    only: [g1000]\n\n  # ── Lights\n  # The beacon.\n  beacon:\n    watch: L('C')\n    only: g1000\n";
+        let text = "entries:\n  battery:\n    read: L('B')\n    only: [g1000]\n\n  # ── Lights\n  # The beacon.\n  beacon:\n    read: L('C')\n    only: g1000\n";
         let facts = read(text).expect("parses");
         let battery = facts.entry("battery").expect("battery");
         assert_eq!((battery.line, battery.end, battery.last), (1, 3, 6));
@@ -358,6 +358,6 @@ events:
         let half = TEXT.replace("L('BATTERY')   #", "L('BATT   #");
         let facts = read(&half).expect("parses");
         assert!(!facts.watches.iter().any(|w| w.entry == "battery"));
-        assert_eq!(read("state:\n  a: [1\n"), None);
+        assert_eq!(read("entries:\n  a: [1\n"), None);
     }
 }

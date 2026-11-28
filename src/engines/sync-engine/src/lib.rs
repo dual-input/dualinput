@@ -157,7 +157,7 @@ pub enum Out {
     /// Drops the change of this entry's the stream still holds.
     Withdraw(String),
     Flag(Flag),
-    /// A watch-only entry whose value here differs from another machine's, 1.5s after it came.
+    /// A read-only entry whose value here differs from another machine's, 1.5s after it came.
     Differ {
         entry: String,
         theirs: Value,

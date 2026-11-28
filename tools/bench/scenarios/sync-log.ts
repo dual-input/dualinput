@@ -29,18 +29,18 @@ authors: The bench
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
   beacon:
     name: Beacon
-    watch: L('BEACON')
+    read: L('BEACON')
     write: L('BEACON')
   lever:
     name: Mixture lever
-    watch: L('LEVER')
+    read: L('LEVER')
     write: L('LEVER')
 `
 

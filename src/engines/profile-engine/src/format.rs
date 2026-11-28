@@ -58,7 +58,7 @@ pub struct StateEntry {
     pub name: String,
     /// What the checklist shows under `name`.
     pub description: Option<String>,
-    pub watch: Watch,
+    pub read: Read,
     pub write: Write,
     pub owner: Owner,
     /// The variants it applies to, or every variant when empty.
@@ -74,7 +74,7 @@ pub struct EventEntry {
     pub name: String,
     /// A `K:`, `H:`, or `B:` event, or an `L:` or `Z:` variable, each rise of it from 0 one
     /// occurrence.
-    pub watch: Name,
+    pub on: Name,
     pub write: Write,
     pub only: Vec<String>,
     pub ignore: Vec<Name>,
@@ -82,7 +82,7 @@ pub struct EventEntry {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub enum Watch {
+pub enum Read {
     Name(Name),
     /// Events counted into a shadow value, which starts at `default`.
     Count(Box<Count>),
@@ -104,7 +104,7 @@ pub struct Count {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Write {
-    /// Watch-only: every machine watches the entry and compares the values.
+    /// Read-only: every machine reads the entry and compares the values.
     None,
     /// Sets the variable, or sends the event once.
     Name(Name),

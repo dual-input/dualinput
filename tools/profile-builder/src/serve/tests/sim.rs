@@ -36,23 +36,23 @@ aircraft:
 
 displays: GNS_DISABLED
 
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
   on_ground:
     name: On the ground
-    watch: A('SIM ON GROUND', 'Bool')
+    read: A('SIM ON GROUND', 'Bool')
     write: none
   throttle:
     name: Throttle
-    watch: L('THROTTLE')
+    read: L('THROTTLE')
     write: L('THROTTLE')
     owner: pilot_flying
   com:
     name: COM frequency
-    watch:
+    read:
       inc: K('COM_INC')
       dec: K('COM_DEC')
       wrap: false
@@ -63,13 +63,11 @@ state:
     default: 0
   radio:
     name: Radio
-    watch: instrument('KX155B_9', 'freq')
+    read: instrument('KX155B_9', 'freq')
     write: none
-
-events:
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
 ";
 
@@ -384,7 +382,7 @@ fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
 }
 
 #[test]
-fn serve_sends_each_watch_lines_name_with_how_its_line_reads_it() {
+fn serve_sends_each_read_and_on_lines_name_with_how_its_line_reads_it() {
     let mut s = Session::start("sim-names", &[(FILE, PROFILE)], json!({}));
     s.open(FILE, PROFILE);
     s.settle();
@@ -405,9 +403,10 @@ fn serve_sends_each_watch_lines_name_with_how_its_line_reads_it() {
     assert_eq!(open.get("bundle"), None, "no session names a profile yet");
     // A line typed later goes once typing pauses, and a file closed takes its names with it.
     let typed = PROFILE.replace(
-        "    write: none\n\nevents:",
-        "    write: none\n  strobe:\n    name: Strobe\n    watch: L('STROBE')\n    write: L('STROBE')\n\nevents:",
+        "  ap_master:\n",
+        "  strobe:\n    name: Strobe\n    read: L('STROBE')\n    write: L('STROBE')\n  ap_master:\n",
     );
+    assert_ne!(typed, PROFILE);
     s.change(FILE, &typed, 2);
     let open = s.command("authoring.open", |a| a.to_string().contains("STROBE"));
     assert_eq!(
@@ -463,10 +462,10 @@ fn each_name_gets_its_box_on_its_line_and_a_files_boxes_go_only_when_they_change
         json!([
             { "line": at("L('BATTERY')"), "text": "1", "kind": "value" },
             { "line": at("SIM ON GROUND"), "text": "true", "kind": "value" },
-            { "line": at("watch: L('THROTTLE')"), "text": "0.25", "kind": "value" },
+            { "line": at("read: L('THROTTLE')"), "text": "0.25", "kind": "value" },
             { "line": at("inc: K('COM_INC')"), "text": "×3", "kind": "firing" },
             { "line": at("KX155B_9"), "text": "no panel holds `KX155B_9`", "kind": "error" },
-            { "line": at("watch: K('AP_MASTER')"), "text": "×1, last 0", "kind": "firing" },
+            { "line": at("on: K('AP_MASTER')"), "text": "×1, last 0", "kind": "firing" },
         ])
     );
     s.slice(&values);
@@ -504,8 +503,8 @@ fn an_entry_only_for_another_variant_shows_no_error_box() {
             "    a: test-aircraft\n    b: test-aircraft-b\n",
         )
         .replace(
-            "    watch: instrument('KX155B_9', 'freq')\n    write: none\n",
-            "    watch: instrument('KX155B_9', 'freq')\n    write: none\n    only: b\n",
+            "    read: instrument('KX155B_9', 'freq')\n    write: none\n",
+            "    read: instrument('KX155B_9', 'freq')\n    write: none\n    only: b\n",
         );
     let mut s = Session::start("sim-boxes-only", &[(FILE, &text)], json!({}));
     s.open(FILE, &text);
@@ -534,7 +533,7 @@ fn an_entry_only_for_another_variant_shows_no_error_box() {
 
 #[test]
 fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_with_a_crew() {
-    let other = "maker: X\nname: Other\nstatus: experimental\n\naircraft:\n  variants:\n    x: other-aircraft\n\nstate:\n  lamp:\n    name: Lamp\n    watch: L('LAMP')\n    write: L('LAMP')\n";
+    let other = "maker: X\nname: Other\nstatus: experimental\n\naircraft:\n  variants:\n    x: other-aircraft\n\nentries:\n  lamp:\n    name: Lamp\n    read: L('LAMP')\n    write: L('LAMP')\n";
     let files = [(FILE, PROFILE), ("aircraft/other.yaml", other)];
     let mut s = Session::start("sim-status", &files, json!({}));
     s.open(FILE, PROFILE);
@@ -772,7 +771,7 @@ fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
     );
 
     // An event entry at the cursor, whose empty field fires with no value.
-    let at = json!({ "line": line_of(PROFILE, "watch: K('AP_MASTER')"), "character": 4 });
+    let at = json!({ "line": line_of(PROFILE, "on: K('AP_MASTER')"), "character": 4 });
     s.execute("dualInput.panel.open", json!([uri, at]))
         .expect("opens");
     s.command("authoring.panel", |p| {

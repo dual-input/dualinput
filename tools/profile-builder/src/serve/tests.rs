@@ -34,14 +34,14 @@ aircraft:
   variants:
     a: test-aircraft
 
-state:
+entries:
   battery_1:
     name: Battery 1
-    watch: L('BATTERY_1')
+    read: L('BATTERY_1')
     write: L('BATTERY_1')
   fuel_pump:
     name: Fuel pump
-    watch: L('FUEL_PUMP')
+    read: L('FUEL_PUMP')
     write: |
       (value) => {
         write(L('FUEL_PUMP'), state.battery_1 ? value : 0)
@@ -52,13 +52,13 @@ state:
 fn importing(name: &str) -> String {
     PROFILE
         .replace("name: Test", &format!("name: {name}"))
-        .replace("\nstate:", "\nimport: modules/radio\n\nstate:")
+        .replace("\nentries:", "\nimport: modules/radio\n\nentries:")
 }
 
-const MODULE: &str = "state:
+const MODULE: &str = "entries:
   com_power:
     name: COM power
-    watch: L('COM_POWER')
+    read: L('COM_POWER')
     write: L('COM_POWER')
 ";
 
@@ -644,7 +644,7 @@ fn a_module_checked_on_its_own_loses_that_checks_errors_once_a_profile_imports_i
     });
     s.open(
         "aircraft/test.yaml",
-        &profile.replace("\nstate:", "\nimport: modules/radio\n\nstate:"),
+        &profile.replace("\nentries:", "\nimport: modules/radio\n\nentries:"),
     );
     let uri = s.uri("aircraft/test.yaml");
     s.wait("textDocument/publishDiagnostics", |p| {

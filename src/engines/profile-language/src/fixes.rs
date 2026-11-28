@@ -140,8 +140,8 @@ mod tests {
         let text = "    name: \"Radio: COM1\"";
         let found = fix(text, "quotes", Pos::new(1, 11)).expect("a fix");
         assert_eq!(applied(text, &found), "    name: 'Radio: COM1'");
-        let text = "    watch: L(\"it's\")";
+        let text = "    read: L(\"it's\")";
         let found = fix(text, "quotes", Pos::new(1, 14)).expect("a fix");
-        assert_eq!(applied(text, &found), "    watch: L('it\\'s')");
+        assert_eq!(applied(text, &found), "    read: L('it\\'s')");
     }
 }

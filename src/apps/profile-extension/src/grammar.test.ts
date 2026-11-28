@@ -50,17 +50,17 @@ seats:
     name: Copilot
     hip: [-0.282, 0.212, -0.09]
 
-state:
+entries:
   # ═══ ELECTRICAL
   battery:
     name: Battery
-    watch: B('ELECTRICAL_Battery_1')
+    read: B('ELECTRICAL_Battery_1')
     write:
       toggle: B('ELECTRICAL_Battery_1_Toggle')
     only: [press]
   external_power:
     name: External power
-    watch: A('EXTERNAL POWER ON:1', 'Bool')
+    read: A('EXTERNAL POWER ON:1', 'Bool')
     write:
       toggle: K('TOGGLE_EXTERNAL_POWER')
     only: press
@@ -69,14 +69,14 @@ state:
   # Only the seven breakers that export a variable are synced: the others read through
   breaker_gear_relay:
     name: Landing gear relay breaker
-    watch: L('var_Breaker_LandingGearRelay_readonly')
+    read: L('var_Breaker_LandingGearRelay_readonly')
     write:
       toggle: K('ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE', 2, 6)
     only:
       - press
   breaker_starter:
     name: Starter relay breaker
-    watch: L('var_Breaker_Starter_readonly')
+    read: L('var_Breaker_Starter_readonly')
     write: |
       (value) => {
         if (value == state.breaker_starter) return
@@ -84,17 +84,17 @@ state:
       }
   throttle_1:
     name: Left throttle
-    watch: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
+    read: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
     owner: pilot_flying
     location:
       press: [0.21, 0.55, 1.92]
   pms50_apga_running:
     name: PMS50 autopilot manager
-    watch: L('PMS50_APGA_RUNNING')
+    read: L('PMS50_APGA_RUNNING')
     write: none
   kas_arm:
     name: Altitude arm
-    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')
+    read: instrument('KAS297B_1|Index=1', 'optionalArmingMode')
   kas_armed_vs:
     write: |
       (value) => {
@@ -106,7 +106,7 @@ state:
     write: K('COVER_SET', 2, value)
   cargo_door:
     name: Cargo door
-    watch: Z('Anim_CARGO_LEFT_Position')
+    read: Z('Anim_CARGO_LEFT_Position')
     write: |
       (value) => {
         write(Z('DOOR'), value)
@@ -117,10 +117,9 @@ state:
       wrap: true
       range: [0, 359]
 
-events:
   ap_test:
     name: Autopilot test
-    watch: L('var_AutopilotStartupCounter')
+    on: L('var_AutopilotStartupCounter')
     write: |
       () => {
         write(L('var_AutopilotStartupCounter'), 20)
@@ -130,7 +129,7 @@ events:
   # --- Fsc subsection ---
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     ignore:
       - K('TOGGLE_FLIGHT_DIRECTOR')
     write: |
@@ -152,7 +151,7 @@ events:
       }
   after_script:
     name: After a script # with a trailing comment
-    watch: K('NESTED', round(value))
+    on: K('NESTED', round(value))
     note: 'quoted: value'`
 
 const LINES = FIXTURE.split("\n")
@@ -264,26 +263,26 @@ const SUBSECTION = "markup.heading.subsection.dualinput-profile"
 const COMMENT = "comment.line.number-sign.dualinput-profile"
 
 test("a name call's kind, name, texts, and punctuation each take their own scope, and its numbers and `value` theirs from outside a call", async () => {
-  const line = "    watch: A('EXTERNAL POWER ON:1', 'Bool')"
+  const line = "    read: A('EXTERNAL POWER ON:1', 'Bool')"
   await looks(line, "A", KIND)
   await looks(line, "EXTERNAL POWER ON:1", NAME)
   await looks(line, "Bool", ARGUMENT)
   for (const at of ["(", "'", ",", ")"]) await looks(line, at, PUNCTUATION)
-  await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "optionalArmingMode", ARGUMENT)
+  await looks("    read: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "optionalArmingMode", ARGUMENT)
   const numbers = "      toggle: K('ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE', 2, 6)"
   await looks(numbers, "2", NUMBER)
   await looks(numbers, "6", NUMBER)
   const marked = "    write: K('COVER_SET', 2, value)"
   await looks(marked, "2", NUMBER)
   await looks(marked, "value", GIVEN)
-  await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "instrument", KIND)
-  await looks("    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "KAS297B_1|Index=1", NAME)
-  await looks("    watch: Z('Anim_CARGO_LEFT_Position')", "Z", KIND)
-  await looks("    watch: Z('Anim_CARGO_LEFT_Position')", "Anim_CARGO_LEFT_Position", NAME)
+  await looks("    read: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "instrument", KIND)
+  await looks("    read: instrument('KAS297B_1|Index=1', 'optionalArmingMode')", "KAS297B_1|Index=1", NAME)
+  await looks("    read: Z('Anim_CARGO_LEFT_Position')", "Z", KIND)
+  await looks("    read: Z('Anim_CARGO_LEFT_Position')", "Anim_CARGO_LEFT_Position", NAME)
   await looks("        write(Z('DOOR'), value)", "Z", KIND)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "K", KIND)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "TOGGLE_FLIGHT_DIRECTOR", NAME)
-  const nested = "    watch: K('NESTED', round(value))"
+  const nested = "    on: K('NESTED', round(value))"
   await lacks(nested, "round", ARGUMENT)
   await looks(nested, "value", GIVEN)
   await looks(nested, "))", PUNCTUATION)
@@ -346,12 +345,13 @@ test("a script ends at the first line not indented below its key", async () => {
 })
 
 test("blocks, fields, and entries' keys take their own scopes", async () => {
-  await looks("state:", "state", BLOCK)
-  await looks("events:", "events", BLOCK)
+  await looks("entries:", "entries", BLOCK)
   await looks("maker: Black Square", "maker", BLOCK)
   await looks("  battery:", "battery", ENTRY)
   await looks("  copilot:", "copilot", ENTRY)
   await looks("    name: Battery", "name", FIELD)
+  await looks("    read: B('ELECTRICAL_Battery_1')", "read", FIELD)
+  await looks("    on: K('AP_MASTER')", "on", FIELD)
   await looks("      toggle: B('ELECTRICAL_Battery_1_Toggle')", "toggle", FIELD)
   await looks("  variants:", "variants", FIELD)
   await looks("    location:", "location", FIELD)
@@ -385,7 +385,7 @@ test("values, numbers, and YAML's punctuation take their own scopes", async () =
   await looks("    name: After a script # with a trailing comment", "# with a trailing comment", COMMENT)
   await looks("    note: 'quoted: value'", "quoted: value", "string.quoted.single.dualinput-profile")
   await looks("    note: 'quoted: value'", "'", "punctuation.definition.string.begin.dualinput-profile")
-  await lacks("    watch: B('ELECTRICAL_Battery_1')", "B('", PLAIN)
+  await lacks("    read: B('ELECTRICAL_Battery_1')", "B('", PLAIN)
   await lacks("      wrap: true", "true", PLAIN)
   await looks("    hip: [-0.282, 0.212, -0.09]", "-0.282", NUMBER)
   await looks("      range: [0, 359]", "359", NUMBER)
@@ -440,7 +440,7 @@ for (const palette of ["dark", "light"] as const) {
   test(`the ${palette} palette gives each name one look wherever it's declared and used, and tells the looks apart`, async () => {
     const painted = await paint([{ settings: { foreground: "#ff00ff" } }, ...(PALETTES[palette] as IRawTheme["settings"])])
     // A block's key and an entry's key are what an author navigates by, and a field's key sits under them.
-    const block = lookOf(painted, "state:", "state")
+    const block = lookOf(painted, "entries:", "entries")
     const field = lookOf(painted, "    name: Battery", "name")
     const entry = lookOf(painted, "  battery:", "battery")
     assert.deepEqual(entry, block)
@@ -464,7 +464,7 @@ for (const palette of ["dark", "light"] as const) {
     const plain = lookOf(painted, "    name: Battery", "Battery")
     assert.deepEqual(lookOf(painted, "        const note = 'state'", "state"), plain)
     assert.notDeepEqual(plain, number)
-    const call = "    watch: A('EXTERNAL POWER ON:1', 'Bool')"
+    const call = "    read: A('EXTERNAL POWER ON:1', 'Bool')"
     const parts = ["A", "EXTERNAL", "Bool", "("].map((text) => lookOf(painted, call, text))
     assert.equal(new Set(parts.map((look) => JSON.stringify(look))).size, parts.length, "a name call's kind, name, arguments, and punctuation share a look")
   })

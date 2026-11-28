@@ -8,7 +8,7 @@ import type { OpenName } from "./OpenName.ts";
  */
 export type Open = { 
 /**
- * Every name call on a `watch:` line of each open file, as the line writes it.
+ * Every name call on a `read:` or `on:` line of each open file, as the line writes it.
  */
 names: Array<OpenName>, 
 /**

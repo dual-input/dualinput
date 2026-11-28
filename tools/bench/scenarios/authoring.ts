@@ -1,5 +1,5 @@
 // Authoring, the core's feature that serves the profile extension's language server, with a fake
-// `serve` speaking its protocol to bench cores on the stand-in sim: live values on watch lines,
+// `serve` speaking its protocol to bench cores on the stand-in sim: live values on `read:` and `on:` lines,
 // Run of each write form with its preview and revert notice, its refusals, a crew, reconnecting,
 // several clients served at once, the panels every panel keeps while a client is served and the
 // display picker's outline, the slice's size for the 58P with two clients served, and sim
@@ -45,27 +45,27 @@ aircraft:
   variants:
     press: bksq-aircraft-baronpropress
 displays: BlackSquareTablet
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
   apu:
     name: APU master
-    watch: L('APU')
+    read: L('APU')
     write: L('APU')
   beacon:
     name: Beacon
-    watch: L('BEACON')
+    read: L('BEACON')
     write: L('BEACON')
   lamp:
     name: Lamp
-    watch: L('LAMP')
+    read: L('LAMP')
     write:
       toggle: K('TOGGLE_LAMP')
   heading:
     name: Heading bug
-    watch: L('HDG')
+    read: L('HDG')
     write:
       inc: K('HDG_INC')
       dec: K('HDG_DEC')
@@ -74,7 +74,7 @@ state:
       pace: 2 frames
   alt_hold:
     name: Altitude hold
-    watch: L('ALT_HOLD')
+    read: L('ALT_HOLD')
     write: |
       (value) => {
         if (value == state.alt_hold) return
@@ -82,32 +82,32 @@ state:
       }
   nav:
     name: Nav lights
-    watch: B('LIGHTING_NAV_1')
+    read: B('LIGHTING_NAV_1')
     write:
       toggle: B('LIGHTING_NAV_1_Toggle')
   beacon_light:
     name: Beacon lights
-    watch: B('LIGHTING_BEACON_1')
+    read: B('LIGHTING_BEACON_1')
     write:
       toggle: B('LIGHTING_BEACON_1_Toggle')
   adf_bfo:
     name: ADF BFO
-    watch: instrument('KR87A', 'bfoMode')
+    read: instrument('KR87A', 'bfoMode')
     write:
       toggle: H('adf_bfo')
   throttle:
     name: Throttle
     owner: pilot_flying
-    watch: L('THROTTLE')
+    read: L('THROTTLE')
     write: L('THROTTLE')
   stuck:
     name: Stuck switch
-    watch: L('STUCK')
+    read: L('STUCK')
     write: L('STUCK')
   com:
     name: COM frequency
     default: 0
-    watch:
+    read:
       inc: K('COM_INC')
       dec: K('COM_DEC')
       wrap: false
@@ -115,18 +115,17 @@ state:
     write:
       inc: K('COM_INC')
       dec: K('COM_DEC')
-${extra}events:
-  ap_master:
+${extra}  ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
   kohlsman:
     name: Altimeter setting
-    watch: K('KOHLSMAN_SET')
+    on: K('KOHLSMAN_SET')
     write: K('KOHLSMAN_SET')
   fuel:
     name: Fuel pump press
-    watch: H('FUEL')
+    on: H('FUEL')
     write: H('FUEL')
 `
 }
@@ -139,10 +138,10 @@ authors: The bench
 aircraft:
   variants:
     a2a: pa24-250
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
 `
 
@@ -611,7 +610,7 @@ test("panels: serve connecting mid-session brings back every panel told none, wh
   await b.page.until(() => outlined(a).length === 0, "the outline cleared as the picker closes")
 
   // A save in a test session reloads the profile on every core, and every panel stays open.
-  const saved = build(run, profile(ALT_HOLD, "  strobe:\n    name: Strobe\n    watch: L('STROBE')\n    write: L('STROBE')\n"), "saved", local)
+  const saved = build(run, profile(ALT_HOLD, "  strobe:\n    name: Strobe\n    read: L('STROBE')\n    write: L('STROBE')\n"), "saved", local)
   await p.core.logged(new RegExp(`the profile loaded hash="${saved.hash}"`), { ms: 15_000 })
   await sleep(1_000)
   for (const x of [...pages, a.page, b.page]) assert.equal(x.client.state === "closed", false, "a panel open through the reload")
@@ -765,7 +764,7 @@ test("an MCP server, driven by a stand-in AI tool, runs each tool against a benc
   // Values reads the battery as the sim sets it.
   setVariable(p, "L:BATTERY", 1)
   type Box = { line: number; text: string; value: string; kind: string }
-  const battery = (a: Answer) => (JSON.parse(a.text) as Box[]).find((b) => b.text === "watch: L('BATTERY')")
+  const battery = (a: Answer) => (JSON.parse(a.text) as Box[]).find((b) => b.text === "read: L('BATTERY')")
   await ai.until("values", { file }, (a) => !a.error && battery(a)?.value === "1", "the battery's box")
 
   // Run, then Run again after an edit on disk with no build between: the edited write runs.

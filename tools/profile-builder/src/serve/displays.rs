@@ -299,10 +299,10 @@ aircraft:
 
 # ═══ STATE
 
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
 ";
 

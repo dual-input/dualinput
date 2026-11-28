@@ -24,6 +24,9 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 > In [the tools](#the-tools), Values gives each row the entry it's in, and takes an entry to keep to, since the whole 58P came to about 200 rows an AI could match to entries only by line ([profiles log](log.md#2026-11-28-in-the-sim-claude-code-in-the-claude-desktop-app-ran-each-of-the-mcp-servers-tools-on-the-58p-and-builds-bundle-reached-the-real-local-folder)).
 > Status gives the aircraft as its path, its title, and its package's folder on disk, which `authoring`'s status carries from the sim service, where [left out](#left-out) has the AI find the folder from the path, which names only the folder under `SimObjects\Airplanes\` ([profiles log](log.md#2026-11-28-the-mcp-servers-status-gives-the-aircrafts-package-folder-since-its-path-doesnt-find-the-aircraft-on-disk); user, 2026-11-28).
 
+> **Note**
+> From 2026-11-28, the `watch:` lines this document names are a state entry's `read:` lines and an event entry's `on:` lines, since a profile holds every entry in one block, `entries:` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).
+
 An AI tool such as Claude Code already reads an aircraft's files and drives the sim, and the MCP server gives it Dual Input as well.
 The server runs a `serve` of its own, the profile extension's language server, with no VS Code, and drives it as the extension does.
 So the AI gets what an author gets in VS Code: the status line, live values, Run, builds and their errors, the Sync log, the display picker's list of panels, and the recorder.

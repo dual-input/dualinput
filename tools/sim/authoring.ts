@@ -2,7 +2,7 @@
 // Baron 58P (record/areas/profiles/04-the-extension-in-the-sim.md, "Cases"). The real core flies
 // the 58P and hosts, and the script plays the profile extension's language server, `serve`,
 // through the bench's fake (tools/bench/serve.ts), with the tree's 58P profile open: every name on
-// its watch lines, and the bundle the tree's builder makes of it. State sync acts only with a
+// its `read:` and `on:` lines, and the bundle the tree's builder makes of it. State sync acts only with a
 // crew, so a bench core on a stand-in joins as the second pilot, as in tools/sim/state-sync.ts,
 // for the cases on state sync's routes, and stays for every case. A sampler in the ADF
 // radio's panel reads what each case changes, frame by frame, through the sim's inspector, and
@@ -171,7 +171,7 @@ async function run(program: string): Promise<void> {
   if (!hash) throw new Failed(`${path.relative(ROOT, PROFILE)} didn't build`)
   const bundle: OpenBundle = { t: "built", text: fs.readFileSync(path.join(built, path.basename(PROFILE)), "utf8") }
   const names = [...openNames(PROFILE), value(MISSPELLED)]
-  say(`the open text is ${path.relative(ROOT, PROFILE)}, with ${names.length - 1} names on its watch and counting lines, one misspelled name besides, and the bundle ${hash}`)
+  say(`the open text is ${path.relative(ROOT, PROFILE)}, with ${names.length - 1} names on its read, on, and counting lines, one misspelled name besides, and the bundle ${hash}`)
 
   const net = await BenchNetwork.start(1)
   const { settings } = net.core()
@@ -296,7 +296,7 @@ async function crewed(real: Desktop, second: Core, say: Session["say"]): Promise
   return { panel, caughtUp }
 }
 
-/** Live values: every name on the profile's watch lines gets its reading, and a misspelled `L:` reads 0. */
+/** Live values: every name on the profile's `read:` and `on:` lines gets its reading, and a misspelled `L:` reads 0. */
 async function liveNames(c: Session): Promise<void> {
   c.say("\n=== Live values: the 58P's names")
   const { status } = await c.serve.state((s) => s.status.bundle.t !== "none" && s.status.profile !== null, "the open text's bundle taken or refused", 20_000)

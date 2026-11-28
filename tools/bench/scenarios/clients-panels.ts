@@ -258,9 +258,9 @@ test("no cockpit panel raises no trouble under a profile whose panel modules nee
   const copy = copyProfiles(path.join(run.folder, "no-displays"))
   const file = path.join(copy, "aircraft", "bksq-baronpro.yaml")
   // `displays:` and its list's items, however many, as the format's layout writes them.
-  const head = fs.readFileSync(file, "utf8").split("\nstate:\n")[0]!.replace(/^displays:.*\n(?: +- .*\n)*/m, "")
+  const head = fs.readFileSync(file, "utf8").split("\nentries:\n")[0]!.replace(/^displays:.*\n(?: +- .*\n)*/m, "")
   assert.doesNotMatch(head, /displays/, "the profile keeps no display")
-  const battery = ["state:", "  battery:", "    name: Battery", "    watch: B('ELECTRICAL_Battery_1')", "    write:", "      toggle: B('ELECTRICAL_Battery_1_Toggle')", ""]
+  const battery = ["entries:", "  battery:", "    name: Battery", "    read: B('ELECTRICAL_Battery_1')", "    write:", "      toggle: B('ELECTRICAL_Battery_1_Toggle')", ""]
   fs.writeFileSync(file, `${head}\n${battery.join("\n")}`)
   const hash = net.profiles.publish(copy).get("aircraft/bksq-baronpro.yaml")!
   const core = await announcing(run, "a", await withHelper(net, t))

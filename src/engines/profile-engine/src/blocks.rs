@@ -73,8 +73,7 @@ impl Field {
 /// a bundle writes and a formatter puts a file in. `seats` comes last, since an airliner's profile
 /// may hold hundreds of seats (record/areas/profiles/01-format-and-delivery.md, "Layout").
 pub const LAYOUT: &[&str] = &[
-    "maker", "name", "status", "authors", "aircraft", "import", "displays", "state", "events",
-    "seats",
+    "maker", "name", "status", "authors", "aircraft", "import", "displays", "entries", "seats",
 ];
 
 pub(crate) const TOP: &[Field] = &[
@@ -114,14 +113,9 @@ pub(crate) const TOP: &[Field] = &[
         "The modules it uses, each by its path from profiles/ without .yaml",
     ),
     field(
-        "state",
+        "entries",
         1,
-        "State entries: controls whose value every machine keeps the same",
-    ),
-    field(
-        "events",
-        1,
-        "Event entries: occurrences every machine repeats",
+        "The controls the profile syncs: with read, one whose value every machine keeps the same, and with on, an event every machine repeats",
     ),
 ];
 
@@ -147,12 +141,12 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
         "What the checklist shows under the control's name",
     ),
     field(
-        "watch",
+        "read",
         1,
         "A variable or an instrument() value every machine reads, or a map that counts events",
     )
     .with_required()
-    .with_names(Allowed::StateWatch),
+    .with_names(Allowed::Read),
     field(
         "write",
         1,
@@ -164,7 +158,7 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
     field(
         "default",
         1,
-        "With a counting watch, the shadow value's starting value",
+        "With a counting read, the shadow value's starting value",
     ),
     field("owner", 1, "pilot_flying, or shared, the default")
         .with_words(&["pilot_flying", "shared"]),
@@ -175,12 +169,12 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
 pub(crate) const EVENT_ENTRY: &[Field] = &[
     field("name", 1, "The event's name for people").with_required(),
     field(
-        "watch",
+        "on",
         1,
         "A K:, H:, or B: event, or an L: or Z: variable, each rise from 0 one occurrence",
     )
     .with_required()
-    .with_names(Allowed::EventWatch),
+    .with_names(Allowed::On),
     field(
         "write",
         1,
@@ -268,7 +262,7 @@ pub enum Table<'a> {
     Toggle,
     /// A state entry's `write:` map that steps.
     Steps,
-    /// A state entry's `watch:` map, which counts events into a shadow value.
+    /// A state entry's `read:` map, which counts events into a shadow value.
     Count,
     /// Each item of a feature's block, by the block's key, as each seat in `seats`; a block
     /// whose items are plain values, as `displays`' are, holds none.
@@ -333,7 +327,7 @@ mod tests {
             for f in fields(table) {
                 let named = matches!(
                     f.key,
-                    "watch" | "write" | "ignore" | "toggle" | "inc" | "dec" | "set" | "count"
+                    "read" | "on" | "write" | "ignore" | "toggle" | "inc" | "dec" | "set" | "count"
                 );
                 assert_eq!(f.names.is_some(), named, "{table:?} {}", f.key);
             }
@@ -348,7 +342,7 @@ mod tests {
             [
                 "name",
                 "description",
-                "watch",
+                "read",
                 "write",
                 "default",
                 "owner",

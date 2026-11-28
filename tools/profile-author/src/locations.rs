@@ -13,7 +13,7 @@ use profile_engine::features::avatars::Location;
 use sim_client::message::{Camera, Message};
 
 use crate::cockpit::{self, Cockpit};
-use crate::profile::{self, Block, Entry, Facts, ProfileFile};
+use crate::profile::{self, Entry, Facts, ProfileFile};
 use crate::screen::{self, Cursor, Key};
 use crate::sim::{Event, Received};
 use crate::yaml::{self, Value};
@@ -57,7 +57,7 @@ pub fn write_location(
     let now = facts
         .entries
         .iter()
-        .find(|e| e.block == entry.block && e.key == entry.key)
+        .find(|e| e.key == entry.key)
         .ok_or_else(|| format!("the profile holds no entry {}", entry.key))?;
     let location = profile::located(now, &facts.variants, variant, point);
     yaml::set(
@@ -202,10 +202,9 @@ impl Walk {
     fn show(&self) {
         let e = &self.entries[self.at];
         println!(
-            "[{}/{}] {}.{}, {}: {}",
+            "[{}/{}] {}, {}: {}",
             self.at + 1,
             self.entries.len(),
-            e.block.key(),
             e.key,
             e.name,
             shown(&e.location, &self.variant)
@@ -241,7 +240,7 @@ impl Walk {
         println!("  {}", described(&self.cockpit, &hit, scene, camera));
         self.entries[self.at].location = Some(Location::Everywhere(point));
         self.marked += 1;
-        self.last = (entry.block == Block::State).then_some(self.at);
+        self.last = (!entry.event).then_some(self.at);
         self.next();
     }
 

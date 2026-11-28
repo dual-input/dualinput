@@ -74,6 +74,17 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - A `Z:` variable has one spelling: an `L()` name that starts with `1:`, as `L('1:X')`, fails the load, with an error that names `Z('X')`, though SimConnect reads `L:1:X` as the same variable.
 > - In [what fails a load](#what-fails-a-load), a script that declares `Z` fails the build, as one that declares `L` does.
 
+> **Note**
+> From 2026-11-28, a profile holds every entry in one block, `entries:`, in place of `state:` and `events:`, so a section's heading holds a panel's switches and its buttons together (user, 2026-11-28).
+> The Baron 58P's autopilot modes and its go-around button sat 650 lines apart, one in each block, and a block of each kind under every heading would have kept them split inside each section, with YAML refusing the repeated keys.
+>
+> - A state entry reads its value with `read:`, in place of `watch:`, and an event entry follows its event with `on:`, so an entry's kind shows on its own line: `read: L('X')` is a value, and `on: L('X')` a pulse.
+> - In [what fails a load](#what-fails-a-load), an entry with both `read` and `on` fails, and one with neither fails with an error that names both.
+> - A script's `state` holds the entries with `read:`, since an event entry has no value.
+> - `write: none` marks a read-only entry, which this document calls watch-only.
+> - In [layout](#layout), the top-level keys come in this order: `maker`, `name`, `status`, `authors`, `aircraft`, `import`, `displays`, `entries`, `seats`; a bundle writes the state entries first and the event entries after them, each kind in its source's order.
+> - The examples below still write `state:`, `events:`, and `watch:`, which read as `entries:`, and `read:` or `on:`.
+
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

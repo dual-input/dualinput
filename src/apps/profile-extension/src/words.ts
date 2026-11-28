@@ -67,7 +67,7 @@ export const WORDS = {
   },
   "not-sent": {
     label: "not sent",
-    definition: "The pilot flying owns this entry, or you were catching up, so the engine didn't send your change. It had nothing to put back: a watch-only entry, an event, or no agreed value.",
+    definition: "The pilot flying owns this entry, or you were catching up, so the engine didn't send your change. It had nothing to put back: a read-only entry, an event, or no agreed value.",
   },
   "too-large": {
     label: "too large",
@@ -95,7 +95,7 @@ export const WORDS = {
   },
   compared: {
     label: "compared",
-    definition: "The engine compared a crew member's value for this watch-only entry with your reading 1.5s later.",
+    definition: "The engine compared a crew member's value for this read-only entry with your reading 1.5s later.",
   },
   matches: {
     label: "matches",

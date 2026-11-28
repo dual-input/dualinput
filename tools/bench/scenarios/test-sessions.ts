@@ -29,24 +29,24 @@ authors: The bench
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
 ${entries}`
 }
 
 const BEACON = `  beacon:
     name: Beacon
-    watch: L('BEACON')
+    read: L('BEACON')
     write: L('BEACON')
 `
 
 /** A beacon whose write function never returns, which the sandbox stops at its time limit. */
 const STUCK_BEACON = `  beacon:
     name: Beacon
-    watch: L('BEACON')
+    read: L('BEACON')
     write: |
       (value) => {
         while (value === value) {}
@@ -55,7 +55,7 @@ const STUCK_BEACON = `  beacon:
 
 const STROBE = `  strobe:
     name: Strobe
-    watch: L('STROBE')
+    read: L('STROBE')
     write: L('STROBE')
 `
 

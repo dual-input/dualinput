@@ -104,11 +104,12 @@ enum Lead {
 enum Ctx {
     Top,
     Aircraft,
-    /// `state` or `events`, whose entries keep their order.
-    Entries(bool),
-    Entry(bool),
+    /// `entries`, whose entries keep their order.
+    Entries,
+    Entry,
     Write,
-    Watch,
+    /// A state entry's `read:` map, which counts events.
+    Read,
     /// A feature's block of items, as `seats`.
     Items(String),
     Item(String),
@@ -122,15 +123,14 @@ impl Ctx {
         match self {
             Ctx::Top => match key {
                 "aircraft" => Ctx::Aircraft,
-                "state" => Ctx::Entries(false),
-                "events" => Ctx::Entries(true),
+                "entries" => Ctx::Entries,
                 k if !fields(Table::Item(k)).is_empty() => Ctx::Items(k.to_string()),
                 _ => Ctx::Keep,
             },
-            Ctx::Entries(event) => Ctx::Entry(*event),
-            Ctx::Entry(_) => match key {
+            Ctx::Entries => Ctx::Entry,
+            Ctx::Entry => match key {
                 "write" => Ctx::Write,
-                "watch" => Ctx::Watch,
+                "read" => Ctx::Read,
                 _ => Ctx::Keep,
             },
             Ctx::Items(block) => Ctx::Item(block.clone()),
@@ -142,8 +142,14 @@ impl Ctx {
     fn order(&self, children: &[Item]) -> Option<Vec<&'static str>> {
         let table = match self {
             Ctx::Aircraft => Table::Aircraft,
-            Ctx::Entry(false) => Table::StateEntry,
-            Ctx::Entry(true) => Table::EventEntry,
+            // An event entry has `on:` and no `read:`, as the checker tells them.
+            Ctx::Entry
+                if children.iter().any(|c| c.key().as_deref() == Some("on"))
+                    && !children.iter().any(|c| c.key().as_deref() == Some("read")) =>
+            {
+                Table::EventEntry
+            }
+            Ctx::Entry => Table::StateEntry,
             Ctx::Write
                 if children
                     .iter()
@@ -152,7 +158,7 @@ impl Ctx {
                 Table::Toggle
             }
             Ctx::Write => Table::Steps,
-            Ctx::Watch => Table::Count,
+            Ctx::Read => Table::Count,
             Ctx::Item(block) => Table::Item(block.as_str()),
             _ => return None,
         };
@@ -556,7 +562,7 @@ fn quote_as_needed(text: &str) -> String {
 }
 
 /// A tree as the comparison of a file before and after reads it: its maps' keys sorted, but for
-/// the entries of `state` and `events`, whose order is the bundle's, and each name in the single
+/// the entries of `entries`, whose order is the bundle's, and each name in the single
 /// quotes the formatter writes it in.
 #[derive(Debug, PartialEq)]
 enum Canon {
@@ -577,7 +583,7 @@ fn root(node: &Node, brackets: &[Place]) -> Canon {
     let mut map: Vec<(String, Canon)> = entries
         .iter()
         .map(|(k, v)| {
-            let ordered = k.text == "state" || k.text == "events";
+            let ordered = k.text == "entries";
             (k.text.clone(), canon(v, brackets, ordered))
         })
         .collect();
@@ -658,17 +664,17 @@ mod tests {
 
     #[test]
     fn values_go_plain_or_in_single_quotes() {
-        let text = "state:\n  a:\n    name: \"Left mixture\"\n    description: 'Radio: COM1'\n    watch: L(\"X\")\n    write: \"true\"\n";
+        let text = "entries:\n  a:\n    name: \"Left mixture\"\n    description: 'Radio: COM1'\n    read: L(\"X\")\n    write: \"true\"\n";
         let out = formatted(text);
         assert!(out.contains("name: Left mixture\n"), "{out}");
         assert!(out.contains("description: 'Radio: COM1'\n"), "{out}");
-        assert!(out.contains("watch: L('X')\n"), "{out}");
+        assert!(out.contains("read: L('X')\n"), "{out}");
         assert!(out.contains("write: 'true'\n"), "{out}");
     }
 
     #[test]
     fn a_script_takes_the_layout_and_one_that_doesnt_parse_keeps_its_lines() {
-        let entry = "state:\n  a:\n    name: A\n    watch: B('X')\n";
+        let entry = "entries:\n  a:\n    name: A\n    read: B('X')\n";
         let messy = format!(
             "{entry}    write: |\n      (value) => {{\n          while (state.a === 2) {{\n\n      write(B('X'), value).repeat(2).every(\"1 frame\");\n            }}\n          }}\n"
         );
@@ -687,7 +693,7 @@ mod tests {
 
     #[test]
     fn a_script_on_the_write_line_goes_into_a_block_and_keeps_to_the_width() {
-        let entry = "state:\n  a:\n    name: A\n    watch: L('X')\n";
+        let entry = "entries:\n  a:\n    name: A\n    read: L('X')\n";
         let short = format!("{entry}    write: (value)=>write(L(\"X\"),value*100)\n");
         assert_eq!(
             formatted(&short),
@@ -707,7 +713,7 @@ mod tests {
 
     #[test]
     fn a_write_yaml_reads_as_a_boolean_a_number_or_null_stays_on_its_line() {
-        let entry = "state:\n  a:\n    name: A\n    watch: L('X')\n";
+        let entry = "entries:\n  a:\n    name: A\n    read: L('X')\n";
         for value in ["true", "0", "null"] {
             let text = format!("{entry}    write: {value}\n");
             assert_eq!(formatted(&text), text);

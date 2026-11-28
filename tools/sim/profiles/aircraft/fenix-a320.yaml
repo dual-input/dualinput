@@ -11,16 +11,16 @@ aircraft:
   variants:
     a320: FNX_32X
 
-state:
+entries:
   battery_1:
     name: Battery 1
-    watch: L('S_OH_ELEC_BAT1')
+    read: L('S_OH_ELEC_BAT1')
     write: L('S_OH_ELEC_BAT1')
   battery_2:
     name: Battery 2
-    watch: L('S_OH_ELEC_BAT2')
+    read: L('S_OH_ELEC_BAT2')
     write: L('S_OH_ELEC_BAT2')
   apu_master:
     name: APU master
-    watch: L('S_OH_ELEC_APU_MASTER')
+    read: L('S_OH_ELEC_APU_MASTER')
     write: L('S_OH_ELEC_APU_MASTER')

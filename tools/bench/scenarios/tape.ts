@@ -33,32 +33,32 @@ authors: The bench
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BATTERY')
+    read: L('BATTERY')
     write: L('BATTERY')
   beacon:
     name: Beacon
-    watch: L('BEACON')
+    read: L('BEACON')
     write: L('BEACON')
   apu:
     name: APU master
-    watch: L('APU')
+    read: L('APU')
     write: L('APU')
   throttle:
     name: Throttle
     owner: pilot_flying
-    watch: L('THROTTLE')
+    read: L('THROTTLE')
     write: L('THROTTLE')
   lamp:
     name: Lamp
-    watch: L('LAMP')
+    read: L('LAMP')
     write:
       toggle: K('TOGGLE_LAMP')
   heading:
     name: Heading bug
-    watch: L('HDG')
+    read: L('HDG')
     write:
       inc: K('HDG_INC')
       dec: K('HDG_DEC')
@@ -68,7 +68,7 @@ state:
   com:
     name: COM frequency
     default: 0
-    watch:
+    read:
       inc: K('COM_INC')
       dec: K('COM_DEC')
       wrap: false
@@ -76,24 +76,23 @@ state:
     write:
       inc: K('COM_INC')
       dec: K('COM_DEC')
-${extra}events:
-  ap_master:
+${extra}  ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
 `
 }
 
 /** An entry a save adds, which makes the bundle's hash another. */
-const STROBE = "  strobe:\n    name: Strobe\n    watch: L('STROBE')\n    write: L('STROBE')\n"
-const LOGO = "  logo:\n    name: Logo light\n    watch: L('LOGO')\n    write: L('LOGO')\n"
+const STROBE = "  strobe:\n    name: Strobe\n    read: L('STROBE')\n    write: L('STROBE')\n"
+const LOGO = "  logo:\n    name: Logo light\n    read: L('LOGO')\n    write: L('LOGO')\n"
 
 /**
  * The profile with the fake cockpit panel's display, for the one case that opens a panel. A
  * profile that names a display raises the clients crate's trouble when no cockpit panel says
  * hello within 10s, so the other cases keep a profile without one.
  */
-const WITH_DISPLAY = profile().replace("\nstate:\n", `\ndisplays: ${TABLET}\nstate:\n`)
+const WITH_DISPLAY = profile().replace("\nentries:\n", `\ndisplays: ${TABLET}\nentries:\n`)
 
 const FILE = "aircraft/bksq-baronpro.yaml"
 

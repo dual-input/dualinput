@@ -41,6 +41,9 @@ Decides:     What the sync engine logs, and that it costs nothing while nobody w
 > - `withdrawn` names its reason, `lost` or `undone`.
 > - `ignored` and `ignore expired` name the event the entry's `ignore` lists.
 
+> **Note**
+> From 2026-11-28, the `watch:` lines this document names are a state entry's `read:` lines and an event entry's `on:` lines, since a profile holds every entry in one block, `entries:` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).
+
 The Sync log shows an author why a synced entry did what it did on this PC.
 Each row is one cause, such as a change on this PC or a value from a crewmate, and opens to every step the sync engine took for it, in order, with values and times: `waits behind Altitude hold`, `read back 1`, `never landed`.
 The engine logs each step in the branch that takes it, state sync sends the steps to the profile extension while one is connected, and the extension lists them in a view of its own in VS Code's bottom panel, with each entry's latest step at the end of its `watch:` line.

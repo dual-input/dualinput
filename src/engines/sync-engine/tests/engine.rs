@@ -7,7 +7,7 @@
 #![allow(clippy::disallowed_methods)]
 
 use profile_engine::{
-    Arg, Count, EventEntry, Name, Owner, Resolved, StateEntry, Steps, Watch as Watches, Write,
+    Arg, Count, EventEntry, Name, Owner, Read, Resolved, StateEntry, Steps, Write,
 };
 use sync_engine::{
     Action, Applied, Arrived, CatchUpState, Change, Control, Ctx, Engine, Given, Load, LogStep,
@@ -45,12 +45,12 @@ fn k(name: &str) -> Name {
     }
 }
 
-fn state(key: &str, watch: Name, write: Write) -> StateEntry {
+fn state(key: &str, read: Name, write: Write) -> StateEntry {
     StateEntry {
         key: key.into(),
         name: key.replace('_', " "),
         description: None,
-        watch: Watches::Name(watch),
+        read: Read::Name(read),
         write,
         owner: Owner::Shared,
         only: Vec::new(),
@@ -59,11 +59,11 @@ fn state(key: &str, watch: Name, write: Write) -> StateEntry {
     }
 }
 
-fn event(key: &str, watch: Name, write: Write) -> EventEntry {
+fn event(key: &str, on: Name, write: Write) -> EventEntry {
     EventEntry {
         key: key.into(),
         name: key.replace('_', " "),
-        watch,
+        on,
         write,
         only: Vec::new(),
         ignore: Vec::new(),
@@ -586,7 +586,7 @@ fn write_sends_a_b_with_its_own_value_and_takes_no_other() {
     assert!(!out.iter().any(|o| matches!(o, Out::Act(_))), "{out:?}");
 }
 
-/// A counting watch looks its token up by name, and a preset's report carries the input event's
+/// A counting read looks its token up by name, and a preset's report carries the input event's
 /// value rather than the one sent, so a counted entry's own `B('KNOB_Inc', 1)` steps stay home.
 #[test]
 fn a_counted_entry_stepping_with_a_b_of_its_own_value_sends_none_of_its_own_steps_back() {
@@ -594,7 +594,7 @@ fn a_counted_entry_stepping_with_a_b_of_its_own_value_sends_none_of_its_own_step
         name: "KNOB_Inc".into(),
         value: None,
     };
-    let knob = Watches::Count(Box::new(Count {
+    let knob = Read::Count(Box::new(Count {
         default: 0.0,
         inc: Some(inc.clone()),
         dec: Some(Name::B {
@@ -622,7 +622,7 @@ fn a_counted_entry_stepping_with_a_b_of_its_own_value_sends_none_of_its_own_step
         pace: None,
     });
     let mut entry = state("knob", l("unused"), write);
-    entry.watch = knob;
+    entry.read = knob;
     let p = profile(vec![entry], vec![]);
     let mut pm = Machine::new(PM, &p);
     pm.arrive("knob", 2.0, stamp(PF, 1, &[]));
@@ -1099,7 +1099,7 @@ fn ready_to_fly_after_the_load_settles_30s_after_it_and_nothing_goes_out_before_
 
 #[test]
 fn a_restarted_core_is_settled_at_once_and_its_shadows_take_the_flying_machines() {
-    let speed = Watches::Count(Box::new(Count {
+    let speed = Read::Count(Box::new(Count {
         default: 80.0,
         inc: Some(k("SPD_INC")),
         dec: Some(k("SPD_DEC")),
@@ -1118,7 +1118,7 @@ fn a_restarted_core_is_settled_at_once_and_its_shadows_take_the_flying_machines(
         pace: None,
     });
     let mut entry = state("speed", l("unused"), write);
-    entry.watch = speed;
+    entry.read = speed;
     let p = profile(vec![entry], vec![]);
     let mut pm = Machine::loaded(PM, &p, Ready::Missed);
     assert!(pm.engine.settled());
@@ -2075,7 +2075,7 @@ fn a_runs_event_entry_fires_its_write_with_the_value_given_or_with_none() {
 
 #[test]
 fn a_runs_counting_entry_sends_its_step_count_of_inc_or_dec_at_its_pace() {
-    let speed = Watches::Count(Box::new(Count {
+    let speed = Read::Count(Box::new(Count {
         default: 80.0,
         inc: Some(k("SPD_INC")),
         dec: Some(k("SPD_DEC")),
@@ -2094,7 +2094,7 @@ fn a_runs_counting_entry_sends_its_step_count_of_inc_or_dec_at_its_pace() {
         pace: None,
     });
     let mut entry = state("speed", l("unused"), write);
-    entry.watch = speed;
+    entry.read = speed;
     let mut m = Machine::new(PF, &profile(vec![entry], vec![]));
     let (inc, dec) = (key("SPD_INC"), key("SPD_DEC"));
     assert_eq!(
@@ -2191,7 +2191,7 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
     };
     assert_eq!(why(&mut m, "nope"), "the profile has no entry `nope`");
     let watch_only = why(&mut m, "lamp");
-    assert!(watch_only.contains("watch-only"), "{watch_only}");
+    assert!(watch_only.contains("read-only"), "{watch_only}");
     let unread = why(&mut m, "battery");
     assert!(unread.contains("no reading yet"), "{unread}");
     let threw = why(&mut m, "throws");

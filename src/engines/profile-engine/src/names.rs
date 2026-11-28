@@ -130,15 +130,15 @@ impl Call {
 /// these. Each field's table in blocks.rs says which one it takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Allowed {
-    /// A state entry's `watch`: a variable, an input event, or an `instrument()` value.
-    StateWatch,
-    /// An event entry's `watch`: an event, or an `L:` or `Z:` variable as a pulse.
-    EventWatch,
+    /// A state entry's `read`: a variable, an input event, or an `instrument()` value.
+    Read,
+    /// An event entry's `on`: an event, or an `L:` or `Z:` variable as a pulse.
+    On,
     /// A `write` that's a name.
     Write,
     /// A field that sends an event, such as `toggle` or `inc`.
     Event,
-    /// A counting watch's `count`.
+    /// A counting read's `count`.
     Variable,
     Ignore,
 }
@@ -147,8 +147,8 @@ impl Allowed {
     /// The calls it takes, in `Call::ALL`'s order.
     pub fn calls(self) -> &'static [Call] {
         match self {
-            Allowed::StateWatch => &[Call::L, Call::Z, Call::A, Call::B, Call::Instrument],
-            Allowed::EventWatch => &[Call::L, Call::Z, Call::B, Call::K, Call::H],
+            Allowed::Read => &[Call::L, Call::Z, Call::A, Call::B, Call::Instrument],
+            Allowed::On => &[Call::L, Call::Z, Call::B, Call::K, Call::H],
             Allowed::Write | Allowed::Ignore => {
                 &[Call::L, Call::Z, Call::A, Call::B, Call::K, Call::H]
             }
@@ -163,14 +163,14 @@ impl Allowed {
             return None;
         }
         Some(match self {
-            Allowed::StateWatch => format!(
-                "a state entry watches a variable, an input event, or an instrument() value, and {name} is an event, which an event entry watches"
+            Allowed::Read => format!(
+                "`read` takes a variable, an input event, or an instrument() value, and {name} is an event, which an entry follows with `on`"
             ),
-            Allowed::EventWatch => format!(
-                "an event entry watches a K:, H:, or B: event, or an L: or Z: variable as a pulse, and {name} isn't one"
+            Allowed::On => format!(
+                "`on` takes a K:, H:, or B: event, or an L: or Z: variable as a pulse, and {name} isn't one"
             ),
             Allowed::Write | Allowed::Ignore => {
-                "instrument() can be watched but never written or ignored; write the gauge through its H: events".to_string()
+                "instrument() can be read but never written or ignored; write the gauge through its H: events".to_string()
             }
             Allowed::Event => format!("this takes an event, K(), H(), or B(), and {name} isn't one"),
             Allowed::Variable => {
@@ -659,9 +659,9 @@ mod tests {
     fn each_field_takes_the_calls_its_rule_names() {
         let k = parse("K('X')").expect("a name");
         let i = parse("instrument('G', 'a')").expect("a name");
-        assert!(Allowed::StateWatch.refuses(&k).is_some());
-        assert!(Allowed::StateWatch.refuses(&i).is_none());
-        assert!(Allowed::EventWatch.refuses(&k).is_none());
+        assert!(Allowed::Read.refuses(&k).is_some());
+        assert!(Allowed::Read.refuses(&i).is_none());
+        assert!(Allowed::On.refuses(&k).is_none());
         assert!(Allowed::Write.refuses(&i).is_some());
         assert_eq!(Allowed::Event.calls(), [Call::B, Call::K, Call::H]);
     }
@@ -757,8 +757,8 @@ mod tests {
     fn a_z_goes_wherever_an_l_goes() {
         let z = parse("Z('X')").expect("a name");
         for allowed in [
-            Allowed::StateWatch,
-            Allowed::EventWatch,
+            Allowed::Read,
+            Allowed::On,
             Allowed::Write,
             Allowed::Ignore,
             Allowed::Variable,

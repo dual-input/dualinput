@@ -2,17 +2,18 @@
 //! bytes on any PC, and its hash (record/areas/profiles/02-units.md, "A bundle's bytes").
 //!
 //! The top-level keys come in `LAYOUT`'s order, the format's layout's, from `maker` to `seats`
-//! (record/areas/profiles/01-format-and-delivery.md, "Layout"). The entries come in their
-//! source's order, each entry's fields in the order of the format's tables, every script as a `|`
-//! block of the compiled JavaScript, and every other value plain where YAML allows it, with no
-//! comments and no `import`, in UTF-8 with LF line endings.
+//! (record/areas/profiles/01-format-and-delivery.md, "Layout"). Under `entries`, the state
+//! entries come first and the event entries after them, each kind in its source's order, since
+//! the checker keeps the two kinds apart; each entry's fields come in the order of the format's
+//! tables, every script as a `|` block of the compiled JavaScript, and every other value plain
+//! where YAML allows it, with no comments and no `import`, in UTF-8 with LF line endings.
 
 use saphyr::Scalar;
 use sha2::{Digest, Sha256};
 
 use crate::blocks::LAYOUT;
 use crate::format::{
-    Count, EventEntry, Owner, Profile, ProfileStatus, StateEntry, Steps, Watch, Write,
+    Count, EventEntry, Owner, Profile, ProfileStatus, Read, StateEntry, Steps, Write,
 };
 use crate::names::Name;
 
@@ -72,17 +73,12 @@ fn block(out: &mut Out, p: &Profile, key: &str) {
         }
         // A bundle has its modules merged in.
         "import" => {}
-        "state" => {
-            if !p.state.is_empty() {
-                out.line(0, "state:");
+        "entries" => {
+            if !p.state.is_empty() || !p.events.is_empty() {
+                out.line(0, "entries:");
                 for e in &p.state {
                     state_entry(out, e);
                 }
-            }
-        }
-        "events" => {
-            if !p.events.is_empty() {
-                out.line(0, "events:");
                 for e in &p.events {
                     event_entry(out, e);
                 }
@@ -101,12 +97,12 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
     if let Some(description) = &e.description {
         out.line(2, &format!("description: {}", scalar(description)));
     }
-    match &e.watch {
-        Watch::Name(n) => out.line(2, &format!("watch: {}", name(n))),
-        Watch::Count(c) => count(out, c),
+    match &e.read {
+        Read::Name(n) => out.line(2, &format!("read: {}", name(n))),
+        Read::Count(c) => count(out, c),
     }
     write(out, &e.write);
-    if let Watch::Count(c) = &e.watch {
+    if let Read::Count(c) = &e.read {
         out.line(2, &format!("default: {}", c.default));
     }
     if e.owner == Owner::PilotFlying {
@@ -122,7 +118,7 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
 fn event_entry(out: &mut Out, e: &EventEntry) {
     out.line(1, &format!("{}:", e.key));
     out.line(2, &format!("name: {}", scalar(&e.name)));
-    out.line(2, &format!("watch: {}", name(&e.watch)));
+    out.line(2, &format!("on: {}", name(&e.on)));
     write(out, &e.write);
     list(out, "only", e.only.iter().map(|s| scalar(s)));
     list(out, "ignore", e.ignore.iter().map(name));
@@ -132,7 +128,7 @@ fn event_entry(out: &mut Out, e: &EventEntry) {
 }
 
 fn count(out: &mut Out, c: &Count) {
-    out.line(2, "watch:");
+    out.line(2, "read:");
     for (key, n) in [("inc", &c.inc), ("dec", &c.dec)] {
         if let Some(n) = n {
             out.line(3, &format!("{key}: {}", name(n)));

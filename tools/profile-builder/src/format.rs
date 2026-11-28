@@ -127,7 +127,8 @@ pub(crate) mod tests {
     fn check_fails_on_a_file_out_of_layout_and_format_writes_it() {
         let scratch = Scratch::new("format");
         let file = scratch.0.join("out.yaml");
-        std::fs::write(&file, "state:\n    a:\n        name: \"A\"\nauthors: X\n").expect("writes");
+        std::fs::write(&file, "entries:\n    a:\n        name: \"A\"\nauthors: X\n")
+            .expect("writes");
         let error = format(&scratch.0, true).expect_err("out of layout");
         assert!(
             error.contains("1 file not in the format's layout"),
@@ -135,7 +136,7 @@ pub(crate) mod tests {
         );
         format(&scratch.0, false).expect("formats");
         let written = std::fs::read_to_string(&file).expect("reads");
-        assert_eq!(written, "authors: X\n\nstate:\n  a:\n    name: A\n");
+        assert_eq!(written, "authors: X\n\nentries:\n  a:\n    name: A\n");
         format(&scratch.0, true).expect("in layout once formatted");
     }
 }

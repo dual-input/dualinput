@@ -151,14 +151,14 @@ fn checklist(profile: &Resolved) -> Vec<ChecklistRow> {
     profile
         .state
         .iter()
-        .filter_map(|entry| match &entry.watch {
-            profile_engine::Watch::Count(count) => Some(ChecklistRow {
+        .filter_map(|entry| match &entry.read {
+            profile_engine::Read::Count(count) => Some(ChecklistRow {
                 id: entry.key.clone(),
                 name: entry.name.clone(),
                 default: count.default.to_string(),
                 description: entry.description.clone(),
             }),
-            profile_engine::Watch::Name(_) => None,
+            profile_engine::Read::Name(_) => None,
         })
         .collect()
 }

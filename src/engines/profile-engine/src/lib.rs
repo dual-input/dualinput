@@ -29,8 +29,8 @@ pub use blocks::{Field, LAYOUT, Table, fields};
 pub use bundle::{hash, plain, single_quoted};
 pub use check::{is_entry_key, is_variant_id};
 pub use format::{
-    Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Resolved, StateEntry, Steps,
-    Variant, Watch, Write,
+    Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Read, Resolved, StateEntry,
+    Steps, Variant, Write,
 };
 pub use index::{Covering, Index, IndexBundle, IndexProfile, Shown, covering, covers};
 pub use levels::{Schema, declarations, schema};

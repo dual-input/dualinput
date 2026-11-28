@@ -116,26 +116,12 @@ pub fn check(files: &impl Files, name: &str) -> Result<(), String> {
     Ok(())
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Block {
-    State,
-    Events,
-}
-
-impl Block {
-    pub fn key(self) -> &'static str {
-        match self {
-            Block::State => "state",
-            Block::Events => "events",
-        }
-    }
-}
-
 /// An entry of the profile's own file. A module's entries take no `location`, which the
 /// format allows only in a profile (src/engines/profile-engine/src/features/avatars.rs).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
-    pub block: Block,
+    /// Whether it's an event entry, one with `on:` and no `read:`, as the checker tells them.
+    pub event: bool,
     pub key: String,
     pub name: String,
     pub only: Vec<String>,
@@ -144,9 +130,9 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// Where the tool writes its fields, as `["state", "mixture_1", "location"]`.
+    /// Where the tool writes its fields, as `["entries", "mixture_1", "location"]`.
     pub fn path<'a>(&'a self, field: &'a str) -> [&'a str; 3] {
-        [self.block.key(), &self.key, field]
+        ["entries", &self.key, field]
     }
 
     pub fn applies(&self, variant: &str) -> bool {
@@ -158,7 +144,7 @@ impl Entry {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Facts {
     pub variants: Vec<Variant>,
-    /// The state entries, then the event entries, each in the file's order.
+    /// The entries, in the file's order.
     pub entries: Vec<Entry>,
     pub seats: Vec<Seat>,
 }
@@ -179,24 +165,22 @@ impl Facts {
             })
             .collect();
         let mut entries = Vec::new();
-        for block in [Block::State, Block::Events] {
-            for (key, entry) in yaml::get(&root, block.key())
-                .map(yaml::entries)
-                .unwrap_or_default()
-            {
-                let field = |k| yaml::get(entry, k);
-                entries.push(Entry {
-                    block,
-                    key: key.to_string(),
-                    name: field("name")
-                        .and_then(yaml::text)
-                        .unwrap_or(key)
-                        .to_string(),
-                    only: field("only").map(strings).unwrap_or_default(),
-                    location: field("location").and_then(location),
-                    deadband: field("deadband").and_then(yaml::number),
-                });
-            }
+        for (key, entry) in yaml::get(&root, "entries")
+            .map(yaml::entries)
+            .unwrap_or_default()
+        {
+            let field = |k| yaml::get(entry, k);
+            entries.push(Entry {
+                event: field("on").is_some() && field("read").is_none(),
+                key: key.to_string(),
+                name: field("name")
+                    .and_then(yaml::text)
+                    .unwrap_or(key)
+                    .to_string(),
+                only: field("only").map(strings).unwrap_or_default(),
+                location: field("location").and_then(location),
+                deadband: field("deadband").and_then(yaml::number),
+            });
         }
         let seats = yaml::get(&root, "seats")
             .map(yaml::entries)
@@ -375,21 +359,19 @@ aircraft:
     press: bksq-aircraft-baronpropress
 
 # ═══ STATE
-state:
+entries:
   battery:
     name: Battery
-    watch: L('BKSQ_Battery')
+    read: L('BKSQ_Battery')
     write: L('BKSQ_Battery')
   mixture_1:
     name: Left mixture
     only: press
-    watch: L('BKSQ_MixtureLeverPosition_1')
+    read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
-
-events:
   ap_master:
     name: Autopilot master
-    watch: K('AP_MASTER')
+    on: K('AP_MASTER')
     write: K('AP_MASTER')
 ";
 

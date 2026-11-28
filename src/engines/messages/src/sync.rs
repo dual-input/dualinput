@@ -144,7 +144,7 @@ pub enum Step {
     },
     PutBackCarriesOn,
     MatchesSyncedValue,
-    /// A local change this pilot may not send, with nothing to put back: a watch-only entry's, one
+    /// A local change this pilot may not send, with nothing to put back: a read-only entry's, one
     /// with no synced value yet, and an event's firing during this pilot's own catch-up.
     NotSent,
     TooLarge {
@@ -164,7 +164,7 @@ pub enum Step {
     Lost,
     /// It beat a change of this pilot's the stream still held, which the engine withdraws.
     Won,
-    /// A watch-only entry's value from a crewmate, compared with the reading 1.5s later.
+    /// A read-only entry's value from a crew member, compared with the reading 1.5s later.
     Compared,
     Matches,
     Differs {

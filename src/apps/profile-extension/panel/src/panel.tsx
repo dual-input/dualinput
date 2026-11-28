@@ -10,6 +10,7 @@ import type { ReactNode } from "react"
 
 import { Add } from "./add.tsx"
 import { Build } from "./build.tsx"
+import { Inspector } from "./inspector.tsx"
 import { CUT, GAP, HEAD, HEAD_LINE, INSET, ISLAND, PIECE } from "./island.ts"
 import { Mcp } from "./mcp.tsx"
 import { Picker } from "./picker.tsx"
@@ -34,6 +35,10 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
       <IslandTitle icon={<SquareMousePointer />} onClose={leave}>
         Pick displays
       </IslandTitle>
+    ) : body.kind === "inspector" ? (
+      <IslandTitle icon={<SquareMousePointer />} onClose={leave}>
+        Pick from the cockpit
+      </IslandTitle>
     ) : body.kind === "add" ? (
       <IslandTitle icon={<Plane />} onClose={leave}>
         Add this aircraft
@@ -45,6 +50,8 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
       <Run key={body.run.key} run={body.run} host={host} />
     ) : body.kind === "picker" ? (
       <Picker picker={body.picker} host={host} />
+    ) : body.kind === "inspector" ? (
+      <Inspector inspector={body.inspector} host={host} />
     ) : body.kind === "add" ? (
       // Another aircraft starts the choices afresh.
       <Add key={body.add.preset ?? body.add.folder} add={body.add} syntax={view.syntax} host={host} />

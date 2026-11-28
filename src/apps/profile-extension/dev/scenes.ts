@@ -90,6 +90,17 @@ export const NAVIGATOR: Block[][] = [
       ["Add, no preset", "add-no-preset", "Add, an aircraft with no preset"],
       ["Add, no variants yet", "add-no-variants-yet", "Add, a profile with no variants yet"],
     ]),
+    block("Pick from the cockpit", [
+      ["Instruments", "inspector-instruments", "Pick from the cockpit, instruments"],
+      ["No instruments yet", "inspector-no-instruments", "Pick from the cockpit, no instruments yet"],
+      ["On its line", "inspector-on-its-line", "Pick from the cockpit, on its line"],
+      ["A small instrument", "inspector-small", "Pick from the cockpit, a small instrument"],
+      ["Base fields", "inspector-base-fields", "Pick from the cockpit, base fields"],
+      ["Reading", "inspector-reading", "Pick from the cockpit, reading"],
+      ["A deep instrument", "inspector-deep", "Pick from the cockpit, a deep instrument"],
+      ["An object opened", "inspector-object-opened", "Pick from the cockpit, an object opened"],
+      ["By position", "inspector-by-position", "Pick from the cockpit, by position"],
+    ]),
     block("Recorder", [
       ["Nothing recorded", "recorder-nothing-recorded", "Recorder, nothing recorded"],
       ["Recording", "recorder-recording", "Recorder, recording"],
@@ -142,6 +153,11 @@ const READINGS: Record<string, string> = {
 
 /** The line the editor opens on with no entry to show, the doors, as the user's VS Code showed them (user, 2026-11-28). */
 const DOORS = FACTS.entries.find((entry) => entry.key === "pilot_door")!.line
+/** Each `read:` line that reads an `instrument()`, which `serve` gives the inspector's lens. */
+const INSTRUMENT_READS = FACTS.entries.filter((one) => one.watch !== null && /^\s*read:\s*instrument\(/.test(LINES.find((line) => line.number === one.watch)!.text)).map((one) => one.watch!)
+/** The line the inspector's scenes opened on, the armed vertical speed's `read:`. */
+const INSPECTED = FACTS.entries.find((entry) => entry.key === "kas_armed_vs")!.watch!
+
 /** How many lines the editor scrolls above the cursor's, which puts the doors where the user's VS Code had them. */
 const ABOVE = 10
 
@@ -202,15 +218,16 @@ export function windowOf(panel: PanelScene): { editor: EditorView; breadcrumbs: 
       if (live !== undefined || kind === "value") boxes[entry.watch] = { text: live ?? "0", kind }
     }
     if (FACTS.displays !== null) lens(FACTS.displays, { icon: "inspect", title: "Pick displays" })
+    for (const line of INSTRUMENT_READS) lens(line, { icon: "inspect", title: "Pick from the cockpit" })
   }
 
   const entry = run && FACTS.entries.find((one) => one.key === run.key)
-  const cursor = entry ? entry.line : body.kind === "picker" ? FACTS.displays! : body.kind === "add" ? FACTS.variants! : DOORS
+  const cursor = entry ? entry.line : body.kind === "picker" ? FACTS.displays! : body.kind === "inspector" ? INSPECTED : body.kind === "add" ? FACTS.variants! : DOORS
   const region = LINES.findIndex((line) => line.number === cursor)
   let first = region
   while (first > 0 && region - first < ABOVE && LINES[first - 1]!.number === LINES[first]!.number - 1) first--
 
-  const at = FACTS.entries.find((one) => one.line === cursor)
+  const at = FACTS.entries.find((one) => one.line === cursor || one.watch === cursor)
   const breadcrumbs = at ? [FOLDER, FILE, at.block, ...(at.section ? [at.section] : []), at.name ?? at.key] : cursor === FACTS.displays ? [FOLDER, FILE, "displays"] : [FOLDER, FILE, "aircraft", "variants"]
   const text = LINES[region]!.text
   return {

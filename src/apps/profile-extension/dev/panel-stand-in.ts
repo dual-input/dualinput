@@ -3,7 +3,9 @@
 // and tick. The entries are the Black Square Baron 58P's, from profiles/aircraft/bksq-baronpro.yaml, except the counting
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
-import type { Action, AddView, BuildView, DisplayRow, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../panel/src/view.ts"
+import type { Action, AddView, BuildView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../panel/src/view.ts"
+import { AS530, KAS297B, KR87A, KR87A_WITH_BASE, rows } from "./inspector-fields.ts"
+import type { Node } from "./inspector-fields.ts"
 
 export type Scene = Omit<PanelView, "palette" | "syntax">
 
@@ -123,6 +125,49 @@ const PANELS: PickerGroup[] = [
 ]
 
 /**
+ * The inspector's instruments: each of the picker's rows by its full key, and the C172's AS530, which the 58P doesn't
+ * hold, for a Working Title instrument's deep list (dev/inspector-fields.ts).
+ */
+const INSTRUMENTS = [...PANELS.flatMap((group) => (group.kind === "single" ? [group.row] : group.rows)).map((row) => ({ key: row.fullKey, panels: row.panels })), { key: "AS530", panels: 1 }].sort((a, b) => a.key.localeCompare(b.key))
+
+/**
+ * Each instrument's tree, with base fields hidden and shown, and how many base fields it holds, by its full key; any
+ * other holds nothing of its own. The C172's Asobo gauges held 63 base fields and its AS530 64, and the 58P's instruments
+ * are taken to hold the same 63.
+ */
+const TREES: Record<string, { own: Node[]; withBase: Node[]; baseCount: number }> = {
+  KR87A: { own: KR87A, withBase: KR87A_WITH_BASE, baseCount: 63 },
+  "KAS297B_1|Index=1": { own: KAS297B, withBase: KAS297B, baseCount: 63 },
+  AS530: { own: AS530, withBase: AS530, baseCount: 64 },
+}
+
+const inspecting = (inspector: InspectorView): Scene => ({ ...nothing, body: { kind: "inspector", inspector } })
+
+/** An instrument's fields, its objects open as `open` says by path, or else as each starts. */
+function fieldsOf(instrument: string, rest: { showBase?: boolean; at?: string | null; open?: Record<string, boolean>; reading?: boolean } = {}): Scene {
+  const tree = TREES[instrument]
+  const showBase = rest.showBase ?? false
+  const items = rest.reading ? null : tree ? rows(showBase ? tree.withBase : tree.own, rest.open) : []
+  return inspecting({ kind: "fields", instrument, showBase, baseCount: tree?.baseCount ?? 63, items, at: rest.at ?? null, cut: false })
+}
+
+/** The objects the author opened or closed from how they start, read back from the rows. */
+const choices = (items: FieldItem[]): Record<string, boolean> => Object.fromEntries(items.flatMap((item) => (item.kind === "object" && item.open === item.big ? [[item.path, item.open]] : [])))
+
+/** The inspector's scenes, each opened from `kas_armed_vs`'s `read:` line. */
+const INSPECTING: Record<string, Scene> = {
+  "Pick from the cockpit, instruments": inspecting({ kind: "instruments", instruments: INSTRUMENTS, active: "KR87A" }),
+  "Pick from the cockpit, no instruments yet": inspecting({ kind: "instruments", instruments: [], active: "" }),
+  "Pick from the cockpit, on its line": fieldsOf("KAS297B_1|Index=1", { at: "armedVerticalSpeed" }),
+  "Pick from the cockpit, a small instrument": fieldsOf("KR87A"),
+  "Pick from the cockpit, base fields": fieldsOf("KR87A", { showBase: true }),
+  "Pick from the cockpit, reading": fieldsOf("KR87A", { reading: true }),
+  "Pick from the cockpit, a deep instrument": fieldsOf("AS530"),
+  "Pick from the cockpit, an object opened": fieldsOf("AS530", { open: { "mainScreen._instance": true }, at: "mainScreen._instance.cdiNavSource.gnsCdiMode.value" }),
+  "Pick from the cockpit, by position": fieldsOf("AS530", { open: { settingSaveManager: true, "settingSaveManager.entries": true }, at: "settingSaveManager.entries.12.setting._value" }),
+}
+
+/**
  * Adding the loaded aircraft, from aircraft loaded on 2026-11-26 and the paths and titles the core logged for them
  * (record/areas/aircraft/results/2026-11-26-c172-and-pc-6-loads.txt), the Baron's title from 2026-11-17
  * (record/areas/session/log.md). The profiles' variants are hypothetical, and each suggestion is what the design's rule
@@ -207,6 +252,7 @@ export const SCENES: Record<string, Scene> = {
   "Run, pilot flying only": entry({ status: withJames, name: "Left mixture", key: "mixture_1", takes: "value", live: [{ of: null, value: "0.82" }], field: "0.5", seen: "many", refused: { kind: "pilot-flying-only", pilotFlying: "James" } }),
   "Run, doesn't build": entry({ name: "Left ignition", key: "ignition_1", takes: "value", live: [{ of: null, value: "3" }], field: "4", seen: ["0", "1", "2", "3", "4"], preview: { kind: "error", message: "Cannot find name 'valu'. Did you mean 'value'?", where: "bksq-baronpro.yaml:270:45" } }),
   "Pick displays": { ...nothing, body: { kind: "picker", picker: { groups: PANELS, active: "KX155B|Index=1" } } },
+  ...INSPECTING,
   ...ADDING,
   "Build, in the sim": nothing,
   // Built as the scene shows, so it reads as loading for its first 10s, then as not in the sim.
@@ -279,6 +325,37 @@ export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (
     move(id) {
       heard(`move(${JSON.stringify(id)})`)
       withPicker(() => ({ active: id }))
+      const { body } = view()
+      if (body.kind === "inspector" && body.inspector.kind === "instruments") show({ ...view(), body: { kind: "inspector", inspector: { ...body.inspector, active: id } } })
+    },
+    inspect(key) {
+      heard(`inspect(${JSON.stringify(key)})`)
+      show(fieldsOf(key))
+    },
+    instruments() {
+      heard("instruments()")
+      const { body } = view()
+      const from = body.kind === "inspector" && body.inspector.kind === "fields" ? body.inspector.instrument : "KR87A"
+      show(inspecting({ kind: "instruments", instruments: INSTRUMENTS, active: from }))
+    },
+    expand(path, open) {
+      heard(`expand(${JSON.stringify(path)}, ${open})`)
+      const { body } = view()
+      if (body.kind !== "inspector" || body.inspector.kind !== "fields" || !body.inspector.items) return
+      const { instrument, showBase, items } = body.inspector
+      show(fieldsOf(instrument, { showBase, open: { ...choices(items), [path]: open }, at: path }))
+    },
+    showBase(shown) {
+      heard(`showBase(${shown})`)
+      const { body } = view()
+      if (body.kind !== "inspector" || body.inspector.kind !== "fields") return
+      show(fieldsOf(body.inspector.instrument, { showBase: shown, open: choices(body.inspector.items ?? []) }))
+    },
+    pick(path) {
+      const { body } = view()
+      const instrument = body.kind === "inspector" && body.inspector.kind === "fields" ? body.inspector.instrument : ""
+      heard(`pick(${JSON.stringify(path)}), writes instrument('${instrument}', '${path}')`)
+      show({ ...view(), body: { kind: "nothing" } })
     },
     tick(id) {
       heard(`tick(${JSON.stringify(id)})`)

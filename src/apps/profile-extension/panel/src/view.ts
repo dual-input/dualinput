@@ -84,8 +84,58 @@ export type Status =
   /** In the session's flight, in an aircraft no profile covers, named by its `A:TITLE`. */
   | { kind: "no-profile"; title: string; crew: boolean }
 
-/** What sits under the status line: nothing, Run for one entry, the display picker, or adding the loaded aircraft. */
-export type Body = { kind: "nothing" } | { kind: "run"; run: RunView } | { kind: "picker"; picker: PickerView } | { kind: "add"; add: AddView }
+/** What sits under the status line: nothing, Run for one entry, the display picker, the instrument inspector, or adding the loaded aircraft. */
+export type Body =
+  | { kind: "nothing" }
+  | { kind: "run"; run: RunView }
+  | { kind: "picker"; picker: PickerView }
+  | { kind: "inspector"; inspector: InspectorView }
+  | { kind: "add"; add: AddView }
+
+/**
+ * The instrument inspector, for the `read:` line it opened on: first the cockpit's instruments, with the one you're on
+ * outlined in the sim, then one instrument's fields with their live values, and a pick writes the field's
+ * `instrument()` into that line (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields are those its
+ * base classes don't assign, and the instrument inspector lists them flat with big groups closed"). A line that already
+ * names an instrument the cockpit holds opens on that instrument's fields.
+ */
+export type InspectorView =
+  | { kind: "instruments"; instruments: InstrumentRow[]; active: string }
+  /**
+   * `items` is null until the instrument's panel has sent its first reading. `at` is the path the list starts on: the
+   * one the `read:` line names, when it names this instrument, or null for the list's first row. `baseCount` is how
+   * many base fields the instrument holds, which the filter's button shows while it hides them. `cut` is whether the
+   * panel's walk stopped at its ceiling, so the list ends short of what the instrument holds.
+   */
+  | { kind: "fields"; instrument: string; showBase: boolean; baseCount: number; items: FieldItem[] | null; at: string | null; cut: boolean }
+
+/** One of the cockpit's instruments, by the full key its panel's `hello` names it by, as `KAS297B_1|Index=1`, which `instrument()` takes. */
+export type InstrumentRow = {
+  key: string
+  /** How many of the cockpit's panels hold it, all of which the sim outlines. */
+  panels: number
+}
+
+/**
+ * One row of an instrument's tree, in the instrument's field order, `depth` levels in from its own fields at 0, with
+ * `name` the part of `path` the row shows. An open object's rows follow it, a level deeper. A chain of objects that each
+ * hold only the next is one row, named as `mainScreen._instance`.
+ */
+export type FieldItem =
+  /**
+   * `big` is an object of more than 50 rows, where counting stops, which starts closed; any other starts open, and the
+   * author can open or close either.
+   */
+  | { kind: "object"; path: string; name: string; depth: number; open: boolean; big: boolean }
+  /** `base` marks a field Asobo's base classes assign, which shows only while `showBase` is on. */
+  | { kind: "field"; path: string; name: string; depth: number; value: FieldValue; base: boolean }
+
+/**
+ * A field's value as the list shows it. A `number`, a `boolean`, and `text` read, `text` through `instrument()`'s
+ * `'string'`; `empty` is `null` or `undefined`, which can take a value later; `object` holds nothing a path reaches, as
+ * a `Map`, and `text` names its class.
+ */
+export type FieldValue = { kind: "number" | "boolean" | "text" | "empty" | "object"; text: string }
 
 /**
  * The loaded aircraft, by the path the core matches a profile on, and what in the open profile covers it
@@ -203,8 +253,21 @@ export type PanelHost = {
   reveal(where: string): void
   /** Opens VS Code's Problems panel, which lists a failed build's errors. */
   problems(): void
-  /** Moves the picker to a row or a heading, which the sim outlines in place of the last. */
+  /** Moves the display picker, or the inspector's list of instruments, to a row or a heading, which the sim outlines in place of the last. */
   move(row: string): void
+  /** Opens an instrument's fields in the inspector, by its full key. */
+  inspect(key: string): void
+  /** Goes back from an instrument's fields to the inspector's list of instruments. */
+  instruments(): void
+  /** Opens or closes an object in the inspector's tree. */
+  expand(path: string, open: boolean): void
+  /** Shows or hides the fields Asobo's base classes assign, in the inspector's list. */
+  showBase(shown: boolean): void
+  /**
+   * Writes the field's `instrument()`, with `'string'` for text, into the `read:` line the inspector opened on, in
+   * place of that line's value, and the island closes.
+   */
+  pick(path: string): void
   /** Ticks a row, or unticks a ticked one; on a heading, ticks every row under it, or unticks them all once all are ticked. */
   tick(row: string): void
   /**
@@ -214,7 +277,7 @@ export type PanelHost = {
   write(): void
   /** Writes the loaded aircraft's preset or folder into `variants`, and the island closes. */
   add(adding: Adding): void
-  /** Leaves the tool island open, Run, the picker, or adding an aircraft, and for the picker the sim clears its outline. */
+  /** Leaves the tool island open, Run, the picker, the inspector, or adding an aircraft, and for the picker and the inspector the sim clears its outline. */
   leave(): void
   /** Starts a recording, in place of the one there is. */
   record(): void

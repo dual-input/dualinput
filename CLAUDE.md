@@ -1,7 +1,9 @@
 # Dual Input
 
 Dual Input is a shared cockpit for Microsoft Flight Simulator: two pilots on two PCs flying one aircraft, each seeing the other's switches, knobs, and displays move.
-Don't write product code until a plan in `record/` has a stage for it.
+Before writing product code, weigh whether it needs a stage in [the build plan](record/areas/build/plan.md) by what a stage gives: a design that has to be written down before its code, and one place that says where work across several systems or sessions stands.
+A change that needs neither is a patch, whatever it's called: it goes straight to code, tests, and the record, with a check in the sim when it changes what the sim sees, and where it changes a design, [when building shows a design is wrong](record/areas/build/plan.md#when-building-shows-a-design-is-wrong) still holds.
+When you propose a change, say which you'd make it, since the user decides (user, 2026-11-28).
 Until a decision in `record/decisions/` picks them, propose a language, framework, or architecture rather than choosing one.
 
 ## Layout

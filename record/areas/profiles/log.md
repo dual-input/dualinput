@@ -42,7 +42,36 @@ It draws a VS Code window of 1,300 by 886px, the size of the user's at 100% scal
 [01-the-build](../build/01-the-build.md) gains a note of it.
 [05-the-recorder](05-the-recorder.md), [06-the-sync-log](06-the-sync-log.md), and [08-the-mcp-server](08-the-mcp-server.md) each gain a note naming `profile-extension` as the page that replaces the one their drafts were refined on, `profile-panel` or `sync-log`.
 
-## 2026-11-28: The MCP server's status gives the aircraft's package folder, since its path doesn't find the aircraft on disk
+## 2026-11-28: The 58P's two-client case lost nothing in the merge, and its two slowest inputs are the session's bundle and a client's open, each near 1ms
+
+We asked why the authoring case "the slice for the 58P's profile stays under a message's 64 KiB, and each round, with two clients served, under a handler's 1ms" took 909µs on stage 22o's own tree and 1,080 to 1,104µs after its rebase onto stages 22l, 22m, and 22n, as [the entry on stage 22o's budgets](#2026-11-28-the-mcp-server-adds-at-most-06ms-to-a-tool-call-and-two-clients-of-the-58ps-profile-keep-the-cores-handlers-within-1ms) says.
+We expected one of the three stages to have slowed the slice's build.
+
+Run alone 5 times on each tree, alternating, on our development machine with MSFS 2024 closed, the two trees measured the same ([results](results/2026-11-28-58p-two-clients-case.txt)):
+
+| Tree | Slowest input in each run | Runs with an input over 1ms |
+| --- | --- | --- |
+| `aa16067d`, stage 22o before its rebase | 1,004, 881, 1,232, 914, and 976µs | 2, with 1 each |
+| `3b4fd49f`, main after the merge | 911, 958, 955, 1,194, and 895µs | 1, with 1 |
+
+So the merge cost nothing we can measure, and 909µs was one run from a spread both trees share.
+
+A timing patch, which the results hold, gave each input over 500µs by the units whose handlers ran in it.
+Two inputs came near 1ms in every run, and neither is a round:
+
+- The session's 58P bundle, arriving from its job as about the 130th input, took 874 to 1,110µs: state sync's engine 245 to 315µs, sim variables' watch of the engine's names 226 to 300µs, the sim service's 9 calls 198 to 301µs, and the profile loader 114 to 181µs.
+  Every case that flies the 58P pays it, with one client or two.
+- The first client's `authoring.open` of the 58P's 230 names took 817 to 1,070µs, and the second's 706 to 908µs.
+  In the first, `clients` took 151 to 228µs to read the command, sim variables 119 to 163µs to start the watch, and the 178 values it already held reached authoring in about 80µs.
+  `Names::open` took the rest, 426 to 586µs, spread across its steps: reading the names 129 to 167µs, writing their keys 134 to 169µs, and starting their watch 114 to 177µs.
+
+The rounds the case is named for, each building two slices, took at most 420 to 577µs over 11 runs.
+
+The bench allows one input over 1ms in a run, for a pause of Windows' ([cores.ts](../../../tools/bench/cores.ts), `checkHandlers`).
+The bundle's input took that allowance in 3 of the 10 runs without the patch, so the case fails whenever the first open goes over in the same run, as the first run after the merge did with 3 inputs over 1ms.
+Sets in place of `Names::open`'s two searches of the names before each one saved nothing measurable, so the code stays as it was.
+Changed: nothing yet; giving the case its margin back is a design call, and affects no design doc until it's made.
+, since its path doesn't find the aircraft on disk
 
 The sim case's `status` gave the 58P as `bksq-aircraft-baronpropress`, the path a profile's variants name, which is only its folder's name under `SimObjects\Airplanes\`, with nothing naming the package that holds it, so an AI couldn't find the aircraft's files from it as [08-the-mcp-server](08-the-mcp-server.md#left-out) expected.
 The status line inside it had an `aircraft` of its own, the profile's maker and name, so the answer held two fields of one name (user, 2026-11-28).

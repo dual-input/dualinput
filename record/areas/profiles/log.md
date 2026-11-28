@@ -8,6 +8,21 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: In the sim, Claude Code in the Claude desktop app ran each of the MCP server's tools on the 58P, and Build's bundle reached the real local folder
+
+Stage 22o's case in the sim, alone in a session's flight in the Black Square Baron 58P, on main's build (measured on MSFS 2024, 2026-11-28, [results](results/2026-11-28-mcp-in-the-sim.txt)).
+The island's Set up wrote the launcher, `release.txt`, and `0.1.0\` into `%APPDATA%\DualInput\mcp\`, and Claude Code took the command its Claude Code button copies, `claude mcp add --scope user dualinput -- "<launcher>"`, reporting the server connected.
+A Claude Code 2.1.330 session in the Claude desktop app then ran each tool once, and each did what [the design's case](08-the-mcp-server.md#cases) asks:
+
+- `run` on the left fuel pump's switch sent its one write and read it back, and after an edit of its write on disk to `.repeat(2)`, with no build, sent the write twice.
+- `build` of an edit gave a new hash, and `status` then had the session running it from the local folder, so a write from inside the Claude desktop app's package reached the real `%APPDATA%\DualInput\profiles\local\`, which the core reads; the package's own `LocalCache\Roaming` held no `DualInput` folder.
+- `record`, `stop`, and `play` around the author flipping the beacon on and off: the playback's two flips arrived 2.127s apart, as recorded, each landing within 35ms; and `play` right after an edit that wasn't built refused, saying to build first.
+- `status`, `values`, `format`, `sync_log`, and `panels` gave what the tools say.
+
+The AI found ten things unclear, and these changed: `status` reads the recorder once the bundle of the files as they stand has settled, where it read it one call behind an edit; the tools' descriptions say what `status`'s `aircraft`, `runs`, and `differs` hold, and what the fields of `run`, `sync_log`, `panels`, and `stop` mean; `values` gives each row's entry and takes an entry to keep to, where it gave about 200 rows of the whole file with line numbers alone; `play`'s refusal says the recording is kept, where it read as if the recording was gone; and `format` says how many lines it changed.
+Left as they are, each the Sync log's or the core's own: a build whose hash equals the bundle the session runs leaves that bundle in place, and `status`'s `local` false; the Sync log doesn't mark a Run's rows apart from a pilot's change; and its verdict `sent` doesn't say whether anyone was there to take it.
+[08-the-mcp-server](08-the-mcp-server.md) gains a note of `values`' entry.
+
 ## 2026-11-28: A live value's box sits after the name, before a trailing comment, and keeps its place as the line is edited
 
 The user saw a box drawn after the comment of `watch: B('ELECTRICAL_BREAKER_XPNDR') # Not a typo`, away from the name it reads (user, 2026-11-28).

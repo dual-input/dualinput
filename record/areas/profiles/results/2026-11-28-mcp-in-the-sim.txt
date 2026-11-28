@@ -1,0 +1,65 @@
+# Stage 22o's sim case: the MCP server's tools on the 58P
+
+Run 2026-11-28, about 07:47 to 07:52 UTC, by the Claude Code session inside the Claude desktop app, using the `dualinput` MCP server.
+The author was alone in a Dual Input session's flight in the Black Square Baron 58P Professional (`bksq-aircraft-baronpropress`, N513LW, cold and dark).
+File used: `target\mcp-sim\profiles\aircraft\bksq-baronpro.yaml`, a scratch copy.
+At the end it is byte-identical to the tracked `profiles\aircraft\bksq-baronpro.yaml` (Get-FileHash 9BCA32E1…), and `git status --short` is clean.
+
+## Results
+
+| # | Tool | What it returned | Verdict |
+| --- | --- | --- | --- |
+| 1a | `status`, before the flight | `"status": {"kind": "no-session"}`, aircraft, profile, and title null, `differs: false`, recorder `{"kind": "off", "lengthMs": null, "why": "no-flight"}` | Correct for the state; I told the author and waited |
+| 1b | `status`, in the flight | `kind: in-flight`, `crew: false`, `runs: false`, `aircraft: "bksq-aircraft-baronpropress"`, title `Black Square Baron 58P Professional N513LW`, profile Black Square / Baron 58P Professional, hash `4c9016db…5d2f`, `local: false`, `differs: false`, recorder `{"kind": "empty"}` | Pass, but `aircraft` is the package name, not a path |
+| 2 | `values` | One row per watch line, about 200: every state watch a `kind: value` with a live value (battery `0`, fuel selectors `19` and `20`, `bksq_controlLocks` `1`, COM 1 `118300000`, KAS297B and KR87A instrument reads `0`), every event watch a `kind: firing` with `×0`; no errors | Pass |
+| 3a | `run fuel_pump_1 1` | `sent`: one `set` of `L('var_FUEL_Switch_Pump_1')` to 1.0, `times: 1`, `every: "1 frame"`; `outcome: {"t": "taken"}`; `live: [{"of": null, "value": "1"}]` | Pass |
+| 3b | `run fuel_pump_1 0` | The same with 0.0; `taken`; live `0` | Pass |
+| 3c | `run fuel_pump_1 1` after editing its write to `(value) => { write(L('var_FUEL_Switch_Pump_1'), value).repeat(2) }`, no build | `sent` shows `times: 2`; `taken`; live `1` | Pass: Run ran the edit with no build |
+| 3d | `run fuel_pump_1 0` with the write put back | `times: 1`; `taken`; live `0` | Pass |
+| 4a | `build` | `errors: 0`, `problems: []`, hash `4c9016db…5d2f`, bundle `%APPDATA%\DualInput\profiles\local\bksq-baronpro.yaml`, `builtAt: 2026-11-28T07:48:37Z` | Pass; the file landed in the real folder (LastWriteTimeUtc 07:48:37, and no `DualInput` folder under the package's `LocalCache\Roaming`) |
+| 4b | `status` after the build | `differs: false`, hash `4c9016db…` (the build's, and also the shipped profile's), `local: false`, `runs: true` | Inconclusive: same hash, and `local` stays false |
+| 4c | Extra: renamed `fuel_pump_1` to "Left fuel pump test", `status`, `build`, `status` | `differs: true`; build hash `684e7851…23e6`, 0 errors; `status` then `local: true`, hash `684e7851…`, `differs: false` | Pass: Build reloads the session from the real folder |
+| 4d | Extra: put the name back, `build`, `status` | Build hash `4c9016db…`; `local: true`, hash `4c9016db…`, `differs: false`, recorder `{"kind": "off", "why": "loading"}` | Pass; the local bundle matches the tracked profile again |
+| 5 | `format` after `name:     Right fuel pump   ` and trailing spaces on the watch line | `Laid out the file in the format's layout.`; both lines fixed; the file byte-identical to the tracked profile | Pass |
+| 6 | `sync_log entry=fuel_pump_1` | 4 rows, values 1, 0, 1, 0, at 07:48:06.692, 07:48:11.230, 07:48:21.410, 07:48:30.180 UTC; each `cause: local-change`, steps `local-change` (0ms) then `sent` (50ms), note `ran` 4 to 16ms, verdict `sent` | Pass |
+| 7 | `panels` | 19 groups, 20 keys, among them `BlackSquareTablet` (`ticked: true`), `KAS297B_1` (`fullKey: "KAS297B_1\|Index=1"`), `KR87A`, `bksq_wradar1`, `EDM760_1`, `GTN750_INT`, `GTN650_INT_2`, and the two TDS GTNxi `WasmInstrument` keys in a `shared` group | Pass |
+| 8a | `record` | `{"elapsedMs": 0, "kind": "recording"}` | Pass |
+| 8b | Author flipped the beacon on, then off | Sync log rows at 07:50:35.782 (1) and 07:50:37.909 (0), `local-change` then `sent` | — |
+| 8c | `stop` | `{"kind": "recorded", "lengthMs": 28979, "stopped": null}` | Pass |
+| 8d | `play` | `{"atMs": 0, "kind": "playing", "lengthMs": 28979}`; Sync log: a `catch-up` row at 07:50:49.620, `already-matches`; then `arrived` 1 at 07:51:08.484, `writes B('LIGHTING_BEACON_1_Toggle')`, `pending`, `read-back` `landed` at 35ms; `arrived` 0 at 07:51:10.611, `landed` at 18ms. All with `playback: true`. The 2.127s between the flips matches the recording's exactly. | Pass |
+| 8e | `play` after an unbuilt edit (renamed `fuel_pump_1` again) | Error: `the files differ from the bundle the session runs; run build first (the recorder is "off")` | Pass; the edit was undone after |
+
+Timing: every call answered within a few seconds, and none was noticeably slow.
+The Sync log's times bound a Run: two Runs 4.5s apart, which includes my own turn between them.
+The three builds read 07:48:37, 07:49:18, and 07:49:29, each with a status call or an edit between.
+
+Not confirmed by eye: that the left fuel pump switch moved on each Run, and that the beacon moved during playback.
+The live values and the `landed` read-backs say they did.
+
+## Confusing to the AI using the tools
+
+1. **Build with the same hash leaves `local: false`.**
+   The first Build's hash equalled the shipped profile's, and `status` right after still said `local: false`, so an AI checking whether its build reached the session can't tell.
+   Only a change that altered the hash showed `local: true`.
+2. **`status.aircraft` is a package name.**
+   The tool's description promises "the loaded aircraft by its path and title", and the field holds `bksq-aircraft-baronpropress`.
+3. **`status.status.runs` isn't explained.**
+   It read `false` in the flight before any build and `true` after the first build.
+4. **`differs` reads false with no session and no file named.**
+   With no bundle to compare, `differs: false` reads as "your files match".
+   `status` takes no file, so which files it compares isn't stated.
+5. **The recorder's state lags by one call.**
+   After undoing the unbuilt edit, the first `status` already said `differs: false` but the recorder said `{"kind": "off", "lengthMs": 28979, "why": "unsaved"}`; the next `status` said `recorded`.
+   "unsaved" is VS Code's word: the MCP server's files are always saved, so "the files differ from the built bundle" would say what's wrong.
+6. **Play's refusal suggests the recording was lost.**
+   `(the recorder is "off")` after the refusal reads as if the 28,979ms recording was gone, and it wasn't.
+7. **`values` returns the whole file, with no entry keys.**
+   About 200 rows and 2,300 lines of JSON, with each row's `line` and `text` but not its entry's key, so the AI maps line numbers back to entries and spends context on every call.
+   An `entry` field on each row, and an optional `entry` argument, would fix both.
+8. **The Sync log's fields need guessing.**
+   `time` is milliseconds since the epoch, which an ISO time would make readable.
+   A Run's rows say `cause: local-change` with nothing marking them as a Run's, while playback rows carry `playback: true`.
+   The verdict `sent` alone in a session doesn't say it went to nobody.
+9. **Unexplained fields.**
+   `run`'s `live[].of: null`, `stop`'s and `status`'s `stopped: null`, and `panels`' `ticked`, `panels` (a count), and `key` against `fullKey`: the description doesn't say which of `key` and `fullKey` goes in `displays:`.
+10. **`format` doesn't say what it changed**, or whether the file was already laid out.

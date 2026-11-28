@@ -17,6 +17,9 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 > In [the tools](#the-tools), `serve` holds Record and Play until the core has the bundle of the text as it stands, as it holds a Run, and sends each of Record, Stop, and Play only while the recorder's view has its button on, so the rule lives in `serve` as well as in the island's buttons; and Run, Panels, and the recorder's tools take `serve`'s one panel one at a time.
 > In [staying on the core's release](#staying-on-the-cores-release), the launcher keeps the newest release's folder at its start as well as `release.txt`'s ([profiles log](log.md#2026-11-27-stage-22os-code-review-found-play-acting-on-text-from-before-an-edit-and-tools-crossing-on-one-panel)).
 
+> **Note**
+> In [the tools](#the-tools), Values gives each row the entry it's in, and takes an entry to keep to, since the whole 58P came to about 200 rows an AI could match to entries only by line ([profiles log](log.md#2026-11-28-in-the-sim-claude-code-in-the-claude-desktop-app-ran-each-of-the-mcp-servers-tools-on-the-58p-and-builds-bundle-reached-the-real-local-folder)).
+
 An AI tool such as Claude Code already reads an aircraft's files and drives the sim, and the MCP server gives it Dual Input as well.
 The server runs a `serve` of its own, the profile extension's language server, with no VS Code, and drives it as the extension does.
 So the AI gets what an author gets in VS Code: the status line, live values, Run, builds and their errors, the Sync log, the display picker's list of panels, and the recorder.

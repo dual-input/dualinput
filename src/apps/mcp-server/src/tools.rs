@@ -96,15 +96,15 @@ fn no_arguments() -> Arc<JsonObject> {
 fn tools() -> Vec<Tool> {
     let string = |description: &str| json!({ "type": "string", "description": description });
     vec![
-        Tool::new("status", "Where Dual Input stands: whether it runs, the session and its flight, the loaded aircraft by its path and title, the profile that covers it, whether the files differ from the bundle the session runs, and the recorder.", no_arguments()),
-        Tool::new("values", "Each watch: line's live value or error in a profile's file, from the files as they are on disk. To read a name the profile doesn't watch yet, put it on a watch: line in your working copy first.", file_schema(json!({}))),
-        Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code, and gives what it sent, the entry's live readings once they hold still, a refusal, and whether the aircraft put the value back. Writing the file first reloads nothing, so edit and run as often as you like.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
-        Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors or its bundle's hash.", file_schema(json!({}))),
-        Tool::new("format", "Lays out a file in the profile format's layout, on disk.", file_schema(json!({}))),
-        Tool::new("sync_log", "The Sync log's rows since this server started: each synced change on this PC, with every step state sync took and its verdict, newest last.", Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows") } }).as_object().cloned().unwrap_or_default())),
-        Tool::new("panels", "The cockpit's panels and their instruments' keys, for a profile's displays.", file_schema(json!({}))),
+        Tool::new("status", "Where Dual Input stands. `status.kind` says whether Dual Input runs and where its session stands, `in-flight` once the session's flight has started; there, `runs` says whether the file a tool last named is the session's profile or a module it imports, where Run and Panels act. `aircraft` is the loaded aircraft's path as a profile's variants name it, below SimObjects\\Airplanes\\: its folder alone, as `bksq-aircraft-baronpropress`, for an aircraft built the MSFS 2020 way, or its folder and preset, as `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`; `title` is its A:TITLE. `profile` is the bundle the session runs, `local` when it came from the local folder Build writes to; a build whose hash equals that bundle's changes nothing in the session. `differs` says whether the files on disk differ from that bundle, false with no session. `recorder` is the recorder's state; off, its `why` of `unsaved` means the files differ from the bundle the session runs, so build first.", no_arguments()),
+        Tool::new("values", "Each watch: line's live value or error in a profile's file, from the files as they are on disk: each row its line, the line's text, the entry it's in, and its value as `kind` says, `value`, `firing` with how many times the event fired as ×N, or `error`. To read a name the profile doesn't watch yet, put it on a watch: line in your working copy first.", file_schema(json!({ "entry": { "type": "string", "description": "Only this entry's lines, by its key", "optional": true } }))),
+        Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code. Writing the file first reloads nothing, so edit and run as often as you like. It answers once the entry's readings hold still: `sent` is what the write sent, each action with how many times and how far apart; `outcome` is `taken`, `refused` with why, or `reverted` once the aircraft put the value back; and `live` is the entry's watch readings, each with `of` naming which of the watch's names it's for when it has several, as a counting entry's `inc` and `dec`.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
+        Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash.", file_schema(json!({}))),
+        Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
+        Tool::new("sync_log", "The Sync log's rows since this server started: each synced change on this PC, with every step state sync took and its verdict, newest last. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it.", Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows") } }).as_object().cloned().unwrap_or_default())),
+        Tool::new("panels", "The instruments in the cockpit's panels, for a profile's `displays:`. Each row's `key` is what `displays:` takes, `fullKey` the instrument's key as its panel names it, `ticked` whether `displays:` names it, and `panels` how many of the cockpit's panels hold it; a `shared` group is an identifier several instruments share, so each of its rows takes its full key.", file_schema(json!({}))),
         Tool::new("record", "Starts the recorder, which records the cockpit's changes while the author moves the controls. It works only alone in a session, after preflight, with the files built into the session.", file_schema(json!({}))),
-        Tool::new("stop", "Stops the recorder's recording or playback.", file_schema(json!({}))),
+        Tool::new("stop", "Stops the recorder's recording or playback, and gives the recorder's state, whose `stopped` says what else stopped the last one, such as a build's reload or someone joining, or null.", file_schema(json!({}))),
         Tool::new("play", "Plays the recording back as a crew member's changes, through state sync, and the Sync log says what each did.", file_schema(json!({}))),
     ]
 }
@@ -158,7 +158,7 @@ impl ServerHandler for Server {
             ("status", _) => self.status().await,
             ("sync_log", _) => self.sync_log(arg("entry")).await,
             (name, None) => failed(format!("{name} takes a file")),
-            ("values", Some(file)) => self.values(&file, fresh).await,
+            ("values", Some(file)) => self.values(&file, fresh, arg("entry")).await,
             ("build", Some(file)) => self.build(&file).await,
             ("format", Some(file)) => self.format(&file).await,
             (name, Some(file)) => {
@@ -246,12 +246,15 @@ impl Server {
     }
 
     async fn status(&self) -> Result<CallToolResponse, McpError> {
+        // The view once the bundle of the files as they stand has settled, since the recorder's
+        // state follows that bundle too. `serve` sends the view that bundle brings before it
+        // answers the command, so it's in hand by then.
+        let more = self.tools_status().await;
         let Some(view) = self.view().await else {
             return failed(
                 "Dual Input's profile server has said nothing yet; try again in a moment",
             );
         };
-        let more = self.tools_status().await;
         text(shown(&json!({
             "status": view["status"],
             "aircraft": more["aircraft"],
@@ -264,7 +267,12 @@ impl Server {
 
     /// The boxes of `file`, waiting for new ones only when its text reached `serve` anew, since
     /// `serve` sends a file's boxes again only once they change.
-    async fn values(&self, file: &Path, fresh: bool) -> Result<CallToolResponse, McpError> {
+    async fn values(
+        &self,
+        file: &Path,
+        fresh: bool,
+        entry: Option<String>,
+    ) -> Result<CallToolResponse, McpError> {
         if let Some(why) = self.not_in_flight().await {
             return failed(why);
         }
@@ -299,7 +307,12 @@ impl Server {
             .flatten()
             .map(|b| {
                 let line = b["line"].as_u64().unwrap_or(0) as usize;
-                json!({ "line": line + 1, "text": lines.get(line).map(|l| l.trim()), "value": b["text"], "kind": b["kind"] })
+                json!({ "line": line + 1, "entry": entry_of(&lines, line), "text": lines.get(line).map(|l| l.trim()), "value": b["text"], "kind": b["kind"] })
+            })
+            .filter(|row| {
+                entry
+                    .as_deref()
+                    .is_none_or(|e| row["entry"].as_str() == Some(e))
             })
             .collect();
         text(shown(&Value::Array(shown_boxes)))
@@ -477,7 +490,14 @@ impl Server {
             return failed(format!("{} doesn't write: {e}", file.display()));
         }
         let _ = self.files.lock().await.sync(&self.serve, Some(file));
-        text("Laid out the file in the format's layout.")
+        let (was, now): (Vec<&str>, Vec<&str>) = (old.lines().collect(), new.lines().collect());
+        let changed = (0..was.len().max(now.len()))
+            .filter(|&n| was.get(n) != now.get(n))
+            .count();
+        let lines = if changed == 1 { "line" } else { "lines" };
+        text(format!(
+            "Laid out the file in the format's layout, changing {changed} {lines}."
+        ))
     }
 
     async fn sync_log(&self, entry: Option<String>) -> Result<CallToolResponse, McpError> {
@@ -587,8 +607,29 @@ impl Server {
             Some("unsaved") => "the files differ from the bundle the session runs; run build first",
             _ => "the recorder can't do that now",
         };
-        failed(format!("{why} (the recorder is {})", recorder["kind"]))
+        let kept = recorder["lengthMs"].as_u64().map_or_else(
+            || "nothing is recorded yet".to_string(),
+            |ms| format!("the recording of {:.1}s is kept", ms as f64 / 1000.0),
+        );
+        failed(format!("{why} ({kept})"))
     }
+}
+
+/// The key of the entry `line` is in, counted from 0: the nearest key above it at an entry's
+/// indent, two spaces under a block such as `state:`, or none above the first entry.
+fn entry_of(lines: &[String], line: usize) -> Option<String> {
+    for l in lines.iter().take(line + 1).rev() {
+        let key = l
+            .strip_prefix("  ")
+            .filter(|k| !k.starts_with([' ', '#', '-']));
+        if let Some(key) = key.and_then(|k| k.trim_end().strip_suffix(':')) {
+            return Some(key.to_string());
+        }
+        if !l.is_empty() && !l.starts_with(' ') && !l.starts_with('#') {
+            return None;
+        }
+    }
+    None
 }
 
 /// `text` with LSP's edits applied, whose positions count UTF-16 code units in a line.
@@ -651,6 +692,16 @@ mod tests {
             json!({ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 2, "character": 0 } }, "newText": "c: 3\n" }),
         ];
         assert_eq!(apply(text, &whole), "c: 3\n");
+    }
+
+    #[test]
+    fn a_watch_lines_entry_is_the_nearest_key_at_an_entrys_indent_above_it() {
+        let text = "maker: X\nstate:\n  # Lights\n  beacon:\n    name: Beacon\n    watch: L('BEACON')\n\n  com:\n    watch:\n      inc: K('COM_INC')\n";
+        let lines: Vec<String> = text.lines().map(str::to_string).collect();
+        assert_eq!(entry_of(&lines, 5).as_deref(), Some("beacon"));
+        assert_eq!(entry_of(&lines, 9).as_deref(), Some("com"));
+        assert_eq!(entry_of(&lines, 0), None);
+        assert_eq!(entry_of(&[], 3), None);
     }
 
     #[test]

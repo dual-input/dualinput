@@ -46,9 +46,13 @@ const START = `(function () {
   var el = null, all = document.querySelectorAll("*")
   for (var i = 0; i < all.length; i++) if (all[i].instrumentIdentifier === ${JSON.stringify(key)}) el = all[i]
   if (!el) return "no instrument"
-  var base = api.baseNames()
+  // \`nobase\` among the parts off passes no base names, so baseNames() never runs; \`nowalk\` keeps
+  // the timer and walks nothing.
+  var off = window.DUALINPUT_P17_OFF || []
+  var base = off.indexOf("nobase") >= 0 ? [] : api.baseNames()
   s.timer = setInterval(function () {
     var t0 = Date.now()
+    if (off.indexOf("nowalk") >= 0) { s.walks++; return }
     try {
       var listed = api.list(el, { opened: [], closed: [], base: false }, base)
       var text = JSON.stringify(listed)

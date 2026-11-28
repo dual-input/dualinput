@@ -44,7 +44,10 @@ The walk's core repeats four operations on the same objects every 250ms: `Object
 WebKit's JavaScript engine caches `Object.prototype.toString`'s answer on each object's shape and watches the shape for changes, which a gauge that keeps reshaping its objects sets off (unverified for Coherent GT's engine).
 p16 with `tag` off too, deciding by `instanceof` against maps, sets, and typed arrays, crashed the sim a seventh time, silent within its first second, so `toString` isn't the cause.
 What's left of the core, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, and `instanceof Node`, ran clean 3,000 objects deep in p12, where each step was a short evaluation of its own.
-Next: p16 with the walk held to a depth, starting at the GTN's own fields alone, to find the level, and then the object, whose reading takes the sim down.
+p16 held to depth 0, reading only the GTN's own 299 fields and entering none, crashed the sim an eighth time, silent within its first second.
+A few hundred reads of one element are unlikely to take the sim down, so the reads may not be the trigger at all.
+Every crashing run calls the module's `baseNames()` first, which reads the source of `UIElement`, `TemplateElement`, and `BaseInstrument` through `Function.prototype.toString` and scans it, and no clean run did; the GTN's panel also logs `SyntaxError: Can't create duplicate variable: 'NavSystemTouch_NRST_Airport'` as it loads, PMS50's scripts declaring one name twice.
+Next: p16 calling `baseNames()` with a timer that walks nothing.
 Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays

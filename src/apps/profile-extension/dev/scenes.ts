@@ -198,7 +198,7 @@ export function windowOf(panel: PanelScene): { editor: EditorView; breadcrumbs: 
       if (entry.writes) lens(entry.line, { icon: "play", title: entry.pilotFlying && !flying ? "Run · pilot flying only" : "Run" })
       if (entry.watch === null) continue
       const live = run?.key === entry.key ? run.live[0]?.value : READINGS[entry.key]
-      const kind: BoxKind = entry.block === "events" ? "firing" : "value"
+      const kind: BoxKind = entry.event ? "firing" : "value"
       if (live !== undefined || kind === "value") boxes[entry.watch] = { text: live ?? "0", kind }
     }
     if (FACTS.displays !== null) lens(FACTS.displays, { icon: "inspect", title: "Pick displays" })

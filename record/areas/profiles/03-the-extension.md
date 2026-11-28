@@ -22,6 +22,14 @@ Decides:     What the extension does for an author; the profile language and its
 > In [highlighting](#highlighting), a name call's numbers, such as the `2` in `K('COVER_SET', 2, value)`, are teal, and its `state`, an entry's key after it, and `value` look as they do in a script, on a YAML line and in a script alike ([profiles log](log.md#2026-11-27-a-name-calls-numbers-and-value-look-as-they-do-outside-a-call); user, 2026-11-27).
 > A script's own variable in a call takes the text color, so only a text among a name's other arguments, a unit or an instrument's path, is muted violet.
 
+> **Note**
+> From 2026-11-28, a profile holds every entry in one block, `entries:`, where a state entry reads with `read:` and an event entry follows its event with `on:` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).
+> So this document's `state:` and `events:` are `entries:`, a state entry's `watch:` is `read:`, an event entry's is `on:`, and its watch-only entry is a read-only one:
+>
+> - In [the outline](#the-outline), `entries` holds the sections, each section its subsections, and each its entries of both kinds, a state entry with VS Code's field icon and an event entry with its event icon.
+> - In [completion and hovers](#completion-and-hovers), an entry's kind comes from its `read:` or `on:`, and a new entry with neither is offered both.
+> - In [snippets](#snippets), `entries:` offers the state entry, the read-only entry, the counted entry, and the event entry together.
+
 The profile extension is a VS Code extension for writing profiles.
 It knows the format, shows the profile builder's errors as you type, and builds each profile you save into Dual Input's local folder, so a test session reloads it on every PC in the flight.
 It's a thin client in TypeScript of a language server in Rust, `dualinput-profile-builder serve`, which runs the profile engine and TypeScript 6.0.3 inside QuickJS-ng, the code CI builds profiles with, so its checks and its bundles are those of CI at the extension's release ([known limits](#known-limits)).

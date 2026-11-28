@@ -30,7 +30,13 @@ So repeating the walk takes the sim down by itself, where one walk (p13) didn't.
 The module's walk does one thing p13's didn't: it cuts each text over 120 characters with `substring`, and a string a gauge builds by joining pieces stays those pieces until something reads its characters, which copies the whole (unverified for Coherent GT's engine; p16's rerun counts the long texts it meets).
 
 Changed: a text longer than the 4 KB an `instrument()` reads shows as "Text of N characters", by its length alone, and the walk never reads its characters.
-Until p16 runs a minute clean with that change, opening the inspector on the PMS50 GTN 750 can crash the sim.
+
+That didn't stop it: p16 ran again with the change and the sim crashed a fifth time, the panel silent before its first second's count, so within the first few walks.
+So the long texts weren't the cause, or not the only one, and the crash doesn't come on every walk: 15 walks ran clean before the fourth, and fewer than 4 before the fifth.
+Among p12's 3,000 objects, none held more than 2,001 names, and the only objects that weren't plain were `Map`s, `Float64Array`s, and a `MutationObserver`.
+What the module's `list()` does beyond p13's copy: it formats each value, names each object it doesn't enter by its class, through its prototype's `constructor`, and joins chains of single objects.
+Next: p16 with each of those taken out in turn, one sim run each, until a version runs a minute clean.
+Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays
 

@@ -423,20 +423,21 @@ fn status(live: Option<&Live>, view: &View) -> Status {
     let aware = view.read::<SimAwareness>();
     let aircraft = aware.aircraft.as_ref().map(|a| a.path.clone());
     // The facts' title is of the aircraft they name, which the sim service reads after the load
-    // that set `aircraft`, so a title the facts hold for the aircraft before shows as none.
-    let title = view
-        .read::<SimService>()
-        .aircraft_facts()
-        .filter(|f| {
-            aware.stage.in_a_flight() && f.aircraft.as_ref().map(|a| &a.path) == aircraft.as_ref()
-        })
-        .and_then(|f| f.title.clone());
+    // that set `aircraft`, so a title the facts hold for the aircraft before shows as none. The
+    // package's folder comes from the same search as the facts, so it's theirs too.
+    let sim = view.read::<SimService>();
+    let facts = sim.aircraft_facts().filter(|f| {
+        aware.stage.in_a_flight() && f.aircraft.as_ref().map(|a| &a.path) == aircraft.as_ref()
+    });
+    let title = facts.and_then(|f| f.title.clone());
+    let package = facts.and(sim.package_folder()).map(str::to_string);
     Status {
         version: messages::VERSION.into(),
         session: session.held(),
         in_flight,
         aircraft,
         title,
+        package,
         uncovered: in_flight && matches!(session.key(PIN), Some(None)),
         profile: view
             .read::<Profiles>()

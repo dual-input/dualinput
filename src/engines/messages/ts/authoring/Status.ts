@@ -30,6 +30,14 @@ aircraft: string | null,
  */
 title: string | null, 
 /**
+ * The loaded aircraft's package folder on this PC, as `<packages>\Community\bksq-aircraft-baronpro`,
+ * which the sim service finds while a session is held, so a client reads the aircraft's
+ * files; none before the search ends, outside a session, and for an aircraft streamed with
+ * no folder on disk. It names a folder of this PC, which the crew never sees, since the core
+ * serves clients on this PC alone.
+ */
+package: string | null, 
+/**
  * The profile the session flies, once this core has loaded it.
  */
 profile: SessionProfile | null, 

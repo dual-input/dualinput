@@ -263,6 +263,7 @@ fn flying() -> Status {
         in_flight: true,
         aircraft: Some("test-aircraft".into()),
         title: Some("Test Aircraft".into()),
+        package: Some("D:\\MSFS\\Packages\\Community\\test-package".into()),
         profile: Some(SessionProfile {
             maker: "M".into(),
             name: "Test".into(),
@@ -648,6 +649,19 @@ fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_wit
     s.open("aircraft/other.yaml", other);
     s.change("aircraft/other.yaml", &other.replace("Lamp", "Lamps"), 2);
     s.view(|v| v["status"]["runs"] == false);
+}
+
+#[test]
+fn the_mcp_servers_status_names_the_aircraft_by_its_path_its_title_and_its_package_on_disk() {
+    let mut s = connected("sim-tools-status");
+    s.slice(&slice(flying()));
+    s.view(|v| v["status"]["kind"] == "in-flight");
+    let status = s.execute("dualInput.status", json!([])).expect("answers");
+    assert_eq!(
+        status["aircraft"],
+        json!({ "path": "test-aircraft", "title": "Test Aircraft", "package": "D:\\MSFS\\Packages\\Community\\test-package" })
+    );
+    assert_eq!(status["profile"]["hash"], PINNED);
 }
 
 #[test]

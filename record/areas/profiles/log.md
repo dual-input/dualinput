@@ -8,6 +8,17 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: The MCP server's status gives the aircraft's package folder, since its path doesn't find the aircraft on disk
+
+The sim case's `status` gave the 58P as `bksq-aircraft-baronpropress`, the path a profile's variants name, which is only its folder's name under `SimObjects\Airplanes\`, with nothing naming the package that holds it, so an AI couldn't find the aircraft's files from it as [08-the-mcp-server](08-the-mcp-server.md#left-out) expected.
+The status line inside it had an `aircraft` of its own, the profile's maker and name, so the answer held two fields of one name (user, 2026-11-28).
+
+Changed: `authoring`'s status carries the loaded aircraft's package folder on this PC, which the sim service finds while a session is held, from the same search as the aircraft's facts (read in `src/platform/sim-service/src/aircraft.rs`, `package_folder`).
+The core serves clients on this PC alone, so the folder, which can name the pilot's home folder, never reaches the crew.
+The MCP server's `status` gives `aircraft` as its `path`, its `title`, and its `package`, and leaves the profile's name to `profile` alone.
+`title` is `A:TITLE` as the sim gives it, which for the Baron ends with its livery's title, as the session log measured on 2026-11-17; nothing joins the two, and a field of its own for the tail would add nothing a profile needs (user, 2026-11-28).
+The bench's cores find no packages folder, so the field is unmeasured until the next session in the sim.
+
 ## 2026-11-28: In the sim, Claude Code in the Claude desktop app ran each of the MCP server's tools on the 58P, and Build's bundle reached the real local folder
 
 Stage 22o's case in the sim, alone in a session's flight in the Black Square Baron 58P, on main's build (measured on MSFS 2024, 2026-11-28, [results](results/2026-11-28-mcp-in-the-sim.txt)).

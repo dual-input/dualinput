@@ -786,7 +786,8 @@ test("an MCP server, driven by a stand-in AI tool, runs each tool against a benc
   assert.deepEqual(built.problems.filter((p) => p.severity === "error"), [])
   assert.ok(built.build.hash, "the build gave its bundle's hash")
   await ai.until("status", {}, (a) => JSON.parse(a.text).differs === false && JSON.parse(a.text).recorder.kind === "empty", "the session on the built files")
-  assert.equal(JSON.parse((await ai.call("status")).text).aircraft, BARON.path, "status names the aircraft by its path")
+  const aircraft = JSON.parse((await ai.call("status")).text).aircraft as { path: string; title: string | null; package: string | null }
+  assert.equal(aircraft.path, BARON.path, "status names the aircraft by its path")
 
   // The panels, and the Sync log's rows for the battery's Run.
   assert.match((await ai.call("panels", { file })).text, /KR87A/)

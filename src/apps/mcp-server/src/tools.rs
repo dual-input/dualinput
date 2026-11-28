@@ -96,7 +96,7 @@ fn no_arguments() -> Arc<JsonObject> {
 fn tools() -> Vec<Tool> {
     let string = |description: &str| json!({ "type": "string", "description": description });
     vec![
-        Tool::new("status", "Where Dual Input stands. `status.kind` says whether Dual Input runs and where its session stands, `in-flight` once the session's flight has started; there, `runs` says whether the file a tool last named is the session's profile or a module it imports, where Run and Panels act. `aircraft` is the loaded aircraft's path as a profile's variants name it, below SimObjects\\Airplanes\\: its folder alone, as `bksq-aircraft-baronpropress`, for an aircraft built the MSFS 2020 way, or its folder and preset, as `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`; `title` is its A:TITLE. `profile` is the bundle the session runs, `local` when it came from the local folder Build writes to; a build whose hash equals that bundle's changes nothing in the session. `differs` says whether the files on disk differ from that bundle, false with no session. `recorder` is the recorder's state; off, its `why` of `unsaved` means the files differ from the bundle the session runs, so build first.", no_arguments()),
+        Tool::new("status", "Where Dual Input stands. `status.kind` says whether Dual Input runs and where its session stands, `in-flight` once the session's flight has started; there, `runs` says whether the file a tool last named is the session's profile or a module it imports, where Run and Panels act. `aircraft` is the loaded aircraft: `path` as a profile's variants name it, below SimObjects\\Airplanes\\, its folder alone, as `bksq-aircraft-baronpropress`, for an aircraft built the MSFS 2020 way, or its folder and preset, as `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`; `title` its A:TITLE as the sim gives it; and `package` its package's folder on this PC, where its files are, with the aircraft in SimObjects\\Airplanes\\ under it, null outside a session or for an aircraft streamed with no folder on disk. `profile` is the bundle the session runs, `local` when it came from the local folder Build writes to; a build whose hash equals that bundle's changes nothing in the session. `differs` says whether the files on disk differ from that bundle, false with no session. `recorder` is the recorder's state; off, its `why` of `unsaved` means the files differ from the bundle the session runs, so build first.", no_arguments()),
         Tool::new("values", "Each watch: line's live value or error in a profile's file, from the files as they are on disk: each row its line, the line's text, the entry it's in, and its value as `kind` says, `value`, `firing` with how many times the event fired as ×N, or `error`. To read a name the profile doesn't watch yet, put it on a watch: line in your working copy first.", file_schema(json!({ "entry": { "type": "string", "description": "Only this entry's lines, by its key", "optional": true } }))),
         Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code. Writing the file first reloads nothing, so edit and run as often as you like. It answers once the entry's readings hold still: `sent` is what the write sent, each action with how many times and how far apart; `outcome` is `taken`, `refused` with why, or `reverted` once the aircraft put the value back; and `live` is the entry's watch readings, each with `of` naming which of the watch's names it's for when it has several, as a counting entry's `inc` and `dec`.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
         Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash.", file_schema(json!({}))),
@@ -255,10 +255,15 @@ impl Server {
                 "Dual Input's profile server has said nothing yet; try again in a moment",
             );
         };
+        // The status line's own `aircraft` is the profile's maker and name, which `profile` holds,
+        // so the one `aircraft` here is the loaded aircraft's.
+        let mut status = view["status"].clone();
+        if let Some(fields) = status.as_object_mut() {
+            fields.remove("aircraft");
+        }
         text(shown(&json!({
-            "status": view["status"],
+            "status": status,
             "aircraft": more["aircraft"],
-            "title": more["title"],
             "profile": more["profile"],
             "differs": more["differs"],
             "recorder": view["recorder"],

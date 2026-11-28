@@ -848,18 +848,23 @@ impl Server {
         }
     }
 
-    /// What the MCP server's status tool gives beyond the status line: the aircraft by the path a
-    /// profile's variants name, its title, the profile that covers it, whether the open text
-    /// differs from the bundle the session runs, which the status line shows only with a crew, and
-    /// whether that's settled, since an edit's bundle builds only once typing pauses.
+    /// What the MCP server's status tool gives beyond the status line: the aircraft, by the path a
+    /// profile's variants name, its title, and its package's folder on disk, where an AI reads
+    /// its files; the profile that covers it; whether the open text differs from the bundle the
+    /// session runs, which the status line shows only with a crew; and whether that's settled,
+    /// since an edit's bundle builds only once typing pauses.
     pub(super) fn tools_status(&self) -> Value {
         let slice = self.sim.ours();
-        let profile = slice.and_then(|s| s.status.profile.as_ref());
+        let status = slice.map(|s| &s.status);
+        let profile = status.and_then(|s| s.profile.as_ref());
         let differs =
             matches!((&self.sim.built, profile), (Some(Ok(b)), Some(p)) if b.hash != p.hash);
         json!({
-            "aircraft": slice.and_then(|s| s.status.aircraft.as_ref()),
-            "title": slice.and_then(|s| s.status.title.as_ref()),
+            "aircraft": status.filter(|s| s.aircraft.is_some()).map(|s| json!({
+                "path": s.aircraft,
+                "title": s.title,
+                "package": s.package,
+            })),
             "profile": profile,
             "differs": differs,
             "settled": self.bundle_settled(),

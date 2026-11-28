@@ -75,7 +75,8 @@ export function baseNames(): string[] {
     typeof BaseInstrument !== "undefined" ? BaseInstrument : null,
   ]
   const names: string[] = []
-  for (const c of classes) {
+  for (let i = 0; i < classes.length; i++) {
+    const c = classes[i]
     if (typeof c !== "function") continue
     let source = ""
     try {
@@ -103,7 +104,7 @@ type Walking = {
   /** Whether the list has reached its size, after which it takes no more rows. */
   full: boolean
   /** Each object the walk has listed, which it skips when it meets one again. */
-  seen: Set<unknown>
+  seen: unknown[]
   walk: Pick<Walk, "opened" | "closed">
   items: FieldItem[]
 }
@@ -180,18 +181,19 @@ function read(w: Walking, obj: object, name: string): unknown {
 }
 
 /** How many rows `obj` holds, counting no further than `budget`, so sizing a big object costs at most that many rows. */
-function size(w: Walking, obj: object, budget: number, inside: Set<unknown>): number {
+function size(w: Walking, obj: object, budget: number, inside: unknown[]): number {
   let rows = 0
-  for (const name of names(w, obj)) {
+  const keys = names(w, obj)
+  for (let i = 0; i < keys.length; i++) {
     if (rows >= budget || w.cut) break
-    const v = read(w, obj, name)
+    const v = read(w, obj, keys[i]!)
     if (v === LEFT_OUT) continue
     if (!isObject(v) || !walkable(v)) {
       rows++
       continue
     }
-    if (w.seen.has(v) || inside.has(v)) continue
-    inside.add(v)
+    if (w.seen.indexOf(v) >= 0 || inside.indexOf(v) >= 0) continue
+    inside.push(v)
     const held = size(w, v, budget - rows, inside)
     // An object with nothing a path reaches is a row of its own.
     rows += held === 0 ? 1 : held
@@ -202,11 +204,12 @@ function size(w: Walking, obj: object, budget: number, inside: Set<unknown>): nu
 /** The one value `obj` holds, when it holds only one and that's an object the walk hasn't listed, with its name. */
 function single(w: Walking, obj: object): { name: string; value: object } | null {
   let found: { name: string; value: object } | null = null
-  for (const name of names(w, obj)) {
-    const v = read(w, obj, name)
+  const keys = names(w, obj)
+  for (let i = 0; i < keys.length; i++) {
+    const v = read(w, obj, keys[i]!)
     if (v === LEFT_OUT) continue
-    if (found || !isObject(v) || !walkable(v) || w.seen.has(v)) return null
-    found = { name, value: v }
+    if (found || !isObject(v) || !walkable(v) || w.seen.indexOf(v) >= 0) return null
+    found = { name: keys[i]!, value: v }
   }
   return found
 }
@@ -258,7 +261,8 @@ function add(w: Walking, item: FieldItem): void {
  * own rows while it shows open. `base` marks them as the fields Asobo's base classes assign.
  */
 function rows(w: Walking, obj: object, path: string, depth: number, keys: string[], base: boolean): void {
-  for (const name of keys) {
+  for (let i = 0; i < keys.length; i++) {
+    const name = keys[i]!
     if (w.cut || w.full) return
     const at = path ? `${path}.${name}` : name
     const v = read(w, obj, name)
@@ -268,9 +272,9 @@ function rows(w: Walking, obj: object, path: string, depth: number, keys: string
       add(w, field(valueOf(v)))
       continue
     }
-    if (w.seen.has(v)) continue
-    w.seen.add(v)
-    const held = size(w, v, BIG_OVER + 1, new Set())
+    if (w.seen.indexOf(v) >= 0) continue
+    w.seen.push(v)
+    const held = size(w, v, BIG_OVER + 1, [])
     // An object sized only in part can't be told big from small.
     if (w.cut) return
     if (held === 0) {
@@ -281,7 +285,7 @@ function rows(w: Walking, obj: object, path: string, depth: number, keys: string
     // `mainScreen._instance`.
     let end = { obj: v, path: at, name }
     for (let next = single(w, end.obj); next; next = single(w, end.obj)) {
-      w.seen.add(next.value)
+      w.seen.push(next.value)
       end = { obj: next.value, path: `${end.path}.${next.name}`, name: `${end.name}.${next.name}` }
     }
     const big = held > BIG_OVER
@@ -297,14 +301,15 @@ function rows(w: Walking, obj: object, path: string, depth: number, keys: string
  * order, so showing the base fields moves none of the rows an author was watching.
  */
 export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | "base">, base: string[]): FieldList {
-  const w: Walking = { reads: 0, bytes: 0, cut: false, full: false, seen: new Set([instrument]), walk, items: [] }
+  const w: Walking = { reads: 0, bytes: 0, cut: false, full: false, seen: [instrument], walk, items: [] }
   const all = names(w, instrument)
-  const own = all.filter((n) => base.indexOf(n) < 0)
-  const inherited = all.filter((n) => base.indexOf(n) >= 0)
+  const own: string[] = []
+  const inherited: string[] = []
+  for (let i = 0; i < all.length; i++) (base.indexOf(all[i]!) < 0 ? own : inherited).push(all[i]!)
   // The base fields the instrument holds, which the inspector counts while it hides them.
   let held = 0
-  for (const name of inherited) {
-    if (read(w, instrument, name) !== LEFT_OUT) held++
+  for (let i = 0; i < inherited.length; i++) {
+    if (read(w, instrument, inherited[i]!) !== LEFT_OUT) held++
   }
   rows(w, instrument, "", 0, own, false)
   if (walk.base) rows(w, instrument, "", 0, inherited, true)
@@ -335,7 +340,8 @@ export function inspector(): PanelModuleDef {
       let running: Running[] = []
       const walkAll = (): void => {
         if (base === null) base = baseNames()
-        for (const r of running) {
+        for (let i = 0; i < running.length; i++) {
+          const r = running[i]!
           // An instrument the panel has taken out of its page, as a reload does, is no longer
           // walked, since its gauge may already have let go of what its fields point to.
           if (!inPage(ctx.document, r.element)) continue
@@ -354,7 +360,8 @@ export function inspector(): PanelModuleDef {
       ctx.on((body) => {
         const message = body as unknown as Walks
         running = []
-        for (const walk of message.walks) {
+        for (let i = 0; i < message.walks.length; i++) {
+          const walk = message.walks[i]!
           const element = ctx.instruments.filter((e) => keyFor(e) === walk.instrument)[0]
           if (element) running.push({ walk, element, last: null })
         }

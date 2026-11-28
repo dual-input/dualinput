@@ -1,0 +1,83 @@
+19:59:12.380 page 32 VCockpit41 - GTN750_INT, GTN750_INT's own fields every 250ms, 15s a phase
+19:59:12.454 started: running phase 1
+19:59:12.470 phase 1
+19:59:12.490 {"phase":1,"ticks":0,"slowest":0,"names":0}
+19:59:13.501 {"phase":1,"ticks":4,"slowest":0,"names":299}
+19:59:14.515 {"phase":1,"ticks":7,"slowest":0,"names":299}
+19:59:15.535 {"phase":1,"ticks":11,"slowest":0,"names":299}
+19:59:16.552 {"phase":1,"ticks":15,"slowest":0,"names":299}
+19:59:17.563 {"phase":1,"ticks":19,"slowest":0,"names":299}
+19:59:18.575 {"phase":1,"ticks":23,"slowest":0,"names":299}
+19:59:19.581 {"phase":1,"ticks":27,"slowest":0,"names":299}
+19:59:20.606 {"phase":1,"ticks":31,"slowest":0,"names":299}
+19:59:21.620 {"phase":1,"ticks":35,"slowest":0,"names":299}
+19:59:22.641 {"phase":1,"ticks":39,"slowest":0,"names":299}
+19:59:23.651 {"phase":1,"ticks":43,"slowest":0,"names":299}
+19:59:24.659 {"phase":1,"ticks":47,"slowest":0,"names":299}
+19:59:25.665 {"phase":1,"ticks":51,"slowest":1,"names":299}
+19:59:26.674 {"phase":1,"ticks":55,"slowest":1,"names":299}
+19:59:27.689 phase 2
+19:59:27.701 {"phase":2,"ticks":59,"slowest":1,"names":299}
+19:59:28.710 {"phase":2,"ticks":63,"slowest":1,"names":299}
+19:59:29.735 {"phase":2,"ticks":67,"slowest":1,"names":299}
+19:59:30.754 {"phase":2,"ticks":71,"slowest":1,"names":299}
+19:59:31.771 {"phase":2,"ticks":75,"slowest":1,"names":299}
+19:59:32.788 {"phase":2,"ticks":79,"slowest":1,"names":299}
+19:59:33.794 {"phase":2,"ticks":83,"slowest":1,"names":299}
+19:59:34.805 {"phase":2,"ticks":87,"slowest":1,"names":299}
+19:59:35.827 {"phase":2,"ticks":91,"slowest":1,"names":299}
+19:59:36.834 {"phase":2,"ticks":95,"slowest":1,"names":299}
+19:59:37.844 {"phase":2,"ticks":99,"slowest":1,"names":299}
+19:59:38.864 {"phase":2,"ticks":103,"slowest":1,"names":299}
+19:59:39.875 {"phase":2,"ticks":107,"slowest":1,"names":299}
+19:59:40.891 {"phase":2,"ticks":111,"slowest":1,"names":299}
+19:59:41.901 {"phase":2,"ticks":115,"slowest":1,"names":299}
+19:59:42.919 phase 3
+19:59:42.933 {"phase":3,"ticks":119,"slowest":1,"names":299}
+19:59:43.951 {"phase":3,"ticks":123,"slowest":1,"names":299}
+19:59:44.964 {"phase":3,"ticks":127,"slowest":1,"names":299}
+19:59:45.969 {"phase":3,"ticks":131,"slowest":1,"names":299}
+19:59:46.988 {"phase":3,"ticks":135,"slowest":1,"names":299}
+19:59:48.008 {"phase":3,"ticks":139,"slowest":1,"names":299}
+19:59:49.022 {"phase":3,"ticks":143,"slowest":1,"names":299}
+19:59:50.040 {"phase":3,"ticks":147,"slowest":1,"names":299}
+19:59:51.051 {"phase":3,"ticks":151,"slowest":1,"names":299}
+19:59:52.077 {"phase":3,"ticks":155,"slowest":1,"names":299}
+19:59:53.095 {"phase":3,"ticks":158,"slowest":1,"names":299}
+19:59:54.107 {"phase":3,"ticks":162,"slowest":1,"names":299}
+19:59:55.111 {"phase":3,"ticks":166,"slowest":1,"names":299}
+19:59:56.121 {"phase":3,"ticks":170,"slowest":1,"names":299}
+19:59:57.131 {"phase":3,"ticks":174,"slowest":1,"names":299}
+19:59:58.149 phase 4
+19:59:58.162 {"phase":4,"ticks":178,"slowest":1,"names":299}
+19:59:59.169 {"phase":4,"ticks":182,"slowest":1,"names":299}
+20:00:00.195 {"phase":4,"ticks":186,"slowest":1,"names":299}
+20:00:01.218 {"phase":4,"ticks":190,"slowest":1,"names":299}
+20:00:02.230 {"phase":4,"ticks":194,"slowest":1,"names":299}
+20:00:03.243 {"phase":4,"ticks":198,"slowest":1,"names":299}
+20:00:04.253 {"phase":4,"ticks":202,"slowest":1,"names":299}
+20:00:05.272 {"phase":4,"ticks":206,"slowest":1,"names":299}
+20:00:06.297 {"phase":4,"ticks":210,"slowest":1,"names":299}
+20:00:07.319 {"phase":4,"ticks":214,"slowest":1,"names":299}
+20:00:08.343 {"phase":4,"ticks":218,"slowest":1,"names":299}
+20:00:09.357 {"phase":4,"ticks":222,"slowest":1,"names":299}
+20:00:10.375 {"phase":4,"ticks":226,"slowest":1,"names":299}
+20:00:11.394 {"phase":4,"ticks":230,"slowest":1,"names":299}
+20:00:12.410 {"phase":4,"ticks":234,"slowest":1,"names":299}
+20:00:13.473 phase 5
+20:00:13.483 {"phase":5,"ticks":238,"slowest":1,"names":299}
+20:00:14.505 {"phase":5,"ticks":242,"slowest":1,"names":299}
+20:00:15.531 {"phase":5,"ticks":246,"slowest":1,"names":299}
+20:00:16.555 {"phase":5,"ticks":250,"slowest":1,"names":299}
+20:00:17.572 {"phase":5,"ticks":254,"slowest":1,"names":299}
+20:00:18.598 {"phase":5,"ticks":258,"slowest":1,"names":299}
+20:00:19.603 {"phase":5,"ticks":262,"slowest":1,"names":299}
+20:00:20.614 {"phase":5,"ticks":266,"slowest":1,"names":299}
+20:00:21.629 {"phase":5,"ticks":270,"slowest":1,"names":299}
+20:00:22.648 {"phase":5,"ticks":274,"slowest":1,"names":299}
+20:00:23.659 {"phase":5,"ticks":278,"slowest":1,"names":299}
+20:00:24.685 {"phase":5,"ticks":282,"slowest":1,"names":299}
+20:00:25.699 {"phase":5,"ticks":286,"slowest":1,"names":299}
+20:00:26.710 {"phase":5,"ticks":290,"slowest":1,"names":299}
+20:00:27.716 {"phase":5,"ticks":293,"slowest":1,"names":299}
+20:00:28.733 ended: every phase ran, the panel still answering

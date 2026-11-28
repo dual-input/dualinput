@@ -31,14 +31,20 @@ if (!target || !key) {
   process.exit(1)
 }
 
+// `es5` among the parts runs the module's own walk, with esbuild lowering its arrow functions,
+// template strings, and default parameters, and every `let` and `const` made `var` as text, which
+// this code allows since no closure keeps a loop's variable past its iteration: the same walk with
+// no ES2015 syntax, to tell its logic from the code esbuild writes for ES2017.
+const ES5 = OFF !== null && OFF.indexOf("es5") >= 0
 const built = await esbuild.build({
-  entryPoints: [join(dirname(fileURLToPath(import.meta.url)), OFF ? "p17-walk-parts-entry.ts" : "p16-walk-repeat-entry.ts")],
+  entryPoints: [join(dirname(fileURLToPath(import.meta.url)), OFF && !ES5 ? "p17-walk-parts-entry.ts" : "p16-walk-repeat-entry.ts")],
   bundle: true,
   format: "iife",
   target: "es2017",
+  supported: ES5 ? { arrow: false, "template-literal": false, "default-argument": false } : {},
   write: false,
 })
-const WALK = built.outputFiles[0].text
+const WALK = ES5 ? built.outputFiles[0].text.replace(/\b(const|let) /g, "var ") : built.outputFiles[0].text
 
 // Written for Coherent GT, so ES5. The timer is the module's 250ms, and stop() clears it.
 const START = `(function () {
@@ -87,8 +93,9 @@ insp.on("Console.messageAdded", ({ message }) => note(`console ${message.level}:
 await insp.open()
 await insp.send("Console.enable", {})
 await insp.evaluate(WALK)
+// A run before this one in the same panel leaves its settings on window, so each run sets its own.
+await insp.evaluate(`window.DUALINPUT_P17_OFF = ${JSON.stringify(OFF || [])}; delete window.DUALINPUT_P17_DEPTH; "set"`)
 if (OFF) {
-  await insp.evaluate(`window.DUALINPUT_P17_OFF = ${JSON.stringify(OFF)}; "set"`)
   // `depth=N` among the parts holds the walk to N levels below the instrument.
   const depth = OFF.map((part) => /^depth=(\d+)$/.exec(part)).find(Boolean)
   if (depth) await insp.evaluate(`window.DUALINPUT_P17_DEPTH = ${Number(depth[1])}; "set"`)

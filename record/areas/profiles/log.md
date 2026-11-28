@@ -47,7 +47,17 @@ What's left of the core, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, and 
 p16 held to depth 0, reading only the GTN's own 299 fields and entering none, crashed the sim an eighth time, silent within its first second.
 A few hundred reads of one element are unlikely to take the sim down, so the reads may not be the trigger at all.
 Every crashing run calls the module's `baseNames()` first, which reads the source of `UIElement`, `TemplateElement`, and `BaseInstrument` through `Function.prototype.toString` and scans it, and no clean run did; the GTN's panel also logs `SyntaxError: Can't create duplicate variable: 'NavSystemTouch_NRST_Airport'` as it loads, PMS50's scripts declaring one name twice.
-Next: p16 calling `baseNames()` with a timer that walks nothing.
+Then, on MSFS 2024, 2026-11-28, in one sim session:
+
+- p16 calling `baseNames()` with a timer that walks nothing ran a minute clean, 234 ticks, so neither `baseNames()` nor the bundle is the cause.
+- [p19-root-ops.mjs](../../../experiments/areas/profiles/p19-root-ops.mjs), hand-written ES5, repeated on the GTN's own fields every 250ms the names, the descriptors, `instanceof Node`, `toString`, and the list as JSON, one more each 15s phase: every phase ran clean, 293 ticks.
+- In the GTN's panel, every built-in the walk uses is native; PMS50 adds only `humanSort` to `Array.prototype`.
+- [p20-es5-walk-repeat.mjs](../../../experiments/areas/profiles/p20-es5-walk-repeat.mjs) ran p13's hand-written ES5 copy of the whole walk every 250ms for a minute: 233 walks of 1,990 reads and 214 objects, the slowest 18ms, and no crash.
+- The module rewritten with index loops and arrays in place of `for...of` and `Set`, bundled and run by p16, crashed the sim a ninth time within its first second, so those weren't the cause; its loops stay, since they read as well.
+
+So every walk esbuild compiled to ES2017 crashed, and every hand-written ES5 one ran clean, with the same reads.
+The compiled code keeps `let` and `const` in loops, arrow functions, closures, and template strings, and an engine that compiles hot code may handle one of those wrongly (unverified for Coherent GT).
+Next: p16 with the same bundle downlevelled to ES5 by TypeScript's compiler, changing nothing else.
 Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays

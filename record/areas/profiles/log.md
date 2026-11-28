@@ -38,6 +38,8 @@ Stage 22o's [budgets](08-the-mcp-server.md#budgets), measured on our development
 | What the two programs add to the `.vsix` | 1.64 MB: the launcher 0.72 MB and the server 0.92 MB packed, of 1.44 MB and 2.05 MB, in a 7.57 MB `.vsix` | 5 MB |
 | An input's handler with two clients each watching the 58P's 230 names | The slowest took 909µs, none over 1ms | 1ms |
 
+On main, after the merge with stages 22l, 22m, and 22n, the 58P's case with two clients is at its budget's edge: its slowest input took 1,104µs, 1,080µs, and 1,084µs over three runs, the first with 3 inputs over 1ms, which failed it, and the others with 1, which the bench allows; why it lost the margin it had before the merge is a follow-up.
+
 The whole bench passed 211 of its 212 tests.
 The one that failed, `clients-panels`' "no cockpit panel raises no trouble under a profile whose panel modules need none", failed on its own test: it removed the 58P's `displays: BlackSquareTablet` to leave a profile that needs no panel, and the 58P has written its displays as a list since a refactor on 2026-11-26, so the display stayed and pointer sync rightly wanted a panel.
 With the test removing the list, the scenario passed 8 of 8.

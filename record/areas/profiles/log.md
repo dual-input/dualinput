@@ -42,7 +42,9 @@ Two more runs, on MSFS 2024, 2026-11-28:
 
 The walk's core repeats four operations on the same objects every 250ms: `Object.getOwnPropertyNames`, `Object.getOwnPropertyDescriptor`, `instanceof Node`, and `Object.prototype.toString` to decide whether to enter an object.
 WebKit's JavaScript engine caches `Object.prototype.toString`'s answer on each object's shape and watches the shape for changes, which a gauge that keeps reshaping its objects sets off (unverified for Coherent GT's engine).
-Next: p16 with `tag` off, which decides by `instanceof` against the kinds p12 found, maps, sets, and typed arrays, and asks no `toString`.
+p16 with `tag` off too, deciding by `instanceof` against maps, sets, and typed arrays, crashed the sim a seventh time, silent within its first second, so `toString` isn't the cause.
+What's left of the core, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, and `instanceof Node`, ran clean 3,000 objects deep in p12, where each step was a short evaluation of its own.
+Next: p16 with the walk held to a depth, starting at the GTN's own fields alone, to find the level, and then the object, whose reading takes the sim down.
 Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays

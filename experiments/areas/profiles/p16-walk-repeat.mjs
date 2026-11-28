@@ -83,7 +83,12 @@ insp.on("Console.messageAdded", ({ message }) => note(`console ${message.level}:
 await insp.open()
 await insp.send("Console.enable", {})
 await insp.evaluate(WALK)
-if (OFF) await insp.evaluate(`window.DUALINPUT_P17_OFF = ${JSON.stringify(OFF)}; "set"`)
+if (OFF) {
+  await insp.evaluate(`window.DUALINPUT_P17_OFF = ${JSON.stringify(OFF)}; "set"`)
+  // `depth=N` among the parts holds the walk to N levels below the instrument.
+  const depth = OFF.map((part) => /^depth=(\d+)$/.exec(part)).find(Boolean)
+  if (depth) await insp.evaluate(`window.DUALINPUT_P17_DEPTH = ${Number(depth[1])}; "set"`)
+}
 note(`started: ${await insp.evaluate(START)}`)
 
 const STATS = `JSON.stringify({ walks: DUALINPUT_P16.walks, slowest: DUALINPUT_P16.slowest, size: DUALINPUT_P16.size, cut: DUALINPUT_P16.cut, longTexts: DUALINPUT_P16.longTexts, longest: DUALINPUT_P16.longest, error: DUALINPUT_P16.error })`

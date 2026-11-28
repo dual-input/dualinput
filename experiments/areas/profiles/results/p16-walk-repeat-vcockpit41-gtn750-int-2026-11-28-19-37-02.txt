@@ -1,0 +1,13 @@
+19:37:02.816 page 32 VCockpit41 - GTN750_INT, walking GTN750_INT every 250ms for 60s, with format, class, chain, tag off
+19:37:02.861 console log: Initializing Panel VCockpit41
+19:37:02.861 console log: Importing instrument ../Instruments/NavSystems/bksq-aircraft-baronpro/pms50_gtn750_int/gtn750_int.html
+19:37:02.861 console error: SyntaxError: Can't create duplicate variable: 'NavSystemTouch_NRST_Airport'
+19:37:02.862 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+19:37:02.863 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+19:37:02.864 console error: Unhandled Promise Rejection: NoSuchMethod: RESET_ROAD_ITERATOR not bound. Call engine.trigger instead of engine.call if you do not bind nor need the result.
+19:37:02.864 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+19:37:02.865 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+19:37:02.896 started: walking
+19:37:02.906 {"walks":0,"slowest":0,"size":0,"cut":false,"longTexts":0,"longest":0,"error":null}
+19:37:11.900 the panel stopped answering: inspector connection closed
+19:37:12.914 ended: the panel stopped answering

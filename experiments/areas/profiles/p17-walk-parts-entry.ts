@@ -66,7 +66,17 @@ function read(w: Walking, obj: object, name: string): unknown {
   }
 }
 
-function size(w: Walking, obj: object, budget: number, inside: Set<unknown>): number {
+/**
+ * How many levels below the instrument the walk may read, from `window.DUALINPUT_P17_DEPTH`, or
+ * without a limit: 0 reads the instrument's own fields and enters none of them.
+ */
+function deepest(): number {
+  const d = (window as unknown as Record<string, unknown>).DUALINPUT_P17_DEPTH
+  return typeof d === "number" ? d : Infinity
+}
+
+function size(w: Walking, obj: object, budget: number, inside: Set<unknown>, depth = 1): number {
+  if (depth > deepest()) return 1
   let rows = 0
   for (const name of names(w, obj)) {
     if (rows >= budget || w.cut) break
@@ -78,7 +88,7 @@ function size(w: Walking, obj: object, budget: number, inside: Set<unknown>): nu
     }
     if (w.seen.has(v) || inside.has(v)) continue
     inside.add(v)
-    const held = size(w, v, budget - rows, inside)
+    const held = size(w, v, budget - rows, inside, depth + 1)
     rows += held === 0 ? 1 : held
   }
   return rows
@@ -132,19 +142,19 @@ function add(w: Walking, item: Item): void {
   w.items.push(item)
 }
 
-function rows(w: Walking, obj: object, path: string, keys: string[]): void {
+function rows(w: Walking, obj: object, path: string, keys: string[], depth = 0): void {
   for (const name of keys) {
     if (w.cut || w.full) return
     const at = path ? `${path}.${name}` : name
     const v = read(w, obj, name)
     if (v === LEFT_OUT) continue
-    if (!isObject(v) || !walkable(v)) {
+    if (!isObject(v) || !walkable(v) || depth >= deepest()) {
       add(w, { t: "field", path: at, name, value: valueOf(w, v) })
       continue
     }
     if (w.seen.has(v)) continue
     w.seen.add(v)
-    const held = size(w, v, BIG_OVER + 1, new Set())
+    const held = size(w, v, BIG_OVER + 1, new Set(), depth + 1)
     if (w.cut) return
     if (held === 0) {
       add(w, { t: "field", path: at, name, value: valueOf(w, v) })
@@ -158,7 +168,7 @@ function rows(w: Walking, obj: object, path: string, keys: string[]): void {
       }
     }
     add(w, { t: "object", path: end.path, name: end.name })
-    if (held <= BIG_OVER) rows(w, end.obj, end.path, names(w, end.obj))
+    if (held <= BIG_OVER) rows(w, end.obj, end.path, names(w, end.obj), depth + 1)
   }
 }
 

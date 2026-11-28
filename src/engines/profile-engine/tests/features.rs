@@ -150,6 +150,9 @@ maker: M
         .collect();
     assert_eq!(keys, layout, "{text}");
     assert_eq!(keys.last(), Some(&"seats"));
+    // Under `entries`, the state entries come first and the event entries after them.
+    let at = |key: &str| text.find(key).unwrap_or_else(|| panic!("{key} in {text}"));
+    assert!(at("  battery:") < at("  ap_master:"), "{text}");
 }
 
 #[test]

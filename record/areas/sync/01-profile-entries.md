@@ -19,6 +19,10 @@ Decides:     The profile's two blocks, the fields of an entry, the writer API, a
 > **Note**
 > Stage 11b's tentative decision that [the profile format gains a name, a status, and an entry's description](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-description) adds an optional `description` to a state entry, which the checklist shows under its name, until the apps' design confirms it (user, 2026-10-30).
 
+> **Note**
+> From 2026-11-28, a profile holds both kinds of entry in one block, `entries:`, in place of the two blocks below, so a section's heading holds a panel's switches and its buttons together ([01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).
+> An entry's own field says its kind: a state entry reads what Dual Input observes with `read:`, and an event entry follows it with `on:`, where this document gives both a `watch`.
+
 A profile describes an aircraft's cockpit in two blocks.
 `state:` holds the controls whose value Dual Input can read, or can track by counting the events that change it: it syncs them as values, checks that each write landed, and brings a cockpit that missed changes back to the flying machine's state.
 `events:` holds what Dual Input can only see happen: it forwards those live, best effort, and never catches them up.

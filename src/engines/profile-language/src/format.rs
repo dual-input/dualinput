@@ -142,13 +142,7 @@ impl Ctx {
     fn order(&self, children: &[Item]) -> Option<Vec<&'static str>> {
         let table = match self {
             Ctx::Aircraft => Table::Aircraft,
-            // An event entry has `on:` and no `read:`, as the checker tells them.
-            Ctx::Entry
-                if children.iter().any(|c| c.key().as_deref() == Some("on"))
-                    && !children.iter().any(|c| c.key().as_deref() == Some("read")) =>
-            {
-                Table::EventEntry
-            }
+            Ctx::Entry if outline::is_event(children, None) => Table::EventEntry,
             Ctx::Entry => Table::StateEntry,
             Ctx::Write
                 if children

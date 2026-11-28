@@ -143,11 +143,10 @@ fn seat(o: &Outline, item: &Item) -> Option<Symbol> {
     })
 }
 
-/// An entry's symbol, an event entry's when it has `on:` and no `read:`, as the checker tells them.
 fn entry(o: &Outline, item: &Item) -> Option<Symbol> {
     let token = item.key_token()?;
     let key = item.key()?;
-    let event = item.child("on").is_some() && item.child("read").is_none();
+    let event = item.is_event();
     Some(Symbol {
         name: item.child_text("name").unwrap_or_else(|| key.clone()),
         detail: Some(key),

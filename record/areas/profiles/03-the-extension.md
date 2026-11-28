@@ -29,6 +29,7 @@ Decides:     What the extension does for an author; the profile language and its
 > - In [the outline](#the-outline), `entries` holds the sections, each section its subsections, and each its entries of both kinds, a state entry with VS Code's field icon and an event entry with its event icon.
 > - In [completion and hovers](#completion-and-hovers), an entry's kind comes from its `read:` or `on:`, and a new entry with neither is offered both.
 > - In [snippets](#snippets), `entries:` offers the state entry, the read-only entry, the counted entry, and the event entry together.
+> - In [checks](#checks), `reserved-name`'s message for `state` says it "holds the values of the profile's state entries", since an event entry has no value there.
 
 The profile extension is a VS Code extension for writing profiles.
 It knows the format, shows the profile builder's errors as you type, and builds each profile you save into Dual Input's local folder, so a test session reloads it on every PC in the flight.

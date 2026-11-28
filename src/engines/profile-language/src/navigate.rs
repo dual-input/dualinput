@@ -275,8 +275,7 @@ fn scan(line: &str, l: usize, from: usize, out: &mut Vec<Read>) {
     }
 }
 
-/// A file's entries, in `entries`, each an event entry when it has `on:` and no `read:`, as the
-/// checker tells them.
+/// A file's entries, in `entries`.
 fn entries(text: &str) -> Vec<EntrySymbol> {
     let o = outline::parse(text);
     let mut out = Vec::new();
@@ -291,7 +290,7 @@ fn entries(text: &str) -> Vec<EntrySymbol> {
             path: String::new(),
             name: e.child_text("name").unwrap_or_else(|| key.clone()),
             key,
-            event: e.child("on").is_some() && e.child("read").is_none(),
+            event: e.is_event(),
             range: token.range(e.line),
         });
     }

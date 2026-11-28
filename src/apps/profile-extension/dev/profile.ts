@@ -141,9 +141,8 @@ entries:
   gear_crank_turns:
     name: Gear crank
     read: L('var_manualExtensionHandleTurns')
-    write: L('var_manualExtensionHandleTurns')` },
-  { from: 300, text: String.raw`  # ═══ FLIGHT CONTROLS ════════════════════════════════════════════════════════════════════════════` },
-  { from: 317, text: String.raw`  gear_pump:
+    write: L('var_manualExtensionHandleTurns')
+  gear_pump:
     name: Gear crank pump
     on: K('GEAR_PUMP')
     write: K('GEAR_PUMP')` },

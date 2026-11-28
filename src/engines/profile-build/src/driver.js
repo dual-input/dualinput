@@ -65,7 +65,7 @@ var dualInputBuild = {
   // extension's grammar colors without asking the server. `value` stays free, since every write
   // function names its own parameter so (record/areas/profiles/03-the-extension.md, "Checks").
   reservedNames: {
-    state: "holds the profile's entries",
+    state: "holds the values of the profile's state entries",
     write: "hands Dual Input an action",
     L: "names an `L:` variable",
     Z: "names a `Z:` variable",

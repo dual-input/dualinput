@@ -392,6 +392,16 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         labels("entries:\n  a:\n    on: ", 3, false),
         ["L('')", "Z('')", "B('')", "K('')", "H('')"]
     );
+    // An entry's kind comes from its fields, whatever indent the file takes.
+    let wide = labels(
+        "entries:\n    a:\n        name: A\n        on: K('X')\n        ",
+        5,
+        false,
+    );
+    assert!(
+        wide.contains(&"write".to_string()) && !wide.contains(&"owner".to_string()),
+        "{wide:?}"
+    );
 
     let map = format!("{entry}write:\n      ");
     let steps = offered(&map, 9, false);

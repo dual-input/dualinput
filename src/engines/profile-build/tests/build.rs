@@ -201,7 +201,7 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
     let messages = [
         (
             "state",
-            "A script can't declare `state`, which holds the profile's entries",
+            "A script can't declare `state`, which holds the values of the profile's state entries",
         ),
         (
             "write",

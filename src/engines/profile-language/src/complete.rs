@@ -201,31 +201,14 @@ pub(crate) fn field_at(path: &[&str], key: &str, event: bool) -> Option<Field> {
     found.into_iter().find(|f| f.key == key)
 }
 
-/// Whether the entry that holds line `l`, from 0, is an event entry: one with `on:` and no
-/// `read:`, as the checker tells them. It leaves out line `l`, which may be half typed, so a new
-/// entry with neither is a state entry until its author types `on`.
+/// Whether the entry that holds line `l`, from 0, is an event entry, as `outline::is_event` tells
+/// one. The entry is the last under `entries:` that starts at or above `l`, so a blank line after
+/// its fields is its own, and line `l` itself is left out, since it may be half typed: a new
+/// entry with neither `read:` nor `on:` is a state entry until its author types `on`.
 pub(crate) fn event_entry(o: &Outline, l: usize) -> bool {
-    let Some(entry) = (0..=l).rev().find(|&k| {
-        let text = o.line(k);
-        !is_blank(text) && !is_comment(text) && indent_of(text) <= 2
-    }) else {
-        return false;
-    };
-    let mut keys = Vec::new();
-    for k in entry + 1..o.lines.len() {
-        let text = o.line(k);
-        if is_blank(text) || is_comment(text) {
-            continue;
-        }
-        let at = indent_of(text);
-        if at <= 2 {
-            break;
-        }
-        if let (4, true, Head::Key { key, .. }) = (at, k != l, outline::head(text, at).0) {
-            keys.push(key.text().unwrap_or(key.raw));
-        }
-    }
-    keys.iter().any(|k| k == "on") && !keys.iter().any(|k| k == "read")
+    o.top("entries")
+        .and_then(|entries| entries.children.iter().rev().find(|e| e.line <= l))
+        .is_some_and(|entry| outline::is_event(&entry.children, Some(l)))
 }
 
 /// The profile's variants' IDs, in its file's order.

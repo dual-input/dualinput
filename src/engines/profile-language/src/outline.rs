@@ -142,6 +142,11 @@ impl Item {
             .unwrap_or(self.line)
     }
 
+    /// Whether it's an event entry, as `is_event` tells one from its fields.
+    pub(crate) fn is_event(&self) -> bool {
+        is_event(&self.children, None)
+    }
+
     /// Whether `line` is one of its own: its head, its block, its continuation lines, or a
     /// child's, comments after its children included.
     pub(crate) fn holds(&self, line: usize) -> bool {
@@ -222,6 +227,18 @@ impl<'t> Outline<'t> {
         go(&self.items, &mut Vec::new(), &mut out);
         out
     }
+}
+
+/// Whether an entry whose fields are `fields` is an event entry: one with `on:` and no `read:`,
+/// as the checker tells them, leaving out the field on line `leaving_out`, which an editor may ask
+/// about half typed. Every feature of the language tells an entry's kind with this.
+pub(crate) fn is_event(fields: &[Item], leaving_out: Option<usize>) -> bool {
+    let has = |key: &str| {
+        fields
+            .iter()
+            .any(|f| Some(f.line) != leaving_out && f.key().as_deref() == Some(key))
+    };
+    has("on") && !has("read")
 }
 
 pub(crate) fn parse(text: &str) -> Outline<'_> {

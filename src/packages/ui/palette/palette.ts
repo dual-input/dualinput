@@ -43,8 +43,8 @@ export const colors = {
   "destructive-foreground": "#460809",
   success: "#6fd58d",
   "success-foreground": "#052e16",
-  // A value read from the sim right now, as a box after a `watch:` line shows one; `COLORS` in
-  // src/apps/profile-extension/src/boxes.ts copies it, so change both together.
+  // A value read from the sim right now, as a box after a `read:` or `on:` line shows one;
+  // `COLORS` in src/apps/profile-extension/src/boxes.ts copies it, so change both together.
   live: "#c5ee85",
 } as const
 

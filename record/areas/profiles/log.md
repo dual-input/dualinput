@@ -8,6 +8,51 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: An instrument's own fields are those its base classes don't assign, and the instrument inspector lists them flat with big groups closed
+
+The user asked for a way to see the values inside a cockpit's instruments, since an author writing `instrument(key, path)` can't see what a path could name (user, 2026-11-28).
+We read each of the six instruments of the Asobo C172SP Classic through the sim's inspector, changing nothing, with [p09-instrument-fields.js](../../../experiments/areas/profiles/p09-instrument-fields.js) and [p10-flat-rows.js](../../../experiments/areas/profiles/p10-flat-rows.js), whose output is in [results](../../../experiments/areas/profiles/results).
+
+Found, on MSFS 2024, 2026-11-28:
+
+- Every instrument is an element whose class extends Asobo's `BaseInstrument`, which extends `TemplateElement` and `UIElement`.
+  The three classes assign 71 field names between them, and each instrument carried 63 or 64 of them among its 73 to 86 fields.
+- Coherent GT gives a class's whole source through `Function.prototype.toString` as the sim runs, so a panel module can take the 71 names from Asobo's code rather than from a list of ours.
+  A top-level class is a global binding but not a property of `window`, so the code names `BaseInstrument` directly.
+- With the base fields, functions, and screen elements left out, what's left is the gauge's own state:
+
+| Instrument | Fields | Rows left | Among them |
+| --- | --- | --- | --- |
+| KR87 | 76 | 5 | `AntMode`, `BfoMode`, `RightDisplayMode`, `chronoStarted`, `chronoValue` |
+| KT76C | 73 | 7 | `newCode.0` to `newCode.3`, `currEdit`, `editTime` |
+| M803 | 74 | 8 | `topSelectorMode`, `bottomSelectorMode`, `chronoValue` |
+| KAP140 | 86 | 14 | `RollMode`, `PitchMode`, `BaroMode` |
+| AS530 | 75 | 149,333 | `mainScreen._instance.cdiNavSource.gnsCdiMode.value` |
+| AS430 | 75 | over 20,000, where the walk stopped | |
+
+- The AS530 is Working Title's `WT530`, on Asobo's avionics framework: its 149,333 rows run 41 levels deep, 145,703 of them inside arrays, and 139,793 under `mainScreen._instance.pageContainer`, its screen pages.
+  Leaving arrays of more than 16 entries closed leaves 48,898 rows, and stopping at 6 levels as well leaves 2,942.
+  Walking all of it took 311ms inside its panel.
+- Its state sits in small objects deep down, each in an own data field a path reaches: a setting's in `_value`, as `settingSaveManager.entries.12.setting._value` reads `"NorthUp"`, and a subject's in `value`, as `gnsCdiMode.value` reads 1.
+- The 12 is that setting's position among 59, and its name, `map_orientation`, sits beside it in `definition.name`, which a path can't pick by.
+  An update that adds a setting ahead of it moves the path onto another setting, which still reads a value, so nothing reports it.
+- A `Map`'s or a `Set`'s entries, such as the event bus's topics, and a value behind a getter, such as a screen element's text, are beyond any path.
+- `cdiNavSource.cdiSimVar` reads `"L:AS530_CDI_Source_1"`, so the WT530 may keep its CDI source in that variable, which a profile would watch instead (unverified; reading it while pressing CDI would settle it).
+
+Changed: the user designed an instrument inspector for the profile extension with us, and decided it's a patch rather than a stage (user, 2026-11-28):
+
+- A lens on each `read: instrument(...)` line, and an item in the completion list inside `instrument(`, open it in Run's island during a session's flight.
+- It lists the cockpit's instruments as the display picker does, outlining the one you're on in the sim, and opening one lists its fields with their live values.
+- The list is flat: each object is a heading over its fields, and a chain of single objects is one heading, as GitHub shows a folder that holds only a folder.
+  An object of more than 50 rows, a starting value, shows as one closed heading with its count, and opens in place, so the Asobo gauges show whole and an author flipping a switch sees every row at once; counting stops at 50.
+- "Hide base fields" is on by default, from the base classes' own source; functions and screen elements never show; an empty field shows, since it can take a value later, as `BaseInstrument` fills `debugFps` once the panel's `displayVCockpitFps` attribute turns true (read in the sim's `html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js`, through its inspector, 2026-11-28).
+- Picking a row replaces the value of the `read:` line it opened on with the row's `instrument()`, with `'string'` for text; a row whose path has a number in it says it picks by position, and can break when an update to the aircraft reorders that list.
+- The MCP server gains Instrument paths, the inspector as a tool, since the AI has no other way to see an instrument's fields.
+- A changing value isn't highlighted, since a live value in the editor isn't either, and both get one or neither.
+- A change finder, which lists the fields that changed after a press, was turned down, since fsc-editor's was unreliable, with noise that differed from run to run; so was a search by value, since what a display shows may be a number in the gauge (user, 2026-11-28).
+
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
+
 ## 2026-11-28: The status bar's build item goes, since the status island shows the build
 
 The user found two Dual Input items in the status bar, the extension's `Dual Input 0002cd6` and VS Code's language mode, `Dual Input Profile`, and the first ambiguous and of no use (user, 2026-11-28).

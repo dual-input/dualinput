@@ -93,7 +93,8 @@ The bench allows one input over 1ms in a run, for a pause of Windows' ([cores.ts
 The bundle's input took that allowance in 3 of the 10 runs without the patch, so the case fails whenever the first open goes over in the same run, as the first run after the merge did with 3 inputs over 1ms.
 Sets in place of `Names::open`'s two searches of the names before each one saved nothing measurable, so the code stays as it was.
 Changed: nothing yet; giving the case its margin back is a design call, and affects no design doc until it's made.
-, since its path doesn't find the aircraft on disk
+
+## 2026-11-28: The MCP server's status gives the aircraft's package folder, since its path doesn't find the aircraft on disk
 
 The sim case's `status` gave the 58P as `bksq-aircraft-baronpropress`, the path a profile's variants name, which is only its folder's name under `SimObjects\Airplanes\`, with nothing naming the package that holds it, so an AI couldn't find the aircraft's files from it as [08-the-mcp-server](08-the-mcp-server.md#left-out) expected.
 The status line inside it had an `aircraft` of its own, the profile's maker and name, so the answer held two fields of one name (user, 2026-11-28).

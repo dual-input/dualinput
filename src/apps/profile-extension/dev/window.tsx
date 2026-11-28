@@ -182,7 +182,7 @@ function Item({ icon, children }: { icon?: CodiconName; children?: ReactNode }) 
   )
 }
 
-export type StatusBar = { line: number; column: number; errors: number; dualInput: string | null }
+export type StatusBar = { line: number; column: number; errors: number }
 
 export type WindowProps = {
   palette: Palette
@@ -338,7 +338,7 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{view}</div>
       </Card>
 
-      {/* The status bar, with the extension's item for the profile's build among VS Code's own. */}
+      {/* The status bar, VS Code's own items, with the problems a failed build gives. */}
       <section aria-label="Status bar" style={{ ...row, position: "absolute", left: 0, right: 0, bottom: 0, height: STATUS_BAR, padding: "0 16px 0 18px", boxSizing: "border-box", color: c.dim, font: `12px ${UI_FONT}` }}>
         <Item icon="remote" />
         <Item icon="source-control">main</Item>
@@ -346,7 +346,6 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
           {status.errors}
           <Codicon name="warning" size={14} style={{ margin: "0 4px 0 6px" }} />0
         </Item>
-        {status.dualInput !== null && <Item>{status.dualInput}</Item>}
         <span style={{ flex: 1 }} />
         <Item>
           Ln {status.line}, Col {status.column}

@@ -40,9 +40,10 @@ pub(crate) struct ServerView {
     pub(crate) mcp: Mcp,
 }
 
-/// The profile's build, the status island's lower part: the profile's bundle in the local folder, its
-/// last build's errors, and the bundle the sim runs, so an author sees whether a save reached the
-/// sim, which the status bar's short hash alone doesn't say (user, 2026-11-27).
+/// The profile's build, the status island's lower part, the one place an author sees it: the
+/// profile's bundle in the local folder, its last build's errors, and the bundle the sim runs, so
+/// an author sees whether a save reached the sim, which a short hash alone doesn't say
+/// (user, 2026-11-27).
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub(crate) struct BuildView {
     /// The hash of the profile's bundle in the local folder, as 64 hex digits, or none when it

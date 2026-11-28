@@ -8,6 +8,20 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: The status bar's build item goes, since the status island shows the build
+
+The user found two Dual Input items in the status bar, the extension's `Dual Input 0002cd6` and VS Code's language mode, `Dual Input Profile`, and the first ambiguous and of no use (user, 2026-11-28).
+The status island shows the profile's build: its short hash, whether the sim runs it, and a failed build's errors with Show problems ([the island's build](#2026-11-27-the-status-island-shows-the-profiles-build-and-whether-the-sim-runs-it)).
+The item showed the same hash with less said, its count of errors repeated VS Code's own count of problems a few items away, and the match by eye against the EFB app's session card that its hash was for, the island makes for the author, as "In the sim".
+So the extension's item goes, which the user had kept on 2026-11-27, when the island first showed the build.
+
+- Lost: a build's result while the Dual Input panel is closed, which Problems still shows when a build fails, and in a module's file, the builds of the profiles importing it.
+- `status.ts` becomes `builds.ts`, which keeps the builds "Remove local bundle" offers a module's importers from.
+- VS Code's own `Dual Input Profile`, the language mode, stays, since VS Code draws it.
+- The profile extension's dev page drops the item from its window's status bar too.
+
+[03-the-extension](03-the-extension.md) gains a note of it.
+
 ## 2026-11-28: One dev page draws the profile extension in a copy of VS Code's window, which the screenshot tool pictures
 
 The user asked for the Dual Input panel's and the Sync log's dev pages to become one, set out as the EFB app's was, and drawn inside a copy of their VS Code window, with VS Code's parts plain and ours real, so the screenshot tool can picture the extension where an author sees it (user, 2026-11-28).
@@ -19,7 +33,7 @@ It draws a VS Code window of 1,300 by 886px, the size of the user's at 100% scal
   A first draft copied the flat layout of Dark Modern from the theme files alone, and the user turned it down as an old VS Code.
 - Its icons are VS Code's own, from `@vscode/codicons`, a dev dependency.
 - The editor's colors come from the profile grammar, run by vscode-textmate and vscode-oniguruma, the libraries VS Code highlights with, under the manifest's palettes.
-  Its lenses, boxes, sticky scroll, and breadcrumbs follow from the panel's state as `serve` would draw them, and the status bar's item comes from the extension's `status.ts`.
+  Its lenses, boxes, sticky scroll, and breadcrumbs follow from the panel's state as `serve` would draw them.
 - The text is Consolas, VS Code's own font on Windows, at the user's 12.5px on 17px lines.
   The font isn't the user's: their settings name Lilex, which the development machine lacks, so their VS Code falls through to Courier New, the last font the setting names.
 - Other extensions' parts are left out, and VS Code's logo is VS Code's own `media/code-icon.svg`.

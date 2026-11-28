@@ -1,10 +1,10 @@
 // The profile extension, VS Code's client of the language server it carries,
 // `dualinput-profile-builder serve`, which checks and formats profiles and builds each save into
 // Dual Input's local folder. The server owns building and the local folder, so another editor
-// needs only a client of its own, and this holds what only VS Code draws: the status bar, the
-// commands, the Output panel, where the server's log and each build's report go, the palette
-// each theme needs in the author's settings, and in a session's flight, the boxes after `watch:`
-// lines, the Dual Input panel, and the Sync log
+// needs only a client of its own, and this holds what only VS Code draws: the commands, the
+// Output panel, where the server's log and each build's report go, the palette each theme needs
+// in the author's settings, and in a session's flight, the boxes after `watch:` lines, the Dual
+// Input panel, and the Sync log
 // (record/areas/profiles/03-the-extension.md, "How it works", 04-the-extension-in-the-sim.md,
 // "The connection", and 06-the-sync-log.md, "The Sync log view").
 
@@ -23,7 +23,7 @@ import { type Box, type BoxKind, boxColumn, boxStyle, byKind, KINDS, type Values
 import { PanelBridge, placeOf, type ServerView } from "./bridge.ts"
 import { webviewPage } from "./page.ts"
 import { isForced, type Palette, paletteFor, type Rule, palettes, uiThemeOf, withPalette } from "./palette.ts"
-import { type Build, Builds, kindOf, PATTERNS, profileName } from "./status.ts"
+import { type Build, Builds, kindOf, PATTERNS, profileName } from "./builds.ts"
 import { SyncLogMirror } from "./sync-log.ts"
 import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
@@ -62,24 +62,10 @@ export function activate(context: vscode.ExtensionContext): void {
   client = server
 
   const builds = new Builds()
-  const item = vscode.window.createStatusBarItem("dualInput.bundle", vscode.StatusBarAlignment.Left)
-  item.name = "Dual Input bundle"
-  const show = (): void => {
-    const document = vscode.window.activeTextEditor?.document
-    const kind = document?.languageId === LANGUAGE ? kindOf(document.uri.path) : null
-    const status = document && kind ? builds.status(document.uri.toString(), kind) : null
-    if (!status) return item.hide()
-    item.text = status.text
-    item.tooltip = status.tooltip
-    item.show()
-  }
 
   // The server writes each URI as VS Code does, as `file:///c%3A/...`, so its URIs, here and in
   // `dualInput.importers`' answer, compare with an editor's as strings.
-  server.onNotification("dualInput/build", (build: Build) => {
-    builds.record(build)
-    show()
-  })
+  server.onNotification("dualInput/build", (build: Build) => builds.record(build))
 
   /** Runs one of the server's commands on a file, or shows why it couldn't. */
   const execute = async (command: string, uri: vscode.Uri, failed: string): Promise<boolean> => {
@@ -178,7 +164,6 @@ export function activate(context: vscode.ExtensionContext): void {
   // so change both together.
   context.subscriptions.push(
     output,
-    item,
     ...watchers,
     ...watchColors(context, output),
     boxes,
@@ -189,7 +174,6 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("dualInput.colors")) repaint()
     }),
-    vscode.window.onDidChangeActiveTextEditor(show),
     // A `▶ Run` lens's command, with the file's URI and the entry's key, as the server wrote them.
     vscode.commands.registerCommand("dualInput.run", (uri: unknown, key: unknown) => {
       if (typeof uri === "string" && typeof key === "string") void openPanel("dualInput.panel.open", [uri, key])
@@ -244,7 +228,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!builtBySave) await execute("dualInput.build", file.document.uri, `Dual Input didn't build ${profileName(file.document.uri.path)}`)
     }),
     // The server reports a removed bundle in a `dualInput/build` notification of its own, with no
-    // hash, before it answers, so the status bar follows from that.
+    // hash, before it answers, so the next removal from a module offers that profile no more.
     vscode.commands.registerCommand("dualInput.removeBundle", async () => {
       const file = active()
       if (!file) return
@@ -262,10 +246,9 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     }),
   )
-  show()
   // The client tells the server of each language change, so the open profiles are refreshed before
-  // it starts. A server that fails to start leaves the commands and the status bar working, and the
-  // client shows the failure and logs it to the Output panel.
+  // it starts. A server that fails to start leaves the commands working, and the client shows the
+  // failure and logs it to the Output panel.
   void refreshOptions(output).then(() => server.start().catch(() => undefined))
 }
 

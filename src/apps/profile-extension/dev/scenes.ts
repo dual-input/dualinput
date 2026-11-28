@@ -5,7 +5,6 @@
 // every one, in blocks of a situation's scenes.
 
 import type { BoxKind } from "../src/boxes.ts"
-import { Builds } from "../src/status.ts"
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
@@ -217,15 +216,6 @@ export function windowOf(panel: PanelScene): { editor: EditorView; breadcrumbs: 
   return {
     editor: { first: LINES[first]!.number, cursor, sticky: stickyFor(LINES[first]!.number), lenses, boxes },
     breadcrumbs,
-    status: { line: cursor, column: text.length - text.trimStart().length + 1, errors: panel.build?.errors ?? 0, dualInput: dualInputItem(panel) },
+    status: { line: cursor, column: text.length - text.trimStart().length + 1, errors: panel.build?.errors ?? 0 },
   }
-}
-
-/** The extension's status bar item for the profile's build, from status.ts, as the extension shows it. */
-function dualInputItem({ build }: PanelScene): string | null {
-  if (!build) return null
-  const uri = `file:///c%3A/${FOLDER}/${FILE}`
-  const builds = new Builds()
-  builds.record({ profile: uri, trigger: uri, hash: build.hash, errors: build.errors, builtAt: build.builtAt, bundle: null })
-  return builds.status(uri, "profile")?.text ?? null
 }

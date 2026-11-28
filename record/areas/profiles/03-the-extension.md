@@ -7,6 +7,10 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> In [building on save](#building-on-save), the status bar shows nothing of a build: the Dual Input panel's status island shows the profile's build, its short hash, whether the sim runs it, and a failed build's errors, so the status bar's item said less in a second place ([profiles log](log.md#2026-11-28-the-status-bars-build-item-goes-since-the-status-island-shows-the-build); user, 2026-11-28).
+> A module's file shows no build of the profiles importing it, and in a test session, step 2 watches the status island rather than the status bar.
+
+> **Note**
 > From stage 22o, the `.vsix` carries `dualinput-mcp-launcher.exe` and `dualinput-mcp-server.exe` in its `bin\` beside the builder, and the Dual Input panel gains the MCP server's island, which sets the server up for an AI tool ([08-the-mcp-server](08-the-mcp-server.md#setting-it-up); user, 2026-11-27).
 
 > **Note**

@@ -1,6 +1,6 @@
-// The profile's build, the status island's lower part, under a cut: the short hash of the profile's bundle in the local
-// folder, and whether the sim runs it, so an author sees a save reach the sim, which the status bar's hash alone doesn't
-// say (user, 2026-11-27). Each line says "Profile" itself rather than under a title, and it's smaller than the status
+// The profile's build, the status island's lower part, under a cut, and the one place an author sees it: the short hash
+// of the profile's bundle in the local folder, and whether the sim runs it, so an author sees a save reach the sim,
+// which a hash alone doesn't say (user, 2026-11-27). Each line says "Profile" itself rather than under a title, and it's smaller than the status
 // above it, which is what the island is for.
 
 import { cx, Link, Spinner } from "@dualinput/ui"

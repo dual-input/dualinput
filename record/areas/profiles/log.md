@@ -57,7 +57,9 @@ Then, on MSFS 2024, 2026-11-28, in one sim session:
 
 So every walk esbuild compiled to ES2017 crashed, and every hand-written ES5 one ran clean, with the same reads.
 The compiled code keeps `let` and `const` in loops, arrow functions, closures, and template strings, and an engine that compiles hot code may handle one of those wrongly (unverified for Coherent GT).
-Next: p16 with the same bundle downlevelled to ES5 by TypeScript's compiler, changing nothing else.
+p16 then ran the module's own walk with esbuild lowering its arrows, template strings, and default parameters and every `let` and `const` made `var`, no ES2015 syntax left, and the sim crashed a tenth time within the first second, so the syntax isn't the cause either.
+What still sets the crashing runs apart from p20, the clean one: they call `baseNames()` first, part the GTN's fields into its own and its 63 base ones, and read the base ones before walking, where p20 calls no `baseNames()` and reads every field in order; `baseNames()` with no walk ran clean.
+Next, in one sim session: p20 again, to see it's clean every time, then p16 with `nobase`, the module's walk with no base names.
 Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays

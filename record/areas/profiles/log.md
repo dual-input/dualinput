@@ -35,7 +35,14 @@ That didn't stop it: p16 ran again with the change and the sim crashed a fifth t
 So the long texts weren't the cause, or not the only one, and the crash doesn't come on every walk: 15 walks ran clean before the fourth, and fewer than 4 before the fifth.
 Among p12's 3,000 objects, none held more than 2,001 names, and the only objects that weren't plain were `Map`s, `Float64Array`s, and a `MutationObserver`.
 What the module's `list()` does beyond p13's copy: it formats each value, names each object it doesn't enter by its class, through its prototype's `constructor`, and joins chains of single objects.
-Next: p16 with each of those taken out in turn, one sim run each, until a version runs a minute clean.
+Two more runs, on MSFS 2024, 2026-11-28:
+
+- [p18-allocate.mjs](../../../experiments/areas/profiles/p18-allocate.mjs) allocated in the GTN panel what one walk allocates, every 250ms for a minute, reading nothing of the gauge: 234 ticks, the slowest 3ms, and no crash, so allocating isn't the cause.
+- p16 ran [p17-walk-parts-entry.ts](../../../experiments/areas/profiles/p17-walk-parts-entry.ts), a copy of the walk with switches, with formatting, class names, and chains all off, and the sim crashed a sixth time after 4 walks, so the cause is in the walk's core.
+
+The walk's core repeats four operations on the same objects every 250ms: `Object.getOwnPropertyNames`, `Object.getOwnPropertyDescriptor`, `instanceof Node`, and `Object.prototype.toString` to decide whether to enter an object.
+WebKit's JavaScript engine caches `Object.prototype.toString`'s answer on each object's shape and watches the shape for changes, which a gauge that keeps reshaping its objects sets off (unverified for Coherent GT's engine).
+Next: p16 with `tag` off, which decides by `instanceof` against the kinds p12 found, maps, sets, and typed arrays, and asks no `toString`.
 Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays

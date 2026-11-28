@@ -6,7 +6,10 @@
  * (p13) and large sends (p14) each ran clean, so a crash here puts the cause in the walk's
  * repetition, and none puts it in sending through the bridge. Reads only.
  *
- *   node experiments/areas/profiles/p16-walk-repeat.mjs <page id or title> <instrument key> [seconds]
+ *   node experiments/areas/profiles/p16-walk-repeat.mjs <page id or title> <instrument key> [seconds] [parts off]
+ *
+ * With `parts off`, such as `format,class,chain`, it runs p17-walk-parts-entry.ts's copy of the
+ * walk with those parts switched off, in place of the module's own.
  */
 
 import { appendFileSync } from "node:fs"
@@ -22,13 +25,14 @@ const esbuild = require("esbuild")
 
 const [target, key] = process.argv.slice(2)
 const SECONDS = Number(process.argv[4] ?? 60)
+const OFF = process.argv[5] === undefined ? null : process.argv[5].split(",").filter(Boolean)
 if (!target || !key) {
   console.error("give the panel's page and the instrument's key, such as 32 GTN750_INT")
   process.exit(1)
 }
 
 const built = await esbuild.build({
-  entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "p16-walk-repeat-entry.ts")],
+  entryPoints: [join(dirname(fileURLToPath(import.meta.url)), OFF ? "p17-walk-parts-entry.ts" : "p16-walk-repeat-entry.ts")],
   bundle: true,
   format: "iife",
   target: "es2017",
@@ -71,7 +75,7 @@ const START = `(function () {
 const page = selectPage(await listPages(), target)
 const file = resultFile("profiles", `p16-walk-repeat-${slug(page.title)}`)
 const note = (line) => appendFileSync(file, `${new Date().toISOString().slice(11, 23)} ${line}\n`)
-note(`page ${page.id} ${page.title}, walking ${key} every 250ms for ${SECONDS}s`)
+note(`page ${page.id} ${page.title}, walking ${key} every 250ms for ${SECONDS}s${OFF ? `, with ${OFF.join(", ") || "no part"} off` : ""}`)
 console.log(`writing to ${repoRelative(file)}`)
 
 const insp = new Inspector(page.id)
@@ -79,6 +83,7 @@ insp.on("Console.messageAdded", ({ message }) => note(`console ${message.level}:
 await insp.open()
 await insp.send("Console.enable", {})
 await insp.evaluate(WALK)
+if (OFF) await insp.evaluate(`window.DUALINPUT_P17_OFF = ${JSON.stringify(OFF)}; "set"`)
 note(`started: ${await insp.evaluate(START)}`)
 
 const STATS = `JSON.stringify({ walks: DUALINPUT_P16.walks, slowest: DUALINPUT_P16.slowest, size: DUALINPUT_P16.size, cut: DUALINPUT_P16.cut, longTexts: DUALINPUT_P16.longTexts, longest: DUALINPUT_P16.longest, error: DUALINPUT_P16.error })`

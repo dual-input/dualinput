@@ -85,11 +85,11 @@ mod tests {
 
     #[test]
     fn a_script_takes_the_layout_and_one_that_doesnt_parse_takes_none() {
-        let messy = "(value) => {\n    while (state.standby_battery === 2) {\n\n  write(B('X'), value).every(\"1 frame\");\n      }\n    }\n";
+        let messy = "(value) => {\n    while (state.standby_battery === 2) {\n\n  write(B('X'), value).repeat(2).every(\"1 frame\");\n      }\n    }\n";
         assert_eq!(
             format_script(messy, 94).as_deref(),
             Some(
-                "(value) => {\n  while (state.standby_battery === 2) {\n    write(B('X'), value).every('1 frame')\n  }\n}"
+                "(value) => {\n  while (state.standby_battery === 2) {\n    write(B('X'), value).repeat(2).every('1 frame')\n  }\n}"
             )
         );
         assert_eq!(

@@ -670,12 +670,12 @@ mod tests {
     fn a_script_takes_the_layout_and_one_that_doesnt_parse_keeps_its_lines() {
         let entry = "state:\n  a:\n    name: A\n    watch: B('X')\n";
         let messy = format!(
-            "{entry}    write: |\n      (value) => {{\n          while (state.a === 2) {{\n\n      write(B('X'), value).every(\"1 frame\");\n            }}\n          }}\n"
+            "{entry}    write: |\n      (value) => {{\n          while (state.a === 2) {{\n\n      write(B('X'), value).repeat(2).every(\"1 frame\");\n            }}\n          }}\n"
         );
         assert_eq!(
             formatted(&messy),
             format!(
-                "{entry}    write: |\n      (value) => {{\n        while (state.a === 2) {{\n          write(B('X'), value).every('1 frame')\n        }}\n      }}\n"
+                "{entry}    write: |\n      (value) => {{\n        while (state.a === 2) {{\n          write(B('X'), value).repeat(2).every('1 frame')\n        }}\n      }}\n"
             )
         );
         let typing = format!("{entry}    write: |\n        (value) => {{\n          write(\n");

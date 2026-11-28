@@ -239,7 +239,7 @@ The L-1011's fuel pump click flips `L:SWITCH_FUEL_PUMP_1_1` and fires `H:FUEL` (
 - Each `write()` hands the engine one action, and the engine sends a run's actions together, in call order, so it sees every action, as 01-profile-entries' writer required.
   Two writes to one variable in one frame landed in the order sent on six aircraft (measured on MSFS 2024, 2026-10-05, [sync log](../sync/log.md#2026-10-05-two-writes-in-one-frame-land-in-the-order-sent-and-a-write-shows-within-2-frames)); whether an aircraft's code sees writes to two different targets in the order sent is untested.
 - Only a chain spaces actions out: `write(K('HEADING_BUG_INC')).repeat(steps)` sends the event `steps` times at the aircraft's [pace](#pace), and `.every('2 frames')` after it sets the spacing for that chain.
-  `write()` offers only `.repeat()`, and `.repeat()` only `.every()`, so a completion shows what can come next, and `.every()` on a write sent once, which has no repeats to space, fails its type check (user, 2026-11-28).
+  `write()` offers only `.repeat()`, and `.repeat()` only `.every()`, so a completion shows what can come next, and `.every()` straight after `write()`, with no repeats to space, fails its type check (user, 2026-11-28).
 - When the engine runs a function, and what it does with a run that writes nothing, belong to the sync engine ([checking a write](#checking-a-write)).
 
 ### Pace

@@ -3518,8 +3518,7 @@ declare function H(name: string): Event;
 type Pace = "1 frame" | `${number} frames` | `${number}ms`;
 
 // Each step of a chain offers only the call that means something after it, so a completion
-// shows what comes next: every() spaces the repeats of one action, and a write sent once has
-// none to space.
+// shows what comes next: every() spaces the repeats of one action, so it comes after repeat().
 /** The one action write() hands the engine, which repeat() can send more than once. */
 interface Write {
   /** Sends the action this many times, at the aircraft's pace. */

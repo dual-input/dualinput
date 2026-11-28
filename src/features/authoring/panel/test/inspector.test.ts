@@ -172,6 +172,47 @@ test("a walk stops at its ceiling and says its list is cut short, and a huge arr
   assert.ok(performance.now() - started < 100, "sizing a huge array reads only its first entries")
 })
 
+test("a browser object, such as a typed array or a style, is one row by its class, and the walk never asks it for a descriptor", () => {
+  let asked = 0
+  class CSSStyleDeclaration {
+    color = "red"
+    get [Symbol.toStringTag]() {
+      return "CSSStyleDeclaration"
+    }
+  }
+  const style = new Proxy(new CSSStyleDeclaration(), {
+    getOwnPropertyDescriptor(target, name) {
+      asked++
+      return Reflect.getOwnPropertyDescriptor(target, name)
+    },
+  })
+  assert.deepEqual(rows({ samples: new Float32Array(4), style, mode: 1 }), [
+    field("samples", 0, "object", "Float32Array"),
+    field("style", 0, "object", "CSSStyleDeclaration"),
+    field("mode", 0, "number", "1"),
+  ])
+  assert.equal(asked, 0)
+})
+
+test("an object with more names than a walk can still read cuts the list short there", () => {
+  const started = performance.now()
+  const listed = list({ mode: 1, facilities: numbers(100_000) }, { opened: [], closed: [], base: false }, [])
+  assert.equal(listed.cut, true)
+  assert.deepEqual(listed.items, [field("mode", 0, "number", "1")])
+  assert.ok(performance.now() - started < 500, "listing a dictionary's names reads none of its values past the ceiling")
+})
+
+test("an instrument the panel took out of its page is no longer walked", (t) => {
+  const { panel: p, kr87 } = panel(t, { chronoValue: 0 })
+  say(p, { walks: [{ number: 1, instrument: "KR87", opened: [], closed: [], base: false }] })
+  assert.equal(walked(p).length, 1)
+  const doc = p.doc as unknown as { contains?: (node: unknown) => boolean }
+  doc.contains = (node) => node !== kr87
+  Object.assign(kr87, { chronoValue: 12 })
+  t.mock.timers.tick(1_000)
+  assert.equal(walked(p).length, 1, "nothing more once the instrument left the page")
+})
+
 test("a value that changes is sent once, and a walk the panel has no instrument for, or none at all, sends nothing", (t) => {
   const { panel: p, kr87 } = panel(t, { chronoValue: 0 })
   assert.deepEqual(heard(p), [{ t: "started" }])

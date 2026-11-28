@@ -8,6 +8,20 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays
+
+The user reloaded the Baron 58P's profile and opened the instrument inspector while it loaded, and MSFS 2024 crashed with an access violation, `0xc0000005`, at offset `0x3c242` in `WTF.dll`, WebKit's base library under the JavaScript engine the panels run in (Windows' Application log, 2026-11-28).
+The core's log shows the profile loading about five minutes before the crash, and four of the 58P's panels, `VCockpit47`, `48`, `63`, and `64`, coming back with no instrument about 30s before it, and nothing that names the instrument the inspector walked.
+
+Nothing proves the walk caused it, but the panel module had three paths without a bound:
+
+- It entered any object but a DOM node, a window included, and asking a browser object for a property's descriptor can run the browser's native code for it.
+- It listed all of an object's names before its ceiling counted any, so an object used as a dictionary made its whole list again every 250ms.
+- It went on walking an instrument after its panel had taken it out of the page.
+
+Changed: the walk enters only plain objects and arrays, as `Object.prototype.toString` names them, and shows any other object as one row by its class; an object with more names than the walk can still read cuts the list short there; and an instrument no longer in its panel's page isn't walked.
+If the sim crashes again with the inspector open, the next step is the module reporting each walk's instrument, reads, and names to the core's log, which this crash's log couldn't say.
+
 ## 2026-11-28: The instrument inspector shows an instrument's fields as a tree, and names the instrument as the display picker does
 
 The user reviewed the instrument inspector's frames on the profile extension's dev page, and changed the design [the entry below](#2026-11-28-an-instruments-own-fields-are-those-its-base-classes-dont-assign-and-the-instrument-inspector-lists-them-flat-with-big-groups-closed) gives (user, 2026-11-28):

@@ -110,17 +110,41 @@ function isObject(v: unknown): v is object {
   return v !== null && typeof v === "object"
 }
 
-/** An object's own property names, its indexes for an array or a typed array, no more than the walk can still read. */
+/**
+ * Whether the walk may go inside `v`: a plain object or an array, which is how a gauge keeps its
+ * own data. A browser object, such as a window, a style, or a typed array, keeps its state in the
+ * browser's native code, and asking it for a property's descriptor can run that code, which in a
+ * panel being torn down may touch what the sim has freed. MSFS 2024 crashed in WebKit's WTF.dll
+ * with the inspector open on the Baron 58P (measured on MSFS 2024, 2026-11-28,
+ * record/areas/profiles/log.md), so such an object is one row, by its class, and never entered.
+ */
+function walkable(v: object): boolean {
+  let tag = ""
+  try {
+    tag = Object.prototype.toString.call(v)
+  } catch (e) {
+    return false
+  }
+  return tag === "[object Object]" || tag === "[object Array]"
+}
+
+/**
+ * An object's own property names, an array's indexes, no more than the walk can still read. An
+ * object used as a dictionary can hold tens of thousands of names, so one with more than the walk
+ * can still read cuts the list short there.
+ */
 function names(w: Walking, obj: object): string[] {
   const left = MOST_READS - w.reads + 1
   try {
-    if (Array.isArray(obj) || ArrayBuffer.isView(obj)) {
-      const length = (obj as ArrayLike<unknown>).length
+    if (Array.isArray(obj)) {
       const out: string[] = []
-      for (let i = 0; i < length && i < left; i++) out.push(String(i))
+      for (let i = 0; i < obj.length && i < left; i++) out.push(String(i))
       return out
     }
-    return Object.getOwnPropertyNames(obj)
+    const all = Object.getOwnPropertyNames(obj)
+    if (all.length <= left) return all
+    w.cut = true
+    return all.slice(0, left)
   } catch (e) {
     return []
   }
@@ -156,7 +180,7 @@ function size(w: Walking, obj: object, budget: number, inside: Set<unknown>): nu
     if (rows >= budget || w.cut) break
     const v = read(w, obj, name)
     if (v === LEFT_OUT) continue
-    if (!isObject(v)) {
+    if (!isObject(v) || !walkable(v)) {
       rows++
       continue
     }
@@ -175,7 +199,7 @@ function single(w: Walking, obj: object): { name: string; value: object } | null
   for (const name of names(w, obj)) {
     const v = read(w, obj, name)
     if (v === LEFT_OUT) continue
-    if (found || !isObject(v) || w.seen.has(v)) return null
+    if (found || !isObject(v) || !walkable(v) || w.seen.has(v)) return null
     found = { name, value: v }
   }
   return found
@@ -226,7 +250,7 @@ function rows(w: Walking, obj: object, path: string, depth: number, keys: string
     const v = read(w, obj, name)
     if (v === LEFT_OUT) continue
     const field = (value: FieldValue): FieldItem => ({ t: "field", path: at, name, depth, value, base })
-    if (!isObject(v)) {
+    if (!isObject(v) || !walkable(v)) {
       add(w, field(valueOf(v)))
       continue
     }
@@ -275,6 +299,16 @@ export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | 
 
 type Running = { walk: Walk; element: Element; last: string | null }
 
+/** Whether `element` is still in the panel's page, or can't be told otherwise. */
+function inPage(document: unknown, element: Element): boolean {
+  const doc = document as { contains?: (node: unknown) => boolean } | null
+  try {
+    return !doc || typeof doc.contains !== "function" || doc.contains(element)
+  } catch (e) {
+    return false
+  }
+}
+
 export function inspector(): PanelModuleDef {
   let timer: ReturnType<typeof setInterval> | null = null
   const stop = (): void => {
@@ -288,6 +322,9 @@ export function inspector(): PanelModuleDef {
       const walkAll = (): void => {
         if (base === null) base = baseNames()
         for (const r of running) {
+          // An instrument the panel has taken out of its page, as a reload does, is no longer
+          // walked, since its gauge may already have let go of what its fields point to.
+          if (!inPage(ctx.document, r.element)) continue
           let listed: FieldList
           try {
             listed = list(r.element, r.walk, base)

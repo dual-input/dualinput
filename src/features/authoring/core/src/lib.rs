@@ -321,6 +321,13 @@ impl Authoring {
         }
     }
 
+    /// A job's read of a client's open names, which goes to the `Live` that started it.
+    fn names_read(me: &mut Authoring, job: JobId, result: Result<Vec<u8>, String>, cx: &mut Cx) {
+        if let Some(live) = me.live.values_mut().find(|l| l.opens(job)) {
+            live.names_read(job, result, cx);
+        }
+    }
+
     /// The session's profile loaded, as at each save's reload in a test session, so each
     /// client's bundle is checked against it again.
     fn profile_loaded(me: &mut Authoring, _: &ProfileLoaded, cx: &mut Cx) {
@@ -370,6 +377,7 @@ impl Authoring {
         AuthoringSlice {
             status: status(live, view),
             names: match (live, client) {
+                (Some(live), Some(client)) if live.unread() => waiting(&client.names),
                 (Some(live), _) => live
                     .names
                     .opened()

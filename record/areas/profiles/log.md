@@ -42,6 +42,28 @@ It draws a VS Code window of 1,300 by 886px, the size of the user's at 100% scal
 [01-the-build](../build/01-the-build.md) gains a note of it.
 [05-the-recorder](05-the-recorder.md), [06-the-sync-log](06-the-sync-log.md), and [08-the-mcp-server](08-the-mcp-server.md) each gain a note naming `profile-extension` as the page that replaces the one their drafts were refined on, `profile-panel` or `sync-log`.
 
+## 2026-11-28: An open's names are read in a job, off the loop
+
+The entry below found the first client's `authoring.open` of the 58P's 230 names taking 817 to 1,070µs of a handler's 1ms, with `Names::open` reading the names in 426 to 586µs of it, so the two-client case passed or failed on whether that input and the session's bundle both went over in one run.
+A profile with more names takes an open further over, and an open comes each time an author's typing pauses in a flight, so the user chose to take the reading off the loop (user, 2026-11-28).
+
+Changed: `authoring` reads each open's names in a job, as it reads a bundle: the job parses each name, keeps each text and each name's key once, and writes the keys, and on the loop the job's result only starts the names' watch.
+A newer open's job takes the place of an older one's, and until a client's first names are read, its slice shows them as waiting, as before its flight.
+
+Run alone 5 times, alternating with `aa16067d`, on our development machine with MSFS 2024 closed ([results](results/2026-11-28-names-in-a-job.txt)):
+
+| Tree | Slowest input in each run | Runs with an input over 1ms |
+| --- | --- | --- |
+| `aa16067d`, as the tree was | 952, 1,324, 999, 930, and 1,071µs | 2, with 1 each |
+| This change | 929, 932, 930, 941, and 915µs | none |
+
+With this change the slowest input of every run was the session's bundle, which the bench allows as its one input over 1ms.
+With the timing patch, over 3 runs, a client's `authoring.open` took at most 235 to 385µs, the job's result, which starts the watch and hands on the 178 values already read, at most 417 to 495µs, and a round of the two slices at most 494 to 609µs.
+Both of the open's inputs still grow with its names: at these times, an open of about 450 names takes the job's result past 1ms again (unverified, an extrapolation from the 58P's 230).
+
+A first run of these 5 rounds measured the PC instead: another session's release build ran through it, total CPU stood at 69 to 82%, and the unchanged tree failed too, so the results hold it apart, and we ran the rounds again once the build had ended.
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
+
 ## 2026-11-28: The 58P's two-client case lost nothing in the merge, and its two slowest inputs are the session's bundle and a client's open, each near 1ms
 
 We asked why the authoring case "the slice for the 58P's profile stays under a message's 64 KiB, and each round, with two clients served, under a handler's 1ms" took 909µs on stage 22o's own tree and 1,080 to 1,104µs after its rebase onto stages 22l, 22m, and 22n, as [the entry on stage 22o's budgets](#2026-11-28-the-mcp-server-adds-at-most-06ms-to-a-tool-call-and-two-clients-of-the-58ps-profile-keep-the-cores-handlers-within-1ms) says.

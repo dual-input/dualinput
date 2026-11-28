@@ -1,0 +1,144 @@
+The authoring scenario's two-client 58P case, run alone on our development machine, 2026-11-28,
+after authoring took to reading an open's names in a job, with MSFS 2024 closed.
+
+Each run is `node --test --test-name-pattern="two clients served" tools/bench/scenarios/authoring.ts`
+with the environment tools/bench.ts sets, on the bench build of its tree, as in
+2026-11-28-58p-two-clients-case.txt, whose timing patch blocks 3 below ran too, in its parts outside
+authoring. A is aa16067d, which measured the same as 3b4fd49f, the tree before the change. F is the
+change, uncommitted on 65f25a28, which the runner labels "65f25a28+patch".
+
+Blocks:
+  1. A and F alternating, while another session's release build ran: total CPU stood at 69 to 82%,
+     and a run took up to 39s against 11s, so this block measured the PC, not the code.
+  2. A and F alternating, once no build ran and total CPU was under 15% (2.1%).
+  3. F with the timing patch.
+
+== Block 1, 2026-11-28T14:54:07.452Z 5 rounds of A=aa16067d F=65f25a28+patch
+A aa16067d round 1: slowest 1186µs, 1 over 1ms, pass, 15.3s
+  27402924861µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2210 busy_percent=0.73 wait_p50_us=20 wait_p99_us=703 wait_p999_us=767 wait_max_us=5735 over_1ms=1 slowest_us=1186 slowest_seq=1367 slowest_stamp=27400872251
+F 65f25a28+patch round 1: slowest 41871µs, 10 over 1ms, FAIL, 15.9s
+  27418512936µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.7 inputs=2186 busy_percent=2.10 wait_p50_us=35 wait_p99_us=4863 wait_p999_us=15359 wait_max_us=41932 over_1ms=10 slowest_us=41871 slowest_seq=135 slowest_stamp=27413139850
+A aa16067d round 2: slowest 2369µs, 3 over 1ms, FAIL, 16.4s
+  27442438919µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2203 busy_percent=1.04 wait_p50_us=35 wait_p99_us=2431 wait_p999_us=4863 wait_max_us=68187 over_1ms=3 slowest_us=2369 slowest_seq=1362 slowest_stamp=27440386230
+F 65f25a28+patch round 2: slowest 1409µs, 1 over 1ms, pass, 15.3s
+  27459192867µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.5 inputs=2216 busy_percent=0.95 wait_p50_us=37 wait_p99_us=2431 wait_p999_us=5375 wait_max_us=5843 over_1ms=1 slowest_us=1409 slowest_seq=129 slowest_stamp=27453914374
+A aa16067d round 3: slowest 964µs, 0 over 1ms, pass, 17.1s
+  27478611589µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.6 inputs=2222 busy_percent=0.69 wait_p50_us=20 wait_p99_us=607 wait_p999_us=639 wait_max_us=65448 over_1ms=0 slowest_us=964 slowest_seq=134 slowest_stamp=27473332392
+F 65f25a28+patch round 3: slowest 904µs, 0 over 1ms, pass, 17.8s
+  27496752933µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.6 inputs=2224 busy_percent=0.72 wait_p50_us=21 wait_p99_us=831 wait_p999_us=927 wait_max_us=2861 over_1ms=0 slowest_us=904 slowest_seq=138 slowest_stamp=27491494920
+A aa16067d round 4: slowest 1059µs, 1 over 1ms, pass, 39.4s
+  27536498887µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.9 inputs=2227 busy_percent=0.58 wait_p50_us=19 wait_p99_us=575 wait_p999_us=607 wait_max_us=36922 over_1ms=1 slowest_us=1059 slowest_seq=1381 slowest_stamp=27534418661
+F 65f25a28+patch round 4: slowest 1559µs, 2 over 1ms, FAIL, 16.1s
+  27552568773µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.5 inputs=2206 busy_percent=0.93 wait_p50_us=33 wait_p99_us=3071 wait_p999_us=7167 wait_max_us=8256 over_1ms=2 slowest_us=1559 slowest_seq=1927 slowest_stamp=27551902516
+A aa16067d round 5: slowest 2212µs, 4 over 1ms, FAIL, 16.1s
+  27569968909µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.9 inputs=2225 busy_percent=0.90 wait_p50_us=25 wait_p99_us=1023 wait_p999_us=3327 wait_max_us=4500 over_1ms=4 slowest_us=2212 slowest_seq=2159 slowest_stamp=27569813612
+F 65f25a28+patch round 5: slowest 948µs, 0 over 1ms, pass, 14.0s
+  27584445687µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.6 inputs=2203 busy_percent=0.64 wait_p50_us=20 wait_p99_us=703 wait_p999_us=767 wait_max_us=4075 over_1ms=0 slowest_us=948 slowest_seq=136 slowest_stamp=27579231923
+
+== Block 2, 2026-11-28T15:06:36.856Z 5 rounds of A=aa16067d F=65f25a28+patch
+A aa16067d round 1: slowest 952µs, 0 over 1ms, pass, 11.2s
+  28148115983µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2194 busy_percent=0.60 wait_p50_us=20 wait_p99_us=543 wait_p999_us=607 wait_max_us=2499 over_1ms=0 slowest_us=952 slowest_seq=1332 slowest_stamp=28146014429
+F 65f25a28+patch round 1: slowest 929µs, 0 over 1ms, pass, 14.7s
+  28163060534µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.6 inputs=2239 busy_percent=0.63 wait_p50_us=20 wait_p99_us=863 wait_p999_us=895 wait_max_us=6825 over_1ms=0 slowest_us=929 slowest_seq=134 slowest_stamp=28157742279
+A aa16067d round 2: slowest 1324µs, 1 over 1ms, pass, 14.2s
+  28176019003µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.5 inputs=2203 busy_percent=0.58 wait_p50_us=19 wait_p99_us=495 wait_p999_us=543 wait_max_us=11807 over_1ms=1 slowest_us=1324 slowest_seq=1340 slowest_stamp=28173911649
+F 65f25a28+patch round 2: slowest 932µs, 0 over 1ms, pass, 12.6s
+  28190568203µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.6 inputs=2229 busy_percent=0.58 wait_p50_us=19 wait_p99_us=447 wait_p999_us=511 wait_max_us=2897 over_1ms=0 slowest_us=932 slowest_seq=133 slowest_stamp=28185251366
+A aa16067d round 3: slowest 999µs, 0 over 1ms, pass, 14.5s
+  28205352138µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2192 busy_percent=0.68 wait_p50_us=20 wait_p99_us=767 wait_p999_us=799 wait_max_us=8762 over_1ms=0 slowest_us=999 slowest_seq=132 slowest_stamp=28200129067
+F 65f25a28+patch round 3: slowest 930µs, 0 over 1ms, pass, 16.5s
+  28219791570µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.5 inputs=2201 busy_percent=0.55 wait_p50_us=17 wait_p99_us=543 wait_p999_us=575 wait_max_us=2589 over_1ms=0 slowest_us=930 slowest_seq=134 slowest_stamp=28214577688
+A aa16067d round 4: slowest 930µs, 0 over 1ms, pass, 31.7s
+  28254319728µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.5 inputs=2206 busy_percent=0.57 wait_p50_us=19 wait_p99_us=639 wait_p999_us=703 wait_max_us=3997 over_1ms=0 slowest_us=930 slowest_seq=132 slowest_stamp=28249037423
+F 65f25a28+patch round 4: slowest 941µs, 0 over 1ms, pass, 11.4s
+  28266054192µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.5 inputs=2228 busy_percent=0.57 wait_p50_us=19 wait_p99_us=959 wait_p999_us=1023 wait_max_us=2632 over_1ms=0 slowest_us=941 slowest_seq=129 slowest_stamp=28260746283
+A aa16067d round 5: slowest 1071µs, 1 over 1ms, pass, 11.1s
+  28277516443µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2213 busy_percent=0.57 wait_p50_us=18 wait_p99_us=543 wait_p999_us=607 wait_max_us=2613 over_1ms=1 slowest_us=1071 slowest_seq=129 slowest_stamp=28272222868
+F 65f25a28+patch round 5: slowest 915µs, 0 over 1ms, pass, 11.0s
+  28288789369µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2203 busy_percent=0.59 wait_p50_us=18 wait_p99_us=607 wait_p999_us=671 wait_max_us=2842 over_1ms=0 slowest_us=915 slowest_seq=129 slowest_stamp=28283555072
+
+== Block 3, 2026-11-28T15:10:05.560Z 3 rounds of F=65f25a28+patch
+F 65f25a28+patch round 1: slowest 1160µs, 1 over 1ms, pass, 11.4s
+  28356860427µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.5 inputs=2208 busy_percent=0.64 wait_p50_us=22 wait_p99_us=895 wait_p999_us=991 wait_max_us=2837 over_1ms=1 slowest_us=1160 slowest_seq=133 slowest_stamp=28351620106
+  28349359681µs #0  INFO dualinput_core::run: a slow input seq=0 kind="first clients" took_us=637 parts="clients 57us x2, session 6us x2, profile-loader 66us x3, sim-service 28us x1, network 63us x1, recording 22us x1, state-sync 326us x1, bench-sim 29us x1, (verdicts) 4us x1"
+  28351620106µs #133  INFO dualinput_core::run: a slow input seq=133 kind="job profile-loader" took_us=1160 parts="profile-loader 175us x2, state-sync 332us x1, avatars 27us x2, authoring 4us x1, clients 34us x3, session 3us x2, sim-variables 291us x1, sim-service 267us x9, core-helper 3us x1, network 0us x1, rate-and-pause 0us x1, go-to 1us x1, traffic 0us x1, atc-audio 0us x1, bench-cockpit 0us x1, (verdicts) 3us x1"
+  28356860438µs  INFO dualinput_core::run: the input kind kind="first clients" inputs=1 mean_us=637 max_us=637 max_seq=0 over_1ms=0 mean_parts="(verdicts) 4us, bench-sim 29us, clients 57us, network 63us, profile-loader 66us, recording 22us, session 6us, sim-service 28us, state-sync 326us"
+  28356860445µs  INFO dualinput_core::run: the input kind kind="job authoring" inputs=6 mean_us=150 max_us=495 max_seq=1340 over_1ms=0 mean_parts="(verdicts) 2us, authoring 95us, sim-service 2us, sim-variables 45us"
+  28356860449µs  INFO dualinput_core::run: the input kind kind="job clients" inputs=2 mean_us=6 max_us=10 max_seq=2 over_1ms=0 mean_parts="(verdicts) 0us, clients 2us"
+  28356860456µs  INFO dualinput_core::run: the input kind kind="job network" inputs=3 mean_us=128 max_us=352 max_seq=101 over_1ms=0 mean_parts="(verdicts) 3us, atc-audio 1us, authoring 5us, avatars 3us, bench-cockpit 1us, clients 0us, cockpit-stream 8us, core-helper 13us, flight-model 1us, go-to 0us, network 22us, profile-loader 3us, rate-and-pause 0us, session 51us, sim-service 2us, state-sync 1us, take-control 2us, traffic 1us"
+  28356860463µs  INFO dualinput_core::run: the input kind kind="job profile-loader" inputs=14 mean_us=110 max_us=1160 max_seq=133 over_1ms=1 mean_parts="(verdicts) 1us, atc-audio 0us, authoring 0us, avatars 1us, bench-cockpit 0us, clients 2us, core-helper 0us, go-to 0us, network 0us, profile-loader 36us, rate-and-pause 0us, session 0us, sim-service 20us, sim-variables 20us, state-sync 23us, traffic 0us"
+  28356860467µs  INFO dualinput_core::run: the input kind kind="job recording" inputs=1 mean_us=11 max_us=11 max_seq=5 over_1ms=0 mean_parts="(verdicts) 0us, recording 9us"
+  28356860471µs  INFO dualinput_core::run: the input kind kind="job session" inputs=1 mean_us=29 max_us=29 max_seq=103 over_1ms=0 mean_parts="(verdicts) 2us, network 18us, session 7us"
+  28356860475µs  INFO dualinput_core::run: the input kind kind="job sim-service" inputs=4 mean_us=19 max_us=27 max_seq=8 over_1ms=0 mean_parts="(verdicts) 1us, atc-audio 0us, avatars 0us, bench-cockpit 0us, go-to 0us, network 0us, profile-loader 2us, rate-and-pause 0us, session 1us, sim-service 10us, traffic 0us"
+  28356860479µs  INFO dualinput_core::run: the input kind kind="source 14 bench-cockpit" inputs=2 mean_us=32 max_us=35 max_seq=1300 over_1ms=0 mean_parts="(verdicts) 1us, bench-cockpit 25us, cockpit-stream 4us"
+  28356860485µs  INFO dualinput_core::run: the input kind kind="source 3 clients" inputs=34 mean_us=62 max_us=385 max_seq=1339 over_1ms=0 mean_parts="  slice built for each 1us,   slice sent 0us, (verdicts) 3us, atc-audio 0us, authoring 15us, avatars 0us, bench-cockpit 0us, clients 27us, core-helper 0us, go-to 0us, network 3us, pointer-sync 0us, profile-loader 0us, rate-and-pause 0us, session 1us, sim-service 1us, sim-variables 5us, state-sync 0us, traffic 0us"
+  28356860493µs  INFO dualinput_core::run: the input kind kind="source 4 sim-service" inputs=1851 mean_us=7 max_us=359 max_seq=119 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, authoring 0us, avatars 0us, bench-cockpit 0us, bench-sim 0us, clients 0us, cockpit-stream 0us, flight-model 0us, go-to 0us, network 0us, profile-loader 0us, rate-and-pause 0us, session 0us, sim-awareness 0us, sim-service 1us, sim-variables 0us, state-sync 1us, take-control 0us, traffic 0us"
+  28356860499µs  INFO dualinput_core::run: the input kind kind="source 5 core-helper" inputs=2 mean_us=38 max_us=59 max_seq=107 over_1ms=0 mean_parts="(verdicts) 3us, clients 0us, core-helper 34us"
+  28356860502µs  INFO dualinput_core::run: the input kind kind="source 6 network" inputs=1 mean_us=28 max_us=28 max_seq=109 over_1ms=0 mean_parts="(verdicts) 4us, network 23us, session 0us"
+  28356860504µs  INFO dualinput_core::run: the input kind kind="source 8 bench-lines" inputs=1 mean_us=4 max_us=4 max_seq=2207 over_1ms=0 mean_parts="(verdicts) 2us, bench-lines 2us"
+  28356860507µs  INFO dualinput_core::run: the input kind kind="timer authoring" inputs=1 mean_us=6 max_us=6 max_seq=2133 over_1ms=0 mean_parts="(verdicts) 4us, authoring 0us"
+  28356860509µs  INFO dualinput_core::run: the input kind kind="timer bench-sim" inputs=74 mean_us=6 max_us=11 max_seq=1065 over_1ms=0 mean_parts="(verdicts) 3us, bench-sim 2us"
+  28356860512µs  INFO dualinput_core::run: the input kind kind="timer clients" inputs=151 mean_us=101 max_us=494 max_seq=1960 over_1ms=0 mean_parts="  slice built for each 78us,   slice sent 0us, (verdicts) 2us, clients 98us"
+  28356860515µs  INFO dualinput_core::run: the input kind kind="timer cockpit-stream" inputs=5 mean_us=7 max_us=15 max_seq=585 over_1ms=0 mean_parts="(verdicts) 2us, cockpit-stream 5us, network 0us"
+  28356860517µs  INFO dualinput_core::run: the input kind kind="timer network" inputs=5 mean_us=9 max_us=10 max_seq=587 over_1ms=0 mean_parts="(verdicts) 4us, network 3us"
+  28356860520µs  INFO dualinput_core::run: the input kind kind="timer profile-loader" inputs=5 mean_us=9 max_us=11 max_seq=1226 over_1ms=0 mean_parts="(verdicts) 3us, profile-loader 4us"
+  28356860525µs  INFO dualinput_core::run: the input kind kind="timer session" inputs=1 mean_us=55 max_us=55 max_seq=1287 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, avatars 0us, bench-cockpit 0us, clients 0us, cockpit-stream 1us, go-to 2us, network 0us, profile-loader 9us, rate-and-pause 0us, session 29us, sim-service 3us, take-control 1us, traffic 0us"
+  28356860528µs  INFO dualinput_core::run: the input kind kind="timer sim-service" inputs=42 mean_us=15 max_us=38 max_seq=1126 over_1ms=0 mean_parts="(verdicts) 2us, sim-service 11us"
+  28356860531µs  INFO dualinput_core::run: the input kind kind="timer state-sync" inputs=1 mean_us=8 max_us=8 max_seq=788 over_1ms=0 mean_parts="(verdicts) 4us, cockpit-stream 1us, state-sync 1us"
+F 65f25a28+patch round 2: slowest 1193µs, 1 over 1ms, pass, 10.9s
+  28368077296µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2198 busy_percent=0.63 wait_p50_us=22 wait_p99_us=767 wait_p999_us=831 wait_max_us=2616 over_1ms=1 slowest_us=1193 slowest_seq=129 slowest_stamp=28362859173
+  28362859173µs #129  INFO dualinput_core::run: a slow input seq=129 kind="job profile-loader" took_us=1193 parts="profile-loader 148us x2, state-sync 371us x1, avatars 18us x2, authoring 3us x1, clients 32us x3, session 4us x2, sim-variables 324us x1, sim-service 275us x9, core-helper 3us x1, network 0us x1, rate-and-pause 0us x1, go-to 1us x1, traffic 0us x1, atc-audio 0us x1, bench-cockpit 0us x1, (verdicts) 2us x1"
+  28367415182µs #1917  INFO dualinput_core::run: a slow input seq=1917 kind="timer clients" took_us=541 parts="  slice built for each 488us x2, clients 536us x1, (verdicts) 3us x1"
+  28367615649µs #2000  INFO dualinput_core::run: a slow input seq=2000 kind="timer clients" took_us=547 parts="  slice built for each 510us x2, clients 542us x1, (verdicts) 3us x1"
+  28368077304µs  INFO dualinput_core::run: the input kind kind="first clients" inputs=1 mean_us=401 max_us=401 max_seq=0 over_1ms=0 mean_parts="(verdicts) 2us, bench-sim 7us, clients 39us, network 33us, profile-loader 36us, recording 11us, session 3us, sim-service 19us, state-sync 231us"
+  28368077312µs  INFO dualinput_core::run: the input kind kind="job authoring" inputs=6 mean_us=146 max_us=487 max_seq=1343 over_1ms=0 mean_parts="(verdicts) 2us, authoring 88us, sim-service 3us, sim-variables 47us"
+  28368077315µs  INFO dualinput_core::run: the input kind kind="job clients" inputs=2 mean_us=3 max_us=4 max_seq=2 over_1ms=0 mean_parts="(verdicts) 0us, clients 1us"
+  28368077322µs  INFO dualinput_core::run: the input kind kind="job network" inputs=3 mean_us=79 max_us=216 max_seq=99 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, authoring 3us, avatars 1us, bench-cockpit 0us, clients 0us, cockpit-stream 5us, core-helper 8us, flight-model 0us, go-to 0us, network 11us, profile-loader 3us, rate-and-pause 0us, session 31us, sim-service 2us, state-sync 1us, take-control 1us, traffic 0us"
+  28368077332µs  INFO dualinput_core::run: the input kind kind="job profile-loader" inputs=14 mean_us=108 max_us=1193 max_seq=129 over_1ms=1 mean_parts="(verdicts) 1us, atc-audio 0us, authoring 0us, avatars 1us, bench-cockpit 0us, clients 2us, core-helper 0us, go-to 0us, network 0us, profile-loader 30us, rate-and-pause 0us, session 0us, sim-service 20us, sim-variables 23us, state-sync 26us, traffic 0us"
+  28368077336µs  INFO dualinput_core::run: the input kind kind="job recording" inputs=1 mean_us=7 max_us=7 max_seq=5 over_1ms=0 mean_parts="(verdicts) 0us, recording 5us"
+  28368077339µs  INFO dualinput_core::run: the input kind kind="job session" inputs=1 mean_us=22 max_us=22 max_seq=101 over_1ms=0 mean_parts="(verdicts) 2us, network 14us, session 4us"
+  28368077343µs  INFO dualinput_core::run: the input kind kind="job sim-service" inputs=4 mean_us=18 max_us=33 max_seq=122 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, avatars 0us, bench-cockpit 0us, go-to 0us, network 0us, profile-loader 2us, rate-and-pause 0us, session 2us, sim-service 9us, traffic 0us"
+  28368077347µs  INFO dualinput_core::run: the input kind kind="source 14 bench-cockpit" inputs=2 mean_us=25 max_us=30 max_seq=1300 over_1ms=0 mean_parts="(verdicts) 2us, bench-cockpit 19us, cockpit-stream 2us"
+  28368077353µs  INFO dualinput_core::run: the input kind kind="source 3 clients" inputs=34 mean_us=48 max_us=235 max_seq=1342 over_1ms=0 mean_parts="  slice built for each 1us,   slice sent 0us, (verdicts) 3us, atc-audio 0us, authoring 11us, avatars 0us, bench-cockpit 0us, clients 22us, core-helper 0us, go-to 0us, network 2us, pointer-sync 0us, profile-loader 0us, rate-and-pause 0us, session 1us, sim-service 0us, sim-variables 3us, state-sync 0us, traffic 0us"
+  28368077358µs  INFO dualinput_core::run: the input kind kind="source 4 sim-service" inputs=1845 mean_us=7 max_us=257 max_seq=115 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, authoring 0us, avatars 0us, bench-cockpit 0us, bench-sim 0us, clients 0us, cockpit-stream 0us, flight-model 0us, go-to 0us, network 0us, profile-loader 0us, rate-and-pause 0us, session 0us, sim-awareness 0us, sim-service 1us, sim-variables 0us, state-sync 1us, take-control 0us, traffic 0us"
+  28368077362µs  INFO dualinput_core::run: the input kind kind="source 5 core-helper" inputs=2 mean_us=28 max_us=43 max_seq=105 over_1ms=0 mean_parts="(verdicts) 3us, clients 0us, core-helper 25us"
+  28368077364µs  INFO dualinput_core::run: the input kind kind="source 6 network" inputs=1 mean_us=18 max_us=18 max_seq=106 over_1ms=0 mean_parts="(verdicts) 3us, network 14us, session 0us"
+  28368077365µs  INFO dualinput_core::run: the input kind kind="source 8 bench-lines" inputs=1 mean_us=3 max_us=3 max_seq=2197 over_1ms=0 mean_parts="(verdicts) 1us, bench-lines 1us"
+  28368077367µs  INFO dualinput_core::run: the input kind kind="timer authoring" inputs=1 mean_us=8 max_us=8 max_seq=2137 over_1ms=0 mean_parts="(verdicts) 6us, authoring 0us"
+  28368077368µs  INFO dualinput_core::run: the input kind kind="timer bench-sim" inputs=73 mean_us=6 max_us=14 max_seq=108 over_1ms=0 mean_parts="(verdicts) 3us, bench-sim 2us"
+  28368077370µs  INFO dualinput_core::run: the input kind kind="timer clients" inputs=149 mean_us=108 max_us=547 max_seq=2000 over_1ms=0 mean_parts="  slice built for each 85us,   slice sent 0us, (verdicts) 2us, clients 105us"
+  28368077372µs  INFO dualinput_core::run: the input kind kind="timer cockpit-stream" inputs=5 mean_us=7 max_us=11 max_seq=596 over_1ms=0 mean_parts="(verdicts) 2us, cockpit-stream 4us, network 0us"
+  28368077374µs  INFO dualinput_core::run: the input kind kind="timer network" inputs=5 mean_us=8 max_us=9 max_seq=1239 over_1ms=0 mean_parts="(verdicts) 4us, network 3us"
+  28368077375µs  INFO dualinput_core::run: the input kind kind="timer profile-loader" inputs=5 mean_us=11 max_us=13 max_seq=2058 over_1ms=0 mean_parts="(verdicts) 4us, profile-loader 5us"
+  28368077379µs  INFO dualinput_core::run: the input kind kind="timer session" inputs=1 mean_us=78 max_us=78 max_seq=1283 over_1ms=0 mean_parts="(verdicts) 4us, atc-audio 0us, avatars 0us, bench-cockpit 0us, clients 1us, cockpit-stream 1us, go-to 3us, network 0us, profile-loader 10us, rate-and-pause 0us, session 43us, sim-service 4us, take-control 2us, traffic 0us"
+  28368077381µs  INFO dualinput_core::run: the input kind kind="timer sim-service" inputs=41 mean_us=15 max_us=38 max_seq=900 over_1ms=0 mean_parts="(verdicts) 2us, sim-service 12us"
+  28368077382µs  INFO dualinput_core::run: the input kind kind="timer state-sync" inputs=1 mean_us=11 max_us=11 max_seq=788 over_1ms=0 mean_parts="(verdicts) 5us, cockpit-stream 2us, state-sync 1us"
+F 65f25a28+patch round 3: slowest 915µs, 0 over 1ms, pass, 11.0s
+  28379422707µs  INFO dualinput_core::loop_stats: the loop's stats window="run" seconds=7.4 inputs=2205 busy_percent=0.62 wait_p50_us=22 wait_p99_us=703 wait_p999_us=799 wait_max_us=2600 over_1ms=0 slowest_us=915 slowest_seq=129 slowest_stamp=28374169089
+  28374169089µs #129  INFO dualinput_core::run: a slow input seq=129 kind="job profile-loader" took_us=915 parts="profile-loader 127us x2, state-sync 242us x1, avatars 14us x2, authoring 2us x1, clients 26us x3, session 3us x2, sim-variables 251us x1, sim-service 231us x9, core-helper 2us x1, network 0us x1, rate-and-pause 0us x1, go-to 1us x1, traffic 0us x1, atc-audio 0us x1, bench-cockpit 0us x1, (verdicts) 3us x1"
+  28377619626µs #1465  INFO dualinput_core::run: a slow input seq=1465 kind="timer clients" took_us=510 parts="  slice built for each 471us x2, clients 505us x1, (verdicts) 3us x1"
+  28379177104µs #2102  INFO dualinput_core::run: a slow input seq=2102 kind="timer clients" took_us=502 parts="  slice built for each 470us x2, clients 497us x1, (verdicts) 3us x1"
+  28379227378µs #2128  INFO dualinput_core::run: a slow input seq=2128 kind="timer clients" took_us=609 parts="  slice built for each 488us x2,   slice sent 41us x2, clients 603us x1, (verdicts) 4us x1"
+  28379422714µs  INFO dualinput_core::run: the input kind kind="first clients" inputs=1 mean_us=397 max_us=397 max_seq=0 over_1ms=0 mean_parts="(verdicts) 2us, bench-sim 8us, clients 37us, network 34us, profile-loader 37us, recording 11us, session 3us, sim-service 17us, state-sync 227us"
+  28379422721µs  INFO dualinput_core::run: the input kind kind="job authoring" inputs=6 mean_us=135 max_us=417 max_seq=1330 over_1ms=0 mean_parts="(verdicts) 2us, authoring 87us, sim-service 2us, sim-variables 39us"
+  28379422724µs  INFO dualinput_core::run: the input kind kind="job clients" inputs=2 mean_us=3 max_us=5 max_seq=2 over_1ms=0 mean_parts="(verdicts) 0us, clients 1us"
+  28379422731µs  INFO dualinput_core::run: the input kind kind="job network" inputs=3 mean_us=132 max_us=371 max_seq=99 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, authoring 3us, avatars 2us, bench-cockpit 0us, clients 0us, cockpit-stream 6us, core-helper 9us, flight-model 0us, go-to 0us, network 52us, profile-loader 4us, rate-and-pause 0us, session 37us, sim-service 2us, state-sync 1us, take-control 2us, traffic 0us"
+  28379422741µs  INFO dualinput_core::run: the input kind kind="job profile-loader" inputs=14 mean_us=91 max_us=915 max_seq=129 over_1ms=0 mean_parts="(verdicts) 1us, atc-audio 0us, authoring 0us, avatars 1us, bench-cockpit 0us, clients 1us, core-helper 0us, go-to 0us, network 0us, profile-loader 30us, rate-and-pause 0us, session 0us, sim-service 17us, sim-variables 17us, state-sync 17us, traffic 0us"
+  28379422745µs  INFO dualinput_core::run: the input kind kind="job recording" inputs=1 mean_us=9 max_us=9 max_seq=5 over_1ms=0 mean_parts="(verdicts) 0us, recording 7us"
+  28379422748µs  INFO dualinput_core::run: the input kind kind="job session" inputs=1 mean_us=26 max_us=26 max_seq=101 over_1ms=0 mean_parts="(verdicts) 3us, network 16us, session 5us"
+  28379422752µs  INFO dualinput_core::run: the input kind kind="job sim-service" inputs=4 mean_us=15 max_us=19 max_seq=8 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, avatars 0us, bench-cockpit 0us, go-to 0us, network 0us, profile-loader 1us, rate-and-pause 0us, session 1us, sim-service 8us, traffic 0us"
+  28379422756µs  INFO dualinput_core::run: the input kind kind="source 14 bench-cockpit" inputs=2 mean_us=20 max_us=23 max_seq=1288 over_1ms=0 mean_parts="(verdicts) 1us, bench-cockpit 15us, cockpit-stream 2us"
+  28379422762µs  INFO dualinput_core::run: the input kind kind="source 3 clients" inputs=34 mean_us=50 max_us=246 max_seq=1354 over_1ms=0 mean_parts="  slice built for each 1us,   slice sent 0us, (verdicts) 2us, atc-audio 0us, authoring 11us, avatars 0us, bench-cockpit 0us, clients 23us, core-helper 0us, go-to 0us, network 3us, pointer-sync 0us, profile-loader 0us, rate-and-pause 0us, session 1us, sim-service 0us, sim-variables 3us, state-sync 0us, traffic 0us"
+  28379422767µs  INFO dualinput_core::run: the input kind kind="source 4 sim-service" inputs=1852 mean_us=6 max_us=257 max_seq=115 over_1ms=0 mean_parts="(verdicts) 2us, atc-audio 0us, authoring 0us, avatars 0us, bench-cockpit 0us, bench-sim 0us, clients 0us, cockpit-stream 0us, flight-model 0us, go-to 0us, network 0us, profile-loader 0us, rate-and-pause 0us, session 0us, sim-awareness 0us, sim-service 1us, sim-variables 0us, state-sync 1us, take-control 0us, traffic 0us"
+  28379422771µs  INFO dualinput_core::run: the input kind kind="source 5 core-helper" inputs=2 mean_us=29 max_us=42 max_seq=105 over_1ms=0 mean_parts="(verdicts) 3us, clients 0us, core-helper 24us"
+  28379422773µs  INFO dualinput_core::run: the input kind kind="source 6 network" inputs=1 mean_us=21 max_us=21 max_seq=106 over_1ms=0 mean_parts="(verdicts) 5us, network 14us, session 0us"
+  28379422774µs  INFO dualinput_core::run: the input kind kind="source 8 bench-lines" inputs=1 mean_us=4 max_us=4 max_seq=2204 over_1ms=0 mean_parts="(verdicts) 1us, bench-lines 2us"
+  28379422776µs  INFO dualinput_core::run: the input kind kind="timer authoring" inputs=1 mean_us=6 max_us=6 max_seq=2120 over_1ms=0 mean_parts="(verdicts) 5us, authoring 0us"
+  28379422777µs  INFO dualinput_core::run: the input kind kind="timer bench-sim" inputs=73 mean_us=7 max_us=45 max_seq=25 over_1ms=0 mean_parts="(verdicts) 3us, bench-sim 2us"
+  28379422779µs  INFO dualinput_core::run: the input kind kind="timer clients" inputs=149 mean_us=105 max_us=609 max_seq=2128 over_1ms=0 mean_parts="  slice built for each 83us,   slice sent 0us, (verdicts) 2us, clients 102us"
+  28379422781µs  INFO dualinput_core::run: the input kind kind="timer cockpit-stream" inputs=5 mean_us=7 max_us=10 max_seq=593 over_1ms=0 mean_parts="(verdicts) 2us, cockpit-stream 4us, network 0us"
+  28379422782µs  INFO dualinput_core::run: the input kind kind="timer network" inputs=5 mean_us=6 max_us=8 max_seq=595 over_1ms=0 mean_parts="(verdicts) 3us, network 2us"
+  28379422784µs  INFO dualinput_core::run: the input kind kind="timer profile-loader" inputs=5 mean_us=10 max_us=10 max_seq=918 over_1ms=0 mean_parts="(verdicts) 4us, profile-loader 4us"
+  28379422787µs  INFO dualinput_core::run: the input kind kind="timer session" inputs=1 mean_us=59 max_us=59 max_seq=1280 over_1ms=0 mean_parts="(verdicts) 3us, atc-audio 0us, avatars 0us, bench-cockpit 0us, clients 1us, cockpit-stream 1us, go-to 3us, network 0us, profile-loader 7us, rate-and-pause 0us, session 33us, sim-service 3us, take-control 1us, traffic 0us"
+  28379422789µs  INFO dualinput_core::run: the input kind kind="timer sim-service" inputs=41 mean_us=15 max_us=36 max_seq=900 over_1ms=0 mean_parts="(verdicts) 2us, sim-service 12us"
+  28379422791µs  INFO dualinput_core::run: the input kind kind="timer state-sync" inputs=1 mean_us=11 max_us=11 max_seq=785 over_1ms=0 mean_parts="(verdicts) 6us, cockpit-stream 2us, state-sync 2us"

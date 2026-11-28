@@ -314,6 +314,7 @@ dependencies = [
  "profile-engine",
  "profile-loader",
  "sandbox",
+ "serde",
  "session",
  "sim-service",
  "sim-variables",

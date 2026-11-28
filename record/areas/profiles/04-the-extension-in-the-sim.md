@@ -7,6 +7,9 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 ```
 
 > **Note**
+> In [what `authoring` does](#what-authoring-does), it reads each `authoring.open`'s names in a job too, off the loop, as it reads a bundle, since reading the 58P's 230 names took 426 to 586µs of the open's handler, and until a client's first names are read, its boxes show as waiting ([profiles log](log.md#2026-11-28-an-opens-names-are-read-in-a-job-off-the-loop); user, 2026-11-28).
+
+> **Note**
 > In [the box](#the-box), a live value shows right after the line's YAML value and before any trailing comment, where this design has it at the line's end; when an edit adds or removes no lines, the extension draws the boxes again at once, so a comment typed after the name stays after its box ([profiles log](log.md#2026-11-28-a-live-values-box-sits-after-the-name-before-a-trailing-comment-and-keeps-its-place-as-the-line-is-edited); user, 2026-11-28).
 
 > **Note**

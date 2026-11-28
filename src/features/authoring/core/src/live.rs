@@ -20,7 +20,7 @@ use session::Session;
 use sim_variables::{Got, VariablesCx, VariablesEvent};
 use sync_engine::{Action, Ctx, Engine, Given, Load, Origin, Out, Planned, Ready, Seen};
 
-use crate::names::{For, Key, Names, key_of};
+use crate::names::{self, For, Key, Names, Read, key_of};
 use crate::{Authoring, PanelSeen};
 
 /// How long after a Run's last action its revert notice watches for the value to come back,
@@ -34,6 +34,8 @@ const READING: &str = "the open text's new bundle is still being read";
 
 pub(crate) struct Live {
     pub(crate) names: Names,
+    /// The job reading the newest `authoring.open`'s names.
+    opening: Option<JobId>,
     bundle: Option<Bundle>,
     state: BundleState,
     /// The open text's bundle as last given, which a profile's load checks again.
@@ -73,6 +75,7 @@ impl Live {
     pub(crate) fn start(names: &[OpenName], cx: &Cx) -> Live {
         let mut live = Live {
             names: Names::default(),
+            opening: None,
             bundle: None,
             state: BundleState::None,
             given: None,
@@ -82,13 +85,16 @@ impl Live {
             revert: None,
             outlined: BTreeMap::new(),
         };
-        live.names.open(names, cx);
+        live.open(names, cx);
         live
     }
 
     /// Stops every watch and clears the outline. `Authoring` holds the frames for every `Live`,
     /// so ending one leaves the others' Runs going.
     pub(crate) fn end(mut self, cx: &Cx) {
+        if let Some(job) = self.opening.take() {
+            cx.cancel_job(job);
+        }
         self.names.end(cx);
         self.outline(None, &[], cx);
     }
@@ -100,6 +106,11 @@ impl Live {
             .is_some_and(|(reading, _)| *reading == job)
     }
 
+    /// Whether `job` is this `Live`'s read of an open's names.
+    pub(crate) fn opens(&self, job: JobId) -> bool {
+        self.opening == Some(job)
+    }
+
     pub(crate) fn bundle_state(&self) -> &BundleState {
         &self.state
     }
@@ -108,8 +119,38 @@ impl Live {
         self.preview.as_ref()
     }
 
+    /// The open files' names, which a job reads off the loop, as `load` reads a bundle: reading
+    /// the 58P's 230 names took 426 to 586µs of a handler's 1ms, in the same input as `clients`'
+    /// read of the command and the watch's start (record/areas/profiles/log.md, "2026-11-28: An
+    /// open's names are read in a job, off the loop"). Until the job's first read, the slice shows
+    /// the names as waiting; a newer open's job takes the place of an older one's.
     pub(crate) fn open(&mut self, names: &[OpenName], cx: &Cx) {
-        self.names.open(names, cx);
+        if let Some(job) = self.opening.take() {
+            cx.cancel_job(job);
+        }
+        let bytes = postcard::to_stdvec(names).expect("postcard should encode the open's names");
+        let job = cx.job(Job::bytes(bytes).then(names::read), Authoring::names_read);
+        self.opening = Some(job);
+    }
+
+    /// The job's read of an open's names, which the names' watch starts from.
+    pub(crate) fn names_read(&mut self, job: JobId, result: Result<Vec<u8>, String>, cx: &Cx) {
+        if self.opening.take_if(|opening| *opening == job).is_none() {
+            return;
+        }
+        let read = result.and_then(|bytes| {
+            postcard::from_bytes::<Read>(&bytes)
+                .map_err(|e| format!("the job's result didn't decode: {e}"))
+        });
+        match read {
+            Ok(read) => self.names.open(read, cx),
+            Err(error) => tracing::error!(error, "authoring couldn't read an open's names"),
+        }
+    }
+
+    /// Whether this `Live` has had no open's names read yet.
+    pub(crate) fn unread(&self) -> bool {
+        self.opening.is_some() && self.names.opened().is_empty()
     }
 
     /// The open text's bundle, which a job reads and checks off the loop, as the profile loader

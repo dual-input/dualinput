@@ -9,6 +9,7 @@ use kernel::{Cx, Handle};
 use messages::authoring::{self as wire, OpenName, Reads};
 use messages::sync::Value;
 use profile_engine::{Name, read_name};
+use serde::{Deserialize, Serialize};
 use sim_variables::{Got, VariablesCx, VariablesEvent, Watch};
 use sync_engine::Watching;
 
@@ -37,11 +38,51 @@ fn reads_of(watching: Watching) -> Reads {
 }
 
 /// One name call the open files name, as `authoring.open` gave it.
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Opened {
     pub(crate) text: String,
     pub(crate) reads: Reads,
     /// The name it calls, or none for a text that isn't a name call.
     pub(crate) name: Option<Name>,
+}
+
+/// An `authoring.open`'s names as a job reads them: each text once, in the order they came, and
+/// each name to watch once, by its key, in the order of its first text.
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+pub(crate) struct Read {
+    opened: Vec<Opened>,
+    wanted: Vec<(Key, Name)>,
+}
+
+/// Runs at the edge on an open's names, as postcard encodes them, and gives their `Read`, as
+/// postcard encodes it.
+pub(crate) fn read(bytes: Vec<u8>) -> Result<Vec<u8>, String> {
+    let names: Vec<OpenName> =
+        postcard::from_bytes(&bytes).map_err(|e| format!("the open's names didn't decode: {e}"))?;
+    postcard::to_stdvec(&read_names(&names)).map_err(|e| e.to_string())
+}
+
+fn read_names(names: &[OpenName]) -> Read {
+    let mut opened: Vec<Opened> = Vec::new();
+    let mut wanted: Vec<(Key, Name)> = Vec::new();
+    for open in names {
+        if opened.iter().any(|o| o.text == open.name) {
+            continue;
+        }
+        let name = read_name(&open.name);
+        if let Some(name) = &name {
+            let key = key_of(name, open.reads);
+            if !wanted.iter().any(|(k, _)| *k == key) {
+                wanted.push((key, name.clone()));
+            }
+        }
+        opened.push(Opened {
+            text: open.name.clone(),
+            reads: open.reads,
+            name,
+        });
+    }
+    Read { opened, wanted }
 }
 
 #[derive(Default)]
@@ -87,29 +128,12 @@ pub(crate) struct Names {
 }
 
 impl Names {
-    /// The open files' names as `authoring.open` gave them: the names new to this list get their
-    /// watch, all of them in one, and a name the list leaves out stops counting its firings, so
-    /// one typed again counts from 0.
-    pub(crate) fn open(&mut self, names: &[OpenName], cx: &Cx) {
-        self.opened.clear();
-        let mut wanted: Vec<(Key, Name)> = Vec::new();
-        for open in names {
-            if self.opened.iter().any(|o| o.text == open.name) {
-                continue;
-            }
-            let name = read_name(&open.name);
-            if let Some(name) = &name {
-                let key = key_of(name, open.reads);
-                if !wanted.iter().any(|(k, _)| *k == key) {
-                    wanted.push((key, name.clone()));
-                }
-            }
-            self.opened.push(Opened {
-                text: open.name.clone(),
-                reads: open.reads,
-                name,
-            });
-        }
+    /// The open files' names as a job read them from `authoring.open`: the names new to this list
+    /// get their watch, all of them in one, and a name the list leaves out stops counting its
+    /// firings, so one typed again counts from 0.
+    pub(crate) fn open(&mut self, read: Read, cx: &Cx) {
+        let Read { opened, wanted } = read;
+        self.opened = opened;
         let keys: BTreeSet<&Key> = wanted.iter().map(|(k, _)| k).collect();
         let dropped: Vec<Key> = self
             .owner
@@ -343,6 +367,36 @@ mod tests {
 
     fn read(n: f64) -> Got {
         Got::Read(Value::Number(n))
+    }
+
+    #[test]
+    fn the_jobs_read_keeps_each_text_once_in_order_and_each_name_once_by_its_key() {
+        let open = |name: &str, reads| OpenName {
+            name: name.into(),
+            reads,
+        };
+        let names = vec![
+            open("L('A')", Reads::Value),
+            open("L(\"A\")", Reads::Value),
+            open("L('A')", Reads::Value),
+            open("not a name", Reads::Value),
+            open("B('X')", Reads::Occurrences),
+        ];
+        let bytes =
+            super::read(postcard::to_stdvec(&names).expect("the names encode")).expect("the job");
+        let got: Read = postcard::from_bytes(&bytes).expect("the read decodes");
+        let texts: Vec<&str> = got.opened.iter().map(|o| o.text.as_str()).collect();
+        assert_eq!(texts, ["L('A')", "L(\"A\")", "not a name", "B('X')"]);
+        assert_eq!(got.opened[2].name, None, "a text that isn't a name call");
+        let keys: Vec<&Key> = got.wanted.iter().map(|(k, _)| k).collect();
+        assert_eq!(
+            keys,
+            [
+                &("L('A')".to_string(), Reads::Value),
+                &("B('X')".to_string(), Reads::Occurrences)
+            ],
+            "two spellings of one call share a watch"
+        );
     }
 
     #[test]

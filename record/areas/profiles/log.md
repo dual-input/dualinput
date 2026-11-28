@@ -22,7 +22,7 @@ It draws a VS Code window of 1,300 by 886px, the size of the user's at 100% scal
   Its lenses, boxes, sticky scroll, and breadcrumbs follow from the panel's state as `serve` would draw them, and the status bar's item comes from the extension's `status.ts`.
 - The text is Consolas, VS Code's own font on Windows, at the user's 12.5px on 17px lines.
   The font isn't the user's: their settings name Lilex, which the development machine lacks, so their VS Code falls through to Courier New, the last font the setting names.
-- VS Code's logo and other extensions' parts are left out.
+- Other extensions' parts are left out, and VS Code's logo is VS Code's own `media/code-icon.svg`.
 
 `node tools/screenshots.ts profile-extension` pictures each scene's whole window at 2x into `docs/screenshots/profile-extension/`, about 130 KB a picture, and each picture's layout names the editor, the Sync log, the Dual Input view, and the status bar, so the docs site can crop to one.
 [01-the-build](../build/01-the-build.md) gains a note of it.

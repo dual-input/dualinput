@@ -45,9 +45,10 @@ export function scriptOptions(page: DevPage, outfile: string): esbuild.BuildOpti
     jsx: "automatic",
     sourcemap: "external",
     define: { "process.env.NODE_ENV": '"production"' },
-    // The profile extension's bench highlights the profile with vscode-oniguruma's WebAssembly and draws VS Code's icons
-    // with its codicon font, neither of which a page that opens as a file can fetch, so both go in the script.
-    loader: { ".wasm": "binary", ".ttf": "dataurl" },
+    // The profile extension's bench highlights the profile with vscode-oniguruma's WebAssembly, and draws VS Code's icons
+    // with its codicon font and its logo from an SVG, none of which a page that opens as a file can fetch, so all go in
+    // the script.
+    loader: { ".wasm": "binary", ".ttf": "dataurl", ".svg": "dataurl" },
     logLevel: "warning",
   }
 }

@@ -3,13 +3,14 @@
 // 2026, draw it: each part a card with rounded corners on the window's color, the editor's, the panel's, and the side
 // bar's tab joined to its card's body, in the colors of `theme-defaults/themes/2026-dark.json` and `2026-light.json` (read
 // in VS Code 1.148.0), at the places and sizes measured in a 1,300 by 886 window of the user's (user, 2026-11-28). VS
-// Code's own parts are drawn but do nothing, and other extensions' parts are left out. Each of our parts is a labeled
-// region, so the docs site can crop a picture around one.
+// Code's own parts, its logo among them, are drawn but do nothing, and other extensions' parts are left out. Each of our
+// parts is a labeled region, so the docs site can crop a picture around one.
 
 import type { CSSProperties, ReactNode, Ref } from "react"
 
 import { ALONE, GLYPH } from "@dualinput/ui"
 import type { Palette } from "../src/palette.ts"
+import CODE_ICON from "./code-icon.svg"
 import { Codicon, type CodiconName } from "./codicon.tsx"
 
 /** VS Code's colors around our parts, in each of its 2026 themes. */
@@ -203,9 +204,12 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
   const editorHeight = body - GAP - 2 - panel
   return (
     <div ref={shot} style={{ position: "relative", width: WINDOW.width, height: WINDOW.height, flexShrink: 0, boxSizing: "border-box", background: c.window, color: c.text, font: `13px ${UI_FONT}`, borderRadius: RADIUS, boxShadow: `0 0 0 1px ${c.border}`, overflow: "hidden" }}>
-      {/* The title bar: the app's menus, the command center with the folder's name, and the layout's and window's controls. VS Code's logo sits at its start, which the window leaves out. */}
+      {/* The title bar: VS Code's logo, the app's menus, the command center with the folder's name, and the layout's and window's controls. */}
       <div style={{ ...row, position: "absolute", left: 0, right: 0, top: 0, height: TITLE_BAR, color: c.text }} aria-hidden="true">
-        <span style={{ width: 37 }} />
+        {/* VS Code's own logo, its media/code-icon.svg, drawn 16px wide in the middle of its slot, as VS Code draws it. */}
+        <span style={{ ...row, justifyContent: "center", width: 37 }}>
+          <img src={CODE_ICON} alt="" width={16} height={16} />
+        </span>
         {["File", "Edit", "Selection", "View", "Go", "Run"].map((menu) => (
           <span key={menu} style={{ padding: "0 7px" }}>
             {menu}

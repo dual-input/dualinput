@@ -148,6 +148,33 @@ fn a_wrong_pace_in_a_chain_fails_the_type_check() {
     });
 }
 
+/// A chain offers each call only where it means something, so a completion shows what can come
+/// next: `every()` spaces the repeats of one action, so it comes after `repeat()`, and each
+/// comes once (record/areas/profiles/01-format-and-delivery.md, "Write functions").
+#[test]
+fn a_chain_takes_every_only_after_repeat_and_each_once() {
+    let chain = |c: &str| PROFILE.replace(".repeat(value).every('2 frames')", c);
+    let good = [chain(""), chain(".repeat(value)")];
+    let bad = [
+        chain(".every('2 frames')"),
+        chain(".every('2 frames').repeat(value)"),
+        chain(".repeat(value).repeat(2)"),
+        chain(".repeat(value).every('2 frames').every('1 frame')"),
+    ];
+    with_compiler(move |compiler| {
+        let path = "aircraft/bksq-baronpro.yaml";
+        for profile in &good {
+            let built = build(&tree(&[(path, profile)]), path, compiler);
+            assert!(!built.report.has_errors(), "{}", built.report);
+        }
+        for profile in &bad {
+            let built = build(&tree(&[(path, profile)]), path, compiler);
+            let e = built.report.errors().next().expect("an error");
+            assert_eq!(e.code, "TS2339", "{}", built.report);
+        }
+    });
+}
+
 /// A script may declare none of the names Dual Input gives every script, in any of the ways a
 /// script declares a name, and the error lands on the declaring name in the YAML
 /// (record/areas/profiles/03-the-extension.md, "Checks").

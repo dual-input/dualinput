@@ -1564,7 +1564,7 @@ fn a_chain_spaces_its_actions_at_its_pace_and_one_that_doesnt_read_fails_its_wri
     );
     assert!(pm.out.contains(&Out::Stepped("heading".into())));
 
-    let bad = "(value) => { write(K('HDG_INC')).every('1.5 frames') }";
+    let bad = "(value) => { write(K('HDG_INC')).repeat(2).every('1.5 frames') }";
     let p = profile(
         vec![state("heading", hdg.clone(), Write::Function(bad.into()))],
         vec![],

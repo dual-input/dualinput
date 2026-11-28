@@ -199,7 +199,7 @@ pub struct CompletionDetails {
 /// What a hover shows.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct QuickInfo {
-    /// The declaration, as `function write(target: Variable, value: number | string): Chain`.
+    /// The declaration, as `function write(target: Variable, value: number | string): Write`.
     pub display: String,
     pub documentation: String,
 }
@@ -216,7 +216,7 @@ pub struct SignatureHelp {
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct Signature {
-    /// The whole signature, as `write(target: Variable, value: number | string): Chain`, which
+    /// The whole signature, as `write(target: Variable, value: number | string): Write`, which
     /// holds each parameter's label.
     pub label: String,
     pub documentation: String,

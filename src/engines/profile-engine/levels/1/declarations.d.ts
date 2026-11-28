@@ -3514,20 +3514,26 @@ declare function K(name: string, ...values: (number | Value)[]): ValueEvent;
 /** An H: event. */
 declare function H(name: string): Event;
 
-/** The spacing of a chain's actions. */
+/** The spacing of a repeated write's actions. */
 type Pace = "1 frame" | `${number} frames` | `${number}ms`;
 
-/** One action, which a chain can repeat and space out. */
-interface Chain {
+// Each step of a chain offers only the call that means something after it, so a completion
+// shows what comes next: every() spaces the repeats of one action, and a write sent once has
+// none to space.
+/** The one action write() hands the engine, which repeat() can send more than once. */
+interface Write {
   /** Sends the action this many times, at the aircraft's pace. */
-  repeat(times: number): Chain;
-  /** Sets the spacing for this chain. */
-  every(pace: Pace): Chain;
+  repeat(times: number): RepeatedWrite;
+}
+/** An action sent the times repeat() gave, which every() can space out. */
+interface RepeatedWrite {
+  /** Sets the spacing between this write's actions, in place of the aircraft's pace. */
+  every(pace: Pace): void;
 }
 
 /** Hands the engine one action: a variable set to the value. */
-declare function write(target: Variable, value: number | string): Chain;
+declare function write(target: Variable, value: number | string): Write;
 /** Hands the engine one action: the name's values, or the value, then the name's. */
-declare function write(target: Event, value?: number | string): Chain;
+declare function write(target: Event, value?: number | string): Write;
 /** Hands the engine one action: the name's values, with the function's own value where a K: event's `value` marks. */
-declare function write(target: ValueEvent): Chain;
+declare function write(target: ValueEvent): Write;

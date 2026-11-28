@@ -653,11 +653,9 @@ fn each_variants_file_declares_only_its_own_entries() {
     assert_eq!(names, ["base.ts", "press.ts"]);
     assert!(!p.files[0].text.contains("mixture_1"));
     assert!(p.files[1].text.contains("readonly mixture_1: number;"));
-    assert!(
-        p.files[1]
-            .text
-            .contains("const write_fuel_pump: (value: number) => number | Chain | void = (")
-    );
+    assert!(p.files[1].text.contains(
+        "const write_fuel_pump: (value: number) => number | Write | RepeatedWrite | void = ("
+    ));
 }
 
 #[test]

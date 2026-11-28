@@ -167,13 +167,14 @@ pub(crate) fn program(
                 // A state entry's function may return the value its entry will read once the
                 // write lands, which the sync engine waits for in place of the one it gave. One
                 // written `(value) => write(...)` returns write()'s chain, which the engine takes
-                // as no value, and without `Chain` here TypeScript refuses that form.
+                // as no value, and without `Write` and `RepeatedWrite` here TypeScript refuses
+                // that form.
                 let e = &p.state[script.entry];
                 let t = value_type(&e.watch);
                 (
                     &e.key,
                     &e.only,
-                    format!("(value: {t}) => {t} | Chain | void"),
+                    format!("(value: {t}) => {t} | Write | RepeatedWrite | void"),
                 )
             };
             if !applies(only) {

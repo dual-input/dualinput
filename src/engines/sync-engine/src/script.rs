@@ -39,11 +39,12 @@ const PRELUDE: &str = r#"(function (g) {
   g.write = function (target, value) {
     const action = { target, value, times: 1, every: undefined };
     actions.push(action);
-    const chain = {
-      repeat(times) { action.times = times; return chain; },
-      every(pace) { action.every = pace; return chain; },
+    return {
+      repeat(times) {
+        action.times = times;
+        return { every(pace) { action.every = pace; } };
+      },
     };
-    return chain;
   };
   g.state = {};
   return function take() { const taken = actions; actions = []; return taken; };

@@ -30,7 +30,7 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 
 > **Note**
 > From 2026-11-28, the instrument inspector opens in Run's island from a lens on each `read: instrument(...)` line, or from an item in the completion list inside `instrument(`.
-> It lists the cockpit's instruments as [the display picker](#the-display-picker) does, then one instrument's fields as a flat list with live values, and picking one writes its `instrument()` into that line ([profiles log](log.md#2026-11-28-an-instruments-own-fields-are-those-its-base-classes-dont-assign-and-the-instrument-inspector-lists-them-flat-with-big-groups-closed); user, 2026-11-28).
+> It lists the cockpit's instruments as [the display picker](#the-display-picker) does, then one instrument's fields as a tree with live values, and picking one writes its `instrument()` into that line, naming the instrument as the display picker names a display ([profiles log](log.md#2026-11-28-the-instrument-inspector-shows-an-instruments-fields-as-a-tree-and-names-the-instrument-as-the-display-picker-does); user, 2026-11-28).
 
 > **Note**
 > In a profile whose variants don't cover the loaded aircraft, a name the sim refuses shows no box, since that profile names what its own aircraft has; its values still show ([profiles log](log.md#2026-11-26-a-profile-for-another-aircraft-shows-no-box-for-a-name-the-sim-refuses); user, 2026-11-26).

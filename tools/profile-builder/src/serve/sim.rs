@@ -1509,8 +1509,10 @@ impl Server {
         let entry =
             entry.ok_or("the inspector opened on no `read:` line, so a pick has nowhere to go")?;
         let instrument = instrument.ok_or("no instrument's fields show to pick from")?;
-        let fields = self.sim.ours().and_then(|s| s.fields.as_ref());
-        let name = inspector::picked(&instrument, path, fields)
+        let ours = self.sim.ours();
+        let panels = ours.map_or(&[][..], |s| &s.panels[..]);
+        let fields = ours.and_then(|s| s.fields.as_ref());
+        let name = inspector::picked(panels, &instrument, path, fields)
             .ok_or_else(|| format!("`{path}` isn't a field the inspector lists"))?;
         self.fresh(&file);
         let text = self

@@ -11,6 +11,7 @@ use messages::authoring::{self as wire, CockpitPanel, FieldKind, Panel};
 use profile_engine::{Name, key_names};
 use profile_language::Edit;
 
+use super::displays::written_key;
 use super::facts::InstrumentRead;
 use super::view::{FieldRow, FieldShown, InspectorView, InstrumentRow, number};
 use super::yaml_edit::{self, scalar};
@@ -192,9 +193,11 @@ fn row(item: &wire::FieldItem) -> FieldRow {
     }
 }
 
-/// The `instrument()` a pick of `path` writes, with `'string'` for a field the list shows as text,
-/// or none for a path that isn't one of the list's fields.
+/// The `instrument()` a pick of `path` writes, by the key the display picker would write for the
+/// instrument, with `'string'` for a field the list shows as text, or none for a path that isn't
+/// one of the list's fields.
 pub(crate) fn picked(
+    panels: &[CockpitPanel],
     instrument: &str,
     path: &str,
     fields: Option<&wire::Fields>,
@@ -210,7 +213,7 @@ pub(crate) fn picked(
         _ => None,
     })?;
     let name = Name::Instrument {
-        key: instrument.to_string(),
+        key: written_key(panels, instrument),
         path: path.to_string(),
         text,
     };
@@ -422,24 +425,53 @@ mod tests {
 
     #[test]
     fn a_pick_writes_the_fields_instrument_with_string_for_text() {
+        let panels = [panel(&["KR87", "KAS297B_1|Index=1"])];
         let f = fields("KAS297B_1|Index=1");
         assert_eq!(
-            picked("KAS297B_1|Index=1", "armedVerticalSpeed", Some(&f)).as_deref(),
-            Some("instrument('KAS297B_1|Index=1', 'armedVerticalSpeed')")
+            picked(&panels, "KAS297B_1|Index=1", "armedVerticalSpeed", Some(&f)).as_deref(),
+            Some("instrument('KAS297B_1', 'armedVerticalSpeed')"),
+            "the identifier alone, which no other instrument carries"
         );
         assert_eq!(
-            picked("KAS297B_1|Index=1", "settings.ident", Some(&f)).as_deref(),
-            Some("instrument('KAS297B_1|Index=1', 'settings.ident', 'string')")
+            picked(&panels, "KAS297B_1|Index=1", "settings.ident", Some(&f)).as_deref(),
+            Some("instrument('KAS297B_1', 'settings.ident', 'string')")
         );
         assert_eq!(
-            picked("KAS297B_1|Index=1", "settings", Some(&f)),
+            picked(&panels, "KAS297B_1|Index=1", "settings", Some(&f)),
             None,
             "an object isn't a field"
         );
         assert_eq!(
-            picked("KR87", "armedVerticalSpeed", Some(&f)),
+            picked(&panels, "KR87", "armedVerticalSpeed", Some(&f)),
             None,
             "another instrument's list"
+        );
+    }
+
+    #[test]
+    fn a_pick_writes_the_full_key_of_an_instrument_that_shares_its_identifier_or_a_wasm_gauge() {
+        let shared = [panel(&["KX155B|Index=1"]), panel(&["KX155B|Index=2"])];
+        assert_eq!(
+            picked(
+                &shared,
+                "KX155B|Index=2",
+                "armedVerticalSpeed",
+                Some(&fields("KX155B|Index=2"))
+            )
+            .as_deref(),
+            Some("instrument('KX155B|Index=2', 'armedVerticalSpeed')")
+        );
+        let wasm =
+            "WasmInstrument|wasm_module=Gauge/TDSGTNXiGaugeModule.wasm&wasm_gauge=GTNXI750U1";
+        assert_eq!(
+            picked(
+                &[panel(&[wasm])],
+                wasm,
+                "armedVerticalSpeed",
+                Some(&fields(wasm))
+            )
+            .as_deref(),
+            Some(format!("instrument('{wasm}', 'armedVerticalSpeed')").as_str())
         );
     }
 

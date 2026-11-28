@@ -52,14 +52,8 @@ pub(crate) fn groups(
     by_identifier
         .into_iter()
         .map(|((_, identifier), keys)| match keys.as_slice() {
-            // A lone WASM gauge's row writes its full key, since `WasmInstrument` alone would opt in
-            // every WASM gauge in every variant, panels the sim hasn't loaded among them, and a
-            // livery leaves a WASM gauge's query as it is.
-            [(full, count)] if identifier == WASM => PickerGroup::Single {
-                row: row(full, full, *count),
-            },
             [(full, count)] => PickerGroup::Single {
-                row: row(identifier, full, *count),
+                row: row(&written_key(panels, full), full, *count),
             },
             _ => PickerGroup::Shared {
                 identifier: identifier.to_string(),
@@ -70,6 +64,27 @@ pub(crate) fn groups(
             },
         })
         .collect()
+}
+
+/// The key a pick writes for the instrument whose full key is `full`, a display picker's row and
+/// the inspector's `instrument()` alike. A key's query can carry the livery, as the A220's
+/// `DisplayUnits|config=N324DU` does, so a full key would tie the profile to one livery
+/// (record/areas/profiles/01-format-and-delivery.md, "Displays"). So the pick writes the identifier
+/// when no other instrument the cockpit's panels hold carries it, and the full key, which alone
+/// names one of several, otherwise. A WASM gauge's is always its full key, since `WasmInstrument`
+/// alone would name every WASM gauge in every variant, panels the sim hasn't loaded among them, and
+/// a livery leaves a WASM gauge's query as it is.
+pub(crate) fn written_key(panels: &[CockpitPanel], full: &str) -> String {
+    let identifier = full.split('|').next().unwrap_or(full);
+    let shared = panels
+        .iter()
+        .flat_map(|p| &p.instruments)
+        .any(|key| key != full && key.split('|').next() == Some(identifier));
+    if shared || identifier == WASM {
+        full.to_string()
+    } else {
+        identifier.to_string()
+    }
 }
 
 /// Ticks the row `id`, or unticks it once ticked; on a heading, ticks every row under it, or

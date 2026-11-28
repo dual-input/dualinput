@@ -7,7 +7,7 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 ```
 
 > **Note**
-> From 2026-11-28, [the tools](#the-tools) include Instrument paths, the instrument inspector as a tool: it takes a file of the session's profile, an instrument's key, and a closed heading to open, and gives back that instrument's rows with their values, as the inspector lists them ([profiles log](log.md#2026-11-28-an-instruments-own-fields-are-those-its-base-classes-dont-assign-and-the-instrument-inspector-lists-them-flat-with-big-groups-closed); user, 2026-11-28).
+> From 2026-11-28, [the tools](#the-tools) include Instrument paths, the instrument inspector as a tool: it takes a file of the session's profile, an instrument's key, and an object to open, and gives back that instrument's rows with their values, as the inspector lists them ([profiles log](log.md#2026-11-28-the-instrument-inspector-shows-an-instruments-fields-as-a-tree-and-names-the-instrument-as-the-display-picker-does); user, 2026-11-28).
 
 > **Note**
 > The panel's dev page that [the island](#the-island) and the checks name, `profile-panel`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the panel inside a copy of VS Code's window ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).

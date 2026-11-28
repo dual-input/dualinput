@@ -8,6 +8,26 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: The instrument inspector shows an instrument's fields as a tree, and names the instrument as the display picker does
+
+The user reviewed the instrument inspector's frames on the profile extension's dev page, and changed the design [the entry below](#2026-11-28-an-instruments-own-fields-are-those-its-base-classes-dont-assign-and-the-instrument-inspector-lists-them-flat-with-big-groups-closed) gives (user, 2026-11-28):
+
+- The fields show as a tree in the instrument's field order, since the flat list under whole-path headings was hard to parse: each object is a row with a chevron over its fields a level in, with a faint guide down each level.
+  An object of 50 rows or fewer starts open, so an author flipping a switch sees most rows change in place, and an instrument with nothing to fold, as most Asobo gauges, is a plain list.
+- Base fields hide behind a filter button that says how many it hides, in place of a switch, which drew too much of the eye; shown, they come after the instrument's own fields under a label, so turning them on moves none of the rows an author was watching.
+- The position warning is left out for now.
+- A click puts you on a field, and Enter, a double-click, or Select value writes it.
+- shadcn/ui has no tree of its own, and the tree is drawn from the panel's own rows, as the display picker's list is, since `serve` holds which objects are open, which decides what the panel walks, and sends the rows with their depth.
+
+Building it added two more:
+
+- A walk stops at 2,000 reads or 32 KiB of rows, and a list cut there says so at its end.
+  MSFS 2024 went down twice while our probes read its panels, once within a second of a walk of all of the WT530's 149,333 rows, which nothing proves caused it, so the panel module walks only the objects that are open and sizes each closed one at most 51 rows in.
+- A pick names the instrument as the display picker names a display: by its identifier when no other instrument in the cockpit carries it, and by its full key otherwise, or for a WASM gauge, since a key's query can carry the livery, as the A220's `DisplayUnits|config=N324DU` does ([displays](01-format-and-delivery.md#displays)).
+  `instrument()` already reads an identifier as `displays` does (read in `src/platform/sim-variables/src/panels.rs`, which matches with the profile engine's `key_names`).
+
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md)'s note of 2026-11-28 points here.
+
 ## 2026-11-28: An instrument's own fields are those its base classes don't assign, and the instrument inspector lists them flat with big groups closed
 
 The user asked for a way to see the values inside a cockpit's instruments, since an author writing `instrument(key, path)` can't see what a path could name (user, 2026-11-28).

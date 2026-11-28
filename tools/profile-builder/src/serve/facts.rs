@@ -20,6 +20,9 @@ pub(crate) struct Facts {
     pub(crate) maker: Option<String>,
     pub(crate) model: Option<String>,
     pub(crate) watches: Vec<WatchLine>,
+    /// Each state entry's `read:` that names an `instrument()`, whole or half typed, which the
+    /// instrument inspector opens on.
+    pub(crate) instrument_reads: Vec<InstrumentRead>,
     pub(crate) entries: Vec<Entry>,
     /// The `displays:` key's line, from 0, and what it names, as written.
     pub(crate) displays: Option<(usize, Vec<String>)>,
@@ -44,6 +47,19 @@ pub(crate) struct WatchLine {
     pub(crate) of: Option<String>,
     /// The key of the entry it's in.
     pub(crate) entry: String,
+}
+
+/// A state entry's `read:` whose value starts `instrument(`.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct InstrumentRead {
+    pub(crate) entry: String,
+    /// The value's line and column, each from 0, the column in characters.
+    pub(crate) line: usize,
+    pub(crate) column: usize,
+    /// The instrument's key the call names, once its first text is closed, and the path, once the
+    /// whole call reads as a name.
+    pub(crate) key: Option<String>,
+    pub(crate) path: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -157,6 +173,11 @@ fn entries(facts: &mut Facts, block: &Node, end: usize, text: &[&str]) {
         };
         if let Some(watch) = watch {
             watch_lines(facts, &key.text, watch, kind);
+            if kind == EntryKind::State
+                && let Some(read) = instrument_read(&key.text, watch)
+            {
+                facts.instrument_reads.push(read);
+            }
         }
         facts.entries.push(Entry {
             key: key.text.clone(),
@@ -210,6 +231,36 @@ fn watch_lines(facts: &mut Facts, entry: &str, watch: &Node, kind: EntryKind) {
         (EntryKind::Event, _) => push(watch, Reads::Occurrences, None),
         _ => push(watch, Reads::Value, None),
     }
+}
+
+/// The `instrument()` a `read:` value names, whole or half typed, as `instrument('KR87', '`, whose
+/// key reads once its first text is closed.
+fn instrument_read(entry: &str, read: &Node) -> Option<InstrumentRead> {
+    let text = text_of(read)?;
+    let args = text
+        .strip_prefix("instrument")?
+        .trim_start()
+        .strip_prefix('(')?;
+    let (key, path) = match read_name(&text) {
+        Some(Name::Instrument { key, path, .. }) => (Some(key), Some(path)),
+        _ => {
+            let args = args.trim_start();
+            let key = args
+                .chars()
+                .next()
+                .filter(|q| matches!(q, '\'' | '"'))
+                .and_then(|q| args[1..].split_once(q))
+                .map(|(key, _)| key.to_string());
+            (key, None)
+        }
+    };
+    Some(InstrumentRead {
+        entry: entry.to_string(),
+        line: read.at.line - 1,
+        column: read.at.column - 1,
+        key,
+        path,
+    })
 }
 
 fn child<'n>(node: &'n Node, key: &str) -> Option<&'n Node> {
@@ -351,6 +402,27 @@ entries:
         );
         let bare = read("maker: M\naircraft:\n  pace: 2 frames\n").expect("parses");
         assert_eq!((bare.aircraft, bare.variants), (Some(1), None));
+    }
+
+    #[test]
+    fn each_read_naming_an_instrument_reads_whole_or_half_typed_with_what_it_names() {
+        let text = "entries:\n  adf:\n    read: instrument('KR87|Index=1', 'bfoMode')   # BFO\n  xpdr:\n    read: instrument('KT76C', 'newC\n  dme:\n    read: instrument(\n  battery:\n    read: L('BATTERY')\n";
+        let facts = read(text).expect("parses");
+        let named = |entry: &str, line, key: Option<&str>, path: Option<&str>| InstrumentRead {
+            entry: entry.into(),
+            line,
+            column: 10,
+            key: key.map(str::to_string),
+            path: path.map(str::to_string),
+        };
+        assert_eq!(
+            facts.instrument_reads,
+            [
+                named("adf", 2, Some("KR87|Index=1"), Some("bfoMode")),
+                named("xpdr", 4, Some("KT76C"), None),
+                named("dme", 6, None, None),
+            ]
+        );
     }
 
     #[test]

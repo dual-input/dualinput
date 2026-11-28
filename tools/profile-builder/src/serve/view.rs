@@ -189,7 +189,63 @@ pub(crate) enum Body {
     Nothing,
     Run { run: RunView },
     Picker { picker: PickerView },
+    Inspector { inspector: InspectorView },
     Add { add: AddView },
+}
+
+/// The instrument inspector: the cockpit's instruments, or one instrument's fields.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub(crate) enum InspectorView {
+    Instruments {
+        instruments: Vec<InstrumentRow>,
+        active: String,
+    },
+    Fields {
+        instrument: String,
+        #[serde(rename = "showBase")]
+        show_base: bool,
+        #[serde(rename = "baseCount")]
+        base_count: u32,
+        /// None until the instrument's panel has walked it.
+        items: Option<Vec<FieldRow>>,
+        /// The path the `read:` line names, when it names this instrument.
+        at: Option<String>,
+        /// Whether the walk stopped at its ceiling.
+        cut: bool,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub(crate) struct InstrumentRow {
+    pub(crate) key: String,
+    pub(crate) panels: u32,
+}
+
+/// One row of an instrument's tree, which view.ts calls a `FieldItem`.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub(crate) enum FieldRow {
+    Object {
+        path: String,
+        name: String,
+        depth: u32,
+        open: bool,
+        big: bool,
+    },
+    Field {
+        path: String,
+        name: String,
+        depth: u32,
+        value: FieldShown,
+        base: bool,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub(crate) struct FieldShown {
+    pub(crate) kind: wire::FieldKind,
+    pub(crate) text: String,
 }
 
 /// The loaded aircraft, by the path the core matches a profile on, and what in the open profile

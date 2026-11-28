@@ -9,8 +9,9 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use messages::authoring::{
-    Action, AuthoringSlice, BundleState, CockpitPanel, Got, Outcome, Planned, Preview, RunResult,
-    RunState, Seen, SessionProfile, Status, Value as Wire, Watched,
+    Action, AuthoringSlice, BundleState, CockpitPanel, FieldItem, FieldKind, FieldList, FieldValue,
+    Fields, Got, Outcome, Planned, Preview, RunResult, RunState, Seen, SessionProfile, Status,
+    Value as Wire, Watched,
 };
 use messages::clients::{CoreSlice, FromClient, ToClient};
 use messages::tape::{StoppedBy, Stopping, TapeOff, TapeSlice, TapeState, TapeStopped};
@@ -876,6 +877,11 @@ fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring()
     let uri = s.uri(FILE);
     let run = |key: &str| ("$(play)\u{a0}Run".to_string(), json!([uri, key]));
     let pick = ("$(inspect)\u{a0}Pick displays".to_string(), json!([uri]));
+    let radio = line_of(PROFILE, "instrument('KX155B_9'");
+    let inspect = (
+        "$(inspect)\u{a0}Pick from the cockpit".to_string(),
+        json!([uri, radio]),
+    );
     assert_eq!(
         titles(&s.lenses(FILE)),
         [
@@ -883,7 +889,8 @@ fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring()
             run("throttle"),
             run("com"),
             run("ap_master"),
-            pick.clone()
+            pick.clone(),
+            inspect.clone()
         ]
     );
     let lenses = s.lenses(FILE);
@@ -894,6 +901,11 @@ fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring()
     );
     assert_eq!(lenses[0]["command"]["command"], "dualInput.run");
     assert_eq!(lenses[4]["command"]["command"], "dualInput.pickDisplays");
+    assert_eq!(lenses[5]["command"]["command"], "dualInput.pickFromCockpit");
+    assert_eq!(
+        lenses[5]["range"],
+        json!({ "start": { "line": radio, "character": 10 }, "end": { "line": radio, "character": 20 } })
+    );
 
     // Control passes to the crewmate.
     let mut monitoring = flying();
@@ -916,7 +928,7 @@ fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring()
     };
     s.slice(&slice(monitoring.clone()));
     s.asked_for("workspace/codeLens/refresh");
-    assert_eq!(titles(&s.lenses(FILE)), [pick]);
+    assert_eq!(titles(&s.lenses(FILE)), [pick, inspect]);
     monitoring.in_flight = false;
     s.slice(&slice(monitoring));
     s.asked_for("workspace/codeLens/refresh");
@@ -979,6 +991,198 @@ fn the_picker_lists_the_cockpits_panels_and_sync_writes_the_ticked_rows_into_dis
     );
     s.command("authoring.panel", |p| p["t"] == "nothing");
     s.view(|v| v["body"]["kind"] == "nothing");
+}
+
+/// The radio's fields as the KX155B_9's panel walked them: a number, an open object over a text,
+/// and a big object closed.
+fn radio_fields() -> Fields {
+    let field = |path: &str, depth, kind, text: &str| FieldItem::Field {
+        path: path.into(),
+        name: path.rsplit('.').next().unwrap_or(path).into(),
+        depth,
+        value: FieldValue {
+            kind,
+            text: text.into(),
+        },
+        base: false,
+    };
+    let object = |path: &str, open, big| FieldItem::Object {
+        path: path.into(),
+        name: path.into(),
+        depth: 0,
+        open,
+        big,
+    };
+    Fields {
+        instrument: "KX155B_9".into(),
+        list: Some(FieldList {
+            items: vec![
+                field("freq", 0, FieldKind::Number, "118.50000000000001"),
+                object("settings", true, false),
+                field("settings.ident", 1, FieldKind::Text, "IAD"),
+                object("mainScreen._instance", false, true),
+            ],
+            base: 63,
+            cut: false,
+        }),
+    }
+}
+
+#[test]
+fn the_inspector_opens_on_the_lines_instrument_and_a_pick_writes_its_fields_instrument() {
+    let mut s = connected("sim-inspector");
+    s.slice(&slice(flying()));
+    s.asked_for("workspace/codeLens/refresh");
+    let uri = s.uri(FILE);
+    let radio = line_of(PROFILE, "instrument('KX155B_9'");
+    assert!(
+        s.execute("dualInput.panel.inspector", json!([uri, radio - 1]))
+            .is_err(),
+        "a line with no instrument() has no inspector"
+    );
+    s.execute("dualInput.panel.inspector", json!([uri, radio]))
+        .expect("opens");
+    assert_eq!(
+        s.command("authoring.panel", |p| p["t"] == "inspector"),
+        json!({ "t": "inspector", "opened": [], "closed": [], "base": false })
+    );
+    // The panels' list names the line's instrument, so the inspector opens on its fields.
+    let mut inspecting = slice(flying());
+    inspecting.panels = vec![
+        CockpitPanel {
+            name: Some("VCockpit60".into()),
+            instruments: vec!["KR87".into(), "KX155B_9".into()],
+        },
+        CockpitPanel {
+            name: Some("VCockpit61".into()),
+            instruments: vec!["KR87".into()],
+        },
+    ];
+    s.slice(&inspecting);
+    assert_eq!(
+        s.command("authoring.panel", |p| p.get("instrument").is_some()),
+        json!({ "t": "inspector", "active": "KX155B_9", "instrument": "KX155B_9", "opened": [], "closed": [], "base": false })
+    );
+    let waiting = s.view(|v| v["body"]["inspector"]["kind"] == "fields");
+    assert_eq!(waiting["body"]["inspector"]["items"], Value::Null);
+    inspecting.fields = Some(radio_fields());
+    s.slice(&inspecting);
+    let view = s.view(|v| v["body"]["inspector"]["items"].is_array());
+    assert_eq!(
+        view["body"]["inspector"],
+        json!({
+            "kind": "fields", "instrument": "KX155B_9", "showBase": false, "baseCount": 63, "at": "freq", "cut": false,
+            "items": [
+                { "kind": "field", "path": "freq", "name": "freq", "depth": 0, "value": { "kind": "number", "text": "118.5" }, "base": false },
+                { "kind": "object", "path": "settings", "name": "settings", "depth": 0, "open": true, "big": false },
+                { "kind": "field", "path": "settings.ident", "name": "ident", "depth": 1, "value": { "kind": "text", "text": "IAD" }, "base": false },
+                { "kind": "object", "path": "mainScreen._instance", "name": "mainScreen._instance", "depth": 0, "open": false, "big": true },
+            ],
+        })
+    );
+
+    // The author's choices and the base fields go to `authoring`.
+    s.execute(
+        "dualInput.panel.expand",
+        json!(["mainScreen._instance", true]),
+    )
+    .expect("opens");
+    s.execute("dualInput.panel.expand", json!(["settings", false]))
+        .expect("closes");
+    s.execute("dualInput.panel.showBase", json!([true]))
+        .expect("shows");
+    assert_eq!(
+        s.command("authoring.panel", |p| p["base"] == true),
+        json!({ "t": "inspector", "active": "KX155B_9", "instrument": "KX155B_9", "opened": ["mainScreen._instance"], "closed": ["settings"], "base": true })
+    );
+
+    // Back to the instruments, where the list opens on the one left, and moving outlines another.
+    s.execute("dualInput.panel.instruments", json!([]))
+        .expect("goes back");
+    let list = s.view(|v| v["body"]["inspector"]["active"] == "KX155B_9");
+    assert_eq!(
+        list["body"]["inspector"],
+        json!({ "kind": "instruments", "instruments": [{ "key": "KR87", "panels": 2 }, { "key": "KX155B_9", "panels": 1 }], "active": "KX155B_9" })
+    );
+    s.execute("dualInput.panel.move", json!(["KR87"]))
+        .expect("moves");
+    assert_eq!(
+        s.command("authoring.panel", |p| p["active"] == "KR87"),
+        json!({ "t": "inspector", "active": "KR87", "opened": [], "closed": [], "base": true })
+    );
+
+    // A pick of a text writes `'string'`, in place of the line's value, and the island closes.
+    s.execute("dualInput.panel.inspect", json!(["KX155B_9"]))
+        .expect("inspects");
+    s.view(|v| v["body"]["inspector"]["items"].is_array());
+    assert!(
+        s.execute("dualInput.panel.pickField", json!(["settings"]))
+            .is_err(),
+        "an object isn't a field"
+    );
+    s.execute("dualInput.panel.pickField", json!(["settings.ident"]))
+        .expect("picks");
+    let edit = s.asked_for("workspace/applyEdit");
+    assert_eq!(edit["label"], "Pick from the cockpit");
+    let change = &edit["edit"]["changes"][uri.as_str()][0];
+    // The profile's text is ASCII, so a character is a byte.
+    let offset = |p: &Value| {
+        let line = p["line"].as_u64().expect("a line") as usize;
+        let before: usize = PROFILE.split_inclusive('\n').take(line).map(str::len).sum();
+        before + p["character"].as_u64().expect("a character") as usize
+    };
+    let (start, end) = (
+        offset(&change["range"]["start"]),
+        offset(&change["range"]["end"]),
+    );
+    let written = format!(
+        "{}{}{}",
+        &PROFILE[..start],
+        change["newText"].as_str().expect("its text"),
+        &PROFILE[end..]
+    );
+    assert_eq!(
+        written,
+        PROFILE.replace(
+            "instrument('KX155B_9', 'freq')",
+            "instrument('KX155B_9', 'settings.ident', 'string')"
+        )
+    );
+    s.command("authoring.panel", |p| p["t"] == "nothing");
+    s.view(|v| v["body"]["kind"] == "nothing");
+}
+
+#[test]
+fn the_completion_list_inside_instrument_offers_the_inspector_in_the_flight() {
+    let mut s = connected("sim-inspector-completion");
+    let typed = PROFILE.replace("instrument('KX155B_9', 'freq')", "instrument('KX");
+    s.change(FILE, &typed, 2);
+    s.settle();
+    let uri = s.uri(FILE);
+    let radio = line_of(&typed, "instrument('KX");
+    let end = typed.lines().nth(radio).expect("the line").len();
+    let items = |s: &mut Session, character: usize| -> Vec<Value> {
+        let found = s
+            .request(
+                "textDocument/completion",
+                json!({ "textDocument": { "uri": uri }, "position": { "line": radio, "character": character } }),
+            )
+            .expect("completes");
+        found["items"].as_array().cloned().unwrap_or_default()
+    };
+    let offers = |items: &[Value]| items.iter().any(|i| i["label"] == "Pick from the cockpit…");
+    assert!(!offers(&items(&mut s, end)), "none before the flight");
+    s.slice(&slice(flying()));
+    s.asked_for("workspace/codeLens/refresh");
+    let found = items(&mut s, end);
+    let item = &found[0];
+    assert_eq!(item["label"], "Pick from the cockpit…");
+    assert_eq!(
+        item["command"],
+        json!({ "title": "Pick from the cockpit…", "command": "dualInput.pickFromCockpit", "arguments": [uri, radio] })
+    );
+    assert_eq!(item["textEdit"]["newText"], "");
+    assert!(!offers(&items(&mut s, 10)), "none before the call's `(`");
 }
 
 /// A status with the aircraft loaded in a flight but out of any session, as an author adding a new
@@ -1304,6 +1508,18 @@ fn the_views_serve_sends_are_the_extensions_types() {
         ticks,
     };
     let nothing = PanelState::Nothing;
+    let facts_of = facts::read(PROFILE).expect("parses");
+    let radio = facts_of.instrument_reads.first();
+    let mut listing =
+        crate::serve::inspector::Inspecting::new(Path::new("aircraft").join("test.yaml"), radio);
+    listing.active = Some("KX155B|Index=1".into());
+    let listing = PanelState::Inspector(Box::new(listing));
+    let mut showing =
+        crate::serve::inspector::Inspecting::new(Path::new("aircraft").join("test.yaml"), radio);
+    showing.inspect(Some("KX155B_9".into()));
+    let showing = PanelState::Inspector(Box::new(showing));
+    let mut walked = picking.clone();
+    walked.fields = Some(radio_fields());
     let away = slice(no_session);
     let before = slice(waiting);
     let skis = slice(loaded_out_of_a_session());
@@ -1428,6 +1644,14 @@ fn the_views_serve_sends_are_the_extensions_types() {
             base(Some(Some(&core)), Some(&picking), true, &picker),
         ),
         (
+            "the inspector's instruments",
+            base(Some(Some(&core)), Some(&picking), true, &listing),
+        ),
+        (
+            "the inspector's fields",
+            base(Some(Some(&core)), Some(&walked), true, &showing),
+        ),
+        (
             "adding an aircraft, with no session",
             base(Some(Some(&core)), Some(&skis), false, &adding),
         ),
@@ -1511,6 +1735,8 @@ fn the_views_serve_sends_are_the_extensions_types() {
             ("in-flight", "run"),
             ("in-flight", "run"),
             ("in-flight", "picker"),
+            ("in-flight", "inspector"),
+            ("in-flight", "inspector"),
             ("no-session", "add"),
             ("no-profile", "nothing"),
             ("in-flight", "nothing"),

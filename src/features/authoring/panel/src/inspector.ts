@@ -216,18 +216,16 @@ function add(w: Walking, item: FieldItem): void {
 }
 
 /**
- * Adds the rows of `obj`, at `path`, `depth` levels in, each object followed by its own rows while
- * it shows open. `base` names the fields to mark at the instrument's own level, and `hidden` those
- * to leave out there.
+ * Adds the rows of `obj`'s fields `keys`, at `path`, `depth` levels in, each object followed by its
+ * own rows while it shows open. `base` marks them as the fields Asobo's base classes assign.
  */
-function rows(w: Walking, obj: object, path: string, depth: number, base: string[], hidden: string[]): void {
-  for (const name of names(w, obj)) {
+function rows(w: Walking, obj: object, path: string, depth: number, keys: string[], base: boolean): void {
+  for (const name of keys) {
     if (w.cut || w.full) return
-    if (hidden.indexOf(name) >= 0) continue
     const at = path ? `${path}.${name}` : name
     const v = read(w, obj, name)
     if (v === LEFT_OUT) continue
-    const field = (value: FieldValue): FieldItem => ({ t: "field", path: at, name, depth, value, base: base.indexOf(name) >= 0 })
+    const field = (value: FieldValue): FieldItem => ({ t: "field", path: at, name, depth, value, base })
     if (!isObject(v)) {
       add(w, field(valueOf(v)))
       continue
@@ -251,19 +249,27 @@ function rows(w: Walking, obj: object, path: string, depth: number, base: string
     const big = held > BIG_OVER
     const open = w.walk.closed.indexOf(end.path) >= 0 ? false : w.walk.opened.indexOf(end.path) >= 0 || !big
     add(w, { t: "object", path: end.path, name: end.name, depth, open, big })
-    if (open) rows(w, end.obj, end.path, depth + 1, [], [])
+    if (open) rows(w, end.obj, end.path, depth + 1, names(w, end.obj), false)
   }
 }
 
-/** One instrument's tree, as the inspector shows it, with `base` the fields Asobo's base classes assign. */
+/**
+ * One instrument's tree, as the inspector shows it, with `base` the fields Asobo's base classes
+ * assign. Its own fields come first and the base fields after them, each in the instrument's
+ * order, so showing the base fields moves none of the rows an author was watching.
+ */
 export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | "base">, base: string[]): FieldList {
   const w: Walking = { reads: 0, bytes: 0, cut: false, full: false, seen: new Set([instrument]), walk, items: [] }
+  const all = names(w, instrument)
+  const own = all.filter((n) => base.indexOf(n) < 0)
+  const inherited = all.filter((n) => base.indexOf(n) >= 0)
   // The base fields the instrument holds, which the inspector counts while it hides them.
   let held = 0
-  for (const name of base) {
+  for (const name of inherited) {
     if (read(w, instrument, name) !== LEFT_OUT) held++
   }
-  rows(w, instrument, "", 0, walk.base ? base : [], walk.base ? [] : base)
+  rows(w, instrument, "", 0, own, false)
+  if (walk.base) rows(w, instrument, "", 0, inherited, true)
   return { items: w.items, base: held, cut: w.cut || w.full }
 }
 

@@ -1,5 +1,5 @@
 //! `serve`'s side of the features that need the sim: live values on `read:` and `on:` lines, Run,
-//! and the display picker, through the core's feature `authoring`
+//! the display picker, and the instrument inspector, through the core's feature `authoring`
 //! (record/areas/profiles/04-the-extension-in-the-sim.md).
 //!
 //! `serve` sends `authoring` the open files' names, the open text's bundle of the session's
@@ -29,6 +29,7 @@ use super::connection::{Down, Link, Up};
 use super::convert::{Lines, path_of, uri_of};
 use super::displays;
 use super::facts::{self, EntryKind, Facts};
+use super::inspector::{self, Inspecting};
 use super::sync_log::SyncLogRows;
 use super::variants;
 use super::view::{
@@ -39,13 +40,14 @@ use super::view::{
 use super::worker::{Bundle, Failure, Job};
 use super::{PAUSE, Server, full, locate};
 
-/// The extension's own commands, which the server's code lenses name, and which the server
-/// doesn't list among its own, since the extension registers them. src/apps/profile-extension/
-/// src/extension.ts registers all four, so change them together.
+/// The extension's own commands, which the server's code lenses and completion items name, and
+/// which the server doesn't list among its own, since the extension registers them.
+/// src/apps/profile-extension/src/extension.ts registers all five, so change them together.
 const RUN: &str = "dualInput.run";
 const PICK: &str = "dualInput.pickDisplays";
 const ADD: &str = "dualInput.addAircraft";
 const FILTER: &str = "dualInput.filterVariants";
+const INSPECT: &str = "dualInput.pickFromCockpit";
 
 /// The longest a Run, a Record, or a Play waits for the core to have the bundle of the text as it
 /// stands, after which it goes, and `authoring` or the recorder's rule answers it with what it
@@ -67,6 +69,10 @@ enum Held {
 pub(super) const RUN_TITLE: &str = "$(play)\u{a0}Run";
 pub(super) const RUN_PILOT_FLYING_TITLE: &str = "$(play)\u{a0}Run · pilot flying only";
 pub(super) const PICK_TITLE: &str = "$(inspect)\u{a0}Pick displays";
+/// The lens on a `read: instrument(...)` line that opens the instrument inspector on it, and the
+/// item in the completion list inside `instrument(` that does the same.
+pub(super) const INSPECT_TITLE: &str = "$(inspect)\u{a0}Pick from the cockpit";
+pub(super) const INSPECT_ITEM: &str = "Pick from the cockpit…";
 
 /// The lens that adds the loaded aircraft, named by its `A:TITLE`.
 pub(super) fn add_title(title: &str) -> String {
@@ -194,6 +200,8 @@ pub(crate) enum PanelState {
         /// The rows the author ticked or unticked, by full key.
         ticks: BTreeMap<String, bool>,
     },
+    /// The instrument inspector.
+    Inspector(Box<Inspecting>),
     /// Adding the loaded aircraft to the profile `file`.
     Add {
         file: PathBuf,
@@ -213,7 +221,7 @@ pub(crate) struct Program {
 struct Lenses {
     /// Whether Run can run: in the session's flight, with the open text's bundle accepted.
     runs: bool,
-    /// Whether the picker can open: in the session's flight.
+    /// Whether the picker and the instrument inspector can open: in the session's flight.
     picks: bool,
     flying: bool,
     program: Option<(PathBuf, String)>,
@@ -368,6 +376,7 @@ impl Server {
                             self.sim.bundle_due = Some(Instant::now());
                         }
                         self.sim.slice = Some(next);
+                        self.inspector_panels();
                         self.release_held();
                     }
                     // A core of another release may shape its slice otherwise, and comes up to 20
@@ -472,6 +481,7 @@ impl Server {
             PanelState::Picker { active, .. } => Panel::Picker {
                 active: active.clone(),
             },
+            PanelState::Inspector(inspecting) => inspecting.panel(),
             // Adding an aircraft reads only the status `authoring` already sends.
             PanelState::Add { .. } => Panel::Nothing,
         };
@@ -656,14 +666,29 @@ impl Server {
         None
     }
 
-    /// The file the panel is about: Run's entry's, the picker's, or the profile the aircraft is
-    /// being added to, or else the one the author last worked in.
+    /// The file the panel is about: Run's entry's, the picker's, the inspector's, or the profile
+    /// the aircraft is being added to, or else the one the author last worked in.
     fn panel_file(&self) -> Option<&Path> {
         match &self.sim.panel {
             PanelState::Run { file, .. }
             | PanelState::Picker { file, .. }
             | PanelState::Add { file } => Some(file),
+            PanelState::Inspector(inspecting) => Some(&inspecting.file),
             PanelState::Nothing => self.sim.last_file.as_deref(),
+        }
+    }
+
+    /// The slice came, and with it perhaps the cockpit's panels, which an inspector opened on a
+    /// line waits for, to open on the fields of the instrument the line names.
+    fn inspector_panels(&mut self) {
+        let ready = self.sim.ready();
+        let (PanelState::Inspector(inspecting), Some(slice)) =
+            (&mut self.sim.panel, self.sim.slice.as_ref())
+        else {
+            return;
+        };
+        if ready && inspecting.panels(&slice.panels) {
+            self.send_panel();
         }
     }
 
@@ -1112,7 +1137,48 @@ impl Server {
                 "command": { "title": PICK_TITLE, "command": PICK, "arguments": [uri] },
             }));
         }
+        for read in &facts.instrument_reads {
+            out.push(json!({
+                "range": at(read.line, read.column, "instrument".len()),
+                "command": { "title": INSPECT_TITLE, "command": INSPECT, "arguments": [uri, read.line] },
+            }));
+        }
         Value::Array(out)
+    }
+
+    /// The completion list's item inside a `read:` line's `instrument(`, which opens the
+    /// instrument inspector on the line, with the lenses' rule: only in the session's flight, in
+    /// its profile or a module it imports.
+    pub(super) fn inspector_item(
+        &mut self,
+        file: &Path,
+        text: &str,
+        at: Position,
+    ) -> Option<Value> {
+        let picks = self.lenses().picks;
+        if !picks || !self.program().is_some_and(|p| p.files.contains(file)) {
+            return None;
+        }
+        let line = at.line as usize;
+        let read = facts::read(text)?
+            .instrument_reads
+            .into_iter()
+            .find(|r| r.line == line)?;
+        let cursor = Lines::new(text).pos(at).column - 1;
+        let chars: Vec<char> = text.split('\n').nth(line)?.chars().collect();
+        let open = read.column + chars.get(read.column..)?.iter().position(|c| *c == '(')? + 1;
+        // Inside the call: after its `(`, and before any `)` that closes it.
+        let inside = cursor >= open && chars.get(open..cursor)?.iter().all(|c| *c != ')');
+        inside.then(|| {
+            let here = json!({ "line": at.line, "character": at.character });
+            json!({
+                "label": INSPECT_ITEM,
+                "kind": 18,
+                "sortText": "0",
+                "textEdit": { "range": { "start": here, "end": here }, "newText": "" },
+                "command": { "title": INSPECT_ITEM, "command": INSPECT, "arguments": [uri_of(file), line] },
+            })
+        })
     }
 
     /// One of the panel's commands, which the extension sends for the panel's calls and for the
@@ -1192,12 +1258,72 @@ impl Server {
                 }
             }
             "dualInput.panel.run" => self.run(text(0).unwrap_or_default()),
-            "dualInput.panel.move" => {
-                if let PanelState::Picker { active, .. } = &mut self.sim.panel {
+            "dualInput.panel.move" => match &mut self.sim.panel {
+                PanelState::Picker { active, .. } => {
                     *active = text(0);
                     self.send_panel();
                 }
+                PanelState::Inspector(inspecting) => {
+                    inspecting.active = text(0);
+                    self.send_panel();
+                }
+                _ => {}
+            },
+            // The instrument inspector, on the `read:` line from 0 that the lens or the
+            // completion item names, or for the MCP server's tool, on a file alone.
+            "dualInput.panel.inspector" => {
+                let file = file()?;
+                self.fresh(&file);
+                let read = match args.get(1).and_then(Value::as_u64) {
+                    Some(line) => {
+                        let read = self
+                            .sim
+                            .facts
+                            .get(&file)
+                            .and_then(|f| f.instrument_reads.iter().find(|r| r.line as u64 == line))
+                            .cloned()
+                            .ok_or("There's no `read: instrument(` line there")?;
+                        Some(read)
+                    }
+                    None => None,
+                };
+                self.sim.last_file = Some(file.clone());
+                self.sim.panel =
+                    PanelState::Inspector(Box::new(Inspecting::new(file, read.as_ref())));
+                self.send_panel();
+                self.inspector_panels();
             }
+            // An instrument's fields, by its full key, or back to the list of instruments.
+            "dualInput.panel.inspect" | "dualInput.panel.instruments" => {
+                let key = if command == "dualInput.panel.inspect" {
+                    Some(text(0).ok_or("dualInput.panel.inspect takes an instrument's key")?)
+                } else {
+                    None
+                };
+                if let PanelState::Inspector(inspecting) = &mut self.sim.panel {
+                    inspecting.inspect(key);
+                    self.send_panel();
+                }
+            }
+            "dualInput.panel.expand" => {
+                let open = args.get(1).and_then(Value::as_bool);
+                if let (PanelState::Inspector(inspecting), Some(path), Some(open)) =
+                    (&mut self.sim.panel, text(0), open)
+                {
+                    inspecting.chosen.insert(path, open);
+                    self.send_panel();
+                }
+            }
+            "dualInput.panel.showBase" => {
+                let shown = args.first().and_then(Value::as_bool);
+                if let (PanelState::Inspector(inspecting), Some(shown)) =
+                    (&mut self.sim.panel, shown)
+                {
+                    inspecting.base = shown;
+                    self.send_panel();
+                }
+            }
+            "dualInput.panel.pickField" => self.pick_field(&text(0).unwrap_or_default())?,
             "dualInput.panel.tick" => {
                 let groups = self.picker_groups();
                 if let (PanelState::Picker { ticks, .. }, Some(row)) =
@@ -1363,6 +1489,42 @@ impl Server {
         let written = displays::written(&self.picker_groups(), &named);
         if let Some(edit) = displays::edit(&text, &written)? {
             self.apply_edit(&file, &text, edit, "Sync displays")?;
+        }
+        self.sim.panel = PanelState::Nothing;
+        self.send_panel();
+        Ok(())
+    }
+
+    /// The inspector's pick: the field's `instrument()`, with `'string'` for text, in place of the
+    /// value of the `read:` line the inspector opened on, through the editor, and the island left.
+    fn pick_field(&mut self, path: &str) -> Result<(), String> {
+        let PanelState::Inspector(inspecting) = &self.sim.panel else {
+            return Ok(());
+        };
+        let (file, entry, instrument) = (
+            inspecting.file.clone(),
+            inspecting.entry.clone(),
+            inspecting.instrument.clone(),
+        );
+        let entry =
+            entry.ok_or("the inspector opened on no `read:` line, so a pick has nowhere to go")?;
+        let instrument = instrument.ok_or("no instrument's fields show to pick from")?;
+        let fields = self.sim.ours().and_then(|s| s.fields.as_ref());
+        let name = inspector::picked(&instrument, path, fields)
+            .ok_or_else(|| format!("`{path}` isn't a field the inspector lists"))?;
+        self.fresh(&file);
+        let text = self
+            .text_of(&file)
+            .ok_or_else(|| format!("couldn't read {}", file.display()))?;
+        let read = self
+            .sim
+            .facts
+            .get(&file)
+            .and_then(|f| f.instrument_reads.iter().find(|r| r.entry == entry))
+            .cloned()
+            .ok_or_else(|| format!("`{entry}` has no `read: instrument(` line to write into"))?;
+        if let Some(edit) = inspector::edit(&text, &read, &name)? {
+            self.apply_edit(&file, &text, edit, "Pick from the cockpit")?;
         }
         self.sim.panel = PanelState::Nothing;
         self.send_panel();
@@ -1644,6 +1806,9 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
                 },
             }
         }
+        (true, PanelState::Inspector(inspecting), _) => Body::Inspector {
+            inspector: inspecting.view(&slice.panels, slice.fields.as_ref()),
+        },
         _ => Body::Nothing,
     };
     // The sim runs the bundle the session pinned, which the island compares only in the session's

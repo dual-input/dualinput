@@ -25,6 +25,11 @@ export const PANEL_COMMANDS = {
   run: "dualInput.panel.run",
   move: "dualInput.panel.move",
   tick: "dualInput.panel.tick",
+  inspect: "dualInput.panel.inspect",
+  instruments: "dualInput.panel.instruments",
+  expand: "dualInput.panel.expand",
+  showBase: "dualInput.panel.showBase",
+  pick: "dualInput.panel.pickField",
   write: "dualInput.panel.write",
   add: "dualInput.panel.add",
   leave: "dualInput.panel.leave",
@@ -54,6 +59,15 @@ export function commandFor(message: FromPanel): Command | null {
       return { command: PANEL_COMMANDS[message.kind], arguments: [message.row] }
     case "add":
       return { command: PANEL_COMMANDS.add, arguments: [message.adding] }
+    case "inspect":
+      return { command: PANEL_COMMANDS.inspect, arguments: [message.key] }
+    case "expand":
+      return { command: PANEL_COMMANDS.expand, arguments: [message.path, message.open] }
+    case "showBase":
+      return { command: PANEL_COMMANDS.showBase, arguments: [message.shown] }
+    case "pick":
+      return { command: PANEL_COMMANDS.pick, arguments: [message.path] }
+    case "instruments":
     case "write":
     case "leave":
     case "record":

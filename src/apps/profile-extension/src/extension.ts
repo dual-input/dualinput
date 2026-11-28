@@ -159,9 +159,9 @@ export function activate(context: vscode.ExtensionContext): void {
   // The client registers the server's own commands, `dualInput.build`, `dualInput.removeLocalBundle`,
   // `dualInput.importers`, `dualInput.localFolder`, `dualInput.showVariants`, and the panel's
   // `dualInput.panel.*`, with VS Code under those IDs, so the extension's take others, `dualInput.run`,
-  // `dualInput.pickDisplays`, `dualInput.addAircraft`, and `dualInput.filterVariants` among them, which
-  // the server's code lenses name. `COMMANDS` in tools/profile-builder/src/serve.rs lists the server's,
-  // so change both together.
+  // `dualInput.pickDisplays`, `dualInput.addAircraft`, `dualInput.filterVariants`, and
+  // `dualInput.pickFromCockpit` among them, which the server's code lenses and completion items name.
+  // `COMMANDS` in tools/profile-builder/src/serve.rs lists the server's, so change both together.
   context.subscriptions.push(
     output,
     ...watchers,
@@ -193,6 +193,11 @@ export function activate(context: vscode.ExtensionContext): void {
       const document = active()?.document
       const file = typeof uri === "string" ? uri : document && server.code2ProtocolConverter.asUri(document.uri)
       if (file) void openPanel("dualInput.panel.pick", [file])
+    }),
+    // The "Pick from the cockpit" lens on a `read: instrument(...)` line, and the completion list's item inside its
+    // `instrument(`, pass the file's URI and the line, counted from 0, which the instrument inspector opens on.
+    vscode.commands.registerCommand("dualInput.pickFromCockpit", (uri: unknown, line: unknown) => {
+      if (typeof uri === "string" && typeof line === "number") void openPanel("dualInput.panel.inspector", [uri, line])
     }),
     // The lens that adds the loaded aircraft passes its file's URI, and from the palette, as in a profile with no
     // `aircraft:` yet, the command takes the active editor's file.

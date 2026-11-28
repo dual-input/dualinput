@@ -19,6 +19,7 @@ mod connection;
 mod convert;
 mod displays;
 mod facts;
+mod inspector;
 mod mcp;
 mod requests;
 mod sim;
@@ -70,7 +71,7 @@ const PAUSE: Duration = Duration::from_millis(300);
 /// panel's, and `SYNC_LOG_COMMANDS` in src/apps/profile-extension/src/sync-log.ts the Sync log's,
 /// so change all four together. The MCP server's tools, in src/apps/mcp-server/src/tools.rs, send
 /// the panel's and the last two by name too.
-const COMMANDS: [&str; 23] = [
+const COMMANDS: [&str; 29] = [
     "dualInput.build",
     "dualInput.removeLocalBundle",
     "dualInput.importers",
@@ -89,6 +90,12 @@ const COMMANDS: [&str; 23] = [
     "dualInput.panel.record",
     "dualInput.panel.stop",
     "dualInput.panel.play",
+    "dualInput.panel.inspector",
+    "dualInput.panel.inspect",
+    "dualInput.panel.instruments",
+    "dualInput.panel.expand",
+    "dualInput.panel.showBase",
+    "dualInput.panel.pickField",
     "dualInput.syncLog.clear",
     "dualInput.syncLog.reveal",
     "dualInput.mcp.setUp",

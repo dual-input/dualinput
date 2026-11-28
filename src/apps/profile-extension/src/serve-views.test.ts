@@ -330,6 +330,118 @@ export const VIEWS = {
     },
     "unpinned": false
   } satisfies ServerView,
+  "the inspector's instruments": {
+    "body": {
+      "inspector": {
+        "active": "KX155B|Index=1",
+        "instruments": [
+          {
+            "key": "GNS_DISABLED",
+            "panels": 2
+          },
+          {
+            "key": "KAS297B_1|Index=1",
+            "panels": 1
+          },
+          {
+            "key": "KX155B|Index=1",
+            "panels": 1
+          },
+          {
+            "key": "KX155B|Index=2",
+            "panels": 1
+          },
+          {
+            "key": "WasmInstrument|wasm_module=Gauge/TDSGTNXiGaugeModule.wasm&wasm_gauge=GTNXI750U1",
+            "panels": 1
+          }
+        ],
+        "kind": "instruments"
+      },
+      "kind": "inspector"
+    },
+    "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
+    "recorder": {
+      "kind": "empty"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "the inspector's fields": {
+    "body": {
+      "inspector": {
+        "at": "freq",
+        "baseCount": 63,
+        "cut": false,
+        "instrument": "KX155B_9",
+        "items": [
+          {
+            "base": false,
+            "depth": 0,
+            "kind": "field",
+            "name": "freq",
+            "path": "freq",
+            "value": {
+              "kind": "number",
+              "text": "118.5"
+            }
+          },
+          {
+            "big": false,
+            "depth": 0,
+            "kind": "object",
+            "name": "settings",
+            "open": true,
+            "path": "settings"
+          },
+          {
+            "base": false,
+            "depth": 1,
+            "kind": "field",
+            "name": "ident",
+            "path": "settings.ident",
+            "value": {
+              "kind": "text",
+              "text": "IAD"
+            }
+          },
+          {
+            "big": true,
+            "depth": 0,
+            "kind": "object",
+            "name": "mainScreen._instance",
+            "open": false,
+            "path": "mainScreen._instance"
+          }
+        ],
+        "kind": "fields",
+        "showBase": false
+      },
+      "kind": "inspector"
+    },
+    "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
+    "recorder": {
+      "kind": "empty"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
   "adding an aircraft, with no session": {
     "body": {
       "add": {

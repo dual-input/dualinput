@@ -171,9 +171,10 @@ impl Server {
             module: rel.starts_with("modules/"),
             modules: &modules,
         };
-        let items: Vec<Value> = complete(&text, at, &cx)
-            .iter()
-            .map(|c| {
+        let picked = self.inspector_item(&file, &text, p.text_document_position.position);
+        let items: Vec<Value> = picked
+            .into_iter()
+            .chain(complete(&text, at, &cx).iter().map(|c| {
                 object(json!({
                     "label": c.label,
                     "kind": kind(c.kind),
@@ -184,7 +185,7 @@ impl Server {
                     "textEdit": { "range": lines.range(c.replace), "newText": c.insert },
                     "command": c.again.then(|| json!({ "title": "", "command": "editor.action.triggerSuggest" })),
                 }))
-            })
+            }))
             .collect();
         Ok(json!({ "isIncomplete": false, "items": items }))
     }

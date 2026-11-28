@@ -94,12 +94,13 @@ test("the base classes' names come from their own source, and leave the gauge's 
   assert.deepEqual([listed.base, listed.cut], [10, false])
 })
 
-test("with base fields shown, the instrument's own are marked, and a screen element among them never shows", (t) => {
-  const { items } = sent(t, { AntMode: 1 }, true)
+test("with base fields shown, they're marked and come after the instrument's own, and a screen element among them never shows", (t) => {
+  const { items } = sent(t, { AntMode: 1, chronoValue: 0 }, true)
   const top = items.filter((i) => i.depth === 0)
-  assert.deepEqual(
-    top.filter((i) => i.t === "field" && !i.base),
-    [field("AntMode", 0, "number", "1")],
+  assert.deepEqual(top.slice(0, 2), [field("AntMode", 0, "number", "1"), field("chronoValue", 0, "number", "0")])
+  assert.ok(
+    top.slice(2).every((i) => i.t === "object" || i.base),
+    "every row after the instrument's own is a base field",
   )
   assert.ok(top.some((i) => i.t === "field" && i.path === "instrumentIdentifier" && i.base && i.value.text === "KR87"))
   assert.ok(!items.some((i) => i.path === "parentNode" || i.path === "doc"))

@@ -1,0 +1,43 @@
+page  16  VCockpit02 - AS530
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p10-flat-rows.js, settle 3000ms
+2026-11-28T16:18:04.040Z
+========================================================================
+UIElement: 28 names, 27667 chars of source, starts "class UIElement extends HTMLElement {\r\n "
+TemplateElement: 6 names, 4621 chars of source, starts "class TemplateElement extends UIElement "
+BaseInstrument: 37 names, 27211 chars of source, starts "class BaseInstrument extends TemplateEle"
+base names in all: 71
+
+=== AS530
+own fields 75, base 64, left 11: mainScreen, bus, hEventPublisher, navComSimVarPublisher, navComInstrument, options, isNavigating, baseInstrumentPublisher, backplane, settingSaveManager, gpsDisabledVar
+flat rows 2942, with an array index 518, deepest 6, objects walked 1415, queued 4996, 11ms
+rows by depth 1:2 2:40 3:18 4:268 5:1061 6:1553
+arrays left closed (over 16 entries) 5, holding 218 entries
+objects left closed at depth 6: 480
+rows by first 3 steps, largest first:
+     345  mainScreen._instance.calculator
+     291  mainScreen._instance.autopilot
+     210  mainScreen._instance.gpsSatComputer
+     207  mainScreen._instance.trafficSystem
+     191  mainScreen._instance.glidepathComputer
+     187  mainScreen._instance.navdataComputer
+     168  mainScreen._instance.lnavComputer
+     136  mainScreen._instance.fms
+     135  mainScreen._instance.vnavController
+     114  mainScreen._instance.gpsSynchronizer
+     108  mainScreen._instance.apCdiSourceManager
+      97  mainScreen._instance.settingsProvider
+      92  mainScreen._instance.navToNavComputer
+      81  mainScreen._instance.obsSuspDataProvider
+      48  mainScreen._instance.flightPlanRouteSyncManager
+      42  mainScreen._instance.apRadioNavInstrument
+      38  mainScreen._instance.gnssPublisher
+      29  mainScreen._instance.pageContainer
+      27  mainScreen._instance.navToNavManager
+      27  mainScreen._instance.selfTest
+      25  mainScreen._instance.gnsCourseController
+      24  mainScreen._instance.planner
+      24  mainScreen._instance.externalGuidancePublisher
+      18  mainScreen._instance.adcPublisher
+      17  mainScreen._instance.trafficInstrument
+  ... 86 more groups

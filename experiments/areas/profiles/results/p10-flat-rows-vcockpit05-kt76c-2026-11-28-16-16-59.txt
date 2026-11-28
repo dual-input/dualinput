@@ -1,0 +1,14 @@
+page  13  VCockpit05 - KT76C
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p10-flat-rows.js, settle 1500ms
+2026-11-28T16:16:57.816Z
+========================================================================
+UIElement: 28 names, 27667 chars of source, starts "class UIElement extends HTMLElement {\r\n "
+TemplateElement: 6 names, 4621 chars of source, starts "class TemplateElement extends UIElement "
+BaseInstrument: 37 names, 27211 chars of source, starts "class BaseInstrument extends TemplateEle"
+base names in all: 71
+
+=== KT76C
+own fields 73, base 63, left 10: editTime, newCode, currEdit, blinkCounter, FL, AltDisplay, ModeAnnunc, R, CodeDisplay, minus
+flat rows 7, with an array index 4, deepest 2, objects walked 2, queued 14, 0ms
+rows by depth 1:3 2:4

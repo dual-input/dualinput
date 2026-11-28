@@ -1,0 +1,14 @@
+page  12  VCockpit06 - KR87
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p10-flat-rows.js, settle 1500ms
+2026-11-28T16:16:51.092Z
+========================================================================
+UIElement: 28 names, 27667 chars of source, starts "class UIElement extends HTMLElement {\r\n "
+TemplateElement: 6 names, 4621 chars of source, starts "class TemplateElement extends UIElement "
+BaseInstrument: 37 names, 27211 chars of source, starts "class BaseInstrument extends TemplateEle"
+base names in all: 71
+
+=== KR87
+own fields 76, base 63, left 13: AntMode, BfoMode, RightDisplayMode, chronoStarted, chronoValue, ANTAnnunciator, ADFAnnunciator, InUseFrequency, BfoModeAnnunciator, StbyFreqAnnunciator, FltAnnunciator, EtAnnunciator, RightDisplay
+flat rows 5, with an array index 0, deepest 1, objects walked 1, queued 13, 0ms
+rows by depth 1:5

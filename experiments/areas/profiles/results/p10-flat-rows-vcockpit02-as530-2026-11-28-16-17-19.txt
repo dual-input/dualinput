@@ -1,0 +1,14 @@
+page  16  VCockpit02 - AS530
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p10-flat-rows.js, settle 1500ms
+2026-11-28T16:17:17.941Z
+========================================================================
+UIElement: 28 names, 27667 chars of source, starts "class UIElement extends HTMLElement {\r\n "
+TemplateElement: 6 names, 4621 chars of source, starts "class TemplateElement extends UIElement "
+BaseInstrument: 37 names, 27211 chars of source, starts "class BaseInstrument extends TemplateEle"
+base names in all: 71
+
+=== AS530
+own fields 75, base 64, left 11: mainScreen, bus, hEventPublisher, navComSimVarPublisher, navComInstrument, options, isNavigating, baseInstrumentPublisher, backplane, settingSaveManager, gpsDisabledVar
+flat rows 20000 (stopped at the cap), with an array index 16450, deepest 12, objects walked 9235, queued 49303, 37ms
+rows by depth 1:2 2:39 3:18 4:326 5:1575 6:1191 7:1467 8:3272 9:2238 10:1541 11:1426 12:6905

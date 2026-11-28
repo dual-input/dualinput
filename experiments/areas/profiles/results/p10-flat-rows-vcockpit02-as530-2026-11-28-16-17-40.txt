@@ -1,0 +1,41 @@
+page  16  VCockpit02 - AS530
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p10-flat-rows.js, settle 3000ms
+2026-11-28T16:17:36.718Z
+========================================================================
+UIElement: 28 names, 27667 chars of source, starts "class UIElement extends HTMLElement {\r\n "
+TemplateElement: 6 names, 4621 chars of source, starts "class TemplateElement extends UIElement "
+BaseInstrument: 37 names, 27211 chars of source, starts "class BaseInstrument extends TemplateEle"
+base names in all: 71
+
+=== AS530
+own fields 75, base 64, left 11: mainScreen, bus, hEventPublisher, navComSimVarPublisher, navComInstrument, options, isNavigating, baseInstrumentPublisher, backplane, settingSaveManager, gpsDisabledVar
+flat rows 149333, with an array index 145703, deepest 41, objects walked 44530, queued 236843, 311ms
+rows by depth 1:2 2:39 3:18 4:326 5:1575 6:1191 7:1467 8:3272 9:2238 10:1541 11:1426 12:11270 13:4827 14:24698 15:17845 16:33113 17:22643 18:3662 19:4295 20:4522 21:2677 22:2030 23:1249 24:1151 25:422 26:261 27:296 28:215 29:103 30:78 31:146 32:222 33:58 34:10 35:64 36:68 37:164 38:20 39:51 40:24 41:54
+rows by first 3 steps, largest first:
+  139793  mainScreen._instance.pageContainer
+    3760  mainScreen._instance.gpsSatComputer
+    1671  mainScreen._instance.calculator
+     572  mainScreen._instance.autopilot
+     295  mainScreen._instance.settingsProvider
+     234  mainScreen._instance.trafficSystem
+     226  mainScreen._instance.glidepathComputer
+     224  mainScreen._instance.navdataComputer
+     181  mainScreen._instance.lnavComputer
+     174  mainScreen._instance.vnavController
+     160  mainScreen._instance.fms
+     134  mainScreen._instance.navToNavComputer
+     132  mainScreen._instance.apCdiSourceManager
+     128  mainScreen._instance.gpsSynchronizer
+     127  mainScreen._instance.apRadioNavInstrument
+      92  mainScreen._instance.selfTest
+      89  mainScreen._instance.obsSuspDataProvider
+      86  mainScreen._instance.flightPlanRouteSyncManager
+      55  mainScreen._instance.planner
+      38  mainScreen._instance.gnssPublisher
+      35  mainScreen._instance.footerBar
+      32  mainScreen._instance.facLoader
+      31  mainScreen._instance.navToNavManager
+      29  mainScreen._instance.gnsCourseController
+      28  mainScreen._instance.comPane
+  ... 144 more groups

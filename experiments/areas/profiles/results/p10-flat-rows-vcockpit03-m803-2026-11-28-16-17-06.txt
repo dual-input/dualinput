@@ -1,0 +1,14 @@
+page  15  VCockpit03 - M803
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p10-flat-rows.js, settle 1500ms
+2026-11-28T16:17:04.529Z
+========================================================================
+UIElement: 28 names, 27667 chars of source, starts "class UIElement extends HTMLElement {\r\n "
+TemplateElement: 6 names, 4621 chars of source, starts "class TemplateElement extends UIElement "
+BaseInstrument: 37 names, 27211 chars of source, starts "class BaseInstrument extends TemplateEle"
+base names in all: 71
+
+=== M803
+own fields 74, base 64, left 10: topSelectorMode, chronoStarted, chronoValue, chronoLastTime, bottomSelectorMode, flightStartTime, voltageValueElement, topSelectorElem, bottomSelectorModeElem, bottomselectorValueElem
+flat rows 8, with an array index 2, deepest 4, objects walked 4, queued 18, 0ms
+rows by depth 1:6 4:2

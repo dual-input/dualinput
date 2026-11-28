@@ -1,0 +1,14 @@
+page  17  VCockpit01 - KAP140
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p10-flat-rows.js, settle 1500ms
+2026-11-28T16:17:11.232Z
+========================================================================
+UIElement: 28 names, 27667 chars of source, starts "class UIElement extends HTMLElement {\r\n "
+TemplateElement: 6 names, 4621 chars of source, starts "class TemplateElement extends UIElement "
+BaseInstrument: 37 names, 27211 chars of source, starts "class BaseInstrument extends TemplateEle"
+base names in all: 71
+
+=== KAP140
+own fields 86, base 63, left 23: blinkCounter, RollMode, PitchMode, RightBlockReinitTime, RightBlockCurrDisplay, bAvionicsPowerOn, iTestingStep, fCurrentStepDuration, tTestingStepsTime, BaroMode, PTDisplay, UPArrow, DownArrow, APdisplay, LeftDisplayTop, LeftDisplayBot, MidDisplayTop, MidDisplayBot, LeftARM, MidARM, RightBlock, RightDisplayTop, AlertDisplay
+flat rows 14, with an array index 5, deepest 2, objects walked 2, queued 28, 0ms
+rows by depth 1:9 2:5

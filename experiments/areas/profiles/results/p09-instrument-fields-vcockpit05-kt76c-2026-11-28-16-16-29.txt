@@ -1,0 +1,55 @@
+page  13  VCockpit05 - KT76C
+url   coui://html_UI/Pages/VCockpit/Core/VCockpit.html
+probe p09-instrument-fields.js, settle 300ms
+2026-11-28T16:16:29.055Z
+========================================================================
+=== KT76C
+class chain: KT76C > BaseInstrument > TemplateElement > UIElement > HTMLElement > Element > Node > EventTarget
+own fields: 73
+
+isSelectableThisFrame: undefined
+isNonSelectableThisFrame: undefined
+m_cachedClientRect: null
+m_cachedTime = -1  [reads]
+resetBoundingClient: function
+m_DummyUIElement = true  [reads as 1]
+m_canEnterKeysMode = true  [reads as 1]
+onDefaultKeyDown: function
+onDefaultKeyUp: function
+m_localGrid: null
+m_visible = true  [reads as 1]
+m_noXBox = false  [reads as 0]
+m_noPS5 = false  [reads as 0]
+m_disabled = false  [reads as 0]
+m_locked = false  [reads as 0]
+m_parentLocked = false  [reads as 0]
+requestPadFilterRectInfo: function
+sendSizeUpdate: function
+previousButton: null
+created = true  [reads as 1]
+onCSSApplied: null
+onResourceLoaded: function
+instantciatePopupToolbar: function
+callbackCreated: function
+urlConfig: URLConfig {5 fields}
+urlConfig.style: null
+urlConfig.index: null
+urlConfig.noEvent = false  [reads as 0]
+urlConfig.wasmModule: null
+urlConfig.wasmGauge: null
+_frameCount = 55643  [reads]
+electricalLogic: undefined
+electricityAvailable = false  [reads as 0]
+initDuration = 0  [reads]
+hasBeenOff = true  [reads as 1]
+isStarted = false  [reads as 0]
+needValidationAfterInit = false  [reads as 0]
+initAcknowledged = false  [reads as 0]
+screenState = 0  [reads]
+reversionaryMode = false  [reads as 0]
+highlightList: array[0] {1 fields}
+backgroundList: array[0] {1 fields}
+_lastTime = 1795882589050  [reads]
+_deltaTime = 37  [reads]
+_frameLastTime = 1795882589050  [reads]
+... 33 more

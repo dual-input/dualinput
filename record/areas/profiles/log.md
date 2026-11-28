@@ -20,7 +20,12 @@ Three probes then ran on the PMS50 `GTN750_INT` through the sim's inspector, and
 - [p14-socket-sizes.mjs](../../../experiments/areas/profiles/p14-socket-sizes.mjs) sent messages of 1 KiB to 64 KiB from the panel's WebSocket to a local server, ASCII and with a "…" in them, and every one arrived whole.
 
 So no one read, one walk, or one large message takes the sim down by itself, and the cause lies in the module as it runs under the bridge: its start, its walks arriving, its walk every 250ms, or its sends through the page client, which none of the three exercised.
-Unknown, and the next step: watch the GTN panel's bridge through the inspector every 100ms, writing each sample to a file, while the inspector opens `GTN750_INT`, so the last sample before a crash says what the module was doing.
+
+[p15-watch-bridge.mjs](../../../experiments/areas/profiles/p15-watch-bridge.mjs) then watched the GTN panel every 100ms while the user opened the inspector on it, and the sim crashed a third time.
+The bridge connected and started `inspector` and `outline` at 19:00:49.9; the panel answered every poll for nine seconds, stopped answering at about 19:00:59, and the sim went down at 19:01:07; the panel logged nothing to its console.
+So the panel's JavaScript ran for nine seconds and then stopped for eight before the crash, which reads as work or memory growing until the engine gives up, not one bad read.
+The core sends a panel its walks only when they change (read in `src/features/authoring/core/src/lib.rs`, `send_walks`, and `inspecting.rs`, `told`), so no loop through the core drives the module.
+Next: run p13's walk inside the panel every 250ms for a minute, with no bridge and no send; a crash puts the cause in the walk's repetition, and none puts it in sending through the bridge.
 Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays

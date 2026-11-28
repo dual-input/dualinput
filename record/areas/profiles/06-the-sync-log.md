@@ -7,6 +7,9 @@ Decides:     What the sync engine logs, and that it costs nothing while nobody w
 ```
 
 > **Note**
+> The view's dev page, `sync-log`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the Sync log inside a copy of VS Code's window, beside the Dual Input panel ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
+
+> **Note**
 > In [the Sync log view](#the-sync-log-view), an Export menu beside Filters copies the whole log as text, or saves it to a file the author picks, every row whatever the filters hide, for an author to send us ([profiles log](log.md#2026-11-28-the-sync-log-exports-itself-as-text-every-row-whatever-its-filters-hide); user, 2026-11-27).
 
 > **Note**

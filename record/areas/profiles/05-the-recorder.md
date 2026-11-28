@@ -6,6 +6,9 @@ Depends on:  04-the-extension-in-the-sim.md, 02-units.md, ../sync/05-units.md, .
 Decides:     What a recording holds and how long it's kept; how playback puts the cockpit and the aircraft back and applies what was recorded; how the aircraft flies the recorded path; when the recorder works; the platform unit `tape` and what the cockpit stream gains for it; the recorder's island in the Dual Input panel; and the budgets, known limits, and cases (stage 22h).
 ```
 
+> **Note**
+> The panel's dev page that [the recorder's island](#the-recorders-island) and the checks below name, `profile-panel`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the panel inside a copy of VS Code's window ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
+
 The recorder lets one author on one PC see what a crewmate's changes do in their cockpit.
 You press Record and work the cockpit, press Stop, and press Play: Dual Input puts the cockpit back as it was when you pressed Record, then plays each change you made into it as if a crewmate had sent it, at the pace you made it.
 The aircraft goes back to where it stood at Record too, and flies the path you flew.

@@ -1,0 +1,231 @@
+// The bench's scenes, each a moment in the VS Code window: the Dual Input panel's state from panel-stand-in.ts, the Sync
+// log's rows from sync-log-rows.ts, and the editor, its breadcrumbs, and the status bar, which follow from the panel's
+// state as `serve` and the extension would draw them. Each scene has a fixed ID, which names its picture in
+// docs/screenshots/profile-extension/, so a doc's link stays put when a scene's label changes, and the navigator lists
+// every one, in blocks of a situation's scenes.
+
+import type { BoxKind } from "../src/boxes.ts"
+import { Builds } from "../src/status.ts"
+import type { EditorView, Lens } from "./editor.tsx"
+import { SCENES as PANEL } from "./panel-stand-in.ts"
+import type { Scene as PanelScene } from "./panel-stand-in.ts"
+import { FACTS, FILE, FOLDER, LINES } from "./profile.ts"
+import { SCENES as LOG } from "./sync-log-rows.ts"
+import type { Scene as LogScene } from "./sync-log-rows.ts"
+import type { StatusBar } from "./window.tsx"
+
+/** A scene: the panel's state and the Sync log's rows, each by its name in its own file. */
+type Scene = { panel: string; log?: string }
+
+/** A situation's scenes, under its label, each with the label the navigator gives it. */
+type Block = { situation: string; entries: { label: string; scene: string }[] }
+
+const block = (situation: string, entries: [label: string, scene: string, panel: string, log?: string][]): Block => {
+  for (const [, scene, panel, log] of entries) SCENES[scene] = { panel, log }
+  return { situation, entries: entries.map(([label, scene]) => ({ label, scene })) }
+}
+
+/** Each scene by its ID. */
+export const SCENES: Record<string, Scene> = {}
+
+/** The navigator's two columns, beside the window, so every block shows at once. */
+export const NAVIGATOR: Block[][] = [
+  [
+    block("Status", [
+      ["Not running", "status-not-running", "Not running"],
+      ["No session", "status-no-session", "No session"],
+      ["Not in its flight", "status-not-in-flight", "In a session, not in its flight"],
+      ["In a flight", "status-in-flight", "In a flight"],
+      ["Another aircraft", "status-mismatching-aircraft", "In a flight, mismatching aircraft"],
+      ["No profile", "status-no-profile", "In a flight, no profile"],
+      ["Older Dual Input", "status-older-dual-input", "Dual Input of an older release"],
+      ["Older extension", "status-older-extension", "Extension of an older release"],
+    ]),
+    block("Unsaved edits", [
+      ["With a crew", "unsaved-with-crew", "Unsaved edits, with a crew"],
+      ["Alone", "unsaved-alone", "Unsaved edits, alone"],
+    ]),
+    block("Build", [
+      ["In the sim", "build-in-sim", "Build, in the sim"],
+      ["Loading", "build-loading", "Build, loading"],
+      ["Not in the sim", "build-not-in-sim", "Build, not in the sim"],
+      ["Failed", "build-failed", "Build, failed"],
+      ["Failed, nothing built", "build-failed-nothing-built", "Build, failed, nothing built"],
+      ["Not built yet", "build-not-built", "Build, not built yet"],
+      ["Outside a session", "build-outside-session", "Build, outside a session"],
+    ]),
+    block("MCP server", [
+      ["Not set up", "mcp-not-set-up", "MCP server, not set up"],
+      ["Set up", "mcp-set-up", "MCP server, set up"],
+      ["Failed", "mcp-failed", "MCP server, failed"],
+    ]),
+    block("Sync log", [
+      ["Every word", "sync-log-every-word", "In a flight", "Every word"],
+      ["Empty", "sync-log-empty", "In a flight", "Empty"],
+      ["A busy log", "sync-log-busy", "In a flight", "A busy log"],
+      ["A row opened", "sync-log-row-opened", "In a flight", "A row opened"],
+      ["Filtered", "sync-log-filtered", "In a flight", "Filtered"],
+      ["The Run note", "sync-log-run-note", "In a flight", "The Run note"],
+      ["The unloaded note", "sync-log-unloaded-note", "In a flight", "The unloaded note"],
+      ["Nothing for the filter", "sync-log-nothing-for-filter", "In a flight", "Nothing for the filter"],
+      ["10,000 rows", "sync-log-10000-rows", "In a flight", "10,000 rows"],
+    ]),
+  ],
+  [
+    block("Run", [
+      ["A switch", "run-switch", "Run, a switch"],
+      ["A lever", "run-lever", "Run, a lever"],
+      ["A write function", "run-write-function", "Run, a write function"],
+      ["A chain", "run-chain", "Run, a chain"],
+      ["An event", "run-event", "Run, an event"],
+      ["A counting entry", "run-counting-entry", "Run, a counting entry"],
+      ["Put back", "run-put-back", "Run, put back"],
+      ["Pilot flying only", "run-pilot-flying-only", "Run, pilot flying only"],
+      ["Doesn't build", "run-doesnt-build", "Run, doesn't build"],
+    ]),
+    block("Pick displays and Add", [
+      ["Pick displays", "pick-displays", "Pick displays"],
+      ["Add, covered by its folder", "add-covered-by-folder", "Add, covered by its folder"],
+      ["Add, its preset in the profile", "add-preset-in-profile", "Add, its preset already in the profile"],
+      ["Add, nothing covers it", "add-nothing-covers-it", "Add, nothing covers it"],
+      ["Add, no preset", "add-no-preset", "Add, an aircraft with no preset"],
+      ["Add, no variants yet", "add-no-variants-yet", "Add, a profile with no variants yet"],
+    ]),
+    block("Recorder", [
+      ["Nothing recorded", "recorder-nothing-recorded", "Recorder, nothing recorded"],
+      ["Recording", "recorder-recording", "Recorder, recording"],
+      ["Recorded", "recorder-recorded", "Recorder, recorded"],
+      ["Restoring", "recorder-restoring", "Recorder, restoring"],
+      ["Playing", "recorder-playing", "Recorder, playing"],
+      ["Stopped by a save", "recorder-stopped-by-save", "Recorder, stopped by a save"],
+      ["Stopped by a join", "recorder-stopped-by-join", "Recorder, stopped by a join, once alone"],
+      ["With a crew", "recorder-with-crew", "Recorder, with a crew"],
+      ["Before Ready", "recorder-before-ready", "Recorder, before Ready"],
+      ["Waiting for the profile", "recorder-waiting-for-profile", "Recorder, waiting for the profile"],
+    ]),
+  ],
+]
+
+/** Each scene's ID with the name a person reads, as "Run: A switch", in the navigator's order. */
+export const SCENE_NAMES: [scene: string, name: string][] = NAVIGATOR.flat().flatMap(({ situation, entries }) => entries.map(({ label, scene }): [string, string] => [scene, `${situation}: ${label}`]))
+
+/** The panel's state a scene starts on, read when it's shown, since a scene such as "Build, loading" is built from the time. */
+export const panelOf = (scene: string): PanelScene => PANEL[SCENES[scene]!.panel]!
+
+/** The Sync log's rows a scene starts on: its own, or else a busy log in a flight and none outside one. */
+export function logOf(scene: string): LogScene {
+  const { panel, log } = SCENES[scene]!
+  if (log) return LOG[log]!
+  const status = PANEL[panel]!.status
+  return status.kind === "in-flight" ? LOG["A busy log"]! : LOG.Empty!
+}
+
+/** The aircraft whose profile the editor holds, as its status names it. */
+const AIRCRAFT = "Black Square Baron 58P Professional"
+
+/** Each value the editor's boxes show for an entry in view, all made up; an entry not here reads 0, and an event shows none. */
+const READINGS: Record<string, string> = {
+  battery: "1",
+  alternator_1: "1",
+  alternator_2: "1",
+  avionics_master: "1",
+  mixture_1: "0.82",
+  mixture_2: "0.82",
+  ignition_1: "3",
+  ignition_2: "3",
+  gear: "1",
+  ap_altitude: "9000",
+  kas_armed_vs: "1200",
+  cabin_altitude_goal: "8000",
+  cabin_climb_rate: "500",
+  gear_pump: "×3",
+}
+
+/** The line the editor opens on with no entry to show, the doors, as the user's VS Code showed them (user, 2026-11-28). */
+const DOORS = FACTS.entries.find((entry) => entry.key === "pilot_door")!.line
+/** How many lines the editor scrolls above the cursor's, which puts the doors where the user's VS Code had them. */
+const ABOVE = 10
+
+const indentOf = (text: string) => text.length - text.trimStart().length
+
+/**
+ * The scopes line `number` sits in, by their first lines: its block's key, as `state:`, its section's heading, and its
+ * entry's key, the ranges `serve`'s symbols give sticky scroll.
+ */
+function scopesOf(number: number): number[] {
+  const until = LINES.slice(0, LINES.findIndex((line) => line.number === number) + 1)
+  const block = until.findLast((line) => /^[a-z_]+:/.test(line.text))
+  if (!block) return []
+  const inBlock = until.filter((line) => line.number >= block.number)
+  const section = inBlock.findLast((line) => /^ {2}# ═══ /.test(line.text))
+  const entry = FACTS.entries.findLast((one) => one.line <= number && one.line >= block.number)
+  // An entry holds the lines under its key until one sits at its own indentation or less.
+  const open = entry && inBlock.filter((line) => line.number > entry.line && line.text.trim() && indentOf(line.text) <= 2).length === 0
+  return [block.number, ...(section ? [section.number] : []), ...(open ? [entry.line] : [])]
+}
+
+/**
+ * The lines sticky scroll holds above `first`, VS Code's way: the scopes the first line under them sits in, that start
+ * above it, until that set holds still.
+ */
+function stickyFor(first: number): number[] {
+  const at = LINES.findIndex((line) => line.number === first)
+  let held: number[] = []
+  for (let tries = 0; tries < 5; tries++) {
+    const top = LINES[Math.min(at + held.length, LINES.length - 1)]!.number
+    const next = scopesOf(top).filter((line) => line < top)
+    if (next.join() === held.join()) break
+    held = next
+  }
+  return held
+}
+
+/** The editor, its breadcrumbs, and the status bar for the panel's state as it stands. */
+export function windowOf(panel: PanelScene): { editor: EditorView; breadcrumbs: string[]; status: StatusBar } {
+  const { status, body } = panel
+  // `serve` draws Run and Pick displays, and each box, only in the session's profile while its flight runs it, and the
+  // lens that adds the loaded aircraft in any profile.
+  const here = status.kind === "in-flight" && status.runs && status.aircraft === AIRCRAFT
+  // The crew's scenes have James flying.
+  const flying = !(status.kind === "in-flight" && status.crew)
+  const run = body.kind === "run" ? body.run : null
+
+  const lenses: Record<number, Lens[]> = {}
+  const boxes: Record<number, { text: string; kind: BoxKind }> = {}
+  const lens = (line: number, one: Lens) => (lenses[line] ??= []).push(one)
+  if (body.kind === "add" && FACTS.variants !== null) lens(FACTS.variants, { icon: "add", title: `Add ${body.add.title}` })
+  if (here) {
+    for (const entry of FACTS.entries) {
+      if (entry.writes) lens(entry.line, { icon: "play", title: entry.pilotFlying && !flying ? "Run · pilot flying only" : "Run" })
+      if (entry.watch === null) continue
+      const live = run?.key === entry.key ? run.live[0]?.value : READINGS[entry.key]
+      const kind: BoxKind = entry.block === "events" ? "firing" : "value"
+      if (live !== undefined || kind === "value") boxes[entry.watch] = { text: live ?? "0", kind }
+    }
+    if (FACTS.displays !== null) lens(FACTS.displays, { icon: "inspect", title: "Pick displays" })
+  }
+
+  const entry = run && FACTS.entries.find((one) => one.key === run.key)
+  const cursor = entry ? entry.line : body.kind === "picker" ? FACTS.displays! : body.kind === "add" ? FACTS.variants! : DOORS
+  const region = LINES.findIndex((line) => line.number === cursor)
+  let first = region
+  while (first > 0 && region - first < ABOVE && LINES[first - 1]!.number === LINES[first]!.number - 1) first--
+
+  const at = FACTS.entries.find((one) => one.line === cursor)
+  const breadcrumbs = at ? [FOLDER, FILE, at.block, ...(at.section ? [at.section] : []), at.name ?? at.key] : cursor === FACTS.displays ? [FOLDER, FILE, "displays"] : [FOLDER, FILE, "aircraft", "variants"]
+  const text = LINES[region]!.text
+  return {
+    editor: { first: LINES[first]!.number, cursor, sticky: stickyFor(LINES[first]!.number), lenses, boxes },
+    breadcrumbs,
+    status: { line: cursor, column: text.length - text.trimStart().length + 1, errors: panel.build?.errors ?? 0, dualInput: dualInputItem(panel) },
+  }
+}
+
+/** The extension's status bar item for the profile's build, from status.ts, as the extension shows it. */
+function dualInputItem({ build }: PanelScene): string | null {
+  if (!build) return null
+  const uri = `file:///c%3A/${FOLDER}/${FILE}`
+  const builds = new Builds()
+  builds.record({ profile: uri, trigger: uri, hash: build.hash, errors: build.errors, builtAt: build.builtAt, bundle: null })
+  return builds.status(uri, "profile")?.text ?? null
+}

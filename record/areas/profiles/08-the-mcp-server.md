@@ -7,6 +7,9 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 ```
 
 > **Note**
+> The panel's dev page that [the island](#the-island) and the checks name, `profile-panel`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the panel inside a copy of VS Code's window ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
+
+> **Note**
 > In [how it works](#how-it-works), `src/apps/mcp-server` is a Cargo workspace of its own, with its own `Cargo.lock`, as the desktop app is, since in the root's workspace `rmcp`'s `server` feature gave the loop's crates `getrandom` ([profiles log](log.md#2026-11-27-rmcp-in-the-root-workspace-gives-the-loops-crates-getrandom-so-the-mcp-server-is-a-cargo-workspace-of-its-own)).
 > So in [the MCP revision and the library](#the-mcp-revision-and-the-library), its tokio compiles for it alone, at the version the core's edge runs.
 

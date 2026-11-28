@@ -3,7 +3,7 @@
 // and tick. The entries are the Black Square Baron 58P's, from profiles/aircraft/bksq-baronpro.yaml, except the counting
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
-import type { Action, AddView, BuildView, DisplayRow, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../src/view.ts"
+import type { Action, AddView, BuildView, DisplayRow, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../panel/src/view.ts"
 
 export type Scene = Omit<PanelView, "palette" | "syntax">
 
@@ -175,7 +175,7 @@ const ADDING: Record<string, Scene> = {
   ),
 }
 
-/** Each state an author looks at, by name, in the order the dev page lists them. */
+/** Each state an author looks at, by name, which the bench's scenes in scenes.ts take the panel's from. */
 export const SCENES: Record<string, Scene> = {
   "Not running": at({ kind: "not-running" }),
   "No session": at({ kind: "no-session" }),

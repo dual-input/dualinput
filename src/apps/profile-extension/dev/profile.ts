@@ -1,0 +1,348 @@
+// The lines of the Black Square Baron 58P's profile that the bench's editor shows, copied from
+// profiles/aircraft/bksq-baronpro.yaml with their line numbers there, so an edit to the profile moves no picture. VS Code
+// tokenizes a file from its first line, and the grammar reads an entry by the block it sits in, so the regions run in the
+// file's order, and each starts at an entry's key or a comment, between two entries. A region that starts below its
+// section's heading has the heading before it, as a region of one line, so the breadcrumbs name its section.
+//
+// What `serve` reads of a profile to place its lenses and boxes, this reads of these lines alone: each entry's key, name,
+// `watch:` line, whether it writes, and whether the pilot flying owns it, and the lines of `displays:` and `variants:`.
+
+/** A run of the profile's lines, from line `from`, counted from 1 as the editor counts them. */
+export type Region = { from: number; text: string }
+
+export const REGIONS: Region[] = [
+  { from: 1, text: String.raw`maker: Black Square
+name: Baron 58P Professional
+status: partial
+authors: Dual Input
+
+aircraft:
+  variants:
+    press: bksq-aircraft-baronpropress
+
+# The tablet, the one display of the package's own that takes presses on its screen; its radios and
+# engine monitor take knobs and buttons, and the GTNs are other packages' (read in
+# bksq-aircraft-baronpro 0.1.1, panel.*\PANEL.CFG and the gauges' JavaScript).
+displays:
+  - BlackSquareTablet
+
+state:
+  # ═══ ELECTRICAL ═════════════════════════════════════════════════════════════════════════════════
+  battery:
+    name: Battery
+    watch: B('ELECTRICAL_Battery_1')
+    write:
+      toggle: B('ELECTRICAL_Battery_1_Toggle')
+  alternator_1:
+    name: Left alternator
+    watch: B('ELECTRICAL_Alternator_1')
+    write:
+      toggle: B('ELECTRICAL_Alternator_1_Toggle')
+  alternator_2:
+    name: Right alternator
+    watch: B('ELECTRICAL_Alternator_2')
+    write:
+      toggle: B('ELECTRICAL_Alternator_2_Toggle')
+  avionics_master:
+    name: Avionics master
+    watch: B('ELECTRICAL_Avionics_Bus_1')
+    write:
+      toggle: B('ELECTRICAL_Avionics_Bus_1_Toggle')` },
+  { from: 224, text: String.raw`  # ═══ ENGINE LEVERS ══════════════════════════════════════════════════════════════════════════════
+  throttle_1:
+    name: Left throttle
+    watch: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
+    write: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
+    owner: pilot_flying
+  throttle_2:
+    name: Right throttle
+    watch: A('GENERAL ENG THROTTLE LEVER POSITION:2', 'Position 16k')
+    write: A('GENERAL ENG THROTTLE LEVER POSITION:2', 'Position 16k')
+    owner: pilot_flying
+  propeller_1:
+    name: Left propeller
+    watch: A('GENERAL ENG PROPELLER LEVER POSITION:1', 'Position 16k')
+    write: K('PROP_PITCH1_SET')
+    owner: pilot_flying
+  propeller_2:
+    name: Right propeller
+    watch: A('GENERAL ENG PROPELLER LEVER POSITION:2', 'Position 16k')
+    write: K('PROP_PITCH2_SET')
+    owner: pilot_flying
+  mixture_1:
+    name: Left mixture
+    watch: L('BKSQ_MixtureLeverPosition_1')
+    write: L('BKSQ_MixtureLeverPosition_1')
+    owner: pilot_flying
+  mixture_2:
+    name: Right mixture
+    watch: L('BKSQ_MixtureLeverPosition_2')
+    write: L('BKSQ_MixtureLeverPosition_2')
+    owner: pilot_flying
+  friction_lock:
+    name: Friction lock
+    watch: L('var_FrictionLock')
+    write: L('var_FrictionLock')
+
+  # ── Cowl flaps ──────────────────────────────────────────────────────────────────────────────────
+  cowl_flap_1:
+    name: Left cowl flap
+    watch: A('RECIP ENG COWL FLAP POSITION:1', 'Position 16k')
+    write: K('COWLFLAP1_SET')
+  cowl_flap_2:
+    name: Right cowl flap
+    watch: A('RECIP ENG COWL FLAP POSITION:2', 'Position 16k')
+    write: K('COWLFLAP2_SET')
+
+  # ── Magnetos and starters ───────────────────────────────────────────────────────────────────────
+  # The knob's animation code springs position 4 back to 3 once the return time is 0.5s old, and
+  # only a click sets that time, so a written 4 would snap straight back; the far-future time holds
+  # it at 4 until the other pilot lets go and 3 arrives (read in bksq-aircraft-baronpro 0.1.1,
+  # BaronProfessional_Base_INT.xml, ELECTRICAL_Switch_Magneto_1).
+  ignition_1:
+    name: Left ignition
+    watch: L('BKSQ_IgnitionPosition_1')
+    write: |
+      (value) => {
+        if (value == 4) {
+          write(L('starterKnobReturnTime_L'), 1000000000)
+        }
+        write(L('BKSQ_IgnitionPosition_1'), value)
+      }
+  ignition_2:
+    name: Right ignition
+    watch: L('BKSQ_IgnitionPosition_2')
+    write: |
+      (value) => {
+        if (value == 4) {
+          write(L('starterKnobReturnTime_R'), 1000000000)
+        }
+        write(L('BKSQ_IgnitionPosition_2'), value)
+      }
+  prop_sync:
+    name: Prop sync
+    watch: L('var_PropSyncSwitch')
+    write: L('var_PropSyncSwitch')
+
+  # ═══ FLIGHT CONTROLS ════════════════════════════════════════════════════════════════════════════
+  flaps:
+    name: Flaps
+    watch: A('FLAPS HANDLE PERCENT', 'Position 16k')
+    write: K('FLAPS_SET')
+  gear:
+    name: Landing gear
+    watch: A('GEAR HANDLE POSITION', 'Bool')
+    write: B('LANDING_GEAR_Gear_Set')
+  gear_crank_handle:
+    name: Gear crank handle
+    watch: L('var_manualExtensionHandleDeployed')
+    write: L('var_manualExtensionHandleDeployed')
+  gear_crank_turns:
+    name: Gear crank
+    watch: L('var_manualExtensionHandleTurns')
+    write: L('var_manualExtensionHandleTurns')` },
+  { from: 350, text: String.raw`  # ═══ AUTOPILOT ══════════════════════════════════════════════════════════════════════════════════` },
+  { from: 421, text: String.raw`  # ── Altitude selector ───────────────────────────────────────────────────────────────────────────
+  ap_altitude:
+    name: Selected altitude
+    watch: A('AUTOPILOT ALTITUDE LOCK VAR', 'Feet')
+    write: |
+      (value) => {
+        write(K('AP_ALT_VAR_SET_ENGLISH'), Math.round(value))
+      }
+  kas_vs_adjust:
+    name: Altitude selector knob pulled
+    watch: L('var_VsAdjustMode')
+    write: L('var_VsAdjustMode')
+  kas_arm:
+    name: Altitude arm
+    watch: instrument('KAS297B_1|Index=1', 'optionalArmingMode')
+    write:
+      toggle: H('kas297b_ArmButton')
+  kas_armed_vs:
+    name: Armed vertical speed
+    watch: instrument('KAS297B_1|Index=1', 'armedVerticalSpeed')
+    write: |
+      (value) => {
+        const vsHold = state.pms50_apga_running
+          ? state.pms50_apga_vertical_mode > 0
+          : state.ap_vs_hold == 1
+        if (state.kas_vs_adjust != 1 || vsHold) {
+          return
+        }
+        const steps = Math.round((value - state.kas_armed_vs) / 100)
+        if (steps > 0) {
+          write(H('kas297b_100_INC')).repeat(steps)
+        } else if (steps < 0) {
+          write(H('kas297b_100_DEC')).repeat(-steps)
+        }
+      }
+` },
+  { from: 661, text: String.raw`  # ═══ PRESSURIZATION ═════════════════════════════════════════════════════════════════════════════
+  cabin_altitude_goal:
+    name: Cabin altitude
+    watch: L('var_pressurizationGoal')
+    write: L('var_pressurizationGoal')
+  cabin_climb_rate:
+    name: Cabin rate
+    watch: L('var_pressurizationClimbRate')
+    write: L('var_pressurizationClimbRate')
+  pressurization_mode:
+    name: Pressurization mode
+    watch: L('var_pressurizationPress')
+    write: L('var_pressurizationPress')
+  pressurization_test:
+    name: Pressurization test
+    watch: L('var_pressurizationTest')
+    write: L('var_pressurizationTest')
+  door_seal_primary:
+    name: Door seal
+    watch: L('var_doorSealPrimaryInflate')
+    write: L('var_doorSealPrimaryInflate')
+  door_seal_pump_power:
+    name: Door seal pump
+    watch: A('CIRCUIT SWITCH ON:34', 'Bool')
+    write:
+      toggle: K('ELECTRICAL_CIRCUIT_TOGGLE', 34)
+  door_seal_standby_air:
+    name: Standby door seal air
+    watch: L('var_doorSealStandbyAirValve')
+    write: L('var_doorSealStandbyAirValve')
+  door_seal_standby:
+    name: Standby door seal
+    watch: L('var_doorSealStandbyInflate')
+    write: L('var_doorSealStandbyInflate')
+  co_test:
+    name: CO detector test
+    watch: L('var_CoTest')
+    write: L('var_CoTest')
+
+  # ═══ DOORS AND EXTERIOR ═════════════════════════════════════════════════════════════════════════
+  pilot_door:
+    name: Pilot door
+    watch: L('bksq_PilotDoor')
+    write: L('bksq_PilotDoor')
+  cabin_door:
+    name: Cabin door
+    watch: L('bksq_CabinDoor')
+    write: L('bksq_CabinDoor')
+  nose_door:
+    name: Nose door
+    watch: L('bksq_NoseDoor')
+    write: L('bksq_NoseDoor')
+  storm_window:
+    name: Storm window
+    watch: L('bksq_stormWindow')
+    write: L('bksq_stormWindow')
+  pilot_door_bypass:
+    name: Pilot door pressure bypass
+    watch: L('var_PilotDoorPressureBypass')
+    write: L('var_PilotDoorPressureBypass')
+  cabin_door_bypass:
+    name: Cabin door pressure bypass
+    watch: L('var_CabinDoorPressureBypass')
+    write: L('var_CabinDoorPressureBypass')` },
+  { from: 1008, text: String.raw`events:
+  # ═══ AUTOPILOT ══════════════════════════════════════════════════════════════════════════════════
+  go_around:
+    name: Go around
+    watch: K('AUTO_THROTTLE_TO_GA')
+    write: K('AUTO_THROTTLE_TO_GA')
+  ap_pitch_up:
+    name: Autopilot pitch up
+    watch: K('AP_PITCH_REF_INC_UP')
+    write: K('AP_PITCH_REF_INC_UP')
+  ap_pitch_down:
+    name: Autopilot pitch down
+    watch: K('AP_PITCH_REF_INC_DN')
+    write: K('AP_PITCH_REF_INC_DN')
+  ap_test:
+    name: Autopilot test
+    watch: L('var_AutopilotStartupCounter')
+    write: |
+      () => {
+        write(L('var_AutopilotStartupCounter'), 20)
+      }
+
+  # ═══ GEAR ═══════════════════════════════════════════════════════════════════════════════════════
+  gear_pump:
+    name: Gear crank pump
+    watch: K('GEAR_PUMP')
+    write: K('GEAR_PUMP')
+
+  # ═══ RADIOS ═════════════════════════════════════════════════════════════════════════════════════
+  transponder_ident:
+    name: Transponder ident
+    watch: K('XPNDR_IDENT_ON')
+    write: K('XPNDR_IDENT_ON')
+
+  # ── Volume knobs, whose step per event no source gives ──────────────────────────────────────────
+  com1_volume_up:
+    name: COM 1 volume up
+    watch: K('COM1_VOLUME_INC')
+    write: K('COM1_VOLUME_INC')
+  com1_volume_down:
+    name: COM 1 volume down
+    watch: K('COM1_VOLUME_DEC')
+    write: K('COM1_VOLUME_DEC')
+  com2_volume_up:
+    name: COM 2 volume up
+    watch: K('COM2_VOLUME_INC')
+    write: K('COM2_VOLUME_INC')` },
+]
+
+/** The profile's file, as the editor's tab and the breadcrumbs name it, and the folder VS Code has open. */
+export const FILE = "bksq-baronpro.yaml"
+export const FOLDER = "aircraft"
+export const WORKSPACE = "profiles"
+
+/** One line of the profile, by its number in the file. */
+export type Line = { number: number; text: string }
+
+/** Every line the regions hold, in the file's order. */
+export const LINES: Line[] = REGIONS.flatMap(({ from, text }) => text.split("\n").map((one, at) => ({ number: from + at, text: one })))
+
+/** An entry, as `serve` reads one: its key's line, its `name:`, its `watch:` line, and the section it's under. */
+export type Entry = { key: string; line: number; name: string | null; watch: number | null; writes: boolean; pilotFlying: boolean; section: string | null; block: string }
+
+/** What the editor's lenses, boxes, and breadcrumbs need of the profile. */
+export type Facts = { entries: Entry[]; displays: number | null; variants: number | null }
+
+/** Reads the facts from the lines, as the profile's own layout gives them: a block's entries two spaces in, their fields four. */
+export function factsOf(lines: Line[]): Facts {
+  const facts: Facts = { entries: [], displays: null, variants: null }
+  let block = ""
+  let section: string | null = null
+  let entry: Entry | null = null
+  for (const { number, text } of lines) {
+    const top = /^([a-z_]+):/.exec(text)
+    if (top) {
+      block = top[1]!
+      section = null
+      entry = null
+      if (block === "displays") facts.displays = number
+      continue
+    }
+    if (block === "aircraft" && /^ {2}variants:/.test(text)) facts.variants = number
+    if (block !== "state" && block !== "events") continue
+    const heading = /^ {2}# ═══ (.+?) ═*$/.exec(text)
+    if (heading) section = heading[1]!
+    const key = /^ {2}([a-z0-9_]+):\s*$/.exec(text)
+    if (key) {
+      entry = { key: key[1]!, line: number, name: null, watch: null, writes: false, pilotFlying: false, section, block }
+      facts.entries.push(entry)
+      continue
+    }
+    if (!entry) continue
+    const field = /^ {4}([a-z_]+):\s*(.*)$/.exec(text)
+    if (!field) continue
+    const [, name, value] = field
+    if (name === "name") entry.name = value!
+    if (name === "watch") entry.watch = number
+    if (name === "write") entry.writes = value !== "none"
+    if (name === "owner") entry.pilotFlying = value === "pilot_flying"
+  }
+  return facts
+}
+
+export const FACTS = factsOf(LINES)

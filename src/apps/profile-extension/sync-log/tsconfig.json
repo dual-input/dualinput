@@ -17,5 +17,5 @@
     "resolveJsonModule": true,
     "types": []
   },
-  "include": ["src", "dev"]
+  "include": ["src"]
 }

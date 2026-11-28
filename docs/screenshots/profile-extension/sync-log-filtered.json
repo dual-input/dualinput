@@ -1,0 +1,22 @@
+{ "width": 2600, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Editor","x":106,"y":72,"width":1774,"height":936},
+  {"role":"region","label":"Sync log","x":106,"y":1020,"width":1774,"height":684},
+  {"role":"region","label":"Dual Input","x":1888,"y":72,"width":700,"height":1632},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":2600,"height":68},
+  {"role":"button","label":"Record","x":1922,"y":1446,"width":64,"height":64},
+  {"role":"button","label":"Stop","x":1998,"y":1446,"width":64,"height":64},
+  {"role":"button","label":"Play","x":2074,"y":1446,"width":64,"height":64},
+  {"role":"button","label":"Set up","x":2429,"y":1622,"width":117,"height":48},
+  {"role":"button","label":"Filters 1","x":1354,"y":1112,"width":186,"height":48},
+  {"role":"button","label":"Export","x":1548,"y":1112,"width":150,"height":48},
+  {"role":"button","label":"Clear","x":1706,"y":1112,"width":136,"height":48},
+  {"role":"button","label":"14:02:01.384 battery from Ana 1 landed","x":128,"y":1230,"width":1730,"height":56},
+  {"role":"button","label":"14:02:12.700 throttle_1 local change 6554 writes","x":128,"y":1286,"width":1730,"height":56},
+  {"role":"button","label":"14:02:12.731 throttle_1 local change 13435 matches its synced value","x":128,"y":1342,"width":1730,"height":56},
+  {"role":"button","label":"14:02:14.635 battery local change 0 reported twice","x":128,"y":1398,"width":1730,"height":56},
+  {"role":"textbox","label":"Filter by entry","x":184,"y":1104,"width":536,"height":64},
+  {"role":"link","label":"battery","x":376,"y":1240,"width":90,"height":34},
+  {"role":"link","label":"throttle_1","x":376,"y":1296,"width":119,"height":34},
+  {"role":"link","label":"throttle_1","x":376,"y":1352,"width":119,"height":34},
+  {"role":"link","label":"battery","x":376,"y":1408,"width":90,"height":34}
+] }

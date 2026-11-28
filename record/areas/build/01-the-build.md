@@ -30,6 +30,11 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 > Since 2026-11-25, first-time setup checks nothing, so in [the screenshots](#the-screenshots) its one scene runs the default 5s, and only a join that's slow to answer runs longer, 8s ([interface log](../interface/log.md#2026-11-25-first-time-setup-drops-its-system-check-since-each-failure-it-found-shows-in-the-header-or-a-screen-of-its-own)).
 > Setup's checks were the only page that drew by chance, so the tool no longer seeds `Math.random`, and a second run that changes a picture still shows a page that does (user, 2026-11-25).
 
+> **Note**
+> Since 2026-11-28, [the screenshots](#the-screenshots) picture the profile extension too, from one dev page, `profile-extension`, which replaced the Dual Input panel's and the Sync log's ([profiles log](../profiles/log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
+> It draws the panel, the Sync log, and an editor of a profile inside a copy of VS Code 1.148's window, and the tool pictures the whole window, with a layout beside each picture that gives each part's region, so a doc can crop to one.
+> Its scenes are fixed IDs, as the EFB app's are, and the tool's list of pages gives it a browser window 1,800px wide, since the VS Code window and its navigator don't fit the default 1,280px.
+
 `tools/build.ts` lays out one folder, which becomes a release's `current\`: the desktop app, the core, the core helper, the SDK's `SimConnect.dll` and the three C runtime DLLs it imports, and our one Community package, `dualinput`.
 One line of Cargo config links every x86_64 program's C runtime statically, the build installs the SDK version the repository names, and the sim's stock files that our `VCockpit.js` and BlurPage copy start from live in the tree.
 The Coherent GT check is a Node tool of its own on acorn, run on every bundle after each edit and in CI, and the message crate's hash is SHA-256 over its own source and the locked versions of what it depends on.

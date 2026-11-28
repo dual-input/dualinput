@@ -20,16 +20,9 @@
       "port": 5190
     },
     {
-      "name": "profile-panel",
+      "name": "profile-extension",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["tools/dev.ts", "profile-panel"],
-      "port": 5190,
-      "url": "http://127.0.0.1:5190"
-    },
-    {
-      "name": "sync-log",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["tools/dev.ts", "sync-log"],
+      "runtimeArgs": ["tools/dev.ts", "profile-extension"],
       "port": 5190,
       "url": "http://127.0.0.1:5190"
     },

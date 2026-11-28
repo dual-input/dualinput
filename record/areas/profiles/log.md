@@ -8,6 +8,26 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: One dev page draws the profile extension in a copy of VS Code's window, which the screenshot tool pictures
+
+The user asked for the Dual Input panel's and the Sync log's dev pages to become one, set out as the EFB app's was, and drawn inside a copy of their VS Code window, with VS Code's parts plain and ours real, so the screenshot tool can picture the extension where an author sees it (user, 2026-11-28).
+`profile-extension` in `tools/lib/dev-pages.ts` replaces `profile-panel` and `sync-log`.
+It draws a VS Code window of 1,300 by 886px, the size of the user's at 100% scale, holding the real panel, the real Sync log, and an editor of the 58P's profile, beside a navigator of its 54 scenes in blocks by situation, each a fixed ID such as `run-switch`, with toggles for the theme and the two views' sizes.
+
+- The window copies VS Code 1.148's, which the user's screenshot showed: each part a card with rounded corners on the window's color, and the open tab of the editor, the panel, and the side bar joined to its card's body.
+  Its places and sizes come from the screenshot's pixels, and its colors from the default themes Dark 2026 and Light 2026 (read in VS Code 1.148.0, `theme-defaults/themes/2026-dark.json` and `2026-light.json`).
+  A first draft copied the flat layout of Dark Modern from the theme files alone, and the user turned it down as an old VS Code.
+- Its icons are VS Code's own, from `@vscode/codicons`, a dev dependency.
+- The editor's colors come from the profile grammar, run by vscode-textmate and vscode-oniguruma, the libraries VS Code highlights with, under the manifest's palettes.
+  Its lenses, boxes, sticky scroll, and breadcrumbs follow from the panel's state as `serve` would draw them, and the status bar's item comes from the extension's `status.ts`.
+- The text is Consolas, VS Code's own font on Windows, at the user's 12.5px on 17px lines.
+  The font isn't the user's: their settings name Lilex, which the development machine lacks, so their VS Code falls through to Courier New, the last font the setting names.
+- VS Code's logo and other extensions' parts are left out.
+
+`node tools/screenshots.ts profile-extension` pictures each scene's whole window at 2x into `docs/screenshots/profile-extension/`, about 130 KB a picture, and each picture's layout names the editor, the Sync log, the Dual Input view, and the status bar, so the docs site can crop to one.
+[01-the-build](../build/01-the-build.md) gains a note of it.
+[05-the-recorder](05-the-recorder.md), [06-the-sync-log](06-the-sync-log.md), and [08-the-mcp-server](08-the-mcp-server.md) each gain a note naming `profile-extension` as the page that replaces the one their drafts were refined on, `profile-panel` or `sync-log`.
+
 ## 2026-11-28: The MCP server's status gives the aircraft's package folder, since its path doesn't find the aircraft on disk
 
 The sim case's `status` gave the 58P as `bksq-aircraft-baronpropress`, the path a profile's variants name, which is only its folder's name under `SimObjects\Airplanes\`, with nothing naming the package that holds it, so an AI couldn't find the aircraft's files from it as [08-the-mcp-server](08-the-mcp-server.md#left-out) expected.

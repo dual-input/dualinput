@@ -1,0 +1,22 @@
+// The profile extension's bench runs in a browser, the dev loop's or the screenshot tool's Edge, and draws the panel's
+// and the Sync log's webviews, which ../panel and ../sync-log check as projects of their own, inside a VS Code window
+// of its own. It reads the manifest, the grammar, and some of the extension's own modules in ../src, which import
+// nothing of VS Code's.
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2023", "dom"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true,
+    "types": []
+  },
+  "include": ["."]
+}

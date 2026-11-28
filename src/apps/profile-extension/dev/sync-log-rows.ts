@@ -1,12 +1,13 @@
-// The Sync log's scenes, each state an author looks at, as `serve` would send their rows. The entries and their writes
-// are the Black Square Baron 58P's, from profiles/aircraft/bksq-baronpro.yaml, and every value and time is made up, the
-// first rows after the sketch in record/areas/profiles/06-the-sync-log.md, "What an author sees". Each row's steps are
+// The Sync log's states an author looks at, each as `serve` would send its rows, which the bench's scenes in scenes.ts
+// take the log's from. The entries and their writes are the Black Square Baron 58P's, from
+// profiles/aircraft/bksq-baronpro.yaml, and every value and time is made up, the first rows after the sketch in
+// record/areas/profiles/06-the-sync-log.md, "What an author sees". Each row's steps are
 // ones the engine logs in that order, as its tests in src/engines/sync-engine/tests/engine.rs show them, so change a
 // row here when the engine's sequence changes. Each value is a number or text, the two `serve` writes, so a switch
 // reads 1 or 0 as it does live.
 
-import type { Word } from "../../src/words.ts"
-import type { Cause, Note, RowView, StepView } from "../src/view.ts"
+import type { Word } from "../src/words.ts"
+import type { Cause, Note, RowView, StepView } from "../sync-log/src/view.ts"
 
 /** What the log starts with: its rows, the filter's text, and the rows open, by id. */
 export type Scene = { rows: RowView[]; filter?: string; open?: number[] }

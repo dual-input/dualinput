@@ -1,0 +1,186 @@
+// The editor's text as VS Code 1.148 draws a profile, at the user's 12.5px on 17px lines (user, 2026-11-28) in Consolas,
+// VS Code's own font on Windows: the profile's lines from the scene's first to the end of its region, colored by
+// highlight.ts, under the scopes sticky scroll holds at the top, with indentation guides, the current line's highlight,
+// each lens `serve` sends above its line, and each box after its line's value, where `boxColumn` in src/boxes.ts puts it,
+// in the look `boxStyle` gives.
+
+import { Fragment, useEffect, useState } from "react"
+import type { ReactNode } from "react"
+
+import { type BoxKind, boxColumn, boxStyle, type BoxStyle } from "../src/boxes.ts"
+import type { Palette } from "../src/palette.ts"
+import { Codicon } from "./codicon.tsx"
+import { highlight, type Token } from "./highlight.ts"
+import { type Line, LINES } from "./profile.ts"
+import { type Chrome, CHROME, UI_FONT } from "./window.tsx"
+
+/** A lens's icon, as its title names VS Code's: `$(play)`, `$(inspect)`, or `$(add)`. */
+export type Lens = { icon: "play" | "inspect" | "add"; title: string }
+
+/**
+ * What the editor shows: its first line and the cursor's, by number, the lines sticky scroll holds at the top, and the
+ * lenses and boxes on lines by number.
+ */
+export type EditorView = { first: number; cursor: number; sticky: number[]; lenses: Record<number, Lens[]>; boxes: Record<number, { text: string; kind: BoxKind }> }
+
+const FONT = "Consolas, 'Courier New', monospace"
+const SIZE = 12.5
+const LINE = 17
+/** A lens's line, between two of the text's, and its font, 90% of the editor's in VS Code's own font. */
+const LENS_LINE = 14
+const LENS_SIZE = 11.25
+/** Where the line numbers end, and where the text starts, inside the editor's card. */
+const NUMBERS = 47
+const TEXT = 74
+/** The overview ruler down the editor's right side. */
+const RULER = 14
+/** How many spaces an indentation level takes, the profile language's `editor.tabSize`. */
+const TAB = 2
+
+const LENS_ICONS = { play: "play", inspect: "inspect", add: "add" } as const
+
+const tokens: Partial<Record<Palette, Promise<Token[][]>>> = {}
+const tokensIn = (palette: Palette) => (tokens[palette] ??= highlight(LINES.map((line) => line.text), palette))
+
+/**
+ * A box's CSS as VS Code writes it from an `after`'s fields: its `textDecoration` goes in as it's given, so the corners
+ * and the padding `boxStyle` puts after its value land in the CSS too.
+ */
+const boxCss = ({ after }: BoxStyle) => `color:${after.color};background-color:${after.backgroundColor};margin:${after.margin};text-decoration:${after.textDecoration};`
+
+const indentOf = (text: string) => text.length - text.trimStart().length
+
+/** Each line's indentation for its guides: its own, or a blank line's, the lesser of the lines around it, as VS Code takes it. */
+function guideIndents(lines: Line[]): number[] {
+  const own = lines.map(({ text }) => (text.trim() ? indentOf(text) : null))
+  return own.map((indent, at) => {
+    if (indent !== null) return indent
+    const before = own.slice(0, at).reverse().find((one) => one !== null) ?? 0
+    const after = own.slice(at + 1).find((one) => one !== null) ?? 0
+    return Math.min(before, after)
+  })
+}
+const GUIDES = guideIndents(LINES)
+
+/** The lines under the cursor's line that sit deeper than it, whose guide at its indentation VS Code draws brighter. */
+function activeGuide(cursor: number): { from: number; to: number; column: number } {
+  const at = LINES.findIndex((line) => line.number === cursor)
+  const column = indentOf(LINES[at]!.text)
+  let to = at
+  while (to + 1 < LINES.length && LINES[to + 1]!.number === LINES[to]!.number + 1 && GUIDES[to + 1]! > column) to++
+  return { from: LINES[at]!.number + 1, to: LINES[to]!.number, column }
+}
+
+function LineNumber({ c, number, current }: { c: Chrome; number: number; current: boolean }) {
+  return <span style={{ position: "absolute", left: 0, width: NUMBERS, textAlign: "right", color: current ? c.activeLineNumber : c.lineNumber }}>{number}</span>
+}
+
+export function Editor({ palette, view }: { palette: Palette; view: EditorView }) {
+  const [painted, setPainted] = useState<Token[][] | null>(null)
+  useEffect(() => {
+    let current = true
+    void tokensIn(palette).then((found) => current && setPainted(found))
+    return () => {
+      current = false
+    }
+  }, [palette])
+  const c = CHROME[palette]
+  const active = activeGuide(view.cursor)
+
+  // The region the first line is in, to its end, since the next region's lines aren't the next in the file.
+  const start = Math.max(0, LINES.findIndex((line) => line.number === view.first))
+  const shown: number[] = []
+  for (let at = start; at < LINES.length && (at === start || LINES[at]!.number === LINES[at - 1]!.number + 1); at++) shown.push(at)
+
+  // The rows scroll up so the first one sticky scroll doesn't hold starts at its edge, lens and all, as VS Code scrolls
+  // them under it.
+  const held = view.sticky.length
+  const above = shown.slice(0, held).reduce((sum, at) => sum + LINE + (view.lenses[LINES[at]!.number] ? LENS_LINE : 0), 0)
+  const scrolled = held > 0 ? above - (held * LINE + 1) : 0
+
+  const text = (at: number, withBoxes: boolean) => {
+    const line = LINES[at]!
+    const box = withBoxes ? view.boxes[line.number] : undefined
+    return painted ? withBox(painted[at]!, box && { at: boxColumn(line.text), ...box }, palette) : line.text
+  }
+
+  return (
+    <div style={{ position: "relative", height: "100%", overflow: "hidden", background: c.editor, color: c.editorText, font: `${SIZE}px/${LINE}px ${FONT}` }}>
+      {/* The ruler at column 100, which the manifest's configurationDefaults give the profile language. */}
+      <div aria-hidden="true" style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, marginLeft: "100ch", borderLeft: `1px solid ${c.ruler}` }} />
+      <div style={{ marginTop: -scrolled }}>
+        {shown.map((at) => {
+          const { number } = LINES[at]!
+          const lenses = view.lenses[number]
+          const current = number === view.cursor
+          const levels = Math.ceil(GUIDES[at]! / TAB)
+          return (
+            <Fragment key={number}>
+              {lenses && (
+                <div style={{ display: "flex", alignItems: "center", height: LENS_LINE, paddingLeft: TEXT, color: c.lens }}>
+                  <span style={{ width: `${indentOf(LINES[at]!.text)}ch`, flexShrink: 0 }} />
+                  <span style={{ display: "flex", alignItems: "center", font: `${LENS_SIZE}px ${UI_FONT}`, whiteSpace: "pre" }}>
+                    {lenses.map((lens, index) => (
+                      <Fragment key={index}>
+                        {index > 0 && " | "}
+                        <Codicon name={LENS_ICONS[lens.icon]} size={12} />
+                        {` ${lens.title}`}
+                      </Fragment>
+                    ))}
+                  </span>
+                </div>
+              )}
+              <div style={{ position: "relative", height: LINE }}>
+                {current && <div style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, right: 0, background: c.lineHighlight }} />}
+                {Array.from({ length: levels }, (_, level) => {
+                  const lit = level * TAB === active.column && number >= active.from && number <= active.to
+                  return <span key={level} style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, marginLeft: `${level * TAB}ch`, borderLeft: `1px solid ${lit ? c.activeGuide : c.guide}` }} />
+                })}
+                <LineNumber c={c} number={number} current={current} />
+                <span style={{ position: "absolute", left: TEXT, whiteSpace: "pre" }}>{text(at, true)}</span>
+              </div>
+            </Fragment>
+          )
+        })}
+      </div>
+      {/* Sticky scroll: the scopes the top line sits in, held at the top with an edge under them. */}
+      {view.sticky.length > 0 && (
+        <div style={{ position: "absolute", top: 0, left: 0, right: RULER, background: c.editor, borderBottom: `1px solid ${c.border}` }}>
+          {view.sticky.map((number) => {
+            const at = LINES.findIndex((line) => line.number === number)
+            return (
+              <div key={number} style={{ position: "relative", height: LINE }}>
+                <LineNumber c={c} number={number} current={false} />
+                <span style={{ position: "absolute", left: TEXT, whiteSpace: "pre" }}>{text(at, false)}</span>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      {/* The overview ruler, edged on its left. */}
+      <div aria-hidden="true" style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: RULER, borderLeft: `1px solid ${c.border}`, background: c.editor }} />
+    </div>
+  )
+}
+
+/** A line's tokens, with the box, where it has one, between the token that ends at its column and the next. */
+function withBox(line: Token[], box: { at: number; text: string; kind: BoxKind } | undefined, palette: Palette): ReactNode[] {
+  const drawn: ReactNode[] = []
+  const draw = (token: Token, text: string) => drawn.push(<span key={drawn.length} style={{ color: token.color, fontWeight: token.bold ? "bold" : undefined, fontStyle: token.italic ? "italic" : undefined }}>{text}</span>)
+  const css = box && boxCss(boxStyle(box.kind, palette))
+  const drawBox = () => drawn.push(<span key={drawn.length} ref={(element) => void (element && (element.style.cssText = css!))}>{box!.text}</span>)
+  let column = 0
+  let boxed = !box
+  for (const token of line) {
+    const end = column + token.text.length
+    if (!boxed && box!.at <= end) {
+      draw(token, token.text.slice(0, box!.at - column))
+      drawBox()
+      draw(token, token.text.slice(box!.at - column))
+      boxed = true
+    } else draw(token, token.text)
+    column = end
+  }
+  if (!boxed) drawBox()
+  return drawn
+}

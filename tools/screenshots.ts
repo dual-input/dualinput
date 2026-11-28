@@ -25,8 +25,9 @@
 //
 // Each page puts three things on `window.DUALINPUT_DEV`: its scenes, `show`, which switches to one, and `shot`, the
 // element to picture. It starts on the scene its address names, as `?scene=preflight`. A scene's picture is named for
-// it, so the EFB app's scenes are fixed IDs, such as `james-link-lost`, which the page names for people in `names`, and
-// the other pages' are still their names. When you add a scene to a page's stand-in, run this for that page.
+// it, so the EFB app's and the profile extension's scenes are fixed IDs, such as `james-link-lost`, which each page
+// names for people in `names`, and the other pages' are still their names. When you add a scene to a page's stand-in,
+// run this for that page.
 //
 // Every run also draws the repository's social preview, docs/screenshots/social-preview.png, from the EFB app's picture
 // of "Flying together" over a night valley from the sim, tools/screenshots/night-valley.webp. The README opens with
@@ -53,13 +54,20 @@ const PHOTO = path.join(ROOT, "tools", "screenshots", "night-valley.webp")
 /** The EFB app's scene the social preview shows. */
 const PREVIEW_SCENE = path.join(OUT, "efb", "flying-together.png")
 
-/** The pages this takes, in the order the README shows them, each with its heading there. */
-const PAGES = [
+/**
+ * The pages this takes, in the order the README shows them, each with its heading there, and a page wider than the
+ * browser's window by default with a window of its own size.
+ */
+const PAGES: { name: string; heading: string; viewport?: { width: number; height: number } }[] = [
   { name: "efb", heading: "The EFB app" },
   { name: "banner", heading: "The banner" },
   { name: "desktop", heading: "The desktop app's window" },
   { name: "welcome", heading: "The welcome after an install" },
-] as const
+  // The profile extension's bench draws a 1,300px VS Code window beside its navigator.
+  { name: "profile-extension", heading: "The profile extension in VS Code", viewport: { width: 1800, height: 1000 } },
+]
+/** The browser's window for a page that names none. */
+const VIEWPORT = { width: 1280, height: 1400 }
 
 // A picture of the same screen comes out the same, byte for byte, and the tool writes a file only when its bytes differ,
 // so after a run git lists only the pictures whose screen changed. The clock is Playwright's, paused from the page's
@@ -334,7 +342,7 @@ main(async () => {
       Array.from({ length: AT_ONCE }, async () => {
         for (let shot = left.shift(); shot !== undefined; shot = left.shift()) {
           // Playwright's clock is a context's, which every tab in it shares, so each scene gets a context of its own.
-          const context = await browser.newContext({ deviceScaleFactor: SCALE, viewport: { width: 1280, height: 1400 } })
+          const context = await browser.newContext({ deviceScaleFactor: SCALE, viewport: PAGES.find((page) => page.name === shot.page)!.viewport ?? VIEWPORT })
           const { picture, layout } = await take(await context.newPage(), shot.page, shot.scene, times[shot.page]![shot.scene] ?? RUN_MS)
           await context.close()
           const name = path.join(OUT, shot.page, slug(shot.scene))

@@ -97,8 +97,9 @@ pub enum Panel {
         active: Option<String>,
     },
     /// The instrument inspector: the row `active` of its list of instruments, which the sim
-    /// outlines, and while it shows one instrument's fields, that instrument, with the closed
-    /// objects the author opened, by path, and whether the fields Asobo's base classes assign show.
+    /// outlines, and while it shows one instrument's fields, that instrument, with the objects
+    /// the author opened and closed, by path, and whether the fields Asobo's base classes assign
+    /// show.
     Inspector {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
@@ -108,6 +109,8 @@ pub enum Panel {
         instrument: Option<String>,
         #[serde(default)]
         opened: Vec<String>,
+        #[serde(default)]
+        closed: Vec<String>,
         #[serde(default)]
         base: bool,
     },
@@ -171,30 +174,48 @@ pub struct Fields {
     /// The instrument, by the full key its panel's `hello` names it by.
     pub instrument: String,
     /// The list, or none until the instrument's panel has walked it.
-    pub items: Option<Vec<FieldItem>>,
+    pub list: Option<FieldList>,
 }
 
-/// One line of an instrument's flat list, in the order the list shows them: the instrument's own
-/// fields first, under no heading, then each object as a heading by its whole path over its fields
-/// and the closed objects in it (record/areas/profiles/log.md, "2026-11-28: An instrument's own
-/// fields are those its base classes don't assign, and the instrument inspector lists them flat
-/// with big groups closed").
+/// An instrument's tree of fields, as its panel's `inspector` module walked it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "authoring/")]
+pub struct FieldList {
+    pub items: Vec<FieldItem>,
+    /// How many fields Asobo's base classes assign that the instrument holds, which show only on
+    /// the author's asking.
+    pub base: u32,
+    /// Whether the walk stopped at its ceiling, so the list ends short of what the instrument
+    /// holds.
+    pub cut: bool,
+}
+
+/// One row of an instrument's tree, in the instrument's field order, `depth` levels in from its
+/// own fields at 0, with `name` the part of `path` the row shows, so an open object's rows follow
+/// it a level deeper, and a chain of objects that each hold only the next is one row, named as
+/// `mainScreen._instance` (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields
+/// are those its base classes don't assign, and the instrument inspector lists them flat with big
+/// groups closed").
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "t", rename_all = "kebab-case")]
 #[ts(export, export_to = "authoring/")]
 pub enum FieldItem {
-    /// `opened` is whether the author opened it from closed, so it can close again.
-    Heading { path: String, opened: bool },
+    /// `big` is an object of more than 50 rows, which starts closed, and any other starts open.
+    Object {
+        path: String,
+        name: String,
+        depth: u32,
+        open: bool,
+        big: bool,
+    },
     /// `base` marks a field Asobo's base classes assign, sent only while they show.
     Field {
         path: String,
+        name: String,
+        depth: u32,
         value: FieldValue,
         base: bool,
     },
-    /// An object of more than 50 rows, which opens in place.
-    Closed { path: String },
-    /// The last item of a list the walk stopped short of the instrument's end, at its ceiling.
-    Cut,
 }
 
 /// A field's value as the list shows it, its text cut short when it's long.
@@ -236,8 +257,9 @@ pub struct Walk {
     pub number: u32,
     /// The instrument's key, as the module's `start` was given it.
     pub instrument: String,
-    /// The closed objects the author opened, by path.
+    /// The objects the author opened and closed, by path, in place of how each starts.
     pub opened: Vec<String>,
+    pub closed: Vec<String>,
     /// Whether the fields Asobo's base classes assign are listed.
     pub base: bool,
 }
@@ -253,7 +275,7 @@ pub enum FromInspector {
     Walked {
         number: u32,
         instrument: String,
-        items: Vec<FieldItem>,
+        list: FieldList,
     },
 }
 
@@ -496,22 +518,22 @@ mod tests {
                 active: Some("KR87".into()),
                 instrument: None,
                 opened: Vec::new(),
+                closed: Vec::new(),
                 base: false
             }
         );
     }
 
-    /// The `inspector` module and the bench's fake write these by hand too.
+    /// The `inspector` module writes these in TypeScript, from the types ts-rs makes of them.
     #[test]
     fn the_inspectors_readings_read_as_its_module_writes_them() {
         let walked: FromInspector = serde_json::from_str(
-            r#"{"t":"walked","number":1,"instrument":"KR87","items":[{"t":"field","path":"AntMode","value":{"kind":"number","text":"1"},"base":false},{"t":"heading","path":"a.b","opened":true},{"t":"closed","path":"a.b.c"},{"t":"cut"}]}"#,
+            r#"{"t":"walked","number":1,"instrument":"KR87","list":{"items":[{"t":"field","path":"AntMode","name":"AntMode","depth":0,"value":{"kind":"number","text":"1"},"base":false},{"t":"object","path":"a.b","name":"a.b","depth":0,"open":false,"big":true}],"base":64,"cut":false}}"#,
         )
         .expect("a walk should read");
-        let FromInspector::Walked { items, .. } = walked else {
+        let FromInspector::Walked { list, .. } = walked else {
             panic!("a walk");
         };
-        assert_eq!(items.len(), 4);
-        assert_eq!(items[3], FieldItem::Cut);
+        assert_eq!((list.items.len(), list.base, list.cut), (2, 64, false));
     }
 }

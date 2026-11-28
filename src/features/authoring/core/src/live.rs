@@ -1,6 +1,7 @@
 //! What authoring holds while it serves a client in this pilot's flight: the names it watches,
-//! the open text's bundle in an engine of its own, Run, its preview and its revert notice, and the
-//! display picker's outline (record/areas/profiles/04-the-extension-in-the-sim.md, "What
+//! the open text's bundle in an engine of its own, Run, its preview and its revert notice, the
+//! outline of the display picker's and the instrument inspector's row, and the inspector's list
+//! (record/areas/profiles/04-the-extension-in-the-sim.md, "What
 //! `authoring` does").
 
 use std::collections::BTreeMap;
@@ -20,6 +21,7 @@ use session::Session;
 use sim_variables::{Got, VariablesCx, VariablesEvent};
 use sync_engine::{Action, Ctx, Engine, Given, Load, Origin, Out, Planned, Ready, Seen};
 
+use crate::inspecting::{self, Inspecting};
 use crate::names::{self, For, Key, Names, Read, key_of};
 use crate::{Authoring, PanelSeen};
 
@@ -47,6 +49,9 @@ pub(crate) struct Live {
     revert: Option<Revert>,
     /// The instruments outlined in each panel, by the panel's socket.
     outlined: BTreeMap<u64, Vec<String>>,
+    /// The number the instrument inspector's walks for this client carry, and its list.
+    number: u32,
+    inspecting: Inspecting,
 }
 
 /// The open text's bundle, loaded.
@@ -72,8 +77,11 @@ struct Revert {
 }
 
 impl Live {
-    pub(crate) fn start(names: &[OpenName], cx: &Cx) -> Live {
+    /// A `Live` numbered `number`, which no other `Live` of the core's run shares.
+    pub(crate) fn start(names: &[OpenName], number: u32, cx: &Cx) -> Live {
         let mut live = Live {
+            number,
+            inspecting: Inspecting::default(),
             names: Names::default(),
             opening: None,
             bundle: None,
@@ -260,7 +268,7 @@ impl Live {
 
     pub(crate) fn panel(&mut self, panel: Panel, panels: &[PanelSeen], cx: &Cx) {
         let active = match &panel {
-            Panel::Picker { active } => active.clone(),
+            Panel::Picker { active } | Panel::Inspector { active, .. } => active.clone(),
             _ => None,
         };
         self.panel = panel;
@@ -461,9 +469,34 @@ impl Live {
         self.outlined = wanted;
     }
 
-    /// A panel's socket closed, and its module with it.
+    /// A panel's socket closed, and its modules with it.
     pub(crate) fn panel_left(&mut self, socket: u64) {
         self.outlined.remove(&socket);
+        self.inspecting.panel_left(socket);
+    }
+
+    /// The instrument inspector's walk, while it shows an instrument's fields, with the socket of
+    /// the panel that walks it.
+    pub(crate) fn walk(&self, panels: &[PanelSeen]) -> Option<(u64, wire::Walk)> {
+        inspecting::walk(self.number, &self.panel, panels)
+    }
+
+    /// A walk's list from the panel at `socket`, if it's this client's.
+    pub(crate) fn walked(
+        &mut self,
+        socket: u64,
+        number: u32,
+        instrument: String,
+        list: wire::FieldList,
+    ) {
+        if number == self.number {
+            self.inspecting.walked(socket, instrument, list);
+        }
+    }
+
+    /// The list of `instrument`, once its panel has walked it.
+    pub(crate) fn list(&self, instrument: &str) -> Option<wire::FieldList> {
+        self.inspecting.list(instrument)
     }
 }
 

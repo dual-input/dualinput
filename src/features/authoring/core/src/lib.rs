@@ -1,8 +1,8 @@
 //! Authoring, the feature that serves the profile extension's language server, `serve`, which
 //! connects to the author's own core as a client: live values on the open files' `read:` and
-//! `on:` lines, Run, which writes one entry with a value the author types, and the display
-//! picker's list of panels and its outline in the sim
-//! (record/areas/profiles/04-the-extension-in-the-sim.md).
+//! `on:` lines, Run, which writes one entry with a value the author types, the display picker's
+//! and the instrument inspector's list of panels and their outline in the sim, and the
+//! inspector's walk of one instrument (record/areas/profiles/04-the-extension-in-the-sim.md).
 //!
 //! It serves every `serve` whose `hello` carries this core's version at once, a VS Code
 //! window's and each MCP server's, each with a `Live` of its own and a slice built for it, and
@@ -12,16 +12,18 @@
 //! that client's text, one that runs only the writes it's asked for, so a Run takes the route a
 //! synced write takes, and only state sync puts back a change the pilot flying owns.
 
+mod inspecting;
 mod live;
 mod names;
 
 use std::collections::BTreeMap;
 
-use clients::{ClientJoined, ClientLeft, Clients, ClientsUnit, Sender};
+use clients::{ClientJoined, ClientLeft, Clients, ClientsUnit, Sender, To};
 use kernel::{Cx, Handle, JobId, Registry, TimerId, View};
 use messages::authoring::{
-    self as wire, AuthoringSlice, CockpitPanel, NAME, OUTLINE, Open, OpenBundle, OpenName, Outcome,
-    Panel, RunResult, RunState, SessionProfile, Status, Watched, command,
+    self as wire, AuthoringSlice, CockpitPanel, Fields, FromInspector, INSPECTOR, NAME, OUTLINE,
+    Open, OpenBundle, OpenName, Outcome, Panel, RunResult, RunState, SessionProfile, Status, Walk,
+    Walks, Watched, command,
 };
 use messages::clients::component::{PANEL_BRIDGE, PROFILE_EXTENSION};
 use messages::profiles::PIN;
@@ -55,6 +57,11 @@ pub struct Authoring {
     recalling: Option<TimerId>,
     /// How many Runs the clients have sent, which numbers each.
     runs: u32,
+    /// How many `Live`s authoring has started, which numbers each, so a walk's list reaches the
+    /// client that asked for it.
+    lives: u32,
+    /// The walks each panel's `inspector` module was last told, by the panel's socket.
+    walking: BTreeMap<u64, Vec<Walk>>,
 }
 
 /// A `profile-extension` client, and the last `authoring.open` and `authoring.panel` it sent,
@@ -102,6 +109,8 @@ pub fn register(r: &mut Registry) {
         // An author's tool needs no panel to exist, so a cockpit with none raises no trouble
         // for it.
         .panel_module(OUTLINE, Authoring::outline_rule, |_| false)
+        .panel_module(INSPECTOR, Authoring::outline_rule, |_| false)
+        .client_messages(INSPECTOR, Authoring::inspected)
         .client_state_for(NAME, Authoring::slice);
 }
 
@@ -126,6 +135,7 @@ impl Authoring {
     fn joined(me: &mut Authoring, joined: &ClientJoined, cx: &mut Cx) {
         if joined.component == PANEL_BRIDGE {
             me.panels_changed(cx);
+            me.send_walks(cx);
             return;
         }
         if joined.component != PROFILE_EXTENSION {
@@ -154,9 +164,11 @@ impl Authoring {
     fn left(me: &mut Authoring, left: &ClientLeft, cx: &mut Cx) {
         if left.component == PANEL_BRIDGE {
             me.panels_changed(cx);
+            me.walking.remove(&left.socket);
             for live in me.live.values_mut() {
                 live.panel_left(left.socket);
             }
+            me.send_walks(cx);
             return;
         }
         if me.clients.remove(&left.socket).is_some() {
@@ -230,7 +242,8 @@ impl Authoring {
                 continue;
             };
             tracing::info!(socket, "authoring serves a profile extension in the flight");
-            let mut live = Live::start(&client.names, cx);
+            self.lives += 1;
+            let mut live = Live::start(&client.names, self.lives, cx);
             live.load(client.bundle.clone(), cx);
             live.panel(client.panel.clone(), &self.panels, cx);
             self.live.insert(socket, live);
@@ -242,6 +255,42 @@ impl Authoring {
                 cx.sim().close();
             }
             _ => {}
+        }
+        self.send_walks(cx);
+    }
+
+    /// Tells each panel's `inspector` module the walks its instruments' inspectors ask for, where
+    /// they changed, every client's at once, since each message replaces the walks before it.
+    fn send_walks(&mut self, cx: &Cx) {
+        let mut wanted: BTreeMap<u64, Vec<Walk>> = BTreeMap::new();
+        for live in self.live.values() {
+            if let Some((socket, walk)) = live.walk(&self.panels) {
+                wanted.entry(socket).or_default().push(walk);
+            }
+        }
+        for (socket, walks) in inspecting::told(&self.walking, &wanted) {
+            clients::send(cx, To::Socket(socket), INSPECTOR, &Walks { walks });
+        }
+        self.walking = wanted;
+    }
+
+    /// What a panel's `inspector` module says: that it started, so it hears its walks again, since
+    /// one sent before it started went unheard, or a walk's list.
+    fn inspected(me: &mut Authoring, from: Sender, body: FromInspector, cx: &mut Cx) {
+        match body {
+            FromInspector::Started => {
+                me.walking.remove(&from.socket);
+                me.send_walks(cx);
+            }
+            FromInspector::Walked {
+                number,
+                instrument,
+                list,
+            } => {
+                for live in me.live.values_mut() {
+                    live.walked(from.socket, number, instrument.clone(), list.clone());
+                }
+            }
         }
     }
 
@@ -289,6 +338,7 @@ impl Authoring {
         if let Some(live) = me.live.get_mut(&from.socket) {
             live.panel(panel, &me.panels, cx);
         }
+        me.send_walks(cx);
         Ok(())
     }
 
@@ -409,7 +459,7 @@ impl Authoring {
             },
             last: client.and_then(|c| c.last.clone()),
             panels: match client.map(|c| &c.panel) {
-                Some(Panel::Picker { .. }) => me
+                Some(Panel::Picker { .. } | Panel::Inspector { .. }) => me
                     .panels
                     .iter()
                     .map(|p| CockpitPanel {
@@ -418,6 +468,16 @@ impl Authoring {
                     })
                     .collect(),
                 _ => Vec::new(),
+            },
+            fields: match client.map(|c| &c.panel) {
+                Some(Panel::Inspector {
+                    instrument: Some(instrument),
+                    ..
+                }) => Some(Fields {
+                    instrument: instrument.clone(),
+                    list: live.and_then(|l| l.list(instrument)),
+                }),
+                _ => None,
             },
         }
     }

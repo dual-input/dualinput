@@ -2,10 +2,11 @@
 import type { FieldValue } from "./FieldValue.ts";
 
 /**
- * One line of an instrument's flat list, in the order the list shows them: the instrument's own
- * fields first, under no heading, then each object as a heading by its whole path over its fields
- * and the closed objects in it (record/areas/profiles/log.md, "2026-11-28: An instrument's own
- * fields are those its base classes don't assign, and the instrument inspector lists them flat
- * with big groups closed").
+ * One row of an instrument's tree, in the instrument's field order, `depth` levels in from its
+ * own fields at 0, with `name` the part of `path` the row shows, so an open object's rows follow
+ * it a level deeper, and a chain of objects that each hold only the next is one row, named as
+ * `mainScreen._instance` (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields
+ * are those its base classes don't assign, and the instrument inspector lists them flat with big
+ * groups closed").
  */
-export type FieldItem = { "t": "heading", path: string, opened: boolean, } | { "t": "field", path: string, value: FieldValue, base: boolean, } | { "t": "closed", path: string, } | { "t": "cut" };
+export type FieldItem = { "t": "object", path: string, name: string, depth: number, open: boolean, big: boolean, } | { "t": "field", path: string, name: string, depth: number, value: FieldValue, base: boolean, };

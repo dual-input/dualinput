@@ -13,9 +13,9 @@ number: number,
  */
 instrument: string, 
 /**
- * The closed objects the author opened, by path.
+ * The objects the author opened and closed, by path, in place of how each starts.
  */
-opened: Array<string>, 
+opened: Array<string>, closed: Array<string>, 
 /**
  * Whether the fields Asobo's base classes assign are listed.
  */

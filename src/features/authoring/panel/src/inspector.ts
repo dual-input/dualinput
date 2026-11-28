@@ -9,11 +9,12 @@
 // it to es2017.
 //
 // MSFS 2024 went down twice while a probe walked all of Working Title's WT530, about 150,000
-// values in 44,000 objects, so the module never walks a whole instrument: it walks only what the
-// list shows, sizes each object it meets by counting at most 51 of its rows, and stops at a
-// ceiling, marking the list cut short.
+// values in 44,000 objects, so the module never walks a whole instrument: it walks only the
+// objects that show open, sizes each object it meets by counting at most 51 of its rows, and
+// stops at a ceiling, marking the list cut short.
 
 import type { FieldItem } from "../../../../engines/messages/ts/authoring/FieldItem.ts"
+import type { FieldList } from "../../../../engines/messages/ts/authoring/FieldList.ts"
 import type { FieldValue } from "../../../../engines/messages/ts/authoring/FieldValue.ts"
 import type { FromInspector } from "../../../../engines/messages/ts/authoring/FromInspector.ts"
 import type { Walk } from "../../../../engines/messages/ts/authoring/Walk.ts"
@@ -30,8 +31,8 @@ export const NAME = "inspector"
 /** How often the module walks each list again for its values, as `instrument-reads` reads its paths. */
 const EVERY_MS = 250
 
-/** An object of more than this many rows shows as one closed item until the author opens it, a starting value. */
-const CLOSED_OVER = 50
+/** An object of more than this many rows starts closed, a starting value. */
+const BIG_OVER = 50
 
 /**
  * The most own properties one walk reads, sizing included, past which it stops and marks the list
@@ -42,7 +43,7 @@ const CLOSED_OVER = 50
 const MOST_READS = 2000
 
 /**
- * About the most a list's items take as JSON, half a message's 64 KiB budget, since the slice
+ * About the most a list's rows take as JSON, half a message's 64 KiB budget, since the slice
  * `authoring` carries the list beside the open files' names.
  */
 const MOST_BYTES = 32 * 1024
@@ -93,11 +94,11 @@ type Walking = {
   bytes: number
   /** Whether the walk has read all it may, after which it lists only what it already found. */
   cut: boolean
-  /** Whether the list has reached its size, after which it takes no more items. */
+  /** Whether the list has reached its size, after which it takes no more rows. */
   full: boolean
-  /** Each object the walk has listed or met in a list, which it skips when it meets one again. */
+  /** Each object the walk has listed, which it skips when it meets one again. */
   seen: Set<unknown>
-  opened: string[]
+  walk: Pick<Walk, "opened" | "closed">
   items: FieldItem[]
 }
 
@@ -168,7 +169,7 @@ function size(w: Walking, obj: object, budget: number, inside: Set<unknown>): nu
   return rows
 }
 
-/** The one value `obj` holds, when it holds only one and that's an object the walk hasn't met, with its name. */
+/** The one value `obj` holds, when it holds only one and that's an object the walk hasn't listed, with its name. */
 function single(w: Walking, obj: object): { name: string; value: object } | null {
   let found: { name: string; value: object } | null = null
   for (const name of names(w, obj)) {
@@ -202,11 +203,10 @@ function valueOf(v: unknown): FieldValue {
   return { kind: "object", text: isObject(v) ? className(v) : typeof v }
 }
 
-/** Adds an item, unless the list has reached its size, which cuts it short there. */
+/** Adds a row, unless the list has reached its size, which cuts it short there. */
 function add(w: Walking, item: FieldItem): void {
   if (w.full) return
-  const value = item.t === "field" ? item.value.text.length : 0
-  const bytes = (item.t === "cut" ? 0 : item.path.length) + value + 64
+  const bytes = item.path.length + item.name.length + (item.t === "field" ? item.value.text.length : 0) + 64
   if (w.bytes + bytes > MOST_BYTES) {
     w.full = true
     return
@@ -216,60 +216,55 @@ function add(w: Walking, item: FieldItem): void {
 }
 
 /**
- * Lists one object at `path`: its heading, its fields and the closed objects in it, then each
- * object it holds that shows open, each under a heading of its own. `base` names the fields to
- * mark for the instrument itself, and `hidden` those to leave out, or none below it.
+ * Adds the rows of `obj`, at `path`, `depth` levels in, each object followed by its own rows while
+ * it shows open. `base` names the fields to mark at the instrument's own level, and `hidden` those
+ * to leave out there.
  */
-function group(w: Walking, obj: object, path: string, opened: boolean, base: string[], hidden: string[]): void {
-  const own: FieldItem[] = []
-  const inner: { obj: object; path: string; opened: boolean }[] = []
+function rows(w: Walking, obj: object, path: string, depth: number, base: string[], hidden: string[]): void {
   for (const name of names(w, obj)) {
+    if (w.cut || w.full) return
     if (hidden.indexOf(name) >= 0) continue
     const at = path ? `${path}.${name}` : name
     const v = read(w, obj, name)
-    if (w.cut) break
     if (v === LEFT_OUT) continue
+    const field = (value: FieldValue): FieldItem => ({ t: "field", path: at, name, depth, value, base: base.indexOf(name) >= 0 })
     if (!isObject(v)) {
-      own.push({ t: "field", path: at, value: valueOf(v), base: base.indexOf(name) >= 0 })
+      add(w, field(valueOf(v)))
       continue
     }
     if (w.seen.has(v)) continue
     w.seen.add(v)
-    const rows = size(w, v, CLOSED_OVER + 1, new Set())
+    const held = size(w, v, BIG_OVER + 1, new Set())
     // An object sized only in part can't be told big from small.
-    if (w.cut) break
-    if (rows === 0) {
-      own.push({ t: "field", path: at, value: valueOf(v), base: base.indexOf(name) >= 0 })
-    } else if (rows <= CLOSED_OVER) {
-      inner.push({ obj: v, path: at, opened: false })
-    } else {
-      // A chain of objects that each hold only the next is one item, by the chain's whole path,
-      // as `mainScreen._instance`.
-      let end = { obj: v, path: at }
-      for (let next = single(w, end.obj); next; next = single(w, end.obj)) {
-        w.seen.add(next.value)
-        end = { obj: next.value, path: `${end.path}.${next.name}` }
-      }
-      if (w.opened.indexOf(end.path) >= 0) inner.push({ obj: end.obj, path: end.path, opened: true })
-      else own.push({ t: "closed", path: end.path })
+    if (w.cut) return
+    if (held === 0) {
+      add(w, field(valueOf(v)))
+      continue
     }
-  }
-  // A heading over no fields of its own would only repeat the start of the headings below it,
-  // which carry their whole paths; one the author opened stays, so it can close again.
-  if (path && (own.length > 0 || opened)) add(w, { t: "heading", path, opened })
-  for (const item of own) add(w, item)
-  for (const child of inner) {
-    if (w.cut || w.full) return
-    group(w, child.obj, child.path, child.opened, [], [])
+    // A chain of objects that each hold only the next is one row, by the chain's steps, as
+    // `mainScreen._instance`.
+    let end = { obj: v, path: at, name }
+    for (let next = single(w, end.obj); next; next = single(w, end.obj)) {
+      w.seen.add(next.value)
+      end = { obj: next.value, path: `${end.path}.${next.name}`, name: `${end.name}.${next.name}` }
+    }
+    const big = held > BIG_OVER
+    const open = w.walk.closed.indexOf(end.path) >= 0 ? false : w.walk.opened.indexOf(end.path) >= 0 || !big
+    add(w, { t: "object", path: end.path, name: end.name, depth, open, big })
+    if (open) rows(w, end.obj, end.path, depth + 1, [], [])
   }
 }
 
-/** One instrument's list, as the inspector shows it, with `base` the fields Asobo's base classes assign. */
-export function list(instrument: object, walk: Pick<Walk, "opened" | "base">, base: string[]): FieldItem[] {
-  const w: Walking = { reads: 0, bytes: 0, cut: false, full: false, seen: new Set([instrument]), opened: walk.opened, items: [] }
-  group(w, instrument, "", false, walk.base ? base : [], walk.base ? [] : base)
-  if (w.cut || w.full) w.items.push({ t: "cut" })
-  return w.items
+/** One instrument's tree, as the inspector shows it, with `base` the fields Asobo's base classes assign. */
+export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | "base">, base: string[]): FieldList {
+  const w: Walking = { reads: 0, bytes: 0, cut: false, full: false, seen: new Set([instrument]), walk, items: [] }
+  // The base fields the instrument holds, which the inspector counts while it hides them.
+  let held = 0
+  for (const name of base) {
+    if (read(w, instrument, name) !== LEFT_OUT) held++
+  }
+  rows(w, instrument, "", 0, walk.base ? base : [], walk.base ? [] : base)
+  return { items: w.items, base: held, cut: w.cut || w.full }
 }
 
 type Running = { walk: Walk; element: Element; last: string | null }
@@ -287,16 +282,16 @@ export function inspector(): PanelModuleDef {
       const walkAll = (): void => {
         if (base === null) base = baseNames()
         for (const r of running) {
-          let items: FieldItem[]
+          let listed: FieldList
           try {
-            items = list(r.element, r.walk, base)
+            listed = list(r.element, r.walk, base)
           } catch (e) {
             continue
           }
-          const text = JSON.stringify(items)
+          const text = JSON.stringify(listed)
           if (text === r.last) continue
           r.last = text
-          ctx.send({ t: "walked", number: r.walk.number, instrument: r.walk.instrument, items } satisfies FromInspector)
+          ctx.send({ t: "walked", number: r.walk.number, instrument: r.walk.instrument, list: listed } satisfies FromInspector)
         }
       }
       ctx.on((body) => {

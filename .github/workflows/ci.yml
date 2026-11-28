@@ -65,6 +65,7 @@ jobs:
           workspaces: |
             . -> target
             src/apps/desktop -> ../../../target/desktop
+            src/apps/mcp-server -> ../../../target/mcp-server
       - run: npm ci
       - run: node tools/setup.ts
       - run: node tools/check.ts
@@ -89,6 +90,7 @@ jobs:
           workspaces: |
             . -> target/bench
             src/apps/desktop -> ../../../target/desktop
+            src/apps/mcp-server -> ../../../target/mcp-server
       - run: npm ci
       - run: node tools/setup.ts
       - run: node tools/bench.ts build target/bench-programs

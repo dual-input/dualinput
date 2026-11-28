@@ -26,6 +26,8 @@ const host: PanelHost = {
   record: () => send({ kind: "record" }),
   stop: () => send({ kind: "stop" }),
   play: () => send({ kind: "play" }),
+  setUpMcp: () => send({ kind: "setUpMcp" }),
+  copy: (text) => send({ kind: "copy", text }),
 }
 
 const root = createRoot(document.getElementById("root") as HTMLElement)

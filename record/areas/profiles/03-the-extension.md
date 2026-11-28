@@ -7,6 +7,9 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From stage 22o, the `.vsix` carries `dualinput-mcp-launcher.exe` and `dualinput-mcp-server.exe` in its `bin\` beside the builder, and the Dual Input panel gains the MCP server's island, which sets the server up for an AI tool ([08-the-mcp-server](08-the-mcp-server.md#setting-it-up); user, 2026-11-27).
+
+> **Note**
 > Stage 22g adds the extension's features that need the sim, live values on `watch:` lines, Run, the display picker, and the Dual Input panel in the right-hand side bar, which [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) designs (user, 2026-11-22).
 > [Commands and settings](#commands-and-settings) gain "Dual Input: Run entry", "Dual Input: Pick displays", and the setting `dualInput.dataFolder`, empty for `%APPDATA%\DualInput\`, which names a development core's data folder, where `serve` finds its `port.json`.
 > In [the extension](#the-extension), the lowest VS Code is 1.106.0, and `@types/vscode` 1.106.0, since the Dual Input panel's view container sits in the secondary side bar, which VS Code takes from an extension from 1.106.0.

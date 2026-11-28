@@ -26,3 +26,5 @@ export type FromPanel =
   | { kind: "record" }
   | { kind: "stop" }
   | { kind: "play" }
+  | { kind: "setUpMcp" }
+  | { kind: "copy"; text: string }

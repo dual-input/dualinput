@@ -1,6 +1,7 @@
-# Every Rust crate of Dual Input but the desktop app is in this one workspace, so every program
-# builds with the same version of each dependency, from one Cargo.lock, and shares the settings
-# below. src/apps/desktop/Cargo.toml says why that one is a workspace of its own.
+# Every Rust crate of Dual Input but the desktop app and the MCP server is in this one workspace,
+# so every program builds with the same version of each dependency, from one Cargo.lock, and
+# shares the settings below. src/apps/desktop/Cargo.toml and src/apps/mcp-server/Cargo.toml say
+# why those two are workspaces of their own.
 [workspace]
 # Members are named by folder globs: `src/engines/*` makes every folder under src/engines/ a
 # member, so adding or deleting a crate's folder needs no edit here. Cargo stops with an
@@ -13,8 +14,8 @@
 # - When you add a TypeScript folder that a glob matches, list it in an `exclude` list
 #   beside `members`.
 members = ["src/engines/*", "src/platform/*", "src/features/*/core", "src/features/*/routines", "src/apps/*", "src/sim-package/*", "tools/msfs-sdk", "tools/profile-author", "tools/figure-viewer", "tools/profile-builder", "tools/bench/core-helper", "tools/bench/droplet", "tools/bench/relay", "tools/sim/desk"]
-# TypeScript, the sim's stock files, and the desktop app.
-exclude = ["src/engines/page-client", "src/platform/banner", "src/platform/desktop-shell", "src/platform/efb-shell", "src/platform/panel-bridge", "src/sim-package/pages", "src/sim-package/panel", "src/sim-package/stock", "src/apps/desktop", "src/apps/profile-extension"]
+# TypeScript, the sim's stock files, the desktop app, and the MCP server.
+exclude = ["src/engines/page-client", "src/platform/banner", "src/platform/desktop-shell", "src/platform/efb-shell", "src/platform/panel-bridge", "src/sim-package/pages", "src/sim-package/panel", "src/sim-package/stock", "src/apps/desktop", "src/apps/mcp-server", "src/apps/profile-extension"]
 # A plain `cargo build` builds these. src/sim-package/'s glob stays out of this list, since our
 # WASM module's build script needs settings only cargo-msfs gives it, so the module's list of
 # routines, which builds anywhere, is named on its own.
@@ -23,7 +24,8 @@ resolver = "3"
 
 # Two builds with different versions refuse to connect, rather than misread each other's
 # messages. Every crate inherits this one version, so all of a build's programs agree on it, and
-# src/apps/desktop/Cargo.toml names the same one, which tools/check.ts fails if it differs from.
+# src/apps/desktop/Cargo.toml and src/apps/mcp-server/Cargo.toml name the same one, which
+# tools/check.ts fails if either differs from.
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
@@ -43,7 +45,8 @@ disallowed_methods = "deny"
 # asks for `lto` and `strip`: `lto` optimizes across crates, and `strip` leaves debug
 # symbols out of the output. Cargo reads profiles only from the workspace's root, so they
 # live here and apply to every program's release build, the module's among them, and
-# src/apps/desktop/Cargo.toml repeats `lto` and `strip`, so change both together.
+# src/apps/desktop/Cargo.toml repeats `lto` and `strip`, and src/apps/mcp-server/Cargo.toml
+# repeats them and `panic` below, so change the three files together.
 #
 # `panic = "abort"` ends the core at a panic on any of its threads, so a panic on an edge
 # thread can't leave the loop running without it, and the desktop app starts the core

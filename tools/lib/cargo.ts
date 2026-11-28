@@ -4,14 +4,18 @@
 // runs").
 
 import { spawnSync } from "node:child_process"
+import path from "node:path"
 
 import { ROOT } from "./repo.ts"
 import { Failed } from "./run.ts"
 
+/** The MCP server's folder, a Cargo workspace of its own, as src/apps/mcp-server/Cargo.toml says why. */
+export const MCP_SERVER = path.join(ROOT, "src", "apps", "mcp-server")
+
 /**
  * Runs `cargo build` with `args`, such as `["-p", "dualinput-core"]`, and returns each of
  * `programs`' executables, by its target's name, as Cargo reported it. `cwd` is the
- * workspace's folder, the root's unless another, such as the desktop app's, is given.
+ * workspace's folder, the root's unless another, such as the desktop app's or MCP_SERVER, is given.
  */
 export function buildPrograms<const N extends string>(args: string[], programs: readonly N[], cwd = ROOT): Record<N, string> {
   const command = ["build", ...args]

@@ -1,8 +1,9 @@
 // The bridge between the Dual Input panel's webview and the language server, `serve`, which owns everything the panel
 // shows. The server sends the panel's view whole, in its `dualInput/panel` notification, and the bridge hands it to the
 // webview with the palette the extension picked; each of the panel's calls goes back to the server as one of its
-// commands, but a reveal, which opens a file and only VS Code can do (record/areas/profiles/04-the-extension-in-the-sim.md,
-// "The connection"). It imports nothing of VS Code's, so Node's test runner tests it alone.
+// commands, but a reveal, which opens a file, and a copy, which writes the clipboard, since only VS Code does those
+// (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection"). It imports nothing of VS Code's, so Node's
+// test runner tests it alone.
 
 import type { FromPanel, ToPanel } from "../panel/src/messages.ts"
 import type { PanelView } from "../panel/src/view.ts"
@@ -13,11 +14,11 @@ import type { Syntax } from "./syntax.ts"
 export type ServerView = Omit<PanelView, "palette" | "syntax">
 
 /** What the panel shows until the server sends a view, and again once the server stops. */
-export const NOT_RUNNING: ServerView = { status: { kind: "not-running" }, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "off", why: "no-flight", lengthMs: null }, build: null }
+export const NOT_RUNNING: ServerView = { status: { kind: "not-running" }, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "off", why: "no-flight", lengthMs: null }, build: null, mcp: { kind: "not-set-up" } }
 
 /**
- * The server's command for each of the panel's calls but `reveal` and `problems`, which takes the call's one value, or none. `serve`
- * takes each by this name, in tools/profile-builder/src/serve.rs, so change both together.
+ * The server's command for each of the panel's calls but `reveal`, `problems`, and `copy`, which takes the call's one
+ * value, or none. `serve` takes each by this name, in tools/profile-builder/src/serve.rs, so change both together.
  */
 export const PANEL_COMMANDS = {
   typed: "dualInput.panel.typed",
@@ -30,16 +31,17 @@ export const PANEL_COMMANDS = {
   record: "dualInput.panel.record",
   stop: "dualInput.panel.stop",
   play: "dualInput.panel.play",
+  setUpMcp: "dualInput.mcp.setUp",
 } as const
 
 /** A command for the server, as LSP's `workspace/executeCommand` carries it. */
 export type Command = { command: string; arguments: unknown[] }
 
 /**
- * What the bridge asks of the extension: sending the server a command, opening a file at a build error's place, and
- * opening the Problems panel.
+ * What the bridge asks of the extension: sending the server a command, opening a file at a build error's place,
+ * opening the Problems panel, and writing the clipboard.
  */
-export type Ends = { execute(command: Command): void; reveal(where: string): void; problems(): void }
+export type Ends = { execute(command: Command): void; reveal(where: string): void; problems(): void; copy(text: string): void }
 
 /** The server's command for one of the panel's calls, or null for those that stay in the extension. */
 export function commandFor(message: FromPanel): Command | null {
@@ -57,10 +59,12 @@ export function commandFor(message: FromPanel): Command | null {
     case "record":
     case "stop":
     case "play":
+    case "setUpMcp":
       return { command: PANEL_COMMANDS[message.kind], arguments: [] }
     case "ready":
     case "reveal":
     case "problems":
+    case "copy":
       return null
   }
 }
@@ -115,6 +119,7 @@ export class PanelBridge {
     if (message.kind === "ready") return this.send()
     if (message.kind === "reveal") return this.ends.reveal(message.where)
     if (message.kind === "problems") return this.ends.problems()
+    if (message.kind === "copy") return this.ends.copy(message.text)
     const command = commandFor(message)
     if (command) this.ends.execute(command)
   }

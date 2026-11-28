@@ -19,6 +19,7 @@ mod connection;
 mod convert;
 mod displays;
 mod facts;
+mod mcp;
 mod requests;
 mod sim;
 mod sync_log;
@@ -38,12 +39,13 @@ use lsp_server::{Connection, Message, Notification, Request, RequestId, Response
 use lsp_types::{
     CodeActionKind, CodeActionOptions, CodeActionProviderCapability, CodeLensOptions,
     CompletionOptions, DidChangeConfigurationParams, DidChangeTextDocumentParams,
-    DidChangeWatchedFilesParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-    DidSaveTextDocumentParams, DocumentOnTypeFormattingOptions, ExecuteCommandOptions,
-    FileChangeType, FoldingRangeProviderCapability, HoverProviderCapability, InitializeParams,
-    OneOf, RenameOptions, SaveOptions, ServerCapabilities, SignatureHelpOptions,
+    DidChangeWatchedFilesParams, DidChangeWorkspaceFoldersParams, DidCloseTextDocumentParams,
+    DidOpenTextDocumentParams, DidSaveTextDocumentParams, DocumentOnTypeFormattingOptions,
+    ExecuteCommandOptions, FileChangeType, FoldingRangeProviderCapability, HoverProviderCapability,
+    InitializeParams, OneOf, RenameOptions, SaveOptions, ServerCapabilities, SignatureHelpOptions,
     TextDocumentSaveReason, TextDocumentSyncCapability, TextDocumentSyncKind,
     TextDocumentSyncOptions, TextDocumentSyncSaveOptions, WillSaveTextDocumentParams,
+    WorkspaceFoldersServerCapabilities, WorkspaceServerCapabilities,
 };
 use profile_build::Service;
 use profile_engine::{
@@ -66,8 +68,9 @@ const PAUSE: Duration = Duration::from_millis(300);
 /// The extension registers its own under other IDs, as src/apps/profile-extension/src/
 /// extension.ts says, `PANEL_COMMANDS` in src/apps/profile-extension/src/bridge.ts names the
 /// panel's, and `SYNC_LOG_COMMANDS` in src/apps/profile-extension/src/sync-log.ts the Sync log's,
-/// so change all four together.
-const COMMANDS: [&str; 20] = [
+/// so change all four together. The MCP server's tools, in src/apps/mcp-server/src/tools.rs, send
+/// the panel's and the last two by name too.
+const COMMANDS: [&str; 23] = [
     "dualInput.build",
     "dualInput.removeLocalBundle",
     "dualInput.importers",
@@ -88,6 +91,9 @@ const COMMANDS: [&str; 20] = [
     "dualInput.panel.play",
     "dualInput.syncLog.clear",
     "dualInput.syncLog.reveal",
+    "dualInput.mcp.setUp",
+    "dualInput.lastRun",
+    "dualInput.status",
 ];
 
 pub(crate) fn serve() -> Result<(), String> {
@@ -104,10 +110,14 @@ pub(crate) fn run(connection: Connection, link: Link) -> Result<(), String> {
     let started = Instant::now();
     let (done, finished) = unbounded();
     let worker = worker::start(done);
-    let service = Service::new();
     let (id, params) = connection.initialize_start().map_err(|e| e.to_string())?;
     let params: InitializeParams =
         serde_json::from_value(params).map_err(|e| format!("initialize didn't read: {e}"))?;
+    // The requests' runtime answers only completion, signature help, and hovers inside a script,
+    // and holds 43 MB once it has answered the 58P's, so a client that takes none of them, such as
+    // the MCP server, never loads it (record/areas/profiles/08-the-mcp-server.md, "How it reaches
+    // the core"). A client that takes one has it loaded now, beside the worker's.
+    let service = takes_script_requests(&params).then(Service::new);
     let answer = json!({
         "capabilities": capabilities(),
         "serverInfo": { "name": "dualinput-profile-builder", "version": env!("CARGO_PKG_VERSION") },
@@ -121,15 +131,19 @@ pub(crate) fn run(connection: Connection, link: Link) -> Result<(), String> {
     );
     let core = link.down.clone();
     let sim = Sim::new(link, &params);
-    let mut server = Server::new(
-        connection.sender.clone(),
-        worker,
-        Some(service),
-        sim,
-        &params,
-    );
+    let mut server = Server::new(connection.sender.clone(), worker, service, sim, &params);
     server.start();
     server.serve(&connection.receiver, &finished, &core)
+}
+
+/// Whether the client's `initialize` says it takes completion, signature help, or hovers, the
+/// requests the main thread's runtime answers.
+fn takes_script_requests(params: &InitializeParams) -> bool {
+    params
+        .capabilities
+        .text_document
+        .as_ref()
+        .is_some_and(|t| t.completion.is_some() || t.hover.is_some() || t.signature_help.is_some())
 }
 
 fn capabilities() -> ServerCapabilities {
@@ -179,6 +193,16 @@ fn capabilities() -> ServerCapabilities {
         execute_command_provider: Some(ExecuteCommandOptions {
             commands: COMMANDS.iter().map(|c| c.to_string()).collect(),
             work_done_progress_options: Default::default(),
+        }),
+        // The MCP server names a workspace when a tool first names a file in it, since its AI
+        // tool starts it in no particular folder, so the server reads a workspace folder that
+        // comes after `initialize`.
+        workspace: Some(WorkspaceServerCapabilities {
+            workspace_folders: Some(WorkspaceFoldersServerCapabilities {
+                supported: Some(true),
+                change_notifications: Some(OneOf::Left(true)),
+            }),
+            file_operations: None,
         }),
         ..ServerCapabilities::default()
     }
@@ -417,6 +441,9 @@ impl Server {
             self.configured = true;
             self.announce(false);
             self.point_at_core();
+            // A client sees where Dual Input stands from the start, as the MCP server's status
+            // tool asks before any file is open or any core has answered.
+            self.show_sim();
         }
     }
 
@@ -541,8 +568,40 @@ impl Server {
                     }
                 }
             }
+            "workspace/didChangeWorkspaceFolders" => {
+                if let Ok(p) = n.extract::<DidChangeWorkspaceFoldersParams>(
+                    "workspace/didChangeWorkspaceFolders",
+                ) {
+                    self.folders_changed(&p);
+                }
+            }
             _ => {}
         }
+    }
+
+    /// Workspace folders came or went after `initialize`: a new one's profiles are read, as the
+    /// first folders' are at the start, and a gone one's are forgotten unless they're open.
+    fn folders_changed(&mut self, p: &DidChangeWorkspaceFoldersParams) {
+        for gone in &p.event.removed {
+            if let Some(root) = path_of(gone.uri.as_str()).map(|f| f.join("profiles")) {
+                self.roots.retain(|r| *r != root);
+                let open = &self.open;
+                self.disk
+                    .retain(|path, _| !path.starts_with(&root) || open.contains_key(path));
+            }
+        }
+        let added: Vec<PathBuf> = p
+            .event
+            .added
+            .iter()
+            .filter_map(|f| path_of(f.uri.as_str()).map(|f| f.join("profiles")))
+            .filter(|root| !self.roots.contains(root))
+            .collect();
+        if added.is_empty() {
+            return;
+        }
+        self.roots.extend(added);
+        self.scan();
     }
 
     /// Asks the client for the `dualInput` section, which `response` reads.
@@ -594,6 +653,9 @@ impl Server {
             self.configured = true;
             self.announce(false);
             self.point_at_core();
+            // A client sees where Dual Input stands from the start, as the MCP server's status
+            // tool asks before any file is open or any core has answered.
+            self.show_sim();
         } else {
             if moved {
                 self.announce(true);

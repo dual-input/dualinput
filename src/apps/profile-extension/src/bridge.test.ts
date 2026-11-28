@@ -1,7 +1,7 @@
 // Tests the bridge between the Dual Input panel's webview and the language server: the server's `dualInput/panel` reaches
 // the webview with the extension's palette, and each of the panel's calls becomes the server's command, but a reveal and
-// opening the Problems panel, which stay in the extension (record/areas/profiles/04-the-extension-in-the-sim.md, "The
-// connection").
+// opening the Problems panel and a copy, which stay in the extension (record/areas/profiles/04-the-extension-in-the-sim.md,
+// "The connection").
 //
 //   node --test src/apps/profile-extension/src/bridge.test.ts
 
@@ -13,7 +13,7 @@ import { type Command, commandFor, NOT_RUNNING, PanelBridge, placeOf, type Serve
 import type { Palette } from "./palette.ts"
 import type { Syntax } from "./syntax.ts"
 
-const FLYING: ServerView = { status: { kind: "in-flight", aircraft: "Black Square Baron 58P Professional", runs: true, crew: false }, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" }, build: null }
+const FLYING: ServerView = { status: { kind: "in-flight", aircraft: "Black Square Baron 58P Professional", runs: true, crew: false }, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" }, build: null, mcp: { kind: "not-set-up" } }
 
 /** Each palette's token colors, told apart by a variant ID's color. */
 const SYNTAX: Record<Palette, Syntax> = {
@@ -21,15 +21,16 @@ const SYNTAX: Record<Palette, Syntax> = {
   light: { variant: { color: "#006666", bold: false, italic: false } },
 }
 
-/** A bridge in the dark palette with a webview attached, and what it posted, sent, and revealed, and how often it opened the Problems panel. */
+/** A bridge in the dark palette with a webview attached, and what it posted, sent, revealed, and copied, and how often it opened the Problems panel. */
 function bridged() {
   const posted: ToPanel[] = []
   const sent: Command[] = []
   const revealed: string[] = []
   let problems = 0
-  const bridge = new PanelBridge("dark", { execute: (command) => sent.push(command), reveal: (where) => revealed.push(where), problems: () => problems++ }, SYNTAX)
+  const copied: string[] = []
+  const bridge = new PanelBridge("dark", { execute: (command) => sent.push(command), reveal: (where) => revealed.push(where), problems: () => problems++, copy: (text) => copied.push(text) }, SYNTAX)
   const detach = bridge.attach((message) => posted.push(message))
-  return { bridge, detach, posted, sent, revealed, problems: () => problems }
+  return { bridge, detach, posted, sent, revealed, copied, problems: () => problems }
 }
 
 test("until the server sends a view, the panel shows that Dual Input isn't running", () => {
@@ -100,6 +101,7 @@ test("each of the panel's calls goes to the server as its command, with its valu
     [{ kind: "record" }, { command: "dualInput.panel.record", arguments: [] }],
     [{ kind: "stop" }, { command: "dualInput.panel.stop", arguments: [] }],
     [{ kind: "play" }, { command: "dualInput.panel.play", arguments: [] }],
+    [{ kind: "setUpMcp" }, { command: "dualInput.mcp.setUp", arguments: [] }],
   ]
   for (const [call, command] of calls) {
     assert.deepEqual(commandFor(call), command)
@@ -110,16 +112,20 @@ test("each of the panel's calls goes to the server as its command, with its valu
   assert.deepEqual(revealed, [])
 })
 
-test("a reveal and opening the Problems panel stay in the extension, and ready asks for the view, so none reaches the server", () => {
-  const { bridge, sent, revealed, problems } = bridged()
+test("a reveal, opening the Problems panel, and a copy stay in the extension, and ready asks for the view, so none reaches the server", () => {
+  const { bridge, sent, revealed, copied, problems } = bridged()
+  const command = "claude mcp add --scope user dualinput -- C:\\mcp\\dualinput-mcp-launcher.exe"
   bridge.heard({ kind: "reveal", where: "bksq-baronpro.yaml:270:45" })
   bridge.heard({ kind: "problems" })
+  bridge.heard({ kind: "copy", text: command })
   bridge.heard({ kind: "ready" })
   assert.equal(commandFor({ kind: "reveal", where: "bksq-baronpro.yaml:270:45" }), null)
   assert.equal(commandFor({ kind: "problems" }), null)
+  assert.equal(commandFor({ kind: "copy", text: command }), null)
   assert.equal(commandFor({ kind: "ready" }), null)
   assert.deepEqual(revealed, ["bksq-baronpro.yaml:270:45"])
   assert.equal(problems(), 1)
+  assert.deepEqual(copied, [command])
   assert.deepEqual(sent, [])
 })
 

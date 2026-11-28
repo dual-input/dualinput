@@ -40,8 +40,8 @@ test("the notes group each Release-Note trailer by its commit's type, and say so
   assert.equal(releaseNotes([], true), "Dual Input's first release.\n")
 })
 
-test("a bump writes the version into both Cargo.toml files, our crates in both Cargo.lock files, and stamp.ts", () => {
-  const files = ["Cargo.toml", "src/apps/desktop/Cargo.toml", "Cargo.lock", "src/apps/desktop/Cargo.lock", "src/engines/messages/ts/stamp.ts"]
+test("a bump writes the version into the three Cargo.toml files, our crates in the three Cargo.lock files, and stamp.ts", () => {
+  const files = ["Cargo.toml", "src/apps/desktop/Cargo.toml", "src/apps/mcp-server/Cargo.toml", "Cargo.lock", "src/apps/desktop/Cargo.lock", "src/apps/mcp-server/Cargo.lock", "src/engines/messages/ts/stamp.ts"]
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), "dualinput-version-"))
   try {
     for (const f of files) {
@@ -53,9 +53,10 @@ test("a bump writes the version into both Cargo.toml files, our crates in both C
     const after = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(copy, f), "utf8")]))
     assert.match(after["Cargo.toml"]!, /\[workspace\.package\]\nversion = "9\.8\.7"/)
     assert.match(after["src/apps/desktop/Cargo.toml"]!, /\nversion = "9\.8\.7"/)
+    assert.match(after["src/apps/mcp-server/Cargo.toml"]!, /\nversion = "9\.8\.7"/)
     assert.match(after["src/engines/messages/ts/stamp.ts"]!, /VERSION = "9\.8\.7"/)
     // A crate from crates.io keeps its version, whatever it is, and each of ours takes the new one.
-    for (const lock of ["Cargo.lock", "src/apps/desktop/Cargo.lock"]) {
+    for (const lock of ["Cargo.lock", "src/apps/desktop/Cargo.lock", "src/apps/mcp-server/Cargo.lock"]) {
       const entries = (text: string) => text.split(/(?=\n\[\[package\]\]\n)/).slice(1)
       const was = entries(before[lock]!)
       const now = entries(after[lock]!)

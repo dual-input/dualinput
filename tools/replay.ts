@@ -21,7 +21,7 @@ import { fullPackage } from "./lib/release.ts"
 import { ROOT } from "./lib/repo.ts"
 import { Failed, main, output, run } from "./lib/run.ts"
 
-/** `REPOSITORY` in src/apps/desktop/src/jobs/updates.rs names the same repository, so change both together. */
+/** `REPOSITORY` in src/apps/desktop/src/jobs/updates.rs, and the release's address in src/apps/mcp-launcher/src/main.rs, name the same repository, so change all three together. */
 const REPOSITORY = "https://github.com/dual-input/dualinput"
 
 /** `MAGIC` in src/engines/recording-format/src/lib.rs, which every recording starts with once decompressed. */

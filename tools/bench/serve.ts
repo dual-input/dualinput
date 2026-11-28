@@ -36,7 +36,6 @@ export class FakeServe {
   sockets = 0
   private readonly data: string
   private readonly version: string
-  private readonly window: string
   private ws: WebSocket | null = null
   private answers = new Map<number, Answer>()
   private next = 1
@@ -47,12 +46,11 @@ export class FakeServe {
   private readonly timer: ReturnType<typeof setInterval>
 
   /**
-   * A `serve` for the core whose data folder is `data`, as `window`, the ID a window's `serve`
-   * picks, with `version` in its hello, the tree's own unless a case gives another release's.
+   * A `serve` for the core whose data folder is `data`, with `version` in its hello, the tree's own unless a
+   * case gives another release's.
    */
-  constructor(data: string, { window = "bench-window", version = VERSION } = {}) {
+  constructor(data: string, { version = VERSION } = {}) {
     this.data = data
-    this.window = window
     this.version = version
     this.timer = setInterval(() => {
       if (this.ws) this.send({ t: "alive" })
@@ -87,7 +85,7 @@ export class FakeServe {
       this.answers = new Map()
       this.send({ t: "hello", component: "profile-extension", version: this.version, hash: HASH })
       this.send({ t: "watch", slices: ["authoring"] })
-      void this.command("authoring.open", { window: this.window, names: this.names, ...(this.bundle ? { bundle: this.bundle } : {}) } satisfies Open)
+      void this.command("authoring.open", { names: this.names, ...(this.bundle ? { bundle: this.bundle } : {}) } satisfies Open)
       void this.command("authoring.panel", this.lastPanel)
     }
     ws.onmessage = (event) => {
@@ -118,7 +116,7 @@ export class FakeServe {
   async open(names: OpenName[], bundle?: OpenBundle): Promise<string | null> {
     this.names = names
     if (bundle) this.bundle = bundle
-    return this.command("authoring.open", { window: this.window, names, ...(bundle ? { bundle } : {}) } satisfies Open)
+    return this.command("authoring.open", { names, ...(bundle ? { bundle } : {}) } satisfies Open)
   }
 
   async panel(panel: Panel): Promise<string | null> {

@@ -1,9 +1,11 @@
 // Authoring, the core's feature that serves the profile extension's language server, with a fake
 // `serve` speaking its protocol to bench cores on the stand-in sim: live values on watch lines,
 // Run of each write form with its preview and revert notice, its refusals, a crew, reconnecting,
-// the panels every served window keeps and the display picker's outline, the slice's size for the
-// 58P, and sim variables shared by state sync and authoring
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "Cases").
+// several clients served at once, the panels every panel keeps while a client is served and the
+// display picker's outline, the slice's size for the 58P with two clients served, and sim
+// variables shared by state sync and authoring; and the MCP server, with its own real `serve`,
+// driven by a stand-in AI tool (record/areas/profiles/04-the-extension-in-the-sim.md, "Cases";
+// record/areas/profiles/08-the-mcp-server.md, "Cases").
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -24,6 +26,7 @@ import { BenchRun, type Core, type Stub } from "../cores.ts"
 import { BARON, load, toMenu } from "../flights.ts"
 import { app, BenchNetwork, host, join } from "../network.ts"
 import { type FakeApp, FakePage, fakeMenuScript } from "../pages.ts"
+import { type Answer, FakeAiTool, layOutMcp } from "../mcp.ts"
 import { FakeCockpitPanel } from "../panel.ts"
 import { builtHashes, runBuilder } from "../profiles.ts"
 import { FakeServe, MESSAGE_BUDGET, number, occurrences, openNames, value } from "../serve.ts"
@@ -228,7 +231,7 @@ async function caughtUp(p: Pilot, ms = 20_000): Promise<void> {
 }
 
 /** A `serve` connected to `p`'s core, its slice in. */
-async function serving(t: TestContext, p: Pilot, options?: { window?: string; version?: string }): Promise<FakeServe> {
+async function serving(t: TestContext, p: Pilot, options?: { version?: string }): Promise<FakeServe> {
   const serve = new FakeServe(p.core.data, options)
   t.after(() => serve.close())
   await serve.ready()
@@ -632,31 +635,36 @@ test("panels: serve connecting mid-session brings back every panel told none, wh
   assert.deepEqual(pages.map((x) => x.messages("none").length), nones, "no page told none")
 })
 
-test("windows and releases: a serve of another release gets every command refused, the last window to connect is served while the other sees its ID, and the first is served again once the last leaves", { timeout: 120_000 }, async (t) => {
-  const { run, net, local, session } = await bench(t, "authoring-windows")
+test("clients and releases: a serve of another release gets every command refused and none of the names, and two serves of this release are served at once, each with its own names and Run results, and one's stepping Run carries on as the other leaves", { timeout: 120_000 }, async (t) => {
+  const { run, net, local, session } = await bench(t, "authoring-clients")
   const p = await pilot(t, run, net, "James", local)
   await flying(p)
-  const other = await serving(t, p, { version: "0.0.0", window: "older-release" })
+  const other = await serving(t, p, { version: "0.0.0" })
   const refused = await other.open([value("L('BATTERY')")], session.bundle)
   assert.match(refused ?? "", /^Dual Input is \S+ and this extension is 0\.0\.0/)
   assert.match((await other.panel({ t: "nothing" })) ?? "", /^Dual Input is/)
   assert.match((await other.run("battery", number(1))) ?? "", /^Dual Input is/)
-  assert.equal(other.slice()!.window, null, "nothing serves a client of another release")
+  assert.deepEqual(other.slice()!.names, [], "nothing serves a client of another release")
 
-  const first = await serving(t, p, { window: "first" })
+  const first = await serving(t, p)
+  const second = await serving(t, p)
   assert.equal(await first.open([value("L('BATTERY')")], session.bundle), null)
-  await first.state((s) => s.window === "first" && got(s, "L('BATTERY')")?.t === "value", "the first window served")
-  const last = await serving(t, p, { window: "last" })
-  assert.equal(await last.open([value("L('APU')")], session.bundle), null)
-  await first.state((s) => s.window === "last", "the first window seeing the last one has the sim")
-  assert.equal(await first.run("battery", number(1)), "another VS Code window has the sim")
-  last.close()
-  const s = await first.state((s) => s.window === "first" && got(s, "L('BATTERY')")?.t === "value" && s.status.bundle.t === "loaded", "the first window served again, with no edit")
-  assert.deepEqual(s.names.map((n) => n.name), ["L('BATTERY')"])
+  assert.equal(await second.open([value("L('APU')")], session.bundle), null)
+  await first.state((s) => got(s, "L('BATTERY')")?.t === "value" && s.status.bundle.t === "loaded", "the first serve's box and bundle")
+  await second.state((s) => got(s, "L('APU')")?.t === "value" && s.status.bundle.t === "loaded", "the second serve's box and bundle")
+  assert.deepEqual(first.slice()!.names.map((n) => n.name), ["L('BATTERY')"], "each serve gets only its own names")
+  assert.deepEqual(second.slice()!.names.map((n) => n.name), ["L('APU')"])
+
   assert.deepEqual((await ran(first, "battery", number(1))).outcome, taken)
   await settles("the battery", () => variable(p, "L:BATTERY"), 1)
-})
+  assert.equal(second.slice()!.last, null, "a Run's result reaches only its own client")
 
+  // `authoring` holds the sim's frames while any client is served, so the second's stepping Run
+  // carries on after the first leaves, whose leaving would otherwise close every client's frames.
+  assert.deepEqual((await ran(second, "heading", number(40))).outcome, taken)
+  first.close()
+  await settles("the heading bug's 40 steps", () => keysSent(p, "HDG_INC"), 40, 15_000)
+})
 test("a serve whose core restarted gets its boxes and Run back with no edit", { timeout: 180_000 }, async (t) => {
   const { run, net, local, session } = await bench(t, "authoring-restart")
   const pf = await pilot(t, run, net, "James", local)
@@ -680,7 +688,6 @@ test("a serve whose core restarted gets its boxes and Run back with no edit", { 
   await restarted.hear(`stage Flying aircraft ${BARON.path}`, { ms: 15_000 })
   await serve.until(() => serve.sockets === 2, "serve connecting to the restarted core", 15_000)
   const s = await serve.state((s) => s.status.in_flight && s.status.bundle.t === "loaded" && got(s, "L('BATTERY')")?.t === "value" && s.run?.entry === "battery", "the box, the bundle, and Run back", 40_000)
-  assert.equal(s.window, "bench-window")
   // A core catching up puts its own changes back, a Run's among them, which the revert notice
   // would show.
   await caughtUp({ ...pm, core: restarted })
@@ -690,7 +697,7 @@ test("a serve whose core restarted gets its boxes and Run back with no edit", { 
   await settles("the battery on the pilot flying's core", () => variable(pf, "L:BATTERY"), 1, 15_000)
 })
 
-test("the slice for the 58P's profile stays under a message's 64 KiB, and each round under a handler's 1ms", { timeout: 120_000 }, async (t) => {
+test("the slice for the 58P's profile stays under a message's 64 KiB, and each round, with two clients served, under a handler's 1ms", { timeout: 120_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("authoring-58p", t)
@@ -704,15 +711,110 @@ test("the slice for the 58P's profile stays under a message's 64 KiB, and each r
   await flying(p)
   const names = openNames(path.join(ROOT, "profiles", FILE))
   assert.ok(names.length > 150, `${names.length} names`)
-  const serve = await serving(t, p)
-  assert.equal(await serve.open(names), null)
-  await serve.state((s) => s.names.length === names.length && s.names.filter((n) => n.got.t !== "waiting").length > 100, "the names' values", 20_000)
+  // Two clients, as a VS Code window and an AI tool's MCP server, each with every name open, so
+  // the core builds the slice twice a round (record/areas/profiles/08-the-mcp-server.md, "Budgets").
+  const serves = [await serving(t, p), await serving(t, p)]
+  for (const serve of serves) {
+    assert.equal(await serve.open(names), null)
+    await serve.state((s) => s.names.length === names.length && s.names.filter((n) => n.got.t !== "waiting").length > 100, "the names' values", 20_000)
+  }
   await sleep(2_000)
-  const largest = Math.max(...serve.slices.map((x) => x.bytes))
+  const largest = Math.max(...serves.flatMap((serve) => serve.slices.map((x) => x.bytes)))
   console.log(`budget: the slice for the 58P's ${names.length} names is at most ${largest.toLocaleString("en-US")} bytes, against ${MESSAGE_BUDGET.toLocaleString("en-US")}`)
   budget(largest < MESSAGE_BUDGET, `the slice was ${largest} bytes`)
-  serve.close()
+  for (const serve of serves) serve.close()
   core.send({ kind: "exit" })
   assert.equal(await core.exited, 0)
-  core.checkHandlers("a run serving the 58P's names in rounds of client state")
+  core.checkHandlers("a run serving the 58P's names to two clients in rounds of client state")
+})
+
+test("an MCP server, driven by a stand-in AI tool, runs each tool against a bench core alone in a session: status, values, Run after an edit with no reload, build, format, the Sync log, the panels, and Record, Stop, and Play, adding at most 10ms to a tool call", { timeout: 300_000 }, async (t) => {
+  const net = await BenchNetwork.start()
+  t.after(() => net.stop())
+  const run = new BenchRun("authoring-mcp", t)
+  // The core's local folder in its data folder, as on a pilot's PC, which the MCP server's own
+  // `serve` builds into, and which the session's bundle starts in.
+  const local = path.join(run.folder, "James", "profiles", "local")
+  build(run, profile(), "session", local)
+  const p = await pilot(t, run, net, "James", local)
+  assert.equal(p.core.data, path.join(run.folder, "James"))
+  // The author's repository, which the AI edits with its own tools.
+  const file = path.join(run.folder, "workspace", "profiles", FILE)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const ai = await FakeAiTool.start(layOutMcp(p.core.data))
+  t.after(() => ai.close())
+  assert.deepEqual(await ai.tools(), ["status", "values", "run", "build", "format", "sync_log", "panels", "record", "stop", "play"])
+
+  // Outside a session's flight, a tool that touches the sim says why, and Format works, laying
+  // the file out as the builder's own `format` does.
+  const unformatted = profile().replace("    name: Battery\n", "    name:    Battery   \n")
+  fs.writeFileSync(file, unformatted)
+  const refused = await ai.until("values", { file }, (a) => a.error && /session/.test(a.text), "values outside a session")
+  assert.match(refused.text, /host one from Dual Input's EFB app/)
+  assert.equal((await ai.call("format", { file })).error, false)
+  const copy = path.join(run.folder, "format-copy", "profiles", FILE)
+  fs.mkdirSync(path.dirname(copy), { recursive: true })
+  fs.writeFileSync(copy, unformatted)
+  runBuilder(["format", copy])
+  assert.notEqual(fs.readFileSync(copy, "utf8"), unformatted, "the copy was out of the format's layout")
+  assert.equal(fs.readFileSync(file, "utf8"), fs.readFileSync(copy, "utf8"))
+
+  await flying(p)
+  await ai.until("status", {}, (a) => JSON.parse(a.text).status.kind === "in-flight", "status in the flight")
+
+  // Values reads the battery as the sim sets it.
+  setVariable(p, "L:BATTERY", 1)
+  type Box = { line: number; text: string; value: string; kind: string }
+  const battery = (a: Answer) => (JSON.parse(a.text) as Box[]).find((b) => b.text === "watch: L('BATTERY')")
+  await ai.until("values", { file }, (a) => !a.error && battery(a)?.value === "1", "the battery's box")
+
+  // Run, then Run again after an edit on disk with no build between: the edited write runs.
+  setVariable(p, "L:BATTERY", 0)
+  const ranBattery = JSON.parse((await ai.call("run", { file, entry: "battery", value: "1" })).text) as { outcome: { t: string }; sent: { t: string } }
+  assert.equal(ranBattery.outcome.t, "taken")
+  assert.equal(ranBattery.sent.t, "sends", "what the Run sent, as planned for the value it typed")
+  await settles("the battery", () => variable(p, "L:BATTERY"), 1)
+  // The key alone, since Format may have laid out the function's text.
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("AP_ALT_HOLD", "AP_PITCH_LEVELER_ON"))
+  const ranEdit = JSON.parse((await ai.call("run", { file, entry: "alt_hold", value: "1" })).text) as { outcome: { t: string } }
+  assert.equal(ranEdit.outcome.t, "taken")
+  await settles("the edited write's event", async () => (await keysSent(p, "AP_PITCH_LEVELER_ON")) > 0, true)
+  assert.equal(await keysSent(p, "AP_ALT_HOLD"), 0, "the bundle the session pinned didn't run")
+
+  // Build puts the files into the session, whose bundle is then theirs.
+  const built = JSON.parse((await ai.call("build", { file })).text) as { build: { hash: string | null }; problems: { severity: string }[] }
+  assert.deepEqual(built.problems.filter((p) => p.severity === "error"), [])
+  assert.ok(built.build.hash, "the build gave its bundle's hash")
+  await ai.until("status", {}, (a) => JSON.parse(a.text).differs === false && JSON.parse(a.text).recorder.kind === "empty", "the session on the built files")
+  assert.equal(JSON.parse((await ai.call("status")).text).aircraft, BARON.path, "status names the aircraft by its path")
+
+  // The panels, and the Sync log's rows for the battery's Run.
+  assert.match((await ai.call("panels", { file })).text, /KR87A/)
+  const rows = JSON.parse((await ai.call("sync_log", { entry: "battery" })).text) as unknown[]
+  assert.ok(rows.length > 0, "the battery's Run is in the Sync log")
+
+  // Record while the battery moves, Stop, and Play.
+  assert.equal(JSON.parse((await ai.call("record", { file })).text).kind, "recording")
+  await sleep(500)
+  setVariable(p, "L:BATTERY", 0)
+  await sleep(1_000)
+  assert.equal(JSON.parse((await ai.call("stop", { file })).text).kind, "recorded")
+  // Play right after an edit that isn't built would play the bundle the session pinned, so it
+  // doesn't play, and says why; with the edit undone, it plays.
+  const saved = fs.readFileSync(file, "utf8")
+  fs.writeFileSync(file, saved.replace("name: Battery", "name: Batteries"))
+  const unbuilt = await ai.call("play", { file })
+  assert.equal(unbuilt.error, true, unbuilt.text)
+  assert.match(unbuilt.text, /run build first/)
+  fs.writeFileSync(file, saved)
+  assert.match(JSON.parse((await ai.call("play", { file })).text).kind, /^(putting-back|playing)$/)
+
+  // What the launcher and the server add to a tool call: status reads the view `serve` last sent
+  // and asks `serve` a command it answers at once, so its time is theirs
+  // (record/areas/profiles/08-the-mcp-server.md, "Budgets").
+  const times: number[] = []
+  for (let i = 0; i < 20; i++) times.push((await ai.call("status")).ms)
+  const slowest = Math.max(...times)
+  console.log(`budget: status took at most ${slowest.toFixed(1)}ms over 20 calls, against 10ms`)
+  budget(slowest <= 10, `status took ${slowest.toFixed(1)}ms`)
 })

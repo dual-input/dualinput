@@ -8,9 +8,8 @@
 //! only draws them, so another editor would need only a client of its own.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::hash::{BuildHasher, Hasher};
 use std::path::{Path, PathBuf};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use lsp_server::{Request, RequestId};
 use lsp_types::{InitializeParams, Position};
@@ -33,8 +32,8 @@ use super::facts::{self, EntryKind, Facts};
 use super::sync_log::SyncLogRows;
 use super::variants;
 use super::view::{
-    Body, BoxKind, BuildView, LineBox, PickerView, Preview, Recorder, RecorderOff, Refusal, Revert,
-    RunView, Seen, ServerView, Status, Stopped, StoppedBy, Stopping, Takes, Update, action,
+    Body, BoxKind, BuildView, LineBox, Mcp, PickerView, Preview, Recorder, RecorderOff, Refusal,
+    Revert, RunView, Seen, ServerView, Status, Stopped, StoppedBy, Stopping, Takes, Update, action,
     box_text, given, reading, shown, typed,
 };
 use super::worker::{Bundle, Failure, Job};
@@ -47,6 +46,20 @@ const RUN: &str = "dualInput.run";
 const PICK: &str = "dualInput.pickDisplays";
 const ADD: &str = "dualInput.addAircraft";
 const FILTER: &str = "dualInput.filterVariants";
+
+/// The longest a Run, a Record, or a Play waits for the core to have the bundle of the text as it
+/// stands, after which it goes, and `authoring` or the recorder's rule answers it with what it
+/// holds, such as that the bundle is still being read. `RUN_WITHIN` in
+/// src/apps/mcp-server/src/tools.rs waits past it, so change both together.
+const HOLD_AT_MOST: Duration = Duration::from_secs(5);
+
+/// What waits for the core to have the bundle of the open text as it stands.
+enum Held {
+    Run(wire::Run),
+    /// Record or Play, by `tape`'s command, which would otherwise record or play the bundle from
+    /// before the edit.
+    Tape(&'static str),
+}
 
 // The lenses' titles take VS Code's own icons, outlined as the Dual Input panel's lucide icons
 // are, since a lens draws no other. A no-break space after each icon keeps a gap that a plain
@@ -104,8 +117,6 @@ fn shown_by(filter: Option<&BTreeSet<String>>, facts: &Facts) -> Option<BTreeSet
 /// What `serve` holds of the sim.
 pub(crate) struct Sim {
     link: Link,
-    /// This process's ID for its VS Code window, which each `authoring.open` names.
-    window: String,
     socket: Option<Socket>,
     slice: Option<AuthoringSlice>,
     /// The recorder's slice, which the core's platform unit `tape` keeps.
@@ -128,6 +139,14 @@ pub(crate) struct Sim {
     built: Option<Result<Bundle, Failure>>,
     /// What this socket last got of the bundle: its hash, or its error.
     sent: Option<String>,
+    /// A Run, a Record, or a Play asked for before the core had the bundle of the open text as it
+    /// stands, held until it has, with when it was asked for.
+    held: Option<(Held, Instant)>,
+    /// What the last Run sent was planned to send, as the panel showed it when the Run went, which
+    /// the MCP server's Run tool gives, since `authoring` plans the entry again once it moves.
+    ran: Option<wire::Preview>,
+    /// Why the MCP server's last setup failed, which its island shows until one works.
+    mcp_failed: Option<String>,
     /// A count of every edit to the files, which the session's program is held against.
     edits: u64,
     program: Option<(u64, (String, String), Option<Program>)>,
@@ -206,16 +225,8 @@ struct Lenses {
 impl Sim {
     pub(crate) fn new(link: Link, params: &InitializeParams) -> Sim {
         let workspace = params.capabilities.workspace.as_ref();
-        // A process's own random SipHash keys make its window's ID, with no dependency for it.
-        let window = format!(
-            "{:016x}",
-            std::collections::hash_map::RandomState::new()
-                .build_hasher()
-                .finish()
-        );
         Sim {
             link,
-            window,
             socket: None,
             slice: None,
             tape: None,
@@ -230,6 +241,9 @@ impl Sim {
             built_from: None,
             built: None,
             sent: None,
+            held: None,
+            ran: None,
+            mcp_failed: None,
             edits: 0,
             program: None,
             last_program: None,
@@ -258,16 +272,16 @@ impl Sim {
             .is_some_and(|c| c.version == messages::VERSION)
     }
 
-    /// The slice, while it's this window's.
+    /// The slice, while the core serves this client. `authoring` builds it for each client, so
+    /// it's always this one's own.
     fn ours(&self) -> Option<&AuthoringSlice> {
-        self.slice
-            .as_ref()
-            .filter(|s| self.ready() && s.window.as_deref() == Some(self.window.as_str()))
+        self.slice.as_ref().filter(|_| self.ready())
     }
 
     pub(crate) fn next_due(&self) -> Option<Instant> {
         let bundle = self.bundle_due.filter(|_| !self.building);
-        [self.names_due, bundle].into_iter().flatten().min()
+        let held = self.held.as_ref().map(|(_, at)| *at + HOLD_AT_MOST);
+        [self.names_due, bundle, held].into_iter().flatten().min()
     }
 }
 
@@ -276,6 +290,7 @@ impl Server {
     pub(super) fn point_at_core(&self) {
         match self.settings.data() {
             Ok(folder) => {
+                super::mcp::refresh(&folder);
                 let _ = self.sim.link.up.send(Up::Folder(folder));
             }
             Err(e) => eprintln!("{e}, so the sim's features are off"),
@@ -353,6 +368,7 @@ impl Server {
                             self.sim.bundle_due = Some(Instant::now());
                         }
                         self.sim.slice = Some(next);
+                        self.release_held();
                     }
                     // A core of another release may shape its slice otherwise, and comes up to 20
                     // times a second, so only this release's failing to read is a fault worth a line.
@@ -434,7 +450,6 @@ impl Server {
             self.sim.sent = key;
         }
         let open = Open {
-            window: self.sim.window.clone(),
             names: self.sim.names.clone(),
             bundle,
         };
@@ -496,6 +511,7 @@ impl Server {
             self.sim.bundle_due = None;
             self.build_bundle();
         }
+        self.release_held();
     }
 
     /// Reads a file's facts from its open text now, if it's open and its YAML parses.
@@ -779,8 +795,8 @@ impl Server {
         }
     }
 
-    /// The Dual Input panel's view, sent when it changed.
-    fn show_view(&mut self) {
+    /// The Dual Input panel's view, as things stand.
+    fn view(&mut self) -> ServerView {
         let runs = self.runs();
         let file = self.panel_file().map(Path::to_path_buf);
         let session = self.program().map(|p| full(&p.root, &p.rel));
@@ -798,11 +814,11 @@ impl Server {
             built_at: self.built_at.get(p).map(String::as_str),
             session: session.as_ref() == Some(p),
         });
-        let view = panel_view(&Inputs {
+        let mcp = self.mcp_view();
+        panel_view(&Inputs {
             socket: self.sim.socket.as_ref().map(|s| s.core.as_ref()),
             slice: self.sim.slice.as_ref(),
             tape: self.sim.tape.as_ref(),
-            window: &self.sim.window,
             runs,
             built: self.sim.built.as_ref(),
             written: written.map(String::as_str),
@@ -810,12 +826,75 @@ impl Server {
             facts: file.as_ref().and_then(|f| self.sim.facts.get(f)),
             rel: file.as_ref().and_then(|f| locate(f)).map(|(_, rel)| rel),
             saved,
-        });
-        let value = serde_json::to_value(&view).expect("the panel's view should encode");
+            mcp: &mcp,
+        })
+    }
+
+    /// The Dual Input panel's view, sent when it changed.
+    fn show_view(&mut self) {
+        let value = serde_json::to_value(self.view()).expect("the panel's view should encode");
         if self.sim.view.as_ref() != Some(&value) {
             self.notify("dualInput/panel", value.clone());
             self.sim.view = Some(value);
         }
+    }
+
+    /// The last Run's result, as `authoring` last gave it in this client's slice, and what the
+    /// Run sent was planned to send, or `null` before the first.
+    pub(super) fn last_run(&self) -> Value {
+        match self.sim.ours().and_then(|s| s.last.as_ref()) {
+            Some(last) => json!({ "result": last, "sent": self.sim.ran }),
+            None => Value::Null,
+        }
+    }
+
+    /// What the MCP server's status tool gives beyond the status line: the aircraft by the path a
+    /// profile's variants name, its title, the profile that covers it, whether the open text
+    /// differs from the bundle the session runs, which the status line shows only with a crew, and
+    /// whether that's settled, since an edit's bundle builds only once typing pauses.
+    pub(super) fn tools_status(&self) -> Value {
+        let slice = self.sim.ours();
+        let profile = slice.and_then(|s| s.status.profile.as_ref());
+        let differs =
+            matches!((&self.sim.built, profile), (Some(Ok(b)), Some(p)) if b.hash != p.hash);
+        json!({
+            "aircraft": slice.and_then(|s| s.status.aircraft.as_ref()),
+            "title": slice.and_then(|s| s.status.title.as_ref()),
+            "profile": profile,
+            "differs": differs,
+            "settled": self.bundle_settled(),
+        })
+    }
+
+    /// The MCP server's island: set up once its launcher is in the data folder's `mcp\`.
+    fn mcp_view(&self) -> Mcp {
+        if let Some(why) = &self.sim.mcp_failed {
+            return Mcp::Failed { why: why.clone() };
+        }
+        match self
+            .settings
+            .data()
+            .ok()
+            .and_then(|d| super::mcp::launcher(&d))
+        {
+            Some(launcher) => Mcp::SetUp {
+                launcher: launcher.to_string_lossy().into_owned(),
+            },
+            None => Mcp::NotSetUp,
+        }
+    }
+
+    /// The island's Set up: the MCP server's programs into the data folder's `mcp\`, giving the
+    /// launcher's path.
+    pub(super) fn set_up_mcp(&mut self) -> Result<String, String> {
+        let result = self
+            .settings
+            .data()
+            .and_then(|data| super::mcp::set_up(&data))
+            .map(|launcher| launcher.to_string_lossy().into_owned());
+        self.sim.mcp_failed = result.as_ref().err().cloned();
+        self.show_sim();
+        result
     }
 
     fn lenses(&mut self) -> Lenses {
@@ -1127,9 +1206,9 @@ impl Server {
                 self.sim.panel = PanelState::Nothing;
                 self.send_panel();
             }
-            "dualInput.panel.record" => self.command(tape::command::RECORD, &Value::Null),
-            "dualInput.panel.stop" => self.command(tape::command::STOP, &Value::Null),
-            "dualInput.panel.play" => self.command(tape::command::PLAY, &Value::Null),
+            "dualInput.panel.record" => self.hold_or_send(Held::Tape(tape::command::RECORD)),
+            "dualInput.panel.stop" => self.send_tape(tape::command::STOP),
+            "dualInput.panel.play" => self.hold_or_send(Held::Tape(tape::command::PLAY)),
             other => return Err(format!("{other} isn't a command this server runs")),
         }
         self.show_sim();
@@ -1151,17 +1230,96 @@ impl Server {
             return;
         };
         let in_flight = self.sim.ours().is_some_and(|s| s.status.in_flight);
-        if in_flight && self.runs() {
-            // The Sync log notes the local change state sync reads after it.
-            let preview = self
-                .sim
-                .ours()
-                .and_then(|s| s.run.as_ref())
-                .filter(|r| r.entry == key)
-                .map(|r| r.preview.clone());
-            self.sim.log.ran(&key, Instant::now(), preview.as_ref());
-            self.command(command::RUN, &wire::Run { entry: key, given });
+        if !in_flight || !self.runs() {
+            return;
         }
+        self.hold_or_send(Held::Run(wire::Run { entry: key, given }));
+    }
+
+    /// Sends a Run, a Record, or a Play once the core has the bundle of the open text as it
+    /// stands. An edit's bundle builds once typing pauses, and one right after the edit would
+    /// run, record, or play the bundle from before it, so it waits for the new one, which then
+    /// builds at once.
+    fn hold_or_send(&mut self, asked: Held) {
+        if self.bundle_settled() {
+            return self.send_held(asked);
+        }
+        if self.sim.bundle_due.is_some() {
+            self.sim.bundle_due = Some(Instant::now());
+        }
+        self.sim.held = Some((asked, Instant::now()));
+    }
+
+    fn send_held(&mut self, asked: Held) {
+        match asked {
+            Held::Run(run) => self.send_run(run),
+            Held::Tape(command) => self.send_tape(command),
+        }
+    }
+
+    /// One of `tape`'s commands, only while the recorder's view, from the text as it stands, has
+    /// its button on, as the island draws them, since the island's view can trail an edit by the
+    /// bundle's build, and the MCP server's tools have no buttons.
+    fn send_tape(&mut self, command: &'static str) {
+        let recorder = self.view().recorder;
+        let on = match command {
+            tape::command::RECORD => {
+                matches!(recorder, Recorder::Empty | Recorder::Recorded { .. })
+            }
+            tape::command::PLAY => matches!(recorder, Recorder::Recorded { .. }),
+            _ => matches!(
+                recorder,
+                Recorder::Recording { .. }
+                    | Recorder::PuttingBack { .. }
+                    | Recorder::Playing { .. }
+            ),
+        };
+        if on {
+            self.command(command, &Value::Null);
+        }
+    }
+
+    /// Whether the core has the bundle of the open text as it stands: nothing waits to build or
+    /// is building, the socket has the newest bundle, and `authoring` has loaded it, or refused
+    /// one, which a Run then hears again.
+    fn bundle_settled(&self) -> bool {
+        if self.sim.bundle_due.is_some() || self.sim.building || self.sim.sent != self.bundle_key()
+        {
+            return false;
+        }
+        match (self.sim.ours().map(|s| &s.status.bundle), &self.sim.built) {
+            (Some(BundleState::Loaded { hash }), Some(Ok(built))) => *hash == built.hash,
+            (Some(BundleState::Loaded { .. }), _) => false,
+            _ => true,
+        }
+    }
+
+    /// Sends what's held once the core has the bundle of the text as it stands, or once it has
+    /// waited `HOLD_AT_MOST`.
+    fn release_held(&mut self) {
+        let Some((_, at)) = &self.sim.held else {
+            return;
+        };
+        if (self.bundle_settled() || at.elapsed() >= HOLD_AT_MOST)
+            && let Some((asked, _)) = self.sim.held.take()
+        {
+            self.send_held(asked);
+        }
+    }
+
+    fn send_run(&mut self, asked: wire::Run) {
+        // The Sync log notes the local change state sync reads after it.
+        let preview = self
+            .sim
+            .ours()
+            .and_then(|s| s.run.as_ref())
+            .filter(|r| r.entry == asked.entry)
+            .map(|r| r.preview.clone());
+        self.sim
+            .log
+            .ran(&asked.entry, Instant::now(), preview.as_ref());
+        self.sim.ran = preview;
+        self.command(command::RUN, &asked);
     }
 
     /// The picker's groups, from the panels the slice lists and the picker's file's `displays`.
@@ -1371,7 +1529,6 @@ pub(crate) struct Inputs<'a> {
     /// The socket, if there is one, with the core's slice `core` once it came.
     pub(crate) socket: Option<Option<&'a CoreSlice>>,
     pub(crate) slice: Option<&'a AuthoringSlice>,
-    pub(crate) window: &'a str,
     /// Whether the panel's file is the session's profile or a module it imports.
     pub(crate) runs: bool,
     pub(crate) built: Option<&'a Result<Bundle, Failure>>,
@@ -1385,6 +1542,8 @@ pub(crate) struct Inputs<'a> {
     pub(crate) rel: Option<String>,
     /// The profile whose build the status island shows, or none to show no build.
     pub(crate) saved: Option<Saved<'a>>,
+    /// The MCP server's island.
+    pub(crate) mcp: &'a Mcp,
 }
 
 /// The profile whose build the status island shows, as the server last knew its builds.
@@ -1397,6 +1556,12 @@ pub(crate) struct Saved<'a> {
     pub(crate) built_at: Option<&'a str>,
     /// Whether it's the profile the session flies.
     pub(crate) session: bool,
+}
+
+/// Whether the core is of this release and its slice for this client has come, which is when
+/// `authoring` serves this client.
+fn same_release(i: &Inputs) -> bool {
+    i.slice.is_some() && matches!(i.socket, Some(Some(core)) if core.version == messages::VERSION)
 }
 
 /// The panel's view. Run and the picker show only in the session's flight, in a file of its
@@ -1412,7 +1577,6 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
             dual_input: core.version.clone(),
             update: behind(messages::VERSION, &core.version),
         },
-        Some(_) if slice.window.as_deref().is_some_and(|w| w != i.window) => Status::OtherWindow,
         Some(_) if !s.session => Status::NoSession,
         Some(_) if !s.in_flight => Status::NotInFlight,
         Some(_) if s.uncovered => Status::NoProfile {
@@ -1451,21 +1615,19 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
             run_view(i, slice, facts, key, field).map_or(Body::Nothing, |run| Body::Run { run })
         }
         // Adding an aircraft works in any profile, with a session or without one, so it shows
-        // whatever the status line says, while an aircraft is loaded in a flight; but only in the
-        // window the slice serves, since Add reads the aircraft from this window's slice alone.
-        (_, PanelState::Add { .. }, facts) if slice.window.as_deref() == Some(i.window) => {
-            match (&s.aircraft, &s.title) {
-                (Some(path), Some(title)) => {
-                    let named = facts
-                        .and_then(|f| f.variants.as_ref())
-                        .map_or(&[][..], |(_, v)| &v[..]);
-                    Body::Add {
-                        add: variants::view(title, path, named),
-                    }
+        // whatever the status line says, while an aircraft is loaded in a flight; but only while
+        // the core is of this release, since the slice's facts come from `authoring`.
+        (_, PanelState::Add { .. }, facts) if same_release(i) => match (&s.aircraft, &s.title) {
+            (Some(path), Some(title)) => {
+                let named = facts
+                    .and_then(|f| f.variants.as_ref())
+                    .map_or(&[][..], |(_, v)| &v[..]);
+                Body::Add {
+                    add: variants::view(title, path, named),
                 }
-                _ => Body::Nothing,
             }
-        }
+            _ => Body::Nothing,
+        },
         (true, PanelState::Picker { active, ticks, .. }, facts) => {
             let named = facts
                 .and_then(|f| f.displays.as_ref())
@@ -1497,6 +1659,7 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
         body,
         recorder,
         build,
+        mcp: i.mcp.clone(),
     }
 }
 

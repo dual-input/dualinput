@@ -37,6 +37,7 @@ pub(crate) struct ServerView {
     /// The profile's build, or none when the panel's file is a module the session's
     /// profile doesn't import, or no file at all.
     pub(crate) build: Option<BuildView>,
+    pub(crate) mcp: Mcp,
 }
 
 /// The profile's build, the status island's lower part: the profile's bundle in the local folder, its
@@ -55,6 +56,22 @@ pub(crate) struct BuildView {
     /// The hash of the bundle the sim runs, as 64 hex digits, while the profile is the one the
     /// session flies and this pilot is in its flight, or none.
     pub(crate) sim: Option<String>,
+}
+
+/// The MCP server's island (record/areas/profiles/08-the-mcp-server.md, "The island").
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub(crate) enum Mcp {
+    NotSetUp,
+    /// Set up, with the launcher an AI tool's config runs, by its full path.
+    SetUp {
+        launcher: String,
+    },
+    /// The last setup failed, and why: the file or folder and the error, which the island shows
+    /// under its own words.
+    Failed {
+        why: String,
+    },
 }
 
 /// The recorder's island (record/areas/profiles/05-the-recorder.md, "The recorder's island"),
@@ -143,7 +160,6 @@ pub(crate) enum Status {
         dual_input: String,
         update: Update,
     },
-    OtherWindow,
     NoSession,
     NotInFlight,
     InFlight {

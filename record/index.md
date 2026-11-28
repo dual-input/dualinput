@@ -35,6 +35,7 @@ Documentation written for people lives in `docs/` instead.
 - [areas/profiles/01-format-and-delivery.md](areas/profiles/01-format-and-delivery.md): how a profile and its plugin are written, checked, and limited, and how CI publishes them and the core fetches them.
 - [areas/profiles/02-units.md](areas/profiles/02-units.md): the profile engine's, the profile builder's, and the profile loader's interfaces, and how a bundle is built, published, fetched, cached, pinned, and loaded.
 - [areas/profiles/03-the-extension.md](areas/profiles/03-the-extension.md): the profile extension for VS Code, what an author sees and does in it, and the language server behind it.
+- [areas/profiles/08-the-mcp-server.md](areas/profiles/08-the-mcp-server.md): the MCP server through which an AI tool helps a profile's author, and how `authoring` serves several clients at once.
 - [areas/profiles/log.md](areas/profiles/log.md): what our experiments found about building profiles' bundles with TypeScript inside QuickJS-ng, and fetching them from GitHub Pages.
 - [areas/sync/log.md](areas/sync/log.md): what our experiments found about settling after a load, write order, the double-fire, and how aircraft take stepped writes.
 - [areas/product/plan.md](areas/product/plan.md): Dual Input's master plan, the steps from ideas to a released v1, and where each one stands.

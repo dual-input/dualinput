@@ -1,0 +1,12 @@
+p05: the first request Claude Code sends a stdio MCP server it starts, 2026-11-27.
+Each run: claude -p "Reply with the single word OK." --mcp-config <config> --strict-mcp-config --model haiku,
+with MCP_TIMEOUT=10000. Both runs failed their model call ("Failed to authenticate: OAuth session expired
+and could not be refreshed"), after starting the server.
+
+Claude Code 2.1.284, the CLI on PATH:
+started 2026-11-27T20:07:48.422Z
+2026-11-27T20:07:48.426Z {"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}},"clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.284","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"}},"jsonrpc":"2.0","id":0}
+
+Claude Code 2.1.330, the one the Claude desktop app runs:
+started 2026-11-27T20:08:21.067Z
+2026-11-27T20:08:21.072Z {"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}},"clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.330","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"}},"jsonrpc":"2.0","id":0}

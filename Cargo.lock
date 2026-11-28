@@ -1285,6 +1285,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dualinput-mcp-launcher"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
 name = "dualinput-msfs-sdk"
 version = "0.1.0"
 dependencies = [

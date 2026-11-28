@@ -33,7 +33,7 @@
 import path from "node:path"
 
 import { extensionIcon, languageIcons } from "./icons.ts"
-import { buildPrograms } from "./lib/cargo.ts"
+import { buildPrograms, MCP_SERVER } from "./lib/cargo.ts"
 import { buildDesktopPages, DESKTOP } from "./lib/desktop-pages.ts"
 import { install, refuseWhileSimRuns, userCfgs } from "./lib/install.ts"
 import { writeMessageTypes } from "./lib/messages.ts"
@@ -66,6 +66,7 @@ main(async () => {
   await buildDesktopPages()
   run("cargo", ["build"])
   run("cargo", ["build"], { cwd: DESKTOP })
+  run("cargo", ["build"], { cwd: MCP_SERVER })
   const pages = await buildPages()
   checkPages(pages)
   layOutPackage(buildModule(), pages)
@@ -88,7 +89,12 @@ main(async () => {
 })
 
 async function buildExtension(): Promise<void> {
-  const { "dualinput-profile-builder": builder } = buildPrograms(["--release", "-p", "dualinput-profile-builder"], ["dualinput-profile-builder"])
-  const vsix = await packProfileExtension(builder, await extensionIcon(), languageIcons())
+  const built = buildPrograms(
+    ["--release", "-p", "dualinput-profile-builder", "-p", "dualinput-mcp-launcher"],
+    ["dualinput-profile-builder", "dualinput-mcp-launcher"],
+  )
+  const { "dualinput-mcp-server": server } = buildPrograms(["--release"], ["dualinput-mcp-server"], MCP_SERVER)
+  const programs = { builder: built["dualinput-profile-builder"], server, launcher: built["dualinput-mcp-launcher"] }
+  const vsix = await packProfileExtension(programs, await extensionIcon(), languageIcons())
   console.log(`packed the profile extension in ${fromRoot(vsix)}`)
 }

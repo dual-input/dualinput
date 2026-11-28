@@ -9,6 +9,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { createRequire } from "node:module"
 
+import { MCP_SERVER } from "./lib/cargo.ts"
 import { buildDesktopPages, DESKTOP } from "./lib/desktop-pages.ts"
 import { readMessageTypes, writeMessageTypes } from "./lib/messages.ts"
 import { buildModule, clippyModule, missingExports } from "./lib/module.ts"
@@ -34,6 +35,7 @@ const checks: [string, () => void | Promise<void>][] = [
   ["the default members' tests", () => run("cargo", ["test"])],
   ["the desktop app's Rustfmt, Clippy, and tests", checkDesktop],
   ["the desktop app's message crate against messages::HASH", checkDesktopMessages],
+  ["the MCP server's Rustfmt, Clippy, and tests", () => checkWorkspaceOfItsOwn(MCP_SERVER)],
   ["our WASM module's build and exports", checkModule],
   ["Clippy on our WASM module", clippyModule],
   ["each tsconfig's type check", typeCheck],
@@ -127,14 +129,19 @@ function typeScriptTests(): string[] {
   return ["src", "tools"].flatMap((f) => find(path.join(ROOT, f), ".test.ts")).map((f) => fromRoot(f))
 }
 
-/** The desktop app is a Cargo workspace of its own, so the workspace's checks above don't reach it, and its version is written apart from the root's. It embeds its pages as it compiles, so they build first, or Clippy and the tests would compile an old window. */
+/** The desktop app embeds its pages as it compiles, so they build first, or Clippy and the tests would compile an old window. */
 async function checkDesktop(): Promise<void> {
   await buildDesktopPages()
-  const version = /^version = "([^"]+)"/m.exec(fs.readFileSync(path.join(DESKTOP, "Cargo.toml"), "utf8"))?.[1]
-  if (version !== workspaceVersion()) throw new Failed(`src/apps/desktop/Cargo.toml names version ${version}, and the root Cargo.toml ${workspaceVersion()}`)
-  run("cargo", ["fmt", "--", "--check"], { cwd: DESKTOP })
-  run("cargo", ["clippy", "--all-targets", "--", "-D", "warnings"], { cwd: DESKTOP })
-  run("cargo", ["test"], { cwd: DESKTOP })
+  checkWorkspaceOfItsOwn(DESKTOP)
+}
+
+/** The desktop app and the MCP server are Cargo workspaces of their own, so the workspace's checks above don't reach them, and each one's version is written apart from the root's. */
+function checkWorkspaceOfItsOwn(folder: string): void {
+  const version = /^version = "([^"]+)"/m.exec(fs.readFileSync(path.join(folder, "Cargo.toml"), "utf8"))?.[1]
+  if (version !== workspaceVersion()) throw new Failed(`${fromRoot(path.join(folder, "Cargo.toml"))} names version ${version}, and the root Cargo.toml ${workspaceVersion()}`)
+  run("cargo", ["fmt", "--", "--check"], { cwd: folder })
+  run("cargo", ["clippy", "--all-targets", "--", "-D", "warnings"], { cwd: folder })
+  run("cargo", ["test"], { cwd: folder })
 }
 
 /**

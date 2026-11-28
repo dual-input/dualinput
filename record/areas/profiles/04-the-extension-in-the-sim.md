@@ -22,6 +22,10 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 > In [the Dual Input panel](#the-dual-input-panel), Run's island is as tall as its content, up to the room down to the recorder's island, and an empty island fills the rest, where stage 22h's note has it fill the room; every divider in the panel and the Sync log is a 1px cut between two pieces of an island, and a tool's title sits in a head of 44px ([profiles log](log.md#2026-11-27-the-extensions-islands-are-cut-rather-than-lined-and-a-tools-island-ends-at-its-content); user, 2026-11-27).
 
 > **Note**
+> From stage 22o, `authoring` serves every client of its release at once, each VS Code window and each MCP server's own `serve`, with a `Live` of its own for each and a slice that `clients` builds for each, so every window gets the sim, and "another VS Code window has the sim" goes ([08-the-mcp-server](08-the-mcp-server.md#authoring-serves-several-clients); user, 2026-11-27).
+> Two clients with the display picker open outline two panels in the cockpit at once.
+
+> **Note**
 > In a profile whose variants don't cover the loaded aircraft, a name the sim refuses shows no box, since that profile names what its own aircraft has; its values still show ([profiles log](log.md#2026-11-26-a-profile-for-another-aircraft-shows-no-box-for-a-name-the-sim-refuses); user, 2026-11-26).
 
 > **Note**

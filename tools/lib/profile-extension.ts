@@ -34,11 +34,11 @@ export function extensionVsix(folder: string, version = workspaceVersion()): str
 }
 
 /**
- * Packs the extension with `builder`, the profile builder's release executable, `icon`, a PNG,
- * and `language`, the profile language's SVG icons for light and dark themes, and returns the
- * .vsix's path. It empties the folder first, so it holds only this build's .vsix.
+ * Packs the extension with `programs`, the release executables of the profile builder, the MCP server, and its
+ * launcher, `icon`, a PNG, and `language`, the profile language's SVG icons for light and dark themes, and returns
+ * the .vsix's path. It empties the folder first, so it holds only this build's .vsix.
  */
-export async function packProfileExtension(builder: string, icon: Buffer, language: { light: string; dark: string }, version = workspaceVersion()): Promise<string> {
+export async function packProfileExtension(programs: { builder: string; server: string; launcher: string }, icon: Buffer, language: { light: string; dark: string }, version = workspaceVersion()): Promise<string> {
   // The packed manifest names Dual Input's version, so the extension's version names the
   // release whose engine it checks and builds with.
   const manifest = { ...treeManifest(), version }
@@ -76,7 +76,14 @@ export async function packProfileExtension(builder: string, icon: Buffer, langua
       // the dark one, so change them together.
       { path: "icons/language-light.svg", data: Buffer.from(language.light) },
       { path: "icons/language-dark.svg", data: Buffer.from(language.dark) },
-      { path: "bin/dualinput-profile-builder.exe", data: fs.readFileSync(builder) },
+      { path: "bin/dualinput-profile-builder.exe", data: fs.readFileSync(programs.builder) },
+      // The MCP server and its launcher go beside the builder, where the Dual Input panel's setup
+      // copies the three from, and where the launcher takes the server and the builder from a
+      // release's .vsix (record/areas/profiles/08-the-mcp-server.md, "Setting it up"). The file names
+      // are the ones tools/profile-builder/src/serve/mcp.rs and src/apps/mcp-launcher/src/main.rs
+      // use, so change all three together.
+      { path: "bin/dualinput-mcp-server.exe", data: fs.readFileSync(programs.server) },
+      { path: "bin/dualinput-mcp-launcher.exe", data: fs.readFileSync(programs.launcher) },
       ...(await webviewFiles()),
     ],
     "win32-x64",

@@ -137,6 +137,7 @@ export function activate(context: vscode.ExtensionContext): void {
       execute: ({ command, arguments: args }) => tell(command, args),
       reveal: (where) => void reveal(where),
       problems: () => void vscode.commands.executeCommand("workbench.actions.view.problems"),
+      copy: (text) => void vscode.env.clipboard.writeText(text),
     },
     syntax,
   )

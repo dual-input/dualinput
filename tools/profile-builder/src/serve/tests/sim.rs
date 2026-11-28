@@ -21,6 +21,7 @@ use super::{PATIENCE, Session};
 use crate::serve::connection::{Down, Up};
 use crate::serve::facts;
 use crate::serve::sim::{Inputs, PanelState, Saved, panel_view};
+use crate::serve::view::Mcp;
 use crate::serve::worker::{Bundle, Failure};
 
 /// A profile with an entry of each kind a box and Run show: a value, a `Bool`, an entry the pilot
@@ -152,13 +153,13 @@ impl Session {
     }
 
     /// A socket to a core of `version`: its hello and watch, and the core's slice `core`, and
-    /// with this release's version, the window's ID from the `authoring.open` that follows.
-    fn connect(&mut self, version: &str) -> Option<String> {
+    /// with this release's version, the `authoring.open` that follows; it says whether that came.
+    fn connect(&mut self, version: &str) -> bool {
         self.open_socket(version);
-        (version == messages::VERSION).then(|| {
-            let open = self.command("authoring.open", |_| true);
-            open["window"].as_str().expect("a window").to_string()
-        })
+        version == messages::VERSION && {
+            self.command("authoring.open", |_| true);
+            true
+        }
     }
 
     /// A new socket's hello and watch, and the core's slice `core`, after which a core of this
@@ -201,6 +202,13 @@ impl Session {
     fn slice(&self, slice: &AuthoringSlice) {
         self.tell(Down::Heard(ToClient::State {
             slice: "authoring".into(),
+            value: serde_json::to_value(slice).expect("encodes"),
+        }));
+    }
+
+    fn tape(&self, slice: &TapeSlice) {
+        self.tell(Down::Heard(ToClient::State {
+            slice: "tape".into(),
             value: serde_json::to_value(slice).expect("encodes"),
         }));
     }
@@ -271,9 +279,8 @@ fn flying() -> Status {
     }
 }
 
-fn slice(window: &str, status: Status) -> AuthoringSlice {
+fn slice(status: Status) -> AuthoringSlice {
     AuthoringSlice {
-        window: Some(window.into()),
         status,
         ..AuthoringSlice::default()
     }
@@ -293,12 +300,15 @@ fn number(n: f64) -> Got {
 }
 
 /// A server on `PROFILE`, open in its editor, connected to a core of this release.
-fn connected(name: &str) -> (Session, String) {
+fn connected(name: &str) -> Session {
     let mut s = Session::start(name, &[(FILE, PROFILE)], json!({}));
     s.open(FILE, PROFILE);
     s.settle();
-    let window = s.connect(messages::VERSION).expect("a window");
-    (s, window)
+    assert!(
+        s.connect(messages::VERSION),
+        "the core heard the server's open"
+    );
+    s
 }
 
 #[test]
@@ -413,8 +423,8 @@ fn serve_sends_each_watch_lines_name_with_how_its_line_reads_it() {
 
 #[test]
 fn each_name_gets_its_box_on_its_line_and_a_files_boxes_go_only_when_they_change() {
-    let (mut s, window) = connected("sim-boxes");
-    let mut values = slice(&window, flying());
+    let mut s = connected("sim-boxes");
+    let mut values = slice(flying());
     values.names = vec![
         watched("L('BATTERY')", number(1.0)),
         watched("A('SIM ON GROUND', 'Bool')", number(1.0)),
@@ -480,11 +490,6 @@ fn each_name_gets_its_box_on_its_line_and_a_files_boxes_go_only_when_they_change
         !kinds.is_empty() && !kinds.contains(&&json!("error")),
         "{other}"
     );
-    // Another window's slice holds another window's names, and the boxes go.
-    values.window = Some("another window".into());
-    s.slice(&values);
-    let cleared = s.wait("dualInput/values", |p| p["uri"] == uri.as_str());
-    assert_eq!(cleared["boxes"], json!([]));
 }
 
 #[test]
@@ -504,8 +509,8 @@ fn an_entry_only_for_another_variant_shows_no_error_box() {
     let mut s = Session::start("sim-boxes-only", &[(FILE, &text)], json!({}));
     s.open(FILE, &text);
     s.settle();
-    let window = s.connect(messages::VERSION).expect("a window");
-    let mut values = slice(&window, flying());
+    assert!(s.connect(messages::VERSION));
+    let mut values = slice(flying());
     values.names = vec![
         watched("L('BATTERY')", number(1.0)),
         watched(
@@ -534,7 +539,7 @@ fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_wit
     s.open(FILE, PROFILE);
     s.view(|v| v["status"] == json!({ "kind": "not-running" }));
     s.settle();
-    assert_eq!(s.connect("0.0.1"), None);
+    assert!(!s.connect("0.0.1"));
     let release = json!({ "kind": "other-release", "extension": messages::VERSION, "dualInput": "0.0.1", "update": "dual-input" });
     s.view(|v| v["status"] == release);
     assert!(
@@ -545,21 +550,19 @@ fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_wit
     s.tell(Down::Closed);
     s.view(|v| v["status"]["kind"] == "not-running");
 
-    let window = s.connect(messages::VERSION).expect("a window");
-    s.slice(&slice("another window", flying()));
-    s.view(|v| v["status"]["kind"] == "other-window");
+    assert!(s.connect(messages::VERSION));
     let mut status = flying();
     status.session = false;
     status.in_flight = false;
-    s.slice(&slice(&window, status.clone()));
+    s.slice(&slice(status.clone()));
     s.view(|v| v["status"]["kind"] == "no-session");
     status.session = true;
-    s.slice(&slice(&window, status.clone()));
+    s.slice(&slice(status.clone()));
     s.view(|v| {
         v["status"]["kind"] == "not-in-flight"
             && v["recorder"] == json!({ "kind": "off", "why": "no-flight", "lengthMs": null })
     });
-    s.slice(&slice(&window, flying()));
+    s.slice(&slice(flying()));
     let view = s.view(|v| v["status"]["kind"] == "in-flight");
     assert_eq!(
         (&view["status"], &view["unpinned"], &view["body"]),
@@ -578,27 +581,67 @@ fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_wit
     s.view(|v| v["recorder"] == json!({ "kind": "off", "why": "unsaved", "lengthMs": null }));
     let mut saved = flying();
     saved.profile.as_mut().expect("a profile").hash = built.clone();
-    s.slice(&slice(&window, saved));
+    s.slice(&slice(saved));
     s.view(|v| v["recorder"] == json!({ "kind": "empty" }));
-    // The recorder's buttons reach the core as `tape`'s commands.
-    for (panel, core) in [
-        ("dualInput.panel.record", "tape.record"),
-        ("dualInput.panel.stop", "tape.stop"),
-        ("dualInput.panel.play", "tape.play"),
+    // The recorder's buttons reach the core as `tape`'s commands, each while its button is on,
+    // and a Play with nothing recorded doesn't.
+    let tape = |state| TapeSlice {
+        state,
+        off: None,
+        stopped: None,
+    };
+    s.execute("dualInput.panel.play", json!([])).expect("taken");
+    assert!(
+        s.commands("tape.play", Duration::from_millis(300))
+            .is_empty()
+    );
+    s.execute("dualInput.panel.record", json!([]))
+        .expect("taken");
+    assert_eq!(s.command("tape.record", |_| true), Value::Null);
+    for (state, kind, panel, core) in [
+        (
+            TapeState::Recording { elapsed_ms: 1_000 },
+            "recording",
+            "dualInput.panel.stop",
+            "tape.stop",
+        ),
+        (
+            TapeState::Recorded { length_ms: 1_000 },
+            "recorded",
+            "dualInput.panel.play",
+            "tape.play",
+        ),
     ] {
+        s.tape(&tape(state));
+        s.view(|v| v["recorder"]["kind"] == kind);
         s.execute(panel, json!([])).expect("taken");
         assert_eq!(s.command(core, |_| true), Value::Null, "{core}");
     }
+    // A Play right after an edit waits for the edit's bundle, and then the recorder is off,
+    // since it would play the bundle the session pinned, so the core never hears it.
+    s.change(
+        FILE,
+        &PROFILE.replace("name: Battery", "name: Batteries"),
+        2,
+    );
+    s.execute("dualInput.panel.play", json!([])).expect("taken");
+    s.view(|v| v["recorder"]["why"] == "unsaved");
+    assert!(
+        s.commands("tape.play", Duration::from_millis(500))
+            .is_empty()
+    );
+    s.change(FILE, PROFILE, 3);
+    s.view(|v| v["recorder"]["kind"] == "recorded");
     let mut crew = flying();
     crew.crew = true;
-    s.slice(&slice(&window, crew.clone()));
+    s.slice(&slice(crew.clone()));
     s.view(|v| {
         v["unpinned"] == true
             && v["status"]["crew"] == true
-            && v["recorder"] == json!({ "kind": "off", "why": "crew", "lengthMs": null })
+            && v["recorder"] == json!({ "kind": "off", "why": "crew", "lengthMs": 1_000 })
     });
     crew.profile.as_mut().expect("a profile").hash = built;
-    s.slice(&slice(&window, crew));
+    s.slice(&slice(crew));
     s.view(|v| v["unpinned"] == false && v["status"]["crew"] == true);
 
     // A file of another aircraft shows its values, and the status line says Run is off.
@@ -608,9 +651,51 @@ fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_wit
 }
 
 #[test]
+fn a_run_right_after_an_edit_waits_for_the_core_to_have_the_edits_bundle() {
+    let mut s = connected("sim-held-run");
+    let mut stale = slice(flying());
+    stale.status.bundle = BundleState::Loaded {
+        hash: "0".repeat(64),
+    };
+    s.slice(&stale);
+    let uri = s.uri(FILE);
+    s.execute("dualInput.panel.open", json!([uri, "battery"]))
+        .expect("opens");
+    s.command("authoring.panel", |p| p["t"] == "run");
+    s.change(
+        FILE,
+        &PROFILE.replace("write: L('BATTERY')", "write: L('BATTERY_SWITCH')"),
+        2,
+    );
+    s.execute("dualInput.panel.run", json!(["1"]))
+        .expect("runs");
+    assert!(
+        s.commands("authoring.run", Duration::from_millis(300))
+            .is_empty(),
+        "the Run waits while the core holds the bundle from before the edit"
+    );
+    let open = s.command("authoring.open", |p| {
+        p["bundle"]["text"]
+            .as_str()
+            .is_some_and(|t| t.contains("BATTERY_SWITCH"))
+    });
+    let text = open["bundle"]["text"].as_str().expect("the edit's bundle");
+    let mut loaded = slice(flying());
+    loaded.status.bundle = BundleState::Loaded {
+        hash: profile_engine::hash(text.as_bytes()),
+    };
+    s.slice(&loaded);
+    let one = json!({ "t": "value", "value": { "as": "number", "value": 1.0 } });
+    assert_eq!(
+        s.command("authoring.run", |_| true),
+        json!({ "entry": "battery", "given": one })
+    );
+}
+
+#[test]
 fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
-    let (mut s, window) = connected("sim-run");
-    s.slice(&slice(&window, flying()));
+    let mut s = connected("sim-run");
+    s.slice(&slice(flying()));
     let uri = s.uri(FILE);
     s.execute("dualInput.panel.open", json!([uri, "battery"]))
         .expect("opens");
@@ -628,7 +713,7 @@ fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
     let half = json!({ "t": "value", "value": { "as": "number", "value": 0.5 } });
     s.command("authoring.panel", |p| p["typed"] == half);
 
-    let mut state = slice(&window, flying());
+    let mut state = slice(flying());
     state.names = vec![watched("L('BATTERY')", number(0.5))];
     state.run = Some(RunState {
         entry: "battery".into(),
@@ -702,7 +787,7 @@ fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
     // The pilot flying's entry, while this pilot monitors, and the engine's refusal in its words.
     s.execute("dualInput.panel.open", json!([uri, "throttle"]))
         .expect("opens");
-    let mut monitoring = slice(&window, flying());
+    let mut monitoring = slice(flying());
     monitoring.status.flying = false;
     monitoring.run = Some(RunState {
         entry: "throttle".into(),
@@ -771,9 +856,9 @@ fn titles(lenses: &Value) -> Vec<(String, Value)> {
 
 #[test]
 fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring() {
-    let (mut s, window) = connected("sim-lenses");
+    let mut s = connected("sim-lenses");
     assert_eq!(s.lenses(FILE), json!([]), "no lens before the flight");
-    s.slice(&slice(&window, flying()));
+    s.slice(&slice(flying()));
     s.asked_for("workspace/codeLens/refresh");
     let uri = s.uri(FILE);
     let run = |key: &str| ("$(play)\u{a0}Run".to_string(), json!([uri, key]));
@@ -800,7 +885,7 @@ fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring()
     // Control passes to the crewmate.
     let mut monitoring = flying();
     monitoring.flying = false;
-    s.slice(&slice(&window, monitoring.clone()));
+    s.slice(&slice(monitoring.clone()));
     s.asked_for("workspace/codeLens/refresh");
     let found = titles(&s.lenses(FILE));
     assert_eq!(
@@ -816,18 +901,18 @@ fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring()
     monitoring.bundle = BundleState::Refused {
         why: "the open text doesn't build".into(),
     };
-    s.slice(&slice(&window, monitoring.clone()));
+    s.slice(&slice(monitoring.clone()));
     s.asked_for("workspace/codeLens/refresh");
     assert_eq!(titles(&s.lenses(FILE)), [pick]);
     monitoring.in_flight = false;
-    s.slice(&slice(&window, monitoring));
+    s.slice(&slice(monitoring));
     s.asked_for("workspace/codeLens/refresh");
     assert_eq!(s.lenses(FILE), json!([]));
 }
 
 #[test]
 fn the_picker_lists_the_cockpits_panels_and_sync_writes_the_ticked_rows_into_displays() {
-    let (mut s, window) = connected("sim-picker");
+    let mut s = connected("sim-picker");
     let uri = s.uri(FILE);
     s.execute("dualInput.panel.pick", json!([uri]))
         .expect("picks");
@@ -835,7 +920,7 @@ fn the_picker_lists_the_cockpits_panels_and_sync_writes_the_ticked_rows_into_dis
         s.command("authoring.panel", |p| p["t"] == "picker"),
         json!({ "t": "picker" })
     );
-    let mut picking = slice(&window, flying());
+    let mut picking = slice(flying());
     picking.panels = vec![
         CockpitPanel {
             name: Some("VCockpit60".into()),
@@ -899,9 +984,9 @@ fn loaded_out_of_a_session() -> Status {
 
 #[test]
 fn the_lens_adds_the_loaded_aircraft_in_any_profile_and_add_writes_its_preset() {
-    let (mut s, window) = connected("sim-add");
+    let mut s = connected("sim-add");
     assert_eq!(s.lenses(FILE), json!([]), "no lens with no aircraft loaded");
-    s.slice(&slice(&window, loaded_out_of_a_session()));
+    s.slice(&slice(loaded_out_of_a_session()));
     s.asked_for("workspace/codeLens/refresh");
     let uri = s.uri(FILE);
     let lenses = s.lenses(FILE);
@@ -976,8 +1061,8 @@ fn the_lens_adds_the_loaded_aircraft_in_any_profile_and_add_writes_its_preset() 
 
 #[test]
 fn a_new_socket_gets_the_last_open_with_its_bundle_and_the_last_panel_again() {
-    let (mut s, window) = connected("sim-again");
-    s.slice(&slice(&window, flying()));
+    let mut s = connected("sim-again");
+    s.slice(&slice(flying()));
     let bundle = s.bundle();
     assert_eq!(bundle["t"], "built", "{bundle}");
     let uri = s.uri(FILE);
@@ -1006,7 +1091,6 @@ fn a_new_socket_gets_the_last_open_with_its_bundle_and_the_last_panel_again() {
     s.tell(Down::Closed);
     s.open_socket(messages::VERSION);
     let open = s.command("authoring.open", |_| true);
-    assert_eq!(open["window"], window.as_str());
     assert_eq!(open["bundle"], bundle);
     assert_eq!(open["names"].as_array().map(Vec::len), Some(7));
     assert_eq!(s.command("authoring.panel", |_| true), panel);
@@ -1014,8 +1098,8 @@ fn a_new_socket_gets_the_last_open_with_its_bundle_and_the_last_panel_again() {
 
 #[test]
 fn a_sync_log_link_opens_its_entry_in_a_closed_file_after_the_session_ends() {
-    let (mut s, window) = connected("sim-reveal");
-    s.slice(&slice(&window, flying()));
+    let mut s = connected("sim-reveal");
+    s.slice(&slice(flying()));
     s.view(|v| v["status"]["runs"] == true);
     // The views so far go, so the no-session view below is the ended session's.
     s.gather("dualInput/panel", Duration::ZERO);
@@ -1028,7 +1112,7 @@ fn a_sync_log_link_opens_its_entry_in_a_closed_file_after_the_session_ends() {
     ended.session = false;
     ended.in_flight = false;
     ended.profile = None;
-    s.slice(&slice(&window, ended));
+    s.slice(&slice(ended));
     s.view(|v| v["status"]["kind"] == "no-session");
     s.execute("dualInput.syncLog.reveal", json!(["throttle"]))
         .expect("opens");
@@ -1051,7 +1135,7 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
         hash: messages::HASH.into(),
         username: None,
     };
-    let flight = slice("w", flying());
+    let flight = slice(flying());
     let built: Result<Bundle, Failure> = Ok(Bundle {
         text: "maker: M".into(),
         hash: "b".repeat(64),
@@ -1062,7 +1146,6 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
             socket: Some(Some(&core)),
             slice: Some(&flight),
             tape: Some(&tape),
-            window: "w",
             runs: true,
             built: Some(&built),
             written,
@@ -1070,6 +1153,7 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
             facts: Some(&facts),
             rel: Some(FILE.into()),
             saved: None,
+            mcp: &Mcp::NotSetUp,
         };
         serde_json::to_value(panel_view(&inputs)).expect("encodes")["recorder"].clone()
     };
@@ -1093,7 +1177,6 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
 #[test]
 fn the_views_serve_sends_are_the_extensions_types() {
     let facts = facts::read(PROFILE).expect("parses");
-    let window = "w";
     let core = CoreSlice {
         version: messages::VERSION.into(),
         hash: messages::HASH.into(),
@@ -1117,7 +1200,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
         place: format!("{FILE}:16:12"),
     });
 
-    let mut lever = slice(window, flying());
+    let mut lever = slice(flying());
     lever.status.crew = true;
     lever.names = vec![watched("L('BATTERY')", number(0.82))];
     lever.run = Some(RunState {
@@ -1144,7 +1227,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
             after_ms: 120,
         },
     });
-    let mut event = slice(window, flying());
+    let mut event = slice(flying());
     event.names = vec![watched(
         "K('AP_MASTER')",
         Got::Fired {
@@ -1152,7 +1235,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
             last: Some(1.0),
         },
     )];
-    let mut counting = slice(window, flying());
+    let mut counting = slice(flying());
     counting.status.flying = false;
     counting.names = vec![
         watched(
@@ -1174,7 +1257,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
         seen: Seen::Many,
         preview: Preview::Waiting,
     });
-    let mut picking = slice(window, flying());
+    let mut picking = slice(flying());
     picking.panels = vec![
         CockpitPanel {
             name: Some("VCockpit60".into()),
@@ -1199,7 +1282,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
     no_session.in_flight = false;
     let mut waiting = flying();
     waiting.in_flight = false;
-    let flight = slice(window, flying());
+    let flight = slice(flying());
     let mut ticks = BTreeMap::new();
     ticks.insert("KX155B|Index=2".to_string(), true);
     let picker = PanelState::Picker {
@@ -1208,21 +1291,17 @@ fn the_views_serve_sends_are_the_extensions_types() {
         ticks,
     };
     let nothing = PanelState::Nothing;
-    let another = slice("another", flying());
-    let away = slice(window, no_session);
-    let before = slice(window, waiting);
-    let skis = slice(window, loaded_out_of_a_session());
+    let away = slice(no_session);
+    let before = slice(waiting);
+    let skis = slice(loaded_out_of_a_session());
     let adding = PanelState::Add {
         file: Path::new("aircraft").join("test.yaml"),
     };
-    let uncovered = slice(
-        window,
-        Status {
-            uncovered: true,
-            profile: None,
-            ..flying()
-        },
-    );
+    let uncovered = slice(Status {
+        uncovered: true,
+        profile: None,
+        ..flying()
+    });
 
     let tape = |state, off, stopped| TapeSlice {
         state,
@@ -1262,7 +1341,6 @@ fn the_views_serve_sends_are_the_extensions_types() {
         socket,
         slice,
         tape: None,
-        window,
         runs,
         built: None,
         written: None,
@@ -1270,6 +1348,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
         facts: Some(&facts),
         rel: Some(FILE.into()),
         saved: None,
+        mcp: &Mcp::NotSetUp,
     };
     // The profile whose build the status island shows, the session's own, with its bundle in the
     // local folder.
@@ -1296,10 +1375,6 @@ fn the_views_serve_sends_are_the_extensions_types() {
         (
             "another release",
             base(Some(Some(&older)), None, true, &nothing),
-        ),
-        (
-            "another window",
-            base(Some(Some(&core)), Some(&another), true, &nothing),
         ),
         (
             "no session",
@@ -1415,7 +1490,6 @@ fn the_views_serve_sends_are_the_extensions_types() {
         [
             ("not-running", "nothing"),
             ("other-release", "nothing"),
-            ("other-window", "nothing"),
             ("no-session", "nothing"),
             ("not-in-flight", "nothing"),
             ("in-flight", "nothing"),

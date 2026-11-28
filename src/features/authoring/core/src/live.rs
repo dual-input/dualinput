@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use clients::To;
-use kernel::{Cx, Handle, Job, JobId};
+use kernel::{Cx, Job, JobId};
 use messages::authoring::{
     self as wire, BundleState, OUTLINE, OpenBundle, OpenName, Outcome, Panel, Preview,
 };
@@ -17,7 +17,6 @@ use profile_engine::{LEVEL, Owner, Profile, Resolved, Shown, key_names};
 use profile_loader::Profiles;
 use sandbox::Sandbox;
 use session::Session;
-use sim_service::SimCx;
 use sim_variables::{Got, VariablesCx, VariablesEvent};
 use sync_engine::{Action, Ctx, Engine, Given, Load, Origin, Out, Planned, Ready, Seen};
 
@@ -26,15 +25,14 @@ use crate::{Authoring, PanelSeen};
 
 /// How long after a Run's last action its revert notice watches for the value to come back,
 /// which caught 97.4% of the 6,760 reverts fsc-editor saw across 101 variables
-/// (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run").
+/// (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run"). `QUIET_FOR` in
+/// src/apps/mcp-server/src/tools.rs waits a little past it, so change both together.
 const REVERT_WINDOW: Duration = Duration::from_secs(1);
 
 /// What a Run and a preview say while a job reads the open text's new bundle.
 const READING: &str = "the open text's new bundle is still being read";
 
 pub(crate) struct Live {
-    /// The client served, by its socket.
-    socket: u64,
     pub(crate) names: Names,
     bundle: Option<Bundle>,
     state: BundleState,
@@ -42,7 +40,6 @@ pub(crate) struct Live {
     given: Option<OpenBundle>,
     /// The job reading a newer bundle than `bundle`, with that bundle's hash.
     reading: Option<(JobId, String)>,
-    frames: Handle,
     panel: Panel,
     preview: Option<Preview>,
     revert: Option<Revert>,
@@ -73,15 +70,13 @@ struct Revert {
 }
 
 impl Live {
-    pub(crate) fn start(socket: u64, names: &[OpenName], cx: &Cx) -> Live {
+    pub(crate) fn start(names: &[OpenName], cx: &Cx) -> Live {
         let mut live = Live {
-            socket,
             names: Names::default(),
             bundle: None,
             state: BundleState::None,
             given: None,
             reading: None,
-            frames: cx.sim().frames(),
             panel: Panel::Nothing,
             preview: None,
             revert: None,
@@ -91,20 +86,18 @@ impl Live {
         live
     }
 
-    /// Stops every watch, closes authoring's connection with its frames, and clears the
-    /// outline.
+    /// Stops every watch and clears the outline. `Authoring` holds the frames for every `Live`,
+    /// so ending one leaves the others' Runs going.
     pub(crate) fn end(mut self, cx: &Cx) {
         self.names.end(cx);
-        cx.sim().close();
         self.outline(None, &[], cx);
     }
 
-    pub(crate) fn socket(&self) -> u64 {
-        self.socket
-    }
-
-    pub(crate) fn frames(&self) -> Handle {
-        self.frames
+    /// Whether `job` is this `Live`'s read of a bundle.
+    pub(crate) fn reads(&self, job: JobId) -> bool {
+        self.reading
+            .as_ref()
+            .is_some_and(|(reading, _)| *reading == job)
     }
 
     pub(crate) fn bundle_state(&self) -> &BundleState {

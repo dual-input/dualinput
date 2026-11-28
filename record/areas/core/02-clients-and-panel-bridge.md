@@ -7,6 +7,9 @@ Decides:     The core's WebSocket library and its Origin check; the client proto
 ```
 
 > **Note**
+> From stage 22o, in [what a unit registers and calls](#what-a-unit-registers-and-calls), a unit can register a slice built for each client, `client_state_for`, whose builder takes the client's socket, and `clients` builds it once for each client that shows it and sends each client its own only when it changed, so `authoring` gives each of its clients its own values and results ([08-the-mcp-server](../profiles/08-the-mcp-server.md#authoring-serves-several-clients); user, 2026-11-27).
+
+> **Note**
 > Stage 11b's tentative decisions change this design until the apps' design confirms them (user, 2026-11-01).
 > The EFB app, when [a client's version differs](#a-client-whose-version-differs), shows an "Add-on version mismatch" box in place of its pages ([without the service](../interface/decisions.md#without-the-service-the-efb-app-shows-one-of-three-screens-and-another-version-asks-to-restart-the-sim)), while the core still only logs it.
 > The order that opens the EFB carries where in the EFB app to land ([a notification's click](../interface/decisions.md#a-notifications-click-opens-the-efb-app-where-its-explained-or-acted-on)).

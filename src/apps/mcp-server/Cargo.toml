@@ -1,0 +1,34 @@
+# A workspace of its own, with its own Cargo.lock, since Cargo turns on each crate's features for every crate a build
+# holds: in the root's workspace, rmcp's `server` feature turns on uuid's `v4`, which gave the loop's crates getrandom,
+# as Tauri's uuid did for the desktop app (record/areas/profiles/log.md, 2026-11-27). It depends on no crate of ours, so
+# no rule of tools/map-check.ts but its source's reaches it, and messages::HASH has nothing of it to cover.
+[workspace]
+
+[package]
+name = "dualinput-mcp-server"
+# The root Cargo.toml's [workspace.package] names the same version, and tools/check.ts fails if they differ.
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Dual Input's MCP server: the profile extension's features as tools for an AI tool, through a serve of its own"
+
+[dependencies]
+# The official Rust SDK of the Model Context Protocol, which speaks the newest revision, 2026-07-28,
+# and 2025-11-25, which Claude Code opens with (record/areas/profiles/08-the-mcp-server.md, "The MCP
+# revision and the library"). Only its server and stdio transport are built.
+rmcp = { version = "=3.12.0", default-features = false, features = ["server", "transport-io", "macros"] }
+# rmcp runs on tokio, at the version the core's edge runs on.
+tokio = { version = "1.53.3", features = ["rt", "macros", "io-std", "sync", "time"] }
+# `serve` speaks the Language Server Protocol, whose messages lsp-server reads and writes, as
+# serve's own side does.
+lsp-server = "0.10.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.149"
+
+# Cargo reads profiles only from a workspace's root, so the root's `lto`, `strip`, and `panic = "abort"` are repeated
+# here. A panic on any thread ends the server, rather than leaving it running without the thread that reads `serve`,
+# and the launcher starts it again at the AI tool's next request.
+[profile.release]
+lto = true
+strip = true
+panic = "abort"

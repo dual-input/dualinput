@@ -3,11 +3,13 @@
 //! Run, which writes one entry with a value the author types, and the display picker's list of
 //! panels and its outline in the sim (record/areas/profiles/04-the-extension-in-the-sim.md).
 //!
-//! It serves one `serve`, the last to connect whose `hello` carries this core's version, and acts
-//! on what that one last sent while this pilot is in a session's flight. It watches through sim
-//! variables, and writes through a sync engine of its own loaded from the open text, one that
-//! runs only the writes it's asked for, so a Run takes the route a synced write takes, and only
-//! state sync puts back a change the pilot flying owns.
+//! It serves every `serve` whose `hello` carries this core's version at once, a VS Code
+//! window's and each MCP server's, each with a `Live` of its own and a slice built for it, and
+//! acts on what each last sent while this pilot is in a session's flight
+//! (record/areas/profiles/08-the-mcp-server.md, "`authoring` serves several clients"). It
+//! watches through sim variables, and writes through a sync engine for each client loaded from
+//! that client's text, one that runs only the writes it's asked for, so a Run takes the route a
+//! synced write takes, and only state sync puts back a change the pilot flying owns.
 
 mod live;
 mod names;
@@ -15,7 +17,7 @@ mod names;
 use std::collections::BTreeMap;
 
 use clients::{ClientJoined, ClientLeft, Clients, ClientsUnit, Sender};
-use kernel::{Cx, JobId, Registry, TimerId, View};
+use kernel::{Cx, Handle, JobId, Registry, TimerId, View};
 use messages::authoring::{
     self as wire, AuthoringSlice, CockpitPanel, NAME, OUTLINE, Open, OpenBundle, OpenName, Outcome,
     Panel, RunResult, RunState, SessionProfile, Status, Watched, command,
@@ -26,7 +28,7 @@ use messages::sync::Value;
 use profile_engine::{Name, key_names};
 use profile_loader::{ProfileLoaded, Profiles};
 use session::{FlightChanged, Session, SessionEnded, SessionStarted};
-use sim_service::{ANNOUNCE_EVERY, SimAwareness, SimEvent, SimService, SimUnit};
+use sim_service::{ANNOUNCE_EVERY, SimAwareness, SimCx, SimEvent, SimService, SimUnit};
 use sim_variables::{VariablesEvent, VariablesUnit};
 
 use crate::live::Live;
@@ -36,33 +38,41 @@ use crate::live::Live;
 pub struct Authoring {
     /// Each `profile-extension` client, by its socket.
     clients: BTreeMap<u64, Client>,
-    /// How many have joined, which orders them, so the last to connect is served.
-    joined: u64,
     /// Whether `outline`'s rule gives the module to every cockpit panel, as `clients` last heard.
     outlining: bool,
-    /// What authoring watches and runs while it serves a client in this pilot's flight.
-    live: Option<Live>,
+    /// What authoring watches and runs for each client it serves in this pilot's flight, by the
+    /// client's socket.
+    live: BTreeMap<u64, Live>,
+    /// The sim's frames, which carry on each `Live`'s Run, held while any `Live` runs. Authoring
+    /// has one connection to the sim, and closing it ends every subscription on it, so one
+    /// subscription serves them all, and the connection closes with the last `Live`.
+    frames: Option<Handle>,
     /// Each open cockpit panel, which the slice reads here, since a slice can't read `clients`.
     panels: Vec<PanelSeen>,
     /// The wait after authoring's latest recall of every cockpit panel, while the panels told
     /// `none` before it may still be coming back.
     recalling: Option<TimerId>,
-    /// How many Runs the served clients have sent, which numbers each.
+    /// How many Runs the clients have sent, which numbers each.
     runs: u32,
-    last: Option<RunResult>,
 }
 
 /// A `profile-extension` client, and the last `authoring.open` and `authoring.panel` it sent,
-/// which it keeps for its socket's life, so a session that starts after it connected, or another
-/// window's leaving, starts from them.
+/// which it keeps for its socket's life, so a session that starts after it connected starts
+/// from them.
 struct Client {
-    order: u64,
     /// The version its `hello` carries.
     version: String,
-    window: Option<String>,
     names: Vec<OpenName>,
     bundle: Option<OpenBundle>,
     panel: Panel,
+    /// Its last Run's result.
+    last: Option<RunResult>,
+}
+
+impl Client {
+    fn served(&self) -> bool {
+        self.version == messages::VERSION
+    }
 }
 
 /// An open cockpit panel, as its `hello` names it.
@@ -91,18 +101,13 @@ pub fn register(r: &mut Registry) {
         // An author's tool needs no panel to exist, so a cockpit with none raises no trouble
         // for it.
         .panel_module(OUTLINE, Authoring::outline_rule, |_| false)
-        .client_state(NAME, Authoring::slice);
+        .client_state_for(NAME, Authoring::slice);
 }
 
 impl Authoring {
-    /// The client this core serves: the last to connect of those whose `hello` carries the
-    /// core's version.
-    fn served(&self) -> Option<u64> {
-        self.clients
-            .iter()
-            .filter(|(_, c)| c.version == messages::VERSION)
-            .max_by_key(|(_, c)| c.order)
-            .map(|(&socket, _)| socket)
+    /// Whether any client is served: one whose `hello` carries the core's version.
+    fn serving(&self) -> bool {
+        self.clients.values().any(Client::served)
     }
 
     /// `outline`'s rule: every instrument of every cockpit panel while a client is served, so
@@ -110,7 +115,7 @@ impl Authoring {
     /// (record/areas/profiles/04-the-extension-in-the-sim.md, "Every panel stays while the
     /// extension is connected").
     fn outline_rule(view: &View, instruments: &[String]) -> Vec<String> {
-        if view.read::<Authoring>().served().is_some() {
+        if view.read::<Authoring>().serving() {
             instruments.to_vec()
         } else {
             Vec::new()
@@ -125,7 +130,6 @@ impl Authoring {
         if joined.component != PROFILE_EXTENSION {
             return;
         }
-        me.joined += 1;
         if joined.version != messages::VERSION {
             tracing::info!(
                 socket = joined.socket,
@@ -136,12 +140,11 @@ impl Authoring {
         me.clients.insert(
             joined.socket,
             Client {
-                order: me.joined,
                 version: joined.version.clone(),
-                window: None,
                 names: Vec::new(),
                 bundle: None,
                 panel: Panel::Nothing,
+                last: None,
             },
         );
         me.refresh(cx);
@@ -150,7 +153,7 @@ impl Authoring {
     fn left(me: &mut Authoring, left: &ClientLeft, cx: &mut Cx) {
         if left.component == PANEL_BRIDGE {
             me.panels_changed(cx);
-            if let Some(live) = me.live.as_mut() {
+            for live in me.live.values_mut() {
                 live.panel_left(left.socket);
             }
             return;
@@ -175,9 +178,9 @@ impl Authoring {
     /// Brings `clients`' rule for `outline` and what authoring watches and runs up to date with
     /// the clients, the session, and this pilot's flight. Every change of those ends here.
     fn refresh(&mut self, cx: &mut Cx) {
-        let served = self.served();
-        if served.is_some() != self.outlining {
-            self.outlining = served.is_some();
+        let serving = self.serving();
+        if serving != self.outlining {
+            self.outlining = serving;
             tracing::info!(
                 outlining = self.outlining,
                 "authoring's rule for every cockpit panel changed"
@@ -197,21 +200,47 @@ impl Authoring {
         }
         let session = cx.read::<Session>();
         let in_flight = session.me().is_some_and(|me| session.in_flight(&me));
-        let want = served.filter(|_| in_flight);
-        if self.live.as_ref().map(Live::socket) == want {
-            return;
+        let wanted: Vec<u64> = if in_flight {
+            self.clients
+                .iter()
+                .filter(|(_, c)| c.served())
+                .map(|(&socket, _)| socket)
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let gone: Vec<u64> = self
+            .live
+            .keys()
+            .filter(|s| !wanted.contains(s))
+            .copied()
+            .collect();
+        for socket in gone {
+            if let Some(live) = self.live.remove(&socket) {
+                tracing::info!(socket, "authoring stops serving a profile extension");
+                live.end(cx);
+            }
         }
-        if let Some(live) = self.live.take() {
-            live.end(cx);
-        }
-        if let Some(socket) = want
-            && let Some(client) = self.clients.get(&socket)
-        {
+        for socket in wanted {
+            if self.live.contains_key(&socket) {
+                continue;
+            }
+            let Some(client) = self.clients.get(&socket) else {
+                continue;
+            };
             tracing::info!(socket, "authoring serves a profile extension in the flight");
-            let mut live = Live::start(socket, &client.names, cx);
+            let mut live = Live::start(&client.names, cx);
             live.load(client.bundle.clone(), cx);
             live.panel(client.panel.clone(), &self.panels, cx);
-            self.live = Some(live);
+            self.live.insert(socket, live);
+        }
+        match (self.live.is_empty(), self.frames) {
+            (false, None) => self.frames = Some(cx.sim().frames()),
+            (true, Some(_)) => {
+                self.frames = None;
+                cx.sim().close();
+            }
+            _ => {}
         }
     }
 
@@ -226,7 +255,7 @@ impl Authoring {
             .clients
             .get_mut(&from.socket)
             .ok_or("authoring hasn't heard this client's hello")?;
-        if client.version != messages::VERSION {
+        if !client.served() {
             return Err(format!(
                 "Dual Input is {} and this extension is {}, so update the one that's behind",
                 messages::VERSION,
@@ -238,14 +267,13 @@ impl Authoring {
 
     fn open(me: &mut Authoring, from: Sender, open: Open, cx: &mut Cx) -> Result<(), String> {
         let client = me.ours(&from)?;
-        client.window = Some(open.window);
         client.names = open.names;
         let bundle = open.bundle;
         if bundle.is_some() {
             client.bundle.clone_from(&bundle);
         }
         let names = client.names.clone();
-        if let Some(live) = me.live.as_mut().filter(|l| l.socket() == from.socket) {
+        if let Some(live) = me.live.get_mut(&from.socket) {
             live.open(&names, cx);
             if bundle.is_some() {
                 live.load(bundle, cx);
@@ -257,84 +285,89 @@ impl Authoring {
     fn panel(me: &mut Authoring, from: Sender, panel: Panel, cx: &mut Cx) -> Result<(), String> {
         let client = me.ours(&from)?;
         client.panel = panel.clone();
-        if let Some(live) = me.live.as_mut().filter(|l| l.socket() == from.socket) {
+        if let Some(live) = me.live.get_mut(&from.socket) {
             live.panel(panel, &me.panels, cx);
         }
         Ok(())
     }
 
     /// A Run, which the command's answer says only that the core took; its result, a refusal
-    /// among them, shows in the slice.
+    /// among them, shows in its client's slice.
     fn run(me: &mut Authoring, from: Sender, run: wire::Run, cx: &mut Cx) -> Result<(), String> {
         me.ours(&from)?;
-        if me.served() != Some(from.socket) {
-            return Err("another VS Code window has the sim".into());
-        }
         me.runs += 1;
-        let outcome = match me.live.as_mut() {
-            Some(live) => live.run(me.runs, &run, cx),
+        let number = me.runs;
+        let outcome = match me.live.get_mut(&from.socket) {
+            Some(live) => live.run(number, &run, cx),
             None => Outcome::Refused {
                 why: "you're not in a session's flight".into(),
             },
         };
-        tracing::info!(run = me.runs, entry = run.entry, ?outcome, "a Run");
-        me.last = Some(RunResult {
-            run: me.runs,
-            entry: run.entry,
-            outcome,
-        });
+        tracing::info!(run = number, entry = run.entry, ?outcome, "a Run");
+        if let Some(client) = me.clients.get_mut(&from.socket) {
+            client.last = Some(RunResult {
+                run: number,
+                entry: run.entry,
+                outcome,
+            });
+        }
         Ok(())
     }
 
+    /// A job's read of a client's bundle, which goes to the `Live` that started it.
     fn bundle_read(me: &mut Authoring, job: JobId, result: Result<Vec<u8>, String>, cx: &mut Cx) {
-        if let Some(live) = me.live.as_mut() {
+        if let Some(live) = me.live.values_mut().find(|l| l.reads(job)) {
             live.bundle_read(job, result, cx);
         }
     }
 
-    /// The session's profile loaded, as at each save's reload in a test session, so the open
-    /// text's bundle is checked against it again.
+    /// The session's profile loaded, as at each save's reload in a test session, so each
+    /// client's bundle is checked against it again.
     fn profile_loaded(me: &mut Authoring, _: &ProfileLoaded, cx: &mut Cx) {
-        if let Some(live) = me.live.as_mut() {
+        for live in me.live.values_mut() {
             live.profile_loaded(cx);
         }
     }
 
+    /// A watch's event, which each `Live` takes if the watch is its own.
     fn on_variables(me: &mut Authoring, event: VariablesEvent, cx: &mut Cx) {
-        if let Some(live) = me.live.as_mut() {
+        for live in me.live.values_mut() {
             live.got(&event, cx);
         }
     }
 
-    /// The sim drew a frame, which carries on a Run's later steps and watches for its revert.
-    /// Authoring's own connection carries only this subscription.
+    /// The sim drew a frame, which carries on each client's Run's later steps and watches for
+    /// its revert. Authoring's own connection carries only this subscription.
     fn on_sim(me: &mut Authoring, event: SimEvent, cx: &mut Cx) {
-        let Some(live) = me.live.as_mut() else {
-            return;
-        };
         match event {
-            SimEvent::Frame { call, .. } if call == live.frames() => {
-                let Some((run, outcome)) = live.frame(cx) else {
-                    return;
-                };
-                if let Some(last) = me.last.as_mut().filter(|l| l.run == run) {
-                    tracing::info!(run, ?outcome, "a Run's value came back");
-                    last.outcome = outcome;
+            SimEvent::Frame { call, .. } if Some(call) == me.frames => {
+                for (socket, live) in &mut me.live {
+                    let Some((run, outcome)) = live.frame(cx) else {
+                        continue;
+                    };
+                    let last = me
+                        .clients
+                        .get_mut(socket)
+                        .and_then(|c| c.last.as_mut())
+                        .filter(|l| l.run == run);
+                    if let Some(last) = last {
+                        tracing::info!(run, ?outcome, "a Run's value came back");
+                        last.outcome = outcome;
+                    }
                 }
             }
-            SimEvent::Lost => {
+            SimEvent::Lost if me.frames.is_some() => {
                 tracing::info!("authoring's connection to the sim was lost and opens again");
             }
             _ => {}
         }
     }
 
-    /// The slice `authoring`.
-    fn slice(me: &Authoring, view: &View) -> AuthoringSlice {
-        let client = me.served().and_then(|s| me.clients.get(&s));
-        let live = me.live.as_ref();
+    /// The slice `authoring`, as the client at `socket` gets it.
+    fn slice(me: &Authoring, socket: u64, view: &View) -> AuthoringSlice {
+        let client = me.clients.get(&socket).filter(|c| c.served());
+        let live = me.live.get(&socket);
         AuthoringSlice {
-            window: client.and_then(|c| c.window.clone()),
             status: status(live, view),
             names: match (live, client) {
                 (Some(live), _) => live
@@ -365,7 +398,7 @@ impl Authoring {
                 }),
                 _ => None,
             },
-            last: me.last.clone(),
+            last: client.and_then(|c| c.last.clone()),
             panels: match client.map(|c| &c.panel) {
                 Some(Panel::Picker { .. }) => me
                     .panels

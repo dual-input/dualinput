@@ -19,8 +19,6 @@ function says(status: Status): { tone: Tone; label: string; title: string; detai
       return status.update === "dual-input"
         ? { tone: "warning", label: "Version mismatch", title: `Dual Input is ${status.dualInput}. This extension was built for ${status.extension}.`, detail: "Update Dual Input." }
         : { tone: "warning", label: "Version mismatch", title: `This extension was built for ${status.extension}. Dual Input is ${status.dualInput}.`, detail: "Update the extension." }
-    case "other-window":
-      return { tone: "off", label: "In another window", title: "Another VS Code window has the sim", detail: "Dual Input's live tools work in one VS Code window at a time." }
     case "no-session":
       return { tone: "off", label: "No session", title: "Host a session from the EFB app", detail: "Live tools only work while a session is in flight." }
     case "not-in-flight":

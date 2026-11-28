@@ -11,6 +11,9 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 > It also passes `--runtime win-x64`, since `vpk` 1.2.161 packs for x86 when no runtime is named, and `--splashImage` and `--splashProgressColor` for Setup.exe's splash, which `node tools/splash.ts` draws ([installing log](../install/log.md#2026-11-10-the-desktop-app-starts-the-core-18s-after-the-sim-and-20s-to-24s-after-a-crash-and-holds-its-02-of-a-core-only-with-a-walk-cheaper-than-toolhelps)).
 
 > **Note**
+> From stage 22o, `node tools/build.ts extension` also builds `dualinput-mcp-launcher` and `dualinput-mcp-server` and packs both into the `.vsix`, which the MCP server's launcher downloads from [a release](#a-release) when a core's release differs from its own, so the release workflow attaches nothing new ([08-the-mcp-server](../profiles/08-the-mcp-server.md#staying-on-the-cores-release); user, 2026-11-27).
+
+> **Note**
 > From stage 22d, v1 ships one authoring tool, the profile extension, with `dualinput-profile-builder` inside it, so [authoring tools](#authoring-tools)' rule that v1 ships none no longer holds, while `tools/profile-author` still runs from the repository alone ([03-the-extension](../profiles/03-the-extension.md#packing-and-publishing); user, 2026-11-21 and 2026-11-22):
 >
 > - `node tools/build.ts extension` builds the extension's `.vsix` into `target/profile-extension/`, and `node tools/build.ts release` builds it too, beside the folder in [what a release holds](#what-a-release-holds).

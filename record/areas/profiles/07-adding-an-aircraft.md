@@ -6,6 +6,9 @@ Depends on:  01-format-and-delivery.md, 03-the-extension.md, 04-the-extension-in
 Decides:     When the lens shows; what its island shows and offers; what Add writes; the status line for an aircraft no profile covers; the close button on every tool island's title; and the known limits and cases (stage 22j).
 ```
 
+> **Note**
+> From stage 22o, the lens and the island show in every VS Code window, since `authoring` serves each window with a slice of its own ([08-the-mcp-server](08-the-mcp-server.md#authoring-serves-several-clients); user, 2026-11-27).
+
 While an aircraft is loaded, a lens above `variants:` reads "Add" and the aircraft's title, and opens an island in the Dual Input panel.
 The island shows the aircraft's folder and preset as the core matches them, says what in the profile covers the aircraft now and what that means, and offers its preset or its whole folder, into a new variant or an existing one.
 Add writes the line into `variants:`.

@@ -20,6 +20,8 @@ export type PanelView = {
   recorder: RecorderView
   /** The profile's build, the status island's lower part, or null when the panel's file is a module outside the session's profile. */
   build: BuildView | null
+  /** The MCP server's island, under the recorder's. */
+  mcp: McpView
 }
 
 /**
@@ -36,6 +38,13 @@ export type BuildView = {
   /** The hash of the bundle the sim runs, while the profile is the session's and you're in its flight, or null. */
   sim: string | null
 }
+
+/**
+ * Whether the MCP server is set up for an AI tool, from `serve`'s check of `mcp\` in the core's data folder
+ * (record/areas/profiles/08-the-mcp-server.md, "The island"). `launcher` is the full path an AI tool's config runs, and
+ * `why` the file or folder that failed and the error, as `C:\...\mcp: Access is denied. (os error 5)`.
+ */
+export type McpView = { kind: "not-set-up" } | { kind: "set-up"; launcher: string } | { kind: "failed"; why: string }
 
 /**
  * The recorder's state, from `tape`'s slice and `serve`'s saved check (record/areas/profiles/05-the-recorder.md). Its
@@ -64,8 +73,6 @@ export type Status =
   | { kind: "not-running" }
   /** The extension and Dual Input are of different releases, so the extension sends nothing until `update` names the side that catches up. */
   | { kind: "other-release"; extension: string; dualInput: string; update: "extension" | "dual-input" }
-  /** Another VS Code window's `serve` connected later, and `authoring` serves only the last. */
-  | { kind: "other-window" }
   | { kind: "no-session" }
   | { kind: "not-in-flight" }
   /**
@@ -215,4 +222,8 @@ export type PanelHost = {
   stop(): void
   /** Puts the cockpit back as it was at Record, then plays the recording into it. */
   play(): void
+  /** Copies the MCP server's programs into `mcp\` in the core's data folder, or tries again after a failure. */
+  setUpMcp(): void
+  /** Puts `text` on the clipboard, through VS Code's own, which only the extension holds. */
+  copy(text: string): void
 }

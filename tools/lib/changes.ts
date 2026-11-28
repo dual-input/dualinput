@@ -93,10 +93,11 @@ export function releaseNotes(commits: Commit[], first: boolean): string {
 /**
  * Writes `version` into every file that holds Dual Input's version, `from`: the root
  * `Cargo.toml`'s `[workspace.package]`, which every crate of the root workspace inherits; the
- * desktop app's `Cargo.toml`, a workspace of its own; our crates' entries at `from` in both
- * `Cargo.lock` files, the entries with no `source`, so a crate of ours that names a version of
- * its own keeps it; and the message crate's generated `stamp.ts`. The message crate's hash
- * leaves out the crate's own version, so a bump doesn't change it.
+ * `Cargo.toml` of the desktop app and of the MCP server, each a workspace of its own; our
+ * crates' entries at `from` in all three `Cargo.lock` files, the entries with no `source`, so a
+ * crate of ours that names a version of its own keeps it; and the message crate's generated
+ * `stamp.ts`. The message crate's hash leaves out the crate's own version, so a bump doesn't
+ * change it.
  */
 export function setVersion(from: string, version: string, root = ROOT): void {
   const edit = (file: string, change: (text: string) => string) => {
@@ -117,7 +118,9 @@ export function setVersion(from: string, version: string, root = ROOT): void {
       .join("")
   edit("Cargo.toml", section("workspace.package"))
   edit("src/apps/desktop/Cargo.toml", section("package"))
+  edit("src/apps/mcp-server/Cargo.toml", section("package"))
   edit("Cargo.lock", lock)
   edit("src/apps/desktop/Cargo.lock", lock)
+  edit("src/apps/mcp-server/Cargo.lock", lock)
   edit("src/engines/messages/ts/stamp.ts", (t) => t.replace(/export const VERSION = "[^"]+";/, `export const VERSION = "${version}";`))
 }

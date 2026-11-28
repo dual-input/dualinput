@@ -3,7 +3,7 @@
 // and tick. The entries are the Black Square Baron 58P's, from profiles/aircraft/bksq-baronpro.yaml, except the counting
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
-import type { Action, AddView, BuildView, DisplayRow, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../src/view.ts"
+import type { Action, AddView, BuildView, DisplayRow, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../src/view.ts"
 
 export type Scene = Omit<PanelView, "palette" | "syntax">
 
@@ -26,7 +26,16 @@ const IN_SIM: BuildView = { hash: PINNED, errors: 0, builtAt: new Date(2026, 10,
 /** The build as a status leaves it: one the sim runs in the session's flight in its profile, and otherwise one no sim does. */
 const buildFor = (status: Status): BuildView => (status.kind === "in-flight" && status.runs ? IN_SIM : { ...IN_SIM, sim: null })
 
-const nothing: Scene = { status: flying, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" }, build: IN_SIM }
+/** The MCP server's island before it's set up, which every scene but the island's own shows. */
+const NOT_SET_UP = { kind: "not-set-up" } as const
+
+/** Where Set up puts the launcher, for a hypothetical author named Sam. */
+const LAUNCHER = "C:\\Users\\Sam\\AppData\\Roaming\\DualInput\\mcp\\dualinput-mcp-launcher.exe"
+const SET_UP: McpView = { kind: "set-up", launcher: LAUNCHER }
+/** The reason `serve` gives when it can't write the folder, with the words Windows gives for error 5. */
+const FAILED: McpView = { kind: "failed", why: "C:\\Users\\Sam\\AppData\\Roaming\\DualInput\\mcp: Access is denied. (os error 5)" }
+
+const nothing: Scene = { status: flying, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" }, build: IN_SIM, mcp: NOT_SET_UP }
 const at = (status: Status): Scene => ({ ...nothing, status, recorder: recorderFor(status), build: buildFor(status) })
 
 /** A recording of 42s, the length the recorder's scenes show. */
@@ -74,7 +83,7 @@ const PLANS: Record<string, (text: string) => Preview> = {
 
 /** A scene of Run on one entry, in a flight alone unless `status` says otherwise. */
 function entry({ status = flying, ...run }: Omit<RunView, "preview" | "refused" | "revert"> & Partial<RunView> & { status?: Status }): Scene {
-  return { status, unpinned: false, body: { kind: "run", run: { preview: PLANS[run.key]!(run.field), refused: null, revert: null, ...run } }, recorder: recorderFor(status), build: buildFor(status) }
+  return { status, unpinned: false, body: { kind: "run", run: { preview: PLANS[run.key]!(run.field), refused: null, revert: null, ...run } }, recorder: recorderFor(status), build: buildFor(status), mcp: NOT_SET_UP }
 }
 
 const SWITCH = entry({ name: "Prop sync", key: "prop_sync", takes: "value", live: [{ of: null, value: "0" }], field: "", seen: ["0", "1"] })
@@ -120,7 +129,7 @@ const PANELS: PickerGroup[] = [
  * gives: a preset's title words that its folder's name doesn't hold, separators aside, and a folder's last part.
  */
 function adding(view: Omit<AddView, "cover" | "named" | "variants"> & Partial<AddView>, status: Status): Scene {
-  return { status, unpinned: false, body: { kind: "add", add: { cover: null, named: { preset: null, folder: null }, variants: [], ...view } }, recorder: recorderFor(status), build: buildFor(status) }
+  return { status, unpinned: false, body: { kind: "add", add: { cover: null, named: { preset: null, folder: null }, variants: [], ...view } }, recorder: recorderFor(status), build: buildFor(status), mcp: NOT_SET_UP }
 }
 
 const SKIS = {
@@ -176,7 +185,6 @@ export const SCENES: Record<string, Scene> = {
   "In a flight, no profile": at(noProfile("C172SP Classic Skydive")),
   "Dual Input of an older release": at({ kind: "other-release", extension: "0.4.0", dualInput: "0.3.2", update: "dual-input" }),
   "Extension of an older release": at({ kind: "other-release", extension: "0.3.2", dualInput: "0.4.0", update: "extension" }),
-  "Another window has the sim": at({ kind: "other-window" }),
   "Unsaved edits, with a crew": { ...IGNITION, status: withJames, unpinned: true, recorder: recorderFor(withJames) },
   "Unsaved edits, alone": { ...IGNITION, unpinned: true, recorder: { kind: "off", why: "unsaved", lengthMs: RECORDED_MS } },
   "Recorder, nothing recorded": nothing,
@@ -210,6 +218,9 @@ export const SCENES: Record<string, Scene> = {
   "Build, failed, nothing built": { ...nothing, build: { hash: null, errors: 1, builtAt: null, sim: PINNED } },
   "Build, not built yet": { ...nothing, build: { hash: null, errors: 0, builtAt: null, sim: PINNED } },
   "Build, outside a session": at({ kind: "no-session" }),
+  "MCP server, not set up": at({ kind: "not-running" }),
+  "MCP server, set up": { ...SWITCH, mcp: SET_UP },
+  "MCP server, failed": { ...at({ kind: "no-session" }), mcp: FAILED },
 }
 
 /** How long the 58P's stand-in takes to put a variable back after a Run of the scene that shows it. */
@@ -313,6 +324,15 @@ export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (
         window.setTimeout(() => setRecorder({ kind: "playing", atMs: 0, lengthMs }), PUTTING_BACK_MS),
         window.setTimeout(() => setRecorder(recorded({ lengthMs })), PUTTING_BACK_MS + lengthMs),
       )
+    },
+    setUpMcp() {
+      heard("setUpMcp()")
+      show({ ...view(), mcp: SET_UP })
+    },
+    copy(text) {
+      heard(`copy(${JSON.stringify(text)})`)
+      // The page's own clipboard, which a page at localhost may write; the extension writes VS Code's.
+      void navigator.clipboard?.writeText(text).catch(() => {})
     },
   }
 

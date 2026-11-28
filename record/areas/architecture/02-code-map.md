@@ -7,6 +7,10 @@ Decides:     The tiers, the tests that keep each unit apart, every unit with its
 ```
 
 > **Note**
+> From stage 22o, [apps, the sim package, and tools](#apps-the-sim-package-and-tools) gains `src/apps/mcp-launcher`, the program an AI tool runs, which runs the MCP server of the core's release, and `src/apps/mcp-server`, the MCP server, which runs the builder's `serve` and speaks LSP to it ([08-the-mcp-server](../profiles/08-the-mcp-server.md#how-it-works); user, 2026-11-27).
+> In [the workspace](#the-workspace), `src/apps/mcp-server` is a Cargo workspace of its own, as `src/apps/desktop` is, since in the root's workspace `rmcp` gave the loop's crates `getrandom` ([profiles log](../profiles/log.md#2026-11-27-rmcp-in-the-root-workspace-gives-the-loops-crates-getrandom-so-the-mcp-server-is-a-cargo-workspace-of-its-own)).
+
+> **Note**
 > In [what a routine can ask for](#what-a-routine-can-ask-for), a routine can also say where its writes put the pilot's aircraft this frame, and a routine after it in the module's list can ask for that pose, as `Follow` says it and `Figure` asks ([flight-model log](../flight-model/log.md#2026-11-11-in-the-sim-the-58p-follows-a-stand-ins-path-within-centimeters-a-figure-on-the-following-machine-slid-along-the-aircraft-and-the-brake-events-follow-a-curve); user, 2026-11-11).
 > In [budgets for work in the sim](#budgets-for-work-in-the-sim), with `Lead` or `Follow` running, our module's update took 91µs to 335µs at p99 against 0.1ms, which the user accepted for stage 16 ([flight-model log](../flight-model/log.md#2026-11-11-seated-on-the-pose-follow-says-it-writes-a-figure-keeps-its-seat-on-the-following-machine-and-the-58p-banks-and-pitches-with-the-aircraft-it-follows)).
 

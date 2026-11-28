@@ -70,6 +70,7 @@ The picks, picked on 2026-10-02:
   - The crew's notification that a pilot's sim crashed, from [Telling the crew a sim crashed](ideas.md#telling-the-crew-a-sim-crashed), picked on 2026-10-07, and free to move to Soon if telling a crash from a quit proves hard (user)
   - Test sessions, from the [Dual Input IDE](ideas.md#dual-input-ide), moved from Soon on 2026-11-21: the author's core sends each new bundle of a profile to the crew, and every machine reloads it mid-session, because test flights need a profile changed without starting the session again, and the IDE is months from usable (user)
   - A VS Code extension for writing profiles, standing in for the IDE's editor, picked on 2026-11-21 for the same reason: completion and checks from the format's schema, the builder's errors on save, an outline from section headings, snippets, formatting, and building on save into the local folder (user)
+  - An MCP server for AI tools such as Claude Code, picked on 2026-11-27, so a profile's author builds a profile with an AI agent's help: the profile extension's features as tools, through the author's own Dual Input, with VS Code open or closed ([08-the-mcp-server](../profiles/08-the-mcp-server.md); user)
 - **Soon:**
   - [Ground operations sync](ideas.md#ground-operations-sync)
   - [Soft takeover](ideas.md#soft-takeover-on-handover), moved from v1 on 2026-10-03, because it needs masking, which is too large a job for v1

@@ -310,6 +310,39 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 #[test]
+fn a_workspace_folder_that_comes_after_initialize_has_its_profiles_read() {
+    let mut s = Session::start("folders", &[("aircraft/test.yaml", PROFILE)], json!({}));
+    let other = s.scratch.0.join("other");
+    let profile = full(&other.join("profiles"), "aircraft/other.yaml");
+    std::fs::create_dir_all(profile.parent().expect("a folder")).expect("makes folders");
+    std::fs::write(&profile, PROFILE.replace("battery_1", "battery_9")).expect("writes");
+    // A symbol names an entry by its `name:` and its key in its container's name.
+    let names = |symbols: &Value| -> Vec<String> {
+        symbols
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|s| s["containerName"].as_str().map(str::to_string))
+            .collect()
+    };
+    let before = s
+        .request("workspace/symbol", json!({ "query": "battery_9" }))
+        .expect("answers");
+    assert!(!names(&before).iter().any(|n| n.contains("battery_9")));
+    s.notify(
+        "workspace/didChangeWorkspaceFolders",
+        json!({ "event": { "added": [{ "uri": uri_of(&other), "name": "other" }], "removed": [] } }),
+    );
+    let after = s
+        .request("workspace/symbol", json!({ "query": "battery_9" }))
+        .expect("answers");
+    assert!(
+        names(&after).iter().any(|n| n.contains("battery_9")),
+        "{after}"
+    );
+}
+
+#[test]
 fn a_manual_save_builds_and_writes_the_bundle_and_an_automatic_one_builds_nothing() {
     let mut s = Session::start("manual", &[("aircraft/test.yaml", PROFILE)], json!({}));
     s.save("aircraft/test.yaml", 2);

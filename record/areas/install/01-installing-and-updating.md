@@ -7,6 +7,9 @@ Decides:     That the desktop app does the watcher's jobs from a tray icon; what
 ```
 
 > **Note**
+> From stage 22o, [on disk](#on-disk)'s data folder also holds `mcp\`, the MCP server's launcher and a folder of its programs for each release, outside Velopack's folder, since Velopack's Update.exe force-stops every program running from under its own folder at each update, and the uninstall hook deletes it with the data folder ([08-the-mcp-server](../profiles/08-the-mcp-server.md#setting-it-up); user, 2026-11-27).
+
+> **Note**
 > Stage 11b's tentative decision that [Dual Input's one full window is its EFB app](../interface/decisions.md#dual-inputs-one-full-window-is-its-efb-app) changes what the desktop app's window is for: it shows only the desktop app's own screens, the update's progress and the 24 hours of figures, and the app keeps Tauri for them (user, 2026-10-25).
 > So an open window keeps no core running, where [the sim and the core](#the-sim-and-the-core) and [one program from login](#one-program-from-login) have it hold one, and the core no longer starts the desktop app's program, since the EFB app has no button for it.
 

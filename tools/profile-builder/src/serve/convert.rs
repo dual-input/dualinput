@@ -98,7 +98,8 @@ pub(crate) fn path_of(uri: &str) -> Option<PathBuf> {
 }
 
 /// A file's `file:` URI, as VS Code writes one: its drive letter in lowercase, and every byte but
-/// a letter, a digit, `-`, `.`, `_`, `~`, and `/` percent-encoded.
+/// a letter, a digit, `-`, `.`, `_`, `~`, and `/` percent-encoded. `uri_of` in
+/// src/apps/mcp-server/src/files.rs writes the same, so change both together.
 pub(crate) fn uri_of(path: &Path) -> String {
     let text = lower_drive(&path.to_string_lossy()).replace('\\', "/");
     let mut out = String::from("file://");

@@ -1138,7 +1138,7 @@ Done on 2026-11-22.
 
 Builds: the documentation for pilots, for developers of Dual Input's code, and for profile authors ([the product plan](../product/plan.md#3-v1-or-later)).
 Designs first: a guide to how each of the three is written, from research the user directs, where the docs are published, and what `CLAUDE.md` says of `docs/` once agents write there.
-Needs: nothing for the guides; for the profile authors' documentation, 22b, 22c, 22d, 22g, 22h, and 22i, the last three for what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), and [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere) ask it to say.
+Needs: nothing for the guides; for the profile authors' documentation, 22b, 22c, 22d, 22g, 22h, 22i, and 22o, the last four for what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
 
 ## 22f The graphics
 
@@ -1488,6 +1488,41 @@ It changes how a profile names a variable, and the route a `Z:` takes to the sim
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's cargo door follows a `Z()` entry's watch and its Run.
 
+## 22o The MCP server
+
+Designs first: the MCP server, which the user asked for on 2026-11-27, so a profile's author builds a profile with an AI tool such as Claude Code helping, through their own Dual Input.
+The user designed it with us on 2026-11-27, a call at a time, and [08-the-mcp-server](../profiles/08-the-mcp-server.md) carries it (user):
+
+- It's a program of its own that runs a `serve` of its own, with no VS Code, and drives it as the extension does, so it works with VS Code closed, and the AI sees what `serve` computes for an author.
+- Its tools are the extension's features: status, live values, Run, Build, Format, the Sync log, the panels' list, and the recorder; the ones that touch the sim work only in a session's flight, so a Run runs as the session's profile does.
+- The `.vsix` carries the launcher and the server, and the Dual Input panel's island copies them, with the builder, into `%APPDATA%\DualInput\mcp\`, in the data folder, and gives a snippet the author pastes into any AI tool.
+- The launcher keeps the server on the core's release by itself, downloading that release's `.vsix`, and the AI tool keeps its connection.
+- `authoring` serves every client of its release at once, with a `Live` for each and a slice `clients` builds for each.
+- It speaks MCP's newest revision, 2026-07-28, through `rmcp`, and 2025-11-25 beside it, which Claude Code opens with ([profiles log](../profiles/log.md#2026-11-27-claude-code-21284-and-21330-open-with-mcp-2025-11-25s-initialize-so-the-mcp-server-speaks-both-revisions)).
+
+Builds:
+
+- `src/apps/mcp-launcher` and `src/apps/mcp-server` ([how it works](../profiles/08-the-mcp-server.md#how-it-works), [the tools](../profiles/08-the-mcp-server.md#the-tools))
+- in `src/platform/clients`: slices built for each client; in `src/features/authoring`: a `Live` for each client, one subscription to the sim's frames for all of them, and its slice built for each; and the window's ID and the order of joining gone, from `authoring`, the message crate's `Open` and `AuthoringSlice`, `serve`'s status, and the extension's status line ([`authoring` serves several clients](../profiles/08-the-mcp-server.md#authoring-serves-several-clients))
+- in `tools/profile-builder`'s `serve`: the setup command and the copy at its start ([setting it up](../profiles/08-the-mcp-server.md#setting-it-up)); Run held until `authoring` has the bundle of the text as it stands, `workspace/didChangeWorkspaceFolders`, and the runtime for completion loaded only for a client that takes completion ([the files and the workspace](../profiles/08-the-mcp-server.md#the-files-and-the-workspace))
+- in `src/apps/profile-extension`: the MCP server's island and its states on the panel's dev page ([the island](../profiles/08-the-mcp-server.md#the-island))
+- in `tools/build.ts` and `tools/lib/vsix.ts`: the two programs built and packed into the `.vsix`, which the launcher downloads from a release ([staying on the core's release](../profiles/08-the-mcp-server.md#staying-on-the-cores-release))
+- in `tools/bench`: the `authoring` scenario's cases with two clients, and an MCP server driven by a stand-in AI tool
+- in `tools/map-check.ts`: the two programs
+
+Needs: 22k.
+
+Tests:
+
+- [The design's cases](../profiles/08-the-mcp-server.md#cases), and [its budgets](../profiles/08-the-mcp-server.md#budgets).
+- A launcher downloading the core's release from a real release needs a release whose `.vsix` carries the server, so it joins [stage 23](#23-v1s-release)'s tests.
+
+The stage changes `clients`, whose slices every scenario's pages run on, so it closes on the whole bench (user, 2026-11-27).
+
+Exit: on our development machine, `node tools/check.ts` passes, and `node tools/bench.ts` passes, the `authoring` scenario's new cases among it; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code, the user has seen the MCP server's island in each of its states on the dev page, and its setup gives a snippet that Claude Code takes; in one session in the sim on the 58P, Claude Code runs each tool as [the design's case in the sim](../profiles/08-the-mcp-server.md#cases) has it; and the [profiles' log](../profiles/log.md) has the budgets' measurements.
+
+Done on 2026-11-28, with the session in the sim, and Claude Code taking the island's snippet, left for a session the next day, whose findings get fixed after (user, 2026-11-28): `node tools/check.ts` passed; the whole bench passed 211 of 212, and the one that failed, a `clients-panels` case whose test missed the 58P's displays written as a list, passed once its test was fixed; the `.vsix` installed in VS Code; the user saw the island's states on the dev page and set its words; and the [profiles' log](../profiles/log.md#2026-11-28-the-mcp-server-adds-at-most-06ms-to-a-tool-call-and-two-clients-of-the-58ps-profile-keep-the-cores-handlers-within-1ms) has the budgets, all held, with the launcher's switch tested by hand.
+
 ## 23 v1's release
 
 Builds: v1's release, through the release workflow, after the last sessions with friends.
@@ -1497,6 +1532,7 @@ Tests, from stage 22 (user, 2026-11-21):
 
 - [The build's cases on a desk](01-the-build.md#cases-for-the-bench) that need a second release: the next release publishes with a delta from the one before, and a run whose draft is left unpublished leaves a draft the next run deletes before it publishes; and the release pull request's merge releases it once CI passes.
 - From stage 22d: once the user has made the Marketplace's publisher, `dual-input`, with a Trusted Publishing policy for `release.yml`, a release publishes the profile extension there, and it installs in VS Code from the Marketplace ([packing and publishing](../profiles/03-the-extension.md#packing-and-publishing)).
+- From stage 22o: an MCP server on the release before, with the core updated to the next, downloads the next release's `.vsix`, takes its server and builder, and answers the AI tool's waiting request ([staying on the core's release](../profiles/08-the-mcp-server.md#staying-on-the-cores-release)).
 - From stage 15, in a session with friends on releases the release workflow made, through the servers it deployed: Setup.exe run over the install during the session, a crewmate's core seeing its link lost at an uninstall, a host who is behind, an update downloaded in the app, through `GithubSource` and its delta, and if Windows shows its firewall prompt on a PC with no rule naming the core, whether the desktop app's fix deletes the block rules a canceled prompt leaves, which stage 16's first flight with friends left for the live path (user, 2026-11-12; [install log](../install/log.md#2026-11-12-in-a-session-an-update-downloads-and-waits-then-installs-as-the-sim-closes-the-trays-quit-reads-as-a-leave-and-a-session-raised-no-firewall-prompt-from-windows)).
 
 Exit: [step 9](../product/plan.md#9-build-test-and-release-v1)'s exit happens.

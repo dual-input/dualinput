@@ -48,6 +48,10 @@ impl Feature {
         .command("feature.always", Feature::set_always)
         .command("feature.list-panels", Feature::list_panels)
         .client_state("feature-panels", |me: &Feature, _: &View| json!(me.panels))
+        .client_state_for(
+            "feature-mine",
+            |me: &Feature, socket: u64, _: &View| json!({ "socket": socket, "counter": me.counter }),
+        )
         .panel_module("feature-panel", Feature::rule, |view: &View| {
             view.read::<Feature>().panel_needed
         })
@@ -360,6 +364,42 @@ fn a_client_gets_a_slice_at_once_then_at_most_once_a_round() {
     );
     let out = core.advance(core.now + 50_000);
     assert_eq!(to(1, &out), [], "an unchanged slice isn't sent again");
+}
+
+#[test]
+fn a_slice_built_for_each_client_gives_each_its_own_value_and_only_when_it_changed() {
+    let (mut core, _) = Core::new(None);
+    core.join(1, "profile-extension", &[]);
+    core.join(2, "profile-extension", &[]);
+    for socket in [1, 2] {
+        let out = core.say(socket, json!({ "t": "watch", "slices": ["feature-mine"] }));
+        assert_eq!(
+            to(socket, &out),
+            [ToClient::State {
+                slice: "feature-mine".into(),
+                value: json!({ "socket": socket, "counter": 0 })
+            }],
+            "each client gets the value built for its own socket"
+        );
+    }
+    let out = core.say(
+        1,
+        json!({ "t": "command", "id": 1, "name": "feature.bump", "args": { "by": 2 } }),
+    );
+    assert_eq!(to(1, &out), [answer(1, None)]);
+    let out = core.advance(core.now + 50_000);
+    for socket in [1, 2] {
+        assert_eq!(
+            to(socket, &out),
+            [ToClient::State {
+                slice: "feature-mine".into(),
+                value: json!({ "socket": socket, "counter": 2 })
+            }]
+        );
+    }
+    let out = core.advance(core.now + 50_000);
+    assert_eq!(to(1, &out), [], "an unchanged slice isn't sent again");
+    assert_eq!(to(2, &out), []);
 }
 
 #[test]

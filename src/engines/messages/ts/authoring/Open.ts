@@ -8,12 +8,6 @@ import type { OpenName } from "./OpenName.ts";
  */
 export type Open = { 
 /**
- * An ID the window's `serve` picks once, which the slice's `window` names while this core
- * serves that window, so a window whose `serve` connected earlier tells that another has
- * the sim.
- */
-window: string, 
-/**
  * Every name call on a `watch:` line of each open file, as the line writes it.
  */
 names: Array<OpenName>, 

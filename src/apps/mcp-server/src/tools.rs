@@ -1,0 +1,669 @@
+//! The tools, each an extension feature an author has, driving the server's own `serve` with
+//! the commands the Dual Input panel sends and giving back the views `serve` sends
+//! (record/areas/profiles/08-the-mcp-server.md, "The tools"). A tool adds no guard or result its
+//! feature lacks, since anything beyond the feature's own is a design call of its own.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use rmcp::model::{
+    CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, JsonObject,
+    ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig, Tool,
+};
+use rmcp::service::RequestContext;
+use rmcp::{ErrorData as McpError, RoleServer, ServerHandler};
+use serde_json::{Value, json};
+use tokio::sync::Mutex;
+
+use crate::files::{Files, uri_of};
+use crate::serve::{Serve, State};
+
+/// What the server tells the AI of itself.
+// TODO: link the profile authors' documentation once it's published.
+const INSTRUCTIONS: &str = "Dual Input's MCP server helps you build a Dual Input profile for an aircraft, \
+through the author's own running Dual Input. Edit the profile's .yaml files with your own tools: writing \
+a file reloads nothing. Run tries one entry's write in the sim from the files as they are, so try as many \
+versions as you like; Build puts the profile into the session, and the Sync log says what each synced \
+change did. Every tool but status, build, and format works only in a session's flight, in an aircraft the \
+profile covers; status says what's missing, so tell the author, who starts the session from Dual Input's \
+EFB app.";
+
+/// How long a tool waits for `serve`'s first view, which comes once it has the core's slices.
+const VIEW_WITHIN: Duration = Duration::from_secs(5);
+
+/// How long a tool waits for `serve` to have the bundle of the files as they stand, or a Run,
+/// a Record, or a Play `serve` holds for it to go. `HOLD_AT_MOST` in
+/// tools/profile-builder/src/serve/sim.rs is 5s, so change both together.
+const SETTLED_WITHIN: Duration = Duration::from_secs(7);
+
+/// How long a Run's readings must hold still before the tool answers: the 1s `authoring` watches
+/// for the aircraft putting the value back after the Run's last action, `REVERT_WINDOW` in
+/// src/features/authoring/core/src/live.rs, and a little more, so change both together.
+const QUIET_FOR: Duration = Duration::from_millis(1_200);
+
+/// The longest a Run's answer waits for its steps to end, as a stepping write keeps the
+/// aircraft's pace.
+const RUN_WITHIN: Duration = Duration::from_secs(20);
+
+#[derive(Clone)]
+pub(crate) struct Server {
+    serve: Arc<Serve>,
+    files: Arc<Mutex<Files>>,
+    /// `serve` holds one panel for this client, which Run, Panels, and the recorder each drive,
+    /// and an AI tool can call tools at once, so one of them has it at a time.
+    panel: Arc<Mutex<()>>,
+}
+
+impl Server {
+    pub(crate) fn new(serve: Serve) -> Server {
+        Server {
+            serve: Arc::new(serve),
+            files: Arc::new(Mutex::new(Files::default())),
+            panel: Arc::new(Mutex::new(())),
+        }
+    }
+}
+
+fn file_schema(rest: Value) -> Arc<JsonObject> {
+    let mut properties = json!({ "file": { "type": "string", "description": "The full path of a profile's or a module's .yaml file, under a folder that holds profiles/aircraft/" } });
+    let mut required = vec![json!("file")];
+    if let Value::Object(more) = rest {
+        for (k, v) in more {
+            if v.get("optional").is_none() {
+                required.push(json!(k));
+            }
+            let mut v = v;
+            if let Value::Object(o) = &mut v {
+                o.remove("optional");
+            }
+            properties[k] = v;
+        }
+    }
+    let schema = json!({ "type": "object", "properties": properties, "required": required });
+    Arc::new(schema.as_object().cloned().unwrap_or_default())
+}
+
+fn no_arguments() -> Arc<JsonObject> {
+    Arc::new(
+        json!({ "type": "object", "properties": {} })
+            .as_object()
+            .cloned()
+            .unwrap_or_default(),
+    )
+}
+
+fn tools() -> Vec<Tool> {
+    let string = |description: &str| json!({ "type": "string", "description": description });
+    vec![
+        Tool::new("status", "Where Dual Input stands: whether it runs, the session and its flight, the loaded aircraft by its path and title, the profile that covers it, whether the files differ from the bundle the session runs, and the recorder.", no_arguments()),
+        Tool::new("values", "Each watch: line's live value or error in a profile's file, from the files as they are on disk. To read a name the profile doesn't watch yet, put it on a watch: line in your working copy first.", file_schema(json!({}))),
+        Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code, and gives what it sent, the entry's live readings once they hold still, a refusal, and whether the aircraft put the value back. Writing the file first reloads nothing, so edit and run as often as you like.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
+        Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors or its bundle's hash.", file_schema(json!({}))),
+        Tool::new("format", "Lays out a file in the profile format's layout, on disk.", file_schema(json!({}))),
+        Tool::new("sync_log", "The Sync log's rows since this server started: each synced change on this PC, with every step state sync took and its verdict, newest last.", Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows") } }).as_object().cloned().unwrap_or_default())),
+        Tool::new("panels", "The cockpit's panels and their instruments' keys, for a profile's displays.", file_schema(json!({}))),
+        Tool::new("record", "Starts the recorder, which records the cockpit's changes while the author moves the controls. It works only alone in a session, after preflight, with the files built into the session.", file_schema(json!({}))),
+        Tool::new("stop", "Stops the recorder's recording or playback.", file_schema(json!({}))),
+        Tool::new("play", "Plays the recording back as a crew member's changes, through state sync, and the Sync log says what each did.", file_schema(json!({}))),
+    ]
+}
+
+fn text(value: impl Into<String>) -> Result<CallToolResponse, McpError> {
+    Ok(CallToolResult::success(vec![ContentBlock::text(value)]).into())
+}
+
+fn failed(why: impl Into<String>) -> Result<CallToolResponse, McpError> {
+    Ok(CallToolResult::error(vec![ContentBlock::text(why)]).into())
+}
+
+fn shown(value: &Value) -> String {
+    serde_json::to_string_pretty(value).unwrap_or_default()
+}
+
+impl ServerHandler for Server {
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+            .with_instructions(INSTRUCTIONS)
+    }
+
+    async fn list_tools(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, McpError> {
+        Ok(ListToolsResult::with_all_items(tools()))
+    }
+
+    async fn call_tool(
+        &self,
+        request: CallToolRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, McpError> {
+        // MCP answers a tool it doesn't list with a protocol error, not a tool's result.
+        if !tools().iter().any(|t| t.name == request.name) {
+            return Err(McpError::invalid_params(
+                format!("there's no tool {}", request.name),
+                None,
+            ));
+        }
+        let args = request.arguments.unwrap_or_default();
+        let arg = |name: &str| args.get(name).and_then(Value::as_str).map(str::to_string);
+        let file = arg("file").map(PathBuf::from);
+        let fresh = match self.files.lock().await.sync(&self.serve, file.as_deref()) {
+            Ok(fresh) => fresh,
+            Err(why) => return failed(why),
+        };
+        match (request.name.as_ref(), file) {
+            ("status", _) => self.status().await,
+            ("sync_log", _) => self.sync_log(arg("entry")).await,
+            (name, None) => failed(format!("{name} takes a file")),
+            ("values", Some(file)) => self.values(&file, fresh).await,
+            ("build", Some(file)) => self.build(&file).await,
+            ("format", Some(file)) => self.format(&file).await,
+            (name, Some(file)) => {
+                let _panel = self.panel.lock().await;
+                match name {
+                    "run" => {
+                        let entry = arg("entry").unwrap_or_default();
+                        self.run(&file, &entry, &arg("value").unwrap_or_default())
+                            .await
+                    }
+                    "panels" => self.panels(&file).await,
+                    button => self.recorder(button).await,
+                }
+            }
+        }
+    }
+}
+
+/// The panel's view, as `serve` last sent it.
+fn view_of(s: &State) -> Option<Value> {
+    s.view.clone()
+}
+
+impl Server {
+    async fn view(&self) -> Option<Value> {
+        self.serve.until(VIEW_WITHIN, view_of).await
+    }
+
+    /// Why a tool that touches the sim can't, from the status line's view, or none in the flight.
+    async fn not_in_flight(&self) -> Option<String> {
+        let Some(view) = self.view().await else {
+            return Some("Dual Input's profile server has said nothing of the sim yet; try again in a moment".into());
+        };
+        let status = &view["status"];
+        let why = match status["kind"].as_str().unwrap_or_default() {
+            "in-flight" => return None,
+            "not-running" => "Dual Input isn't running on this PC; ask the author to start it and fly a session".into(),
+            "no-session" => "Dual Input holds no session; ask the author to host one from Dual Input's EFB app, since live values, Run, the panels, the Sync log, and the recorder work only in a session's flight".into(),
+            "not-in-flight" => "the session's flight hasn't started; ask the author to load a flight".into(),
+            "no-profile" => format!(
+                "no profile covers the loaded aircraft, {}; its profile's variants have to name it",
+                status["title"].as_str().unwrap_or("the aircraft")
+            ),
+            other => format!("Dual Input says {other}"),
+        };
+        Some(why)
+    }
+
+    /// Why Run and Panels can't act in `file`, which the status line's view says once `serve`
+    /// has taken it: none once the view shows what `opened` looks for, in a file of the session's
+    /// profile, or of a module it imports.
+    async fn not_in_profile(&self, file: &Path, opened: impl Fn(&Value) -> bool) -> Option<String> {
+        let view = self
+            .serve
+            .until(Duration::from_secs(2), |s| {
+                s.view
+                    .as_ref()
+                    .filter(|v| opened(v) || v["status"]["runs"] == false)
+                    .cloned()
+            })
+            .await;
+        view.is_some_and(|v| !opened(&v)).then(|| {
+            format!(
+                "{} isn't the profile the session flies, nor a module it imports, so nothing in it runs in the sim",
+                file.display()
+            )
+        })
+    }
+
+    /// `serve`'s status for tools, once the bundle of the files as they stand has reached the
+    /// core, so whether they differ from the session's bundle holds for the files on disk.
+    async fn tools_status(&self) -> Value {
+        let until = Instant::now() + SETTLED_WITHIN;
+        loop {
+            let status = self
+                .serve
+                .command("dualInput.status", json!([]))
+                .await
+                .unwrap_or(Value::Null);
+            if status["settled"] == true || Instant::now() >= until {
+                return status;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    }
+
+    async fn status(&self) -> Result<CallToolResponse, McpError> {
+        let Some(view) = self.view().await else {
+            return failed(
+                "Dual Input's profile server has said nothing yet; try again in a moment",
+            );
+        };
+        let more = self.tools_status().await;
+        text(shown(&json!({
+            "status": view["status"],
+            "aircraft": more["aircraft"],
+            "title": more["title"],
+            "profile": more["profile"],
+            "differs": more["differs"],
+            "recorder": view["recorder"],
+        })))
+    }
+
+    /// The boxes of `file`, waiting for new ones only when its text reached `serve` anew, since
+    /// `serve` sends a file's boxes again only once they change.
+    async fn values(&self, file: &Path, fresh: bool) -> Result<CallToolResponse, McpError> {
+        if let Some(why) = self.not_in_flight().await {
+            return failed(why);
+        }
+        let uri = uri_of(file);
+        let asked = Instant::now();
+        let stored = |s: &State| s.values.get(&uri).map(|(_, b)| b.clone());
+        let held = stored(&self.serve.lock());
+        let boxes = match (fresh, held) {
+            (false, Some(boxes)) => boxes,
+            _ => self
+                .serve
+                // The boxes come once typing would have paused, 300ms after an edit, and again as
+                // values change, so the newest after the ask is the file as it stands.
+                .until(Duration::from_secs(3), |s| {
+                    s.values
+                        .get(&uri)
+                        .filter(|(at, _)| *at >= asked)
+                        .map(|(_, b)| b.clone())
+                })
+                .await
+                .or_else(|| stored(&self.serve.lock()))
+                .unwrap_or(Value::Array(Vec::new())),
+        };
+        let lines: Vec<String> = std::fs::read_to_string(file)
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_string)
+            .collect();
+        let shown_boxes: Vec<Value> = boxes
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|b| {
+                let line = b["line"].as_u64().unwrap_or(0) as usize;
+                json!({ "line": line + 1, "text": lines.get(line).map(|l| l.trim()), "value": b["text"], "kind": b["kind"] })
+            })
+            .collect();
+        text(shown(&Value::Array(shown_boxes)))
+    }
+
+    /// The last Run's result and what it sent, as `serve` gives them.
+    async fn last_run(&self) -> Value {
+        self.serve
+            .command("dualInput.lastRun", json!([]))
+            .await
+            .unwrap_or(Value::Null)
+    }
+
+    /// Runs `entry` as an author does: opens it, types the value, which `authoring` plans as the
+    /// panel's preview, then runs it, and answers once the readings hold still, so a stepping
+    /// write's steps and the aircraft's putting the value back are in the answer.
+    async fn run(
+        &self,
+        file: &Path,
+        entry: &str,
+        value: &str,
+    ) -> Result<CallToolResponse, McpError> {
+        if let Some(why) = self.not_in_flight().await {
+            return failed(why);
+        }
+        let number = |last: &Value| last["result"]["run"].as_u64().unwrap_or(0);
+        let before = number(&self.last_run().await);
+        for (command, arguments) in [
+            ("dualInput.panel.open", json!([uri_of(file), entry])),
+            ("dualInput.panel.typed", json!([value])),
+        ] {
+            if let Err(why) = self.serve.command(command, arguments).await {
+                return failed(why);
+            }
+        }
+        if let Some(why) = self
+            .not_in_profile(file, |v| v["body"]["run"]["key"] == entry)
+            .await
+        {
+            return failed(why);
+        }
+        // `authoring` plans the typed value at its next round, and the Run's note in the Sync
+        // log takes the plan the panel shows as the Run goes.
+        let typed = |s: &State| {
+            s.view
+                .as_ref()
+                .filter(|v| v["body"]["run"]["key"] == entry && v["body"]["run"]["field"] == value)
+                .map(|_| ())
+        };
+        self.serve.until(Duration::from_secs(2), typed).await;
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        if let Err(why) = self
+            .serve
+            .command("dualInput.panel.run", json!([value]))
+            .await
+        {
+            return failed(why);
+        }
+        let until = Instant::now() + SETTLED_WITHIN;
+        let mut last = Value::Null;
+        while Instant::now() < until {
+            let now = self.last_run().await;
+            if number(&now) > before {
+                last = now;
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        if last.is_null() {
+            return failed(format!(
+                "Dual Input took no Run of {entry}; check that the value fits the entry, as status says why nothing runs"
+            ));
+        }
+        if last["result"]["outcome"]["t"] == "taken" {
+            self.quiet().await;
+            let later = self.last_run().await;
+            if number(&later) == number(&last) {
+                last = later;
+            }
+        }
+        let run = self
+            .view()
+            .await
+            .map(|v| v["body"]["run"].clone())
+            .unwrap_or(Value::Null);
+        text(shown(
+            &json!({ "entry": entry, "outcome": last["result"]["outcome"], "sent": last["sent"], "live": run["live"] }),
+        ))
+    }
+
+    /// Waits until the open entry's readings have held still for `QUIET_FOR`, or `RUN_WITHIN`.
+    async fn quiet(&self) {
+        let live = |s: &State| s.view.as_ref().map(|v| v["body"]["run"]["live"].clone());
+        let until = Instant::now() + RUN_WITHIN;
+        let mut seen = live(&self.serve.lock());
+        let mut since = Instant::now();
+        while Instant::now() < until && since.elapsed() < QUIET_FOR {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            let now = live(&self.serve.lock());
+            if now != seen {
+                seen = now;
+                since = Instant::now();
+            }
+        }
+    }
+
+    async fn build(&self, file: &Path) -> Result<CallToolResponse, McpError> {
+        let before = self.serve.lock().builds.len();
+        if let Err(why) = self
+            .serve
+            .command("dualInput.build", json!([uri_of(file)]))
+            .await
+        {
+            return failed(why);
+        }
+        let build = self
+            .serve
+            .until(Duration::from_secs(5), |s| {
+                s.builds.get(before..).and_then(|b| b.last().cloned())
+            })
+            .await
+            .unwrap_or(Value::Null);
+        text(shown(
+            &json!({ "build": build, "problems": self.problems(None) }),
+        ))
+    }
+
+    /// The errors and warnings `serve` last published, for `file` or for every file.
+    fn problems(&self, file: Option<&str>) -> Vec<Value> {
+        self.serve
+            .lock()
+            .diagnostics
+            .iter()
+            .filter(|(uri, _)| file.is_none_or(|f| f == uri.as_str()))
+            .flat_map(|(uri, d)| {
+                d.as_array().into_iter().flatten().map(move |d| {
+                    let severity = if d["severity"] == 1 { "error" } else { "warning" };
+                    json!({ "file": uri, "line": d["range"]["start"]["line"].as_u64().map(|l| l + 1), "severity": severity, "message": d["message"] })
+                })
+            })
+            .collect()
+    }
+
+    async fn format(&self, file: &Path) -> Result<CallToolResponse, McpError> {
+        let edits = match self
+            .serve
+            .request("textDocument/formatting", json!({ "textDocument": { "uri": uri_of(file) }, "options": { "tabSize": 2, "insertSpaces": true } }))
+            .await
+        {
+            Ok(edits) => edits,
+            Err(why) => return failed(why),
+        };
+        let edits = edits.as_array().cloned().unwrap_or_default();
+        if edits.is_empty() {
+            // `serve` lays out only text that parses, and gives no edits for text that doesn't.
+            let uri = uri_of(file);
+            let problems: Vec<Value> = self
+                .problems(Some(&uri))
+                .into_iter()
+                .filter(|p| p["severity"] == "error")
+                .collect();
+            if !problems.is_empty() {
+                return failed(format!(
+                    "The file has errors, so Format left it as it was:\n{}",
+                    shown(&Value::Array(problems))
+                ));
+            }
+            return text("The file is in the format's layout already.");
+        }
+        let Ok(old) = std::fs::read_to_string(file) else {
+            return failed(format!("{} doesn't read", file.display()));
+        };
+        let new = apply(&old, &edits);
+        if let Err(e) = std::fs::write(file, &new) {
+            return failed(format!("{} doesn't write: {e}", file.display()));
+        }
+        let _ = self.files.lock().await.sync(&self.serve, Some(file));
+        text("Laid out the file in the format's layout.")
+    }
+
+    async fn sync_log(&self, entry: Option<String>) -> Result<CallToolResponse, McpError> {
+        if let Some(why) = self.not_in_flight().await {
+            return failed(why);
+        }
+        let rows: Vec<Value> = self
+            .serve
+            .lock()
+            .rows
+            .values()
+            .filter(|r| {
+                entry
+                    .as_ref()
+                    .is_none_or(|e| r["entry"].as_str() == Some(e))
+            })
+            .cloned()
+            .collect();
+        text(shown(&Value::Array(rows)))
+    }
+
+    async fn panels(&self, file: &Path) -> Result<CallToolResponse, McpError> {
+        if let Some(why) = self.not_in_flight().await {
+            return failed(why);
+        }
+        if let Err(why) = self
+            .serve
+            .command("dualInput.panel.pick", json!([uri_of(file)]))
+            .await
+        {
+            return failed(why);
+        }
+        if let Some(why) = self
+            .not_in_profile(file, |v| v["body"]["kind"] == "picker")
+            .await
+        {
+            return failed(why);
+        }
+        // The core lists the cockpit's panels once the picker opens, so the picker's first view
+        // can come before them, and it waits for groups, giving none only for a cockpit with none.
+        let picker = |s: &State| {
+            s.view
+                .as_ref()
+                .filter(|v| v["body"]["kind"] == "picker")
+                .map(|v| v["body"]["picker"].clone())
+        };
+        let listed = self
+            .serve
+            .until(Duration::from_secs(3), |s| {
+                picker(s).filter(|p| p["groups"].as_array().is_some_and(|g| !g.is_empty()))
+            })
+            .await;
+        let picker = listed.or_else(|| picker(&self.serve.lock()));
+        let _ = self.serve.command("dualInput.panel.leave", json!([])).await;
+        match picker {
+            Some(picker) => text(shown(&picker["groups"])),
+            None => failed("the display picker didn't open; status says why"),
+        }
+    }
+
+    /// Record, Stop, or Play. `serve` holds Record and Play until the core has the bundle of the
+    /// files as they stand, and sends each only while the recorder's view has its button on, so
+    /// Play right after an edit that isn't built plays nothing, rather than the bundle the
+    /// session pinned; the answer is the recorder as it then stands, with its reason when it
+    /// didn't act.
+    async fn recorder(&self, button: &str) -> Result<CallToolResponse, McpError> {
+        let Some(view) = self.view().await else {
+            return failed(
+                "Dual Input's profile server has said nothing yet; try again in a moment",
+            );
+        };
+        let before = view["recorder"]["kind"].clone();
+        if let Err(why) = self
+            .serve
+            .command(&format!("dualInput.panel.{button}"), json!([]))
+            .await
+        {
+            return failed(why);
+        }
+        // What the recorder shows once the button acted: a stopped playback or recording is
+        // ready to play.
+        let acted: &[&str] = match button {
+            "record" => &["recording"],
+            "stop" => &["recorded", "empty"],
+            _ => &["putting-back", "playing"],
+        };
+        let recorder = |s: &State| s.view.as_ref().map(|v| v["recorder"].clone());
+        if let Some(changed) = self
+            .serve
+            .until(SETTLED_WITHIN, |s| {
+                recorder(s).filter(|r| {
+                    r["kind"] != before && r["kind"].as_str().is_some_and(|k| acted.contains(&k))
+                })
+            })
+            .await
+        {
+            return text(shown(&changed));
+        }
+        let recorder = recorder(&self.serve.lock()).unwrap_or(Value::Null);
+        let why = match recorder["why"].as_str() {
+            Some("no-flight") => "the recorder works only in a session's flight",
+            Some("preflight") => {
+                "the recorder waits for preflight's end; ask the author to press Ready"
+            }
+            Some("crew") => "the recorder works only alone in a session",
+            Some("loading") => "the profile is loading; try again in a moment",
+            Some("unsaved") => "the files differ from the bundle the session runs; run build first",
+            _ => "the recorder can't do that now",
+        };
+        failed(format!("{why} (the recorder is {})", recorder["kind"]))
+    }
+}
+
+/// `text` with LSP's edits applied, whose positions count UTF-16 code units in a line.
+fn apply(text: &str, edits: &[Value]) -> String {
+    let offset = |line: u64, character: u64| -> usize {
+        let mut at = 0;
+        for (n, l) in text.split_inclusive('\n').enumerate() {
+            if n as u64 == line {
+                let mut units = 0u64;
+                for (i, c) in l.char_indices() {
+                    if units >= character || c == '\n' || c == '\r' {
+                        return at + i;
+                    }
+                    units += c.len_utf16() as u64;
+                }
+                return at + l.trim_end_matches(['\n', '\r']).len();
+            }
+            at += l.len();
+        }
+        text.len()
+    };
+    let mut spans: Vec<(usize, usize, String)> = edits
+        .iter()
+        .map(|e| {
+            let start = &e["range"]["start"];
+            let end = &e["range"]["end"];
+            (
+                offset(
+                    start["line"].as_u64().unwrap_or(0),
+                    start["character"].as_u64().unwrap_or(0),
+                ),
+                offset(
+                    end["line"].as_u64().unwrap_or(0),
+                    end["character"].as_u64().unwrap_or(0),
+                ),
+                e["newText"].as_str().unwrap_or_default().to_string(),
+            )
+        })
+        .collect();
+    spans.sort_by_key(|span| std::cmp::Reverse(span.0));
+    let mut out = text.to_string();
+    for (start, end, new) in spans {
+        out.replace_range(start..end.max(start), &new);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lsp_edits_apply_by_line_and_utf16_column() {
+        let text = "a: 1\nb:   2\n";
+        let edits = [
+            json!({ "range": { "start": { "line": 1, "character": 2 }, "end": { "line": 1, "character": 5 } }, "newText": " " }),
+        ];
+        assert_eq!(apply(text, &edits), "a: 1\nb: 2\n");
+        let whole = [
+            json!({ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 2, "character": 0 } }, "newText": "c: 3\n" }),
+        ];
+        assert_eq!(apply(text, &whole), "c: 3\n");
+    }
+
+    #[test]
+    fn every_tool_takes_an_object_and_a_file_where_it_needs_one() {
+        for tool in tools() {
+            assert_eq!(tool.input_schema["type"], "object", "{}", tool.name);
+            let needs = !matches!(tool.name.as_ref(), "status" | "sync_log");
+            let required = tool
+                .input_schema
+                .get("required")
+                .and_then(Value::as_array)
+                .is_some_and(|r| r.contains(&json!("file")));
+            assert_eq!(required, needs, "{}", tool.name);
+        }
+    }
+}

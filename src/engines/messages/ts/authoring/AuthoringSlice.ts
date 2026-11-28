@@ -6,15 +6,12 @@ import type { Status } from "./Status.ts";
 import type { Watched } from "./Watched.ts";
 
 /**
- * The slice `authoring`, which `serve` turns into the editor's boxes, lenses, and panel.
+ * The slice `authoring`, which `serve` turns into the editor's boxes, lenses, and panel. It's
+ * built for each client, so each `serve` gets its own names, Run, and panels.
  */
-export type AuthoringSlice = { 
+export type AuthoringSlice = { status: Status, 
 /**
- * The window this core serves, by the ID its `authoring.open` gave, or none before one.
- */
-window: string | null, status: Status, 
-/**
- * Each name the served window's `authoring.open` named, in its order, once each.
+ * Each name this client's `authoring.open` named, in its order, once each.
  */
 names: Array<Watched>, 
 /**

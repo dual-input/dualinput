@@ -14,7 +14,7 @@ pub const NAME: &str = "authoring";
 /// it too, and so does the module's file, panel/outline.ts, so change all three together.
 pub const OUTLINE: &str = "outline";
 
-/// Authoring's commands, which only the `profile-extension` client this core serves sends.
+/// Authoring's commands, which only `profile-extension` clients of this core's release send.
 pub mod command {
     /// The open files' names, and the open text's bundle when it changed, with `Open`.
     pub const OPEN: &str = "authoring.open";
@@ -29,10 +29,6 @@ pub mod command {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "authoring/")]
 pub struct Open {
-    /// An ID the window's `serve` picks once, which the slice's `window` names while this core
-    /// serves that window, so a window whose `serve` connected earlier tells that another has
-    /// the sim.
-    pub window: String,
     /// Every name call on a `watch:` line of each open file, as the line writes it.
     pub names: Vec<OpenName>,
     /// The open text's bundle of the session's profile, when it differs from the last this
@@ -130,14 +126,13 @@ pub enum Value {
     Text(String),
 }
 
-/// The slice `authoring`, which `serve` turns into the editor's boxes, lenses, and panel.
+/// The slice `authoring`, which `serve` turns into the editor's boxes, lenses, and panel. It's
+/// built for each client, so each `serve` gets its own names, Run, and panels.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "authoring/")]
 pub struct AuthoringSlice {
-    /// The window this core serves, by the ID its `authoring.open` gave, or none before one.
-    pub window: Option<String>,
     pub status: Status,
-    /// Each name the served window's `authoring.open` named, in its order, once each.
+    /// Each name this client's `authoring.open` named, in its order, once each.
     pub names: Vec<Watched>,
     /// The panel's Run, while it shows one.
     pub run: Option<RunState>,
@@ -341,7 +336,7 @@ mod tests {
     #[test]
     fn the_commands_read_as_serve_writes_them() {
         let open: Open = serde_json::from_str(
-            r#"{"window":"w1","names":[{"name":"L('A')","reads":"value"}],"bundle":{"t":"built","text":"maker: x"}}"#,
+            r#"{"names":[{"name":"L('A')","reads":"value"}],"bundle":{"t":"built","text":"maker: x"}}"#,
         )
         .expect("an open should read");
         assert_eq!(open.names[0].reads, Reads::Value);
@@ -351,8 +346,8 @@ mod tests {
                 text: "maker: x".into()
             })
         );
-        let unchanged: Open = serde_json::from_str(r#"{"window":"w1","names":[]}"#)
-            .expect("an open with no bundle should read");
+        let unchanged: Open =
+            serde_json::from_str(r#"{"names":[]}"#).expect("an open with no bundle should read");
         assert_eq!(unchanged.bundle, None);
         let run: Run = serde_json::from_str(
             r#"{"entry":"battery","given":{"t":"value","value":{"as":"number","value":1}}}"#,

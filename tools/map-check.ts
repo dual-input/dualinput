@@ -308,9 +308,13 @@ function checkCrates(root: string, features: Set<string>, findings: Finding[]): 
     }
     checkRustSource(crate, features, findings, root)
   }
-  // The desktop app is a workspace of its own, which this one's metadata leaves out. Its one dependency of ours is the message crate, which no rule forbids an app, so only its source needs reading.
-  const desktop = path.join(root, "src", "apps", "desktop")
-  if (fs.existsSync(path.join(desktop, "Cargo.toml"))) checkRustSource({ id: "", name: "dualinput-desktop", dir: desktop, rel: "src/apps/desktop", unit: { tier: "app", name: "desktop" } }, features, findings, root)
+  // The desktop app and the MCP server are workspaces of their own, which this one's metadata leaves out. The desktop
+  // app's one dependency of ours is the message crate, which no rule forbids an app, and the MCP server has none, so
+  // only their source needs reading.
+  for (const name of ["desktop", "mcp-server"]) {
+    const dir = path.join(root, "src", "apps", name)
+    if (fs.existsSync(path.join(dir, "Cargo.toml"))) checkRustSource({ id: "", name: `dualinput-${name}`, dir, rel: `src/apps/${name}`, unit: { tier: "app", name } }, features, findings, root)
+  }
 }
 
 /** Every crate outside src/apps/, src/sim-package/, tools/, the edge engines, and the tool engines runs on the loop. */

@@ -15,6 +15,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -30,6 +33,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -43,26 +49,14 @@ export const VIEWS = {
     },
     "unpinned": false
   } satisfies ServerView,
-  "another window": {
-    "body": {
-      "kind": "nothing"
-    },
-    "build": null,
-    "recorder": {
-      "kind": "off",
-      "lengthMs": null,
-      "why": "no-flight"
-    },
-    "status": {
-      "kind": "other-window"
-    },
-    "unpinned": false
-  } satisfies ServerView,
   "no session": {
     "body": {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -78,6 +72,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -93,6 +90,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "empty"
     },
@@ -109,6 +109,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "empty"
     },
@@ -158,6 +161,9 @@ export const VIEWS = {
       }
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -197,6 +203,9 @@ export const VIEWS = {
       }
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -238,6 +247,9 @@ export const VIEWS = {
       }
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "empty"
     },
@@ -304,6 +316,9 @@ export const VIEWS = {
       }
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "empty"
     },
@@ -340,6 +355,9 @@ export const VIEWS = {
       "kind": "add"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -355,6 +373,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -377,6 +398,9 @@ export const VIEWS = {
       "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "empty"
     },
@@ -397,6 +421,9 @@ export const VIEWS = {
       "errors": 0,
       "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "mcp": {
+      "kind": "not-set-up"
     },
     "recorder": {
       "kind": "empty"
@@ -419,6 +446,9 @@ export const VIEWS = {
       "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "empty"
     },
@@ -440,6 +470,9 @@ export const VIEWS = {
       "hash": null,
       "sim": null
     },
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": null,
@@ -455,6 +488,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "elapsedMs": 12000,
       "kind": "recording"
@@ -472,6 +508,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "recorded",
       "lengthMs": 42000,
@@ -496,6 +535,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "putting-back",
       "lengthMs": 42000
@@ -513,6 +555,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "atMs": 15000,
       "kind": "playing",
@@ -531,6 +576,9 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": null,
+    "mcp": {
+      "kind": "not-set-up"
+    },
     "recorder": {
       "kind": "off",
       "lengthMs": 42000,

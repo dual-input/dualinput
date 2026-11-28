@@ -29,7 +29,7 @@ import path from "node:path"
 import { spawnSync } from "node:child_process"
 
 import { level } from "./bench/profiles.ts"
-import { buildPrograms } from "./lib/cargo.ts"
+import { buildPrograms, MCP_SERVER } from "./lib/cargo.ts"
 import { buildDesktopPages, DESKTOP } from "./lib/desktop-pages.ts"
 import { writeMessageTypes } from "./lib/messages.ts"
 import { fromRoot, ROOT } from "./lib/repo.ts"
@@ -43,7 +43,7 @@ const USAGE = `usage: node tools/bench.ts [--programs <folder>] [<scenario>...]
        node tools/bench.ts build <folder>
        node tools/bench.ts load [plays]`
 
-type Programs = { core: string; helper: string; relay: string; builder: string }
+type Programs = { core: string; helper: string; relay: string; builder: string; mcpServer: string; mcpLauncher: string }
 
 /**
  * Each program's file name in a folder `build` writes, and the SimConnect.dll the core loads
@@ -54,6 +54,8 @@ const FILES = {
   helper: "stand-in-core-helper.exe",
   relay: "bench-relay.exe",
   builder: "dualinput-profile-builder.exe",
+  mcpServer: "dualinput-mcp-server.exe",
+  mcpLauncher: "dualinput-mcp-launcher.exe",
   desktop: "dualinput-desktop.exe",
   simConnect: "SimConnect.dll",
 } as const
@@ -167,6 +169,8 @@ function inFolder(folder: string): Programs {
     helper: found(folder, FILES.helper),
     relay: found(folder, FILES.relay),
     builder: found(folder, FILES.builder),
+    mcpServer: found(folder, FILES.mcpServer),
+    mcpLauncher: found(folder, FILES.mcpLauncher),
   }
 }
 
@@ -184,18 +188,22 @@ function environment(built: Programs): NodeJS.ProcessEnv {
     DUALINPUT_BENCH_STAND_IN_HELPER: built.helper,
     DUALINPUT_BENCH_RELAY: built.relay,
     DUALINPUT_BENCH_BUILDER: built.builder,
+    DUALINPUT_BENCH_MCP_SERVER: built.mcpServer,
+    DUALINPUT_BENCH_MCP_LAUNCHER: built.mcpLauncher,
     DUALINPUT_BENCH_PROFILES: publishProfiles(built.builder),
   }
 }
 
 /**
- * Builds the core with its `stand-in` feature, the stand-in core helper, the bench relay, and
- * the profile builder, into target/bench, and returns the paths Cargo wrote them to. A build
- * with the feature in target/ would replace the dualinput-core.exe a plain `cargo build` writes
- * there, and a developer's next build would replace the bench's.
+ * Builds the core with its `stand-in` feature, the stand-in core helper, the bench relay, the
+ * profile builder, and the MCP server's launcher, into target/bench, and returns the paths Cargo
+ * wrote them to. A build with the feature in target/ would replace the dualinput-core.exe a plain
+ * `cargo build` writes there, and a developer's next build would replace the bench's. The MCP
+ * server is a Cargo workspace of its own, which builds with the release profile an author's
+ * runs, since the `authoring` scenario measures what it adds to a tool call.
  */
 function buildBench(release: boolean): Programs {
-  const programs = ["dualinput-core", "stand-in-core-helper", "bench-relay", "dualinput-profile-builder"] as const
+  const programs = ["dualinput-core", "stand-in-core-helper", "bench-relay", "dualinput-profile-builder", "dualinput-mcp-launcher"] as const
   const args = [...programs.flatMap((p) => ["-p", p]), ...["--features", "dualinput-core/stand-in", "--target-dir", path.join("target", "bench")]]
   args.push("--profile", release ? "release" : "release-with-checks")
   const built = buildPrograms(args, programs)
@@ -204,6 +212,8 @@ function buildBench(release: boolean): Programs {
     helper: built["stand-in-core-helper"],
     relay: built["bench-relay"],
     builder: built["dualinput-profile-builder"],
+    mcpServer: buildPrograms(["--release"], ["dualinput-mcp-server"], MCP_SERVER)["dualinput-mcp-server"],
+    mcpLauncher: built["dualinput-mcp-launcher"],
   }
 }
 

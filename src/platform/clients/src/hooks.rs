@@ -9,7 +9,7 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::panels::PanelModuleRule;
-use crate::state::Slice;
+use crate::state::{Build, Slice};
 use crate::{Clients, CommandCall, Sender, UnitCall};
 
 /// A setting a unit registers.
@@ -37,6 +37,15 @@ pub trait ClientsUnit<S> {
         view: fn(&S, &View) -> V,
     ) -> &mut Self;
 
+    /// A slice of client state as `client_state` takes it, built for each client that shows it
+    /// from the client's socket, for a unit whose clients each get their own state, as
+    /// `authoring`'s each get their own values and Runs, so no client receives another's.
+    fn client_state_for<V: Serialize + 'static>(
+        &mut self,
+        slice: &'static str,
+        view: fn(&S, u64, &View) -> V,
+    ) -> &mut Self;
+
     /// A command any client may send, by name. The clients crate answers "taken" when `f`
     /// returns `Ok`, and the error otherwise, and an error without calling `f` when the
     /// arguments don't read as `A`.
@@ -47,7 +56,7 @@ pub trait ClientsUnit<S> {
     ) -> &mut Self;
 
     /// A command as `command` takes it, handed who sent it too, for a unit that serves only some
-    /// clients, as `authoring` serves one `profile-extension` client.
+    /// clients, as `authoring` serves only `profile-extension` clients.
     fn command_from<A: DeserializeOwned + 'static>(
         &mut self,
         name: &'static str,
@@ -101,13 +110,22 @@ impl<S: 'static> ClientsUnit<S> for Unit<'_, S> {
         slice: &'static str,
         view: fn(&S, &View) -> V,
     ) -> &mut Self {
-        let build = Box::new(move |v: &View| serde_json::to_string(&view(v.read::<S>(), v)));
-        let clients = self.registry().state_mut::<Clients>();
-        assert!(
-            !clients.slices.iter().any(|s| s.name == slice),
-            "slice {slice} should be registered once"
-        );
-        clients.slices.push(Slice { name: slice, build });
+        let build = Build::Shared(Box::new(move |v: &View| {
+            serde_json::to_string(&view(v.read::<S>(), v))
+        }));
+        register_slice(self.registry().state_mut::<Clients>(), slice, build);
+        self
+    }
+
+    fn client_state_for<V: Serialize + 'static>(
+        &mut self,
+        slice: &'static str,
+        view: fn(&S, u64, &View) -> V,
+    ) -> &mut Self {
+        let build = Build::ForEach(Box::new(move |socket: u64, v: &View| {
+            serde_json::to_string(&view(v.read::<S>(), socket, v))
+        }));
+        register_slice(self.registry().state_mut::<Clients>(), slice, build);
         self
     }
 
@@ -209,6 +227,14 @@ impl<S: 'static> ClientsUnit<S> for Unit<'_, S> {
             .register(key, setting);
         self
     }
+}
+
+fn register_slice(clients: &mut Clients, slice: &'static str, build: Build) {
+    assert!(
+        !clients.slices.iter().any(|s| s.name == slice),
+        "slice {slice} should be registered once"
+    );
+    clients.slices.push(Slice { name: slice, build });
 }
 
 fn register_command(clients: &mut Clients, name: &'static str, handler: Handler<CommandCall>) {

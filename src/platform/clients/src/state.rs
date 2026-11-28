@@ -13,7 +13,17 @@ use crate::{Clients, ROUND};
 /// Builds a slice as JSON text, written straight from the unit's value rather than through a
 /// `Value` tree, which would allocate every field again in each round, 20 a second for every
 /// slice a client shows.
-type Build = Box<dyn Fn(&View) -> Result<String, serde_json::Error>>;
+pub(crate) enum Build {
+    /// One value for every client that shows the slice, built once a round.
+    Shared(Box<SharedFn>),
+    /// A value for each client, built from its socket, for a unit whose clients each get their
+    /// own state, as `authoring`'s each get their own values and Runs; it's built once a round
+    /// for each client that shows it.
+    ForEach(Box<ForEachFn>),
+}
+
+type SharedFn = dyn Fn(&View) -> Result<String, serde_json::Error>;
+type ForEachFn = dyn Fn(u64, &View) -> Result<String, serde_json::Error>;
 
 /// A slice a unit registered, with what builds it.
 pub(crate) struct Slice {
@@ -28,8 +38,9 @@ impl Clients {
     }
 
     /// Sends each client, or only `only`, the slices it shows whose value changed since it
-    /// last got them. Each slice is built once, however many clients show it. A slice no unit
-    /// registered, such as a deleted feature's, is never built, so its clients get nothing.
+    /// last got them. A shared slice is built once, however many clients show it, and a slice
+    /// built for each client once for each. A slice no unit registered, such as a deleted
+    /// feature's, is never built, so its clients get nothing.
     pub(crate) fn send_slices(&mut self, only: Option<u64>, cx: &Cx) {
         let mut built: BTreeMap<String, Option<String>> = BTreeMap::new();
         let sockets: Vec<u64> = match only {
@@ -41,10 +52,14 @@ impl Clients {
                 continue;
             };
             for slice in watching {
-                let text = built
-                    .entry(slice.clone())
-                    .or_insert_with(|| self.build(&slice, cx))
-                    .clone();
+                let text = if self.built_for_each(&slice) {
+                    self.build(&slice, socket, cx)
+                } else {
+                    built
+                        .entry(slice.clone())
+                        .or_insert_with(|| self.build(&slice, socket, cx))
+                        .clone()
+                };
                 let Some(text) = text else { continue };
                 let Some(client) = self.sockets.get_mut(&socket) else {
                     continue;
@@ -62,8 +77,16 @@ impl Clients {
         }
     }
 
-    /// A slice's value as JSON text, or `None` for a slice no unit registered.
-    fn build(&self, slice: &str, cx: &Cx) -> Option<String> {
+    /// Whether a unit registered `slice` as built for each client.
+    fn built_for_each(&self, slice: &str) -> bool {
+        self.slices
+            .iter()
+            .any(|s| s.name == slice && matches!(s.build, Build::ForEach(_)))
+    }
+
+    /// A slice's value for the client at `socket` as JSON text, or `None` for a slice no unit
+    /// registered.
+    fn build(&self, slice: &str, socket: u64, cx: &Cx) -> Option<String> {
         let text = match slice {
             NOTIFICATIONS => {
                 serde_json::to_string(&self.notifications.values().collect::<Vec<_>>())
@@ -77,7 +100,10 @@ impl Clients {
             }),
             _ => {
                 let registered = self.slices.iter().find(|s| s.name == slice)?;
-                (registered.build)(&cx.view())
+                match &registered.build {
+                    Build::Shared(build) => build(&cx.view()),
+                    Build::ForEach(build) => build(socket, &cx.view()),
+                }
             }
         };
         match text {

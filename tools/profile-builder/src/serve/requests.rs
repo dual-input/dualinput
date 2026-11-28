@@ -492,6 +492,22 @@ impl Server {
                 Err(e) => failed(id, e),
             };
         }
+        if p.command == "dualInput.lastRun" {
+            // The MCP server's Run tool reads what came of its Run here, since the panel's view
+            // shows only a refusal and a revert, and an AI needs to know the core took it.
+            return Some(Response::new_ok(id, self.last_run()));
+        }
+        if p.command == "dualInput.status" {
+            // The MCP server's status tool, which needs the aircraft's path and whether the files
+            // differ from the session's bundle, which the status line doesn't show alone.
+            return Some(Response::new_ok(id, self.tools_status()));
+        }
+        if p.command == "dualInput.mcp.setUp" {
+            return match self.set_up_mcp() {
+                Ok(launcher) => Some(Response::new_ok(id, launcher)),
+                Err(e) => failed(id, e),
+            };
+        }
         if p.command == "dualInput.localFolder" {
             return match self.settings.local() {
                 Ok(folder) => Some(Response::new_ok(id, folder.to_string_lossy())),

@@ -28,6 +28,22 @@ It holds every row the log keeps, a playback's catch-up included, since the row 
 The extension makes the text from its own copy of the rows and copies or saves it, so the webview never touches the clipboard or the disk.
 [06-the-sync-log](06-the-sync-log.md) gains a note of it.
 
+## 2026-11-28: The MCP server adds at most 0.6ms to a tool call, and two clients of the 58P's profile keep the core's handlers within 1ms
+
+Stage 22o's [budgets](08-the-mcp-server.md#budgets), measured on our development machine on 2026-11-28 with MSFS 2024 closed ([results](results/2026-11-28-stage-22o-bench.txt)):
+
+| Budget | Measured | Against |
+| --- | --- | --- |
+| What the launcher and the server add to a tool call | At most 0.6ms over 20 `status` calls, which read the view `serve` last sent and ask `serve` a command it answers at once | 10ms |
+| What the two programs add to the `.vsix` | 1.64 MB: the launcher 0.72 MB and the server 0.92 MB packed, of 1.44 MB and 2.05 MB, in a 7.57 MB `.vsix` | 5 MB |
+| An input's handler with two clients each watching the 58P's 230 names | The slowest took 909µs, none over 1ms | 1ms |
+
+The whole bench passed 211 of its 212 tests.
+The one that failed, `clients-panels`' "no cockpit panel raises no trouble under a profile whose panel modules need none", failed on its own test: it removed the 58P's `displays: BlackSquareTablet` to leave a profile that needs no panel, and the 58P has written its displays as a list since a refactor on 2026-11-26, so the display stayed and pointer sync rightly wanted a panel.
+With the test removing the list, the scenario passed 8 of 8.
+
+The launcher's switch, which its own tests cover only in parts, passed 7 checks by hand, with a stand-in for an older release's server that answers `initialize` and then asks for another release: the launcher started that release's real server, replayed `initialize`, and answered the waiting `tools/list` on the AI tool's connection; a release whose folder wasn't there failed to download, with GitHub's 404 in the waiting request's error, and the next request, once the folder was there, started it; and a new start kept `release.txt`'s release and the newest, and deleted the rest.
+
 ## 2026-11-27: `L:1:` is `Z:`, MSFS 2024's own templates keep their state in it, and the format gains `Z()`
 
 We asked which kinds of variable an aircraft keeps state in that the format can't name, starting with `Z:` and `L:1:`, which the format has no call for.
@@ -181,6 +197,88 @@ The user also asked why a name call shows no hover.
 The design gives a hover to a field's key, `state.<key>` in a script, and a variant ID, and inside a script TypeScript shows the declaration only on the call's letter, and nothing on its arguments.
 We proposed a card on each call naming what each of its arguments is, in the order a write sends a `K:` event's values, and the user took only the colors (user, 2026-11-27).
 [03-the-extension](03-the-extension.md) gains a note of the colors.
+
+## 2026-11-27: Stage 22o's code review found Play acting on text from before an edit, and tools crossing on one panel
+
+The review of stage 22o's code found these, which the stage's tests hadn't, and each is fixed.
+
+- **Record and Play.** The MCP server read the recorder's view straight after telling `serve` of an edit, and `serve` changes that view only once the edit's bundle builds, 300ms and a build later (read in `tools/profile-builder/src/serve/sim.rs`).
+  So Play right after an edit that wasn't built played the bundle the session pinned, the case [the recorder's own rules](08-the-mcp-server.md#the-tools) exist to stop, and an author pressing Play in the island that soon after typing would have done the same.
+  `serve` holds Record and Play as it holds a Run, until the core has the bundle of the text as it stands, and sends each of Record, Stop, and Play only while the recorder's view has that button on; the tool answers with the recorder's reason when it didn't act.
+- **Run.** The tool read what Run sent from the panel's preview after the Run, which `authoring` plans again once the entry moves, so a toggle that reached its value showed nothing sent; it answered 1.2s after the core took the Run, before a stepping write's later steps; and it ran with no value typed first, so the Sync log's note of the Run had the empty field's plan.
+  The tool types the value, as an author does, runs it, and answers once the entry's readings have held still for 1.2s, giving the plan `serve` sent with the Run.
+- **Tools at once.** An AI tool can call tools at once, and `serve` holds one panel for each client, so two Runs could cross, one entry's value going to the other's.
+  Run, Panels, and the recorder's tools take the panel one at a time.
+- **Status.** The status line's `unpinned` says the files differ only with a crew, and its aircraft is the profile's name, so the tool gave neither the aircraft's path nor whether the files differ, which the design promised.
+  `serve` answers a command of the MCP server's, `dualInput.status`, with both, once the bundle of the files as they stand has reached the core.
+- **The launcher's cleaning.** At its start the launcher deleted every release's folder but `release.txt`'s, so a folder an updated extension's `serve` had copied in for the core's next release went, and the launcher downloaded it again, or with no network started nothing.
+  It keeps the newest folder as well.
+- **Smaller.** A Run in a file outside the session's profile said to check the value, after 10s, and says the file isn't the profile; Values waited 3s for boxes on a file that hadn't changed, which `serve` doesn't send again, and answers at once; Format said a file that doesn't parse was laid out, and gives its errors; Build gives warnings beside errors, each with its severity; the Sync log tool gives every row, not the newest 50; a server that didn't start says why rather than that it isn't set up; and a tool the server doesn't list is a protocol error, as MCP has it.
+
+Left untested by the stage's tests: the launcher's swap end to end, and its retry after a failed download, which need a program standing in for a server of another release, and which the entry of 2026-11-28 tested by hand; the real download, which [stage 23](../build/plan.md#23-v1s-release) tests; the launcher renamed aside while it runs; and one TypeScript runtime for a client that takes no completion.
+[08-the-mcp-server](08-the-mcp-server.md) gains a note of the first, third, and fifth.
+
+## 2026-11-27: The MCP server's island copies its setup rather than showing it, and a failed setup says so in one line
+
+We drafted [the MCP server's island](08-the-mcp-server.md#the-island) on the panel's dev page, and the user set its words and layout by eye (user, 2026-11-27).
+The design had the set-up state show the snippet, with a button that copies it.
+
+- Not set up: "Hook your AI agent up to Dual Input's dev tools.", with Set up at its right, since the line should say what the island does for an author.
+- Set up: two buttons, Claude Code and JSON, with nothing above them, since the buttons say what they copy and an author pastes each once.
+  Claude Code's copies `claude mcp add --scope user dualinput -- "<launcher>"`, at the user's scope, so it works in every folder an author opens Claude Code in, since the server finds each profile's workspace from its file's path.
+  JSON's copies the `mcpServers` block.
+- Failed: one amber line, "Couldn't set it up.", then the file or folder and the error, and Try again as a link at its end.
+  So `serve` sends the reason alone, as `C:\...\mcp: Access is denied. (os error 5)`, and the island words the rest.
+
+The island is 72px tall once set up and 80px before, at the side bar's 300px.
+[08-the-mcp-server](08-the-mcp-server.md) gains a note of it.
+
+## 2026-11-27: An MCP server run from another data folder built into the pilot's own local folder
+
+The first run of the MCP server end to end, a script standing in for an AI tool and driving the launcher in a throwaway data folder, built the 58P's profile into the real `%APPDATA%\DualInput\profiles\local\` (measured on our development machine, 2026-11-27).
+`serve` takes the core's data folder and its local folder from two settings, and with the local folder's empty it takes `%APPDATA%`'s, whatever data folder it was given (read in `tools/profile-builder/src/serve.rs`, `local`).
+On a pilot's PC the two are the same folder, so only a bench or a throwaway layout tells them apart.
+
+Changed: the MCP server answers `serve`'s `workspace/configuration` with the local folder inside its data folder as well, so its builds go where its core reads them.
+
+## 2026-11-27: `rmcp` in the root workspace gives the loop's crates getrandom, so the MCP server is a Cargo workspace of its own
+
+We asked whether the MCP server could sit in the root's Cargo workspace, as [08-the-mcp-server](08-the-mcp-server.md#how-it-works) has it.
+We expected yes, since no loop crate depends on the server.
+The map check failed every loop crate on its rule against I/O, each reaching `getrandom` through the kernel's `uuid` (measured on our development machine, 2026-11-27).
+Cargo turns on a crate's features for every crate one build holds, and `rmcp`'s `server` feature takes `uuid` with `v4` (read in rmcp 3.12.0, `Cargo.toml`), which the kernel's `uuid` keeps off so the loop draws IDs from its seed.
+Tauri failed the desktop app the same way ([build log](../build/log.md#2026-11-01-tauri-in-the-root-workspace-gives-the-loops-crates-getrandom-so-the-desktop-app-is-a-cargo-workspace-of-its-own)), and the server is built on `server`, so leaving a feature off can't avoid it.
+
+Changed: `src/apps/mcp-server` is a workspace of its own, with its own `Cargo.lock` and `target/mcp-server`, and the root's `exclude` names it, as it names the desktop app.
+Its lock started as a copy of the root's, so the two pin the same versions of what they share, tokio among them.
+`tools/build.ts` builds it apart, `tools/check.ts` runs its Rustfmt, Clippy, and tests apart and fails if its version differs from the root's, a release writes its version, and the map check reads its source.
+It depends on no crate of ours, so `messages::HASH` has nothing of it to cover.
+Its release build repeats the root's `lto`, `strip`, and `panic = "abort"`, so a panic on any of its threads ends it, and the launcher starts it again at the AI tool's next request.
+The launcher stays in the root's workspace, since its `reqwest` and `zip` are the ones `tools/msfs-sdk` builds already.
+
+Affects [08-the-mcp-server](08-the-mcp-server.md), whose note at the top names this entry, and [the workspace](../architecture/02-code-map.md#the-workspace), whose note of stage 22o does too.
+
+## 2026-11-27: Claude Code 2.1.284 and 2.1.330 open with MCP 2025-11-25's `initialize`, so the MCP server speaks both revisions
+
+We asked which MCP revision Claude Code speaks to a stdio server it starts, the first case of stage 22o, since [the MCP server](08-the-mcp-server.md) was to speak only 2026-07-28.
+We expected 2026-07-28, which the TypeScript SDK speaks.
+[p05-mcp-revision.mjs](../../../experiments/areas/profiles/p05-mcp-revision.mjs), a stub server that logs what it receives, found that both Claude Code on our development machine's path, 2.1.284, and the one the Claude desktop app runs, 2.1.330, open with `"method":"initialize"` and `"protocolVersion":"2025-11-25"` (measured on our development machine, 2026-11-27, [results](../../../experiments/areas/profiles/results/p05-mcp-revision.txt)).
+So a server that speaks only 2026-07-28 can't serve Claude Code.
+
+Changed: the MCP server speaks 2026-07-28 and 2025-11-25, whichever its client opens with, and its launcher keeps a 2025-11-25 client's `initialize` to replay to each new server it starts (user, 2026-11-27).
+Affects [08-the-mcp-server](08-the-mcp-server.md#the-mcp-revision-and-the-library) and [stage 22o](../build/plan.md#22o-the-mcp-server).
+
+## 2026-11-27: MCP's newest revision, 2026-07-28, drops the opening handshake, and the official Rust SDK speaks it in beta
+
+We asked which MCP revision and which Rust library [the MCP server](08-the-mcp-server.md) should use.
+We expected the 2025-11-25 revision, whose `initialize` handshake the server's launcher would have to replay to each new server it starts.
+We found a newer revision, 2026-07-28, which retires `initialize`, `initialized`, and the `Mcp-Session-Id` header, and has each request carry its protocol version, its client's identity, and its client's capabilities in `_meta` (documented, [the 2026-07-28 specification](https://blog.modelcontextprotocol.io/posts/2026-07-28/), read 2026-11-27).
+Its post says the TypeScript, Python, Go, and C# SDKs speak it, and Rust's "in beta".
+`rmcp`, the official Rust SDK, is at 3.12.0, released 2026-11-26, depends on tokio, which docs.rs lists among no optional dependencies, and gives a stdio server behind its `transport-io` feature (documented, [rmcp's releases](https://github.com/modelcontextprotocol/rust-sdk/releases) and [docs.rs](https://docs.rs/rmcp/latest/rmcp/), read 2026-11-27).
+None of these pages says which revision Claude Code speaks.
+
+Changed: the MCP server speaks only 2026-07-28, through `rmcp`, so its launcher replays nothing when it starts a new server, and stage 22o starts by checking which revision Claude Code speaks (user, 2026-11-27).
+Affects [08-the-mcp-server](08-the-mcp-server.md#the-mcp-revision-and-the-library).
 
 ## 2026-11-26: A `WasmInstrument` display loads and ticks like any other, and its profile's author tests whether it syncs
 

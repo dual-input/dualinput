@@ -8,6 +8,7 @@
 // sim names another, at 0,0, 800 by 600, with a 4 by 3 grid of buttons, each 200 by 200, whose
 // events a scenario reads.
 
+import { inspector, NAME as INSPECTOR } from "../../src/features/authoring/panel/src/inspector.ts"
 import { NAME as OUTLINE, outline } from "../../src/features/authoring/panel/src/outline.ts"
 import { NAME, pointerSync } from "../../src/features/pointer-sync/panel/src/module.ts"
 import { Bridge, keyFor } from "../../src/platform/panel-bridge/src/bridge.ts"
@@ -75,6 +76,7 @@ export class FakeCockpitPanel {
             else if (src === `/DualInput/modules/${H_EVENTS}.js`) panel.bridge.define(H_EVENTS, hEvents(() => coherent))
             else if (src === `/DualInput/modules/${INSTRUMENT_READS}.js`) panel.bridge.define(INSTRUMENT_READS, instrumentReads())
             else if (src === `/DualInput/modules/${OUTLINE}.js`) panel.bridge.define(OUTLINE, outline())
+            else if (src === `/DualInput/modules/${INSPECTOR}.js`) panel.bridge.define(INSPECTOR, inspector())
             else failed()
           })
         },

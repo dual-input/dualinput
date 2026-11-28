@@ -14,11 +14,14 @@ import { type TestContext, test } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 
 import type { AuthoringSlice } from "../../../src/engines/messages/ts/authoring/AuthoringSlice.ts"
+import type { FieldItem } from "../../../src/engines/messages/ts/authoring/FieldItem.ts"
 import type { Got } from "../../../src/engines/messages/ts/authoring/Got.ts"
 import type { OpenBundle } from "../../../src/engines/messages/ts/authoring/OpenBundle.ts"
 import type { OpenName } from "../../../src/engines/messages/ts/authoring/OpenName.ts"
+import type { Panel } from "../../../src/engines/messages/ts/authoring/Panel.ts"
 import type { RunResult } from "../../../src/engines/messages/ts/authoring/RunResult.ts"
 import type { Given } from "../../../src/engines/messages/ts/authoring/Given.ts"
+import type { Walks } from "../../../src/engines/messages/ts/authoring/Walks.ts"
 import type { SessionSlice } from "../../../src/engines/messages/ts/session/SessionSlice.ts"
 import { ROOT } from "../../lib/repo.ts"
 import { budget } from "../budgets.ts"
@@ -609,6 +612,28 @@ test("panels: serve connecting mid-session brings back every panel told none, wh
   assert.equal(await serve.panel({ t: "nothing" }), null)
   await b.page.until(() => outlined(a).length === 0, "the outline cleared as the picker closes")
 
+  // The instrument inspector lists the same panels and outlines its row, its panel's module
+  // walks the instrument it shows, and a field it lists is a path `instrument()` reads.
+  const inspecting = (active: string, instrument?: string): Panel => ({ t: "inspector", active, instrument, opened: [], closed: [], base: false })
+  assert.equal(await serve.panel(inspecting("GNS_DISABLED")), null)
+  await serve.state((s) => s.panels.length === 5, "the inspector's panels")
+  await b.page.until(() => outlined(a).length === 1 && outlined(b).length === 1, "both GNS_DISABLED outlined from the inspector")
+  assert.equal(await serve.panel(inspecting("KR87A", "KR87A")), null)
+  const bfo = (s: AuthoringSlice): FieldItem | undefined => s.fields?.list?.items.find((i) => i.path === "bfoMode")
+  const listed = await serve.state((s) => bfo(s) !== undefined, "the KR87A's fields")
+  assert.deepEqual(bfo(listed), { t: "field", path: "bfoMode", name: "bfoMode", depth: 0, value: { kind: "boolean", text: "false" }, base: false })
+  await b.page.until(() => outlined(b).length === 0 && outlined(a)[0] === "KR87A", "the KR87A outlined from the inspector, and the row left cleared")
+  Object.assign(a.gauges.get("KR87A")!, { bfoMode: true })
+  const changed = JSON.stringify({ ...bfo(listed), value: { kind: "boolean", text: "true" } })
+  await serve.state((s) => JSON.stringify(bfo(s)) === changed, "the KR87A's field changing")
+  const picked = `instrument('KR87A', '${bfo(listed)!.path}')`
+  assert.equal(await serve.open([value(radio), value(nowhere), value(picked)]), null)
+  await serve.state((s) => JSON.stringify(got(s, picked)) === JSON.stringify(num(1)), "the picked path's value")
+  assert.equal(await serve.panel({ t: "nothing" }), null)
+  await b.page.until(() => outlined(a).length === 0, "the outline cleared as the inspector closes")
+  const walks = () => a.page.messages("unit").filter((m) => m.unit === "inspector").map((m) => (m.body as Walks).walks)
+  await a.page.until(() => walks().at(-1)?.length === 0, "the KR87A's walk ended as the inspector closes")
+
   // A save in a test session reloads the profile on every core, and every panel stays open.
   const saved = build(run, profile(ALT_HOLD, "  strobe:\n    name: Strobe\n    read: L('STROBE')\n    write: L('STROBE')\n"), "saved", local)
   await p.core.logged(new RegExp(`the profile loaded hash="${saved.hash}"`), { ms: 15_000 })
@@ -742,7 +767,7 @@ test("an MCP server, driven by a stand-in AI tool, runs each tool against a benc
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const ai = await FakeAiTool.start(layOutMcp(p.core.data))
   t.after(() => ai.close())
-  assert.deepEqual(await ai.tools(), ["status", "values", "run", "build", "format", "sync_log", "panels", "record", "stop", "play"])
+  assert.deepEqual(await ai.tools(), ["status", "values", "run", "build", "format", "sync_log", "panels", "instrument_paths", "record", "stop", "play"])
 
   // Outside a session's flight, a tool that touches the sim says why, and Format works, laying
   // the file out as the builder's own `format` does.
@@ -788,8 +813,17 @@ test("an MCP server, driven by a stand-in AI tool, runs each tool against a benc
   const aircraft = JSON.parse((await ai.call("status")).text).aircraft as { path: string; title: string | null; package: string | null }
   assert.equal(aircraft.path, BARON.path, "status names the aircraft by its path")
 
-  // The panels, and the Sync log's rows for the battery's Run.
+  // The panels, an instrument's paths, and the Sync log's rows for the battery's Run.
   assert.match((await ai.call("panels", { file })).text, /KR87A/)
+  const paths = JSON.parse((await ai.call("instrument_paths", { file, instrument: "KR87A" })).text) as { items: { path: string; value?: { text: string } }[]; cut: boolean }
+  assert.deepEqual(
+    paths.items.find((i) => i.path === "multiMode")?.value,
+    { kind: "number", text: "2" },
+    "the KR87A's own field, with its live value",
+  )
+  const nowhere = await ai.call("instrument_paths", { file, instrument: "KX155B_9" })
+  assert.equal(nowhere.error, true, nowhere.text)
+  assert.match(nowhere.text, /no panel of the cockpit holds `KX155B_9`/)
   const rows = JSON.parse((await ai.call("sync_log", { entry: "battery" })).text) as unknown[]
   assert.ok(rows.length > 0, "the battery's Run is in the Sync log")
 

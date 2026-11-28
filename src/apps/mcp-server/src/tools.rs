@@ -103,6 +103,7 @@ fn tools() -> Vec<Tool> {
         Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
         Tool::new("sync_log", "The Sync log's rows since this server started: each synced change on this PC, with every step state sync took and its verdict, newest last. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it.", Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows") } }).as_object().cloned().unwrap_or_default())),
         Tool::new("panels", "The instruments in the cockpit's panels, for a profile's `displays:`. Each row's `key` is what `displays:` takes, `fullKey` the instrument's key as its panel names it, `ticked` whether `displays:` names it, and `panels` how many of the cockpit's panels hold it; a `shared` group is an identifier several instruments share, so each of its rows takes its full key.", file_schema(json!({}))),
+        Tool::new("instrument_paths", "The fields an instrument's own JavaScript holds, which a read: line's `instrument(key, path)` reads, with their live values, as the instrument inspector lists them, leaving out the fields Asobo's base classes assign. Each row has its `path`, which `instrument()` takes, and its `depth` in the tree: a `field` has a `value`, whose `kind` is `number`, `boolean`, `text`, which `instrument()` reads with 'string', `empty` for null or undefined, which can take a value later, or `object` for an object with nothing a path reaches, as a Map; an `object` row's own rows follow it a level deeper while it's `open`. An object of more than 50 rows is `big` and comes closed, so ask again with `open` set to its path to see inside. `cut` says the list stopped at its ceiling, short of the instrument's end. A path with a number in it picks by position in a list, which an update to the aircraft can move onto another entry.", file_schema(json!({ "instrument": string("The instrument's full key, as the panels tool's `fullKey`"), "open": { "type": "string", "description": "The path of a closed object to open", "optional": true } }))),
         Tool::new("record", "Starts the recorder, which records the cockpit's changes while the author moves the controls. It works only alone in a session, after preflight, with the files built into the session.", file_schema(json!({}))),
         Tool::new("stop", "Stops the recorder's recording or playback, and gives the recorder's state, whose `stopped` says what else stopped the last one, such as a build's reload or someone joining, or null.", file_schema(json!({}))),
         Tool::new("play", "Plays the recording back as a crew member's changes, through state sync, and the Sync log says what each did.", file_schema(json!({}))),
@@ -170,6 +171,10 @@ impl ServerHandler for Server {
                             .await
                     }
                     "panels" => self.panels(&file).await,
+                    "instrument_paths" => {
+                        let instrument = arg("instrument").unwrap_or_default();
+                        self.instrument_paths(&file, &instrument, arg("open")).await
+                    }
                     button => self.recorder(button).await,
                 }
             }
@@ -560,6 +565,90 @@ impl Server {
         match picker {
             Some(picker) => text(shown(&picker["groups"])),
             None => failed("the display picker didn't open; status says why"),
+        }
+    }
+
+    /// Instrument paths: the inspector opened on `file`, on the instrument `instrument`, with the
+    /// closed object `open` opened, and the instrument's rows once its panel has walked them.
+    async fn instrument_paths(
+        &self,
+        file: &Path,
+        instrument: &str,
+        open: Option<String>,
+    ) -> Result<CallToolResponse, McpError> {
+        if let Some(why) = self.not_in_flight().await {
+            return failed(why);
+        }
+        let inspector = |s: &State| {
+            s.view
+                .as_ref()
+                .filter(|v| v["body"]["kind"] == "inspector")
+                .map(|v| v["body"]["inspector"].clone())
+        };
+        let answer = async {
+            self.serve
+                .command("dualInput.panel.inspector", json!([uri_of(file)]))
+                .await?;
+            if let Some(why) = self
+                .not_in_profile(file, |v| v["body"]["kind"] == "inspector")
+                .await
+            {
+                return Err(why);
+            }
+            // The core lists the cockpit's instruments once the inspector opens, as the panels
+            // tool's picker does, and an instrument no panel holds has no list to wait for.
+            let listed = self
+                .serve
+                .until(Duration::from_secs(3), |s| {
+                    inspector(s).filter(|i| i["instruments"].as_array().is_some_and(|l| !l.is_empty()))
+                })
+                .await;
+            let held = listed.as_ref().and_then(|i| i["instruments"].as_array()).is_some_and(|l| {
+                l.iter()
+                    .filter_map(|r| r["key"].as_str())
+                    .any(|k| k == instrument || k.split('|').next() == Some(instrument))
+            });
+            if !held {
+                return Err(format!(
+                    "no panel of the cockpit holds `{instrument}`; the panels tool lists their instruments"
+                ));
+            }
+            self.serve
+                .command("dualInput.panel.inspect", json!([instrument]))
+                .await?;
+            if let Some(path) = &open {
+                self.serve
+                    .command("dualInput.panel.expand", json!([path, true]))
+                    .await?;
+            }
+            // The rows come once the instrument's panel has walked it, with `open` open in them.
+            let opened = |items: &Value| {
+                open.as_ref().is_none_or(|path| {
+                    items.as_array().is_some_and(|rows| {
+                        rows.iter()
+                            .any(|r| r["path"] == path.as_str() && r["open"] == true)
+                    })
+                })
+            };
+            let fields = self
+                .serve
+                .until(SETTLED_WITHIN, |s| {
+                    inspector(s).filter(|i| {
+                        i["kind"] == "fields" && i["items"].is_array() && opened(&i["items"])
+                    })
+                })
+                .await
+                .ok_or_else(|| match &open {
+                    Some(path) => format!("`{path}` isn't an object of `{instrument}`'s list"),
+                    None => format!("`{instrument}`'s panel sent no list of its fields"),
+                })?;
+            Ok(json!({ "items": fields["items"], "cut": fields["cut"] }))
+        }
+        .await;
+        let _ = self.serve.command("dualInput.panel.leave", json!([])).await;
+        match answer {
+            Ok(rows) => text(shown(&rows)),
+            Err(why) => failed(why),
         }
     }
 

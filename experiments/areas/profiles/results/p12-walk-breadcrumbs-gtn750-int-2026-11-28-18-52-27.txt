@@ -1,0 +1,26 @@
+18:52:27.328 page 32 VCockpit41 - GTN750_INT, walking GTN750_INT, at most 3000 objects
+18:52:27.373 installs the helpers
+18:52:27.389 names of (the instrument)
+18:52:27.396 descriptors of (the instrument): isSelectableThisFrame, isNonSelectableThisFrame, m_cachedClientRect, m_cachedTime, resetBoundingClient, m_DummyUIElement, m_canEnterKeysMode, onDefaultKeyDown, onDefaultKeyUp, m_localGrid, m_visible, m_noXBox, m_noPS5, m_disabled, m_locked, m_parentLocked, requestPadFilterRectInfo, sendSizeUpdate, previousButton, created
+18:52:27.410 descriptors of (the instrument): onCSSApplied, onResourceLoaded, instantciatePopupToolbar, callbackCreated, urlConfig, _frameCount, electricalLogic, electricityAvailable, initDuration, hasBeenOff, isStarted, needValidationAfterInit, initAcknowledged, screenState, reversionaryMode, highlightList, backgroundList, _lastTime, _deltaTime, _frameLastTime
+18:52:27.426 tags of (the instrument): urlConfig, electricalLogic, highlightList, backgroundList
+18:52:27.438 descriptors of (the instrument): _frameDeltaTime, _isConnected, _isInitialized, _quality, _gameState, _alwaysUpdate, _alwaysUpdateList, _pendingCalls, _pendingCallUId, debugFps, displayDebugFpsObserver, circuitAvionicsOnRegId, _xmlConfigFile, m_globalGridColumn, m_globalGridColumnEnd, m_globalGridRow, m_globalGridRowEnd, electricity, highlightSvg, _mainLoopFuncInstance
+18:52:27.452 tags of (the instrument): _alwaysUpdateList, _pendingCalls, displayDebugFpsObserver
+18:52:27.466 classes of (the instrument): displayDebugFpsObserver
+18:52:27.480   not entered: displayDebugFpsObserver [object MutationObserver] MutationObserver
+18:52:27.480 descriptors of (the instrument): _instrumentId, xmlConfig, instrumentXmlConfig, startTime
+18:52:27.495 names of urlConfig
+18:52:27.521 descriptors of urlConfig: style, index, noEvent, wasmModule, wasmGauge
+18:52:27.525 names of electricalLogic
+18:52:27.542 descriptors of electricalLogic: gps, element, childrens
+18:52:27.555 tags of electricalLogic: childrens
+18:52:27.575 names of highlightList
+18:52:27.591 names of backgroundList
+18:52:27.610 names of _alwaysUpdateList
+18:52:27.628 names of _pendingCalls
+18:52:27.646 names of electricalLogic.childrens
+18:52:27.662 descriptors of electricalLogic.childrens: 0
+18:52:27.678 tags of electricalLogic.childrens: 0
+18:52:27.694 names of electricalLogic.childrens.0
+18:52:27.710 descriptors of electricalLogic.childrens.0: gps, element, simvar, unit
+18:52:27.729 done: 9 objects, 77 names, 0 objects left in the queue

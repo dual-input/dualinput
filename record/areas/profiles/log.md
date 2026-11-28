@@ -8,6 +8,21 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-28: The PMS50 GTN 750 crashed the sim again with the walk hardened, while its reads, one walk, and large sends each ran clean
+
+With [the hardened walk](#2026-11-28-msfs-2024-crashed-in-webkits-wtfdll-with-the-instrument-inspector-open-on-the-58p-so-its-walk-enters-only-plain-objects-and-arrays) installed, the user opened the inspector on the Baron 58P's `GTN750_INT`, PMS50's GTN 750, and MSFS 2024 crashed again before the first list arrived, at offset `0x3c245` in `WTF.dll`, three bytes from the first crash's (Windows' Application log, 2026-11-28).
+With the TDS GTN selected, `GTN750_INT` is PMS50's stand-in, a bare `BaseInstrument` (read in bksq-aircraft-baronpro, `html_ui\Pages\VCockpit\Instruments\NavSystems\bksq-aircraft-baronpro\pms50_gtn750_int\gtn750_int.js`), so the crash needs the PMS50 GTN.
+
+Three probes then ran on the PMS50 `GTN750_INT` through the sim's inspector, and the sim stayed up for all three (measured on MSFS 2024, 2026-11-28):
+
+- [p12-walk-breadcrumbs.mjs](../../../experiments/areas/profiles/p12-walk-breadcrumbs.mjs) read 3,000 of its objects and 17,844 names, breadth first, with every read the module makes: names, descriptors, `Object.prototype.toString`, and the class name.
+- [p13-walk-depth.js](../../../experiments/areas/profiles/p13-walk-depth.js) ran the module's walk once inside the panel: 5ms, 1,990 reads, cut at the ceiling, its sizing 10 levels deep.
+- [p14-socket-sizes.mjs](../../../experiments/areas/profiles/p14-socket-sizes.mjs) sent messages of 1 KiB to 64 KiB from the panel's WebSocket to a local server, ASCII and with a "…" in them, and every one arrived whole.
+
+So no one read, one walk, or one large message takes the sim down by itself, and the cause lies in the module as it runs under the bridge: its start, its walks arriving, its walk every 250ms, or its sends through the page client, which none of the three exercised.
+Unknown, and the next step: watch the GTN panel's bridge through the inspector every 100ms, writing each sample to a file, while the inspector opens `GTN750_INT`, so the last sample before a crash says what the module was doing.
+Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
+
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays
 
 The user reloaded the Baron 58P's profile and opened the instrument inspector while it loaded, and MSFS 2024 crashed with an access violation, `0xc0000005`, at offset `0x3c242` in `WTF.dll`, WebKit's base library under the JavaScript engine the panels run in (Windows' Application log, 2026-11-28).

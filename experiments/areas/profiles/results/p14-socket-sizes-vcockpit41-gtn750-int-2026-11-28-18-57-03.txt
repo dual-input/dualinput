@@ -1,0 +1,27 @@
+18:57:03.561 page 32 VCockpit41 - GTN750_INT
+18:57:03.618 opens a socket in the panel
+18:57:03.650 the panel's socket opened
+18:57:03.650 asking for 1024 characters
+18:57:03.671   arrived: 1024 characters, 1024 bytes
+18:57:03.978 asking for 8192 characters
+18:57:03.998   arrived: 8192 characters, 8192 bytes
+18:57:04.302 asking for 16384 characters
+18:57:04.323   arrived: 16384 characters, 16384 bytes
+18:57:04.626 asking for 24576 characters
+18:57:04.648   arrived: 24576 characters, 24576 bytes
+18:57:04.952 asking for 32768 characters
+18:57:04.973   arrived: 32768 characters, 32768 bytes
+18:57:05.280 asking for 65536 characters
+18:57:05.302   arrived: 65536 characters, 65536 bytes
+18:57:05.606 asking for 1024 characters, with a … in them
+18:57:05.628   arrived: 1024 characters, 1126 bytes
+18:57:05.931 asking for 8192 characters, with a … in them
+18:57:05.953   arrived: 8192 characters, 9010 bytes
+18:57:06.256 asking for 16384 characters, with a … in them
+18:57:06.276   arrived: 16384 characters, 18022 bytes
+18:57:06.581 asking for 32768 characters, with a … in them
+18:57:06.602   arrived: 32768 characters, 36044 bytes
+18:57:06.909 asking for 65536 characters, with a … in them
+18:57:06.931   arrived: 65536 characters, 72088 bytes
+18:57:07.233 done: every size arrived
+18:57:07.234 ended: done

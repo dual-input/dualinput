@@ -1,0 +1,19 @@
+page  32  VCockpit41 - GTN750_INT
+url   coui://html_ui/Pages/VCockpit/Core/VCockpit.html
+probe p13-walk-depth.js, settle 1500ms
+2026-11-28T18:55:40.960Z
+========================================================================
+{
+ "key": "GTN750_INT",
+ "ms": 5,
+ "cut": true,
+ "stats": {
+  "reads": 1990,
+  "names": 2748,
+  "deepest": 10,
+  "stopped": false,
+  "objects": 214,
+  "longestNames": 299,
+  "deepestPath": "pageGroups.0.pages.0.element.buttons.1.baseElement.mapInstrument.defaultSelectables"
+ }
+}

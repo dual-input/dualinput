@@ -44,7 +44,7 @@ It draws a VS Code window of 1,300 by 886px, the size of the user's at 100% scal
 
 ## 2026-11-28: An open's names are read in a job, off the loop
 
-The entry below found the first client's `authoring.open` of the 58P's 230 names taking 817 to 1,070µs of a handler's 1ms, with `Names::open` reading the names in 426 to 586µs of it, so the two-client case passed or failed on whether that input and the session's bundle both went over in one run.
+The entry below found the first client's `authoring.open` of the 58P's 230 names taking 817 to 1,070µs against a handler's 1ms, 426 to 586µs of it in `Names::open`, so the two-client case passed or failed on whether that input and the session's bundle both went over 1ms in one run.
 A profile with more names takes an open further over, and an open comes each time an author's typing pauses in a flight, so the user chose to take the reading off the loop (user, 2026-11-28).
 
 Changed: `authoring` reads each open's names in a job, as it reads a bundle: the job parses each name, keeps each text and each name's key once, and writes the keys, and on the loop the job's result only starts the names' watch.
@@ -54,14 +54,21 @@ Run alone 5 times, alternating with `aa16067d`, on our development machine with 
 
 | Tree | Slowest input in each run | Runs with an input over 1ms |
 | --- | --- | --- |
-| `aa16067d`, as the tree was | 952, 1,324, 999, 930, and 1,071µs | 2, with 1 each |
+| `aa16067d`, stage 22o before its rebase, which measured as `3b4fd49f` did in the entry below | 952, 1,324, 999, 930, and 1,071µs | 2, with 1 each |
 | This change | 929, 932, 930, 941, and 915µs | none |
 
-With this change the slowest input of every run was the session's bundle, which the bench allows as its one input over 1ms.
-With the timing patch, over 3 runs, a client's `authoring.open` took at most 235 to 385µs, the job's result, which starts the watch and hands on the 178 values already read, at most 417 to 495µs, and a round of the two slices at most 494 to 609µs.
-Both of the open's inputs still grow with its names: at these times, an open of about 450 names takes the job's result past 1ms again (unverified, an extrapolation from the 58P's 230).
+With this change the session's bundle was the slowest input of every run.
+It went over 1ms in none of these 5 runs and in 2 of the 3 with the timing patch, and the bench allows any one input over 1ms in a run.
 
-A first run of these 5 rounds measured the PC instead: another session's release build ran through it, total CPU stood at 69 to 82%, and the unchanged tree failed too, so the results hold it apart, and we ran the rounds again once the build had ended.
+With the timing patch, the slowest of each of these in each of 3 runs was:
+
+- a client's `authoring.open`, 235 to 385µs
+- the job's result, which starts the watch and hands on the 178 values sim variables already held, 417 to 495µs
+- a round of the two slices, 494 to 609µs
+
+Both of the open's inputs still grow with its names: scaled in proportion from the job's result's 495µs at 230 names, an open of about 465 names takes it past 1ms (unverified; a bench case with a profile of that many names would settle it).
+
+Our first 5 runs of each tree measured the PC instead: another session's release build ran through them, total CPU stood at 69 to 82%, and the unchanged tree failed too, so the results keep those runs as block 1, and we ran both trees again once the build had ended.
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
 
 ## 2026-11-28: The 58P's two-client case lost nothing in the merge, and its two slowest inputs are the session's bundle and a client's open, each near 1ms
@@ -79,15 +86,15 @@ Run alone 5 times on each tree, alternating, on our development machine with MSF
 So the merge cost nothing we can measure, and 909µs was one run from a spread both trees share.
 
 A timing patch, which the results hold, gave each input over 500µs by the units whose handlers ran in it.
-Two inputs came near 1ms in every run, and neither is a round:
+Two inputs came near 1ms in every run, and neither is one of the rounds the case is named for, each of which builds two slices:
 
-- The session's 58P bundle, arriving from its job as about the 130th input, took 874 to 1,110µs: state sync's engine 245 to 315µs, sim variables' watch of the engine's names 226 to 300µs, the sim service's 9 calls 198 to 301µs, and the profile loader 114 to 181µs.
+- The session's 58P bundle, arriving from its job as about the 130th input, took 874 to 1,110µs: state sync's engine 241 to 315µs, sim variables' watch of the engine's names 226 to 307µs, the sim service's 9 calls 198 to 301µs, and the profile loader 114 to 181µs.
   Every case that flies the 58P pays it, with one client or two.
 - The first client's `authoring.open` of the 58P's 230 names took 817 to 1,070µs, and the second's 706 to 908µs.
   In the first, `clients` took 151 to 228µs to read the command, sim variables 119 to 163µs to start the watch, and the 178 values it already held reached authoring in about 80µs.
-  `Names::open` took the rest, 426 to 586µs, spread across its steps: reading the names 129 to 167µs, writing their keys 134 to 169µs, and starting their watch 114 to 177µs.
+  `Names::open` took the rest, 426 to 586µs, spread across its steps: over the 2 runs with timers on them, reading the names took 150 and 167µs, writing their keys 135 and 169µs, and starting their watch 114 and 155µs.
 
-The rounds the case is named for, each building two slices, took at most 420 to 577µs over 11 runs.
+Those rounds took at most 420 to 577µs over 11 runs.
 
 The bench allows one input over 1ms in a run, for a pause of Windows' ([cores.ts](../../../tools/bench/cores.ts), `checkHandlers`).
 The bundle's input took that allowance in 3 of the 10 runs without the patch, so the case fails whenever the first open goes over in the same run, as the first run after the merge did with 3 inputs over 1ms.

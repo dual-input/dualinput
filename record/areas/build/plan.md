@@ -1603,6 +1603,7 @@ Tests:
 It changes what `serve` gives an editor, so it closes on `authoring`.
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in VS Code, the user's edits to the C172's profile save back to the layout, Enter goes where the rule says, and the headings' and paces' completions show.
+Done on 2026-11-29: `node tools/check.ts` passed before the code review's fixes, and Clippy and the tests of the profile engine, the profile language, and the builder passed after them; `node tools/bench.ts authoring` passed 8 of 9, its slice's handler budget failing while the sim held the PC; and the user has written a profile with the extension since the stage landed on local `main`, which stands in for the checks in VS Code. The bench's rerun and the `.vsix` build wait for a PC the sim doesn't hold, and anything that breaks is fixed as a patch (user, 2026-11-29).
 
 ## 25 A write's value, its expressions, and `expect()`
 

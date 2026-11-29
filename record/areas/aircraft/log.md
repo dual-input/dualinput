@@ -196,7 +196,7 @@ The reads of `CabinForward` and `CabinRearward` came from a one-off script betwe
 
 **Asked:** can Dual Input put a pilot's eye at a point no camera view gives and hand the camera back, so the pilot keeps their look?
 The Camera API has no call that adds a view at runtime (read in MSFS 2024 SDK 1.7.3, `SimConnect.h` and `WASM/include/MSFS/MSFS_Camera.h`).
-`SimConnect_CameraSetRelative6DOF` moves the user's camera relative to the aircraft's eyepoint, and SDK 1.6.9 fixed it after it "ignored position parameters and put camera at the center of the SimObject, not the eyepoint" ([release notes](https://docs.flightsimulator.com/msfs2024/retail/introduction/sdk-release-notes/)).
+`SimConnect_CameraSetRelative6DOF` moves the user's camera relative to the aircraft's eyepoint, and SDK 1.6.9 stopped it "ignoring position parameters and placing the camera at the SimObject origin instead of the eyepoint" ([release notes](https://docs.flightsimulator.com/msfs2024/retail/introduction/sdk-release-notes/), which call it `SimConnect_SetRelativeCamera6DOF`).
 
 **Expected:** it would move the eye without taking the camera, with `SIMCONNECT_CAMERA_IGNORE_FIELD` (`FLT_MAX`), which `SimConnect.h` describes as "Used to tell the Camera API to NOT modify the value in this part of the argument", for pitch, bank, and heading.
 

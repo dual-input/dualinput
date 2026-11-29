@@ -91,7 +91,7 @@ If it overrides a core file, it competes with FS Copilot and YourControls, which
 6. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, the package definition `FsCopilot.Bridge/PackageDefinitions/fscopilot-bridge.xml`.
    Read from disk: the built package's `manifest.json` and `layout.json` under `FsCopilot.Bridge/Packages/fscopilot-bridge/`, which the fork's `.gitignore` excludes.
 7. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — First 2a attempt: the module did not load".
-8. Documented: MSFS 2024 SDK, [The Project Inspector](https://docs.flightsimulator.com/msfs2024/retail/devmode/editors/project-editor/the-project-inspector/), sections "Package Order Hint" and "Globally Overridden Files".
+8. Documented: MSFS 2024 SDK, [The Project Inspector](https://docs.flightsimulator.com/msfs2024/retail/devmode/editors/project-editor/the-project-inspector/), sections "Package Order Hint" and "Globally Overriden Base Sim Files".
 9. Measured on MSFS 2024, 2026-08-30: FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-08-30 - The prototype module works end to end in the simulator".
    The prototype's manifest is written by `record/pointer-forwarding/module/tools/build.mjs`.
 10. Measured on MSFS 2024, 2026-09-17: FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-09-17 — A peer's press drove the real A220 ND, opted in by identifier alone".

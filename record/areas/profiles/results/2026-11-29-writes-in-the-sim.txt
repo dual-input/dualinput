@@ -1,0 +1,31 @@
+tools/sim/writes.ts on MSFS 2024, 2026-11-29, alone in a session's flight in the Cessna 172 Classic,
+with the release core built from stage 25's tree (target\release\dualinput-core.exe) and the user's
+profile of the C172 as it stood that evening. Its report.txt, as the script wrote it, with the core's
+path given from the tree's root:
+
+A write's value, its expressions, and expect() in the sim, from 2026-11-29_20-24-06, with the core target\release\dualinput-core.exe
+
+=== the C172
+Start the sim if it isn't running, load a flight in the Cessna 172 Classic, the one with steam gauges, on the ground at a stand, cold and dark, and press Ready to fly. Page Up skips the C172.
+the sim is flying asobo_c172sp/presets/asobo/c172sp_classic_passengers; hosting a session alone
+preflight ended; the cases run now, with no one at the controls
+PASSED: authoring loaded asobo-c172sp.yaml's bundle 40d174ebdd99: {"t":"loaded","hash":"40d174ebdd99aad5fcd2fb7a4f512e4560cb27d85bf147ede56468754a13d049"}
+PASSED: the pitot cover, written K('COVER_SET', 2, value), from 0 to 1: read 1; the readings on the way were 0, 1, and Run said {"t":"taken"}
+PASSED: the pitot cover, written K('COVER_SET', 2, value), from 0 to 0: read 0; the readings on the way were 0, and Run said {"t":"taken"}
+PASSED: the altimeter, written K('KOHLSMAN_SET', Math.round(value * 16), 0), from 1019.0625 to 1020.5: read 1020.5; the readings on the way were 1020.5, and Run said {"t":"taken"}
+PASSED: the altimeter, written K('KOHLSMAN_SET', Math.round(value * 16), 0), from 1019.0625 to 1013.2: read 1013.1875; the readings on the way were 1013.1875, and Run said {"t":"taken"}
+PASSED: the altimeter, written K('KOHLSMAN_SET', Math.round(value * 16), 0), from 1019.0625 to 1019.0625: read 1019.0625; the readings on the way were 1013.1875, 1019.0625, and Run said {"t":"taken"}
+PASSED: the fuel pump, written K('FUELSYSTEM_PUMP_SET', 1), from 0 to 1: read 1; the readings on the way were 1, and Run said {"t":"taken"}
+PASSED: the fuel pump, written K('FUELSYSTEM_PUMP_SET', 1), from 0 to 0: read 0; the readings on the way were 0, and Run said {"t":"taken"}
+PASSED: the pitot heat, written K('PITOT_HEAT_SET'), from 0 to 1: read 1; the readings on the way were 0, 1, and Run said {"t":"taken"}
+PASSED: the pitot heat, written K('PITOT_HEAT_SET'), from 0 to 0: read 0; the readings on the way were 0, and Run said {"t":"taken"}
+PASSED: the trim to a negative value, written K('ELEVATOR_TRIM_SET'), from 2234.181818 to -3000: read -3000; the readings on the way were -3000.183105, and Run said {"t":"taken"}
+PASSED: the trim to a negative value, written K('ELEVATOR_TRIM_SET'), from 2234.181818 to 2234.181818: read 2234.181818; the readings on the way were 2234.13623, and Run said {"t":"taken"}
+PASSED: the cargo door, read and written Z('Anim_CARGO_LEFT_Position'), from 0 to 100: read 100; the readings on the way were 100, and Run said {"t":"taken"}
+PASSED: the cargo door, read and written Z('Anim_CARGO_LEFT_Position'), from 0 to 0: read 0; the readings on the way were 0, and Run said {"t":"taken"}
+
+=== Results
+14 passed, 0 failed, 0 skipped
+the report is target\sim\runs\2026-11-29_20-24-06-writes\report.txt
+That's every case. Whoever runs the script stops it with q in its terminal, which replays the core's recording.
+the core's replay: replayed 3310 inputs, and all 27 checkpoints matched, up to the last flush of a cut recording

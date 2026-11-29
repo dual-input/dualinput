@@ -1,18 +1,17 @@
-// Writes in the sim, for one session with someone at the sim: a `K:` event's values as
-// calculator code, a function's `expect()`, and a `Z:` variable, each run through Run and read
-// back. The real core hosts a session alone, first in the Cessna 172 Classic, then in the Black
-// Square Baron 58P, and the script plays the profile extension's language server, `serve`,
-// through the bench's fake (tools/bench/serve.ts), with the tree's profile for each aircraft open.
-// It runs each case's entry to a value and back, reads what landed in the live value of the
-// entry's `read:` name, and writes report.txt in the run's folder.
+// Writes in the sim, for one session with someone at the sim: a write line's expression, a `K:`
+// event's values in the SDK's order as calculator code, a negative value, and a `Z:` variable,
+// each run through Run and read back. The real core hosts a session alone in the Cessna 172
+// Classic, and the script plays the profile extension's language server, `serve`, through the
+// bench's fake (tools/bench/serve.ts), with the tree's profile of the C172 open, whose entries the
+// cases name. It runs each case's entry to a value and back, reads what landed in the live value
+// of the entry's `read:` name, and writes report.txt in the run's folder.
 //
-//   node tools/build.ts install                     with the sim closed
 //   node tools/bench.ts authoring                   once, so target/bench holds this tree
 //   cargo build --release -p dualinput-core
 //   node tools/sim/writes.ts --core target/release/dualinput-core.exe
 //
-// Then start the sim and load the C172 Classic cold and dark at a stand; the script says each step
-// aloud, and asks for the Baron once the C172's cases are done. Keys:
+// Quit any other Dual Input first, so one core is on the sim, then load the C172 Classic cold and
+// dark at a stand; the script says each step aloud. Keys:
 //   Page Up     skips a step the script waits on
 //   q           stops the core, replays its recording, and ends
 
@@ -46,19 +45,10 @@ type Part = { aircraft: string; words: string; profile: string; path: RegExp; ca
  * reading, each landing when the live value of `read`, the entry's `read:` name, is what `lands`
  * gives for the value run.
  */
-type Case = { what: string; entry: string; read: string; to: (first: number) => number[]; lands?: (v: number) => number }
+type Case = { what: string; entry: string; read: string; to: (first: number) => number[]; lands?: (v: number) => number; within?: number }
 
 /** The other end of a switch that reads 0 or 1. */
 const flipped = (first: number) => [first > 0.5 ? 0 : 1]
-
-/**
- * Where the 58P's heading-bug preset puts a value: the nearest 1/16,384th of a turn, as its
- * entry's `expect()` says in profiles/aircraft/bksq-baronpro.yaml, so change both together.
- */
-const bugStep = (v: number) => {
-  const turn = 16384
-  return ((Math.round((((v % 360) + 360) % 360) * turn / 360) % turn) * 360) / turn
-}
 
 const PARTS: Part[] = [
   {
@@ -70,35 +60,26 @@ const PARTS: Part[] = [
       // A K: event with two values, sent as calculator code from our module, which the C172's
       // covers take where they ignore one sent through SimConnect.
       { what: "the pitot cover, written K('COVER_SET', 2, value)", entry: "pitot_cover", read: "A('COVER ON:2', 'Bool')", to: flipped },
-      // The altimeter's values in the SDK's order, the setting then the index, and its function's
-      // expect() in sixteenths of a millibar, which the entry in
-      // profiles/aircraft/asobo-c172sp.yaml rounds to, so change both together.
+      // A write line with an expression, its values in the SDK's order, the setting then the
+      // index, in sixteenths of a millibar, as the entry in profiles/aircraft/asobo-c172sp.yaml
+      // rounds them, so change both together.
       {
-        what: "the altimeter, written K('KOHLSMAN_SET', sixteenths, 0) with expect()",
+        what: "the altimeter, written K('KOHLSMAN_SET', Math.round(value * 16), 0)",
         entry: "altimeter",
         read: "A('KOHLSMAN SETTING MB:0', 'Millibars')",
         to: () => [1020.5, 1013.2],
         lands: (v) => Math.round(v * 16) / 16,
       },
+      // A two-value event whose written value goes after its index, as the SDK's "[0]: Pump Index
+      // [1]: Status" orders them.
+      { what: "the fuel pump, written K('FUELSYSTEM_PUMP_SET', 1)", entry: "fuel_pump", read: "A('FUELSYSTEM PUMP SWITCH:1', 'Bool')", to: flipped },
+      // A one-value event.
+      { what: "the pitot heat, written K('PITOT_HEAT_SET')", entry: "pitot_heat", read: "A('PITOT HEAT SWITCH:1', 'Bool')", to: flipped },
+      // A negative value as calculator code. The trim reads in Position 16k, 16,384 to its end,
+      // while its event takes 16,383 there, so a reading lands within a unit of the value sent.
+      { what: "the trim to a negative value, written K('ELEVATOR_TRIM_SET')", entry: "trim", read: "A('ELEVATOR TRIM PCT', 'Position 16k')", to: () => [-3000], within: 2 },
       // A Z: variable, read and written.
       { what: "the cargo door, read and written Z('Anim_CARGO_LEFT_Position')", entry: "cargo_door", read: "Z('Anim_CARGO_LEFT_Position')", to: (first) => [first > 50 ? 0 : 100] },
-    ],
-  },
-  {
-    aircraft: "the Baron",
-    words: "load a flight in the Black Square Baron 58P on the ground at a stand, cold and dark, and press Ready to fly.",
-    profile: path.join(ROOT, "profiles", "aircraft", "bksq-baronpro.yaml"),
-    path: /baronpro/i,
-    cases: [
-      // A breaker through a two-value event and a circuit switch through a one-value event, each
-      // as calculator code.
-      { what: "the landing gear relay breaker, through K('ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE', 2, 6)", entry: "breaker_gear_relay", read: "L('var_Breaker_LandingGearRelay_readonly')", to: flipped },
-      { what: "COM 1 power, through K('ELECTRICAL_CIRCUIT_TOGGLE', 63)", entry: "com1_power", read: "A('CIRCUIT SWITCH ON:63', 'Bool')", to: flipped },
-      // A negative value as calculator code, in the trim's 1/16,383rds that the entry in
-      // profiles/aircraft/bksq-baronpro.yaml turns a percent into, so change both together.
-      { what: "the elevator trim to a negative value", entry: "elevator_trim", read: "A('ELEVATOR TRIM PCT', 'Percent')", to: () => [-20], lands: (v) => Math.round(v * 163.83) / 163.83 },
-      // A function whose expect() says what the bug will read once the preset rounds it.
-      { what: "the heading bug, with expect()", entry: "heading_bug", read: "A('AUTOPILOT HEADING LOCK DIR:1', 'Degrees')", to: () => [100, 253], lands: bugStep },
     ],
   },
 ]
@@ -117,6 +98,7 @@ main(() => {
 })
 
 async function run(program: string): Promise<void> {
+  process.env.DUALINPUT_BENCH_RELAY = path.join(OUT, "bench-relay.exe")
   process.env.DUALINPUT_BENCH_BUILDER = path.join(OUT, "dualinput-profile-builder.exe")
   process.env.DUALINPUT_BENCH_PROFILES = path.join(ROOT, "target", "bench", "profiles")
   const started = new Date().toISOString().slice(0, 19).replace("T", "_").replaceAll(":", "-")
@@ -146,7 +128,7 @@ async function run(program: string): Promise<void> {
     say(`SKIPPED: ${what}`)
     skipped.push(what)
   }
-  say(`A write's value, its expressions, and expect() in the sim, from ${started}, with the core ${program}`)
+  say(`Writes in the sim, from ${started}, with the core ${path.relative(ROOT, program)}`)
 
   const net = await BenchNetwork.start(1)
   const data = path.join(folder, "core")
@@ -240,7 +222,7 @@ async function runCase(c: Session, one: Case): Promise<void> {
     const want = lands(v)
     const from = c.serve.slices.length
     const landed = await c.serve
-      .state((s) => near(numberIn(s, one.read), want), `${one.read} at ${fmt(want)}`, LANDS_WITHIN_MS)
+      .state((s) => near(numberIn(s, one.read), want, one.within), `${one.read} at ${fmt(want)}`, LANDS_WITHIN_MS)
       .then(() => true)
       .catch(() => false)
     const seen = [...new Set(c.serve.slices.slice(from).map((s) => numberIn(s.value, one.read)).filter((x) => x !== undefined).map((x) => fmt(x!)))]
@@ -252,9 +234,9 @@ async function runCase(c: Session, one: Case): Promise<void> {
   }
 }
 
-/** Within float32's precision, as the engine compares a reading with a write. */
-function near(got: number | undefined, want: number): boolean {
-  return got !== undefined && Math.abs(got - want) <= Math.max(1e-4, Math.abs(want) * 1e-6)
+/** Within float32's precision, as the engine compares a reading with a write, or within `within` where a case gives it. */
+function near(got: number | undefined, want: number, within?: number): boolean {
+  return got !== undefined && Math.abs(got - want) <= (within ?? Math.max(1e-4, Math.abs(want) * 1e-6))
 }
 
 function numberIn(s: AuthoringSlice | undefined, name: string): number | undefined {

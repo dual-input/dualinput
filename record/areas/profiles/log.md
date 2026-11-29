@@ -8,6 +8,23 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: Six kinds of write in the C172 each landed from a Run, the altimeter's write line among them
+
+We asked whether the writes stage 25 changed land in the sim, with the checks stages 22m and 22n left for one, alone in a session's flight in the C172 Classic, on stage 25's core and the user's profile of the C172 as it stood (measured on MSFS 2024, 2026-11-29, [results](results/2026-11-29-writes-in-the-sim.txt)).
+We expected each to land where the stage's code sends it.
+[writes.ts](../../../tools/sim/writes.ts) ran each entry to a value and back, and read where the aircraft ended through the live value of the entry's `read:` name, and all 14 Runs landed:
+
+- The altimeter's write line, `K('KOHLSMAN_SET', Math.round(value * 16), 0)`, set 1020.5mb, and 1013.2mb read back as 1013.1875mb, the nearest sixteenth, so the setting goes first and the altimeter's index after it, as the SDK orders them.
+- `K('FUELSYSTEM_PUMP_SET', 1)`, whose written value goes after the pump's index, as the SDK's "[0]: Pump Index [1]: Status" orders them, moved the fuel pump's switch both ways.
+- `K('PITOT_HEAT_SET')`, an event of one value, moved the pitot heat both ways, and `K('COVER_SET', 2, value)` the pitot cover, each as calculator code from our module.
+- `K('ELEVATOR_TRIM_SET')` took -3000, which read -3000.18 in `Position 16k`, since the event's end is 16,383 and the unit's 16,384.
+- `Z('Anim_CARGO_LEFT_Position')`, written 100 and then 0, read 100 and then 0, with no reading between in the slices that reached the script.
+  So the entry's `read:` follows the variable a Run moves; whether the door animates between its ends, which the slices may not show, is unverified.
+
+The checks ran in the C172 alone, since the user wasn't changing the Baron's profile that evening, so the Baron's heading bug, breaker, circuit switch, and trim didn't run, and no function in the C172's profile calls `expect()`, which the sync engine's tests cover (user, 2026-11-29).
+The core's recording replayed with all 27 checkpoints matched.
+[The build plan's stage 25](../build/plan.md#25-a-writes-value-its-expressions-and-expect) gains its `Done on` line.
+
 ## 2026-11-29: The units change's review found a bracketed list's unit completing as a call, and an empty unit warning as a typo of `Meters`
 
 The user asked for a quick code review of [the units change](#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out), and the `code-reviewer` agent found five things, each of which we confirmed in the code (user, 2026-11-29):

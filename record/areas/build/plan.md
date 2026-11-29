@@ -1647,6 +1647,7 @@ Tests:
 It changes how every write reaches the sim, so it closes on `state-sync` and `authoring`.
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's altimeter and the Baron's heading bug follow a Run of their entries, and 22m's and 22n's checks pass.
+Done on 2026-11-29, by the user's call: `node tools/check.ts` passed; `node tools/bench.ts state-sync authoring` passed 21 of 22, the one miss the `authoring` scenario's handler budget with two clients served, 5 inputs over 1ms and the slowest at 2,733µs, taken at below-normal priority while MSFS 2024 and the user's Dual Input ran; the `.vsix` built, and the user's own session installs the extension from local `main`; and in the sim, the checks ran in the C172 alone, where its altimeter's write line, a two-value event in the SDK's order, an event of one value, a negative trim, the pitot cover, and the cargo door's `Z:` each followed a Run ([profiles log](../profiles/log.md#2026-11-29-six-kinds-of-write-in-the-c172-each-landed-from-a-run-the-altimeters-write-line-among-them)), while the Baron's checks and an `expect()` in the sim didn't run (user, 2026-11-29).
 
 ## 25b A tolerance on a state entry
 

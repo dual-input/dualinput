@@ -119,8 +119,8 @@ Before writers start, the outline's review asks of each Decision that has a page
 ### What runs on your PC, `/pilots/what-runs-on-your-pc`
 
 - **Need:** "Does all of Dual Input run inside the sim? What runs where, what does each part do, and what does it cost me?"
-- **Owns:** what runs inside the sim, our package's parts and add-ons that replace `VCockpit.js`; what runs outside it, the tray app, Start with Windows and quitting, the Dual Input service, and the Windows helper; and what Dual Input keeps on disk.
-- **Decisions:** the page explains what runs where, since with an app in the sim's EFB, pilots may take all of Dual Input to run inside the sim (user, 2026-11-26).
+- **Owns:** what runs inside the sim and outside it, and what each part does; what the tray app does for the pilot, quitting it, and Start with Windows; other add-ons that replace `VCockpit.js`; and what Dual Input costs when idle.
+- **Decisions:** the page explains what runs where, since with an app in the sim's EFB, pilots may take all of Dual Input to run inside the sim (user, 2026-11-26). Its reader is only mildly curious, so the parts are a table or two, and the page gives a section only to what a pilot may run into; the rest goes to How things work (user, 2026-11-29).
 - **Map:** 11 to 15, 44.
 
 ### Update or remove Dual Input, `/pilots/update-or-remove-dual-input`

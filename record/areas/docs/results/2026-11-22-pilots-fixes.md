@@ -240,6 +240,34 @@ The batch's draft, which the user had us review before reading it (user, 2026-11
 - What Dual Input keeps on disk lost its links to Update or remove Dual Input, which is off the site, and took Send a bug report's corrections: runs go only once they pass 1 GB, and the line on the Windows username became a link to that page's Privacy, where the user ruled the username out as many words for little (user, 2026-11-26).
 - The glossary's WASM module was "the part of Dual Input that runs inside the sim", where the page shows it's one of five, and now says what it does.
 - Cause, across these: the user's new need, which asked for the page to be written from the reader's question rather than trimmed.
+- On the user's read, the page was far too much text for a reader who's only mildly curious (user, 2026-11-29), and became two short tables, the parts inside the sim and the programs on the PC, each with what it does, then a short section for each thing a pilot may run into: what the tray app does for them, quitting it, turning off Start with Windows, and another add-on's `VCockpit.js`; and a question card, "Does Dual Input affect performance when you're not flying together?", the user's.
+  The rest goes to How things work's page on Dual Input's parts, once it's written: the tray app's window and its figures, the service's profiles and its restart after a crash, the Windows helper's three jobs and what it passes on, and what Dual Input keeps on disk.
+  The card's answer says what each part does outside a session rather than a figure for the service, since only the tray app's cost is measured (`install/log.md`); the core's budgets, under 30 MB and 0.5% of a core with no session (`core/01-loop-and-edge.md`, "Budgets"), were measured only on stage 2's core with no units.
+  Cause: the writer, and our two passes, which kept every fact a curious pilot might want, where this reader wants the shape of it at a glance.
+- The user's second read (user, 2026-11-29):
+  - The WASM module's row lists its jobs a line each, without preflight's hold, which isn't what matters there: it makes the aircraft follow the pilot flying's, places figures, with the glossary's popover, and writes some of the variables and events the profile syncs, which are the `H:` events, presets, and `K:` events only code in the sim can fire (`Events` in routine-host's `events.rs`).
+  - The menu script "sets up your flight when you select **Join** at the world map".
+  - The tray app's row links to its section, "why it matters", so a reader doesn't miss it.
+  - The service "talks to the sim, your crew's PCs, and our servers" said nothing a pilot could picture, and became "Runs the session: connects you to your crew, and keeps your aircraft and cockpit in sync with theirs".
+  - The Windows helper's "your take-control key" meant nothing, and became "Your take-control key bind, your figure's cockpit interaction, and audio", "audio" since it covers the sounds and ATC both.
+  - "Task Manager's Details tab lists them" became the user's "should list them", which writing.md's modal verbs would word as fact.
+  - The tray app starts the service before any aircraft loads "ensuring all of Dual Input's features will work", the user's words, where the page named aircraft's own flight control systems.
+    The user asked whether anything depends on that yet: nothing does, since the masking group the core takes as the sim starts holds no mask until a later feature, such as soft takeover, adds one (`awareness.rs`; decision 002), and the user chose not to say so on the page.
+  - Quitting the tray app and turning off Start with Windows told the reader what they'd guess, and became one warning box under the tray app's section with what they wouldn't: open Dual Input before the sim each time, and updates then come only while it runs.
+    Restarting the sim after opening Dual Input with a flight loaded went, since nothing depends on the order yet.
+    The box is Fumadocs' callout without the colored bar down its left edge, which the user found ugly, so its icon alone marks it; the site's `Callout` hides the bar on every page (user, 2026-11-29; `components/mdx.tsx`).
+  - Add-ons that replace `VCockpit.js` gives a PowerShell line to run from the Community folder, opened by typing `powershell` in File Explorer's address bar, which lists every add-on's copy at the one path the sim reads (`01-the-build.md`), in place of looking in each folder by hand; it ran as shown on a test folder.
+  - The performance card became a section, under the user's heading "Does Dual Input affect my performance when I'm not using it?", a question, which writing.md's headings rule out.
+  - The glossary's figure says "each crew member", where it said "crewmate", since the page now shows its popover.
+- The user's third read (user, 2026-11-29):
+  - The tray app's paragraph gives each job its own sentence, in the user's words, and the updates' says what it spares the pilot: "so you don't have to think about updating it".
+  - The warning box still told the reader what to do, as if quitting cost nothing, and now lists what it costs: the EFB app doesn't work until Dual Input is opened, features that don't get to start before the aircraft loads may not work, and updates come only while it runs, so one may turn up just before a flight.
+  - Add-ons that replace `VCockpit.js` became Other add-ons that replace `VCockpit.js`, where we first cut it to Other add-ons, which the user hadn't asked for, and the app's "Cockpit screens aren't syncing" moved into parentheses.
+    The command stopped being steps: the page asks the reader to check whether other add-ons ship their own `VCockpit.js` and turn those off, offers the command to anyone comfortable with a terminal, and says only that it will list every add-on that has one, since steps read as a requirement that scares a pilot who's never opened a terminal.
+    No other tool is named, at the user's call.
+  - The performance heading became "Does Dual Input affect my performance when idle?", and its line "using about 5 MB"; the tray app, the service, and the Windows helper each carry the glossary's popover there, for a reader who's forgotten the tables or skipped to the section.
+  - The opening's "Dual Input service" lost its popover, and the WASM module's three lines, a list without bullets that no other cell had, became one sentence (user, 2026-11-29).
+  - The tray app's section ends with its cost, as the welcome window words it, "In the background, it uses about 5 MB of memory and practically no CPU.", which the performance section says too (user, 2026-11-29).
 
 ## Send a bug report, `/pilots/send-a-bug-report`
 

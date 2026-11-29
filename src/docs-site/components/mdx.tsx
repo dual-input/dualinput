@@ -1,3 +1,4 @@
+import { Callout as FumadocsCallout } from "fumadocs-ui/components/callout"
 import { Card as FumadocsCard, Cards as FumadocsCards, type CardProps } from "fumadocs-ui/components/card"
 import { Step, Steps } from "fumadocs-ui/components/steps"
 import defaultComponents from "fumadocs-ui/mdx"
@@ -53,10 +54,19 @@ function Cards({ optional, className, ...props }: ComponentProps<"div"> & { opti
   )
 }
 
+/**
+ * Fumadocs' callout without the colored bar down its left edge, so its icon alone marks it (user, 2026-11-29). The bar
+ * is the box's first child, with `role="none"`, and the box's left padding goes from the bar's narrow one to the rest's.
+ */
+function Callout({ className, ...props }: ComponentProps<typeof FumadocsCallout>) {
+  return <FumadocsCallout className={["ps-3 [&>[role=none]]:hidden", className].filter(Boolean).join(" ")} {...props} />
+}
+
 /** What a page in docs/ can use: Fumadocs' components, and ours, which docs-writing.md describes. */
 export function mdxComponents(overrides?: MDXComponents) {
   return {
     ...defaultComponents,
+    Callout,
     Card,
     Cards,
     Caution,

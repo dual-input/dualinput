@@ -32,7 +32,7 @@
 # record/areas/interface/decisions.md, "The Figures tab holds the pilot's figure"; record/areas/avatars/01-avatars.md
 - term: figure
   also: [figures]
-  definition: The figure Dual Input draws for each pilot in the cockpit, so you see your crewmate in their seat.
+  definition: The figure Dual Input draws for each pilot in the cockpit, so you see each crew member in their seat.
 
 # record/areas/product/03-v1-scope.md, the pilot flying and the pilot monitoring
 - term: pilot flying

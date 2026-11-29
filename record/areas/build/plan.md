@@ -3,7 +3,7 @@
 This plan builds Dual Input's v1, as [03-v1-scope](../product/03-v1-scope.md) has it, in numbered stages, each ending with an exit you can watch happen.
 It's the one place v1's build status lives, for [step 9](../product/plan.md#9-build-test-and-release-v1) of the product plan.
 v1's build closed on 2026-11-29, with stage 23 closed unrun, by the user's call, since Dual Input's first users are profile developers, as step 9 says.
-From [stage 24](#24-the-profile-editors-layout-and-completions), it builds the preview for those profile developers, for [step 10](../product/plan.md#10-after-v1), and holds that build's status too.
+From [stage 24](#24-the-profile-editors-layout-and-completions), it builds what [step 10](../product/plan.md#10-after-v1) holds, the preview for those profile developers up to its release in stage 27 and the stages after it, and holds that build's status too.
 [Node 8](../architecture/plan.md#8-the-build-order) of the architecture plan designs the stages and their order.
 
 ## How a stage reads
@@ -1662,6 +1662,7 @@ Exit: `docs.dualinput.app` serves the Profile authors section, each page through
 ## 27 The preview's release
 
 Builds: the release that goes to the profile developers who asked for Dual Input, through the release workflow ([step 10](../product/plan.md#10-after-v1)).
+Before it, a patch marks the figures as experimental in the EFB app, where a pilot turns them on or off, and leaves them on by default, since [stage 30](#30-the-figures-model-animations-and-reaches) finishes them after the release (user, 2026-11-29).
 
 Designs first: the repository's license, which says what terms a profile developer's profile comes in under, since the repository has no license file and a profile we take ships to every pilot; the user picks it, and it goes in `record/decisions/` (user, 2026-11-29).
 
@@ -1670,3 +1671,32 @@ Needs: 26.
 Tests: [stage 23](#23-v1s-release)'s, each on the first release that can run it, the 0.2.0 that the user's flight with a friend takes among them.
 
 Exit: the preview's release is published, its extension installs in VS Code from the Marketplace, and the user has sent it to the profile developers.
+
+## 28 A pass on the EFB app
+
+The user goes through the EFB app, Dual Input's app in the sim's EFB, and lists what needs changing and fixing, and that list is the stage (user, 2026-11-29).
+
+Designs first: the user's list, from their pass over the app.
+
+Needs: 27, since the user put it after the preview's release.
+
+## 29 The seat tool in the profile extension
+
+A profile's `seats` give each seat its figure's `hip`, `knees`, `feet`, and `eye` ([seats](../profiles/01-format-and-delivery.md#seats)), and only the core team can place them in the sim, with `tools/profile-author seats` run from the repository ([the authoring tool](../avatars/01-avatars.md#the-authoring-tool)), so a profile developer writes them by hand from the snippet's zeros.
+The user wants the profile extension to place them: the sim shows a figure in the seat, the author moves it with controls, likely in the Dual Input panel, until it sits right, and the extension writes the seat into the profile (user, 2026-11-29).
+
+Designs first: the tool, from what `tools/profile-author seats` already does and what the Dual Input panel can drive in the sim, which the user works out with us.
+
+Needs: 27, since the user put it after the preview's release.
+
+## 30 The figures' model, animations, and reaches
+
+[Stage 17](#17-avatars) left the figures with faults the user wants fixed (user, 2026-11-29):
+
+- the figure's model, which needs work, eyes among it;
+- its animations, which go wrong most of all as a pilot walks around, with what stage 17 left for a later pass: the walk, run, and crouch, a pilot's own translucent arms and hands, how their own figure looks on foot, and the head's fast turn (user, 2026-11-05);
+- its reaches for the cockpit's controls, which the user calls janky.
+
+Designs first: the whole list, from the user's pass over the figures in the sim, and the fix for each.
+
+Needs: 27, since the user put it after the preview's release.

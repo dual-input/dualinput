@@ -234,6 +234,7 @@ Produces: Dual Input for the profile developers who asked for it, who build prof
   It needs [stages 24 to 27](../build/plan.md#24-the-profile-editors-layout-and-completions) of the build plan: the profile editor's layout and completions, a write's value and `expect()`, the profile authors' docs, and the preview's release, which runs the tests [stage 23](../build/plan.md#23-v1s-release) left (user, 2026-11-29).
   The user writes a profile of their own with these tools meanwhile, which tests them too, and what breaks gets fixed as a patch as it comes up (user, 2026-11-29).
   Once the release is out, the user sends it to the profile developers who asked for Dual Input.
+- **After the preview's release**, stages 28 to 30 of the build plan: a pass on the EFB app, the seat tool in the profile extension, and the figures' model, animations, and reaches (user, 2026-11-29).
 - **A wider release**, once the preview's feedback is in, whose exit is [step 9's](#9-build-test-and-release-v1).
 
 Releases stay below 1.0.0 until the wider release, since from 1.0.0 on CI holds each released level's files to its release tag ([the repository](../profiles/01-format-and-delivery.md#the-repository)), which would freeze level 1 while profile developers still ask for changes (user, 2026-11-29).

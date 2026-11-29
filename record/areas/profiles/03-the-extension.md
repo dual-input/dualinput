@@ -7,6 +7,9 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> In [the language server](#the-language-server), the profiles `serve` reads as it starts are those of the workspace folder's `profiles/`, or of `profiles/` itself when the author opens `profiles/`, `profiles/aircraft/`, or `profiles/modules/` as the workspace, so its start announces each one's bundle in the local folder however the author opened it ([profiles log](log.md#2026-11-29-a-workspace-opened-at-profilesaircraft-showed-its-profile-not-built-after-each-restart-since-serve-looked-one-folder-too-deep)).
+
+> **Note**
 > In [building on save](#building-on-save), the status bar shows nothing of a build: the Dual Input panel's status island shows the profile's build, its short hash, whether the sim runs it, and a failed build's errors, so the status bar's item said less in a second place ([profiles log](log.md#2026-11-28-the-status-bars-build-item-goes-since-the-status-island-shows-the-build); user, 2026-11-28).
 > A module's file shows no build of the profiles importing it, and in a test session, step 2 watches the status island rather than the status bar.
 

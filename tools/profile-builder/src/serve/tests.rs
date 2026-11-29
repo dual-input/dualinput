@@ -89,6 +89,12 @@ impl Session {
     /// A server on a workspace holding `files`, by their paths from `profiles/`, with `settings`
     /// and its own local and data folders.
     fn start(name: &str, files: &[(&str, &str)], settings: Value) -> Session {
+        Session::start_at(name, files, settings, "")
+    }
+
+    /// A server as `start` gives, with the workspace folder opened at `opened`, its path from
+    /// the folder above `profiles/`, as `profiles/aircraft`.
+    fn start_at(name: &str, files: &[(&str, &str)], settings: Value, opened: &str) -> Session {
         let scratch = Scratch::new(&format!("serve-{name}"));
         let workspace = scratch.0.join("workspace");
         for (rel, text) in files {
@@ -127,7 +133,7 @@ impl Session {
                 "applyEdit": true,
                 "codeLens": { "refreshSupport": true },
             } },
-            "workspaceFolders": [{ "uri": uri_of(&workspace), "name": "workspace" }],
+            "workspaceFolders": [{ "uri": uri_of(&opened.split('/').filter(|p| !p.is_empty()).fold(workspace.clone(), |p, part| p.join(part))), "name": "workspace" }],
         });
         session.request("initialize", params).expect("initializes");
         session.notify("initialized", json!({}));
@@ -470,6 +476,25 @@ fn remove_local_bundle_deletes_the_bundle_announced_at_the_start() {
     let removed = s.build("aircraft/test.yaml");
     assert_eq!(removed["hash"], Value::Null);
     assert!(!s.local().join("test.yaml").exists());
+}
+
+#[test]
+fn a_workspace_opened_at_profiles_or_its_aircraft_folder_has_its_bundles_announced() {
+    for opened in ["profiles", "profiles/aircraft"] {
+        let name = format!("opened-{}", opened.replace('/', "-"));
+        let mut s = Session::start_at(&name, &[("aircraft/test.yaml", PROFILE)], json!({}), opened);
+        // A local folder that moves announces every profile the server read, so a profile it
+        // read is one whose bundle a restart finds.
+        let local = s.scratch.0.join("held");
+        std::fs::create_dir_all(&local).expect("makes the folder");
+        std::fs::write(local.join("test.yaml"), "held bytes").expect("writes");
+        s.notify(
+            "workspace/didChangeConfiguration",
+            json!({ "settings": { "dualInput": { "localFolder": local.to_string_lossy() } } }),
+        );
+        let announced = s.build("aircraft/test.yaml");
+        assert_eq!(announced["hash"], sha256_hex(b"held bytes"), "{opened}");
+    }
 }
 
 #[test]

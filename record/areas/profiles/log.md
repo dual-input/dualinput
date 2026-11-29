@@ -8,6 +8,18 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: A workspace opened at `profiles/aircraft/` showed its profile not built after each restart, since `serve` looked one folder too deep
+
+After VS Code restarted or reloaded its window, the status island said "Profile not built yet" until the author saved, though the local folder held the profile's bundle and the sim ran it (user, 2026-11-29).
+At its start, `serve` reads every profile in each workspace folder's `profiles/` and announces the bundle the local folder holds of each.
+The user's window had `profiles\aircraft\` open as its folder, so `serve` looked in `profiles\aircraft\profiles\`, read no profile, and announced no bundle; a save still built, since a build finds its profiles' folder from the saved file's own path.
+`serve` takes the profiles' folder from whichever level the author opens: the folder above `profiles/`, `profiles/` itself, or its `aircraft/` or `modules/`.
+
+The user suggested building each profile as VS Code starts instead.
+The core skips a bundle whose hash the session already runs (read in `src/platform/profile-loader/src/test_sessions.rs`), so a rebuild of unchanged text would cost only the build, but text changed on disk since its last build, as by a pull, would go into the sim with no save.
+Reading what the local folder holds shows "In the sim" at once and writes nothing.
+[03-the-extension](03-the-extension.md) gains a note of it.
+
 ## 2026-11-29: The recorder's Play clears the Sync log first, and the log's two options are settings
 
 The user asked for the Sync log to start empty at each playback, as a Clear before Play does by hand (user, 2026-11-29):

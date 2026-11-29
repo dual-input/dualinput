@@ -336,6 +336,30 @@ fn full(root: &Path, rel: &str) -> PathBuf {
         .fold(root.to_path_buf(), |p, part| p.join(part))
 }
 
+/// The profiles' folder of a workspace folder, where `serve` reads every profile as it starts,
+/// and so finds each one's bundle in the local folder. An author may open the folder above
+/// `profiles/`, `profiles/` itself, or its `aircraft/` or `modules/`, and each gives the same
+/// `profiles/`; a folder with none of these gives its own `profiles/`, which holds nothing.
+fn profiles_in(folder: &Path) -> PathBuf {
+    let holds = |p: &Path| p.join("aircraft").is_dir() || p.join("modules").is_dir();
+    let named = |name: &str| {
+        folder
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(name))
+    };
+    let below = folder.join("profiles");
+    if holds(&below) {
+        return below;
+    }
+    if holds(folder) {
+        return folder.to_path_buf();
+    }
+    match folder.parent() {
+        Some(parent) if named("aircraft") || named("modules") => parent.to_path_buf(),
+        _ => below,
+    }
+}
+
 /// A profile's or a module's profiles' folder, and its path in it, from its path on disk: a
 /// profile sits in `aircraft/`, and a module anywhere under `modules/`.
 fn locate(path: &Path) -> Option<(PathBuf, String)> {
@@ -369,7 +393,7 @@ pub(crate) struct Server {
     out: Sender<Message>,
     worker: Sender<Job>,
     service: Option<Service>,
-    /// Each workspace folder's `profiles/`.
+    /// Each workspace folder's profiles' folder, as `profiles_in` finds it.
     roots: Vec<PathBuf>,
     open: BTreeMap<PathBuf, String>,
     /// Every profile's and module's text on disk, from the scan at the start and each change
@@ -427,7 +451,7 @@ impl Server {
             out,
             worker,
             service,
-            roots: folders.iter().map(|f| f.join("profiles")).collect(),
+            roots: folders.iter().map(|f| profiles_in(f)).collect(),
             open: BTreeMap::new(),
             disk: BTreeMap::new(),
             settings: Settings::default(),
@@ -599,7 +623,7 @@ impl Server {
     /// first folders' are at the start, and a gone one's are forgotten unless they're open.
     fn folders_changed(&mut self, p: &DidChangeWorkspaceFoldersParams) {
         for gone in &p.event.removed {
-            if let Some(root) = path_of(gone.uri.as_str()).map(|f| f.join("profiles")) {
+            if let Some(root) = path_of(gone.uri.as_str()).map(|f| profiles_in(&f)) {
                 self.roots.retain(|r| *r != root);
                 let open = &self.open;
                 self.disk
@@ -610,7 +634,7 @@ impl Server {
             .event
             .added
             .iter()
-            .filter_map(|f| path_of(f.uri.as_str()).map(|f| f.join("profiles")))
+            .filter_map(|f| path_of(f.uri.as_str()).map(|f| profiles_in(&f)))
             .filter(|root| !self.roots.contains(root))
             .collect();
         if added.is_empty() {
@@ -682,7 +706,7 @@ impl Server {
         }
     }
 
-    /// Reads every profile and module in each workspace folder's `profiles/`.
+    /// Reads every profile and module in each workspace folder's profiles' folder.
     fn scan(&mut self) {
         let mut found = Vec::new();
         for root in &self.roots {

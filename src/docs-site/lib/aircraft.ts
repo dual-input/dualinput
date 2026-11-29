@@ -1,30 +1,39 @@
-// The aircraft the Supported aircraft page lists, each with the fields its profile gives it
-// (src/engines/profile-engine/src/format.rs), grouped by maker as the page and its Markdown copy show them.
-// TODO: until prepare.ts generates this list from profiles/, every entry but the Baron 58P is a made-up example that
-// shows the list's design, named in Lorem ipsum so that, if one reached the live site, no pilot would take it for a
-// real aircraft, developer, or profile.
+// The aircraft the Supported aircraft page lists, read from each profile in profiles/aircraft/ as the site builds, with
+// the fields the profile gives them (src/engines/profile-engine/src/format.rs), so the list can't drift from the
+// profiles pilots download (record/areas/docs/decisions.md, "The pilots' section covers Dual Input from installing it to
+// sending a bug report").
+import fs from "node:fs"
+import path from "node:path"
 
-export type SupportedAircraft = {
+import { parse } from "yaml"
+import { z } from "zod"
+
+import { PROFILES } from "./paths.ts"
+
+const profile = z.object({
   /** Who makes the aircraft, such as "Black Square". */
-  maker: string
-  /** The aircraft's model, such as "Baron 58P". */
-  name: string
+  maker: z.string().min(1),
+  /** The aircraft's model, such as "Baron 58P Professional". */
+  name: z.string().min(1),
   /** How well a shared cockpit works in the aircraft, as its profile's authors judge it, best first. */
-  status: "flawless" | "complete" | "partial" | "experimental"
+  status: z.enum(["flawless", "complete", "partial", "experimental"]),
   /** Who wrote the profile, where the profile says. */
-  authors?: string
-}
+  authors: z.string().optional(),
+})
 
-export const supportedAircraft: SupportedAircraft[] = [
-  // The one real entry, from profiles/aircraft/bksq-baronpro.yaml, whose status is partial, since only seven of its
-  // breakers sync.
-  { maker: "Black Square", name: "Baron 58P", status: "partial", authors: "Dual Input" },
-  { maker: "Lorem Aero", name: "Ipsum 200", status: "flawless", authors: "Dolor Sit" },
-  { maker: "Lorem Aero", name: "Ipsum 300", status: "complete", authors: "Dolor Sit" },
-  { maker: "Consectetur Simulations", name: "Adipiscing A1", status: "complete", authors: "Elit Sed" },
-  { maker: "Tempor Works", name: "Incididunt Twin", status: "partial", authors: "Labore Magna" },
-  { maker: "Aliqua Aviation", name: "Veniam Jet", status: "experimental", authors: "Nostrud Ullamco" },
-]
+export type SupportedAircraft = z.infer<typeof profile>
+
+/** Every profile's aircraft, read again on each call, so a profile edited while `npm run dev` runs shows on the next load. */
+export function supportedAircraft(): SupportedAircraft[] {
+  return fs
+    .readdirSync(PROFILES)
+    .filter((name) => name.endsWith(".yaml"))
+    .map((name) => {
+      const read = profile.safeParse(parse(fs.readFileSync(path.join(PROFILES, name), "utf8")))
+      if (!read.success) throw new Error(`profiles/aircraft/${name}: ${read.error.message}`)
+      return read.data
+    })
+}
 
 /** The status as the EFB app's badge spells it. */
 export function statusLabel(status: SupportedAircraft["status"]): string {

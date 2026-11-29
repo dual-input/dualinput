@@ -58,7 +58,7 @@ function calloutAsQuote(attributes: string, body: string): string {
 
 /** The aircraft as a list, and the row that closes it, where the page gives one, as a paragraph linking where it does. */
 function aircraftAsList(href?: string, body?: string): string {
-  const list = byMaker(supportedAircraft)
+  const list = byMaker(supportedAircraft())
     .flatMap(([, aircraft]) => aircraft)
     .map((a) => `- ${a.maker} ${a.name} (${statusLabel(a.status)})${a.authors ? `, profile by ${a.authors}` : ""}`)
     .join("\n")

@@ -13,7 +13,7 @@ import { byMaker, statusLabel, supportedAircraft, type SupportedAircraft as Airc
 export function SupportedAircraft({ href, children }: { href?: string; children?: ReactNode }) {
   return (
     <div className="not-prose my-6 overflow-hidden rounded-xl border bg-fd-card text-fd-card-foreground">
-      {byMaker(supportedAircraft).map(([maker, aircraft]) => (
+      {byMaker(supportedAircraft()).map(([maker, aircraft]) => (
         <section key={maker} className="border-b last:border-b-0">
           <p className="bg-fd-muted px-4 py-1.5 text-xs font-medium text-fd-muted-foreground">{maker}</p>
           <ul>

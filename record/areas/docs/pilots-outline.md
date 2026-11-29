@@ -39,7 +39,7 @@ Before writers start, the outline's review asks of each Decision that has a page
 - **Need:** "Does Dual Input support the aircraft we want to fly?"
 - **Owns:** the list of supported aircraft, the badge each one carries, and what still works in an aircraft with no profile.
 - **Decisions:** the site's build generates the list from `profiles/`, and the page's words sit around it. The list should be something nicer than a plain table, whose design is settled when it's built (user, 2026-11-22), and building it is part of the site, not the page's writer's. A pilot reads this page while choosing an aircraft, outside the sim, so it says what works without a profile though the Session tab says it too.
-- **Settled:** the list shows the one profile there is, the Baron 58P, as it is. Each aircraft carries its profile's status, Flawless, Complete, Partial, or Experimental, by how well a shared cockpit works in it, with the EFB app's badge for each (921e2112 on main, which closed issue 5); the page doesn't define them (user, 2026-11-22 and 2026-11-26).
+- **Settled:** the site reads the list from each profile in `profiles/aircraft/` as it builds, so it shows the profiles there are, the Baron 58P alone on 2026-11-29 (user, 2026-11-29). Each aircraft carries its profile's status, Flawless, Complete, Partial, or Experimental, by how well a shared cockpit works in it, with the EFB app's badge for each (921e2112 on main, which closed issue 5); the page doesn't define them (user, 2026-11-22 and 2026-11-26).
 - **Map:** 3.
 
 ### Install Dual Input, `/pilots/install-dual-input`

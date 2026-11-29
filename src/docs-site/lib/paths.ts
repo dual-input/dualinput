@@ -12,6 +12,8 @@ export const SCREENSHOTS = path.join(DOCS, "screenshots")
 export const GLOSSARY = path.join(DOCS, "glossary.yaml")
 /** Every place in our apps that <Ui> names. */
 export const UI = path.join(DOCS, "ui.yaml")
+/** The aircraft profiles, which the Supported aircraft page lists. */
+export const PROFILES = path.join(ROOT, "profiles", "aircraft")
 /** The source the EFB app's tabs are listed in, whose icons <Ui> shows. */
 export const EFB_TABS = [path.join(ROOT, "src", "platform", "efb-shell", "src"), path.join(ROOT, "src", "features")]
 /** What prepare.ts writes for the build to read, which git ignores. */

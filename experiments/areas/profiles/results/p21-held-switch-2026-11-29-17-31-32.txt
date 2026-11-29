@@ -1,0 +1,5 @@
+p21 · SAFETY_LIGHT read about every 30ms for 9s, MSFS 2024
+2026-11-29T17:31:32.476Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0, 190 reads
+    16ms  SAFETY_LIGHT = 1
+    54ms  SAFETY_LIGHT = 0
+  2356ms  SAFETY_LIGHT = 1

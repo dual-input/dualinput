@@ -26,6 +26,27 @@ None needs the sim.
 
 **Affects:** [08-the-mcp-server](08-the-mcp-server.md#the-tools).
 
+## 2026-11-29: A spring-loaded switch held from another machine flickers unless it's set every frame, and the C172's annunciator switch syncs through what it sets
+
+**Asked:** how a profile syncs a control while a pilot holds it, such as the Cessna 172 Classic's annunciator switch, whose TEST, 0, and DIM, 2, spring back to bright, 1 (user, 2026-11-29).
+
+**Expected:** a state entry on the switch's input event, `SAFETY_Light`, with the other machine holding the switch where it's sent.
+
+**Found,** on MSFS 2024, 2026-11-29, in the C172SP Classic Passengers, with [p21-held-switch.mjs](../../../experiments/areas/profiles/p21-held-switch.mjs) reading the input event about every 30ms ([writes every 100ms](../../../experiments/areas/profiles/results/p21-held-switch-2026-11-29-17-30-58.txt), [writes every frame](../../../experiments/areas/profiles/results/p21-held-switch-2026-11-29-17-31-32.txt)):
+
+- One Run of `B('SAFETY_Light_Set')` with 0 or 2 sprang back to 1 within 293ms to 403ms.
+- A write function setting 0 every 100ms flickered: 0 for 240ms to 370ms, then 1 for 50ms to 110ms.
+  Setting it every frame held it at 0 for the chain's 2.3s, and it sprang back once the chain ended.
+- Asobo's 2024 template sets a spring-loaded position's hold timeout at each set, and returns it to its rest position once nobody holds the mouse and the sim's time passes the timeout (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo_EX1\Generic\Interior\Templates\ParametersFn\Variants\Interaction_XStates_ParametersFn.xml`).
+- The user's write of a state's own preset every frame, `B('SAFETY_LIGHT_DIM')`, flickered the lights and replayed the switch's motion at each write (measured by the user).
+- The switch keeps no state of its own: its template sets `K:ANNUNCIATOR_SWITCH_ON` for TEST and `K:ANNUNCIATOR_SWITCH_OFF` for the others, sets `L:XMLVAR_WarningsAttenuated` to 1 for DIM and 0 for the others, and reads its position back from those two (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo\Common\Subtemplates\Safety_Subtemplates.xml`, the `TEST_OFF_DIM` switch type).
+- Runs of two state entries, one reading `A('ANNUNCIATOR SWITCH', 'Bool')` and writing `toggle: K('ANNUNCIATOR_SWITCH_TOGGLE')`, the other reading and writing `L('XMLVAR_WarningsAttenuated')`, turned the test and the dimming on, and both held for over 5s, while the switch, which nothing touched, stayed at 1.
+
+**Changed:** nothing in the format.
+A control held right now syncs through the values it sets while held, as plain state entries, when those values don't spring back on their own: the other pilot's lights test and dim for as long as the first pilot holds the switch, while their switch stays where it is.
+A held control whose own effect springs back would need the engine to set it again at every frame, and a long chain can't do it, since the engine applies no arrival behind a write function's chain until the chain's last action, its release included ([05-units](../sync/05-units.md)'s note of stage 14c).
+That waits for a profile that meets one, and the magneto's START position is the likeliest.
+
 ## 2026-11-29: The C172's heading indicator keeps its setting as the gyro's drift, which moves on its own, so a state entry gains a tolerance
 
 **Asked:** how the Cessna 172 Classic's heading indicator syncs: its card, which a pilot sets against the compass with a knob (user, 2026-11-29).

@@ -233,7 +233,7 @@ impl Session {
     }
 
     /// The server's next request of the client `method`.
-    fn asked_for(&mut self, method: &str) -> Value {
+    pub(super) fn asked_for(&mut self, method: &str) -> Value {
         let until = Instant::now() + PATIENCE;
         loop {
             if let Some(at) = self.asked.iter().position(|r| r.method == method) {

@@ -7,6 +7,10 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 ```
 
 > **Note**
+> From 2026-11-29, [the tools](#the-tools) include Tests and Check test, the Testing panel as tools: Tests takes a file and gives its test notes, each with its line, its text, its entry, and whether it's checked, and Check test checks or unchecks one by its text ([profiles log](log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes); user, 2026-11-29).
+> They work outside a session, as Build and Format do, since a note is the files' own, and a check either makes shows in VS Code's panel within a second.
+
+> **Note**
 > From 2026-11-29, the server sets `tools.listChanged` and says its tools changed at each opening, a 2025-11-25 client's once it's initialized and a 2026-07-28 client's once it listens for changes, and Claude Code 2.1.284 and 2.1.330 read the tools again on that notification ([profiles log](log.md#2026-11-29-claude-code-reads-a-servers-tools-again-when-told-they-changed-if-the-server-said-they-can); user, 2026-11-29).
 > So in [known limits](#known-limits), the limit that an AI tool may keep a server's list of tools narrows to a session that meets a server from before 2026-11-29: one opened against such a server, or swapped onto one when the core goes back to such a release, keeps its tools until it reconnects.
 > No run has swapped a release's server under Claude Code; on a stub, 2.1.330 read the tools again after a second acknowledgment of the subscription it held, as a new server sends one.

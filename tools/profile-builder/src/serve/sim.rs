@@ -1495,7 +1495,7 @@ impl Server {
             .unwrap_or_default();
         let written = displays::written(&self.picker_groups(), &named);
         if let Some(edit) = displays::edit(&text, &written)? {
-            self.apply_edit(&file, &text, edit, "Sync displays")?;
+            self.apply_edit(&file, &text, vec![edit], "Sync displays")?;
         }
         self.sim.panel = PanelState::Nothing;
         self.send_panel();
@@ -1533,7 +1533,7 @@ impl Server {
             .cloned()
             .ok_or_else(|| format!("`{entry}` has no `read: instrument(` line to write into"))?;
         if let Some(edit) = inspector::edit(&text, &read, &name)? {
-            self.apply_edit(&file, &text, edit, "Pick from the cockpit")?;
+            self.apply_edit(&file, &text, vec![edit], "Pick from the cockpit")?;
         }
         self.sim.panel = PanelState::Nothing;
         self.send_panel();
@@ -1592,19 +1592,20 @@ impl Server {
         if !variants::gains_nothing(&named, &loaded, &path, &id)
             && let Some(edit) = variants::edit(&text, &path, &id)?
         {
-            self.apply_edit(&file, &text, edit, "Add this aircraft")?;
+            self.apply_edit(&file, &text, vec![edit], "Add this aircraft")?;
         }
         self.sim.panel = PanelState::Nothing;
         self.send_panel();
         Ok(())
     }
 
-    /// Asks the editor to make `edit` to `file`, whose text is `text`.
-    fn apply_edit(
+    /// Asks the editor to make `edits` to `file`, whose text is `text`, as one change, which one
+    /// undo takes back.
+    pub(super) fn apply_edit(
         &mut self,
         file: &Path,
         text: &str,
-        edit: Edit,
+        edits: Vec<Edit>,
         label: &str,
     ) -> Result<(), String> {
         if !self.sim.apply {
@@ -1613,12 +1614,15 @@ impl Server {
             ));
         }
         let lines = Lines::new(text);
-        let edit = json!({ "range": lines.range(edit.range), "newText": edit.text });
+        let edits: Vec<Value> = edits
+            .iter()
+            .map(|e| json!({ "range": lines.range(e.range), "newText": e.text }))
+            .collect();
         self.sim.requests += 1;
         let id = RequestId::from(format!("applyEdit-{}", self.sim.requests));
         let params = json!({
             "label": label,
-            "edit": { "changes": { uri_of(file): [edit] } },
+            "edit": { "changes": { uri_of(file): edits } },
         });
         self.send(Request::new(id, "workspace/applyEdit".into(), params).into());
         Ok(())

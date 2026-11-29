@@ -27,9 +27,9 @@ const INSTRUCTIONS: &str = "Dual Input's MCP server helps you build a Dual Input
 through the author's own running Dual Input. Edit the profile's .yaml files with your own tools: writing \
 a file reloads nothing. Run tries one entry's write in the sim from the files as they are, so try as many \
 versions as you like; Build puts the profile into the session, and the Sync log says what each synced \
-change did. Every tool but status, build, and format works only in a session's flight, in an aircraft the \
-profile covers; status says what's missing, so tell the author, who starts the session from Dual Input's \
-EFB app.";
+change did. Every tool but status, build, format, tests, and check_test works only in a session's flight, \
+in an aircraft the profile covers; status says what's missing, so tell the author, who starts the session \
+from Dual Input's EFB app.";
 
 /// How long a tool waits for `serve`'s first view, which comes once it has the core's slices.
 const VIEW_WITHIN: Duration = Duration::from_secs(5);
@@ -103,6 +103,8 @@ fn tools() -> Vec<Tool> {
         Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code. Writing the file first reloads nothing, so edit and run as often as you like. It answers once the entry's readings hold still: `sent` is what the write sent, each action with how many times and how far apart; `outcome` is `taken`, `refused` with why, or `reverted` once the aircraft put the value back; and `live` is the readings of the entry's read: or on: names, each with `of` naming which of them it's for when there are several, as a counting entry's `inc` and `dec`.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
         Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash.", file_schema(json!({}))),
         Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
+        Tool::new("tests", "The file's test notes, which the author checks off on a test flight in VS Code's Testing panel. A test note is a comment that starts with @test, as `# @test the key holds START`, or `// @test` in a write function, on its own line or after a value. Each gives its `line`, from 1, its `text` after @test, the `entry` it's about, and whether it's `checked`. To leave the author a note to test, write one in the file, and once one has passed, take its comment out.", file_schema(json!({}))),
+        Tool::new("check_test", "Checks one of the file's test notes off, as the author does in VS Code's Testing panel, which shows it checked at once, and gives the file's notes as the tests tool does. `checked` false unchecks it.", file_schema(json!({ "text": string("The note's text after @test, as the tests tool gives it"), "checked": { "type": "boolean", "description": "False to uncheck the note", "optional": true } }))),
         Tool::new("sync_log", format!("The Sync log's newest {LOG_PAGE} rows since this server started, or since the last `play`, which clears them: each synced change on this PC, with every step state sync took and its verdict, newest last. `earlier` counts the rows before them, which the same call with `before` set to the first row's `id` gives. A field that's null, false, or empty is left out. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true` in their `cause`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it."), Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows"), "before": { "type": "integer", "description": "Only the rows before the row with this `id`, to page back from an answer's first row" } } }).as_object().cloned().unwrap_or_default())),
         Tool::new("panels", "The instruments in the cockpit's panels, for a profile's `displays:`. Each row's `key` is what `displays:` takes, `fullKey` the instrument's key as its panel names it, `ticked` whether `displays:` names it, and `panels` how many of the cockpit's panels hold it; a `shared` group is an identifier several instruments share, so each of its rows takes its full key.", file_schema(json!({}))),
         Tool::new("instrument_paths", "The fields an instrument's own JavaScript holds, which a read: line's `instrument(key, path)` reads, with their live values, as the instrument inspector lists them, leaving out the common fields no profile reads, such as those Asobo's base classes assign and `eventBus`. Each row has its `path`, which `instrument()` takes, and its `depth` in the tree: a `field` has a `value`, whose `kind` is `number`, `boolean`, `text`, which `instrument()` reads with 'string', `empty` for null or undefined, which can take a value later, or `object` for an object with nothing a path reaches, as a Map, or a text longer than `instrument()` reads, given by its length; an `object` row's own rows follow it a level deeper while it's `open`. An object of more than 50 rows is `big` and comes closed, so ask again with `open` set to its path to see inside. `cut` says the list stopped at its ceiling, short of the instrument's end. A path with a number in it picks by position in a list, which an update to the aircraft can move onto another entry.", file_schema(json!({ "instrument": string("The instrument's full key, as the panels tool's `fullKey`"), "open": { "type": "string", "description": "The path of a closed object to open", "optional": true } }))),
@@ -147,6 +149,30 @@ fn log_page(rows: &BTreeMap<u64, Value>, entry: Option<&str>, before: Option<u64
         .map(|row| without_empties((*row).clone()))
         .collect();
     json!({ "earlier": earlier, "rows": page })
+}
+
+/// `serve`'s list of test notes as an AI reads a file: each file by its path, and each note's line
+/// from 1, as an editor numbers it, without the column VS Code opens the note at.
+fn notes_by_path(list: &Value) -> Value {
+    let each = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    let files: Vec<Value> = each(&list["files"])
+        .iter()
+        .map(|file| {
+            let notes: Vec<Value> = each(&file["notes"])
+                .iter()
+                .map(|n| {
+                    json!({
+                        "line": n["line"].as_u64().map(|l| l + 1),
+                        "text": n["text"],
+                        "entry": n["entry"],
+                        "checked": n["checked"],
+                    })
+                })
+                .collect();
+            json!({ "file": file["path"], "notes": notes })
+        })
+        .collect();
+    json!({ "files": files })
 }
 
 /// A row's ID, as `before` gives it: a number, or the number as text. An AI tool keeps the list
@@ -272,6 +298,22 @@ impl ServerHandler for Server {
             ("values", Some(file)) => self.values(&file, fresh, arg("entry")).await,
             ("build", Some(file)) => self.build(&file).await,
             ("format", Some(file)) => self.format(&file).await,
+            ("tests", Some(file)) => self.tests(&file, None).await,
+            ("check_test", Some(file)) => {
+                let Some(note) = arg("text") else {
+                    return failed("check_test takes the note's text, as the tests tool gives it");
+                };
+                // An AI tool holding an older release's list of tools sends a parameter that list
+                // didn't type as text, as it sent the Sync log's `before`.
+                let checked = match args.get("checked") {
+                    None | Some(Value::Null) => true,
+                    Some(v) => match v.as_bool().or_else(|| v.as_str()?.trim().parse().ok()) {
+                        Some(checked) => checked,
+                        None => return failed(format!("checked takes true or false, and got {v}")),
+                    },
+                };
+                self.tests(&file, Some((note, checked))).await
+            }
             (name, Some(file)) => {
                 let _panel = self.panel.lock().await;
                 match name {
@@ -618,6 +660,28 @@ impl Server {
         text(format!(
             "Laid out the file in the format's layout, changing {changed} {lines}."
         ))
+    }
+
+    /// The test notes of `file`, after checking or unchecking the one `check` names by its text.
+    /// They work outside a session too, since they're the file's own.
+    async fn tests(
+        &self,
+        file: &Path,
+        check: Option<(String, bool)>,
+    ) -> Result<CallToolResponse, McpError> {
+        let uri = uri_of(file);
+        let answer = match check {
+            Some((note, checked)) => {
+                self.serve
+                    .command("dualInput.tests.check", json!([uri, note, checked]))
+                    .await
+            }
+            None => self.serve.command("dualInput.tests", json!([uri])).await,
+        };
+        match answer {
+            Ok(list) => text(shown(&notes_by_path(&list))),
+            Err(why) => failed(why),
+        }
     }
 
     async fn sync_log(
@@ -994,6 +1058,22 @@ mod tests {
                 "cause": { "kind": "arrived", "playback": true },
                 "steps": [{ "ms": 0, "word": "arrived" }],
             })
+        );
+    }
+
+    #[test]
+    fn a_test_notes_file_is_its_path_and_its_line_counts_from_1() {
+        let list = json!({ "files": [{
+            "uri": "file:///c%3A/w/profiles/aircraft/a.yaml",
+            "path": "C:\\w\\profiles\\aircraft\\a.yaml",
+            "notes": [{ "line": 9, "character": 4, "text": "both follow", "entry": "battery", "checked": true }],
+        }] });
+        assert_eq!(
+            notes_by_path(&list),
+            json!({ "files": [{
+                "file": "C:\\w\\profiles\\aircraft\\a.yaml",
+                "notes": [{ "line": 10, "text": "both follow", "entry": "battery", "checked": true }],
+            }] })
         );
     }
 

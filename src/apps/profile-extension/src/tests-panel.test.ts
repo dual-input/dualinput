@@ -1,0 +1,101 @@
+// Tests the Testing panel's bridge between the language server's list of test notes and the panel's webview, and the
+// helpers the webview draws with (record/areas/profiles/03-the-extension.md, its note of 2026-11-29).
+//
+//   node --test src/apps/profile-extension/src/tests-panel.test.ts
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { ToTests } from "../tests/src/messages.ts"
+import type { Command } from "./bridge.ts"
+import { counts, noteLabel, type TestList, type TestNote, TestsBridge, withCheck } from "./tests-panel.ts"
+
+const C172 = "file:///c%3A/dualinput/profiles/aircraft/asobo-c172sp.yaml"
+const BARON = "file:///c%3A/dualinput/profiles/aircraft/bksq-baronpro.yaml"
+const RADIO = "file:///c%3A/dualinput/profiles/modules/radio.yaml"
+
+function note(fields: Partial<TestNote>): TestNote {
+  return { line: 9, character: 4, text: "the key holds START", entry: "magneto", checked: false, ...fields }
+}
+
+const C172_NOTES = [note({ checked: true }), note({ line: 20, text: "the bug follows", entry: "heading_bug" })]
+const BARON_NOTES = [note({ line: 3, text: "both batteries come on", entry: "battery" })]
+const LIST: TestList = {
+  files: [
+    { uri: C172, notes: C172_NOTES },
+    { uri: BARON, notes: BARON_NOTES },
+  ],
+}
+
+/** A bridge with its webview attached, what it posted, what it sent `serve`, and the counts left it reported. */
+function bridged(takes = true) {
+  const posted: ToTests[] = []
+  const sent: Command[] = []
+  const left: number[] = []
+  const opened: [string, number, number][] = []
+  const bridge = new TestsBridge("dark", { execute: async (command) => (sent.push(command), takes), open: (...at) => opened.push(at), left: (count) => left.push(count) })
+  bridge.attach((message) => posted.push(message))
+  return { bridge, posted, sent, left, opened }
+}
+
+test("the panel shows the notes of the file last in the editor alone, and nothing before one is", () => {
+  const { bridge, posted } = bridged()
+  bridge.show(LIST)
+  bridge.focus(BARON)
+  assert.deepEqual(posted, [
+    { kind: "file", uri: null, notes: [] },
+    { kind: "file", uri: BARON, notes: BARON_NOTES },
+  ])
+})
+
+test("a webview that's ready gets the palette and the file's notes", () => {
+  const { bridge, posted } = bridged()
+  bridge.show(LIST)
+  bridge.focus(C172)
+  posted.length = 0
+  bridge.heard({ kind: "ready" })
+  assert.deepEqual(posted, [
+    { kind: "palette", palette: "dark" },
+    { kind: "file", uri: C172, notes: C172_NOTES },
+  ])
+})
+
+test("the tab counts what's left to check in the file the panel shows", () => {
+  const { bridge, left } = bridged()
+  bridge.focus(C172)
+  bridge.show(LIST)
+  bridge.focus(BARON)
+  bridge.focus(RADIO)
+  assert.deepEqual(left, [0, 1, 1, 0])
+})
+
+test("a check goes to the server by its file and its text, and one the server refuses puts the file's notes back", async () => {
+  const { bridge, posted, sent } = bridged(false)
+  bridge.show(LIST)
+  bridge.focus(BARON)
+  posted.length = 0
+  bridge.heard({ kind: "check", uri: BARON, text: "both batteries come on", checked: true })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(sent, [{ command: "dualInput.tests.check", arguments: [BARON, "both batteries come on", true] }])
+  assert.deepEqual(posted, [{ kind: "file", uri: BARON, notes: BARON_NOTES }])
+})
+
+test("Uncheck all and Delete checked go to the server on the file, and opening a note goes to the extension with its place", () => {
+  const { bridge, sent, opened } = bridged()
+  bridge.heard({ kind: "uncheckAll", uri: C172 })
+  bridge.heard({ kind: "deleteChecked", uri: C172 })
+  bridge.heard({ kind: "open", uri: C172, line: 20, character: 4 })
+  assert.deepEqual(sent, [
+    { command: "dualInput.tests.uncheckAll", arguments: [C172] },
+    { command: "dualInput.tests.deleteChecked", arguments: [C172] },
+  ])
+  assert.deepEqual(opened, [[C172, 20, 4]])
+})
+
+test("a check flips one note by its text, and the counts follow", () => {
+  assert.deepEqual(counts(withCheck(C172_NOTES, "the bug follows", true)), { checked: 2, all: 2 })
+})
+
+test("a note that says nothing after @test still has words", () => {
+  assert.equal(noteLabel(note({ text: "" })), "@test")
+})

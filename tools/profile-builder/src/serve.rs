@@ -24,6 +24,7 @@ mod mcp;
 mod requests;
 mod sim;
 mod sync_log;
+mod test_notes;
 #[cfg(test)]
 mod tests;
 mod variants;
@@ -68,10 +69,11 @@ const PAUSE: Duration = Duration::from_millis(300);
 /// client registers with VS Code under these IDs; the panel's go to the server from its calls.
 /// The extension registers its own under other IDs, as src/apps/profile-extension/src/
 /// extension.ts says, `PANEL_COMMANDS` in src/apps/profile-extension/src/bridge.ts names the
-/// panel's, and `SYNC_LOG_COMMANDS` in src/apps/profile-extension/src/sync-log.ts the Sync log's,
-/// so change all four together. The MCP server's tools, in src/apps/mcp-server/src/tools.rs, send
-/// the panel's and the last two by name too.
-const COMMANDS: [&str; 29] = [
+/// panel's, `SYNC_LOG_COMMANDS` in src/apps/profile-extension/src/sync-log.ts the Sync log's, and
+/// `TESTS_COMMANDS` in src/apps/profile-extension/src/tests-panel.ts the Testing panel's, so change
+/// all five together. The MCP server's tools, in src/apps/mcp-server/src/tools.rs, send the
+/// panel's, the Testing panel's, and the last two by name too.
+const COMMANDS: [&str; 33] = [
     "dualInput.build",
     "dualInput.removeLocalBundle",
     "dualInput.importers",
@@ -98,6 +100,10 @@ const COMMANDS: [&str; 29] = [
     "dualInput.panel.pickField",
     "dualInput.syncLog.clear",
     "dualInput.syncLog.reveal",
+    "dualInput.tests",
+    "dualInput.tests.check",
+    "dualInput.tests.uncheckAll",
+    "dualInput.tests.deleteChecked",
     "dualInput.mcp.setUp",
     "dualInput.lastRun",
     "dualInput.status",
@@ -427,6 +433,7 @@ pub(crate) struct Server {
     /// The files whose diagnostics were last published with any in them.
     published: BTreeSet<PathBuf>,
     sim: Sim,
+    tests: test_notes::TestNotes,
 }
 
 impl Server {
@@ -472,6 +479,7 @@ impl Server {
             built_at: BTreeMap::new(),
             published: BTreeSet::new(),
             sim,
+            tests: test_notes::TestNotes::new(),
         }
     }
 
@@ -486,6 +494,8 @@ impl Server {
             // A client sees where Dual Input stands from the start, as the MCP server's status
             // tool asks before any file is open or any core has answered.
             self.show_sim();
+            self.reload_checks();
+            self.send_tests();
         }
     }
 
@@ -706,6 +716,9 @@ impl Server {
                 self.point_at_core();
             }
         }
+        // The test notes' checks are in the data folder, which the settings name.
+        self.reload_checks();
+        self.send_tests();
     }
 
     /// Reads every profile and module in each workspace folder's profiles' folder.
@@ -729,6 +742,7 @@ impl Server {
                 self.disk.insert(path, text);
             }
         }
+        self.read_all_notes();
         let profiles = self
             .disk
             .keys()
@@ -920,6 +934,7 @@ impl Server {
             }
         }
         self.publish(touched);
+        self.notes_changed(file);
     }
 
     /// Drops a program's results and its TypeScript check, and gives the files they showed in,
@@ -988,6 +1003,7 @@ impl Server {
             .filter(|(p, _)| !self.in_flight.contains(*p))
             .map(|(_, t)| *t)
             .chain(self.sim.next_due())
+            .chain(self.tests.next_due())
             .min()
     }
 
@@ -1021,6 +1037,7 @@ impl Server {
             }
         }
         self.fire_sim();
+        self.look_at_checks();
     }
 
     fn finished(&mut self, done: Done) {

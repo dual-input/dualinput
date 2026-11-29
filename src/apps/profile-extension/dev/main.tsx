@@ -1,6 +1,6 @@
-// The profile extension's bench: a VS Code window with the Dual Input panel in its secondary side bar, the Sync log in its
-// bottom panel, and the profile's editor with the extension's lenses and boxes, on stand-ins for the extension, beside a
-// navigator of every scene and toggles for VS Code's theme and the two views' sizes. A scene named in the address by its
+// The profile extension's bench: a VS Code window with the Dual Input panel in its secondary side bar, the Sync log or the
+// Testing panel in its bottom panel, and the profile's editor with the extension's lenses and boxes, on stand-ins for the
+// extension, beside a navigator of every scene and toggles for VS Code's theme and the two views' sizes. A scene named in the address by its
 // ID, as `?scene=run-switch`, is the one it starts on, so tools/screenshots.ts can picture each with no jump from another.
 // With none named, it starts on the scene, theme, and sizes it last showed, so an edit's reload keeps them.
 
@@ -14,10 +14,12 @@ import type { Palette } from "../src/palette.ts"
 import { syntaxes } from "../src/syntax.ts"
 import { SyncLog } from "../sync-log/src/sync-log.tsx"
 import type { SyncLogHost, SyncLogOptions } from "../sync-log/src/view.ts"
+import { counts, withCheck } from "../src/tests-panel.ts"
+import { Tests, type TestsHost } from "../tests/src/tests.tsx"
 import { Editor } from "./editor.tsx"
 import { sceneShown, standIn } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { logOf, NAVIGATOR, panelOf, SCENE_NAMES, SCENES, windowOf } from "./scenes.ts"
+import { logOf, NAVIGATOR, panelOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
 import { Window } from "./window.tsx"
 
 /** The token colors the extension posts the webviews for each palette, read from the same manifest as it reads them. */
@@ -106,11 +108,37 @@ function Page() {
     save: () => hear("save()"),
   }))
 
+  // The Testing panel's commands stand in for the server's: a check flips the note, Uncheck all unchecks them, and Remove
+  // checked drops the checked ones, as the notes the server sends back would have them, and Hide checked holds from scene
+  // to scene, as the webview's state does.
+  const [tests, setTests] = useState(() => testsOf(START).file)
+  const [hideChecked, setHideChecked] = useState(false)
+  const [testsHost] = useState<TestsHost>(() => ({
+    check: (_, text, checked) => {
+      setTests((file) => ({ ...file, notes: withCheck(file.notes, text, checked) }))
+      hear(`check(${JSON.stringify(text)}, ${checked})`)
+    },
+    uncheckAll: () => {
+      setTests((file) => ({ ...file, notes: file.notes.map((note) => ({ ...note, checked: false })) }))
+      hear("uncheckAll()")
+    },
+    deleteChecked: () => {
+      setTests((file) => ({ ...file, notes: file.notes.filter((note) => !note.checked) }))
+      hear("deleteChecked()")
+    },
+    open: (uri, note) => hear(`open(${JSON.stringify(uri.slice(uri.lastIndexOf("/") + 1))}, line ${note.line + 1})`),
+    hideChecked: (hide) => {
+      setHideChecked(hide)
+      hear(`hideChecked(${hide})`)
+    },
+  }))
+
   const show = (next: string) => {
     sceneShown()
     setScene(next)
     setPanel(panelOf(next))
     setRows(logOf(next).rows)
+    setTests(testsOf(next).file)
     setHeard([])
     remember("scene", next)
   }
@@ -165,6 +193,9 @@ function Page() {
         // A new key per scene, so a scene's value field, filter, and open rows start from its own.
         view={<Panel key={scene} view={{ ...panel, palette, syntax: SYNTAX[palette] }} host={host} />}
         log={<SyncLog key={scene} rows={rows} palette={palette} syntax={SYNTAX[palette]} options={logOptions} host={logHost} filter={log.filter} open={log.open} />}
+        tests={<Tests uri={tests.uri} notes={tests.notes} palette={palette} hideChecked={hideChecked} host={testsHost} />}
+        bottom={testsOf(scene).open ? "tests" : "sync-log"}
+        testsLeft={counts(tests.notes).all - counts(tests.notes).checked}
       />
     </div>
   )

@@ -771,7 +771,7 @@ test("an MCP server, driven by a stand-in AI tool, tells it at an opening of eit
   // The launcher can start another release's server, with other tools, in this one's place, and
   // an AI tool keeps the tools it read until a server says they changed, so each opening says so.
   await ai.notified("notifications/tools/list_changed")
-  const tools = ["status", "values", "run", "build", "format", "sync_log", "panels", "instrument_paths", "record", "stop", "play"]
+  const tools = ["status", "values", "run", "build", "format", "tests", "check_test", "sync_log", "panels", "instrument_paths", "record", "stop", "play"]
   assert.deepEqual(await ai.tools(), tools)
   const latest = await FakeAiTool.start(launcher, "2026-07-28")
   t.after(() => latest.close())

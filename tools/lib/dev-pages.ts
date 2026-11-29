@@ -25,11 +25,11 @@ export const DEV_PAGES: Record<string, DevPage> = {
   // The desktop app's window runs in WebView2, so what matters here is the browser's picture, and the sim sets no rules around it.
   desktop: { entry: "src/platform/desktop-shell/dev/main.tsx", content: ["src/platform/desktop-shell/src/**/*.{ts,tsx}", "src/platform/desktop-shell/dev/**/*.{ts,tsx}"], simRules: null },
   welcome: { entry: "src/platform/desktop-shell/dev/welcome.tsx", content: ["src/platform/desktop-shell/src/**/*.{ts,tsx}", "src/platform/desktop-shell/dev/**/*.{ts,tsx}"], simRules: null },
-  // The profile extension's Dual Input panel and Sync log run in VS Code webviews, so the sim sets no rules around them
+  // The profile extension's Dual Input panel, Sync log, and Testing panel run in VS Code webviews, so the sim sets no rules around them
   // either, and its bench draws them in a VS Code window of its own.
   "profile-extension": {
     entry: "src/apps/profile-extension/dev/main.tsx",
-    content: ["src/apps/profile-extension/panel/src/**/*.{ts,tsx}", "src/apps/profile-extension/sync-log/src/**/*.{ts,tsx}", "src/apps/profile-extension/dev/**/*.{ts,tsx}"],
+    content: ["src/apps/profile-extension/panel/src/**/*.{ts,tsx}", "src/apps/profile-extension/sync-log/src/**/*.{ts,tsx}", "src/apps/profile-extension/tests/src/**/*.{ts,tsx}", "src/apps/profile-extension/dev/**/*.{ts,tsx}"],
     simRules: null,
   },
 }

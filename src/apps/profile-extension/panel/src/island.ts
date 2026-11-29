@@ -1,5 +1,5 @@
-// The look of an island in the extension's webviews, the Dual Input panel's and the Sync log's, which both draw their
-// islands from here so they match.
+// The look of an island in the extension's webviews, the Dual Input panel's, the Sync log's, and the Testing panel's, which
+// all draw their islands from here so they match.
 
 /**
  * An island: our own background, so our colors read the same in any theme, with the corners VS Code gives its own panels,
@@ -34,3 +34,16 @@ export const HEAD_LINE = "flex h-11 shrink-0 items-center"
  */
 export const INSET = "p-1"
 export const GAP = "mt-1"
+
+/**
+ * A slim scrollbar for a long list in the bottom panel, the Sync log's or the Testing panel's. The Dual Input panel's
+ * islands scroll with fades alone, but 10,000 rows need a bar to find your place, so the list gets a rounded thumb at
+ * 30% of the muted color in a clear 10px gutter, brighter under the pointer, with no buttons. Windows draws a wide bar
+ * with arrows, and Chromium on Windows keeps small arrows even under the standard `scrollbar-width: thin`, which also
+ * overrides these rules, so this styles ::-webkit-scrollbar alone. A webkit thumb repaints only on its own events, not
+ * on a hover of the list, so it shows faintly all along rather than on hover (fsc-editor, src/renderer/src/index.css,
+ * `.scrollbar-overlay`). It stays out of the kit, whose classes reach the sim's pages too, since Coherent GT is untested
+ * on a scrollbar's thumb and track.
+ */
+export const THIN_SCROLLBAR =
+  "[&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/50"

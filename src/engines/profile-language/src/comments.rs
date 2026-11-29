@@ -4,11 +4,13 @@
 //! A formatter can't tell a line break an author meant from one they didn't, so a line holding
 //! only `#` ends a paragraph, and a line that looks laid out by hand keeps its line: a heading, a
 //! line with more than one space after its `#` that doesn't go on with a list item, a line with
-//! two spaces in a row, and a line that starts with an entry's key or a field and a colon, an
-//! entry set aside. A list item starts a line of its own, and the lines under it indented to its
-//! first word go on with it.
+//! two spaces in a row, a line that starts with an entry's key or a field and a colon, an entry
+//! set aside, and a test note, `# @test …`, whose line is the note the Testing panel lists. A list
+//! item starts a line of its own, and the lines under it indented to its first word go on with it.
 
 use profile_engine::is_entry_key;
+
+use crate::test_notes::note_text;
 
 /// The column a comment's paragraphs fill to.
 pub(crate) const WIDTH: usize = 100;
@@ -203,6 +205,9 @@ fn kind(text: &str, item: Option<usize>) -> Kind<'_> {
     if let Some(level) = divider(text) {
         return Kind::Divider(level);
     }
+    if note_text(text).is_some() {
+        return Kind::Kept;
+    }
     let Some(line) = text.strip_prefix(' ') else {
         return Kind::Kept;
     };
@@ -367,6 +372,8 @@ mod tests {
                 " read: L('X')",
                 " A known limit: as",
                 " goes on",
+                format!(" @test {}", "long ".repeat(25)).as_str(),
+                " after it",
             ],
             0,
         );
@@ -377,7 +384,9 @@ mod tests {
                 "#   diagram",
                 "# a  table",
                 "# read: L('X')",
-                "# A known limit: as goes on"
+                "# A known limit: as goes on",
+                format!("# @test {}", "long ".repeat(25).trim_end()).as_str(),
+                "# after it",
             ]
         );
     }

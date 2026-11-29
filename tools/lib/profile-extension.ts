@@ -1,6 +1,6 @@
 // Packs the profile extension, src/apps/profile-extension, as
 // target/profile-extension/dualinput-profiles-<version>.vsix: its TypeScript bundled by esbuild,
-// the webviews of the Dual Input panel and the Sync log with the kit's stylesheet and fonts, its
+// the webviews of the Dual Input panel, the Sync log, and the Testing panel with the kit's stylesheet and fonts, its
 // grammar and language configuration, its icon, and the profile builder, whose `serve` is the
 // extension's language server (record/areas/profiles/03-the-extension.md, "Packing and publishing").
 
@@ -92,10 +92,11 @@ export async function packProfileExtension(programs: { builder: string; server: 
 }
 
 /**
- * The webviews of the Dual Input panel and the Sync log, under webviews/: a script for each, the one stylesheet both
- * load, and the kit's fonts with their licenses, which the stylesheet names as fonts/ beside it, so the two share one
- * copy. The extension's webview pages load webviews/panel.js, webviews/sync-log.js, and webviews/webviews.css, and may
- * load nothing outside webviews/, which src/apps/profile-extension/src/extension.ts names too, so change both together.
+ * The webviews of the Dual Input panel, the Sync log, and the Testing panel, under webviews/: a script for each, the one
+ * stylesheet all load, and the kit's fonts with their licenses, which the stylesheet names as fonts/ beside it, so they
+ * share one copy. The extension's webview pages load webviews/panel.js, webviews/sync-log.js, webviews/tests.js, and
+ * webviews/webviews.css, and may load nothing outside webviews/, which src/apps/profile-extension/src/extension.ts names
+ * too, so change both together.
  */
 async function webviewFiles(): Promise<ExtensionFile[]> {
   // A webview runs in VS Code's own Chromium, a current one, so a script needs none of the dev pages' ES2017, which
@@ -115,12 +116,13 @@ async function webviewFiles(): Promise<ExtensionFile[]> {
         logLevel: "warning",
       }).outputFiles[0]!.contents,
     )
-  const css = await buildCss(["src/apps/profile-extension/panel/src/**/*.{ts,tsx}", "src/apps/profile-extension/sync-log/src/**/*.{ts,tsx}"])
+  const css = await buildCss(["src/apps/profile-extension/panel/src/**/*.{ts,tsx}", "src/apps/profile-extension/sync-log/src/**/*.{ts,tsx}", "src/apps/profile-extension/tests/src/**/*.{ts,tsx}"])
   const page = fs.readFileSync(path.join(EXTENSION, "panel", "src", "webview.css"), "utf8")
   const fonts = path.join(KIT, "fonts")
   return [
     { path: "webviews/panel.js", data: script(path.join("panel", "src", "webview.tsx")) },
     { path: "webviews/sync-log.js", data: script(path.join("sync-log", "src", "webview.tsx")) },
+    { path: "webviews/tests.js", data: script(path.join("tests", "src", "webview.tsx")) },
     { path: "webviews/webviews.css", data: Buffer.from(`${css}\n${page}`) },
     ...fs.readdirSync(fonts).map((name) => ({ path: `webviews/fonts/${name}`, data: fs.readFileSync(path.join(fonts, name)) })),
   ]

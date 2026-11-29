@@ -43,7 +43,8 @@
         { "id": "dualInput", "title": "Dual Input", "icon": "./icons/language-dark.svg" }
       ],
       "panel": [
-        { "id": "dualInputSyncLog", "title": "Sync log", "icon": "./icons/language-dark.svg" }
+        { "id": "dualInputSyncLog", "title": "Sync log", "icon": "./icons/language-dark.svg" },
+        { "id": "dualInputTests", "title": "Testing", "icon": "./icons/language-dark.svg" }
       ]
     },
     "views": {
@@ -52,6 +53,9 @@
       ],
       "dualInputSyncLog": [
         { "type": "webview", "id": "dualInput.syncLog", "name": "Sync log" }
+      ],
+      "dualInputTests": [
+        { "type": "webview", "id": "dualInput.tests", "name": "Testing" }
       ]
     },
     "commands": [

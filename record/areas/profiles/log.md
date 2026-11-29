@@ -8,6 +8,31 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: A comment starting `@test` lists in a Testing panel beside the Sync log, and the checks are a file on the PC, so the MCP server reads and checks the same notes
+
+The user asked for a way to mark in a profile what to test, and to go through the marks on a test flight with a crew member, checking each off, then to delete the notes that passed (user, 2026-11-29).
+They picked a panel of its own beside the Sync log, in our style as an island rather than VS Code's own tree, named Testing, since "Tests" reads as unit tests, and asked that the MCP server read and check the same notes (user, 2026-11-29).
+
+VS Code and each AI tool's MCP server run a `serve` of their own ([how it reaches the core](08-the-mcp-server.md#how-it-reaches-the-core)), so a check kept in VS Code's own state would never reach the AI.
+The checks are a file every `serve` on the PC reads, `test-checks.json` in the core's data folder, which the user picked over writing each check into the profile, since a flight's checks would then show in git, and unchecking them for the next flight would edit every profile tested (user, 2026-11-29).
+
+Changed:
+
+- A test note is a comment whose text starts with the word `@test`: `# @test the key holds START`, on a line of its own or after a value, or `// @test …` in a write function, where a `//` after a space or at the line's start begins it.
+  The note is about the entry it sits in, or the entry below the comment it's part of.
+- A note is its line: the formatter keeps it as written, joining it to no other line and breaking it at no width, since a note the formatter ran into the prose below would carry that prose into the panel.
+- `serve` reads each file's notes as it reads the file and as it changes, and sends the extension every file's notes, `dualInput/tests`, when they change.
+  Its commands each take one file: `dualInput.tests` lists its notes, `.check` checks or unchecks one by its text, `.uncheckAll` unchecks them all, and `.deleteChecked` asks the editor to delete the checked notes' comments, the whole line of one on a line of its own, as one edit, which shows the file changed until it's saved and which one undo takes back.
+- The checks file holds each file's checked notes by their text, so a reworded note starts unchecked, and a check goes when its note goes from a file the writing `serve` holds.
+  Each `serve` looks at the file once a second for another's write, so a check the AI makes shows in the panel within a second.
+- The Testing panel, a webview in the bottom panel beside the Sync log, shows the notes of the profile or module last in the editor alone, since a workspace's every profile, written by every author, would bury the one being flown (user, 2026-11-29).
+  Its head holds how many of the file's notes are checked, with a bar, and Hide checked, Uncheck all, and Delete checked, which asks first in the kit's popover, since it deletes from the file; it doesn't name the file, which the editor shows (user, 2026-11-29).
+  A note's whole row is its checkbox, a checked note's words fade, and the entry's key at its end opens the note's line; the tab's badge counts the notes left to check.
+- The MCP server's `tests` lists a file's notes, and `check_test` checks or unchecks one, and both work outside a session, as Build and Format do.
+
+[03-the-extension](03-the-extension.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
+The profile authors' docs section is still to be written, so no page there changes.
+
 ## 2026-11-29: The list_changed patch's review found the launcher would try to start a server each second while none can
 
 The user asked for a code review of [the list_changed patch](#2026-11-29-claude-code-reads-a-servers-tools-again-when-told-they-changed-if-the-server-said-they-can), and the `code-reviewer` agent found five things, each of which we confirmed in the code (user, 2026-11-29):

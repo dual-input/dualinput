@@ -1,5 +1,5 @@
-// A VS Code window around the extension's parts, so a picture shows the Dual Input panel, the Sync log, and the editor's
-// lenses and boxes where an author sees them. It copies VS Code 1.148's window as its default themes, Dark 2026 and Light
+// A VS Code window around the extension's parts, so a picture shows the Dual Input panel, the Sync log, the Testing panel,
+// and the editor's lenses and boxes where an author sees them. It copies VS Code 1.148's window as its default themes, Dark 2026 and Light
 // 2026, draw it: each part a card with rounded corners on the window's color, the editor's, the panel's, and the side
 // bar's tab joined to its card's body, in the colors of `theme-defaults/themes/2026-dark.json` and `2026-light.json` (read
 // in VS Code 1.148.0), at the places and sizes measured in a 1,300 by 886 window of the user's (user, 2026-11-28). VS
@@ -40,6 +40,9 @@ export type Chrome = {
   field: string
   /** The profile language's icon, which tools/icons.ts draws in the kit's primary for dark themes and in sky 700 for light ones. */
   glyph: string
+  /** A count's badge on a panel's tab, `badge.background` and `badge.foreground`. */
+  badge: string
+  badgeText: string
 }
 
 export const CHROME: Record<Palette, Chrome> = {
@@ -63,6 +66,8 @@ export const CHROME: Record<Palette, Chrome> = {
     separator: "#2a2b2c",
     field: "#75beff",
     glyph: "#74d4ff",
+    badge: "#307e9f",
+    badgeText: "#ffffff",
   },
   light: {
     window: "#fafafd",
@@ -84,6 +89,8 @@ export const CHROME: Record<Palette, Chrome> = {
     separator: "#e4e5e6",
     field: "#007acc",
     glyph: "#0369a1",
+    badge: "#0069cc",
+    badgeText: "#ffffff",
   },
 }
 
@@ -194,9 +201,14 @@ export type WindowProps = {
   editor: ReactNode
   view: ReactNode
   log: ReactNode
+  tests: ReactNode
+  /** Which of the extension's views the bottom panel has open. */
+  bottom: "sync-log" | "tests"
+  /** The Tests tab's badge, the notes left to check, or none when there are none. */
+  testsLeft: number
 }
 
-export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, editor, view, log }: WindowProps) {
+export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft }: WindowProps) {
   const c = CHROME[palette]
   const body = WINDOW.height - TITLE_BAR - STATUS_BAR
   const middle = WINDOW.width - EDGE.left - ACTIVITY_BAR - GAP - GAP - sideBar - EDGE.right
@@ -291,8 +303,8 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{editor}</div>
       </Card>
 
-      {/* The bottom panel, with the Sync log's tab open. */}
-      <Card c={c} label="Sync log" style={{ left, top: TITLE_BAR + editorHeight + GAP + 2, width: middle, height: panel }}>
+      {/* The bottom panel, with the Sync log's tab or the Testing panel's open. */}
+      <Card c={c} label={bottom === "tests" ? "Testing" : "Sync log"} style={{ left, top: TITLE_BAR + editorHeight + GAP + 2, width: middle, height: panel }}>
         <Strip
           c={c}
           actions={
@@ -308,12 +320,29 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
               <span style={{ padding: "0 16px" }}>{tab}</span>
             </span>
           ))}
-          <JoinedTab body={c.window} color={c.text}>
-            <span style={{ padding: "0 16px" }}>Sync log</span>
-          </JoinedTab>
+          {(["sync-log", "tests"] as const).map((tab) => {
+            const title = (
+              <span style={{ ...row, padding: "0 16px" }}>
+                {tab === "tests" ? "Testing" : "Sync log"}
+                {tab === "tests" && testsLeft > 0 && (
+                  <span style={{ marginLeft: 6, minWidth: 18, height: 18, boxSizing: "border-box", padding: "0 5px", borderRadius: 9, background: c.badge, color: c.badgeText, font: `11px/18px ${UI_FONT}`, textAlign: "center" }}>{testsLeft}</span>
+                )}
+              </span>
+            )
+            return tab === bottom ? (
+              <JoinedTab key={tab} body={c.window} color={c.text}>
+                {title}
+              </JoinedTab>
+            ) : (
+              <span key={tab} style={{ ...row, alignSelf: "stretch", color: c.dim }}>
+                <span style={{ width: 1, height: 16, background: c.separator }} />
+                {title}
+              </span>
+            )
+          })}
         </Strip>
-        {/* The webview, which fills the card's body, and the log within it, which sets itself in from its edges. */}
-        <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{log}</div>
+        {/* The webview, which fills the card's body, and the view within it, which sets itself in from its edges. */}
+        <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{bottom === "tests" ? tests : log}</div>
       </Card>
 
       {/* The secondary side bar, with the Dual Input view open. */}

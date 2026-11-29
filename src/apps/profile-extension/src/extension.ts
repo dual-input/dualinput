@@ -3,8 +3,8 @@
 // Dual Input's local folder. The server owns building and the local folder, so another editor
 // needs only a client of its own, and this holds what only VS Code draws: the commands, the
 // Output panel, where the server's log and each build's report go, the palette each theme needs
-// in the author's settings, and in a session's flight, the boxes after `read:` and `on:` lines,
-// the Dual Input panel, and the Sync log
+// in the author's settings, the Testing panel, and in a session's flight, the boxes after `read:`
+// and `on:` lines, the Dual Input panel, and the Sync log
 // (record/areas/profiles/03-the-extension.md, "How it works", 04-the-extension-in-the-sim.md,
 // "The connection", and 06-the-sync-log.md, "The Sync log view").
 
@@ -27,6 +27,8 @@ import { type Build, Builds, kindOf, PATTERNS, profileName } from "./builds.ts"
 import { SyncLogMirror } from "./sync-log.ts"
 import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
+import type { FromTests, ToTests } from "../tests/src/messages.ts"
+import { type TestList, TestsBridge } from "./tests-panel.ts"
 import { type Fold, type Folds, foldChanges, pickItems, shifted } from "./variant-filter.ts"
 
 /** The language's ID, which package.json's `contributes.languages` names too. */
@@ -40,6 +42,9 @@ const VIEW = "dualInput.view"
 
 /** The Sync log's view, in the bottom panel, which package.json's `views` names too. */
 const SYNC_LOG_VIEW = "dualInput.syncLog"
+
+/** The Testing panel's view, in the bottom panel beside the Sync log, which package.json's `views` names too. */
+const TESTS_VIEW = "dualInput.tests"
 
 /** The section of the Sync log's options, as `dualInput.syncLog.clearOnPlay`, which package.json's `configuration` lists. */
 const SYNC_LOG_SETTINGS = "dualInput.syncLog"
@@ -146,32 +151,70 @@ export function activate(context: vscode.ExtensionContext): void {
   )
   const boxes = new Boxes(currentPalette())
   const filtered = new Filtered()
+  // The Testing panel's tab shows how many of the file's notes are left to check, once its webview has resolved, which
+  // VS Code does when the panel first shows.
+  let testsView: vscode.WebviewView | undefined
+  let testsLeft = 0
+  const badge = (): void => {
+    if (testsView) testsView.badge = testsLeft > 0 ? { value: testsLeft, tooltip: `${testsLeft} ${testsLeft === 1 ? "test" : "tests"} left to check` } : undefined
+  }
+  const tests = new TestsBridge(
+    currentPalette(),
+    {
+      execute: async ({ command, arguments: args }) => {
+        try {
+          await server.sendRequest(ExecuteCommandRequest.type, { command, arguments: args })
+          return true
+        } catch (error) {
+          void vscode.window.showErrorMessage(`Dual Input couldn't change the test's check: ${error instanceof Error ? error.message : String(error)}`)
+          return false
+        }
+      },
+      open: (uri, line, character) => {
+        const at = new vscode.Position(line, character)
+        void vscode.window.showTextDocument(server.protocol2CodeConverter.asUri(uri), { selection: new vscode.Range(at, at) })
+      },
+      left: (count) => {
+        testsLeft = count
+        badge()
+      },
+    },
+  )
+  // The panel shows the profile or module last in the editor, and stays on it while another kind of file is.
+  const focusTests = (editor: vscode.TextEditor | undefined): void => {
+    if (editor?.document.languageId === LANGUAGE) tests.focus(editor.document.uri.toString())
+  }
+  focusTests(vscode.window.activeTextEditor)
   const repaint = (): void => {
     const palette = currentPalette()
     bridge.repaint(palette)
     syncLog.repaint(palette)
     boxes.repaint(palette)
+    tests.repaint(palette)
   }
   server.onNotification("dualInput/panel", (view: ServerView) => bridge.show(view))
   server.onNotification("dualInput/values", (values: Values) => boxes.show(values))
   server.onNotification("dualInput/syncLog", (update: Update) => syncLog.show(update))
   server.onNotification("dualInput/folds", (folds: Folds) => void filtered.show(folds))
+  server.onNotification("dualInput/tests", (list: TestList) => tests.show(list))
   // A stopped server sends nothing more, so the panel and the boxes would show the last state they heard as the sim's,
   // and the Sync log's rows go with it, since a new server numbers its rows afresh. A new server starts with no filter,
-  // so the folds it made go too.
+  // so the folds it made go too, and it sends the Testing panel's list once it has the settings.
   server.onDidChangeState(({ newState }) => {
     if (newState !== State.Stopped) return
     bridge.reset()
     syncLog.reset()
     boxes.clear()
     void filtered.clear()
+    tests.show({ files: [] })
   })
 
   // The client registers the server's own commands, `dualInput.build`, `dualInput.removeLocalBundle`,
-  // `dualInput.importers`, `dualInput.localFolder`, `dualInput.showVariants`, and the panel's
-  // `dualInput.panel.*`, with VS Code under those IDs, so the extension's take others, `dualInput.run`,
-  // `dualInput.pickDisplays`, `dualInput.addAircraft`, `dualInput.filterVariants`, and
-  // `dualInput.pickFromCockpit` among them, which the server's code lenses and completion items name.
+  // `dualInput.importers`, `dualInput.localFolder`, `dualInput.showVariants`, the panel's
+  // `dualInput.panel.*`, and the Testing panel's `dualInput.tests.*`, with VS Code under those IDs, so the
+  // extension's take others, `dualInput.run`, `dualInput.pickDisplays`, `dualInput.addAircraft`,
+  // `dualInput.filterVariants`, and `dualInput.pickFromCockpit` among them, which the server's code
+  // lenses and completion items name.
   // `COMMANDS` in tools/profile-builder/src/serve.rs lists the server's, so change both together.
   context.subscriptions.push(
     output,
@@ -181,6 +224,11 @@ export function activate(context: vscode.ExtensionContext): void {
     filtered,
     registerPanel(context, bridge),
     registerSyncLog(context, syncLog),
+    registerTests(context, tests, (view) => {
+      testsView = view
+      badge()
+    }),
+    vscode.window.onDidChangeActiveTextEditor(focusTests),
     vscode.window.onDidChangeActiveColorTheme(repaint),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("dualInput.colors")) repaint()
@@ -424,6 +472,24 @@ function registerPanel(context: vscode.ExtensionContext, bridge: PanelBridge): v
       view.onDidDispose(() => {
         heard.dispose()
         detach()
+      })
+    },
+  })
+}
+
+/** Gives the Testing panel's view, in the bottom panel, its webview, and hands the view to `resolved` for its tab's badge. */
+function registerTests(context: vscode.ExtensionContext, tests: TestsBridge, resolved: (view: vscode.WebviewView | undefined) => void): vscode.Disposable {
+  return vscode.window.registerWebviewViewProvider(TESTS_VIEW, {
+    resolveWebviewView(view) {
+      const { webview } = view
+      showPage(context, view, "tests.js")
+      const heard = webview.onDidReceiveMessage((message: FromTests) => tests.heard(message))
+      const detach = tests.attach((message: ToTests) => void webview.postMessage(message))
+      resolved(view)
+      view.onDidDispose(() => {
+        heard.dispose()
+        detach()
+        resolved(undefined)
       })
     },
   })

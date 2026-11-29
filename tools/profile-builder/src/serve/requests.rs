@@ -503,6 +503,12 @@ impl Server {
                 Err(e) => failed(id, e),
             };
         }
+        if p.command == "dualInput.tests" || p.command.starts_with("dualInput.tests.") {
+            return match self.tests_command(&p.command, &p.arguments) {
+                Ok(list) => Some(Response::new_ok(id, list)),
+                Err(e) => failed(id, e),
+            };
+        }
         if p.command == "dualInput.lastRun" {
             // The MCP server's Run tool reads what came of its Run here, since the panel's view
             // shows only a refusal and a revert, and an AI needs to know the core took it.

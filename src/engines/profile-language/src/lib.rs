@@ -2,7 +2,7 @@
 //! extension's language server, `dualinput-profile-builder serve`, answers an editor with
 //! (record/areas/profiles/03-the-extension.md, "How it works"). It holds the formatter and
 //! indentation as you type, the outline, completion and snippets, hovers, navigation across a
-//! profile and its modules, and the quick fixes.
+//! profile and its modules, the quick fixes, and the test notes the Testing panel lists.
 //!
 //! It's pure: it takes text and returns results, reads no file, and runs no TypeScript, so
 //! `cargo test` covers it whole. The server hands it the open editors' texts and the files on
@@ -29,6 +29,7 @@ mod outline;
 mod place;
 mod script;
 mod symbols;
+mod test_notes;
 
 pub use complete::{Completion, CompletionKind, Context, complete, every_completions, in_script};
 pub use fixes::{Fix, fix};
@@ -40,6 +41,7 @@ pub use navigate::{
     references, rename, workspace_symbols,
 };
 pub use symbols::{Fold, Symbol, SymbolKind, folds, symbols};
+pub use test_notes::{TestNote, test_notes};
 
 /// A place in a file: a line and a column from 1, the column in characters, as the engine's
 /// `Place` counts them.

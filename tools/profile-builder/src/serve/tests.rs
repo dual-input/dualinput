@@ -72,6 +72,8 @@ struct Session {
     asked: VecDeque<Request>,
     settings: Value,
     scratch: Scratch,
+    /// The folder above `profiles/`.
+    workspace: PathBuf,
     server: Option<JoinHandle<Result<(), String>>>,
     core: FakeCore,
     /// What the server's answer to `initialize` says it does.
@@ -108,6 +110,25 @@ impl Session {
         let folder = |name: &str| Value::from(scratch.0.join(name).to_string_lossy().into_owned());
         settings["localFolder"] = folder("local");
         settings["dataFolder"] = folder("data");
+        Session::with_folders(scratch, workspace, settings, opened)
+    }
+
+    /// A second server on `other`'s workspace and data folder, with a local folder of its own,
+    /// as VS Code's and an AI tool's MCP server's are on one PC.
+    fn beside(other: &Session, name: &str) -> Session {
+        let scratch = Scratch::new(&format!("serve-{name}"));
+        let mut settings = other.settings.clone();
+        settings["localFolder"] =
+            Value::from(scratch.0.join("local").to_string_lossy().into_owned());
+        Session::with_folders(scratch, other.workspace.clone(), settings, "")
+    }
+
+    fn with_folders(
+        scratch: Scratch,
+        workspace: PathBuf,
+        settings: Value,
+        opened: &str,
+    ) -> Session {
         let (client, server) = Connection::memory();
         let (up, heard) = tokio::sync::mpsc::unbounded_channel();
         let (tell, down) = crossbeam_channel::unbounded();
@@ -122,6 +143,7 @@ impl Session {
             asked: VecDeque::new(),
             settings,
             scratch,
+            workspace: workspace.clone(),
             server: Some(thread),
             core: FakeCore {
                 heard,
@@ -169,7 +191,7 @@ impl Session {
     }
 
     fn profiles(&self) -> PathBuf {
-        self.scratch.0.join("workspace").join("profiles")
+        self.workspace.join("profiles")
     }
 
     fn local(&self) -> PathBuf {
@@ -666,6 +688,82 @@ fn completion_of_a_unit_inside_a_script_answers_from_typescripts_unit_type() {
             "no {unit} in {items:?}"
         );
     }
+}
+
+/// VS Code and each AI tool's MCP server run a server of their own, so a test note checked in one
+/// shows checked in the other, and a note reworded starts unchecked.
+#[test]
+fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_unchecked() {
+    let text = PROFILE.replace(
+        "  battery_1:\n",
+        "  # @test both batteries follow\n  battery_1:\n",
+    );
+    let mut vs_code = Session::start(
+        "tests-a",
+        &[("aircraft/test.yaml", text.as_str())],
+        json!({}),
+    );
+    let first = |list: &Value| list["files"][0]["notes"][0].clone();
+    let listed = vs_code.wait("dualInput/tests", |l| !first(l).is_null());
+    assert_eq!(
+        first(&listed),
+        json!({ "line": 9, "character": 4, "text": "both batteries follow", "entry": "battery_1", "checked": false })
+    );
+    let mut ai = Session::beside(&vs_code, "tests-b");
+    let uri = ai.uri("aircraft/test.yaml");
+    let command = |s: &mut Session, name: &str, args: Value| {
+        s.request(
+            "workspace/executeCommand",
+            json!({ "command": name, "arguments": args }),
+        )
+    };
+    let checked = command(
+        &mut ai,
+        "dualInput.tests.check",
+        json!([uri, "both batteries follow", true]),
+    )
+    .expect("checks");
+    assert_eq!(first(&checked)["checked"], true);
+    // VS Code's server sees the check at its next look at the checks file, within a second.
+    vs_code.wait("dualInput/tests", |l| first(l)["checked"] == true);
+    let listed = command(&mut ai, "dualInput.tests", json!([uri])).expect("lists");
+    assert_eq!(first(&listed)["checked"], true);
+    // Delete checked asks the editor to take the checked note's line out, as one edit.
+    command(&mut vs_code, "dualInput.tests.deleteChecked", json!([uri])).expect("removes");
+    let edit = vs_code.asked_for("workspace/applyEdit");
+    assert_eq!(edit["label"], "Delete checked tests");
+    assert_eq!(
+        edit["edit"]["changes"][uri.as_str()],
+        json!([{ "range": { "start": { "line": 9, "character": 0 }, "end": { "line": 10, "character": 0 } }, "newText": "" }])
+    );
+    let missing = command(
+        &mut ai,
+        "dualInput.tests.check",
+        json!([uri, "no such note", true]),
+    );
+    assert!(
+        missing
+            .as_ref()
+            .is_err_and(|e| e.contains("has no test note")),
+        "{missing:?}"
+    );
+
+    vs_code.open(
+        "aircraft/test.yaml",
+        &text.replace("both batteries follow", "both batteries follow the switch"),
+    );
+    let reworded = vs_code.wait("dualInput/tests", |l| {
+        first(l)["text"] == "both batteries follow the switch"
+    });
+    assert_eq!(first(&reworded)["checked"], false);
+    let unchecked =
+        command(&mut vs_code, "dualInput.tests.uncheckAll", json!([uri])).expect("unchecks");
+    assert_eq!(first(&unchecked)["checked"], false);
+    let file = vs_code.scratch.0.join("data").join("test-checks.json");
+    let checks: Value =
+        serde_json::from_str(&std::fs::read_to_string(file).expect("the checks file"))
+            .expect("JSON");
+    assert_eq!(checks, json!({ "checked": {} }));
 }
 
 /// An expression in a write line's call is TypeScript's, as a script is

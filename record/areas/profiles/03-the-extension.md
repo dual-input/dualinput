@@ -7,6 +7,11 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-11-29, a comment starting `@test`, as `# @test the key holds START`, or `// @test …` in a write function, is a test note, which the Testing panel, a webview in the bottom panel beside the Sync log, lists for the file in the editor, for the author to check off on a test flight and then delete from the file ([profiles log](log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes); user, 2026-11-29).
+> In [comments](#comments), a note's line keeps its line, as a heading does.
+> `serve` finds the notes and keeps their checks in `test-checks.json` in the core's data folder, which every `serve` on the PC reads, so a check made through the MCP server shows in the panel.
+
+> **Note**
 > A variable's unit completes from the SDK's list, which `src/engines/profile-engine/units.txt` holds, where [completion and hovers](#completion-and-hovers) and [known limits](#known-limits) have it wait for a database of the sim's names, as a name's own text still does ([profiles log](log.md#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out)).
 > The dozen units profiles use most come first, `ft` finds `Feet`, TypeScript offers the same units inside a script, and a quote opens the list.
 > A unit a letter or two off one of the SDK's warns in a profile's fields alone, so [known limits](#known-limits) gains a unit inside a script, which no check reads ([profiles log](log.md#2026-11-29-the-units-changes-review-found-a-bracketed-lists-unit-completing-as-a-call-and-an-empty-unit-warning-as-a-typo-of-meters)).

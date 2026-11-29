@@ -1,8 +1,8 @@
 // The bench's scenes, each a moment in the VS Code window: the Dual Input panel's state from panel-stand-in.ts, the Sync
-// log's rows from sync-log-rows.ts, and the editor, its breadcrumbs, and the status bar, which follow from the panel's
-// state as `serve` and the extension would draw them. Each scene has a fixed ID, which names its picture in
-// docs/screenshots/profile-extension/, so a doc's link stays put when a scene's label changes, and the navigator lists
-// every one, in blocks of a situation's scenes.
+// log's rows from sync-log-rows.ts, the Testing panel's notes from tests-notes.ts, and the editor, its breadcrumbs, and
+// the status bar, which follow from the panel's state as `serve` and the extension would draw them. Each scene has a
+// fixed ID, which names its picture in docs/screenshots/profile-extension/, so a doc's link stays put when a scene's
+// label changes, and the navigator lists every one, in blocks of a situation's scenes.
 
 import type { BoxKind } from "../src/boxes.ts"
 import type { EditorView, Lens } from "./editor.tsx"
@@ -11,16 +11,20 @@ import type { Scene as PanelScene } from "./panel-stand-in.ts"
 import { FACTS, FILE, FOLDER, LINES } from "./profile.ts"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
+import { SCENES as TESTS, type TestsScene } from "./tests-notes.ts"
 import type { StatusBar } from "./window.tsx"
 
-/** A scene: the panel's state and the Sync log's rows, each by its name in its own file. */
-type Scene = { panel: string; log?: string }
+/**
+ * A scene: the panel's state, the Sync log's rows, and the Testing panel's notes, each by its name in its own file. A scene
+ * with notes opens the Testing panel in the bottom panel, where the others show the Sync log.
+ */
+type Scene = { panel: string; log?: string; tests?: string }
 
 /** A situation's scenes, under its label, each with the label the navigator gives it. */
 type Block = { situation: string; entries: { label: string; scene: string }[] }
 
-const block = (situation: string, entries: [label: string, scene: string, panel: string, log?: string][]): Block => {
-  for (const [, scene, panel, log] of entries) SCENES[scene] = { panel, log }
+const block = (situation: string, entries: [label: string, scene: string, panel: string, log?: string, tests?: string][]): Block => {
+  for (const [, scene, panel, log, tests] of entries) SCENES[scene] = { panel, log, tests }
   return { situation, entries: entries.map(([label, scene]) => ({ label, scene })) }
 }
 
@@ -68,6 +72,11 @@ export const NAVIGATOR: Block[][] = [
       ["The unloaded note", "sync-log-unloaded-note", "In a flight", "The unloaded note"],
       ["Nothing for the filter", "sync-log-nothing-for-filter", "In a flight", "Nothing for the filter"],
       ["10,000 rows", "sync-log-10000-rows", "In a flight", "10,000 rows"],
+    ]),
+    block("Testing", [
+      ["Some checked", "tests-some-checked", "In a flight", undefined, "Some checked"],
+      ["All checked", "tests-all-checked", "In a flight", undefined, "All checked"],
+      ["None in the file", "tests-none-in-file", "No session", undefined, "None in the file"],
     ]),
   ],
   [
@@ -128,6 +137,12 @@ export function logOf(scene: string): LogScene {
   if (log) return LOG[log]!
   const status = PANEL[panel]!.status
   return status.kind === "in-flight" ? LOG["A busy log"]! : LOG.Empty!
+}
+
+/** The Testing panel's notes a scene starts on, none for a scene that shows the Sync log, and whether it opens the panel. */
+export function testsOf(scene: string): { file: TestsScene; open: boolean } {
+  const { tests } = SCENES[scene]!
+  return { file: TESTS[tests ?? "None in the file"]!, open: tests !== undefined }
 }
 
 /** The aircraft whose profile the editor holds, as its status names it. */

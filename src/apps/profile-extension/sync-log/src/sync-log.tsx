@@ -9,7 +9,7 @@ import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronDown, ChevronRight,
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
-import { CUT, FOOT, HEAD, HEAD_LINE, INSET } from "../../panel/src/island.ts"
+import { CUT, FOOT, HEAD, HEAD_LINE, INSET, THIN_SCROLLBAR } from "../../panel/src/island.ts"
 import type { Syntax, SyntaxPart } from "../../src/syntax.ts"
 import type { Part, Word } from "../../src/words.ts"
 import { Definitions, WordText } from "./definitions.tsx"
@@ -25,19 +25,6 @@ const BLOCK = 50
 const ROW = 28
 /** How far past the part in view, in px, a block draws, so a scroll shows rows rather than their space. */
 const AHEAD = 600
-
-/**
- * A slim scrollbar for the list. The Dual Input panel's islands scroll with fades alone, but 10,000 rows need a bar to
- * find your place, so the list gets a rounded thumb at 30% of the muted color in a clear 10px gutter, brighter under the
- * pointer, with no buttons. Windows draws a wide bar
- * with arrows, and Chromium on Windows keeps small arrows even under the standard `scrollbar-width: thin`, which also
- * overrides these rules, so this styles ::-webkit-scrollbar alone. A webkit thumb repaints only on its own events, not
- * on a hover of the list, so it shows faintly all along rather than on hover (fsc-editor, src/renderer/src/index.css,
- * `.scrollbar-overlay`). It stays out of the kit, whose classes reach the sim's pages too, since Coherent GT is untested
- * on a scrollbar's thumb and track.
- */
-const THIN_SCROLLBAR =
-  "[&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/50"
 
 /**
  * The columns of a row's line: its chevron, time, entry, cause, value, and verdict. The verdict keeps 8rem however

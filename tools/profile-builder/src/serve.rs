@@ -168,7 +168,9 @@ fn capabilities() -> ServerCapabilities {
         )),
         completion_provider: Some(CompletionOptions {
             resolve_provider: Some(true),
-            trigger_characters: Some(vec![".".into()]),
+            // A quote opens a name's unit, which completes, and a script's text, where
+            // TypeScript completes a pace or a unit.
+            trigger_characters: Some(vec![".".into(), "'".into(), "\"".into()]),
             ..CompletionOptions::default()
         }),
         hover_provider: Some(HoverProviderCapability::Simple(true)),

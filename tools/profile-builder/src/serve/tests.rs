@@ -617,6 +617,44 @@ fn completion_inside_every_offers_the_paces_beside_typescripts() {
     assert_eq!(one_frame, 1, "{items:?}");
 }
 
+/// Inside a script, TypeScript completes a variable's unit from the declarations' `Unit`, and the
+/// server lists the quote among its trigger characters, so the list opens as the unit's quote is
+/// typed.
+#[test]
+fn completion_of_a_unit_inside_a_script_answers_from_typescripts_unit_type() {
+    let text = PROFILE.replace(
+        "write(L('FUEL_PUMP'), state.battery_1 ? value : 0)",
+        "write(L('FUEL_PUMP', ''), state.battery_1 ? value : 0)",
+    );
+    let mut s = Session::start("unit", &[("aircraft/test.yaml", text.as_str())], json!({}));
+    s.open("aircraft/test.yaml", &text);
+    let line = text
+        .lines()
+        .position(|l| l.contains("L('FUEL_PUMP', '')"))
+        .expect("the line");
+    let character = text
+        .lines()
+        .nth(line)
+        .expect("the line")
+        .find("'')")
+        .expect("it")
+        + 1;
+    let uri = s.uri("aircraft/test.yaml");
+    let found = s
+        .request(
+            "textDocument/completion",
+            json!({ "textDocument": { "uri": uri }, "position": { "line": line, "character": character }, "context": { "triggerKind": 2, "triggerCharacter": "'" } }),
+        )
+        .expect("completes");
+    let items = found["items"].as_array().expect("items");
+    for unit in ["Bool", "Feet", "Feet per minute", "Position 16k"] {
+        assert!(
+            items.iter().any(|i| i["label"] == unit),
+            "no {unit} in {items:?}"
+        );
+    }
+}
+
 /// An expression in a write line's call is TypeScript's, as a script is
 /// (record/areas/profiles/03-the-extension.md, the note of stage 25).
 #[test]

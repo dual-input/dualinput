@@ -1,0 +1,234 @@
+# The units a variable's name reads it in, as the second argument of A(), L(), and Z(), which
+# profile-language completes from this file and the checker warns a letter or two off one of.
+#
+# Read from the MSFS 2024 SDK's Simulation Variable Units page on 2026-11-29:
+# https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variable-units/
+#
+# Each line is one unit: the spelling completion writes, then each other name the page gives it,
+# all of which the sim reads alike whatever their case. A line starting `## ` is the page's group,
+# which completion shows. A `#` starts a comment.
+#
+# The spelling is the one FS Copilot's profiles and ours write most, as `Number` and `Feet`, and for
+# a unit no profile uses, the page's plural, capitalized. Each is one of the page's names but
+# `Feet per minute`.
+#
+# The page's struct units, such as `XYZ` and `PID_STRUCT`, are left out, since a name reads a number
+# or a text. A name the page doesn't give but the SDK's variable pages use as a variable's unit is
+# marked `variable pages`, with one variable it's documented for, as fsc-editor's catalog read
+# those pages on 2026-08-24 (fsc-editor, src/main/catalog/sdk-var-catalog.json).
+
+# The units completion offers first, the dozen FS Copilot's profiles and ours use most, in order.
+first: Number | Bool | Percent | Position 16k | Pounds | Degrees | Hz | Enum | Millibars | Feet | Percent over 100 | Bco16
+
+## Length
+Meters | meter | m
+Meters scaler 256 | meter scaler 256
+Millimeters | millimeter
+Centimeters | centimeter | cm
+Kilometers | kilometer | km
+Nautical miles | nautical mile | nmile | nmiles
+Decinmiles | decinmile
+Inches | inch | in
+Feet | foot | ft
+Yards | yard
+Decimiles | decimile
+Miles | mile
+
+## Area
+Square inches | square inch | sq in | in2
+Square feet | square foot | sq ft | ft2
+Square yards | square yard | sq yd | yd2
+Square miles | square mile
+Square millimeters | square millimeter | sq mm | mm2
+Square centimeters | square centimeter | sq cm | cm2
+Square meters | square meter | sq m | m2
+Square kilometers | square kilometer | sq km | km2
+
+## Volume
+Cubic inches | cubic inch | cu in | in3
+Cubic feet | cubic foot | cu ft | ft3
+Cubic yards | cubic yard | cu yd | yd3
+Cubic miles | cubic mile
+Cubic millimeters | cubic millimeter | cu mm | mm3
+Cubic centimeters | cubic centimeter | cu cm | cm3
+Cubic meters | cubic meter | meter cubed | meters cubed | cu m | m3
+Cubic kilometers | cubic kilometer | cu km | km3
+Liters | liter | litres  # litres: variable pages, A:HYDRAULIC RESERVOIR QUANTITY
+Gallons | gallon
+Quarts | quart
+FS7 oil quantity
+
+## Temperature
+Kelvin
+Rankine
+Fahrenheit | farenheit
+Celsius
+Celsius FS7 EGT
+Celsius FS7 oil temp
+Celsius scaler 1/256
+Celsius scaler 256
+Celsius scaler 16k
+
+## Angles
+Radians | radian
+Rounds | round
+Degrees | degree
+Grads | grad
+Angl16 | degree angl16 | degrees angl16
+Angl32 | degree angl32 | degrees angl32
+
+## Global position
+Degrees latitude | degree latitude
+Degrees longitude | degree longitude
+Meters latitude | meter latitude
+
+## Angular velocity
+Radians per second | radian per second
+RPM | revolution per minute | revolutions per minute | rpms
+RPM 1 over 16k
+Minutes per round | minute per round
+Nice minutes per round | nice minute per round
+Degrees per second | degree per second
+Degrees per second ang16 | degree per second ang16
+
+## Angular acceleration
+Radians per second squared | radian per second squared
+Degrees per second squared | degree per second squared
+
+## Speed
+Meters per second | meter per second | meters/second | m/s  # meters per second: variable pages, A:AMBIENT WIND X
+Meters per second scaler 256 | meter per second scaler 256
+Meters per minute | meter per minute
+Kilometers per hour | kilometer/hour | kilometers/hour | kph
+Feet per second | feet/second | ft per second  # feet per second and ft per second: variable pages, A:DESIGN SPEED CLIMB and A:TCAS INTRUDER VERTICAL SPEED
+# feet per minute: variable pages, A:TYPICAL DESCENT RATE; and the 58P's profile reads
+# A:AUTOPILOT VERTICAL HOLD VAR:1 in it (measured on MSFS 2024, 2026-11-11,
+# record/areas/flight-model/results/2026-11-11-flight-with-friends-pilot-a-core-log.txt).
+Feet per minute | feet/minute | ft/min
+Miles per hour | mile per hour | mph
+Knots | knot
+Knots scaler 128 | knot scaler 128
+Mach | machs
+Mach 3d2 over 64k
+
+## Acceleration
+Meters per second squared | meter per second squared
+Feet per second squared | foot per second squared
+GForce | G Force
+G Force 624 scaled
+
+## Time
+Seconds | second
+Minutes | minute
+Hours | hour
+Days | day
+Hours over 10 | hour over 10
+Years | year
+
+## Power
+Watts | watt
+Ft lb per second | foot pounds per second  # foot pounds per second: variable pages, A:RECIP ENG BRAKE POWER
+
+## Volume rate
+Meters cubed per second | meter cubed per second
+Liters per hour | liter per hour
+Gallons per hour | gallon per hour | gph
+
+## Weight
+Kilograms | kilogram | kg
+Pounds | pound | lbs
+Pounds scaler 256 | pound scaler 256
+Slugs | slug | geepound | geepounds
+
+## Weight rate
+Kilograms per second | kilogram per second
+Pounds per hour | pound per hour | lbs per hour  # lbs per hour: variable pages, A:LIQUID DROPPING DOOR FLOW
+
+## Electrical current
+Amperes | ampere | amp | amps
+FS7 charging amps
+
+## Electrical potential
+Volts | volt
+
+## Frequency
+Hz | hertz
+KHz | kilohertz
+MHz | megahertz
+Frequency BCD16
+Frequency BCD32
+Frequency ADF BCD32
+
+## Density
+Kilograms per cubic meter | kilogram per cubic meter
+# The page writes `slugsper cubic foot` as it stands; slugs per cubic foot: variable pages,
+# A:BALLOON GAS DENSITY.
+Slugs per cubic foot | slug per cubic foot | slug per cubic feet | slugs per cubic feet | slug/ft3 | slugsper cubic foot
+Pounds per gallon | pound per gallon | lbs/gallon
+
+## Pressure
+Pascals | pascal | Pa
+Kilopascal | kpa | kilo pascal  # kilo pascal: variable pages, A:FUELSYSTEM ENGINE PRESSURE
+Millimeters of mercury | millimeter of mercury | mmHg
+Centimeters of mercury | centimeter of mercury | cmHg
+inHg | inch of mercury | inches of mercury
+inHg 64 over 64k
+Millimeters of water | millimeter of water
+Newtons per square meter | newton per square meter
+Kilogram force per square centimeter | KgFSqCm
+Kilograms meter squared | kilogram meter squared
+Atmospheres | atmosphere | atm
+Bars | bar
+Millibars | millibar | mbar | mbars | hectopascal | hectopascals
+Millibars scaler 16 | millibar scaler 16
+PSI | pound-force per square inch | pounds per square inch  # pounds per square inch: variable pages, A:APU BLEED PRESSURE RECEIVED BY ENGINE
+PSI scaler 16k
+PSI 4 over 16k
+PSI FS7 oil pressure
+PSF | pound-force per square foot | pounds per square foot  # pounds per square foot: variable pages, A:DYNAMIC PRESSURE
+PSF scaler 16k
+Slugs feet squared | slug feet squared
+Boost cmHg
+Boost inHg
+Boost psi
+
+## Torque
+# The page writes `Newton meters` as two names, `Newton` and `meters`.
+Newton meters | newton meter | nm
+Foot-pounds | foot-pound | foot pound | ft-lbs | foot pounds  # foot pounds: variable pages, A:ENG TORQUE
+Lbf-feet
+Kilogram meters | kilogram meter | kgf meter | kgf meters
+Poundal feet
+
+## Miscellaneous
+FractionalLatLonDigits
+Part
+Halfs | half
+Thirds | third
+Percent | percentage
+Percent over 100
+Percent scaler 16k | percent scalar 16k  # percent scalar 16k: variable pages, A:ENG TORQUE PERCENT
+Percent scaler 32k
+Percent scaler 2pow23
+Bels | bel
+Decibels | decibel
+More_than_a_half
+Times
+Ratio
+Number | numbers
+Scaler | scalar  # scalar: variable pages, A:ENG RPM SCALER
+# The page gives these four in one row, as scales of one integer position: `part`'s, 0 to 16843,
+# 0 to a number it leaves out for 32K, and 0 to 128.
+Position
+Position 16k
+Position 32k
+Position 128
+Enum
+Bool | boolean
+Bco16
+Mask
+Flags
+String
+Per radian
+Per degree
+Keyframes | keyframe

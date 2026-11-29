@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use profile_language::{
-    Completion, CompletionKind, Context, Pos, SymbolKind, Unformatted, Workspace, complete,
+    Completion, CompletionKind, Context, Pos, Range, SymbolKind, Unformatted, Workspace, complete,
     definition, every_completions, folds, format, hover, in_script, indent_after, indent_closing,
     programs, references, rename, symbols,
 };
@@ -228,6 +228,9 @@ fn a_file_that_doesnt_parse_gets_no_edits() {
 
 const C172: &str = include_str!("../../../../profiles/aircraft/asobo-c172sp.yaml");
 
+/// A profile with one stepping write, a heading indicator's.
+const STEPPING: &str = "maker: M\nname: A\nstatus: complete\n\naircraft:\n  variants:\n    a: x\n\nentries:\n  heading_compass:\n    name: Heading Compass\n    read: A('HEADING INDICATOR:0', 'Degrees')\n    write:\n      inc: K('GYRO_DRIFT_INC')\n      dec: K('GYRO_DRIFT_DEC')\n      wrap: true\n      range: [0, 359]\n";
+
 /// The C172's profile with `from` replaced by `to`, which must be in it.
 fn edited(from: &str, to: &str) -> String {
     assert!(C172.contains(from), "the C172's profile holds {from:?}");
@@ -251,6 +254,22 @@ fn each_slip_in_the_c172s_profile_formats_back_to_its_layout() {
             "    read: A('COVER ON:1', 'Bool')",
             "   read: A('COVER ON:1', 'Bool')",
         ),
+        // A tab, as 2 spaces, and as 2 where 4 belong.
+        ("    name: Chocks", "\t\tname: Chocks"),
+        ("    name: Chocks", "\tname: Chocks"),
+        // Spacing inside a name call.
+        ("K('COVER_SET', 0, value)", "K('COVER_SET',  0, value)"),
+        ("K('COVER_SET', 1, value)", "K( 'COVER_SET', 1,value )"),
+        ("K('COVER_SET', 2, value)", "K ('COVER_SET', 2, value)"),
+    ];
+    for (from, to) in slips {
+        let typed = edited(from, to);
+        assert_eq!(formatted(&typed), C172, "{to:?}");
+    }
+    // A write map's slips, in a profile of their own, since the C172's has no write map: `dec:`
+    // too far in and not far enough, and a word's capital.
+    assert_eq!(formatted(STEPPING), STEPPING);
+    let map_slips = [
         (
             "      dec: K('GYRO_DRIFT_DEC')",
             "        dec: K('GYRO_DRIFT_DEC')",
@@ -259,18 +278,15 @@ fn each_slip_in_the_c172s_profile_formats_back_to_its_layout() {
             "      dec: K('GYRO_DRIFT_DEC')",
             "    dec: K('GYRO_DRIFT_DEC')",
         ),
-        // A tab, as 2 spaces, and as 2 where 4 belong.
-        ("    name: Chocks", "\t\tname: Chocks"),
-        ("    name: Chocks", "\tname: Chocks"),
-        // Spacing inside a name call.
-        ("K('COVER_SET', 0, value)", "K('COVER_SET',  0, value)"),
-        ("K('COVER_SET', 1, value)", "K( 'COVER_SET', 1,value )"),
-        ("K('COVER_SET', 2, value)", "K ('COVER_SET', 2, value)"),
         ("wrap: true", "wrap: True"),
     ];
-    for (from, to) in slips {
-        let typed = edited(from, to);
-        assert_eq!(formatted(&typed), C172, "{to:?}");
+    for (from, to) in map_slips {
+        assert!(STEPPING.contains(from), "{from:?}");
+        assert_eq!(
+            formatted(&STEPPING.replacen(from, to, 1)),
+            STEPPING,
+            "{to:?}"
+        );
     }
     // A script moves with its `write: |`, here typed 2 too far in with the script below it.
     let script = "    write: |\n      (value) => {\n        const presses = (value - state.clock_top_mode + 3) % 3\n        if (presses > 0) {\n          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)\n        }\n      }\n";
@@ -438,6 +454,44 @@ fn offered(text: &str, line: usize, module: bool) -> Vec<Completion> {
             modules: &modules,
         },
     )
+}
+
+#[test]
+fn a_variables_unit_completes_from_the_sdks_list_most_used_first_and_a_calls_other_texts_get_nothing()
+ {
+    let entry = "aircraft:\n  variants:\n    a: x\nentries:\n  a:\n    name: A\n    ";
+    let at = |line: &str| offered(&format!("{entry}{line}"), 7, false);
+    let units = at("read: A('PLANE ALTITUDE', '");
+    assert_eq!(
+        units[..3]
+            .iter()
+            .map(|c| c.label.as_str())
+            .collect::<Vec<_>>(),
+        ["Number", "Bool", "Percent"]
+    );
+    assert!(units.iter().all(|c| c.kind == CompletionKind::Unit));
+    let mut sorted = units.clone();
+    sorted.sort_by(|a, b| a.sort.cmp(&b.sort));
+    assert_eq!(sorted[0].label, "Number");
+    let feet = units.iter().find(|c| c.label == "Feet").expect("Feet");
+    assert_eq!(feet.insert, "Feet");
+    assert_eq!(feet.filter.as_deref(), Some("Feet foot ft"));
+    assert_eq!(feet.detail.as_deref(), Some("Length, also foot, ft"));
+    // What's typed of the unit is what the completion writes over.
+    let typed = at("read: A('PLANE ALTITUDE', 'fe");
+    let line = 7;
+    let column = "    read: A('PLANE ALTITUDE', 'fe".chars().count() + 1;
+    assert_eq!(
+        typed[0].replace,
+        Range::new(Pos::new(line, column - 2), Pos::new(line, column))
+    );
+    assert!(!at("read: L('X', '").is_empty());
+    assert!(!at("write: Z('X', \"").is_empty());
+    // The variable's name, a call's third text, and an event's texts complete nothing yet.
+    assert!(at("read: A('PLANE").is_empty());
+    assert!(at("read: L('X', 'Bool', ").is_empty());
+    assert!(at("on: K('AP_MASTER").is_empty());
+    assert!(at("read: instrument('M803', '").is_empty());
 }
 
 #[test]

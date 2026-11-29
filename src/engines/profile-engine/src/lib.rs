@@ -8,7 +8,8 @@
 //!
 //! An editor reads what it knows of the format from here rather than knowing it twice: a file's
 //! tree with each node's place, in `tree`; the fields each place takes, with the names and words
-//! each field takes, in `fields`; the top-level keys' order, in `LAYOUT`; and where a script's
+//! each field takes, in `fields`; the units a name reads in, in `units`; the top-level keys'
+//! order, in `LAYOUT`; and where a script's
 //! text sits in the program TypeScript checks, through `Program`
 //! (record/areas/profiles/03-the-extension.md).
 
@@ -24,6 +25,7 @@ mod program;
 mod report;
 mod source;
 pub mod tree;
+pub mod units;
 
 pub use blocks::{Field, LAYOUT, Table, Taken, fields, taken, taken_keys};
 pub use bundle::{hash, plain, single_quoted};

@@ -8,6 +8,35 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: A name's unit completes from the SDK's 158 units, and only a unit a letter or two off one of them warns, since the SDK names units its list leaves out
+
+The user found that a name's unit had no completion, and asked what units the sim takes and how many the format supports (user, 2026-11-29).
+The checker took a unit's place, never its spelling: `A()` takes one, `L()` and `Z()` read `Number` without one, and the text goes to the sim as written, so a typo built, and what the sim reads a variable as in a unit it doesn't know is unmeasured.
+[03-the-extension](03-the-extension.md) had units completing only once a database of the sim's names exists (user, 2026-11-22), and units need no database: the sim's list is one page.
+
+The SDK's [Simulation Variable Units](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variable-units/) page lists 166 units in 23 groups under 353 names, as `foot`, `feet`, and `ft`, of which 8 are struct units, such as `XYZ`, which a name never reads in (read 2026-11-29).
+The page isn't the whole of what the sim reads:
+
+- The SDK's variable pages give 14 names the units page doesn't, as `Feet per second` for 23 variables, among them `A:DESIGN SPEED CLIMB`, and `Litres` and `Kilo pascal` (fsc-editor, `src/main/catalog/sdk-var-catalog.json`, read from the SDK's pages 2026-08-24).
+- The 58P's profile has read `A:AUTOPILOT VERTICAL HOLD VAR:1` in `Feet per minute` since 2026-11-10, which the page doesn't list, and the sim read it: a crew member's 100 reached the other cockpit's entry (measured on MSFS 2024, 2026-11-11, [core log](../flight-model/results/2026-11-11-flight-with-friends-pilot-a-core-log.txt)).
+- FS Copilot's profiles name a unit on 16,704 `A:` and `L:` lines, and use 30 units, all on the page but `feet per minute`, 41 times; ours use 11 across 71 names.
+
+So a warning on every unit off the list would fall on `Feet per second`, which the SDK's own pages document, and the user picked a warning only for a unit a letter or two off one of the list's names, as `Feeet` (user, 2026-11-29).
+
+Changed:
+
+- `src/engines/profile-engine/units.txt` holds the page's 158 units that aren't structs, with its `position` row split into its four scales, 161 in all, each with the spelling completion writes and the page's other names, the variable pages' 14 and `Feet per minute` marked with their source.
+  The spelling is the one FS Copilot's profiles and ours write most, as `Number`, else the page's plural, capitalized.
+- In a field that takes a name, the text after an `A()`, `L()`, or `Z()` call's name completes its unit: the dozen units profiles use most first, then the rest by spelling, each found by any of its names, so `ft` finds `Feet`.
+  The call's other texts complete nothing, since they're the sim's names.
+- Inside a script, the declarations type a unit as `Unit`, the list's spellings or any other text, so TypeScript completes the same units.
+- A quote is one of the language server's trigger characters, so the list opens as a unit's quote is typed.
+- A unit within one edit of a name of the list, or two for a unit of more than 4 characters, that isn't one itself, warns at the unit with the unit it's close to.
+
+The user kept `A()`'s unit required rather than reading `Number` when it's left out, since a stepping write's `range`, a write function's arithmetic, and `expect()` turn on the scale the unit picks, and what the sim reads a dimensioned variable as in `Number`, such as `A:NAV OBS:1` in degrees or radians, is unmeasured (user, 2026-11-29).
+
+[03-the-extension](03-the-extension.md) and [01-format-and-delivery](01-format-and-delivery.md) gain a note of it.
+
 ## 2026-11-29: The Sync log's filter finds a key by its words in any order, so `alt hold` finds `ap_altitude_hold`
 
 The filter matched each name, between commas, as one run of characters in the key, so `altitude hold` found nothing in `ap_altitude_hold`, and the user asked for a filter that takes what an author half remembers (user, 2026-11-29).

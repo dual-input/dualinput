@@ -610,6 +610,7 @@ fn kind(kind: CompletionKind) -> u32 {
         CompletionKind::Field => 5,
         CompletionKind::Word => 12,
         CompletionKind::Name => 3,
+        CompletionKind::Unit => 11,
         CompletionKind::Variant => 20,
         CompletionKind::Module => 9,
         CompletionKind::Snippet => 15,

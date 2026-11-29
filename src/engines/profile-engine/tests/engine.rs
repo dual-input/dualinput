@@ -778,6 +778,40 @@ fn an_ignore_on_a_watched_variable_is_a_warning() {
 }
 
 #[test]
+fn a_unit_a_letter_off_one_the_sdk_lists_is_a_warning_at_the_unit_and_one_off_none_is_not() {
+    let yaml = |unit: &str| {
+        format!(
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: A('PLANE ALTITUDE', '{unit}')\n    write: none\n"
+        )
+    };
+    let checked = |unit: &str| {
+        check(
+            &source(&tree(&[("p.yaml", &yaml(unit))]), "p.yaml").expect("loads"),
+            LEVEL,
+        )
+    };
+    let report = checked("Feeet");
+    assert!(!report.has_errors(), "{report}");
+    assert_eq!(report.diagnostics[0].severity, Severity::Warning);
+    assert_eq!(place_of(&report, "unit-spelling"), ("p.yaml", 10, 32));
+    assert!(report.diagnostics[0].message.contains("`Feet`"), "{report}");
+    for unit in [
+        "Feet",
+        "feet",
+        "ft",
+        "Feet per second",
+        "Feet per minute",
+        "Inches per second",
+    ] {
+        assert!(
+            checked(unit).diagnostics.is_empty(),
+            "{unit}: {}",
+            checked(unit)
+        );
+    }
+}
+
+#[test]
 fn a_bundle_has_no_import() {
     let report = read(
         b"maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: modules/m\n",

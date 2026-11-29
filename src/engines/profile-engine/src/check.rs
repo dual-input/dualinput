@@ -16,6 +16,7 @@ use crate::format::{
 use crate::names::{self, Allowed, Name};
 use crate::report::{Diagnostic, Place, Report};
 use crate::tree::{Kind, Node, Text};
+use crate::units;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -1076,7 +1077,35 @@ impl Checker {
             );
             return None;
         }
+        // A bundle's names were checked as its source built, and a core loads it inside a
+        // handler's 1ms, so only a source's units are looked up.
+        if matches!(self.mode, Mode::Source) {
+            self.unit_spelling(text, &name);
+        }
         Some((name, parsed.line))
+    }
+
+    /// A warning, at the unit, on a variable's unit that's a letter or two off one the SDK lists,
+    /// since what the sim reads a variable as in a unit it doesn't know is unmeasured.
+    fn unit_spelling(&mut self, text: &Text, name: &Name) {
+        let unit = match name {
+            Name::L { unit: Some(u), .. }
+            | Name::Z { unit: Some(u), .. }
+            | Name::A { unit: u, .. } => u,
+            _ => return,
+        };
+        let Some(near) = units::near(unit) else {
+            return;
+        };
+        let at = unit_offset(&text.text, unit).map_or_else(|| text.at(0), |n| text.at(n));
+        self.report.push(Diagnostic::warning(
+            at,
+            "unit-spelling",
+            format!(
+                "`{unit}` isn't a unit the SDK lists, and it's a letter or two off `{}`, so check its spelling",
+                near.spelling
+            ),
+        ));
     }
 
     /// An error at each text the file writes in double quotes, keys among them. An author's
@@ -1243,6 +1272,20 @@ fn takes(field: &Field) -> Allowed {
 /// The error on text in double quotes, giving `example`, the text in single quotes.
 fn single_quotes(example: &str) -> String {
     format!("Outside a script, a profile writes text in single quotes, as `{example}`")
+}
+
+/// Where a name call's `unit` starts, in characters from the start of `call`: in its second
+/// text, after the closing quote of the first, the variable's name, as `Feeet` in
+/// `A('PLANE ALTITUDE', 'Feeet')`.
+fn unit_offset(call: &str, unit: &str) -> Option<usize> {
+    let mut quotes = call.char_indices().filter(|(_, c)| matches!(c, '\'' | '"'));
+    quotes.next()?;
+    let (closed, _) = quotes.next()?;
+    let after = closed + 1;
+    let found = ['\'', '"']
+        .iter()
+        .find_map(|q| call[after..].find(&format!("{q}{unit}{q}")))?;
+    Some(call[..after + found + 1].chars().count())
 }
 
 /// Whether `id` can be a variant's ID: a letter or `_`, then letters, digits, `_`, and `-`, as

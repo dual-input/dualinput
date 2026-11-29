@@ -7,6 +7,10 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> A variable's unit completes from the SDK's list, which `src/engines/profile-engine/units.txt` holds, where [completion and hovers](#completion-and-hovers) and [known limits](#known-limits) have it wait for a database of the sim's names, as a name's own text still does ([profiles log](log.md#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out)).
+> The dozen units profiles use most come first, `ft` finds `Feet`, TypeScript offers the same units inside a script, and a quote opens the list.
+
+> **Note**
 > In [the language server](#the-language-server), the profiles `serve` reads as it starts are those of the workspace folder's `profiles/`, or of `profiles/` itself when the author opens `profiles/`, `profiles/aircraft/`, or `profiles/modules/` as the workspace, so its start announces each one's bundle in the local folder however the author opened it ([profiles log](log.md#2026-11-29-a-workspace-opened-at-profilesaircraft-showed-its-profile-not-built-after-each-restart-since-serve-looked-one-folder-too-deep)).
 
 > **Note**

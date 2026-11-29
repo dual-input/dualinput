@@ -116,6 +116,10 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 >   A write line takes no `expect()`, so a write that the sim reads back as another value is a function, as the C172's altimeter and the Baron 58P's heading bug are.
 > - In [what fails a load](#what-fails-a-load), an event entry's function that names `expect` fails the build, since an event has no reading, and a script that declares `expect` fails it, as one that declares `write` does.
 
+> **Note**
+> From 2026-11-29, in [names](#names), a variable's unit that's a letter or two off one of the SDK's units, as `Feeet`, warns, and any other unit loads as written, since the SDK's own variable pages name units its units page leaves out, as `Feet per second` ([profiles log](log.md#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out); user, 2026-11-29).
+> `src/engines/profile-engine/units.txt` holds the units, and `A()` still takes one every time.
+
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

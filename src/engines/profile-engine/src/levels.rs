@@ -45,21 +45,21 @@ interface Value {
 declare const value: Value;
 
 /** An L: variable, in its unit, Number when left out. */
-declare function L(name: string, unit?: string): Variable;
+declare function L(name: string, unit?: Unit): Variable;
 /** An L: variable in its default unit, Number, with the value a write sets it to. */
 declare function L(name: string, value: number | Value): ValueVariable;
 /** An L: variable in its unit, with the value a write sets it to. */
-declare function L(name: string, unit: string, value: number | string | Value): ValueVariable;
+declare function L(name: string, unit: Unit, value: number | string | Value): ValueVariable;
 /** A Z: variable, which the SDK also calls L:1:, one for each instance of an aircraft, in its unit, Number when left out. */
-declare function Z(name: string, unit?: string): Variable;
+declare function Z(name: string, unit?: Unit): Variable;
 /** A Z: variable in its default unit, Number, with the value a write sets it to. */
 declare function Z(name: string, value: number | Value): ValueVariable;
 /** A Z: variable in its unit, with the value a write sets it to. */
-declare function Z(name: string, unit: string, value: number | string | Value): ValueVariable;
+declare function Z(name: string, unit: Unit, value: number | string | Value): ValueVariable;
 /** An A: variable, with its index in the name, in its unit. */
-declare function A(name: string, unit: string): Variable;
+declare function A(name: string, unit: Unit): Variable;
 /** An A: variable in its unit, with the value a write sets it to. */
-declare function A(name: string, unit: string, value: number | string | Value): ValueVariable;
+declare function A(name: string, unit: Unit, value: number | string | Value): ValueVariable;
 /** An input event. */
 declare function B(name: string): Event;
 /** An input event's preset, with the value a write of it sends, as B('UNKNOWN_COVER_PITOT_Set', 1). */
@@ -100,12 +100,29 @@ declare function expect(reading: number | string): void;
 ];
 
 pub fn declarations(level: u32) -> String {
-    DECLARATIONS
+    let mut parts: Vec<String> = DECLARATIONS
         .iter()
         .filter(|(at, _)| *at <= level)
-        .map(|(_, text)| *text)
-        .collect::<Vec<_>>()
-        .join("\n")
+        .map(|(_, text)| text.to_string())
+        .collect();
+    if level >= 1 {
+        parts.push(unit_type());
+    }
+    parts.join("\n")
+}
+
+/// `Unit`, the type of a variable's unit, from units.txt: each unit's spelling, so TypeScript
+/// completes them inside a write function, and any other text, since the sim may read a unit
+/// the SDK names nowhere (src/engines/profile-engine/src/units.rs says why).
+fn unit_type() -> String {
+    let spellings: Vec<String> = crate::units::units()
+        .iter()
+        .map(|u| format!("  | \"{}\"", u.spelling))
+        .collect();
+    format!(
+        "/** A variable's unit: one the SDK lists, or any other text the sim reads. */\ntype Unit =\n{}\n  | (string & {{}});\n",
+        spellings.join("\n")
+    )
 }
 
 /// Which file a schema is for. An editor picks one by the file's folder, as the builder takes a

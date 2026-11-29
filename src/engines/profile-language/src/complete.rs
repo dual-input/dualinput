@@ -4,7 +4,7 @@
 //! of 2026-11-29). Inside a script, `in_script` says so, and the server asks TypeScript instead,
 //! with the paces `every_completions` gives inside `.every('')` beside TypeScript's own.
 
-use profile_engine::{Call, Field, LEVEL, Pace, Table, fields, in_expression, read_name};
+use profile_engine::{Call, Field, LEVEL, Pace, Table, fields, in_expression, read_name, units};
 
 use crate::hover::at_60_fps;
 use crate::outline::{self, Head, Outline, indent_of, is_blank, is_comment};
@@ -24,6 +24,8 @@ pub enum CompletionKind {
     /// One of the few words a field takes, as `pilot_flying`.
     Word,
     Name,
+    /// A variable's unit, as `Feet` in `A('PLANE ALTITUDE', 'Feet')`.
+    Unit,
     Variant,
     Module,
     Snippet,
@@ -500,6 +502,19 @@ fn values(
         _ => event_entry(o, l),
     };
     let f = field_at(&p, &key, event)?;
+    // Inside a name's call, only a variable's unit completes: the call's other texts are names
+    // that wait for a database of the sim's names.
+    if f.names.is_some() && start <= cursor {
+        let value: String = line[start..cursor].iter().collect();
+        match in_call(&value) {
+            InCall::Unit(typed) => {
+                let from = Pos::new(at.line, at.column - typed);
+                return Some(unit_completions(Range::new(from, at)));
+            }
+            InCall::Elsewhere => return Some(Vec::new()),
+            InCall::Outside => {}
+        }
+    }
     for (n, word) in f.words.iter().enumerate() {
         let w = word.to_string();
         push(w.clone(), CompletionKind::Word, None, w, format!("0{n:02}"));
@@ -556,6 +571,87 @@ fn values(
         }
     }
     Some(out)
+}
+
+/// Where the caret is in a value that starts with a name's call.
+#[derive(Debug, PartialEq, Eq)]
+enum InCall {
+    /// In the text after an `A()`, `L()`, or `Z()` call's name, its unit, with this many
+    /// characters typed of it.
+    Unit(usize),
+    /// Anywhere else inside the call's parentheses.
+    Elsewhere,
+    /// Not inside a call.
+    Outside,
+}
+
+/// Where the caret is in `value`, the value's text up to the caret, as `A('PLANE ALTITUDE', 'Fe`.
+fn in_call(value: &str) -> InCall {
+    let Some(open) = value.find('(') else {
+        return InCall::Outside;
+    };
+    let word = value[..open].trim();
+    if !Call::ALL.iter().any(|c| c.word() == word) {
+        return InCall::Outside;
+    }
+    // The call's texts and the commas between them, up to the caret.
+    let mut texts = 0;
+    let mut quote: Option<char> = None;
+    let mut typed = 0;
+    for c in value[open + 1..].chars() {
+        match quote {
+            Some(q) if c == q => {
+                quote = None;
+                texts += 1;
+            }
+            Some(_) => typed += 1,
+            None if c == ')' => return InCall::Outside,
+            None if matches!(c, '\'' | '"') => {
+                quote = Some(c);
+                typed = 0;
+            }
+            None => {}
+        }
+    }
+    let takes_unit = matches!(word, "A" | "L" | "Z");
+    if takes_unit && quote.is_some() && texts == 1 {
+        InCall::Unit(typed)
+    } else {
+        InCall::Elsewhere
+    }
+}
+
+/// Each unit the SDK lists, written in place of `replace`, inside the unit's quotes: the dozen
+/// profiles use most first, then the rest by their spelling, each found by any of its names, so
+/// `ft` finds `Feet`.
+fn unit_completions(replace: Range) -> Vec<Completion> {
+    let first = units::first();
+    let mut out: Vec<Completion> = units::units()
+        .iter()
+        .map(|u| {
+            let sort = match first.iter().position(|f| *f == u.spelling) {
+                Some(n) => format!("0{n:02}"),
+                None => format!("1{}", u.spelling.to_lowercase()),
+            };
+            let detail = if u.names.is_empty() {
+                u.group.to_string()
+            } else {
+                format!("{}, also {}", u.group, u.names.join(", "))
+            };
+            Completion {
+                label: u.spelling.to_string(),
+                kind: CompletionKind::Unit,
+                detail: Some(detail),
+                insert: u.spelling.to_string(),
+                replace,
+                sort,
+                filter: Some(u.every_name().collect::<Vec<_>>().join(" ")),
+                again: false,
+            }
+        })
+        .collect();
+    out.sort_by(|a, b| a.sort.cmp(&b.sort));
+    out
 }
 
 /// A call with a blank in each of its quotes, as `A('$1', '$2')`.

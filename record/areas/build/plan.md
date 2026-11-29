@@ -1715,9 +1715,9 @@ Tests:
 - As the routine host's own tests: `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)` with 1 runs `1 'BUS_1_To_AVIONICS_BUS_1'_n (>K:2:ELECTRICAL_LINE_CONNECTION_SET)`.
 - In the sim, by hand: in the C172, Runs of an entry reading `B('ELECTRICAL_LINE_BUS_1_TO_AVIONICS_BUS_1')` and writing `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)` turn avionics bus 1 on and off, which `A:LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n` reads.
 
-It changes how a profile's `K:` events reach the sim, so it closes on `state-sync` and `authoring`.
+It changes how a profile's `K:` events reach the sim, and no bench scenario, so the user let it close without the bench, which a later run's failure would send back as a fix (user, 2026-11-29).
 
-Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's avionics bus 1 follows a Run of a `K:` event that names its line.
+Exit: on our development machine, `node tools/check.ts` passes; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's avionics bus 1 follows a Run of a `K:` event that names its line.
 
 ## 26 The profile authors' docs
 

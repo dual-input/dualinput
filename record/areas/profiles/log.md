@@ -8,6 +8,14 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: A Run of `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1')` turned the C172's avionics bus 1 off and on
+
+Stage 25c's check in the sim asked whether our module's calculator code with a component's name, `0 'BUS_1_To_AVIONICS_BUS_1'_n (>K:2:ELECTRICAL_LINE_CONNECTION_SET)`, reaches the line as the avionics switch's own code does.
+We ran a copy of the user's C172 profile with its `avionics_bus_1` write put back, since the user had set it to `none` while `K()` took no name, through stage 25c's core, package, and MCP server.
+A Run with 0 sent the line's name, then 0, and `A:LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n` read false; a Run with 1 sent the name, then 1, and it read true, each before the Run answered (measured on MSFS 2024, 2026-11-29, C172SP Classic, [results](results/2026-11-29-c172-avionics-line-by-name.txt)).
+The Sync log shows each Run as a local change, sent.
+It's the exit stage 25c asks for in the sim, and it changes no design.
+
 ## 2026-11-29: A test note is about the entry or field it touches, and shows orange in the editor
 
 A note between entries or after an entry's last field named the entry nearest it, since a comment's lines above an item run back to the item before it, blank lines and all, and the user asked that one touching nothing say its line instead (user, 2026-11-29):

@@ -1,0 +1,77 @@
+Stage 25c's check in the sim, MSFS 2024, 2026-11-29: Runs of the C172's avionics_bus_1 entry,
+through stage 25c's MCP server (target/mcp-server/release) and core (target/debug), with stage
+25c's package in Community. The profile is a copy of the user's asobo-c172sp.yaml in
+<worktree>\target\sim-check-25c\profiles\aircraft\, with its avionics_bus_1 write put back:
+
+  avionics_bus_1:
+    name: Avionics Bus 1
+    read: A("LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n", 'Bool')
+    write: K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1')
+
+> status
+  aircraft: asobo_c172sp/presets/asobo/c172sp_classic_passengers, "C172SP Classic Passengers"
+  status: in-flight, crew: false
+
+> values avionics_bus_1
+  "value": "true"
+
+> run avionics_bus_1 0
+{
+  "entry": "avionics_bus_1",
+  "live": [ { "of": null, "value": "false" } ],
+  "outcome": { "t": "taken" },
+  "sent": {
+    "actions": [
+      {
+        "action": {
+          "name": "K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1')",
+          "t": "key",
+          "values": [
+            { "as": "text", "value": "BUS_1_To_AVIONICS_BUS_1" },
+            { "as": "number", "value": 0.0 }
+          ]
+        },
+        "every": "1 frame",
+        "times": 1
+      }
+    ],
+    "t": "sends"
+  }
+}
+
+> values avionics_bus_1
+  "value": "false"
+
+> run avionics_bus_1 1
+{
+  "entry": "avionics_bus_1",
+  "live": [ { "of": null, "value": "true" } ],
+  "outcome": { "t": "taken" },
+  "sent": {
+    "actions": [
+      {
+        "action": {
+          "name": "K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1')",
+          "t": "key",
+          "values": [
+            { "as": "text", "value": "BUS_1_To_AVIONICS_BUS_1" },
+            { "as": "number", "value": 1.0 }
+          ]
+        },
+        "every": "1 frame",
+        "times": 1
+      }
+    ],
+    "t": "sends"
+  }
+}
+
+> values avionics_bus_1
+  "value": "true"
+
+> sync_log avionics_bus_1
+{"earlier":0,"rows":[
+ {"cause":{"kind":"local-change"},"entry":"avionics_bus_1","id":0,"notes":[{"kind":"ran","ms":20}],
+  "steps":[{"detail":"0","ms":0,"word":"local-change"},{"ms":50,"word":"sent"}],"value":"0","verdict":"sent"},
+ {"cause":{"kind":"local-change"},"entry":"avionics_bus_1","id":1,"notes":[{"kind":"ran","ms":18}],
+  "steps":[{"detail":"1","ms":0,"word":"local-change"},{"ms":50,"word":"sent"}],"value":"1","verdict":"sent"}]}

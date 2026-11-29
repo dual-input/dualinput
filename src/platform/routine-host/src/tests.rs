@@ -334,6 +334,12 @@ fn a_k_event_is_calculator_code_with_its_values_last_to_first_and_their_count() 
         key_code("ELEVATOR_TRIM_SET", &[-16_383]),
         "-16383 (>K:ELEVATOR_TRIM_SET)"
     );
+    // `K('KOHLSMAN_SET', value, 0)` with 16212 sends the SDK's "[0]: Value to set [1]: Altimeter
+    // index" in order, so altimeter 0 takes the setting.
+    assert_eq!(
+        key_code("KOHLSMAN_SET", &[16_212, 0]),
+        "0 16212 (>K:2:KOHLSMAN_SET)"
+    );
 }
 
 #[test]

@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use profile_language::{
     Completion, CompletionKind, Context, Pos, SymbolKind, Unformatted, Workspace, complete,
-    definition, every_completions, folds, format, hover, indent_after, indent_closing, programs,
-    references, rename, symbols,
+    definition, every_completions, folds, format, hover, in_script, indent_after, indent_closing,
+    programs, references, rename, symbols,
 };
 
 const BARON: &str = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");
@@ -187,6 +187,35 @@ fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
         out.contains("      (value) => write(L(\"'\"), value)\n"),
         "{out}"
     );
+    // A write line keeps its expression as the formatter writes its name in single quotes.
+    let line = "entries:\n  a:\n    name: A\n    read: L('A')\n    write: K(\"X\", Math.round(value * 16), 0)\n";
+    let out = formatted(line);
+    assert!(
+        out.contains("    write: K('X', Math.round(value * 16), 0)\n"),
+        "{out}"
+    );
+}
+
+/// Where TypeScript answers in a write line: inside an expression in its call, as it's typed,
+/// with the caret right after the text, and nowhere else on the line.
+#[test]
+fn a_caret_in_a_write_lines_expression_is_in_a_script() {
+    let text = "entries:\n  a:\n    name: A\n    read: L('A')\n    write: K('KOHLSMAN_SET', Math., 0)\n  b:\n    name: B\n    read: L('B')\n    write: L('B', Math.)\n";
+    let caret = |line: usize, after: &str| {
+        let l = text.lines().nth(line - 1).expect("the line");
+        Pos::new(line, l.find(after).expect("it") + after.chars().count() + 1)
+    };
+    assert!(
+        in_script(text, caret(5, "Math.")),
+        "before the call's next value"
+    );
+    assert!(
+        in_script(text, caret(9, "Math.")),
+        "before the call's own `)`"
+    );
+    assert!(!in_script(text, caret(5, "KOHLSMAN")), "in the name");
+    assert!(!in_script(text, caret(5, ", 0")), "in a number");
+    assert!(!in_script(text, caret(5, "write")), "in the key");
 }
 
 #[test]

@@ -23,6 +23,9 @@ pub struct Program {
     pub files: Vec<ProgramFile>,
     /// Each write function's source, in the order `Compiled` hands them back.
     pub scripts: Vec<String>,
+    /// The constant that holds each event entry's script in a variant's file, whose script can't
+    /// name `expect`, since an event has no reading to wait for; driver.js refuses it there.
+    pub events: Vec<String>,
     /// Where each script's text starts in the YAML.
     places: Vec<Place>,
     spots: Vec<Spot>,
@@ -50,11 +53,14 @@ impl Program {
                     && (s.block || at.line > s.at.line || at.column >= s.at.column)
             })
             .map(|s| {
-                let column = if s.block || at.line == s.at.line {
+                let mut column = if s.block || at.line == s.at.line {
                     at.column.saturating_sub(s.at.column)
                 } else {
                     at.column.saturating_sub(1)
                 };
+                if at.line == s.at.line {
+                    column += s.prefix;
+                }
                 ProgramPlace {
                     file: s.file.clone(),
                     line: s.first + (at.line - s.at.line),
@@ -101,6 +107,9 @@ struct Spot {
     lines: usize,
     at: Place,
     block: bool,
+    /// How many columns of the program come before the script's text on its first line: none for
+    /// a write function, which starts a line, and the wrapping function's for a write line.
+    prefix: usize,
 }
 
 /// One of TypeScript's diagnostics, in the program's files, lines and columns from 0, or the
@@ -156,26 +165,42 @@ pub(crate) fn program(
         }
         text.push_str("};\n");
         for script in &checked.scripts {
-            let (key, only, param) = if script.event {
+            let (key, only, t) = if script.event {
                 let e = &p.events[script.entry];
-                (&e.key, &e.only, "(value?: number) => void".to_string())
+                (&e.key, &e.only, "number")
             } else {
-                // A state entry's function may return the value its entry will read once the
-                // write lands, which the sync engine waits for in place of the one it gave. One
-                // written `(value) => write(...)` returns write()'s chain, which the engine takes
-                // as no value, and without `Write` and `RepeatedWrite` here TypeScript refuses
-                // that form.
                 let e = &p.state[script.entry];
-                let t = value_type(&e.read);
-                (
-                    &e.key,
-                    &e.only,
-                    format!("(value: {t}) => {t} | Write | RepeatedWrite | void"),
-                )
+                (&e.key, &e.only, value_type(&e.read))
             };
             if !applies(only) {
                 continue;
             }
+            if script.line {
+                // A write line is the call `write()` hands the engine, on one line of the program
+                // after the function that wraps it, so a place in the line is the same place in the
+                // program, `prefix` columns along. `Script::add` in
+                // src/engines/sync-engine/src/script.rs wraps it the same way to run it, so change
+                // both together.
+                let prefix = format!("const write_{key} = (value: {t}) => write(");
+                let first = text.lines().count();
+                let body = script.text.text.trim();
+                text.push_str(&format!("{prefix}{body});\n"));
+                spots.push(Spot {
+                    file: name.clone(),
+                    variant: variant.unwrap_or_default().to_string(),
+                    first,
+                    lines: body.split('\n').count(),
+                    at: script.text.content.clone(),
+                    block: script.text.block,
+                    prefix: prefix.chars().count(),
+                });
+                continue;
+            }
+            let param = if script.event {
+                "(value?: number) => void".to_string()
+            } else {
+                format!("(value: {t}) => void")
+            };
             text.push_str(&format!("const write_{key}: {param} = (\n"));
             let first = text.lines().count();
             let body = script.text.text.trim_end_matches('\n');
@@ -188,6 +213,7 @@ pub(crate) fn program(
                 lines: body.split('\n').count(),
                 at: script.text.content.clone(),
                 block: script.text.block,
+                prefix: 0,
             });
         }
         files.push(ProgramFile { name, text });
@@ -202,6 +228,12 @@ pub(crate) fn program(
             .scripts
             .iter()
             .map(|s| s.text.text.clone())
+            .collect(),
+        events: checked
+            .scripts
+            .iter()
+            .filter(|s| s.event)
+            .map(|s| format!("write_{}", p.events[s.entry].key))
             .collect(),
         places: checked
             .scripts
@@ -232,10 +264,13 @@ fn value_type(read: &Read) -> &'static str {
 }
 
 /// A place inside `spot`'s script in the YAML. A block's lines start at its indentation, which
-/// the program leaves out, as does the first line of any other script.
+/// the program leaves out, as does the first line of any other script. A place in the function
+/// that wraps a write line, such as TypeScript's error on its `write()`, is the line's start.
 fn yaml(spot: &Spot, at: &ProgramPlace) -> Place {
     let line = spot.at.line + (at.line - spot.first);
-    let column = if spot.block || at.line == spot.first {
+    let column = if at.line == spot.first {
+        spot.at.column + at.column.saturating_sub(spot.prefix)
+    } else if spot.block {
         spot.at.column + at.column
     } else {
         at.column + 1
@@ -290,7 +325,11 @@ pub(crate) fn with_compiled(checked: &Checked, compiled: &Compiled) -> Profile {
         } else {
             &mut profile.state[script.entry].write
         };
-        *write = crate::format::Write::Function(js.clone());
+        *write = if script.line {
+            crate::format::Write::Line(js.trim().to_string())
+        } else {
+            crate::format::Write::Function(js.clone())
+        };
     }
     profile
 }

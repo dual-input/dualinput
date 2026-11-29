@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use profile_engine::{
-    Compiled, Files, LEVEL, Name, Owner, Pace, ProfileStatus, Read, Severity, Write, check,
-    program, read, source, write,
+    Compiled, Files, LEVEL, Name, Owner, Pace, Place, ProfileStatus, ProgramPlace, Read, Severity,
+    Write, check, program, read, source, write,
 };
 
 struct Tree(BTreeMap<String, String>);
@@ -794,9 +794,164 @@ fn each_variants_file_declares_only_its_own_entries() {
     assert_eq!(names, ["base.ts", "press.ts"]);
     assert!(!p.files[0].text.contains("mixture_1"));
     assert!(p.files[1].text.contains("readonly mixture_1: number;"));
-    assert!(p.files[1].text.contains(
-        "const write_fuel_pump: (value: number) => number | Write | RepeatedWrite | void = ("
-    ));
+    assert!(
+        p.files[1]
+            .text
+            .contains("const write_fuel_pump: (value: number) => void = (")
+    );
+}
+
+/// A profile of one variant whose entries are `entries`, under `entries:`.
+fn one_variant(entries: &str) -> String {
+    format!(
+        "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n{entries}"
+    )
+}
+
+#[test]
+fn a_write_line_with_an_expression_loads_as_a_line_and_a_script() {
+    let yaml = one_variant(
+        "  altimeter:\n    name: Altimeter\n    read: A('KOHLSMAN SETTING MB:0', 'Millibars')\n    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)\n  cover:\n    name: Cover\n    read: A('COVER ON:2', 'Bool')\n    write: K('COVER_SET', 2)\n",
+    );
+    let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
+    let report = check(&s, LEVEL);
+    assert!(!report.has_errors(), "{report}");
+    let p = program(&s, LEVEL);
+    assert_eq!(p.scripts, ["K('KOHLSMAN_SET', Math.round(value * 16), 0)"]);
+    let line = "const write_altimeter = (value: number) => write(K('KOHLSMAN_SET', Math.round(value * 16), 0));";
+    assert!(p.files[0].text.contains(line), "{}", p.files[0].text);
+
+    let bytes = write(&s, &compiled(&s));
+    let text = String::from_utf8(bytes.clone()).expect("UTF-8");
+    assert!(
+        text.contains("    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)\n"),
+        "{text}"
+    );
+    let back = read(&bytes, LEVEL).unwrap_or_else(|r| panic!("{r}\n{text}"));
+    assert_eq!(
+        back.state[0].write,
+        Write::Line("K('KOHLSMAN_SET', Math.round(value * 16), 0)".into())
+    );
+    assert_eq!(
+        back.state[1].write,
+        Write::Name(Name::K {
+            name: "COVER_SET".into(),
+            values: vec![profile_engine::Arg::Number(2.0)]
+        })
+    );
+}
+
+/// YAML reads a colon followed by a space in a plain value as the start of a map, and a ternary's
+/// `? 1 : 0` holds one, so such a line goes in a `|` block, which takes a name call as a line does.
+#[test]
+fn a_write_line_in_a_block_loads_as_a_line_and_its_bundle_reads_back() {
+    let yaml = one_variant(
+        "  x:\n    name: X\n    read: L('X')\n    write: |\n      L('Y', value > 0 ? 1 : 0)\n",
+    );
+    let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
+    let report = check(&s, LEVEL);
+    assert!(!report.has_errors(), "{report}");
+    let p = program(&s, LEVEL);
+    assert!(
+        p.files[0]
+            .text
+            .contains("const write_x = (value: number) => write(L('Y', value > 0 ? 1 : 0));"),
+        "{}",
+        p.files[0].text
+    );
+    // `value` sits at column 14 of line 12, in a block indented 6 spaces.
+    let at = Place::new("p.yaml", 12, 14);
+    assert_eq!(p.to_yaml(&p.to_program(&at)[0]), Some(at));
+    let bytes = write(&s, &compiled(&s));
+    let back = read(&bytes, LEVEL).unwrap_or_else(|r| panic!("{r}"));
+    assert_eq!(
+        back.state[0].write,
+        Write::Line("L('Y', value > 0 ? 1 : 0)".into())
+    );
+}
+
+#[test]
+fn a_place_in_a_write_line_is_its_place_in_the_program_and_its_wrapper_is_the_lines_start() {
+    let yaml = one_variant(
+        "  altimeter:\n    name: Altimeter\n    read: A('KOHLSMAN SETTING MB:0', 'Millibars')\n    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)\n",
+    );
+    let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
+    let p = program(&s, LEVEL);
+    let file = &p.files[0];
+    let (line, text) = file
+        .text
+        .lines()
+        .enumerate()
+        .find(|(_, l)| l.contains("write_altimeter"))
+        .expect("the line's function");
+    // `Math` sits at column 30 of the YAML's line 11, where `write: ` takes 11 columns.
+    let math = text.find("Math").expect("Math");
+    let at = Place::new("p.yaml", 11, 30);
+    assert_eq!(
+        p.to_program(&at),
+        [ProgramPlace {
+            file: file.name.clone(),
+            line,
+            column: math
+        }]
+    );
+    assert_eq!(p.to_yaml(&p.to_program(&at)[0]), Some(at));
+    let found = [profile_engine::TypeError {
+        file: file.name.clone(),
+        line,
+        column: 0,
+        code: "TS2769".into(),
+        message: "No overload matches this call.".into(),
+    }];
+    let d = &profile_engine::place(&p, &found).diagnostics[0];
+    assert_eq!((d.at.line, d.at.column), (11, 12));
+}
+
+#[test]
+fn an_expression_outside_a_write_line_or_against_its_rules_fails_the_load() {
+    for (entries, code, line, column) in [
+        (
+            "  x:\n    name: X\n    read: L('X')\n    write: K('X', state.y * value)\n",
+            "line-expression",
+            11,
+            19,
+        ),
+        (
+            "  x:\n    name: X\n    read: L('X')\n    write: K('X', 2 * 3)\n",
+            "line-expression",
+            11,
+            19,
+        ),
+        (
+            "  x:\n    name: X\n    read: L('X', value * 2)\n    write: L('X')\n",
+            "value-place",
+            10,
+            11,
+        ),
+        (
+            "  x:\n    name: X\n    read: L('X')\n    write:\n      toggle: K('X', value * 2)\n",
+            "value-place",
+            12,
+            15,
+        ),
+        (
+            "  x:\n    name: X\n    read: L('X')\n    write:\n      toggle: B('X_Set', value)\n",
+            "value-place",
+            12,
+            15,
+        ),
+    ] {
+        let yaml = one_variant(entries);
+        let report = check(
+            &source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads"),
+            LEVEL,
+        );
+        assert_eq!(
+            place_of(&report, code),
+            ("p.yaml", line, column),
+            "{entries}\n{report}"
+        );
+    }
 }
 
 #[test]

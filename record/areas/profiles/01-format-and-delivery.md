@@ -97,6 +97,25 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 >   A chain's `.every()` takes only `1 frame`, `<number> frames`, and `<number>ms`, which its type checks as it's typed.
 > - In [layout](#layout), a name call takes one space after each comma and none inside its brackets, as `K('COVER_SET', 0, value)`; a value YAML reads as a boolean is `true` or `false`, never `True`; a heading's ASCII forms take two characters too, `# -- Title` and `# == TITLE`; and a comment holding only a heading's rule, as `# ═══` or `# ──`, is a divider, a rule to column 100 that no outline holds and that ends no section.
 
+> **Note**
+> From stage 25, one rule says where a write's value goes, a write line can convert the value, and a state entry's function says what its entry will read with `expect()` ([the build plan's stage 25](../build/plan.md#25-a-writes-value-its-expressions-and-expect); user, 2026-11-29):
+>
+> - In [names](#names), a name call gives its event's or variable's values in the order the SDK documents them, and the written value goes where `value` stands, or after the call's other arguments when it holds no `value`, where names puts it first.
+>   So `K('COVER_SET', 2)` sends 2, then the value, as the SDK's "[0]: Cover ID [1]: Boolean" orders them, and names' `K('KOHLSMAN_SET', 2)`, meant for altimeter 2, is `K('KOHLSMAN_SET', value, 2)`, since the SDK's text for it is "[0]: Value to set [1]: Altimeter index" (read in fsc-editor, `src/main/catalog/sdk-var-catalog.json`, which holds the SDK's text for each event); written `K('KOHLSMAN_SET', 2)`, it sends 2 as the setting.
+>   In a script, `write(K('X', 2), v)` sends 2, then `v`.
+> - `value` may stand in any call that takes a value, so `B('X_Set', value)` and `L('X', value)` write as `B('X_Set')` and `L('X')` do, and `H()` takes none.
+> - In `L()`, `A()`, and `Z()`, the unit comes before the value, and a text in quotes is the unit while anything else is the value, so `L('X', Math.round(value))` sets `L:X` in its default unit, and `A('X', 'Percent', value * 100)` sets `A:X` in percent.
+>   A variable that holds text names its unit, `'string'`, so a text in quotes is never its value.
+> - In [writing](#writing), a write line's name call takes JavaScript expressions of `value` among its values, as `write: K('KOHLSMAN_SET', Math.round(value * 16), 0)`, so a write that only converts the value needs no function.
+>   An expression names `value` and JavaScript's own names, such as `Math.round`, and none of the names Dual Input gives a script, `state`, `write`, `expect`, or a name call, so a write that reads another entry or writes twice stays a function.
+>   A call's other values are texts in quotes and numbers as written, and anything else is an expression, which names `value`: `K('X', 2 * 8, value)` fails the load with `line-expression`, since `2 * 8` is a constant, and a constant in place of the value stays out until a profile needs one.
+>   YAML reads a colon followed by a space in a plain value as the start of a map, so a line whose expression holds one, as a ternary's `? 1 : 0` does, goes in a `|` block, which takes a name call as the line does.
+>   `B()` with a number of its own, as `B('UNKNOWN_COVER_PITOT_Set', 1)`, keeps the places stage 22l's note gives it: a toggle, a stepping write, and `write()`.
+> - In [write functions](#write-functions), a state entry's function calls `expect(reading)` to say what its entry will read once its writes land, in place of the value the note above on a returned value has it return, and what a function returns goes unused.
+>   A run that calls `expect()` a second time fails, since an entry has one reading to check, so an `expect()` on each branch of an `if` loads, and a function that calls none leaves the engine waiting for the value it gave the function.
+>   A write line takes no `expect()`, so a write that the sim reads back as another value is a function, as the C172's altimeter and the Baron 58P's heading bug are.
+> - In [what fails a load](#what-fails-a-load), an event entry's function that names `expect` fails the build, since an event has no reading, and a script that declares `expect` fails it, as one that declares `write` does.
+
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

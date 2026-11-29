@@ -617,6 +617,62 @@ fn completion_inside_every_offers_the_paces_beside_typescripts() {
     assert_eq!(one_frame, 1, "{items:?}");
 }
 
+/// An expression in a write line's call is TypeScript's, as a script is
+/// (record/areas/profiles/03-the-extension.md, the note of stage 25).
+#[test]
+fn completion_and_hovers_inside_a_write_lines_expression_answer_from_typescript() {
+    let text = PROFILE.replace(
+        "    write: L('BATTERY_1')\n",
+        "    write: L('BATTERY_1', Math.round(value))\n",
+    );
+    let mut s = Session::start("line", &[("aircraft/test.yaml", text.as_str())], json!({}));
+    s.open("aircraft/test.yaml", &text);
+    let (line, written) = text
+        .lines()
+        .enumerate()
+        .find(|(_, l)| l.contains("Math.round"))
+        .expect("the line");
+    let uri = s.uri("aircraft/test.yaml");
+    let at = |text: &str, after: usize| json!({ "line": line, "character": written.find(text).expect("it") + after });
+    let found = s
+        .request(
+            "textDocument/completion",
+            json!({ "textDocument": { "uri": uri }, "position": at("Math.", 5) }),
+        )
+        .expect("completes");
+    let labels: Vec<&str> = found["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .filter_map(|i| i["label"].as_str())
+        .collect();
+    assert!(
+        labels.contains(&"round") && labels.contains(&"max"),
+        "{labels:?}"
+    );
+    let hover = s
+        .request(
+            "textDocument/hover",
+            json!({ "textDocument": { "uri": uri }, "position": at("value", 1) }),
+        )
+        .expect("hovers");
+    assert!(
+        hover["contents"]["value"]
+            .as_str()
+            .is_some_and(|v| v.contains("value: number")),
+        "{hover}"
+    );
+    // The name before it is no script's, so it gets the profile's own hover, which says nothing
+    // of TypeScript's.
+    let name = s
+        .request(
+            "textDocument/hover",
+            json!({ "textDocument": { "uri": uri }, "position": at("BATTERY_1", 1) }),
+        )
+        .expect("hovers");
+    assert!(!name.to_string().contains("typescript"), "{name}");
+}
+
 #[test]
 fn a_typescript_error_shows_after_a_pause_and_a_check_of_text_that_changed_shows_nothing() {
     let baron = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");

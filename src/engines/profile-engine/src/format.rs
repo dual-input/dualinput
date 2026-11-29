@@ -113,6 +113,11 @@ pub enum Write {
     Steps(Steps),
     /// JavaScript, compiled at ES2020, which takes the value to write.
     Function(String),
+    /// A name call that holds expressions of `value`, as `K('KOHLSMAN_SET', Math.round(value *
+    /// 16), 0)`, in JavaScript compiled at ES2020, which runs as the function
+    /// `(value) => write(<the line>)` and otherwise writes as a name does: it reads no other entry,
+    /// so it waits for none, and it writes nothing when the cockpit already reads the value.
+    Line(String),
 }
 
 /// Turns the difference between the local value and the wanted one into steps.

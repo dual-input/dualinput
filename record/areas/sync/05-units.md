@@ -65,6 +65,14 @@ Decides:     What each of sync's three units holds and offers; a cockpit message
 > - A known limit (user, 2026-11-23): a write the aircraft never takes holds each toggle, stepping write, or write function behind it until its 1.5s check drops it, so a catch-up whose writes don't land crawls, about 1.5s for each such write; a stand-in that took none of the 58P's writes made one take 24.6s ([sync log](log.md#2026-11-23-a-catch-up-crawls-when-its-writes-never-land-since-each-toggle-stepping-write-or-write-function-waits-out-the-15s-check-of-the-write-before-it)).
 
 > **Note**
+> From stage 25, where the profile format gains one rule for a write's value, expressions on a write line, and `expect()` ([profiles' format note of stage 25](../profiles/01-format-and-delivery.md); user, 2026-11-29):
+>
+> - A state entry's write function says what its entry will read with `expect()`, which puts that value pending in place of the one it was given, where the note of the first flight with friends above has the function return it; what a function returns goes unused, and a run that calls `expect()` twice fails and writes nothing.
+> - A `K:` event's written value goes where `value` stands among its values, or after them, where it went before them.
+> - A write line with an expression runs as the write function `(value) => write(<the line>)`, compiled at its first run as a function is, and otherwise acts as a name: it writes nothing when the cockpit already reads the value, waits for no other entry's pending value, since it reads none, and puts pending the value it was given.
+>   An event entry's line with an expression needs the event's value, so a firing that carries none writes nothing.
+
+> **Note**
 > Each `panel_module` call below takes a third argument, a function that says whether the loaded profile names anything the module serves, and `clients` raises its trouble over a panel that never connects only when one says yes ([the apps' note](../interface/01-apps.md); user, 2026-11-01).
 > `h-events` says yes when the loaded variant's `watches` holds an `H:` event, and `instrument-reads` when they hold an `instrument()`.
 

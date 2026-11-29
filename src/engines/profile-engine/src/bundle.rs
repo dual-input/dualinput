@@ -156,6 +156,7 @@ fn write(out: &mut Out, w: &Write) {
         }
         Write::Steps(s) => steps(out, s),
         Write::Function(js) => script(out, js),
+        Write::Line(js) => out.line(2, &format!("write: {}", scalar(js.trim()))),
     }
 }
 

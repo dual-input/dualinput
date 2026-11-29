@@ -3,7 +3,7 @@
 //! on its own lines, and `quotes`' double-quoted text in single quotes, each as the error's
 //! message writes it.
 
-use profile_engine::{read_name, single_quoted, tree};
+use profile_engine::{name_in_single_quotes, single_quoted, tree};
 
 use crate::outline::{self, Head, Token, indent_of, unquote};
 use crate::{Edit, Pos, Range};
@@ -93,7 +93,7 @@ fn quotes(line: &str, l: usize, column: usize) -> Option<Fix> {
         }
         single_quoted(&text)
     } else {
-        read_name(&token.raw)?.to_string()
+        name_in_single_quotes(&token.raw)?
     };
     Some(Fix {
         title: format!("Write it in single quotes, as {written}"),

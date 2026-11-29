@@ -4,7 +4,7 @@
 //! of 2026-11-29). Inside a script, `in_script` says so, and the server asks TypeScript instead,
 //! with the paces `every_completions` gives inside `.every('')` beside TypeScript's own.
 
-use profile_engine::{Call, Field, LEVEL, Pace, Table, fields, read_name};
+use profile_engine::{Call, Field, LEVEL, Pace, Table, fields, in_expression, read_name};
 
 use crate::hover::at_60_fps;
 use crate::outline::{self, Head, Outline, indent_of, is_blank, is_comment};
@@ -50,8 +50,10 @@ pub struct Completion {
     pub again: bool,
 }
 
-/// Whether `at` is inside a script: a `write:` block's text, or a function written on its
-/// `write:` line, where TypeScript completes, explains, and checks.
+/// Whether `at` is inside a script: a `write:` block's text, a function written on its `write:`
+/// line, or an expression in a name call on that line, as `Math.round(value * 16)` in
+/// `write: K('KOHLSMAN_SET', Math.round(value * 16), 0)`, where TypeScript completes, explains,
+/// and checks.
 pub fn in_script(text: &str, at: Pos) -> bool {
     let o = outline::parse(text);
     let Some(l) = at.line.checked_sub(1) else {
@@ -64,9 +66,12 @@ pub fn in_script(text: &str, at: Pos) -> bool {
     path.last().is_some_and(|item| {
         item.line == l
             && item.key().as_deref() == Some("write")
-            && item
-                .value()
-                .is_some_and(|v| inline_script(&v.raw) && at.column > v.column)
+            && item.value().is_some_and(|v| {
+                // `at`'s column counts from 1 and the value's from 0, so the caret sits
+                // `at.column - 1 - v.column` characters into the value.
+                at.column > v.column
+                    && (inline_script(&v.raw) || in_expression(&v.raw, at.column - 1 - v.column))
+            })
     })
 }
 

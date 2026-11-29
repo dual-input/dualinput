@@ -36,7 +36,8 @@ pub enum Name {
         name: String,
         value: Option<f64>,
     },
-    /// A `K:` event, with the values it sends after the one a write passes.
+    /// A `K:` event, with its values in the order the SDK documents them, among which a write puts
+    /// its value where `Arg::Value` stands, or after them.
     K {
         name: String,
         values: Vec<Arg>,
@@ -55,7 +56,7 @@ pub enum Name {
     },
 }
 
-/// One of a `K:` event's other values: a number, or `value`, the place the written value goes.
+/// One of a `K:` event's values: a number, or `value`, the place the written value goes.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Arg {
     Number(f64),
@@ -253,21 +254,38 @@ pub(crate) fn looks_like_name(text: &str) -> bool {
     })
 }
 
-/// The name a text writes, such as `K("X", 2)`, or none for a text that isn't one, for an editor
-/// to write it again in single quotes through `Display`, as the checker's `quotes` error shows it.
+/// The name a text writes, such as `K("X", 2)`, or none for a text that isn't one, or that holds
+/// an expression, which `Display` can't write, for an editor to write it again in single quotes
+/// through `Display`, as the checker's `quotes` error shows it.
 pub fn read_name(text: &str) -> Option<Name> {
     looks_like_name(text)
         .then(|| parse(text).ok())
         .flatten()
+        .filter(|p| !p.line)
         .map(|p| p.name)
 }
 
 /// A name as the text writes it.
 pub(crate) struct Parsed {
+    /// The name, which for a write line is its call with `value` in each expression's place, for
+    /// the checks a name takes.
     pub(crate) name: Name,
     /// Where each of its texts written in double quotes starts, in characters from the start of
     /// the text it was read from, for the checker's error on double quotes outside a script.
     pub(crate) double: Vec<usize>,
+    /// Whether the call holds a JavaScript expression, or `value` where `Name` keeps no place for
+    /// it, as in `B('X_Set', value)`, so it writes as a write function would. Only a write line
+    /// takes one, as `write: K('KOHLSMAN_SET', Math.round(value * 16), 0)`
+    /// (record/areas/profiles/01-format-and-delivery.md, the note of stage 25).
+    pub(crate) line: bool,
+    /// Why each expression breaks a write line's rules, with where it starts. The checker reports
+    /// them and still takes the line, so TypeScript's completion works inside an expression while
+    /// it's typed, before it names `value`.
+    pub(crate) problems: Vec<(usize, String)>,
+    /// The call in single quotes, for the checker's error on double quotes: the name as `Display`
+    /// writes it, or a write line's text with each of its texts in double quotes written again,
+    /// since `Display` would leave out its expressions.
+    pub(crate) single: String,
 }
 
 pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
@@ -276,6 +294,7 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
         chars: text.trim().chars().collect(),
         at: 0,
         double: Vec::new(),
+        doubled: Vec::new(),
     };
     let call = p.ident();
     p.space();
@@ -287,16 +306,13 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
     if !p.eat(')') {
         loop {
             p.space();
-            args.push(p.arg()?);
+            args.push(p.arg(args.is_empty(), text.trim())?);
             p.space();
             if p.eat(')') {
                 break;
             }
             if !p.eat(',') {
-                return Err(NotAName(format!(
-                    "`{}` needs a comma or `)` after each value",
-                    text.trim()
-                )));
+                return Err(needs_comma(text.trim()));
             }
         }
     }
@@ -307,10 +323,87 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
             text.trim()
         )));
     }
+    let problems = args
+        .iter()
+        .filter_map(|a| match a {
+            Raw::Expression { text, at } => expression_problem(text).map(|m| (lead + at, m)),
+            _ => None,
+        })
+        .collect();
+    let (name, line) = build(&call, args)?;
+    let single = if line {
+        let mut out = String::new();
+        let mut from = 0;
+        for (start, end, text) in &p.doubled {
+            out.extend(&p.chars[from..*start]);
+            out.push_str(&js_quoted(text));
+            from = *end;
+        }
+        out.extend(&p.chars[from..]);
+        out
+    } else {
+        name.to_string()
+    };
     Ok(Parsed {
-        name: build(&call, args)?,
+        name,
         double: p.double.iter().map(|at| lead + at).collect(),
+        line,
+        problems,
+        single,
     })
+}
+
+/// Whether the place `offset` characters into `text`, a name call, sits in one of its values
+/// that's an expression, as in `K('KOHLSMAN_SET', Math.round(value * 16), 0)`, where an editor asks
+/// TypeScript, as it does in a script. A call still being typed, with no `)` yet, reads as far as
+/// it goes.
+pub fn in_expression(text: &str, offset: usize) -> bool {
+    if !looks_like_name(text) {
+        return false;
+    }
+    let mut p = Parser {
+        chars: text.chars().collect(),
+        at: 0,
+        double: Vec::new(),
+        doubled: Vec::new(),
+    };
+    p.space();
+    p.ident();
+    p.space();
+    if !p.eat('(') {
+        return false;
+    }
+    let mut first = true;
+    loop {
+        p.space();
+        let start = p.at;
+        let Ok(value) = p.arg(first, text) else {
+            return false;
+        };
+        if !first && (start..=p.at).contains(&offset) && matches!(value, Raw::Expression { .. }) {
+            return true;
+        }
+        p.space();
+        if !p.eat(',') {
+            return false;
+        }
+        first = false;
+    }
+}
+
+/// The name call `text` in single quotes, as the checker's error on double quotes shows it, for an
+/// editor's quick fix and formatter: a name as `Display` writes it, and a write line, which holds
+/// an expression, with each of its texts in double quotes written again. None for a text that
+/// isn't a name call.
+pub fn name_in_single_quotes(text: &str) -> Option<String> {
+    looks_like_name(text)
+        .then(|| parse(text).ok())
+        .flatten()
+        .map(|p| p.single)
+}
+
+fn needs_comma(text: &str) -> NotAName {
+    NotAName(format!("`{text}` needs a comma or `)` after each value"))
 }
 
 #[derive(Debug)]
@@ -318,6 +411,182 @@ enum Raw {
     Str(String),
     Number(f64),
     Value,
+    /// Any other value, as written, with where it starts in the call's text: a JavaScript
+    /// expression, which only a write line's call takes.
+    Expression {
+        text: String,
+        at: usize,
+    },
+}
+
+impl Raw {
+    /// Whether it puts the written value in its place: `value`, or an expression of it.
+    fn places(&self) -> bool {
+        matches!(self, Raw::Value | Raw::Expression { .. })
+    }
+}
+
+/// The names Dual Input gives a script that a write line's expressions can't use: a line converts
+/// the value it's given, so reading `state` or writing more makes it a write function, and the
+/// engine runs a line as a name, which waits for no other entry's write
+/// (record/areas/sync/05-units.md, the note of stage 25). `reservedNames` in
+/// src/engines/profile-build/src/driver.js lists the names a script can't declare, so a name added
+/// there goes here too.
+fn refused_in_line(name: &str) -> Option<String> {
+    Some(match name {
+        "state" => "A write line converts `value` and reads no other entry, so it can't use `state`; a write that reads another entry is a write function".into(),
+        "write" => "A write line's call is its one action, so it can't call `write()`; a write that sends more is a write function".into(),
+        "expect" => "A write line takes no `expect()`; a write that the sim reads back as another value is a write function".into(),
+        _ if Call::ALL.iter().any(|c| c.word() == name) => format!(
+            "A write line's call names one thing, so `{name}()` can't go inside it; a write that sends more is a write function"
+        ),
+        _ => return None,
+    })
+}
+
+/// Why an expression in a write line's call breaks the line's rules, or nothing when it keeps
+/// them: it names `value`, since one that doesn't is a constant, and none of the names
+/// `refused_in_line` gives.
+fn expression_problem(text: &str) -> Option<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let names = match code(&chars, 0, Until::End) {
+        Ok(found) => found.names,
+        Err(why) => return Some(why),
+    };
+    let free = || {
+        names
+            .iter()
+            .filter(|(_, dotted)| !dotted)
+            .map(|(n, _)| n.as_str())
+    };
+    if let Some(why) = free().find_map(refused_in_line) {
+        return Some(why);
+    }
+    (!free().any(|n| n == "value")).then(|| {
+        format!(
+            "`{text}` doesn't use `value`: an expression in a write line's call converts the written value, and the call's other values are numbers as written"
+        )
+    })
+}
+
+/// Where a stretch of JavaScript stops, and the names in it.
+enum Until {
+    /// A value among a call's: at the first `,` or `)` outside its brackets.
+    Value,
+    /// A template's `${…}`: at its `}`.
+    Brace,
+    /// The whole text.
+    End,
+}
+
+/// Where a stretch of JavaScript stops, and each identifier in it, with whether a `.` comes before
+/// it.
+struct Found {
+    end: usize,
+    names: Vec<(String, bool)>,
+}
+
+/// The JavaScript in `chars` from `from`: where it stops, as `until` says, and each identifier in
+/// it, with whether a `.` comes before it, as `x` in `Math.x`, which names a property rather
+/// than a variable. It skips texts, a template's text between its `${…}`, and a number's
+/// letters, as the `e` in `1e3`, and takes no notice of comments or regular expressions, which a
+/// value on one line doesn't hold.
+fn code(chars: &[char], from: usize, until: Until) -> Result<Found, String> {
+    let mut i = from;
+    let mut open: Vec<char> = Vec::new();
+    let mut names = Vec::new();
+    let mut dotted = false;
+    let text = || chars[from..].iter().collect::<String>();
+    while let Some(&c) = chars.get(i) {
+        match c {
+            '\'' | '"' => {
+                i += 1;
+                loop {
+                    match chars.get(i) {
+                        None => return Err(format!("A text in `{}` never ends", text())),
+                        Some('\\') => i += 2,
+                        Some(&q) if q == c => break,
+                        Some(_) => i += 1,
+                    }
+                }
+                dotted = false;
+            }
+            '`' => {
+                i += 1;
+                loop {
+                    match chars.get(i) {
+                        None => return Err(format!("A text in `{}` never ends", text())),
+                        Some('\\') => i += 2,
+                        Some('`') => break,
+                        Some('$') if chars.get(i + 1) == Some(&'{') => {
+                            let inner = code(chars, i + 2, Until::Brace)?;
+                            names.extend(inner.names);
+                            i = inner.end + 1;
+                        }
+                        Some(_) => i += 1,
+                    }
+                }
+                dotted = false;
+            }
+            '(' => open.push(')'),
+            '[' => open.push(']'),
+            '{' => open.push('}'),
+            ')' | ']' | '}' => match open.last() {
+                Some(&want) if want == c => {
+                    open.pop();
+                }
+                None if matches!((&until, c), (Until::Value, ')') | (Until::Brace, '}')) => {
+                    return Ok(Found { end: i, names });
+                }
+                _ => return Err(format!("`{c}` in `{}` closes nothing", text())),
+            },
+            ',' if open.is_empty() && matches!(until, Until::Value) => {
+                return Ok(Found { end: i, names });
+            }
+            '.' if chars.get(i + 1) == Some(&'.') => {
+                // A spread, `...x`, names `x` itself.
+                i += 2;
+                dotted = false;
+            }
+            '.' => {
+                dotted = true;
+                i += 1;
+                continue;
+            }
+            c if c.is_ascii_digit() => {
+                while chars
+                    .get(i + 1)
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_'))
+                {
+                    i += 1;
+                }
+                dotted = false;
+            }
+            c if c.is_alphabetic() || c == '_' || c == '$' => {
+                let start = i;
+                while chars
+                    .get(i + 1)
+                    .is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '$'))
+                {
+                    i += 1;
+                }
+                names.push((chars[start..=i].iter().collect(), dotted));
+                dotted = false;
+            }
+            c if c.is_whitespace() => {
+                i += 1;
+                continue;
+            }
+            _ => dotted = false,
+        }
+        i += 1;
+    }
+    match until {
+        // A call's value that runs to the end needs the `)` the call's own parsing asks for.
+        Until::Value => Ok(Found { end: i, names }),
+        Until::End if open.is_empty() => Ok(Found { end: i, names }),
+        _ => Err(format!("`{}` never closes its brackets", text())),
+    }
 }
 
 /// The error for a `K()` name that carries calculator code's count of the event's values, as
@@ -351,7 +620,9 @@ pub fn scope_in_l_name(name: &str, unit: Option<&str>) -> Option<String> {
     })
 }
 
-fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
+/// The name a call's values make, and whether it's a write line's, one that holds an expression,
+/// or `value` where `Name` keeps no place for it.
+fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
     let mut args = args.into_iter();
     let Some(Raw::Str(name)) = args.next() else {
         return Err(NotAName(format!(
@@ -359,12 +630,20 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
         )));
     };
     let rest: Vec<Raw> = args.collect();
-    let unit = |rest: &[Raw]| -> Result<Option<String>, NotAName> {
+    let line = rest.iter().any(|r| matches!(r, Raw::Expression { .. }));
+    // A variable's unit comes before the value a write places, and a text in quotes is the unit
+    // while anything else is the value, so `L('X', value * 2)` sets `L:X` in its default unit. A
+    // variable that holds text names its unit, `'string'`, so a text is never its value. The
+    // prelude's `variable` in src/engines/sync-engine/src/script.rs and level 1's `L()`, `Z()`, and
+    // `A()` in levels.rs tell the two apart the same way, so change all three together.
+    let unit = |rest: &[Raw]| -> Result<(Option<String>, bool), NotAName> {
         match rest {
-            [] => Ok(None),
-            [Raw::Str(unit)] => Ok(Some(unit.clone())),
+            [] => Ok((None, false)),
+            [Raw::Str(unit)] => Ok((Some(unit.clone()), false)),
+            [v] if v.places() => Ok((None, true)),
+            [Raw::Str(unit), v] if v.places() => Ok((Some(unit.clone()), true)),
             _ => Err(NotAName(format!(
-                "`{call}()` takes a name and a unit, in quotes"
+                "`{call}()` takes a name and a unit, in quotes, and on a write line `value` or an expression of it after them"
             ))),
         }
     };
@@ -377,59 +656,64 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
     };
     match call {
         "L" => {
-            let unit = unit(&rest)?;
+            let (unit, placed) = unit(&rest)?;
             if let Some(message) = scope_in_l_name(&name, unit.as_deref()) {
                 return Err(NotAName(message));
             }
-            Ok(Name::L { name, unit })
+            Ok((Name::L { name, unit }, placed))
         }
-        "Z" => Ok(Name::Z {
-            name,
-            unit: unit(&rest)?,
-        }),
+        "Z" => {
+            let (unit, placed) = unit(&rest)?;
+            Ok((Name::Z { name, unit }, placed))
+        }
         "A" => match unit(&rest)? {
-            Some(unit) => Ok(Name::A { name, unit }),
-            None => Err(NotAName(
-                "`A()` takes a unit every time, since the unit sets the scale".into(),
+            (Some(unit), placed) => Ok((Name::A { name, unit }, placed)),
+            (None, _) => Err(NotAName(
+                "`A()` takes a unit every time, before any value, since the unit sets the scale"
+                    .into(),
             )),
         },
         // A preset's first value, `p0`, is the only one we've seen a preset take, so `B()` takes
         // at most one.
         "B" => match rest.as_slice() {
-            [] => Ok(Name::B { name, value: None }),
-            [Raw::Number(n)] => Ok(Name::B {
-                name,
-                value: Some(*n),
-            }),
-            [Raw::Str(_), ..] => Err(NotAName("`B()` takes no unit".into())),
-            [Raw::Value] => Err(NotAName(
-                "`B()` takes a number, which every write of the preset sends, and `value` goes only in `K()`"
-                    .into(),
+            [] => Ok((Name::B { name, value: None }, false)),
+            [Raw::Number(n)] => Ok((
+                Name::B {
+                    name,
+                    value: Some(*n),
+                },
+                false,
             )),
+            [v] if v.places() => Ok((Name::B { name, value: None }, true)),
+            [Raw::Str(_), ..] => Err(NotAName("`B()` takes no unit".into())),
             _ => Err(NotAName(
-                "`B()` takes its name, and at most one number, which every write of the preset sends"
+                "`B()` takes its name, and at most one number, which every write of the preset sends, or on a write line `value` or an expression of it"
                     .into(),
             )),
         },
-        "H" => none(&rest).map(|()| Name::H { name }),
+        "H" => none(&rest).map(|()| (Name::H { name }, false)),
         "K" => {
             if let Some(message) = count_in_k_name(&name) {
                 return Err(NotAName(message));
             }
             let mut values = Vec::new();
+            let mut bare = false;
             for arg in rest {
                 values.push(match arg {
                     Raw::Number(n) => Arg::Number(n),
                     Raw::Value => {
-                        if values.contains(&Arg::Value) {
+                        if bare {
                             return Err(NotAName("`value` goes in a name at most once".into()));
                         }
+                        bare = true;
                         Arg::Value
                     }
+                    // A write line's expression stands where its result goes.
+                    Raw::Expression { .. } => Arg::Value,
                     Raw::Str(_) => return Err(NotAName("`K()` takes no unit".into())),
                 });
             }
-            Ok(Name::K { name, values })
+            Ok((Name::K { name, values }, line))
         }
         "instrument" => {
             let (path, text) = match rest.as_slice() {
@@ -455,11 +739,14 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
                     "`{path}` is a path of names separated by dots, such as `config.range`, and none of them empty"
                 )));
             }
-            Ok(Name::Instrument {
-                key: name,
-                path: path.clone(),
-                text,
-            })
+            Ok((
+                Name::Instrument {
+                    key: name,
+                    path: path.clone(),
+                    text,
+                },
+                false,
+            ))
         }
         _ => Err(NotAName(format!("`{call}` isn't a name"))),
     }
@@ -482,6 +769,9 @@ struct Parser {
     at: usize,
     /// Where each text in double quotes starts.
     double: Vec<usize>,
+    /// Each text in double quotes: where it starts, where it ends after its closing quote, and
+    /// the text inside.
+    doubled: Vec<(usize, usize, String)>,
 }
 
 impl Parser {
@@ -515,65 +805,88 @@ impl Parser {
         self.chars[start..self.at].iter().collect()
     }
 
-    fn arg(&mut self) -> Result<Raw, NotAName> {
-        match self.peek() {
-            Some(q @ ('\'' | '"')) => {
+    /// One of a call's values, from where it starts to the `,` or `)` after it: a text in quotes,
+    /// a number, `value`, or else an expression, which only a write line takes. The name, the
+    /// call's `first`, is a text in quotes alone.
+    fn arg(&mut self, first: bool, call: &str) -> Result<Raw, NotAName> {
+        let start = self.at;
+        if let Some(q @ ('\'' | '"')) = self.peek() {
+            let text = self.quoted(q)?;
+            let end = self.at;
+            self.space();
+            if matches!(self.peek(), None | Some(',' | ')')) {
                 if q == '"' {
-                    self.double.push(self.at);
+                    self.double.push(start);
+                    self.doubled.push((start, end, text.clone()));
                 }
-                self.at += 1;
-                let mut s = String::new();
-                loop {
+                return Ok(Raw::Str(text));
+            }
+            if first {
+                return Err(needs_comma(call));
+            }
+            // An expression that starts with a text, as `'a' + value`.
+            self.at = start;
+        }
+        let end = code(&self.chars, start, Until::Value)
+            .map_err(NotAName)?
+            .end;
+        let text: String = self.chars[start..end].iter().collect();
+        let text = text.trim_end();
+        self.at = start + text.chars().count();
+        if text.is_empty() {
+            return Err(NotAName(format!(
+                "`{call}` has a comma with no value before it"
+            )));
+        }
+        if text == "value" {
+            return Ok(Raw::Value);
+        }
+        if text.starts_with(|c: char| c.is_ascii_digit() || c == '-' || c == '.')
+            && text
+                .chars()
+                .skip(1)
+                .all(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '-' | '+'))
+        {
+            return text
+                .parse::<f64>()
+                .ok()
+                .filter(|n| n.is_finite())
+                .map(Raw::Number)
+                .ok_or_else(|| NotAName(format!("`{text}` isn't a number")));
+        }
+        Ok(Raw::Expression {
+            text: text.to_string(),
+            at: start,
+        })
+    }
+
+    /// A text in quotes `q`, read from its opening quote to its closing one.
+    fn quoted(&mut self, q: char) -> Result<String, NotAName> {
+        self.at += 1;
+        let mut s = String::new();
+        loop {
+            match self.peek() {
+                None => return Err(NotAName("A quoted name never ends".into())),
+                Some(c) if c == q => {
+                    self.at += 1;
+                    return Ok(s);
+                }
+                Some('\\') => {
+                    self.at += 1;
                     match self.peek() {
-                        None => return Err(NotAName("A quoted name never ends".into())),
-                        Some(c) if c == q => {
-                            self.at += 1;
-                            return Ok(Raw::Str(s));
-                        }
-                        Some('\\') => {
-                            self.at += 1;
-                            match self.peek() {
-                                Some(c @ ('\\' | '\'' | '"')) => s.push(c),
-                                _ => {
-                                    return Err(NotAName(
-                                        "In a name's quotes, `\\` goes only before `\\`, `'`, or `\"`"
-                                            .into(),
-                                    ));
-                                }
-                            }
-                            self.at += 1;
-                        }
-                        Some(c) => {
-                            s.push(c);
-                            self.at += 1;
+                        Some(c @ ('\\' | '\'' | '"')) => s.push(c),
+                        _ => {
+                            return Err(NotAName(
+                                "In a name's quotes, `\\` goes only before `\\`, `'`, or `\"`"
+                                    .into(),
+                            ));
                         }
                     }
-                }
-            }
-            Some(c) if c.is_ascii_digit() || c == '-' || c == '.' => {
-                let start = self.at;
-                self.at += 1;
-                while self
-                    .peek()
-                    .is_some_and(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '-' | '+'))
-                {
                     self.at += 1;
                 }
-                let text: String = self.chars[start..self.at].iter().collect();
-                text.parse::<f64>()
-                    .ok()
-                    .filter(|n| n.is_finite())
-                    .map(Raw::Number)
-                    .ok_or_else(|| NotAName(format!("`{text}` isn't a number")))
-            }
-            _ => {
-                let word = self.ident();
-                if word == "value" {
-                    Ok(Raw::Value)
-                } else {
-                    Err(NotAName(format!(
-                        "A name's values are text in quotes, numbers, or `value`, not `{word}`"
-                    )))
+                Some(c) => {
+                    s.push(c);
+                    self.at += 1;
                 }
             }
         }
@@ -651,6 +964,10 @@ mod tests {
         let p = super::parse("A('X', \"Bool\")").expect("a name");
         assert_eq!(p.double, [7]);
         assert!(super::parse("L('X')").expect("a name").double.is_empty());
+        // A write line's example keeps its expressions, which the name leaves out.
+        let p = super::parse("K(\"X\", Math.round(value), 0)").expect("a name");
+        assert_eq!(p.double, [2]);
+        assert_eq!(p.single, "K('X', Math.round(value), 0)");
     }
 
     #[test]
@@ -778,14 +1095,125 @@ mod tests {
         );
         assert!(p.has_own_value());
         assert!(!parse("B('X')").expect("a name").has_own_value());
+        for text in ["B('X', 'Bool')", "B('X', 1, 2)", "B('X', 1, 'Bool')"] {
+            assert!(parse(text).is_err(), "{text}");
+        }
+        let placed = super::parse("B('X', value)").expect("a name");
+        assert!(
+            placed.line && !placed.name.has_own_value(),
+            "`value` in B() writes as a write function would"
+        );
+    }
+
+    #[test]
+    fn a_k_event_puts_value_where_it_stands_or_holds_none() {
+        let after = parse("K('COVER_SET', 2)").expect("a name");
+        assert_eq!(
+            after,
+            Name::K {
+                name: "COVER_SET".into(),
+                values: vec![Arg::Number(2.0)]
+            }
+        );
+        let first = parse("K('KOHLSMAN_SET', value, 0)").expect("a name");
+        assert_eq!(
+            first,
+            Name::K {
+                name: "KOHLSMAN_SET".into(),
+                values: vec![Arg::Value, Arg::Number(0.0)]
+            }
+        );
+        assert_eq!(first.to_string(), "K('KOHLSMAN_SET', value, 0)");
+    }
+
+    #[test]
+    fn a_call_that_holds_an_expression_is_a_write_line() {
         for text in [
-            "B('X', 'Bool')",
-            "B('X', value)",
-            "B('X', 1, 2)",
-            "B('X', 1, 'Bool')",
+            "K('KOHLSMAN_SET', Math.round(value * 16), 0)",
+            "K('X', 2, value > 0 ? 1 : 0)",
+            "B('INSTRUMENT_EGT_Bug_Set', value * 100)",
+            "L('X', Math.round(value))",
+            "L('X', 'Bool', value > 0 ? 1 : 0)",
+            "Z('X', value / 100)",
+            "A('X', 'Percent', value * 100)",
+            "L('X', 'string', `${value}!`)",
+            "L('X', 'string', 'a, (b' + value)",
+        ] {
+            let p = super::parse(text).unwrap_or_else(|e| panic!("{text}: {}", e.0));
+            assert!(p.line, "{text}");
+            assert!(p.problems.is_empty(), "{text}: {:?}", p.problems);
+            assert_eq!(read_name(text), None, "{text}");
+        }
+        let p = super::parse("L('X', 'Bool', value * 2)").expect("a name");
+        assert_eq!(
+            p.name,
+            Name::L {
+                name: "X".into(),
+                unit: Some("Bool".into())
+            },
+            "a text in quotes is the unit, and the value comes after it"
+        );
+        let p = super::parse("L('X', value * 2)").expect("a name");
+        assert_eq!(
+            p.name,
+            Name::L {
+                name: "X".into(),
+                unit: None
+            },
+            "anything but a text in quotes is the value"
+        );
+        assert!(!super::parse("L('X', 'Bool')").expect("a name").line);
+        assert!(!super::parse("K('X', 2, value)").expect("a name").line);
+    }
+
+    #[test]
+    fn an_expression_names_value_and_none_of_the_names_dual_input_gives_a_script() {
+        for (text, word) in [
+            ("K('X', state.y * value)", "`state`"),
+            ("K('X', (write(L('Y'), 1), value))", "`write()`"),
+            ("K('X', (expect(1), value))", "`expect()`"),
+            ("K('X', L('Y') + value)", "`L()`"),
+            ("K('X', 2 * 3)", "doesn't use `value`"),
+            ("K('X', [...state])", "`state`"),
+            ("L('X', `${state.y}` + value)", "`state`"),
+        ] {
+            let p = super::parse(text).unwrap_or_else(|e| panic!("{text}: {}", e.0));
+            assert!(p.line, "{text}");
+            let [(_, problem)] = p.problems.as_slice() else {
+                panic!("{text}: {:?}", p.problems);
+            };
+            assert!(problem.contains(word), "{text}: {problem}");
+        }
+        let p = super::parse("K('X', Math.state + value.write)").expect("a name");
+        assert!(p.problems.is_empty(), "a property isn't a variable");
+        let p = super::parse("K('X', 1, Math.round(value))").expect("a name");
+        assert!(p.problems.is_empty());
+    }
+
+    #[test]
+    fn a_problem_sits_where_its_expression_starts() {
+        let p = super::parse(" K('X', 1, state.y)").expect("a name");
+        assert_eq!(p.problems.first().map(|(at, _)| *at), Some(11));
+    }
+
+    #[test]
+    fn a_variable_takes_its_unit_before_its_value_and_no_number_in_its_place() {
+        for text in [
+            "A('X', value * 100)",
+            "A('X', value * 100, 'Percent')",
+            "L('X', 5)",
+            "L('X', 'Bool', 5)",
+            "H('X', value)",
+            "K('X', 'Bool', value)",
+            "K('X', value, value)",
+            "instrument('G', value)",
         ] {
             assert!(parse(text).is_err(), "{text}");
         }
+        let Err(NotAName(message)) = parse("K('X', Math.round(value)") else {
+            panic!("an unclosed call should fail");
+        };
+        assert!(message.contains("needs a comma or `)`"), "{message}");
     }
 
     #[test]

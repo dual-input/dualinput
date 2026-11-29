@@ -1,7 +1,9 @@
-//! The profile's write functions in its sandbox: the names, `write()`, and `state` the context
-//! defines for them, compiling each at its first run, and running one for a value, which hands
-//! back the actions it wrote, in call order, and the value it returned, if any
-//! (record/areas/profiles/01-format-and-delivery.md, "Write functions").
+//! The profile's write functions in its sandbox: the names, `write()`, `expect()`, and `state` the
+//! context defines for them, compiling each at its first run, and running one for a value, which
+//! hands back the actions it wrote, in call order, and the reading it expects, if any
+//! (record/areas/profiles/01-format-and-delivery.md, "Write functions", and its note of stage 25).
+//! A write line that holds an expression runs here too, as the function `(value) => write(<the
+//! line>)`.
 //!
 //! A profile loads on the core's loop, inside a handler's 1ms, and compiling took about 20µs a
 //! function, so the 58P's 18 cost 350µs of its 1,500µs load; a function compiles at its first
@@ -20,21 +22,34 @@ use sandbox::{Failed, Sandbox};
 use crate::Value;
 
 /// What level 1's declarations give a write function, beside the JavaScript the sandbox runs:
-/// a name call for each kind of name, `value` for the place a `K:` event takes the written value,
-/// `write()` with its chain's `repeat` and `every`, and `state`. The functions keep each action as
-/// a plain object, and the script's own value, the function that takes them, stays out of every
-/// global, so a write function can't reach it (src/engines/profile-engine/src/levels.rs holds the
-/// declarations, so change both together).
+/// a name call for each kind of name, `value` for the place a name takes the written value,
+/// `write()` with its chain's `repeat` and `every`, `expect()`, and `state`. The functions keep
+/// each action as a plain object, and the script's own value, the function that takes them, stays
+/// out of every global, so a write function can't reach it (src/engines/profile-engine/src/levels.rs
+/// holds the declarations, so change both together).
+///
+/// A variable's unit comes before a value its write places, and a text is the unit while anything
+/// else is the value, as `L('X', value * 2)` sets `L:X` in its default unit, since a variable that
+/// holds text names its unit, `'string'`, before its value. `build` in
+/// src/engines/profile-engine/src/names.rs reads a write line's variable the same way, so change
+/// both together.
 const PRELUDE: &str = r#"(function (g) {
   "use strict";
   let actions = [];
+  let expected = { called: false, reading: undefined };
   const marker = Object.freeze({});
+  const own = (v) => (v === marker ? null : v);
+  const variable = (kind) => function (name, a, b) {
+    if (arguments.length >= 3) return { kind, name, unit: a, placed: own(b) };
+    if (arguments.length === 2 && typeof a !== "string") return { kind, name, placed: own(a) };
+    return { kind, name, unit: a };
+  };
   g.value = marker;
-  g.L = (name, unit) => ({ kind: "L", name, unit });
-  g.Z = (name, unit) => ({ kind: "Z", name, unit });
-  g.A = (name, unit) => ({ kind: "A", name, unit });
-  g.B = (name, ...values) => ({ kind: "B", name, values: values.map((v) => (v === marker ? null : v)) });
-  g.K = (name, ...values) => ({ kind: "K", name, values: values.map((v) => (v === marker ? null : v)) });
+  g.L = variable("L");
+  g.Z = variable("Z");
+  g.A = variable("A");
+  g.B = (name, ...values) => ({ kind: "B", name, values: values.map(own) });
+  g.K = (name, ...values) => ({ kind: "K", name, values: values.map(own) });
   g.H = (name) => ({ kind: "H", name });
   g.write = function (target, value) {
     const action = { target, value, times: 1, every: undefined };
@@ -46,8 +61,19 @@ const PRELUDE: &str = r#"(function (g) {
       },
     };
   };
+  g.expect = function (reading) {
+    if (expected.called) {
+      throw new Error("expect() goes once in a run, since an entry has one reading to check");
+    }
+    expected = { called: true, reading };
+  };
   g.state = {};
-  return function take() { const taken = actions; actions = []; return taken; };
+  return function take() {
+    const taken = { actions, expected };
+    actions = [];
+    expected = { called: false, reading: undefined };
+    return taken;
+  };
 })(this)"#;
 
 /// One action a run wrote, with how many times its chain sends it and the spacing it set.
@@ -59,12 +85,12 @@ pub(crate) struct Written {
     pub(crate) every: Option<Pace>,
 }
 
-/// What a run wrote, and the value it returned, which a state entry's function returns as the
-/// value its entry will read once the write lands, where the sim rounds what it's given.
+/// What a run wrote, and the reading it gave `expect()`, which a state entry's function calls to
+/// say what its entry will read once the write lands, where the sim rounds what it's given.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Ran {
     pub(crate) written: Vec<Written>,
-    pub(crate) reads: Option<Value>,
+    pub(crate) expected: Option<Value>,
 }
 
 /// Why a run wrote nothing.
@@ -108,10 +134,17 @@ impl Script {
     }
 
     /// Holds one write function, the JavaScript the builder compiled at ES2020, which is an
-    /// expression whose value is the function, for its first run to compile.
-    pub(crate) fn add(&mut self, slot: crate::Slot, js: &str) {
-        self.functions
-            .insert(slot, Compiled::Source(js.to_string()));
+    /// expression whose value is the function, for its first run to compile. A write `line`'s
+    /// JavaScript is its call, which runs as the function that hands it to `write()`, as
+    /// `program` in src/engines/profile-engine/src/program.rs wraps it for TypeScript's check, so
+    /// change both together.
+    pub(crate) fn add(&mut self, slot: crate::Slot, js: &str, line: bool) {
+        let js = if line {
+            format!("(value) => write(\n{js}\n)")
+        } else {
+            js.to_string()
+        };
+        self.functions.insert(slot, Compiled::Source(js));
     }
 
     /// Compiles the function for `slot` if it's still its source, with the prelude in first.
@@ -148,7 +181,8 @@ impl Script {
         }
     }
 
-    /// Runs the function for `slot` with `value`, and hands back what it wrote and returned.
+    /// Runs the function for `slot` with `value`, and hands back what it wrote and the reading it
+    /// expects. What a function returns goes unused.
     pub(crate) fn run(
         &mut self,
         slot: crate::Slot,
@@ -162,12 +196,12 @@ impl Script {
         };
         // A run that fails leaves `state` to be set again before the next.
         let changed = &self.changed;
-        let (raw, returned) = self
+        let (raw, expected) = self
             .sandbox
             .call(|ctx| {
                 let take = take.clone().restore(ctx)?;
                 // A run that failed left what it wrote before it stopped.
-                take.call::<_, Array>(())?;
+                take.call::<_, Object>(())?;
                 let state: Object = ctx.globals().get("state")?;
                 for (key, value) in changed {
                     match value {
@@ -176,39 +210,39 @@ impl Script {
                     }
                 }
                 let f = function.clone().restore(ctx)?;
-                let returned: JsValue = match value {
-                    Some(v) => f.call((to_js(ctx, v)?,))?,
-                    None => f.call(())?,
+                match value {
+                    Some(v) => f.call::<_, JsValue>((to_js(ctx, v)?,))?,
+                    None => f.call::<_, JsValue>(())?,
                 };
-                // An event has no reading, so what its function returns goes unused, and the
-                // builder types it to return anything. A state entry's function written
-                // `(value) => write(...)` returns write()'s chain, which says nothing about the
-                // reading, and the builder lets it return no other object.
-                let state_entry = matches!(slot, crate::Slot::State(_));
-                let returned = if !state_entry || returned.is_object() {
-                    None
-                } else {
-                    raw_value(&returned)?
-                };
-                let taken: Array = take.call(())?;
+                let taken: Object = take.call(())?;
+                let actions: Array = taken.get("actions")?;
                 let mut raw = Vec::new();
-                for action in taken.iter::<Object>() {
+                for action in actions.iter::<Object>() {
                     raw.push(read_raw(&action?)?);
                 }
-                Ok((raw, returned))
+                let expect: Object = taken.get("expected")?;
+                let expected = if expect.get::<_, bool>("called")? {
+                    Some(raw_value(&expect.get("reading")?)?)
+                } else {
+                    None
+                };
+                Ok((raw, expected))
             })
             .map_err(|failed| match failed {
                 Failed::Threw(e) => RunFailed::Wrong(e),
                 limit => RunFailed::Limit(limit),
             })?;
         self.changed.clear();
-        let reads = match returned {
+        // An event has no reading, and the builder refuses `expect()` in an event entry's
+        // function, so one a bundle the builder didn't make holds goes unused.
+        let expected = match expected {
             None => None,
-            Some(RawValue::Number(n)) if n.is_finite() => Some(Value::Number(n)),
-            Some(RawValue::Text(t)) => Some(Value::Text(t)),
+            Some(_) if !matches!(slot, crate::Slot::State(_)) => None,
+            Some(Some(RawValue::Number(n))) if n.is_finite() => Some(Value::Number(n)),
+            Some(Some(RawValue::Text(t))) => Some(Value::Text(t)),
             Some(_) => {
                 return Err(RunFailed::Wrong(
-                    "a write function returns the value its entry will read, a number or a text, or nothing".into(),
+                    "expect() takes the value its entry will read, a number or a text".into(),
                 ));
             }
         };
@@ -217,7 +251,7 @@ impl Script {
             .map(|r| written(r, value))
             .collect::<Result<_, _>>()
             .map_err(RunFailed::Wrong)?;
-        Ok(Ran { written, reads })
+        Ok(Ran { written, expected })
     }
 }
 
@@ -234,6 +268,8 @@ struct Raw {
     name: Option<String>,
     unit: Option<String>,
     values: Option<Vec<Option<f64>>>,
+    /// The value a variable's name places after its unit, as `L('X', value * 2)`.
+    placed: Option<RawValue>,
     value: Option<RawValue>,
     times: f64,
     every: Option<String>,
@@ -242,6 +278,8 @@ struct Raw {
 enum RawValue {
     Number(f64),
     Text(String),
+    /// `value`, the place the value the function was given goes, which the prelude keeps as `null`.
+    Marker,
     Other,
 }
 
@@ -254,15 +292,19 @@ fn read_raw<'js>(action: &Object<'js>) -> sandbox::rquickjs::Result<Raw> {
             None => Ok(None),
         }
     };
-    let values = match &target {
-        Some(t) => t.get::<_, Option<Vec<Option<f64>>>>("values")?,
-        None => None,
+    let (values, placed) = match &target {
+        Some(t) => (
+            t.get::<_, Option<Vec<Option<f64>>>>("values")?,
+            raw_value(&t.get("placed")?)?,
+        ),
+        None => (None, None),
     };
     Ok(Raw {
         kind: field("kind")?,
         name: field("name")?,
         unit: field("unit")?,
         values,
+        placed,
         value: raw_value(&action.get("value")?)?,
         times: action.get::<_, Option<f64>>("times")?.unwrap_or(f64::NAN),
         every: action.get::<_, Option<String>>("every")?,
@@ -273,6 +315,8 @@ fn read_raw<'js>(action: &Object<'js>) -> sandbox::rquickjs::Result<Raw> {
 fn raw_value(value: &JsValue) -> sandbox::rquickjs::Result<Option<RawValue>> {
     Ok(if value.is_undefined() {
         None
+    } else if value.is_null() {
+        Some(RawValue::Marker)
     } else if let Some(n) = value.as_number() {
         Some(RawValue::Number(n))
     } else if let Some(s) = value.as_string() {
@@ -280,6 +324,18 @@ fn raw_value(value: &JsValue) -> sandbox::rquickjs::Result<Option<RawValue>> {
     } else {
         Some(RawValue::Other)
     })
+}
+
+/// A value a run gave, or for `value`'s marker, the value the function was given.
+fn checked_value(raw: RawValue, run_value: Option<&Value>, what: &str) -> Result<Value, String> {
+    match raw {
+        RawValue::Number(n) if n.is_finite() => Ok(Value::Number(n)),
+        RawValue::Text(t) => Ok(Value::Text(t)),
+        RawValue::Marker => run_value.cloned().ok_or_else(|| {
+            format!("{what} has `value` among its values, and the function was given none")
+        }),
+        _ => Err(format!("{what} writes a number or a text")),
+    }
 }
 
 /// Checks one action, as `write()`'s declarations type it, and as the format reads a pace.
@@ -308,10 +364,12 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                 name,
                 unit: raw.unit.clone().ok_or("A() takes a unit every time")?,
             },
+            // `B('X', value)` with `value`'s marker writes as `B('X')` does, the function's own
+            // value its preset's.
             Some("B") => Name::B {
                 name,
                 value: match raw.values.as_deref().unwrap_or_default() {
-                    [] => None,
+                    [] | [None] => None,
                     [Some(n)] if n.is_finite() => Some(*n),
                     _ => return Err("B() takes its name, and at most one number".into()),
                 },
@@ -321,12 +379,13 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                 if let Some(message) = count_in_k_name(&name) {
                     return Err(message);
                 }
+                let values = raw.values.clone().unwrap_or_default();
+                if values.iter().flatten().any(|n| !n.is_finite()) {
+                    return Err("a K: event's values are numbers".into());
+                }
                 Name::K {
                     name,
-                    values: raw
-                        .values
-                        .clone()
-                        .unwrap_or_default()
+                    values: values
                         .into_iter()
                         .map(|v| v.map_or(Arg::Value, Arg::Number))
                         .collect(),
@@ -341,6 +400,17 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
         Some(RawValue::Number(n)) if n.is_finite() => Some(Value::Number(n)),
         Some(RawValue::Text(t)) => Some(Value::Text(t)),
         Some(_) => return Err("write() writes a number or a text".into()),
+    };
+    // A variable's name that places a value, as `L('X', value * 2)`, writes it, and `write()`
+    // takes no other.
+    let value = match (raw.placed, value) {
+        (None, value) => value,
+        (Some(_), Some(_)) => {
+            return Err(
+                "write() sets a variable whose name places its value, and takes no other".into(),
+            );
+        }
+        (Some(placed), None) => Some(checked_value(placed, run_value, "A variable's name")?),
     };
     if raw.times.fract() != 0.0 || !(0.0..=u32::MAX as f64).contains(&raw.times) {
         return Err(format!(
@@ -362,16 +432,16 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
             return Err("write() sends a B() with its own value, and takes no other".into());
         }
         // `write(K('X', 3, value))` puts the value the function was given where `value` marks,
-        // as a name written on its own does with the value it writes.
-        (Name::K { values, .. }, None) if values.contains(&Arg::Value) => match run_value {
-            Some(v) => Some(v.clone()),
-            None => {
-                return Err(
-                    "a K: event with `value` among its values needs a value, and the function was given none"
-                        .into(),
-                );
-            }
-        },
+        // as a name written on its own does with the value it writes, and so does
+        // `write(B('X', value))`.
+        (Name::K { values, .. }, None) if values.contains(&Arg::Value) => {
+            Some(checked_value(RawValue::Marker, run_value, "A K: event")?)
+        }
+        (Name::B { value: None, .. }, None)
+            if raw.values.as_deref().is_some_and(|v| v == [None]) =>
+        {
+            Some(checked_value(RawValue::Marker, run_value, "A B()")?)
+        }
         (_, value) => value,
     };
     Ok(Written {

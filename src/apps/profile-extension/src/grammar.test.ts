@@ -104,12 +104,16 @@ entries:
   cover:
     name: Cover
     write: K('COVER_SET', 2, value)
+  altimeter:
+    name: Altimeter
+    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
   cargo_door:
     name: Cargo door
     read: Z('Anim_CARGO_LEFT_Position')
     write: |
       (value) => {
         write(Z('DOOR'), value)
+        expect(Math.round(value))
       }
   hsi_course:
     name: HSI course
@@ -326,6 +330,21 @@ test("a script is JavaScript, with Dual Input's names painted at every depth", a
   await looks(every, "every", BUILTIN)
   await looks(every, "value", GIVEN)
   await looks("        write(A(\"DOUBLE QUOTED\", 'Bool'), value)", "DOUBLE QUOTED", NAME)
+  await looks("        expect(Math.round(value))", "expect", BUILTIN)
+  await looks("        expect(Math.round(value))", "value", GIVEN)
+})
+
+test("an expression in a write line's call looks as it does in a script's call", async () => {
+  const line = "    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)"
+  await looks(line, "K", KIND)
+  await looks(line, "KOHLSMAN_SET", NAME)
+  await looks(line, "value", GIVEN)
+  await looks(line, "16", NUMBER)
+  // JavaScript's own names take the text color, as a script's own variables do in a script's call.
+  await lacks(line, "Math", ARGUMENT)
+  await lacks(line, "round", ARGUMENT)
+  // The call holds the whole expression, its brackets included, up to the call's own `)`.
+  await looks(line, "Math.round(value * 16), 0)", "meta.name-call.dualinput-profile")
 })
 
 test("a script's .every() and .repeat() are Dual Input's only in a chain that write() starts, on one line or across several", async () => {

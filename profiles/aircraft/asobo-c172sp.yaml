@@ -120,8 +120,8 @@ entries:
     write: |
       (value) => {
         const sixteenths = Math.round(value * 16)
-        write(K('KOHLSMAN_SET', 0), sixteenths)
-        return sixteenths / 16
+        write(K('KOHLSMAN_SET', sixteenths, 0))
+        expect(sixteenths / 16)
       }
     only: basic
   compass_calibration:

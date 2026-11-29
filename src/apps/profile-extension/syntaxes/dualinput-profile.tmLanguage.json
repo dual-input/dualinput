@@ -300,8 +300,15 @@
       "patterns": [{ "include": "source.js" }]
     },
     "script-names": {
-      "comment": "What Dual Input gives every script. A script may not declare `state` or `write` (the `reserved-name` check), so each one in a script is Dual Input's.",
-      "patterns": [{ "include": "#name-call" }, { "include": "#given" }, { "include": "#write-chain" }]
+      "comment": "What Dual Input gives every script. A script may not declare `state`, `write`, or `expect` (the `reserved-name` check), so each one in a script is Dual Input's.",
+      "patterns": [{ "include": "#name-call" }, { "include": "#given" }, { "include": "#write-chain" }, { "include": "#expect" }]
+    },
+    "expect": {
+      "comment": "`expect()`, which says what a state entry will read once its writes land, and looks as `write()` does.",
+      "match": "(?<![\\w$.])(expect)(?=[ \\t]*\\()",
+      "captures": {
+        "1": { "name": "support.function.builtin.dualinput-profile" }
+      }
     },
     "given": {
       "comment": "`state`, with the entry's key after its `.`, and `value`, the value a script is given, or in a name call the place the written value goes.",

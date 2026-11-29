@@ -38,6 +38,9 @@ pub(crate) struct Script {
     /// Its entry's place among the state entries or the event entries.
     pub(crate) entry: usize,
     pub(crate) text: Text,
+    /// A write line whose call holds an expression, which TypeScript checks as the function
+    /// `(value) => write(<the line>)`.
+    pub(crate) line: bool,
 }
 
 pub(crate) struct Checked {
@@ -683,6 +686,7 @@ impl Checker {
         };
         let only: Vec<String> = placed.only.iter().map(|(id, _)| id.clone()).collect();
         let ignore: Vec<Name> = placed.ignore.iter().map(|(n, _)| n.clone()).collect();
+        let line = matches!(write, Write::Line(_));
         let index = if event {
             let Read::Name(on) = read else {
                 unreachable!("an event entry's `on` is a name")
@@ -716,6 +720,7 @@ impl Checker {
                 event,
                 entry: index,
                 text,
+                line,
             });
         }
         self.placed.push(placed);
@@ -843,8 +848,17 @@ impl Checker {
                 }
                 Some((WriteAt::Ready(Write::None), None))
             }
+            // A name call that holds an expression, as `K('KOHLSMAN_SET', Math.round(value * 16),
+            // 0)`, writes as a write function would, and TypeScript checks it as one, so it's a
+            // script too (record/areas/profiles/01-format-and-delivery.md, the note of stage 25).
             Kind::Str(t) if names::looks_like_name(&t.text) => {
-                let n = self.name(node, "`write`", allowed, Sends::Value)?;
+                let (n, line) = self.parsed_name(node, "`write`", allowed, Sends::Value)?;
+                if line {
+                    return Some((
+                        WriteAt::Ready(Write::Line(t.text.trim().to_string())),
+                        Some(t.clone()),
+                    ));
+                }
                 Some((WriteAt::Ready(Write::Name(n)), None))
             }
             Kind::Str(t) => {
@@ -1003,6 +1017,18 @@ impl Checker {
     }
 
     fn name(&mut self, node: &Node, what: &str, allowed: Allowed, sends: Sends) -> Option<Name> {
+        self.parsed_name(node, what, allowed, sends).map(|(n, _)| n)
+    }
+
+    /// The name a field holds, and whether it's a write line's call that holds an expression,
+    /// which only a `write` that's a name takes.
+    fn parsed_name(
+        &mut self,
+        node: &Node,
+        what: &str,
+        allowed: Allowed,
+        sends: Sends,
+    ) -> Option<(Name, bool)> {
         let Some(text) = node.str() else {
             self.error(
                 &node.at,
@@ -1022,7 +1048,7 @@ impl Checker {
         // does, and a block holds its text as a script does.
         if let (Mode::Source, false, Some(&first)) = (self.mode, text.block, parsed.double.first())
         {
-            let message = single_quotes(&parsed.name.to_string());
+            let message = single_quotes(&parsed.single);
             self.error(&text.at(first), "quotes", message);
         }
         let name = parsed.name;
@@ -1030,13 +1056,17 @@ impl Checker {
             self.error(&node.at, "name-kind", format!("{what}: {why}"));
             return None;
         }
-        if name.takes_value() && sends != Sends::Value {
+        if (name.takes_value() || parsed.line) && sends != Sends::Value {
             self.error(
                 &node.at,
                 "value-place",
-                "Only a `write` that's a name takes `value`, the place the written value goes",
+                "Only a `write` that's a name takes `value`, or an expression of it, the place the written value goes",
             );
             return None;
+        }
+        for (at, problem) in parsed.problems {
+            let at = text.at(at);
+            self.error(&at, "line-expression", problem);
         }
         if name.has_own_value() && sends != Sends::Name {
             self.error(
@@ -1046,7 +1076,7 @@ impl Checker {
             );
             return None;
         }
-        Some(name)
+        Some((name, parsed.line))
     }
 
     /// An error at each text the file writes in double quotes, keys among them. An author's
@@ -1195,7 +1225,8 @@ struct CountAt {
 enum Sends {
     /// Nothing: a `read`, an `on`, or an `ignore` names what the sim reports.
     Nothing,
-    /// The entry's value: a `write` that's a name, where `value` in a `K()` places it.
+    /// The entry's value: a `write` that's a name, where `value`, or an expression of it, places
+    /// it.
     Value,
     /// The name alone: a `toggle`, or a stepping write's `inc` or `dec`, where a `B()` may carry
     /// the value every write of its preset sends.

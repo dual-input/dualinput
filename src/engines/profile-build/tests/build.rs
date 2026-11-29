@@ -197,6 +197,7 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
         ("try { write(H('X')) } catch (H) {}", "H", 38),
         ("const g = function state() {}", "state", 28),
         ("class K {}", "K", 15),
+        ("let expect = 1", "expect", 13),
     ];
     let messages = [
         (
@@ -225,6 +226,10 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
         ),
         ("K", "A script can't declare `K`, which names a `K:` event"),
         ("H", "A script can't declare `H`, which names an `H:` event"),
+        (
+            "expect",
+            "A script can't declare `expect`, which says what a state entry will read once its writes land",
+        ),
     ];
     let cases: Vec<(String, &str, usize)> = cases
         .iter()
@@ -262,6 +267,53 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
     });
 }
 
+/// A write line whose call holds an expression is checked as the function that hands its call to
+/// `write()`, so TypeScript's errors land in the line, and the bundle keeps it a line, compiled
+/// (record/areas/profiles/03-the-extension.md, the note of stage 25).
+#[test]
+fn a_write_line_with_an_expression_builds_as_a_line_and_its_type_errors_land_in_it() {
+    let profile = |write: &str| {
+        format!(
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: A('KOHLSMAN SETTING MB:0', 'Millibars')\n    write: {write}\n"
+        )
+    };
+    let good = profile("K('KOHLSMAN_SET', Math.round(value * 16), 0)");
+    let typo = profile("K('KOHLSMAN_SET', Math.rond(value * 16), 0)");
+    let text = profile("L('X', 'Number', value.toUpperCase())");
+    with_compiler(move |compiler| {
+        let built = build(&tree(&[("p.yaml", &good)]), "p.yaml", compiler);
+        assert!(!built.report.has_errors(), "{}", built.report);
+        let p = read(&built.bundle.expect("a bundle"), LEVEL).expect("reads back");
+        assert_eq!(
+            p.state[0].write,
+            Write::Line("K('KOHLSMAN_SET', Math.round(value * 16), 0)".into())
+        );
+        let built = build(&tree(&[("p.yaml", &typo)]), "p.yaml", compiler);
+        let e = built.report.errors().next().expect("an error");
+        assert!(e.code.starts_with("TS"), "{}", built.report);
+        // `rond` sits at column 35 of line 11, where `write: ` takes 11 columns.
+        assert_eq!((e.at.line, e.at.column), (11, 35), "{}", built.report);
+        let built = build(&tree(&[("p.yaml", &text)]), "p.yaml", compiler);
+        assert!(built.report.has_errors(), "a number has no toUpperCase()");
+    });
+}
+
+#[test]
+fn an_event_entrys_function_that_names_expect_fails_at_its_place() {
+    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    on: K('X')\n    write: |\n      (value) => {\n        write(H('X'))\n        expect(1)\n      }\n";
+    with_compiler(move |compiler| {
+        let built = build(&tree(&[("p.yaml", yaml)]), "p.yaml", compiler);
+        assert!(built.bundle.is_none());
+        let found: Vec<_> = built
+            .report
+            .errors()
+            .filter(|e| e.code == "expect-event")
+            .collect();
+        assert_eq!(found.len(), 1, "{}", built.report);
+        assert_eq!((found[0].at.line, found[0].at.column), (14, 9));
+    });
+}
+
 /// A write function gets the JavaScript the sandbox runs, and nothing it lacks, which fails
 /// the type check rather than the write (record/areas/profiles/log.md, 2026-10-24).
 #[test]
@@ -279,13 +331,21 @@ fn a_write_function_types_what_the_sandbox_runs_and_nothing_it_lacks() {
         "for (const [i, n] of [4, 5].entries()) write(L('X'), i + n)",
         "write(L('X'), Object.keys({ a: 1 }).length + /x+/.exec('xx')!.length)",
         "write(K('KOHLSMAN_SET', 2, value))",
+        "write(K('KOHLSMAN_SET', 2), value)",
         "write(B('X_Toggle'))",
+        "write(L('X', Math.round(value)))",
+        "write(L('X', 'Number', value * 2))",
+        "write(A('X', 'Percent', value * 100))",
+        "write(L('X'), value); expect(Math.round(value))",
+        "write(L('X'), value); expect('text')",
     ];
     let refused = [
         // A variable is set to a value, so one written with none fails here rather than at
         // every run (record/areas/profiles/01-format-and-delivery.md, "Write functions").
         "write(L('X'))",
         "write(A('X', 'Bool'))",
+        "write(L('X', value), 1)",
+        "write(L('X'), value); expect(true)",
         "write(L('X'), Math.random())",
         "write(L('X'), Date.now())",
         "write(L('X'), JSON.parse('1'))",

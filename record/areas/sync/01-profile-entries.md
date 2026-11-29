@@ -17,6 +17,9 @@ Decides:     The profile's two blocks, the fields of an entry, the writer API, a
 > In [the writer API](#the-writer-api), a state entry's write function may return the value its entry will read once the write lands, which the sync engine waits for, since an aircraft can round what it's given, as the 58P's heading bug read a written 1° back as 1.0107° ([profiles' format note](../profiles/01-format-and-delivery.md); user, 2026-11-17).
 
 > **Note**
+> From stage 25, a state entry's write function says what its entry will read by calling `expect()`, in place of the value the note above has it return ([profiles' format note of stage 25](../profiles/01-format-and-delivery.md); user, 2026-11-29).
+
+> **Note**
 > Stage 11b's tentative decision that [the profile format gains a name, a status, and an entry's description](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-description) adds an optional `description` to a state entry, which the checklist shows under its name, until the apps' design confirms it (user, 2026-10-30).
 
 > **Note**

@@ -240,8 +240,10 @@ impl Engine {
                     .map(|(i, e)| (Slot::Event(i), &e.write)),
             );
         for (slot, write) in functions {
-            if let Write::Function(js) = write {
-                self.script.add(slot, js);
+            match write {
+                Write::Function(js) => self.script.add(slot, js, false),
+                Write::Line(js) => self.script.add(slot, js, true),
+                _ => {}
             }
         }
         for slot in &self.state {
@@ -868,7 +870,7 @@ impl Engine {
         let mut already = false;
         let run = match slot.entry.write.clone() {
             Write::None => return Applied::Done,
-            Write::Name(_) | Write::Toggle(_) if matches => {
+            Write::Name(_) | Write::Toggle(_) | Write::Line(_) if matches => {
                 self.note_state(i, row, cx.at, || Step::AlreadyMatches);
                 return Applied::Done;
             }
@@ -898,16 +900,22 @@ impl Engine {
                 run.count = Some(count);
                 run
             }
-            Write::Function(_) => match self.script.run(slot_id, Some(&wanted)) {
+            // A write line runs as a function, and pends the value it was given below, as a name
+            // does, since it takes no `expect()`.
+            write @ (Write::Function(_) | Write::Line(_)) => match self
+                .script
+                .run(slot_id, Some(&wanted))
+            {
+                Ok(ran) if matches!(write, Write::Line(_)) => Run::new(self.chains_of(ran.written)),
                 Ok(ran) => {
-                    // Without the value a function returns, a reading the sim rounded matches
+                    // Without the reading a function expects, a reading the sim rounded matches
                     // no write and goes back to the crew as this pilot's change: the 58P's
                     // heading-bug preset turns degrees into 1/16,384ths of a turn, so a written
                     // 1° read back as 1.0107° (measured on MSFS 2024, 2026-11-16,
                     // record/areas/sync/log.md, "The drift after a handover was the host's
                     // heading bug, which no write moved after its first, and every `_Set` preset
                     // that missed took the value of its first call").
-                    let reads = ran.reads.unwrap_or_else(|| wanted.clone());
+                    let reads = ran.expected.unwrap_or_else(|| wanted.clone());
                     // A cockpit that already reads that value reports no change for the check
                     // to match, as a catch-up's 252° finds 252.0044° already on the bug.
                     let there = self

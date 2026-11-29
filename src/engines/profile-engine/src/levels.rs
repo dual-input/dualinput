@@ -34,23 +34,37 @@ interface Event {
 interface ValueEvent {
   readonly __name: "value-event";
 }
+/** A variable with the value a write sets it to after its unit, so write() takes no other. */
+interface ValueVariable {
+  readonly __name: "value-variable";
+}
 interface Value {
   readonly __name: "value";
 }
-/** In a K: event's values, the place the written value goes. */
+/** In a name's values, the place the written value goes. */
 declare const value: Value;
 
 /** An L: variable, in its unit, Number when left out. */
 declare function L(name: string, unit?: string): Variable;
+/** An L: variable in its default unit, Number, with the value a write sets it to. */
+declare function L(name: string, value: number | Value): ValueVariable;
+/** An L: variable in its unit, with the value a write sets it to. */
+declare function L(name: string, unit: string, value: number | string | Value): ValueVariable;
 /** A Z: variable, which the SDK also calls L:1:, one for each instance of an aircraft, in its unit, Number when left out. */
 declare function Z(name: string, unit?: string): Variable;
+/** A Z: variable in its default unit, Number, with the value a write sets it to. */
+declare function Z(name: string, value: number | Value): ValueVariable;
+/** A Z: variable in its unit, with the value a write sets it to. */
+declare function Z(name: string, unit: string, value: number | string | Value): ValueVariable;
 /** An A: variable, with its index in the name, in its unit. */
 declare function A(name: string, unit: string): Variable;
+/** An A: variable in its unit, with the value a write sets it to. */
+declare function A(name: string, unit: string, value: number | string | Value): ValueVariable;
 /** An input event. */
 declare function B(name: string): Event;
-/** An input event's preset, with the value every write of it sends, as B('UNKNOWN_COVER_PITOT_Set', 1). */
-declare function B(name: string, value: number): ValueEvent;
-/** A K: event, with the values it sends after the one a write passes. */
+/** An input event's preset, with the value a write of it sends, as B('UNKNOWN_COVER_PITOT_Set', 1). */
+declare function B(name: string, value: number | Value): ValueEvent;
+/** A K: event, with its values in the order the SDK gives them; a write puts its value where `value` stands, or after them. */
 declare function K(name: string, ...values: number[]): Event;
 declare function K(name: string, ...values: (number | Value)[]): ValueEvent;
 /** An H: event. */
@@ -74,10 +88,13 @@ interface RepeatedWrite {
 
 /** Hands the engine one action: a variable set to the value. */
 declare function write(target: Variable, value: number | string): Write;
-/** Hands the engine one action: the name's values, or the value, then the name's. */
+/** Hands the engine one action: the name's values, then the value, or the value alone. */
 declare function write(target: Event, value?: number | string): Write;
-/** Hands the engine one action: the name's values, with the function's own value where a K: event's `value` marks. */
-declare function write(target: ValueEvent): Write;
+/** Hands the engine one action: the name's values, with the function's own value where `value` stands. */
+declare function write(target: ValueEvent | ValueVariable): Write;
+
+/** In a state entry's function, says what the entry will read once its writes land, where the sim reads back another value than the one written, as one it rounds; called at most once a run. */
+declare function expect(reading: number | string): void;
 "#,
     ),
 ];

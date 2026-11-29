@@ -925,7 +925,7 @@ fn a_value_read_back_within_f32_isnt_flagged() {
 }
 
 #[test]
-fn a_reading_that_matches_what_a_write_function_returned_is_its_read_back() {
+fn a_reading_that_matches_what_a_write_function_expects_is_its_read_back() {
     let bug = l("BUG");
     // The 58P's heading-bug preset rounds to 1/16,384ths of a turn, so 1° reads back as 46 of
     // them.
@@ -940,13 +940,13 @@ fn a_reading_that_matches_what_a_write_function_returned_is_its_read_back() {
             vec![],
         )
     };
-    let returns = heading(
+    let expects = heading(
         r#"(value) => {
       write(B('INSTRUMENT_Heading_Bug_Set'), value)
-      return Math.round(value * 16384 / 360) * 360 / 16384
+      expect(Math.round(value * 16384 / 360) * 360 / 16384)
     }"#,
     );
-    let mut pm = Machine::new(PM, &returns);
+    let mut pm = Machine::new(PM, &expects);
     pm.read(&bug, 0.0);
     pm.arrive("heading_bug", 1.0, stamp(PF, 1, &[]));
     pm.frame();
@@ -969,20 +969,163 @@ fn a_reading_that_matches_what_a_write_function_returned_is_its_read_back() {
     assert_eq!(pm.flags(), 0, "{:?}", pm.out);
     assert!(pm.sends().is_empty());
 
-    // Without a value returned, the rounded reading is this pilot's own turn. A function written
-    // `(value) => write(...)` returns write()'s chain, which still writes and counts as no value.
-    let silent = heading("(value) => write(B('INSTRUMENT_Heading_Bug_Set'), value)");
-    let mut pm = Machine::new(PM, &silent);
+    // Without `expect()`, the rounded reading is this pilot's own turn, and what a function
+    // returns goes unused, as the rounded value here, and write()'s chain, which a function
+    // written `(value) => write(...)` returns.
+    for function in [
+        "(value) => write(B('INSTRUMENT_Heading_Bug_Set'), value)",
+        "(value) => { write(B('INSTRUMENT_Heading_Bug_Set'), value); return Math.round(value * 16384 / 360) * 360 / 16384 }",
+    ] {
+        let silent = heading(function);
+        let mut pm = Machine::new(PM, &silent);
+        pm.read(&bug, 0.0);
+        pm.arrive("heading_bug", 1.0, stamp(PF, 1, &[]));
+        pm.frame();
+        let preset = Name::B {
+            name: "INSTRUMENT_Heading_Bug_Set".into(),
+            value: None,
+        };
+        assert_eq!(pm.acts(), vec![set(&preset, 1.0)], "{function}");
+        pm.read(&bug, rounded);
+        assert_eq!(pm.sends().len(), 1, "{function}");
+    }
+}
+
+#[test]
+fn a_run_that_calls_expect_twice_fails_and_writes_nothing() {
+    let bug = l("BUG");
+    let function = r#"(value) => {
+      write(L('BUG'), value)
+      expect(value)
+      expect(value + 1)
+    }"#;
+    let p = profile(
+        vec![state("bug", bug.clone(), Write::Function(function.into()))],
+        vec![],
+    );
+    let mut pm = Machine::new(PM, &p);
     pm.read(&bug, 0.0);
-    pm.arrive("heading_bug", 1.0, stamp(PF, 1, &[]));
-    pm.frame();
-    let preset = Name::B {
-        name: "INSTRUMENT_Heading_Bug_Set".into(),
-        value: None,
+    pm.arrive("bug", 1.0, stamp(PF, 1, &[]));
+    assert!(pm.acts().is_empty(), "{:?}", pm.out);
+    // One `expect()` on each branch of an `if` is one a run.
+    let branches = r#"(value) => {
+      write(L('BUG'), value)
+      if (value > 180) {
+        expect(value - 360)
+      } else {
+        expect(value)
+      }
+    }"#;
+    let p = profile(
+        vec![state("bug", bug.clone(), Write::Function(branches.into()))],
+        vec![],
+    );
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&bug, 0.0);
+    pm.arrive("bug", 270.0, stamp(PF, 1, &[]));
+    assert_eq!(pm.acts(), vec![set(&bug, 270.0)]);
+    pm.read(&bug, -90.0);
+    pm.wait(2 * SECOND);
+    assert_eq!(pm.flags(), 0);
+    assert!(pm.sends().is_empty());
+}
+
+#[test]
+fn a_write_line_sends_its_expressions_result_and_waits_for_the_value_it_was_given() {
+    let baro = l("BARO");
+    let line = Write::Line("K('KOHLSMAN_SET', Math.round(value * 16), 0)".into());
+    let p = profile(vec![state("baro", baro.clone(), line)], vec![]);
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&baro, 1000.0);
+    pm.arrive("baro", 1013.25, stamp(PF, 1, &[]));
+    assert_eq!(
+        pm.acts(),
+        vec![Action::Key {
+            name: Name::K {
+                name: "KOHLSMAN_SET".into(),
+                values: vec![Arg::Number(16212.0), Arg::Number(0.0)],
+            },
+            values: vec![16212.0, 0.0],
+        }]
+    );
+    pm.read(&baro, 1013.25);
+    pm.wait(2 * SECOND);
+    assert_eq!(pm.flags(), 0);
+    assert!(pm.sends().is_empty());
+    // A value the cockpit already reads, as a name's, writes nothing.
+    pm.arrive("baro", 1013.25, stamp(PF, 2, &[]));
+    assert!(pm.acts().is_empty(), "{:?}", pm.out);
+}
+
+#[test]
+fn a_write_line_waits_for_no_other_entrys_pending_value_as_a_function_does() {
+    let x = l("X");
+    let y = l("Y");
+    let other = state("x", x.clone(), Write::Name(x.clone()));
+    for (write, waits) in [
+        (Write::Line("L('Y', value * 2)".into()), false),
+        (
+            Write::Function("(value) => write(L('Y'), value * 2)".into()),
+            true,
+        ),
+    ] {
+        let p = profile(vec![other.clone(), state("y", y.clone(), write)], vec![]);
+        let mut pm = Machine::new(PM, &p);
+        pm.read(&x, 0.0);
+        pm.read(&y, 0.0);
+        pm.arrive("x", 1.0, stamp(PF, 1, &[]));
+        assert_eq!(pm.acts(), vec![set(&x, 1.0)]);
+        pm.arrive("y", 3.0, stamp(PF, 2, &[]));
+        let acts = pm.acts();
+        assert_eq!(acts.is_empty(), waits, "{acts:?}");
+    }
+}
+
+#[test]
+fn a_write_line_places_a_variables_and_a_presets_value() {
+    let x = l("X");
+    let pct = Name::A {
+        name: "X".into(),
+        unit: "Percent".into(),
     };
-    assert_eq!(pm.acts(), vec![set(&preset, 1.0)]);
-    pm.read(&bug, rounded);
-    assert_eq!(pm.sends().len(), 1);
+    let egt = Name::B {
+        name: "EGT_Bug_Set".into(),
+        value: Some(50.0),
+    };
+    for (line, wanted, act) in [
+        ("L('X', Math.round(value))", 2.4, set(&x, 2.0)),
+        ("A('X', 'Percent', value * 100)", 0.5, set(&pct, 50.0)),
+        ("B('EGT_Bug_Set', value * 100)", 0.5, set(&egt, 50.0)),
+    ] {
+        let p = profile(
+            vec![state("x", x.clone(), Write::Line(line.into()))],
+            vec![],
+        );
+        let mut pm = Machine::new(PM, &p);
+        pm.read(&x, 0.0);
+        pm.arrive("x", wanted, stamp(PF, 1, &[]));
+        assert_eq!(pm.acts(), vec![act], "{line}");
+    }
+}
+
+#[test]
+fn an_event_entrys_write_line_needs_the_events_value() {
+    let line = Write::Line("K('Y', value * 2)".into());
+    let p = profile(vec![], vec![event("e", k("X"), line)]);
+    let mut pm = Machine::new(PM, &p);
+    pm.arrive_fired("e", None);
+    assert!(pm.acts().is_empty(), "{:?}", pm.out);
+    pm.arrive_fired("e", Some(3.0));
+    assert_eq!(
+        pm.acts(),
+        vec![Action::Key {
+            name: Name::K {
+                name: "Y".into(),
+                values: vec![Arg::Number(6.0)],
+            },
+            values: vec![6.0],
+        }]
+    );
 }
 
 #[test]
@@ -1581,26 +1724,30 @@ fn a_chain_spaces_its_actions_at_its_pace_and_one_that_doesnt_read_fails_its_wri
 }
 
 #[test]
-fn a_k_events_value_goes_where_value_marks_it() {
+fn a_k_events_value_goes_where_value_marks_it_or_after_its_values() {
     let baro = l("BARO");
-    let write = Write::Name(Name::K {
-        name: "KOHLSMAN_SET".into(),
-        values: vec![Arg::Number(2.0), Arg::Value],
-    });
-    let p = profile(vec![state("baro", baro.clone(), write)], vec![]);
-    let mut pm = Machine::new(PM, &p);
-    pm.read(&baro, 0.0);
-    pm.arrive("baro", 16272.0, stamp(PF, 1, &[]));
-    assert_eq!(
-        pm.acts(),
-        vec![Action::Key {
-            name: Name::K {
-                name: "KOHLSMAN_SET".into(),
-                values: vec![Arg::Number(2.0), Arg::Value],
-            },
-            values: vec![2.0, 16272.0],
-        }]
-    );
+    for (values, sent) in [
+        (vec![Arg::Number(2.0), Arg::Value], vec![2.0, 16272.0]),
+        (vec![Arg::Number(2.0)], vec![2.0, 16272.0]),
+        (vec![Arg::Value, Arg::Number(2.0)], vec![16272.0, 2.0]),
+    ] {
+        let name = Name::K {
+            name: "KOHLSMAN_SET".into(),
+            values: values.clone(),
+        };
+        let p = profile(
+            vec![state("baro", baro.clone(), Write::Name(name.clone()))],
+            vec![],
+        );
+        let mut pm = Machine::new(PM, &p);
+        pm.read(&baro, 0.0);
+        pm.arrive("baro", 16272.0, stamp(PF, 1, &[]));
+        assert_eq!(
+            pm.acts(),
+            vec![Action::Key { name, values: sent }],
+            "{values:?}"
+        );
+    }
 }
 
 #[test]

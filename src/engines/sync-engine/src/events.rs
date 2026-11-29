@@ -432,11 +432,11 @@ impl Engine {
         let write = slot.entry.write.clone();
         let chains = match self.firing(i, write, value.as_ref()) {
             Ok(chains) => chains,
-            Err(Unfired::NoValue(name)) => {
+            Err(Unfired::NoValue(what)) => {
                 tracing::info!(
                     entry = self.events.get(i).map(|e| e.entry.key.as_str()),
-                    %name,
-                    "an event entry's write sets a variable, and its firing carried no value to set"
+                    what,
+                    "an event entry's write needs a value, and its firing carried none"
                 );
                 self.note_event(i, row, cx.at, || Step::NoValue);
                 return Applied::Skipped;
@@ -507,7 +507,10 @@ impl Engine {
             Write::Name(name @ (Name::L { .. } | Name::Z { .. } | Name::A { .. }))
                 if value.is_none() =>
             {
-                Err(Unfired::NoValue(name))
+                Err(Unfired::NoValue(format!("sets `{name}`")))
+            }
+            Write::Line(_) if value.is_none() => {
+                Err(Unfired::NoValue("converts the event's value".into()))
             }
             Write::Name(name) => Ok(vec![Chain {
                 action: action(&name, value),
@@ -515,7 +518,7 @@ impl Engine {
                 pace: self.pace,
                 step: None,
             }]),
-            Write::Function(_) => self
+            Write::Function(_) | Write::Line(_) => self
                 .script
                 .run(Slot::Event(i), value)
                 .map(|ran| self.chains_of(ran.written))
@@ -530,8 +533,9 @@ impl Engine {
 
 /// Why an event entry's write made nothing.
 pub(crate) enum Unfired {
-    /// It sets this variable, and the firing carried no value to set it to.
-    NoValue(Name),
+    /// It sets a variable, or converts the event's value, and the firing carried none. It says
+    /// what the write does, as "sets `L('X')`".
+    NoValue(String),
     Failed(RunFailed),
     /// It toggles, steps, or writes none, which the checker refuses.
     Refused,

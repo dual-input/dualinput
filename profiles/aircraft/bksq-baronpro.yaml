@@ -480,11 +480,11 @@ entries:
   # ═══ INSTRUMENTS ════════════════════════════════════════════════════════════════════════════════
   # A reading that matches no write counts as this pilot's own turn and goes back to the crew, and
   # the knob's preset turns degrees into 1/16,384ths of a turn, so a written 1° reads back as
-  # 1.0107°. So the function returns the value the bug will read, which the sync engine waits for in
-  # place of the one it gave. It rounds to the nearest step, which 1° fits, though rounding up fits
-  # it too (unverified; measured on MSFS 2024, 2026-11-16, record/areas/sync/log.md, "The drift
-  # after a handover was the host's heading bug, which no write moved after its first, and every
-  # `_Set` preset that missed took the value of its first call").
+  # 1.0107°. So the function gives `expect()` the value the bug will read, which the sync engine
+  # waits for in place of the one it gave. It rounds to the nearest step, which 1° fits, though
+  # rounding up fits it too (unverified; measured on MSFS 2024, 2026-11-16,
+  # record/areas/sync/log.md, "The drift after a handover was the host's heading bug, which no write
+  # moved after its first, and every `_Set` preset that missed took the value of its first call").
   heading_bug:
     name: Heading bug
     read: A('AUTOPILOT HEADING LOCK DIR:1', 'Degrees')
@@ -493,7 +493,7 @@ entries:
         write(B('INSTRUMENT_Heading_Bug_Set'), value)
         const turn = 16384
         const degrees = ((value % 360) + 360) % 360
-        return (Math.round(degrees * turn / 360) % turn) * 360 / turn
+        expect((Math.round(degrees * turn / 360) % turn) * 360 / turn)
       }
   hsi_course:
     name: HSI course

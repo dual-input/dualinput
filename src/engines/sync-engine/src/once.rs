@@ -129,8 +129,18 @@ impl Engine {
             // A name writes only a value the cockpit doesn't already read, as in a sync, since a
             // name that sends no value, such as an `H:` event, would flip a switch that already
             // matches.
-            Write::Name(_) | Write::Toggle(_) if there => (Run::new(Vec::new()), None),
+            Write::Name(_) | Write::Toggle(_) | Write::Line(_) if there => {
+                (Run::new(Vec::new()), None)
+            }
             Write::Name(name) => (single(&name, Some(&wanted)), Some(wanted)),
+            // A write line runs as a function and pends the value it was given, as a name does.
+            Write::Line(_) => {
+                let ran = self
+                    .script
+                    .run(Slot::State(i), Some(&wanted))
+                    .map_err(|failed| function_failed(entry, failed))?;
+                (Run::new(self.chains_of(ran.written)), Some(wanted))
+            }
             Write::Toggle(name) => (single(&name, None), Some(wanted)),
             Write::Steps(s) => {
                 let Some((chain, count)) = self.steps_to(i, &s, &wanted) else {
@@ -149,7 +159,7 @@ impl Engine {
                     .map_err(|failed| function_failed(entry, failed))?;
                 // A function's value goes pending whatever it wrote, as in a sync, unless the
                 // cockpit already reads it and so reports no change to match it.
-                let reads = ran.reads.unwrap_or(wanted);
+                let reads = ran.expected.unwrap_or(wanted);
                 let reads = (!reading.same(&reads)).then_some(reads);
                 (Run::new(self.chains_of(ran.written)), reads)
             }
@@ -198,8 +208,8 @@ impl Engine {
         let chains = self
             .firing(i, write, value.as_ref())
             .map_err(|unfired| match unfired {
-                Unfired::NoValue(name) => {
-                    format!("`{entry}`'s write sets `{name}`, so it takes a value")
+                Unfired::NoValue(what) => {
+                    format!("`{entry}`'s write {what}, so it takes a value")
                 }
                 Unfired::Failed(failed) => function_failed(entry, failed),
                 Unfired::Refused => format!(

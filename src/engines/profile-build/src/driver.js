@@ -41,9 +41,12 @@ var dualInputBuild = {
     };
     var program = ts.createProgram(project.roots, dualInputBuild.options(), host);
     var found = ts.getPreEmitDiagnostics(program).map(dualInputBuild.diagnostic);
+    var events = project.events || [];
     project.roots.forEach(function (name) {
       var file = program.getSourceFile(name);
-      if (file && !file.isDeclarationFile) found = found.concat(dualInputBuild.reserved(file));
+      if (file && !file.isDeclarationFile) {
+        found = found.concat(dualInputBuild.reserved(file), dualInputBuild.expectInEvents(file, events));
+      }
     });
     return JSON.stringify(found);
   },
@@ -64,9 +67,12 @@ var dualInputBuild = {
   // them, so every `state` and `write` in a script is Dual Input's, which the profile
   // extension's grammar colors without asking the server. `value` stays free, since every write
   // function names its own parameter so (record/areas/profiles/03-the-extension.md, "Checks").
+  // `refused_in_line` in src/engines/profile-engine/src/names.rs keeps a write line's
+  // expressions from these names, so a name added here goes there too.
   reservedNames: {
     state: "holds the values of the profile's state entries",
     write: "hands Dual Input an action",
+    expect: "says what a state entry will read once its writes land",
     L: "names an `L:` variable",
     Z: "names a `Z:` variable",
     A: "names an `A:` variable",
@@ -106,6 +112,37 @@ var dualInputBuild = {
       if (!ts.isVariableStatement(statement)) return;
       statement.declarationList.declarations.forEach(function (d) {
         if (d.initializer) visit(d.initializer);
+      });
+    });
+    return found;
+  },
+
+  // An error at each `expect` in an event entry's script, since an event has no reading for the
+  // engine to wait for. `events` names the constants that hold those scripts, which
+  // profile-engine's program.rs lists. A script can't declare `expect`, so every `expect` but a
+  // property's, as in `x.expect`, is Dual Input's.
+  expectInEvents: function (file, events) {
+    var found = [];
+    var visit = function (node) {
+      if (ts.isIdentifier(node) && node.text === "expect" &&
+          !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) {
+        var at = file.getLineAndCharacterOfPosition(node.getStart(file));
+        found.push({
+          file: file.fileName,
+          line: at.line,
+          column: at.character,
+          code: "expect-event",
+          message: "An event entry's function can't call `expect()`, which says what a state entry will read, since an event has no reading",
+        });
+      }
+      ts.forEachChild(node, visit);
+    };
+    file.statements.forEach(function (statement) {
+      if (!ts.isVariableStatement(statement)) return;
+      statement.declarationList.declarations.forEach(function (d) {
+        if (d.initializer && ts.isIdentifier(d.name) && events.indexOf(d.name.text) >= 0) {
+          visit(d.initializer);
+        }
       });
     });
     return found;

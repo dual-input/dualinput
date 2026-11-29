@@ -45,6 +45,14 @@ Decides:     What the extension does for an author; the profile language and its
 > - A hover on a `pace:` says what it spaces and how long it is at 60 fps.
 
 > **Note**
+> From stage 25, a write line's name call takes JavaScript expressions of `value`, as `write: K('KOHLSMAN_SET', Math.round(value * 16), 0)`, and a state entry's function calls `expect()` to say what its entry will read ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 25; user, 2026-11-29):
+>
+> - The program TypeScript checks holds such a line as the write function `(value) => write(<the line>)`, with `value` of its entry's type, and the bundle keeps it a line, compiled to JavaScript.
+> - In [highlighting](#highlighting), an expression in a write line's call looks as it would in a script, and `expect()` is gold and bold, as `write()` is.
+> - In [completion and hovers](#completion-and-hovers), TypeScript's completion, signature help, and hovers work inside the expression as in a script.
+> - In [checks](#checks), TypeScript checks the line's function as it checks a script, `reserved-name` refuses a script that declares `expect`, and an event entry's function that names `expect` fails the build with the error `expect-event`, at the name.
+
+> **Note**
 > In [building on save](#building-on-save), the status bar shows nothing of a build: the Dual Input panel's status island shows the profile's build, its short hash, whether the sim runs it, and a failed build's errors, so the status bar's item said less in a second place ([profiles log](log.md#2026-11-28-the-status-bars-build-item-goes-since-the-status-island-shows-the-build); user, 2026-11-28).
 > A module's file shows no build of the profiles importing it, and in a test session, step 2 watches the status island rather than the status bar.
 

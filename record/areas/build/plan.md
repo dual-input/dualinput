@@ -1619,11 +1619,12 @@ The user settled these with us (user, 2026-11-29):
 - A state entry's write function calls `expect(reading)` to say what the entry will read once its writes land, in place of the value it returns.
   A run that calls it a second time fails, since an entry has one reading to check, so an `expect()` on each branch of an `if` loads; a function that calls none leaves the engine waiting for the value it gave the function; an event entry's function can't call it; and `expect` joins the names a script can't declare.
   A one-line write takes no `expect()`, so a write that the sim reads back as another value is a function, as the Baron's heading bug is.
-- A constant written in place of the value stays out until a profile needs one, and `B(name, value)` stays where [01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of stage 22l puts it: a toggle, a stepping write, and `write()`.
+- A constant written in place of the value stays out until a profile needs one, and `B()` with a number of its own, as `B('UNKNOWN_COVER_PITOT_Set', 1)`, stays where [01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of stage 22l puts it: a toggle, a stepping write, and `write()`.
 - The C172's altimeter stays a function, since its `return` says the sim reads the setting back in sixteenths of a millibar: it moves to the new order and calls `expect(sixteenths / 16)`.
   The Baron's heading-bug function calls `expect()` in place of its `return`, and every other call in the two profiles sends the same values under the new rule.
 
 Designs first: how a write line with an expression compiles and runs, and what it may name, since a name written alone runs no script; how `L()`, `A()`, and `Z()` tell a placed value from a unit, which takes the same place; and the notes these rules make in 01-format-and-delivery, 03-the-extension, and the sync engine's design where it reads a function's returned value.
+The user picked them on 2026-11-29, and the notes of stage 25 in [01-format-and-delivery](../profiles/01-format-and-delivery.md), [03-the-extension](../profiles/03-the-extension.md), [05-units](../sync/05-units.md), and [01-profile-entries](../sync/01-profile-entries.md) carry them (user).
 
 Builds:
 

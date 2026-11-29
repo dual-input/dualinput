@@ -124,7 +124,8 @@ impl Compiler {
             files.insert(f.name.clone(), f.text.clone().into());
             roots.push(f.name.clone());
         }
-        let json = serde_json::json!({ "roots": roots, "files": files }).to_string();
+        let json = serde_json::json!({ "roots": roots, "files": files, "events": program.events })
+            .to_string();
         let found = self.call("check", json)?;
         serde_json::from_str(&found).map_err(|e| format!("the compiler's answer didn't read: {e}"))
     }

@@ -1,66 +1,39 @@
 maker: Asobo
 name: Cessna 172 Skyhawk
 status: experimental
-authors: Dual Input
+authors: xip
 
 aircraft:
   variants:
     basic: asobo_c172sp
     g1000: asobo_c172sp_g1000
-    skis: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis
+    g1000_skis: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis
 
 displays:
   - AS1000_MFD
   - AS1000_PFD
 
 entries:
-  # ═══ Exterior ═══════════════════════════════════════════════════════════════════════════════════
-  chocks:
-    name: Chocks
-    read: A('COVER ON', 'Bool')
-    write: K('COVER_SET', 0, value)
-  engine_cover:
-    name: Engine Cover
-    read: A('COVER ON:1', 'Bool')
-    write: K('COVER_SET', 1, value)
-  pitot_cover:
-    name: Pitot Cover
-    read: A('COVER ON:2', 'Bool')
-    write: K('COVER_SET', 2, value)
-  static_cover:
-    name: Static Cover
-    read: A('COVER ON:3', 'Bool')
-    write: K('COVER_SET', 3, value)
-  cargo_door:
-    name: Cargo Door
-    read: Z('Anim_CARGO_LEFT_Position')
-    write: Z('Anim_CARGO_LEFT_Position')
-
-  # ═══ Interior ═══════════════════════════════════════════════════════════════════════════════════
-  window_left:
-    name: Window Left
-    read: B('AIRCRAFT_Door_Window_Pilot')
-    write: B('AIRCRAFT_Door_Window_Pilot_Set')
-  window_right:
-    name: Window Right
-    read: B('AIRCRAFT_Door_Window')
-    write: B('AIRCRAFT_Door_Window_Set')
-  visor_left:
-    name: Sun Visor Left
-    read: L('XMLVAR_HUD_1_Down')
-    write: L('XMLVAR_HUD_1_Down')
-  visor_right:
-    name: Sun Visor Right
-    read: L('XMLVAR_HUD_2_Down')
-    write: L('XMLVAR_HUD_2_Down')
-  flood_light_left:
-    name: Flood Light Left
-    read: B('LIGHTING_CABIN_1')
-    write: B('LIGHTING_CABIN_1_Set')
-  flood_light_right:
-    name: Flood Light Right
-    read: B('LIGHTING_CABIN_2')
-    write: B('LIGHTING_CABIN_2_Set')
+  # ═══ Mixture, Throttle, Trim, Flaps ═════════════════════════════════════════════════════════════
+  mixture:
+    name: Mixture
+    read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')
+    write: K('MIXTURE1_SET')
+    owner: pilot_flying
+  throttle:
+    name: Throttle
+    read: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
+    write: K('THROTTLE1_SET')
+    owner: pilot_flying
+  trim:
+    name: Trim
+    read: A('ELEVATOR TRIM PCT', 'Position 16k')
+    write: K('ELEVATOR_TRIM_SET')
+    owner: pilot_flying
+  flaps:
+    name: Flaps
+    read: A('FLAPS HANDLE PERCENT', 'Position 16k')
+    write: K('FLAPS_CONTINUOUS_SET')
 
   # ═══ Panel ══════════════════════════════════════════════════════════════════════════════════════
   clock_top_mode:
@@ -117,42 +90,211 @@ entries:
   altimeter:
     name: Altimeter
     read: A('KOHLSMAN SETTING MB:0', 'Millibars')
+    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
+    only: basic
+  # compass_calibration:
+  #   name: Compass Calibration
+  #   read: A('GYRO DRIFT ERROR:0', 'Degrees')
+  #   write: |
+  #     (value) => {
+  #       const turn = Math.round(value - state.heading_indicator)
+  #       if (turn !== 0) {
+  #         write(K('GYRO_DRIFT_SET'), turn)
+  #       }
+  #       expect(state.heading_indicator + turn)
+  #     }
+  #   # tolerance: 0.1
+  #   owner: pilot_flying
+  #   only: basic
+  heading_bug:
+    name: Heading bug
+    read: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
+    write: B('INSTRUMENT_HEADING_BUG1_Set')
+    only: basic
+  nav_obs:
+    name: OBS 1
+    read: A('NAV OBS:1', 'Degrees')
+    write: K('VOR1_SET')
+  nav_obs_2:
+    name: OBS 2
+    read: A('NAV OBS:2', 'Degrees')
+    write: K('VOR2_SET')
+  adf_bearing_indicator:
+    name: ADF
+    read: A('ADF CARD', 'Degrees')
+    write: K('ADF_CARD_SET')
+  annunciator_test:
+    name: Annunciator test
+    read: A('ANNUNCIATOR SWITCH', 'Bool')
+    write:
+      toggle: K('ANNUNCIATOR_SWITCH_TOGGLE')
+  annunciator_dim:
+    name: Annunciator dim
+    read: L('XMLVAR_WarningsAttenuated')
+    write: L('XMLVAR_WarningsAttenuated')
+  nav_gps_mode:
+    name: NAV/GPS Mode
+    read: A('GPS DRIVES NAV1', 'Bool')
     write: |
       (value) => {
-        const sixteenths = Math.round(value * 16)
-        write(K('KOHLSMAN_SET', sixteenths, 0))
-        expect(sixteenths / 16)
+        if (value !== state.nav_gps_mode) {
+          write(B('NAVCOM_GPS_NAVIGATION_Set', value))
+        }
       }
-    only: basic
-  compass_calibration:
-    name: Compass Calibration
-    on: B('INSTRUMENT_GYRO_DRIFT_Inc')
-    write: B('INSTRUMENT_GYRO_DRIFT_Inc')
-    only: basic
-  heading_bug:
-    name: Heading Bug
-    read: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
-    write: K('AUTOPILOT_HEADING_BUG_SET', 0, value)
-    only: basic
+  apr_mode:
+    name: APR Mode
+    read: L('XMLVAR_GPS_Approach')
+    write: |
+      (value) => {
+        if (value !== state.apr_mode) {
+          write(B('NAVCOM_GPS_APPROACH_Set', value))
+        }
+      }
 
   # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
-  standby_battery:
-    name: Standby Battery
-    read: B('ELECTRICAL_BATTERY_STBY_2')
-    write: B('ELECTRICAL_BATTERY_STBY_2_Set')
-    only: g1000
-  alternator_1:
+  magnetos:
+    # This key springs back to BOTH about 2.7s after it's set unless a mouse holds it. With the
+    # pilot flying owning the key, a following machine writes START back each time its key springs
+    # back.
+    name: Magnetos
+    read: B('ENGINE_MAGNETO_1')
+    write: B('ENGINE_MAGNETO_1_Set')
+    owner: pilot_flying # @test Does the starter hold more than 2.7s
+  alternator:
     name: Alternator
-    read: B('ELECTRICAL_ALTERNATOR_1')
-    write: B('ELECTRICAL_ALTERNATOR_1_Set')
-  battery_1:
+    read: A('GENERAL ENG MASTER ALTERNATOR:1', 'Bool')
+    write: K('ALTERNATOR_SET')
+  battery:
     name: Battery
-    read: B('ELECTRICAL_Battery_1')
-    write: B('ELECTRICAL_Battery_1_Set')
-  panel_lights:
+    read: A('ELECTRICAL MASTER BATTERY:1', 'Bool')
+    write:
+      toggle: K('TOGGLE_MASTER_BATTERY')
+  fuel_pump:
+    name: Fuel Pump
+    read: A('FUELSYSTEM PUMP SWITCH:1', 'Bool')
+    write: K('FUELSYSTEM_PUMP_SET', 1)
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
+  lights_landing:
+    name: Landing Lights
+    read: A('LIGHT LANDING:1', 'Bool')
+    write: K('LANDING_LIGHTS_SET')
+  lights_taxi:
+    name: Taxi Lights
+    read: A('LIGHT TAXI:1', 'Bool')
+    write: K('TAXI_LIGHTS_SET')
+  lights_nav:
+    name: Nav Lights
+    read: A('LIGHT NAV:1', 'Bool')
+    write: K('NAV_LIGHTS_SET')
+  lights_strobe:
+    name: Strobe Lights
+    read: A('LIGHT STROBE:1', 'Bool')
+    write: K('STROBES_SET')
+  pitot_heat:
+    name: Pitot Heat
+    read: A('PITOT HEAT SWITCH:1', 'Bool')
+    write: K('PITOT_HEAT_SET')
+  avionics_bus_1:
+    name: Avionics Bus 1
+    read: A("LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n", 'Bool')
+    write: K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1')
+  avionics_bus_2:
+    name: Avionics Bus 2
+    read: A("LINE CONNECTION ON:'BUS_2_To_AVIONICS_BUS_2'_n", 'Bool')
+    write: K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_2_To_AVIONICS_BUS_2')
+  alternate_air:
+    name: Alternate Air
+    read: A('ALTERNATE STATIC SOURCE OPEN', 'Bool')
+    write:
+      toggle: K('TOGGLE_ALTERNATE_STATIC')
+  fuel_valve:
+    name: Fuel Valve
+    read: A("FUELSYSTEM VALVE SWITCH:'ShutoffValve'_n", 'Bool')
+    write:
+      toggle: K('FUELSYSTEM_VALVE_TOGGLE', 1)
+  fuel_selector:
+    name: Fuel Selector
+    read: A("FUELSYSTEM JUNCTION SETTING:'FuelSelector'_n", 'Enum')
+    write: K('FUELSYSTEM_JUNCTION_SET', 1)
+
+  # ═══ Panel Lights ═══════════════════════════════════════════════════════════════════════════════
+  lights_panel:
     name: Panel Lights
-    read: B('LIGHTING_PANEL_1')
+    read: L('LIGHTING_PANEL_1', 'Number')
     write: B('LIGHTING_PANEL_1_Set')
+  lights_radio:
+    name: Radio Lights
+    read: L('LIGHTING_POTENTIOMETER_7')
+    write: B('LIGHTING_POTENTIOMETER_7_Set')
+  lights_pedestral:
+    name: Pedestal Lights
+    read: L('LIGHTING_PEDESTRAL_1')
+    write: B('LIGHTING_PEDESTRAL_1_Set')
+  lights_grareshield:
+    name: Glareshield Lights
+    read: L('LIGHTING_GLARESHIELD_1')
+    write: B('LIGHTING_GLARESHIELD_1_Set')
+
+  # ═══ Cabin Air & Heat ═══════════════════════════════════════════════════════════════════════════
+  air_flow:
+    name: Air Flow
+    read: A('PNEUMATICS VALVE TARGET STATUS:2', 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_2_Set')
+  hot_air_entry:
+    name: Hot Air Entry
+    read: A('PNEUMATICS VALVE TARGET STATUS:1', 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_1_Set')
+
+  # ═══ Interior ═══════════════════════════════════════════════════════════════════════════════════
+  window_left:
+    name: Window Left
+    read: B('AIRCRAFT_Door_Window_Pilot')
+    write: B('AIRCRAFT_Door_Window_Pilot_Set')
+  window_right:
+    name: Window Right
+    read: B('AIRCRAFT_Door_Window')
+    write: B('AIRCRAFT_Door_Window_Set')
+  visor_left:
+    name: Sun Visor Left
+    read: L('XMLVAR_HUD_1_Down')
+    write: L('XMLVAR_HUD_1_Down')
+  visor_right:
+    name: Sun Visor Right
+    read: L('XMLVAR_HUD_2_Down')
+    write: L('XMLVAR_HUD_2_Down')
+  flood_light_left:
+    name: Flood Light Left
+    read: B('LIGHTING_CABIN_1')
+    write: B('LIGHTING_CABIN_1_Set')
+  flood_light_right:
+    name: Flood Light Right
+    read: B('LIGHTING_CABIN_2')
+    write: B('LIGHTING_CABIN_2_Set')
+
+  # ═══ Exterior ═══════════════════════════════════════════════════════════════════════════════════
+  chocks:
+    name: Chocks
+    read: A('COVER ON', 'Bool')
+    write: K('COVER_SET', 0)
+  engine_cover:
+    name: Engine Cover
+    read: A('COVER ON:1', 'Bool')
+    write: K('COVER_SET', 1)
+  pitot_cover:
+    name: Pitot Cover
+    read: A('COVER ON:2', 'Bool')
+    write: K('COVER_SET', 2)
+  static_cover:
+    name: Static Cover
+    read: A('COVER ON:3', 'Bool')
+    write: K('COVER_SET', 3)
+  cargo_door:
+    name: Cargo Door
+    read: Z('Anim_CARGO_LEFT_Position')
+    write: Z('Anim_CARGO_LEFT_Position')
 
   # ═══ Circuit Breakers ═══════════════════════════════════════════════════════════════════════════
   cb_avionics_fan:
@@ -181,8 +323,8 @@ entries:
     write: B('ELECTRICAL_BREAKER_BTN_BREAKER_ADF_Set')
   cb_xpndr:
     name: Transponder CB
-    read: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR') # Not a typo
-    write: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR_Set') # Not a typo
+    read: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR') # BNT Not a typo
+    write: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR_Set') # BNT Not a typo
   cb_cabin_lts_pwr:
     name: Cabin Lights Power CB
     read: B('ELECTRICAL_BREAKER_BTN_BREAKER_LTS_PWR')

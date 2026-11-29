@@ -1,7 +1,8 @@
 # Build: plan
 
 This plan builds Dual Input's v1, as [03-v1-scope](../product/03-v1-scope.md) has it, in numbered stages, each ending with an exit you can watch happen.
-It's the one place v1's build status lives, for [step 9](../product/plan.md#9-build-test-and-release-v1) of the product plan, whose exit is its last stage's exit.
+It's the one place v1's build status lives, for [step 9](../product/plan.md#9-build-test-and-release-v1) of the product plan.
+v1's build closed on 2026-11-29, with stage 23 closed unrun, by the user's call, since Dual Input's first users are profile developers, as step 9 says.
 [Node 8](../architecture/plan.md#8-the-build-order) of the architecture plan designs the stages and their order.
 
 ## How a stage reads
@@ -14,7 +15,7 @@ Each stage is a `##` section of this plan, placed in the order the stages are bu
 - `Tests:` the cases it turns into tests, linked to the sections of the design docs that list them, and each budget it measures.
 - `Exit:` what you watch happen when the stage is done.
 
-A stage is done when it has a `Done on` line under its `Exit:` line, and open until then.
+A stage is done when it has a `Done on` line under its `Exit:` line, closed when it has a `Closed on` line there instead, which says why and where its tests went, and open until it has one of the two.
 The build stands at the first open stage whose `Needs:` line names only done stages, and any other open stage whose needs are done can be built beside it.
 
 ## How the stages are ordered
@@ -1457,6 +1458,7 @@ Tests:
 It changes how state sync's and Run's `K:` writes reach the sim, so it closes on `state-sync` and `authoring`.
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's pitot cover and the Baron's breaker, circuit switch, and trim follow a Run of their entries.
+Done on 2026-11-29, by the user's call: the checks that closed [stage 22o](#22o-the-mcp-server) on 2026-11-28 ran on a tree with this stage's code in it, so its `node tools/check.ts`, whole bench, and `.vsix` install stand for this stage's; the checks by hand in the sim, the C172's pitot cover and the Baron's breaker, circuit switch, and trim following a Run, wait for the next session in the sim.
 
 ## 22n A `Z:` variable in the format
 
@@ -1487,6 +1489,7 @@ Tests:
 It changes how a profile names a variable, and the route a `Z:` takes to the sim, so it closes on `state-sync` and `authoring`.
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's cargo door follows a `Z()` entry's watch and its Run.
+Done on 2026-11-29, by the user's call: the checks that closed [stage 22o](#22o-the-mcp-server) on 2026-11-28 ran on a tree with this stage's code in it, so its `node tools/check.ts`, whole bench, and `.vsix` install stand for this stage's; in the sim, a Run of an entry written `write: Z('Anim_CARGO_LEFT_Position')` moved the C172's cargo door ([profiles log](../profiles/log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z)), and the entry's watch waits for the next session in the sim.
 
 ## 22o The MCP server
 
@@ -1536,3 +1539,4 @@ Tests, from stage 22 (user, 2026-11-21):
 - From stage 15, in a session with friends on releases the release workflow made, through the servers it deployed: Setup.exe run over the install during the session, a crewmate's core seeing its link lost at an uninstall, a host who is behind, an update downloaded in the app, through `GithubSource` and its delta, and if Windows shows its firewall prompt on a PC with no rule naming the core, whether the desktop app's fix deletes the block rules a canceled prompt leaves, which stage 16's first flight with friends left for the live path (user, 2026-11-12; [install log](../install/log.md#2026-11-12-in-a-session-an-update-downloads-and-waits-then-installs-as-the-sim-closes-the-trays-quit-reads-as-a-leave-and-a-session-raised-no-firewall-prompt-from-windows)).
 
 Exit: [step 9](../product/plan.md#9-build-test-and-release-v1)'s exit happens.
+Closed on 2026-11-29, unrun, by the user's call: Dual Input's first users are profile developers, so step 9's exit moved to the wider release after their preview ([step 10](../product/plan.md#10-after-v1)), and the tests above go to the work that releases the preview.

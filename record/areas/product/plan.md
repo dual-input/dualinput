@@ -223,6 +223,15 @@ Exit: both of these happen.
 - We fly a full flight with a friend, gate to gate, in an aircraft we list, and neither pilot notices the cockpits disagree.
 - A friend who has never used Dual Input installs it and flies with us without our help.
 
+v1 closed on 2026-11-29 without this exit, by the user's call: Dual Input's first users are profile developers, so the exit moved to the wider release that follows them ([step 10](#10-after-v1)).
+
 ## 10. After v1
 
-What follows v1 gets decided once v1 ships.
+Produces: Dual Input for the profile developers who asked for it, who build profiles with it and tell us what breaks and what's missing, and then for everyone (user, 2026-11-29).
+
+- **A preview for profile developers.**
+  Before it goes out, a short flight with a friend checks that nothing large is broken, and small breaks get fixed as they come (user, 2026-11-29).
+  What else it needs is TBD, until the user's list of it is written down, with the tests [stage 23](../build/plan.md#23-v1s-release) left to its releases.
+- **A wider release**, once the preview's feedback is in, whose exit is [step 9's](#9-build-test-and-release-v1).
+
+Releases stay below 1.0.0 until the wider release, since from 1.0.0 on CI holds each released level's files to its release tag ([the repository](../profiles/01-format-and-delivery.md#the-repository)), which would freeze level 1 while profile developers still ask for changes (user, 2026-11-29).

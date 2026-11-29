@@ -124,14 +124,10 @@ entries:
         return sixteenths / 16
       }
     only: basic
-  heading_compass:
-    name: Heading Compass
-    read: A('HEADING INDICATOR:0', 'Degrees')
-    write:
-      inc: K('GYRO_DRIFT_INC')
-      dec: K('GYRO_DRIFT_DEC')
-      wrap: true
-      range: [0, 359]
+  compass_calibration:
+    name: Compass Calibration
+    on: B('INSTRUMENT_GYRO_DRIFT_Inc')
+    write: B('INSTRUMENT_GYRO_DRIFT_Inc')
     only: basic
   heading_bug:
     name: Heading Bug

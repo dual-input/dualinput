@@ -120,8 +120,9 @@ impl Authoring {
         self.clients.values().any(Client::served)
     }
 
-    /// `outline`'s rule: every instrument of every cockpit panel while a client is served, so
-    /// every panel stays, by decision 011's own rule, and the display picker lists them all
+    /// The rule of `outline` and `inspector` both: every instrument of every cockpit panel while a
+    /// client is served, so every panel stays, by decision 011's own rule, and the display picker
+    /// and the instrument inspector list them all, and the inspector can walk any of them
     /// (record/areas/profiles/04-the-extension-in-the-sim.md, "Every panel stays while the
     /// extension is connected").
     fn outline_rule(view: &View, instruments: &[String]) -> Vec<String> {

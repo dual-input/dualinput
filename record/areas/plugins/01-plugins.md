@@ -20,6 +20,10 @@ Decides:     That plugins come after v1; the `instrument()` name, what its path 
 > **Note**
 > From 2026-11-28, a profile holds every entry in one block, `entries:`, and a state entry reads its value with `read:`, so this document's example writes `entries:` for `state:` and `read:` for `watch:` ([01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).
 
+> **Note**
+> From 2026-11-29, in [the instrument name](#the-instrument-name), a path is names separated by dots, none of them empty, whatever each name holds, so `radios.nav-1` and `VOR 1` load, since [what a path reaches](#what-a-path-reaches) has the panel module read each step as an own data property, which calls nothing: the path `getWaypoint()` reads a field named `getWaypoint()`, parentheses included ([profiles log](../profiles/log.md#2026-11-29-an-instrument-path-takes-any-name-between-its-dots-and-the-inspectors-review-fixed-five-bugs); user, 2026-11-29).
+> A field whose name holds a dot is the one no path reaches.
+
 v1 builds no plugins.
 The Baron 58P's profile reads the settings that live only in its gauges' JavaScript through a name, `instrument()`, which a panel module of state sync's reads every 250ms.
 It writes them only through the gauges' own H: events, in write functions that check the mode another entry syncs.

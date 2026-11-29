@@ -192,9 +192,8 @@ pub struct FieldList {
 /// One row of an instrument's tree, in the instrument's field order, `depth` levels in from its
 /// own fields at 0, with `name` the part of `path` the row shows, so an open object's rows follow
 /// it a level deeper, and a chain of objects that each hold only the next is one row, named as
-/// `mainScreen._instance` (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields
-/// are those its base classes don't assign, and the instrument inspector lists them flat with big
-/// groups closed").
+/// `mainScreen._instance` (record/areas/profiles/log.md, "2026-11-28: The instrument inspector
+/// shows an instrument's fields as a tree, and names the instrument as the display picker does").
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "t", rename_all = "kebab-case")]
 #[ts(export, export_to = "authoring/")]
@@ -222,7 +221,7 @@ pub enum FieldItem {
 #[ts(export, export_to = "authoring/")]
 pub struct FieldValue {
     pub kind: FieldKind,
-    /// The value as text, or for an `object`, its class's name.
+    /// The value as text, or for an `object`, its class's name, or a long text's length.
     pub text: String,
 }
 
@@ -236,7 +235,8 @@ pub enum FieldKind {
     Text,
     /// `null` or `undefined`, which can take a value later.
     Empty,
-    /// An object with nothing a path reaches, such as a `Map`.
+    /// An object with nothing a path reaches, such as a `Map`, or a text longer than an
+    /// `instrument()` reads, shown as "Text of 5000 characters".
     Object,
 }
 

@@ -1,7 +1,7 @@
 //! The instrument inspector's side of the core: which panel's `inspector` module walks the
 //! instrument a client's inspector shows, and the list that comes back
-//! (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields are those its base
-//! classes don't assign, and the instrument inspector lists them flat with big groups closed").
+//! (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows an instrument's
+//! fields as a tree, and names the instrument as the display picker does").
 
 use std::collections::BTreeMap;
 
@@ -39,6 +39,22 @@ impl Inspecting {
             .as_ref()
             .filter(|w| key_names(instrument, &w.instrument))
             .map(|w| w.list.clone())
+    }
+
+    /// The client's panel became `panel`, so a list of an instrument it doesn't show goes. A
+    /// closed inspector reopened on the same instrument then waits for its first new walk, which
+    /// the MCP server's Instrument paths would otherwise answer with the list from before.
+    pub(crate) fn shown(&mut self, panel: &Panel) {
+        let shows = |walked: &Walked| match panel {
+            Panel::Inspector {
+                instrument: Some(wanted),
+                ..
+            } => key_names(wanted, &walked.instrument),
+            _ => false,
+        };
+        if !self.walked.as_ref().is_some_and(shows) {
+            self.walked = None;
+        }
     }
 
     /// A panel's socket closed, and its module with it, so nothing walks its list.
@@ -196,5 +212,18 @@ mod tests {
         assert!(inspecting.list("KR87").is_some());
         inspecting.panel_left(4);
         assert_eq!(inspecting.list("KR87"), None);
+    }
+
+    #[test]
+    fn a_list_goes_once_the_panel_shows_another_instrument_or_none() {
+        let mut held = Inspecting::default();
+        held.walked(4, "KR87|Index=1".into(), listed("AntMode"));
+        held.shown(&inspecting(Some("KR87")));
+        assert!(held.list("KR87").is_some(), "opening an object keeps it");
+        held.shown(&Panel::Nothing);
+        assert_eq!(held.list("KR87"), None, "closing drops it");
+        held.walked(4, "KR87|Index=1".into(), listed("AntMode"));
+        held.shown(&inspecting(None));
+        assert_eq!(held.list("KR87"), None, "the list of instruments drops it");
     }
 }

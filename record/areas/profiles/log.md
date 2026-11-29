@@ -8,6 +8,34 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: An `instrument()` path takes any name between its dots, and the inspector's review fixed five bugs
+
+The `code-reviewer` agent reviewed the instrument inspector's 21 commits at the user's asking, and found five bugs an ordinary use reaches:
+
+- The inspector listed a field no `instrument()` path could name, such as `nav-1`, and a pick of it wrote a `read:` line the profile refused, since the engine took only identifiers and whole numbers between a path's dots.
+- Reopened on the same instrument, the inspector showed the list from before until its first new walk, and the MCP server's Instrument paths answered with that list.
+- Instrument paths couldn't open a big object inside another, since it opened only the path it was given, and the panel module lists an object's rows only while every object above it is open.
+- Sizing a closed object read every name of each object inside it, so one with more names than the walk's reads had left cut the list short at the closed object, on every walk, and no row after the closed object showed.
+- A chain of single objects that ended in an empty one showed as an open object with nothing under it.
+
+The panel module reads each step of a path as an own data property, which runs no code whatever the step's text, so the identifier rule guarded nothing the read didn't, and the user chose to widen what a path takes rather than hide such fields (user, 2026-11-29).
+
+Changed:
+
+- A path is names separated by dots, none of them empty, so `radios.nav-1` and `VOR 1` load, and the path `getWaypoint()` reads a field named `getWaypoint()`, parentheses included, and calls nothing.
+  A field whose name holds a dot is the one no path reaches, and the inspector leaves it out.
+  The engine's `instrument_path`, the panel module's `walk`, and the inspector's `names` each name the other two as reading paths the same way.
+  The change stays at level 1, since CI holds a level's files only to release tags from 1.0.0 on ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
+- The core drops the list it holds for a client once that client's inspector stops showing the instrument.
+- Instrument paths opens each object along its `open` path.
+- The walk takes no more of an object's names than it can still read, and only its reads' ceiling cuts the list, so a big object the author never opened starts closed with the rows after it showing.
+- A chain ends before an empty object, which shows as a row of its own.
+- Comments that overstated their evidence, or cited the flat list's entry, say what this log says.
+
+Affects: the notes of 2026-11-29 in [01-plugins](../plugins/01-plugins.md) and [01-format-and-delivery](01-format-and-delivery.md).
+
+Left out: merging the inspector's count of each instrument's panels with the display picker's, which the review offered as a tidy-up.
+
 ## 2026-11-29: The instrument inspector hides `eventBus` and `eventMappings` too, as common fields
 
 After trying the inspector, the user asked to hide `eventBus` and `eventMappings` by default as well: whether a gauge holds them on an avionics framework's advice or as its own, no profile reads them (user, 2026-11-29).

@@ -452,7 +452,7 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
             };
             if !instrument_path(path) {
                 return Err(NotAName(format!(
-                    "`{path}` is a path of names and whole numbers separated by dots, such as `config.range`"
+                    "`{path}` is a path of names separated by dots, such as `config.range`, and none of them empty"
                 )));
             }
             Ok(Name::Instrument {
@@ -465,19 +465,16 @@ fn build(call: &str, args: Vec<Raw>) -> Result<Name, NotAName> {
     }
 }
 
-/// A path of identifiers and whole numbers separated by dots, so nothing in it calls a method.
+/// A path of names separated by dots, none of them empty, so a profile can read a gauge's field
+/// whatever its name, as `radios.nav-1` or `VOR 1`. The panel reads each name as an own data
+/// property, which runs no code whatever the name holds, so `getWaypoint()` reads a field of that
+/// name and calls nothing (record/areas/plugins/01-plugins.md, "What a path reaches"). A field
+/// whose name holds a dot is the one no path reaches. `walk` in
+/// src/platform/sim-variables/panel/src/instrument-reads.ts splits a path at its dots, and
+/// `names` in src/features/authoring/panel/src/inspector.ts leaves out a field no path names, so
+/// change all three together.
 fn instrument_path(path: &str) -> bool {
-    !path.is_empty()
-        && path.split('.').all(|part| {
-            let mut chars = part.chars();
-            match chars.next() {
-                Some(c) if c.is_ascii_digit() => part.chars().all(|c| c.is_ascii_digit()),
-                Some(c) if c.is_ascii_alphabetic() || c == '_' || c == '$' => {
-                    chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
-                }
-                _ => false,
-            }
-        })
+    path.split('.').all(|part| !part.is_empty())
 }
 
 struct Parser {
@@ -791,9 +788,25 @@ mod tests {
     }
 
     #[test]
-    fn an_instrument_path_calls_nothing() {
-        assert!(parse("instrument('KNS81', 'getWaypoint()')").is_err());
-        assert!(parse("instrument('KNS81', 'a..b')").is_err());
+    fn an_instrument_path_is_any_names_separated_by_dots() {
+        for path in [
+            "navRadios.0.ident",
+            "radios.nav-1",
+            "VOR 1",
+            "getWaypoint()",
+        ] {
+            let read = parse(&format!("instrument('KNS81', '{path}')")).expect(path);
+            assert!(
+                matches!(read, Name::Instrument { path: p, .. } if p == path),
+                "{path}"
+            );
+        }
+        for path in ["", "a..b", ".a", "a."] {
+            assert!(
+                parse(&format!("instrument('KNS81', '{path}')")).is_err(),
+                "{path}"
+            );
+        }
     }
 
     #[test]

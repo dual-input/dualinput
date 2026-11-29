@@ -6,6 +6,6 @@ import type { FieldKind } from "./FieldKind.ts";
  */
 export type FieldValue = { kind: FieldKind, 
 /**
- * The value as text, or for an `object`, its class's name.
+ * The value as text, or for an `object`, its class's name, or a long text's length.
  */
 text: string, };

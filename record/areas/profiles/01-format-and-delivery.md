@@ -85,6 +85,9 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - In [layout](#layout), the top-level keys come in this order: `maker`, `name`, `status`, `authors`, `aircraft`, `import`, `displays`, `entries`, `seats`; a bundle writes the state entries first and the event entries after them, each kind in its source's order.
 > - The examples below still write `state:`, `events:`, and `watch:`, which read as `entries:`, and `read:` or `on:`.
 
+> **Note**
+> From 2026-11-29, in [what fails a load](#what-fails-a-load), an `instrument()` path fails only with an empty name in it, as `a..b`, since a path is names separated by dots whatever each name holds ([01-plugins](../plugins/01-plugins.md)'s note of 2026-11-29; [profiles log](log.md#2026-11-29-an-instrument-path-takes-any-name-between-its-dots-and-the-inspectors-review-fixed-five-bugs); user, 2026-11-29).
+
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

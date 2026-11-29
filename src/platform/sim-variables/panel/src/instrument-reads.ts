@@ -17,10 +17,18 @@ import { keyFor, type PanelCtx, type PanelModuleDef } from "../../../../platform
  */
 export const NAME = "instrument-reads"
 
-/** How often the module reads every path, a starting value: well inside the 1.5s the sync engine waits for a write to show (record/areas/plugins/01-plugins.md, "Reading it in the panel"). */
+/**
+ * How often the module reads every path, a starting value: well inside the 1.5s the sync engine waits for a write to
+ * show (record/areas/plugins/01-plugins.md, "Reading it in the panel"). `EVERY_MS` in
+ * src/features/authoring/panel/src/inspector.ts walks the instrument inspector's lists at the same pace, so change both
+ * together.
+ */
 const EVERY_MS = 250
 
-/** The most a value can hold, as sent (decision 046). */
+/**
+ * The most a value can hold, as sent (decision 046). `READ_TEXT` in src/features/authoring/panel/src/inspector.ts is
+ * the same cap, past which the instrument inspector shows a text by its length, so change both together.
+ */
 const MOST_TEXT = 4 * 1024
 
 type Path = { number: number; element: Element; steps: string[]; text: boolean; last: string | null }
@@ -28,7 +36,10 @@ type Path = { number: number; element: Element; steps: string[]; text: boolean; 
 /**
  * Walks a dotted path from `start`. Each step must be an own data property of the object before
  * it, so a path stays in the gauge's own data, the fields its constructor set, and calls no
- * accessor (record/areas/plugins/01-plugins.md, "What a path reaches").
+ * accessor (record/areas/plugins/01-plugins.md, "What a path reaches"). `instrument_path` in
+ * src/engines/profile-engine/src/names.rs takes a path of names separated by dots, and `read` and
+ * `names` in src/features/authoring/panel/src/inspector.ts make the same test and leave out a
+ * field whose name holds a dot, so change all three together.
  */
 function walk(start: unknown, steps: string[]): unknown {
   let at: unknown = start

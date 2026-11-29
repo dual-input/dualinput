@@ -203,12 +203,29 @@ test("a text longer than an instrument() reads shows its length alone, and one i
   assert.deepEqual(items, [field("log", 0, "object", "Text of 5000 characters"), field("ident", 0, "text", `${"y".repeat(120)}…`), field("short", 0, "text", "ADF")])
 })
 
-test("an object with more names than a walk can still read cuts the list short there", () => {
+test("an object with more names than a walk can still read starts closed, with the rows after it, and opened, it cuts the list short", () => {
+  const fields = { mode: 1, facilities: numbers(100_000), code: 7 }
   const started = performance.now()
-  const listed = list({ mode: 1, facilities: numbers(100_000) }, { opened: [], closed: [], common: false }, [])
-  assert.equal(listed.cut, true)
-  assert.deepEqual(listed.items, [field("mode", 0, "number", "1")])
+  const shut = list(fields, { opened: [], closed: [], common: false }, [])
+  assert.deepEqual(shut, { items: [field("mode", 0, "number", "1"), object("facilities", "facilities", 0, false, true), field("code", 0, "number", "7")], common: 0, cut: false })
+  const opened = list(fields, { opened: ["facilities"], closed: [], common: false }, [])
+  assert.equal(opened.cut, true)
+  assert.deepEqual(opened.items.slice(0, 3), [field("mode", 0, "number", "1"), object("facilities", "facilities", 0, true, true), field("facilities.f0", 1, "number", "0")])
+  assert.ok(!opened.items.some((i) => i.path === "code"), "the list ends inside the dictionary")
   assert.ok(performance.now() - started < 500, "listing a dictionary's names reads none of its values past the ceiling")
+})
+
+test("a field no path can name, its name empty or holding a dot, never shows", () => {
+  assert.deepEqual(rows({ "nav-1": 1, "VOR 1": 2, "118.50": 3, "": 4, radios: { "com.1": 5, "com 2": 6 } }), [
+    field("nav-1", 0, "number", "1"),
+    field("VOR 1", 0, "number", "2"),
+    object("radios", "radios", 0),
+    field("radios.com 2", 1, "number", "6"),
+  ])
+})
+
+test("a chain of single objects ends before an empty one, which shows as a row of its own", () => {
+  assert.deepEqual(rows({ radios: { list: [] }, mode: 1 }), [object("radios", "radios", 0), field("radios.list", 1, "object", "Array"), field("mode", 0, "number", "1")])
 })
 
 test("an instrument the panel took out of its page is no longer walked", (t) => {

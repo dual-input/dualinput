@@ -349,7 +349,7 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             11,
         ),
         (
-            entry("    read: instrument('G', 'f()')\n    write: H('X')\n"),
+            entry("    read: instrument('G', 'a..b')\n    write: H('X')\n"),
             "name",
             11,
             11,

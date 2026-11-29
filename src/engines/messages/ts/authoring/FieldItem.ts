@@ -5,8 +5,7 @@ import type { FieldValue } from "./FieldValue.ts";
  * One row of an instrument's tree, in the instrument's field order, `depth` levels in from its
  * own fields at 0, with `name` the part of `path` the row shows, so an open object's rows follow
  * it a level deeper, and a chain of objects that each hold only the next is one row, named as
- * `mainScreen._instance` (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields
- * are those its base classes don't assign, and the instrument inspector lists them flat with big
- * groups closed").
+ * `mainScreen._instance` (record/areas/profiles/log.md, "2026-11-28: The instrument inspector
+ * shows an instrument's fields as a tree, and names the instrument as the display picker does").
  */
 export type FieldItem = { "t": "object", path: string, name: string, depth: number, open: boolean, big: boolean, } | { "t": "field", path: string, name: string, depth: number, value: FieldValue, common: boolean, };

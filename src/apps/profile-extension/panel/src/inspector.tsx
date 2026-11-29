@@ -1,8 +1,8 @@
 // The instrument inspector, in Run's place, for the `read:` line it opened on: first the cockpit's instruments, with the
 // one you're on outlined in the sim, then one instrument's fields as a tree with their live values, and a pick writes the
-// field's `instrument()` into that line (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields are those
-// its base classes don't assign, and the instrument inspector lists them flat with big groups closed"). Every object of
-// 50 rows or fewer starts open, so an author flipping a switch in the sim sees most rows change in place, without
+// field's `instrument()` into that line (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows an
+// instrument's fields as a tree, and names the instrument as the display picker does"). Every object of 50 rows or
+// fewer starts open, so an author flipping a switch in the sim sees most rows change in place, without
 // opening and closing branches to look.
 
 import { Button, Checkbox, cx, fadeMask, NO_SCROLLBAR, Popover, PopoverContent, PopoverTrigger, Spinner, useScroller } from "@dualinput/ui"

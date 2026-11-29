@@ -271,6 +271,7 @@ impl Live {
             Panel::Picker { active } | Panel::Inspector { active, .. } => active.clone(),
             _ => None,
         };
+        self.inspecting.shown(&panel);
         self.panel = panel;
         self.replan();
         self.outline(active.as_deref(), panels, cx);

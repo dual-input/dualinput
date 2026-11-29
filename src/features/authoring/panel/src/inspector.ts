@@ -1,17 +1,18 @@
 // Authoring's panel module that lists one instrument's fields for the profile extension's
 // instrument inspector, so an author sees what an `instrument()` path can name
-// (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields are those its base
-// classes don't assign, and the instrument inspector lists them flat with big groups closed").
+// (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows an instrument's
+// fields as a tree, and names the instrument as the display picker does").
 //
 // It only reads, each read in a try, and installs no listener or wrapper, so nothing of it sits in
 // the pilot's input path, and a gauge whose read throws keeps running; `window.DUALINPUT_BRIDGE_UNLOCK()`
 // stops it with every module. It runs in Coherent GT, so it keeps to ES2017, and esbuild compiles
 // it to es2017.
 //
-// MSFS 2024 went down twice while a probe walked all of Working Title's WT530, about 150,000
-// values in 44,000 objects, so the module never walks a whole instrument: it walks only the
-// objects that show open, sizes each object it meets by counting at most 51 of its rows, and
-// stops at a ceiling, marking the list cut short.
+// Working Title's WT530 holds 149,333 rows, and MSFS 2024 went down twice while our probes read
+// its panels, once within a second of a walk of all of them, which nothing proves caused it. So
+// the module never walks a whole instrument: it walks only the objects that show open, sizes each
+// object it meets by counting at most 51 of its rows, and stops at a ceiling, marking the list
+// cut short (measured on MSFS 2024, 2026-11-28, record/areas/profiles/log.md).
 
 import type { FieldItem } from "../../../../engines/messages/ts/authoring/FieldItem.ts"
 import type { FieldList } from "../../../../engines/messages/ts/authoring/FieldList.ts"
@@ -28,7 +29,11 @@ import { keyFor, type PanelCtx, type PanelModuleDef } from "../../../../platform
  */
 export const NAME = "inspector"
 
-/** How often the module walks each list again for its values, as `instrument-reads` reads its paths. */
+/**
+ * How often the module walks each list again for its values, as `EVERY_MS` in
+ * src/platform/sim-variables/panel/src/instrument-reads.ts reads its paths, so a list's values
+ * keep pace with what a profile reads.
+ */
 const EVERY_MS = 250
 
 /** An object of more than this many rows starts closed, a starting value. */
@@ -62,9 +67,10 @@ const READ_TEXT = 4 * 1024
  * gauge's own state. The inspector hides them until the author asks for them.
  *
  * Most are the fields Asobo's base classes, `UIElement`, `TemplateElement`, and `BaseInstrument`,
- * assign, as `this.electricity =`, which every instrument carries 63 or 64 of (read in the sim's
- * html_UI/JS/common.js and html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js, MSFS 2024,
- * 2026-11-28). The last two, `eventBus` and `eventMappings`, are where gauges keep the plumbing of
+ * assign, as `this.electricity =` (read in the sim's html_UI/JS/common.js and
+ * html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js, MSFS 2024, 2026-11-28), of which
+ * each of the C172's six instruments held 63 or 64 (measured on MSFS 2024, 2026-11-28,
+ * record/areas/profiles/log.md). The last two, `eventBus` and `eventMappings`, are where gauges keep the plumbing of
  * their events.
  *
  * The base classes' fields are written here rather than read from the classes' source as the panel
@@ -192,9 +198,17 @@ function walkable(v: object): boolean {
 }
 
 /**
- * An object's own property names, an array's indexes, no more than the walk can still read. An
- * object used as a dictionary can hold tens of thousands of names, so one with more than the walk
- * can still read cuts the list short there.
+ * An object's own property names that a path can name, an array's indexes, no more than the walk
+ * can still read. A path is names separated by dots, so a name that's empty or holds a dot can't be
+ * one of its steps, and its row would write a pick the profile refuses. `instrument_path` in
+ * src/engines/profile-engine/src/names.rs and `walk` in
+ * src/platform/sim-variables/panel/src/instrument-reads.ts read paths the same way, so change all
+ * three together.
+ *
+ * An object used as a dictionary can hold tens of thousands of names, of which the walk takes no
+ * more than it can still read, and `read` cuts the list short when the reads run out. Sizing such
+ * an object reads only its first rows, so one the author never opened starts closed, and the rows
+ * after it still show.
  */
 function names(w: Walking, obj: object): string[] {
   const left = MOST_READS - w.reads + 1
@@ -205,9 +219,12 @@ function names(w: Walking, obj: object): string[] {
       return out
     }
     const all = Object.getOwnPropertyNames(obj)
-    if (all.length <= left) return all
-    w.cut = true
-    return all.slice(0, left)
+    const out: string[] = []
+    for (let i = 0; i < all.length && out.length < left; i++) {
+      const name = all[i]!
+      if (name !== "" && name.indexOf(".") < 0) out.push(name)
+    }
+    return out
   } catch (e) {
     return []
   }
@@ -257,7 +274,11 @@ function size(w: Walking, obj: object, budget: number, inside: unknown[]): numbe
   return rows
 }
 
-/** The one value `obj` holds, when it holds only one and that's an object the walk hasn't listed, with its name. */
+/**
+ * The one value `obj` holds, when it holds only one and that's an object the walk hasn't listed
+ * and that holds something, with its name. An empty one ends the chain, so it shows as a row of its
+ * own, as `Array`, rather than as an open object with nothing in it.
+ */
 function single(w: Walking, obj: object): { name: string; value: object } | null {
   let found: { name: string; value: object } | null = null
   const keys = names(w, obj)
@@ -267,7 +288,7 @@ function single(w: Walking, obj: object): { name: string; value: object } | null
     if (found || !isObject(v) || !walkable(v) || w.seen.indexOf(v) >= 0) return null
     found = { name: keys[i]!, value: v }
   }
-  return found
+  return found && size(w, found.value, 1, []) > 0 ? found : null
 }
 
 /** A class's name, read through data properties alone, so no getter runs. */
@@ -289,11 +310,8 @@ function valueOf(v: unknown): FieldValue {
   if (typeof v === "number") return { kind: "number", text: String(v) }
   if (typeof v === "boolean") return { kind: "boolean", text: String(v) }
   if (typeof v === "string") {
-    // A text no `instrument()` reads shows its length alone, and the walk never reads its
-    // characters. A string a gauge builds by joining pieces, as a log it keeps adding to, stays
-    // those pieces until something reads its characters, which then copies the whole, and the
-    // module's walk every 250ms took the sim down on the PMS50 GTN 750 where one walk didn't
-    // (measured on MSFS 2024, 2026-11-28, record/areas/profiles/log.md).
+    // A text longer than an `instrument()` reads is no field a profile can read, so it shows by
+    // its length alone, as an object row no one picks, and the walk never reads its characters.
     if (v.length > READ_TEXT) return { kind: "object", text: `Text of ${v.length} characters` }
     return { kind: "text", text: v.length > MOST_TEXT ? `${v.substring(0, MOST_TEXT)}…` : v }
   }

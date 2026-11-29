@@ -95,9 +95,9 @@ export type Body =
 /**
  * The instrument inspector, for the `read:` line it opened on: first the cockpit's instruments, with the one you're on
  * outlined in the sim, then one instrument's fields with their live values, and a pick writes the field's
- * `instrument()` into that line (record/areas/profiles/log.md, "2026-11-28: An instrument's own fields are those its
- * base classes don't assign, and the instrument inspector lists them flat with big groups closed"). A line that already
- * names an instrument the cockpit holds opens on that instrument's fields.
+ * `instrument()` into that line (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows an
+ * instrument's fields as a tree, and names the instrument as the display picker does"). A line that already names an
+ * instrument the cockpit holds opens on that instrument's fields.
  */
 export type InspectorView =
   | { kind: "instruments"; instruments: InstrumentRow[]; active: string }
@@ -134,7 +134,7 @@ export type FieldItem =
 /**
  * A field's value as the list shows it. A `number`, a `boolean`, and `text` read, `text` through `instrument()`'s
  * `'string'`; `empty` is `null` or `undefined`, which can take a value later; `object` holds nothing a path reaches, as
- * a `Map`, and `text` names its class.
+ * a `Map`, and `text` names its class, or it's a text longer than an `instrument()` reads, and `text` gives its length.
  */
 export type FieldValue = { kind: "number" | "boolean" | "text" | "empty" | "object"; text: string }
 

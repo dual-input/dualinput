@@ -8,6 +8,26 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The units change's review found a bracketed list's unit completing as a call, and an empty unit warning as a typo of `Meters`
+
+The user asked for a quick code review of [the units change](#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out), and the `code-reviewer` agent found five things, each of which we confirmed in the code (user, 2026-11-29):
+
+- In a bracketed list, as `ignore: [A('X', '`, completion split the list at its last comma, the call's own, so the unit's quote opened the name calls, and picking one wrote `[A('X', L('')`.
+  The quote opening completion made it reachable by typing alone.
+- `A('PLANE ALTITUDE', '')`, which tabbing past the call's second blank leaves, warned that the empty unit was a letter or two off `Meters`, since one letter makes it `m`.
+- A unit inside a script isn't checked, since the engine reads no names inside scripts, and the notes stated the check without that limit.
+- A test said it covered the quote opening completion, and passed without it, since the server never reads which character opened a request.
+- Two comments gave examples their files contradict.
+
+Changed:
+
+- A bracketed list's item starts after the last comma outside a call's parentheses and quotes.
+- An empty unit is no unit, so `A('X', '')` gets the error `A('X')` gets.
+- The user kept a script's units unchecked, a known limit, since TypeScript offers the SDK's units there as they're typed (user, 2026-11-29).
+- The test checks the trigger characters the server's `initialize` answer gives.
+
+[01-format-and-delivery](01-format-and-delivery.md) and [03-the-extension](03-the-extension.md)'s notes of the units change say the check holds in a profile's fields alone.
+
 ## 2026-11-29: A 16-minute Sync log came to 1.2 million characters, more than an AI tool takes as one result, so the tool gives 100 rows at a time
 
 **Asked:** whether the MCP server's tools answer in a flight, on the build at `79ce57c6` (user, 2026-11-29).

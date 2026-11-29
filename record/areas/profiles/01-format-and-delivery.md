@@ -117,7 +117,7 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - In [what fails a load](#what-fails-a-load), an event entry's function that names `expect` fails the build, since an event has no reading, and a script that declares `expect` fails it, as one that declares `write` does.
 
 > **Note**
-> From 2026-11-29, in [names](#names), a variable's unit that's a letter or two off one of the SDK's units, as `Feeet`, warns, and any other unit loads as written, since the SDK's own variable pages name units its units page leaves out, as `Feet per second` ([profiles log](log.md#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out); user, 2026-11-29).
+> From 2026-11-29, in [names](#names), a variable's unit in a profile's fields that's a letter or two off one of the SDK's units, as `Feeet`, warns, an empty unit is a missing one, and any other unit loads as written, with a unit inside a script unchecked ([profiles log](log.md#2026-11-29-the-units-changes-review-found-a-bracketed-lists-unit-completing-as-a-call-and-an-empty-unit-warning-as-a-typo-of-meters)), since the SDK's own variable pages name units its units page leaves out, as `Feet per second` ([profiles log](log.md#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out); user, 2026-11-29).
 > `src/engines/profile-engine/units.txt` holds the units, and `A()` still takes one every time.
 
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z

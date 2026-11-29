@@ -9,8 +9,8 @@
 # which completion shows. A `#` starts a comment.
 #
 # The spelling is the one FS Copilot's profiles and ours write most, as `Number` and `Feet`, and for
-# a unit no profile uses, the page's plural, capitalized. Each is one of the page's names but
-# `Feet per minute`.
+# a unit no profile uses, the page's plural, capitalized. Each is one of the page's names, or one
+# marked `variable pages`, as `Feet per minute` and `Meters per second` are.
 #
 # The page's struct units, such as `XYZ` and `PID_STRUCT`, are left out, since a name reads a number
 # or a text. A name the page doesn't give but the SDK's variable pages use as a variable's unit is

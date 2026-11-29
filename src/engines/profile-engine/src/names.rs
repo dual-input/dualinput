@@ -636,12 +636,15 @@ fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
     // variable that holds text names its unit, `'string'`, so a text is never its value. The
     // prelude's `variable` in src/engines/sync-engine/src/script.rs and level 1's `L()`, `Z()`, and
     // `A()` in levels.rs tell the two apart the same way, so change all three together.
+    // An empty unit, as tabbing past the second blank of `A('', '')` leaves it, is no unit, so
+    // `A('X', '')` gets the error `A('X')` gets rather than reaching the sim with no scale.
+    let named = |unit: &String| (!unit.trim().is_empty()).then(|| unit.clone());
     let unit = |rest: &[Raw]| -> Result<(Option<String>, bool), NotAName> {
         match rest {
             [] => Ok((None, false)),
-            [Raw::Str(unit)] => Ok((Some(unit.clone()), false)),
+            [Raw::Str(unit)] => Ok((named(unit), false)),
             [v] if v.places() => Ok((None, true)),
-            [Raw::Str(unit), v] if v.places() => Ok((Some(unit.clone()), true)),
+            [Raw::Str(unit), v] if v.places() => Ok((named(unit), true)),
             _ => Err(NotAName(format!(
                 "`{call}()` takes a name and a unit, in quotes, and on a write line `value` or an expression of it after them"
             ))),

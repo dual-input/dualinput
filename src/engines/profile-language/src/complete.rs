@@ -439,14 +439,10 @@ fn values(
         let space = if typed.ends_with(':') { " " } else { "" };
         (key.text().unwrap_or(key.raw), path, indent + start, space)
     };
-    // Inside a list in brackets, the value starts after the bracket or the last comma.
     let line: Vec<char> = o.line(l).chars().collect();
     let cursor = at.column - 1;
-    if line.get(start) == Some(&'[') {
-        let inner = line[start..cursor]
-            .iter()
-            .rposition(|c| matches!(c, '[' | ','))?;
-        start += inner + 1;
+    if line.get(start) == Some(&'[') && start < cursor {
+        start += item_start(&line[start..cursor]);
         while line.get(start) == Some(&' ') && start < cursor {
             start += 1;
         }
@@ -571,6 +567,30 @@ fn values(
         }
     }
     Some(out)
+}
+
+/// Where the item the caret is in starts in `list`, a bracketed list's text from its `[` up to
+/// the caret: after the bracket, or after the last comma between items. A comma inside a call's
+/// parentheses or quotes is the call's, so in `[A('X', '` the item is `A('X', '`, and its unit
+/// completes rather than a call replacing the quote.
+fn item_start(list: &[char]) -> usize {
+    let mut start = 1;
+    let mut depth = 0usize;
+    let mut quote = None;
+    for (i, &c) in list.iter().enumerate().skip(1) {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None => match c {
+                '\'' | '"' => quote = Some(c),
+                '(' => depth += 1,
+                ')' => depth = depth.saturating_sub(1),
+                ',' if depth == 0 => start = i + 1,
+                _ => {}
+            },
+        }
+    }
+    start
 }
 
 /// Where the caret is in a value that starts with a name's call.

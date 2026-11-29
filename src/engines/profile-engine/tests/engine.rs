@@ -809,6 +809,20 @@ fn a_unit_a_letter_off_one_the_sdk_lists_is_a_warning_at_the_unit_and_one_off_no
             checked(unit)
         );
     }
+    // An empty unit, as the call's blank leaves it, is a missing one rather than a typo.
+    let empty = checked("");
+    assert!(empty.has_errors(), "{empty}");
+    assert!(
+        empty
+            .diagnostics
+            .iter()
+            .any(|d| d.message.contains("takes a unit every time")),
+        "{empty}"
+    );
+    assert!(
+        empty.diagnostics.iter().all(|d| d.code != "unit-spelling"),
+        "{empty}"
+    );
 }
 
 #[test]

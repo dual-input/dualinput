@@ -74,6 +74,8 @@ struct Session {
     scratch: Scratch,
     server: Option<JoinHandle<Result<(), String>>>,
     core: FakeCore,
+    /// What the server's answer to `initialize` says it does.
+    capabilities: Value,
 }
 
 /// The core's end of the server's connection: what the server sends it, and what it tells the
@@ -126,6 +128,7 @@ impl Session {
                 held: VecDeque::new(),
                 tell,
             },
+            capabilities: Value::Null,
         };
         let params = json!({
             "capabilities": { "workspace": {
@@ -135,7 +138,8 @@ impl Session {
             } },
             "workspaceFolders": [{ "uri": uri_of(&opened.split('/').filter(|p| !p.is_empty()).fold(workspace.clone(), |p, part| p.join(part))), "name": "workspace" }],
         });
-        session.request("initialize", params).expect("initializes");
+        let answer = session.request("initialize", params).expect("initializes");
+        session.capabilities = answer["capabilities"].clone();
         session.notify("initialized", json!({}));
         // Until the server has the settings, its local folder is `%APPDATA%`'s, so nothing goes
         // to it before they're answered.
@@ -627,6 +631,15 @@ fn completion_of_a_unit_inside_a_script_answers_from_typescripts_unit_type() {
         "write(L('FUEL_PUMP', ''), state.battery_1 ? value : 0)",
     );
     let mut s = Session::start("unit", &[("aircraft/test.yaml", text.as_str())], json!({}));
+    let triggers = &s.capabilities["completionProvider"]["triggerCharacters"];
+    for quote in ["'", "\""] {
+        assert!(
+            triggers
+                .as_array()
+                .is_some_and(|t| t.iter().any(|c| c == quote)),
+            "no {quote} in {triggers}"
+        );
+    }
     s.open("aircraft/test.yaml", &text);
     let line = text
         .lines()

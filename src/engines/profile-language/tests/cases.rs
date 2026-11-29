@@ -487,6 +487,15 @@ fn a_variables_unit_completes_from_the_sdks_list_most_used_first_and_a_calls_oth
     );
     assert!(!at("read: L('X', '").is_empty());
     assert!(!at("write: Z('X', \"").is_empty());
+    // In a bracketed list, the comma inside a call is the call's, so the unit completes there too.
+    for item in ["ignore: [A('X', '", "ignore: [L('Y', 'Bool'), A('X', '"] {
+        let listed = at(item);
+        assert!(!listed.is_empty(), "{item}");
+        assert!(
+            listed.iter().all(|c| c.kind == CompletionKind::Unit),
+            "{item}"
+        );
+    }
     // The variable's name, a call's third text, and an event's texts complete nothing yet.
     assert!(at("read: A('PLANE").is_empty());
     assert!(at("read: L('X', 'Bool', ").is_empty());

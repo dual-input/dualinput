@@ -96,10 +96,11 @@ pub fn is_unit(text: &str) -> bool {
 
 /// The unit `text` is a letter or two off, where it isn't a unit itself: within one edit of one
 /// of the unit's names, or two for a text of more than 4 characters, so `Feeet` is off `Feet`, and
-/// `Feet per second`, which no name of the list comes near, is off none.
+/// `Inches per second`, which no name of the list comes near, is off none. An empty text is off
+/// none either, though one letter makes it `m`.
 pub fn near(text: &str) -> Option<&'static Unit> {
     let text = text.trim().to_lowercase();
-    if is_unit(&text) {
+    if text.is_empty() || is_unit(&text) {
         return None;
     }
     let most = if text.chars().count() > 4 { 2 } else { 1 };
@@ -209,6 +210,7 @@ mod tests {
         assert_eq!(near("Feet"), None);
         assert_eq!(near("Inches per second"), None);
         assert_eq!(near("Integer"), None);
+        assert_eq!(near(""), None);
     }
 
     #[test]

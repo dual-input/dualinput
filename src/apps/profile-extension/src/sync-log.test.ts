@@ -295,11 +295,22 @@ test("a profile's bug is a step of its own apart from the aircraft's trouble: a 
   assert.ok(!isBug(step("never-landed", "0")))
 })
 
-test("a filter names entries by any part of their key, separated by commas", () => {
-  assert.deepEqual(namesIn(" Battery, throttle ,, "), ["battery", "throttle"])
-  assert.ok(named(row(0), ["batt"]))
-  assert.ok(named(row(0), ["gear", "battery"]))
-  assert.ok(!named(row(0), ["gear"]))
+test("a filter's names, separated by commas, each find a key by its words in any order, separators and capitals aside", () => {
+  assert.deepEqual(namesIn(" Battery, throttle ,, "), [["battery"], ["throttle"]])
+  assert.deepEqual(namesIn("Alt-Hold apMaster"), [["alt", "hold", "ap", "master"]])
+  const keyed = (entry: string): RowView => ({ ...row(0), entry })
+  const finds = (filter: string, entry: string) => named(keyed(entry), namesIn(filter))
+  assert.ok(finds("batt", "battery"))
+  assert.ok(finds("gear, battery", "battery"))
+  assert.ok(!finds("gear", "battery"))
+  assert.ok(finds("alt hold", "ap_altitude_hold"), "each word part of a word of the key")
+  assert.ok(finds("hold alt", "ap_altitude_hold"), "in any order")
+  assert.ok(finds("altitude_h", "ap_altitude_hold"), "a separator typed is one more")
+  assert.ok(finds("altitudehold", "ap_altitude_hold"), "words typed run together")
+  assert.ok(!finds("alt gear", "ap_altitude_hold"), "every word has to be there")
+  assert.ok(finds("battery1", "battery_1"))
+  assert.ok(finds("battery 1", "battery_1"))
+  assert.ok(finds("pilot door", "bksq_PilotDoor"), "a capital starts a word")
 })
 
 test("Export hands the extension every row the mirror holds as text, and sends the server nothing", () => {

@@ -182,11 +182,26 @@ export function noteOf(row: RowView, note: Note): NotePart[] {
   }
 }
 
-/** The names a filter's text gives, as `battery, throttle` gives two, in lowercase. */
-export function namesIn(filter: string): string[] {
+/**
+ * The names a filter's text gives, each as its words, as `alt hold, battery` gives two, the first of two words. An author
+ * types roughly what they remember of a key, so `alt hold` finds `ap_altitude_hold` and so does `hold alt`.
+ */
+export function namesIn(filter: string): string[][] {
   return filter
     .split(",")
-    .map((name) => name.trim().toLowerCase())
+    .map(wordsOf)
+    .filter((words) => words.length > 0)
+}
+
+/**
+ * A key's or a filter's words, in lowercase: the runs of letters and digits, split where a lowercase letter or a digit
+ * meets a capital, as `bksq_PilotDoor` gives `bksq`, `pilot`, and `door`.
+ */
+function wordsOf(text: string): string[] {
+  return text
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
     .filter(Boolean)
 }
 
@@ -198,10 +213,14 @@ export function playbackCatchUp(row: RowView): boolean {
   return row.cause.kind === "catch-up" && row.cause.playback
 }
 
-/** Whether a row's entry is one of `names`, by any part of its key, as the Problems panel's filter matches. */
-export function named(row: RowView, names: string[]): boolean {
-  const key = row.entry.toLowerCase()
-  return names.some((one) => key.includes(one))
+/**
+ * Whether a row's entry is one of `names`: each word of the name is part of a word of the key, in any order, or the
+ * name's letters and digits run together in the key's, as `battery1` finds `battery_1`.
+ */
+export function named(row: RowView, names: string[][]): boolean {
+  const key = wordsOf(row.entry)
+  const joined = key.join("")
+  return names.some((words) => words.every((word) => key.some((part) => part.includes(word))) || joined.includes(words.join("")))
 }
 
 /**

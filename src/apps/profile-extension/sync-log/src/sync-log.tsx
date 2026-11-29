@@ -80,7 +80,7 @@ export function SyncLog({ rows, palette, syntax, options, host, filter: first = 
             <div className={cx(HEAD_LINE, "px-3.5")}>
               <label className="flex w-72 shrink items-center text-muted-foreground">
                 <Search className="mr-1.5 size-3.5 shrink-0" />
-                <Input look="flat" aria-label="Filter by entry" placeholder="Filter: battery, throttle" value={filter} onChange={(event) => setFilter(event.target.value)} className="text-foreground" />
+                <Input look="flat" aria-label="Filter by entry" placeholder="Filter: climb rate, battery" value={filter} onChange={(event) => setFilter(event.target.value)} className="text-foreground" />
               </label>
               <span className="ml-auto" />
               {/* An empty log says so in the middle, so the count shows only over rows. */}

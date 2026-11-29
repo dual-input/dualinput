@@ -8,6 +8,14 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The Sync log's filter finds a key by its words in any order, so `alt hold` finds `ap_altitude_hold`
+
+The filter matched each name, between commas, as one run of characters in the key, so `altitude hold` found nothing in `ap_altitude_hold`, and the user asked for a filter that takes what an author half remembers (user, 2026-11-29).
+It takes fsc-editor's rules for its variable search (fsc-editor, `src/renderer/src/lib/var-search.ts`): separators and capitals split a key into words, each word of a name has to be part of one of the key's words, in any order, and a name typed with no spaces, as `battery1`, finds `battery_1`.
+Commas still separate names, any of which a row may match.
+We left out the rest of that search: its ranking, since a log keeps its rows in time order; its initials, as `bss`, which with no ranking would let through every key holding those letters in order; and its quotes, since an author wrote the keys and they're short.
+[06-the-sync-log](06-the-sync-log.md) gains a note of it.
+
 ## 2026-11-29: A workspace opened at `profiles/aircraft/` showed its profile not built after each restart, since `serve` looked one folder too deep
 
 After VS Code restarted or reloaded its window, the status island said "Profile not built yet" until the author saved, though the local folder held the profile's bundle and the sim ran it (user, 2026-11-29).

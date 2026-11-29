@@ -23,6 +23,9 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
   Something two sections need lives in one, and the other links to it or restates it at its own reader's depth, which each case decides.
   Settled by the user on 2026-11-21, who renamed the third section from Inside Dual Input on 2026-11-22, since "inside" wasn't clear enough, and then chose How things work over Dual Input internals.
+
+  Until a section has pages, it shows one that says we're still writing it, with our Discord for questions, since the site leaves a section with no pages out of its switcher, and a section that shows tells a reader what's to come (user, 2026-11-29).
+  Profile authors and How things work have such a page, and Contributing has no folder yet.
 - **Because:**
   - The readers of the first two sections need almost nothing in common before they start, and Romero's critique of Diátaxis splits by audience before it splits by kind of page when what readers need beforehand differs this much ([frameworks][frameworks], C2).
   - A link from the app lands a pilot in a section that holds only pilot pages, as FlyByWire's pilot and contributor sections do ([model sites][sites], FlyByWire).

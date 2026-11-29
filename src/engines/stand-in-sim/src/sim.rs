@@ -22,8 +22,8 @@ use windows_sys::Win32::System::Threading::{
 
 use crate::world::{Fired, Input};
 use crate::{
-    Act, Called, Message as ToThread, Module, Object, Page, Report, Rule, Signal, Then, When,
-    World, motion,
+    Act, Called, KeyArg, Message as ToThread, Module, Object, Page, Report, Rule, Signal, Then,
+    When, World, motion,
 };
 
 /// What the sim's open message names, as MSFS 2024's named SunRise 12.2, build 282174.999,
@@ -91,7 +91,7 @@ pub(crate) struct Sim {
     opened: Vec<Connection>,
     calls: Vec<Called>,
     /// Each `K:` event a profile names that the module fired, in order, with its values.
-    keys: Vec<(String, Vec<i64>)>,
+    keys: Vec<(String, Vec<KeyArg>)>,
     /// The rules a scenario scripted for the aircraft.
     rules: Vec<Rule>,
     /// How many more by-type requests have their last answer held back.
@@ -802,10 +802,13 @@ impl Sim {
                     }
                     Fired::Named { name, values } => {
                         // A DWORD each, as SimConnect hands an event on: a negative value as
-                        // its two's complement.
+                        // its two's complement. A component's name has no index in the
+                        // stand-in, which models no systems, so it goes as 0.
                         let mut data = [0; 5];
                         for (to, from) in data.iter_mut().zip(&values) {
-                            *to = *from as u32;
+                            if let KeyArg::Number(n) = from {
+                                *to = *n as u32;
+                            }
                         }
                         self.move_control(&name, data[0] as i32);
                         // From calculator code, the sim handed a listener an event of two

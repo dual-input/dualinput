@@ -15,7 +15,9 @@
 
 use std::collections::BTreeMap;
 
-use profile_engine::{Arg, Name, Pace, count_in_k_name, scope_in_l_name};
+use profile_engine::{
+    Arg, Name, Pace, component_name_problem, count_in_k_name, scope_in_l_name,
+};
 use sandbox::rquickjs::{Array, Ctx, Function, Object, Persistent, Value as JsValue};
 use sandbox::{Failed, Sandbox};
 
@@ -267,7 +269,7 @@ struct Raw {
     kind: Option<String>,
     name: Option<String>,
     unit: Option<String>,
-    values: Option<Vec<Option<f64>>>,
+    values: Option<Vec<RawValue>>,
     /// The value a variable's name places after its unit, as `L('X', value * 2)`.
     placed: Option<RawValue>,
     value: Option<RawValue>,
@@ -293,10 +295,17 @@ fn read_raw<'js>(action: &Object<'js>) -> sandbox::rquickjs::Result<Raw> {
         }
     };
     let (values, placed) = match &target {
-        Some(t) => (
-            t.get::<_, Option<Vec<Option<f64>>>>("values")?,
-            raw_value(&t.get("placed")?)?,
-        ),
+        Some(t) => {
+            let values = match t.get::<_, Option<Vec<JsValue>>>("values")? {
+                Some(list) => Some(
+                    list.iter()
+                        .map(|v| Ok(raw_value(v)?.unwrap_or(RawValue::Other)))
+                        .collect::<sandbox::rquickjs::Result<Vec<_>>>()?,
+                ),
+                None => None,
+            };
+            (values, raw_value(&t.get("placed")?)?)
+        }
         None => (None, None),
     };
     Ok(Raw {
@@ -369,8 +378,8 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
             Some("B") => Name::B {
                 name,
                 value: match raw.values.as_deref().unwrap_or_default() {
-                    [] | [None] => None,
-                    [Some(n)] if n.is_finite() => Some(*n),
+                    [] | [RawValue::Marker] => None,
+                    [RawValue::Number(n)] if n.is_finite() => Some(*n),
                     _ => return Err("B() takes its name, and at most one number".into()),
                 },
             },
@@ -379,17 +388,28 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                 if let Some(message) = count_in_k_name(&name) {
                     return Err(message);
                 }
-                let values = raw.values.clone().unwrap_or_default();
-                if values.iter().flatten().any(|n| !n.is_finite()) {
-                    return Err("a K: event's values are numbers".into());
+                let mut values = Vec::new();
+                for v in raw.values.as_deref().unwrap_or_default() {
+                    values.push(match v {
+                        RawValue::Number(n) if n.is_finite() => Arg::Number(*n),
+                        RawValue::Marker => Arg::Value,
+                        // A name the function built at run time gets the check the builder
+                        // makes of one written in the call.
+                        RawValue::Text(component) => {
+                            if let Some(message) = component_name_problem(component) {
+                                return Err(message);
+                            }
+                            Arg::Named(component.clone())
+                        }
+                        _ => {
+                            return Err(
+                                "a K: event's values are numbers, `value`, or a component's name"
+                                    .into(),
+                            );
+                        }
+                    });
                 }
-                Name::K {
-                    name,
-                    values: values
-                        .into_iter()
-                        .map(|v| v.map_or(Arg::Value, Arg::Number))
-                        .collect(),
-                }
+                Name::K { name, values }
             }
             _ => return Err("write() takes a name from L(), Z(), A(), B(), K(), or H()".into()),
         })
@@ -438,7 +458,7 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
             Some(checked_value(RawValue::Marker, run_value, "A K: event")?)
         }
         (Name::B { value: None, .. }, None)
-            if raw.values.as_deref().is_some_and(|v| v == [None]) =>
+            if matches!(raw.values.as_deref(), Some([RawValue::Marker])) =>
         {
             Some(checked_value(RawValue::Marker, run_value, "A B()")?)
         }

@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use messages::bench::{
-    AiKind, Called, FiredKey, FromCore, Hello, RuleThen, RuleWhen, Signal as BenchSignal,
+    AiKind, Called, FiredKey, FiredValue, FromCore, Hello, RuleThen, RuleWhen, Signal as BenchSignal,
     StandInAct, ToCore,
 };
 use sim_client::Op;
@@ -268,7 +268,13 @@ impl Bench {
                         .into_iter()
                         .map(|(name, values)| FiredKey {
                             name,
-                            values: values.into_iter().map(|v| v as f64).collect(),
+                            values: values
+                                .into_iter()
+                                .map(|v| match v {
+                                    stand_in_sim::KeyArg::Number(n) => FiredValue::Number(n as f64),
+                                    stand_in_sim::KeyArg::Named(n) => FiredValue::Named(n),
+                                })
+                                .collect(),
                         })
                         .collect(),
                     variables: report.variables,

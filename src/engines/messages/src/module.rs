@@ -70,9 +70,37 @@ pub enum SimEvent {
     H(String),
     /// An input event's preset, its name with no `B:`, with the value `_Set` takes.
     Preset { name: String, value: Option<f64> },
-    /// A `K:` event, its name with no `K:`, with its values in the event's order, each an
-    /// integer, as SimConnect's `DWORD` carries one.
-    Key { name: String, values: Vec<i64> },
+    /// A `K:` event, its name with no `K:`, with its values in the event's order.
+    Key { name: String, values: Vec<KeyValue> },
+}
+
+/// One of a `K:` event's values: an integer, as SimConnect's `DWORD` carries one, or the name of
+/// one of the aircraft's components, such as an electrical line, which the sim turns into the
+/// component's index as it runs the event's calculator code, as the C172's avionics switch sends
+/// `'BUS_1_To_AVIONICS_BUS_1'_n` (record/areas/profiles/01-format-and-delivery.md, the note of
+/// stage 25c). The profile engine lets a name hold only letters, digits, and `_`, so it never
+/// holds the slot's `,` or the code's `'`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum KeyValue {
+    Number(i64),
+    Named(String),
+}
+
+impl KeyValue {
+    /// The value as the slot writes it: a number as itself, and a name in quotes, as `'BUS_1'`.
+    fn text(&self) -> String {
+        match self {
+            KeyValue::Number(n) => n.to_string(),
+            KeyValue::Named(name) => format!("'{name}'"),
+        }
+    }
+
+    fn read(text: &str) -> Option<KeyValue> {
+        match text.strip_prefix('\'').and_then(|t| t.strip_suffix('\'')) {
+            Some(name) => Some(KeyValue::Named(name.to_string())),
+            None => text.parse().ok().map(KeyValue::Number),
+        }
+    }
 }
 
 impl SimEvent {
@@ -87,7 +115,7 @@ impl SimEvent {
             } => format!("B{name}={value}"),
             SimEvent::Key { name, values } if values.is_empty() => format!("K{name}"),
             SimEvent::Key { name, values } => {
-                let values: Vec<String> = values.iter().map(i64::to_string).collect();
+                let values: Vec<String> = values.iter().map(KeyValue::text).collect();
                 format!("K{name}={}", values.join(","))
             }
         }
@@ -111,7 +139,7 @@ impl SimEvent {
                     name: name.to_string(),
                     values: values
                         .split(',')
-                        .map(|v| v.parse().ok())
+                        .map(KeyValue::read)
                         .collect::<Option<_>>()?,
                 },
                 None => SimEvent::Key {
@@ -213,7 +241,7 @@ mod tests {
             },
             SimEvent::Key {
                 name: "COVER_SET".into(),
-                values: vec![2, 1],
+                values: vec![KeyValue::Number(2), KeyValue::Number(1)],
             },
             SimEvent::Preset {
                 name: "INSTRUMENT_ALTIMETER_1_Set".into(),
@@ -221,7 +249,14 @@ mod tests {
             },
             SimEvent::Key {
                 name: "ELEVATOR_TRIM_SET".into(),
-                values: vec![-16_383],
+                values: vec![KeyValue::Number(-16_383)],
+            },
+            SimEvent::Key {
+                name: "ELECTRICAL_LINE_CONNECTION_SET".into(),
+                values: vec![
+                    KeyValue::Named("BUS_1_To_AVIONICS_BUS_1".into()),
+                    KeyValue::Number(1),
+                ],
             },
             SimEvent::Key {
                 name: "TOGGLE_EXTERNAL_POWER".into(),

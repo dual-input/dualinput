@@ -56,11 +56,36 @@ pub enum Name {
     },
 }
 
-/// One of a `K:` event's values: a number, or `value`, the place the written value goes.
+/// One of a `K:` event's values: a number, `value`, the place the written value goes, or the name
+/// of one of the aircraft's components, such as an electrical line, which the sim turns into the
+/// component's index, as the C172's avionics switch sends `'BUS_1_To_AVIONICS_BUS_1'_n`
+/// (record/areas/profiles/01-format-and-delivery.md, the note of stage 25c).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Arg {
     Number(f64),
     Value,
+    Named(String),
+}
+
+/// One value a `K:` action sends, in the event's order: a number, or a component's name, which
+/// the sim turns into its index.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum KeyValue {
+    Number(f64),
+    Named(String),
+}
+
+/// The error for a component's name among a `K()`'s values that our module couldn't write into
+/// calculator code, where it goes in quotes: a quote would end the text early, and a space or a
+/// bracket could add words to the code. A write function builds its names at run time, so the
+/// sync engine checks them here too.
+pub fn component_name_problem(name: &str) -> Option<String> {
+    let plain = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    (!plain).then(|| {
+        format!(
+            "`'{name}'` among a K()'s values is a component's name, such as 'BUS_1_To_AVIONICS_BUS_1', which takes letters, digits, and _ only"
+        )
+    })
 }
 
 /// What a name names, which decides the fields it may stand in.
@@ -715,7 +740,14 @@ fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
                     }
                     // A write line's expression stands where its result goes.
                     Raw::Expression { .. } => Arg::Value,
-                    Raw::Str(_) => return Err(NotAName("`K()` takes no unit".into())),
+                    // A `K:` event's values have no other use for a text, so it's a
+                    // component's name, as the cockpit's own code names a line.
+                    Raw::Str(component) => {
+                        if let Some(message) = component_name_problem(&component) {
+                            return Err(NotAName(message));
+                        }
+                        Arg::Named(component)
+                    }
                 });
             }
             Ok((Name::K { name, values }, line))
@@ -948,6 +980,7 @@ impl fmt::Display for Name {
                     match v {
                         Arg::Number(n) => write!(f, ", {n}")?,
                         Arg::Value => write!(f, ", value")?,
+                        Arg::Named(component) => write!(f, ", {}", js_quoted(component))?,
                     }
                 }
                 write!(f, ")")
@@ -1050,7 +1083,6 @@ mod tests {
     #[test]
     fn a_unit_where_a_name_takes_none_or_none_on_a_is_an_error() {
         assert!(parse("H('X', 'Bool')").is_err());
-        assert!(parse("K('X', 'Bool')").is_err());
         assert!(parse("A('PLANE ALTITUDE')").is_err());
         assert!(parse("K('X', value, value)").is_err());
     }
@@ -1157,6 +1189,26 @@ mod tests {
     }
 
     #[test]
+    fn a_text_among_a_k_events_values_is_a_components_name() {
+        let line = parse("K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)")
+            .expect("a name");
+        assert_eq!(
+            line,
+            Name::K {
+                name: "ELECTRICAL_LINE_CONNECTION_SET".into(),
+                values: vec![Arg::Named("BUS_1_To_AVIONICS_BUS_1".into()), Arg::Value]
+            }
+        );
+        assert_eq!(
+            line.to_string(),
+            "K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)"
+        );
+        for text in ["K('X', 'BUS 1')", "K('X', '')", "K('X', 'A)B')", "K('X', 'Ü')"] {
+            assert!(parse(text).is_err(), "{text}");
+        }
+    }
+
+    #[test]
     fn a_call_that_holds_an_expression_is_a_write_line() {
         for text in [
             "K('KOHLSMAN_SET', Math.round(value * 16), 0)",
@@ -1234,7 +1286,6 @@ mod tests {
             "L('X', 5)",
             "L('X', 'Bool', 5)",
             "H('X', value)",
-            "K('X', 'Bool', value)",
             "K('X', value, value)",
             "instrument('G', value)",
         ] {

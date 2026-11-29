@@ -7,7 +7,7 @@
 #![allow(clippy::disallowed_methods)]
 
 use profile_engine::{
-    Arg, Count, EventEntry, Name, Owner, Read, Resolved, StateEntry, Steps, Write,
+    Arg, Count, EventEntry, KeyValue, Name, Owner, Read, Resolved, StateEntry, Steps, Write,
 };
 use sync_engine::{
     Action, Applied, Arrived, CatchUpState, Change, Control, Ctx, Engine, Given, Load, LogStep,
@@ -43,6 +43,11 @@ fn k(name: &str) -> Name {
         name: name.into(),
         values: Vec::new(),
     }
+}
+
+/// A `K:` action's values, all numbers.
+fn numbers(values: &[f64]) -> Vec<KeyValue> {
+    values.iter().map(|n| KeyValue::Number(*n)).collect()
 }
 
 fn state(key: &str, read: Name, write: Write) -> StateEntry {
@@ -691,7 +696,7 @@ fn a_write_function_that_writes_nothing_is_flagged_and_one_behind_the_battery_in
         late.acts(),
         vec![Action::Key {
             name: k("SET_XPDR_MODE"),
-            values: vec![2.0]
+            values: numbers(&[2.0])
         }],
         "behind the battery, the function finds it on"
     );
@@ -813,7 +818,7 @@ fn a_following_machines_write_of_what_the_pf_owns_keeps_no_toggle_waiting_and_no
         vec![
             Action::Key {
                 name: k("SET_TRIM"),
-                values: vec![5.0]
+                values: numbers(&[5.0])
             },
             key("AP_PANEL_VS_HOLD"),
             set(&beacon, 1.0)
@@ -892,7 +897,7 @@ fn a_write_waiting_behind_makes_its_entrys_synced_value_as_it_goes_a_local_chang
             set(&beacon, 1.0),
             Action::Key {
                 name: k("SET_ALTITUDE"),
-                values: vec![8_000.0]
+                values: numbers(&[8_000.0])
             }
         ],
         "the waiting write makes this pilot's 8,000 ft, not the 9,000 ft it waited with"
@@ -1045,7 +1050,7 @@ fn a_write_line_sends_its_expressions_result_and_waits_for_the_value_it_was_give
                 name: "KOHLSMAN_SET".into(),
                 values: vec![Arg::Number(16212.0), Arg::Number(0.0)],
             },
-            values: vec![16212.0, 0.0],
+            values: numbers(&[16212.0, 0.0]),
         }]
     );
     pm.read(&baro, 1013.25);
@@ -1123,7 +1128,7 @@ fn an_event_entrys_write_line_needs_the_events_value() {
                 name: "Y".into(),
                 values: vec![Arg::Number(6.0)],
             },
-            values: vec![6.0],
+            values: numbers(&[6.0]),
         }]
     );
 }
@@ -1726,10 +1731,19 @@ fn a_chain_spaces_its_actions_at_its_pace_and_one_that_doesnt_read_fails_its_wri
 #[test]
 fn a_k_events_value_goes_where_value_marks_it_or_after_its_values() {
     let baro = l("BARO");
+    let named = |component: &str| KeyValue::Named(component.into());
     for (values, sent) in [
-        (vec![Arg::Number(2.0), Arg::Value], vec![2.0, 16272.0]),
-        (vec![Arg::Number(2.0)], vec![2.0, 16272.0]),
-        (vec![Arg::Value, Arg::Number(2.0)], vec![16272.0, 2.0]),
+        (vec![Arg::Number(2.0), Arg::Value], numbers(&[2.0, 16272.0])),
+        (vec![Arg::Number(2.0)], numbers(&[2.0, 16272.0])),
+        (vec![Arg::Value, Arg::Number(2.0)], numbers(&[16272.0, 2.0])),
+        (
+            vec![Arg::Named("BUS_1".into()), Arg::Value],
+            vec![named("BUS_1"), KeyValue::Number(16272.0)],
+        ),
+        (
+            vec![Arg::Named("BUS_1".into())],
+            vec![named("BUS_1"), KeyValue::Number(16272.0)],
+        ),
     ] {
         let name = Name::K {
             name: "KOHLSMAN_SET".into(),
@@ -1747,6 +1761,35 @@ fn a_k_events_value_goes_where_value_marks_it_or_after_its_values() {
             vec![Action::Key { name, values: sent }],
             "{values:?}"
         );
+    }
+}
+
+#[test]
+fn a_write_functions_k_event_sends_a_components_name_and_fails_on_one_that_isnt_plain() {
+    let bus = l("BUS");
+    let sent = vec![KeyValue::Named("BUS_1".into()), KeyValue::Number(1.0)];
+    for (function, wanted) in [
+        ("(value) => { write(K('LINE_SET', 'BUS_1'), value) }", sent.clone()),
+        // A name the function builds, with the function's own value placed after it.
+        ("(value) => { write(K('LINE_SET', 'BUS_' + value, value)) }", sent.clone()),
+        ("(value) => { write(K('LINE_SET', 'BUS 1'), value) }", Vec::new()),
+    ] {
+        let p = profile(
+            vec![state("bus", bus.clone(), Write::Function(function.into()))],
+            vec![],
+        );
+        let mut pm = Machine::new(PM, &p);
+        pm.read(&bus, 0.0);
+        pm.arrive("bus", 1.0, stamp(PF, 1, &[]));
+        let keys: Vec<KeyValue> = pm
+            .acts()
+            .into_iter()
+            .flat_map(|a| match a {
+                Action::Key { values, .. } => values,
+                _ => Vec::new(),
+            })
+            .collect();
+        assert_eq!(keys, wanted, "{function}");
     }
 }
 
@@ -1983,7 +2026,7 @@ fn value_in_a_functions_k_event_takes_the_functions_value() {
     pm.arrive("baro", 16272.0, stamp(PF, 1, &[]));
     let acts = pm.acts();
     assert!(
-        matches!(acts.as_slice(), [Action::Key { values, .. }] if *values == vec![2.0, 16272.0]),
+        matches!(acts.as_slice(), [Action::Key { values, .. }] if *values == numbers(&[2.0, 16272.0])),
         "{acts:?}"
     );
 }
@@ -2208,7 +2251,7 @@ fn a_runs_event_entry_fires_its_write_with_the_value_given_or_with_none() {
             0,
             Action::Key {
                 name: ap.clone(),
-                values: vec![1.0]
+                values: numbers(&[1.0])
             }
         )]
     );

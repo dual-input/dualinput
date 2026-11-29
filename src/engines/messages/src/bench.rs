@@ -559,7 +559,17 @@ pub enum FromCore {
 #[ts(export, export_to = "bench/")]
 pub struct FiredKey {
     pub name: String,
-    pub values: Vec<f64>,
+    pub values: Vec<FiredValue>,
+}
+
+/// One of a fired `K:` event's values: a number, or the name of one of the aircraft's components,
+/// as the profile wrote it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(untagged)]
+#[ts(export, export_to = "bench/")]
+pub enum FiredValue {
+    Number(f64),
+    Named(String),
 }
 
 /// One call the core made of the stand-in.

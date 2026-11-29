@@ -4,4 +4,4 @@ import type { Value } from "./Value.ts";
 /**
  * An action, its name as the profile writes a name call, such as `L('BKSQ_X')`.
  */
-export type Action = { "t": "set", name: string, value: Value, } | { "t": "key", name: string, values: Array<number>, } | { "t": "fire", name: string, };
+export type Action = { "t": "set", name: string, value: Value, } | { "t": "key", name: string, values: Array<Value>, } | { "t": "fire", name: string, };

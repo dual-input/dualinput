@@ -274,8 +274,15 @@ impl Sim for Plane<'_> {
         self.0.call_preset(name, value);
     }
 
-    fn fire_key(&mut self, name: &str, values: &[i64]) {
-        self.0.fire_key(name, values);
+    fn fire_key(&mut self, name: &str, values: &[routine_host::KeyValue]) {
+        let values: Vec<stand_in_sim::KeyArg> = values
+            .iter()
+            .map(|v| match v {
+                routine_host::KeyValue::Number(n) => stand_in_sim::KeyArg::Number(*n),
+                routine_host::KeyValue::Named(name) => stand_in_sim::KeyArg::Named(name.clone()),
+            })
+            .collect();
+        self.0.fire_key(name, &values);
     }
 
     fn key(&mut self, key: Key, value: i32) {

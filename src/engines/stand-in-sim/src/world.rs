@@ -8,7 +8,7 @@ use simconnect_types::{
     SIMCONNECT_SIMOBJECT_TYPE_GROUND, SIMCONNECT_SIMOBJECT_TYPE_USER,
 };
 
-use crate::{Aircraft, motion};
+use crate::{Aircraft, KeyArg, motion};
 
 const REFERENTIAL_SIMOBJECT: u32 = SIMCONNECT_POSITION_REFERENTIAL_SIMOBJECT as u32;
 
@@ -67,7 +67,7 @@ pub(crate) enum Fired {
     /// code, by its name with no `K:`.
     Named {
         name: String,
-        values: Vec<i64>,
+        values: Vec<KeyArg>,
     },
 }
 
@@ -220,7 +220,7 @@ impl World {
 
     /// The module fired a profile's `K:` event `name` with `values` as calculator code, which
     /// the stand-in carries out once the module's frame ends.
-    pub fn fire_key(&mut self, name: &str, values: &[i64]) {
+    pub fn fire_key(&mut self, name: &str, values: &[KeyArg]) {
         self.fired.push(Fired::Named {
             name: name.to_string(),
             values: values.to_vec(),

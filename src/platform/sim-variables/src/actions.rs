@@ -3,9 +3,9 @@
 
 use kernel::Cx;
 use messages::module::slots::EventsSlot;
-use messages::module::{EVENTS, SimEvent, event_slots};
+use messages::module::{EVENTS, KeyValue as SentValue, SimEvent, event_slots};
 use messages::sync::Value;
-use profile_engine::Name;
+use profile_engine::{KeyValue, Name};
 use sim_service::{SimCx, Value as SimValue};
 
 use crate::watches::Source;
@@ -46,7 +46,7 @@ fn steps(actions: Vec<Action>) -> Vec<Step> {
                 value: value.number(),
             }),
             // A name written with its `K:`, as `K('K:AP_MASTER')`, loses it here, as the sim
-            // client's `listen` drops it, or the code would read `(>K:K:AP_MASTER)`. Each value
+            // client's `listen` drops it, or the code would read `(>K:K:AP_MASTER)`. Each number
             // goes as an integer, as SimConnect's `DWORD` carried it, and the cast from `f64`
             // saturates.
             Action::Key {
@@ -54,7 +54,13 @@ fn steps(actions: Vec<Action>) -> Vec<Step> {
                 values,
             } => Some(SimEvent::Key {
                 name: name.strip_prefix("K:").unwrap_or(name).to_string(),
-                values: values.iter().map(|v| *v as i64).collect(),
+                values: values
+                    .iter()
+                    .map(|v| match v {
+                        KeyValue::Number(n) => SentValue::Number(*n as i64),
+                        KeyValue::Named(component) => SentValue::Named(component.clone()),
+                    })
+                    .collect(),
             }),
             _ => None,
         };
@@ -178,7 +184,7 @@ mod tests {
                 name: name.into(),
                 values: Vec::new(),
             },
-            values: values.to_vec(),
+            values: values.iter().map(|n| KeyValue::Number(*n)).collect(),
         }
     }
 
@@ -234,10 +240,21 @@ mod tests {
             in_flight: true,
             ..SimVariables::default()
         };
+        let avionics = Action::Key {
+            name: Name::K {
+                name: "ELECTRICAL_LINE_CONNECTION_SET".into(),
+                values: Vec::new(),
+            },
+            values: vec![
+                KeyValue::Named("BUS_1_To_AVIONICS_BUS_1".into()),
+                KeyValue::Number(1.0),
+            ],
+        };
         let sent = me.sent(vec![
             toggle("UNKNOWN_COVER_PITOT_Set"),
             key("K:COVER_SET", &[2.0, 1.0]),
             key("ELEVATOR_TRIM_SET", &[-16_383.7]),
+            avionics,
             toggle("UNKNOWN_COVER_STATIC_PORT_Set"),
         ]);
         assert!(
@@ -250,11 +267,18 @@ mod tests {
                 toggled("UNKNOWN_COVER_PITOT_Set"),
                 SimEvent::Key {
                     name: "COVER_SET".into(),
-                    values: vec![2, 1]
+                    values: vec![SentValue::Number(2), SentValue::Number(1)]
                 },
                 SimEvent::Key {
                     name: "ELEVATOR_TRIM_SET".into(),
-                    values: vec![-16_383]
+                    values: vec![SentValue::Number(-16_383)]
+                },
+                SimEvent::Key {
+                    name: "ELECTRICAL_LINE_CONNECTION_SET".into(),
+                    values: vec![
+                        SentValue::Named("BUS_1_To_AVIONICS_BUS_1".into()),
+                        SentValue::Number(1)
+                    ]
                 },
                 toggled("UNKNOWN_COVER_STATIC_PORT_Set"),
             ]

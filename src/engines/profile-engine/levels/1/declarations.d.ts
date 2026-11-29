@@ -3522,9 +3522,9 @@ declare function A(name: string, unit: Unit, value: number | string | Value): Va
 declare function B(name: string): Event;
 /** An input event's preset, with the value a write of it sends, as B('UNKNOWN_COVER_PITOT_Set', 1). */
 declare function B(name: string, value: number | Value): ValueEvent;
-/** A K: event, with its values in the order the SDK gives them; a write puts its value where `value` stands, or after them. */
-declare function K(name: string, ...values: number[]): Event;
-declare function K(name: string, ...values: (number | Value)[]): ValueEvent;
+/** A K: event, with its values in the order the SDK gives them, a text among them being a component's name, as K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1'); a write puts its value where `value` stands, or after them. */
+declare function K(name: string, ...values: (number | string)[]): Event;
+declare function K(name: string, ...values: (number | string | Value)[]): ValueEvent;
 /** An H: event. */
 declare function H(name: string): Event;
 

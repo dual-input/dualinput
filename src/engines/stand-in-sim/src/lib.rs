@@ -228,6 +228,15 @@ pub enum Page {
     Track { at: u64, values: Vec<f64> },
 }
 
+/// One of the values of a `K:` event our module fires: an integer, or the name of one of the
+/// aircraft's components, which the sim turns into the component's index. The stand-in models no
+/// aircraft systems, so it has no index for a name, and keeps the name as written.
+#[derive(Clone, Debug, PartialEq)]
+pub enum KeyArg {
+    Number(i64),
+    Named(String),
+}
+
 /// What the stand-in tells the bench when asked.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Report {
@@ -238,7 +247,7 @@ pub struct Report {
     /// Every `K:` event a profile names that our module fired, in order, by its name with no
     /// `K:` and its values, since a profile's writes send them through the module rather than
     /// through a call.
-    pub keys: Vec<(String, Vec<i64>)>,
+    pub keys: Vec<(String, Vec<KeyArg>)>,
     /// The aircraft's variables, each with its value as text.
     pub variables: Vec<(String, String)>,
     /// The aircraft's input events, each with its value.

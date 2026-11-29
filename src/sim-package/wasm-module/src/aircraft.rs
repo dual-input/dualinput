@@ -7,7 +7,7 @@ use std::ptr;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use messages::module::slots::CameraRead;
-use routine_host::{Flag, Ids, Key, Named, Sim, Space, key_code};
+use routine_host::{Flag, Ids, Key, KeyValue, Named, Sim, Space, key_code};
 
 use crate::vars;
 
@@ -178,9 +178,14 @@ impl Sim for Aircraft {
     /// SimConnect and took the same values as calculator code (measured on MSFS 2024,
     /// 2026-11-27, record/areas/profiles/log.md, "The C172's pitot cover takes `K:COVER_SET` from
     /// calculator code and not through SimConnect, and flips only when its preset gets 1, so
-    /// `B()` takes a value of its own").
-    fn fire_key(&mut self, name: &str, values: &[i64]) {
-        if plain(name) {
+    /// `B()` takes a value of its own"). A component's name among the values goes into the code
+    /// in quotes, so one that isn't plain fires nothing, as an event's name that isn't does.
+    fn fire_key(&mut self, name: &str, values: &[KeyValue]) {
+        let named_plain = values.iter().all(|v| match v {
+            KeyValue::Named(n) => plain(n),
+            KeyValue::Number(_) => true,
+        });
+        if plain(name) && named_plain {
             calculate(&key_code(name, values));
         }
     }

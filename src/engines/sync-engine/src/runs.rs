@@ -4,7 +4,7 @@
 
 use std::collections::VecDeque;
 
-use profile_engine::{Arg, Name, Pace};
+use profile_engine::{Arg, KeyValue, Name, Pace};
 
 use crate::script::Written;
 use crate::{Action, CHECK, Ctx, Engine, Out, Planned, Slot, Step, Value};
@@ -149,7 +149,16 @@ pub(crate) fn steps(
 pub(crate) fn written_of(action: &Action) -> crate::Written {
     let (name, values) = match action {
         Action::Set { name, value } => (name, vec![value.clone()]),
-        Action::Key { name, values } => (name, values.iter().map(|v| Value::Number(*v)).collect()),
+        Action::Key { name, values } => (
+            name,
+            values
+                .iter()
+                .map(|v| match v {
+                    KeyValue::Number(n) => Value::Number(*n),
+                    KeyValue::Named(component) => Value::Text(component.clone()),
+                })
+                .collect(),
+        ),
         Action::Fire { name } => (name, Vec::new()),
     };
     crate::Written {
@@ -180,12 +189,13 @@ pub(crate) fn action(name: &Name, value: Option<&Value>) -> Action {
             None => Action::Fire { name: name.clone() },
         },
         Name::K { values, .. } => {
-            let written = value.and_then(Value::number);
+            let written = value.and_then(Value::number).map(KeyValue::Number);
             let mut out = Vec::new();
             for arg in values {
                 match arg {
-                    Arg::Number(n) => out.push(*n),
-                    Arg::Value => out.extend(written),
+                    Arg::Number(n) => out.push(KeyValue::Number(*n)),
+                    Arg::Value => out.extend(written.clone()),
+                    Arg::Named(component) => out.push(KeyValue::Named(component.clone())),
                 }
             }
             if !values.contains(&Arg::Value)

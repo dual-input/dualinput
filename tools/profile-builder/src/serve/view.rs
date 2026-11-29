@@ -547,10 +547,17 @@ pub(crate) fn action(planned: &wire::Planned) -> Action {
             let does = if input { Does::Call } else { Does::Set };
             (does, name, vec![typed(value)])
         }
+        // A component's name shows in quotes, as the profile writes it among the event's values.
         wire::Action::Key { name, values } => (
             Does::Fire,
             name,
-            values.iter().map(|v| number(*v)).collect(),
+            values
+                .iter()
+                .map(|v| match v {
+                    wire::Value::Number(n) => number(*n),
+                    wire::Value::Text(component) => profile_engine::js_quoted(component),
+                })
+                .collect(),
         ),
         wire::Action::Fire { name } => {
             let input = read_name(name).is_some_and(|n| matches!(n, Name::B { .. }));
@@ -739,10 +746,21 @@ mod tests {
         let key = planned(
             wire::Action::Key {
                 name: "K('KOHLSMAN_SET')".into(),
-                values: vec![16_272.0],
+                values: vec![wire::Value::Number(16_272.0)],
             },
             1,
         );
         assert_eq!(action(&key).values, ["16272"]);
+        let line = planned(
+            wire::Action::Key {
+                name: "K('ELECTRICAL_LINE_CONNECTION_SET')".into(),
+                values: vec![
+                    wire::Value::Text("BUS_1_To_AVIONICS_BUS_1".into()),
+                    wire::Value::Number(1.0),
+                ],
+            },
+            1,
+        );
+        assert_eq!(action(&line).values, ["'BUS_1_To_AVIONICS_BUS_1'", "1"]);
     }
 }

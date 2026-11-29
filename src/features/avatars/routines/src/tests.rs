@@ -49,7 +49,7 @@ impl Sim for World {
 
     fn call_preset(&mut self, _: &str, _: Option<f64>) {}
 
-    fn fire_key(&mut self, _: &str, _: &[i64]) {}
+    fn fire_key(&mut self, _: &str, _: &[routine_host::KeyValue]) {}
 
     fn key(&mut self, _: routine_host::Key, _: i32) {}
 

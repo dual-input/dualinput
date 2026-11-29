@@ -33,6 +33,7 @@ pub use events::{Events, key_code};
 pub use freeze::Flag;
 pub use hold::Hold;
 pub use key::Key;
+pub use messages::module::KeyValue;
 pub use vars::{AVATAR, Ids, Named, Space, USER, VarRef};
 
 use bytemuck::Pod;
@@ -67,7 +68,7 @@ pub trait Sim {
     fn call_preset(&mut self, name: &str, value: Option<f64>);
     /// Fires the `K:` event `name`, its name with no `K:`, with `values` in the event's order,
     /// as a cockpit's own code fires it.
-    fn fire_key(&mut self, name: &str, values: &[i64]);
+    fn fire_key(&mut self, name: &str, values: &[KeyValue]);
     /// Sends the pilot's aircraft the event `key` with `value`, as its hardware would.
     fn key(&mut self, key: Key, value: i32);
     /// The camera now, in `referential`, `REFERENTIAL_SIMOBJECT` or `REFERENTIAL_WORLD` of the
@@ -81,7 +82,7 @@ pub trait Sim {
 enum Fire {
     H(String),
     Preset { name: String, value: Option<f64> },
-    Key { name: String, values: Vec<i64> },
+    Key { name: String, values: Vec<KeyValue> },
 }
 
 /// A slot that goes this long with no write from the core leaves its routine unfed, and the
@@ -238,7 +239,7 @@ impl Wants<'_> {
     }
 
     /// Fires the `K:` event `name` with `values`, once every routine's frame has run.
-    pub fn fire_key(&mut self, name: &str, values: &[i64]) {
+    pub fn fire_key(&mut self, name: &str, values: &[KeyValue]) {
         self.fires.push(Fire::Key {
             name: name.to_string(),
             values: values.to_vec(),

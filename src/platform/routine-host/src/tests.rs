@@ -131,7 +131,7 @@ impl Sim for Aircraft {
         self.fired.push(format!("B {name} {value:?}"));
     }
 
-    fn fire_key(&mut self, name: &str, values: &[i64]) {
+    fn fire_key(&mut self, name: &str, values: &[KeyValue]) {
         self.fired.push(key_code(name, values));
     }
 
@@ -270,7 +270,7 @@ impl Routine for Fires {
         if std::mem::take(&mut self.due) {
             want.fire_h("FUEL");
             want.call_preset("ELECTRICAL_Battery_1_Toggle", None);
-            want.fire_key("COVER_SET", &[2, 1]);
+            want.fire_key("COVER_SET", &[KeyValue::Number(2), KeyValue::Number(1)]);
             want.call_preset("INSTRUMENT_HEADING_BUG_Set", Some(180.0));
         }
     }
@@ -285,7 +285,7 @@ fn events_makes_a_feeds_k_event_h_event_and_preset_once_in_the_order_fed() {
     let slots = event_slots(&[
         SimEvent::Key {
             name: "COVER_SET".into(),
-            values: vec![2, 1],
+            values: vec![KeyValue::Number(2), KeyValue::Number(1)],
         },
         SimEvent::H("FUEL".into()),
         SimEvent::Preset {
@@ -321,9 +321,10 @@ fn events_makes_a_feeds_k_event_h_event_and_preset_once_in_the_order_fed() {
 
 #[test]
 fn a_k_event_is_calculator_code_with_its_values_last_to_first_and_their_count() {
-    assert_eq!(key_code("COVER_SET", &[2, 1]), "1 2 (>K:2:COVER_SET)");
+    let n = KeyValue::Number;
+    assert_eq!(key_code("COVER_SET", &[n(2), n(1)]), "1 2 (>K:2:COVER_SET)");
     assert_eq!(
-        key_code("PITOT_HEAT_TOGGLE", &[1]),
+        key_code("PITOT_HEAT_TOGGLE", &[n(1)]),
         "1 (>K:PITOT_HEAT_TOGGLE)"
     );
     assert_eq!(
@@ -331,14 +332,22 @@ fn a_k_event_is_calculator_code_with_its_values_last_to_first_and_their_count() 
         "(>K:TOGGLE_EXTERNAL_POWER)"
     );
     assert_eq!(
-        key_code("ELEVATOR_TRIM_SET", &[-16_383]),
+        key_code("ELEVATOR_TRIM_SET", &[n(-16_383)]),
         "-16383 (>K:ELEVATOR_TRIM_SET)"
     );
     // `K('KOHLSMAN_SET', value, 0)` with 16212 sends the SDK's "[0]: Value to set [1]: Altimeter
     // index" in order, so altimeter 0 takes the setting.
     assert_eq!(
-        key_code("KOHLSMAN_SET", &[16_212, 0]),
+        key_code("KOHLSMAN_SET", &[n(16_212), n(0)]),
         "0 16212 (>K:2:KOHLSMAN_SET)"
+    );
+    // The C172's avionics bus 1 switch runs this code, its line by name.
+    assert_eq!(
+        key_code(
+            "ELECTRICAL_LINE_CONNECTION_SET",
+            &[KeyValue::Named("BUS_1_To_AVIONICS_BUS_1".into()), n(1)]
+        ),
+        "1 'BUS_1_To_AVIONICS_BUS_1'_n (>K:2:ELECTRICAL_LINE_CONNECTION_SET)"
     );
 }
 

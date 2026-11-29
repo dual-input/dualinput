@@ -1,5 +1,5 @@
 use messages::module::slots::EventsSlot;
-use messages::module::{EVENTS, RoutineId, SimEvent, slot_events};
+use messages::module::{EVENTS, KeyValue, RoutineId, SimEvent, slot_events};
 
 use crate::{Frame, Routine, Wants};
 
@@ -27,8 +27,19 @@ pub struct Events {
 /// record/areas/profiles/log.md, "The C172's pitot cover takes `K:COVER_SET` from calculator
 /// code and not through SimConnect, and flips only when its preset gets 1, so `B()` takes a value
 /// of its own").
-pub fn key_code(name: &str, values: &[i64]) -> String {
-    let mut code: Vec<String> = values.iter().rev().map(i64::to_string).collect();
+///
+/// A component's name goes as the code's `'BUS_1_To_AVIONICS_BUS_1'_n`, from which the sim takes
+/// the component's index as it runs the code, as the C172's avionics switch sends its line
+/// (record/areas/profiles/01-format-and-delivery.md, the note of stage 25c).
+pub fn key_code(name: &str, values: &[KeyValue]) -> String {
+    let mut code: Vec<String> = values
+        .iter()
+        .rev()
+        .map(|v| match v {
+            KeyValue::Number(n) => n.to_string(),
+            KeyValue::Named(name) => format!("'{name}'_n"),
+        })
+        .collect();
     code.push(match values.len() {
         0 | 1 => format!("(>K:{name})"),
         count => format!("(>K:{count}:{name})"),

@@ -184,7 +184,10 @@ pub enum Action {
     /// Sets an `L:`, `Z:`, or `A:` variable, or an input event, to a value.
     Set { name: Name, value: Value },
     /// Sends a `K:` event with its values, in the event's order.
-    Key { name: Name, values: Vec<f64> },
+    Key {
+        name: Name,
+        values: Vec<profile_engine::KeyValue>,
+    },
     /// Fires an `H:` event, or an input event's preset with no value.
     Fire { name: Name },
 }

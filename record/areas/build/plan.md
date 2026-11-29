@@ -1689,6 +1689,36 @@ It changes how state sync compares an entry's values, so it closes on `state-syn
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, with the sim's pilot flying, the C172's heading indicator goes out only as its drift passes the tolerance, and one detent of its knob reaches the bench core as one change.
 
+## 25c A component's name among a `K:` event's values
+
+The Cessna 172's avionics bus switches send `K:ELECTRICAL_LINE_CONNECTION_SET` with their line by its name, as `p0 'BUS_1_To_AVIONICS_BUS_1'_n (>K:2:ELECTRICAL_LINE_CONNECTION_SET)`, which the sim turns into the line's index as it runs the code, and SimConnect reads `A:LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n` by the same name (measured on MSFS 2024, 2026-11-29, the switch's input event as the user read it in the sim, and a read through SimConnect).
+A profile's `K()` takes only numbers, which our module writes as integers, so an event a cockpit sends with a component's name, and no switch of its own to call, was beyond a profile.
+The user decided that a text among a `K()`'s values is a component's name, as `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)`, which our module writes as `'BUS_1_To_AVIONICS_BUS_1'_n`, since a `K:` event's values have no other use for a text (user, 2026-11-29).
+[01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of stage 25c gives the format's side.
+
+Builds:
+
+- in `src/engines/profile-engine`: a text among a `K()` name's values, on a YAML line and in a write function, as a component's name, which takes letters, digits, and `_` only, so it can't break the calculator code it's written into; and level 1's declarations, where `K()`'s values take a text ([names](../profiles/01-format-and-delivery.md#names))
+- in `src/engines/sync-engine` and `src/platform/sim-variables`: a `K:` action's values as numbers and names, in the event's order
+- in `src/engines/messages`: a name among a `K:` event's values in `Events`' slot, in quotes, as `KELECTRICAL_LINE_CONNECTION_SET='BUS_1_To_AVIONICS_BUS_1',1`; a name in Run's planned actions; and a name among a `K:` event the bench's stand-in reports
+- in `src/platform/routine-host` and `src/sim-package/wasm-module`: a name written as `'BUS_1_To_AVIONICS_BUS_1'_n` in the event's calculator code
+- in `src/engines/stand-in-sim`: a `K:` event with a name among its values, which it reports with the name
+- in `tools/profile-builder`: Run's preview showing the name in quotes, as the profile writes it
+
+Needs: 25.
+
+Tests:
+
+- As the profile engine's own tests: `K('X', 'BUS_1', value)` and `K('X', 'BUS_1')` load, with the name in place, and a name with a quote, a space, or nothing in it fails with an error that says what a name takes.
+- As the sync engine's own tests: a write of `K('X', 'BUS_1', value)` with 1 sends the name, then 1, and a write function's `write(K('X', 'BUS_1'), 1)` sends the same.
+- As the message crate's own tests: a feed's `K:` event with a name among its values reads back with it, in place.
+- As the routine host's own tests: `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)` with 1 runs `1 'BUS_1_To_AVIONICS_BUS_1'_n (>K:2:ELECTRICAL_LINE_CONNECTION_SET)`.
+- In the sim, by hand: in the C172, Runs of an entry reading `B('ELECTRICAL_LINE_BUS_1_TO_AVIONICS_BUS_1')` and writing `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)` turn avionics bus 1 on and off, which `A:LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n` reads.
+
+It changes how a profile's `K:` events reach the sim, so it closes on `state-sync` and `authoring`.
+
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's avionics bus 1 follows a Run of a `K:` event that names its line.
+
 ## 26 The profile authors' docs
 
 Builds: the docs' work that [stage 22e](#22e-the-docs)'s close orders, as far as the preview needs it: the lessons pass, then the Profile authors section, whose outline is [the docs' decisions](../docs/decisions.md#the-profile-authors-section-teaches-the-format-to-anyone-with-a-page-for-authors-of-other-tools), with what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
@@ -1696,7 +1726,7 @@ The section's page on sending a profile's pull request is how a profile develope
 
 Designs first: how the section is arranged inside, which the docs' decisions leave out, and what we check in a profile's pull request beyond CI's build and format check.
 
-Needs: 24, 25, and 25b, since the pages teach the editor and the format as those stages leave them, and the user's profile for the Cessna 172, which the teaching pages follow.
+Needs: 24, 25, 25b, and 25c, since the pages teach the editor and the format as those stages leave them, and the user's profile for the Cessna 172, which the teaching pages follow.
 
 Tests: each page's [finishing steps](../../../.claude/rules/docs-writing.md#finishing-a-page), and the docs' job's cases that stage 22e left.
 

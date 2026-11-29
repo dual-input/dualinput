@@ -422,8 +422,8 @@ pub struct Planned {
 pub enum Action {
     /// Sets an `L:`, `Z:`, or `A:` variable, or calls an input event's preset with a value.
     Set { name: String, value: Value },
-    /// Sends a `K:` event with its values.
-    Key { name: String, values: Vec<f64> },
+    /// Sends a `K:` event with its values, each a number or, as text, a component's name.
+    Key { name: String, values: Vec<Value> },
     /// Fires an `H:` event, or calls an input event's preset with no value.
     Fire { name: String },
 }

@@ -14,7 +14,7 @@ use messages::authoring::{
 };
 use messages::session::Phase;
 use messages::sync::Value;
-use profile_engine::{LEVEL, Owner, Profile, Resolved, Shown, key_names};
+use profile_engine::{KeyValue, LEVEL, Owner, Profile, Resolved, Shown, key_names};
 use profile_loader::Profiles;
 use sandbox::Sandbox;
 use session::Session;
@@ -598,7 +598,13 @@ fn planned_of(planned: &Planned) -> wire::Planned {
             },
             Action::Key { name, values } => wire::Action::Key {
                 name: name.to_string(),
-                values: values.clone(),
+                values: values
+                    .iter()
+                    .map(|v| match v {
+                        KeyValue::Number(n) => wire::Value::Number(*n),
+                        KeyValue::Named(component) => wire::Value::Text(component.clone()),
+                    })
+                    .collect(),
             },
             Action::Fire { name } => wire::Action::Fire {
                 name: name.to_string(),

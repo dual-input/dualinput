@@ -288,7 +288,7 @@
       "patterns": [{ "match": "\\\\." }]
     },
     "arguments": {
-      "comment": "A name call's arguments after its name. A text, a unit or an instrument's path, takes the argument's look. A number looks as one does in the YAML, and `state` and `value` as they do in a script, so the `2` and `value` of `K('COVER_SET', 2, value)` look as they do outside a call. Any other word, which only a script's call can hold, takes the text color, as a script's own variables do.",
+      "comment": "A name call's arguments after its name. A text, a unit, an instrument's path, or a component's name in K(), takes the argument's look. A number looks as one does in the YAML, and `state` and `value` as they do in a script, so the `2` and `value` of `K('COVER_SET', 2, value)` look as they do outside a call. Any other word, which only a script's call can hold, takes the text color, as a script's own variables do.",
       "patterns": [
         {
           "begin": "(['\"])",

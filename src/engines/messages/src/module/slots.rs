@@ -34,7 +34,9 @@ pub const EVENT_BYTES: usize = 8_000;
 /// `Events`' slot: one batch of events, `count` of them in `names`, in call order, each ended
 /// by a 0 byte. An `H:` event is its letter and its name, as `HFUEL`; an input event's preset
 /// is `B`, its name, and any value after `=`, as `BINSTRUMENT_HEADING_BUG_Set=180`; and a `K:`
-/// event is `K`, its name, and any values after `=`, split by commas, as `KCOVER_SET=2,1`.
+/// event is `K`, its name, and any values after `=`, split by commas, as `KCOVER_SET=2,1`, a
+/// component's name among them in quotes, as
+/// `KELECTRICAL_LINE_CONNECTION_SET='BUS_1_To_AVIONICS_BUS_1',1`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Pod, Zeroable)]
 #[repr(C)]
 pub struct EventsSlot {

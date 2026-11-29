@@ -462,6 +462,11 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
         }
         (_, value) => value,
     };
+    // A `K:` event's values reach the sim as integers, so a text would drop out of them, and the
+    // event would go with its other values moved into the text's place.
+    if matches!(name, Name::K { .. }) && matches!(value, Some(Value::Text(_))) {
+        return Err("write() sends a K: event with a number as its value, not a text".into());
+    }
     Ok(Written {
         name,
         value,

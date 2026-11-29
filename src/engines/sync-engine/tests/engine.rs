@@ -1782,6 +1782,11 @@ fn a_write_functions_k_event_sends_a_components_name_and_fails_on_one_that_isnt_
             "(value) => { write(K('LINE_SET', 'BUS 1'), value) }",
             Vec::new(),
         ),
+        // A text as the event's value would drop out of the integers the sim takes.
+        (
+            "(value) => { write(K('LINE_SET', 'BUS_1'), 'on') }",
+            Vec::new(),
+        ),
     ] {
         let p = profile(
             vec![state("bus", bus.clone(), Write::Function(function.into()))],
@@ -2141,6 +2146,42 @@ fn a_run_of_a_name_or_a_toggle_sends_what_its_preview_shows() {
         previewed_then_sent(&mut m, "mixture", number(0.5)),
         vec![],
         "a name writes only a value the cockpit doesn't already read"
+    );
+}
+
+#[test]
+fn a_run_of_a_k_name_given_a_text_fails_and_says_it_takes_a_number() {
+    let bus = l("BUS");
+    let line = Name::K {
+        name: "LINE_SET".into(),
+        values: vec![Arg::Named("BUS_1".into())],
+    };
+    let p = profile(
+        vec![state("bus", bus.clone(), Write::Name(line.clone()))],
+        vec![event("press", k("PRESS"), Write::Name(line))],
+    );
+    let mut m = Machine::new(PF, &p);
+    m.read(&bus, 1.0);
+    for entry in ["bus", "press"] {
+        let why = m
+            .engine
+            .plan(entry, Given::Value(Value::Text("true".into())))
+            .expect_err("a text for a K: event's value");
+        assert!(why.contains("whose value is a number"), "{entry}: {why}");
+    }
+    assert_eq!(
+        previewed_then_sent(&mut m, "bus", number(0.0)),
+        vec![(
+            0,
+            Action::Key {
+                name: Name::K {
+                    name: "LINE_SET".into(),
+                    values: vec![Arg::Named("BUS_1".into())],
+                },
+                values: vec![KeyValue::Named("BUS_1".into()), KeyValue::Number(0.0)],
+            }
+        )],
+        "a number goes after the name"
     );
 }
 

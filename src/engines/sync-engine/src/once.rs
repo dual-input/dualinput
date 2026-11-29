@@ -107,6 +107,7 @@ impl Engine {
                 ));
             }
         };
+        number_for_k(entry, &write, Some(&wanted))?;
         // In a sync, every write to a state entry waits for its first reading, so a toggle never
         // flips blind, and outside one there's no later reading to wait for.
         let Some(reading) = slot.reading.clone() else {
@@ -205,6 +206,7 @@ impl Engine {
                 ));
             }
         };
+        number_for_k(entry, &write, value.as_ref())?;
         let chains = self
             .firing(i, write, value.as_ref())
             .map_err(|unfired| match unfired {
@@ -229,6 +231,18 @@ impl Engine {
 
 fn no_entry(entry: &str) -> String {
     format!("the profile has no entry `{entry}`")
+}
+
+/// A `K:` event's values reach the sim as integers, so a text given to a `K:` name, such as the
+/// `true` an entry's box shows for a `Bool`, would drop out, and the event would go without it.
+/// A write function's text fails in `written` in script.rs.
+fn number_for_k(entry: &str, write: &Write, value: Option<&Value>) -> Result<(), String> {
+    match (write, value) {
+        (Write::Name(Name::K { .. }), Some(Value::Text(_))) => Err(format!(
+            "`{entry}` writes a K: event, whose value is a number, as 1 for true"
+        )),
+        _ => Ok(()),
+    }
 }
 
 fn function_failed(entry: &str, failed: RunFailed) -> String {

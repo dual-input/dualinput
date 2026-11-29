@@ -76,9 +76,10 @@ pub enum KeyValue {
 }
 
 /// The error for a component's name among a `K()`'s values that our module couldn't write into
-/// calculator code, where it goes in quotes: a quote would end the text early, and a space or a
-/// bracket could add words to the code. A write function builds its names at run time, so the
-/// sync engine checks them here too.
+/// calculator code, where it goes in quotes, so a quote would end the text early. `KeyValue` in
+/// src/engines/messages/src/module.rs writes a name into the `Events` slot's text in quotes
+/// between commas, which relies on this set too, so change both together. A write function
+/// builds its names at run time, so the sync engine checks them here too.
 pub fn component_name_problem(name: &str) -> Option<String> {
     let plain = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
     (!plain).then(|| {
@@ -1203,13 +1204,27 @@ mod tests {
             line.to_string(),
             "K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)"
         );
+        assert_eq!(
+            parse("K('X', 'BUS_1')").expect("a name"),
+            Name::K {
+                name: "X".into(),
+                values: vec![Arg::Named("BUS_1".into())]
+            }
+        );
         for text in [
             "K('X', 'BUS 1')",
             "K('X', '')",
             "K('X', 'A)B')",
             "K('X', 'Ü')",
+            r#"K('X', "it's")"#,
         ] {
-            assert!(parse(text).is_err(), "{text}");
+            let Err(NotAName(message)) = parse(text) else {
+                panic!("{text} should fail");
+            };
+            assert!(
+                message.contains("letters, digits, and _"),
+                "{text}: {message}"
+            );
         }
     }
 

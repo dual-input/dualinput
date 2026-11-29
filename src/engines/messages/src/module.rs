@@ -78,8 +78,9 @@ pub enum SimEvent {
 /// one of the aircraft's components, such as an electrical line, which the sim turns into the
 /// component's index as it runs the event's calculator code, as the C172's avionics switch sends
 /// `'BUS_1_To_AVIONICS_BUS_1'_n` (record/areas/profiles/01-format-and-delivery.md, the note of
-/// stage 25c). The profile engine lets a name hold only letters, digits, and `_`, so it never
-/// holds the slot's `,` or the code's `'`.
+/// stage 25c). `component_name_problem` in src/engines/profile-engine/src/names.rs lets a name
+/// hold only letters, digits, and `_`, so it never holds the slot's `,` or the code's `'`, and
+/// the two change together.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KeyValue {
     Number(i64),

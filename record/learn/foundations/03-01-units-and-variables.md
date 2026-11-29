@@ -72,6 +72,9 @@ To ask whether circuit 45 is connected to bus 2, you set `A:BUS LOOKUP INDEX` fi
 2 (>A:BUS LOOKUP INDEX, Number) (A:CIRCUIT CONNECTION ON:45, Bool)
 ```
 
+The SDK calls `A:BUS LOOKUP INDEX` deprecated, and says only the v1.00 electrical system uses it [10].
+The variables that used it accept two indices, so you can give the bus's name or index in the read itself [9] [10].
+
 The SDK's tables give each variable a Settable column [10] [11].
 `A:ELECTRICAL MASTER BATTERY` is settable, and `A:GENERAL ENG FUEL PUMP SWITCH` isn't [10] [11].
 So FS Copilot's PA-24 profile reads the fuel pump switch as an `A:` variable and changes it with a key event, in this excerpt [13]:
@@ -152,7 +155,7 @@ A value written before a flight loads doesn't survive the load, so anything Dual
 7. Documented in our record, read from the aircraft's files: fsc-editor, `docs/aircraft/synaptic-a220.md`, sections "THE ALTIMETER PROBLEM", "Baro controls that *are* reachable", and "Pedestal".
 8. Measured on MSFS 2024, 2026-08-27: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-27 — Protocol 4 verified in the sim; Z: resolve-does-not-create is signal".
 9. Documented: MSFS 2024 SDK, [Simulation Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), sections "SimVar Index", "SimVars And RPN", "SimVars With Multiple Indices", and "Using Names Instead Of Indices".
-10. Documented: MSFS 2024 SDK, [Aircraft Electrics Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/aircraft-simvars/aircraft-electrics-variables/): `BUS LOOKUP INDEX`, `CIRCUIT CONNECTION ON`, and `ELECTRICAL MASTER BATTERY`, with their Settable marks, read 2026-09-27.
+10. Documented: MSFS 2024 SDK, [Aircraft Electrics Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/aircraft-simvars/aircraft-electrics-variables/): `BUS LOOKUP INDEX`, `CIRCUIT CONNECTION ON`, and `ELECTRICAL MASTER BATTERY`, with their Settable marks, read 2026-09-27, and the deprecation of `BUS LOOKUP INDEX`, read 2026-11-29.
 11. Documented: MSFS 2024 SDK, [Aircraft Engine Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/aircraft-simvars/aircraft-engine-variables/), `GENERAL ENG FUEL PUMP SWITCH` and its Settable mark, read 2026-09-27.
 12. Documented in our record, counted over FS Copilot's profiles on 2026-08-29: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-29 — The rest of the get: batch is measured, and none of it ships", for the 52 component-name lines, and `docs/sim-vars/18-language-core.md`, the `not-settable` row under "Setter-shape rules", for the 119 lines.
 13. Documented, read from disk: FS Copilot profiles, `definitions/pa24-250.yaml`, which isn't committed to that repository as of 2026-09-27.

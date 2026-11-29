@@ -15,9 +15,7 @@
 
 use std::collections::BTreeMap;
 
-use profile_engine::{
-    Arg, Name, Pace, component_name_problem, count_in_k_name, scope_in_l_name,
-};
+use profile_engine::{Arg, Name, Pace, component_name_problem, count_in_k_name, scope_in_l_name};
 use sandbox::rquickjs::{Array, Ctx, Function, Object, Persistent, Value as JsValue};
 use sandbox::{Failed, Sandbox};
 

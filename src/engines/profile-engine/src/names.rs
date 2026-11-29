@@ -1203,7 +1203,12 @@ mod tests {
             line.to_string(),
             "K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1', value)"
         );
-        for text in ["K('X', 'BUS 1')", "K('X', '')", "K('X', 'A)B')", "K('X', 'Ü')"] {
+        for text in [
+            "K('X', 'BUS 1')",
+            "K('X', '')",
+            "K('X', 'A)B')",
+            "K('X', 'Ü')",
+        ] {
             assert!(parse(text).is_err(), "{text}");
         }
     }

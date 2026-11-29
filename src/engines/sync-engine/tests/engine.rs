@@ -1769,10 +1769,19 @@ fn a_write_functions_k_event_sends_a_components_name_and_fails_on_one_that_isnt_
     let bus = l("BUS");
     let sent = vec![KeyValue::Named("BUS_1".into()), KeyValue::Number(1.0)];
     for (function, wanted) in [
-        ("(value) => { write(K('LINE_SET', 'BUS_1'), value) }", sent.clone()),
+        (
+            "(value) => { write(K('LINE_SET', 'BUS_1'), value) }",
+            sent.clone(),
+        ),
         // A name the function builds, with the function's own value placed after it.
-        ("(value) => { write(K('LINE_SET', 'BUS_' + value, value)) }", sent.clone()),
-        ("(value) => { write(K('LINE_SET', 'BUS 1'), value) }", Vec::new()),
+        (
+            "(value) => { write(K('LINE_SET', 'BUS_' + value, value)) }",
+            sent.clone(),
+        ),
+        (
+            "(value) => { write(K('LINE_SET', 'BUS 1'), value) }",
+            Vec::new(),
+        ),
     ] {
         let p = profile(
             vec![state("bus", bus.clone(), Write::Function(function.into()))],

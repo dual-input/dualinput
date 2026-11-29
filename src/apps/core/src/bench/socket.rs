@@ -10,8 +10,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use messages::bench::{
-    AiKind, Called, FiredKey, FiredValue, FromCore, Hello, RuleThen, RuleWhen, Signal as BenchSignal,
-    StandInAct, ToCore,
+    AiKind, Called, FiredKey, FiredValue, FromCore, Hello, RuleThen, RuleWhen,
+    Signal as BenchSignal, StandInAct, ToCore,
 };
 use sim_client::Op;
 use simconnect_types::{

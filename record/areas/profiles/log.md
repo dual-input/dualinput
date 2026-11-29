@@ -20,7 +20,9 @@ We expected Claude Code to read them again, since MCP's specification has a clie
 - When the subscription's request was answered with an error, as the launcher answers each waiting request when a server ends without asking for another release, 2.1.330 listened again 1s later and read the tools again.
 - 2.1.330 opened with 2026-07-28's `server/discover` in 6 of its 7 runs, all but the first, whose exchange the results leave out, and fell back to `initialize` at 2025-11-25 when the stub refused it.
   With our installed server it spoke 2026-07-28, and opened no subscription, since the server set no `tools.listChanged`.
-  2.1.284 opened with `initialize` every time.
+  2.1.284 opened with `initialize` in both its runs against the stub, and with `server/discover` in its run against the changed server below.
+
+With the changed server installed, 2.1.330 and 2.1.284 each opened a `subscriptions/listen`, got its acknowledgment and the notification on it within 1ms, and listed the tools, through [p22-tap.mjs](../../../experiments/areas/profiles/p22-tap.mjs) (measured on our development machine, 2026-11-29, [results](../../../experiments/areas/profiles/results/p22-tool-list-changed.txt)).
 
 Changed: the server sets `tools.listChanged` and says its tools changed at each opening, a 2025-11-25 client's once it's initialized and a 2026-07-28 client's once it listens, since it can't tell whether its client read another server's tools (user, 2026-11-29).
 On a release's swap, the launcher gives the new server the client's opening again, a 2025-11-25 client's `initialize` and `notifications/initialized`, and then each request the old server left unanswered, which for a 2026-07-28 client includes its `subscriptions/listen`.

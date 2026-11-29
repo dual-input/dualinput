@@ -1,0 +1,221 @@
+maker: Asobo
+name: Cessna 172 Skyhawk
+status: experimental
+authors: Dual Input
+
+aircraft:
+  variants:
+    basic: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+    skis: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis
+
+displays:
+  - AS1000_MFD
+  - AS1000_PFD
+
+entries:
+  # ═══ Exterior ═══════════════════════════════════════════════════════════════════════════════════
+  chocks:
+    name: Chocks
+    read: A('COVER ON', 'Bool')
+    write: K('COVER_SET', 0, value)
+  engine_cover:
+    name: Engine Cover
+    read: A('COVER ON:1', 'Bool')
+    write: K('COVER_SET', 1, value)
+  pitot_cover:
+    name: Pitot Cover
+    read: A('COVER ON:2', 'Bool')
+    write: K('COVER_SET', 2, value)
+  static_cover:
+    name: Static Cover
+    read: A('COVER ON:3', 'Bool')
+    write: K('COVER_SET', 3, value)
+  cargo_door:
+    name: Cargo Door
+    read: Z('Anim_CARGO_LEFT_Position')
+    write: Z('Anim_CARGO_LEFT_Position')
+
+  # ═══ Interior ═══════════════════════════════════════════════════════════════════════════════════
+  window_left:
+    name: Window Left
+    read: B('AIRCRAFT_Door_Window_Pilot')
+    write: B('AIRCRAFT_Door_Window_Pilot_Set')
+  window_right:
+    name: Window Right
+    read: B('AIRCRAFT_Door_Window')
+    write: B('AIRCRAFT_Door_Window_Set')
+  visor_left:
+    name: Sun Visor Left
+    read: L('XMLVAR_HUD_1_Down')
+    write: L('XMLVAR_HUD_1_Down')
+  visor_right:
+    name: Sun Visor Right
+    read: L('XMLVAR_HUD_2_Down')
+    write: L('XMLVAR_HUD_2_Down')
+  flood_light_left:
+    name: Flood Light Left
+    read: B('LIGHTING_CABIN_1')
+    write: B('LIGHTING_CABIN_1_Set')
+  flood_light_right:
+    name: Flood Light Right
+    read: B('LIGHTING_CABIN_2')
+    write: B('LIGHTING_CABIN_2_Set')
+
+  # ═══ Panel ══════════════════════════════════════════════════════════════════════════════════════
+  clock_top_mode:
+    name: Clock OAT/volts
+    read: instrument('M803', 'topSelectorMode')
+    write: |
+      (value) => {
+        const presses = (value - state.clock_top_mode + 3) % 3
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+        }
+      }
+    only: basic
+  clock_bottom_mode:
+    name: Clock UT/LT/FT/ET
+    read: instrument('M803', 'bottomSelectorMode')
+    write: |
+      (value) => {
+        const presses = (value - state.clock_bottom_mode + 4) % 4
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_SELECT_Push')).repeat(presses)
+        }
+      }
+    only: basic
+  clock_control:
+    name: Clock CONTROL button
+    on: H('oclock_control')
+    write: |
+      () => {
+        write(B('INSTRUMENT_CLOCK_CONTROL_Push'))
+        write(B('INSTRUMENT_CLOCK_CONTROL_Release'))
+      }
+    only: basic
+  clock_control_long:
+    name: Clock CONTROL button held
+    on: H('oclock_control_long')
+    write: H('oclock_conrol_long')
+    only: basic
+  egt_reference:
+    name: EGT Reference
+    read: A('ENG EXHAUST GAS TEMPERATURE GES:1', 'Percent')
+    write: B('INSTRUMENT_EGT_Bug_Set')
+    only: basic
+  airspeed_calibrator:
+    name: Airspeed Calibrator
+    read: B('INSTRUMENT_AIRSPEED_CALIBRATOR')
+    write: B('INSTRUMENT_AIRSPEED_CALIBRATOR_Set')
+    only: basic
+  attitude_indicator:
+    name: Attitude Indicator
+    read: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS')
+    write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set')
+    only: basic
+  altimeter:
+    name: Altimeter
+    read: A('KOHLSMAN SETTING MB:0', 'Millibars')
+    write: |
+      (value) => {
+        const sixteenths = Math.round(value * 16)
+        write(K('KOHLSMAN_SET', 0), sixteenths)
+        return sixteenths / 16
+      }
+    only: basic
+  heading_compass:
+    name: Heading Compass
+    read: A('HEADING INDICATOR:0', 'Degrees')
+    write:
+      inc: K('GYRO_DRIFT_INC')
+      dec: K('GYRO_DRIFT_DEC')
+      wrap: true
+      range: [0, 359]
+    only: basic
+  heading_bug:
+    name: Heading Bug
+    read: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
+    write: K('AUTOPILOT_HEADING_BUG_SET', 0, value)
+    only: basic
+
+  # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
+  standby_battery:
+    name: Standby Battery
+    read: B('ELECTRICAL_BATTERY_STBY_2')
+    write: B('ELECTRICAL_BATTERY_STBY_2_Set')
+    only: g1000
+  alternator_1:
+    name: Alternator
+    read: B('ELECTRICAL_ALTERNATOR_1')
+    write: B('ELECTRICAL_ALTERNATOR_1_Set')
+  battery_1:
+    name: Battery
+    read: B('ELECTRICAL_Battery_1')
+    write: B('ELECTRICAL_Battery_1_Set')
+  panel_lights:
+    name: Panel Lights
+    read: B('LIGHTING_PANEL_1')
+    write: B('LIGHTING_PANEL_1_Set')
+
+  # ═══ Circuit Breakers ═══════════════════════════════════════════════════════════════════════════
+  cb_avionics_fan:
+    name: Avionics Fan CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNFAN')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNFAN_Set')
+  cb_autopilot:
+    name: Autopilot CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AUTOPILOT')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AUTOPILOT_Set')
+  cb_gps:
+    name: GPS CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_GPS')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_GPS_Set')
+  cb_navcom_1:
+    name: Nav/Com 1 CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM1')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM1_Set')
+  cb_navcom_2:
+    name: Nav/Com 2 CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM2')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM2_Set')
+  cb_adf:
+    name: ADF CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_ADF')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_ADF_Set')
+  cb_xpndr:
+    name: Transponder CB
+    read: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR') # Not a typo
+    write: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR_Set') # Not a typo
+  cb_cabin_lts_pwr:
+    name: Cabin Lights Power CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_LTS_PWR')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_LTS_PWR_Set')
+  cb_flaps:
+    name: Flaps CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_FLAP')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_FLAP_Set')
+  cb_inst:
+    name: Instruments CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_INST')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_INST_Set')
+  cb_avn_bus_1:
+    name: Avionics Bus 1 CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS1')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS1_Set')
+  cb_avn_bus_2:
+    name: Avionics Bus 2 CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS2')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS2_Set')
+  cb_turn_coord:
+    name: Turn Coordinator CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_TURNCOORD')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_TURNCOORD_Set')
+  cb_alt_fld:
+    name: Alternate Field CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_ALT_FLD')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_ALT_FLD_Set')
+  cb_warn:
+    name: Warning CB
+    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_WARN')
+    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_WARN_Set')

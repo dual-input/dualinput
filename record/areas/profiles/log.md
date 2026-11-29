@@ -31,6 +31,23 @@ It reads `before` as a number or as text, and answers a `before` it can't read w
 
 **Affects:** [08-the-mcp-server](08-the-mcp-server.md#the-tools).
 
+## 2026-11-29: The C172's magneto key on BOTH springs back from START in 2.76s when another machine engages the starter, and holds it only when set every frame
+
+**Asked:** whether the Cessna 172 Classic's magneto key syncs a held START through what it sets, as [the annunciator switch below](#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets) does (user, 2026-11-29).
+The key's input event, `B:ENGINE_MAGNETO_1`, reads 0 for OFF, 1 for RIGHT, 2 for LEFT, 3 for BOTH, and 4 for START, which springs back to BOTH, and START engages the starter, `A:GENERAL ENG STARTER:1`.
+
+**Expected:** a state entry on the starter, written with `K('SET_STARTER1_HELD')`, keeps the other machine's engine cranking for as long as the first pilot holds START.
+
+**Found,** on MSFS 2024, 2026-11-29, in the C172SP Classic Passengers with the battery on and the mixture at cutoff, reading about every 30ms ([results](results/2026-11-29-c172-magneto-key.txt)):
+
+- With the key on OFF, one `K:SET_STARTER1_HELD` with 1 engaged the starter, which cranked at 450 to 600 RPM until a write of 0, 9s later, and the key stayed on OFF.
+- With the key on BOTH, where a pilot's key passes on the way to START, the same event moved the key to START, and 2.76s later the key sprang back to BOTH and the starter disengaged.
+  Sending the event again every 500ms didn't keep it, in a run with a flat battery: the starter dropped about 3s after it engaged, and the next send engaged it again.
+- Setting the key itself, `B('ENGINE_MAGNETO_1_Set')` with 4, every frame held it on START, and the starter cranked for the 6.3s of writes without a break, then disengaged as the key sprang back.
+
+**Changed:** nothing yet.
+A state entry on the starter cranks another machine's engine for at most about 2.7s, while a start can take longer, so the magneto key is the first control we've met whose held position syncs only if a receiving machine sets it again at every frame for as long as it's held, which a write function's chain can't do without holding the crew's other changes behind it ([the entry below](#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets)).
+
 ## 2026-11-29: A spring-loaded switch held from another machine flickers unless it's set every frame, and the C172's annunciator switch syncs through what it sets
 
 **Asked:** how a profile syncs a control while a pilot holds it, such as the Cessna 172 Classic's annunciator switch, whose TEST, 0, and DIM, 2, spring back to bright, 1 (user, 2026-11-29).

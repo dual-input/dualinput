@@ -98,7 +98,7 @@ test("each of the panel's calls goes to the server as its command, with its valu
     [{ kind: "inspect", key: "KAS297B_1|Index=1" }, { command: "dualInput.panel.inspect", arguments: ["KAS297B_1|Index=1"] }],
     [{ kind: "instruments" }, { command: "dualInput.panel.instruments", arguments: [] }],
     [{ kind: "expand", path: "mainScreen._instance", open: true }, { command: "dualInput.panel.expand", arguments: ["mainScreen._instance", true] }],
-    [{ kind: "showBase", shown: true }, { command: "dualInput.panel.showBase", arguments: [true] }],
+    [{ kind: "showCommon", shown: true }, { command: "dualInput.panel.showCommon", arguments: [true] }],
     [{ kind: "pick", path: "armedVerticalSpeed" }, { command: "dualInput.panel.pickField", arguments: ["armedVerticalSpeed"] }],
     [{ kind: "write" }, { command: "dualInput.panel.write", arguments: [] }],
     [{ kind: "add", adding: { what: "preset", id: "skis" } }, { command: "dualInput.panel.add", arguments: [{ what: "preset", id: "skis" }] }],

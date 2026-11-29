@@ -8,15 +8,15 @@ import type { Walks } from "../../../../engines/messages/ts/authoring/Walks.ts"
 import type { Bridge } from "../../../../platform/panel-bridge/src/bridge.ts"
 import { asElement, type FakeElement, FakeNode } from "../../../../platform/panel-bridge/test/fake-document.ts"
 import { type FakePanel, started } from "../../../../platform/panel-bridge/test/fake-panel.ts"
-import { BASE_FIELDS, inspector, list, NAME } from "../src/inspector.ts"
+import { COMMON_FIELDS, inspector, list, NAME } from "../src/inspector.ts"
 
 const globals = globalThis as unknown as Record<string, unknown>
 
 /**
  * The fields a fake instrument element holds of its own, which stand in for those Asobo's base
- * classes assign, as the module's base fields.
+ * classes assign, as the module's common fields.
  */
-const FAKE_BASE = ["attributes", "children", "doc", "heard", "instrumentIdentifier", "listeners", "nodeType", "parentNode", "rect", "style", "tagName", "text"]
+const FAKE_COMMON = ["attributes", "children", "doc", "heard", "instrumentIdentifier", "listeners", "nodeType", "parentNode", "rect", "style", "tagName", "text"]
 
 /** The DOM's `Node`, which the fake document's nodes stand in for. */
 function asobo(t: TestContext): void {
@@ -36,7 +36,7 @@ function panel(t: TestContext, fields: object): { panel: FakePanel; bridge: Brid
   bridge.add(asElement(kr87))
   panel.join()
   panel.say({ t: "load", modules: [{ name: NAME, instruments: ["KR87"] }] })
-  bridge.define(NAME, inspector(FAKE_BASE))
+  bridge.define(NAME, inspector(FAKE_COMMON))
   return { panel, bridge, kr87 }
 }
 
@@ -56,23 +56,23 @@ function walked(p: FakePanel): FieldList[] {
   return heard(p).flatMap((m) => (m.t === "walked" ? [m.list] : []))
 }
 
-/** The KR87's list as the module sends it, with its base fields hidden unless `base`. */
-function sent(t: TestContext, fields: object, base: boolean): FieldList {
+/** The KR87's list as the module sends it, with its common fields hidden unless `common`. */
+function sent(t: TestContext, fields: object, common: boolean): FieldList {
   const { panel: p } = panel(t, fields)
-  say(p, { walks: [{ number: 1, instrument: "KR87", opened: [], closed: [], base }] })
+  say(p, { walks: [{ number: 1, instrument: "KR87", opened: [], closed: [], common }] })
   const lists = walked(p)
   assert.equal(lists.length, 1, "one list")
   return lists[0]!
 }
 
-/** An object's rows, with no base fields, and with the objects `opened` and `closed` so. */
+/** An object's rows, with no common fields, and with the objects `opened` and `closed` so. */
 function rows(of: object, opened: string[] = [], closed: string[] = []): FieldItem[] {
-  return list(of, { opened, closed, base: false }, []).items
+  return list(of, { opened, closed, common: false }, []).items
 }
 
 type Kind = "number" | "boolean" | "text" | "empty" | "object"
 /** A field's row, named by its path's last step. */
-const field = (path: string, depth: number, kind: Kind, text: string, base = false): FieldItem => ({ t: "field", path, name: path.split(".").pop()!, depth, value: { kind, text }, base })
+const field = (path: string, depth: number, kind: Kind, text: string, common = false): FieldItem => ({ t: "field", path, name: path.split(".").pop()!, depth, value: { kind, text }, common })
 const object = (path: string, name: string, depth: number, open = true, big = false): FieldItem => ({ t: "object", path, name, depth, open, big })
 
 /** An object of `n` number fields, `f0` to `f<n-1>`. */
@@ -82,31 +82,31 @@ function numbers(n: number): Record<string, number> {
   return out
 }
 
-test("the base fields Asobo's classes assign are the 71 the sim's source names, and the module leaves them out by default", () => {
-  assert.equal(BASE_FIELDS.length, 71)
-  assert.equal(new Set(BASE_FIELDS).size, 71, "no name twice")
-  for (const name of ["isSelectableThisFrame", "created", "urlConfig", "_frameCount", "electricity", "instrumentXmlConfig"]) assert.ok(BASE_FIELDS.includes(name), name)
-  const items = list({ _frameCount: 67691, electricity: null, AntMode: 1 }, { opened: [], closed: [], base: false }, BASE_FIELDS).items
+test("the common fields are the 71 Asobo's classes assign and the two of gauges' events, and the module leaves them out by default", () => {
+  assert.equal(COMMON_FIELDS.length, 73)
+  assert.equal(new Set(COMMON_FIELDS).size, 73, "no name twice")
+  for (const name of ["isSelectableThisFrame", "created", "urlConfig", "_frameCount", "electricity", "instrumentXmlConfig", "eventBus", "eventMappings"]) assert.ok(COMMON_FIELDS.includes(name), name)
+  const items = list({ _frameCount: 67691, electricity: null, eventBus: {}, AntMode: 1 }, { opened: [], closed: [], common: false }, COMMON_FIELDS).items
   assert.deepEqual(items, [field("AntMode", 0, "number", "1")])
 })
 
-test("the base fields leave the gauge's own fields, with a count of the base fields it holds", (t) => {
+test("the common fields leave the gauge's own fields, with a count of the common fields it holds", (t) => {
   const listed = sent(t, { AntMode: 1, BfoMode: false, chronoStarted: true }, false)
   assert.deepEqual(listed.items, [field("AntMode", 0, "number", "1"), field("BfoMode", 0, "boolean", "false"), field("chronoStarted", 0, "boolean", "true")])
   // The element's parent and its document are screen elements, which never show, so of its 12
-  // base fields 10 count.
-  assert.deepEqual([listed.base, listed.cut], [10, false])
+  // common fields 10 count.
+  assert.deepEqual([listed.common, listed.cut], [10, false])
 })
 
-test("with base fields shown, they're marked and come after the instrument's own, and a screen element among them never shows", (t) => {
+test("with common fields shown, they're marked and come after the instrument's own, and a screen element among them never shows", (t) => {
   const { items } = sent(t, { AntMode: 1, chronoValue: 0 }, true)
   const top = items.filter((i) => i.depth === 0)
   assert.deepEqual(top.slice(0, 2), [field("AntMode", 0, "number", "1"), field("chronoValue", 0, "number", "0")])
   assert.ok(
-    top.slice(2).every((i) => i.t === "object" || i.base),
-    "every row after the instrument's own is a base field",
+    top.slice(2).every((i) => i.t === "object" || i.common),
+    "every row after the instrument's own is a common field",
   )
-  assert.ok(top.some((i) => i.t === "field" && i.path === "instrumentIdentifier" && i.base && i.value.text === "KR87"))
+  assert.ok(top.some((i) => i.t === "field" && i.path === "instrumentIdentifier" && i.common && i.value.text === "KR87"))
   assert.ok(!items.some((i) => i.path === "parentNode" || i.path === "doc"))
 })
 
@@ -168,7 +168,7 @@ test("an object of 51 rows starts closed, one of 50 open, and the author's choic
 test("a walk stops at its ceiling and says its list is cut short, and a huge array is sized by 51 of its entries", () => {
   const many: Record<string, object> = {}
   for (let i = 0; i < 30; i++) many[`group${i}`] = numbers(50)
-  const cut = list(many, { opened: [], closed: [], base: false }, [])
+  const cut = list(many, { opened: [], closed: [], common: false }, [])
   assert.equal(cut.cut, true)
   assert.ok(cut.items.length > 0 && cut.items.length < 2_000, `${cut.items.length} rows`)
   const started = performance.now()
@@ -205,7 +205,7 @@ test("a text longer than an instrument() reads shows its length alone, and one i
 
 test("an object with more names than a walk can still read cuts the list short there", () => {
   const started = performance.now()
-  const listed = list({ mode: 1, facilities: numbers(100_000) }, { opened: [], closed: [], base: false }, [])
+  const listed = list({ mode: 1, facilities: numbers(100_000) }, { opened: [], closed: [], common: false }, [])
   assert.equal(listed.cut, true)
   assert.deepEqual(listed.items, [field("mode", 0, "number", "1")])
   assert.ok(performance.now() - started < 500, "listing a dictionary's names reads none of its values past the ceiling")
@@ -213,7 +213,7 @@ test("an object with more names than a walk can still read cuts the list short t
 
 test("an instrument the panel took out of its page is no longer walked", (t) => {
   const { panel: p, kr87 } = panel(t, { chronoValue: 0 })
-  say(p, { walks: [{ number: 1, instrument: "KR87", opened: [], closed: [], base: false }] })
+  say(p, { walks: [{ number: 1, instrument: "KR87", opened: [], closed: [], common: false }] })
   assert.equal(walked(p).length, 1)
   const doc = p.doc as unknown as { contains?: (node: unknown) => boolean }
   doc.contains = (node) => node !== kr87
@@ -225,7 +225,7 @@ test("an instrument the panel took out of its page is no longer walked", (t) => 
 test("a value that changes is sent once, and a walk the panel has no instrument for, or none at all, sends nothing", (t) => {
   const { panel: p, kr87 } = panel(t, { chronoValue: 0 })
   assert.deepEqual(heard(p), [{ t: "started" }])
-  const walk = (number: number, instrument: string) => ({ number, instrument, opened: [], closed: [], base: false })
+  const walk = (number: number, instrument: string) => ({ number, instrument, opened: [], closed: [], common: false })
   say(p, { walks: [walk(1, "KR87"), walk(2, "KT76C")] })
   t.mock.timers.tick(1_000)
   assert.equal(walked(p).length, 1, "the first walk, and none while nothing changed")
@@ -245,7 +245,7 @@ test("a value that changes is sent once, and a walk the panel has no instrument 
 
 test("stopping the module ends its walks, as the bridge's unlock does", (t) => {
   const { panel: p, bridge, kr87 } = panel(t, { chronoValue: 0 })
-  say(p, { walks: [{ number: 1, instrument: "KR87", opened: [], closed: [], base: false }] })
+  say(p, { walks: [{ number: 1, instrument: "KR87", opened: [], closed: [], common: false }] })
   bridge.unlock()
   Object.assign(kr87, { chronoValue: 12 })
   t.mock.timers.tick(1_000)

@@ -9,4 +9,4 @@ import type { FieldValue } from "./FieldValue.ts";
  * are those its base classes don't assign, and the instrument inspector lists them flat with big
  * groups closed").
  */
-export type FieldItem = { "t": "object", path: string, name: string, depth: number, open: boolean, big: boolean, } | { "t": "field", path: string, name: string, depth: number, value: FieldValue, base: boolean, };
+export type FieldItem = { "t": "object", path: string, name: string, depth: number, open: boolean, big: boolean, } | { "t": "field", path: string, name: string, depth: number, value: FieldValue, common: boolean, };

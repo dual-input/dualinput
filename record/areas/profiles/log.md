@@ -8,6 +8,13 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The instrument inspector hides `eventBus` and `eventMappings` too, as common fields
+
+After trying the inspector, the user asked to hide `eventBus` and `eventMappings` by default as well: whether a gauge holds them on an avionics framework's advice or as its own, no profile reads them (user, 2026-11-29).
+The list the filter hides then holds more than what Asobo's base classes assign, so "Hide base fields" became "Hide common fields", and the label over those rows "Common fields".
+
+Changed: the module's fixed list, `COMMON_FIELDS`, holds the 71 base names and those two, 73 in all, and the panel, `serve`, the messages, and the MCP server's Instrument paths call the hidden rows common fields.
+
 ## 2026-11-29: The instrument inspector opened the PMS50 GTN 750 through VS Code with no crash, and a list cut short no longer says so
 
 With the fixed list of base names installed, the user opened the inspector on the Baron 58P's `GTN750_INT`, with the PMS50 GTN 750 selected, from VS Code through the build from main, and MSFS 2024 stayed up (user, 2026-11-29).

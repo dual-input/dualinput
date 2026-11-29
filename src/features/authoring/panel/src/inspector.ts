@@ -58,18 +58,22 @@ const MOST_TEXT = 120
 const READ_TEXT = 4 * 1024
 
 /**
- * The fields Asobo's base classes, `UIElement`, `TemplateElement`, and `BaseInstrument`, assign, as
- * `this.electricity =`, which every instrument carries 63 or 64 of, so leaving them out leaves each
- * gauge's own state (read in the sim's html_UI/JS/common.js and
- * html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js, MSFS 2024, 2026-11-28).
+ * The common fields, which many instruments hold and no profile reads, so hiding them leaves each
+ * gauge's own state. The inspector hides them until the author asks for them.
  *
- * They're written here rather than read from the classes' source as the panel runs. Taking that
- * source with `Function.prototype.toString` and then walking the PMS50 GTN 750 crashed MSFS 2024
- * within seconds every time, where either alone ran clean (measured on MSFS 2024, 2026-11-28,
- * record/areas/profiles/log.md). When a sim update adds a field to those classes, add it here,
- * since until then it shows as the gauge's own.
+ * Most are the fields Asobo's base classes, `UIElement`, `TemplateElement`, and `BaseInstrument`,
+ * assign, as `this.electricity =`, which every instrument carries 63 or 64 of (read in the sim's
+ * html_UI/JS/common.js and html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js, MSFS 2024,
+ * 2026-11-28). The last two, `eventBus` and `eventMappings`, are where gauges keep the plumbing of
+ * their events.
+ *
+ * The base classes' fields are written here rather than read from the classes' source as the panel
+ * runs. Taking that source with `Function.prototype.toString` and then walking the PMS50 GTN 750
+ * crashed MSFS 2024 within seconds every time, where either alone ran clean (measured on MSFS 2024,
+ * 2026-11-28, record/areas/profiles/log.md). When a sim update adds a field to those classes, add
+ * it here, since until then it shows as the gauge's own.
  */
-export const BASE_FIELDS: readonly string[] = [
+export const COMMON_FIELDS: readonly string[] = [
   "isSelectableThisFrame",
   "isNonSelectableThisFrame",
   "m_cachedClientRect",
@@ -141,6 +145,8 @@ export const BASE_FIELDS: readonly string[] = [
   "_mainLoopFuncInstance",
   "xmlConfig",
   "instrumentXmlConfig",
+  "eventBus",
+  "eventMappings",
 ]
 
 /** What a property read gives when no path reaches a value there: an accessor, a function, or a screen element. */
@@ -308,16 +314,16 @@ function add(w: Walking, item: FieldItem): void {
 
 /**
  * Adds the rows of `obj`'s fields `keys`, at `path`, `depth` levels in, each object followed by its
- * own rows while it shows open. `base` marks them as the fields Asobo's base classes assign.
+ * own rows while it shows open. `common` marks them as common fields.
  */
-function rows(w: Walking, obj: object, path: string, depth: number, keys: string[], base: boolean): void {
+function rows(w: Walking, obj: object, path: string, depth: number, keys: string[], common: boolean): void {
   for (let i = 0; i < keys.length; i++) {
     const name = keys[i]!
     if (w.cut || w.full) return
     const at = path ? `${path}.${name}` : name
     const v = read(w, obj, name)
     if (v === LEFT_OUT) continue
-    const field = (value: FieldValue): FieldItem => ({ t: "field", path: at, name, depth, value, base })
+    const field = (value: FieldValue): FieldItem => ({ t: "field", path: at, name, depth, value, common })
     if (!isObject(v) || !walkable(v)) {
       add(w, field(valueOf(v)))
       continue
@@ -346,24 +352,24 @@ function rows(w: Walking, obj: object, path: string, depth: number, keys: string
 }
 
 /**
- * One instrument's tree, as the inspector shows it, with `base` the fields Asobo's base classes
- * assign. Its own fields come first and the base fields after them, each in the instrument's
- * order, so showing the base fields moves none of the rows an author was watching.
+ * One instrument's tree, as the inspector shows it, with `common` the common fields' names. Its
+ * own fields come first and the common fields after them, each in the instrument's order, so
+ * showing the common fields moves none of the rows an author was watching.
  */
-export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | "base">, base: readonly string[]): FieldList {
+export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | "common">, common: readonly string[]): FieldList {
   const w: Walking = { reads: 0, bytes: 0, cut: false, full: false, seen: [instrument], walk, items: [] }
   const all = names(w, instrument)
   const own: string[] = []
-  const inherited: string[] = []
-  for (let i = 0; i < all.length; i++) (base.indexOf(all[i]!) < 0 ? own : inherited).push(all[i]!)
-  // The base fields the instrument holds, which the inspector counts while it hides them.
+  const shared: string[] = []
+  for (let i = 0; i < all.length; i++) (common.indexOf(all[i]!) < 0 ? own : shared).push(all[i]!)
+  // The common fields the instrument holds, which the inspector counts while it hides them.
   let held = 0
-  for (let i = 0; i < inherited.length; i++) {
-    if (read(w, instrument, inherited[i]!) !== LEFT_OUT) held++
+  for (let i = 0; i < shared.length; i++) {
+    if (read(w, instrument, shared[i]!) !== LEFT_OUT) held++
   }
   rows(w, instrument, "", 0, own, false)
-  if (walk.base) rows(w, instrument, "", 0, inherited, true)
-  return { items: w.items, base: held, cut: w.cut || w.full }
+  if (walk.common) rows(w, instrument, "", 0, shared, true)
+  return { items: w.items, common: held, cut: w.cut || w.full }
 }
 
 type Running = { walk: Walk; element: Element; last: string | null }
@@ -378,8 +384,8 @@ function inPage(document: unknown, element: Element): boolean {
   }
 }
 
-/** The module, with `base` the fields it counts and hides as the base classes', which a test gives its stand-in's. */
-export function inspector(base: readonly string[] = BASE_FIELDS): PanelModuleDef {
+/** The module, with `common` the names of the fields it counts and hides as common, which a test gives its stand-in's. */
+export function inspector(common: readonly string[] = COMMON_FIELDS): PanelModuleDef {
   let timer: ReturnType<typeof setInterval> | null = null
   const stop = (): void => {
     if (timer !== null) clearInterval(timer)
@@ -391,12 +397,12 @@ export function inspector(base: readonly string[] = BASE_FIELDS): PanelModuleDef
       const walkAll = (): void => {
         for (let i = 0; i < running.length; i++) {
           const r = running[i]!
-          // An instrument the panel has taken out of its page, as a reload does, is no longer
-          // walked, since its gauge may already have let go of what its fields point to.
+          // The module skips an instrument the panel has taken out of its page, as a reload does,
+          // since its gauge may already have let go of what its fields point to.
           if (!inPage(ctx.document, r.element)) continue
           let listed: FieldList
           try {
-            listed = list(r.element, r.walk, base)
+            listed = list(r.element, r.walk, common)
           } catch (e) {
             continue
           }

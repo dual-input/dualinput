@@ -98,8 +98,8 @@ pub enum Panel {
     },
     /// The instrument inspector: the row `active` of its list of instruments, which the sim
     /// outlines, and while it shows one instrument's fields, that instrument, with the objects
-    /// the author opened and closed, by path, and whether the fields Asobo's base classes assign
-    /// show.
+    /// the author opened and closed, by path, and whether the common fields show, those like
+    /// `m_visible` and `eventBus` that many instruments hold and no profile reads.
     Inspector {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
@@ -112,7 +112,7 @@ pub enum Panel {
         #[serde(default)]
         closed: Vec<String>,
         #[serde(default)]
-        base: bool,
+        common: bool,
     },
 }
 
@@ -182,9 +182,8 @@ pub struct Fields {
 #[ts(export, export_to = "authoring/")]
 pub struct FieldList {
     pub items: Vec<FieldItem>,
-    /// How many fields Asobo's base classes assign that the instrument holds, which show only on
-    /// the author's asking.
-    pub base: u32,
+    /// How many common fields the instrument holds, which show only on the author's asking.
+    pub common: u32,
     /// Whether the walk stopped at its ceiling, so the list ends short of what the instrument
     /// holds.
     pub cut: bool,
@@ -208,13 +207,13 @@ pub enum FieldItem {
         open: bool,
         big: bool,
     },
-    /// `base` marks a field Asobo's base classes assign, sent only while they show.
+    /// `common` marks one of the common fields, sent only while they show.
     Field {
         path: String,
         name: String,
         depth: u32,
         value: FieldValue,
-        base: bool,
+        common: bool,
     },
 }
 
@@ -260,8 +259,8 @@ pub struct Walk {
     /// The objects the author opened and closed, by path, in place of how each starts.
     pub opened: Vec<String>,
     pub closed: Vec<String>,
-    /// Whether the fields Asobo's base classes assign are listed.
-    pub base: bool,
+    /// Whether the common fields are listed.
+    pub common: bool,
 }
 
 /// What the `inspector` module tells the core.
@@ -519,7 +518,7 @@ mod tests {
                 instrument: None,
                 opened: Vec::new(),
                 closed: Vec::new(),
-                base: false
+                common: false
             }
         );
     }
@@ -528,12 +527,12 @@ mod tests {
     #[test]
     fn the_inspectors_readings_read_as_its_module_writes_them() {
         let walked: FromInspector = serde_json::from_str(
-            r#"{"t":"walked","number":1,"instrument":"KR87","list":{"items":[{"t":"field","path":"AntMode","name":"AntMode","depth":0,"value":{"kind":"number","text":"1"},"base":false},{"t":"object","path":"a.b","name":"a.b","depth":0,"open":false,"big":true}],"base":64,"cut":false}}"#,
+            r#"{"t":"walked","number":1,"instrument":"KR87","list":{"items":[{"t":"field","path":"AntMode","name":"AntMode","depth":0,"value":{"kind":"number","text":"1"},"common":false},{"t":"object","path":"a.b","name":"a.b","depth":0,"open":false,"big":true}],"common":64,"cut":false}}"#,
         )
         .expect("a walk should read");
         let FromInspector::Walked { list, .. } = walked else {
             panic!("a walk");
         };
-        assert_eq!((list.items.len(), list.base, list.cut), (2, 64, false));
+        assert_eq!((list.items.len(), list.common, list.cut), (2, 64, false));
     }
 }

@@ -22,7 +22,7 @@ export type FromPanel =
   | { kind: "inspect"; key: string }
   | { kind: "instruments" }
   | { kind: "expand"; path: string; open: boolean }
-  | { kind: "showBase"; shown: boolean }
+  | { kind: "showCommon"; shown: boolean }
   | { kind: "pick"; path: string }
   | { kind: "tick"; row: string }
   | { kind: "write" }

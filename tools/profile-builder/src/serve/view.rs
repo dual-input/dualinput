@@ -203,10 +203,10 @@ pub(crate) enum InspectorView {
     },
     Fields {
         instrument: String,
-        #[serde(rename = "showBase")]
-        show_base: bool,
-        #[serde(rename = "baseCount")]
-        base_count: u32,
+        #[serde(rename = "showCommon")]
+        show_common: bool,
+        #[serde(rename = "commonCount")]
+        common_count: u32,
         /// None until the instrument's panel has walked it.
         items: Option<Vec<FieldRow>>,
         /// The path the `read:` line names, when it names this instrument.
@@ -238,7 +238,7 @@ pub(crate) enum FieldRow {
         name: String,
         depth: u32,
         value: FieldShown,
-        base: bool,
+        common: bool,
     },
 }
 

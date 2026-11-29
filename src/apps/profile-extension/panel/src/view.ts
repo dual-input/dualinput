@@ -103,11 +103,12 @@ export type InspectorView =
   | { kind: "instruments"; instruments: InstrumentRow[]; active: string }
   /**
    * `items` is null until the instrument's panel has sent its first reading. `at` is the path the list starts on: the
-   * one the `read:` line names, when it names this instrument, or null for the list's first row. `baseCount` is how
-   * many base fields the instrument holds, which the filter's button shows while it hides them. `cut` is whether the
-   * panel's walk stopped at its ceiling, so the list ends short of what the instrument holds.
+   * one the `read:` line names, when it names this instrument, or null for the list's first row. `commonCount` is how
+   * many common fields the instrument holds, those like `m_visible` and `eventBus` that many instruments hold and no
+   * profile reads, which the filter's button shows while it hides them. `cut` is whether the panel's walk stopped at
+   * its ceiling, so the list ends short of what the instrument holds.
    */
-  | { kind: "fields"; instrument: string; showBase: boolean; baseCount: number; items: FieldItem[] | null; at: string | null; cut: boolean }
+  | { kind: "fields"; instrument: string; showCommon: boolean; commonCount: number; items: FieldItem[] | null; at: string | null; cut: boolean }
 
 /** One of the cockpit's instruments, by the full key its panel's `hello` names it by, as `KAS297B_1|Index=1`, which `instrument()` takes. */
 export type InstrumentRow = {
@@ -127,8 +128,8 @@ export type FieldItem =
    * author can open or close either.
    */
   | { kind: "object"; path: string; name: string; depth: number; open: boolean; big: boolean }
-  /** `base` marks a field Asobo's base classes assign, which shows only while `showBase` is on. */
-  | { kind: "field"; path: string; name: string; depth: number; value: FieldValue; base: boolean }
+  /** `common` marks one of the common fields, which show only while `showCommon` is on. */
+  | { kind: "field"; path: string; name: string; depth: number; value: FieldValue; common: boolean }
 
 /**
  * A field's value as the list shows it. A `number`, a `boolean`, and `text` read, `text` through `instrument()`'s
@@ -261,8 +262,8 @@ export type PanelHost = {
   instruments(): void
   /** Opens or closes an object in the inspector's tree. */
   expand(path: string, open: boolean): void
-  /** Shows or hides the fields Asobo's base classes assign, in the inspector's list. */
-  showBase(shown: boolean): void
+  /** Shows or hides the common fields, in the inspector's list. */
+  showCommon(shown: boolean): void
   /**
    * Writes the field's `instrument()`, with `'string'` for text, into the `read:` line the inspector opened on, in
    * place of that line's value, and the island closes.

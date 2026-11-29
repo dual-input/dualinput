@@ -94,7 +94,7 @@ const COMMANDS: [&str; 29] = [
     "dualInput.panel.inspect",
     "dualInput.panel.instruments",
     "dualInput.panel.expand",
-    "dualInput.panel.showBase",
+    "dualInput.panel.showCommon",
     "dualInput.panel.pickField",
     "dualInput.syncLog.clear",
     "dualInput.syncLog.reveal",

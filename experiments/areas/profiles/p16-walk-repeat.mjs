@@ -62,7 +62,7 @@ const START = `(function () {
     var t0 = Date.now()
     if (off.indexOf("nowalk") >= 0) { s.walks++; return }
     try {
-      var listed = api.list(el, { opened: [], closed: [], base: false }, base)
+      var listed = api.list(el, { opened: [], closed: [], common: false }, base)
       var text = JSON.stringify(listed)
       if (text !== s.last) s.last = text
       s.size = text.length

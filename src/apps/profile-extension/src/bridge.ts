@@ -28,7 +28,7 @@ export const PANEL_COMMANDS = {
   inspect: "dualInput.panel.inspect",
   instruments: "dualInput.panel.instruments",
   expand: "dualInput.panel.expand",
-  showBase: "dualInput.panel.showBase",
+  showCommon: "dualInput.panel.showCommon",
   pick: "dualInput.panel.pickField",
   write: "dualInput.panel.write",
   add: "dualInput.panel.add",
@@ -63,8 +63,8 @@ export function commandFor(message: FromPanel): Command | null {
       return { command: PANEL_COMMANDS.inspect, arguments: [message.key] }
     case "expand":
       return { command: PANEL_COMMANDS.expand, arguments: [message.path, message.open] }
-    case "showBase":
-      return { command: PANEL_COMMANDS.showBase, arguments: [message.shown] }
+    case "showCommon":
+      return { command: PANEL_COMMANDS.showCommon, arguments: [message.shown] }
     case "pick":
       return { command: PANEL_COMMANDS.pick, arguments: [message.path] }
     case "instruments":

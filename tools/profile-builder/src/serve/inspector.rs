@@ -35,7 +35,8 @@ pub(crate) struct Inspecting {
     pub(crate) instrument: Option<String>,
     /// The author's choices for that instrument's objects, open or closed, by path.
     pub(crate) chosen: BTreeMap<String, bool>,
-    pub(crate) base: bool,
+    /// Whether the common fields show.
+    pub(crate) common: bool,
 }
 
 impl Inspecting {
@@ -51,7 +52,7 @@ impl Inspecting {
             active: None,
             instrument: None,
             chosen: BTreeMap::new(),
-            base: false,
+            common: false,
         }
     }
 
@@ -103,7 +104,7 @@ impl Inspecting {
             instrument: self.instrument.clone(),
             opened: chosen(true),
             closed: chosen(false),
-            base: self.base,
+            common: self.common,
         }
     }
 
@@ -127,8 +128,8 @@ impl Inspecting {
             .is_some_and(|n| key_names(n, instrument));
         InspectorView::Fields {
             instrument: instrument.clone(),
-            show_base: self.base,
-            base_count: list.map_or(0, |l| l.base),
+            show_common: self.common,
+            common_count: list.map_or(0, |l| l.common),
             items: list.map(|l| l.items.iter().map(row).collect()),
             at: self.path.clone().filter(|_| named),
             cut: list.is_some_and(|l| l.cut),
@@ -176,7 +177,7 @@ fn row(item: &wire::FieldItem) -> FieldRow {
             name,
             depth,
             value,
-            base,
+            common,
         } => FieldRow::Field {
             path: path.clone(),
             name: name.clone(),
@@ -188,7 +189,7 @@ fn row(item: &wire::FieldItem) -> FieldRow {
                     _ => value.text.clone(),
                 },
             },
-            base: *base,
+            common: *common,
         },
     }
 }
@@ -283,7 +284,7 @@ mod tests {
                 kind,
                 text: text.into(),
             },
-            base: false,
+            common: false,
         }
     }
 
@@ -306,7 +307,7 @@ mod tests {
                     },
                     field("settings.ident", FieldKind::Text, "ADF"),
                 ],
-                base: 64,
+                common: 64,
                 cut: false,
             }),
         }
@@ -353,7 +354,7 @@ mod tests {
         let view = i.view(&[], Some(&fields("KAS297B_1|Index=1")));
         let InspectorView::Fields {
             at,
-            base_count,
+            common_count,
             items,
             ..
         } = view
@@ -361,7 +362,7 @@ mod tests {
             panic!("the fields");
         };
         assert_eq!(
-            (at.as_deref(), base_count),
+            (at.as_deref(), common_count),
             (Some("armedVerticalSpeed"), 64)
         );
         assert_eq!(
@@ -374,7 +375,7 @@ mod tests {
                     kind: FieldKind::Number,
                     text: "0.3".into()
                 },
-                base: false
+                common: false
             },
             "a number as a box shows it"
         );
@@ -403,7 +404,7 @@ mod tests {
         i.inspect(Some("KR87".into()));
         i.chosen.insert("mainScreen._instance".into(), true);
         i.chosen.insert("navRadios".into(), false);
-        i.base = true;
+        i.common = true;
         assert_eq!(
             i.panel(),
             Panel::Inspector {
@@ -411,7 +412,7 @@ mod tests {
                 instrument: Some("KR87".into()),
                 opened: vec!["mainScreen._instance".into()],
                 closed: vec!["navRadios".into()],
-                base: true
+                common: true
             }
         );
         i.inspect(None);

@@ -379,12 +379,12 @@ export const VIEWS = {
     "body": {
       "inspector": {
         "at": "freq",
-        "baseCount": 63,
+        "commonCount": 63,
         "cut": false,
         "instrument": "KX155B_9",
         "items": [
           {
-            "base": false,
+            "common": false,
             "depth": 0,
             "kind": "field",
             "name": "freq",
@@ -403,7 +403,7 @@ export const VIEWS = {
             "path": "settings"
           },
           {
-            "base": false,
+            "common": false,
             "depth": 1,
             "kind": "field",
             "name": "ident",
@@ -423,7 +423,7 @@ export const VIEWS = {
           }
         ],
         "kind": "fields",
-        "showBase": false
+        "showCommon": false
       },
       "kind": "inspector"
     },

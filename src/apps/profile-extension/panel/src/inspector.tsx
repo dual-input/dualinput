@@ -98,7 +98,7 @@ const STEP = 12
 const START = 8
 
 function Fields({ view, host }: { view: Extract<InspectorView, { kind: "fields" }>; host: PanelHost }) {
-  const { instrument, showBase, baseCount, items, at: start } = view
+  const { instrument, showCommon, commonCount, items, at: start } = view
   const scroller = useScroller()
   const list = scroller.ref
   // The row you're on lives here, since moving among fields outlines nothing in the sim and needs no round trip.
@@ -109,8 +109,8 @@ function Fields({ view, host }: { view: Extract<InspectorView, { kind: "fields" 
   const at = stops.find((item) => item.path === active) ?? stops[0] ?? null
   // A tree with no object to fold, as most Asobo gauges' are, is a plain list, with no room kept for chevrons.
   const folds = rows.some((item) => item.kind === "object")
-  // The first base field, under which the filter's label goes, since base fields follow the instrument's own.
-  const firstBase = rows.find((item) => item.kind === "field" && item.base)?.path
+  // The first common field, under which the filter's label goes, since common fields follow the instrument's own.
+  const firstCommon = rows.find((item) => item.kind === "field" && item.common)?.path
 
   useEffect(() => list.current?.focus(), [])
   // The row the list opens on shows in the middle, clear of the fade at either end; after that the view follows the
@@ -162,7 +162,7 @@ function Fields({ view, host }: { view: Extract<InspectorView, { kind: "fields" 
           <Gauge className="mr-2 size-3.5 shrink-0 text-muted-foreground" />
           <p className="min-w-0 flex-1 break-all text-sm font-semibold leading-5">{instrument}</p>
           {/* Until the first reading there's nothing hidden yet to count. */}
-          <Filter showBase={showBase} baseCount={items === null ? 0 : baseCount} host={host} />
+          <Filter showCommon={showCommon} commonCount={items === null ? 0 : commonCount} host={host} />
         </div>
         <div
           ref={list}
@@ -186,7 +186,7 @@ function Fields({ view, host }: { view: Extract<InspectorView, { kind: "fields" 
             <p className="px-2 py-[3px] text-xs leading-5 text-muted-foreground">This instrument holds no values of its own.</p>
           ) : (
             rows.map((item) => (
-              <Row key={item.path} item={item} folds={folds} label={item.path === firstBase ? "Base fields" : null} active={at?.path === item.path} onSelect={() => setActive(item.path)} onChoose={() => select(item)} />
+              <Row key={item.path} item={item} folds={folds} label={item.path === firstCommon ? "Common fields" : null} active={at?.path === item.path} onSelect={() => setActive(item.path)} onChoose={() => select(item)} />
             ))
           )}
         </div>
@@ -202,17 +202,16 @@ function Fields({ view, host }: { view: Extract<InspectorView, { kind: "fields" 
 }
 
 /**
- * The tree's filter, in a menu under an icon, as the Sync log's Filters is: base fields, hidden from the start, which
- * every instrument holds and an author rarely wants. The button says how many rows it hides, so an author knows they're
- * there.
+ * The tree's filter, in a menu under an icon, as the Sync log's Filters is: common fields, hidden from the start, which
+ * many instruments hold and no profile reads. The button says how many rows it hides, so an author knows they're there.
  */
-function Filter({ showBase, baseCount, host }: { showBase: boolean; baseCount: number; host: PanelHost }) {
-  const hidden = showBase ? 0 : baseCount
-  const toggle = () => host.showBase(!showBase)
+function Filter({ showCommon, commonCount, host }: { showCommon: boolean; commonCount: number; host: PanelHost }) {
+  const hidden = showCommon ? 0 : commonCount
+  const toggle = () => host.showCommon(!showCommon)
   return (
     <Popover>
       <PopoverTrigger>
-        <Button size="xs" variant="ghost" aria-label="Filters" title={hidden > 0 ? `${hidden} base fields hidden` : "Filters"} className="text-muted-foreground">
+        <Button size="xs" variant="ghost" aria-label="Filters" title={hidden > 0 ? `${hidden} common fields hidden` : "Filters"} className="text-muted-foreground">
           <ListFilter />
           {hidden > 0 && <span className="tabular-nums">{hidden} hidden</span>}
         </Button>
@@ -220,7 +219,7 @@ function Filter({ showBase, baseCount, host }: { showBase: boolean; baseCount: n
       <PopoverContent align="end" className="w-56 p-1.5">
         <div
           role="menuitemcheckbox"
-          aria-checked={!showBase}
+          aria-checked={!showCommon}
           tabIndex={0}
           onClick={toggle}
           onKeyDown={(event) => {
@@ -230,9 +229,9 @@ function Filter({ showBase, baseCount, host }: { showBase: boolean; baseCount: n
           }}
           className="flex cursor-default items-center rounded-xl px-2 py-1.5 text-xs outline-none hover:bg-muted/50 focus-visible:bg-muted/50"
         >
-          <Checkbox checked={!showBase} tabIndex={-1} aria-hidden className="pointer-events-none mr-2.5" />
-          <span className="flex-1">Hide base fields</span>
-          <span className="ml-2 tabular-nums text-muted-foreground">{baseCount}</span>
+          <Checkbox checked={!showCommon} tabIndex={-1} aria-hidden className="pointer-events-none mr-2.5" />
+          <span className="flex-1">Hide common fields</span>
+          <span className="ml-2 tabular-nums text-muted-foreground">{commonCount}</span>
         </div>
       </PopoverContent>
     </Popover>
@@ -243,7 +242,7 @@ type RowProps = {
   item: FieldItem
   /** Whether the tree keeps a chevron's room at each row, which it does only when it holds an object to fold. */
   folds: boolean
-  /** A label over the row, as "Base fields" over the first of them. */
+  /** A label over the row, as "Common fields" over the first of them. */
   label: string | null
   active: boolean
   onSelect: () => void
@@ -280,7 +279,7 @@ function Row({ item, folds, label, active, onSelect, onChoose }: RowProps) {
           <span key={left} aria-hidden className="absolute inset-y-0 w-px bg-border" style={{ left }} />
         ))}
         {isObject ? <ChevronRight className={cx("mr-1 size-3.5 shrink-0 self-center text-muted-foreground transition-transform", item.open && "rotate-90")} /> : folds && <span className="mr-1 w-3.5 shrink-0" />}
-        <span className={cx("min-w-0 flex-1 font-mono text-[13px] leading-5 [overflow-wrap:anywhere]", item.kind === "field" && item.base && "text-muted-foreground")}>{item.name}</span>
+        <span className={cx("min-w-0 flex-1 font-mono text-[13px] leading-5 [overflow-wrap:anywhere]", item.kind === "field" && item.common && "text-muted-foreground")}>{item.name}</span>
         {isObject ? item.big && !item.open && <span className="ml-2 shrink-0 whitespace-nowrap text-xs text-muted-foreground">50+ values</span> : <Value value={item.value} />}
       </div>
     </>

@@ -4,7 +4,7 @@
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
 import type { Action, AddView, BuildView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../panel/src/view.ts"
-import { AS530, KAS297B, KR87A, KR87A_WITH_BASE, rows } from "./inspector-fields.ts"
+import { AS530, KAS297B, KR87A, KR87A_WITH_COMMON, rows } from "./inspector-fields.ts"
 import type { Node } from "./inspector-fields.ts"
 
 export type Scene = Omit<PanelView, "palette" | "syntax">
@@ -131,24 +131,24 @@ const PANELS: PickerGroup[] = [
 const INSTRUMENTS = [...PANELS.flatMap((group) => (group.kind === "single" ? [group.row] : group.rows)).map((row) => ({ key: row.fullKey, panels: row.panels })), { key: "AS530", panels: 1 }].sort((a, b) => a.key.localeCompare(b.key))
 
 /**
- * Each instrument's tree, with base fields hidden and shown, and how many base fields it holds, by its full key; any
- * other holds nothing of its own. The C172's Asobo gauges held 63 base fields and its AS530 64, and the 58P's instruments
+ * Each instrument's tree, with common fields hidden and shown, and how many common fields it holds, by its full key; any
+ * other holds nothing of its own. The C172's Asobo gauges held 63 common fields and its AS530 64, and the 58P's instruments
  * are taken to hold the same 63.
  */
-const TREES: Record<string, { own: Node[]; withBase: Node[]; baseCount: number }> = {
-  KR87A: { own: KR87A, withBase: KR87A_WITH_BASE, baseCount: 63 },
-  "KAS297B_1|Index=1": { own: KAS297B, withBase: KAS297B, baseCount: 63 },
-  AS530: { own: AS530, withBase: AS530, baseCount: 64 },
+const TREES: Record<string, { own: Node[]; withCommon: Node[]; commonCount: number }> = {
+  KR87A: { own: KR87A, withCommon: KR87A_WITH_COMMON, commonCount: 63 },
+  "KAS297B_1|Index=1": { own: KAS297B, withCommon: KAS297B, commonCount: 63 },
+  AS530: { own: AS530, withCommon: AS530, commonCount: 64 },
 }
 
 const inspecting = (inspector: InspectorView): Scene => ({ ...nothing, body: { kind: "inspector", inspector } })
 
 /** An instrument's fields, its objects open as `open` says by path, or else as each starts. */
-function fieldsOf(instrument: string, rest: { showBase?: boolean; at?: string | null; open?: Record<string, boolean>; reading?: boolean } = {}): Scene {
+function fieldsOf(instrument: string, rest: { showCommon?: boolean; at?: string | null; open?: Record<string, boolean>; reading?: boolean } = {}): Scene {
   const tree = TREES[instrument]
-  const showBase = rest.showBase ?? false
-  const items = rest.reading ? null : tree ? rows(showBase ? tree.withBase : tree.own, rest.open) : []
-  return inspecting({ kind: "fields", instrument, showBase, baseCount: tree?.baseCount ?? 63, items, at: rest.at ?? null, cut: false })
+  const showCommon = rest.showCommon ?? false
+  const items = rest.reading ? null : tree ? rows(showCommon ? tree.withCommon : tree.own, rest.open) : []
+  return inspecting({ kind: "fields", instrument, showCommon, commonCount: tree?.commonCount ?? 63, items, at: rest.at ?? null, cut: false })
 }
 
 /** The objects the author opened or closed from how they start, read back from the rows. */
@@ -160,7 +160,7 @@ const INSPECTING: Record<string, Scene> = {
   "Pick from the cockpit, no instruments yet": inspecting({ kind: "instruments", instruments: [], active: "" }),
   "Pick from the cockpit, on its line": fieldsOf("KAS297B_1|Index=1", { at: "armedVerticalSpeed" }),
   "Pick from the cockpit, a small instrument": fieldsOf("KR87A"),
-  "Pick from the cockpit, base fields": fieldsOf("KR87A", { showBase: true }),
+  "Pick from the cockpit, common fields": fieldsOf("KR87A", { showCommon: true }),
   "Pick from the cockpit, reading": fieldsOf("KR87A", { reading: true }),
   "Pick from the cockpit, a deep instrument": fieldsOf("AS530"),
   "Pick from the cockpit, an object opened": fieldsOf("AS530", { open: { "mainScreen._instance": true }, at: "mainScreen._instance.cdiNavSource.gnsCdiMode.value" }),
@@ -342,14 +342,14 @@ export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (
       heard(`expand(${JSON.stringify(path)}, ${open})`)
       const { body } = view()
       if (body.kind !== "inspector" || body.inspector.kind !== "fields" || !body.inspector.items) return
-      const { instrument, showBase, items } = body.inspector
-      show(fieldsOf(instrument, { showBase, open: { ...choices(items), [path]: open }, at: path }))
+      const { instrument, showCommon, items } = body.inspector
+      show(fieldsOf(instrument, { showCommon, open: { ...choices(items), [path]: open }, at: path }))
     },
-    showBase(shown) {
-      heard(`showBase(${shown})`)
+    showCommon(shown) {
+      heard(`showCommon(${shown})`)
       const { body } = view()
       if (body.kind !== "inspector" || body.inspector.kind !== "fields") return
-      show(fieldsOf(body.inspector.instrument, { showBase: shown, open: choices(body.inspector.items ?? []) }))
+      show(fieldsOf(body.inspector.instrument, { showCommon: shown, open: choices(body.inspector.items ?? []) }))
     },
     pick(path) {
       const { body } = view()

@@ -3,14 +3,14 @@
 // experiments/areas/profiles/results/), set in the Baron 58P's cockpit the dev page draws. The AS530 is the C172's, which
 // the 58P doesn't hold, and of its objects the scenes carry only those whose fields we read; the KR87A and the KAS 297B
 // take the field names Black Square's code gives (record/areas/plugins/01-plugins.md, "The 58P's state in its gauges")
-// with made-up values, and the KR87A the base fields the C172's KR87 held.
+// with made-up values, and the KR87A the common fields the C172's KR87 held.
 
 import type { FieldItem, FieldValue } from "../panel/src/view.ts"
 
 /** A field, or an object over its fields; `big` is one of more than 50 rows, which starts closed. */
-export type Node = { name: string; value?: FieldValue; base?: boolean; children?: Node[]; big?: boolean }
+export type Node = { name: string; value?: FieldValue; common?: boolean; children?: Node[]; big?: boolean }
 
-const v = (name: string, kind: FieldValue["kind"], text: string, base = false): Node => ({ name, value: { kind, text }, base })
+const v = (name: string, kind: FieldValue["kind"], text: string, common = false): Node => ({ name, value: { kind, text }, common })
 const o = (name: string, children: Node[]): Node => ({ name, children })
 /** An object of more than 50 rows, with the fields the scene shows once it's open, or none for one the scenes never open. */
 const big = (name: string, children: Node[] = []): Node => ({ name, children, big: true })
@@ -19,7 +19,7 @@ const big = (name: string, children: Node[] = []): Node => ({ name, children, bi
 export function rows(nodes: Node[], open: Record<string, boolean> = {}, prefix = "", depth = 0): FieldItem[] {
   return nodes.flatMap((node): FieldItem[] => {
     const path = prefix ? `${prefix}.${node.name}` : node.name
-    if (!node.children) return [{ kind: "field", path, name: node.name, depth, value: node.value!, base: node.base ?? false }]
+    if (!node.children) return [{ kind: "field", path, name: node.name, depth, value: node.value!, common: node.common ?? false }]
     const isBig = node.big ?? false
     const isOpen = open[path] ?? !isBig
     return [{ kind: "object", path, name: node.name, depth, open: isOpen, big: isBig }, ...(isOpen ? rows(node.children, open, path, depth + 1) : [])]
@@ -30,10 +30,10 @@ export function rows(nodes: Node[], open: Record<string, boolean> = {}, prefix =
 export const KR87A: Node[] = [v("antMode", "boolean", "false"), v("bfoMode", "boolean", "true"), v("multiMode", "number", "1")]
 
 /**
- * The KR87A with its base fields, after its own so turning them on moves none of its own rows, and in the order the
+ * The KR87A with its common fields, after its own so turning them on moves none of its own rows, and in the order the
  * instrument holds them.
  */
-export const KR87A_WITH_BASE: Node[] = [
+export const KR87A_WITH_COMMON: Node[] = [
   ...KR87A,
   v("isSelectableThisFrame", "empty", "undefined", true),
   v("isNonSelectableThisFrame", "empty", "undefined", true),

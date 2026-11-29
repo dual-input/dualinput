@@ -614,14 +614,14 @@ test("panels: serve connecting mid-session brings back every panel told none, wh
 
   // The instrument inspector lists the same panels and outlines its row, its panel's module
   // walks the instrument it shows, and a field it lists is a path `instrument()` reads.
-  const inspecting = (active: string, instrument?: string): Panel => ({ t: "inspector", active, instrument, opened: [], closed: [], base: false })
+  const inspecting = (active: string, instrument?: string): Panel => ({ t: "inspector", active, instrument, opened: [], closed: [], common: false })
   assert.equal(await serve.panel(inspecting("GNS_DISABLED")), null)
   await serve.state((s) => s.panels.length === 5, "the inspector's panels")
   await b.page.until(() => outlined(a).length === 1 && outlined(b).length === 1, "both GNS_DISABLED outlined from the inspector")
   assert.equal(await serve.panel(inspecting("KR87A", "KR87A")), null)
   const bfo = (s: AuthoringSlice): FieldItem | undefined => s.fields?.list?.items.find((i) => i.path === "bfoMode")
   const listed = await serve.state((s) => bfo(s) !== undefined, "the KR87A's fields")
-  assert.deepEqual(bfo(listed), { t: "field", path: "bfoMode", name: "bfoMode", depth: 0, value: { kind: "boolean", text: "false" }, base: false })
+  assert.deepEqual(bfo(listed), { t: "field", path: "bfoMode", name: "bfoMode", depth: 0, value: { kind: "boolean", text: "false" }, common: false })
   await b.page.until(() => outlined(b).length === 0 && outlined(a)[0] === "KR87A", "the KR87A outlined from the inspector, and the row left cleared")
   Object.assign(a.gauges.get("KR87A")!, { bfoMode: true })
   const changed = JSON.stringify({ ...bfo(listed), value: { kind: "boolean", text: "true" } })

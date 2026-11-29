@@ -1004,7 +1004,7 @@ fn radio_fields() -> Fields {
             kind,
             text: text.into(),
         },
-        base: false,
+        common: false,
     };
     let object = |path: &str, open, big| FieldItem::Object {
         path: path.into(),
@@ -1022,7 +1022,7 @@ fn radio_fields() -> Fields {
                 field("settings.ident", 1, FieldKind::Text, "IAD"),
                 object("mainScreen._instance", false, true),
             ],
-            base: 63,
+            common: 63,
             cut: false,
         }),
     }
@@ -1044,7 +1044,7 @@ fn the_inspector_opens_on_the_lines_instrument_and_a_pick_writes_its_fields_inst
         .expect("opens");
     assert_eq!(
         s.command("authoring.panel", |p| p["t"] == "inspector"),
-        json!({ "t": "inspector", "opened": [], "closed": [], "base": false })
+        json!({ "t": "inspector", "opened": [], "closed": [], "common": false })
     );
     // The panels' list names the line's instrument, so the inspector opens on its fields.
     let mut inspecting = slice(flying());
@@ -1061,7 +1061,7 @@ fn the_inspector_opens_on_the_lines_instrument_and_a_pick_writes_its_fields_inst
     s.slice(&inspecting);
     assert_eq!(
         s.command("authoring.panel", |p| p.get("instrument").is_some()),
-        json!({ "t": "inspector", "active": "KX155B_9", "instrument": "KX155B_9", "opened": [], "closed": [], "base": false })
+        json!({ "t": "inspector", "active": "KX155B_9", "instrument": "KX155B_9", "opened": [], "closed": [], "common": false })
     );
     let waiting = s.view(|v| v["body"]["inspector"]["kind"] == "fields");
     assert_eq!(waiting["body"]["inspector"]["items"], Value::Null);
@@ -1071,17 +1071,17 @@ fn the_inspector_opens_on_the_lines_instrument_and_a_pick_writes_its_fields_inst
     assert_eq!(
         view["body"]["inspector"],
         json!({
-            "kind": "fields", "instrument": "KX155B_9", "showBase": false, "baseCount": 63, "at": "freq", "cut": false,
+            "kind": "fields", "instrument": "KX155B_9", "showCommon": false, "commonCount": 63, "at": "freq", "cut": false,
             "items": [
-                { "kind": "field", "path": "freq", "name": "freq", "depth": 0, "value": { "kind": "number", "text": "118.5" }, "base": false },
+                { "kind": "field", "path": "freq", "name": "freq", "depth": 0, "value": { "kind": "number", "text": "118.5" }, "common": false },
                 { "kind": "object", "path": "settings", "name": "settings", "depth": 0, "open": true, "big": false },
-                { "kind": "field", "path": "settings.ident", "name": "ident", "depth": 1, "value": { "kind": "text", "text": "IAD" }, "base": false },
+                { "kind": "field", "path": "settings.ident", "name": "ident", "depth": 1, "value": { "kind": "text", "text": "IAD" }, "common": false },
                 { "kind": "object", "path": "mainScreen._instance", "name": "mainScreen._instance", "depth": 0, "open": false, "big": true },
             ],
         })
     );
 
-    // The author's choices and the base fields go to `authoring`.
+    // The author's choices and the common fields go to `authoring`.
     s.execute(
         "dualInput.panel.expand",
         json!(["mainScreen._instance", true]),
@@ -1089,11 +1089,11 @@ fn the_inspector_opens_on_the_lines_instrument_and_a_pick_writes_its_fields_inst
     .expect("opens");
     s.execute("dualInput.panel.expand", json!(["settings", false]))
         .expect("closes");
-    s.execute("dualInput.panel.showBase", json!([true]))
+    s.execute("dualInput.panel.showCommon", json!([true]))
         .expect("shows");
     assert_eq!(
-        s.command("authoring.panel", |p| p["base"] == true),
-        json!({ "t": "inspector", "active": "KX155B_9", "instrument": "KX155B_9", "opened": ["mainScreen._instance"], "closed": ["settings"], "base": true })
+        s.command("authoring.panel", |p| p["common"] == true),
+        json!({ "t": "inspector", "active": "KX155B_9", "instrument": "KX155B_9", "opened": ["mainScreen._instance"], "closed": ["settings"], "common": true })
     );
 
     // Back to the instruments, where the list opens on the one left, and moving outlines another.
@@ -1108,7 +1108,7 @@ fn the_inspector_opens_on_the_lines_instrument_and_a_pick_writes_its_fields_inst
         .expect("moves");
     assert_eq!(
         s.command("authoring.panel", |p| p["active"] == "KR87"),
-        json!({ "t": "inspector", "active": "KR87", "opened": [], "closed": [], "base": true })
+        json!({ "t": "inspector", "active": "KR87", "opened": [], "closed": [], "common": true })
     );
 
     // A pick of a text writes `'string'`, in place of the line's value, and the island closes.

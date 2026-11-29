@@ -4,4 +4,4 @@ import type { Given } from "./Given.ts";
 /**
  * `authoring.panel`'s arguments: what the Dual Input panel shows.
  */
-export type Panel = { "t": "nothing" } | { "t": "run", entry: string, typed?: Given, } | { "t": "picker", active?: string, } | { "t": "inspector", active?: string, instrument?: string, opened: Array<string>, closed: Array<string>, base: boolean, };
+export type Panel = { "t": "nothing" } | { "t": "run", entry: string, typed?: Given, } | { "t": "picker", active?: string, } | { "t": "inspector", active?: string, instrument?: string, opened: Array<string>, closed: Array<string>, common: boolean, };

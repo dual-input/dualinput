@@ -95,7 +95,7 @@ export const NAVIGATOR: Block[][] = [
       ["No instruments yet", "inspector-no-instruments", "Pick from the cockpit, no instruments yet"],
       ["On its line", "inspector-on-its-line", "Pick from the cockpit, on its line"],
       ["A small instrument", "inspector-small", "Pick from the cockpit, a small instrument"],
-      ["Base fields", "inspector-base-fields", "Pick from the cockpit, base fields"],
+      ["Common fields", "inspector-common-fields", "Pick from the cockpit, common fields"],
       ["Reading", "inspector-reading", "Pick from the cockpit, reading"],
       ["A deep instrument", "inspector-deep", "Pick from the cockpit, a deep instrument"],
       ["An object opened", "inspector-object-opened", "Pick from the cockpit, an object opened"],

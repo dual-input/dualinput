@@ -17,6 +17,6 @@ instrument: string,
  */
 opened: Array<string>, closed: Array<string>, 
 /**
- * Whether the fields Asobo's base classes assign are listed.
+ * Whether the common fields are listed.
  */
-base: boolean, };
+common: boolean, };

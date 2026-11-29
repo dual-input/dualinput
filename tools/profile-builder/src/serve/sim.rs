@@ -1314,12 +1314,12 @@ impl Server {
                     self.send_panel();
                 }
             }
-            "dualInput.panel.showBase" => {
+            "dualInput.panel.showCommon" => {
                 let shown = args.first().and_then(Value::as_bool);
                 if let (PanelState::Inspector(inspecting), Some(shown)) =
                     (&mut self.sim.panel, shown)
                 {
-                    inspecting.base = shown;
+                    inspecting.common = shown;
                     self.send_panel();
                 }
             }

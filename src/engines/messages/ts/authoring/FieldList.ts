@@ -6,10 +6,9 @@ import type { FieldItem } from "./FieldItem.ts";
  */
 export type FieldList = { items: Array<FieldItem>, 
 /**
- * How many fields Asobo's base classes assign that the instrument holds, which show only on
- * the author's asking.
+ * How many common fields the instrument holds, which show only on the author's asking.
  */
-base: number, 
+common: number, 
 /**
  * Whether the walk stopped at its ceiling, so the list ends short of what the instrument
  * holds.

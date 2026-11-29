@@ -56,7 +56,7 @@ pub(crate) fn walk(number: u32, panel: &Panel, panels: &[PanelSeen]) -> Option<(
         instrument: Some(wanted),
         opened,
         closed,
-        base,
+        common,
         ..
     } = panel
     else {
@@ -71,7 +71,7 @@ pub(crate) fn walk(number: u32, panel: &Panel, panels: &[PanelSeen]) -> Option<(
                 instrument: instrument.clone(),
                 opened: opened.clone(),
                 closed: closed.clone(),
-                base: *base,
+                common: *common,
             },
         ))
     })
@@ -117,7 +117,7 @@ mod tests {
             instrument: instrument.map(str::to_string),
             opened: vec!["mainScreen._instance".into()],
             closed: vec!["navRadios".into()],
-            base: true,
+            common: true,
         }
     }
 
@@ -127,7 +127,7 @@ mod tests {
             instrument: instrument.into(),
             opened: vec!["mainScreen._instance".into()],
             closed: vec!["navRadios".into()],
-            base: true,
+            common: true,
         }
     }
 
@@ -141,9 +141,9 @@ mod tests {
                     kind: FieldKind::Number,
                     text: "1".into(),
                 },
-                base: false,
+                common: false,
             }],
-            base: 64,
+            common: 64,
             cut: false,
         }
     }

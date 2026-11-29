@@ -6,7 +6,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { mdxComponents } from "@/components/mdx"
-import { siteImages, siteName, sourceUrl } from "@/lib/site"
+import { docsName, siteImages, sourceUrl } from "@/lib/site"
 import { pages } from "@/lib/source"
 
 interface Props {
@@ -69,27 +69,27 @@ export function generateStaticParams() {
 /**
  * Each page's title and description, and what a chat app or a social site shows for a link to it (user, 2026-11-29): the
  * home page shows the repository's social preview large, and every other page its own title and description beside the
- * app's icon, small, under the docs' name and its section's, such as "Dual Input docs · Pilots", so a link answering a
- * question shows the answer's gist rather than a picture every page shares.
+ * app's icon, small, under the docs' name and its section's, such as "Dual Input Docs · Pilots", so a link answering a
+ * question shows the answer's gist rather than a picture every page shares. The home page's own title is the docs' name.
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const page = pages.getPage(slug)
   if (!page) notFound()
   const home = page.url === "/"
-  const title = home ? siteName : page.data.title
+  const title = page.data.title
   const description = page.data.description
   const section = sectionOf(page.url)
   const image = home
     ? { ...siteImages.preview, alt: "Dual Input, a shared cockpit for MSFS 2024, beside its EFB app in a session" }
     : { ...siteImages.icon, alt: "Dual Input's icon" }
   return {
-    title: home ? siteName : `${title} | ${siteName}`,
+    title: home ? title : `${title} | ${docsName}`,
     description,
     alternates: { canonical: page.url },
     openGraph: {
       type: "website",
-      siteName: section ? `${siteName} docs · ${section}` : `${siteName} docs`,
+      siteName: section ? `${docsName} · ${section}` : docsName,
       url: page.url,
       title,
       description,

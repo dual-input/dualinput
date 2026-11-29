@@ -178,9 +178,10 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
 ## A link to a page previews its gist beside the app's icon
 
-- **Decided:** a link to a doc page, pasted in a chat app or on a social site, previews the page's title and description under the docs' name and the page's section, such as "Dual Input docs · Pilots", with the app's icon small beside them and the apps' sky blue down the preview's edge.
+- **Decided:** a link to a doc page, pasted in a chat app or on a social site, previews the page's title and description under the docs' name and the page's section, such as "Dual Input Docs · Pilots", with the app's icon small beside them and the apps' sky blue down the preview's edge.
   A link to the home page previews the repository's social preview, large.
   The site's favicon is the app's icon, and a sitemap lists every page.
+  The docs' name is Dual Input Docs, a proper name with its capital, which the home page takes as its title and every other page's title in the browser's tab ends with, as "Who flies | Dual Input Docs", so a tab or a search result says it's the docs, apart from the homepage `dualinput.app` will have; the sidebar keeps "Dual Input" beside the mark.
   Settled by the user on 2026-11-29, over the social preview on every page and over a picture drawn for each page with its title.
 - **Because:** someone who pastes a link to a page is usually answering a question, and the page's description, written as its gist, answers it, where a picture every page shared would push the gist down and say nothing of the page, and a drawn title would repeat the words above it.
 - **Leaves out:** a picture drawn for each page, which could come later if previews on X, where a small picture looks lost, matter.

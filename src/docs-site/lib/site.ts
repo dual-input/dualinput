@@ -2,6 +2,9 @@
 
 export const siteName = "Dual Input"
 
+/** The docs' own name, which each page's title in the browser's tab and each link's preview carry, as "Who flies | Dual Input Docs". */
+export const docsName = `${siteName} Docs`
+
 /**
  * Where the site is served, which link previews, canonical addresses, and the sitemap give in full. The `routes` in
  * src/docs-site/wrangler.jsonc name the same host, so change both together.

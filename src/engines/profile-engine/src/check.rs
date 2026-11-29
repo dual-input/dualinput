@@ -1045,11 +1045,15 @@ impl Checker {
                 return None;
             }
         };
-        // A name on a YAML line takes single quotes, as the rest of the file outside its scripts
-        // does, and a block holds its text as a script does.
+        // A name on a YAML line quotes its texts as a script's layout does: in single quotes, or
+        // in double quotes when a text holds more single quotes than double. A block holds its
+        // text as a script does, in either.
         if let (Mode::Source, false, Some(&first)) = (self.mode, text.block, parsed.double.first())
         {
-            let message = single_quotes(&parsed.single);
+            let message = format!(
+                "A name's text takes single quotes, or double quotes when it holds more single quotes than double, as `{}`",
+                parsed.requoted
+            );
             self.error(&text.at(first), "quotes", message);
         }
         let name = parsed.name;

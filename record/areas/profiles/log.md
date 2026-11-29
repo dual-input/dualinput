@@ -8,6 +8,15 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: A name's text takes double quotes when it holds more single quotes than double, as a script's strings do
+
+Outside scripts a profile took single quotes alone, so a name that holds `'` wrote each as `\'`, as in `A('LINE CONNECTION ON:\'BUS_1_To_AVIONICS_BUS_1\'_n', 'Bool')`, and the user asked for double quotes there (user, 2026-11-29).
+A script's layout already took single quotes but for a string holding more single quotes than double ([scripts](03-the-extension.md#scripts)), so a name's text on a YAML line takes the same rule: `A("LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n", 'Bool')`.
+The engine's one writer of a name's text, `js_quoted`, picks the quotes, so the formatter, the quick fix, the `quotes` error's example, and the bundle write the same, and the checker flags a text in double quotes only where that writer would pick single.
+The parser read both quotes already, and the Sync log's view and the extension's grammar color both.
+A YAML value keeps single quotes alone, since a `'` inside one rarely needs quotes at all, and `''` stands for one where it does.
+[03-the-extension](03-the-extension.md) and [01-format-and-delivery](01-format-and-delivery.md) gain a note of it.
+
 ## 2026-11-29: A comment starting `@test` lists in a Testing panel beside the Sync log, and the checks are a file on the PC, so the MCP server reads and checks the same notes
 
 The user asked for a way to mark in a profile what to test, and to go through the marks on a test flight with a crew member, checking each off, then to delete the notes that passed (user, 2026-11-29).

@@ -182,7 +182,8 @@ fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
     let out = formatted(text);
     assert!(out.contains("    name: Left mixture\n"), "{out}");
     assert!(out.contains("    description: 'Radio: COM1'\n"), "{out}");
-    assert!(out.contains("    read: L('it\\'s')\n"), "{out}");
+    // A name's text that holds more single quotes than double keeps double quotes.
+    assert!(out.contains("    read: L(\"it's\")\n"), "{out}");
     assert!(
         out.contains("      (value) => write(L(\"'\"), value)\n"),
         "{out}"

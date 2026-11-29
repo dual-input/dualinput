@@ -1132,23 +1132,19 @@ fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
     assert!(found[1].2.ends_with("as `'Pilot''s'`"), "{}", found[1].2);
 }
 
+/// A name's text takes double quotes only when it holds more single quotes than double, as a
+/// script's strings do (record/areas/profiles/03-the-extension.md, "Quotes").
 #[test]
-fn a_name_call_with_a_double_quoted_text_fails_at_that_text() {
+fn a_name_calls_double_quoted_text_fails_at_that_text_unless_it_holds_more_single_quotes() {
     let yaml = format!(
-        "{HEAD}entries:\n  x:\n    name: X\n    read: A('X', \"Bool\")\n    write: K(\"it's\", value)\n"
+        "{HEAD}entries:\n  x:\n    name: X\n    read: A('X', \"Bool\")\n    write: K(\"it's\", value)\n  y:\n    name: Y\n    read: A(\"LINE CONNECTION ON:'BUS_1'\", 'Bool')\n    write: L('it\\'s')\n"
     );
     let found = quotes(&yaml);
-    assert_eq!(found.len(), 2, "{found:?}");
+    assert_eq!(found.len(), 1, "{found:?}");
     assert_eq!((found[0].0, found[0].1), (10, 18));
     assert_eq!(
         found[0].2,
-        "Outside a script, a profile writes text in single quotes, as `A('X', 'Bool')`"
-    );
-    assert_eq!((found[1].0, found[1].1), (11, 14));
-    assert!(
-        found[1].2.ends_with("as `K('it\\'s', value)`"),
-        "{}",
-        found[1].2
+        "A name's text takes single quotes, or double quotes when it holds more single quotes than double, as `A('X', 'Bool')`"
     );
 }
 

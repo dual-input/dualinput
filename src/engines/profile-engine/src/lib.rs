@@ -37,8 +37,8 @@ pub use format::{
 pub use index::{Covering, Index, IndexBundle, IndexProfile, Shown, covering, covers};
 pub use levels::{Schema, declarations, schema};
 pub use names::{
-    Allowed, Arg, Call, Name, count_in_k_name, in_expression, js_quoted, key_names,
-    name_in_single_quotes, read_name, scope_in_l_name,
+    Allowed, Arg, Call, Name, count_in_k_name, in_expression, js_quoted, key_names, name_requoted,
+    read_name, scope_in_l_name,
 };
 pub use program::{Compiled, Program, ProgramFile, ProgramPlace, TypeError};
 pub use report::{Diagnostic, Place, Report, Severity};

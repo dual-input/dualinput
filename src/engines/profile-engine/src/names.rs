@@ -255,8 +255,8 @@ pub(crate) fn looks_like_name(text: &str) -> bool {
 }
 
 /// The name a text writes, such as `K("X", 2)`, or none for a text that isn't one, or that holds
-/// an expression, which `Display` can't write, for an editor to write it again in single quotes
-/// through `Display`, as the checker's `quotes` error shows it.
+/// an expression, which `Display` can't write, for an editor to write it again through `Display`,
+/// each text in the quotes it takes, as the checker's `quotes` error shows it.
 pub fn read_name(text: &str) -> Option<Name> {
     looks_like_name(text)
         .then(|| parse(text).ok())
@@ -270,8 +270,9 @@ pub(crate) struct Parsed {
     /// The name, which for a write line is its call with `value` in each expression's place, for
     /// the checks a name takes.
     pub(crate) name: Name,
-    /// Where each of its texts written in double quotes starts, in characters from the start of
-    /// the text it was read from, for the checker's error on double quotes outside a script.
+    /// Where each of its texts written in double quotes that takes single quotes starts, in
+    /// characters from the start of the text it was read from, for the checker's error on double
+    /// quotes outside a script.
     pub(crate) double: Vec<usize>,
     /// Whether the call holds a JavaScript expression, or `value` where `Name` keeps no place for
     /// it, as in `B('X_Set', value)`, so it writes as a write function would. Only a write line
@@ -282,10 +283,11 @@ pub(crate) struct Parsed {
     /// them and still takes the line, so TypeScript's completion works inside an expression while
     /// it's typed, before it names `value`.
     pub(crate) problems: Vec<(usize, String)>,
-    /// The call in single quotes, for the checker's error on double quotes: the name as `Display`
-    /// writes it, or a write line's text with each of its texts in double quotes written again,
-    /// since `Display` would leave out its expressions.
-    pub(crate) single: String,
+    /// The call with its texts in the quotes each takes, for the checker's error on double quotes:
+    /// the name as `Display` writes it, or a write line's text with each of its texts in double
+    /// quotes that takes single quotes written again, since `Display` would leave out its
+    /// expressions.
+    pub(crate) requoted: String,
 }
 
 pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
@@ -331,7 +333,7 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
         })
         .collect();
     let (name, line) = build(&call, args)?;
-    let single = if line {
+    let requoted = if line {
         let mut out = String::new();
         let mut from = 0;
         for (start, end, text) in &p.doubled {
@@ -349,7 +351,7 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
         double: p.double.iter().map(|at| lead + at).collect(),
         line,
         problems,
-        single,
+        requoted,
     })
 }
 
@@ -391,15 +393,15 @@ pub fn in_expression(text: &str, offset: usize) -> bool {
     }
 }
 
-/// The name call `text` in single quotes, as the checker's error on double quotes shows it, for an
-/// editor's quick fix and formatter: a name as `Display` writes it, and a write line, which holds
-/// an expression, with each of its texts in double quotes written again. None for a text that
-/// isn't a name call.
-pub fn name_in_single_quotes(text: &str) -> Option<String> {
+/// The name call `text` with its texts in the quotes each takes, as the checker's error on double
+/// quotes shows it, for an editor's quick fix: a name as `Display` writes it, and a write line,
+/// which holds an expression, with each of its texts in double quotes that takes single quotes
+/// written again. None for a text that isn't a name call.
+pub fn name_requoted(text: &str) -> Option<String> {
     looks_like_name(text)
         .then(|| parse(text).ok())
         .flatten()
-        .map(|p| p.single)
+        .map(|p| p.requoted)
 }
 
 fn needs_comma(text: &str) -> NotAName {
@@ -770,10 +772,10 @@ fn instrument_path(path: &str) -> bool {
 struct Parser {
     chars: Vec<char>,
     at: usize,
-    /// Where each text in double quotes starts.
+    /// Where each text in double quotes that takes single quotes starts.
     double: Vec<usize>,
-    /// Each text in double quotes: where it starts, where it ends after its closing quote, and
-    /// the text inside.
+    /// Each text in double quotes that takes single quotes: where it starts, where it ends after
+    /// its closing quote, and the text inside.
     doubled: Vec<(usize, usize, String)>,
 }
 
@@ -818,7 +820,7 @@ impl Parser {
             let end = self.at;
             self.space();
             if matches!(self.peek(), None | Some(',' | ')')) {
-                if q == '"' {
+                if q == '"' && !takes_double_quotes(&text) {
                     self.double.push(start);
                     self.doubled.push((start, end, text.clone()));
                 }
@@ -896,17 +898,27 @@ impl Parser {
     }
 }
 
-/// Writes a JavaScript string in single quotes, as a name's text is written, with `\` before
-/// each `'` and `\` in it, the escapes the name's reader takes.
+/// Whether a name's text takes double quotes rather than single: when it holds more single
+/// quotes than double, so it needs fewer escapes, as a script's layout quotes its strings, and as
+/// `A("LINE CONNECTION ON:'BUS_1'", 'Bool')` reads better than with `\'` twice
+/// (record/areas/profiles/03-the-extension.md, "Quotes").
+fn takes_double_quotes(s: &str) -> bool {
+    s.matches('\'').count() > s.matches('"').count()
+}
+
+/// Writes a JavaScript string as a name's text is written, in the quotes `takes_double_quotes`
+/// picks, with `\` before each of those quotes and each `\` in it, the escapes the name's reader
+/// takes.
 pub fn js_quoted(s: &str) -> String {
-    let mut out = String::from("'");
+    let q = if takes_double_quotes(s) { '"' } else { '\'' };
+    let mut out = String::from(q);
     for c in s.chars() {
-        if matches!(c, '\'' | '\\') {
+        if c == q || c == '\\' {
             out.push('\\');
         }
         out.push(c);
     }
-    out.push('\'');
+    out.push(q);
     out
 }
 
@@ -970,7 +982,21 @@ mod tests {
         // A write line's example keeps its expressions, which the name leaves out.
         let p = super::parse("K(\"X\", Math.round(value), 0)").expect("a name");
         assert_eq!(p.double, [2]);
-        assert_eq!(p.single, "K('X', Math.round(value), 0)");
+        assert_eq!(p.requoted, "K('X', Math.round(value), 0)");
+        // A text that holds more single quotes than double takes double quotes, as a script's
+        // strings do, and one in single quotes that would read better in them is no error.
+        let p = super::parse("A(\"LINE CONNECTION ON:'BUS_1'\", \"Bool\")").expect("a name");
+        assert_eq!(p.double, [32]);
+        assert_eq!(p.requoted, "A(\"LINE CONNECTION ON:'BUS_1'\", 'Bool')");
+        assert!(
+            super::parse("L('it\\'s')")
+                .expect("a name")
+                .double
+                .is_empty()
+        );
+        let both = super::parse("L(\"say \\\"it's\\\"\")").expect("a name");
+        assert_eq!(both.double, [2], "two double quotes against one single");
+        assert_eq!(both.requoted, "L('say \"it\\'s\"')");
     }
 
     #[test]
@@ -1013,7 +1039,8 @@ mod tests {
             "H('bksq_wradar1_radarAlertToggle')",
             "instrument('KNS81', 'waypoints.0.frequency')",
             "instrument('KNS81', 'waypoints.0.ident', 'string')",
-            "L('it\\'s')",
+            "L(\"it's\")",
+            "L('say \"it\\'s\"')",
         ] {
             let name = parse(text).unwrap_or_else(|e| panic!("{text}: {}", e.0));
             assert_eq!(name.to_string(), text);
@@ -1252,12 +1279,12 @@ mod tests {
     }
 
     #[test]
-    fn a_name_read_from_its_text_writes_again_in_single_quotes() {
+    fn a_name_read_from_its_text_writes_again_with_each_text_in_the_quotes_it_takes() {
         let name = read_name("K(\"X\", 2, value)").expect("a name");
         assert_eq!(name.to_string(), "K('X', 2, value)");
         assert_eq!(
-            read_name("L(\"it's\")").expect("a name").to_string(),
-            "L('it\\'s')"
+            read_name("L('it\\'s')").expect("a name").to_string(),
+            "L(\"it's\")"
         );
         assert!(read_name("(value) => write(L('X'), value)").is_none());
         assert!(read_name("L('X'").is_none());

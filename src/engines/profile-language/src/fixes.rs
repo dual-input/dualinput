@@ -3,7 +3,7 @@
 //! on its own lines, and `quotes`' double-quoted text in single quotes, each as the error's
 //! message writes it.
 
-use profile_engine::{name_in_single_quotes, single_quoted, tree};
+use profile_engine::{name_requoted, single_quoted, tree};
 
 use crate::outline::{self, Head, Token, indent_of, unquote};
 use crate::{Edit, Pos, Range};
@@ -74,7 +74,8 @@ fn written_out(map: &str, indent: usize, lines: &mut Vec<String>) -> Option<()> 
 }
 
 /// The text in double quotes at `column`, from 0, in single quotes: a key or a value the quote
-/// starts, or a name in a value written plain.
+/// starts, or a name's text in a value written plain, whose call keeps double quotes around a
+/// text that holds more single quotes than double.
 fn quotes(line: &str, l: usize, column: usize) -> Option<Fix> {
     let indent = indent_of(line);
     let (head, _) = outline::head(line, indent);
@@ -93,7 +94,7 @@ fn quotes(line: &str, l: usize, column: usize) -> Option<Fix> {
         }
         single_quoted(&text)
     } else {
-        name_in_single_quotes(&token.raw)?
+        name_requoted(&token.raw)?
     };
     Some(Fix {
         title: format!("Write it in single quotes, as {written}"),
@@ -140,8 +141,8 @@ mod tests {
         let text = "    name: \"Radio: COM1\"";
         let found = fix(text, "quotes", Pos::new(1, 11)).expect("a fix");
         assert_eq!(applied(text, &found), "    name: 'Radio: COM1'");
-        let text = "    read: L(\"it's\")";
-        let found = fix(text, "quotes", Pos::new(1, 14)).expect("a fix");
-        assert_eq!(applied(text, &found), "    read: L('it\\'s')");
+        let text = "    read: A(\"it's\", \"Bool\")";
+        let found = fix(text, "quotes", Pos::new(1, 21)).expect("a fix");
+        assert_eq!(applied(text, &found), "    read: A(\"it's\", 'Bool')");
     }
 }

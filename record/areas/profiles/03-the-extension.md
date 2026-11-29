@@ -17,6 +17,11 @@ Decides:     What the extension does for an author; the profile language and its
 > A unit a letter or two off one of the SDK's warns in a profile's fields alone, so [known limits](#known-limits) gains a unit inside a script, which no check reads ([profiles log](log.md#2026-11-29-the-units-changes-review-found-a-bracketed-lists-unit-completing-as-a-call-and-an-empty-unit-warning-as-a-typo-of-meters)).
 
 > **Note**
+> In [quotes](#quotes), a name's text on a YAML line takes double quotes when it holds more single quotes than double, as a script's strings do, so `A("LINE CONNECTION ON:'BUS_1'", 'Bool')` needs no `\'`, and any other text in double quotes is the `quotes` error ([profiles log](log.md#2026-11-29-a-names-text-takes-double-quotes-when-it-holds-more-single-quotes-than-double-as-a-scripts-strings-do); user, 2026-11-29).
+> The formatter, the quick fix, and the bundle write each text in the quotes it takes, so `L('it\'s')` formats to `L("it's")`, and a `\'` an author already wrote is no error.
+> A YAML value keeps single quotes alone, and a `"` still doesn't close itself.
+
+> **Note**
 > In [the language server](#the-language-server), the profiles `serve` reads as it starts are those of the workspace folder's `profiles/`, or of `profiles/` itself when the author opens `profiles/`, `profiles/aircraft/`, or `profiles/modules/` as the workspace, so its start announces each one's bundle in the local folder however the author opened it ([profiles log](log.md#2026-11-29-a-workspace-opened-at-profilesaircraft-showed-its-profile-not-built-after-each-restart-since-serve-looked-one-folder-too-deep)).
 
 > **Note**

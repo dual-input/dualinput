@@ -7,6 +7,9 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-11-29, a name's text on a YAML line takes double quotes when it holds more single quotes than double, as a script's strings do, where the note of stage 22d below has single quotes alone outside scripts ([03-the-extension](03-the-extension.md)'s note of it; user, 2026-11-29).
+
+> **Note**
 > Since 2026-10-25, two forms fail at build or load rather than at every run, where [writing](#writing) and [event entries](#event-entries) allow them (user, 2026-10-24 and 2026-10-25; [sync log](../sync/log.md#2026-10-24-stage-13s-sync-engine-passes-every-case-that-needs-no-sim-and-its-cockpit-stream-replays-a-cut-at-its-senders-gaps-and-catches-a-late-joiner-up-between-bench-cores)):
 >
 > - An event entry's `write` takes no `toggle` or stepping map, since an event has no value of the cockpit's to compare or step from: a toggle event is written as a name on its own, `write: K('TOGGLE_BEACON_LIGHTS')`, a value the aircraft keeps out of sight is a state entry counting into a shadow value, and an event carrying a count of steps takes a write function.

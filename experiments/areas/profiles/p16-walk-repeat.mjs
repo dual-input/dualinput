@@ -12,7 +12,7 @@
  * walk with those parts switched off, in place of the module's own.
  */
 
-import { appendFileSync } from "node:fs"
+import { appendFileSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -45,6 +45,7 @@ const built = await esbuild.build({
   write: false,
 })
 const WALK = ES5 ? built.outputFiles[0].text.replace(/\b(const|let) /g, "var ") : built.outputFiles[0].text
+const BASE_LIST = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "p16-base-names.json"), "utf8"))
 
 // Written for Coherent GT, so ES5. The timer is the module's 250ms, and stop() clears it.
 const START = `(function () {
@@ -52,10 +53,11 @@ const START = `(function () {
   var el = null, all = document.querySelectorAll("*")
   for (var i = 0; i < all.length; i++) if (all[i].instrumentIdentifier === ${JSON.stringify(key)}) el = all[i]
   if (!el) return "no instrument"
-  // \`nobase\` among the parts off passes no base names, so baseNames() never runs; \`nowalk\` keeps
-  // the timer and walks nothing.
+  // \`nobase\` among the parts off passes no base names, so baseNames() never runs; \`listbase\`
+  // passes the 71 names p16-base-names.json lists, read from the base classes' source on disk, so
+  // baseNames() never runs either; \`nowalk\` keeps the timer and walks nothing.
   var off = window.DUALINPUT_P17_OFF || []
-  var base = off.indexOf("nobase") >= 0 ? [] : api.baseNames()
+  var base = off.indexOf("nobase") >= 0 ? [] : off.indexOf("listbase") >= 0 ? ${JSON.stringify(BASE_LIST)} : api.baseNames()
   s.timer = setInterval(function () {
     var t0 = Date.now()
     if (off.indexOf("nowalk") >= 0) { s.walks++; return }

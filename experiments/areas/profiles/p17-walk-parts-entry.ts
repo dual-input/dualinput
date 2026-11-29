@@ -5,7 +5,34 @@
 // and `tag`, the walk's own test of whether to enter an object, by `Object.prototype.toString`.
 // `window.DUALINPUT_P17_OFF` lists the parts off, read at each walk.
 
-import { baseNames } from "../../../src/features/authoring/panel/src/inspector.ts"
+declare const UIElement: unknown
+declare const TemplateElement: unknown
+declare const BaseInstrument: unknown
+
+/**
+ * The module's base names as it read them at 63a50903, from the base classes' source through
+ * `Function.prototype.toString`, which with a walk after it crashed MSFS 2024 on the PMS50 GTN 750;
+ * kept here so p16 can still run that path.
+ */
+function baseNames(): string[] {
+  const classes = [typeof UIElement !== "undefined" ? UIElement : null, typeof TemplateElement !== "undefined" ? TemplateElement : null, typeof BaseInstrument !== "undefined" ? BaseInstrument : null]
+  const names: string[] = []
+  for (let i = 0; i < classes.length; i++) {
+    const c = classes[i]
+    if (typeof c !== "function") continue
+    let source = ""
+    try {
+      source = Function.prototype.toString.call(c)
+    } catch (e) {
+      continue
+    }
+    const assigned = /this\.([A-Za-z_$][\w$]*)\s*=(?!=)/g
+    for (let m = assigned.exec(source); m; m = assigned.exec(source)) {
+      if (names.indexOf(m[1]!) < 0) names.push(m[1]!)
+    }
+  }
+  return names
+}
 
 type Item = { t: string; path: string; name: string; value?: { kind: string; text: string } }
 type Walking = { reads: number; bytes: number; cut: boolean; full: boolean; seen: Set<unknown>; items: Item[]; off: string[] }

@@ -57,41 +57,91 @@ const MOST_TEXT = 120
  */
 const READ_TEXT = 4 * 1024
 
-// Asobo's base classes are top-level class declarations, global bindings but not properties of
-// `window`, so the module names them directly, guarded by `typeof`.
-declare const UIElement: unknown
-declare const TemplateElement: unknown
-declare const BaseInstrument: unknown
-
 /**
- * The fields Asobo's base classes assign, from their own source, as `this.electricity =`. The
- * three assign 71 names in MSFS 2024, and every instrument carries 63 or 64 of them, which leaves
- * each gauge's own state (measured on MSFS 2024, 2026-11-28, record/areas/profiles/log.md).
+ * The fields Asobo's base classes, `UIElement`, `TemplateElement`, and `BaseInstrument`, assign, as
+ * `this.electricity =`, which every instrument carries 63 or 64 of, so leaving them out leaves each
+ * gauge's own state (read in the sim's html_UI/JS/common.js and
+ * html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js, MSFS 2024, 2026-11-28).
+ *
+ * They're written here rather than read from the classes' source as the panel runs. Taking that
+ * source with `Function.prototype.toString` and then walking the PMS50 GTN 750 crashed MSFS 2024
+ * within seconds every time, where either alone ran clean (measured on MSFS 2024, 2026-11-28,
+ * record/areas/profiles/log.md). When a sim update adds a field to those classes, add it here,
+ * since until then it shows as the gauge's own.
  */
-export function baseNames(): string[] {
-  const classes = [
-    typeof UIElement !== "undefined" ? UIElement : null,
-    typeof TemplateElement !== "undefined" ? TemplateElement : null,
-    typeof BaseInstrument !== "undefined" ? BaseInstrument : null,
-  ]
-  const names: string[] = []
-  for (let i = 0; i < classes.length; i++) {
-    const c = classes[i]
-    if (typeof c !== "function") continue
-    let source = ""
-    try {
-      source = Function.prototype.toString.call(c)
-    } catch (e) {
-      continue
-    }
-    // `(?!=)` leaves out a comparison, as `this.x == y`.
-    const assigned = /this\.([A-Za-z_$][\w$]*)\s*=(?!=)/g
-    for (let m = assigned.exec(source); m; m = assigned.exec(source)) {
-      if (names.indexOf(m[1]!) < 0) names.push(m[1]!)
-    }
-  }
-  return names
-}
+export const BASE_FIELDS: readonly string[] = [
+  "isSelectableThisFrame",
+  "isNonSelectableThisFrame",
+  "m_cachedClientRect",
+  "m_cachedTime",
+  "resetBoundingClient",
+  "m_DummyUIElement",
+  "m_canEnterKeysMode",
+  "onDefaultKeyDown",
+  "onDefaultKeyUp",
+  "m_localGrid",
+  "m_visible",
+  "m_noXBox",
+  "m_noPS5",
+  "m_disabled",
+  "m_locked",
+  "m_parentLocked",
+  "requestPadFilterRectInfo",
+  "sendSizeUpdate",
+  "previousButton",
+  "m_pageSuffixName",
+  "tabIndex",
+  "m_globalGridColumn",
+  "m_globalGridColumnEnd",
+  "m_globalGridRow",
+  "m_globalGridRowEnd",
+  "parentLocked",
+  "locked",
+  "disabled",
+  "created",
+  "onCSSApplied",
+  "onResourceLoaded",
+  "instantciatePopupToolbar",
+  "callbackCreated",
+  "m_cssAppliedCheckImg",
+  "urlConfig",
+  "_frameCount",
+  "electricalLogic",
+  "electricityAvailable",
+  "initDuration",
+  "hasBeenOff",
+  "isStarted",
+  "needValidationAfterInit",
+  "initAcknowledged",
+  "screenState",
+  "reversionaryMode",
+  "highlightList",
+  "backgroundList",
+  "_lastTime",
+  "_deltaTime",
+  "_frameLastTime",
+  "_frameDeltaTime",
+  "_isConnected",
+  "_isInitialized",
+  "_quality",
+  "_gameState",
+  "_alwaysUpdate",
+  "_alwaysUpdateList",
+  "_pendingCalls",
+  "_pendingCallUId",
+  "debugFps",
+  "displayDebugFpsObserver",
+  "circuitAvionicsOnRegId",
+  "_facilityLoader",
+  "electricity",
+  "highlightSvg",
+  "startTime",
+  "_instrumentId",
+  "_xmlConfigFile",
+  "_mainLoopFuncInstance",
+  "xmlConfig",
+  "instrumentXmlConfig",
+]
 
 /** What a property read gives when no path reaches a value there: an accessor, a function, or a screen element. */
 const LEFT_OUT = {}
@@ -300,7 +350,7 @@ function rows(w: Walking, obj: object, path: string, depth: number, keys: string
  * assign. Its own fields come first and the base fields after them, each in the instrument's
  * order, so showing the base fields moves none of the rows an author was watching.
  */
-export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | "base">, base: string[]): FieldList {
+export function list(instrument: object, walk: Pick<Walk, "opened" | "closed" | "base">, base: readonly string[]): FieldList {
   const w: Walking = { reads: 0, bytes: 0, cut: false, full: false, seen: [instrument], walk, items: [] }
   const all = names(w, instrument)
   const own: string[] = []
@@ -328,7 +378,8 @@ function inPage(document: unknown, element: Element): boolean {
   }
 }
 
-export function inspector(): PanelModuleDef {
+/** The module, with `base` the fields it counts and hides as the base classes', which a test gives its stand-in's. */
+export function inspector(base: readonly string[] = BASE_FIELDS): PanelModuleDef {
   let timer: ReturnType<typeof setInterval> | null = null
   const stop = (): void => {
     if (timer !== null) clearInterval(timer)
@@ -336,10 +387,8 @@ export function inspector(): PanelModuleDef {
   }
   return {
     start(ctx: PanelCtx) {
-      let base: string[] | null = null
       let running: Running[] = []
       const walkAll = (): void => {
-        if (base === null) base = baseNames()
         for (let i = 0; i < running.length; i++) {
           const r = running[i]!
           // An instrument the panel has taken out of its page, as a reload does, is no longer

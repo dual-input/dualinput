@@ -1,0 +1,71 @@
+20:22:51.633 page 32 VCockpit41 - GTN750_INT, walking GTN750_INT every 250ms for 60s, with listbase off
+20:22:51.671 console log: Initializing Panel VCockpit41
+20:22:51.671 console log: Importing instrument ../Instruments/NavSystems/bksq-aircraft-baronpro/pms50_gtn750_int/gtn750_int.html
+20:22:51.672 console error: SyntaxError: Can't create duplicate variable: 'NavSystemTouch_NRST_Airport'
+20:22:51.672 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+20:22:51.673 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+20:22:51.673 console error: Unhandled Promise Rejection: NoSuchMethod: RESET_ROAD_ITERATOR not bound. Call engine.trigger instead of engine.call if you do not bind nor need the result.
+20:22:51.674 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+20:22:51.674 console error: Failed to load resource: the server responded with a status of 404 (Unable to process resource request)
+20:22:51.709 started: walking
+20:22:51.721 {"walks":0,"slowest":0,"size":0,"cut":false,"longTexts":0,"longest":0,"error":null}
+20:22:52.754 {"walks":4,"slowest":8,"size":33055,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:22:53.762 {"walks":8,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:22:54.776 {"walks":11,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:22:55.792 {"walks":15,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:22:56.797 {"walks":19,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:22:57.810 {"walks":23,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:22:58.821 {"walks":27,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:22:59.844 {"walks":31,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:00.859 {"walks":35,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:01.870 {"walks":39,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:02.890 {"walks":43,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:03.906 {"walks":47,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:04.921 {"walks":51,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:05.936 {"walks":55,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:06.952 {"walks":59,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:07.966 {"walks":63,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:08.985 {"walks":67,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:09.997 {"walks":71,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:11.017 {"walks":75,"slowest":8,"size":33055,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:12.022 {"walks":79,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:13.036 {"walks":83,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:14.051 {"walks":87,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:15.070 {"walks":91,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:16.072 {"walks":94,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:17.081 {"walks":98,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:18.097 {"walks":102,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:19.106 {"walks":106,"slowest":8,"size":33055,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:20.115 {"walks":110,"slowest":8,"size":33058,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:21.131 {"walks":114,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:22.146 {"walks":118,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:23.157 {"walks":122,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:24.185 {"walks":126,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:25.199 {"walks":130,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:26.201 {"walks":134,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:27.222 {"walks":138,"slowest":8,"size":33054,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:28.240 {"walks":142,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:29.251 {"walks":146,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:30.260 {"walks":150,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:31.278 {"walks":153,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:32.287 {"walks":157,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:33.298 {"walks":161,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:34.307 {"walks":165,"slowest":8,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:35.310 {"walks":169,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:36.320 {"walks":173,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:37.337 {"walks":177,"slowest":8,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:38.343 {"walks":181,"slowest":18,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:39.354 {"walks":185,"slowest":18,"size":33055,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:40.369 {"walks":189,"slowest":18,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:41.391 {"walks":193,"slowest":18,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:42.416 {"walks":197,"slowest":18,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:43.436 {"walks":201,"slowest":18,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:44.457 {"walks":205,"slowest":18,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:45.466 {"walks":209,"slowest":18,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:46.474 {"walks":213,"slowest":18,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:47.493 {"walks":217,"slowest":18,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:48.503 {"walks":221,"slowest":18,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:49.524 {"walks":225,"slowest":18,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:50.535 {"walks":229,"slowest":18,"size":33056,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:51.562 {"walks":233,"slowest":18,"size":33057,"cut":true,"longTexts":0,"longest":0,"error":null}
+20:23:52.592 ended: time up, the panel still answering

@@ -8,23 +8,21 @@ import type { Walks } from "../../../../engines/messages/ts/authoring/Walks.ts"
 import type { Bridge } from "../../../../platform/panel-bridge/src/bridge.ts"
 import { asElement, type FakeElement, FakeNode } from "../../../../platform/panel-bridge/test/fake-document.ts"
 import { type FakePanel, started } from "../../../../platform/panel-bridge/test/fake-panel.ts"
-import { baseNames, inspector, list, NAME } from "../src/inspector.ts"
+import { BASE_FIELDS, inspector, list, NAME } from "../src/inspector.ts"
 
 const globals = globalThis as unknown as Record<string, unknown>
 
 /**
- * Asobo's three base classes as the sim defines them, top-level classes whose source assigns the
- * fields every instrument carries, here those a fake instrument element holds of its own, and the
- * DOM's `Node`, which the fake document's nodes stand in for.
+ * The fields a fake instrument element holds of its own, which stand in for those Asobo's base
+ * classes assign, as the module's base fields.
  */
+const FAKE_BASE = ["attributes", "children", "doc", "heard", "instrumentIdentifier", "listeners", "nodeType", "parentNode", "rect", "style", "tagName", "text"]
+
+/** The DOM's `Node`, which the fake document's nodes stand in for. */
 function asobo(t: TestContext): void {
-  const made = (source: string): unknown => new Function(`return ${source}`)()
-  globals.UIElement = made("class UIElement { constructor() { this.tagName = ''; this.nodeType = 1; this.parentNode = null } }")
-  globals.TemplateElement = made("class TemplateElement { constructor() { this.children = []; this.heard = []; this.listeners = null; if (this.doc == null) this.doc = null } }")
-  globals.BaseInstrument = made("class BaseInstrument { constructor() { this.attributes = null; this.style = null; this.instrumentIdentifier = ''; this.rect = null; this.text = '' } }")
   globals.Node = FakeNode
   t.after(() => {
-    for (const name of ["UIElement", "TemplateElement", "BaseInstrument", "Node"]) delete globals[name]
+    delete globals.Node
   })
 }
 
@@ -38,7 +36,7 @@ function panel(t: TestContext, fields: object): { panel: FakePanel; bridge: Brid
   bridge.add(asElement(kr87))
   panel.join()
   panel.say({ t: "load", modules: [{ name: NAME, instruments: ["KR87"] }] })
-  bridge.define(NAME, inspector())
+  bridge.define(NAME, inspector(FAKE_BASE))
   return { panel, bridge, kr87 }
 }
 
@@ -84,9 +82,15 @@ function numbers(n: number): Record<string, number> {
   return out
 }
 
-test("the base classes' names come from their own source, and leave the gauge's own fields, with a count of the base fields it holds", (t) => {
-  asobo(t)
-  assert.deepEqual(baseNames().sort(), ["attributes", "children", "doc", "heard", "instrumentIdentifier", "listeners", "nodeType", "parentNode", "rect", "style", "tagName", "text"])
+test("the base fields Asobo's classes assign are the 71 the sim's source names, and the module leaves them out by default", () => {
+  assert.equal(BASE_FIELDS.length, 71)
+  assert.equal(new Set(BASE_FIELDS).size, 71, "no name twice")
+  for (const name of ["isSelectableThisFrame", "created", "urlConfig", "_frameCount", "electricity", "instrumentXmlConfig"]) assert.ok(BASE_FIELDS.includes(name), name)
+  const items = list({ _frameCount: 67691, electricity: null, AntMode: 1 }, { opened: [], closed: [], base: false }, BASE_FIELDS).items
+  assert.deepEqual(items, [field("AntMode", 0, "number", "1")])
+})
+
+test("the base fields leave the gauge's own fields, with a count of the base fields it holds", (t) => {
   const listed = sent(t, { AntMode: 1, BfoMode: false, chronoStarted: true }, false)
   assert.deepEqual(listed.items, [field("AntMode", 0, "number", "1"), field("BfoMode", 0, "boolean", "false"), field("chronoStarted", 0, "boolean", "true")])
   // The element's parent and its document are screen elements, which never show, so of its 12

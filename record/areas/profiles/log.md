@@ -8,7 +8,7 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
-## 2026-11-28: The PMS50 GTN 750 crashed the sim again with the walk hardened, while its reads, one walk, and large sends each ran clean
+## 2026-11-28: The inspector crashed the sim on the PMS50 GTN 750 because it read Asobo's base classes' source before walking, so the base names are a fixed list
 
 With [the hardened walk](#2026-11-28-msfs-2024-crashed-in-webkits-wtfdll-with-the-instrument-inspector-open-on-the-58p-so-its-walk-enters-only-plain-objects-and-arrays) installed, the user opened the inspector on the Baron 58P's `GTN750_INT`, PMS50's GTN 750, and MSFS 2024 crashed again before the first list arrived, at offset `0x3c245` in `WTF.dll`, three bytes from the first crash's (Windows' Application log, 2026-11-28).
 With the TDS GTN selected, `GTN750_INT` is PMS50's stand-in, a bare `BaseInstrument` (read in bksq-aircraft-baronpro, `html_ui\Pages\VCockpit\Instruments\NavSystems\bksq-aircraft-baronpro\pms50_gtn750_int\gtn750_int.js`), so the crash needs the PMS50 GTN.
@@ -59,8 +59,21 @@ So every walk esbuild compiled to ES2017 crashed, and every hand-written ES5 one
 The compiled code keeps `let` and `const` in loops, arrow functions, closures, and template strings, and an engine that compiles hot code may handle one of those wrongly (unverified for Coherent GT).
 p16 then ran the module's own walk with esbuild lowering its arrows, template strings, and default parameters and every `let` and `const` made `var`, no ES2015 syntax left, and the sim crashed a tenth time within the first second, so the syntax isn't the cause either.
 What still sets the crashing runs apart from p20, the clean one: they call `baseNames()` first, part the GTN's fields into its own and its 63 base ones, and read the base ones before walking, where p20 calls no `baseNames()` and reads every field in order; `baseNames()` with no walk ran clean.
-Next, in one sim session: p20 again, to see it's clean every time, then p16 with `nobase`, the module's walk with no base names.
-Until then, opening the inspector on the PMS50 GTN 750 crashes the sim.
+Then, in one sim session on MSFS 2024, 2026-11-28, every run clean:
+
+| Run | Base names | Walks in a minute |
+| --- | --- | --- |
+| p20 again | none | 234 |
+| p16 `nobase`, the module's walk | none | 234 |
+| p16 `listbase`, the module's walk | the 71 names as a fixed list, read from the classes' source on disk | 235 |
+| p16 `listbase` again | the same | 233 |
+| p16 with the changed module | its own fixed list | 233 |
+
+So taking the base classes' source with `Function.prototype.toString` and then walking the GTN crashes the sim, where either alone runs clean; why the engine fails after giving out that source is unknown.
+
+Changed: the module carries the 71 base names as a fixed list, `BASE_FIELDS`, read from the sim's `html_UI/JS/common.js` and `html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js`, and calls no `toString`.
+A field a sim update adds to those classes shows as the gauge's own until the list gains it, the fallback the user agreed to when the names were first read at run time.
+The module keeps the index loops and the hardening above, which cost nothing, and the inspector still needs a try on the PMS50 GTN 750 through VS Code.
 
 ## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays
 

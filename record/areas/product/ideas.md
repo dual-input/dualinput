@@ -443,6 +443,30 @@ The analogy stops at testing: DefinitelyTyped's CI checks every change, and fsc-
 
 - **Open questions:** who reviews, and how a profile for a new aircraft version starts from the previous one.
 
+### Log lines from write functions
+
+A write function calls `log()` with what its author wants to see, such as `log(state.clock_top_mode, presses)`, and each line shows where the author already looks (user, 2026-11-29).
+The Sync log shows it as a step of the row that ran the function, in call order among its writes, Run's preview shows it under what Run would send as the author types values, and the MCP server's `run` and `sync_log` return it, so an agent writing a profile reads it too.
+In the editor, the line each `log()` call printed last shows muted after the call, with what made the function run, such as a crew member's change or a Run.
+Its hover holds the call's earlier lines, and a click on a line from a Sync log row opens that row.
+
+- **Tech:**
+  - Each run state sync makes of a write function belongs to a Sync log row, whose `writes` step lists what the run wrote ([06-the-sync-log](../profiles/06-the-sync-log.md#steps)).
+    A Run's own run takes no row, since `authoring`'s engine makes it ([Run and the Sync log](../profiles/06-the-sync-log.md#run-and-the-sync-log)), but a Run's view carries each action it sent ([08-the-mcp-server](../profiles/08-the-mcp-server.md#how-it-reaches-the-core)), and Run's preview runs the function each time typing pauses ([04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#the-panels-run)).
+    So the lines travel in views that exist, with no channel of their own.
+  - A run's time limit counts QuickJS-ng's interrupt checks ([decision 047](../../decisions/047-sandbox-time-limit-counts-interrupt-checks.md)), so formatting lines inside the sandbox only while the Sync log is on would move where a run near its limit stops, and a replay with the log on would differ from the live run.
+    So `log()` returns nothing and does the same work in the sandbox either way, and the engine formats its arguments outside the sandbox, only while the log is on, so a pilot's core, whose log is off with no extension connected, pays only for the call.
+    Whether that formatting leaves the count of checks unchanged is unverified, since reading an object's property from outside runs any getter the function defined; logging an object with a getter, near the limit, with the log on and then off, settles it.
+  - The sandbox has no `JSON` ([profiles log](../profiles/log.md#2026-10-24-the-sandboxs-context-runs-quickjs-ngs-base-objects-past-es2020-without-json-map-set-date-or-promise-and-level-1-types-write-functions-by-exactly-what-it-runs)), so the engine formats an object itself, and no `console`, so `console.log` fails the build, whose error would name `log()`.
+  - A cap on a run's lines keeps a function that logs inside a loop from overrunning a `SyncLog` message's 64 KiB ([06-the-sync-log](../profiles/06-the-sync-log.md#budgets)).
+  - A line after each `log()` call needs the builder to tag each call with its place in the profile as it compiles.
+    A line after the entry's `write:` needs no such tag, but every call in the function shares its one spot.
+  - VS Code draws the part of an inlay hint that carries a command as a link you click (documented in `@types/vscode` 1.106.0, `InlayHintLabelPart.command`), so the line after a call can be one.
+- **Product:** a run shows only what it wrote, so an author can't see what a write function worked out on the way.
+  The C172's `clock_top_mode` works out `presses` from the value and `state.clock_top_mode`, and when they come to 0 it writes nothing, so its row's `writes` step is empty whether the state was right or stale (read in `profiles/aircraft/asobo-c172sp.yaml`, `clock_top_mode`).
+  The hint at the end of each `watch:` line went on 2026-11-26 because it repeated the log's verdicts on every watched line ([profiles log](../profiles/log.md#2026-11-26-the-hint-at-the-end-of-a-watch-line-goes-since-an-author-who-wants-a-verdict-opens-the-sync-log)), while a log line shows only where its author put a call.
+- **Next:** a short design first, since it reaches the sandbox, the sync engine's steps, the message crate, `serve`, the extension, and the MCP server, and changes the write functions' prelude and declarations, in `src/engines/sync-engine/src/script.rs` and `src/engines/profile-engine/src/levels.rs`.
+
 ## Ideas left out
 
 - **Save and resume together:** few addons save and restore their own state, such as PMDG's panel states and the iniBuilds A350's autosaves (read in pmdg-aircraft-77w 2.4.143, `Config\PanelState\*.sav`, and documented in inibuilds-aircraft-a350 1.2.6, `Resources/Airbus A350 Manual 1.5.pdf`, the OIS's AUTOSAVE page), and driving those from outside is unexplored.

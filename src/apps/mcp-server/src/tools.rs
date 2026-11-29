@@ -186,6 +186,9 @@ fn is_empty(value: &Value) -> bool {
 }
 
 impl ServerHandler for Server {
+    // `enable_tool_list_changed` says the tools can change, though they don't while this server
+    // runs, since Claude Code hears that they changed, as `on_initialized` and `listen` say,
+    // only from a server that says they can.
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(
             ServerCapabilities::builder()
@@ -196,13 +199,13 @@ impl ServerHandler for Server {
         .with_instructions(INSTRUCTIONS)
     }
 
-    // An AI tool keeps the tools it read from a server until the server says they changed, and
-    // the launcher can start another release's server, with other tools, in this one's place
-    // under the same AI tool (measured, record/areas/profiles/log.md, "2026-11-29: Claude Code
-    // reads a server's tools again when told they changed, if the server said they can"). This
-    // server can't tell whether its client read another server's tools, so it says they changed
-    // at each opening: a 2025-11-25 client's once it's initialized, and a 2026-07-28 client's once
-    // it listens for changes.
+    // The launcher can start another release's server, with other tools, in this one's place
+    // under the same AI tool, and Claude Code keeps the tools it read until a server says they
+    // changed. This server can't tell whether its client read another server's tools, so it says
+    // they changed at each opening: a 2025-11-25 client's once it's initialized, and a 2026-07-28
+    // client's once it listens for changes (measured, record/areas/profiles/log.md, "2026-11-29:
+    // Claude Code reads a server's tools again when told they changed, if the server said they
+    // can").
     async fn on_initialized(&self, context: NotificationContext<RoleServer>) {
         let _ = context.peer.notify_tool_list_changed().await;
     }

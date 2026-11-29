@@ -774,6 +774,7 @@ test("an MCP server, driven by a stand-in AI tool, tells it at an opening of eit
   const tools = ["status", "values", "run", "build", "format", "sync_log", "panels", "instrument_paths", "record", "stop", "play"]
   assert.deepEqual(await ai.tools(), tools)
   const latest = await FakeAiTool.start(launcher, "2026-07-28")
+  t.after(() => latest.close())
   const acknowledged = await latest.notified("notifications/subscriptions/acknowledged")
   assert.equal(acknowledged.params?._meta?.[SUBSCRIPTION_ID], LISTEN)
   assert.deepEqual(acknowledged.params?.notifications, { toolsListChanged: true })

@@ -8,10 +8,11 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 
 > **Note**
 > From 2026-11-29, the server sets `tools.listChanged` and says its tools changed at each opening, a 2025-11-25 client's once it's initialized and a 2026-07-28 client's once it listens for changes, and Claude Code 2.1.284 and 2.1.330 read the tools again on that notification ([profiles log](log.md#2026-11-29-claude-code-reads-a-servers-tools-again-when-told-they-changed-if-the-server-said-they-can); user, 2026-11-29).
-> So in [known limits](#known-limits), the limit that an AI tool may keep a server's list of tools narrows to a session opened against a server from before 2026-11-29, which keeps its tools until it reconnects.
-> No run has swapped a release's server under Claude Code, so a swap bringing the new tools follows from the launcher's replay, and stays unverified until one does.
-> In [the MCP revision and the library](#the-mcp-revision-and-the-library), Claude Code 2.1.330, which opened with `initialize` on 2026-11-27, opened with 2026-07-28's `server/discover` in all but its first run on 2026-11-29, so one Claude Code can open either way.
+> So in [known limits](#known-limits), the limit that an AI tool may keep a server's list of tools narrows to a session that meets a server from before 2026-11-29: one opened against such a server, or swapped onto one when the core goes back to such a release, keeps its tools until it reconnects.
+> No run has swapped a release's server under Claude Code; on a stub, 2.1.330 read the tools again after a second acknowledgment of the subscription it held, as a new server sends one.
+> In [the MCP revision and the library](#the-mcp-revision-and-the-library), Claude Code 2.1.330, which opened with `initialize` on 2026-11-27, opened with 2026-07-28's `server/discover` in 8 of its 10 runs on 2026-11-29, so one Claude Code can open either way.
 > Its `subscriptions/listen` stays unanswered while it listens, so the launcher sends it to each new server it starts, as it does any request the old one left unanswered.
+> In [staying on the core's release](#staying-on-the-cores-release), step 5 answers each waiting request with an error but a `subscriptions/listen`, which waits for the next server, since Claude Code listens again 1s after an error, and each listen would have the launcher try to start a server again ([profiles log](log.md#2026-11-29-the-list_changed-patchs-review-found-the-launcher-would-try-to-start-a-server-each-second-while-none-can)).
 > In [cases](#cases), the bench's stand-in AI tool opens at both revisions and checks the notification.
 
 > **Note**

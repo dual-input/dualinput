@@ -70,6 +70,8 @@ export class FakeAiTool {
   readonly stderr: string[] = []
   /** Each notification the server sent, in order. */
   readonly notifications: Message[] = []
+  /** The server's answer to a 2026-07-28 stand-in's `subscriptions/listen`, which comes only if it refused it or the subscription ended. */
+  private listenAnswer: Message | undefined
   private readonly child: ChildProcess
   private readonly revision: Revision
   private readonly waiting = new Map<number, (message: Message) => void>()
@@ -83,6 +85,7 @@ export class FakeAiTool {
     readline.createInterface({ input: child.stdout! }).on("line", (line) => {
       const message = JSON.parse(line) as Message
       if (typeof message.id === "number") this.waiting.get(message.id)?.(message)
+      else if (message.id === LISTEN) this.listenAnswer = message
       else if (message.id === undefined && message.method) this.notifications.push(message)
     })
   }
@@ -93,15 +96,21 @@ export class FakeAiTool {
    */
   static async start(launcher: string, revision: Revision = "2025-11-25"): Promise<FakeAiTool> {
     const ai = new FakeAiTool(spawn(launcher, [], { stdio: ["pipe", "pipe", "pipe"] }), revision)
-    if (revision === "2025-11-25") {
-      const opened = await ai.request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "bench", version: VERSION } })
-      if (opened.error) throw new Error(`the MCP server refused initialize: ${opened.error.message}`)
-      ai.send({ jsonrpc: "2.0", method: "notifications/initialized" })
-    } else {
-      const found = await ai.request("server/discover", {})
-      if (found.error) throw new Error(`the MCP server refused server/discover: ${found.error.message}`)
-      // A subscription's request is answered only when the subscription ends, so nothing waits for it.
-      ai.send({ jsonrpc: "2.0", id: LISTEN, method: "subscriptions/listen", params: { _meta: LATEST_META, notifications: { toolsListChanged: true } } })
+    try {
+      if (revision === "2025-11-25") {
+        const opened = await ai.request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "bench", version: VERSION } })
+        if (opened.error) throw new Error(`the MCP server refused initialize: ${opened.error.message}`)
+        ai.send({ jsonrpc: "2.0", method: "notifications/initialized" })
+      } else {
+        const found = await ai.request("server/discover", {})
+        if (found.error) throw new Error(`the MCP server refused server/discover: ${found.error.message}`)
+        // A subscription's request is answered only when the subscription ends, so nothing waits for it.
+        ai.send({ jsonrpc: "2.0", id: LISTEN, method: "subscriptions/listen", params: { _meta: LATEST_META, notifications: { toolsListChanged: true } } })
+      }
+    } catch (error) {
+      // No caller holds a stand-in whose opening failed, so it closes its launcher itself.
+      ai.close()
+      throw error
     }
     return ai
   }
@@ -112,7 +121,8 @@ export class FakeAiTool {
       const found = this.notifications.find((n) => n.method === method)
       if (found) return found
     }
-    throw new Error(`the MCP server sent no ${method}\n${this.stderr.join("")}`)
+    const listen = this.listenAnswer ? `, and answered subscriptions/listen with ${JSON.stringify(this.listenAnswer.error ?? this.listenAnswer.result)}` : ""
+    throw new Error(`the MCP server sent no ${method}${listen}\n${this.stderr.join("")}`)
   }
 
   /** The tools the server lists, by name. */
@@ -143,6 +153,8 @@ export class FakeAiTool {
 
   /** Ends the launcher, as an AI tool does when it quits, by closing its standard input. */
   close(): void {
+    // A case closes a stand-in itself, and again from `t.after` in case it failed first.
+    if (this.child.stdin!.writableEnded) return
     this.child.stdin!.end()
     setTimeout(() => this.child.kill(), 2_000).unref()
   }

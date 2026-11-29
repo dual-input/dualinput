@@ -7,6 +7,8 @@
 // `discover` does, but answers the first `subscriptions/listen` with an error 500ms after its
 // acknowledgment, as the launcher answers each waiting request once a server stops, and changes
 // its tools 3s after the first `tools/list`, so the log shows whether the client listens again.
+// With `reack` it does as `discover` does, but acknowledges the subscription a second time just
+// before the change, as a new server does with the `subscriptions/listen` the launcher gives it.
 // It lists one tool, `first`.
 // 1s after the first `tools/list` it adds a tool, `second`, and sends
 // `notifications/tools/list_changed`, on the subscription if a client opened one, and `first`
@@ -14,7 +16,7 @@
 // line both ways, with its time, to the file its first argument names, so the log shows whether
 // a second `tools/list` follows the notification.
 //
-//   node experiments/areas/profiles/p22-tool-list-changed.mjs <log file> <flag|noflag|discover>
+//   node experiments/areas/profiles/p22-tool-list-changed.mjs <log file> <flag|noflag|discover|drop|reack>
 //
 // Claude Code runs it through a config such as
 //   { "mcpServers": { "p22": { "command": "node", "args": ["<this file>", "<log file>", "flag"] } } }
@@ -24,8 +26,8 @@ import fs from "node:fs"
 import readline from "node:readline"
 
 const [log, mode] = process.argv.slice(2)
-if (!log || !["flag", "noflag", "discover", "drop"].includes(mode)) {
-  process.stderr.write("usage: node p22-tool-list-changed.mjs <log file> <flag|noflag|discover|drop>\n")
+if (!log || !["flag", "noflag", "discover", "drop", "reack"].includes(mode)) {
+  process.stderr.write("usage: node p22-tool-list-changed.mjs <log file> <flag|noflag|discover|drop|reack>\n")
   process.exit(2)
 }
 
@@ -61,7 +63,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
   const { id, method, params } = message
   // A notification has no ID, and an answer no method, and neither gets an answer.
   if (id === undefined || !method) return
-  const latest = mode === "discover" || mode === "drop"
+  const latest = mode === "discover" || mode === "drop" || mode === "reack"
   const cache = latest ? { resultType: "complete", ttlMs: 0, cacheScope: "private" } : {}
   if (method === "server/discover" && latest) {
     send({
@@ -92,6 +94,10 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
       changing = true
       setTimeout(() => {
         tools = [tool("first"), tool("second")]
+        if (mode === "reack" && listening !== undefined) {
+          const notifications = { toolsListChanged: true }
+          send({ jsonrpc: "2.0", method: "notifications/subscriptions/acknowledged", params: { _meta: { [SUBSCRIPTION]: listening }, notifications } })
+        }
         const notification = { jsonrpc: "2.0", method: "notifications/tools/list_changed" }
         if (listening !== undefined) notification.params = { _meta: { [SUBSCRIPTION]: listening } }
         send(notification)

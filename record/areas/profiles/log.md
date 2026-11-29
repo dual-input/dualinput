@@ -8,6 +8,28 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The list_changed patch's review found the launcher would try to start a server each second while none can
+
+The user asked for a code review of [the list_changed patch](#2026-11-29-claude-code-reads-a-servers-tools-again-when-told-they-changed-if-the-server-said-they-can), and the `code-reviewer` agent found five things, each of which we confirmed in the code (user, 2026-11-29):
+
+- With no server able to start, as with the core on another release and no network, `Router::failed` answered a 2026-07-28 client's `subscriptions/listen` with an error.
+  Claude Code listened again 1s later, and the new listen had the launcher try to start a server again, so it tried a download each second, or downloaded the whole `.vsix` each second for a release whose `.vsix` carries no server.
+  Before the patch, Claude Code opened no subscription, and the launcher tried again only at the model's next tool call.
+- The narrowed known limit left out a swap back to a release from before the patch, whose server says nothing of its tools, so the AI tool keeps the newer server's.
+- The bench's second stand-in AI tool stayed open if a check failed before its close, and a stand-in whose opening failed left its launcher running.
+- The stand-in dropped the server's answer to its `subscriptions/listen`, so a refused subscription would fail as a missing acknowledgment, with no reason.
+- The server's comment cited its source mid-comment, and gave no reason for `enable_tool_list_changed`.
+
+We didn't measure whether Claude Code backs off after several errors, since the launcher holding the subscription designs the same either way.
+We measured one step of a swap instead: a new server acknowledges again the `subscriptions/listen` the launcher gives it, so Claude Code gets a second acknowledgment of the subscription it holds.
+[p22-tool-list-changed.mjs](../../../experiments/areas/profiles/p22-tool-list-changed.mjs) with `reack` found 2.1.330 read the tools again 2ms after the notification that followed that acknowledgment, and its model called the new tool (measured on our development machine, 2026-11-29, [results](../../../experiments/areas/profiles/results/p22-tool-list-changed.txt)).
+In the run before it, 2.1.330 opened with `initialize` at 2025-11-25, so it opened with `server/discover` in 8 of its 10 runs that day.
+
+Changed: the launcher keeps a `subscriptions/listen` waiting when no server runs, and gives it to the next server that starts with the other waiting requests.
+A launcher from before keeps the retry until a newer extension's `serve` copies its launcher in.
+The known limit names a swap back, the stand-in closes on a failed opening and from `t.after` and shows the subscription's answer when it fails, and the comment gives its reason and cites at its end.
+Affects [08-the-mcp-server](08-the-mcp-server.md#staying-on-the-cores-release).
+
 ## 2026-11-29: Claude Code reads a server's tools again when told they changed, if the server said they can
 
 We asked whether an AI tool reads the MCP server's tools again when the server sends `notifications/tools/list_changed`, since Claude Code kept the tools of a server the launcher had replaced, and sent `before` as text ([the Sync log's pages](#2026-11-29-a-16-minute-sync-log-came-to-12-million-characters-more-than-an-ai-tool-takes-as-one-result-so-the-tool-gives-100-rows-at-a-time)).

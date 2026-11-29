@@ -84,13 +84,28 @@ impl Router {
     }
 
     /// No server runs: each request waiting is answered with an error that says why, which the
-    /// AI tells the author.
+    /// AI tells the author, but for a `subscriptions/listen`.
     pub(crate) fn failed(&mut self, why: &str) -> Vec<Step> {
-        std::mem::take(&mut self.waiting)
+        // A 2026-07-28 client's `subscriptions/listen` waits for as long as it listens, and
+        // Claude Code listens again 1s after one is answered with an error, so answering it would
+        // have the launcher try to start a server each second while none can start, as with no
+        // network. It stays waiting instead, and `swapped` gives it to the next server that
+        // starts (measured, record/areas/profiles/log.md, "2026-11-29: The list_changed patch's
+        // review found the launcher would try to start a server each second while none can").
+        let (held, answered): (Vec<_>, Vec<_>) = std::mem::take(&mut self.waiting)
+            .into_iter()
+            .partition(|(_, line)| listens(line));
+        self.waiting = held;
+        answered
             .into_iter()
             .map(|(id, _)| Step::ToClient(error(&id, why)))
             .collect()
     }
+}
+
+fn listens(line: &str) -> bool {
+    serde_json::from_str::<Value>(line)
+        .is_ok_and(|m| m.get("method").and_then(Value::as_str) == Some("subscriptions/listen"))
 }
 
 fn error(id: &Value, why: &str) -> String {
@@ -170,5 +185,16 @@ mod tests {
         assert_eq!(message["id"], 1);
         assert_eq!(message["error"]["message"], "no network");
         assert!(r.waiting.is_empty());
+    }
+
+    #[test]
+    fn with_no_server_a_subscription_waits_for_the_next_server() {
+        const LISTEN: &str = r#"{"jsonrpc":"2.0","id":"listen:0","method":"subscriptions/listen","params":{"notifications":{"toolsListChanged":true}}}"#;
+        let mut r = Router::default();
+        r.client(LISTEN);
+        r.client(&call(1));
+        let steps = r.failed("no network");
+        assert_eq!(steps.len(), 1, "only the tool call is answered");
+        assert_eq!(r.swapped(), [Step::ToServer(LISTEN.into())]);
     }
 }

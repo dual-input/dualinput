@@ -19,7 +19,7 @@ use std::sync::mpsc::{self, Sender};
 use route::{Router, Step};
 
 /// The line the server writes on its standard error, followed by a release, as it ends because
-/// the core is of that release. `WANTS` in src/apps/mcp-server/src/main.rs is the same line, so
+/// the core is of that release. `WANTS` in src/apps/mcp-server/src/serve.rs is the same line, so
 /// change both together.
 const WANTS: &str = "dualinput-mcp-server wants release ";
 

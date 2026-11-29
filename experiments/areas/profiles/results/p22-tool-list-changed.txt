@@ -17,7 +17,7 @@ started 2026-11-29T20:18:34.544Z flag
 2026-11-29T20:18:35.812Z in  {"method":"tools/list","jsonrpc":"2.0","id":2}
 2026-11-29T20:18:35.812Z out {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"first","description":"p22's first tool, which takes nothing and answers \"first ran\".","inputSchema":{"type":"object","properties":{}}},{"name":"second","description":"p22's second tool, which takes nothing and answers...
 
-Claude Code 2.1.330, the one the Claude desktop app runs; the same stub (first run):
+Claude Code 2.1.330, the one the Claude desktop app runs; the same stub (its second run, whose log replaced the first's):
 reply: I called `mcp__p22__first` (it answered "first ran") and `mcp__p22__second` (it answered "second ran"); `second` was there.
 started 2026-11-29T20:21:15.219Z flag
 2026-11-29T20:21:15.224Z in  {"jsonrpc":"2.0","id":"server-discover-probe-1","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.330","description":"Anthro...

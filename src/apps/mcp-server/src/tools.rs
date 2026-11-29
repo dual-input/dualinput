@@ -10,9 +10,10 @@ use std::time::{Duration, Instant};
 
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, JsonObject,
-    ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig, Tool,
+    ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig, SubscriptionFilter,
+    Tool,
 };
-use rmcp::service::RequestContext;
+use rmcp::service::{NotificationContext, RequestContext, SubscriptionContext};
 use rmcp::{ErrorData as McpError, RoleServer, ServerHandler};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
@@ -186,8 +187,37 @@ fn is_empty(value: &Value) -> bool {
 
 impl ServerHandler for Server {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_instructions(INSTRUCTIONS)
+        ServerConfig::new(
+            ServerCapabilities::builder()
+                .enable_tools()
+                .enable_tool_list_changed()
+                .build(),
+        )
+        .with_instructions(INSTRUCTIONS)
+    }
+
+    // An AI tool keeps the tools it read from a server until the server says they changed, and
+    // the launcher can start another release's server, with other tools, in this one's place
+    // under the same AI tool (measured, record/areas/profiles/log.md, "2026-11-29: Claude Code
+    // reads a server's tools again when told they changed, if the server said they can"). This
+    // server can't tell whether its client read another server's tools, so it says they changed
+    // at each opening: a 2025-11-25 client's once it's initialized, and a 2026-07-28 client's once
+    // it listens for changes.
+    async fn on_initialized(&self, context: NotificationContext<RoleServer>) {
+        let _ = context.peer.notify_tool_list_changed().await;
+    }
+
+    fn accepted_subscription_filter(
+        &self,
+        _requested: &SubscriptionFilter,
+    ) -> Option<SubscriptionFilter> {
+        Some(SubscriptionFilter::builder().tools_list_changed().build())
+    }
+
+    async fn listen(&self, context: SubscriptionContext) -> Result<(), McpError> {
+        let _ = context.sink().notify_tool_list_changed().await;
+        context.cancelled().await;
+        Ok(())
     }
 
     async fn list_tools(

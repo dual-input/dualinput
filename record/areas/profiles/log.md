@@ -8,6 +8,27 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: Claude Code reads a server's tools again when told they changed, if the server said they can
+
+We asked whether an AI tool reads the MCP server's tools again when the server sends `notifications/tools/list_changed`, since Claude Code kept the tools of a server the launcher had replaced, and sent `before` as text ([the Sync log's pages](#2026-11-29-a-16-minute-sync-log-came-to-12-million-characters-more-than-an-ai-tool-takes-as-one-result-so-the-tool-gives-100-rows-at-a-time)).
+We expected Claude Code to read them again, since MCP's specification has a client read the tools again on that notification from a server that sets `tools.listChanged` (documented, [MCP's tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)).
+[p22-tool-list-changed.mjs](../../../experiments/areas/profiles/p22-tool-list-changed.mjs), a stub server whose tools gain one 1s after the first list, and [p22-tap.mjs](../../../experiments/areas/profiles/p22-tap.mjs), which logged Claude Code with our installed server, found (measured on our development machine, 2026-11-29, [results](../../../experiments/areas/profiles/results/p22-tool-list-changed.txt)):
+
+- Claude Code 2.1.284 and 2.1.330 read the tools again within 4ms of the notification when the server set `tools.listChanged`, and 2.1.330's model then called the new tool.
+- With `tools.listChanged` left out, as our server left it, 2.1.330 ignored the notification, and its model found no new tool.
+- At 2026-07-28, 2.1.330 opens a `subscriptions/listen` for changes in the tools once `server/discover` says they can change, and reads them again when the notification comes on that subscription.
+- When the subscription's request was answered with an error, as the launcher answers each waiting request when a server ends without asking for another release, 2.1.330 listened again 1s later and read the tools again.
+- 2.1.330 opened with 2026-07-28's `server/discover` in 6 of its 7 runs, all but the first, whose exchange the results leave out, and fell back to `initialize` at 2025-11-25 when the stub refused it.
+  With our installed server it spoke 2026-07-28, and opened no subscription, since the server set no `tools.listChanged`.
+  2.1.284 opened with `initialize` every time.
+
+Changed: the server sets `tools.listChanged` and says its tools changed at each opening, a 2025-11-25 client's once it's initialized and a 2026-07-28 client's once it listens, since it can't tell whether its client read another server's tools (user, 2026-11-29).
+On a release's swap, the launcher gives the new server the client's opening again, a 2025-11-25 client's `initialize` and `notifications/initialized`, and then each request the old server left unanswered, which for a 2026-07-28 client includes its `subscriptions/listen`.
+Either way the new server sends `notifications/tools/list_changed`, so the launcher needs no change.
+A session opened against an older server keeps its tools until it reconnects, since that server said they don't change.
+The bench's stand-in AI tool opens at both revisions and checks the notification.
+Affects [08-the-mcp-server](08-the-mcp-server.md#known-limits) and [the MCP revision and the library](08-the-mcp-server.md#the-mcp-revision-and-the-library).
+
 ## 2026-11-29: Six kinds of write in the C172 each landed from a Run, the altimeter's write line among them
 
 We asked whether the writes stage 25 changed land in the sim, with the checks stages 22m and 22n left for one, alone in a session's flight in the C172 Classic, on stage 25's core and the user's profile of the C172 as it stood (measured on MSFS 2024, 2026-11-29, [results](results/2026-11-29-writes-in-the-sim.txt)).

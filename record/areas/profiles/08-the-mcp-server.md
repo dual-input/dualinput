@@ -7,6 +7,14 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 ```
 
 > **Note**
+> From 2026-11-29, the server sets `tools.listChanged` and says its tools changed at each opening, a 2025-11-25 client's once it's initialized and a 2026-07-28 client's once it listens for changes, and Claude Code 2.1.284 and 2.1.330 read the tools again on that notification ([profiles log](log.md#2026-11-29-claude-code-reads-a-servers-tools-again-when-told-they-changed-if-the-server-said-they-can); user, 2026-11-29).
+> So in [known limits](#known-limits), the limit that an AI tool may keep a server's list of tools narrows to a session opened against a server from before 2026-11-29, which keeps its tools until it reconnects.
+> No run has swapped a release's server under Claude Code, so a swap bringing the new tools follows from the launcher's replay, and stays unverified until one does.
+> In [the MCP revision and the library](#the-mcp-revision-and-the-library), Claude Code 2.1.330, which opened with `initialize` on 2026-11-27, opened with 2026-07-28's `server/discover` in all but its first run on 2026-11-29, so one Claude Code can open either way.
+> Its `subscriptions/listen` stays unanswered while it listens, so the launcher sends it to each new server it starts, as it does any request the old one left unanswered.
+> In [cases](#cases), the bench's stand-in AI tool opens at both revisions and checks the notification.
+
+> **Note**
 > From 2026-11-29, in [the tools](#the-tools), the Sync log gives the newest 100 rows, as compact JSON with their empty fields left out, with `earlier`, how many rows come before them, and takes `before`, a row's ID to page back from, since 16 minutes of an author's Runs and playbacks came to 1.2 million characters, which Claude Code wouldn't take as one result ([profiles log](log.md#2026-11-29-a-16-minute-sync-log-came-to-12-million-characters-more-than-an-ai-tool-takes-as-one-result-so-the-tool-gives-100-rows-at-a-time); user, 2026-11-29).
 > This is the one tool whose result differs from its feature's, since the extension's Sync log shows every row.
 > In [known limits](#known-limits), Claude Code kept the list of tools it read from the server before `before` existed, and sent `before` as text, so the tool reads it as a number or as text, and answers a `before` it can't read with an error ([profiles log](log.md#2026-11-29-a-16-minute-sync-log-came-to-12-million-characters-more-than-an-ai-tool-takes-as-one-result-so-the-tool-gives-100-rows-at-a-time)).

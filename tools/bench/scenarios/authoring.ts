@@ -29,7 +29,7 @@ import { BenchRun, type Core, type Stub } from "../cores.ts"
 import { BARON, load, toMenu } from "../flights.ts"
 import { app, BenchNetwork, host, join } from "../network.ts"
 import { type FakeApp, FakePage, fakeMenuScript } from "../pages.ts"
-import { type Answer, FakeAiTool, layOutMcp } from "../mcp.ts"
+import { type Answer, FakeAiTool, LISTEN, layOutMcp, SUBSCRIPTION_ID } from "../mcp.ts"
 import { FakeCockpitPanel } from "../panel.ts"
 import { builtHashes, runBuilder } from "../profiles.ts"
 import { FakeServe, MESSAGE_BUDGET, number, occurrences, openNames, value } from "../serve.ts"
@@ -752,7 +752,7 @@ test("the slice for the 58P's profile stays under a message's 64 KiB, and each r
   core.checkHandlers("a run serving the 58P's names to two clients in rounds of client state")
 })
 
-test("an MCP server, driven by a stand-in AI tool, runs each tool against a bench core alone in a session: status, values, Run after an edit with no reload, build, format, the Sync log, the panels, and Record, Stop, and Play, adding at most 10ms to a tool call", { timeout: 300_000 }, async (t) => {
+test("an MCP server, driven by a stand-in AI tool, tells it at an opening of either revision that its tools changed, and runs each tool against a bench core alone in a session: status, values, Run after an edit with no reload, build, format, the Sync log, the panels, and Record, Stop, and Play, adding at most 10ms to a tool call", { timeout: 300_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("authoring-mcp", t)
@@ -765,9 +765,22 @@ test("an MCP server, driven by a stand-in AI tool, runs each tool against a benc
   // The author's repository, which the AI edits with its own tools.
   const file = path.join(run.folder, "workspace", "profiles", FILE)
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  const ai = await FakeAiTool.start(layOutMcp(p.core.data))
+  const launcher = layOutMcp(p.core.data)
+  const ai = await FakeAiTool.start(launcher)
   t.after(() => ai.close())
-  assert.deepEqual(await ai.tools(), ["status", "values", "run", "build", "format", "sync_log", "panels", "instrument_paths", "record", "stop", "play"])
+  // The launcher can start another release's server, with other tools, in this one's place, and
+  // an AI tool keeps the tools it read until a server says they changed, so each opening says so.
+  await ai.notified("notifications/tools/list_changed")
+  const tools = ["status", "values", "run", "build", "format", "sync_log", "panels", "instrument_paths", "record", "stop", "play"]
+  assert.deepEqual(await ai.tools(), tools)
+  const latest = await FakeAiTool.start(launcher, "2026-07-28")
+  const acknowledged = await latest.notified("notifications/subscriptions/acknowledged")
+  assert.equal(acknowledged.params?._meta?.[SUBSCRIPTION_ID], LISTEN)
+  assert.deepEqual(acknowledged.params?.notifications, { toolsListChanged: true })
+  const changed = await latest.notified("notifications/tools/list_changed")
+  assert.equal(changed.params?._meta?.[SUBSCRIPTION_ID], LISTEN, "the change comes on the AI tool's subscription")
+  assert.deepEqual(await latest.tools(), tools)
+  latest.close()
 
   // Outside a session's flight, a tool that touches the sim says why, and Format works, laying
   // the file out as the builder's own `format` does.

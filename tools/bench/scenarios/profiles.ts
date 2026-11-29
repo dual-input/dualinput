@@ -87,7 +87,7 @@ function treeBaron(): string {
 function edited(run: BenchRun, note: string): string {
   const copy = copyProfiles(path.join(run.folder, note))
   const file = path.join(copy, "aircraft", "bksq-baronpro.yaml")
-  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("authors: Dual Input", `authors: Dual Input, ${note}`))
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^authors: (.*)$/m, `authors: $1, ${note}`))
   return copy
 }
 
@@ -364,10 +364,14 @@ test("the apps see where the pilot is, the aircraft the sim last loaded by name,
   t.after(() => watching.close())
   const sim = () => watching.slice<SimSlice>("sim")
   const profiles = () => watching.slice<ProfilesSlice>("profiles")
-  const installed = (s: ProfilesSlice | undefined) => s?.supported.every((p) => p.installed) === true && s.supported.length > 0
+  const baron = () => profiles()?.supported.find((p) => p.maker === "Black Square")
 
-  await watching.until(() => installed(profiles()), "the Baron's profile, installed")
-  assert.deepEqual(profiles(), { loaded: null, supported: [{ maker: "Black Square", model: "Baron 58P Professional", status: "Partial", installed: true, folders: [BARON.path] }], pick_failed: 0, test: null })
+  await watching.until(() => baron()?.installed === true, "the Baron's profile, installed")
+  const { supported, ...rest } = profiles()!
+  assert.deepEqual(rest, { loaded: null, pick_failed: 0, test: null })
+  assert.deepEqual(baron(), { maker: "Black Square", model: "Baron 58P Professional", status: "Partial", installed: true, folders: [BARON.path] })
+  // The packages folder holds no other aircraft the tree's profiles cover.
+  assert.ok(supported.filter((p) => p.maker !== "Black Square").every((p) => !p.installed))
   assert.equal(sim()?.where, "main-menu")
   assert.equal(sim()?.aircraft, null)
 
@@ -413,9 +417,10 @@ test("a profile's aircraft no package on disk holds shows as not installed, and 
   const a = await pilot(run, net, "James", { settings: { "sim.user-cfg": userCfg(run.folder, true) } })
   const watching = await FakeApp.open(a.core, ["sim", "profiles"])
   t.after(() => watching.close())
-  await watching.until(() => watching.slice<ProfilesSlice>("profiles")?.supported.length === 1, "the Baron's profile")
+  const supported = () => watching.slice<ProfilesSlice>("profiles")?.supported ?? []
+  await watching.until(() => supported().some((p) => p.maker === "Black Square"), "the Baron's profile")
   await sleep(500)
-  assert.equal(watching.slice<ProfilesSlice>("profiles")?.supported[0]?.installed, false)
+  assert.ok(supported().every((p) => !p.installed))
   a.core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: BARON.cfg } }] })
   await watching.until(() => watching.slice<SimSlice>("sim")?.aircraft?.path === BARON.path, "the aircraft")
   await sleep(500)

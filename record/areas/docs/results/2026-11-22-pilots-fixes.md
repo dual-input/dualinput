@@ -74,6 +74,9 @@ Each change names where its cause lies: the guide, the outline or the brief, wro
 - The first version of that override put everything after the reader acts in the future, and Preflight's start paragraph came out as "a 3s countdown will run".
   A general rule of how something works stays in the present, "a 3s countdown runs", and only what the reader's own action will lead to goes in the future (user, 2026-11-22).
   Join's two bullets, which say what each answer does, went back to the present with it.
+- The pages say "crew member" wherever they said "crewmate", front matter included (user, 2026-11-29).
+  Where one crewmate meant whoever a step is about, the page names that pilot: Start a flight together moves you to the pilot flying, whose row has Join, and whose aircraft Join now loads (`join.tsx`; go-to's `lib.rs`); and where it meant the rest of a crew, the page says "crew members", so Requirements' multiplayer card says you'll see the aircraft more than once, where "twice" held only for two pilots.
+- Sharing AI traffic's scenery card says shared aircraft keep their "altitude", where it said "height", the word pilots use (user, 2026-11-29).
 
 ## Start a flight together, `/pilots/start-a-flight-together`
 

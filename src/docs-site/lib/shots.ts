@@ -18,7 +18,7 @@ export interface Shot {
   /**
    * How to crop around the focused element: by default, close around it; `row`, across the frame's full width, to show
    * the row it sits in, since a layout file lists only elements with a role and a name, such as the Join button at the
-   * end of a crewmate's row, and not the row's other text; or `none`, keeping the whole frame, for a ring on a screen
+   * end of a crew member's row, and not the row's other text; or `none`, keeping the whole frame, for a ring on a screen
    * the reader hasn't seen.
    */
   crop?: "row" | "none"

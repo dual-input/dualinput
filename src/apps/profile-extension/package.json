@@ -468,8 +468,12 @@
             "settings": { "foreground": "#76828b", "fontStyle": "" }
           },
           {
-            "scope": ["meta.test-note.dualinput-profile", "keyword.other.test.dualinput-profile"],
+            "scope": ["meta.test-note.dualinput-profile"],
             "settings": { "foreground": "#e69250", "fontStyle": "" }
+          },
+          {
+            "scope": ["keyword.other.test.dualinput-profile"],
+            "settings": { "foreground": "#e69250", "fontStyle": "bold" }
           }
         ],
         "[*Light*]": {
@@ -799,8 +803,12 @@
               "settings": { "foreground": "#85919a", "fontStyle": "" }
             },
             {
-              "scope": ["meta.test-note.dualinput-profile", "keyword.other.test.dualinput-profile"],
+              "scope": ["meta.test-note.dualinput-profile"],
               "settings": { "foreground": "#b54c1b", "fontStyle": "" }
+            },
+            {
+              "scope": ["keyword.other.test.dualinput-profile"],
+              "settings": { "foreground": "#b54c1b", "fontStyle": "bold" }
             }
           ]
         }

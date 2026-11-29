@@ -27,8 +27,8 @@ A note between entries or after an entry's last field named the entry nearest it
   A note about none shows its line, muted, as `line 24`, since a line number names nothing in the profile, and a checked note's place fades with its words.
 - A press on a note's place checked the note rather than opening its line, and the place drew no line on a hover, since the whole row was the checkbox's element, and the kit takes the mouse from everything inside a checkbox, so a press and its release land on one element (read in `src/packages/ui/src/kit.css`).
   The checkbox's role sits on the note's box and words alone, the place beside them, and the row still checks the note wherever it's pressed but on its place.
-- In the editor, a note's `@test` and its text take a color of their own, an orange, `#e69250` in the dark palette and `#b54c1b` in the light, with its `#` or `//` a comment's.
-  The user found the first draft, Tailwind's orange-400 `#fb923c` with a bold `@test`, too loud, and the second, `#d29164` in regular weight, too muted, so the orange sits between the two (user, 2026-11-29).
+- In the editor, a note's `@test` and its text take a color of their own, an orange, `#e69250` in the dark palette and `#b54c1b` in the light, with `@test` bold and its `#` or `//` a comment's.
+  The user found the first draft, Tailwind's orange-400 `#fb923c` with a bold `@test`, too loud, and the second, `#d29164` in regular weight, too muted, so the orange sits between the two, and with it calmer, `@test` is bold again to mark where each note starts (user, 2026-11-29).
   A write function's `// @test` takes it through an injection into VS Code's JavaScript grammar's line comment, whose text after `//` that grammar scopes as `comment.line.double-slash.js` (read in VS Code 1.117.0, `extensions/javascript/syntaxes/JavaScript.tmLanguage.json`).
 - The panel's empty state says "Write a comment with `@test` anywhere in the file, and it shows here.", with a fainter note under it that says what it is, `# @test this is an example test comment` (user, 2026-11-29).
 

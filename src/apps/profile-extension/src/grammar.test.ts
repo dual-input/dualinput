@@ -526,11 +526,12 @@ for (const palette of ["dark", "light"] as const) {
     // A variant ID looks the same where it's declared and where it's used, as a value the format reads does.
     const variant = lookOf(painted, "    press: bksq-aircraft-baronpropress", "press")
     for (const line of ["    only: [press]", "    only: press", "      - press", "      press: [0.21, 0.55, 1.92]"]) assert.deepEqual(lookOf(painted, line, "press"), variant)
-    // A test note looks the same wherever it's written, its @test as its text, and apart from a comment.
+    // A test note looks the same wherever it's written, its @test in its text's color and bold, and apart from a comment.
     const note = lookOf(painted, "  # @test the cover flips from either seat", "the cover")
-    assert.deepEqual(lookOf(painted, "  # @test the cover flips from either seat", "@test"), note)
+    const noteWord = lookOf(painted, "  # @test the cover flips from either seat", "@test")
+    assert.deepEqual(noteWord, { ...note, fontStyle: 2 })
     for (const line of ["    read: L('TEST_LIGHT') # @test it lights for both pilots", "        // @test it goes out with the battery"]) {
-      assert.deepEqual(lookOf(painted, line, "@test"), note, line)
+      assert.deepEqual(lookOf(painted, line, "@test"), noteWord, line)
       assert.deepEqual(lookOf(painted, line, "it "), note, line)
     }
     assert.notDeepEqual(note, lookOf(painted, "  # @testing stays a comment, as does a comment that only holds @test", "@testing"))

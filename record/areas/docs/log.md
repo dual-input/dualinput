@@ -2,6 +2,22 @@
 
 What we found while working out how Dual Input's documentation is written, newest entry first.
 
+## 2026-11-29: The three passes cut the user's fixes from about 13 a page to about 9
+
+We asked whether a writer, a cutter, and a checker, each a fresh agent, leave fewer fixes for the user's reading than one writer did, the test [the entry of 2026-11-23](#2026-11-23-two-thirds-of-the-users-fixes-to-getting-started-could-move-ahead-of-the-users-reading) set.
+We counted the changes each page's section of the fixes files lists, a rough unit, since one change can hold several edits.
+
+| Pages | How they were written | Changes per page |
+| --- | --- | --- |
+| Getting started's five | One writer each, in the batch | 7 to 24, about 13 |
+| Who flies, What syncs, Figures, and Sharing AI traffic | A writer, a cutter, and a checker | 7 to 10, about 9 |
+| Catching up and Direct vs. Relay | One writer each, in the batch | 19 and 15 |
+
+Sharing ATC audio, at 18, mixes our own first pass with the user's two reads, so it's left out.
+The three passes helped, and most of what's left is the kind the 2026-11-23 entry said can't move ahead of the user: the product's purpose, such as what figures are for, and taste in wording.
+What could still move ahead is the user's fixes since then, which the guide doesn't hold yet: a section written from its reader's question rather than trimmed from a draft, and a description written last ([Flying together's fixes](results/2026-11-23-flying-together-fixes.md#across-pages)).
+The stage closed before a lessons pass took them in, so that pass comes first in the docs' work after it ([stage 22e](../build/plan.md#22e-the-docs)).
+
 ## 2026-11-23: Two thirds of the user's fixes to Getting started could move ahead of the user's reading
 
 We asked what the user's fixes to the batch's first five pages say about how pages get written.

@@ -196,14 +196,14 @@ Its build has to check the required exports before a package ships, where a mist
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [Creating A WASM Project](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/Creating_A_WASM_Project.htm).
+1. Documented: MSFS 2024 SDK, [Creating A WASM Project](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/creating-a-wasm-project/).
 2. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/vs/2022/Microsoft.Cpp.MSFS.Common.targets`, the compile options and the link line, and `Microsoft.Cpp.MSFS.Common.props`, `MSFS_IncludePath`; and `WASM/llvm/bin/clang-cl.exe --version`.
 3. Documented, read from source: fsc-editor at 4cbf8ab, `link/build.sh`, `link/fsc-editor-link.vcxproj`, `link/link.xml`, `link/PackageDefinitions/fsc-editor-link.xml`, `link/tools/check.mjs`, and `link/README.md`.
 4. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge.Wasm/FsCopilotWasm.vcxproj` and `CMakeLists.txt`, and `FsCopilot.Bridge/fs-copilot.xml`, `PackageDefinitions/fscopilot-bridge.xml`, and `readme.md`.
-5. Documented: MSFS 2024 SDK, [The Package Tool](https://docs.flightsimulator.com/msfs2024/html/8_SDK_Tools/Package_Tool/Package_Tool.htm).
+5. Documented: MSFS 2024 SDK, [The Package Tool](https://docs.flightsimulator.com/msfs2024/retail/sdk-tools/package-tool/package-tool/).
 6. Measured on 2026-08-23, with the sim open and closed: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — The module becomes a sub-project, and fspackagetool cannot run with the sim open" and "2026-08-23 — fspackagetool runs in seconds, and does not write layout.json".
 7. Measured on 2026-08-23, without the sim: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — A `.wasm` module builds from the SDK alone. No Visual Studio."
-8. Documented: MSFS 2024 SDK, [WebAssembly](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/WebAssembly.htm), sections "WebAssembly (WASM)" and "Known Issues and Limitations".
+8. Documented: MSFS 2024 SDK, [WebAssembly](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/webassembly/), sections "WebAssembly (WASM)" and "Known Issues and Limitations".
 9. Measured on our development machine, a Steam install, on 2026-09-27: `%APPDATA%\Microsoft Flight Simulator 2024\WASM\`, with 32 package folders under `MSFS2024` and 27 under `MSFS2020`.
 10. Documented in our record: fsc-editor, `docs/pipeline/08-module.md`, sections "Why it is committed", "The three guards", and "Three things about step 3".
 11. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge.Wasm/protocol.h` and `wasm_module.cpp` (`module_init` and `dispatch`), `FsCopilot/Connection/SimClient.cs` (`WasmVersion`, the constructor, `RegisterClientStruct`, `StrMsg`, and `VarMsg`), and `FsCopilot/Simulation/Surfaces.cs`; and the history of `wasm_module.cpp`, where commit 38b6368 renamed `FSC_SET` to `FSC_EXE` and kept its size.
@@ -213,11 +213,11 @@ Its build has to check the required exports before a package ships, where a mist
 15. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — The module must export MSFS's allocator. Hand-driving clang was the wrong call."
 16. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — First 2a attempt: the module did not load".
 17. Measured on our development machine on 2026-09-27, without the sim: fsc-editor's `link/tools/check.mjs` run against the installed `mobiflight-event-module` 1.0.1, whose manifest has no `builder` field and asks for game version 1.36.2, reporting `mallinfo`, `mchunkit_begin`, `mchunkit_next`, `get_pages_state`, `mark_decommit_pages`, `GetSimConnectVersion`, and `Update_StandAlone` missing; and its compiled DLL in `%APPDATA%\Microsoft Flight Simulator 2024\WASM\MSFS2020\mobiflight-event-module\`, dated 2026-09-19.
-18. Documented: MSFS 2024 SDK, [WASM Debug](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Menus/Debug/WASM_Debug.htm).
-19. Documented: MSFS 2024 SDK, [Debugging WebAssembly Modules](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/Debugging_WASM.htm).
-20. Documented: MSFS 2024 SDK, [SimConnect SDK](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/SimConnect_SDK.htm), section "Design Considerations".
+18. Documented: MSFS 2024 SDK, [WASM Debug](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/debug_info/wasm-debug/).
+19. Documented: MSFS 2024 SDK, [Debugging WebAssembly Modules](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/debugging-webassembly-modules/).
+20. Documented: MSFS 2024 SDK, [SimConnect SDK](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/simconnect-sdk/), section "Design Considerations".
 21. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — Stage 2a COMPLETE. All five questions pass; `L:` is reachable.", where the hello answered "did it load" apart from "does it work".
-22. Documented: MSFS 2024 SDK, [The Console](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Menus/Debug/The_Console.htm).
+22. Documented: MSFS 2024 SDK, [The Console](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/debug_info/the-console/).
 23. Measured on MSFS 2024 SunRise 12.2.282174.999, 2026-10-08: [architecture log](../../areas/architecture/log.md#2026-10-08-a-standalone-module-built-from-rust-with-cargo-msfs-and-packaged-by-our-own-script-runs-on-msfs-2024-and-trades-data-slots-with-a-simconnect-client-once-its-simconnect-handle-is-64-bits-wide), "A standalone module built from Rust with cargo-msfs, and packaged by our own script, runs on MSFS 2024 and trades data slots with a SimConnect client, once its SimConnect handle is 64 bits wide", with the output in `experiments/areas/architecture/results/p03-rust-module-2026-10-08-17-44-49.txt`, `-17-54-02.txt`, `-17-59-24.txt`, and `-18-04-12.txt`, and `p03-build-2026-10-08-18-05-07.txt`, and, for the manifest, `experiments/areas/architecture/module/build.mjs`, `writePackage`.
     The log alone gives the SDK download's name, size, and time, the build time, and the Binaryen compile, and the user's reading of the WASM Debug window; no output of them was saved.
 

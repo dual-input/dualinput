@@ -69,7 +69,7 @@ P3D's shared aircraft had a built-in voice intercom [3], and crews using FS Copi
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [Simulation Variables, "Note On SimVars In Multiplayer"](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimVars/Simulation_Variables.htm#multiplayer).
+1. Documented: MSFS 2024 SDK, [Simulation Variables, "Note On SimVars In Multiplayer"](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/#note-on-simvars-in-multiplayer).
 2. Documented, about FSX: the Flight Simulator team's blog post [What is "Shared Cockpit"?](https://learn.microsoft.com/en-us/archive/blogs/engauged/what-is-shared-cockpit), 2007-11-09.
 3. Documented, about P3D v2: Prepar3D Learning Center, [Multiplayer Sharing an Aircraft](http://www.prepar3d.com/SDKv2/LearningCenter/getting_started/multiplayer/multiplayer_sharing_an_aircraft.html), which gives the accept step that the FSX post leaves out.
 4. Documented, about P3D v5: Prepar3D SDK, [Event IDs](https://www.prepar3d.com/SDKv5/sdk/references/variables/event_ids.html).

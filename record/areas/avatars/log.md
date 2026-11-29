@@ -863,7 +863,7 @@ Why is unknown: the sim may play only a scale that's the same on all three axes,
 
 **Asked:** can we change the figure's model while the sim runs, when a build with fspackagetool needs the sim closed and a restart?
 
-**Expected:** the SDK documents that the Project Editor's Build package button "temporarily" adds the package to the sim, and that its right-click menu has Build and Mount ([The Project Editor](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Project_Editor/The_Project_Editor.htm)).
+**Expected:** the SDK documents that the Project Editor's Build package button "temporarily" adds the package to the sim, and that its right-click menu has Build and Mount ([The Project Editor](https://docs.flightsimulator.com/msfs2024/retail/devmode/editors/project-editor/the-project-editor/)).
 
 **Found:**
 
@@ -1068,7 +1068,7 @@ Clicks on the yoke itself need a rule of their own.
 - Both aircraft we read name their pilot's yoke and its two animations in `aircraft.cfg`, under `[VR]`: `yoke_node`, `yoke_anim_x`, and `yoke_anim_y` (read in bksq-aircraft-baronpro 0.1.1 and a2a-aircraft-pa24 2.1.3).
 - Under each one's pilot yoke, moving with it, sit three empty nodes: `HANDLING_Yoke_1_Hand_Left`, `HANDLING_Yoke_1_Hand_Right`, and `HANDLING_Yoke_1_Wheel_Center`.
   Black Square's Bonanza Pro has the same hand nodes, and the iniBuilds L-1011 has them as well as `HANDLING_Yoke_2_Hand_Left` and `_Hand_Right` for its second yoke (read in bksq-aircraft-bonanzapro 0.1.1 and inibuilds-aircraft-l1011 1.0.8).
-  The SDK's [aircraft.cfg page](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/CFG_Files/aircraft_cfg.htm) doesn't mention them, so we don't know what reads them.
+  The SDK's [aircraft.cfg page](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/aircraft.cfg/) doesn't mention them, so we don't know what reads them.
 - Posed by the model's own yoke animations at the middle of their travel, the two hand nodes sit level, either side of the wheel's center:
 
   | Aircraft | Hands apart | Level within | Fore-aft travel | Roll, full left to full right |
@@ -1076,7 +1076,7 @@ Clicks on the yoke itself need a rule of their own.
   | Baron | 25.6cm | 0.0cm | 14.7cm | −85° to 85° |
   | Comanche | 23.0cm | 0.3cm | 28.1cm | −69° to 74° |
 
-  `lib/animate.mjs` maps a frame to a time as the SDK documents it, the frame over the component's animation length times the glTF animation's own duration ([Animation XML Properties](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Models/Animation_XML_Properties.htm)), which we haven't measured in the sim.
+  `lib/animate.mjs` maps a frame to a time as the SDK documents it, the frame over the component's animation length times the glTF animation's own duration ([Animation XML Properties](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/animation-xml-properties/)), which we haven't measured in the sim.
 - The Baron stores its yoke at frame 0 of both animations, rolled full left and pushed full forward.
   In a run of p20 in the Baron 58P, where rays meet the model as the file stores it, rays hit the two yokes (`Yoke_L` and `Yoke_R`) on 21 of 204 presses.
 - What drives the yoke differs by aircraft.
@@ -1383,7 +1383,7 @@ The process check matched `Couatl64_boot`, which stays after Couatl is quit from
 - GSX's in-sim module, `fsdt-msfs-bridge.wasm`, exports only `module_init` and `module_deinit` and imports `set_named_variable_value` and `execute_calculator_code`, so it can set the `L:` variables and can't move an object.
 
 **Changed:** the sim carries a model smoothly only when the aircraft's own files attach it, and GSX gets there by editing those files on the user's machine.
-A Dual Input figure could be attached the same way, with its parts moved by its own animations reading `CROSSCHECK_` `L:` variables, since an attached model's animations run on the aircraft it's attached to ([Model Attachments](https://docs.flightsimulator.com/msfs2024/html/3_Models_And_Textures/Model_Attachments.htm)).
+A Dual Input figure could be attached the same way, with its parts moved by its own animations reading `CROSSCHECK_` `L:` variables, since an attached model's animations run on the aircraft it's attached to ([Model Attachments](https://docs.flightsimulator.com/msfs2024/retail/models-and-textures/modeling/model-attachments/)).
 Then a frame of lag in our writes moves a hand late, not the whole figure against the cockpit.
 Editing another developer's aircraft package is a product decision, and it has to coexist with GSX's own edit of the same file.
 
@@ -1426,7 +1426,7 @@ The route for our figure stays a WASM module writing inside the sim's frame.
   Each 33ms of lead moved the wand's reading about 1.6m forward, and no lead steadied it.
 
 **Changed:** a figure in the cockpit of a flying aircraft can't be driven from outside the sim.
-A file read we did alongside found no SimConnect call, WASM API, or separate package that attaches an object to another developer's aircraft: every attach mechanism, such as `attached_objects.cfg`, `<ModelAttachments>`, and the `[PILOT]` section, is declared in the aircraft's own files ([attached_objects.cfg](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/CFG_Files/attached_objects.htm), [Model Attachments](https://docs.flightsimulator.com/msfs2024/html/3_Models_And_Textures/Model_Attachments.htm)).
+A file read we did alongside found no SimConnect call, WASM API, or separate package that attaches an object to another developer's aircraft: every attach mechanism, such as `attached_objects.cfg`, `<ModelAttachments>`, and the `[PILOT]` section, is declared in the aircraft's own files ([attached_objects.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/attached_objects.cfg/), [Model Attachments](https://docs.flightsimulator.com/msfs2024/retail/models-and-textures/modeling/model-attachments/)).
 What's left is writing from inside the sim: a WASM module can set another object's variables with `fsVarsAVarSet`, which takes a target object (read in MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_Vars.h`), from `Update_StandAlone`, which an Asobo developer described as running after the sim's update and before model behaviors ([thread](https://devsupport.flightsimulator.com/t/update-standalone-and-when-it-gets-executed/15196)).
 Whether that holds a figure still is untested.
 

@@ -475,7 +475,7 @@ impl SimService {
 /// The packages folders' children that hold packages, how deep a package sits under each, and
 /// where a package there is installed, in the order the sim prefers one found in two: a
 /// package in `Community2024` over `Community`, and either over an Official one (documented,
-/// [Virtual File System Information](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Menus/Tools/Virtual_File_System_Information.htm)).
+/// [Virtual File System Information](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/virtual-file-system/virtual-file-system-information/)).
 /// The Official folders hold a folder for each store, such as `Steam`, with the packages
 /// inside it (measured, 2026-10-16, record/areas/aircraft/log.md, "2026-10-16: A streamed
 /// package keeps no version on disk, while every installed one with a manifest has its

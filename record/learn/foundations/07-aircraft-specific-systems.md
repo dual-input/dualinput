@@ -220,7 +220,7 @@ Reading the version means finding the package on disk, and the path `AircraftLoa
 11. Documented in our record, counted over FS Copilot's profiles: fsc-editor, `docs/sim-vars/18-language-core.md`, the struck row on `set:` and `get:` names under "Setter-shape rules".
 12. Documented in our record: fsc-editor, `docs/sim-vars/10-probe.md`, "Cause versus symptom — the real payoff", from a design that isn't being built.
 13. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `Definitions/modules/AS_G1000_NXi.yaml` and `Definitions/modules/fuel.yaml`.
-14. Documented: MSFS 2024 SDK, [Aircraft Misc. Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Key_Events/Aircraft_Misc_Events.htm), section "Aircraft Failures".
+14. Documented: MSFS 2024 SDK, [Aircraft Misc. Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/aircraft-miscellaneous-events/), section "Aircraft Failures".
 15. Documented in our record: FS Copilot fork, `record/pointer-forwarding/docs/13-pr-prep.md`, the row "Event for a key no panel has helloed".
 16. Documented in our record: FS Copilot fork, `record/traffic-atc/docs/01-design.md`, "One host, and it need not be the master", a sketch that hadn't run.
 17. Documented, read from the installed packages, 2026-09-27: the `manifest.json` of `synaptic-aircraft-a220`, whose release notes say "VERSION 1.0.10 RELEASED SEPTEMBER 25, 2026", of `synaptic-a220-livery-dal-324`, and of `inibuilds-aircraft-a380` in `Official2024\Steam`.

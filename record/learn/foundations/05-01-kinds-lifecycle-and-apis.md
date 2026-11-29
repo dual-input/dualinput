@@ -176,17 +176,17 @@ The one call that runs it is deprecated in SDK 1.7.3 with no replacement, and it
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [WebAssembly](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/WebAssembly.htm), sections "Upgrade a WebAssembly module from MSFS 2020 to MSFS 2024", "WebAssembly Modules Usage", "File Access", and "Known Issues and Limitations".
+1. Documented: MSFS 2024 SDK, [WebAssembly](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/webassembly/), sections "Upgrade a WebAssembly module from MSFS 2020 to MSFS 2024", "WebAssembly Modules Usage", "File Access", and "Known Issues and Limitations".
 2. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/Legacy/gauges.h`: the declarations and their `[[deprecated]]` attributes.
 3. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/wasi-sysroot/share/wasm32-wasi/defined-symbols.txt`, which has `send` and `recv` and no `socket`, `connect`, `bind`, `listen`, or `accept`, and `undefined-symbols.txt`, whose only socket imports are `sock_recv`, `sock_send`, and `sock_shutdown`.
 4. Measured on our development machine, a Steam install, on 2026-09-27: the Community folder, where `fscopilot-bridge` 1.2.0 and `fsc-editor-link` 0.7.0 each hold one module under `modules`; and the import section of fsc-editor's committed module at 4cbf8ab, `link/Packages/fsc-editor-link/modules/fsc-editor-link.wasm`, which is byte for byte the installed copy.
-5. Documented: MSFS 2024 SDK, [Creating WASM Gauges](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/Creating_WASM_Gauges.htm).
-6. Documented: MSFS 2024 SDK, [Creating WASM Systems](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/Creating_WASM_Systems.htm), including "WebAssembly System Module Constraints".
+5. Documented: MSFS 2024 SDK, [Creating WASM Gauges](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/creating-wasm-gauges/).
+6. Documented: MSFS 2024 SDK, [Creating WASM Systems](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/creating-wasm-systems/), including "WebAssembly System Module Constraints".
 7. Documented, read from the installed package: iniBuilds L-1011 (`inibuilds-aircraft-l1011` 1.0.8) in the Community folder of our development machine, 2026-09-27, `SimObjects/Airplanes/inibuilds-l1011/common/config/systems.cfg`, sections `[WASM_SYSTEM.0]` and `[WASM_SYSTEM.1]`.
-8. Documented: MSFS 2024 SDK, [Network API](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/Network_API/Network_API.htm).
+8. Documented: MSFS 2024 SDK, [Network API](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/network-api/network-api/).
 9. Measured on our development machine, a Steam install, on 2026-09-27: `%APPDATA%\Microsoft Flight Simulator 2024\WASM\MSFS2024\`, where the folders for `fscopilot-bridge`, `fsc-editor-link`, and `synaptic-aircraft-a220` each hold a compiled `m<hash>_0.dll` and a `work` folder, empty for the first two and holding `synaptic.s3db` for the A220.
 10. Documented in our record, read from the aircraft's files: fsc-editor, `docs/aircraft/synaptic-a220.md`, section "Rust module map (from panic paths in `systems.wasm`)".
-11. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_IO.h`, the comment on `FsIOErr_AccessNotAllowed`; and MSFS 2024 SDK, [IO API](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/IO_API/IO_API.htm).
+11. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_IO.h`, the comment on `FsIOErr_AccessNotAllowed`; and MSFS 2024 SDK, [IO API](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/io-api/io-api/).
 12. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge.Wasm/wasm_module.cpp` (`module_init`, `Update_StandAlone`, `dispatch`, `apply_physics`, and `apply_control`) and `FsCopilotWasm.vcxproj`.
 13. Documented, read from source: fsc-editor at 4cbf8ab, `link/src/module.cpp`, including the comment in the `start` branch of `dispatch` that records the blank-lines report, and `link/fsc-editor-link.vcxproj`.
 14. Unverified, forum: MSFS DevSupport, [Standalone WASM Module Update Callback](https://devsupport.flightsimulator.com/t/standalone-wasm-module-update-callback/12497), about MSFS 2024, 2024-12 to 2025-05, with the signature and the "ALWAYS processed" post.
@@ -195,7 +195,7 @@ The one call that runs it is deprecated in SDK 1.7.3 with no replacement, and it
 17. Measured on MSFS 2024, 2026-08-27: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-27 — The typed variable API works, and the sim announces invalidation".
 18. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimClient.cs`, the constructor's 200ms interval that writes `FSC_CONTROL`.
 19. Documented, read from source: fsc-editor at 4cbf8ab, `link/tools/check.mjs`, `LIFECYCLE`.
-20. Documented: MSFS 2024 SDK, [Gauge API](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/Gauge_API/Gauge_API.htm).
+20. Documented: MSFS 2024 SDK, [Gauge API](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/gauge-api/gauge-api/).
 21. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_Events.h`, `MSFS_Vars.h`, and `Types/MSFS_EventsEnum.h`.
 22. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — `get_name_of_named_variable` is deprecated. MSFS 2024 has a better `L:` API." and "2026-08-23 — Stage 2a COMPLETE. All five questions pass; `L:` is reachable."
 23. Measured on MSFS 2024, 2026-08-25: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-25 — The wire runs calculator code, and `gauges.h` came back clean".

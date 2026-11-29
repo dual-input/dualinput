@@ -528,7 +528,7 @@ The AI traffic in one pilot's sim, usually injected by an ATC add-on such as Bey
 
 **Not in v1:**
 
-- Removing another source's traffic for the pilot, because SimConnect removes only the AI objects its own client created ([SimConnect_AIRemoveObject](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/AI_Object/SimConnect_AIRemoveObject.htm)).
+- Removing another source's traffic for the pilot, because SimConnect removes only the AI objects its own client created ([SimConnect_AIRemoveObject](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/ai-object/simconnect_airemoveobject/)).
 - Hiding another source's traffic, which would leave ATC talking to aircraft nobody sees, so Dual Input hides none.
 - GSX's other vehicles and its people, which wait for [ground operations sync](ideas.md#ground-operations-sync).
 - Detecting a pushback started in a following machine's sim (user, 2026-10-17).

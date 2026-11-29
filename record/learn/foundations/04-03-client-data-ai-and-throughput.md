@@ -159,36 +159,36 @@ A reconnect also loses whatever changed while it was down, so Dual Input has to 
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [SimConnect_CreateClientData](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_CreateClientData.htm).
+1. Documented: MSFS 2024 SDK, [SimConnect_CreateClientData](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_createclientdata/).
 2. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `SimConnect SDK/include/SimConnect.h`.
-3. Documented: MSFS 2024 SDK, [SimConnect_AddToClientDataDefinition](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_AddToClientDataDefinition.htm).
-4. Documented: MSFS 2024 SDK, [SIMCONNECT_CLIENT_DATA_PERIOD](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Structures_And_Enumerations/SIMCONNECT_CLIENT_DATA_PERIOD.htm).
+3. Documented: MSFS 2024 SDK, [SimConnect_AddToClientDataDefinition](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_addtoclientdatadefinition/).
+4. Documented: MSFS 2024 SDK, [SIMCONNECT_CLIENT_DATA_PERIOD](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/structures-and-enumerations/simconnect_client_data_period/).
 5. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimClient.cs` (`RegisterClientStruct`, `Register`, and `SimVar`), and `FsCopilot.Bridge.Wasm/wasm_module.cpp` and `protocol.h`.
 6. Documented, read from source: fsc-editor at 4cbf8ab, `src/shared/link.ts`, `src/main/sim/link.ts`, and `link/src/module.cpp` (`send` and `module_init`).
 7. Documented in our record: FS Copilot fork, `record/pointer-forwarding/docs/04-transport.md`, sections "What exists" and "Widening it".
 8. Documented: [MobiFlight WASM module](https://github.com/MobiFlight/MobiFlight-WASM-Module), the README, read 2026-09-27.
 9. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — The module streams, and a second client got no enumeration".
 10. Documented in our record: FS Copilot fork, `record/pointer-forwarding/docs/06-open-questions.md`, "Q09 · Does the existing bus survive a burst?", open.
-11. Documented: MSFS 2024 SDK, [SimConnect_RequestClientData](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_RequestClientData.htm).
-12. Documented: MSFS 2024 SDK, [Programming SimConnect Clients Using Managed Code](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/Programming_SimConnect_Clients_Using_Managed_Code.htm).
-13. Documented: MSFS 2024 SDK, [AI Objects](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/AI_Object/AI_Objects.htm).
-14. Documented: MSFS 2024 SDK, [Facilities](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Facilities/Facilities.htm).
+11. Documented: MSFS 2024 SDK, [SimConnect_RequestClientData](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_requestclientdata/).
+12. Documented: MSFS 2024 SDK, [Programming SimConnect Clients Using Managed Code](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/programming-simconnect-clients-using-managed-code/).
+13. Documented: MSFS 2024 SDK, [AI Objects](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/ai-object/ai-objects/).
+14. Documented: MSFS 2024 SDK, [Facilities](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/facilities/facilities/).
 15. Documented in our record: FS Copilot fork, `record/traffic-atc/docs/01-design.md`, sections "Reading", "Injecting", "Model matching", and "MSFS 2020 and 2024".
-16. Documented: MSFS 2024 SDK, [SIMCONNECT_RECV_SIMOBJECT_DATA](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Structures_And_Enumerations/SIMCONNECT_RECV_SIMOBJECT_DATA.htm), `dwentrynumber` and `dwoutof`.
-17. Documented: MSFS 2024 SDK, [SimConnect_RequestDataOnSimObjectType](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_RequestDataOnSimObjectType.htm), `dwRadiusMeters`.
+16. Documented: MSFS 2024 SDK, [SIMCONNECT_RECV_SIMOBJECT_DATA](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/structures-and-enumerations/simconnect_recv_simobject_data/), `dwentrynumber` and `dwoutof`.
+17. Documented: MSFS 2024 SDK, [SimConnect_RequestDataOnSimObjectType](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_requestdataonsimobjecttype/), `dwRadiusMeters`.
 18. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 0 capture read; TrafficInject built and smoke-tested — Q01, Q08 settled".
 19. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · First visual replay; engines, pushback, ground vehicles".
-20. Documented: MSFS 2024 SDK, [SimConnect_AICreateNonATCAircraft_EX1](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/AI_Object/SimConnect_AICreateNonATCAircraft_EX1.htm), `szTailNumber`.
-21. Documented: MSFS 2024 SDK, [SimConnect_RequestFacilitesList](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Facilities/SimConnect_RequestFacilitesList.htm), the remarks.
-22. Documented: MSFS 2024 SDK, [SimConnect_RequestFacilityData](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Facilities/SimConnect_RequestFacilityData.htm), the remarks.
+20. Documented: MSFS 2024 SDK, [SimConnect_AICreateNonATCAircraft_EX1](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/ai-object/simconnect_aicreatenonatcaircraft_ex1/), `szTailNumber`.
+21. Documented: MSFS 2024 SDK, [SimConnect_RequestFacilitesList](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/facilities/simconnect_requestfaciliteslist/), the remarks.
+22. Documented: MSFS 2024 SDK, [SimConnect_RequestFacilityData](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/facilities/simconnect_requestfacilitydata/), the remarks.
 23. Documented in our record, read from the aircraft's files: fsc-editor, `docs/aircraft/synaptic-a220.md`, section "Rust module map (from panic paths in `systems.wasm`)".
-24. Documented: MSFS 2024 SDK, [SimConnect SDK](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/SimConnect_SDK.htm).
+24. Documented: MSFS 2024 SDK, [SimConnect SDK](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/simconnect-sdk/).
 25. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimConnectConsumer.cs` and `SimConnectProducer.cs`: `AutoReconnect`, `Connect`, and `Configure`.
 26. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimTraffic.cs`: the class comment, `Post`, and `Connect`.
 27. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Baseline: BeyondATC's own traffic scores 0.56; visual confirmation of the fix".
-28. Documented: MSFS 2024 SDK, [SimConnect Inspector](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Menus/Tools/SimConnect_Inspector.htm).
+28. Documented: MSFS 2024 SDK, [SimConnect Inspector](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/simconnect-inspector/).
 29. Documented, read from source: fsc-editor at 4cbf8ab, `src/main/sim/session.ts` (the comment on `definitionWatch`, and `ready`) and `src/shared/sim.ts`, `SIM_RETRY_MS`.
-30. Documented: MSFS 2024 SDK, [SimConnect_Open](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/General/SimConnect_Open.htm), the remarks.
+30. Documented: MSFS 2024 SDK, [SimConnect_Open](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_open/), the remarks.
 
 ## Unverified claims
 

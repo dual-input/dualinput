@@ -116,7 +116,7 @@ SimConnect answered each mapping with `NAME_UNRECOGNIZED` (7), and each send wit
 ## 2026-10-04: COCKPIT CAMERA HEIGHT raises the cockpit eye and leaves the pilot their camera, and the cockpit save slots didn't seat the eye
 
 **Asked:** can the camera simvars move the pilot's cockpit eye, or save it to a slot and load it back, so Dual Input can seat a pilot at any point and hand the camera back?
-The settable ones include `CAMERA ACTION COCKPIT VIEW SAVE:index`, "This can be used to save a cockpit camera when the CAMERA STATE is set to 2 (Cockpit). The index value given is the save 'slot' that will be used, from 0 to 9", `CAMERA VIEW TYPE AND INDEX`, `CAMERA REQUEST ACTION`, whose 2 is "Move Active Camera", `CAMERA ACTION COCKPIT VIEW RESET`, and `COCKPIT CAMERA HEIGHT`, "the cockpit camera height modifier expressed as a percentage. Default is 50%" ([Camera Variables](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimVars/Camera_Variables.htm)); the events include `VIEW_CAMERA_SELECT_0` to `_9` (read in MSFS 2024 SDK 1.7.3, `MSFS_EventsEnum.h`).
+The settable ones include `CAMERA ACTION COCKPIT VIEW SAVE:index`, "This can be used to save a cockpit camera when the CAMERA STATE is set to 2 (Cockpit). The index value given is the save 'slot' that will be used, from 0 to 9", `CAMERA VIEW TYPE AND INDEX`, `CAMERA REQUEST ACTION`, whose 2 is "Move Active Camera", `CAMERA ACTION COCKPIT VIEW RESET`, and `COCKPIT CAMERA HEIGHT`, "the cockpit camera height modifier expressed as a percentage. Default is 50%" ([Camera Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/camera-variables/)); the events include `VIEW_CAMERA_SELECT_0` to `_9` (read in MSFS 2024 SDK 1.7.3, `MSFS_EventsEnum.h`).
 
 **Expected:** a slot saved while our client held the camera at the right seat would load back with the camera free.
 
@@ -196,7 +196,7 @@ The reads of `CabinForward` and `CabinRearward` came from a one-off script betwe
 
 **Asked:** can Dual Input put a pilot's eye at a point no camera view gives and hand the camera back, so the pilot keeps their look?
 The Camera API has no call that adds a view at runtime (read in MSFS 2024 SDK 1.7.3, `SimConnect.h` and `WASM/include/MSFS/MSFS_Camera.h`).
-`SimConnect_CameraSetRelative6DOF` moves the user's camera relative to the aircraft's eyepoint, and SDK 1.6.9 fixed it after it "ignored position parameters and put camera at the center of the SimObject, not the eyepoint" ([release notes](https://docs.flightsimulator.com/msfs2024/html/1_Introduction/Release_Notes.htm)).
+`SimConnect_CameraSetRelative6DOF` moves the user's camera relative to the aircraft's eyepoint, and SDK 1.6.9 fixed it after it "ignored position parameters and put camera at the center of the SimObject, not the eyepoint" ([release notes](https://docs.flightsimulator.com/msfs2024/retail/introduction/sdk-release-notes/)).
 
 **Expected:** it would move the eye without taking the camera, with `SIMCONNECT_CAMERA_IGNORE_FIELD` (`FLT_MAX`), which `SimConnect.h` describes as "Used to tell the Camera API to NOT modify the value in this part of the argument", for pitch, bank, and heading.
 
@@ -275,7 +275,7 @@ Releasing the camera into a view keeps the pilot's look, and releasing it anywhe
   The eye traveled 3.43m over 20s, as far as 0.43m right of where it started, and none of the 23 events fired.
   So the sim moves the cockpit eye through input actions of its own, which SimConnect doesn't carry.
   The pilot thinks they stopped at 0.43m themselves, so how far the eye can travel is unknown.
-- p04's step D held the camera at the mirror of the pilot's eye with `SimConnect_CameraEnableFlag` and `SIMCONNECT_CAMERA_FLAG_INTERACTION`, which the SDK describes only as "The add-on camera will permit interactions" ([SIMCONNECT_CAMERA_FLAG](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Structures_And_Enumerations/SIMCONNECT_CAMERA_FLAG.htm)).
+- p04's step D held the camera at the mirror of the pilot's eye with `SimConnect_CameraEnableFlag` and `SIMCONNECT_CAMERA_FLAG_INTERACTION`, which the SDK describes only as "The add-on camera will permit interactions" ([SIMCONNECT_CAMERA_FLAG](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/structures-and-enumerations/simconnect_camera_flag/)).
   For the 10s the pilot looked around with the mouse, the camera's pitch and yaw stayed at 0°, and a click on a switch did nothing.
 - That run started with the eye at 0.205m left and 0.256m back of the reference point, moved there by the pilot in p07, and releasing the camera into `Pilot` returned it there rather than to the view's own eye, at 0.253m left and 0.144m back.
   So the sim may keep a pilot's move within each view (unverified).

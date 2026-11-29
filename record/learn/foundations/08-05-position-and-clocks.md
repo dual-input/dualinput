@@ -150,7 +150,7 @@ Whether the events that set them work on MSFS 2024, and what the following machi
 14. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Simulation/Coordinator.cs`: the `Stopwatch`, the session ID, and `AddLink<TPacket>`.
 15. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Simulation/TrafficReceiver.cs`, `OnStates` and the comment on `_hostOffset`.
 16. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge.Wasm/time_shift.h`, and `FsCopilot.Bridge.Wasm/wasm_module.cpp`, `dispatch`, where each physics packet's session gets its own `time_shift`.
-17. Documented: MSFS 2024 SDK, [Environment Variables](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Environment_Variables.htm): `SIMULATION TIME`, `ZULU TIME`, `ABSOLUTE TIME`, and `SIMULATION DELTA TIME`.
+17. Documented: MSFS 2024 SDK, [Environment Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/environment-variables/): `SIMULATION TIME`, `ZULU TIME`, `ABSOLUTE TIME`, and `SIMULATION DELTA TIME`.
 
 ## Unverified claims
 

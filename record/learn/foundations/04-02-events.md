@@ -145,29 +145,29 @@ It also has to tell the burst ahead of a change from a pilot's hands, and the se
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [SimConnect_MapClientEventToSimEvent](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_MapClientEventToSimEvent.htm).
-2. Documented: MSFS 2024 SDK, [SimConnect_TransmitClientEvent](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_TransmitClientEvent.htm): the `GroupID` and `Flags` parameters and the remarks.
-3. Documented: MSFS 2024 SDK, [SimConnect_AddClientEventToNotificationGroup](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_AddClientEventToNotificationGroup.htm).
-4. Documented: MSFS 2024 SDK, [SimConnect API Reference](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/SimConnect_API_Reference.htm), the section on priorities.
+1. Documented: MSFS 2024 SDK, [SimConnect_MapClientEventToSimEvent](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_mapclienteventtosimevent/).
+2. Documented: MSFS 2024 SDK, [SimConnect_TransmitClientEvent](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_transmitclientevent/): the `GroupID` and `Flags` parameters and the remarks.
+3. Documented: MSFS 2024 SDK, [SimConnect_AddClientEventToNotificationGroup](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_addclienteventtonotificationgroup/).
+4. Documented: MSFS 2024 SDK, [SimConnect API Reference](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/simconnect-api-reference/), the section on priorities.
 5. Unverified, forum: MSFS DevSupport, [How to intercept and block a simulator event using SimConnect?](https://devsupport.flightsimulator.com/t/how-to-intercept-and-block-a-simulator-event-e-g-com1-volume-change-using-simconnect/14466), 2025-06-01, where a reply says "priorities and blocking never has worked properly in MSFS".
 6. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `SimConnect SDK/include/SimConnect.h`: the priority constants, `SIMCONNECT_RECV_ID`, and the receive structures.
 7. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Jitter measured, not eyeballed — freeze + per-frame writes wins; Q16 settled".
 8. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `record/traffic-atc/tools/TrafficInject/Program.cs`, `OnAssigned` and the `GRP` enum.
 9. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimClient.cs`, `KEvent`, and `FsCopilot/Connection/SimConnectConsumer.cs`, `Connect`.
 10. Unverified, forum: MSFS DevSupport, [XML Key Event Bindings do not intercept Key Events via SimConnect](https://devsupport.flightsimulator.com/t/xml-key-event-bindings-do-not-intercept-key-events-via-simconnect/8320), reported on SU15, 1.37.4.0, with the Asobo reply of 2024-02-27; tagged `bug_logged`.
-11. Documented: MSFS 2024 SDK, [SIMCONNECT_RECV_EVENT_EX1](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Structures_And_Enumerations/SIMCONNECT_RECV_EVENT_EX1.htm), the remarks.
+11. Documented: MSFS 2024 SDK, [SIMCONNECT_RECV_EVENT_EX1](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/structures-and-enumerations/simconnect_recv_event_ex1/), the remarks.
 12. Unverified, forum: MSFS DevSupport, [Events sent by trigger_key_event_EX1 are not received by Simconnect](https://devsupport.flightsimulator.com/t/events-sent-by-trigger-key-event-ex1-are-not-received-by-simconnect/5673), 2023-05, an MSFS 2020 thread, with the Asobo reply of 2023-05-22.
 13. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimTraffic.cs`, the comment on the `Frame` event.
 14. Unverified, forum: MSFS DevSupport, [Behavior when adding more than 1000 events to a notification group?](https://devsupport.flightsimulator.com/t/behavior-when-adding-more-than-1000-events-to-a-notification-group/10943), 2024-11-13.
-15. Documented: MSFS 2024 SDK, [SimConnect_SubscribeToSystemEvent](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/General/SimConnect_SubscribeToSystemEvent.htm).
-16. Documented: MSFS 2024 SDK, [SimConnect_RequestSystemState](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/General/SimConnect_RequestSystemState.htm).
+15. Documented: MSFS 2024 SDK, [SimConnect_SubscribeToSystemEvent](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_subscribetosystemevent/).
+16. Documented: MSFS 2024 SDK, [SimConnect_RequestSystemState](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_requestsystemstate/).
 17. Documented, read from source: fsc-editor at 4cbf8ab, `src/main/sim/session.ts`: `ready`, the `inputEventsList` and `getInputEvent` handlers, `aircraftChanged`, and the comments on the `Live` interface.
 18. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — Stage 2 verified live. The double-fire is frame-locked, and tighter than measured."
 19. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 0 capture read; TrafficInject built and smoke-tested — Q01, Q08 settled", and `record/traffic-atc/docs/01-design.md`, section "Reading".
 20. Measured on MSFS 2024, 2026-08-18: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-18 — Question 2 failed on a spike bug, not a sim limitation".
-21. Documented: MSFS 2024 SDK, [SimConnect_EnumerateInputEvents](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/InputEvents/SimConnect_EnumerateInputEvents.htm).
-22. Documented: MSFS 2024 SDK, [SimConnect_SetInputEvent](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/InputEvents/SimConnect_SetInputEvent.htm).
-23. Documented: MSFS 2024 SDK, [SimConnect_SubscribeInputEvent](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/InputEvents/SimConnect_SubscribeInputEvent.htm).
+21. Documented: MSFS 2024 SDK, [SimConnect_EnumerateInputEvents](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/simconnect_enumerateinputevents/).
+22. Documented: MSFS 2024 SDK, [SimConnect_SetInputEvent](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/simconnect_setinputevent/).
+23. Documented: MSFS 2024 SDK, [SimConnect_SubscribeInputEvent](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/simconnect_subscribeinputevent/).
 24. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — An aircraft change snapshots every input event before it announces itself".
 25. Unverified, forum: MSFS DevSupport, [EnumerateInputEvents doesn't return _INC, _DEC, _TOGGLE, _ON, and _OFF events](https://devsupport.flightsimulator.com/t/enumerateinputevents-doesnt-return-inc-dec-toggle-on-and-off-events/6598), with the Asobo reply of 2023-10-26 and the report on `SetInputEvent` of 2024-11-21.
 26. Measured on MSFS 2024, 2026-10-01: [record/areas/flight-controls/log.md](../../areas/flight-controls/log.md), every entry of that date.

@@ -236,7 +236,7 @@ Microsoft Store:
 - The MSFS Team's forum post of 2024-11-19 gives the Store's default Community folder as C:\Users\[Your Username]\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community and Steam's as C:\Users\[Your Username]\AppData\Roaming\Microsoft Flight Simulator 2024\Packages\Community (documented, https://forums.flightsimulator.com/t/where-is-the-msfs-2024-community-folder/664987, post 14).
 - Whether the Store's Official folders use a OneStore subfolder, as MSFS 2020's did, is unverified.
 
-The SDK (documented, Virtual File System Information, https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Menus/Tools/Virtual_File_System_Information.htm):
+The SDK (documented, Virtual File System Information, https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/virtual-file-system/virtual-file-system-information/):
 - The sim "will only look at this file to determine where the Official and Community folders are", and the page shows an InstalledPackagesPath example under Roaming and advises against editing it.
 - Folders: Community, "used by both MSFS 2020 and MSFS 2024"; Community2024, "only used by MSFS 2024"; Official2020; Official2024, both for "official" downloaded packages that nobody else should touch; and StreamedPackages, "a few files required for streaming the rest of the package."
 
@@ -281,7 +281,7 @@ Different packages with the same file (documented, VFS page):
 - Within one hint, "Packages are mounted in the alphabetical order."
 - "A newly mounted package has priority over previously mounted ones." "This means that - by default - a package starting with Z has priority over a package starting with A."
 - Overriding files under html_ui or ModelBehaviorDefs requires listing them as Globally Overridden Files, and our records show VCockpit.js overridden without one (see record/learn/foundations/02-01-installs-and-packages.md).
-- The Using The SDK page: "the version of the file in the package mounted last will take precedence" (https://docs.flightsimulator.com/msfs2024/html/1_Introduction/Using_The_SDK.htm).
+- The Using The SDK page: "the version of the file in the package mounted last will take precedence" (https://docs.flightsimulator.com/msfs2024/retail/introduction/using-the-sdk/).
 
 How the sim names a Community package (read on our machine, 2026-10-18):
 - %APPDATA%\Microsoft Flight Simulator 2024\<profile folder>\Content.xml holds 1,771 <Package name="..." active="..."/> entries, with active values Activated, UserDisabled, and SystemDisabled.

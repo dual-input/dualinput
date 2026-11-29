@@ -166,16 +166,16 @@ A SimConnect client can call into all but one of the pages we use, and a page's 
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [SimConnect SDK](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/SimConnect_SDK.htm), sections "Upgrade SimConnect from MSFS 2020 to MSFS 2024", "WebAssembly Modules", and "Design Considerations".
+1. Documented: MSFS 2024 SDK, [SimConnect SDK](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/simconnect-sdk/), sections "Upgrade SimConnect from MSFS 2020 to MSFS 2024", "WebAssembly Modules", and "Design Considerations".
 2. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge.Wasm/wasm_module.cpp` (`module_init`, `dispatch`, and `receive_gauge_msg`) and `protocol.h`.
 3. Documented, read from source: fsc-editor at 4cbf8ab, `link/src/module.cpp` (`module_init`, `Update_StandAlone`, `send`, and the `start` branch of `dispatch`).
 4. Measured on MSFS 2024, 2026-08-25: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-25 — The wire runs calculator code, and `gauges.h` came back clean".
 5. Unverified, forum, about MSFS 2020: Microsoft Flight Simulator Forums, [SimConnect connection in WASM module](https://forums.flightsimulator.com/t/simconnect-connection-in-wasm-module/358861), the post of 2021-01-29 quoting another developer.
 6. Documented, read from source: fsc-editor at 4cbf8ab, `src/main/sim/link.ts`, `subscribeLink` and its comment.
-7. Documented: MSFS 2024 SDK, [WebAssembly](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/WebAssembly.htm), section "Upgrade a WebAssembly module from MSFS 2020 to MSFS 2024".
+7. Documented: MSFS 2024 SDK, [WebAssembly](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/webassembly/), section "Upgrade a WebAssembly module from MSFS 2020 to MSFS 2024".
 8. Unverified, forum, about MSFS 2020: Microsoft Flight Simulator Forums, [Does SimConnect work differently in standalone Wasm modules and panel Wasm modules?](https://forums.flightsimulator.com/t/does-simconnect-work-differently-in-standalone-wasm-modules-and-panel-wasm-modules/400430), 2021-05-10.
-9. Documented: MSFS 2024 SDK, [Communication API](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/WASM/Communication_API/Communication_API.htm), for WASM.
-10. Documented: MSFS 2024 SDK, [Communication API](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/JavaScript/Communication_API/Communication_API.htm), for JavaScript.
+9. Documented: MSFS 2024 SDK, [Communication API](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/communication-api/communication-api/), for WASM.
+10. Documented: MSFS 2024 SDK, [Communication API](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/javascript/communication-api/), for JavaScript.
 11. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_CommBus.h`, and `SimConnect SDK/include/SimConnect.h`, the CommBus calls.
 12. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge/PackageSources/HTML_UI/FsCopilot/bus.js` and `hook.js`, and `FsCopilot/Connection/SimClient.cs` (the constructor, and `Set(Interact)`).
 13. Documented in our record: FS Copilot fork, `record/pointer-forwarding/docs/04-transport.md`, sections "What exists" and "Bypassing it".

@@ -165,27 +165,27 @@ For each variable, Dual Input needs a wire type that keeps every value the recei
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Reverse_Polish_Notation.htm), sections "RPN In Microsoft Flight Simulator 2024", "Variable Types", and "Expression Operators", and its notes on octal numbers and XML escaping.
+1. Documented: MSFS 2024 SDK, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/), sections "RPN In Microsoft Flight Simulator 2024", "Variable Types", and "Expression Operators", and its notes on octal numbers and XML escaping.
 2. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/Legacy/gauges.h`, the declaration of `execute_calculator_code`.
 3. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimClient.cs`: `Execute`, `Set`, `SetLVar`, `TransmitKEvent`, `Stream`, `SimVar`, `ClientVar`, and `KEvent`.
 4. Documented, read from the installed package: A2A PA-24 (`a2a-aircraft-pa24`) in the Community folder of our development machine, 2026-09-27, `SimObjects/Airplanes/pa24-250/common/model/PA24_250_INTERIOR.xml`, the component `Switch_Battery_Master`.
 5. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `SimConnect SDK/include/SimConnect.h`: the function declarations, `SIMCONNECT_DATATYPE`, and `SIMCONNECT_DATA_REQUEST_FLAG_CHANGED`.
 6. Measured on MSFS 2024, 2026-08-25: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-25 — The wire runs calculator code, and `gauges.h` came back clean".
 7. Measured on MSFS 2024, 2026-08-29: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-29 — Bare words are ignored, and five dead corpus lines get their rule".
-8. Documented: MSFS 2024 SDK, [SimConnect_AddToDataDefinition](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_AddToDataDefinition.htm): the parameters, and the remarks "L Vars", "I and O Vars", and "Z (or L:1) variables".
+8. Documented: MSFS 2024 SDK, [SimConnect_AddToDataDefinition](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_addtodatadefinition/): the parameters, and the remarks "L Vars", "I and O Vars", and "Z (or L:1) variables".
 9. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_Vars.h`.
 10. Documented, read from JavaScript captured out of the running sim: FS Copilot profiles at d3d7689, `sim-sources/`, captured from MSFS 2024 on 2026-08-30: in `vcockpit02-displayunits/`, the sim's `html_UI_JS_avionics.js` and `html_UI_JS_simplane.js`, and the A220's `html_ui_pages_vcockpit_instruments_a22x_displayunits_instrument.js`.
 11. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — `get_name_of_named_variable` is deprecated. MSFS 2024 has a better `L:` API." and "2026-08-23 — Stage 2a COMPLETE. All five questions pass; `L:` is reachable."
 12. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge/PackageSources/HTML_UI/FsCopilot/hook.js`.
-13. Documented: MSFS 2024 SDK, [Environment Variables](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Environment_Variables.htm).
+13. Documented: MSFS 2024 SDK, [Environment Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/environment-variables/).
 14. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_Events.h`, and `WASM/include/MSFS/Legacy/gauges.h`, `trigger_key_event_EX1` and `register_key_event_handler_EX1`.
-15. Documented: MSFS 2024 SDK, [Input Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/InputEvents/Input_Events.htm).
+15. Documented: MSFS 2024 SDK, [Input Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/).
 16. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge.Wasm/var_watcher.h`, and `wasm_module.cpp`, `Update_StandAlone`.
 17. Documented in our record, and superseded: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — `L:` cannot be read from a SimConnect client. The module is on the critical path."
 18. Documented in our record: fsc-editor, `docs/sim-vars/18-language-core.md`, section "The two execution paths — read from FS Copilot's source, 2026-08-27".
 19. Documented in our record, read from the aircraft's files: fsc-editor, `docs/aircraft/synaptic-a220.md`, sections "Architecture — the thing to remember" and "THE ALTIMETER PROBLEM".
-20. Documented: MSFS 2024 SDK, [Simulation Variables](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimVars/Simulation_Variables.htm), "SimVar Index".
-21. Documented: MSFS 2024 SDK, [Key Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Key_Events/Key_Events.htm), "Key Event Index".
+20. Documented: MSFS 2024 SDK, [Simulation Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), "SimVar Index".
+21. Documented: MSFS 2024 SDK, [Key Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/), "Key Event Index".
 22. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — The `L:` table is a superset too, and by twenty to one".
 23. Measured on MSFS 2024, 2026-08-18: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-18 — The runtime input-event list is a superset of the aircraft's own", and, for `H:`, fsc-editor, `docs/sim-vars/02-namespaces.md`, the table at the top.
 24. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/MSFS_Vars.h`, which has a function that returns an `L:` name from its ID and none for any other namespace.
@@ -196,7 +196,7 @@ For each variable, Dual Input needs a wire type that keeps every value the recei
 29. Documented, read from FS Copilot's source: fsc-editor, `docs/fscopilot-behavior.md`, sections "How a change leaves this machine", "What type a value is", and "K: event parameters are coerced to uint", checked against `FsCopilot/Simulation/Coordinator.cs` in the FS Copilot fork at 9d4e864.
 30. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimConnectExtensions.cs`, `InferDataType`.
 31. Documented in our record: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — Stage 2b: the module streams. Transport built, untested against the sim.", which describes the module's design; the entry itself says it hadn't yet run against the sim.
-32. Documented: MSFS 2024 SDK, [SimConnect_ExecuteAction](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/General/SimConnect_ExecuteAction.htm).
+32. Documented: MSFS 2024 SDK, [SimConnect_ExecuteAction](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_executeaction/).
 33. Documented, read from the installed package `a2a-aircraft-pa24` 2.1.3 on 2026-09-29: the `<InputEvent>` elements of every XML file under `SimObjects\Airplanes\pa24-250\`.
 
 ## Unverified claims

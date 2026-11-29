@@ -5,7 +5,7 @@ A research agent gathered what the MSFS 2024 SDK documents and what our probes
 measured about AI objects, for node 6.14 of the architecture plan. SDK 1.7.3 at
 C:\MSFS 2024 SDK\ ships no local SimConnect documentation, only
 SimConnect SDK\include\SimConnect.h, so the pages below were read online on
-2026-10-17 under https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/.
+2026-10-17 under https://docs.flightsimulator.com/msfs2024/retail/programming-apis/.
 Paths in our repository are relative to its root.
 
 A. The SDK (documented)

@@ -79,7 +79,7 @@ Sim awareness is an engine so that the IDE can link it, as it links the sim clie
 
 - One thread, the sim thread of [01-loop-and-edge](01-loop-and-edge.md#threads), holds every connection's handle, as the code map's edge requires.
 - It waits in `WaitForMultipleObjects` on each connection's event, the one it passes to `SimConnect_Open`, on the sim's process, on an event that the loop's sink for `SimCall` sets when it queues calls, and on a high-resolution waitable timer.
-  It waits at most 2ms, so the edge still reads a connection whose event never fires, because the SDK says only that a client "can be written to respond to Windows Events" ([SimConnect_Open](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/General/SimConnect_Open.htm)), not when the sim signals one.
+  It waits at most 2ms, so the edge still reads a connection whose event never fires, because the SDK says only that a client "can be written to respond to Windows Events" ([SimConnect_Open](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_open/)), not when the sim signals one.
   p08's client waited the same way through a flight (read in `experiments/areas/architecture/flight/client/src/main.rs`; [architecture log][flight]).
   The 2ms comes from the waitable timer, since `WaitForMultipleObjects`' own timeout can end a clock tick late, 15.6ms at Windows' default, as tokio's sleeps woke up to 16.9ms late ([core log][p01]); the edge arms it only while a connection is open.
 - On each wake it makes the queued calls in their order, then takes each connection's messages through `SimConnect_GetNextDispatch` until none is left.
@@ -280,7 +280,7 @@ Without our copy of BlurPage, which brings the menu script ([preflight](../produ
 
 ### A crash and a close
 
-- A run ends as a close when the sim's quit message, which "Specifies that the user has exited from Microsoft Flight Simulator 2024" (documented, [SIMCONNECT_RECV_ID](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Structures_And_Enumerations/SIMCONNECT_RECV_ID.htm)), arrives on the platform's connection, and the stage goes to Closed at once.
+- A run ends as a close when the sim's quit message, which "Specifies that the user has exited from Microsoft Flight Simulator 2024" (documented, [SIMCONNECT_RECV_ID](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/structures-and-enumerations/simconnect_recv_id/)), arrives on the platform's connection, and the stage goes to Closed at once.
 - It ends as a crash when the sim's process exits with no quit message before it.
   Every sim crash in our aircraft harness closed its node-simconnect connection with no quit message before it ([core log][crashes]); we haven't seen a `SimConnect.dll` connection through a crash.
 - A lost connection alone ends no run.

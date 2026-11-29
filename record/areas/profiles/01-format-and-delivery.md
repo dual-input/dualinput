@@ -294,7 +294,7 @@ The A350 takes at most one command every 2 frames (measured on MSFS 2024, 2026-1
 
 ### Which call sends an event
 
-The engine sends an event that carries at most one value through SimConnect's legacy transmit call, and one that carries more through `_EX1`, which takes up to five where the legacy call "only permits one" (documented, [SimConnect_TransmitClientEvent_EX1](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_TransmitClientEvent_EX1.htm)), so a profile doesn't say which.
+The engine sends an event that carries at most one value through SimConnect's legacy transmit call, and one that carries more through `_EX1`, which takes up to five where the legacy call "only permits one" (documented, [SimConnect_TransmitClientEvent_EX1](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_transmitclientevent_ex1/)), so a profile doesn't say which.
 The PMDG 777's module dropped a yoke axis event sent with `_EX1` and acted on the same event sent with the legacy call (measured on MSFS 2024, 2026-10-01, [flight-controls log](../flight-controls/log.md#2026-10-01-the-pmdg-777-takes-a-value-sent-back-with-the-legacy-transmit-call)).
 That every aircraft acts on an event sent with the legacy call is unverified: FS Copilot sends every `K:` event with `_EX1` (fsc-editor, `docs/fscopilot-behavior.md`, "How writes reach the sim"), and a case in the sim runs each v1 profile's events by the legacy call.
 An aircraft that drops them gets a field naming the call for the whole aircraft at a later level ([reaching the sim](../sync/05-units.md#reaching-the-sim)).

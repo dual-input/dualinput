@@ -161,10 +161,10 @@ Whatever Dual Input adds runs in every instrument's load, so a fault there takes
 
 1. Documented, read from JavaScript captured out of the running sim: FS Copilot profiles at d3d7689, `sim-sources/vcockpit02-displayunits/`, captured from MSFS 2024 on 2026-08-30: `html_UI_JS_coherent.js` (`engine.call`, `engine.trigger`, and `engine.on`), `html_UI_JS_common.js` (the assignment of `Coherent`), `html_UI_JS_simvar.js` (`GetSimVarValue`, `SetSimVarValue`, and `IsReady`), `html_ui_js_services_commbus.js`, `html_UI_Pages_VCockpit_Core_VCockpit.js` (the `OnInteractionEvent` handler, and the `/* FS Copilot Integration */` blocks that show the capture is FS Copilot's copy), and `html_UI_Pages_VCockpit_Instruments_Shared_BaseInstrument.js`.
 2. Documented in our record, read from the sim's `WasmSimCanvas.js` through the inspector: FS Copilot fork, `record/pointer-forwarding/docs/07-wasm-surface.md`, section "The input channel".
-3. Documented: MSFS 2024 SDK, [Coherent.js](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/JavaScript/Coherent.htm), as of 2026-09-27.
+3. Documented: MSFS 2024 SDK, [Coherent.js](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/javascript/coherent.js/), as of 2026-09-27.
 4. Measured on MSFS 2024, 2026-08-30: FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-08-30 — Q00 is yes: the sim hosts a WebKit inspector and it evaluates anything".
 5. Measured on MSFS 2024, 2026-09-01: FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-09-01 - Single-machine cockpit validation: the production pipeline works", the Q00 correction.
-6. Documented: MSFS 2024 SDK, [Coherent GT Debugger](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/JavaScript/Coherent_GT_Debugger.htm).
+6. Documented: MSFS 2024 SDK, [Coherent GT Debugger](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/javascript/coherent-gt-debugger/).
 7. Documented in our record, found by probing: FS Copilot fork, `record/pointer-forwarding/docs/09-environment.md`, sections "Reading the simulator's own source" and "Inspector domains that work", including the operational trap at its end.
 8. Measured on MSFS 2024, 2026-09-17: FS Copilot fork, `record/exerciser/results/p02-popout-mapping-2026-09-17.txt`, the inspector section, read in `record/exerciser/docs/log.md`, "2026-09-17 — A pop-out capture maps to rect fractions by contain-fit, within 6.5 px".
 9. Documented: FS Copilot profiles at d3d7689, `sim-sources/README.md`.

@@ -85,18 +85,18 @@ If it overrides a core file, it competes with FS Copilot and YourControls, which
 
 1. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Installer.cs`, which reads `UserCfg.opt` from the Store and Steam locations for both sims and installs into each `Community` folder it finds.
 2. Documented in our record: fsc-editor, `docs/sim-vars/04-connection.md`, sections "Finding the Community folder" and "Four states, not two", and `src/main/sim/install.ts`, which lists the same `UserCfg.opt` locations.
-3. Documented: MSFS 2024 SDK, [Using The SDK](https://docs.flightsimulator.com/msfs2024/html/1_Introduction/Using_The_SDK.htm).
-4. Documented: MSFS 2024 SDK, [Virtual File System Information](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Menus/Tools/Virtual_File_System_Information.htm), sections on package precedence, mount order, and VFS overriding.
+3. Documented: MSFS 2024 SDK, [Using The SDK](https://docs.flightsimulator.com/msfs2024/retail/introduction/using-the-sdk/).
+4. Documented: MSFS 2024 SDK, [Virtual File System Information](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/virtual-file-system/virtual-file-system-information/), sections on package precedence, mount order, and VFS overriding.
 5. Documented in our record: FS Copilot fork, `record/pointer-forwarding/docs/10-module.md`, sections "Building" and "The conflict, and why the build refuses".
 6. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, the package definition `FsCopilot.Bridge/PackageDefinitions/fscopilot-bridge.xml`.
    Read from disk: the built package's `manifest.json` and `layout.json` under `FsCopilot.Bridge/Packages/fscopilot-bridge/`, which the fork's `.gitignore` excludes.
 7. Measured on MSFS 2024, 2026-08-23: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-23 — First 2a attempt: the module did not load".
-8. Documented: MSFS 2024 SDK, [The Project Inspector](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Project_Editor/The_Project_Inspector.htm), sections "Package Order Hint" and "Globally Overridden Files".
+8. Documented: MSFS 2024 SDK, [The Project Inspector](https://docs.flightsimulator.com/msfs2024/retail/devmode/editors/project-editor/the-project-inspector/), sections "Package Order Hint" and "Globally Overridden Files".
 9. Measured on MSFS 2024, 2026-08-30: FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-08-30 - The prototype module works end to end in the simulator".
    The prototype's manifest is written by `record/pointer-forwarding/module/tools/build.mjs`.
 10. Measured on MSFS 2024, 2026-09-17: FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-09-17 — A peer's press drove the real A220 ND, opted in by identifier alone".
-11. Documented: MSFS 2024 SDK, [The Project Editor](https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Project_Editor/The_Project_Editor.htm).
-12. Documented: MSFS 2024 SDK, [SDK Overview, "The Community Folders"](https://docs.flightsimulator.com/msfs2024/html/1_Introduction/SDK_Overview.htm#community).
+11. Documented: MSFS 2024 SDK, [The Project Editor](https://docs.flightsimulator.com/msfs2024/retail/devmode/editors/project-editor/the-project-editor/).
+12. Documented: MSFS 2024 SDK, [SDK Overview, "The Community Folders"](https://docs.flightsimulator.com/msfs2024/retail/introduction/sdk-overview/#the-community-folders).
 13. Documented in our record: fsc-editor, `src/main/sim/install.ts`, the comment at the top of the file.
 
 ## Unverified claims

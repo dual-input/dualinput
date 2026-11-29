@@ -20,7 +20,7 @@ For each concept, look for sources in this order, and prefer the first that answ
 
 1. Our own records in the sibling checkouts, because they hold measurements.
    Search them before anything else.
-2. The MSFS 2024 SDK documentation, starting from https://docs.flightsimulator.com/msfs2024/html/1_Introduction/SDK_Contents.htm.
+2. The MSFS 2024 SDK documentation, starting from https://docs.flightsimulator.com/msfs2024/retail/introduction/sdk-contents/.
    Pages under `docs.flightsimulator.com/html/` describe MSFS 2020, so say so when you use one.
 3. Source code of working projects: the FS Copilot fork and fsc-editor in the sibling checkouts, and open-source projects such as MobiFlight's WASM module, FlyByWire, and YourControls.
 4. Forums, such as devsupport.flightsimulator.com.

@@ -151,24 +151,24 @@ One click can surface as an input event, an `H:` event, an `L:` write, or nothin
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [Modular SimObject Project Structure](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Modular_SimObjects/Modular_SimObject_Project_Structure.htm).
+1. Documented: MSFS 2024 SDK, [Modular SimObject Project Structure](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/modular-simobjects/modular-simobject-project-structure/).
 2. Documented, read from the installed package: A2A PA-24 (`a2a-aircraft-pa24`) in the Community folder of our development machine, 2026-09-27, under `SimObjects/Airplanes/pa24-250/`: the preset's `aircraft.cfg`, `systems.cfg`, and `flight_model.cfg` in `presets/a2a/PA24-250/config/`, `common/config/aircraft.cfg`, `common/panel/panel.cfg`, `liveries/a2a/N6229P/livery.cfg`, and, in `common/model/`, `PA24_250_INTERIOR.xml`, `Inputs/A2A_Inputs.xml`, and `Templates/A2A_Templates.xml`.
-3. Documented: MSFS 2024 SDK, [aircraft.cfg](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/CFG_Files/aircraft_cfg.htm).
+3. Documented: MSFS 2024 SDK, [aircraft.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/aircraft.cfg/).
 4. Documented in our record, read from the PA-24: fsc-editor, `docs/sim-vars/11-static-analysis.md`, "Tier 1: structured, parse it properly".
-5. Documented: MSFS 2024 SDK, [Modular SimObject Merging](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Modular_SimObjects/Modular_SimObject_Merging.htm).
-6. Documented: MSFS 2024 SDK, [livery.cfg](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/CFG_Files/livery_cfg.htm).
+5. Documented: MSFS 2024 SDK, [Modular SimObject Merging](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/modular-simobjects/modular-simobject-merging/).
+6. Documented: MSFS 2024 SDK, [livery.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/livery.cfg/).
 7. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 0 capture read; TrafficInject built and smoke-tested — Q01, Q08 settled".
 8. Measured on MSFS 2024, 2026-08-18: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-18 — Stage 0 complete. Aircraft key confirmed; two findings about layout."
 9. Unverified, forum: MSFS DevSupport, [Simconnect SubscribeToSystemEvent AircraftLoaded filepath error](https://devsupport.flightsimulator.com/t/simconnect-subscribetosystemevent-aircraftloaded-filepath-error/11094), 2024-11-20, build 1.1.7.0.
    A later thread, [AircraftLoaded only serves the 'preset' aircraft.cfg](https://devsupport.flightsimulator.com/t/msfs2024-modular-package-simconnect-aircraftloaded-only-serves-the-preset-aircraft-cfg/15386), 2025-09-01, agrees with our measurement [8].
-10. Documented: MSFS 2024 SDK, [Aircraft Misc Variables](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimVars/Aircraft_SimVars/Aircraft_Misc_Variables.htm): `TITLE`, `LIVERY NAME`, and `LIVERY FOLDER`.
+10. Documented: MSFS 2024 SDK, [Aircraft Misc Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/aircraft-simvars/aircraft-miscellaneous-variables/): `TITLE`, `LIVERY NAME`, and `LIVERY FOLDER`.
 11. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · TrafficRead built and smoke-tested — Q03 settled yes".
 12. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimConnectConsumer.cs`, `PushAircraft`.
 13. Documented in our record: fsc-editor, `docs/sim-vars/build/var-index-plan.md`, "What is already known", the row "Profile ↔ aircraft".
 14. Measured on MSFS 2024, 2026-08-27: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-27 — The settle rule did not fail here, and one aircraft was two".
-15. Documented: MSFS 2024 SDK, [SimConnect_SubscribeToSystemEvent](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/General/SimConnect_SubscribeToSystemEvent.htm).
+15. Documented: MSFS 2024 SDK, [SimConnect_SubscribeToSystemEvent](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_subscribetosystemevent/).
 16. Measured on MSFS 2024, 2026-09-17: FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-09-17 — The A220's DisplayUnits key carries the livery, and the profile names only Default".
-17. Documented: MSFS 2024 SDK, [Model Behaviors](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Models/ModelBehaviors/Model_Behaviors.htm) and [Model Behaviors Inputs](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Models/ModelBehaviors/UsingBehaviours/Model_Behaviors_Inputs.htm).
+17. Documented: MSFS 2024 SDK, [Model Behaviors](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/modelbehaviors/model-behaviors/) and [Model Behaviors Inputs](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/modelbehaviors/usingbehaviours/model-behaviors-inputs/).
 18. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `ModelBehaviorDefs/Asobo/Inputs/Templates.xml`, the MSFS 2020 template set: the template `ASOBO_Interaction_Base_Template` and the comment above it on `INPUT_EVENT_ID_SOURCE`, `IE_NAME`, and `USE_INPUT_EVENT_ID`.
     Also `ModelBehaviorDefs/Asobo_EX1`, the 2024 set, searched for those template names.
 19. Measured on MSFS 2024, 2026-08-18: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-18 — Stage 0 passes against the sim. The module is off the critical path."

@@ -61,7 +61,7 @@ F6. cargo-msfs's "update" likely never sees itself up to date on this machine, b
 Q1. MOUNT ORDER FOR TWO PACKAGES THAT BOTH HOLD html_ui/Pages/VCockpit/Core/VCockpit.js
 ======================================================================
 
-The documented rules (Virtual File System Information, https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Menus/Tools/Virtual_File_System_Information.htm, read 2026-10-18):
+The documented rules (Virtual File System Information, https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/virtual-file-system/virtual-file-system-information/, read 2026-10-18):
 - Content.xml of each package source decides only which packages are enabled.
 - The same package name in two sources: only the copy from the source with the highest score activates (Developer Mode infinite, boot-required 100, Community2024 4, Community 3, Marketplace installed 2, Marketplace streamed 1, Streamed 0, base -1).
 - Different packages holding the same path: packages mount in the order their Package Order Hint gives; within one hint they mount alphabetically; a package mounted later takes priority over earlier ones, so by default a Z package beats an A package.
@@ -93,7 +93,7 @@ Allowed hint values (documented, Package Tool XML Properties, https://docs.fligh
 - Not for third parties: INSTRUMENT, PANEL, UI, MISC, SIMOBJECTS, and INVALID, which the table calls the default for a package with no hint.
 - NONE isn't in the table, though navigraph-academy-2024 uses it, and it mounts with the unset group (read).
 - The table's flags on GENERIC_TEXTURELIB and GENERIC_TEXTURELIB_PATCH, and on INSTRUMENT_PATCH, contradict its own descriptions, so they may be swapped (unverified).
-- The Project Inspector page lists the same hints by display name, such as "Panel patch" (https://docs.flightsimulator.com/msfs2024/html/2_DevMode/Project_Editor/The_Project_Inspector.htm).
+- The Project Inspector page lists the same hints by display name, such as "Panel patch" (https://docs.flightsimulator.com/msfs2024/retail/devmode/editors/project-editor/the-project-inspector/).
 - Hints in use on our machine (read): base install packages use MISC 46, MISSION 34, INSTRUMENT 22, SIMOBJECTS 3, INPUT 2, "" 2, and one each of GENERIC_TEXTURELIB, CUSTOM_INSTRUMENT, GENERIC_AIRPORT, SERVICES, and TRAVEL_BOOK; asobo-vcockpits-core is INSTRUMENT and fs-base-ui is MISC.
 
 Other packages that override VCockpit.js:
@@ -154,7 +154,7 @@ What it is (read 2026-10-18 in the strings of <SDK>\Tools\bin\fspackagetool.exe,
 - Its usage text calls it fspackagetool v1.0 and says "you need to have Microsoft Flight Simulator 2024 installed" to run it.
 - It finds the sim three ways: a path in fspackagetool_overrideExePath.txt beside it (empty in both SDKs here), the Store app Microsoft.Limitless_8wekyb3d8bbwe!App through the Application Activation Manager, or Steam's InstallPath from SOFTWARE\Valve\Steam, running steam.exe with -noverifyfiles -silent -nosplash -applaunch 2537590.
 - It passes the build as the sim's own arguments (BuildAssetPackages, ExportForMarketplace, Mirror, Force, CheckOutputTimestamps, UsePause, LauncherPID, ModelBehaviorDefs), attaches to FlightSimulator2024.exe, and waits for it to finish.
-- Options: -outputdir, -tempdir, -marketplace, -rebuild, -mirroring, -forcesteam, -outputtoseparateconsole, -nopause; the docs list the same and say the Store version builds unless -forcesteam is given (documented, https://docs.flightsimulator.com/msfs2024/html/8_SDK_Tools/Package_Tool/Package_Tool.htm).
+- Options: -outputdir, -tempdir, -marketplace, -rebuild, -mirroring, -forcesteam, -outputtoseparateconsole, -nopause; the docs list the same and say the Store version builds unless -forcesteam is given (documented, https://docs.flightsimulator.com/msfs2024/retail/sdk-tools/package-tool/package-tool/).
 - SDK 1.8.x's release notes list a fix for fspackagetool always running in community mode (documented, flighting SDK release notes, https://docs.flightsimulator.com/msfs2024/flighting/introduction/sdk-release-notes/).
 
 So, on a machine with no sim, such as a GitHub-hosted Windows runner, it can't build anything: it has no FlightSimulator2024.exe to start.
@@ -236,7 +236,7 @@ Newer SDK on an older sim:
 - WASM: our module built by cargo-msfs against SDK 1.8.1, which sdk.json pairs with sim 1.9, ran on sim 1.8.16 (measured, 2026-10-08, architecture log; the sim's report reads BuildVersion="1.8.16.0" on 2026-10-13, read). It called no function added in 1.8.1.
   A module importing a function the running sim doesn't have, such as an _EX1 call on an older sim, is unverified; a module importing one missing function, watched in the WASM Debug window, would settle it.
   The docs cover older modules on newer sims only.
-- SimConnect: a client built on a newer SimConnect client DLL than the server typically gets SIMCONNECT_EXCEPTION_VERSION_MISMATCH, exception index 4 (documented, https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/General/SimConnect_Open.htm).
+- SimConnect: a client built on a newer SimConnect client DLL than the server typically gets SIMCONNECT_EXCEPTION_VERSION_MISMATCH, exception index 4 (documented, https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_open/).
   The server reported SimConnect 12.2.0.0 from sim 1.8.14 to 1.9.18 (measured, Q2), and p08's Rust client on SDK 1.7.3's SimConnect.dll made all 66 calls S_OK on sim 1.8.16 (measured 2026-10-09, record/areas/traffic-atc/results/2026-10-17-sdk-and-probes.txt, part B).
   Whether SDK 1.8.1's SimConnect.dll meets a mismatch on a 1.8.x sim is unverified; one connect from a client on 1.8.1's DLL to a 1.8.x sim would settle it, which needs a sim on the older release.
 

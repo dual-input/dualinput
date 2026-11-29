@@ -142,22 +142,22 @@ The SDK's list has six more prefixes: `F:` for built-in functions, `G:` for gaug
 
 ## Sources
 
-1. Documented: MSFS 2024 SDK, [Key Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Key_Events/Key_Events.htm), the opening section and "Event IDs As Key Events", including "Using Indexed Parameter Names".
-2. Documented: MSFS 2024 SDK, [Aircraft Instrumentation Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Key_Events/Aircraft_Instrumentation_Events.htm), `KOHLSMAN_SET`.
+1. Documented: MSFS 2024 SDK, [Key Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/), the opening section and "Event IDs As Key Events", including "Using Indexed Parameter Names".
+2. Documented: MSFS 2024 SDK, [Aircraft Instrumentation Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/aircraft-instrumentation-events/), `KOHLSMAN_SET`.
 3. Measured on MSFS 2024, 2026-08-29: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-29 — The arity probes: bare K: pops one and broadcasts; bare B: writes are per-preset dead air".
 4. Documented, read from the SDK: MSFS 2024 SDK 1.7.3, `SimConnect SDK/include/SimConnect.h`, the declarations of `SimConnect_TransmitClientEvent_EX1` and the input event functions.
 5. Documented, read from FS Copilot's source: fsc-editor, `docs/fscopilot-behavior.md`, sections "The execution split: shared vs master", "How a change leaves this machine", and "K: event parameters are coerced to uint".
 6. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Connection/SimClient.cs`, `TransmitKEvent`, and `FsCopilot/Simulation/Definitions.cs`, `ParseSet`.
-7. Documented: MSFS 2024 SDK, [Aircraft Flight Control Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Key_Events/Aircraft_Flight_Control_Events.htm), `ELEVATOR_SET`.
-8. Documented: MSFS 2024 SDK, [Miscellaneous Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Key_Events/Miscellaneous_Events.htm), `FREEZE_LATITUDE_LONGITUDE_SET`.
+7. Documented: MSFS 2024 SDK, [Aircraft Flight Control Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/aircraft-flight-control-events/), `ELEVATOR_SET`.
+8. Documented: MSFS 2024 SDK, [Miscellaneous Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/miscellaneous-events/), `FREEZE_LATITUDE_LONGITUDE_SET`.
 9. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge.Wasm/wasm_module.cpp`.
 10. Measured on MSFS 2024, 2026-09-06: FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Jitter measured, not eyeballed — freeze + per-frame writes wins; Q16 settled".
     The tool is `record/traffic-atc/tools/TrafficInject/Program.cs`, which maps the freeze events by their Event IDs and sends each the value 1.
 11. Documented in our record, read from the aircraft's files: fsc-editor, `docs/aircraft/synaptic-a220.md`, sections "Architecture — the thing to remember", "Key events the WASM intercepts", and "Pedestal".
-12. Documented: MSFS 2024 SDK, [Input Events](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/InputEvents/Input_Events.htm), the SimConnect function list.
-13. Documented: MSFS 2024 SDK, [Input Event XML Properties](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Models/ModelBehaviors/Input_Event_XML_Properties.htm), the opening template and the paragraph on the `B:` variable.
-14. Documented: MSFS 2024 SDK, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Reverse_Polish_Notation.htm), sections "Variable Types", "Function Library", and "Mouse Variables".
-15. Documented: MSFS 2024 SDK, [Model Behaviors Inputs](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Models/ModelBehaviors/UsingBehaviours/Model_Behaviors_Inputs.htm), section "Aliases".
+12. Documented: MSFS 2024 SDK, [Input Events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/), the SimConnect function list.
+13. Documented: MSFS 2024 SDK, [Input Event XML Properties](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/modelbehaviors/input-event-xml-properties/), the opening template and the paragraph on the `B:` variable.
+14. Documented: MSFS 2024 SDK, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/), sections "Variable Types", "Function Library", and "Mouse Variables".
+15. Documented: MSFS 2024 SDK, [Model Behaviors Inputs](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/modelbehaviors/usingbehaviours/model-behaviors-inputs/), section "Aliases".
 16. Measured on MSFS 2024, 2026-09-03: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-09-03 — `B:` values are readable two ways, and the subscription is not a change feed", for the reads; its conclusion about the subscription is superseded by [17].
 17. Measured on MSFS 2024, 2026-09-04: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-09-04 — The `B:` subscription is a change feed; the entry below was wrong".
 18. Measured on MSFS 2024, 2026-09-03: fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-09-03 — The input-event table lists IDs; the preset rules were reading it as names".
@@ -166,9 +166,9 @@ The SDK's list has six more prefixes: `F:` for built-in functions, `G:` for gaug
 21. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot.Bridge/PackageSources/HTML_UI/FsCopilot/hook.js`.
 22. Documented, read from source: FS Copilot fork, `ahead` branch at 9d4e864, `FsCopilot/Simulation/Coordinator.cs`, the 500ms delay on names starting with `H`, and `FsCopilot/Connection/SimClient.cs`, `Set`.
 23. Documented in our record: fsc-editor, `docs/sim-vars/02-namespaces.md`, the table and section "`H:` and the DOM layer".
-24. Documented: MSFS 2024 SDK, [Environment Variables](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/Environment_Variables.htm).
-25. Documented: MSFS 2024 SDK, [SimConnect_AddToDataDefinition](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/API_Reference/Events_And_Data/SimConnect_AddToDataDefinition.htm), the remark "I and O Vars".
-26. Documented: MSFS 2024 SDK, [GPS Variables](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/GPSVars/GPS_Variables.htm).
+24. Documented: MSFS 2024 SDK, [Environment Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/environment-variables/).
+25. Documented: MSFS 2024 SDK, [SimConnect_AddToDataDefinition](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_addtodatadefinition/), the remark "I and O Vars".
+26. Documented: MSFS 2024 SDK, [GPS Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/gpsvars/gps-variables-legacy/).
 
 ## Unverified claims
 

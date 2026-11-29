@@ -391,7 +391,13 @@ fn a_manual_save_builds_and_writes_the_bundle_and_an_automatic_one_builds_nothin
         build["builtAt"].as_str().is_some_and(|t| t.ends_with('Z')),
         "{build}"
     );
-    assert!(!s.local().join("test.yaml.new").exists());
+    // The bundle's file beside it, `test.yaml.new.<process>`, was renamed over it, so none is left.
+    let left: Vec<_> = std::fs::read_dir(s.local())
+        .expect("the local folder reads")
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().starts_with("test.yaml.new"))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
     // The two saves VS Code made on its own built nothing: the worker builds in order, so theirs
     // would have come first, and none comes after.
     assert!(
@@ -724,7 +730,7 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
     )
     .expect("checks");
     assert_eq!(first(&checked)["checked"], true);
-    // VS Code's server sees the check at its next look at the checks file, within a second.
+    // VS Code's server sees the check at its next look at the checks file.
     vs_code.wait("dualInput/tests", |l| first(l)["checked"] == true);
     let listed = command(&mut ai, "dualInput.tests", json!([uri])).expect("lists");
     assert_eq!(first(&listed)["checked"], true);
@@ -756,6 +762,22 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
         first(l)["text"] == "both batteries follow the switch"
     });
     assert_eq!(first(&reworded)["checked"], false);
+    // A check of a note only VS Code's unsaved text holds stays through the AI's next write,
+    // since the AI's server reads the disk, where the note isn't.
+    command(
+        &mut vs_code,
+        "dualInput.tests.check",
+        json!([uri, "both batteries follow the switch", true]),
+    )
+    .expect("checks");
+    command(
+        &mut ai,
+        "dualInput.tests.check",
+        json!([uri, "both batteries follow", false]),
+    )
+    .expect("unchecks");
+    let held = command(&mut vs_code, "dualInput.tests", json!([uri])).expect("lists");
+    assert_eq!(first(&held)["checked"], true, "{held}");
     let unchecked =
         command(&mut vs_code, "dualInput.tests.uncheckAll", json!([uri])).expect("unchecks");
     assert_eq!(first(&unchecked)["checked"], false);

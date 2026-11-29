@@ -8,6 +8,28 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The Testing panel's review found one server's write dropping the other's checks, and a note with spaces after it crashing `serve`
+
+The user had the Testing panel landed and then reviewed by the `code-reviewer` agent, with what it found fixed apart (user, 2026-11-29).
+Each finding below we confirmed in the code:
+
+- Each write of the checks file kept only the checks of notes the writing `serve` held.
+  VS Code's `serve` reads an open file's unsaved text and the MCP server's reads the disk, so a check of a note only one of them held went at the other's next write.
+- The outline reads a comment after a value from its line with the trailing whitespace cut, and the note's place was measured from the whole line.
+  So a note with spaces after it started past its `#`: with 1 or 2 spaces Delete checked left the `#` behind, with more the note didn't list, and where the place fell inside a character of more than a byte, `serve` panicked on every keystroke and every start.
+- A note on a file's last line, with no line break after it, took the break before it too, which overlapped the removal of a note on the line above, and an editor refuses overlapping edits.
+- Two `serve`s wrote the checks file through one file beside it of the same name, so two writes at once could rename half a file into place, which every `serve` then read as no checks.
+- A profile in a diff's other side, as Source Control's `git:` copy, moved the panel to a file `serve` doesn't hold, and a failed Uncheck all or Delete checked said it couldn't change the test's check.
+
+Changed:
+
+- A check stays after its note goes, so undoing Delete checked brings its notes back checked, and a note written again in the same words starts checked; a reworded note still starts unchecked, since a check matches its note's text.
+- A comment after a value starts where the line's text ends, and a note on the last line loses its own text alone.
+- The builder's `write_whole` names the file it writes beside its target for its process, and a `serve` reads the checks file again at its next look after each of its own writes, so another's write in between isn't missed.
+- The panel follows only an editor of a file on disk, and each command's failure names it.
+
+Two limits stay, which [03-the-extension](03-the-extension.md)'s note names: the tab's badge shows once the panel has been opened in the window, since VS Code gives a webview its badge only after drawing it, and two `serve`s checking in the same instant can lose one of the two checks, since the file has no lock.
+
 ## 2026-11-29: A name's text takes double quotes when it holds more single quotes than double, as a script's strings do
 
 Outside scripts a profile took single quotes alone, so a name that holds `'` wrote each as `\'`, as in `A('LINE CONNECTION ON:\'BUS_1_To_AVIONICS_BUS_1\'_n', 'Bool')`, and the user asked for double quotes there (user, 2026-11-29).

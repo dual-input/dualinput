@@ -108,7 +108,7 @@ function Page() {
     save: () => hear("save()"),
   }))
 
-  // The Testing panel's commands stand in for the server's: a check flips the note, Uncheck all unchecks them, and Remove
+  // The Testing panel's commands stand in for the server's: a check flips the note, Uncheck all unchecks them, and Delete
   // checked drops the checked ones, as the notes the server sends back would have them, and Hide checked holds from scene
   // to scene, as the webview's state does.
   const [tests, setTests] = useState(() => testsOf(START).file)

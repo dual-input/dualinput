@@ -202,10 +202,12 @@ pub(crate) fn print(path: &str, built: &Built) {
 }
 
 /// Writes a file through one beside it renamed over it, so a core reading the folder never
-/// reads half a bundle.
+/// reads half a bundle. The one beside it is named for this process, as `bundle.yaml.new.4120`,
+/// so two processes writing one file, as two `serve`s write the Testing panel's checks, never
+/// rename each other's half-written one into place.
 pub(crate) fn write_whole(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let mut new = path.as_os_str().to_owned();
-    new.push(".new");
+    new.push(format!(".new.{}", std::process::id()));
     std::fs::write(&new, bytes)
         .and_then(|()| std::fs::rename(&new, path))
         .map_err(|e| format!("couldn't write {}: {e}", path.display()))

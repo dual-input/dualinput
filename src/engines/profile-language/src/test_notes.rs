@@ -81,12 +81,11 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
         } else if line < last {
             Range::new(Pos::new(line + 1, 1), Pos::new(line + 2, 1))
         } else {
-            // The file's last line, with no line break after it, goes with the one before it.
-            let start = match line.checked_sub(1) {
-                Some(above) => Pos::new(line, chars(o.line(above)) + 1),
-                None => Pos::new(1, 1),
-            };
-            Range::new(start, Pos::new(line + 1, chars(text) + 1))
+            // The file's last line, with no line break after it, loses its text alone and leaves
+            // the break before it, which the formatter writes at a file's end anyway. Taking the
+            // break too would overlap the removal of a note on the line above, which an editor
+            // refuses.
+            Range::new(Pos::new(line + 1, 1), Pos::new(line + 1, chars(text) + 1))
         };
         notes.push(TestNote {
             at: Pos::new(line + 1, chars(&text[..comment_at + at]) + 1),
@@ -106,8 +105,12 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
         }
     }
     for (line, comment) in after_values {
+        // The outline reads a comment after a value from the line with its trailing whitespace
+        // cut, so the comment ends where the cut line does. Measured from the whole line, a note
+        // with spaces after it would start past its `#`, inside a character for a line with one
+        // of more than a byte.
         let text = o.line(line);
-        let at = text.len() - comment.len();
+        let at = text.trim_end().len() - comment.len();
         note(line, at, comment.strip_prefix('#').unwrap_or(&comment));
     }
     notes.sort_by_key(|n| n.at);
@@ -188,6 +191,7 @@ entries:
         // @test the clock's mode steps through all four
         write(L('X'), value) // @test and wraps
         const url = 'https://dualinput.app/@test'
+        const path = 'a//@test b'
       }
 ";
         let clock = Some("clock");
@@ -201,9 +205,16 @@ entries:
     }
 
     #[test]
-    fn a_note_on_the_files_last_line_goes_with_the_line_break_before_it() {
-        let notes = test_notes("a: 1\n# @test end");
-        assert_eq!(notes[0].remove, Range::new(Pos::new(1, 5), Pos::new(2, 12)));
+    fn a_note_on_the_files_last_line_leaves_the_line_break_before_it_to_the_note_above() {
+        let notes = test_notes("a: 1\n# @test one\n# @test two");
+        assert_eq!(notes[0].remove, Range::new(Pos::new(2, 1), Pos::new(3, 1)));
+        assert_eq!(notes[1].remove, Range::new(Pos::new(3, 1), Pos::new(3, 12)));
+    }
+
+    #[test]
+    fn a_note_with_spaces_after_it_starts_at_its_at_test_and_takes_them_with_it() {
+        let notes = test_notes("x:\n  read: L('Y') # @test çalışıyor         \n");
+        assert_eq!(notes, [after(2, 18, "çalışıyor", None, 15, 42)]);
     }
 
     #[test]

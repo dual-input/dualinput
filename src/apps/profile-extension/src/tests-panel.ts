@@ -45,10 +45,11 @@ export function withCheck(notes: TestNote[], text: string, checked: boolean): Te
 }
 
 /**
- * What the bridge asks of the extension: sending `serve` a command, which answers whether `serve` took it; opening a
- * note's line in its file; and showing how many of the file's notes are left to check on the panel's tab.
+ * What the bridge asks of the extension: sending `serve` a command, with what it does in words for the message a failure
+ * shows, as "uncheck the tests", which answers whether `serve` took it; opening a note's line in its file; and showing
+ * how many of the file's notes are left to check on the panel's tab.
  */
-export type TestsEnds = { execute(command: Command): Promise<boolean>; open(uri: string, line: number, character: number): void; left(count: number): void }
+export type TestsEnds = { execute(command: Command, what: string): Promise<boolean>; open(uri: string, line: number, character: number): void; left(count: number): void }
 
 export class TestsBridge {
   private list: TestList = { files: [] }
@@ -105,11 +106,11 @@ export class TestsBridge {
         this.post?.(this.shown())
         return
       case "check":
-        return this.send({ command: TESTS_COMMANDS.check, arguments: [message.uri, message.text, message.checked] })
+        return this.send({ command: TESTS_COMMANDS.check, arguments: [message.uri, message.text, message.checked] }, `${message.checked ? "check" : "uncheck"} the test`)
       case "uncheckAll":
-        return this.send({ command: TESTS_COMMANDS.uncheckAll, arguments: [message.uri] })
+        return this.send({ command: TESTS_COMMANDS.uncheckAll, arguments: [message.uri] }, "uncheck the tests")
       case "deleteChecked":
-        return this.send({ command: TESTS_COMMANDS.deleteChecked, arguments: [message.uri] })
+        return this.send({ command: TESTS_COMMANDS.deleteChecked, arguments: [message.uri] }, "delete the checked tests")
       case "open":
         return this.ends.open(message.uri, message.line, message.character)
     }
@@ -138,8 +139,8 @@ export class TestsBridge {
    * Sends `serve` a command, whose list comes back in `dualInput/tests`. The webview shows a check at once, ahead of that
    * list, so one `serve` didn't take goes back to the notes it last sent.
    */
-  private send(command: Command): void {
-    void this.ends.execute(command).then((took) => {
+  private send(command: Command, what: string): void {
+    void this.ends.execute(command, what).then((took) => {
       if (!took) this.post?.(this.shown())
     })
   }

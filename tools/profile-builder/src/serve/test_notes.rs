@@ -293,32 +293,30 @@ impl Server {
         }
     }
 
-    /// Changes the checks file, read afresh so another `serve`'s checks stay, and written whole
-    /// to a file beside it that then takes its place, so no reader sees half of it. A check of a
-    /// note that's gone from a file this `serve` holds goes with it, so a note written again
-    /// later starts unchecked, as a reworded one does.
+    /// Changes the checks file, read afresh so another `serve`'s checks stay, and written whole,
+    /// so no reader sees half of it.
+    ///
+    /// A check stays after its note goes, since two `serve`s can hold one file's text apart, as
+    /// VS Code's unsaved edits and the disk the MCP server reads: pruning to the notes the
+    /// writing `serve` holds dropped a check of a note only the other held. So undoing Delete
+    /// checked brings its notes back checked, and a note written again in the same words starts
+    /// checked.
     fn write_checks(&mut self, change: impl FnOnce(&mut Checks)) -> Result<(), String> {
         let path = self.checks_file()?;
         self.reload_checks();
         let mut checks = self.tests.checks.clone();
         change(&mut checks);
-        for file in self.known() {
-            let notes = self.tests.notes.get(&file);
-            if let Some(checked) = checks.checked.get_mut(&key(&file)) {
-                checked.retain(|text| notes.is_some_and(|n| n.iter().any(|n| n.text == *text)));
-            }
-        }
         checks.checked.retain(|_, checked| !checked.is_empty());
         let text = serde_json::to_string_pretty(&checks).map_err(|e| e.to_string())?;
-        let failed = |e: std::io::Error| format!("{} didn't write: {e}", path.display());
         if let Some(folder) = path.parent() {
-            std::fs::create_dir_all(folder).map_err(failed)?;
+            std::fs::create_dir_all(folder)
+                .map_err(|e| format!("couldn't make {}: {e}", folder.display()))?;
         }
-        let beside = path.with_extension("json.new");
-        std::fs::write(&beside, text).map_err(failed)?;
-        std::fs::rename(&beside, &path).map_err(failed)?;
+        crate::write_whole(&path, text.as_bytes())?;
         self.tests.checks = checks;
-        self.tests.seen = self.written();
+        // Another `serve` can write between this write and a look at its time, so the file
+        // counts as unseen, and the next look reads it again, with whatever that one wrote.
+        self.tests.seen = None;
         Ok(())
     }
 }

@@ -161,12 +161,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const tests = new TestsBridge(
     currentPalette(),
     {
-      execute: async ({ command, arguments: args }) => {
+      execute: async ({ command, arguments: args }, what) => {
         try {
           await server.sendRequest(ExecuteCommandRequest.type, { command, arguments: args })
           return true
         } catch (error) {
-          void vscode.window.showErrorMessage(`Dual Input couldn't change the test's check: ${error instanceof Error ? error.message : String(error)}`)
+          void vscode.window.showErrorMessage(`Dual Input couldn't ${what}: ${error instanceof Error ? error.message : String(error)}`)
           return false
         }
       },
@@ -180,9 +180,11 @@ export function activate(context: vscode.ExtensionContext): void {
       },
     },
   )
-  // The panel shows the profile or module last in the editor, and stays on it while another kind of file is.
+  // The panel shows the profile or module last in the editor, and stays on it while another kind of file is. A profile
+  // in a diff's other side, as Source Control's `git:` copy, is no file `serve` holds, so the panel stays where it is.
   const focusTests = (editor: vscode.TextEditor | undefined): void => {
-    if (editor?.document.languageId === LANGUAGE) tests.focus(editor.document.uri.toString())
+    const document = editor?.document
+    if (document?.languageId === LANGUAGE && document.uri.scheme === "file") tests.focus(document.uri.toString())
   }
   focusTests(vscode.window.activeTextEditor)
   const repaint = (): void => {

@@ -227,6 +227,19 @@ The batch's draft, which the user had us review before reading it (user, 2026-11
 - Cause, across these: the writer, who described what the app shows and wrote what the sources hold.
 - The page then went off the site, before the user read the pass, with Update or remove Dual Input, Common issues, and Notifications (user, 2026-11-26), as the docs' decisions say; the pass is in 4460c266.
   The pages that linked them lost the links: Install Dual Input took Common issues' one fix for a missing app in a line, closing the sim, opening Dual Input from the Start menu, and starting the sim again, so the tray app puts the package back; Who flies lost its link for a key that does nothing, since the notes above it give the likeliest reasons; and Known limits' lines on versions and `VCockpit.js` lost theirs.
+- The page came back, from that pass, with a new need: with an app in the sim's EFB, pilots may take all of Dual Input to run inside the sim, so the page says what runs where and what each part does (user, 2026-11-26).
+  Cause: the outline, whose need asked only about the program that runs from login.
+- The opening answers that first: Dual Input runs inside the sim, from its package, and outside it, as three programs; the EFB app is part of the package, but the work happens in the Dual Input service, so the EFB app works only while the service runs (`lost-service.tsx`; `01-spine.md`, "Components").
+  The first pass opened on the tray app, which now has its own section.
+- Inside the sim is a table of the package's five parts, the EFB app, the banner, the WASM module, `VCockpit.js`, and the menu script, each with what it does, where the first pass named four of them in a line and left the menu script out.
+  Under it: outside a session, the WASM module and `VCockpit.js` only wait for one, and if the service stops they let go of the aircraft and the displays within seconds, since a routine stops 1s after its last feed, an unseen lock lapses 2s after its last renewal, and a visible one turns into a warning after 8s (`routine-host/src/lib.rs`; `panel-bridge/src/locks.ts`).
+  The package's own section and the `VCockpit.js` one moved under it.
+- Outside the sim holds the first pass's table of the three programs and their sections; the tray app's 5 MB moved from the opening into its section.
+- Quitting names what the EFB app shows then, "Dual Input is closed" (`ServiceDown` in `lost-service.tsx`).
+- The service's section says it tells Dual Input's parts in the sim what to do, which ties the page's two halves together.
+- What Dual Input keeps on disk lost its links to Update or remove Dual Input, which is off the site, and took Send a bug report's corrections: runs go only once they pass 1 GB, and the line on the Windows username became a link to that page's Privacy, where the user ruled the username out as many words for little (user, 2026-11-26).
+- The glossary's WASM module was "the part of Dual Input that runs inside the sim", where the page shows it's one of five, and now says what it does.
+- Cause, across these: the user's new need, which asked for the page to be written from the reader's question rather than trimmed.
 
 ## Send a bug report, `/pilots/send-a-bug-report`
 

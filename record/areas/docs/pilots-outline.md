@@ -14,7 +14,7 @@ Each entry has:
 - **Settled:** answers to what the sources don't settle, so a writer doesn't make one up.
 - **Map:** the inventory's items around the page.
 
-What runs on your PC, Update or remove Dual Input, Common issues, Notifications, and Known limits are off the site for now, as [the docs' decisions](decisions.md#the-pilots-pages-follow-the-order-a-pilot-meets-them) say, and their entries wait here for them to come back.
+Update or remove Dual Input, Common issues, Notifications, and Known limits are off the site for now, as [the docs' decisions](decisions.md#the-pilots-pages-follow-the-order-a-pilot-meets-them) say, and their entries wait here for them to come back.
 A page's title is the word pilots search for, such as Requirements or Common issues, where "What you need" and "Fix a problem" were ours.
 Before writers start, the outline's review asks of each Decision that has a page say something whether that page's reader needs it there: Requirements' line that profiles arrive by themselves, and Supported aircraft's paragraph on what the badges mean, both went once the user read them.
 
@@ -118,8 +118,9 @@ Before writers start, the outline's review asks of each Decision that has a page
 
 ### What runs on your PC, `/pilots/what-runs-on-your-pc`
 
-- **Need:** "What's this program that runs from login, and what does it cost me?"
-- **Owns:** the tray app, Start with Windows and quitting, the Dual Input service and the Windows helper, our package in the Community folder and add-ons that replace `VCockpit.js`, and what Dual Input keeps on disk.
+- **Need:** "Does all of Dual Input run inside the sim? What runs where, what does each part do, and what does it cost me?"
+- **Owns:** what runs inside the sim, our package's parts and add-ons that replace `VCockpit.js`; what runs outside it, the tray app, Start with Windows and quitting, the Dual Input service, and the Windows helper; and what Dual Input keeps on disk.
+- **Decisions:** the page explains what runs where, since with an app in the sim's EFB, pilots may take all of Dual Input to run inside the sim (user, 2026-11-26).
 - **Map:** 11 to 15, 44.
 
 ### Update or remove Dual Input, `/pilots/update-or-remove-dual-input`

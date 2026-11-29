@@ -1,0 +1,158 @@
+---
+title: What runs on your PC
+description: Which parts of Dual Input run inside the sim, which run outside it, and what each one does.
+reader: pilot
+level: any
+need: "Pilot: know whether all of Dual Input runs inside the sim, what runs where and what each part does, and what it costs me."
+sources:
+  - record/areas/architecture/01-spine.md
+  - record/decisions/002-core-starts-with-every-sim-run.md
+  - src/platform/efb-shell/src/lost-service.tsx
+  - src/sim-package/pages/menu.ts
+  - src/platform/routine-host/src/lib.rs
+  - src/platform/panel-bridge/src/locks.ts
+  - tools/lib/package.ts
+  - src/platform/desktop-shell/src/window.tsx
+  - src/platform/desktop-shell/src/usage.ts
+  - src/platform/desktop-shell/src/usage-chart.tsx
+  - src/platform/desktop-shell/src/welcome.tsx
+  - src/apps/desktop/src/main.rs
+  - src/apps/desktop/src/usage.rs
+  - src/apps/desktop/src/jobs.rs
+  - src/apps/desktop/src/jobs/core.rs
+  - src/apps/desktop/src/jobs/keeper.rs
+  - src/apps/desktop/src/jobs/package.rs
+  - src/apps/desktop/src/jobs/firewall.rs
+  - src/apps/desktop/src/start_with_windows.rs
+  - src/platform/efb-shell/src/settings/settings-page.tsx
+  - src/platform/session/src/joining.rs
+  - src/platform/core-helper-service/src/life.rs
+  - src/features/take-control/core/src/lib.rs
+  - src/platform/profile-loader/src/lib.rs
+  - src/platform/clients/src/panels.rs
+  - src/apps/core/src/data_folder.rs
+  - record/areas/install/01-installing-and-updating.md
+  - record/areas/install/log.md
+  - record/areas/core/04-core-helper.md
+  - record/areas/recording/01-recording-and-bug-reports.md
+---
+
+Dual Input runs in two places on your PC: inside the sim, from a package in your Community folder, and outside it, as three programs of its own.
+The <Term>EFB app</Term> you fly with is part of the package, but the work happens in the <Term>Dual Input service</Term>, Dual Input's main program outside the sim.
+The EFB app shows what the service is doing and passes it what you select, so it works only while the service runs.
+
+## Inside the sim
+
+The sim loads Dual Input's package, a folder named `dualinput` in your Community folder, as it loads any add-on.
+Its parts do what the Dual Input service tells them:
+
+| Part | Does |
+| --- | --- |
+| EFB app | Your controls for flying together |
+| Banner | Dual Input's notifications, at the top right of the screen |
+| WASM module | Holds your aircraft still in preflight, makes it follow the pilot flying's, and places the crew's figures |
+| `VCockpit.js` | Loads Dual Input into each display in the cockpit, so presses on it sync |
+| Menu script | Sets up the crew's flight on the world map when you select **Join** |
+
+Outside a session, the WASM module and `VCockpit.js` do nothing but wait for one.
+If the service stops, they let go of your aircraft and your displays on their own, within seconds.
+
+You never install or update the package yourself.
+The tray app writes it while the sim is closed, whenever it's missing or from another version of Dual Input, so a copy you delete comes back.
+
+### Add-ons that replace `VCockpit.js`
+
+`VCockpit.js` is the sim's script that runs in every display in the cockpit, and our package replaces it with a copy that loads Dual Input.
+Some other add-ons replace the same file, shared-cockpit tools among them.
+When the sim loads another add-on's copy in place of ours, Dual Input can't load into the cockpit's displays, and shows "Cockpit screens aren't syncing".
+
+To find that add-on, look in each folder of your Community folder, apart from `dualinput`, for `html_ui\Pages\VCockpit\Core\VCockpit.js`.
+Move the add-on out of your Community folder, or turn it off in your add-on manager, while you fly with Dual Input, and restart the sim.
+
+## Outside the sim
+
+Outside the sim, Dual Input runs three programs.
+The <Term>tray app</Term> starts when you log in to Windows, and starts the other two when your flights need them:
+
+| Program | Program file | Runs | Does |
+| --- | --- | --- | --- |
+| Tray app | `dualinput-desktop.exe` | From login until you quit it | Starts the service, installs updates |
+| Dual Input service | `dualinput-core.exe` | While the sim runs | Links your sim to your crew's |
+| Windows helper | `dualinput-core-helper.exe` | In a session | Your take-control key, your figure's hand, sound |
+
+Task Manager's Details tab lists them by their program files.
+
+### The tray app
+
+In the background, the tray app uses about 5 MB of memory and practically no CPU.
+It has two jobs:
+
+- It starts the Dual Input service each time you start the sim, before any aircraft loads.
+  Some aircraft run flight control systems of their own, and Dual Input has to start ahead of them.
+- It installs Dual Input's updates while the sim is closed.
+
+Its window shows what the tray app has used over the last 24 hours, measured the way Task Manager measures memory and CPU.
+Memory and CPU jump while the window is open, and each of their dots marks a time you opened it.
+Network counts only the updates the tray app downloaded.
+The figures leave out the Dual Input service and the Windows helper.
+
+<Shot scene="desktop/main" alt="The tray app's window: memory, CPU, and network over the last 24 hours, what it does, Start with Windows, and the version." />
+
+### Quitting it, or turning off Start with Windows
+
+Quitting the tray app stops the Dual Input service too, and takes you out of any <Term>session</Term> you're in.
+Until the tray app runs again, the EFB app shows "Dual Input is closed", and Dual Input installs no updates.
+To run it again, open **Dual Input** from the Start menu, before you start the sim: if the service starts after the aircraft has loaded, some features may not work in some aircraft.
+
+**Start with Windows** is on from the moment you install Dual Input.
+Its switch is in the tray app's window, and in the EFB app's <Ui>Settings tab</Ui>.
+With it off, you'll need to open Dual Input from the Start menu before each flight.
+The tray app then checks for updates only while it's running, so it may find one just as you're about to fly, and installing it means restarting the sim.
+Turning Dual Input off in Windows' list of startup apps does the same as the switch.
+
+### The Dual Input service
+
+The Dual Input service is Dual Input's main program.
+It talks to the sim, to your crew's PCs, and to our servers, and tells Dual Input's parts in the sim what to do.
+The tray app starts it each time you start the sim, whether or not you fly with anyone, so Dual Input is ready in the EFB app.
+Each time it starts, it downloads the latest aircraft <Term>profiles</Term>.
+
+Once the sim has closed, the service stops, unless you're still in a session.
+Then it keeps running, so you can come back to the flight.
+
+If the service crashes, the tray app starts it again about 2s later, and Dual Input [catches your cockpit up](/pilots/catching-up).
+
+### The Windows helper
+
+The <Term>Windows helper</Term> runs beside the Dual Input service while you're in a session.
+Outside a session, it runs only for the moments the EFB app needs it, such as listing your sound devices.
+
+It does three things:
+
+- It listens for your take-control key or button, as [Who flies](/pilots/who-flies) explains.
+- It reads your mouse in the sim's window, so your <Term>figure</Term>'s hand reaches for what you select, as [Figures](/pilots/figures) explains.
+- It plays Dual Input's sounds and the shared ATC, and captures your ATC app's sound when you share ATC, as [Sharing ATC audio](/pilots/sharing-atc-audio) explains.
+
+It reads your keyboard, mouse, and controllers, but passes the service only presses of your take-control key, the key you press while you bind it, and your mouse while you use it in the sim's window.
+Nothing else you type leaves the Windows helper.
+
+## What Dual Input keeps on disk
+
+To open one of these folders, paste its path into File Explorer's address bar.
+
+| What | Where |
+| --- | --- |
+| The programs, and the updates the tray app downloaded | `%LOCALAPPDATA%\DualInput\` |
+| Your settings, and the aircraft profiles the service downloaded | `%APPDATA%\DualInput\` |
+| A log and a recording of each run of the service | `%APPDATA%\DualInput\recordings\` |
+| The tray app's own log and figures | `%APPDATA%\DualInput\app\` |
+| Our package | `dualinput` in your Community folder |
+
+Each run of the service gets a folder of its own in `recordings\`, with a `log.txt` and a recording, `inputs.zst`.
+Once the runs together pass 1 GB, the service deletes the oldest each time it starts, and it stops recording when your drive has less than 1 GB free.
+Neither file leaves your PC unless you send it to us, as [Send a bug report](/send-a-bug-report#privacy) explains.
+
+In Windows, Dual Input adds a firewall rule if you allowed it, and a startup entry while **Start with Windows** is on, both named Dual Input.
+The rule lets other pilots' PCs reach your Dual Input service directly, as [Direct vs. Relay](/pilots/direct-vs-relay) explains.
+
+Uninstalling Dual Input deletes all of this except the firewall rule.

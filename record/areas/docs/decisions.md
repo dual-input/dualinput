@@ -75,9 +75,10 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
   Settled by the user on 2026-11-22.
 
-  Your PC's two pages, Common issues, and Notifications are off the site for now, and keep their entries in the outline (user, 2026-11-26).
+  Update or remove Dual Input, Common issues, and Notifications are off the site for now, and keep their entries in the outline (user, 2026-11-26).
   The first users are profile authors, who fly too, so their section comes before more pilots' pages; most of these pages serve the curious or say what common sense does, and Common issues comes back as pilots meet real issues.
-  The page that drafted each is in the history, What runs on your PC with a first pass (4460c266).
+  The page that drafted each is in the history.
+  What runs on your PC went with them, and came back the same evening: with an app in the sim's EFB, pilots may take all of Dual Input to run inside the sim, so the page says what runs where and what each part does (user, 2026-11-26).
   Known limits went too, after its rework as rows of what people want and can't do yet (8c8a0d1d): What syncs' table already answers whether something syncs, a feature's limits belong on its page, and what Dual Input doesn't do yet may come back as a roadmap (user, 2026-11-26).
   Send a bug report moved to the docs' top level, at `/send-a-bug-report` beside the glossary, since profile authors and developers report bugs too and its steps are anyone's; the Pilots sidebar keeps a link to it under When something's wrong, and Profile authors' gets one once it has pages (user, 2026-11-26).
   That link opens the page's "Sending the log", not the page itself, since Fumadocs gives a page to the first sidebar entry whose address is the page's, and Pilots' entry, coming first, showed the Pilots sidebar on a page that belongs to the top level (user, 2026-11-26; `neighbors` in the docs site's page template).

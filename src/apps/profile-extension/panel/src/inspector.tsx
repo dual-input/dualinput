@@ -98,7 +98,7 @@ const STEP = 12
 const START = 8
 
 function Fields({ view, host }: { view: Extract<InspectorView, { kind: "fields" }>; host: PanelHost }) {
-  const { instrument, showBase, baseCount, items, at: start, cut } = view
+  const { instrument, showBase, baseCount, items, at: start } = view
   const scroller = useScroller()
   const list = scroller.ref
   // The row you're on lives here, since moving among fields outlines nothing in the sim and needs no round trip.
@@ -189,8 +189,6 @@ function Fields({ view, host }: { view: Extract<InspectorView, { kind: "fields" 
               <Row key={item.path} item={item} folds={folds} label={item.path === firstBase ? "Base fields" : null} active={at?.path === item.path} onSelect={() => setActive(item.path)} onChoose={() => select(item)} />
             ))
           )}
-          {/* A walk that hit its ceiling ends the list short, which would otherwise pass for the whole instrument. */}
-          {items !== null && cut && <p className="px-2 pt-2 text-xs leading-5 text-muted-foreground">The list stops here, at as many rows as Dual Input reads at once. Close an object to see more.</p>}
         </div>
       </div>
       <div className={cx("shrink-0 px-4 pb-3 pt-4", CUT, FOOT)}>

@@ -8,6 +8,12 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The instrument inspector opened the PMS50 GTN 750 through VS Code with no crash, and a list cut short no longer says so
+
+With the fixed list of base names installed, the user opened the inspector on the Baron 58P's `GTN750_INT`, with the PMS50 GTN 750 selected, from VS Code through the build from main, and MSFS 2024 stayed up (user, 2026-11-29).
+The user then dropped the line at the end of a list the walk's ceiling cut short, "The list stops here, at as many rows as Dual Input reads at once. Close an object to see more.", as more than an author needs (user, 2026-11-29).
+The panel's view keeps `cut`, and the MCP server's Instrument paths gives it to the AI.
+
 ## 2026-11-28: The inspector crashed the sim on the PMS50 GTN 750 because it read Asobo's base classes' source before walking, so the base names are a fixed list
 
 With [the hardened walk](#2026-11-28-msfs-2024-crashed-in-webkits-wtfdll-with-the-instrument-inspector-open-on-the-58p-so-its-walk-enters-only-plain-objects-and-arrays) installed, the user opened the inspector on the Baron 58P's `GTN750_INT`, PMS50's GTN 750, and MSFS 2024 crashed again before the first list arrived, at offset `0x3c245` in `WTF.dll`, three bytes from the first crash's (Windows' Application log, 2026-11-28).

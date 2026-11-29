@@ -8,6 +8,20 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The recorder's Play clears the Sync log first, and the log's two options are settings
+
+The user asked for the Sync log to start empty at each playback, as a Clear before Play does by hand (user, 2026-11-29):
+
+- `serve` empties its rows, and the view with them, as it sends the recorder's Play to the core, so the rows of the playback putting the cockpit back are the log's first, and `Hide playback catch-up` can hide them.
+  The MCP server's `play` presses the same Play, so it clears that server's log too.
+- Clear is a split button: Clear empties the log on a click, and a chevron beside it opens a menu with one line, `Clear when you press Play`, on by default.
+  The chevron stays on with no rows, so the option can be set before the first playback.
+- That option and `Hide playback catch-up` are VS Code settings, `dualInput.syncLog.clearOnPlay` and `dualInput.syncLog.hidePlaybackCatchUp`, since the filter lived in the view's page, which VS Code drops while the view is hidden, so it came back on each time the log reopened.
+  `serve` reads the first from the `dualInput` settings it already takes.
+- The kit gains shadcn's button group and its `icon-xs` button size for the split button, the group's rules written without the `:has()` Coherent GT drops ([coherent-gt](../architecture/coherent-gt.md#css)).
+
+[06-the-sync-log](06-the-sync-log.md) gains a note of it.
+
 ## 2026-11-29: An `instrument()` path takes any name between its dots, and the inspector's review fixed five bugs
 
 The `code-reviewer` agent reviewed the instrument inspector's 21 commits at the user's asking, and found five bugs an ordinary use reaches:

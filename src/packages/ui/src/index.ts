@@ -4,6 +4,7 @@
 
 export { Button, spaced } from "./controls/button.tsx"
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./controls/button.tsx"
+export { ButtonGroup, ButtonGroupSeparator } from "./controls/button-group.tsx"
 export { Checkbox } from "./controls/checkbox.tsx"
 export type { CheckboxProps } from "./controls/checkbox.tsx"
 export { Choice } from "./controls/choice.tsx"

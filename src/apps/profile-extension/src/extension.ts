@@ -18,7 +18,7 @@ import { ExecuteCommandRequest, LanguageClient, State } from "vscode-languagecli
 
 import type { FromPanel, ToPanel } from "../panel/src/messages.ts"
 import type { FromSyncLog, ToSyncLog } from "../sync-log/src/messages.ts"
-import type { Update } from "../sync-log/src/view.ts"
+import type { SyncLogOptions, Update } from "../sync-log/src/view.ts"
 import { type Box, type BoxKind, boxColumn, boxStyle, byKind, KINDS, type Values } from "./boxes.ts"
 import { PanelBridge, placeOf, type ServerView } from "./bridge.ts"
 import { webviewPage } from "./page.ts"
@@ -40,6 +40,9 @@ const VIEW = "dualInput.view"
 
 /** The Sync log's view, in the bottom panel, which package.json's `views` names too. */
 const SYNC_LOG_VIEW = "dualInput.syncLog"
+
+/** The section of the Sync log's options, as `dualInput.syncLog.clearOnPlay`, which package.json's `configuration` lists. */
+const SYNC_LOG_SETTINGS = "dualInput.syncLog"
 
 let client: LanguageClient | undefined
 
@@ -127,9 +130,17 @@ export function activate(context: vscode.ExtensionContext): void {
     },
     syntax,
   )
+  // An option the log's menus set goes into the author's user settings, as the setting's own editor would put it.
+  const setOption = (name: keyof SyncLogOptions, on: boolean): void => {
+    vscode.workspace
+      .getConfiguration(SYNC_LOG_SETTINGS)
+      .update(name, on, vscode.ConfigurationTarget.Global)
+      .then(undefined, (error: unknown) => output.error(`Dual Input couldn't save the Sync log's ${name} setting: ${error instanceof Error ? error.message : String(error)}`))
+  }
   const syncLog = new SyncLogMirror(
     currentPalette(),
-    { execute: ({ command, arguments: args }) => tell(command, args), exported: (how, text) => void exportLog(how, text) },
+    syncLogOptions(),
+    { execute: ({ command, arguments: args }) => tell(command, args), exported: (how, text) => void exportLog(how, text), option: setOption },
     syntax,
     String(context.extension.packageJSON.version),
   )
@@ -173,6 +184,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.onDidChangeActiveColorTheme(repaint),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("dualInput.colors")) repaint()
+      if (event.affectsConfiguration(SYNC_LOG_SETTINGS)) syncLog.choose(syncLogOptions())
     }),
     // A `▶ Run` lens's command, with the file's URI and the entry's key, as the server wrote them.
     vscode.commands.registerCommand("dualInput.run", (uri: unknown, key: unknown) => {
@@ -285,6 +297,12 @@ const UI_THEMES: Record<vscode.ColorThemeKind, string> = {
   [vscode.ColorThemeKind.Dark]: "vs-dark",
   [vscode.ColorThemeKind.HighContrast]: "hc-black",
   [vscode.ColorThemeKind.HighContrastLight]: "hc-light",
+}
+
+/** The Sync log's options as the author's settings hold them, each on by default, as package.json's `configuration` has it. */
+function syncLogOptions(): SyncLogOptions {
+  const section = vscode.workspace.getConfiguration(SYNC_LOG_SETTINGS)
+  return { clearOnPlay: section.get("clearOnPlay", true), hidePlaybackCatchUp: section.get("hidePlaybackCatchUp", true) }
 }
 
 /** The palette the active theme and `dualInput.colors` give the profile's token colors, which the boxes and the panel take too. */

@@ -1314,6 +1314,61 @@ fn a_new_socket_gets_the_last_open_with_its_bundle_and_the_last_panel_again() {
 }
 
 #[test]
+fn a_play_empties_the_sync_log_before_the_core_hears_it_unless_its_setting_is_off() {
+    use messages::state_sync::{self, SyncLog};
+    use messages::sync::{LogStep, Step, Value as Synced};
+
+    for clear_on_play in [true, false] {
+        let settings = json!({ "syncLog": { "clearOnPlay": clear_on_play } });
+        let name = format!("sim-clear-on-play-{clear_on_play}");
+        let mut s = Session::start(&name, &[(FILE, PROFILE)], settings);
+        s.open(FILE, PROFILE);
+        s.settle();
+        assert!(s.connect(messages::VERSION));
+        // The open text's bundle goes once the core is in the session's flight.
+        s.slice(&slice(flying()));
+        let built = profile_engine::hash(s.bundle()["text"].as_str().expect("a text").as_bytes());
+        let mut saved = flying();
+        saved.profile.as_mut().expect("a profile").hash = built.clone();
+        saved.bundle = BundleState::Loaded { hash: built };
+        s.slice(&slice(saved));
+        s.tape(&TapeSlice {
+            state: TapeState::Recorded { length_ms: 1_000 },
+            off: None,
+            stopped: None,
+        });
+        s.view(|v| v["recorder"]["kind"] == "recorded");
+        let change = LogStep {
+            row: 1,
+            at: 0,
+            entry: "battery".into(),
+            step: Step::LocalChange {
+                value: Some(Synced::Number(1.0)),
+            },
+        };
+        let log = SyncLog {
+            load: 1,
+            from: None,
+            steps: vec![change],
+        };
+        s.tell(Down::Heard(ToClient::Unit {
+            unit: state_sync::NAME.into(),
+            body: serde_json::to_value(log).expect("encodes"),
+        }));
+        s.wait("dualInput/syncLog", |u| u["rows"][0]["entry"] == "battery");
+        s.execute("dualInput.panel.play", json!([])).expect("taken");
+        assert_eq!(s.command("tape.play", |_| true), Value::Null);
+        // With the setting on, every row before the next one's id goes, the battery's among them.
+        let cleared = s.gather("dualInput/syncLog", Duration::from_millis(300));
+        let expected = match clear_on_play {
+            true => vec![json!({ "rows": [], "first": 1 })],
+            false => vec![],
+        };
+        assert_eq!(cleared, expected, "clearOnPlay {clear_on_play}");
+    }
+}
+
+#[test]
 fn a_sync_log_link_opens_its_entry_in_a_closed_file_after_the_session_ends() {
     let mut s = connected("sim-reveal");
     s.slice(&slice(flying()));

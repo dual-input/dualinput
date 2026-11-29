@@ -4,8 +4,8 @@
 // (record/areas/profiles/06-the-sync-log.md, "The Sync log view"). It draws from rows alone, so the extension wires it to
 // `serve` by posting them, and it never follows the editor's cursor.
 
-import { Button, Checkbox, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Popover, PopoverContent, PopoverTrigger, Root } from "@dualinput/ui"
-import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronRight, CircleCheck, Clock, Copy, Eraser, FileDown, FileOutput, Info, ListFilter, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"
+import { Button, ButtonGroup, ButtonGroupSeparator, Checkbox, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Popover, PopoverContent, PopoverTrigger, Root } from "@dualinput/ui"
+import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronDown, ChevronRight, CircleCheck, Clock, Copy, Eraser, FileDown, FileOutput, Info, ListFilter, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
@@ -14,7 +14,7 @@ import type { Syntax, SyntaxPart } from "../../src/syntax.ts"
 import type { Part, Word } from "../../src/words.ts"
 import { Definitions, WordText } from "./definitions.tsx"
 import { actionParts, causeOf, isBug, later, named, namesIn, noteOf, playbackCatchUp, stepParts, timeOfDay, TROUBLE } from "./rows.ts"
-import type { Cause, Palette, RowView, StepView, SyncLogHost } from "./view.ts"
+import type { Cause, Palette, RowView, StepView, SyncLogHost, SyncLogOptions } from "./view.ts"
 
 /**
  * The log keeps 10,000 rows, too many to draw at once, so it draws them in blocks of this many, by id, and only the
@@ -51,11 +51,12 @@ const COLUMNS = "grid-cols-[20px_96px_minmax(0,13rem)_minmax(0,11rem)_minmax(0,8
 const STEPS_AT = "pl-[100px]"
 
 /** The log, which starts with `filter` in its filter box and the rows `open` names open, as the dev page's scenes do. */
-export function SyncLog({ rows, palette, syntax, host, filter: first = "", open = [] }: { rows: RowView[]; palette: Palette; syntax: Syntax; host: SyncLogHost; filter?: string; open?: number[] }) {
+export function SyncLog({ rows, palette, syntax, options, host, filter: first = "", open = [] }: { rows: RowView[]; palette: Palette; syntax: Syntax; options: SyncLogOptions; host: SyncLogHost; filter?: string; open?: number[] }) {
   const [filter, setFilter] = useState(first)
-  // A playback's catch-up hides from the start, since it's one row for each of a profile's entries at every playback's
-  // start, and the Filters button lights up while it hides any (user, 2026-11-27).
-  const [hideCatchUp, setHideCatchUp] = useState(true)
+  // A playback's catch-up hides unless the author shows it, since it's one row for each of a profile's entries at every
+  // playback's start, and the Filters button lights up while it hides any (user, 2026-11-27).
+  const hideCatchUp = options.hidePlaybackCatchUp
+  const setHideCatchUp = (hide: boolean) => host.option("hidePlaybackCatchUp", hide)
   // Which rows are open, by id, kept here so a row stays open when it scrolls out of drawing and back, or a filter hides it.
   const opened = useRef(new Set(open))
   const names = useMemo(() => namesIn(filter), [filter])
@@ -86,10 +87,7 @@ export function SyncLog({ rows, palette, syntax, host, filter: first = "", open 
               {rows.length > 0 && <span className="mr-2 whitespace-nowrap pl-3 text-xs tabular-nums text-muted-foreground">{counted(shown.length, rows.length)}</span>}
               <Filters hideCatchUp={hideCatchUp} setHideCatchUp={setHideCatchUp} catchUps={catchUps} />
               <Export rows={rows.length} host={host} />
-              <Button size="xs" variant="ghost" disabled={!rows.length} onClick={host.clear}>
-                <Eraser />
-                Clear
-              </Button>
+              <Clear rows={rows.length} clearOnPlay={options.clearOnPlay} host={host} />
             </div>
             {shown.length > 0 && <Header />}
           </div>
@@ -127,7 +125,6 @@ function Header() {
  */
 function Filters({ hideCatchUp, setHideCatchUp, catchUps }: { hideCatchUp: boolean; setHideCatchUp: (hide: boolean) => void; catchUps: number }) {
   const hiding = hideCatchUp && catchUps > 0 ? 1 : 0
-  const toggle = () => setHideCatchUp(!hideCatchUp)
   return (
     <Popover>
       <PopoverTrigger>
@@ -138,24 +135,62 @@ function Filters({ hideCatchUp, setHideCatchUp, catchUps }: { hideCatchUp: boole
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-1.5">
-        <div
-          role="menuitemcheckbox"
-          aria-checked={hideCatchUp}
-          tabIndex={0}
-          onClick={toggle}
-          onKeyDown={(event) => {
-            if (event.key !== " " && event.key !== "Enter") return
-            event.preventDefault()
-            toggle()
-          }}
-          className="flex cursor-default items-center rounded-xl px-2 py-1.5 text-xs outline-none hover:bg-muted/50 focus-visible:bg-muted/50"
-        >
-          <Checkbox checked={hideCatchUp} tabIndex={-1} aria-hidden className="pointer-events-none mr-2.5" />
-          <span className="flex-1">Hide playback catch-up</span>
-          <span className="ml-2 tabular-nums text-muted-foreground">{catchUps.toLocaleString("en-US")}</span>
-        </div>
+        <MenuCheck checked={hideCatchUp} onPick={() => setHideCatchUp(!hideCatchUp)} trailing={catchUps.toLocaleString("en-US")}>
+          Hide playback catch-up
+        </MenuCheck>
       </PopoverContent>
     </Popover>
+  )
+}
+
+/**
+ * Clear, a split button: Clear empties the log, and the chevron beside it opens a menu whose one line sets whether the
+ * recorder's Play clears it too, before the playback puts the cockpit back, so its catch-up still shows when Filters
+ * shows it (user, 2026-11-29). The chevron stays on with no rows, so the option can be set before the first playback.
+ */
+function Clear({ rows, clearOnPlay, host }: { rows: number; clearOnPlay: boolean; host: SyncLogHost }) {
+  return (
+    <ButtonGroup>
+      <Button size="xs" variant="ghost" disabled={!rows} onClick={host.clear}>
+        <Eraser />
+        Clear
+      </Button>
+      <ButtonGroupSeparator className="my-1" />
+      <Popover>
+        <PopoverTrigger>
+          <Button size="icon-xs" variant="ghost" aria-label="Clear's options">
+            <ChevronDown />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-60 p-1.5">
+          <MenuCheck checked={clearOnPlay} onPick={() => host.option("clearOnPlay", !clearOnPlay)}>
+            Clear when you press Play
+          </MenuCheck>
+        </PopoverContent>
+      </Popover>
+    </ButtonGroup>
+  )
+}
+
+/** A line of a toolbar's menu with a checkbox, the whole line the target, as a row of the display picker is. */
+function MenuCheck({ checked, onPick, trailing, children }: { checked: boolean; onPick: () => void; trailing?: string; children: string }) {
+  return (
+    <div
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      tabIndex={0}
+      onClick={onPick}
+      onKeyDown={(event) => {
+        if (event.key !== " " && event.key !== "Enter") return
+        event.preventDefault()
+        onPick()
+      }}
+      className="flex cursor-default items-center rounded-xl px-2 py-1.5 text-xs outline-none hover:bg-muted/50 focus-visible:bg-muted/50"
+    >
+      <Checkbox checked={checked} tabIndex={-1} aria-hidden className="pointer-events-none mr-2.5" />
+      <span className="flex-1">{children}</span>
+      {trailing && <span className="ml-2 tabular-nums text-muted-foreground">{trailing}</span>}
+    </div>
   )
 }
 

@@ -13,7 +13,7 @@ import { Panel } from "../panel/src/panel.tsx"
 import type { Palette } from "../src/palette.ts"
 import { syntaxes } from "../src/syntax.ts"
 import { SyncLog } from "../sync-log/src/sync-log.tsx"
-import type { SyncLogHost } from "../sync-log/src/view.ts"
+import type { SyncLogHost, SyncLogOptions } from "../sync-log/src/view.ts"
 import { Editor } from "./editor.tsx"
 import { sceneShown, standIn } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
@@ -90,10 +90,16 @@ function Page() {
       hear,
     ),
   )
+  // The log's options stand in for the author's settings, so they hold from scene to scene as settings do.
+  const [logOptions, setLogOptions] = useState<SyncLogOptions>({ clearOnPlay: true, hidePlaybackCatchUp: true })
   const [logHost] = useState<SyncLogHost>(() => ({
     clear: () => {
       setRows([])
       hear("clear()")
+    },
+    option: (name, on) => {
+      setLogOptions((options) => ({ ...options, [name]: on }))
+      hear(`option(${JSON.stringify(name)}, ${on})`)
     },
     reveal: (entry) => hear(`reveal(${JSON.stringify(entry)})`),
     copy: () => hear("copy()"),
@@ -158,7 +164,7 @@ function Page() {
         editor={<Editor palette={palette} view={editor} />}
         // A new key per scene, so a scene's value field, filter, and open rows start from its own.
         view={<Panel key={scene} view={{ ...panel, palette, syntax: SYNTAX[palette] }} host={host} />}
-        log={<SyncLog key={scene} rows={rows} palette={palette} syntax={SYNTAX[palette]} host={logHost} filter={log.filter} open={log.open} />}
+        log={<SyncLog key={scene} rows={rows} palette={palette} syntax={SYNTAX[palette]} options={logOptions} host={logHost} filter={log.filter} open={log.open} />}
       />
     </div>
   )

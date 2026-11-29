@@ -10,6 +10,10 @@ Decides:     What the sync engine logs, and that it costs nothing while nobody w
 > The view's dev page, `sync-log`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the Sync log inside a copy of VS Code's window, beside the Dual Input panel ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
 
 > **Note**
+> The recorder's Play empties the rows [`serve` keeps](#what-serve-keeps), as Clear does, before the playback puts the cockpit back, unless the setting `dualInput.syncLog.clearOnPlay` is off.
+> In [the Sync log view](#the-sync-log-view), Clear is a split button whose chevron opens a menu with that setting, `Clear when you press Play`, and `Hide playback catch-up` is a setting too, `dualInput.syncLog.hidePlaybackCatchUp`, so both keep their state when the view reloads ([profiles log](log.md#2026-11-29-the-recorders-play-clears-the-sync-log-first-and-the-logs-two-options-are-settings); user, 2026-11-29).
+
+> **Note**
 > In [the Sync log view](#the-sync-log-view), an Export menu beside Filters copies the whole log as text, or saves it to a file the author picks, every row whatever the filters hide, for an author to send us ([profiles log](log.md#2026-11-28-the-sync-log-exports-itself-as-text-every-row-whatever-its-filters-hide); user, 2026-11-27).
 
 > **Note**

@@ -4,11 +4,11 @@
 //
 //   node tools/dev.ts kit
 
-import { ArrowRightLeft, Check, Copy, Headset, Plane, PersonStanding, Search, Settings, Trash2, TriangleAlert, Users, Volume2, X } from "lucide-react"
+import { ArrowRightLeft, Check, ChevronDown, Copy, Headset, Plane, PersonStanding, Search, Settings, Trash2, TriangleAlert, Users, Volume2, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 
-import { Badge, Button, Card, CardContent, Checkbox, Choice, CodeInput, Confirm, Dialog, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Kbd, Label, Link, Popover, PopoverContent, PopoverTrigger, RadioGroup, RadioGroupItem, Root, Select, SelectContent, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, Separator, Slider, Spinner, Switch, TabBar, toast, ToastCard, Toaster, Tooltip } from "../src/index.ts"
+import { Badge, Button, ButtonGroup, ButtonGroupSeparator, Card, CardContent, Checkbox, Choice, CodeInput, Confirm, Dialog, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Kbd, Label, Link, Popover, PopoverContent, PopoverTrigger, RadioGroup, RadioGroupItem, Root, Select, SelectContent, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, Separator, Slider, Spinner, Switch, TabBar, toast, ToastCard, Toaster, Tooltip } from "../src/index.ts"
 import type { BadgeVariant, ButtonProps, ButtonSize, ButtonVariant } from "../src/index.ts"
 
 const SCALES = [0.72, 0.884, 1, 1.056, 1.225]
@@ -61,7 +61,7 @@ const BADGE_LABELS: Record<BadgeVariant, string> = {
 
 function Buttons() {
   return (
-    <Section title="Button" note="Each variant at rest, hovered, pressed, and disabled; then each size, with an icon, working, and asking.">
+    <Section title="Button" note="Each variant at rest, hovered, pressed, and disabled; then each size, with an icon, working, and asking; then buttons in a group.">
       {VARIANTS.map((variant) => (
         <Row key={variant}>
           <div className="w-24 pt-7 text-xs text-muted-foreground">{variant}</div>
@@ -80,6 +80,11 @@ function Buttons() {
             <Button size={size}>Join</Button>
           </State>
         ))}
+        <State name="icon-xs">
+          <Button variant="ghost" size="icon-xs" aria-label="Copy">
+            <Copy />
+          </Button>
+        </State>
         <State name="icon-sm">
           <Button variant="ghost" size="icon-sm" aria-label="Copy">
             <Copy />
@@ -113,6 +118,35 @@ function Buttons() {
             <Check />
             Ready
           </Button>
+        </State>
+      </Row>
+      <Row>
+        <State name="Split, ghost, xs">
+          <ButtonGroup>
+            <Button size="xs" variant="ghost">
+              <Trash2 />
+              Clear
+            </Button>
+            <ButtonGroupSeparator className="my-1" />
+            <Button size="icon-xs" variant="ghost" aria-label="Clear's options">
+              <ChevronDown />
+            </Button>
+          </ButtonGroup>
+        </State>
+        <State name="Split, secondary">
+          <ButtonGroup>
+            <Button variant="secondary">Host a session</Button>
+            <ButtonGroupSeparator />
+            <Button variant="secondary" size="icon" aria-label="More ways to host">
+              <ChevronDown />
+            </Button>
+          </ButtonGroup>
+        </State>
+        <State name="Grouped, outline">
+          <ButtonGroup>
+            <Button variant="outline">Pilot flying</Button>
+            <Button variant="outline">Pilot monitoring</Button>
+          </ButtonGroup>
         </State>
       </Row>
     </Section>

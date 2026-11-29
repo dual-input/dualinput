@@ -1405,9 +1405,16 @@ impl Server {
                     | Recorder::Playing { .. }
             ),
         };
-        if on {
-            self.command(command, &Value::Null);
+        if !on {
+            return;
         }
+        // A Play empties the Sync log before the core hears it, so the rows of its putting back
+        // are the log's first, which the view's filter of a playback's catch-up can hide.
+        if command == tape::command::PLAY && self.settings.clear_on_play {
+            self.sim.log.clear();
+            self.show_log();
+        }
+        self.command(command, &Value::Null);
     }
 
     /// Whether the core has the bundle of the open text as it stands: nothing waits to build or

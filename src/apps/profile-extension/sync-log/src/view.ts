@@ -53,10 +53,19 @@ export type StepView = {
  */
 export type Note = { kind: "ran"; ms: number } | { kind: "unloaded" }
 
+/**
+ * The log's options, each a setting of the extension's by its name, as `dualInput.syncLog.clearOnPlay`, so it keeps its
+ * state when VS Code drops the view's page: whether the recorder's Play clears the log, which `serve` reads, and whether
+ * the log hides a playback's catch-up. package.json's `configuration` gives each, on by default, so change both together.
+ */
+export type SyncLogOptions = { clearOnPlay: boolean; hidePlaybackCatchUp: boolean }
+
 /** What the log calls back on the extension. */
 export type SyncLogHost = {
   /** Empties the log, in `serve` too. */
   clear(): void
+  /** Sets one of the log's options, which the extension writes into the author's settings. */
+  option(name: keyof SyncLogOptions, on: boolean): void
   /** Opens the line of the entry with this key in the editor. */
   reveal(entry: string): void
   /** Copies the whole log as text, every row whatever the filters hide, for an author to send us. */

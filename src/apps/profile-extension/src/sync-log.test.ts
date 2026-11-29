@@ -9,7 +9,7 @@ import { test } from "node:test"
 
 import type { ToSyncLog } from "../sync-log/src/messages.ts"
 import { actionParts, causeOf, type Held, isBug, later, named, namesIn, noteOf, playbackCatchUp, type StepPart, stepParts, take, timeOfDay } from "../sync-log/src/rows.ts"
-import type { RowView, StepView } from "../sync-log/src/view.ts"
+import type { RowView, StepView, SyncLogOptions } from "../sync-log/src/view.ts"
 import type { Command } from "./bridge.ts"
 import { type Palette, palettes } from "./palette.ts"
 import { type Clock, PACE, SyncLogMirror } from "./sync-log.ts"
@@ -57,26 +57,45 @@ const SYNTAX: Record<Palette, Syntax> = {
   light: { entry: { color: "#025eb8", bold: true, italic: false } },
 }
 
-/** A mirror in the dark palette with a webview attached, and what it posted, sent, and exported. */
+/** The settings' defaults, each option on. */
+const DEFAULTS: SyncLogOptions = { clearOnPlay: true, hidePlaybackCatchUp: true }
+
+/** A mirror in the dark palette with the default options and a webview attached, and what it posted, sent, exported, and set. */
 function mirrored() {
   const posted: ToSyncLog[] = []
   const sent: Command[] = []
   const exported: { how: "copy" | "save"; text: string }[] = []
+  const set: [keyof SyncLogOptions, boolean][] = []
   const { clock, pass } = fakeClock()
-  const mirror = new SyncLogMirror("dark", { execute: (command) => sent.push(command), exported: (how, text) => exported.push({ how, text }) }, SYNTAX, "0.1.0", clock)
+  const ends = { execute: (command: Command) => sent.push(command), exported: (how: "copy" | "save", text: string) => exported.push({ how, text }), option: (name: keyof SyncLogOptions, on: boolean) => set.push([name, on]) }
+  const mirror = new SyncLogMirror("dark", DEFAULTS, ends, SYNTAX, "0.1.0", clock)
   const detach = mirror.attach((message) => posted.push(message))
-  return { mirror, posted, sent, exported, pass, detach }
+  return { mirror, posted, sent, exported, set, pass, detach }
 }
 
-test("a webview that's ready gets the palette and every row the mirror holds", () => {
+test("a webview that's ready gets the palette, the options, and every row the mirror holds", () => {
   const { mirror, posted } = mirrored()
   mirror.show({ rows: [row(0), row(1)], first: 0 })
   posted.length = 0
   mirror.heard({ kind: "ready" })
   assert.deepEqual(posted, [
     { kind: "palette", palette: "dark", syntax: SYNTAX.dark },
+    { kind: "options", options: DEFAULTS },
     { kind: "rows", rows: [row(0), row(1)], first: 0, whole: true },
   ])
+})
+
+test("an option the webview sets goes to the extension to write, and the settings it then holds go to the webview once", () => {
+  const { mirror, posted, sent, set } = mirrored()
+  mirror.heard({ kind: "option", name: "clearOnPlay", on: false })
+  assert.deepEqual(set, [["clearOnPlay", false]])
+  assert.deepEqual(sent, [], "serve reads the setting itself")
+  const after = { ...DEFAULTS, clearOnPlay: false }
+  mirror.choose(after)
+  mirror.choose({ ...after })
+  assert.deepEqual(posted, [{ kind: "options", options: after }])
+  mirror.heard({ kind: "ready" })
+  assert.deepEqual(posted.find((message, at) => at > 0 && message.kind === "options"), { kind: "options", options: after }, "a reloaded webview gets them as they stand")
 })
 
 test("rows that change within a pace of the last post go together, once the pace has passed, each as it last stood", () => {

@@ -223,6 +223,9 @@ struct Settings {
     local_folder: String,
     /// Empty for the core's own data folder.
     data_folder: String,
+    /// Whether the recorder's Play empties the Sync log first, as its Clear does, so the log
+    /// shows only the playback.
+    clear_on_play: bool,
 }
 
 impl Default for Settings {
@@ -231,6 +234,7 @@ impl Default for Settings {
             build_on_save: true,
             local_folder: String::new(),
             data_folder: String::new(),
+            clear_on_play: true,
         }
     }
 }
@@ -252,6 +256,11 @@ impl Settings {
                 .unwrap_or(true),
             local_folder: text("localFolder"),
             data_folder: text("dataFolder"),
+            // VS Code gives `dualInput.syncLog.clearOnPlay` as `clearOnPlay` inside `syncLog`.
+            clear_on_play: section
+                .pointer("/syncLog/clearOnPlay")
+                .and_then(Value::as_bool)
+                .unwrap_or(true),
         }
     }
 

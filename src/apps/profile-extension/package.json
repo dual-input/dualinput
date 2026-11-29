@@ -87,6 +87,16 @@
           "default": true,
           "markdownDescription": "Build each profile you save with `Ctrl+S` into the local folder, so a test session reloads it on every PC in the flight. Saving a module builds each profile that imports it. A save VS Code makes on its own, with `files.autoSave` on, builds nothing."
         },
+        "dualInput.syncLog.clearOnPlay": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Clear the Sync log when you press the recorder's Play, before the playback puts the cockpit back where the recording began, so the log holds only the playback. The Sync log's Clear menu sets this too."
+        },
+        "dualInput.syncLog.hidePlaybackCatchUp": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Hide a playback's catch-up in the Sync log: the row for each entry the playback puts back where the recording began. The Sync log's Filters menu sets this too."
+        },
         "dualInput.localFolder": {
           "type": "string",
           "default": "",

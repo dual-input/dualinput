@@ -25,6 +25,7 @@ const SIZES = {
   sm: "h-8 rounded-4xl space-x-1 px-3 [&_svg:not([class*='size-'])]:size-4",
   default: "h-9 rounded-4xl space-x-1.5 px-3 [&_svg:not([class*='size-'])]:size-4",
   lg: "h-10 rounded-4xl space-x-1.5 px-4 [&_svg:not([class*='size-'])]:size-4",
+  "icon-xs": "size-6 rounded-4xl [&_svg:not([class*='size-'])]:size-3",
   "icon-sm": "size-8 rounded-4xl [&_svg:not([class*='size-'])]:size-4",
   icon: "size-9 rounded-4xl [&_svg:not([class*='size-'])]:size-4",
 }

@@ -1,12 +1,30 @@
 {
   "profiles": [
     {
+      "path": "aircraft/asobo-c172sp",
+      "bundles": [
+        {
+          "level": 1,
+          "hash": "36901c152d8bba29dec165f41de4362b82e891f26a339f75ab37c01d93a1a665",
+          "published": "2026-11-29T10:53:40Z",
+          "variants": [
+            "asobo_c172sp",
+            "asobo_c172sp_g1000",
+            "asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis"
+          ],
+          "maker": "Asobo",
+          "name": "Cessna 172 Skyhawk",
+          "status": "experimental"
+        }
+      ]
+    },
+    {
       "path": "aircraft/bksq-baronpro",
       "bundles": [
         {
           "level": 1,
-          "hash": "391b6e5c1aa25df3ba4334633b235bd3998106fd8d20822a0db23f4d06b1e89d",
-          "published": "2026-11-29T09:30:32Z",
+          "hash": "537b7fb73924d048b87849347691a01a947523105b8cbc1d34e5b76875d5904b",
+          "published": "2026-11-29T10:53:40Z",
           "variants": [
             "bksq-aircraft-baronpropress"
           ],

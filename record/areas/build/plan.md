@@ -1640,8 +1640,33 @@ Tests:
 - As the profile engine's own tests: `K('X', 2)` and `K('X', 2, value)` give the same action, and `K('X', value, 2)` puts the value first; `write: K('X', Math.round(value * 16), 0)` loads, and an expression naming what a write line can't use fails; and `expect()` in an event entry's function, or declared by a script, fails the build.
 - As the sync engine's own tests: stage 14b's tests of a returned value, with `expect()` in place of the return; a run that calls `expect()` twice failing; and a write line's expression sending its result.
 - As the routine host's own tests: `K('KOHLSMAN_SET', value, 0)` with 16212 runs `0 16212 (>K:2:KOHLSMAN_SET)`.
-- In the sim, by hand: the C172's altimeter and the Baron's heading bug follow a Run of their entries.
+- In the sim, by hand: the C172's altimeter and the Baron's heading bug follow a Run of their entries; and in the same session, the checks [stage 22m](#22m-a-profiles-k-events-as-calculator-code) and [stage 22n](#22n-a-z-variable-in-the-format) left for the sim: the C172's pitot cover and the Baron's breaker, circuit switch, and trim follow a Run, and an entry reading `Z('Anim_CARGO_LEFT_Position')` reads the C172's cargo door as it moves.
 
 It changes how every write reaches the sim, so it closes on `state-sync` and `authoring`.
 
-Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's altimeter and the Baron's heading bug follow a Run of their entries.
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's altimeter and the Baron's heading bug follow a Run of their entries, and 22m's and 22n's checks pass.
+
+## 26 The profile authors' docs
+
+Builds: the docs' work that [stage 22e](#22e-the-docs)'s close orders, as far as the preview needs it: the lessons pass, then the Profile authors section, whose outline is [the docs' decisions](../docs/decisions.md#the-profile-authors-section-teaches-the-format-to-anyone-with-a-page-for-authors-of-other-tools), with what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
+The section's page on sending a profile's pull request is how a profile developer in the preview sends us a profile, and it says what we check before we take one (user, 2026-11-29).
+
+Designs first: how the section is arranged inside, which the docs' decisions leave out, and what we check in a profile's pull request beyond CI's build and format check.
+
+Needs: 24 and 25, since the pages teach the editor and the format as those stages leave them, and the user's profile for the Cessna 172, which the teaching pages follow.
+
+Tests: each page's [finishing steps](../../../.claude/rules/docs-writing.md#finishing-a-page), and the docs' job's cases that stage 22e left.
+
+Exit: `docs.dualinput.app` serves the Profile authors section, each page through its finishing steps, and the user has read each page.
+
+## 27 The preview's release
+
+Builds: the release that goes to the profile developers who asked for Dual Input, through the release workflow ([step 10](../product/plan.md#10-after-v1)).
+
+Designs first: the repository's license, which says what terms a profile developer's profile comes in under, since the repository has no license file and a profile we take ships to every pilot; the user picks it, and it goes in `record/decisions/` (user, 2026-11-29).
+
+Needs: 26.
+
+Tests: [stage 23](#23-v1s-release)'s, each on the first release that can run it, the 0.2.0 that the user's flight with a friend takes among them.
+
+Exit: the preview's release is published, its extension installs in VS Code from the Marketplace, and the user has sent it to the profile developers.

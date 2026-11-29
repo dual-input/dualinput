@@ -8,6 +8,34 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: The C172's heading indicator keeps its setting as the gyro's drift, which moves on its own, so a state entry gains a tolerance
+
+**Asked:** how the Cessna 172 Classic's heading indicator syncs: its card, which a pilot sets against the compass with a knob (user, 2026-11-29).
+
+**Expected:** a knob with a value of its own, as the airspeed calibrator's input event has.
+
+**Found,** on MSFS 2024, 2026-11-29, in the C172SP Classic Passengers ([results](results/2026-11-29-c172-heading-indicator.txt)):
+
+- The knob's input event, `B:INSTRUMENT_GYRO_DRIFT`, reports the card's heading divided by 3.6, as 29.419 for 105.908° and 7.222 for 26.000°, and `B:INSTRUMENT_GYRO_DRIFT_Set` takes a heading in degrees and lands on a whole one: in a playback that wrote the reported values into it, writing 42.5 read back 11.667, which is 42° ÷ 3.6, and writing 63.056 read back 17.5, which is 63° ÷ 3.6.
+  Asobo's 2024 template for the knob, `ASOBO_Heading_Settings_Config`, reads `(A:HEADING INDICATOR:1, Degrees)` and sets the card with `dnor (>K:GYRO_DRIFT_SET_EX1)` (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo_EX1\Common\Interior\Templates\ParametersFn\InteractionPresets\Instrument_Interactions.xml`, and `ASOBO_Heading_Parameters` in `ParametersFn\Instrument_ParametersFn.xml`).
+- So the knob keeps no value of its own: its input event is the card, which turns with the aircraft, as `A:HEADING INDICATOR:0` does, and neither makes a state entry.
+- The setting is the gyro's drift, `A:GYRO DRIFT ERROR:0`, which read the card minus `A:PLANE HEADING DEGREES MAGNETIC`, 8.465° = 203.744° − 195.279°.
+  Cold and dark, it moved by thousandths of a degree from one second to the next, with the magnetic heading.
+  With the engine idling and `A:SUCTION PRESSURE` at 4.345 inHg, it rose from 0.740° to 0.856° in 60s, by 0.009° or 0.010° every 5s, about 7° an hour.
+- `K:GYRO_DRIFT_SET`, which the SDK documents as setting the drift angle in degrees (fsc-editor, `src/main/catalog/sdk-var-catalog.json`), adds its value to the drift: the user's Runs of an entry writing it moved the drift error by 5, 2, 0, 20, and -9 with those values (measured by the user).
+
+**Changed:** the user settled these (user, 2026-11-29):
+
+- The C172's heading indicator will read `A('GYRO DRIFT ERROR:0', 'Degrees')` and write, in a function, the difference from the receiving machine's own drift with `K('GYRO_DRIFT_SET')`, rounded to a whole degree, since a `K:` event's values go as integers ([stage 22m](../build/plan.md#22m-a-profiles-k-events-as-calculator-code)).
+  It will take `owner: pilot_flying`, since the gyro's drift is physics, which the PF's sim owns as it owns the flight model.
+- Since the drift moves at every frame, the flying machine would send the entry as often as a state entry can, 20 times a second ([left open](../sync/04-order-and-recovery.md#left-open)), all flight.
+  Each following machine would put its own drift back at every frame ([putting back](../sync/04-order-and-recovery.md#putting-back)), and its writes of the flying machine's value would miss their check as the drift moved on.
+  A shared entry that drifts would fall to [the driven-entry test](../sync/04-order-and-recovery.md#entries-the-aircraft-drives-itself) in 30s, and a fuel module's burning tank has the same trouble, which [modules](01-format-and-delivery.md#modules) leaves to the module.
+- So a state entry gains `tolerance`, a number in the units its `read:` gives: two of the entry's values closer than it are the same value wherever the engine compares them, which [stage 25b](../build/plan.md#25b-a-tolerance-on-a-state-entry) builds.
+- It's a number, not a function: each case so far is closeness on a fixed scale, a function would run in the sandbox at every reading, and a later level can take one in the same field.
+
+**Affects:** [the build plan](../build/plan.md#25b-a-tolerance-on-a-state-entry), and [01-format-and-delivery](01-format-and-delivery.md), [05-units](../sync/05-units.md), and [04-order-and-recovery](../sync/04-order-and-recovery.md), which gain notes once the stage's design is agreed.
+
 ## 2026-11-29: A name's unit completes from the SDK's 158 units, and only a unit a letter or two off one of them warns, since the SDK names units its list leaves out
 
 The user found that a name's unit had no completion, and asked what units the sim takes and how many the format supports (user, 2026-11-29).

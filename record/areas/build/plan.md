@@ -1647,6 +1647,46 @@ It changes how every write reaches the sim, so it closes on `state-sync` and `au
 
 Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's altimeter and the Baron's heading bug follow a Run of their entries, and 22m's and 22n's checks pass.
 
+## 25b A tolerance on a state entry
+
+The Cessna 172's heading indicator keeps its setting as the gyro's drift, `A:GYRO DRIFT ERROR`, which rises by itself about 7° an hour with the gyro powered ([profiles log](../profiles/log.md#2026-11-29-the-c172s-heading-indicator-keeps-its-setting-as-the-gyros-drift-which-moves-on-its-own-so-a-state-entry-gains-a-tolerance)).
+Its entry, which the PF owns, would go out from the flying machine at every frame, each following machine would put its own drift back at every frame, and its writes would miss their check as the drift moved on; a shared entry that drifts would fall to the driven-entry test in 30s, and a fuel module's burning tank has the same trouble, which [modules](../profiles/01-format-and-delivery.md#modules) leaves to the module.
+The user settled with us that a state entry gains `tolerance`, a positive number in the units its `read:` gives, and that two of the entry's values closer than it are the same value wherever the engine compares them (user, 2026-11-29).
+A function in its place waits until a profile needs one, since each case so far is closeness on a fixed scale, a function would run in the sandbox at every reading, and a later level can take one in the same field (user, 2026-11-29).
+It goes into level 1, as [stage 22n](#22n-a-z-variable-in-the-format)'s `Z()` did.
+
+Designs first:
+
+- What each comparison measures from, since a drift measured from the last frame's reading never goes out: we propose that a change measures from the entry's synced value and a read back from the pending value, and the design picks it for a put-back, the driven-entry test, and a catch-up write whose value the cockpit already reads.
+- Whether the state object still takes every reading, since a write function reads it, as the C172's reads its own drift.
+- How far a tolerance must exceed what a write can land off its value: the C172's write lands on a whole degree, up to 0.5° from the flying machine's drift, so with a tolerance of 0.5° the following machine's own drift would take it past at once and set off a put-back.
+- What the tolerance does to a stepping write's steps, and to catch-up's order, which counts an entry's distinct values.
+- Where `tolerance` goes among an entry's fields.
+
+The answers go to the user, then in [01-format-and-delivery](../profiles/01-format-and-delivery.md) and [05-units](../sync/05-units.md) as notes of stage 25b, and in [04-order-and-recovery](../sync/04-order-and-recovery.md) where the driven-entry test and putting back change.
+
+Builds:
+
+- in `src/engines/profile-engine`: `tolerance` on a state entry, failing the load when it isn't a positive number, and failing it on an event entry, on a read in text, as `A('TITLE', 'string')`, and on a counting read; and level 1's schemas ([state entries](../profiles/01-format-and-delivery.md#state-entries))
+- in `src/engines/sync-engine`: each comparison the design gives the tolerance ([the sync engine](../sync/05-units.md#the-sync-engine))
+- in `src/engines/profile-language` and `src/apps/profile-extension`: `tolerance` among an entry's fields in completion, a hover that gives it in the entry's unit, its place in the formatter's order, and its checks ([completion and hovers](../profiles/03-the-extension.md#completion-and-hovers))
+- in `src/engines/stand-in-sim`: a rule that adds to a variable each time it runs, so a scenario can drift one as the gyro drifts
+- in `tools/bench`: `state-sync`'s cases for a drifting entry
+- in `profiles/aircraft`: the C172's heading indicator, in place of the profile's `compass_calibration`, as a write function that reads its own drift from `state` and writes the difference with `K('GYRO_DRIFT_SET')`, rounded to a whole degree, with `owner: pilot_flying` and the tolerance the design picks
+
+Needs: 25.
+
+Tests:
+
+- As the profile engine's own tests: `tolerance: 0.5` loads on a state entry that reads a number, and 0, a negative, a text, and `tolerance` on an event entry, a text read, and a counting read each fail with an error that names the field.
+- As the sync engine's own tests: a reading that rises 0.002 a frame sends nothing until it's 0.5 from the synced value, then sends once; a write that reads back within the tolerance of its pending value clears it; a following machine's PF-owned entry that drifts within the tolerance isn't put back, and one past it is; a shared entry drifting on two machines within it isn't counted as driven; and an entry with no tolerance compares as `f32`.
+- On the bench: in `state-sync`, two cores whose stand-in sims drift one variable at different rates keep the following core's within the tolerance of the flying core's, sending once each time the flying core's passes it.
+- In the sim, in a session in the C172 with the sim's pilot flying and a bench core as the second pilot: with the engine running, the Sync log shows the heading indicator sent only each time its drift passes the tolerance, and one detent of its knob, 1° (read in MSFS 2024 SDK 1.8.1, `Instrument_Interactions.xml`, `HEADING_DEGREE_INCREMENT`), reaches the bench core as one change.
+
+It changes how state sync compares an entry's values, so it closes on `state-sync` and `authoring`.
+
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, with the sim's pilot flying, the C172's heading indicator goes out only as its drift passes the tolerance, and one detent of its knob reaches the bench core as one change.
+
 ## 26 The profile authors' docs
 
 Builds: the docs' work that [stage 22e](#22e-the-docs)'s close orders, as far as the preview needs it: the lessons pass, then the Profile authors section, whose outline is [the docs' decisions](../docs/decisions.md#the-profile-authors-section-teaches-the-format-to-anyone-with-a-page-for-authors-of-other-tools), with what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
@@ -1654,7 +1694,7 @@ The section's page on sending a profile's pull request is how a profile develope
 
 Designs first: how the section is arranged inside, which the docs' decisions leave out, and what we check in a profile's pull request beyond CI's build and format check.
 
-Needs: 24 and 25, since the pages teach the editor and the format as those stages leave them, and the user's profile for the Cessna 172, which the teaching pages follow.
+Needs: 24, 25, and 25b, since the pages teach the editor and the format as those stages leave them, and the user's profile for the Cessna 172, which the teaching pages follow.
 
 Tests: each page's [finishing steps](../../../.claude/rules/docs-writing.md#finishing-a-page), and the docs' job's cases that stage 22e left.
 

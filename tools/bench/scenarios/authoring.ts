@@ -824,8 +824,14 @@ test("an MCP server, driven by a stand-in AI tool, runs each tool against a benc
   const nowhere = await ai.call("instrument_paths", { file, instrument: "KX155B_9" })
   assert.equal(nowhere.error, true, nowhere.text)
   assert.match(nowhere.text, /no panel of the cockpit holds `KX155B_9`/)
-  const rows = JSON.parse((await ai.call("sync_log", { entry: "battery" })).text) as unknown[]
-  assert.ok(rows.length > 0, "the battery's Run is in the Sync log")
+  type LogPage = { earlier: number; rows: { id: number; entry: string }[] }
+  const log = JSON.parse((await ai.call("sync_log", { entry: "battery" })).text) as LogPage
+  assert.ok(log.rows.length > 0, "the battery's Run is in the Sync log")
+  assert.deepEqual([...new Set(log.rows.map((r) => r.entry))], ["battery"], "only the battery's rows")
+  // Paging back from the first row finds none before it, where a `before` the tool ignored
+  // would give the same rows again.
+  const older = JSON.parse((await ai.call("sync_log", { entry: "battery", before: log.rows[0]!.id })).text) as LogPage
+  assert.deepEqual(older, { earlier: 0, rows: [] }, "nothing before the battery's first row")
 
   // Record while the battery moves, Stop, and Play.
   assert.equal(JSON.parse((await ai.call("record", { file })).text).kind, "recording")

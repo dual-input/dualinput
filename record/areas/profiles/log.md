@@ -21,8 +21,13 @@ None needs the sim.
   Claude Code took none of it as the result, saved it to a file, and said it "exceeds maximum allowed tokens".
 - The same rows came to 311 characters each as compact JSON, and to 219 with the fields that held nothing left out, such as each step's `links: []` and `also: null`.
   The newest 100 rows came to 22,966 characters that way.
+- Claude Code kept the list of tools it had read from the server before `before` existed when the launcher started the new server under it.
+  Its call with `before` 4 came back with every row, since the server read only a number there.
+  Once the server read `before` as text too, the same session's calls paged: `before` 3 gave rows 0 to 2, and `entry` `cb_warn` with `before` 156 gave rows 72 and 155.
+  So Claude Code sent `before`, a parameter its old list didn't type, as text.
 
-**Changed:** the Sync log tool gives the newest 100 rows as compact JSON with their empty fields left out, and `earlier`, how many rows come before them, which a call with `before` set to the first row's `id` gives (user, 2026-11-29).
+**Changed:** the Sync log tool gives the newest 100 rows as compact JSON with their empty fields left out, and `earlier`, how many rows come before them, which the same call with `before` set to the first row's `id` gives (user, 2026-11-29).
+It reads `before` as a number or as text, and answers a `before` it can't read with an error rather than the newest rows.
 
 **Affects:** [08-the-mcp-server](08-the-mcp-server.md#the-tools).
 

@@ -7,6 +7,11 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 ```
 
 > **Note**
+> From 2026-11-29, in [the tools](#the-tools), the Sync log gives the newest 100 rows, as compact JSON with their empty fields left out, with `earlier`, how many rows come before them, and takes `before`, a row's ID to page back from, since 16 minutes of an author's Runs and playbacks came to 1.2 million characters, which Claude Code wouldn't take as one result ([profiles log](log.md#2026-11-29-a-16-minute-sync-log-came-to-12-million-characters-more-than-an-ai-tool-takes-as-one-result-so-the-tool-gives-100-rows-at-a-time); user, 2026-11-29).
+> This is the one tool whose result differs from its feature's, since the extension's Sync log shows every row.
+> In [known limits](#known-limits), Claude Code kept the list of tools it read from the server before `before` existed, and sent `before` as text, so the tool reads it as a number or as text, and answers a `before` it can't read with an error ([profiles log](log.md#2026-11-29-a-16-minute-sync-log-came-to-12-million-characters-more-than-an-ai-tool-takes-as-one-result-so-the-tool-gives-100-rows-at-a-time)).
+
+> **Note**
 > From 2026-11-28, [the tools](#the-tools) include Instrument paths, the instrument inspector as a tool: it takes a file of the session's profile, an instrument's key, and an object to open, and gives back that instrument's rows with their values, as the inspector lists them ([profiles log](log.md#2026-11-28-the-instrument-inspector-shows-an-instruments-fields-as-a-tree-and-names-the-instrument-as-the-display-picker-does); user, 2026-11-28).
 
 > **Note**
@@ -94,16 +99,15 @@ So an AI trying ten write functions edits the file and runs the entry ten times,
 | Run | A file's entry, and a value or a step count | What it sent, the entry's live readings, a refusal, and the revert, from the files as they are | The panel's Run: `dualInput.panel.open` and `.run` |
 | Build | A profile's file | Its errors, or the hash of the bundle it wrote into the local folder | `dualInput.build`, and LSP's errors |
 | Format | A file | The file in the format's layout | LSP's formatting |
-| Sync log | An entry, a row to page back from, or nothing | The newest 100 rows since the server started, each with its steps and verdict, and a count of the earlier ones | `dualInput/syncLog` |
+| Sync log | An entry, or nothing | The rows since the server started, each with its steps and verdict | `dualInput/syncLog` |
 | Panels | A file of the session's profile | The cockpit's panels and their instruments' keys | The display picker's view, `dualInput.panel.pick` |
 | Record, Stop, and Play | A file of the session's profile | The recorder's state | `dualInput.panel.record`, `.stop`, and `.play` |
 
 - **A name the profile doesn't watch yet:** the AI puts it on a `watch:` line in its working copy, and Values reads it.
-- **A long Sync log:** the tool gives the newest 100 rows as compact JSON with their empty fields left out, and the AI pages back with a row's ID, since 16 minutes of an author's Runs and playbacks logged 2,284 rows, 1.2 million characters, which Claude Code wouldn't take as one result ([log](log.md#2026-11-29-a-16-minute-sync-log-came-to-12-million-characters-more-than-an-ai-tool-takes-as-one-result-so-the-tool-gives-100-rows-at-a-time)).
 - **Run's one entry at a time:** the panel's Run holds one entry, so the tool opens the entry, runs it with the value, and waits for the revert's 1s before it answers.
 - **The recorder's own rules:** Record, Stop, and Play act only when the recorder's view has that button on, and otherwise answer with the view's reason, such as the profile being unsaved, since `serve` sends `tape`'s commands as they come and the island's buttons are where the rule lives (read in `src/apps/profile-extension/panel/src/recorder.tsx` and `tools/profile-builder/src/serve/sim.rs`).
   Without that, Play after an edit the AI hasn't built would play the pinned bundle, and the AI would think it had tested its edit.
-- **No special cases.** Each tool is an extension feature the author already has, and differs only in how it's reached, in naming a file rather than a cursor, and in the Sync log's pages of 100 rows (user, 2026-11-29).
+- **No special cases.** Each tool is an extension feature the author already has, and differs only in how it's reached and in naming a file rather than a cursor.
   A pilot monitoring who runs an entry the pilot flying owns gets the refusal the panel shows, "pilot flying only" (read in `src/features/authoring/core/src/live.rs`), so the tool adds nothing for it (user, 2026-11-27).
   A guard or result a tool would add beyond its feature's is a design call of its own, which the review's simplifier looks for (user, 2026-11-27).
 

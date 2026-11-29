@@ -77,7 +77,7 @@ export class FakeAiTool {
   }
 
   /** Calls the tool `name` with `args`, and gives its answer. */
-  async call(name: string, args: Record<string, string> = {}): Promise<Answer> {
+  async call(name: string, args: Record<string, string | number> = {}): Promise<Answer> {
     const started = performance.now()
     const answer = await this.request("tools/call", { name, arguments: args })
     const ms = performance.now() - started
@@ -87,7 +87,7 @@ export class FakeAiTool {
   }
 
   /** Calls `name` until `ok` holds for its answer, which it gives. */
-  async until(name: string, args: Record<string, string>, ok: (answer: Answer) => boolean, what: string, ms = 20_000): Promise<Answer> {
+  async until(name: string, args: Record<string, string | number>, ok: (answer: Answer) => boolean, what: string, ms = 20_000): Promise<Answer> {
     let last: Answer | undefined
     for (const started = Date.now(); Date.now() - started < ms; await new Promise((r) => setTimeout(r, 200))) {
       last = await this.call(name, args)

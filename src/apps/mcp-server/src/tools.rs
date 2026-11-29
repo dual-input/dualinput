@@ -102,7 +102,7 @@ fn tools() -> Vec<Tool> {
         Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code. Writing the file first reloads nothing, so edit and run as often as you like. It answers once the entry's readings hold still: `sent` is what the write sent, each action with how many times and how far apart; `outcome` is `taken`, `refused` with why, or `reverted` once the aircraft put the value back; and `live` is the readings of the entry's read: or on: names, each with `of` naming which of them it's for when there are several, as a counting entry's `inc` and `dec`.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
         Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash.", file_schema(json!({}))),
         Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
-        Tool::new("sync_log", "The Sync log's newest 100 rows since this server started, or since the last `play`, which clears them: each synced change on this PC, with every step state sync took and its verdict, newest last. `earlier` counts the rows before them, which a call with `before` set to the first row's `id` gives. A field that's null, false, or empty is left out. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true` in their `cause`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it.", Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows"), "before": { "type": "integer", "description": "Only the rows before the row with this `id`, to page back from an answer's first row" } } }).as_object().cloned().unwrap_or_default())),
+        Tool::new("sync_log", format!("The Sync log's newest {LOG_PAGE} rows since this server started, or since the last `play`, which clears them: each synced change on this PC, with every step state sync took and its verdict, newest last. `earlier` counts the rows before them, which the same call with `before` set to the first row's `id` gives. A field that's null, false, or empty is left out. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true` in their `cause`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it."), Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows"), "before": { "type": "integer", "description": "Only the rows before the row with this `id`, to page back from an answer's first row" } } }).as_object().cloned().unwrap_or_default())),
         Tool::new("panels", "The instruments in the cockpit's panels, for a profile's `displays:`. Each row's `key` is what `displays:` takes, `fullKey` the instrument's key as its panel names it, `ticked` whether `displays:` names it, and `panels` how many of the cockpit's panels hold it; a `shared` group is an identifier several instruments share, so each of its rows takes its full key.", file_schema(json!({}))),
         Tool::new("instrument_paths", "The fields an instrument's own JavaScript holds, which a read: line's `instrument(key, path)` reads, with their live values, as the instrument inspector lists them, leaving out the common fields no profile reads, such as those Asobo's base classes assign and `eventBus`. Each row has its `path`, which `instrument()` takes, and its `depth` in the tree: a `field` has a `value`, whose `kind` is `number`, `boolean`, `text`, which `instrument()` reads with 'string', `empty` for null or undefined, which can take a value later, or `object` for an object with nothing a path reaches, as a Map, or a text longer than `instrument()` reads, given by its length; an `object` row's own rows follow it a level deeper while it's `open`. An object of more than 50 rows is `big` and comes closed, so ask again with `open` set to its path to see inside. `cut` says the list stopped at its ceiling, short of the instrument's end. A path with a number in it picks by position in a list, which an update to the aircraft can move onto another entry.", file_schema(json!({ "instrument": string("The instrument's full key, as the panels tool's `fullKey`"), "open": { "type": "string", "description": "The path of a closed object to open", "optional": true } }))),
         Tool::new("record", "Starts the recorder, which records the cockpit's changes while the author moves the controls. It works only alone in a session, after preflight, with the files built into the session.", file_schema(json!({}))),
@@ -127,8 +127,9 @@ fn shown(value: &Value) -> String {
 /// result. Each row carries every step state sync took, and an author's 16 minutes of Runs and
 /// playbacks logged 2,284 rows, 1.2 million characters as pretty JSON, which Claude Code saved
 /// to a file rather than take as a result. The newest 100 of them, compact and with their empty
-/// fields left out, came to 22,966 (measured, record/areas/profiles/log.md, "2026-11-29: A
-/// 16-minute Sync log came to 1.2 million characters").
+/// fields left out, came to 22,966 characters (measured, record/areas/profiles/log.md,
+/// "2026-11-29: A 16-minute Sync log came to 1.2 million characters"). The tool's description
+/// says how many rows it gives from this, so it changes with it.
 const LOG_PAGE: usize = 100;
 
 /// The newest `LOG_PAGE` of `rows` with an ID below `before`, only `entry`'s if it's given, each
@@ -147,9 +148,11 @@ fn log_page(rows: &BTreeMap<u64, Value>, entry: Option<&str>, before: Option<u64
     json!({ "earlier": earlier, "rows": page })
 }
 
-/// A row's ID, as `before` gives it: a number, or the number as text. An AI tool lists the tools
-/// once, and the launcher swaps a new server in under it, so a tool that listed them before
-/// `before` had a type can send it as text.
+/// A row's ID, as `before` gives it: a number, or the number as text. An AI tool keeps the list
+/// of tools it read from an older release's server when the launcher starts a newer one under
+/// it, and sends a parameter that list didn't type, as `before`, as text (measured,
+/// record/areas/profiles/log.md, "2026-11-29: A 16-minute Sync log came to 1.2 million
+/// characters").
 fn row_id(value: &Value) -> Option<u64> {
     value
         .as_u64()
@@ -217,7 +220,19 @@ impl ServerHandler for Server {
         match (request.name.as_ref(), file) {
             ("status", _) => self.status().await,
             ("sync_log", _) => {
-                let before = args.get("before").and_then(row_id);
+                // A `before` read as none would give the newest page again, which an AI paging
+                // back would take for the rows before it.
+                let before = match args.get("before") {
+                    None | Some(Value::Null) => None,
+                    Some(v) => match row_id(v) {
+                        Some(id) => Some(id),
+                        None => {
+                            return failed(format!(
+                                "before takes a row's id, such as 150, and got {v}"
+                            ));
+                        }
+                    },
+                };
                 self.sync_log(arg("entry"), before).await
             }
             (name, None) => failed(format!("{name} takes a file")),
@@ -914,6 +929,13 @@ mod tests {
             (50..250).filter(|id| id % 2 == 1).collect::<Vec<_>>()
         );
         assert_eq!(page["earlier"], 25);
+        // The next page back is the same call with `before` at that page's first row.
+        let next = log_page(&log(250), Some("gear"), Some(51));
+        assert_eq!(
+            ids(&next),
+            (0..51).filter(|id| id % 2 == 1).collect::<Vec<_>>()
+        );
+        assert_eq!(next["earlier"], 0);
     }
 
     #[test]

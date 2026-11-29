@@ -18,5 +18,9 @@ export const PROFILES = path.join(ROOT, "profiles", "aircraft")
 export const EFB_TABS = [path.join(ROOT, "src", "platform", "efb-shell", "src"), path.join(ROOT, "src", "features")]
 /** What prepare.ts writes for the build to read, which git ignores. */
 export const GENERATED = path.resolve(process.cwd(), "generated")
-/** The crops prepare.ts writes, which the export copies to the site. */
-export const SHOTS_OUT = path.resolve(process.cwd(), "public", "generated", "shots")
+/** What prepare.ts writes for the site to serve, which the export copies to the site's /generated/, and git ignores. */
+export const PUBLIC_OUT = path.resolve(process.cwd(), "public", "generated")
+/** The crops prepare.ts writes. */
+export const SHOTS_OUT = path.join(PUBLIC_OUT, "shots")
+/** The app's icon as tools/icons.ts draws it for Windows, which the site serves as its favicon. */
+export const APP_ICON = path.join(ROOT, "src", "apps", "desktop", "icons", "icon.ico")

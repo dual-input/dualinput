@@ -320,6 +320,8 @@ The docs' site is a static export that Fumadocs builds on Next.js, in `src/docs-
 - The Worker serves static assets and runs no script of ours, so Cloudflare bills none of its requests (documented, [Billing and limitations](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)).
 - The site also serves an `llms.txt` index, one file of every page, and a Markdown copy of each page, which Fumadocs' integration for AI builds (documented, [AI & LLMs](https://www.fumadocs.dev/docs/integrations/llms)), so an assistant a reader asks can read the docs without the site's navigation (user, 2026-11-21).
   Whether its routes for them export as static files is unverified, and building the site settles it.
+- Before each build, `prepare.ts` copies the app's icon file as the site's favicon and the repository's social preview as the home page's share picture, and draws the app's icon square for every other page's link preview, so the site keeps no picture of its own ([the docs' decisions](../docs/decisions.md#a-link-to-a-page-previews-its-gist-beside-the-apps-icon)).
+  The export also writes `sitemap.xml` and `robots.txt`.
 
 ## Authoring tools
 

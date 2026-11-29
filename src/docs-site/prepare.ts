@@ -6,7 +6,11 @@
 //   the palette's light colors for the light one;
 // - a picture for each <Shot> a page holds, the whole frame or a crop around one element, at 1x and 2x,
 //   with generated/shots.json saying which picture each <Shot> shows;
-// - for each place in docs/ui.yaml, its picture and its icon, which <Ui> shows, in generated/ui.json.
+// - for each place in docs/ui.yaml, its picture and its icon, which <Ui> shows, in generated/ui.json;
+// - generated/site.json, the theme color link previews draw, and the site's favicon, the app's icon as a square
+//   picture for link previews, and the home page's share picture, in
+//   public/generated/, copied or drawn from what tools/icons.ts and tools/screenshots.ts keep, so the site keeps no
+//   copy of its own.
 //
 //   node prepare.ts                 before a build
 //   node prepare.ts --dev [args]    then runs `next dev` with args, writing the pictures again as pages change
@@ -22,12 +26,14 @@ import { renderToStaticMarkup } from "react-dom/server"
 import sharp from "sharp"
 
 import { colors, lightColors, lightWashes, washes } from "../packages/ui/palette/palette.ts"
-import { DOCS, GENERATED, SCREENSHOTS, SHOTS_OUT } from "./lib/paths.ts"
+import { GLYPH, ICON, placeGlyph } from "../packages/ui/src/glyph.ts"
+import { APP_ICON, DOCS, GENERATED, PUBLIC_OUT, SCREENSHOTS, SHOTS_OUT } from "./lib/paths.ts"
 import { layoutOf, parseFocus, shotFromTag, shotKey, type Shot, type ShotPicture } from "./lib/shots.ts"
 import { altOf, pictureOf, tabIcons, uiEntries, type UiPlace } from "./lib/ui.ts"
 
 fs.mkdirSync(GENERATED, { recursive: true })
 writePalette()
+await writeSiteImages()
 const dev = process.argv.indexOf("--dev")
 if (dev < 0) {
   await writeShots()
@@ -44,6 +50,25 @@ if (dev < 0) {
   })
   const next = createRequire(import.meta.url).resolve("next/dist/bin/next")
   spawn(process.execPath, [next, "dev", ...process.argv.slice(dev + 1)], { stdio: "inherit" }).on("exit", (code) => process.exit(code ?? 0))
+}
+
+/**
+ * The theme color app/layout.tsx gives every page, the apps' sky blue, in generated/site.json, and the pictures
+ * lib/site.ts's `siteImages` names: the app's own icon file as the favicon, the repository's social preview
+ * as the home page's share picture, and the app's icon drawn square from the glyph at 512px, since a site that shows it
+ * small, such as Discord beside a link, rounds its corners itself, as GitHub and Discord round our avatar.
+ */
+async function writeSiteImages(): Promise<void> {
+  fs.writeFileSync(path.join(GENERATED, "site.json"), `${JSON.stringify({ themeColor: colors.primary })}\n`)
+  fs.mkdirSync(PUBLIC_OUT, { recursive: true })
+  fs.copyFileSync(APP_ICON, path.join(PUBLIC_OUT, "favicon.ico"))
+  fs.copyFileSync(path.join(SCREENSHOTS, "social-preview.png"), path.join(PUBLIC_OUT, "social-preview.png"))
+  const { scale, offset } = placeGlyph(ICON.side, ICON.share)
+  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ICON.side} ${ICON.side}">
+  <rect width="${ICON.side}" height="${ICON.side}" fill="${colors.background}"/>
+  <path d="${GLYPH}" transform="translate(${offset} ${offset}) scale(${scale})" fill="none" stroke="${colors.primary}" stroke-width="${ICON.stroke}" stroke-linecap="round"/>
+</svg>`
+  await sharp(Buffer.from(icon)).resize(512, 512).png().toFile(path.join(PUBLIC_OUT, "icon.png"))
 }
 
 function writePalette(): void {

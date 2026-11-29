@@ -6,7 +6,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { mdxComponents } from "@/components/mdx"
-import { siteName, sourceUrl } from "@/lib/site"
+import { siteImages, siteName, sourceUrl } from "@/lib/site"
 import { pages } from "@/lib/source"
 
 interface Props {
@@ -66,12 +66,42 @@ export function generateStaticParams() {
   return pages.generateParams()
 }
 
+/**
+ * Each page's title and description, and what a chat app or a social site shows for a link to it (user, 2026-11-29): the
+ * home page shows the repository's social preview large, and every other page its own title and description beside the
+ * app's icon, small, under the docs' name and its section's, such as "Dual Input docs · Pilots", so a link answering a
+ * question shows the answer's gist rather than a picture every page shares.
+ */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const page = pages.getPage(slug)
   if (!page) notFound()
+  const home = page.url === "/"
+  const title = home ? siteName : page.data.title
+  const description = page.data.description
+  const section = sectionOf(page.url)
+  const image = home
+    ? { ...siteImages.preview, alt: "Dual Input, a shared cockpit for MSFS 2024, beside its EFB app in a session" }
+    : { ...siteImages.icon, alt: "Dual Input's icon" }
   return {
-    title: page.url === "/" ? siteName : `${page.data.title} | ${siteName}`,
-    description: page.data.description,
+    title: home ? siteName : `${title} | ${siteName}`,
+    description,
+    alternates: { canonical: page.url },
+    openGraph: {
+      type: "website",
+      siteName: section ? `${siteName} docs · ${section}` : `${siteName} docs`,
+      url: page.url,
+      title,
+      description,
+      images: [image],
+    },
+    twitter: { card: home ? "summary_large_image" : "summary", title, description, images: [image] },
   }
+}
+
+/** The name of the section a page belongs to, such as "Pilots", or nothing for a page at the docs' top level. */
+function sectionOf(url: string): string | undefined {
+  const path = searchPath(pages.getPageTree().children, url) ?? []
+  const root = path.findLast((node): node is PageTree.Folder => node.type === "folder" && !!node.root)
+  return typeof root?.name === "string" ? root.name : undefined
 }

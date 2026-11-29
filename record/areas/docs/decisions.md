@@ -171,10 +171,20 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 ## The docs have a light mode and a dark mode, and follow the reader's system
 
 - **Decided:** the docs' site follows the reader's system between a light mode and a dark mode, with a switch in its sidebar.
-  The dark mode takes the apps' colors, and the light mode takes the palette's `lightColors`, which only the docs use: shadcn's neutral light theme in Tailwind's grays, with sky-700 as the main color.
+  The dark mode takes the apps' colors, and the light mode takes the palette's `lightColors`, which the profile extension's light theme shares: shadcn's neutral light theme in Tailwind's grays, with sky-700 as the main color.
   Settled by the user on 2026-11-21, who asked for the light mode; its colors are a first proposal for the user to judge by eye.
 - **Because:** the apps' sky-300 gives 1.67:1 on white, and sky-700 gives 5.86:1, past the 4.5:1 that WCAG asks of text.
 - **Leaves out:** the apps, which stay dark only ([the interface's tentative decisions](../interface/decisions.md#the-apps-are-dark-only)).
+
+## A link to a page previews its gist beside the app's icon
+
+- **Decided:** a link to a doc page, pasted in a chat app or on a social site, previews the page's title and description under the docs' name and the page's section, such as "Dual Input docs · Pilots", with the app's icon small beside them and the apps' sky blue down the preview's edge.
+  A link to the home page previews the repository's social preview, large.
+  The site's favicon is the app's icon, and a sitemap lists every page.
+  Settled by the user on 2026-11-29, over the social preview on every page and over a picture drawn for each page with its title.
+- **Because:** someone who pastes a link to a page is usually answering a question, and the page's description, written as its gist, answers it, where a picture every page shared would push the gist down and say nothing of the page, and a drawn title would repeat the words above it.
+- **Leaves out:** a picture drawn for each page, which could come later if previews on X, where a small picture looks lost, matter.
+  How Discord draws the preview is unverified until a link to the live site is pasted there.
 
 ## A term's definition opens from the term, out of one glossary
 

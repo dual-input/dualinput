@@ -259,9 +259,9 @@ fn each_slip_in_the_c172s_profile_formats_back_to_its_layout() {
         ("    name: Chocks", "\t\tname: Chocks"),
         ("    name: Chocks", "\tname: Chocks"),
         // Spacing inside a name call.
-        ("K('COVER_SET', 0, value)", "K('COVER_SET',  0, value)"),
-        ("K('COVER_SET', 1, value)", "K( 'COVER_SET', 1,value )"),
-        ("K('COVER_SET', 2, value)", "K ('COVER_SET', 2, value)"),
+        ("K('COVER_SET', 0)", "K('COVER_SET',  0)"),
+        ("K('COVER_SET', 1)", "K( 'COVER_SET',1 )"),
+        ("K('COVER_SET', 2)", "K ('COVER_SET', 2)"),
     ];
     for (from, to) in slips {
         let typed = edited(from, to);

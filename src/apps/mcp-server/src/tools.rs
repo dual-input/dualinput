@@ -3,6 +3,7 @@
 //! (record/areas/profiles/08-the-mcp-server.md, "The tools"). A tool adds no guard or result its
 //! feature lacks, since anything beyond the feature's own is a design call of its own.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -101,7 +102,7 @@ fn tools() -> Vec<Tool> {
         Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code. Writing the file first reloads nothing, so edit and run as often as you like. It answers once the entry's readings hold still: `sent` is what the write sent, each action with how many times and how far apart; `outcome` is `taken`, `refused` with why, or `reverted` once the aircraft put the value back; and `live` is the readings of the entry's read: or on: names, each with `of` naming which of them it's for when there are several, as a counting entry's `inc` and `dec`.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
         Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash.", file_schema(json!({}))),
         Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
-        Tool::new("sync_log", "The Sync log's rows since this server started, or since the last `play`, which clears them: each synced change on this PC, with every step state sync took and its verdict, newest last. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it.", Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows") } }).as_object().cloned().unwrap_or_default())),
+        Tool::new("sync_log", "The Sync log's newest 100 rows since this server started, or since the last `play`, which clears them: each synced change on this PC, with every step state sync took and its verdict, newest last. `earlier` counts the rows before them, which a call with `before` set to the first row's `id` gives. A field that's null, false, or empty is left out. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true` in their `cause`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it.", Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows"), "before": { "type": "integer", "description": "Only the rows before the row with this `id`, to page back from an answer's first row" } } }).as_object().cloned().unwrap_or_default())),
         Tool::new("panels", "The instruments in the cockpit's panels, for a profile's `displays:`. Each row's `key` is what `displays:` takes, `fullKey` the instrument's key as its panel names it, `ticked` whether `displays:` names it, and `panels` how many of the cockpit's panels hold it; a `shared` group is an identifier several instruments share, so each of its rows takes its full key.", file_schema(json!({}))),
         Tool::new("instrument_paths", "The fields an instrument's own JavaScript holds, which a read: line's `instrument(key, path)` reads, with their live values, as the instrument inspector lists them, leaving out the common fields no profile reads, such as those Asobo's base classes assign and `eventBus`. Each row has its `path`, which `instrument()` takes, and its `depth` in the tree: a `field` has a `value`, whose `kind` is `number`, `boolean`, `text`, which `instrument()` reads with 'string', `empty` for null or undefined, which can take a value later, or `object` for an object with nothing a path reaches, as a Map, or a text longer than `instrument()` reads, given by its length; an `object` row's own rows follow it a level deeper while it's `open`. An object of more than 50 rows is `big` and comes closed, so ask again with `open` set to its path to see inside. `cut` says the list stopped at its ceiling, short of the instrument's end. A path with a number in it picks by position in a list, which an update to the aircraft can move onto another entry.", file_schema(json!({ "instrument": string("The instrument's full key, as the panels tool's `fullKey`"), "open": { "type": "string", "description": "The path of a closed object to open", "optional": true } }))),
         Tool::new("record", "Starts the recorder, which records the cockpit's changes while the author moves the controls. It works only alone in a session, after preflight, with the files built into the session.", file_schema(json!({}))),
@@ -120,6 +121,55 @@ fn failed(why: impl Into<String>) -> Result<CallToolResponse, McpError> {
 
 fn shown(value: &Value) -> String {
     serde_json::to_string_pretty(value).unwrap_or_default()
+}
+
+/// The most Sync log rows one answer gives, so a long session's log still fits an AI tool's
+/// result. Each row carries every step state sync took, and an author's 16 minutes of Runs and
+/// playbacks logged 2,284 rows, 1.2 million characters as pretty JSON, which Claude Code saved
+/// to a file rather than take as a result. The newest 100 of them, compact and with their empty
+/// fields left out, came to 22,966 (measured, record/areas/profiles/log.md, "2026-11-29: A
+/// 16-minute Sync log came to 1.2 million characters").
+const LOG_PAGE: usize = 100;
+
+/// The newest `LOG_PAGE` of `rows` with an ID below `before`, only `entry`'s if it's given, each
+/// with its empty fields left out, and `earlier`, how many such rows come before them.
+fn log_page(rows: &BTreeMap<u64, Value>, entry: Option<&str>, before: Option<u64>) -> Value {
+    let matching: Vec<&Value> = rows
+        .range(..before.unwrap_or(u64::MAX))
+        .map(|(_, row)| row)
+        .filter(|row| entry.is_none_or(|e| row["entry"].as_str() == Some(e)))
+        .collect();
+    let earlier = matching.len().saturating_sub(LOG_PAGE);
+    let page: Vec<Value> = matching[earlier..]
+        .iter()
+        .map(|row| without_empties((*row).clone()))
+        .collect();
+    json!({ "earlier": earlier, "rows": page })
+}
+
+/// `value` with each null, false, empty list, and empty object left out of its objects, at any
+/// depth, since most of a Sync log row's fields are empty, as each step's `links: []`.
+fn without_empties(value: Value) -> Value {
+    match value {
+        Value::Object(fields) => Value::Object(
+            fields
+                .into_iter()
+                .map(|(key, v)| (key, without_empties(v)))
+                .filter(|(_, v)| !is_empty(v))
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.into_iter().map(without_empties).collect()),
+        other => other,
+    }
+}
+
+fn is_empty(value: &Value) -> bool {
+    match value {
+        Value::Null | Value::Bool(false) => true,
+        Value::Array(items) => items.is_empty(),
+        Value::Object(fields) => fields.is_empty(),
+        _ => false,
+    }
 }
 
 impl ServerHandler for Server {
@@ -157,7 +207,10 @@ impl ServerHandler for Server {
         };
         match (request.name.as_ref(), file) {
             ("status", _) => self.status().await,
-            ("sync_log", _) => self.sync_log(arg("entry")).await,
+            ("sync_log", _) => {
+                let before = args.get("before").and_then(Value::as_u64);
+                self.sync_log(arg("entry"), before).await
+            }
             (name, None) => failed(format!("{name} takes a file")),
             ("values", Some(file)) => self.values(&file, fresh, arg("entry")).await,
             ("build", Some(file)) => self.build(&file).await,
@@ -510,23 +563,16 @@ impl Server {
         ))
     }
 
-    async fn sync_log(&self, entry: Option<String>) -> Result<CallToolResponse, McpError> {
+    async fn sync_log(
+        &self,
+        entry: Option<String>,
+        before: Option<u64>,
+    ) -> Result<CallToolResponse, McpError> {
         if let Some(why) = self.not_in_flight().await {
             return failed(why);
         }
-        let rows: Vec<Value> = self
-            .serve
-            .lock()
-            .rows
-            .values()
-            .filter(|r| {
-                entry
-                    .as_ref()
-                    .is_none_or(|e| r["entry"].as_str() == Some(e))
-            })
-            .cloned()
-            .collect();
-        text(shown(&Value::Array(rows)))
+        let page = log_page(&self.serve.lock().rows, entry.as_deref(), before);
+        text(serde_json::to_string(&page).unwrap_or_default())
     }
 
     async fn panels(&self, file: &Path) -> Result<CallToolResponse, McpError> {
@@ -807,6 +853,75 @@ mod tests {
         assert_eq!(entry_of(&lines, 9).as_deref(), Some("com"));
         assert_eq!(entry_of(&lines, 0), None);
         assert_eq!(entry_of(&[], 3), None);
+    }
+
+    /// A log of `count` rows, IDs from 0, the even ones `flaps`'s and the odd ones `gear`'s.
+    fn log(count: u64) -> BTreeMap<u64, Value> {
+        (0..count)
+            .map(|id| {
+                let entry = if id % 2 == 0 { "flaps" } else { "gear" };
+                (
+                    id,
+                    json!({ "id": id, "entry": entry, "notes": [], "open": false }),
+                )
+            })
+            .collect()
+    }
+
+    fn ids(page: &Value) -> Vec<u64> {
+        page["rows"]
+            .as_array()
+            .expect("rows")
+            .iter()
+            .filter_map(|row| row["id"].as_u64())
+            .collect()
+    }
+
+    #[test]
+    fn the_sync_log_gives_its_newest_rows_and_counts_the_earlier_ones() {
+        let page = log_page(&log(250), None, None);
+        assert_eq!(ids(&page), (150..250).collect::<Vec<_>>());
+        assert_eq!(page["earlier"], 150);
+        let short = log_page(&log(3), None, None);
+        assert_eq!(ids(&short), vec![0, 1, 2]);
+        assert_eq!(short["earlier"], 0);
+    }
+
+    #[test]
+    fn before_pages_back_from_a_row() {
+        let page = log_page(&log(250), None, Some(150));
+        assert_eq!(ids(&page), (50..150).collect::<Vec<_>>());
+        assert_eq!(page["earlier"], 50);
+        let first = log_page(&log(250), None, Some(50));
+        assert_eq!(ids(&first), (0..50).collect::<Vec<_>>());
+        assert_eq!(first["earlier"], 0);
+    }
+
+    #[test]
+    fn an_entry_picks_its_rows_before_the_page_is_cut() {
+        let page = log_page(&log(250), Some("gear"), None);
+        assert_eq!(
+            ids(&page),
+            (50..250).filter(|id| id % 2 == 1).collect::<Vec<_>>()
+        );
+        assert_eq!(page["earlier"], 25);
+    }
+
+    #[test]
+    fn a_row_leaves_out_its_empty_fields_at_any_depth() {
+        let row = json!({
+            "id": 7, "value": "0", "open": false, "notes": [], "verdict": "sent",
+            "cause": { "kind": "arrived", "from": null, "playback": true },
+            "steps": [{ "ms": 0, "word": "arrived", "detail": null, "also": null, "links": [] }],
+        });
+        assert_eq!(
+            without_empties(row),
+            json!({
+                "id": 7, "value": "0", "verdict": "sent",
+                "cause": { "kind": "arrived", "playback": true },
+                "steps": [{ "ms": 0, "word": "arrived" }],
+            })
+        );
     }
 
     #[test]

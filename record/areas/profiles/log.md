@@ -8,6 +8,24 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: A 16-minute Sync log came to 1.2 million characters, more than an AI tool takes as one result, so the tool gives 100 rows at a time
+
+**Asked:** whether the MCP server's tools answer in a flight, on the build at `79ce57c6` (user, 2026-11-29).
+
+**Expected:** each tool's answer as the AI's result.
+
+**Found,** on MSFS 2024, 2026-11-29, in the C172SP Classic Passengers, with Claude Code in the Claude desktop app as the AI tool:
+
+- Status, Values, Panels, and Instrument paths answered with live values.
+- The Sync log answered with every row since its server started: 2,284 rows from 18:07 to 18:23, of an author's Runs and recorder playbacks, in 1,224,060 characters of pretty-printed JSON, 536 a row.
+  Claude Code took none of it as the result, saved it to a file, and said it "exceeds maximum allowed tokens".
+- The same rows came to 311 characters each as compact JSON, and to 219 with the fields that held nothing left out, such as each step's `links: []` and `also: null`.
+  The newest 100 rows came to 22,966 characters that way.
+
+**Changed:** the Sync log tool gives the newest 100 rows as compact JSON with their empty fields left out, and `earlier`, how many rows come before them, which a call with `before` set to the first row's `id` gives (user, 2026-11-29).
+
+**Affects:** [08-the-mcp-server](08-the-mcp-server.md#the-tools).
+
 ## 2026-11-29: The C172's heading indicator keeps its setting as the gyro's drift, which moves on its own, so a state entry gains a tolerance
 
 **Asked:** how the Cessna 172 Classic's heading indicator syncs: its card, which a pilot sets against the compass with a knob (user, 2026-11-29).

@@ -99,11 +99,13 @@ Before you commit or rebase, run `git status --short`.
 Stage by explicit path, never with `git add -A` or `git add .`, and tell the user which changes you left out.
 If a change you didn't make is in a file you're about to edit, stop and ask.
 
-**Never create a merge commit.**
-A merge commit turns the history into a graph, which `git log` and `git bisect` read worse than a line.
-To bring a branch up to date, rebase it onto `origin/main`, and push a rebased branch with `--force-with-lease`.
+**Land finished work on local `main`, as a fast-forward.**
+Work is done once it's on local `main`, which the user builds and tests from, so a worktree starts from local `main` and rebases onto it before it lands (user, 2026-11-29).
+It lands with `git merge --ff-only <branch>`, run in the main checkout, which can't make a merge commit, since a merge commit turns the history into a graph, which `git log` and `git bisect` read worse than a line.
+If the fast-forward stops because the user's uncommitted edits touch a file it changes, ask the user, and leave their edits as they are.
+Push only local `main`, and only when the user says to, so `origin/main` never runs ahead of it, and the user decides when work goes out (user, 2026-11-29).
 If the tree holds changes you didn't make, stop and ask before rebasing, because git won't rebase over them without a stash.
-Don't run `git merge`, or `git pull` without `--rebase`.
+Don't run `git merge` without `--ff-only`, or `git pull` without `--rebase`.
 The Claude desktop app's `sync_with_base_branch` tool merges too, so don't use it.
 
 **Ask before a code review, except at a build stage's close.**

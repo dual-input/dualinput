@@ -63,11 +63,11 @@ The stages follow these rules (user, 2026-10-18):
 7. Once the stage's exit has happened, make the stage's map with `/stage-map`: a private page that shows what each of the stage's parts does, why, and how its code works, which the user reads before the diff (user, 2026-10-20).
    Then show the user the map, and the stage's lines and its code together as one uncommitted diff, with the code review's findings and what was done about each (user, 2026-10-18).
    You'll have the map's link and the user's answer, and if they want changes, those changes made, and the map published again if they changed what it shows.
-8. Once the user has looked, add `Done on <YYYY-MM-DD>.` under the stage's `Exit:` line, commit the stage, and push it.
-   You'll see the stage's commit on `origin/main`, and the next open stage is where the build stands.
+8. Once the user has looked, add `Done on <YYYY-MM-DD>.` under the stage's `Exit:` line, commit the stage, and land it on local `main`, as [CLAUDE.md](../../../CLAUDE.md#working-rules) says.
+   You'll see the stage's commit on local `main`, and the next open stage is where the build stands; it reaches `origin/main` when the user says to push (user, 2026-11-29).
 
-A stage built beside another, as [how a stage reads](#how-a-stage-reads) allows, runs in a session of its own in its own git worktree, so neither stage's uncommitted work lands in the other's commit (user, 2026-10-24).
-At step 8 it rebases onto `origin/main` and pushes its commit to `main` as a fast-forward, with `git push origin HEAD:main`.
+A stage built beside another, as [how a stage reads](#how-a-stage-reads) allows, runs in a session of its own in its own git worktree, started from local `main`, so neither stage's uncommitted work lands in the other's commit (user, 2026-10-24).
+At step 8 it rebases onto local `main`, so the second of two stages lands on top of the first.
 A run that measures a budget waits until no other stage's build or bench is running on our development machine, since either takes the CPU the budget is measured on.
 
 ## When building shows a design is wrong

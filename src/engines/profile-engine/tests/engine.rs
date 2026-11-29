@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use profile_engine::{
-    Compiled, Files, LEVEL, Name, Owner, ProfileStatus, Read, Severity, Write, check, program,
-    read, source, write,
+    Compiled, Files, LEVEL, Name, Owner, Pace, ProfileStatus, Read, Severity, Write, check,
+    program, read, source, write,
 };
 
 struct Tree(BTreeMap<String, String>);
@@ -452,7 +452,7 @@ fn each_error_is_reported_at_its_place_with_its_code() {
         ),
         (
             entry(
-                "    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: false\n      pace: 2 frame\n",
+                "    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: false\n      pace: 2 frams\n",
             ),
             "pace",
             16,
@@ -590,6 +590,102 @@ fn a_variants_id_starts_with_a_letter_or_underscore() {
     for id in ["", "320x", "737", "passenger skis", "a:b", "café"] {
         assert!(!profile_engine::is_variant_id(id), "{id}");
     }
+}
+
+/// A formatter places each line by its key, so an entry, a seat, or a variant keyed by one of the
+/// format's own keys would go elsewhere (record/areas/profiles/03-the-extension.md's note of
+/// 2026-11-29).
+#[test]
+fn an_item_keyed_by_one_of_the_formats_own_keys_fails_and_says_where_it_goes() {
+    let yaml = "\
+maker: M
+name: A
+status: complete
+aircraft:
+  variants:
+    pace: x
+    a: y
+entries:
+  name:
+    name: N
+    read: L('X')
+    write: none
+  toggle:
+    name: T
+    read: L('Y')
+    write: none
+  seats:
+    name: S
+    read: L('Z')
+    write: none
+  battery:
+    name: Battery
+    read: L('B')
+    write: none
+seats:
+  eye:
+    name: E
+    hip: [0, 0, 0]
+    knees: [0, 0]
+    feet: [0, 0]
+    eye: [0, 0]
+";
+    let report = check(
+        &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
+        LEVEL,
+    );
+    let taken: Vec<(usize, &str)> = report
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "key-taken")
+        .map(|d| (d.at.line, d.message.as_str()))
+        .collect();
+    let lines: Vec<usize> = taken.iter().map(|(l, _)| *l).collect();
+    assert_eq!(lines, [6, 9, 13, 17, 26], "{report}");
+    assert_eq!(report.errors().count(), 5, "{report}");
+    for (n, part) in [
+        "`pace` can't be a variant's ID: it's a field of `aircraft`",
+        "`name` can't be an entry's key: it's a field of an entry, which a formatter puts under the entry above it",
+        "`toggle` can't be an entry's key: it's a key of a write's or a count's map",
+        "`seats` can't be an entry's key: it's a top-level key, which a formatter puts at column 0",
+        "`eye` can't be a seat's key: it's a field of a seat",
+    ]
+    .iter()
+    .enumerate()
+    {
+        assert!(taken[n].1.starts_with(part), "{}", taken[n].1);
+    }
+}
+
+#[test]
+fn a_pace_written_as_40_ms_or_2_frame_reads_as_40ms_and_2_frames() {
+    let yaml = "\
+maker: M
+name: A
+status: complete
+aircraft:
+  variants:
+    a: x
+  pace: 40 ms
+entries:
+  knob:
+    name: Knob
+    read: L('KNOB')
+    write:
+      inc: K('KNOB_INC')
+      dec: K('KNOB_DEC')
+      wrap: false
+      pace: 2 frame
+";
+    let s = source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads");
+    let report = check(&s, LEVEL);
+    assert!(report.diagnostics.is_empty(), "{report}");
+    let p = read(&write(&s, &compiled(&s)), LEVEL).expect("reads");
+    assert_eq!(p.aircraft.pace, Some(Pace::Ms(40)));
+    let Write::Steps(steps) = &p.state[0].write else {
+        panic!("a stepping write")
+    };
+    assert_eq!(steps.pace, Some(Pace::Frames(2)));
 }
 
 #[test]

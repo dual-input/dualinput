@@ -576,6 +576,47 @@ fn completion_inside_a_script_answers_from_typescript_with_each_entrys_name() {
     );
 }
 
+/// TypeScript's type for a pace takes any number, so inside `.every('')` it offers at most `1 frame`,
+/// and the paces it doesn't offer go beside its own, each once
+/// (record/areas/profiles/03-the-extension.md's note of 2026-11-29).
+#[test]
+fn completion_inside_every_offers_the_paces_beside_typescripts() {
+    let text = PROFILE.replace(
+        "write(L('FUEL_PUMP'), state.battery_1 ? value : 0)",
+        "write(K('FUEL_PUMP_INC')).repeat(2).every('')",
+    );
+    let mut s = Session::start("every", &[("aircraft/test.yaml", text.as_str())], json!({}));
+    s.open("aircraft/test.yaml", &text);
+    let line = text
+        .lines()
+        .position(|l| l.contains(".every('')"))
+        .expect("the line");
+    let character = text
+        .lines()
+        .nth(line)
+        .expect("the line")
+        .find("'')")
+        .expect("it")
+        + 1;
+    let uri = s.uri("aircraft/test.yaml");
+    let found = s
+        .request(
+            "textDocument/completion",
+            json!({ "textDocument": { "uri": uri }, "position": { "line": line, "character": character } }),
+        )
+        .expect("completes");
+    let items = found["items"].as_array().expect("items");
+    let n = items
+        .iter()
+        .find(|i| i["label"] == "<n>ms")
+        .unwrap_or_else(|| panic!("no <n>ms in {items:?}"));
+    assert_eq!(n["textEdit"]["newText"], "${1:200}ms");
+    assert_eq!(n["insertTextFormat"], 2);
+    assert_eq!(n["textEdit"]["range"]["start"]["character"], character);
+    let one_frame = items.iter().filter(|i| i["label"] == "1 frame").count();
+    assert_eq!(one_frame, 1, "{items:?}");
+}
+
 #[test]
 fn a_typescript_error_shows_after_a_pause_and_a_check_of_text_that_changed_shows_nothing() {
     let baron = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");

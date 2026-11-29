@@ -17,6 +17,7 @@
 //! The formatter checks what it writes against the engine's tree, so the outline can't change
 //! what a profile means.
 
+mod calls;
 mod comments;
 mod complete;
 mod fixes;
@@ -25,10 +26,11 @@ mod hover;
 mod indent;
 mod navigate;
 mod outline;
+mod place;
 mod script;
 mod symbols;
 
-pub use complete::{Completion, CompletionKind, Context, complete, in_script};
+pub use complete::{Completion, CompletionKind, Context, complete, every_completions, in_script};
 pub use fixes::{Fix, fix};
 pub use format::{Unformatted, edit_between, format};
 pub use hover::hover;

@@ -540,6 +540,16 @@ fn bracket_end(text: &str) -> Option<usize> {
     None
 }
 
+/// Whether a value written on its head's line goes on past it: a quote or a bracket that doesn't
+/// close on the line.
+pub(crate) fn is_open(raw: &str) -> bool {
+    match raw.chars().next() {
+        Some('\'' | '"') => quote_end(raw).is_none(),
+        Some('[' | '{') => bracket_end(raw).is_none(),
+        _ => false,
+    }
+}
+
 /// The items of a list in brackets, as each is written, or none for a text that isn't one whole
 /// list on its line, or one holding a list or map of its own.
 pub(crate) fn flow_items(raw: &str) -> Option<Vec<String>> {

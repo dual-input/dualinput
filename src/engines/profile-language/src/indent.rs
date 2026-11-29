@@ -1,11 +1,15 @@
 //! Indentation as you type, from the formatter's rules: a new line goes where the formatter would
-//! put it (record/areas/profiles/03-the-extension.md, "Formatting"). Under a key that holds a map
-//! or a list, as `entries:` or an entry's key, it goes 2 deeper; under a field with a value, at the
-//! field's; and after `write: |`, 2 deeper than `write:`. Inside a script, it keeps the indent of
-//! the line above, and goes 2 deeper after a line that ends in `{`, `(`, or `=>`, and a `}` typed
-//! at a line's start moves it back 2.
+//! put it (record/areas/profiles/03-the-extension.md, "Formatting", and its note of 2026-11-29).
+//! Under a key that holds a map or a list, as `entries:` or an entry's key, it goes 2 deeper, and
+//! after `write: |`, 2 deeper than `write:`. Under an entry's field with a value, it stays under the
+//! fields until the entry has its name, its `read` or `on`, and its write, then goes to the entries'
+//! indent, where the next line is most often the next entry's key; under a key of a write's or a
+//! count's map, it stays under the map's keys until the map has what it needs, then goes where it
+//! goes after the map's field. Inside a script, it keeps the indent of the line above, and goes 2
+//! deeper after a line that ends in `{`, `(`, or `=>`, and a `}` typed at a line's start moves it
+//! back 2.
 
-use crate::outline::{self, Head, Outline, indent_of, is_blank, is_block_header, is_comment};
+use crate::outline::{self, Head, Item, Outline, indent_of, is_blank, is_block_header, is_comment};
 
 /// The indentation, in spaces, that the line `line`, from 1, takes when Enter has just started
 /// it, from the nearest line above it that isn't blank; none at the file's first line.
@@ -59,7 +63,71 @@ fn rule(o: &Outline, above: usize) -> usize {
         {
             indent + 2
         }
+        Head::Key { value: Some(_), .. } => after_value(o, above).unwrap_or(indent),
         _ => indent,
+    }
+}
+
+/// Where Enter goes after an entry's field, or a key of its write's or count's map, with its value
+/// on its line `above`, or none for a line of any other block.
+fn after_value(o: &Outline, above: usize) -> Option<usize> {
+    let path = o.path(above);
+    let [entries, entry, field, rest @ ..] = path.as_slice() else {
+        return None;
+    };
+    if entries.indent != 0 || entries.key().as_deref() != Some("entries") {
+        return None;
+    }
+    match rest {
+        [] if field.line == above => Some(after_field(entry, field, above)),
+        [key] if key.line == above => {
+            let more = field.children.iter().any(|c| c.line > above);
+            if more || !map_done(entry, field, above) {
+                return Some(key.indent);
+            }
+            Some(after_field(entry, field, above))
+        }
+        _ => None,
+    }
+}
+
+/// The entries' indent once the entry has its name, its `read` or `on`, and its write by line
+/// `above`, and no field of its own below it, or else its fields' indent.
+fn after_field(entry: &Item, field: &Item, above: usize) -> usize {
+    let has = |key: &str| {
+        entry
+            .children
+            .iter()
+            .any(|c| c.line <= above && c.key().as_deref() == Some(key))
+    };
+    let done = has("name") && (has("read") || has("on")) && has("write");
+    let more = entry.children.iter().any(|c| c.line > above);
+    if done && !more {
+        entry.indent
+    } else {
+        field.indent
+    }
+}
+
+/// Whether a write's or a count's map has what it needs by line `above`: a toggle its `toggle`; a
+/// stepping write its `inc`, `dec`, and `wrap`, and `range` after `wrap: true`, or in a counted
+/// entry, whose count gives the wrap and range, its `inc` and `dec` alone; and a count its `wrap`
+/// and `range`.
+fn map_done(entry: &Item, map: &Item, above: usize) -> bool {
+    let has = |key: &str| {
+        map.children
+            .iter()
+            .any(|c| c.line <= above && c.key().as_deref() == Some(key))
+    };
+    match map.key().as_deref() {
+        Some("read") => has("wrap") && has("range"),
+        Some("write") if has("toggle") => true,
+        Some("write") => {
+            let counted = entry.child("read").is_some_and(|r| r.value().is_none());
+            let wraps = map.child_text("wrap").as_deref() == Some("true");
+            has("inc") && has("dec") && (counted || (has("wrap") && (!wraps || has("range"))))
+        }
+        _ => false,
     }
 }
 

@@ -6,7 +6,8 @@ use std::collections::BTreeMap;
 
 use profile_language::{
     Completion, CompletionKind, Context, Pos, SymbolKind, Unformatted, Workspace, complete,
-    definition, folds, format, indent_after, indent_closing, programs, references, rename, symbols,
+    definition, every_completions, folds, format, hover, indent_after, indent_closing, programs,
+    references, rename, symbols,
 };
 
 const BARON: &str = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");
@@ -194,6 +195,116 @@ fn a_file_that_doesnt_parse_gets_no_edits() {
         format("entries:\n  a: [1, 2\n  b: 3\n"),
         Err(Unformatted::Yaml(_))
     ));
+}
+
+const C172: &str = include_str!("../../../../profiles/aircraft/asobo-c172sp.yaml");
+
+/// The C172's profile with `from` replaced by `to`, which must be in it.
+fn edited(from: &str, to: &str) -> String {
+    assert!(C172.contains(from), "the C172's profile holds {from:?}");
+    C172.replacen(from, to, 1)
+}
+
+/// The slips an author makes in the C172's profile, which the user found by formatting edited
+/// copies of it.
+#[test]
+fn each_slip_in_the_c172s_profile_formats_back_to_its_layout() {
+    assert_eq!(formatted(C172), C172);
+    let slips = [
+        // An entry's key, a field, and a write map's `dec:`, each too far in and not far enough.
+        ("  engine_cover:", "    engine_cover:"),
+        ("  engine_cover:", " engine_cover:"),
+        (
+            "    read: A('COVER ON:1', 'Bool')",
+            "      read: A('COVER ON:1', 'Bool')",
+        ),
+        (
+            "    read: A('COVER ON:1', 'Bool')",
+            "   read: A('COVER ON:1', 'Bool')",
+        ),
+        (
+            "      dec: K('GYRO_DRIFT_DEC')",
+            "        dec: K('GYRO_DRIFT_DEC')",
+        ),
+        (
+            "      dec: K('GYRO_DRIFT_DEC')",
+            "    dec: K('GYRO_DRIFT_DEC')",
+        ),
+        // A tab, as 2 spaces, and as 2 where 4 belong.
+        ("    name: Chocks", "\t\tname: Chocks"),
+        ("    name: Chocks", "\tname: Chocks"),
+        // Spacing inside a name call.
+        ("K('COVER_SET', 0, value)", "K('COVER_SET',  0, value)"),
+        ("K('COVER_SET', 1, value)", "K( 'COVER_SET', 1,value )"),
+        ("K('COVER_SET', 2, value)", "K ('COVER_SET', 2, value)"),
+        ("wrap: true", "wrap: True"),
+    ];
+    for (from, to) in slips {
+        let typed = edited(from, to);
+        assert_eq!(formatted(&typed), C172, "{to:?}");
+    }
+    // A script moves with its `write: |`, here typed 2 too far in with the script below it.
+    let script = "    write: |\n      (value) => {\n        const presses = (value - state.clock_top_mode + 3) % 3\n        if (presses > 0) {\n          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)\n        }\n      }\n";
+    let deeper: String = script.lines().map(|l| format!("  {l}\n")).collect();
+    assert_eq!(formatted(&edited(script, &deeper)), C172);
+    // `seats:` typed where Enter leaves the caret after the last entry goes to column 0.
+    let seats = "seats:\n  pilot:\n    name: Pilot\n    hip: [0, 0, 0]\n    knees: [0, 0]\n    feet: [0, 0]\n    eye: [0, 0]\n";
+    let indented: String = seats.lines().map(|l| format!("  {l}\n")).collect();
+    assert_eq!(
+        formatted(&format!("{C172}{indented}")),
+        format!("{C172}\n{seats}")
+    );
+}
+
+#[test]
+fn ascii_headings_read_as_headings_and_an_empty_one_is_a_divider() {
+    let rule = |c: &str, title: &str| {
+        let head = format!("  # {} {title} ", c.repeat(if c == "═" { 3 } else { 2 }));
+        format!("{head}{}", c.repeat(100 - head.chars().count()))
+    };
+    let section = rule("═", "Exterior");
+    let typed = edited(&section, "  # == Exterior");
+    assert_eq!(formatted(&typed), C172);
+    let typed = edited("  chocks:\n", "  # -- Covers\n  chocks:\n");
+    let out = formatted(&typed);
+    assert!(
+        out.contains(&format!("{}\n  chocks:\n", rule("─", "Covers"))),
+        "{out}"
+    );
+    let divider = format!("  # {}", "═".repeat(96));
+    for empty in ["  # ═══", "  # ──", "  # ===", "  # ---"] {
+        let out = formatted(&edited(
+            "  window_left:\n",
+            &format!("{empty}\n  window_left:\n"),
+        ));
+        let expected = if empty.contains(['═', '=']) {
+            divider.clone()
+        } else {
+            divider.replace('═', "─")
+        };
+        assert!(
+            out.contains(&format!("{expected}\n  window_left:\n")),
+            "{out}"
+        );
+        // The outline leaves a divider out, and the section above it holds the entries below it.
+        let found = symbols(&out);
+        let interior = found[1]
+            .children
+            .iter()
+            .find(|s| s.name == "Interior")
+            .expect("the Interior section");
+        assert_eq!(interior.children[0].detail.as_deref(), Some("window_left"));
+    }
+}
+
+#[test]
+fn a_file_that_still_doesnt_parse_once_placed_gets_no_edits() {
+    // A script's line indented less than the script's first, which YAML ends the script at.
+    let typed = edited(
+        "        if (presses > 0) {\n          write(B('INSTRUMENT_CLOCK_OAT_Push'))",
+        "     if (presses > 0) {\n          write(B('INSTRUMENT_CLOCK_OAT_Push'))",
+    );
+    assert!(matches!(format(&typed), Err(Unformatted::Yaml(_))));
 }
 
 const PROFILE: &str = "maker: M
@@ -417,7 +528,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     );
     assert_eq!(labels(&format!("{map}wrap: "), 9, false), ["true", "false"]);
     let location = format!("{entry}location:\n      ");
-    assert_eq!(labels(&location, 9, false), ["press", "turbo"]);
+    assert_eq!(labels(&location, 9, false)[..2], ["press", "turbo"]);
 
     let snippets: Vec<CompletionKind> = offered("entries:\n  ", 2, false)
         .iter()
@@ -446,4 +557,123 @@ fn enter_indents_as_the_formatter_writes_and_a_closing_brace_moves_back() {
     let empty = "entries:\n  a:\n    write: |\n      (value) => {\n        }\n";
     assert_eq!(indent_closing(empty, 5), Some(6));
     assert_eq!(indent_closing(closed, 2), None);
+}
+
+/// Enter stays under an entry's fields until it has its name, its read or on, and its write, and
+/// under a map's keys until the map has what it needs (03-the-extension.md's note of 2026-11-29).
+#[test]
+fn enter_goes_to_the_next_entrys_key_once_an_entry_has_what_it_needs() {
+    let text = "entries:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n  b:\n    name: B\n    read: L('Y')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n      range: [0, 359]\n  c:\n    name: C\n    on: K('C')\n    write:\n";
+    let after = |holding: &str| indent_after(text, line_of(text, holding) + 1);
+    assert_eq!(after("name: A"), Some(4));
+    assert_eq!(after("read: L('X')"), Some(4));
+    assert_eq!(after("write: K('X')"), Some(2));
+    assert_eq!(after("inc: K('I')"), Some(6));
+    assert_eq!(after("dec: K('D')"), Some(6));
+    assert_eq!(after("wrap: true"), Some(6));
+    assert_eq!(after("range: [0, 359]"), Some(2));
+    assert_eq!(after("on: K('C')"), Some(4));
+    assert_eq!(indent_after(text, 18), Some(6), "after `write:` alone");
+    // With `wrap: false`, the map needs no range, and a toggle needs only its toggle.
+    let stops = text.replace(
+        "      wrap: true\n      range: [0, 359]\n",
+        "      wrap: false\n",
+    );
+    assert_eq!(
+        indent_after(&stops, line_of(&stops, "wrap: false") + 1),
+        Some(2)
+    );
+    let toggle =
+        "entries:\n  a:\n    name: A\n    read: L('X')\n    write:\n      toggle: K('T')\n";
+    assert_eq!(indent_after(toggle, 7), Some(2));
+    // A counted entry's write steps by its count, and its count needs its wrap and range.
+    let counted = "entries:\n  c:\n    name: C\n    read:\n      inc: K('A')\n      wrap: false\n      range: [0, 10]\n    write:\n      inc: K('A')\n      dec: K('B')\n";
+    let at = |holding: &str| indent_after(counted, line_of(counted, holding) + 1);
+    assert_eq!(at("wrap: false"), Some(6));
+    assert_eq!(at("range: [0, 10]"), Some(4));
+    assert_eq!(indent_after(counted, 11), Some(2));
+    // With another of the entry's fields below, Enter stays under its fields.
+    let middle =
+        "entries:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n    owner: shared\n";
+    assert_eq!(indent_after(middle, 6), Some(4));
+}
+
+#[test]
+fn headings_are_offered_on_any_blank_line_in_entries_and_after_a_hash() {
+    let text = "maker: M\n\nentries:\n  a:\n    name: A\n    read: L('X')\n    write: none\n\n";
+    let headings = |text: &str, line: usize| -> Vec<Completion> {
+        offered(text, line, false)
+            .into_iter()
+            .filter(|c| c.label.ends_with("section"))
+            .collect()
+    };
+    for column in ["", "  ", "    ", "      "] {
+        let line = format!("{text}{column}");
+        let found = headings(&line, 9);
+        let labels: Vec<&str> = found.iter().map(|c| c.label.as_str()).collect();
+        assert_eq!(labels, ["section", "subsection"], "at {column:?}");
+        assert_eq!(found[0].insert, "  # ═══ ${1:TITLE}");
+        assert_eq!(found[0].replace.start.column, 1);
+    }
+    for hash in ["#", "  # ", "    #"] {
+        let found = headings(&format!("{text}{hash}"), 9);
+        assert_eq!(found.len(), 2, "{hash:?}");
+        assert_eq!(found[1].filter.as_deref(), Some("# subsection"));
+    }
+    // Among the top-level keys, above `entries:`, none.
+    assert!(headings(text, 2).is_empty());
+}
+
+#[test]
+fn paces_are_offered_in_pace_and_in_every_and_n_goes_in_selected() {
+    let aircraft = "aircraft:\n  variants:\n    a: x\n  pace: ";
+    let found = offered(aircraft, 4, false);
+    let labels: Vec<&str> = found.iter().map(|c| c.label.as_str()).collect();
+    assert_eq!(
+        labels,
+        [
+            "1 frame",
+            "2 frames",
+            "3 frames",
+            "50ms",
+            "100ms",
+            "<n> frames",
+            "<n>ms"
+        ]
+    );
+    assert_eq!(found[6].insert, "${1:200}ms");
+    assert_eq!(found[5].insert, "${1:4} frames");
+    assert_eq!(
+        found[1].detail.as_deref(),
+        Some("2 frames apart, about 33ms at 60 fps")
+    );
+    let map =
+        "entries:\n  a:\n    name: A\n    read: L('X')\n    write:\n      inc: K('I')\n      pace:";
+    assert_eq!(offered(map, 7, false)[3].insert, " 50ms");
+    let script = "entries:\n  a:\n    name: A\n    read: L('X')\n    write: |\n      (value) => {\n        write(K('I')).repeat(2).every('2 fr')\n";
+    let at = Pos::new(
+        7,
+        line_of_text(script, 7).rfind("')").expect("the quote") + 1,
+    );
+    let found = every_completions(script, at);
+    assert_eq!(found.len(), 7);
+    assert_eq!(found[1].insert, "2 frames");
+    assert_eq!(found[0].replace.start, Pos::new(7, at.column - 4));
+    assert!(every_completions(script, Pos::new(7, 10)).is_empty());
+}
+
+fn line_of_text(text: &str, line: usize) -> &str {
+    text.lines().nth(line - 1).expect("the line")
+}
+
+#[test]
+fn a_hover_on_a_pace_says_what_it_spaces_and_how_long_it_is_at_60_fps() {
+    let text = "aircraft:\n  variants:\n    a: x\n  pace: 2 frames\nentries:\n  a:\n    name: A\n    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: false\n      pace: 40ms\n";
+    let (aircraft, _) = hover(text, Pos::new(4, 10)).expect("a hover");
+    assert!(aircraft.starts_with("Spaces every stepping write's steps and every chain's actions **2 frames** apart, about 33ms at 60 fps, unless"), "{aircraft}");
+    let (write, _) = hover(text, Pos::new(13, 14)).expect("a hover");
+    assert_eq!(
+        write,
+        "Spaces this write's steps **40ms** apart, 2.4 frames at 60 fps."
+    );
 }

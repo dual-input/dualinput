@@ -13,9 +13,9 @@ use lsp_types::{
 };
 use profile_engine::{Place, ProgramPlace};
 use profile_language::{
-    CompletionKind, Context, Location, Pos, Symbol, SymbolKind, Unformatted, Workspace, complete,
-    definition, edit_between, fix, folds, format, hover, in_script, indent_after, indent_closing,
-    prepare_rename, references, rename, symbols, workspace_symbols,
+    Completion, CompletionKind, Context, Location, Pos, Symbol, SymbolKind, Unformatted, Workspace,
+    complete, definition, edit_between, every_completions, fix, folds, format, hover, in_script,
+    indent_after, indent_closing, prepare_rename, references, rename, symbols, workspace_symbols,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -137,12 +137,32 @@ impl Server {
         let (file, text) = self.document(&uri)?;
         let lines = Lines::new(&text);
         let at = lines.pos(p.text_document_position.position);
+        let item = |c: &Completion| {
+            object(json!({
+                "label": c.label,
+                "kind": kind(c.kind),
+                "detail": c.detail,
+                "sortText": c.sort,
+                "filterText": c.filter,
+                "insertTextFormat": 2,
+                "insertTextMode": 2,
+                "textEdit": { "range": lines.range(c.replace), "newText": c.insert },
+                "command": c.again.then(|| json!({ "title": "", "command": "editor.action.triggerSuggest" })),
+            }))
+        };
         if in_script(&text, at) {
-            let Some(place) = self.script_place(&file, at)? else {
-                return Ok(json!([]));
+            // TypeScript's type for a pace takes any number, so inside `.every('')` it offers at
+            // most the type's one literal, `1 frame`, and the paces it doesn't offer go beside
+            // its own. They need only the text, so they show even with no program to ask.
+            let paces = every_completions(&text, at);
+            let found = match self.script_place(&file, at)? {
+                Some(place) => self.service().completions(&place)?,
+                None => Vec::new(),
             };
-            let found = self.service().completions(&place)?;
             let position = p.text_document_position.position;
+            let paces = paces
+                .iter()
+                .filter(|c| !found.iter().any(|f| f.label == c.label));
             let items: Vec<Value> = found
                 .iter()
                 .map(|c| {
@@ -153,6 +173,7 @@ impl Server {
                         "data": { "uri": uri.as_str(), "line": position.line, "character": position.character },
                     })
                 })
+                .chain(paces.map(item))
                 .collect();
             return Ok(json!({ "isIncomplete": false, "items": items }));
         }
@@ -174,18 +195,7 @@ impl Server {
         let picked = self.inspector_item(&file, &text, p.text_document_position.position);
         let items: Vec<Value> = picked
             .into_iter()
-            .chain(complete(&text, at, &cx).iter().map(|c| {
-                object(json!({
-                    "label": c.label,
-                    "kind": kind(c.kind),
-                    "detail": c.detail,
-                    "sortText": c.sort,
-                    "insertTextFormat": 2,
-                    "insertTextMode": 2,
-                    "textEdit": { "range": lines.range(c.replace), "newText": c.insert },
-                    "command": c.again.then(|| json!({ "title": "", "command": "editor.action.triggerSuggest" })),
-                }))
-            }))
+            .chain(complete(&text, at, &cx).iter().map(item))
             .collect();
         Ok(json!({ "isIncomplete": false, "items": items }))
     }

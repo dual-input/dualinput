@@ -580,8 +580,9 @@ impl Parser {
     }
 }
 
-/// Writes a JavaScript string in single quotes.
-fn quoted(s: &str) -> String {
+/// Writes a JavaScript string in single quotes, as a name's text is written, with `\` before
+/// each `'` and `\` in it, the escapes the name's reader takes.
+pub fn js_quoted(s: &str) -> String {
     let mut out = String::from("'");
     for c in s.chars() {
         if matches!(c, '\'' | '\\') {
@@ -596,25 +597,25 @@ fn quoted(s: &str) -> String {
 impl fmt::Display for Name {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Name::L { name, unit: None } => write!(f, "L({})", quoted(name)),
+            Name::L { name, unit: None } => write!(f, "L({})", js_quoted(name)),
             Name::L {
                 name,
                 unit: Some(unit),
-            } => write!(f, "L({}, {})", quoted(name), quoted(unit)),
-            Name::Z { name, unit: None } => write!(f, "Z({})", quoted(name)),
+            } => write!(f, "L({}, {})", js_quoted(name), js_quoted(unit)),
+            Name::Z { name, unit: None } => write!(f, "Z({})", js_quoted(name)),
             Name::Z {
                 name,
                 unit: Some(unit),
-            } => write!(f, "Z({}, {})", quoted(name), quoted(unit)),
-            Name::A { name, unit } => write!(f, "A({}, {})", quoted(name), quoted(unit)),
-            Name::B { name, value: None } => write!(f, "B({})", quoted(name)),
+            } => write!(f, "Z({}, {})", js_quoted(name), js_quoted(unit)),
+            Name::A { name, unit } => write!(f, "A({}, {})", js_quoted(name), js_quoted(unit)),
+            Name::B { name, value: None } => write!(f, "B({})", js_quoted(name)),
             Name::B {
                 name,
                 value: Some(n),
-            } => write!(f, "B({}, {n})", quoted(name)),
-            Name::H { name } => write!(f, "H({})", quoted(name)),
+            } => write!(f, "B({}, {n})", js_quoted(name)),
+            Name::H { name } => write!(f, "H({})", js_quoted(name)),
             Name::K { name, values } => {
-                write!(f, "K({}", quoted(name))?;
+                write!(f, "K({}", js_quoted(name))?;
                 for v in values {
                     match v {
                         Arg::Number(n) => write!(f, ", {n}")?,
@@ -624,7 +625,7 @@ impl fmt::Display for Name {
                 write!(f, ")")
             }
             Name::Instrument { key, path, text } => {
-                write!(f, "instrument({}, {}", quoted(key), quoted(path))?;
+                write!(f, "instrument({}, {}", js_quoted(key), js_quoted(path))?;
                 if *text {
                     write!(f, ", 'string'")?;
                 }

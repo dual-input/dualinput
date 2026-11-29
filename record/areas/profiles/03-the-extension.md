@@ -10,6 +10,41 @@ Decides:     What the extension does for an author; the profile language and its
 > In [the language server](#the-language-server), the profiles `serve` reads as it starts are those of the workspace folder's `profiles/`, or of `profiles/` itself when the author opens `profiles/`, `profiles/aircraft/`, or `profiles/modules/` as the workspace, so its start announces each one's bundle in the local folder however the author opened it ([profiles log](log.md#2026-11-29-a-workspace-opened-at-profilesaircraft-showed-its-profile-not-built-after-each-restart-since-serve-looked-one-folder-too-deep)).
 
 > **Note**
+> From stage 24, the formatter places each line by its key before it reads the file as YAML, and Enter, completion, and hovers change as below (user, 2026-11-29); [01-format-and-delivery](01-format-and-delivery.md)'s note of stage 24 gives what this changes in the format.
+> The user found that one line at the wrong indent, the commonest slip in YAML, left the whole file as typed, since the YAML no longer parsed.
+>
+> - Each line goes to the indent its key names, wherever it's typed:
+>   - a top-level key to column 0, and `name` there too, since a profile and a field both have one, unless it's typed past column 0 under an entry in `entries:` or a seat in `seats:`, where it's that entry's or that seat's field;
+>   - a key that one of the blocks below takes, typed at column 0 inside it, where that block puts it;
+>   - in `aircraft:`, `variants` and `pace` 2 spaces in, and any other key under `variants:`, as a variant ID;
+>   - in `entries:`, a field's key under the entry above it; a map's key under the `write:` or `read:` above it that holds the map, if no other field comes between them; and any other key with nothing after its colon at the entries' indent, as a new entry;
+>   - in `seats:`, a seat's field under the seat above it, and any other key with nothing after its colon at the seats' indent, as a new seat.
+> - A line that isn't a key moves with the line that holds it, which is YAML's reading of the lines as typed, the nearest line above it indented less: a script with its `write: |`, a list's items with their key, a value's lines with its key, and a `location:` map's variant IDs with `location:`.
+>   A line that isn't a key, typed as far in as the key above it, moves with that key too, so a half-typed field stays beside the field above it, where YAML refuses it, rather than reading as the last words of that field's value.
+>   A comment moves with the line below it, and a heading or a divider in `entries:` goes to the entries' indent, unless the line below it starts the next block, which it stays above.
+>   In a script's or a text's `|` block, a tab past its indentation's spaces is the block's text, which YAML keeps, so it stays.
+>   A tab before a line's text counts as 2 spaces, the language's `editor.tabSize`.
+> - A line it can't place keeps the indent it was typed at: a key at column 0 the format doesn't know, such as a block a newer release added, with every line under it, so an older extension never takes a newer block apart; a key the format doesn't know with a value after its colon, as a misspelled field is; a map's key with no map open above it; a field above the first entry or seat; a script's line indented less than the script's first; and a variant ID typed no deeper than its `location:`.
+>   Where one breaks the YAML, the file gets no edits, as [formatting](#formatting) has it.
+> - A misspelled field that holds a map, as `writ:` with `toggle: K('X')` below it, starts an entry, since nothing after its colon says it's a field, and its entry goes back together once the spelling is fixed.
+>   An older extension does the same to a field that holds a map which a newer release adds, so it's one more reason the extension updates as soon as a release is out ([known limits](#known-limits)).
+> - The formatter's check that the formatted file reads as the same profile starts from the placed text rather than the text as typed, since moving a line under its entry is what placing is for.
+>   It compares each value it rewrites as the engine reads it: `pace: 40 ms` matches `pace: 40ms`, and a name call matches by its kind and its values, a string by its text and any other value by the one line dprint lays it out on, so `K('X', Math.round(value*16))` matches `K('X', Math.round(value * 16))`.
+>   `True` takes no rule of its own, since saphyr reads YAML's core schema, which takes `True` as `true`.
+> - In a field that takes a name, as `read` or `toggle`, the formatter writes a name call with one space after each comma and none inside its brackets, as `K('COVER_SET', 0, value)`, each string in single quotes and each other value laid out by dprint, so a control's `name:` that reads as a call, as `B (aux)`, stays as typed.
+>   It writes `True`, `TRUE`, `False`, and `FALSE` outside a script as `true` and `false`, and a pace as the engine writes it, as `40ms` and `2 frames`.
+> - The formatter reads `# -- Title` and `# == TITLE` as headings, and writes a heading with no title, as `# ═══`, `# ──`, `# ===`, or `# ---`, as a divider: a rule of `═` or `─`, as its characters were, to column 100, which the outline leaves out, which ends no section, and which looks like a section's rule.
+> - After a field with its value on its line, Enter stays under the entry's fields until the entry has `name`, its `read` or `on`, and `write`, and the line below isn't another of its fields, then goes to the entries' indent, so name, read, write, and the next entry's key take no Tab or Shift+Tab.
+>   Inside a write's or a count's map, Enter stays under the map's keys until the map has the keys it needs, then goes where Enter after the field holding the map would.
+>   A toggle needs `toggle`; a stepping write `inc`, `dec`, and `wrap`, with `range` after `wrap: true`; a counted entry's write `inc` and `dec`; and a count `wrap` and `range`.
+>   After a field that opens a map or a script, as `write:` or `write: |` alone on its line, Enter goes 2 deeper, as it does after an entry's key.
+> - Completion offers a section's and a subsection's heading on any blank line in `entries:`, whatever the caret's column, and on a line holding only `#` or `# `, and writes either at the entries' indent.
+>   It offers neither among the top-level keys, since the formatter puts those keys in their order, and a heading there would move to wherever the key below it went.
+>   In `pace:`, and in a script's `.every('')` beside TypeScript's own, it offers `1 frame`, `2 frames`, `3 frames`, `50ms`, and `100ms`, then `<n> frames` and `<n>ms`, which go in as `4 frames` and `200ms` with the number selected to type over.
+>   `.every()` takes only `1 frame`, `<n> frames`, and `<n>ms`, so TypeScript's error shows another spelling as it's typed, where the formatter would have to read a script for its paces to rewrite one.
+> - A hover on a `pace:` says what it spaces and how long it is at 60 fps.
+
+> **Note**
 > In [building on save](#building-on-save), the status bar shows nothing of a build: the Dual Input panel's status island shows the profile's build, its short hash, whether the sim runs it, and a failed build's errors, so the status bar's item said less in a second place ([profiles log](log.md#2026-11-28-the-status-bars-build-item-goes-since-the-status-island-shows-the-build); user, 2026-11-28).
 > A module's file shows no build of the profiles importing it, and in a test session, step 2 watches the status island rather than the status bar.
 

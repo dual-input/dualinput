@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::blocks::{self, Field};
+use crate::blocks::{self, Field, Table, Taken};
 use crate::features::{self, EntryFields, Module};
 use crate::format::{
     Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Read, StateEntry, Steps,
@@ -212,6 +212,41 @@ impl Checker {
         Some(field)
     }
 
+    /// Refuses `key` as an item's key if it's one of the format's own keys, which a formatter
+    /// would place elsewhere, and says whether it did. `role` says what the key is, as "an
+    /// entry's key", `item` names the item, as `("an entry", "entry")`, and `table` holds its
+    /// fields, as `taken` reads them.
+    pub(crate) fn key_taken(
+        &mut self,
+        key: &crate::tree::Key,
+        role: &str,
+        (an_item, item): (&str, &str),
+        table: Table,
+    ) -> bool {
+        let Some(taken) = blocks::taken(table, &key.text) else {
+            return false;
+        };
+        let what = match (taken, table) {
+            (Taken::Field, Table::Aircraft) => {
+                "a field of `aircraft`, which a formatter puts under `aircraft:`".to_string()
+            }
+            (Taken::Field, _) => {
+                format!("a field of {an_item}, which a formatter puts under the {item} above it")
+            }
+            (Taken::MapKey, _) => {
+                "a key of a write's or a count's map, which a formatter puts under the map above it"
+                    .to_string()
+            }
+            (Taken::TopLevel, _) => "a top-level key, which a formatter puts at column 0".into(),
+        };
+        self.error(
+            &key.at,
+            "key-taken",
+            format!("`{}` can't be {role}: it's {what}", key.text),
+        );
+        true
+    }
+
     pub(crate) fn map<'n>(
         &mut self,
         node: &'n Node,
@@ -384,6 +419,8 @@ impl Checker {
                                 ),
                             );
                         }
+                        let variant = ("a variant", "variant");
+                        self.key_taken(id, "a variant's ID", variant, Table::Aircraft);
                         let mut variant = Variant {
                             id: id.text.clone(),
                             paths: Vec::new(),
@@ -464,6 +501,10 @@ impl Checker {
                         key.text
                     ),
                 );
+                continue;
+            }
+            let entry = ("an entry", "entry");
+            if self.key_taken(key, "an entry's key", entry, Table::StateEntry) {
                 continue;
             }
             self.entry(key, value);

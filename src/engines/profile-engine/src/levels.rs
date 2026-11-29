@@ -5,7 +5,7 @@
 
 use serde_json::{Map, Value, json};
 
-use crate::blocks::{self, Field};
+use crate::blocks::{self, Field, Table};
 use crate::features::{self, Module};
 use crate::names::Allowed;
 
@@ -114,6 +114,13 @@ impl Schema {
 /// final line break. It requires the fields the tables mark required, takes in each field the
 /// kinds of name the checker takes there, and leaves to the checker the checks that depend on
 /// another field, such as `wrap: true` needing `range`.
+/// A schema for an item's keys that refuses each key of the format's own that the checker refuses
+/// there, as `blocks::taken_keys` gives them for `item`.
+pub(crate) fn not_taken(item: Table) -> Value {
+    let keys: Vec<&str> = blocks::taken_keys(item).iter().map(|(k, _)| *k).collect();
+    json!({ "not": { "enum": keys } })
+}
+
 pub fn schema(level: u32, file: Schema) -> String {
     let module = file == Schema::Module;
     let kept = |f: &&Field| f.level <= level && !(module && f.profile_only);
@@ -157,8 +164,8 @@ pub fn schema(level: u32, file: Schema) -> String {
     let text_or_texts = json!({ "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] });
     let range =
         json!({ "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 });
-    let pace =
-        json!({ "type": "string", "pattern": r"^(1 frame|[1-9][0-9]* frames|[1-9][0-9]*ms)$" });
+    // `Pace::parse` in format.rs reads the same spellings, so change both together.
+    let pace = json!({ "type": "string", "pattern": r"^\s*0*[1-9][0-9]*\s*(frame|frames|ms)\s*$" });
     let steps = object(
         fields(blocks::STEPS, &|f| match f.key {
             "inc" | "dec" => event_name.clone(),
@@ -220,9 +227,11 @@ pub fn schema(level: u32, file: Schema) -> String {
     };
     // Each entry is one kind or the other: a state entry requires `read`, an event entry `on`,
     // and neither takes the other's, so an entry matches exactly one.
+    let mut entry_keys = not_taken(Table::StateEntry);
+    entry_keys["pattern"] = json!("^[a-z][a-z0-9_]*$");
     let entries = json!({
         "type": "object",
-        "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+        "propertyNames": entry_keys,
         "additionalProperties": { "oneOf": [
             entry(blocks::STATE_ENTRY, |m| m.state_fields, false),
             entry(blocks::EVENT_ENTRY, |m| m.event_fields, true),
@@ -230,9 +239,12 @@ pub fn schema(level: u32, file: Schema) -> String {
     });
     let aircraft = object(
         fields(blocks::AIRCRAFT, &|f| match f.key {
-            "variants" => {
-                json!({ "type": "object", "minProperties": 1, "additionalProperties": text_or_texts.clone() })
-            }
+            "variants" => json!({
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": not_taken(Table::Aircraft),
+                "additionalProperties": text_or_texts.clone(),
+            }),
             _ => pace.clone(),
         }),
         &required(blocks::AIRCRAFT),

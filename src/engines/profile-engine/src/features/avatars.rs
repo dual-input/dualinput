@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::blocks::{Field, field, profile_only};
+use crate::blocks::{Field, Table, field, profile_only};
 use crate::bundle::{Out, scalar};
 use crate::check::Checker;
 use crate::features::{self, Module};
@@ -149,6 +149,14 @@ fn check_block(c: &mut Checker, _: &Key, node: &Node) {
         return;
     };
     for (key, value) in seats {
+        if c.key_taken(
+            key,
+            "a seat's key",
+            ("a seat", "seat"),
+            Table::Item("seats"),
+        ) {
+            continue;
+        }
         if let Some(seat) = seat(c, key, value) {
             c.profile.features.avatars.seats.push(seat);
         }
@@ -352,6 +360,7 @@ fn schema(key: &str) -> Value {
             let required: Vec<&str> = SEAT.iter().filter(|f| f.required).map(|f| f.key).collect();
             json!({
                 "type": "object",
+                "propertyNames": crate::levels::not_taken(Table::Item("seats")),
                 "additionalProperties": {
                     "type": "object",
                     "additionalProperties": false,

@@ -1,10 +1,12 @@
 //! Completion outside scripts, by place, from the profile engine's own tables, so an editor offers
 //! exactly what the build takes, and the snippets, each only where it fits
-//! (record/areas/profiles/03-the-extension.md, "Completion and hovers" and "Snippets"). Inside a
-//! script, `in_script` says so, and the server asks TypeScript instead.
+//! (record/areas/profiles/03-the-extension.md, "Completion and hovers" and "Snippets", and its note
+//! of 2026-11-29). Inside a script, `in_script` says so, and the server asks TypeScript instead,
+//! with the paces `every_completions` gives inside `.every('')` beside TypeScript's own.
 
-use profile_engine::{Call, Field, LEVEL, Table, fields, read_name};
+use profile_engine::{Call, Field, LEVEL, Pace, Table, fields, read_name};
 
+use crate::hover::at_60_fps;
 use crate::outline::{self, Head, Outline, indent_of, is_blank, is_comment};
 use crate::{Pos, Range};
 
@@ -41,6 +43,9 @@ pub struct Completion {
     pub replace: Range,
     /// The text an editor sorts the list by, which keeps the tables' order.
     pub sort: String,
+    /// The text an editor matches what's typed against, where that isn't the label, as `# section`
+    /// for a heading offered on a line holding `#`.
+    pub filter: Option<String>,
     /// Whether an editor should offer completion again once it's in, for the value it takes.
     pub again: bool,
 }
@@ -95,17 +100,62 @@ pub fn complete(text: &str, at: Pos, cx: &Context) -> Vec<Completion> {
     let indent = indent_of(&before);
     let typed = &before[indent..];
     let from = |column: usize| Range::new(Pos::new(at.line, column + 1), at);
-    if typed.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+    let mut out = if typed.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         if alone(&o, l) {
             let snippet = if cx.module { &NEW_MODULE } else { &NEW_PROFILE };
             return vec![snippet.completion(from(indent), 0)];
         }
-        let Some(path) = parents(&o, l, indent) else {
-            return Vec::new();
-        };
-        return keys(&o, l, indent, &path, cx, from(indent));
+        parents(&o, l, indent)
+            .map(|path| keys(&o, l, indent, &path, cx, from(indent)))
+            .unwrap_or_default()
+    } else {
+        values(&o, l, indent, typed, cx, at).unwrap_or_default()
+    };
+    out.extend(headings(&o, l));
+    out
+}
+
+/// A section's and a subsection's headings, on a blank line in `entries:` whatever the caret's
+/// column, or on a line holding only `#` or `# `, each written over the whole line at the entries'
+/// indent, where the outline reads it. Among the top-level keys, which the formatter puts in their
+/// order, a heading would end up wherever its key went, so none is offered there.
+fn headings(o: &Outline, l: usize) -> Vec<Completion> {
+    let line = o.line(l);
+    let hash = line.trim() == "#";
+    if !(is_blank(line) || hash) || !in_entries(o, l) {
+        return Vec::new();
     }
-    values(&o, l, indent, typed, cx, at).unwrap_or_default()
+    let pad = o
+        .top("entries")
+        .and_then(|e| e.children.first())
+        .map_or(2, |c| c.indent);
+    let replace = Range::new(
+        Pos::new(l + 1, 1),
+        Pos::new(l + 1, line.chars().count() + 1),
+    );
+    [&SECTION, &SUBSECTION]
+        .iter()
+        .enumerate()
+        .map(|(n, s)| Completion {
+            insert: format!("{}{}", " ".repeat(pad), s.body),
+            sort: format!("3{n:02}"),
+            filter: Some(format!("# {}", s.label)),
+            ..s.completion(replace, n)
+        })
+        .collect()
+}
+
+/// Whether line `l`, from 0, sits between `entries:` and the top-level key after it.
+fn in_entries(o: &Outline, l: usize) -> bool {
+    let Some(at) = o
+        .items
+        .iter()
+        .position(|i| i.key().as_deref() == Some("entries"))
+    else {
+        return false;
+    };
+    let next = o.items.get(at + 1).map_or(usize::MAX, |i| i.line);
+    l > o.items[at].line && l < next
 }
 
 /// Whether every line but `l` is blank or a comment, as in a new file.
@@ -243,14 +293,7 @@ fn keys(
     match p.as_slice() {
         ["aircraft", "variants"] => snippets(&[&VARIANT], &mut out),
         ["entries"] => snippets(
-            &[
-                &STATE_ENTRY,
-                &READ_ONLY,
-                &COUNTED,
-                &EVENT_ENTRY,
-                &SECTION,
-                &SUBSECTION,
-            ],
+            &[&STATE_ENTRY, &READ_ONLY, &COUNTED, &EVENT_ENTRY],
             &mut out,
         ),
         // An event entry's write takes no map, since an event has no value of the cockpit's to
@@ -281,6 +324,7 @@ fn keys(
                         insert: format!("{id}: [${{1:0}}, ${{2:0}}, ${{3:0}}]"),
                         replace,
                         sort: format!("0{n:02}"),
+                        filter: None,
                         again: false,
                     });
                 }
@@ -360,6 +404,7 @@ fn field(f: &Field, n: usize, replace: Range) -> Completion {
         insert,
         replace,
         sort: format!("0{n:02}"),
+        filter: None,
         again,
     }
 }
@@ -410,9 +455,14 @@ fn values(
             insert: format!("{space}{insert}"),
             replace,
             sort,
+            filter: None,
             again: false,
         });
     };
+    if key == "pace" && matches!(p.as_slice(), ["aircraft"] | ["entries", _, "write"]) {
+        let paces = PACES.iter().enumerate();
+        return Some(paces.map(|(n, p)| pace(n, *p, space, replace)).collect());
+    }
     if key == "only" {
         for (n, id) in variant_ids(o).into_iter().enumerate() {
             push(
@@ -529,6 +579,73 @@ fn about(call: Call) -> &'static str {
     }
 }
 
+/// The paces completion offers, each with what it puts in: the commonest as they are, then each
+/// form with its number selected to type over.
+const PACES: [(&str, &str); 7] = [
+    ("1 frame", "1 frame"),
+    ("2 frames", "2 frames"),
+    ("3 frames", "3 frames"),
+    ("50ms", "50ms"),
+    ("100ms", "100ms"),
+    ("<n> frames", "${1:4} frames"),
+    ("<n>ms", "${1:200}ms"),
+];
+
+/// A pace's completion, its detail saying how long the pace is at 60 fps.
+fn pace(n: usize, (label, insert): (&str, &str), space: &str, replace: Range) -> Completion {
+    let detail = match Pace::parse(label) {
+        Some(p) => format!("{p} apart, {}", at_60_fps(p)),
+        None if label.ends_with("frames") => "Frames apart, at the sim's frame rate".to_string(),
+        None => "Milliseconds apart".to_string(),
+    };
+    Completion {
+        label: label.to_string(),
+        kind: CompletionKind::Word,
+        detail: Some(detail),
+        insert: format!("{space}{insert}"),
+        replace,
+        sort: format!("0{n:02}"),
+        filter: None,
+        again: false,
+    }
+}
+
+/// The paces inside a script's `.every('')` at `at`, where TypeScript's type for a pace takes any
+/// number and so offers at most its one literal, `1 frame`, each in place of what's typed between
+/// the quote and the caret; or none anywhere else.
+pub fn every_completions(text: &str, at: Pos) -> Vec<Completion> {
+    let Some(l) = at.line.checked_sub(1) else {
+        return Vec::new();
+    };
+    if !in_script(text, at) {
+        return Vec::new();
+    }
+    let before: String = text
+        .split('\n')
+        .nth(l)
+        .unwrap_or("")
+        .chars()
+        .take(at.column.saturating_sub(1))
+        .collect();
+    let Some(call) = before.rfind(".every(") else {
+        return Vec::new();
+    };
+    let arg = before[call + ".every(".len()..].trim_start();
+    let Some(quote) = arg.chars().next().filter(|c| matches!(c, '\'' | '"' | '`')) else {
+        return Vec::new();
+    };
+    let typed = &arg[quote.len_utf8()..];
+    if typed.contains(quote) {
+        return Vec::new();
+    }
+    let start = Pos::new(at.line, at.column - typed.chars().count());
+    PACES
+        .iter()
+        .enumerate()
+        .map(|(n, p)| pace(n, *p, "", Range::new(start, at)))
+        .collect()
+}
+
 /// A snippet, which writes its fields in their table's order, as the formatter would, with the
 /// caret on its first blank, the entry's key where it has one.
 pub(crate) struct Snippet {
@@ -546,6 +663,7 @@ impl Snippet {
             insert: self.body.to_string(),
             replace,
             sort: format!("1{n:02}"),
+            filter: None,
             again: false,
         }
     }

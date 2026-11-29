@@ -7,19 +7,26 @@
 //! in single quotes where it doesn't; headings in Layout's forms; comments reflowed; and each
 //! script in the layout `script` gives it.
 //!
+//! Before it reads the file as YAML, it places each line by its key, as `place` gives, and it
+//! writes a name call in the layout `calls` gives, a pace as the engine writes one, and `True` and
+//! `False` as `true` and `false` (the note of 2026-11-29 in 03-the-extension.md).
+//!
 //! It never changes the order of entries, which is the author's and the bundle's, or the words of
 //! a comment. A script that doesn't parse keeps its lines, only their indentation moving as a
-//! whole. A file that doesn't parse gets no edits, and neither does one whose formatted text the
-//! engine reads as a different profile, which only a mistake of the formatter's own could give.
+//! whole. A file that still doesn't parse once its lines are placed gets no edits, and neither
+//! does one whose formatted text the engine reads as a different profile from the placed one,
+//! which only a mistake of the formatter's own could give.
 
 use profile_engine::tree::{self, Kind, Node};
-use profile_engine::{Diagnostic, LAYOUT, Place, Table, fields, plain, read_name, single_quoted};
+use profile_engine::{Diagnostic, LAYOUT, Pace, Place, Table, fields, plain, single_quoted};
 
+use crate::calls::{self, Arg};
 use crate::comments::{WIDTH, reflow};
 use crate::complete::inline_script;
 use crate::outline::{
     self, Block, Head, Item, Outline, Token, comment_text, flow_items, indent_of, is_blank, unquote,
 };
+use crate::place::place;
 use crate::script::{canonical_script, format_script};
 use crate::{Edit, Pos, Range};
 
@@ -37,9 +44,10 @@ pub enum Unformatted {
 
 /// The file written in the format's layout.
 pub fn format(text: &str) -> Result<String, Unformatted> {
-    let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
-    let (before, brackets) = tree::parse_keeping_brackets(FILE, text).map_err(Unformatted::Yaml)?;
-    let outline = outline::parse(text);
+    let text = place(text.strip_prefix('\u{FEFF}').unwrap_or(text));
+    let (before, brackets) =
+        tree::parse_keeping_brackets(FILE, &text).map_err(Unformatted::Yaml)?;
+    let outline = outline::parse(&text);
     let out = Writer {
         o: &outline,
         out: Vec::new(),
@@ -209,7 +217,7 @@ impl<'t> Writer<'_, 't> {
                 _ => Lead::None,
             };
             self.run(&item.above, 0, lead);
-            self.item(item, 0, &Ctx::Top.child(item.key().as_deref()));
+            self.item(item, 0, &Ctx::Top.child(item.key().as_deref()), "");
         }
         // The comments after the last key stand apart from it, and the blank lines after them,
         // as after any key, go.
@@ -274,8 +282,9 @@ impl<'t> Writer<'_, 't> {
         }
     }
 
-    /// An item at `indent`, its children taking their order from `ctx`, its own context.
-    fn item(&mut self, item: &Item, indent: usize, ctx: &Ctx) {
+    /// An item at `indent`, its children taking their order from `ctx`, its own context, and a
+    /// list's item taking `parent`, the key of the list it's in, for how its value is written.
+    fn item(&mut self, item: &Item, indent: usize, ctx: &Ctx, parent: &str) {
         let pad = " ".repeat(indent);
         let comment = item
             .comment
@@ -294,7 +303,7 @@ impl<'t> Writer<'_, 't> {
             }
             Head::Dash { value } => {
                 let lead = format!("{pad}-");
-                self.holding(item, value.as_ref(), &lead, &comment, indent, ctx, "");
+                self.holding(item, value.as_ref(), &lead, &comment, indent, ctx, parent);
             }
         }
     }
@@ -315,11 +324,12 @@ impl<'t> Writer<'_, 't> {
             if let Some(items) = list_items(item)
                 && form(key, &items) == Form::Flow
             {
-                self.out.push(format!("{lead} {}{comment}", flow(&items)));
+                self.out
+                    .push(format!("{lead} {}{comment}", flow(key, &items)));
                 return;
             }
             self.out.push(format!("{lead}{comment}"));
-            self.items(&item.children, &item.trailing, indent + 2, ctx);
+            self.items(&item.children, &item.trailing, indent + 2, ctx, key);
             return;
         };
         let room = WIDTH.saturating_sub(indent + 2);
@@ -348,7 +358,7 @@ impl<'t> Writer<'_, 't> {
         {
             self.out.push(format!("{lead}{comment}"));
             let children: Vec<Item> = entries.iter().map(|e| outline::entry(e)).collect();
-            self.items(&children, &[], indent + 2, ctx);
+            self.items(&children, &[], indent + 2, ctx, key);
             return;
         }
         if value.raw.starts_with('[')
@@ -356,12 +366,13 @@ impl<'t> Writer<'_, 't> {
             && !items.is_empty()
         {
             if form(key, &items) == Form::Flow {
-                self.out.push(format!("{lead} {}{comment}", flow(&items)));
+                self.out
+                    .push(format!("{lead} {}{comment}", flow(key, &items)));
             } else {
                 self.out.push(format!("{lead}{comment}"));
                 let pad = " ".repeat(indent + 2);
                 for i in &items {
-                    self.out.push(format!("{pad}- {}", value_out(i)));
+                    self.out.push(format!("{pad}- {}", value_out(key, i)));
                 }
             }
             return;
@@ -379,12 +390,19 @@ impl<'t> Writer<'_, 't> {
             return;
         }
         self.out
-            .push(format!("{lead} {}{comment}", value_out(&value.raw)));
+            .push(format!("{lead} {}{comment}", value_out(key, &value.raw)));
     }
 
     /// A map's or a list's items at `indent`, a map's in its table's order, and the comments after
     /// its last.
-    fn items(&mut self, children: &[Item], trailing: &[usize], indent: usize, ctx: &Ctx) {
+    fn items(
+        &mut self,
+        children: &[Item],
+        trailing: &[usize],
+        indent: usize,
+        ctx: &Ctx,
+        parent: &str,
+    ) {
         let mut ordered: Vec<&Item> = children.iter().collect();
         if let Some(keys) = ctx.order(children) {
             let place = |c: &Item| {
@@ -397,7 +415,7 @@ impl<'t> Writer<'_, 't> {
         for (n, child) in ordered.iter().enumerate() {
             let lead = if n == 0 { Lead::First } else { Lead::None };
             self.run(&child.above, indent, lead);
-            self.item(child, indent, &ctx.child(child.key().as_deref()));
+            self.item(child, indent, &ctx.child(child.key().as_deref()), parent);
         }
         let lead = if ordered.is_empty() {
             Lead::First
@@ -489,11 +507,11 @@ fn list_items(item: &Item) -> Option<Vec<String>> {
 
 /// A list's items in brackets, each written as the formatter writes a value, and quoted where a
 /// bracket or a comma in it would end it.
-fn flow(items: &[String]) -> String {
+fn flow(key: &str, items: &[String]) -> String {
     let written: Vec<String> = items
         .iter()
         .map(|raw| {
-            let v = value_out(raw);
+            let v = value_out(key, raw);
             if !v.starts_with(['\'', '"']) && v.contains([',', '[', ']', '{', '}']) {
                 single_quoted(&v)
             } else {
@@ -523,41 +541,67 @@ fn key_out(key: &Token) -> String {
     }
 }
 
-/// A value as the formatter writes it: a quoted one plain where YAML reads it as the same text,
-/// and in single quotes where it doesn't, and a name in double quotes in single quotes. A value
-/// written plain stays as it is, since YAML may read it as a number or `true`.
-fn value_out(raw: &str) -> String {
-    if raw.starts_with(['\'', '"']) {
-        return match unquote(raw) {
-            Some(t) if !t.contains(['\n', '\r']) => quote_as_needed(&t),
+/// The value of `key` as the formatter writes it: a quoted one plain where YAML reads it as the
+/// same text, and in single quotes where it doesn't; a name call, in a field that takes one, in
+/// `calls`' layout; a pace as the
+/// engine writes it; and `True` or `False` in lowercase. Any other value written plain stays as it
+/// is, since YAML may read it as a number.
+fn value_out(key: &str, raw: &str) -> String {
+    let quoted = raw.starts_with(['\'', '"']);
+    let text = if quoted {
+        match unquote(raw) {
+            Some(t) if !t.contains(['\n', '\r']) => t,
+            _ => return raw.to_string(),
+        }
+    } else {
+        // YAML's core schema, which saphyr reads, takes each of these as the same boolean.
+        match raw {
+            "True" | "TRUE" => return "true".into(),
+            "False" | "FALSE" => return "false".into(),
             _ => raw.to_string(),
-        };
-    }
-    if raw.contains('"')
-        && let Some(name) = read_name(raw)
+        }
+    };
+    if key == "pace"
+        && let Some(pace) = Pace::parse(&text)
     {
-        return quote_as_needed(&name.to_string());
+        return pace.to_string();
     }
-    raw.to_string()
+    if takes_names(key)
+        && let Some(call) = calls::layout(&text)
+    {
+        return quote_as_needed(&call);
+    }
+    if quoted { quote_as_needed(&text) } else { text }
 }
 
-/// A text plain if YAML reads it so as the same text, or else in single quotes, a name in it in
-/// single quotes of its own.
+/// Whether a field `key` takes a name, as `read` and `toggle` do, where a text that reads as a
+/// call is one, so a control's `name:` that happens to read as one, as `B (aux)`, stays as typed.
+fn takes_names(key: &str) -> bool {
+    let tables = [
+        Table::StateEntry,
+        Table::EventEntry,
+        Table::Toggle,
+        Table::Steps,
+        Table::Count,
+    ];
+    tables
+        .into_iter()
+        .flat_map(fields)
+        .any(|f| f.key == key && f.names.is_some())
+}
+
+/// A text plain if YAML reads it so as the same text, or else in single quotes.
 fn quote_as_needed(text: &str) -> String {
-    let text = match read_name(text) {
-        Some(name) if text.contains('"') => name.to_string(),
-        _ => text.to_string(),
-    };
-    if plain(&text) {
-        text
+    if plain(text) {
+        text.to_string()
     } else {
-        single_quoted(&text)
+        single_quoted(text)
     }
 }
 
 /// A tree as the comparison of a file before and after reads it: its maps' keys sorted, but for
-/// the entries of `entries`, whose order is the bundle's, and each name in the single
-/// quotes the formatter writes it in.
+/// the entries of `entries`, whose order is the bundle's; each name call by its kind and values;
+/// and each pace as the engine reads it.
 #[derive(Debug, PartialEq)]
 enum Canon {
     /// A bracketed map, which the engine's tree leaves out, and the formatter writes out.
@@ -566,35 +610,44 @@ enum Canon {
     Bool(bool),
     Number(u64),
     Text(String),
+    Call(String, Vec<Arg>),
     Seq(Vec<Canon>),
     Map(Vec<(String, Canon)>),
 }
 
 fn root(node: &Node, brackets: &[Place]) -> Canon {
     let Kind::Map(entries) = &node.kind else {
-        return canon(node, brackets, false);
+        return canon(node, brackets, false, false);
     };
     let mut map: Vec<(String, Canon)> = entries
         .iter()
         .map(|(k, v)| {
             let ordered = k.text == "entries";
-            (k.text.clone(), canon(v, brackets, ordered))
+            (k.text.clone(), canon(v, brackets, ordered, false))
         })
         .collect();
     map.sort_by(|a, b| a.0.cmp(&b.0));
     Canon::Map(map)
 }
 
-fn canon(node: &Node, brackets: &[Place], ordered: bool) -> Canon {
+/// A node as the comparison reads it, with `names` saying whether it's a field that takes a name,
+/// where a name call compares by its kind and values.
+fn canon(node: &Node, brackets: &[Place], ordered: bool, names: bool) -> Canon {
     match &node.kind {
         Kind::Null if brackets.contains(&node.at) => Canon::Any,
         Kind::Null => Canon::Null,
         Kind::Bool(b) => Canon::Bool(*b),
         Kind::Number(n) => Canon::Number(n.to_bits()),
-        Kind::Str(t) => {
-            Canon::Text(read_name(&t.text).map_or_else(|| t.text.clone(), |n| n.to_string()))
-        }
-        Kind::Seq(items) => Canon::Seq(items.iter().map(|i| canon(i, brackets, false)).collect()),
+        Kind::Str(t) => match calls::read(&t.text).filter(|_| names) {
+            Some((kind, args)) => Canon::Call(kind.to_string(), args),
+            None => Canon::Text(t.text.clone()),
+        },
+        Kind::Seq(items) => Canon::Seq(
+            items
+                .iter()
+                .map(|i| canon(i, brackets, false, names))
+                .collect(),
+        ),
         Kind::Map(entries) => {
             let mut map: Vec<(String, Canon)> = entries
                 .iter()
@@ -605,11 +658,15 @@ fn canon(node: &Node, brackets: &[Place], ordered: bool) -> Canon {
                         Kind::Str(t) if k.text == "write" && inline_script(&t.text) => {
                             canonical_script(&t.text).map(Canon::Text)
                         }
+                        // It writes a pace typed as `40 ms` as `40ms`, which reads the same.
+                        Kind::Str(t) if k.text == "pace" => {
+                            Pace::parse(&t.text).map(|p| Canon::Text(p.to_string()))
+                        }
                         _ => None,
                     };
                     (
                         k.text.clone(),
-                        c.unwrap_or_else(|| canon(v, brackets, false)),
+                        c.unwrap_or_else(|| canon(v, brackets, false, takes_names(&k.text))),
                     )
                 })
                 .collect();
@@ -703,6 +760,15 @@ mod tests {
         );
         assert!(out.lines().count() > 6, "{out}");
         assert!(out.lines().all(|l| l.chars().count() <= WIDTH), "{out}");
+    }
+
+    #[test]
+    fn a_call_is_laid_out_only_in_a_field_that_takes_a_name() {
+        let text = "entries:\n  a:\n    name: B (aux)\n    read: B ('AUX')\n    write: none\n    ignore:\n      - K( 'X' )\n";
+        let out = formatted(text);
+        assert!(out.contains("    name: B (aux)\n"), "{out}");
+        assert!(out.contains("    read: B('AUX')\n"), "{out}");
+        assert!(out.contains("      - K('X')\n"), "{out}");
     }
 
     #[test]

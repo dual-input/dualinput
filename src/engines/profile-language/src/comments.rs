@@ -1,5 +1,5 @@
-//! Comments: headings, and the reflow of a comment's paragraphs to 100 columns
-//! (record/areas/profiles/03-the-extension.md, "Comments").
+//! Comments: headings, dividers, and the reflow of a comment's paragraphs to 100 columns
+//! (record/areas/profiles/03-the-extension.md, "Comments", and its note of 2026-11-29).
 //!
 //! A formatter can't tell a line break an author meant from one they didn't, so a line holding
 //! only `#` ends a paragraph, and a line that looks laid out by hand keeps its line: a heading, a
@@ -22,22 +22,16 @@ pub(crate) enum Level {
 }
 
 /// A heading's level and title, from a comment's text after its `#`, in Layout's forms or
-/// fsc-editor's: a run of `═` (2 or more) or `=` (3 or more) for a section, and of `─` (2 or more)
-/// or `-` (3 or more) for a subsection, a space, the title, and a closing run, which the reader
-/// skips (fsc-editor, `docs/profile-format.md`).
+/// fsc-editor's: a run of 2 or more of `═` or `=` for a section, and of `─` or `-` for a
+/// subsection, a space, the title, and a closing run, which the reader skips (fsc-editor,
+/// `docs/profile-format.md`). A single `-` starts a list item, so it starts no heading.
 pub(crate) fn heading(text: &str) -> Option<(Level, &str)> {
     let body = text.trim();
     let first = body.chars().next()?;
-    let (level, least, family): (_, _, &[char]) = match first {
-        '═' => (Level::Section, 2, &['═', '=']),
-        '=' => (Level::Section, 3, &['═', '=']),
-        '─' => (Level::Subsection, 2, &['─', '-']),
-        '-' => (Level::Subsection, 3, &['─', '-']),
-        _ => return None,
-    };
+    let (level, family) = rule_family(first)?;
     let run = body.chars().take_while(|c| *c == first).count();
     let rest = &body[run * first.len_utf8()..];
-    if run < least || !rest.starts_with(' ') {
+    if run < 2 || !rest.starts_with(' ') {
         return None;
     }
     let mut title = rest.trim();
@@ -64,10 +58,41 @@ pub(crate) fn heading_line(level: Level, title: &str, width: usize) -> String {
     format!("{head}{}", rule.repeat(fill))
 }
 
-/// A line of a comment that only rule characters make, a divider rather than a heading.
-fn divider(text: &str) -> bool {
-    let body = text.trim();
-    body.chars().count() >= 3 && body.chars().all(|c| matches!(c, '═' | '=' | '─' | '-'))
+/// The level a rule's character draws, and the characters of its family.
+fn rule_family(c: char) -> Option<(Level, &'static [char])> {
+    match c {
+        '═' | '=' => Some((Level::Section, &['═', '='])),
+        '─' | '-' => Some((Level::Subsection, &['─', '-'])),
+        _ => None,
+    }
+}
+
+/// A divider's look, from a comment's text after its `#`: a heading with no title, as `═══`,
+/// `──`, `===`, or `---`, 2 characters or more of one family with nothing else but spaces. The
+/// outline leaves a divider out, so it ends no section. `divider` in the profile grammar,
+/// src/apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json, reads one the same way
+/// to give it a section's look, so change both together.
+pub(crate) fn divider(text: &str) -> Option<Level> {
+    let mut rule = text.chars().filter(|c| *c != ' ');
+    let (level, family) = rule_family(rule.next()?)?;
+    let mut count = 1;
+    for c in rule {
+        if !family.contains(&c) {
+            return None;
+        }
+        count += 1;
+    }
+    (count >= 2).then_some(level)
+}
+
+/// A divider as Layout writes it, from its `#`: a rule of its level's character to `width`
+/// columns.
+pub(crate) fn divider_line(level: Level, width: usize) -> String {
+    let rule = match level {
+        Level::Section => "═",
+        Level::Subsection => "─",
+    };
+    format!("# {}", rule.repeat(width.saturating_sub(2).max(2)))
 }
 
 /// One line of a comment as the formatter writes it.
@@ -82,6 +107,7 @@ pub(crate) struct Written {
 enum Kind<'a> {
     Break,
     Heading(Level, &'a str),
+    Divider(Level),
     Kept,
     /// A list item: its marker, as `- ` or `1. `, and its text.
     Item(&'a str, &'a str),
@@ -145,6 +171,13 @@ pub(crate) fn reflow(texts: &[&str], indent: usize) -> Vec<Written> {
                     heading: true,
                 });
             }
+            Kind::Divider(level) => {
+                flush(&mut open, width, &mut out);
+                out.push(Written {
+                    text: divider_line(level, width),
+                    heading: false,
+                });
+            }
             Kind::Kept => {
                 flush(&mut open, width, &mut out);
                 out.push(Written {
@@ -167,8 +200,8 @@ fn kind(text: &str, item: Option<usize>) -> Kind<'_> {
     if let Some((level, title)) = heading(text) {
         return Kind::Heading(level, title);
     }
-    if divider(text) {
-        return Kind::Kept;
+    if let Some(level) = divider(text) {
+        return Kind::Divider(level);
     }
     let Some(line) = text.strip_prefix(' ') else {
         return Kind::Kept;
@@ -268,7 +301,29 @@ mod tests {
         );
         assert_eq!(heading(" ════════"), None);
         assert_eq!(heading(" - a list item"), None);
-        assert_eq!(heading(" -- two dashes"), None);
+        assert_eq!(heading(" --flag"), None);
+        assert_eq!(heading(" -- Covers"), Some((Level::Subsection, "Covers")));
+        assert_eq!(heading(" == TRIMS"), Some((Level::Section, "TRIMS")));
+    }
+
+    #[test]
+    fn a_heading_with_no_title_is_a_divider_to_the_width() {
+        for (text, level) in [
+            (" ═══", Level::Section),
+            (" ══ ══", Level::Section),
+            (" ===", Level::Section),
+            (" ──", Level::Subsection),
+            (" --- ", Level::Subsection),
+        ] {
+            assert_eq!(divider(text), Some(level), "{text}");
+        }
+        for text in [" -", " ═─", " ═══ ELECTRICAL", " a"] {
+            assert_eq!(divider(text), None, "{text}");
+        }
+        let lines = reflow(&[" ═══", " --"], 2);
+        assert_eq!(lines[0].text, format!("# {}", "═".repeat(96)));
+        assert_eq!(lines[1].text, format!("# {}", "─".repeat(96)));
+        assert!(lines.iter().all(|l| !l.heading));
     }
 
     #[test]

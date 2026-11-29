@@ -88,6 +88,15 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > **Note**
 > From 2026-11-29, in [what fails a load](#what-fails-a-load), an `instrument()` path fails only with an empty name in it, as `a..b`, since a path is names separated by dots whatever each name holds ([01-plugins](../plugins/01-plugins.md)'s note of 2026-11-29; [profiles log](log.md#2026-11-29-an-instrument-path-takes-any-name-between-its-dots-and-the-inspectors-review-fixed-five-bugs); user, 2026-11-29).
 
+> **Note**
+> From stage 24, a formatter places each line of a file by its key before it reads the file as YAML, so a line at the wrong indent no longer leaves the whole file as typed ([03-the-extension](03-the-extension.md)'s note of stage 24; user, 2026-11-29):
+>
+> - In [what fails a load](#what-fails-a-load), a key the formatter would place somewhere else fails, with an error that names where it would go, since the formatter places a line by its key alone: an entry keyed `range` right after a stepping write would move into that write's map.
+>   So an entry's key can't be an entry's field, such as `name` or `write`, a key of a write's or a count's map, such as `toggle` or `range`, or a top-level key; a seat's key can't be a seat's field or a top-level key; and a variant ID can't be `variants`, `pace`, or a top-level key.
+> - In [pace](#pace), a pace may also be written with a space before `ms`, as `40 ms`, and with `frame` or `frames` whatever its number, as `2 frame`, and a formatter writes them `40ms` and `2 frames`.
+>   A chain's `.every()` takes only `1 frame`, `<number> frames`, and `<number>ms`, which its type checks as it's typed.
+> - In [layout](#layout), a name call takes one space after each comma and none inside its brackets, as `K('COVER_SET', 0, value)`; a value YAML reads as a boolean is `true` or `false`, never `True`; a heading's ASCII forms take two characters too, `# -- Title` and `# == TITLE`; and a comment holding only a heading's rule, as `# ═══` or `# ──`, is a divider, a rule to column 100 that no outline holds and that ends no section.
+
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

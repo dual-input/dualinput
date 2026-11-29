@@ -25,7 +25,7 @@ mod report;
 mod source;
 pub mod tree;
 
-pub use blocks::{Field, LAYOUT, Table, fields};
+pub use blocks::{Field, LAYOUT, Table, Taken, fields, taken, taken_keys};
 pub use bundle::{hash, plain, single_quoted};
 pub use check::{is_entry_key, is_variant_id};
 pub use format::{
@@ -34,7 +34,9 @@ pub use format::{
 };
 pub use index::{Covering, Index, IndexBundle, IndexProfile, Shown, covering, covers};
 pub use levels::{Schema, declarations, schema};
-pub use names::{Allowed, Arg, Call, Name, count_in_k_name, key_names, read_name, scope_in_l_name};
+pub use names::{
+    Allowed, Arg, Call, Name, count_in_k_name, js_quoted, key_names, read_name, scope_in_l_name,
+};
 pub use program::{Compiled, Program, ProgramFile, ProgramPlace, TypeError};
 pub use report::{Diagnostic, Place, Report, Severity};
 pub use source::{Files, Source, module_file, module_source, source};

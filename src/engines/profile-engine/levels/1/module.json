@@ -179,7 +179,7 @@
                       },
                       "pace": {
                         "description": "The spacing of the steps: 1 frame, <n> frames, or <n>ms",
-                        "pattern": "^(1 frame|[1-9][0-9]* frames|[1-9][0-9]*ms)$",
+                        "pattern": "^\\s*0*[1-9][0-9]*\\s*(frame|frames|ms)\\s*$",
                         "type": "string"
                       },
                       "range": {
@@ -265,6 +265,38 @@
       },
       "description": "The controls the profile syncs: with read, one whose value every machine keeps the same, and with on, an event every machine repeats",
       "propertyNames": {
+        "not": {
+          "enum": [
+            "name",
+            "description",
+            "read",
+            "write",
+            "default",
+            "owner",
+            "only",
+            "ignore",
+            "location",
+            "deadband",
+            "on",
+            "toggle",
+            "inc",
+            "dec",
+            "step",
+            "wrap",
+            "range",
+            "pace",
+            "set",
+            "count",
+            "maker",
+            "status",
+            "authors",
+            "aircraft",
+            "import",
+            "displays",
+            "entries",
+            "seats"
+          ]
+        },
         "pattern": "^[a-z][a-z0-9_]*$"
       },
       "type": "object"

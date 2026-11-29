@@ -127,6 +127,16 @@ entries:
   # === FSC SECTION ===
   # ═══ FSC PADDED ═════════════════════════════════════════════════════════════
   # --- Fsc subsection ---
+  # -- Covers
+  # == TRIMS
+  # - a list item
+  # --flag
+  # ═══
+  # ──
+  # ===
+  # ---
+  # ════════════════════════════════════════════════════════════════════════════════════════════════
+  # ────────────────────────────────────────────────────────────────────────────────────────────────
   ap_master:
     name: Autopilot master
     on: K('AP_MASTER')
@@ -410,11 +420,20 @@ test("headings take a section's or a subsection's scope, in each of their forms,
     await looks(line, line.trim(), SECTION)
     await looks(line, line.trim(), COMMENT)
   }
-  for (const line of ["  # ── Breakers", "  # --- Fsc subsection ---"]) await looks(line, line.trim(), SUBSECTION)
+  for (const line of ["  # ── Breakers", "  # --- Fsc subsection ---", "  # -- Covers"]) await looks(line, line.trim(), SUBSECTION)
+  await looks("  # == TRIMS", "# == TRIMS", SECTION)
   const prose = "  # Only the seven breakers that export a variable are synced: the others read through"
   await looks(prose, prose.trim(), COMMENT)
   await lacks(prose, prose.trim(), "markup.heading")
   await lacks(prose, "export", FIELD)
+  for (const line of ["  # - a list item", "  # --flag"]) await lacks(line, line.trim(), "markup.heading")
+})
+
+test("a divider, a heading with no title, takes a section's look whichever its character", async () => {
+  for (const line of ["  # ═══", "  # ──", "  # ===", "  # ---", `  # ${"═".repeat(96)}`, `  # ${"─".repeat(96)}`]) {
+    await looks(line, line.trim(), SECTION)
+    await looks(line, line.trim(), COMMENT)
+  }
 })
 
 for (const palette of ["dark", "light"] as const) {

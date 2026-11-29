@@ -141,22 +141,19 @@ pub enum Pace {
 }
 
 impl Pace {
-    /// Reads `1 frame`, `<n> frames`, or `<n>ms`, with `n` a whole number from 1.
+    /// Reads `<n> frames` or `<n>ms`, with `n` a whole number from 1, and the spellings an
+    /// author types besides, which `Display` writes back in those forms: `frame` whatever the
+    /// number, and spaces before the unit, as `2 frame` and `40 ms`. The `pace` pattern of the
+    /// levels' schemas in levels.rs takes the same spellings, so change both together.
     pub fn parse(text: &str) -> Option<Pace> {
         let text = text.trim();
-        if text == "1 frame" {
-            return Some(Pace::Frames(1));
+        let digits = text.chars().take_while(char::is_ascii_digit).count();
+        let n = text[..digits].parse::<u32>().ok().filter(|n| *n > 0)?;
+        match text[digits..].trim_start() {
+            "frame" | "frames" => Some(Pace::Frames(n)),
+            "ms" => Some(Pace::Ms(n)),
+            _ => None,
         }
-        let whole = |s: &str| {
-            (!s.is_empty() && s.chars().all(|c| c.is_ascii_digit()))
-                .then(|| s.parse::<u32>().ok())
-                .flatten()
-                .filter(|n| *n > 0)
-        };
-        if let Some(n) = text.strip_suffix(" frames") {
-            return whole(n).map(Pace::Frames);
-        }
-        text.strip_suffix("ms").and_then(whole).map(Pace::Ms)
     }
 }
 
@@ -263,8 +260,29 @@ mod tests {
         assert_eq!(Pace::parse("1 frame"), Some(Pace::Frames(1)));
         assert_eq!(Pace::parse("2 frames"), Some(Pace::Frames(2)));
         assert_eq!(Pace::parse("40ms"), Some(Pace::Ms(40)));
-        for bad in ["2 frame", "0ms", "1.5 frames", "-2 frames", "fast", "40 ms"] {
+        for bad in [
+            "0ms",
+            "1.5 frames",
+            "-2 frames",
+            "fast",
+            "40 s",
+            "ms",
+            "2 framess",
+        ] {
             assert_eq!(Pace::parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_pace_typed_another_way_reads_as_one_and_writes_back_in_its_form() {
+        for (typed, written) in [
+            ("40 ms", "40ms"),
+            ("2 frame", "2 frames"),
+            ("1 frames", "1 frame"),
+            ("3  frames", "3 frames"),
+        ] {
+            let pace = Pace::parse(typed).unwrap_or_else(|| panic!("{typed} reads"));
+            assert_eq!(pace.to_string(), written);
         }
     }
 }

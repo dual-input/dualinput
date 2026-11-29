@@ -245,6 +245,63 @@ pub(crate) const COUNT: &[Field] = &[
     field("range", 1, "The count's bottom and top").with_required(),
 ];
 
+/// What a key of the format's own is, where a file gives it to an item, an entry, a seat, or a
+/// variant, as its key. A formatter places each line by its key before it reads the file, so an
+/// entry keyed `write` would go under the entry above it, and the checker, the levels' schemas,
+/// and the profile language's placing of lines all read these
+/// (record/areas/profiles/03-the-extension.md's note of 2026-11-29).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Taken {
+    /// A field of the item, as `name` of an entry, or `pace` of `aircraft` for a variant.
+    Field,
+    /// A key of a write's or a count's map, for an entry.
+    MapKey,
+    TopLevel,
+}
+
+/// Each key of the format's own that an item can't take as its key, with what it is, for an item
+/// whose fields `item` holds: `Table::StateEntry` for an entry of either kind, `Table::Item` for
+/// a feature's item, as a seat, and `Table::Aircraft` for a variant, whose ID sits among
+/// `aircraft`'s fields. A key that's two of these, as `name` is a field and a top-level key, is
+/// the first.
+pub fn taken_keys(item: Table) -> Vec<(&'static str, Taken)> {
+    let entry = matches!(item, Table::StateEntry | Table::EventEntry);
+    let own: &[Table] = if entry {
+        &[Table::StateEntry, Table::EventEntry]
+    } else {
+        &[item]
+    };
+    let maps: &[Table] = if entry {
+        &[Table::Toggle, Table::Steps, Table::Count]
+    } else {
+        &[]
+    };
+    let mut out: Vec<(&'static str, Taken)> = Vec::new();
+    let mut add = |key: &'static str, what: Taken| {
+        if !out.iter().any(|(k, _)| *k == key) {
+            out.push((key, what));
+        }
+    };
+    for f in own.iter().flat_map(|t| fields(*t)) {
+        add(f.key, Taken::Field);
+    }
+    for f in maps.iter().flat_map(|t| fields(*t)) {
+        add(f.key, Taken::MapKey);
+    }
+    for key in LAYOUT {
+        add(key, Taken::TopLevel);
+    }
+    out
+}
+
+/// What `key` is in the format, if it's one of the keys `taken_keys` gives for `item`.
+pub fn taken(item: Table, key: &str) -> Option<Taken> {
+    taken_keys(item)
+        .into_iter()
+        .find(|(k, _)| *k == key)
+        .map(|(_, what)| what)
+}
+
 /// The field `key` names in `fields`, if it's there at all.
 pub(crate) fn find<'a>(fields: &'a [Field], key: &str) -> Option<&'a Field> {
     fields.iter().find(|f| f.key == key)

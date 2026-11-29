@@ -17,20 +17,27 @@
   },
   "repository": {
     "comment-line": {
-      "patterns": [{ "include": "#section" }, { "include": "#subsection" }, { "include": "#comment" }]
+      "patterns": [{ "include": "#section" }, { "include": "#subsection" }, { "include": "#divider" }, { "include": "#comment" }]
     },
     "section": {
-      "comment": "Layout's `# ═══ TITLE`, and fsc-editor's padded and ASCII forms, `# ═══ TITLE ═══…` and `# === TITLE ===`.",
-      "match": "^[ \\t]*(#[ \\t]*(?:═{2,}|={3,})[ \\t]+\\S.*)$",
+      "comment": "Layout's `# ═══ TITLE`, and fsc-editor's padded and ASCII forms, `# ═══ TITLE ═══…` and `# === TITLE ===`, which take two characters too, as `# == TITLE`.",
+      "match": "^[ \\t]*(#[ \\t]*(?:═{2,}|={2,})[ \\t]+\\S.*)$",
       "captures": {
         "1": { "name": "comment.line.number-sign.dualinput-profile markup.heading.section.dualinput-profile" }
       }
     },
     "subsection": {
-      "comment": "Layout's `# ── Title`, and fsc-editor's padded and ASCII forms, `# ── Title ──…` and `# --- Title ---`.",
-      "match": "^[ \\t]*(#[ \\t]*(?:─{2,}|-{3,})[ \\t]+\\S.*)$",
+      "comment": "Layout's `# ── Title`, and fsc-editor's padded and ASCII forms, `# ── Title ──…` and `# --- Title ---`, which take two characters too, as `# -- Title`.",
+      "match": "^[ \\t]*(#[ \\t]*(?:─{2,}|-{2,})[ \\t]+\\S.*)$",
       "captures": {
         "1": { "name": "comment.line.number-sign.dualinput-profile markup.heading.subsection.dualinput-profile" }
+      }
+    },
+    "divider": {
+      "comment": "A heading with no title, as `# ═══` or `# ──`, which the formatter writes as a rule to column 100, in a section's look whichever its character, as `divider` in src/engines/profile-language/src/comments.rs reads one, so change both together.",
+      "match": "^[ \\t]*(#[ \\t]*(?:(?:[═=][ \\t]*){2,}|(?:[─-][ \\t]*){2,}))$",
+      "captures": {
+        "1": { "name": "comment.line.number-sign.dualinput-profile markup.heading.section.dualinput-profile" }
       }
     },
     "comment": {

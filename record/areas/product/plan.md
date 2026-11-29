@@ -231,7 +231,7 @@ Produces: Dual Input for the profile developers who asked for it, who build prof
 
 - **A preview for profile developers.**
   Before it goes out, a short flight with a friend checks that nothing large is broken, and small breaks get fixed as they come (user, 2026-11-29).
-  What else it needs is TBD, until the user's list of it is written down, with the tests [stage 23](../build/plan.md#23-v1s-release) left to its releases.
+  What else it needs goes into the build plan from [stage 24](../build/plan.md#24-the-profile-editors-layout-and-completions) on as the user lists it, beside the tests [stage 23](../build/plan.md#23-v1s-release) left to its releases, and the rest of the user's list is TBD.
 - **A wider release**, once the preview's feedback is in, whose exit is [step 9's](#9-build-test-and-release-v1).
 
 Releases stay below 1.0.0 until the wider release, since from 1.0.0 on CI holds each released level's files to its release tag ([the repository](../profiles/01-format-and-delivery.md#the-repository)), which would freeze level 1 while profile developers still ask for changes (user, 2026-11-29).

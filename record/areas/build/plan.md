@@ -3,6 +3,7 @@
 This plan builds Dual Input's v1, as [03-v1-scope](../product/03-v1-scope.md) has it, in numbered stages, each ending with an exit you can watch happen.
 It's the one place v1's build status lives, for [step 9](../product/plan.md#9-build-test-and-release-v1) of the product plan.
 v1's build closed on 2026-11-29, with stage 23 closed unrun, by the user's call, since Dual Input's first users are profile developers, as step 9 says.
+From [stage 24](#24-the-profile-editors-layout-and-completions), it builds the preview for those profile developers, for [step 10](../product/plan.md#10-after-v1), and holds that build's status too.
 [Node 8](../architecture/plan.md#8-the-build-order) of the architecture plan designs the stages and their order.
 
 ## How a stage reads
@@ -1562,3 +1563,85 @@ Tests, from stage 22 (user, 2026-11-21):
 
 Exit: [step 9](../product/plan.md#9-build-test-and-release-v1)'s exit happens.
 Closed on 2026-11-29, unrun, by the user's call: Dual Input's first users are profile developers, so step 9's exit moved to the wider release after their preview ([step 10](../product/plan.md#10-after-v1)), and the tests above go to the work that releases the preview.
+
+## 24 The profile editor's layout and completions
+
+The user wrote profiles in the extension and found where it falls short of a top formatter (user, 2026-11-29).
+The formatter gives a file that doesn't parse as YAML no edits, so one line at the wrong indent, the commonest slip in YAML, saves with the whole file as typed, and it leaves the spacing inside a name call as typed, as in `K('COVER_SET',  0, value)`.
+Enter after an entry's last field leaves the caret under the fields, where the next line is most often the next entry's key.
+The headings' completions show only with the caret at the entries' indent, and a pace has none.
+The user settled these with us (user, 2026-11-29):
+
+- The formatter puts each line at its indent by its key before it parses the file, since the format names every field: a field's key goes under its entry, a key of a write's or a count's map under that map, and any other key in `entries:` starts an entry; a tab counts as indent.
+- An entry's key can't be a field's name, such as `name` or `write`, or a key of a write's or a count's map, such as `toggle` or `range`, so each line has one place.
+- The formatter writes a name call with one space after each comma and none inside its brackets, as `K('COVER_SET', 0, value)`, by laying out each value inside the call as JavaScript, so a call holding [stage 25](#25-a-writes-value-its-expressions-and-expect)'s expressions takes the same code, whichever of the two stages lands first.
+- It writes `True` and `False` as `true` and `false`, reads `# -- Title` and `# == TITLE` as headings, and writes an empty heading, `# ═══` or `# ──`, as a divider: a rule to column 100 that the outline leaves out and that ends no section.
+- A pace may be written `40 ms` or `2 frame` too, and the formatter writes them as `40ms` and `2 frames`.
+- Enter after a field with its value on its line stays under the entry's fields until the entry has `name`, its `read` or `on`, and `write`, then goes to the entries' indent, so name, read, write, and the next entry's key take no Tab or Shift+Tab, and a field after `write` takes one Tab.
+  After a field that opens a map or a script, as `write:` or `write: |` alone on its line, Enter goes 2 deeper, as it does today.
+- Completion offers a section and a subsection on any blank line in `entries:`, whatever the caret's column, and on a line holding only `#` or `# `, and writes each at the entries' indent; it offers none among the top-level keys, whose order the formatter sets.
+- In `pace:` and in `.every('')`, completion offers `1 frame`, `2 frames`, `3 frames`, `50ms`, and `100ms`, each as it is, then `<n> frames` and `<n>ms`, which go in with the number selected to type over; a hover on a pace says what it spaces and how long it is at 60 fps.
+
+Designs first: how the formatter places each line by its key, and what it does with a line it can't place; how its check that the formatted file reads as the same profile works once it rewrites inside a value, since it compares the two files' YAML trees, in which `40 ms` and `40ms` differ (`src/engines/profile-language/src/format.rs`); whether `.every()` takes a pace's other spellings, which its type refuses; and where Enter goes inside a write's map.
+The answers go in [03-the-extension](../profiles/03-the-extension.md) as a note, and the rules above that change the format, a pace's spellings, the keys an entry can't take, a name call's spacing, the ASCII headings, and dividers, go in [01-format-and-delivery](../profiles/01-format-and-delivery.md) as a note.
+
+Builds:
+
+- in `src/engines/profile-language`: the formatter's placing of lines by their key, its layout of a name call, its spellings, and dividers ([formatting](../profiles/03-the-extension.md#formatting)); Enter's rule; the headings' and paces' completions, and a pace's hover ([completion and hovers](../profiles/03-the-extension.md#completion-and-hovers)); and dividers left out of [the outline](../profiles/03-the-extension.md#the-outline)
+- in `src/engines/profile-engine`: an entry whose key is a field's name failing the load, with an error that names the field, and a pace's other spellings read as paces ([pace](../profiles/01-format-and-delivery.md#pace))
+- in `tools/profile-builder`'s `serve`: the paces' completions in a script's `.every('')`, beside TypeScript's own
+- in `src/apps/profile-extension`: a divider's look, which is a section's rule
+
+Needs: 22o.
+
+Tests:
+
+- As the profile language's own tests: an entry's key, a field, and a write map's `dec:` indented too far or not far enough, a tab, spacing inside a name call, `True`, `# -- Covers`, and an empty heading each format to the layout, and a file that still doesn't parse gets no edits; Enter after `name:` and `read:` stays under the fields, after `write: K('X')` goes to the entries' indent, and after `write:` alone goes 2 deeper; the headings' completions show at column 0 and after `#`; and `<n>ms` goes in with its number selected.
+- As the profile engine's own tests: entries keyed `name` and `toggle` fail with the new error, and `40 ms` and `2 frame` read as `40ms` and `2 frames`.
+- By hand in VS Code: the user's edits to the C172's profile save back to the layout, and each completion above shows where it's listed.
+
+It changes what `serve` gives an editor, so it closes on `authoring`.
+
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in VS Code, the user's edits to the C172's profile save back to the layout, Enter goes where the rule says, and the headings' and paces' completions show.
+
+## 25 A write's value, its expressions, and `expect()`
+
+The user asked for one rule for where a write's value goes, since `K('COVER_SET', 2, value)` names it while `B('INSTRUMENT_EGT_Bug_Set')` doesn't, and for a write that only converts the value to fit on one line, where the C172's altimeter takes a function of five lines to round its setting (user, 2026-11-29).
+They also found that a write function's returned value, which tells the sync engine what the entry will read once the write lands, asks more of an author than someone who isn't a programmer can know (user, 2026-11-29).
+[Stage 14b](#14b-state-syncs-writes-that-read-another-value) brought it in, since the Baron's heading-bug preset turns 1° into 46/16,384ths of a turn, which reads back as 1.0107°, matched no write, and went back to the crew as the pilot's own turn ([sync log](../sync/log.md#2026-11-16-the-drift-after-a-handover-was-the-hosts-heading-bug-which-no-write-moved-after-its-first-and-every-_set-preset-that-missed-took-the-value-of-its-first-call)).
+The user settled these with us (user, 2026-11-29):
+
+- A name call gives its event's or variable's values in the order the SDK documents them, and the written value goes where `value` stands, or after the other values when the call holds no `value`, where [names](../profiles/01-format-and-delivery.md#names) puts it first.
+  So `K('COVER_SET', 2)` sends 2, then the value, as the SDK's "[0]: Cover ID [1]: Boolean" orders them, and the altimeter, whose SDK text is "[0]: Value to set [1]: Altimeter index", is `K('KOHLSMAN_SET', value, 0)` (read in fsc-editor, `src/main/catalog/sdk-var-catalog.json`, which holds the SDK's parameter text for each event).
+  Of the 104 `K:` events that text gives two values or more, about 58 take an index first and the value after it, and 33 the value first, by our rough sort of the text on 2026-11-29.
+  In a script, `write(K('X', 2), v)` sends 2, then `v`, the same way.
+- A name call on a write line takes JavaScript expressions of `value` among its values, as in `write: K('KOHLSMAN_SET', Math.round(value * 16), 0)`, so a write that only converts the value needs no function.
+- A state entry's write function calls `expect(reading)` to say what the entry will read once its writes land, in place of the value it returns.
+  A run that calls it a second time fails, since an entry has one reading to check, so an `expect()` on each branch of an `if` loads; a function that calls none leaves the engine waiting for the value it gave the function; an event entry's function can't call it; and `expect` joins the names a script can't declare.
+  A one-line write takes no `expect()`, so a write that the sim reads back as another value is a function, as the Baron's heading bug is.
+- A constant written in place of the value stays out until a profile needs one, and `B(name, value)` stays where [01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of stage 22l puts it: a toggle, a stepping write, and `write()`.
+- The C172's altimeter stays a function, since its `return` says the sim reads the setting back in sixteenths of a millibar: it moves to the new order and calls `expect(sixteenths / 16)`.
+  The Baron's heading-bug function calls `expect()` in place of its `return`, and every other call in the two profiles sends the same values under the new rule.
+
+Designs first: how a write line with an expression compiles and runs, and what it may name, since a name written alone runs no script; how `L()`, `A()`, and `Z()` tell a placed value from a unit, which takes the same place; and the notes these rules make in 01-format-and-delivery, 03-the-extension, and the sync engine's design where it reads a function's returned value.
+
+Builds:
+
+- in `src/engines/profile-engine`: the written value's place in a name; expressions in a write line's call; `expect()` in level 1's declarations, with its checks and its reserved name; and level 1's schemas
+- in `src/engines/sync-engine`: the value's place in each action; a write line with an expression run as a function; and `expect()` in place of the returned value that stage 14b built
+- in `src/engines/profile-language` and `src/apps/profile-extension`: an expression in a write line's call highlighted, completed, and hovered as a script's
+- in `profiles/aircraft`: the C172's altimeter and the Baron's heading bug, as above
+- in `tools/bench`: the cases whose profiles return a reading, written with `expect()`
+
+Needs: 22n.
+
+Tests:
+
+- As the profile engine's own tests: `K('X', 2)` and `K('X', 2, value)` give the same action, and `K('X', value, 2)` puts the value first; `write: K('X', Math.round(value * 16), 0)` loads, and an expression naming what a write line can't use fails; and `expect()` in an event entry's function, or declared by a script, fails the build.
+- As the sync engine's own tests: stage 14b's tests of a returned value, with `expect()` in place of the return; a run that calls `expect()` twice failing; and a write line's expression sending its result.
+- As the routine host's own tests: `K('KOHLSMAN_SET', value, 0)` with 16212 runs `0 16212 (>K:2:KOHLSMAN_SET)`.
+- In the sim, by hand: the C172's altimeter and the Baron's heading bug follow a Run of their entries.
+
+It changes how every write reaches the sim, so it closes on `state-sync` and `authoring`.
+
+Exit: on our development machine, `node tools/check.ts` and `node tools/bench.ts state-sync authoring` pass; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's altimeter and the Baron's heading bug follow a Run of their entries.

@@ -147,6 +147,15 @@ fn log_page(rows: &BTreeMap<u64, Value>, entry: Option<&str>, before: Option<u64
     json!({ "earlier": earlier, "rows": page })
 }
 
+/// A row's ID, as `before` gives it: a number, or the number as text. An AI tool lists the tools
+/// once, and the launcher swaps a new server in under it, so a tool that listed them before
+/// `before` had a type can send it as text.
+fn row_id(value: &Value) -> Option<u64> {
+    value
+        .as_u64()
+        .or_else(|| value.as_str()?.trim().parse().ok())
+}
+
 /// `value` with each null, false, empty list, and empty object left out of its objects, at any
 /// depth, since most of a Sync log row's fields are empty, as each step's `links: []`.
 fn without_empties(value: Value) -> Value {
@@ -208,7 +217,7 @@ impl ServerHandler for Server {
         match (request.name.as_ref(), file) {
             ("status", _) => self.status().await,
             ("sync_log", _) => {
-                let before = args.get("before").and_then(Value::as_u64);
+                let before = args.get("before").and_then(row_id);
                 self.sync_log(arg("entry"), before).await
             }
             (name, None) => failed(format!("{name} takes a file")),
@@ -905,6 +914,15 @@ mod tests {
             (50..250).filter(|id| id % 2 == 1).collect::<Vec<_>>()
         );
         assert_eq!(page["earlier"], 25);
+    }
+
+    #[test]
+    fn before_takes_a_rows_id_as_a_number_or_as_text() {
+        assert_eq!(row_id(&json!(4)), Some(4));
+        assert_eq!(row_id(&json!("4")), Some(4));
+        assert_eq!(row_id(&json!(" 12 ")), Some(12));
+        assert_eq!(row_id(&json!("four")), None);
+        assert_eq!(row_id(&json!(-1)), None);
     }
 
     #[test]

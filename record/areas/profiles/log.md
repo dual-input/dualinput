@@ -8,6 +8,24 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-29: A test note is about the entry or field it touches, and shows orange in the editor
+
+A note between entries or after an entry's last field named the entry nearest it, since a comment's lines above an item run back to the item before it, blank lines and all, and the user asked that one touching nothing say its line instead (user, 2026-11-29):
+
+- A note is about what it touches: the field or entry whose line it sits after, the field whose write function holds it, or the field or entry right below it, with no blank line between.
+  Anywhere else, before a blank line, after an entry's last field, or outside `entries:`, it's about none.
+- A note names its field by the keys from its entry down, as `read` or `write.inc`, in `serve`'s list and the MCP server's `tests` as `field` beside `entry`.
+- The Testing panel names the place as `pilot_door.read`, a link drawn as the Sync log draws a key, the entry's look on the link itself, so a hover's line is in its color, and the field in the editor's look for a field's key, from the profile's own token colors, since the kit's link color made the same key look two ways in two panels (user, 2026-11-29).
+  A note about none shows its line, muted, as `line 24`, since a line number names nothing in the profile, and a checked note's place fades with its words.
+- A press on a note's place checked the note rather than opening its line, and the place drew no line on a hover, since the whole row was the checkbox's element, and the kit takes the mouse from everything inside a checkbox, so a press and its release land on one element (read in `src/packages/ui/src/kit.css`).
+  The checkbox's role sits on the note's box and words alone, the place beside them, and the row still checks the note wherever it's pressed but on its place.
+- In the editor, a note's `@test` and its text take a color of their own, an orange, `#e69250` in the dark palette and `#b54c1b` in the light, with its `#` or `//` a comment's.
+  The user found the first draft, Tailwind's orange-400 `#fb923c` with a bold `@test`, too loud, and the second, `#d29164` in regular weight, too muted, so the orange sits between the two (user, 2026-11-29).
+  A write function's `// @test` takes it through an injection into VS Code's JavaScript grammar's line comment, whose text after `//` that grammar scopes as `comment.line.double-slash.js` (read in VS Code 1.117.0, `extensions/javascript/syntaxes/JavaScript.tmLanguage.json`).
+- The panel's empty state says "Write a comment with `@test` anywhere in the file, and it shows here.", with a fainter note under it that says what it is, `# @test this is an example test comment` (user, 2026-11-29).
+
+[03-the-extension](03-the-extension.md) gains a note of it.
+
 ## 2026-11-29: The Testing panel's review found one server's write dropping the other's checks, and a note with spaces after it crashing `serve`
 
 The user had the Testing panel landed and then reviewed by the `code-reviewer` agent, with what it found fixed apart (user, 2026-11-29).

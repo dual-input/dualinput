@@ -6,6 +6,7 @@
 import { createRoot } from "react-dom/client"
 
 import type { Palette } from "../../panel/src/view.ts"
+import type { Syntax } from "../../src/syntax.ts"
 import { type TestNote, withCheck } from "../../src/tests-panel.ts"
 import type { FromTests, ToTests } from "./messages.ts"
 import { Tests, type TestsHost } from "./tests.tsx"
@@ -19,6 +20,7 @@ const send = (message: FromTests) => vscode.postMessage(message)
 let uri: string | null = null
 let notes: TestNote[] = []
 let palette: Palette = "dark"
+let syntax: Syntax = {}
 let hideChecked = (vscode.getState() as { hideChecked?: unknown } | undefined)?.hideChecked === true
 
 const host: TestsHost = {
@@ -39,11 +41,11 @@ const host: TestsHost = {
 }
 
 const root = createRoot(document.getElementById("root") as HTMLElement)
-const draw = () => root.render(<Tests uri={uri} notes={notes} palette={palette} hideChecked={hideChecked} host={host} />)
+const draw = () => root.render(<Tests uri={uri} notes={notes} palette={palette} syntax={syntax} hideChecked={hideChecked} host={host} />)
 
 window.addEventListener("message", (event: MessageEvent<ToTests>) => {
   const message = event.data
-  if (message.kind === "palette") palette = message.palette
+  if (message.kind === "palette") ({ palette, syntax } = message)
   else ({ uri, notes } = message)
   draw()
 })

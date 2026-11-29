@@ -8,6 +8,7 @@
 import type { Palette } from "../panel/src/view.ts"
 import type { FromTests, ToTests } from "../tests/src/messages.ts"
 import type { Command } from "./bridge.ts"
+import type { Syntax } from "./syntax.ts"
 
 /**
  * The server's commands the panel sends. `COMMANDS` in tools/profile-builder/src/serve.rs lists them too, so change both
@@ -21,9 +22,20 @@ export type TestNote = {
   character: number
   /** What it says to check, which may be empty. */
   text: string
-  /** The key of the entry it's about, or null outside `entries:`. */
+  /** The key of the entry it's about, or null for a note that touches no entry. */
   entry: string | null
+  /** The entry's field it's about, by its keys from the entry, as `read` or `write.inc`, or null for the entry itself. */
+  field: string | null
   checked: boolean
+}
+
+/**
+ * Where a note is, as its row names it: the entry and field it touches, as `magneto.read`, or else its line, from 1, as
+ * an editor numbers it.
+ */
+export function notePlace(note: TestNote): { label: string; named: boolean } {
+  if (note.entry === null) return { label: `line ${note.line + 1}`, named: false }
+  return { label: note.field === null ? note.entry : `${note.entry}.${note.field}`, named: true }
 }
 
 /** The server's `dualInput/tests`: each file that holds a note, by its URI, with its notes in the order of their lines. */
@@ -58,10 +70,13 @@ export class TestsBridge {
   private post: ((message: ToTests) => void) | null = null
   private palette: Palette
   private readonly ends: TestsEnds
+  /** The token colors each palette gives an entry's key and a field's, which the extension reads from its manifest. */
+  private readonly syntax: Record<Palette, Syntax>
 
-  constructor(palette: Palette, ends: TestsEnds) {
+  constructor(palette: Palette, ends: TestsEnds, syntax: Record<Palette, Syntax>) {
     this.palette = palette
     this.ends = ends
+    this.syntax = syntax
   }
 
   /**
@@ -117,7 +132,7 @@ export class TestsBridge {
   }
 
   private painted(): ToTests {
-    return { kind: "palette", palette: this.palette }
+    return { kind: "palette", palette: this.palette, syntax: this.syntax[this.palette] }
   }
 
   private shown(): ToTests {

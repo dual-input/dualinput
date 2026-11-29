@@ -1,5 +1,6 @@
 // The Testing panel's scenes: the notes of the file in the editor, the Baron's profile, as the extension posts them from
-// the language server's `dualInput/tests`. The notes are made up, on entries the Baron's profile in profile.ts holds.
+// the language server's `dualInput/tests`. The notes are made up, on entries the Baron's profile in profile.ts holds, and
+// the two after the doors' values are in profile.ts's lines too, so the editor shows them.
 
 import type { TestNote } from "../src/tests-panel.ts"
 import { FACTS } from "./profile.ts"
@@ -9,19 +10,26 @@ export type TestsScene = { uri: string; notes: TestNote[] }
 
 const BARON = "file:///c%3A/dualinput/profiles/aircraft/bksq-baronpro.yaml"
 
-/** A note on the comment line above an entry of the Baron's. */
-function note(entry: string, text: string, checked: boolean): TestNote {
+/** A note on the comment line right above an entry of the Baron's, which is about the entry. */
+function above(entry: string, text: string): Omit<TestNote, "checked"> {
   const line = FACTS.entries.find((one) => one.key === entry)!.line
-  return { line: line - 2, character: 4, text, entry, checked }
+  return { line: line - 2, character: 4, text, entry, field: null }
 }
 
-const NOTES = (checked: (n: number) => boolean): TestNote[] => [
-  note("battery", "both batteries come on from either seat", checked(0)),
-  note("gear", "the gear handle moves on the other side within a second", checked(1)),
-  note("mixture_1", "a mixture stays where the other pilot left it", checked(2)),
-  note("ap_altitude", "altitude hold arms from either seat", checked(3)),
-  note("cabin_climb_rate", "", checked(4)),
-]
+/** A note at `line`, counted from 1 as the editor counts, about the entry and field it touches, or about none. */
+function at(line: number, character: number, text: string, entry: string | null = null, field: string | null = null): Omit<TestNote, "checked"> {
+  return { line: line - 1, character, text, entry, field }
+}
+
+const NOTES = (checked: (n: number) => boolean): TestNote[] =>
+  [
+    at(24, 2, "the profile loads on the 58P Press"),
+    above("battery", "both batteries come on from either seat"),
+    above("gear", "the gear handle moves on the other side within a second"),
+    at(748, 33, "the door opens for both pilots", "pilot_door", "read"),
+    at(753, 34, "closing it seals the cabin on both sides", "cabin_door", "write"),
+    above("cabin_climb_rate", ""),
+  ].map((note, n) => ({ ...note, checked: checked(n) }))
 
 /** Each scene's file and notes, by the name scenes.ts gives it. */
 export const SCENES: Record<string, TestsScene> = {

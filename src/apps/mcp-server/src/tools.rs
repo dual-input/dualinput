@@ -103,7 +103,7 @@ fn tools() -> Vec<Tool> {
         Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code. Writing the file first reloads nothing, so edit and run as often as you like. It answers once the entry's readings hold still: `sent` is what the write sent, each action with how many times and how far apart; `outcome` is `taken`, `refused` with why, or `reverted` once the aircraft put the value back; and `live` is the readings of the entry's read: or on: names, each with `of` naming which of them it's for when there are several, as a counting entry's `inc` and `dec`.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
         Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash.", file_schema(json!({}))),
         Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
-        Tool::new("tests", "The file's test notes, which the author checks off on a test flight in VS Code's Testing panel. A test note is a comment that starts with @test, as `# @test the key holds START`, or `// @test` in a write function, on its own line or after a value. Each gives its `line`, from 1, its `text` after @test, the `entry` it's about, and whether it's `checked`. To leave the author a note to test, write one in the file, and once one has passed, take its comment out.", file_schema(json!({}))),
+        Tool::new("tests", "The file's test notes, which the author checks off on a test flight in VS Code's Testing panel. A test note is a comment that starts with @test, as `# @test the key holds START`, or `// @test` in a write function, on its own line or after a value. Each gives its `line`, from 1, its `text` after @test, the `entry` and the `field` it's about, which are what it sits after or right above, each null where it touches neither, and whether it's `checked`. To leave the author a note to test, write one in the file, and once one has passed, take its comment out.", file_schema(json!({}))),
         Tool::new("check_test", "Checks one of the file's test notes off, as the author does in VS Code's Testing panel, which shows it checked within a second, and gives the file's notes as the tests tool does. `checked` false unchecks it.", file_schema(json!({ "text": string("The note's text after @test, as the tests tool gives it"), "checked": { "type": "boolean", "description": "False to uncheck the note", "optional": true } }))),
         Tool::new("sync_log", format!("The Sync log's newest {LOG_PAGE} rows since this server started, or since the last `play`, which clears them: each synced change on this PC, with every step state sync took and its verdict, newest last. `earlier` counts the rows before them, which the same call with `before` set to the first row's `id` gives. A field that's null, false, or empty is left out. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true` in their `cause`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it."), Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows"), "before": { "type": "integer", "description": "Only the rows before the row with this `id`, to page back from an answer's first row" } } }).as_object().cloned().unwrap_or_default())),
         Tool::new("panels", "The instruments in the cockpit's panels, for a profile's `displays:`. Each row's `key` is what `displays:` takes, `fullKey` the instrument's key as its panel names it, `ticked` whether `displays:` names it, and `panels` how many of the cockpit's panels hold it; a `shared` group is an identifier several instruments share, so each of its rows takes its full key.", file_schema(json!({}))),
@@ -165,6 +165,7 @@ fn notes_by_path(list: &Value) -> Value {
                         "line": n["line"].as_u64().map(|l| l + 1),
                         "text": n["text"],
                         "entry": n["entry"],
+                        "field": n["field"],
                         "checked": n["checked"],
                     })
                 })
@@ -1066,13 +1067,13 @@ mod tests {
         let list = json!({ "files": [{
             "uri": "file:///c%3A/w/profiles/aircraft/a.yaml",
             "path": "C:\\w\\profiles\\aircraft\\a.yaml",
-            "notes": [{ "line": 9, "character": 4, "text": "both follow", "entry": "battery", "checked": true }],
+            "notes": [{ "line": 9, "character": 4, "text": "both follow", "entry": "battery", "field": "read", "checked": true }],
         }] });
         assert_eq!(
             notes_by_path(&list),
             json!({ "files": [{
                 "file": "C:\\w\\profiles\\aircraft\\a.yaml",
-                "notes": [{ "line": 10, "text": "both follow", "entry": "battery", "checked": true }],
+                "notes": [{ "line": 10, "text": "both follow", "entry": "battery", "field": "read", "checked": true }],
             }] })
         );
     }

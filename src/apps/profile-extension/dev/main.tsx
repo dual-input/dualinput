@@ -193,7 +193,7 @@ function Page() {
         // A new key per scene, so a scene's value field, filter, and open rows start from its own.
         view={<Panel key={scene} view={{ ...panel, palette, syntax: SYNTAX[palette] }} host={host} />}
         log={<SyncLog key={scene} rows={rows} palette={palette} syntax={SYNTAX[palette]} options={logOptions} host={logHost} filter={log.filter} open={log.open} />}
-        tests={<Tests uri={tests.uri} notes={tests.notes} palette={palette} hideChecked={hideChecked} host={testsHost} />}
+        tests={<Tests uri={tests.uri} notes={tests.notes} palette={palette} syntax={SYNTAX[palette]} hideChecked={hideChecked} host={testsHost} />}
         bottom={testsOf(scene).open ? "tests" : "sync-log"}
         testsLeft={counts(tests.notes).all - counts(tests.notes).checked}
       />

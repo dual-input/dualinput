@@ -6,12 +6,14 @@
 // flight, Delete checked deletes the notes that passed from the file, and the rest stay for the next one. It draws from
 // the file's notes alone, so the extension wires it to `serve` by posting them.
 
-import { Button, Checkbox, Confirm, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Link, Root } from "@dualinput/ui"
+import { Button, Checkbox, Confirm, cx, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Link, Root } from "@dualinput/ui"
 import { CircleCheck, EyeOff, ListChecks, RotateCcw, Trash2 } from "lucide-react"
+import type { CSSProperties } from "react"
 
 import { CUT, FOOT, HEAD, HEAD_LINE, INSET, ISLAND, THIN_SCROLLBAR } from "../../panel/src/island.ts"
 import type { Palette } from "../../panel/src/view.ts"
-import { counts, noteLabel, type TestNote } from "../../src/tests-panel.ts"
+import type { Look, Syntax } from "../../src/syntax.ts"
+import { counts, noteLabel, notePlace, type TestNote } from "../../src/tests-panel.ts"
 
 /**
  * What the panel calls on the file it shows: checking a note, unchecking them all, deleting the checked ones from the
@@ -25,7 +27,7 @@ export type TestsHost = {
   hideChecked(hide: boolean): void
 }
 
-export function Tests({ uri, notes, palette, hideChecked, host }: { uri: string | null; notes: TestNote[]; palette: Palette; hideChecked: boolean; host: TestsHost }) {
+export function Tests({ uri, notes, palette, syntax, hideChecked, host }: { uri: string | null; notes: TestNote[]; palette: Palette; syntax: Syntax; hideChecked: boolean; host: TestsHost }) {
   const { checked, all } = counts(notes)
   const shown = hideChecked ? notes.filter((note) => !note.checked) : notes
   return (
@@ -68,7 +70,7 @@ export function Tests({ uri, notes, palette, hideChecked, host }: { uri: string 
           ) : (
             <div className={cx("min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5", THIN_SCROLLBAR)}>
               {shown.map((note) => (
-                <Note key={`${note.line}:${note.text}`} uri={uri} note={note} host={host} />
+                <Note key={`${note.line}:${note.text}`} uri={uri} note={note} syntax={syntax} host={host} />
               ))}
             </div>
           )}
@@ -93,44 +95,72 @@ function Progress({ checked, all }: { checked: number; all: number }) {
 }
 
 /**
- * A note's row, the whole of it a checkbox, by mouse or by Space or Enter. A checked note's words fade, so what's left
- * to check stands out. The entry's key at the row's end, or its line where it sits outside an entry, opens the note's
- * line, and a press on it checks nothing.
+ * A note's row, which checks it wherever it's pressed but on its place, by mouse, or by Space or Enter on its checkbox.
+ * A checked note's words fade, so what's left to check stands out. The place at the row's end, the entry and field the
+ * note is about or its line, opens the note's line. It sits outside the checkbox's own element, since the kit takes the
+ * mouse from everything inside a checkbox, so a press and its release land on one element, which would leave the place
+ * no hover and send its press to the checkbox.
  */
-function Note({ uri, note, host }: { uri: string; note: TestNote; host: TestsHost }) {
+function Note({ uri, note, syntax, host }: { uri: string; note: TestNote; syntax: Syntax; host: TestsHost }) {
   const toggle = () => host.check(uri, note.text, !note.checked)
   return (
     <div
-      role="checkbox"
-      aria-checked={note.checked}
-      tabIndex={0}
       onClick={(event) => {
         if (!(event.target instanceof Element && event.target.closest("a"))) toggle()
       }}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget || (event.key !== " " && event.key !== "Enter")) return
-        event.preventDefault()
-        toggle()
-      }}
-      className="flex min-h-8 cursor-pointer select-none items-start rounded-lg px-2 py-1.5 text-[13px] leading-5 outline-none hover:bg-muted/50 focus-visible:bg-muted/50"
+      className="flex min-h-8 cursor-pointer select-none items-start rounded-lg px-2 py-1.5 text-[13px] leading-5 hover:bg-muted/50 has-[[role=checkbox]:focus-visible]:bg-muted/50"
     >
-      <Checkbox checked={note.checked} tabIndex={-1} aria-hidden className="pointer-events-none mr-2.5 mt-0.5" />
-      <span className={cx("min-w-0 flex-1 break-words", note.checked && "text-muted-foreground", !note.text && "italic")}>{noteLabel(note)}</span>
-      <Place uri={uri} note={note} host={host} />
+      <div
+        role="checkbox"
+        aria-checked={note.checked}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key !== " " && event.key !== "Enter") return
+          event.preventDefault()
+          toggle()
+        }}
+        className="flex min-w-0 flex-1 items-start outline-none"
+      >
+        <Checkbox checked={note.checked} tabIndex={-1} aria-hidden className="mr-2.5 mt-0.5" />
+        <span className={cx("min-w-0 flex-1 break-words", note.checked && "text-muted-foreground", !note.text && "italic")}>{noteLabel(note)}</span>
+      </div>
+      <Place uri={uri} note={note} syntax={syntax} host={host} />
     </div>
   )
 }
 
 /**
- * Where a note is: the entry's key, or its line where it sits outside an entry, which opens the line. It's muted, since
- * the note's words are what an author reads mid-flight, and where it sits is for later, back in the editor.
+ * Where a note is, which opens its line: the entry it touches, as the Sync log draws a key, and the field, as the editor
+ * draws a field's key, or its line, muted, for one touching neither, since a line number names nothing in the profile
+ * (user, 2026-11-29).
  */
-function Place({ uri, note, host }: { uri: string; note: TestNote; host: TestsHost }) {
+function Place({ uri, note, syntax, host }: { uri: string; note: TestNote; syntax: Syntax; host: TestsHost }) {
+  const open = () => host.open(uri, note)
+  const title = `Open line ${note.line + 1}`
+  // A checked note's place fades with its words, so what's left to check stands out.
+  const className = cx("ml-4 shrink-0 whitespace-nowrap", note.checked && "opacity-60")
+  if (note.entry === null) {
+    return (
+      <Link tone="muted" title={title} onClick={open} className={className}>
+        {notePlace(note).label}
+      </Link>
+    )
+  }
+  // The entry's look is the link's own, as the Sync log's key is, so the line a hover draws under the link is in its color.
   return (
-    <Link tone="plain" title={`Open line ${note.line + 1}`} onClick={() => host.open(uri, note)} className="ml-4 shrink-0 whitespace-nowrap text-xs leading-5 text-muted-foreground hover:text-foreground">
-      {note.entry ?? `line ${note.line + 1}`}
+    <Link tone="plain" title={title} onClick={open} className={className} style={lookOf(syntax.entry)}>
+      {note.entry}
+      {note.field !== null && <span style={lookOf(syntax.field)}>.{note.field}</span>}
     </Link>
   )
+}
+
+/**
+ * A part's look as a style, the way the editor draws that part of a profile, or the text's own before the first post.
+ * Its weight is set either way, since a field's part sits inside the entry's bold link.
+ */
+function lookOf(look: Look | undefined): CSSProperties | undefined {
+  return look && { color: look.color, fontWeight: look.bold ? 600 : 400, fontStyle: look.italic ? "italic" : undefined }
 }
 
 /** The panel before a profile has been in the editor, which it follows. */
@@ -150,7 +180,10 @@ function NoFile() {
   )
 }
 
-/** The panel on a file with no notes, which says how to write one. The bottom panel opens about 160px tall, so this takes the kit's compact empty state. */
+/**
+ * The panel on a file with no notes, which says how to write one, and under it, fainter, a whole one (user, 2026-11-29).
+ * The bottom panel opens about 160px tall, so this takes the kit's compact empty state.
+ */
 function NoNotes() {
   return (
     <Empty compact>
@@ -158,11 +191,17 @@ function NoNotes() {
         <EmptyMedia variant="icon">
           <ListChecks />
         </EmptyMedia>
-        <EmptyTitle>No tests in this file</EmptyTitle>
-        <EmptyDescription>
-          Start a comment with <Code>@test</Code> anywhere in the file, as in <Code># @test the key holds START</Code>, and it shows here to check off on a test flight.
+        {/*
+          Its lines balanced, since the column's width leaves the sentence's last word alone on a line otherwise. The
+          kit's stylesheet makes no `text-wrap` class, which Coherent GT drops, and this panel runs in VS Code alone.
+        */}
+        <EmptyDescription style={{ textWrap: "balance" }}>
+          Write a comment with <Code>@test</Code> anywhere in the file, and it shows here.
         </EmptyDescription>
       </EmptyHeader>
+      <EmptyContent>
+        <Code muted># @test this is an example test comment</Code>
+      </EmptyContent>
     </Empty>
   )
 }
@@ -187,6 +226,7 @@ function AllChecked({ all, show }: { all: number; show: () => void }) {
   )
 }
 
-function Code({ children }: { children: string }) {
-  return <code className="whitespace-nowrap rounded-md bg-muted px-1.5 py-px font-mono text-xs text-foreground">{children}</code>
+/** Code in a sentence, in the text's color, or `muted`, fainter than the description above it, as an example under it. */
+function Code({ children, muted = false }: { children: string; muted?: boolean }) {
+  return <code className={cx("whitespace-nowrap rounded-md bg-muted px-1.5 py-px font-mono text-xs", muted ? "text-muted-foreground/70" : "text-foreground")}>{children}</code>
 }

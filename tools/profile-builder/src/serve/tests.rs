@@ -713,7 +713,7 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
     let listed = vs_code.wait("dualInput/tests", |l| !first(l).is_null());
     assert_eq!(
         first(&listed),
-        json!({ "line": 9, "character": 4, "text": "both batteries follow", "entry": "battery_1", "checked": false })
+        json!({ "line": 9, "character": 4, "text": "both batteries follow", "entry": "battery_1", "field": null, "checked": false })
     );
     let mut ai = Session::beside(&vs_code, "tests-b");
     let uri = ai.uri("aircraft/test.yaml");

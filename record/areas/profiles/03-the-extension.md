@@ -7,6 +7,10 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> A test note is about the entry or field it touches, after its value or right above it with no blank line between, and about none anywhere else; the Testing panel names it as `pilot_door.read` in the profile's own colors, or by its line, muted ([profiles log](log.md#2026-11-29-a-test-note-is-about-the-entry-or-field-it-touches-and-shows-orange-in-the-editor); user, 2026-11-29).
+> In [highlighting](#highlighting), a note's `@test` and text take an orange of their own, with its `#` or `//` a comment's.
+
+> **Note**
 > From 2026-11-29, a comment starting `@test`, as `# @test the key holds START`, or `// @test …` in a write function, is a test note, which the Testing panel, a webview in the bottom panel beside the Sync log, lists for the file in the editor, for the author to check off on a test flight and then delete from the file ([profiles log](log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes); user, 2026-11-29).
 > In [comments](#comments), a note's line keeps its line, as a heading does.
 > `serve` finds the notes and keeps their checks in `test-checks.json` in the core's data folder, which every `serve` on the PC reads, so a check made through the MCP server shows in the panel.

@@ -179,6 +179,7 @@ export function activate(context: vscode.ExtensionContext): void {
         badge()
       },
     },
+    syntax,
   )
   // The panel shows the profile or module last in the editor, and stays on it while another kind of file is. A profile
   // in a diff's other side, as Source Control's `git:` copy, is no file `serve` holds, so the panel stays where it is.

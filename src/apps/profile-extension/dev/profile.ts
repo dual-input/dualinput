@@ -1,5 +1,6 @@
 // The lines of the Black Square Baron 58P's profile that the bench's editor shows, copied from
-// profiles/aircraft/bksq-baronpro.yaml with their line numbers there, so an edit to the profile moves no picture. VS Code
+// profiles/aircraft/bksq-baronpro.yaml with their line numbers there, so an edit to the profile moves no picture, and with
+// two `@test` notes after the doors' values, which the Testing panel's scenes in tests-notes.ts list. VS Code
 // tokenizes a file from its first line, and the grammar reads an entry by the block it sits in, so the regions run in the
 // file's order, and each starts at an entry's key or a comment, between two entries. A region that starts below its
 // section's heading has the heading before it, as a region of one line, so the breadcrumbs name its section.
@@ -244,12 +245,12 @@ entries:
   # ═══ DOORS AND EXTERIOR ═════════════════════════════════════════════════════════════════════════
   pilot_door:
     name: Pilot door
-    read: L('bksq_PilotDoor')
+    read: L('bksq_PilotDoor')  # @test the door opens for both pilots
     write: L('bksq_PilotDoor')
   cabin_door:
     name: Cabin door
     read: L('bksq_CabinDoor')
-    write: L('bksq_CabinDoor')
+    write: L('bksq_CabinDoor')  # @test closing it seals the cabin on both sides
   nose_door:
     name: Nose door
     read: L('bksq_NoseDoor')

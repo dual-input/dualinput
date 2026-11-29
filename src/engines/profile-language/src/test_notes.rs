@@ -6,7 +6,7 @@
 //! or a write function's, `// @test …`. The formatter keeps a note's line as written, neither
 //! joined to the lines around it nor broken, so the note's text is its line's.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::outline::{self, Item};
 use crate::{Pos, Range};
@@ -18,9 +18,11 @@ pub struct TestNote {
     pub at: Pos,
     /// What it says to check: its text after `@test`, which may be empty.
     pub text: String,
-    /// The key of the entry it's about: the one it sits in, or the one below the comment it's
-    /// part of, or none outside `entries:`.
+    /// The key of the entry it's about, or none for a note that touches no entry.
     pub entry: Option<String>,
+    /// The field of the entry it's about, by its keys from the entry, as `read` or `write.inc`,
+    /// or none for a note about the entry itself or about none.
+    pub field: Option<String>,
     /// What removing it takes out of the file: its whole line, for a comment on a line of its
     /// own, or the comment and the space before it, for one after a value or a script's code.
     pub remove: Range,
@@ -40,27 +42,39 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
     let mut script = BTreeSet::new();
     let mut not_comments = BTreeSet::new();
     let mut after_values = Vec::new();
-    for (_, item) in o.walk() {
+    // What each line's note would be about, an entry and a field of it, by what the note touches:
+    // the item its line is the head of, or whose script it's in, or the item right below a comment
+    // with no blank line between them. A note anywhere else, before a blank line, after an entry's
+    // last field, or outside `entries:`, is about none, since the item nearest it may be one it
+    // has nothing to do with.
+    let mut places: BTreeMap<usize, Place> = BTreeMap::new();
+    for (path, item) in o.walk() {
         if let Some(block) = &item.block {
             let lines = block.lines.iter().copied();
             if item.key().as_deref() == Some("write") {
-                script.extend(lines);
+                script.extend(lines.clone());
             } else {
-                not_comments.extend(lines);
+                not_comments.extend(lines.clone());
+            }
+            if let Some(place) = place_of(&path, item) {
+                places.extend(lines.map(|l| (l, place.clone())));
             }
         }
         not_comments.extend(item.more.iter().copied());
         if let Some(comment) = &item.comment {
             after_values.push((item.line, comment.text.clone()));
         }
+        let Some(place) = place_of(&path, item) else {
+            continue;
+        };
+        places.insert(item.line, place.clone());
+        for &line in &item.above {
+            let touching = (line..item.line).all(|l| outline::is_comment(o.line(l)));
+            if touching {
+                places.insert(line, place.clone());
+            }
+        }
     }
-    let entries: &[Item] = o.top("entries").map_or(&[], |e| &e.children);
-    let entry_of = |line: usize| {
-        entries
-            .iter()
-            .find(|e| e.holds(line) || e.above.contains(&line))
-            .and_then(Item::key)
-    };
     let last = o.lines.len() - 1;
     let chars = |text: &str| text.chars().count();
     let mut notes = Vec::new();
@@ -87,10 +101,12 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
             // refuses.
             Range::new(Pos::new(line + 1, 1), Pos::new(line + 1, chars(text) + 1))
         };
+        let (entry, field) = places.get(&line).cloned().unzip();
         notes.push(TestNote {
             at: Pos::new(line + 1, chars(&text[..comment_at + at]) + 1),
             text: said.to_string(),
-            entry: entry_of(line),
+            entry,
+            field: field.flatten(),
             remove,
         });
     };
@@ -117,6 +133,24 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
     notes
 }
 
+/// An entry's key, and the keys from it down to one of its fields, joined by `.`, or none for the
+/// entry itself.
+type Place = (String, Option<String>);
+
+/// What an item under `entries:` is, by `path`, the keys above it: an entry, or one of an entry's
+/// fields, a list's item taking its list's. None for an item outside `entries:`.
+fn place_of(path: &[String], item: &Item) -> Option<Place> {
+    if path.first().map(String::as_str) != Some("entries") {
+        return None;
+    }
+    let Some(entry) = path.get(1) else {
+        return item.key().map(|key| (key, None));
+    };
+    let mut keys = path[2..].to_vec();
+    keys.extend(item.key());
+    Some((entry.clone(), (!keys.is_empty()).then(|| keys.join("."))))
+}
+
 /// The byte where a script line's `//` comment starts: at the line's start, or after a space, so
 /// a `//` inside a text such as a URL's starts none.
 fn script_comment(line: &str) -> Option<usize> {
@@ -129,12 +163,18 @@ fn script_comment(line: &str) -> Option<usize> {
 mod tests {
     use super::*;
 
+    /// What a note is about: an entry, and a field of it.
+    type About<'a> = (Option<&'a str>, Option<&'a str>);
+
+    const NOTHING: About = (None, None);
+
     /// A note on a line of its own, which its removal takes out whole.
-    fn note(line: usize, column: usize, text: &str, entry: Option<&str>) -> TestNote {
+    fn note(line: usize, column: usize, text: &str, (entry, field): About) -> TestNote {
         TestNote {
             at: Pos::new(line, column),
             text: text.into(),
             entry: entry.map(Into::into),
+            field: field.map(Into::into),
             remove: Range::new(Pos::new(line, 1), Pos::new(line + 1, 1)),
         }
     }
@@ -144,36 +184,53 @@ mod tests {
         line: usize,
         column: usize,
         text: &str,
-        entry: Option<&str>,
+        about: About,
         from: usize,
         to: usize,
     ) -> TestNote {
         TestNote {
             remove: Range::new(Pos::new(line, from), Pos::new(line, to)),
-            ..note(line, column, text, entry)
+            ..note(line, column, text, about)
         }
     }
 
     #[test]
-    fn a_comment_starting_at_test_is_a_note_about_the_entry_below_it_or_around_it() {
+    fn a_note_is_about_the_entry_or_field_it_touches_and_about_none_where_it_touches_none() {
         let text = "\
 # @test the profile loads
 entries:
   # @test the key holds START
   magneto:
     name: Magneto
+    # @test reads both magnetos
+    # each one's own switch
     read: A('RECIP ENG LEFT MAGNETO:1', 'Bool') # @test both magnetos follow
     # @test starts on the first try
-  battery:
-    name: Battery
+  # @test somewhere between entries
+
+  com:
+    name: COM
+    write:
+      # @test steps one channel
+      inc: K('COM_RADIO_WHOLE_INC')
 ";
         assert_eq!(
             test_notes(text),
             [
-                note(1, 3, "the profile loads", None),
-                note(3, 5, "the key holds START", Some("magneto")),
-                after(6, 51, "both magnetos follow", Some("magneto"), 48, 77),
-                note(7, 7, "starts on the first try", Some("magneto")),
+                note(1, 3, "the profile loads", NOTHING),
+                note(3, 5, "the key holds START", (Some("magneto"), None)),
+                note(6, 7, "reads both magnetos", (Some("magneto"), Some("read"))),
+                after(
+                    8,
+                    51,
+                    "both magnetos follow",
+                    (Some("magneto"), Some("read")),
+                    48,
+                    77
+                ),
+                note(9, 7, "starts on the first try", NOTHING),
+                note(10, 5, "somewhere between entries", NOTHING),
+                note(15, 9, "steps one channel", (Some("com"), Some("write.inc"))),
             ]
         );
     }
@@ -194,7 +251,7 @@ entries:
         const path = 'a//@test b'
       }
 ";
-        let clock = Some("clock");
+        let clock = (Some("clock"), Some("write"));
         assert_eq!(
             test_notes(text),
             [
@@ -214,7 +271,7 @@ entries:
     #[test]
     fn a_note_with_spaces_after_it_starts_at_its_at_test_and_takes_them_with_it() {
         let notes = test_notes("x:\n  read: L('Y') # @test çalışıyor         \n");
-        assert_eq!(notes, [after(2, 18, "çalışıyor", None, 15, 42)]);
+        assert_eq!(notes, [after(2, 18, "çalışıyor", NOTHING, 15, 42)]);
     }
 
     #[test]

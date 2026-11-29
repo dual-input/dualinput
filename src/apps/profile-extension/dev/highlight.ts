@@ -27,7 +27,8 @@ const FOREGROUND: Record<Palette, string> = { dark: "#cccccc", light: "#3b3b3b" 
 const JAVASCRIPT = {
   scopeName: "source.js",
   patterns: [
-    { match: "//.*$", name: "comment.line.double-slash.js" },
+    // A line comment as VS Code's JavaScript grammar scopes it, `//` and then its text, which a test note's rule reaches into.
+    { begin: "(^[ \\t]+)?((//))", beginCaptures: { 2: { name: "comment.line.double-slash.js" }, 3: { name: "punctuation.definition.comment.js" } }, end: "(?=$)", contentName: "comment.line.double-slash.js" },
     { begin: "'", end: "'", name: "string.quoted.single.js" },
     { begin: '"', end: '"', name: "string.quoted.double.js" },
     { begin: "\\{", end: "\\}", beginCaptures: { 0: { name: "punctuation.definition.block.js" } }, endCaptures: { 0: { name: "punctuation.definition.block.js" } }, patterns: [{ include: "$self" }] },

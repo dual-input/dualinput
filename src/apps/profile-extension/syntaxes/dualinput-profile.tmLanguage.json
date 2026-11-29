@@ -13,6 +13,10 @@
     "L:meta.embedded.block.javascript.dualinput-profile -comment -string -meta.name-call.dualinput-profile": {
       "comment": "Reaches into every rule of VS Code's JavaScript grammar inside a script, which a script's own patterns can't, and wins where a JavaScript rule starts at the same place.",
       "patterns": [{ "include": "#script-names" }]
+    },
+    "L:meta.embedded.block.javascript.dualinput-profile comment.line.double-slash": {
+      "comment": "Reaches into a script's line comments, which the rule above leaves out, for a test note.",
+      "patterns": [{ "include": "#script-test-note" }]
     }
   },
   "repository": {
@@ -41,15 +45,42 @@
       }
     },
     "comment": {
-      "match": "^[ \\t]*(#.*)$",
-      "captures": {
-        "1": { "name": "comment.line.number-sign.dualinput-profile" }
-      }
+      "patterns": [
+        { "include": "#test-note" },
+        {
+          "match": "^[ \\t]*(#.*)$",
+          "captures": {
+            "1": { "name": "comment.line.number-sign.dualinput-profile" }
+          }
+        }
+      ]
     },
     "trailing-comment": {
-      "match": "(?:^|(?<=[ \\t]))(#.*)$",
+      "patterns": [
+        { "include": "#test-note" },
+        {
+          "match": "(?:^|(?<=[ \\t]))(#.*)$",
+          "captures": {
+            "1": { "name": "comment.line.number-sign.dualinput-profile" }
+          }
+        }
+      ]
+    },
+    "test-note": {
+      "comment": "A test note, a comment whose text starts with the word `@test`, on its own line or after a value, which the Testing panel lists. Its `@test` and what it says to check take a color of their own, so a note stands out from the comments around it while the `#` keeps a comment's. `note_text` in src/engines/profile-language/src/test_notes.rs reads a note the same way, so change both together.",
+      "match": "(?:^[ \\t]*|(?<=[ \\t]))(#[ \\t]*)(@test)(?=[ \\t]|$)(.*)$",
       "captures": {
-        "1": { "name": "comment.line.number-sign.dualinput-profile" }
+        "1": { "name": "comment.line.number-sign.dualinput-profile" },
+        "2": { "name": "comment.line.number-sign.dualinput-profile meta.test-note.dualinput-profile keyword.other.test.dualinput-profile" },
+        "3": { "name": "comment.line.number-sign.dualinput-profile meta.test-note.dualinput-profile" }
+      }
+    },
+    "script-test-note": {
+      "comment": "A write function's test note, `// @test …`, the text after the `//` of VS Code's JavaScript grammar's line comment, which a comment's own grammar leaves to its content.",
+      "match": "(?<=//)[ \\t]*(@test)(?=[ \\t]|$)(.*)$",
+      "captures": {
+        "1": { "name": "meta.test-note.dualinput-profile keyword.other.test.dualinput-profile" },
+        "2": { "name": "meta.test-note.dualinput-profile" }
       }
     },
     "entries-block": {
@@ -293,7 +324,7 @@
         "2": { "name": "entity.name.tag.field.dualinput-profile" },
         "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" },
         "4": { "name": "punctuation.definition.block.scalar.dualinput-profile" },
-        "5": { "name": "comment.line.number-sign.dualinput-profile" }
+        "5": { "name": "comment.line.number-sign.dualinput-profile", "patterns": [{ "include": "#test-note" }] }
       },
       "while": "^(?=\\1[ \\t]+\\S|[ \\t]*$)",
       "contentName": "meta.embedded.block.javascript.dualinput-profile",

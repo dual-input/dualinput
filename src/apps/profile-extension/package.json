@@ -466,6 +466,10 @@
               "meta.embedded.block.javascript.dualinput-profile variable.other.link.underline.jsdoc"
             ],
             "settings": { "foreground": "#76828b", "fontStyle": "" }
+          },
+          {
+            "scope": ["meta.test-note.dualinput-profile", "keyword.other.test.dualinput-profile"],
+            "settings": { "foreground": "#e69250", "fontStyle": "" }
           }
         ],
         "[*Light*]": {
@@ -793,6 +797,10 @@
                 "meta.embedded.block.javascript.dualinput-profile variable.other.link.underline.jsdoc"
               ],
               "settings": { "foreground": "#85919a", "fontStyle": "" }
+            },
+            {
+              "scope": ["meta.test-note.dualinput-profile", "keyword.other.test.dualinput-profile"],
+              "settings": { "foreground": "#b54c1b", "fontStyle": "" }
             }
           ]
         }

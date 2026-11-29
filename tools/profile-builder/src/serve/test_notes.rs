@@ -37,6 +37,7 @@ struct Note {
     character: u32,
     text: String,
     entry: Option<String>,
+    field: Option<String>,
     remove: Range,
 }
 
@@ -109,6 +110,7 @@ impl Server {
                     character: at.character,
                     text: n.text,
                     entry: n.entry,
+                    field: n.field,
                     remove: n.remove,
                 }
             })
@@ -169,6 +171,7 @@ impl Server {
                             "character": n.character,
                             "text": n.text,
                             "entry": n.entry,
+                            "field": n.field,
                             "checked": checked.is_some_and(|c| c.contains(&n.text)),
                         })
                     })

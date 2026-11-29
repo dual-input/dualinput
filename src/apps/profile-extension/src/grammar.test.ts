@@ -27,7 +27,10 @@ const PALETTES = palettes(JSON.parse(fs.readFileSync(new URL("../package.json", 
 const JAVASCRIPT = {
   scopeName: "source.js",
   patterns: [
-    { match: "//.*$", name: "comment.line.double-slash.js" },
+    // A line comment's `//` and its text, scoped as VS Code's JavaScript grammar scopes them, so a rule reaching into the
+    // text, as a test note's does, runs as it does in VS Code (read in VS Code 1.117.0,
+    // extensions/javascript/syntaxes/JavaScript.tmLanguage.json, `comment`).
+    { begin: "(^[ \\t]+)?((//))", beginCaptures: { 2: { name: "comment.line.double-slash.js" }, 3: { name: "punctuation.definition.comment.js" } }, end: "(?=$)", contentName: "comment.line.double-slash.js" },
     { begin: "'", end: "'", name: "string.quoted.single.js" },
     { begin: "\\{", end: "\\}", name: "meta.block.js", patterns: [{ include: "$self" }] },
     { begin: "\\(", end: "\\)", beginCaptures: { 0: { name: "meta.brace.round.js" } }, endCaptures: { 0: { name: "meta.brace.round.js" } }, patterns: [{ include: "$self" }] },
@@ -127,6 +130,16 @@ entries:
     write: |
       () => {
         write(L('var_AutopilotStartupCounter'), 20)
+      }
+  # @test the cover flips from either seat
+  # @testing stays a comment, as does a comment that only holds @test
+  test_light:
+    name: Test light
+    read: L('TEST_LIGHT') # @test it lights for both pilots
+    write: |
+      (value) => {
+        // @test it goes out with the battery
+        write(L('TEST_LIGHT'), value)
       }
   # === FSC SECTION ===
   # ═══ FSC PADDED ═════════════════════════════════════════════════════════════
@@ -367,6 +380,26 @@ test("a script's comments and strings hold no names", async () => {
   await lacks("        const note = 'state'", "state", GIVEN)
 })
 
+const NOTE = "meta.test-note.dualinput-profile"
+const NOTE_WORD = "keyword.other.test.dualinput-profile"
+
+test("a test note's @test and text take the note's scopes, on its own line, after a value, and in a script, and its `#` stays a comment", async () => {
+  const own = "  # @test the cover flips from either seat"
+  await looks(own, "@test", NOTE_WORD)
+  await looks(own, "the cover flips from either seat", NOTE)
+  await looks(own, "#", COMMENT)
+  await lacks(own, "#", NOTE)
+  const after = "    read: L('TEST_LIGHT') # @test it lights for both pilots"
+  await looks(after, "@test", NOTE_WORD)
+  await looks(after, "it lights for both pilots", NOTE)
+  await lacks(after, "TEST_LIGHT", NOTE)
+  const script = "        // @test it goes out with the battery"
+  await looks(script, "@test", NOTE_WORD)
+  await looks(script, "it goes out with the battery", NOTE)
+  await lacks(script, "//", NOTE)
+  await lacks("  # @testing stays a comment, as does a comment that only holds @test", "@test", NOTE)
+})
+
 test("a script ends at the first line not indented below its key", async () => {
   await looks("  after_script:", "after_script", ENTRY)
   await lacks("  after_script:", "after_script", SCRIPT)
@@ -493,6 +526,14 @@ for (const palette of ["dark", "light"] as const) {
     // A variant ID looks the same where it's declared and where it's used, as a value the format reads does.
     const variant = lookOf(painted, "    press: bksq-aircraft-baronpropress", "press")
     for (const line of ["    only: [press]", "    only: press", "      - press", "      press: [0.21, 0.55, 1.92]"]) assert.deepEqual(lookOf(painted, line, "press"), variant)
+    // A test note looks the same wherever it's written, its @test as its text, and apart from a comment.
+    const note = lookOf(painted, "  # @test the cover flips from either seat", "the cover")
+    assert.deepEqual(lookOf(painted, "  # @test the cover flips from either seat", "@test"), note)
+    for (const line of ["    read: L('TEST_LIGHT') # @test it lights for both pilots", "        // @test it goes out with the battery"]) {
+      assert.deepEqual(lookOf(painted, line, "@test"), note, line)
+      assert.deepEqual(lookOf(painted, line, "it "), note, line)
+    }
+    assert.notDeepEqual(note, lookOf(painted, "  # @testing stays a comment, as does a comment that only holds @test", "@testing"))
     const number = lookOf(painted, "      range: [0, 359]", "359")
     for (const [line, text] of [["  pace: 2 frames", "2 frames"], ["        write(K('AP_MASTER'), value).every('2 frames')", "2 frames"], ["    write: none", "none"], ["    owner: pilot_flying", "pilot_flying"], ["    write: K('COVER_SET', 2, value)", "2"], ["        write(K('ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE', 1, 1))", "1"]]) {
       assert.deepEqual(lookOf(painted, line!, text!), number, `${text} looks like a number`)

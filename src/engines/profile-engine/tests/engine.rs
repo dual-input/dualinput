@@ -277,6 +277,60 @@ fn an_entry_without_read_or_on_names_both_and_one_with_both_is_an_error() {
     );
 }
 
+/// A tolerance is a positive number on a state entry that reads a number, and a bundle keeps it
+/// (record/areas/sync/05-units.md, the note of stage 25b).
+#[test]
+fn a_tolerance_loads_on_a_read_of_a_number_and_fails_anywhere_else() {
+    let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n";
+    let report = |body: &str| {
+        let yaml = format!("{head}{body}");
+        check(
+            &source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads"),
+            LEVEL,
+        )
+    };
+    let number = "    read: A('GYRO DRIFT ERROR:0', 'Degrees')\n    tolerance: 0.5\n    write: K('GYRO_DRIFT_SET')\n";
+    let r = report(number);
+    assert!(r.diagnostics.is_empty(), "{r}");
+    let yaml = format!("{head}{number}");
+    let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
+    let p = read(&write(&s, &compiled(&s)), LEVEL).unwrap_or_else(|r| panic!("{r}"));
+    assert_eq!(p.state[0].tolerance, Some(0.5));
+    for (body, code) in [
+        (
+            "    read: L('X')\n    tolerance: 0\n    write: L('X')\n",
+            "tolerance",
+        ),
+        (
+            "    read: L('X')\n    tolerance: -1\n    write: L('X')\n",
+            "tolerance",
+        ),
+        (
+            "    read: L('X')\n    tolerance: half\n    write: L('X')\n",
+            "type",
+        ),
+        (
+            "    on: K('X')\n    tolerance: 0.5\n    write: K('X')\n",
+            "unknown-field",
+        ),
+        (
+            "    read: A('TITLE', 'string')\n    tolerance: 0.5\n    write: none\n",
+            "tolerance",
+        ),
+        (
+            "    default: 0\n    read:\n      inc: K('I')\n      wrap: false\n      range: [0, 9]\n    tolerance: 0.5\n    write: none\n",
+            "tolerance",
+        ),
+    ] {
+        let r = report(body);
+        let found = r
+            .errors()
+            .find(|d| d.code == code)
+            .unwrap_or_else(|| panic!("{code} in {r}\n{body}"));
+        assert!(found.message.contains("`tolerance`"), "{}", found.message);
+    }
+}
+
 /// Each error a profile's own blocks can have, at the line and column of what's wrong.
 #[test]
 fn each_error_is_reported_at_its_place_with_its_code() {

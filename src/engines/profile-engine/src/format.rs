@@ -59,6 +59,11 @@ pub struct StateEntry {
     /// What the checklist shows under `name`.
     pub description: Option<String>,
     pub read: Read,
+    /// A positive number in `read`'s units, under which two of the entry's values count as the
+    /// same, so a value the aircraft moves slowly on its own, as the C172's gyro drifts its heading
+    /// indicator about 7° an hour, sends once for each tolerance it moves rather than at every
+    /// reading (record/areas/sync/05-units.md, the note of stage 25b).
+    pub tolerance: Option<f64>,
     pub write: Write,
     pub owner: Owner,
     /// The variants it applies to, or every variant when empty.
@@ -86,6 +91,22 @@ pub enum Read {
     Name(Name),
     /// Events counted into a shadow value, which starts at `default`.
     Count(Box<Count>),
+}
+
+impl Read {
+    /// Whether it reads text, as `A('TITLE', 'string')` does, whose values have no distance a
+    /// tolerance could measure.
+    pub fn holds_text(&self) -> bool {
+        match self {
+            Read::Name(
+                Name::L { unit: Some(u), .. }
+                | Name::Z { unit: Some(u), .. }
+                | Name::A { unit: u, .. },
+            ) => u.eq_ignore_ascii_case("string"),
+            Read::Name(Name::Instrument { text, .. }) => *text,
+            _ => false,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -220,6 +220,7 @@ impl Bench {
                 after: Duration::from_millis(after_ms),
                 then: match then {
                     RuleThen::Set { name, value } => Then::Set { name, value },
+                    RuleThen::Add { name, by } => Then::Add { name, by },
                     RuleThen::Flip { name } => Then::Flip { name },
                     RuleThen::SetInput { name, value } => Then::SetInput { name, value },
                     RuleThen::Fire { name } => Then::Fire { name },

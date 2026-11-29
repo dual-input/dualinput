@@ -565,6 +565,7 @@ impl Checker {
         let mut write: Option<(WriteAt, Place)> = None;
         let mut script: Option<Text> = None;
         let mut default: Option<(f64, Place)> = None;
+        let mut tolerance: Option<(f64, Place)> = None;
         let mut owner = Owner::Shared;
         for (k, value) in fields {
             let Some(field) = self.field_with_features(table, of, k, module, what) else {
@@ -597,6 +598,15 @@ impl Checker {
                         default = Some((n, value.at.clone()));
                     }
                 }
+                "tolerance" => match self.number(value, "`tolerance`") {
+                    Some(n) if n.is_finite() && n > 0.0 => tolerance = Some((n, value.at.clone())),
+                    Some(_) => self.error(
+                        &value.at,
+                        "tolerance",
+                        "`tolerance` is a positive number, in the units the entry's `read` gives",
+                    ),
+                    None => {}
+                },
                 "owner" => match value.str().map(|t| t.text.as_str()) {
                     Some("pilot_flying") => owner = Owner::PilotFlying,
                     Some("shared") => owner = Owner::Shared,
@@ -658,6 +668,23 @@ impl Checker {
                 "`default` goes only with a `read` that counts events into a shadow value",
             );
         }
+        // A count moves in whole steps of its own and a text has no distance to measure, so a
+        // tolerance on either would compare nothing.
+        if let Some((_, at)) = &tolerance {
+            let why = match &watch {
+                Some((Read::Count(_), _)) => Some("counts events into a shadow value"),
+                Some((read, _)) if read.holds_text() => Some("reads text"),
+                _ => None,
+            };
+            if let Some(why) = why {
+                let at = at.clone();
+                self.error(
+                    &at,
+                    "tolerance",
+                    format!("`tolerance` goes only with a `read` of a number, and this one {why}"),
+                );
+            }
+        }
         let write = write.and_then(|(w, _)| self.finish_write(w, counted));
         // An entry with neither `read` nor `on` is checked as a state entry, so its error names
         // both, since either might be what its author left out.
@@ -708,6 +735,7 @@ impl Checker {
                 name,
                 description,
                 read,
+                tolerance: tolerance.map(|(t, _)| t),
                 write,
                 owner,
                 only,

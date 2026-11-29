@@ -24,6 +24,12 @@ pub(crate) struct StateSlot {
     /// The entry's synced value: the value of this machine's latest sent change, arrival, or
     /// catch-up, which a put-back writes.
     pub(crate) synced: Option<Value>,
+    /// The value a reading's change is measured from: the first reading, then each value a read
+    /// back matches, and each reading at least the tolerance from it. A write going out doesn't
+    /// move it, so a drifting entry's readings before the write lands count for nothing; without
+    /// a tolerance it's always the previous reading (record/areas/sync/05-units.md, the note of
+    /// stage 25b).
+    last_counted: Option<Value>,
     /// The Sync log's row that set the synced value, to which a write that waits belongs, since
     /// it writes the synced value as it goes.
     synced_row: u32,
@@ -71,6 +77,9 @@ pub(crate) struct Pending {
     pub(crate) flags: bool,
     /// The Sync log's row whose write it is.
     pub(crate) row: u32,
+    /// Whether a write went out for it, which a write function's run that wrote nothing, or
+    /// failed, leaves false, so the entry's function aims from it only when it's on its way.
+    pub(crate) written: bool,
 }
 
 /// How a write goes.
@@ -123,7 +132,48 @@ impl How {
     }
 }
 
+/// Whether two values of an entry with `tolerance` count as the same: equal as `f32`, as
+/// `Value::same` has it, or closer than the tolerance, so a tolerance never compares more
+/// strictly than none. It lets an entry whose value the aircraft moves slowly on its own, as the
+/// C172's gyro drifts about 7° an hour, sync once for each tolerance it moves rather than at
+/// every reading (record/areas/sync/05-units.md, the note of stage 25b).
+pub(crate) fn same_within(tolerance: Option<f64>, a: &Value, b: &Value) -> bool {
+    a.same(b) || tolerance.zip(gap(a, b)).is_some_and(|(t, g)| g < t)
+}
+
+/// How far apart two values are, 0 for two the same as `f32`, and none for two texts that
+/// differ.
+fn gap(a: &Value, b: &Value) -> Option<f64> {
+    if a.same(b) {
+        return Some(0.0);
+    }
+    Some((a.number()? - b.number()?).abs())
+}
+
 impl StateSlot {
+    /// Whether two of the entry's values count as the same, by its tolerance.
+    pub(crate) fn same(&self, a: &Value, b: &Value) -> bool {
+        same_within(self.entry.tolerance, a, b)
+    }
+
+    /// The pending value a reading reads back: the nearest within the tolerance, the older of
+    /// two as near. A tolerance as wide as a stepping write's steps lets one reading match
+    /// several steps, and choosing the oldest would leave the later ones pending after the sim
+    /// read past them, to be flagged though they landed. Two values the same as `f32` count as 0
+    /// apart, so without a tolerance it's the oldest that matches.
+    fn read_back(&self, reading: &Value) -> Option<usize> {
+        self.pending
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| self.same(&p.value, reading))
+            .min_by(|(_, a), (_, b)| {
+                let a = gap(&a.value, reading).unwrap_or(0.0);
+                let b = gap(&b.value, reading).unwrap_or(0.0);
+                a.total_cmp(&b)
+            })
+            .map(|(p, _)| p)
+    }
+
     pub(crate) fn counted(&self) -> Option<&profile_engine::Count> {
         match &self.entry.read {
             Read::Count(c) => Some(c),
@@ -202,6 +252,7 @@ impl Engine {
             entry: entry.clone(),
             reading: None,
             synced: None,
+            last_counted: None,
             synced_row: 0,
             stamp: None,
             pending: Vec::new(),
@@ -251,6 +302,15 @@ impl Engine {
         }
     }
 
+    /// Whether two of `entry`'s values count as the same, by its tolerance, as Run's notice that
+    /// the aircraft undid a write compares them; any other entry's compare as `f32`.
+    pub fn same(&self, entry: &str, a: &Value, b: &Value) -> bool {
+        match self.keys.get(entry) {
+            Some(Slot::State(i)) => self.state.get(*i).map_or(a.same(b), |s| s.same(a, b)),
+            _ => a.same(b),
+        }
+    }
+
     /// An entry's reading, from a variable, an input event, or an instrument.
     pub(crate) fn reading(&mut self, i: usize, value: Value, cx: Ctx, out: &mut Vec<Out>) {
         let Some(slot) = self.state.get_mut(i) else {
@@ -261,6 +321,7 @@ impl Engine {
             // go. It starts no row of the Sync log, since the engine only keeps it.
             slot.took(&value, self.loaded_at);
             slot.reading = Some(value.clone());
+            slot.last_counted = Some(value.clone());
             let awaiting = slot.awaiting_reading.take();
             let row = slot.synced_row;
             // The step's value is the reading's, cloned only while the log is on.
@@ -287,10 +348,12 @@ impl Engine {
         slot.took(&value, cx.at);
         slot.reading = Some(value.clone());
         self.script.note(&slot.entry.key, Some(value.clone()));
-        // A reading that equals a value the engine wrote is that write's read back, and clears it
-        // and every value pending before it; one that equals none is a local change.
-        if let Some(p) = slot.pending.iter().position(|p| p.value.same(&value)) {
+        // A reading that matches a value the engine wrote is that write's read back, and clears it
+        // and every value pending before it; one that matches none is a local change, once it's
+        // the tolerance from the last counted value.
+        if let Some(p) = slot.read_back(&value) {
             let row = slot.pending[p].row;
+            slot.last_counted = Some(slot.pending[p].value.clone());
             // Values of other rows that it clears end those rows, since a newer value of the
             // entry read back first; this row's own earlier values, as a stepping write's, log
             // nothing.
@@ -319,10 +382,21 @@ impl Engine {
             self.note_state(i, row, cx.at, || Step::ReadBack { value, landed });
             return;
         }
+        // A drift within the tolerance is no change. Every reading past it is counted, the one
+        // a waiting write's value brings included, so a pilot who moves the control back from
+        // there is heard.
+        if slot
+            .last_counted
+            .as_ref()
+            .is_some_and(|c| slot.same(c, &value))
+        {
+            return;
+        }
+        slot.last_counted = Some(value.clone());
         // A reading that brings the value a waiting write will write came from the write ahead
         // of it, as altitude hold's event turns vertical speed mode off, so it's no local change
         // either, and the waiting write finds it there.
-        let brings = slot.synced.as_ref().is_some_and(|s| s.same(&value));
+        let brings = slot.synced.as_ref().is_some_and(|s| slot.same(s, &value));
         let row = slot.synced_row;
         if brings && self.is_waiting(i) {
             self.note_state(i, row, cx.at, || Step::NowReads { value });
@@ -468,13 +542,14 @@ impl Engine {
         if may_not_send {
             let watch_only = slot.watch_only();
             let synced = slot.synced.clone();
+            let holds = synced.as_ref().is_some_and(|s| slot.same(s, &value));
             // A put-back that still steps carries on, since each reading it passes would start it
             // again.
             let putting_back = self.runs.get(&Slot::State(i)).is_some_and(|r| r.put_back);
             match synced {
                 _ if watch_only => self.note_state(i, row, cx.at, || Step::NotSent),
                 _ if putting_back => self.note_state(i, row, cx.at, || Step::PutBackCarriesOn),
-                Some(synced) if !synced.same(&value) => {
+                Some(synced) if !holds => {
                     self.note_state(i, row, cx.at, || Step::PutBack {
                         value: synced.clone(),
                     });
@@ -527,7 +602,12 @@ impl Engine {
         let key = slot.entry.key.clone();
         let unsent = slot.sending.is_some().then_some(slot.sending_row);
         // A change undone before the stream sent it never goes out.
-        if unsent.is_some() && slot.last_sent.as_ref().is_some_and(|l| l.same(&value)) {
+        if unsent.is_some()
+            && slot
+                .last_sent
+                .as_ref()
+                .is_some_and(|l| slot.same(l, &value))
+        {
             slot.sending = None;
             out.push(Out::Withdraw(key));
             let why = crate::Withdrawal::Undone;
@@ -663,7 +743,7 @@ impl Engine {
             let (Some(synced), Some(reading)) = (&slot.synced, &slot.reading) else {
                 continue;
             };
-            if !synced.same(reading) {
+            if !slot.same(synced, reading) {
                 let synced = synced.clone();
                 let row = self.row();
                 self.note_state(i, row, cx.at, || Step::ControlPassed {
@@ -860,7 +940,7 @@ impl Engine {
             self.note_state(i, row, cx.at, || step);
             return Applied::Done;
         }
-        let matches = slot.reading.as_ref().is_some_and(|r| r.same(&wanted));
+        let matches = slot.reading.as_ref().is_some_and(|r| slot.same(r, &wanted));
         let checked = how.checked && counted.is_none();
         let slot_id = Slot::State(i);
         // The value that goes pending as the write starts, which logs after its actions.
@@ -902,12 +982,11 @@ impl Engine {
             }
             // A write line runs as a function, and pends the value it was given below, as a name
             // does, since it takes no `expect()`.
-            write @ (Write::Function(_) | Write::Line(_)) => match self
-                .script
-                .run(slot_id, Some(&wanted))
-            {
-                Ok(ran) if matches!(write, Write::Line(_)) => Run::new(self.chains_of(ran.written)),
-                Ok(ran) => {
+            write @ (Write::Function(_) | Write::Line(_)) => match self.run_aimed(i, &wanted) {
+                Ok((ran, _)) if matches!(write, Write::Line(_)) => {
+                    Run::new(self.chains_of(ran.written))
+                }
+                Ok((ran, aim)) => {
                     // Without the reading a function expects, a reading the sim rounded matches
                     // no write and goes back to the crew as this pilot's change: the 58P's
                     // heading-bug preset turns degrees into 1/16,384ths of a turn, so a written
@@ -917,17 +996,19 @@ impl Engine {
                     // that missed took the value of its first call").
                     let reads = ran.expected.unwrap_or_else(|| wanted.clone());
                     // A cockpit that already reads that value reports no change for the check
-                    // to match, as a catch-up's 252° finds 252.0044° already on the bug.
-                    let there = self
-                        .state
-                        .get(i)
-                        .and_then(|s| s.reading.as_ref())
-                        .is_some_and(|r| r.same(&reads));
+                    // to match, as a catch-up's 252° finds 252.0044° already on the bug, and a
+                    // write of its own on its way brings it there.
+                    let there = self.state.get(i).is_some_and(|s| {
+                        aim.as_ref()
+                            .or(s.reading.as_ref())
+                            .is_some_and(|r| s.same(r, &reads))
+                    });
                     if checked && !there {
                         if self.log.is_on() {
                             pending = Some(reads.clone());
                         }
-                        self.pend(i, reads, None, how.flags, row);
+                        let written = !ran.written.is_empty();
+                        self.pend(i, reads, None, how.flags, row, written);
                     }
                     already = checked && there;
                     // A run that writes nothing, as a transponder function that skips while the
@@ -969,7 +1050,7 @@ impl Engine {
                         self.note_state(i, row, cx.at, || Step::Pending {
                             value: wanted.clone(),
                         });
-                        self.pend(i, wanted, Some(cx.at + CHECK), how.flags, row);
+                        self.pend(i, wanted, Some(cx.at + CHECK), how.flags, row, false);
                     }
                     return Applied::Done;
                 }
@@ -987,7 +1068,7 @@ impl Engine {
             if self.log.is_on() {
                 pending = Some(wanted.clone());
             }
-            self.pend(i, wanted, None, how.flags, row);
+            self.pend(i, wanted, None, how.flags, row, true);
         }
         run.checked = checked;
         run.flags = how.flags;
@@ -1047,15 +1128,61 @@ impl Engine {
         Some((chain, count))
     }
 
-    pub(crate) fn pend(&mut self, i: usize, value: Value, due: Option<u64>, flags: bool, row: u32) {
+    pub(crate) fn pend(
+        &mut self,
+        i: usize,
+        value: Value,
+        due: Option<u64>,
+        flags: bool,
+        row: u32,
+        written: bool,
+    ) {
         if let Some(slot) = self.state.get_mut(i) {
             slot.pending.push(Pending {
                 value,
                 due,
                 flags,
                 row,
+                written,
             });
         }
+    }
+
+    /// Runs the entry's write function for `wanted`, aiming from its own write still on its way,
+    /// so a function that works out a turn from its own entry, as the C172's heading indicator
+    /// turns its card with whole degrees of `K:GYRO_DRIFT_SET`, adds each arrival's turn once. A
+    /// machine sends an entry at most 20 times a second, so two arrivals come at least 50ms apart,
+    /// and a write that takes 2 frames to show takes 67ms at 30 fps (measured on MSFS 2024,
+    /// 2026-10-05, record/areas/sync/log.md, "Two writes in one frame land in the order sent, and
+    /// a write shows within 2 frames"), so the second arrival can find `state` still at the
+    /// reading before the first. So `state` holds, as the entry's own value, the newest pending
+    /// value of a run that wrote something, as a stepping write counts from its own steps, and
+    /// any other function reads the reading. It hands back the run and the value it aimed from.
+    pub(crate) fn run_aimed(
+        &mut self,
+        i: usize,
+        wanted: &Value,
+    ) -> Result<(crate::script::Ran, Option<Value>), RunFailed> {
+        let (key, reading, aim) = match self.state.get(i) {
+            Some(s) => (
+                s.entry.key.clone(),
+                s.reading.clone(),
+                s.pending
+                    .iter()
+                    .rev()
+                    .find(|p| p.written)
+                    .map(|p| p.value.clone()),
+            ),
+            None => return Err(RunFailed::Wrong("the entry isn't loaded".into())),
+        };
+        if let Some(aim) = &aim {
+            self.script.note(&key, Some(aim.clone()));
+        }
+        let ran = self.script.run(Slot::State(i), Some(wanted));
+        if aim.is_some() {
+            self.script.note(&key, reading);
+        }
+        ran.map(|ran| (ran, aim))
     }
 
     /// Values pending past their check, and read-only values to compare.
@@ -1088,6 +1215,7 @@ impl Engine {
             };
             slot.pending.retain(|p| p.due.is_none_or(|d| cx.at < d));
             let reading = slot.reading.clone();
+            let tolerance = slot.entry.tolerance;
             let due = match slot.compare.is_empty() {
                 true => Vec::new(),
                 false => {
@@ -1098,7 +1226,10 @@ impl Engine {
                 }
             };
             for (theirs, _, row) in due {
-                if reading.as_ref().is_some_and(|r| r.same(&theirs)) {
+                if reading
+                    .as_ref()
+                    .is_some_and(|r| same_within(tolerance, r, &theirs))
+                {
                     self.note_state(i, row, cx.at, || Step::Matches);
                     continue;
                 }
@@ -1377,7 +1508,11 @@ impl Engine {
                 });
                 continue;
             }
-            if slot.reading.as_ref().is_some_and(|r| r.same(&e.value)) {
+            if slot
+                .reading
+                .as_ref()
+                .is_some_and(|r| slot.same(r, &e.value))
+            {
                 self.note_state(i, row, cx.at, || Step::AlreadyMatches);
                 continue;
             }

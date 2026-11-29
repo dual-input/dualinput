@@ -420,7 +420,7 @@ impl Live {
             return None;
         }
         let reading = self.names.value(&revert.key)?;
-        if !reading.same(&revert.before) {
+        if !bundle.engine.same(&revert.entry, &reading, &revert.before) {
             revert.left = true;
             return None;
         }

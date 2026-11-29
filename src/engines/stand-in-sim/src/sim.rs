@@ -967,6 +967,11 @@ impl Sim {
                 let to = to.or(value).unwrap_or(0.0);
                 self.world.aircraft.set_number(bare(&name), to);
             }
+            Then::Add { name, by } => {
+                let name = bare(&name);
+                let to = self.world.aircraft.number(name) + by;
+                self.world.aircraft.set_number(name, to);
+            }
             Then::Flip { name } => {
                 let name = bare(&name);
                 let to = if self.world.aircraft.number(name) == 0.0 {

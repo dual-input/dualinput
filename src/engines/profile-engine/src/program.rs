@@ -13,7 +13,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::check::Checked;
 use crate::format::{Profile, Read};
-use crate::names::Name;
 use crate::report::{Diagnostic, Place, Report};
 
 pub struct Program {
@@ -254,12 +253,10 @@ fn doc(name: &str) -> String {
 
 /// The type a state entry's value has in `state`, from what it reads.
 fn value_type(read: &Read) -> &'static str {
-    match read {
-        Read::Name(
-            Name::L { unit: Some(u), .. } | Name::Z { unit: Some(u), .. } | Name::A { unit: u, .. },
-        ) if u.eq_ignore_ascii_case("string") => "string",
-        Read::Name(Name::Instrument { text: true, .. }) => "string",
-        _ => "number",
+    if read.holds_text() {
+        "string"
+    } else {
+        "number"
     }
 }
 

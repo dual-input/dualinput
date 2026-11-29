@@ -148,6 +148,11 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
     .with_required()
     .with_names(Allowed::Read),
     field(
+        "tolerance",
+        1,
+        "A positive number in the read's units, under which two values count as the same",
+    ),
+    field(
         "write",
         1,
         "How to change the control: a name, a map, a function, or none",
@@ -400,6 +405,7 @@ mod tests {
                 "name",
                 "description",
                 "read",
+                "tolerance",
                 "write",
                 "default",
                 "owner",

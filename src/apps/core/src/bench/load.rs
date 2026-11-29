@@ -123,6 +123,7 @@ fn entry(place: u16) -> StateEntry {
         name: format!("Entry {place}"),
         description: None,
         read: Read::Name(Name::L { name, unit: None }),
+        tolerance: None,
         write: Write::Function(function),
         owner: Owner::Shared,
         only: Vec::new(),

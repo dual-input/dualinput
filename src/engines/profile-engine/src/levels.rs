@@ -248,6 +248,7 @@ pub fn schema(level: u32, file: Schema) -> String {
                     "read" => json!({ "anyOf": [name(Allowed::Read), count.clone()] }),
                     "write" if event => event_write.clone(),
                     "write" => state_write.clone(),
+                    "tolerance" => json!({ "type": "number", "exclusiveMinimum": 0 }),
                     "default" => json!({ "type": "number" }),
                     "owner" => json!({ "enum": f.words }),
                     "only" => text_or_texts.clone(),

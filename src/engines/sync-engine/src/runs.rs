@@ -331,7 +331,7 @@ impl Engine {
                 count.at = moved(*count, by);
                 let value = Value::Number(count.at);
                 if checked && let Slot::State(i) = slot {
-                    self.pend(i, value, None, flags, row);
+                    self.pend(i, value, None, flags, row, true);
                 }
             }
             if tokens {

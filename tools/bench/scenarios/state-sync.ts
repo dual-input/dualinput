@@ -91,6 +91,12 @@ entries:
     name: Altimeter
     read: L('ALTIMETER')
     write: B('ALTIMETER_Set')
+  gyro:
+    name: Heading indicator
+    owner: pilot_flying
+    read: L('GYRO')
+    tolerance: 0.5
+    write: L('GYRO')
   ap_master:
     name: Autopilot master
     on: K('AP_MASTER')
@@ -399,6 +405,33 @@ test("a toggle over a lamp the stand-in lights 2s late flips once, and shows one
   await settles("the lamp, lit late", () => variable(pm, "L:LAMP"), 1, 5_000)
   await sleep(1_000)
   assert.equal(await keysSent(pm, "TOGGLE_LAMP"), 1, "nothing flips it a second time")
+})
+
+test("a drift goes out once for each tolerance it passes, and the following core's stays within it of the flying core's", { timeout: 120_000 }, async (t) => {
+  const { pf, pm } = await crew(t, "drift")
+  // Each stand-in raises the gyro on its own, as the C172's raises its drift
+  // (record/areas/profiles/log.md, "The C172's heading indicator keeps its setting as the gyro's
+  // drift, which moves on its own, so a state entry gains a tolerance"): the PF's 0.2 a second,
+  // passing the tolerance of 0.5 every 2.5s, and the PM's 0.3, passing it before the PF's next
+  // send, so the PM puts its own drift back.
+  const drift = (p: Pilot, by: number) =>
+    p.core.act({ act: "rule", when: { when: "every", ms: 100 }, after_ms: 0, then: { then: "add", name: "L:GYRO", by } })
+  drift(pf, 0.02)
+  drift(pm, 0.03)
+  let widest = 0
+  const started = Date.now()
+  while (Date.now() - started < 12_000) {
+    const [theirs, mine] = await Promise.all([variable(pf, "L:GYRO"), variable(pm, "L:GYRO")])
+    widest = Math.max(widest, Math.abs(theirs - mine))
+    await sleep(200)
+  }
+  const drifted = await variable(pf, "L:GYRO")
+  const passes = Math.floor(drifted / 0.5)
+  // Two reports a few ms apart, and an arrival's trip between the cores, each add a step or two.
+  assert.ok(widest < 0.6, `the PM's gyro stayed within the tolerance of the PF's, at most ${widest.toFixed(3)} apart`)
+  const sends = sent(pf, "gyro")
+  assert.ok(sends >= passes - 1 && sends <= passes, `the PF sent ${sends} times as its gyro drifted ${drifted.toFixed(2)}, once for each 0.5`)
+  assert.equal(sent(pm, "gyro"), 0, "the PM sends none of the PF's gyro")
 })
 
 test("Ready is denied until 30s after Ready to fly, and allowed then", { timeout: 120_000 }, async (t) => {

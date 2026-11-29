@@ -381,11 +381,29 @@ pub enum RuleWhen {
 #[serde(tag = "then", rename_all = "kebab-case")]
 #[ts(export, export_to = "bench/")]
 pub enum RuleThen {
-    Set { name: String, value: Option<f64> },
-    Flip { name: String },
-    SetInput { name: String, value: Option<f64> },
-    Fire { name: String },
-    Send { name: String, data: Option<u32> },
+    Set {
+        name: String,
+        value: Option<f64>,
+    },
+    /// Adds `by` to the variable, as the C172's gyro raises its drift on its own.
+    Add {
+        name: String,
+        by: f64,
+    },
+    Flip {
+        name: String,
+    },
+    SetInput {
+        name: String,
+        value: Option<f64>,
+    },
+    Fire {
+        name: String,
+    },
+    Send {
+        name: String,
+        data: Option<u32>,
+    },
 }
 
 /// One of the sim's signals the stand-in plays.

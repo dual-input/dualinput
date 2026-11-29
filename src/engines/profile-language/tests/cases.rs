@@ -523,7 +523,10 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         "aircraft:\n  variants:\n    press: x\n    turbo: y\nentries:\n  a:\n    name: A\n    ";
     let fields = labels(entry, 8, false);
     // A new entry may be either kind, so it's offered `on` beside `read`.
-    assert_eq!(fields[..4], ["description", "read", "on", "write"]);
+    assert_eq!(
+        fields[..5],
+        ["description", "read", "on", "tolerance", "write"]
+    );
     assert!(
         !fields
             .iter()
@@ -768,5 +771,43 @@ fn a_hover_on_a_pace_says_what_it_spaces_and_how_long_it_is_at_60_fps() {
     assert_eq!(
         write,
         "Spaces this write's steps **40ms** apart, 2.4 frames at 60 fps."
+    );
+}
+
+/// A tolerance is offered after `read`, the formatter puts it there, and its hover gives it in
+/// the read's unit (record/areas/profiles/01-format-and-delivery.md, the note of stage 25b).
+#[test]
+fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
+    let entry = "entries:\n  heading:\n    name: Heading\n    read: A('GYRO DRIFT ERROR:0', 'Degrees')\n    ";
+    let fields = labels(entry, 5, false);
+    assert_eq!(
+        fields[..3],
+        ["description", "tolerance", "write"],
+        "{fields:?}"
+    );
+    let out = formatted(
+        "entries:\n  h:\n    name: H\n    write: K('X')\n    tolerance: 0.1\n    read: A('X', 'Degrees')\n",
+    );
+    assert!(
+        out.contains("    read: A('X', 'Degrees')\n    tolerance: 0.1\n    write: K('X')\n"),
+        "{out}"
+    );
+    let text = format!("{entry}tolerance: 0.1\n    write: none\n");
+    let (shown, _) = hover(&text, Pos::new(5, 17)).expect("a hover");
+    assert_eq!(
+        shown,
+        "Readings closer than **0.1 Degrees** count as the same, so a change smaller than that can go unseen on the other cockpit."
+    );
+    let quoted = text.replace(
+        "A('GYRO DRIFT ERROR:0', 'Degrees')",
+        "\"A('GYRO DRIFT ERROR:0', 'Degrees')\"",
+    );
+    let (in_quotes, _) = hover(&quoted, Pos::new(5, 17)).expect("a hover");
+    assert_eq!(in_quotes, shown, "a read in quotes gives its unit too");
+    let own = text.replace("A('GYRO DRIFT ERROR:0', 'Degrees')", "L('X')");
+    let (shown, _) = hover(&own, Pos::new(5, 17)).expect("a hover");
+    assert!(
+        shown.starts_with("Readings closer than **0.1**, in the read's own units, count"),
+        "{shown}"
     );
 }

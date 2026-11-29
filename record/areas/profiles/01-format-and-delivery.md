@@ -129,6 +129,19 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - A name takes letters, digits, and `_` only, and [what fails a load](#what-fails-a-load) fails any other with an error that says so, since a quote in it would end the code's text.
 > - In a script, `write(K('X', 'BUS_1'), v)` sends the name, then `v`, as a write line does.
 
+> **Note**
+> From stage 25b, a state entry may take `tolerance`, a positive number in the units its `read` gives, under which the sync engine counts two of the entry's values as the same, by the rules of [05-units' note of stage 25b](../sync/05-units.md), while catch-up's order, and `state` outside the case below, still take every reading ([the build plan's stage 25b](../build/plan.md#25b-a-tolerance-on-a-state-entry); user, 2026-11-29):
+>
+> - In [state entries](#state-entries), `tolerance` goes after `read`, so a formatted entry's fields run `name`, `description`, `read`, `tolerance`, `write`, `default`, `owner`, `only`, `ignore`, `location`, and `deadband`, and a hover gives the tolerance in the read's unit.
+> - It's for a value the aircraft moves slowly on its own, as the C172's gyro drifts the heading indicator's setting about 7° an hour in one run with the engine idling ([profiles log](log.md#2026-11-29-the-c172s-heading-indicator-keeps-its-setting-as-the-gyros-drift-which-moves-on-its-own-so-a-state-entry-gains-a-tolerance)).
+>   The C172's entry takes `tolerance: 0.1`, so the flying machine sends it once for each 0.1° of drift, where without one it sends at every reading.
+> - A change smaller than the tolerance can go unseen on the other cockpit, so two cockpits can differ by up to the tolerance on each side, plus however far a write lands from its value.
+>   In the C172 that's 0.1° on each side, plus up to 0.5° from where its write lands, since its write turns the card by a whole degree, as our routine host sends a `K:` event's values as integers.
+>   That 0.5° holds if `K:GYRO_DRIFT_SET` adds exactly what it's given, which the user read by eye to about a degree, as Runs of 5, 2, 0, 20, and -9 moved the drift by those values (measured on MSFS 2024, 2026-11-29, [raw readings](results/2026-11-29-c172-heading-indicator.txt)); a fraction it adds or loses is unmeasured.
+> - In [write functions](#write-functions), while an entry has a value pending from a run of its own function that wrote something, that function reads the newest such value as its own entry's property of `state`, with or without a tolerance, so a function that turns its entry by a difference, as the C172's heading indicator turns its card with `K('GYRO_DRIFT_SET')`, adds each arrival's turn once; every other function reads the reading.
+> - A tolerance the value crosses at every reading acts as none, and so does one finer than `f32` can tell apart at the entry's values.
+> - In [what fails a load](#what-fails-a-load), `tolerance` fails the load when it isn't a positive number, and on an event entry, a counting read, or a read of text, such as `A('TITLE', 'string')`, each with an error that names the field.
+
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

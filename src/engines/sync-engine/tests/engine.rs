@@ -56,6 +56,7 @@ fn state(key: &str, read: Name, write: Write) -> StateEntry {
         name: key.replace('_', " "),
         description: None,
         read: Read::Name(read),
+        tolerance: None,
         write,
         owner: Owner::Shared,
         only: Vec::new(),
@@ -3211,4 +3212,227 @@ fn a_stop_ends_every_row_whose_write_it_cuts_off() {
         ends.iter().all(|(_, end)| end.starts_with("stopped Limit")),
         "the stepping row the stop cut off ends stopped too: {rows:?}"
     );
+}
+
+/// The C172's heading indicator: its setting is the gyro's drift, which its function turns with
+/// whole degrees of `K:GYRO_DRIFT_SET`, an event that adds its value
+/// (record/areas/profiles/log.md, "The C172's heading indicator keeps its setting as the gyro's
+/// drift, which moves on its own, so a state entry gains a tolerance").
+fn heading_indicator(owner: Owner, tolerance: Option<f64>) -> (Name, Resolved) {
+    let drift = l("GYRO_DRIFT");
+    let function = r#"(value) => {
+      const turn = Math.round(value - state.heading_indicator)
+      write(K('GYRO_DRIFT_SET'), turn)
+      expect(state.heading_indicator + turn)
+    }"#;
+    let mut entry = state(
+        "heading_indicator",
+        drift.clone(),
+        Write::Function(function.into()),
+    );
+    entry.owner = owner;
+    entry.tolerance = tolerance;
+    (drift, profile(vec![entry], vec![]))
+}
+
+fn turns(acts: &[Action]) -> Vec<f64> {
+    acts.iter()
+        .filter_map(|a| match a {
+            Action::Key { values, .. } => match values.first() {
+                Some(KeyValue::Number(n)) => Some(*n),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
+}
+
+/// A drift goes out once it's the tolerance from the last counted value, and no reading before
+/// it does; without a tolerance, every reading goes out, as it did before the tolerance
+/// (record/areas/sync/05-units.md, the note of stage 25b).
+#[test]
+fn a_drift_sends_nothing_until_it_passes_the_tolerance_then_sends_once() {
+    let drift = l("DRIFT");
+    for (tolerance, sends) in [(Some(0.5), 1), (None, 300)] {
+        let mut entry = state("drift", drift.clone(), Write::Name(drift.clone()));
+        entry.tolerance = tolerance;
+        let p = profile(vec![entry], vec![]);
+        let mut pf = Machine::new(PF, &p);
+        pf.read(&drift, 10.0);
+        let mut sent = Vec::new();
+        for f in 1..=300 {
+            pf.read(&drift, 10.0 + f64::from(f) * 0.002);
+            sent.extend(pf.send_all().into_iter().map(|(c, _)| c.value));
+            pf.frame();
+        }
+        assert_eq!(sent.len(), sends, "{tolerance:?}");
+        if tolerance.is_some() {
+            let value = sent[0].as_ref().and_then(Value::number).unwrap_or(0.0);
+            assert!((10.5 - 1e-9..10.503).contains(&value), "sent {value}");
+        }
+    }
+}
+
+/// A write reads back within the tolerance of its pending value, and the readings of the old
+/// drift before it lands are no change, so nothing goes back to the crew.
+#[test]
+fn a_write_reads_back_within_the_tolerance_and_the_drift_before_it_lands_counts_for_nothing() {
+    let drift = l("DRIFT");
+    let mut entry = state("drift", drift.clone(), Write::Name(drift.clone()));
+    entry.tolerance = Some(0.1);
+    let p = profile(vec![entry], vec![]);
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&drift, 3.0);
+    pm.arrive("drift", 5.0, stamp(PF, 1, &[]));
+    for reading in [3.0001, 3.0002, 5.003, 5.0031] {
+        pm.frame();
+        pm.read(&drift, reading);
+    }
+    pm.wait(2 * SECOND);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+    assert_eq!(pm.flags(), 0);
+}
+
+/// A following machine leaves its own drift of an entry the pilot flying owns alone until it's
+/// the tolerance from the last counted value, then puts it back once.
+#[test]
+fn a_following_machine_puts_back_a_drift_only_past_the_tolerance() {
+    let drift = l("DRIFT");
+    let mut entry = state("drift", drift.clone(), Write::Name(drift.clone()));
+    entry.owner = Owner::PilotFlying;
+    entry.tolerance = Some(0.1);
+    let p = profile(vec![entry], vec![]);
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&drift, 0.0);
+    pm.arrive("drift", 2.0, stamp(PF, 1, &[]));
+    pm.frame();
+    pm.read(&drift, 2.0);
+    pm.acts();
+    let mut puts = Vec::new();
+    for f in 1..=80 {
+        pm.read(&drift, 2.0 + f64::from(f) * 0.002);
+        puts.extend(pm.acts().into_iter().map(|a| (f, a)));
+        pm.frame();
+    }
+    assert_eq!(puts.len(), 1, "{puts:?}");
+    assert_eq!(puts[0].1, set(&drift, 2.0));
+    assert!(
+        (50..=51).contains(&puts[0].0),
+        "put back at frame {}",
+        puts[0].0
+    );
+    assert!(pm.sends().is_empty());
+}
+
+/// A shared entry that drifts on two machines changes once for each tolerance it drifts, which
+/// the driven-entry test doesn't take for an aircraft driving it; without a tolerance it changes
+/// at every reading, and stops syncing as before.
+#[test]
+fn a_shared_entry_drifting_on_two_machines_within_its_tolerance_isnt_counted_as_driven() {
+    let tank = l("TANK");
+    for (tolerance, driven) in [(Some(0.5), false), (None, true)] {
+        let mut entry = state("tank", tank.clone(), Write::Name(tank.clone()));
+        entry.tolerance = tolerance;
+        let p = profile(vec![entry], vec![]);
+        let mut pm = Machine::new(PM, &p);
+        let mut level = 100.0;
+        pm.read(&tank, level);
+        let mut n = 0;
+        // 0.002 a frame passes 0.5 about every 4s, and the other machine's drift arrives about
+        // every 8s, landing at once.
+        for f in 1..=(60 * 60) {
+            level -= 0.002;
+            if f % 500 == 0 {
+                n += 1;
+                level -= 0.01;
+                pm.arrive("tank", level, stamp(PF, n, &[]));
+            }
+            pm.read(&tank, level);
+            pm.send_all();
+            pm.frame();
+        }
+        let stopped = pm.out.iter().any(|o| {
+            matches!(
+                o,
+                Out::Stop {
+                    why: Why::Driven,
+                    ..
+                }
+            )
+        });
+        assert_eq!(stopped, driven, "{tolerance:?}");
+    }
+}
+
+/// A second arrival before the first's write lands works out its turn from where that write
+/// will land, so a function that adds a turn, as the C172's heading indicator does, adds each
+/// once; reading `state` alone, it would turn 1 and then 2 (record/areas/sync/05-units.md, the
+/// note of stage 25b).
+#[test]
+fn a_function_given_a_second_arrival_before_its_first_write_lands_turns_from_where_it_will_land() {
+    let (drift, p) = heading_indicator(Owner::PilotFlying, Some(0.1));
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&drift, 0.2);
+    pm.arrive("heading_indicator", 1.0, stamp(PF, 1, &[]));
+    pm.frame();
+    pm.arrive("heading_indicator", 2.0, stamp(PF, 2, &[]));
+    pm.frame();
+    assert_eq!(turns(&pm.acts()), vec![1.0, 1.0]);
+    for reading in [1.2, 2.2, 2.2001] {
+        pm.read(&drift, reading);
+        pm.frame();
+    }
+    pm.wait(2 * SECOND);
+    assert!(turns(&pm.acts()).is_empty(), "no put-back once both land");
+    assert!(pm.sends().is_empty());
+}
+
+/// A reading that brings a waiting write's value is counted, so the pilot's next press, back to
+/// the value before, goes to the crew, with or without a tolerance.
+#[test]
+fn a_press_after_a_waiting_toggles_value_was_brought_goes_to_the_crew() {
+    for tolerance in [None, Some(0.5)] {
+        let (alt, vs, mut p) = vertical_modes();
+        p.state[1].tolerance = tolerance;
+        let mut pm = Machine::new(PM, &p);
+        pm.read(&alt, 0.0);
+        pm.read(&vs, 1.0);
+        pm.arrive("alt", 1.0, stamp(PF, 1, &[]));
+        pm.arrive("vs", 0.0, stamp(PF, 2, &[]));
+        pm.frame();
+        pm.read(&alt, 1.0);
+        pm.frame();
+        pm.read(&vs, 0.0);
+        pm.frame();
+        pm.take();
+        pm.read(&vs, 1.0);
+        let sends: Vec<(String, Option<Value>)> = pm
+            .sends()
+            .into_iter()
+            .map(|c| (c.entry.clone(), c.value.clone()))
+            .collect();
+        assert_eq!(
+            sends,
+            vec![("vs".to_string(), Some(Value::Number(1.0)))],
+            "{tolerance:?}"
+        );
+    }
+}
+
+/// Run aims from its own write still on its way, as a sync does, so two Runs of the C172's
+/// heading indicator before the first lands each turn the card once.
+#[test]
+fn a_second_run_before_the_first_lands_turns_from_where_it_will_land() {
+    let (drift, p) = heading_indicator(Owner::PilotFlying, Some(0.1));
+    let mut m = Machine::only_asked(PF, &p);
+    m.read(&drift, 0.2);
+    for wanted in [1.0, 2.0] {
+        let cx = m.cx();
+        let out = m
+            .engine
+            .write_once("heading_indicator", Given::Value(Value::Number(wanted)), cx)
+            .expect("it writes");
+        m.out.extend(out);
+    }
+    assert_eq!(turns(&m.acts()), vec![1.0, 1.0]);
 }

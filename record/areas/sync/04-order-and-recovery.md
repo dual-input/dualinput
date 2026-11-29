@@ -23,6 +23,17 @@ Decides:     What comes back after a link, a core, a sim, or a PC goes down; how
 > That pilot flies though their core came back from a crash, and the other machine catches up from theirs, so the aircraft that jumps is the other pilot's, whichever of the two flew before.
 > Their core is a restarted flying machine, as a core back alone is, so the same known limit holds for its shadow values.
 
+> **Note**
+> From stage 25b, a state entry with a `tolerance` counts a reading as a change only once it's at least the tolerance from the entry's last counted value, which its last change or read back set ([05-units' note of stage 25b](05-units.md); user, 2026-11-29):
+>
+> - In [entries the aircraft drives itself](#entries-the-aircraft-drives-itself), an entry whose value the aircraft moves slowly on its own is no mistake once it has a tolerance, since it changes once for each tolerance the value moves: the C172's gyro, drifting about 7° an hour in one run with the engine idling, changes about every 51s at a tolerance of 0.1° ([profiles log](../profiles/log.md#2026-11-29-the-c172s-heading-indicator-keeps-its-setting-as-the-gyros-drift-which-moves-on-its-own-so-a-state-entry-gains-a-tolerance)).
+>   The test counts only those changes, so a shared entry still stops syncing when its own aircraft moves it past its tolerance in every 3s for 30s while another machine's changes to it arrive.
+> - In [putting back](#putting-back), a following machine puts a PF-owned entry back once its reading is at least the tolerance from the last counted value and isn't within it of the value the machine holds, and the put-back leaves nothing pending, as without a tolerance.
+>   So the following C172's heading indicator, which a whole degree of `K:GYRO_DRIFT_SET` brings only within about 0.5° of the PF's value, is put back about once for each 0.1° its own gyro drifts, each put-back turning it 0 until the card is 0.5° off.
+> - Whether a following C172's card holds still while `Follow` freezes the aircraft and writes its heading is unmeasured.
+>   Cold and dark, the card held while the heading moved, so `A:GYRO DRIFT ERROR:0` went from -0.016 to -0.023 as the magnetic heading went from 105.924 to 105.931 (measured on MSFS 2024, 2026-11-29, [raw readings](../profiles/results/2026-11-29-c172-heading-indicator.txt)), and a following card that did the same would count as a change and a put-back at each 0.1° of the PF's turn.
+>   A probe in stage 25b's session in the sim measures it, since that session's C172 is otherwise the flying machine's.
+
 What comes back depends on what went down.
 A pilot whose link was cut while everything else kept running gets every missed change replayed in order, and loses nothing, since their cockpit kept everything no profile entry reads, such as a display's page or an FMS.
 A pilot whose sim, core, or PC went down comes back as a late joiner, with the profile's entries caught up from the flying machine (user, 2026-10-11 and 2026-10-12).

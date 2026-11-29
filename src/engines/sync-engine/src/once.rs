@@ -10,6 +10,7 @@ use profile_engine::{Name, Steps, Write};
 use crate::events::Unfired;
 use crate::runs::{Chain, Run, action};
 use crate::script::RunFailed;
+use crate::state::same_within;
 use crate::{Ctx, Engine, Given, Out, Planned, Slot, Value};
 
 /// A write outside a sync, built and not yet started.
@@ -20,6 +21,9 @@ struct Once {
     /// lands, which goes pending as the write starts; a stepping write's steps go pending one by
     /// one as they're sent.
     reads: Option<Value>,
+    /// Whether a write went out for `reads`, which a write function's run that wrote nothing
+    /// leaves false, as in a sync.
+    written: bool,
 }
 
 impl Engine {
@@ -40,13 +44,18 @@ impl Engine {
     /// the rest of these writes and nothing else. In an engine that syncs, `frame` also carries
     /// on the sync's own writes, such as a put-back that steps.
     pub fn write_once(&mut self, entry: &str, given: Given, cx: Ctx) -> Result<Vec<Out>, String> {
-        let Once { slot, run, reads } = self.once(entry, given)?;
+        let Once {
+            slot,
+            run,
+            reads,
+            written,
+        } = self.once(entry, given)?;
         // A Run's write belongs to no row of the Sync log, which shows state sync's engine alone
         // (record/areas/profiles/06-the-sync-log.md, "Run and the Sync log").
         match slot {
             Slot::State(i) => {
                 if let Some(value) = reads {
-                    self.pend(i, value, None, false, 0);
+                    self.pend(i, value, None, false, 0, written);
                 }
             }
             Slot::Event(i) => {
@@ -82,6 +91,7 @@ impl Engine {
             return Err(no_entry(entry));
         };
         let write = slot.entry.write.clone();
+        let tolerance = slot.entry.tolerance;
         if matches!(write, Write::None) {
             return Err(format!(
                 "`{entry}` is read-only, with `write: none`, so it has nothing to write"
@@ -115,7 +125,7 @@ impl Engine {
                 "`{entry}` has no reading yet, and its write waits for one"
             ));
         };
-        let there = reading.same(&wanted);
+        let there = same_within(tolerance, &reading, &wanted);
         let pace = self.pace;
         let single = |name: &Name, value: Option<&Value>| {
             Run::new(vec![Chain {
@@ -125,6 +135,7 @@ impl Engine {
                 step: None,
             }])
         };
+        let mut written = true;
         let (mut run, reads) = match write {
             Write::None => unreachable!("a read-only entry returned above"),
             // A name writes only a value the cockpit doesn't already read, as in a sync, since a
@@ -153,15 +164,18 @@ impl Engine {
                 run.count = Some(count);
                 (run, None)
             }
+            // A function aims from a write of its own still on its way, as in a sync.
             Write::Function(_) => {
-                let ran = self
-                    .script
-                    .run(Slot::State(i), Some(&wanted))
+                let (ran, aim) = self
+                    .run_aimed(i, &wanted)
                     .map_err(|failed| function_failed(entry, failed))?;
                 // A function's value goes pending whatever it wrote, as in a sync, unless the
-                // cockpit already reads it and so reports no change to match it.
+                // cockpit already reads it, or a write of its own on its way brings it there, so
+                // no change comes to match it.
                 let reads = ran.expected.unwrap_or(wanted);
-                let reads = (!reading.same(&reads)).then_some(reads);
+                let from = aim.as_ref().unwrap_or(&reading);
+                let reads = (!same_within(tolerance, from, &reads)).then_some(reads);
+                written = !ran.written.is_empty();
                 (Run::new(self.chains_of(ran.written)), reads)
             }
         };
@@ -170,6 +184,7 @@ impl Engine {
             slot: Slot::State(i),
             run,
             reads,
+            written,
         })
     }
 
@@ -190,6 +205,7 @@ impl Engine {
             slot: Slot::State(i),
             run,
             reads: None,
+            written: true,
         }
     }
 
@@ -225,6 +241,7 @@ impl Engine {
             slot: Slot::Event(i),
             run,
             reads: None,
+            written: true,
         })
     }
 }

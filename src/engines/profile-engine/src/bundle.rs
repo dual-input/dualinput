@@ -101,6 +101,9 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
         Read::Name(n) => out.line(2, &format!("read: {}", name(n))),
         Read::Count(c) => count(out, c),
     }
+    if let Some(t) = e.tolerance {
+        out.line(2, &format!("tolerance: {t}"));
+    }
     write(out, &e.write);
     if let Read::Count(c) = &e.read {
         out.line(2, &format!("default: {}", c.default));

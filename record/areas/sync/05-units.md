@@ -73,6 +73,33 @@ Decides:     What each of sync's three units holds and offers; a cockpit message
 >   An event entry's line with an expression needs the event's value, so a firing that carries none writes nothing.
 
 > **Note**
+> From stage 25b, a state entry's `tolerance`, a positive number in its read's units, makes two of its values closer than it count as the same, by three rules ([profiles' format note of stage 25b](../profiles/01-format-and-delivery.md); user, 2026-11-29):
+>
+> - The same: two of an entry's values are the same when they're equal as `f32`, as [its own echo](#its-own-echo) has it, or closer than its tolerance, so a tolerance never compares more strictly than none.
+>   Every comparison of an entry's values uses it, among them a put-back's of the reading with the synced value and each check that skips a write whose value the cockpit already reads, with two exceptions that stay `f32`.
+>   A reading equal to the last one changes nothing, as in [watching and the state object](#watching-and-the-state-object), so the entry's reading and its property of `state` take every reading that differs as `f32`.
+>   And [catch-up's order](#catch-ups-order) keeps its history as `f32`, so each reading of a drifting entry is a value new to that history, first taken at that reading, and the entry goes last in a catch-up, after any interlock that could move it.
+> - The last counted value: each entry keeps one, which is its first reading, then each value a read back matches, and each reading at least the tolerance from it.
+>   A reading that matches no pending value and is within the tolerance of the last counted value is no change: it starts no row in the Sync log, and sends and puts back nothing.
+>   A write going out doesn't move the last counted value, only its read back does, so the readings a drifting entry takes before a write lands count for nothing.
+>   Without a tolerance, the last counted value is always the previous reading, so an entry without one acts as it did before this stage.
+> - Read back: a reading reads back the pending value nearest it within the tolerance, with a value equal as `f32` counting as nearest and the older of two as near, and clears it and every value pending before it.
+>
+> And for write functions, the driven-entry test, and stepping writes:
+>
+> - While an entry has a value pending from a run of its own write function that wrote something, that function reads the newest such value as the entry's property of `state`, since that's where its write will land, as a stepping write counts from its own steps; any other function reads the reading.
+>   Two arrivals for one entry come at least 50ms apart, as a machine sends each state entry at most 20 times a second, and a write that takes 2 frames to show, as the writes we timed did ([sync log](log.md#2026-10-05-two-writes-in-one-frame-land-in-the-order-sent-and-a-write-shows-within-2-frames)), takes 67ms at 30 fps.
+>   So without this rule, a function that works out a relative write from its own entry, as the C172's heading indicator does with whole degrees of `K:GYRO_DRIFT_SET` and the Baron 58P's armed vertical speed with steps of an `H:` event, would add the first arrival's turn twice.
+> - The driven-entry test counts only local changes, so a drift counts once for each tolerance it crosses.
+> - A stepping write steps from its own count, as it does without a tolerance, and a reading within the tolerance of several of its steps reads back the nearest, so the steps the sim read past don't stay pending, to be flagged though they landed.
+>
+> Known limits:
+>
+> - A write that lands further from its value than the tolerance, with no `expect()`, acts as it does without a tolerance.
+> - A following C172 whose card landed more than its tolerance from the synced value puts it back with a turn of 0 about every 50s of its own drift, each a row in the Sync log.
+> - An arrival in the 1 or 2 frames a following machine's put-back takes to land works out its turn from the reading before it, since a put-back leaves nothing pending, so the C172's card overshoots by 1° for about 4 frames.
+
+> **Note**
 > Each `panel_module` call below takes a third argument, a function that says whether the loaded profile names anything the module serves, and `clients` raises its trouble over a panel that never connects only when one says yes ([the apps' note](../interface/01-apps.md); user, 2026-11-01).
 > `h-events` says yes when the loaded variant's `watches` holds an `H:` event, and `instrument-reads` when they hold an `instrument()`.
 

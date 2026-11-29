@@ -1,10 +1,12 @@
 //! Hovers outside scripts (record/areas/profiles/03-the-extension.md, "Completion and hovers", and
 //! its note of 2026-11-29): on a field, its description and whether it's required; on a variant ID,
-//! the SimObjects folders or presets it covers; and on a pace, what it spaces and how long it is at
-//! 60 fps. Inside a script, the server asks TypeScript.
+//! the SimObjects folders or presets it covers; on a pace, what it spaces and how long it is at 60
+//! fps; and on a tolerance, how far apart it lets two readings be, in the read's unit. Inside a
+//! script, the server asks TypeScript.
 
 use profile_engine::Pace;
 
+use crate::calls::{self, Arg};
 use crate::complete::{event_entry, field_at, parents, variant_ids};
 use crate::outline::{self, Head, Outline, flow_items, indent_of};
 use crate::{Pos, Range};
@@ -48,6 +50,7 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
             match name.as_str() {
                 "only" => variant_in(&o, &value, l, column),
                 "pace" => pace(&p, &value).map(|m| (m, value.range(l))),
+                "tolerance" => tolerance(&o, &p, &value).map(|m| (m, value.range(l))),
                 _ => None,
             }
         }
@@ -72,6 +75,38 @@ fn pace(path: &[&str], value: &outline::Token) -> Option<String> {
     Some(format!(
         "Spaces {spaces} **{pace}** apart, {}{unless}.",
         at_60_fps(pace)
+    ))
+}
+
+/// How far apart a state entry's `tolerance` lets two of its readings be and still count as the
+/// same, in the unit its `read:` gives, as `Readings closer than **0.1 Degrees** count as the
+/// same` for `A('GYRO DRIFT ERROR:0', 'Degrees')`, if the value is a number. A read that names no
+/// unit, as `L('X')` or an `instrument()`, is in its own units.
+fn tolerance(o: &Outline, path: &[&str], value: &outline::Token) -> Option<String> {
+    let ["entries", key] = path else {
+        return None;
+    };
+    let shown = value.text()?;
+    shown.trim().parse::<f64>().ok()?;
+    let read = o
+        .top("entries")?
+        .child(key)?
+        .child("read")?
+        .value()?
+        .text()?;
+    let unit = match calls::read(&read) {
+        Some(("A" | "L" | "Z", args)) => match args.get(1) {
+            Some(Arg::Text(unit)) => Some(unit.clone()),
+            _ => None,
+        },
+        _ => None,
+    };
+    let amount = match unit {
+        Some(unit) => format!("**{shown} {unit}**"),
+        None => format!("**{shown}**, in the read's own units,"),
+    };
+    Some(format!(
+        "Readings closer than {amount} count as the same, so a change smaller than that can go unseen on the other cockpit."
     ))
 }
 

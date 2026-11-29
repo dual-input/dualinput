@@ -145,6 +145,11 @@
                 ],
                 "description": "A variable or an instrument() value every machine reads, or a map that counts events"
               },
+              "tolerance": {
+                "description": "A positive number in the read's units, under which two values count as the same",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
               "write": {
                 "anyOf": [
                   {
@@ -270,6 +275,7 @@
             "name",
             "description",
             "read",
+            "tolerance",
             "write",
             "default",
             "owner",

@@ -1,0 +1,35 @@
+# The docs deploy on every push to main: the site builds, and wrangler puts it on the Worker that
+# serves docs.dualinput.app (record/areas/build/01-the-build.md, "The docs"). Nothing else CI runs
+# reads docs/, so the deploy doesn't wait for CI, and a build that fails deploys nothing, so the
+# site keeps serving the last one that built. It can also be run by hand on main, to deploy again.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push cancels a deploy still running, since the newest commit's site is the one to serve.
+concurrency:
+  group: docs
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace @dualinput/docs-site
+      - run: npx wrangler deploy --config src/docs-site/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

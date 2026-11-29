@@ -1,0 +1,13 @@
+// The docs' Worker, which serves the static site `npm run build` writes to out/ at
+// docs.dualinput.app, and runs no script of ours (record/decisions/049-docs-fumadocs-site-on-cloudflare.md).
+// docs.yml deploys it with `wrangler deploy` on every push to main (record/areas/build/01-the-build.md,
+// "The docs").
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "dualinput-docs",
+  // The backend's date, the newest the workerd that wrangler 4.152.0 runs locally knows.
+  "compatibility_date": "2026-10-19",
+  // A path no page has gets the export's 404.html, with a 404 status.
+  "assets": { "directory": "out", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "docs.dualinput.app", "custom_domain": true }]
+}

@@ -28,7 +28,7 @@ Changed:
 - The builder's `write_whole` names the file it writes beside its target for its process, and a `serve` reads the checks file again at its next look after each of its own writes, so another's write in between isn't missed.
 - The panel follows only an editor of a file on disk, and each command's failure names it.
 
-Two limits stay, which [03-the-extension](03-the-extension.md)'s note names: the tab's badge shows once the panel has been opened in the window, since VS Code gives a webview its badge only after drawing it, and two `serve`s checking in the same instant can lose one of the two checks, since the file has no lock.
+The user accepted two limits, which [03-the-extension](03-the-extension.md)'s note names: the tab's badge shows once the panel has been opened in the window, since VS Code gives a webview its badge only after drawing it, and two `serve`s checking in the same instant can lose one of the two checks, since the file has no lock (user, 2026-11-29).
 
 ## 2026-11-29: A name's text takes double quotes when it holds more single quotes than double, as a script's strings do
 

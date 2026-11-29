@@ -6,5 +6,6 @@
   {"role":"button","label":"Settings","x":859,"y":1403,"width":215,"height":115},
   {"role":"button","label":"Copy the invite code","x":319,"y":196,"width":67,"height":67},
   {"role":"button","label":"Leave","x":815,"y":175,"width":176,"height":67},
+  {"role":"list","label":"Crew","x":83,"y":406,"width":908,"height":150},
   {"role":"button","label":"Join","x":878,"y":485,"width":113,"height":67}
 ] }

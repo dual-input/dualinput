@@ -8,5 +8,6 @@
   {"role":"button","label":"Hold to take control F9","x":33,"y":1331,"width":1007,"height":100},
   {"role":"button","label":"Copy the invite code","x":319,"y":196,"width":67,"height":67},
   {"role":"button","label":"Leave","x":815,"y":175,"width":176,"height":67},
-  {"role":"button","label":"1 errors and 2 warnings between the crew's setups","x":67,"y":568,"width":225,"height":87}
+  {"role":"button","label":"1 errors and 2 warnings between the crew's setups","x":67,"y":568,"width":225,"height":87},
+  {"role":"list","label":"Crew","x":83,"y":406,"width":908,"height":150}
 ] }

@@ -9,6 +9,7 @@
   {"role":"button","label":"Hold to take control F9","x":33,"y":1385,"width":1007,"height":100},
   {"role":"button","label":"Copy the invite code","x":319,"y":196,"width":67,"height":67},
   {"role":"button","label":"Leave","x":815,"y":175,"width":176,"height":67},
+  {"role":"list","label":"Crew","x":83,"y":406,"width":908,"height":150},
   {"role":"generic","label":"Shares ATC","x":232,"y":414,"width":62,"height":42},
   {"role":"generic","label":"Shares traffic","x":671,"y":481,"width":62,"height":42}
 ] }

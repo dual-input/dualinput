@@ -830,7 +830,12 @@ fn a_missing_modules_error_names_the_nearest_module() {
             self.0.read(path)
         }
         fn modules(&self) -> Vec<String> {
-            vec!["asobo_transponder_as76c".into(), "garmin/gns-430".into()]
+            // In the order a folder lists them, a module in a subfolder first.
+            vec![
+                "archive/asobo_transponder_as76c".into(),
+                "asobo_transponder_as76c".into(),
+                "garmin/gns-430".into(),
+            ]
         }
     }
     let message = |import: &str| {
@@ -854,6 +859,37 @@ fn a_missing_modules_error_names_the_nearest_module() {
     );
     assert!(message("gns-430").ends_with("The nearest is `garmin/gns-430`"));
     assert!(message("kfc-150").ends_with("doesn't exist"));
+}
+
+/// A missing module's error names no module that imports it on the way there, which would make
+/// a cycle.
+#[test]
+fn a_missing_modules_nearest_is_never_one_that_imports_it() {
+    struct Listed(Tree);
+    impl Files for Listed {
+        fn read(&self, path: &str) -> Option<Vec<u8>> {
+            self.0.read(path)
+        }
+        fn modules(&self) -> Vec<String> {
+            vec!["garmin/gns-430".into()]
+        }
+    }
+    let files = Listed(tree(&[
+        (
+            "p.yaml",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: garmin/gns-430\n",
+        ),
+        ("modules/garmin/gns-430.yaml", "import: gns-430\n"),
+    ]));
+    let report = source(&files, "p.yaml").err().expect("a missing module");
+    assert_eq!(
+        place_of(&report, "module-missing"),
+        ("modules/garmin/gns-430.yaml", 1, 9)
+    );
+    assert!(
+        report.diagnostics[0].message.ends_with("doesn't exist"),
+        "{report}"
+    );
 }
 
 /// An editor checks the rest of a profile while one of its imports is missing, though the

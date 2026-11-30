@@ -293,7 +293,10 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showErrorMessage(`Dual Input couldn't save ${profileName(file.document.uri.path)}, so it built nothing`)
         return
       }
-      if (!builtBySave) await execute("dualInput.build", file.document.uri, `Dual Input didn't build ${profileName(file.document.uri.path)}`)
+      // A save of a module nothing imports builds nothing and says so only in the Output panel, so
+      // "Build now" asks the server itself, whose refusal says why.
+      const unimported = builtBySave && file.kind === "module" && (await importers(file.document.uri)).length === 0
+      if (!builtBySave || unimported) await execute("dualInput.build", file.document.uri, `Dual Input didn't build ${profileName(file.document.uri.path)}`)
     }),
     // The server reports a removed bundle in a `dualInput/build` notification of its own, with no
     // hash, before it answers, so the next removal from a module offers that profile no more.

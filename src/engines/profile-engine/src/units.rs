@@ -94,16 +94,16 @@ pub fn is_unit(text: &str) -> bool {
     list().names.contains(&text.trim().to_lowercase())
 }
 
-/// The unit `text` is a letter or two off, where it isn't a unit itself: within one edit of one
-/// of the unit's names, or two for a text of more than 4 characters, so `Feeet` is off `Feet`, and
-/// `Inches per second`, which no name of the list comes near, is off none. An empty text is off
+/// The unit `text` is a letter or two off, where it isn't a unit itself: within `most_edits` of
+/// one of the unit's names, so `Feeet` is off `Feet`, and `Inches per second`, which no name of
+/// the list comes near, is off none. An empty text is off
 /// none either, though one letter makes it `m`.
 pub fn near(text: &str) -> Option<&'static Unit> {
     let text = text.trim().to_lowercase();
     if text.is_empty() || is_unit(&text) {
         return None;
     }
-    let most = if text.chars().count() > 4 { 2 } else { 1 };
+    let most = most_edits(&text);
     let mut best: Option<(usize, &Unit)> = None;
     for unit in units() {
         for name in unit.every_name() {
@@ -114,6 +114,13 @@ pub fn near(text: &str) -> Option<&'static Unit> {
         }
     }
     best.map(|(_, unit)| unit)
+}
+
+/// The most edits a text can be off a name and still be a letter or two off it: one, or two for
+/// a text of more than 4 characters, which a unit's spelling and a missing module's nearest
+/// (`source::nearest_module`) both take.
+pub(crate) fn most_edits(text: &str) -> usize {
+    if text.chars().count() > 4 { 2 } else { 1 }
 }
 
 /// The fewest single-character insertions, deletions, and substitutions that turn `a` into `b`.

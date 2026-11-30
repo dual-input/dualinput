@@ -28,7 +28,9 @@ export type Kind = "profile" | "module"
 /**
  * The files the extension acts on, as the globs its file watchers take. The manifest names the
  * same folders in `contributes.languages`' `filenamePatterns`, and the aircraft one in
- * `activationEvents`, and `kindOf` below reads a path by them, so change all of them together.
+ * `activationEvents`, `kindOf` below reads a path by them, and `locate` in
+ * tools/profile-builder/src/serve.rs takes the same files for the language server, so change all
+ * of them together.
  */
 export const PATTERNS = ["**/profiles/aircraft/*.yaml", "**/profiles/modules/**/*.yaml"]
 

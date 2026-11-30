@@ -143,26 +143,18 @@ impl Files for Disk {
 /// Each module's import in a profiles' folder, from the files under its `modules/`, as
 /// `gns-430` for `modules/gns-430.yaml`, so a missing module's error names the nearest.
 pub(crate) fn modules_in(root: &Path) -> Vec<String> {
-    let mut found = Vec::new();
-    let mut folders = vec![root.join("modules")];
-    while let Some(folder) = folders.pop() {
-        for entry in std::fs::read_dir(&folder).into_iter().flatten().flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                folders.push(path);
-            } else if let Ok(rel) = path.strip_prefix(root) {
-                let rel: Vec<String> = rel
-                    .components()
-                    .map(|c| c.as_os_str().to_string_lossy().into_owned())
-                    .collect();
-                if let Some(name) = profile_engine::module_import(&rel.join("/")) {
-                    found.push(name.to_string());
-                }
-            }
-        }
-    }
-    found.sort();
-    found
+    stamps(&root.join("modules"))
+        .into_keys()
+        .filter_map(|path| {
+            let rel: Vec<String> = path
+                .strip_prefix(root)
+                .ok()?
+                .components()
+                .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                .collect();
+            profile_engine::module_import(&rel.join("/")).map(str::to_string)
+        })
+        .collect()
 }
 
 /// The profiles' folder, and each profile's path in it, for a profile's file, a folder of

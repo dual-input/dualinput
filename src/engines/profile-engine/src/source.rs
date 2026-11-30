@@ -3,7 +3,7 @@
 
 use crate::report::{Diagnostic, Place, Report};
 use crate::tree::{self, Kind, Node};
-use crate::units::edits;
+use crate::units::{edits, most_edits};
 
 /// Hands the engine a file's bytes by its path from `profiles/`, as `modules/gns-430.yaml`.
 pub trait Files {
@@ -20,7 +20,8 @@ pub trait Files {
 /// in the order it's first imported, which is the order a bundle holds their entries in.
 pub struct Source {
     pub(crate) files: Vec<SourceFile>,
-    /// Whether the first file is a module read on its own, which `module_source` gives.
+    /// Whether the first file is a module read on its own, which `module_source` gives, and
+    /// `partial_source` with `module`.
     pub(crate) module: bool,
 }
 
@@ -96,7 +97,14 @@ impl<F: Files> Loader<'_, F> {
                 Some((name, at)) => Diagnostic::error(at.clone(), "module-missing", {
                     let missing =
                         format!("There's no module `{name}`, since profiles/{path} doesn't exist");
-                    match nearest_module(name, &self.files.modules()) {
+                    // A module that imports this one, on the way here, would make a cycle.
+                    let modules: Vec<String> = self
+                        .files
+                        .modules()
+                        .into_iter()
+                        .filter(|m| module_file(m).is_none_or(|f| !self.stack.contains(&f)))
+                        .collect();
+                    match nearest_module(name, &modules) {
                         Some(near) => format!("{missing}. The nearest is `{near}`"),
                         None => missing,
                     }
@@ -205,20 +213,27 @@ pub fn module_import(file: &str) -> Option<&str> {
     file.strip_prefix("modules/")?.strip_suffix(".yaml")
 }
 
-/// The module among `modules` that an import of a missing one most likely meant: one with the
-/// same file's name in another folder, as `asobo_x` for `modules/asobo_x`, or one a letter or two
-/// off it, as a unit's spelling is held (`units::near`).
+/// The module among `modules` that an import of a missing one most likely meant: the path after
+/// `modules/` in an import written with it, as `radio` for `modules/radio` though
+/// `archive/radio` is a module too; else, of the modules with the same file's name in another
+/// folder, the one spelled closest to it; else one a letter or two off it, as a unit's spelling is
+/// held (`units::most_edits`).
 pub fn nearest_module<'m>(name: &str, modules: &'m [String]) -> Option<&'m str> {
-    let last = |m: &str| m.rsplit('/').next().unwrap_or(m).to_lowercase();
     let wanted = name.trim().to_lowercase();
-    if let Some(same) = modules.iter().find(|m| last(m) == last(&wanted)) {
-        return Some(same);
+    let lower: Vec<String> = modules.iter().map(|m| m.to_lowercase()).collect();
+    if let Some(rest) = wanted.strip_prefix("modules/")
+        && let Some(at) = lower.iter().position(|m| m == rest)
+    {
+        return Some(&modules[at]);
     }
-    let most = if wanted.chars().count() > 4 { 2 } else { 1 };
-    modules
-        .iter()
-        .map(|m| (edits(&wanted, &m.to_lowercase()), m))
-        .filter(|(d, _)| *d <= most)
-        .min_by_key(|(d, _)| *d)
-        .map(|(_, m)| m.as_str())
+    let last = |m: &str| m.rsplit('/').next().unwrap_or(m).to_string();
+    let closest = |keep: &dyn Fn(usize, usize) -> bool| {
+        (0..modules.len())
+            .map(|at| (edits(&wanted, &lower[at]), at))
+            .filter(|&(d, at)| keep(d, at))
+            .min_by_key(|&(d, _)| d)
+            .map(|(_, at)| modules[at].as_str())
+    };
+    closest(&|_, at| last(&lower[at]) == last(&wanted))
+        .or_else(|| closest(&|d, _| d <= most_edits(&wanted)))
 }

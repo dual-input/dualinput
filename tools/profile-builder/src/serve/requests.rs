@@ -116,7 +116,7 @@ impl Server {
         let Some(root) = self.programs_of(file).into_iter().next() else {
             return Ok(None);
         };
-        let Some(program) = self.program_of(&root) else {
+        let Some(program) = self.program_of(&root, false) else {
             return Ok(None);
         };
         let Some((_, rel)) = locate(file) else {

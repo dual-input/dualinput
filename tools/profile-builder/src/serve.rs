@@ -373,7 +373,9 @@ fn profiles_in(folder: &Path) -> PathBuf {
 }
 
 /// A profile's or a module's profiles' folder, and its path in it, from its path on disk: a
-/// profile sits in `aircraft/`, and a module anywhere under `modules/`.
+/// profile sits in `aircraft/`, and a module anywhere under `modules/`. `PATTERNS` and `kindOf`
+/// in src/apps/profile-extension/src/builds.ts take the same files, and `scan` below reads them,
+/// so change all three together.
 fn locate(path: &Path) -> Option<(PathBuf, String)> {
     if !path
         .extension()
@@ -987,13 +989,18 @@ impl Server {
     }
 
     /// The program TypeScript checks for a root, from the open editors' text, of the files that
-    /// read, so completion and hovers in a script still work while an import is misspelled.
-    fn program_of(&self, root: &Root) -> Option<Program> {
+    /// read, so completion and hovers in a script still work while an import is misspelled; with
+    /// `whole`, none unless every file reads, so a module deleted since the engine's last check
+    /// fails no `state.<key>` read of its entries in TypeScript's.
+    fn program_of(&self, root: &Root, whole: bool) -> Option<Program> {
         let files = Overlay {
             root: &root.profiles,
             open: &self.open,
         };
-        let (found, _) = partial_source(&files, &root.rel, root.module);
+        let (found, report) = partial_source(&files, &root.rel, root.module);
+        if whole && report.has_errors() {
+            return None;
+        }
         found.map(|src| program(&src, LEVEL))
     }
 
@@ -1022,7 +1029,7 @@ impl Server {
             let Some(root) = self.results.get(&file).and_then(|r| r.root.clone()) else {
                 continue;
             };
-            let Some(scripts) = self.program_of(&root) else {
+            let Some(scripts) = self.program_of(&root, true) else {
                 continue;
             };
             let generation = self.generation.get(&file).copied().unwrap_or(0);

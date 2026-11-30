@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import type { ToSyncLog } from "../sync-log/src/messages.ts"
-import { actionParts, causeOf, type Held, isBug, later, named, namesIn, noteOf, playbackCatchUp, type StepPart, stepParts, take, timeOfDay } from "../sync-log/src/rows.ts"
+import { actionParts, causeOf, filtered, type Held, isBug, later, namesIn, noteOf, playbackCatchUp, shows, type StepPart, stepParts, take, timeOfDay, whyNone } from "../sync-log/src/rows.ts"
 import type { RowView, StepView, SyncLogOptions } from "../sync-log/src/view.ts"
 import type { Command } from "./bridge.ts"
 import { type Palette, palettes } from "./palette.ts"
@@ -296,10 +296,10 @@ test("a profile's bug is a step of its own apart from the aircraft's trouble: a 
 })
 
 test("a filter's names, separated by commas, each find a key by its words in any order, separators and capitals aside", () => {
-  assert.deepEqual(namesIn(" Battery, throttle ,, "), [["battery"], ["throttle"]])
-  assert.deepEqual(namesIn("Alt-Hold apMaster"), [["alt", "hold", "ap", "master"]])
-  const keyed = (entry: string): RowView => ({ ...row(0), entry })
-  const finds = (filter: string, entry: string) => named(keyed(entry), namesIn(filter))
+  assert.deepEqual(namesIn(" Battery, throttle ,, "), { find: [["battery"], ["throttle"]], hide: [] })
+  assert.deepEqual(namesIn("Alt-Hold apMaster"), { find: [["alt", "hold", "ap", "master"]], hide: [] })
+  const finds = (filter: string, entry: string) => shows(keyed(entry), namesIn(filter))
+  assert.ok(finds("", "battery"), "an empty filter shows every row")
   assert.ok(finds("batt", "battery"))
   assert.ok(finds("gear, battery", "battery"))
   assert.ok(!finds("gear", "battery"))
@@ -311,6 +311,58 @@ test("a filter's names, separated by commas, each find a key by its words in any
   assert.ok(finds("battery1", "battery_1"))
   assert.ok(finds("battery 1", "battery_1"))
   assert.ok(finds("pilot door", "bksq_PilotDoor"), "a capital starts a word")
+})
+
+/** A row of `entry`'s, otherwise the battery's. */
+function keyed(entry: string): RowView {
+  return { ...row(0), entry }
+}
+
+test("a word with a dash in front hides the rows the word would find, and a dash inside a word separates", () => {
+  assert.deepEqual(namesIn("-trim"), { find: [], hide: [["trim"]] })
+  assert.deepEqual(namesIn("battery -trim,-yoke"), { find: [["battery"]], hide: [["trim"], ["yoke"]] }, "after a space or a comma")
+  assert.deepEqual(namesIn("alt-hold"), { find: [["alt", "hold"]], hide: [] })
+  assert.deepEqual(namesIn("battery -, - "), { find: [["battery"]], hide: [] }, "a dash typed alone hides nothing yet")
+  const hides = (filter: string, entry: string) => !shows(keyed(entry), namesIn(filter))
+  assert.ok(!hides("alt-hold", "ap_altitude_hold"), "alt-hold still finds it")
+  assert.ok(hides("-trim", "elevator_trim"))
+  assert.ok(hides("-trim", "aileronTrim"), "by its words, as a name finds")
+  assert.ok(!hides("-trim", "battery"))
+  assert.ok(hides("-elevator_trim", "elevator_trim"))
+  assert.ok(!hides("-elevator_trim", "rudder_trim"), "the words after the dash hide together")
+  assert.ok(hides("-elevatortrim", "elevator_trim"), "words typed run together")
+})
+
+test("a filter's hidden words apply to the whole filter, so names find rows and the hidden words take theirs away", () => {
+  const entries = ["elevator_trim", "yoke_pitch", "battery", "taxi_light", "landing_light"]
+  const showing = (filter: string) => filtered(entries.map(keyed), namesIn(filter), true).map((one) => one.entry)
+  assert.deepEqual(showing("-trim, -yoke"), ["battery", "taxi_light", "landing_light"], "hidden words alone show every row but theirs")
+  assert.deepEqual(showing("light, -taxi"), ["landing_light"], "the lights but the taxi light")
+  assert.deepEqual(showing("-taxi, light"), ["landing_light"], "wherever the hidden word sits")
+  assert.deepEqual(showing("light -taxi"), ["landing_light"], "inside a name too")
+  assert.deepEqual(showing("battery, -battery"), [])
+})
+
+test("a playback's catch-up hides apart from the filter, which hides a catch-up's row only by its entry", () => {
+  const caughtUp = (entry: string): RowView => ({ ...keyed(entry), cause: { kind: "catch-up", from: null, playback: true } })
+  const rows = [caughtUp("elevator_trim"), caughtUp("battery"), keyed("flaps")]
+  const showing = (filter: string, hideCatchUp: boolean) => filtered(rows, namesIn(filter), hideCatchUp).map((one) => one.entry)
+  assert.deepEqual(showing("-trim", false), ["battery", "flaps"])
+  assert.deepEqual(showing("-trim", true), ["flaps"])
+  assert.deepEqual(showing("-flaps", true), [])
+  assert.equal(whyNone(rows, namesIn("-flaps")), "catch-up", "the filter shows the catch-up's battery, which Filters hides")
+})
+
+test("a log that shows no rows says whether it has none, its filter finds none, its hidden words hide them all, or they're a playback's catch-up", () => {
+  const rows = [keyed("elevator_trim"), keyed("rudder_trim"), keyed("taxi_light")]
+  assert.equal(whyNone([], namesIn("-trim")), "empty")
+  assert.equal(whyNone(rows, namesIn("gear")), "unfound")
+  assert.equal(whyNone(rows, namesIn("gear, -trim")), "unfound", "the names find none, before the dash hides any")
+  assert.equal(whyNone(rows, namesIn("trim, -trim")), "hid-found")
+  assert.equal(whyNone(rows, namesIn("-trim, -light")), "hid-all", "hidden words alone hide every row")
+  const caughtUp: RowView[] = rows.map((one) => ({ ...one, cause: { kind: "catch-up", from: null, playback: true } }))
+  assert.equal(whyNone(caughtUp, namesIn("")), "catch-up")
+  assert.equal(whyNone(caughtUp, namesIn("-trim")), "catch-up", "the taxi light shows once Filters shows the catch-up")
 })
 
 test("Export hands the extension every row the mirror holds as text, and sends the server nothing", () => {

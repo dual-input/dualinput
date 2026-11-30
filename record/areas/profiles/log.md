@@ -8,6 +8,21 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-30: The Sync log's filter hides what a word with a dash in front would find
+
+The user, writing the C172's profile in the sim, asked to keep noisy entries such as the trim out of the Sync log by typing `-trim` in its filter box (user, 2026-11-30).
+A word that starts with a dash, at the start of the box or after a space or a comma, hides every row that the same word without its dash would find, by the key's words, as a name finds them.
+A dash inside a word still separates, so `alt-hold` still finds `ap_altitude_hold`.
+A hidden word applies to the whole filter rather than to the name it sits in, so `-trim, -yoke` hides both, and `light, -taxi` shows every light but the taxi light.
+Scoped to its name, `-trim, -yoke` would show nearly every row, since a row one name hides would show through the other.
+A filter of hidden words alone shows every row but theirs.
+
+When nothing shows, the log says which part emptied it: the filter's names find no entry, its hidden words hide every entry its names find or every entry in the log, or what the filter shows is all a playback's catch-up, which `Hide playback catch-up` hides apart from the filter.
+Before, a filter whose rows were all a playback's catch-up said no entry matched it.
+Export still takes every row.
+The MCP server's `sync_log` tool takes one entry's key and matches it whole, so it takes no hidden words.
+[06-the-sync-log](06-the-sync-log.md) gains a note of it.
+
 ## 2026-11-30: An import completes on the line Enter makes, and names its module from `profiles/modules/`
 
 The user found that completion offered nothing on the new line under the C172's `import:`, and asked us to check everything the editor does with an import (user, 2026-11-30).

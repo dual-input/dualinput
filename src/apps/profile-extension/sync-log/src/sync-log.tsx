@@ -13,7 +13,7 @@ import { CUT, FOOT, HEAD, HEAD_LINE, INSET, THIN_SCROLLBAR } from "../../panel/s
 import type { Syntax, SyntaxPart } from "../../src/syntax.ts"
 import type { Part, Word } from "../../src/words.ts"
 import { Definitions, WordText } from "./definitions.tsx"
-import { actionParts, causeOf, isBug, later, named, namesIn, noteOf, playbackCatchUp, stepParts, timeOfDay, TROUBLE } from "./rows.ts"
+import { actionParts, causeOf, filtered, isBug, later, namesIn, noteOf, playbackCatchUp, stepParts, timeOfDay, TROUBLE, type Why, whyNone } from "./rows.ts"
 import type { Cause, Palette, RowView, StepView, SyncLogHost, SyncLogOptions } from "./view.ts"
 
 /**
@@ -48,8 +48,7 @@ export function SyncLog({ rows, palette, syntax, options, host, filter: first = 
   const opened = useRef(new Set(open))
   const names = useMemo(() => namesIn(filter), [filter])
   const catchUps = useMemo(() => rows.filter(playbackCatchUp).length, [rows])
-  const shown = useMemo(() => rows.filter((row) => !(hideCatchUp && playbackCatchUp(row)) && (!names.length || named(row, names))), [rows, names, hideCatchUp])
-  const why: Why = !rows.length ? { kind: "empty" } : names.length ? { kind: "filter", text: filter.trim() } : { kind: "catch-up" }
+  const shown = useMemo(() => filtered(rows, names, hideCatchUp), [rows, names, hideCatchUp])
   return (
     // An island with rounded corners, as the Dual Input panel is, so it reads as a window onto our app in any theme.
     <Root palette={palette} style={{ height: "100%" }}>
@@ -79,7 +78,7 @@ export function SyncLog({ rows, palette, syntax, options, host, filter: first = 
             {shown.length > 0 && <Header />}
           </div>
           <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden", CUT, FOOT)}>
-            {shown.length ? <List rows={shown} opened={opened.current} host={host} /> : <Nothing why={why} clearFilter={() => setFilter("")} showCatchUp={() => setHideCatchUp(false)} />}
+            {shown.length ? <List rows={shown} opened={opened.current} host={host} /> : <Nothing why={whyNone(rows, names)} filter={filter.trim()} clearFilter={() => setFilter("")} showCatchUp={() => setHideCatchUp(false)} />}
           </div>
         </Definitions>
       </Tokens.Provider>
@@ -238,35 +237,42 @@ function counted(shown: number, all: number): string {
   return shown === all ? rows(all) : `${shown.toLocaleString("en-US")} of ${rows(all)}`
 }
 
-/** Why the log shows no rows: it has none, the filter's text matches none, or every row is a playback's catch-up. */
-type Why = { kind: "empty" } | { kind: "filter"; text: string } | { kind: "catch-up" }
+/**
+ * Why the filter's text shows nothing, in a line: its names find no entry, or a word with a dash, which hides what it
+ * would find, hides every entry they find, or every entry where it has none, as `-trim` does in a log of trim alone.
+ */
+const FILTER_SHOWS_NONE: Record<Exclude<Why, "empty" | "catch-up">, string> = {
+  unfound: "No entry in the log matches your filter.",
+  "hid-found": "Your filter hides every entry it finds.",
+  "hid-all": "Your filter hides every entry in the log.",
+}
 
 /**
  * The log with no rows to show, and a way to show the ones a filter hides. The bottom panel opens about 160px tall under
  * the toolbar, so this takes the kit's compact empty state, and clears a filter from a link in its line rather than a
  * button under it.
  */
-function Nothing({ why, clearFilter, showCatchUp }: { why: Why; clearFilter: () => void; showCatchUp: () => void }) {
+function Nothing({ why, filter, clearFilter, showCatchUp }: { why: Why; filter: string; clearFilter: () => void; showCatchUp: () => void }) {
   return (
     <Empty compact>
       <EmptyHeader>
-        <EmptyMedia variant="icon">{why.kind === "empty" ? <ArrowRightLeft /> : why.kind === "filter" ? <SearchX /> : <RotateCcw />}</EmptyMedia>
-        <EmptyTitle>{why.kind === "empty" ? "Nothing synced yet" : why.kind === "filter" ? `No results for ${why.text}` : "Playback catch-up filtered out"}</EmptyTitle>
+        <EmptyMedia variant="icon">{why === "empty" ? <ArrowRightLeft /> : why === "catch-up" ? <RotateCcw /> : <SearchX />}</EmptyMedia>
+        <EmptyTitle>{why === "empty" ? "Nothing synced yet" : why === "catch-up" ? "Playback catch-up filtered out" : `No results for ${filter}`}</EmptyTitle>
         <EmptyDescription>
-          {why.kind === "empty" ? (
+          {why === "empty" ? (
             "Fly in a session, and each change the sync engine handles shows here, step by step."
-          ) : why.kind === "filter" ? (
-            <>
-              No entry in the log matches your filter.{" "}
-              <Link className="font-medium" onClick={clearFilter}>
-                Clear filter
-              </Link>
-            </>
-          ) : (
+          ) : why === "catch-up" ? (
             <>
               A playback starts by restoring every entry to its value when the recording began.{" "}
               <Link className="font-medium" onClick={showCatchUp}>
                 Show playback catch-up
+              </Link>
+            </>
+          ) : (
+            <>
+              {FILTER_SHOWS_NONE[why]}{" "}
+              <Link className="font-medium" onClick={clearFilter}>
+                Clear filter
               </Link>
             </>
           )}

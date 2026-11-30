@@ -183,14 +183,27 @@ export function noteOf(row: RowView, note: Note): NotePart[] {
 }
 
 /**
- * The names a filter's text gives, each as its words, as `alt hold, battery` gives two, the first of two words. An author
- * types roughly what they remember of a key, so `alt hold` finds `ap_altitude_hold` and so does `hold alt`.
+ * The names a filter's text gives, each as its words: those that find rows, as `alt hold, battery` gives two, the first of
+ * two words, and those that hide the rows they'd find, each a word with a dash in front, as `-trim`. An author types
+ * roughly what they remember of a key, so `alt hold` finds `ap_altitude_hold` and so does `hold alt`.
  */
-export function namesIn(filter: string): string[][] {
-  return filter
-    .split(",")
-    .map(wordsOf)
-    .filter((words) => words.length > 0)
+export type Names = { find: string[][]; hide: string[][] }
+
+/**
+ * A filter's names. Commas separate the names that find, and a word that starts with a dash hides, wherever it sits, so
+ * `-trim, -yoke` hides both and `light, -taxi` finds the lights but the taxi light. A dash inside a word separates, as
+ * `alt-hold` still finds `ap_altitude_hold`.
+ */
+export function namesIn(filter: string): Names {
+  const find: string[][] = []
+  const hide: string[][] = []
+  for (const name of filter.split(",")) {
+    const words = name.split(/\s+/)
+    find.push(wordsOf(words.filter((word) => !word.startsWith("-")).join(" ")))
+    for (const word of words) if (word.startsWith("-")) hide.push(wordsOf(word))
+  }
+  const some = (words: string[]) => words.length > 0
+  return { find: find.filter(some), hide: hide.filter(some) }
 }
 
 /**
@@ -214,13 +227,42 @@ export function playbackCatchUp(row: RowView): boolean {
 }
 
 /**
- * Whether a row's entry is one of `names`: each word of the name is part of a word of the key, in any order, or the
- * name's letters and digits run together in the key's, as `battery1` finds `battery_1`.
+ * The rows the log shows: those the filter's names show, less a playback's catch-up while the author hides it. The two
+ * filters apply apart, so a word with a dash hides a catch-up's row only by its entry.
  */
-export function named(row: RowView, names: string[][]): boolean {
+export function filtered(rows: RowView[], names: Names, hideCatchUp: boolean): RowView[] {
+  return rows.filter((row) => !(hideCatchUp && playbackCatchUp(row)) && shows(row, names))
+}
+
+/** Whether a filter's names show a row: a name that finds finds its entry, or the filter has none, and no name that hides does. */
+export function shows(row: RowView, { find, hide }: Names): boolean {
+  if (!find.length && !hide.length) return true
   const key = wordsOf(row.entry)
+  return (!find.length || finds(key, find)) && !finds(key, hide)
+}
+
+/**
+ * Whether one of `names` finds a key, given as its words: each word of the name is part of a word of the key, in any
+ * order, or the name's letters and digits run together in the key's, as `battery1` finds `battery_1`.
+ */
+function finds(key: string[], names: string[][]): boolean {
   const joined = key.join("")
   return names.some((words) => words.every((word) => key.some((part) => part.includes(word))) || joined.includes(words.join("")))
+}
+
+/**
+ * Why the log shows none of its rows: it has none; the filter's names find none; its words with a dash hide every row
+ * its names find, or every row, where it has no names that find; or the rows the filter shows are all a playback's
+ * catch-up, which the author hides.
+ */
+export type Why = "empty" | "unfound" | "hid-found" | "hid-all" | "catch-up"
+
+/** Why the log shows none of `rows` under the filter's `names`, which the log asks only once it shows none. */
+export function whyNone(rows: RowView[], names: Names): Why {
+  if (!rows.length) return "empty"
+  if (rows.some((row) => shows(row, names))) return "catch-up"
+  if (!names.find.length) return "hid-all"
+  return rows.some((row) => shows(row, { find: names.find, hide: [] })) ? "hid-found" : "unfound"
 }
 
 /**

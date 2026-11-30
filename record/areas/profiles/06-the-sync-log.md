@@ -10,6 +10,9 @@ Decides:     What the sync engine logs, and that it costs nothing while nobody w
 > The view's dev page, `sync-log`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the Sync log inside a copy of VS Code's window, beside the Dual Input panel ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
 
 > **Note**
+> In [the Sync log view](#the-sync-log-view), a word in the filter box with a dash in front, as `-trim`, hides every row the word would find, whichever name it sits in, and a filter of such words alone shows every row but theirs ([profiles log](log.md#2026-11-30-the-sync-logs-filter-hides-what-a-word-with-a-dash-in-front-would-find); user, 2026-11-30).
+
+> **Note**
 > In [the Sync log view](#the-sync-log-view), the filter box finds a key by its words, in any order, whatever separates them, so `alt hold` finds `ap_altitude_hold`, rather than by a run of its characters as VS Code's Problems panel does ([profiles log](log.md#2026-11-29-the-sync-logs-filter-finds-a-key-by-its-words-in-any-order-so-alt-hold-finds-ap_altitude_hold); user, 2026-11-29).
 
 > **Note**

@@ -92,6 +92,10 @@ impl Files for Texts<'_> {
             None => std::fs::read(super::full(self.root, rel)).ok(),
         }
     }
+
+    fn modules(&self) -> Vec<String> {
+        crate::modules_in(self.root)
+    }
 }
 
 /// One profile's build, and the bundle the local folder holds of it once it's done.

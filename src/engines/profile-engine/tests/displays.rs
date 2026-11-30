@@ -30,7 +30,7 @@ status: complete
 aircraft:
   variants:
     a: x
-import: modules/gtn
+import: gtn
 displays:
   - BlackSquareTablet
   - CTP|side=left

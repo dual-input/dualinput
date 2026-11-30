@@ -34,7 +34,7 @@ aircraft:
     base: bksq-aircraft-baronpro
     press: bksq-aircraft-baronpropress
   pace: 2 frames
-import: modules/radio
+import: radio
 state:
   mixture_1:
     name: Left mixture
@@ -577,7 +577,7 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             13,
             5,
         ),
-        ("import: modules/none\n".to_string(), "module-missing", 8, 9),
+        ("import: none\n".to_string(), "module-missing", 8, 9),
     ] {
         let yaml = format!("{head}{body}");
         let report = match source(&tree(&[("p.yaml", &yaml)]), "p.yaml") {
@@ -768,7 +768,7 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_holds_none() {
         codes(&[
             (
                 "p.yaml",
-                &format!("maker: M\nname: A\nstatus: complete\nimport: modules/m\n{head}")
+                &format!("maker: M\nname: A\nstatus: complete\nimport: m\n{head}")
             ),
             ("modules/m.yaml", "maker: M\nname: M\nstatus: complete\n"),
         ]),
@@ -791,7 +791,7 @@ fn a_key_defined_in_a_profile_and_its_module_and_a_module_with_only_fail_in_the_
     let files = tree(&[
         (
             "p.yaml",
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: [modules/m]\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: [m]\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
         ),
         (
             "modules/m.yaml",
@@ -810,13 +810,92 @@ fn an_import_cycle_fails_at_the_import_that_closes_it() {
     let files = tree(&[
         (
             "p.yaml",
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: modules/m\n",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: m\n",
         ),
-        ("modules/m.yaml", "import: modules/n\n"),
-        ("modules/n.yaml", "import: modules/m\n"),
+        ("modules/m.yaml", "import: n\n"),
+        ("modules/n.yaml", "import: m\n"),
     ]);
     let report = source(&files, "p.yaml").err().expect("a cycle");
     assert_eq!(place_of(&report, "import-cycle"), ("modules/n.yaml", 1, 9));
+}
+
+/// A missing module's error names the module the import most likely meant: one with the same
+/// file's name in another folder, as for an import written with `modules/` before its path, or
+/// one a letter or two off it.
+#[test]
+fn a_missing_modules_error_names_the_nearest_module() {
+    struct Listed(Tree);
+    impl Files for Listed {
+        fn read(&self, path: &str) -> Option<Vec<u8>> {
+            self.0.read(path)
+        }
+        fn modules(&self) -> Vec<String> {
+            vec!["asobo_transponder_as76c".into(), "garmin/gns-430".into()]
+        }
+    }
+    let message = |import: &str| {
+        let files = Listed(tree(&[(
+            "p.yaml",
+            &format!(
+                "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport:\n  - {import}\n"
+            ),
+        )]));
+        let report = source(&files, "p.yaml").err().expect("a missing module");
+        assert_eq!(place_of(&report, "module-missing"), ("p.yaml", 8, 5));
+        report.diagnostics[0].message.clone()
+    };
+    assert_eq!(
+        message("asobo_transponder_as76"),
+        "There's no module `asobo_transponder_as76`, since profiles/modules/asobo_transponder_as76.yaml doesn't exist. The nearest is `asobo_transponder_as76c`"
+    );
+    assert!(
+        message("modules/asobo_transponder_as76c")
+            .ends_with("The nearest is `asobo_transponder_as76c`")
+    );
+    assert!(message("gns-430").ends_with("The nearest is `garmin/gns-430`"));
+    assert!(message("kfc-150").ends_with("doesn't exist"));
+}
+
+/// An editor checks the rest of a profile while one of its imports is missing, though the
+/// profile still fails to load.
+#[test]
+fn a_partial_source_holds_every_file_that_reads() {
+    let files = tree(&[
+        (
+            "p.yaml",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport:\n  - gone\n  - m\n",
+        ),
+        (
+            "modules/m.yaml",
+            "state:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
+        ),
+    ]);
+    let (found, report) = profile_engine::partial_source(&files, "p.yaml", false);
+    assert_eq!(
+        found.expect("the profile reads").paths(),
+        ["p.yaml", "modules/m.yaml"]
+    );
+    assert_eq!(place_of(&report, "module-missing"), ("p.yaml", 8, 5));
+    assert!(source(&files, "p.yaml").is_err());
+    let (found, _) = profile_engine::partial_source(&files, "gone.yaml", false);
+    assert!(found.is_none());
+}
+
+#[test]
+fn a_module_imported_twice_in_one_file_is_a_warning() {
+    let files = tree(&[
+        (
+            "p.yaml",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport:\n  - m\n  - m\n",
+        ),
+        (
+            "modules/m.yaml",
+            "state:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
+        ),
+    ]);
+    let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);
+    assert!(!report.has_errors(), "{report}");
+    assert_eq!(place_of(&report, "import-twice"), ("p.yaml", 9, 5));
 }
 
 #[test]
@@ -882,7 +961,7 @@ fn a_unit_a_letter_off_one_the_sdk_lists_is_a_warning_at_the_unit_and_one_off_no
 #[test]
 fn a_bundle_has_no_import() {
     let report = read(
-        b"maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: modules/m\n",
+        b"maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: m\n",
         LEVEL,
     )
     .expect_err("an error");
@@ -1359,9 +1438,19 @@ fn the_tables_give_each_fields_names_words_and_whether_its_required() {
     assert!(profile_engine::is_entry_key("battery_1"));
     assert!(!profile_engine::is_entry_key("Battery"));
     assert_eq!(
-        profile_engine::module_file("modules/gns-430").as_deref(),
+        profile_engine::module_file("gns-430").as_deref(),
         Some("modules/gns-430.yaml")
     );
+    assert_eq!(
+        profile_engine::module_file("garmin/gns-430").as_deref(),
+        Some("modules/garmin/gns-430.yaml")
+    );
+    assert_eq!(profile_engine::module_file("../aircraft/x"), None);
+    assert_eq!(
+        profile_engine::module_import("modules/garmin/gns-430.yaml"),
+        Some("garmin/gns-430")
+    );
+    assert_eq!(profile_engine::module_import("aircraft/x.yaml"), None);
     assert!(profile_engine::plain("Left mixture") && !profile_engine::plain("Radio: COM1"));
 }
 

@@ -3,10 +3,17 @@
 
 use crate::report::{Diagnostic, Place, Report};
 use crate::tree::{self, Kind, Node};
+use crate::units::edits;
 
 /// Hands the engine a file's bytes by its path from `profiles/`, as `modules/gns-430.yaml`.
 pub trait Files {
     fn read(&self, path: &str) -> Option<Vec<u8>>;
+
+    /// Each module's import, as `gns-430` or `garmin/gns-430`, so a missing module's error can
+    /// name the one its import meant; none where the caller can't list its files.
+    fn modules(&self) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 /// A profile and every module it imports, parsed: the profile first, then each module once,
@@ -32,23 +39,21 @@ impl Source {
 /// Reads and parses a profile and its modules. A file that's missing or doesn't parse, and an
 /// import cycle, fail it, since the checks need every file's tree.
 pub fn source(files: &impl Files, path: &str) -> Result<Source, Report> {
-    load(files, path).map(|files| Source {
-        files,
-        module: false,
-    })
+    whole(partial_source(files, path, false))
 }
 
 /// Reads and parses a module and the modules it imports, for an editor to check a module that no
 /// profile imports: the checker holds it to a module's rules, and its program has one file, which
 /// declares its own entries alone (record/areas/profiles/03-the-extension.md, "Checks").
 pub fn module_source(files: &impl Files, path: &str) -> Result<Source, Report> {
-    load(files, path).map(|files| Source {
-        files,
-        module: true,
-    })
+    whole(partial_source(files, path, true))
 }
 
-fn load(files: &impl Files, path: &str) -> Result<Vec<SourceFile>, Report> {
+/// Reads and parses a profile, or with `module` a module, and every module it imports that reads,
+/// with the errors of those that don't, so an editor checks the rest of a profile while one of
+/// its imports is misspelled or half typed; none where the file itself doesn't read. A build
+/// takes `source`, which fails on any of these errors.
+pub fn partial_source(files: &impl Files, path: &str, module: bool) -> (Option<Source>, Report) {
     let mut loader = Loader {
         files,
         loaded: Vec::new(),
@@ -56,11 +61,23 @@ fn load(files: &impl Files, path: &str) -> Result<Vec<SourceFile>, Report> {
         report: Report::default(),
     };
     loader.load(path, None);
-    if loader.report.has_errors() {
-        loader.report.sort();
-        return Err(loader.report);
+    loader.report.sort();
+    let found = loader
+        .loaded
+        .first()
+        .is_some_and(|f| f.path == path)
+        .then_some(Source {
+            files: loader.loaded,
+            module,
+        });
+    (found, loader.report)
+}
+
+fn whole((found, report): (Option<Source>, Report)) -> Result<Source, Report> {
+    match found {
+        Some(source) if !report.has_errors() => Ok(source),
+        _ => Err(report),
     }
-    Ok(loader.loaded)
 }
 
 struct Loader<'a, F: Files> {
@@ -71,22 +88,35 @@ struct Loader<'a, F: Files> {
 }
 
 impl<F: Files> Loader<'_, F> {
-    fn load(&mut self, path: &str, imported_at: Option<&Place>) {
-        let missing = |what: &str| {
-            Diagnostic::error(
-                imported_at
-                    .cloned()
-                    .unwrap_or_else(|| Place::new(path, 1, 1)),
-                "module-missing",
-                format!("{path} {what}"),
-            )
-        };
+    /// Loads the file at `path`, and the modules it imports. `import` is the import that names
+    /// it, with the import's place, for a module.
+    fn load(&mut self, path: &str, import: Option<(&str, &Place)>) {
         let Some(bytes) = self.files.read(path) else {
-            self.report.push(missing("doesn't exist"));
+            let error = match import {
+                Some((name, at)) => Diagnostic::error(at.clone(), "module-missing", {
+                    let missing =
+                        format!("There's no module `{name}`, since profiles/{path} doesn't exist");
+                    match nearest_module(name, &self.files.modules()) {
+                        Some(near) => format!("{missing}. The nearest is `{near}`"),
+                        None => missing,
+                    }
+                }),
+                None => Diagnostic::error(
+                    Place::new(path, 1, 1),
+                    "module-missing",
+                    format!("{path} doesn't exist"),
+                ),
+            };
+            self.report.push(error);
             return;
         };
         let Ok(text) = String::from_utf8(bytes) else {
-            self.report.push(missing("isn't UTF-8 text"));
+            let at = import.map_or_else(|| Place::new(path, 1, 1), |(_, at)| at.clone());
+            self.report.push(Diagnostic::error(
+                at,
+                "module-missing",
+                format!("{path} isn't UTF-8 text"),
+            ));
             return;
         };
         let root = match tree::parse(path, &text) {
@@ -110,7 +140,7 @@ impl<F: Files> Loader<'_, F> {
                     at,
                     "module-missing",
                     format!(
-                        "`{name}` is a module's path from profiles/ without .yaml, as `modules/gns-430`"
+                        "`{name}` is a module's path from profiles/modules/ without .yaml, as `gns-430` or `garmin/gns-430`"
                     ),
                 ));
                 continue;
@@ -129,7 +159,7 @@ impl<F: Files> Loader<'_, F> {
             if self.loaded.iter().any(|f| f.path == module) {
                 continue;
             }
-            self.load(&module, Some(&at));
+            self.load(&module, Some((&name, &at)));
         }
         self.stack.pop();
     }
@@ -154,8 +184,9 @@ fn imports(root: &Node) -> Vec<(String, Place)> {
         .collect()
 }
 
-/// A module's file from its import, as `modules/gns-430.yaml` from `modules/gns-430`, by its path
-/// from `profiles/`, which it stays inside; none for an import that would leave it.
+/// A module's file from its import, its path from `profiles/modules/` without `.yaml`, as
+/// `modules/gns-430.yaml` from `gns-430`, or `modules/garmin/gns-430.yaml` from
+/// `garmin/gns-430`; none for an import that would leave `profiles/modules/`.
 pub fn module_file(name: &str) -> Option<String> {
     let inside = !name.is_empty()
         && !name.starts_with('/')
@@ -164,5 +195,30 @@ pub fn module_file(name: &str) -> Option<String> {
         && name
             .split('/')
             .all(|part| !part.is_empty() && part != "." && part != "..");
-    inside.then(|| format!("{name}.yaml"))
+    inside.then(|| format!("modules/{name}.yaml"))
+}
+
+/// The import that names a module's file, by its path from `profiles/`, as `gns-430` for
+/// `modules/gns-430.yaml`; none for a file outside `profiles/modules/`. `module_file` gives the
+/// file back.
+pub fn module_import(file: &str) -> Option<&str> {
+    file.strip_prefix("modules/")?.strip_suffix(".yaml")
+}
+
+/// The module among `modules` that an import of a missing one most likely meant: one with the
+/// same file's name in another folder, as `asobo_x` for `modules/asobo_x`, or one a letter or two
+/// off it, as a unit's spelling is held (`units::near`).
+pub fn nearest_module<'m>(name: &str, modules: &'m [String]) -> Option<&'m str> {
+    let last = |m: &str| m.rsplit('/').next().unwrap_or(m).to_lowercase();
+    let wanted = name.trim().to_lowercase();
+    if let Some(same) = modules.iter().find(|m| last(m) == last(&wanted)) {
+        return Some(same);
+    }
+    let most = if wanted.chars().count() > 4 { 2 } else { 1 };
+    modules
+        .iter()
+        .map(|m| (edits(&wanted, &m.to_lowercase()), m))
+        .filter(|(d, _)| *d <= most)
+        .min_by_key(|(d, _)| *d)
+        .map(|(_, m)| m.as_str())
 }

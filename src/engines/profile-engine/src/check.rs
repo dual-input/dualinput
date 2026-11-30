@@ -364,8 +364,21 @@ impl Checker {
                             "A bundle has its modules merged in, so it has no `import`",
                         );
                     }
+                    let mut seen: Vec<String> = Vec::new();
                     for item in Self::items(node) {
-                        self.text(item, "Each import");
+                        let Some(name) = self.text(item, "Each import") else {
+                            continue;
+                        };
+                        let name = name.trim().to_string();
+                        if seen.contains(&name) {
+                            self.report.push(Diagnostic::warning(
+                                item.at.clone(),
+                                "import-twice",
+                                format!("`{name}` is imported above already, so this import adds nothing"),
+                            ));
+                        } else {
+                            seen.push(name);
+                        }
                     }
                 }
                 "state" => self.entries(node),

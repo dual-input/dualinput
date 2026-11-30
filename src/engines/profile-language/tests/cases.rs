@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use profile_language::{
     Completion, CompletionKind, Context, Pos, Range, SymbolKind, Unformatted, Workspace, complete,
-    definition, every_completions, folds, format, hover, in_script, indent_after, indent_closing,
-    programs, references, rename, symbols,
+    definition, every_completions, folds, format, hover, hover_import, in_script, indent_after,
+    indent_closing, programs, references, rename, symbols,
 };
 
 const BARON: &str = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");
@@ -362,7 +362,7 @@ aircraft:
     press: a-press
     turbo: a-turbo
 
-import: modules/radio
+import: radio
 
 state:
   battery:
@@ -387,7 +387,7 @@ fn workspace<'a>() -> Workspace<'a> {
     Workspace {
         files: BTreeMap::from([
             ("aircraft/a.yaml", PROFILE),
-            ("aircraft/b.yaml", "import: modules/radio\n"),
+            ("aircraft/b.yaml", "import: radio\n"),
             ("modules/radio.yaml", MODULE),
             ("modules/lone.yaml", "state: {}\n"),
         ]),
@@ -445,7 +445,7 @@ fn labels(text: &str, line: usize, module: bool) -> Vec<String> {
 }
 
 fn offered(text: &str, line: usize, module: bool) -> Vec<Completion> {
-    let modules = ["modules/radio".to_string()];
+    let modules = ["radio".to_string(), "garmin/gns-430".to_string()];
     let column = text.lines().nth(line - 1).unwrap_or("").chars().count() + 1;
     complete(
         text,
@@ -542,7 +542,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     );
     assert_eq!(words("only: "), ["press", "turbo"]);
     assert_eq!(words("only: [press, "), ["press", "turbo"]);
-    assert_eq!(labels("import: ", 1, false), ["modules/radio"]);
+    assert_eq!(labels("import: ", 1, false), ["radio", "garmin/gns-430"]);
     assert_eq!(
         words("read: "),
         ["L('')", "Z('')", "A('', '')", "B('')", "instrument('', '')"]
@@ -810,4 +810,77 @@ fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
         shown.starts_with("Readings closer than **0.1**, in the read's own units, count"),
         "{shown}"
     );
+}
+
+/// An import completes on the new line Enter makes under `import:`, which takes its dash with it,
+/// after a dash with or without its space, and partway through a name, each offering the
+/// modules the file doesn't import yet; a module imports modules the same way.
+#[test]
+fn an_import_completes_wherever_one_goes_leaving_out_what_the_file_imports() {
+    let list = "maker: M\nimport:\n  - radio\n  ";
+    let new = offered(list, 4, false);
+    assert_eq!(
+        new.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),
+        ["garmin/gns-430"]
+    );
+    assert_eq!(new[0].kind, CompletionKind::Module);
+    assert_eq!(new[0].insert, "- garmin/gns-430");
+    assert_eq!(new[0].replace, Range::new(Pos::new(4, 3), Pos::new(4, 3)));
+    assert_eq!(
+        labels("maker: M\nimport:\n  ", 3, false),
+        ["radio", "garmin/gns-430"]
+    );
+    let dash = offered("maker: M\nimport:\n  -", 3, false);
+    assert_eq!(dash[0].insert, " radio");
+    assert_eq!(dash[0].replace, Range::new(Pos::new(3, 4), Pos::new(3, 4)));
+    let part = offered("maker: M\nimport:\n  - radio\n  - gar", 4, false);
+    assert_eq!(
+        part.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),
+        ["garmin/gns-430"]
+    );
+    assert_eq!(part[0].replace, Range::new(Pos::new(4, 5), Pos::new(4, 8)));
+    // The item the caret is in isn't one the file imports yet, however much of it is typed.
+    assert_eq!(
+        labels("maker: M\nimport:\n  - radio", 3, false),
+        ["radio", "garmin/gns-430"]
+    );
+    assert_eq!(
+        labels("authors: X\nimport:\n  - ", 3, true),
+        ["radio", "garmin/gns-430"]
+    );
+}
+
+#[test]
+fn definition_and_hover_on_an_import_reach_its_module() {
+    let module = "authors: Ann\n\nstate:\n  a:\n    name: A\n    read: L('A')\n    write: L('A')\n  b:\n    name: B\n    on: K('B')\n    write: K('B')\n";
+    let profile = "maker: M\nimport: [radio, garmin/gns-430]\n";
+    let ws = Workspace {
+        files: BTreeMap::from([
+            ("aircraft/a.yaml", profile),
+            ("modules/radio.yaml", MODULE),
+            ("modules/garmin/gns-430.yaml", module),
+        ]),
+    };
+    // Each item of a bracketed list goes to its own module.
+    let second = Pos::new(2, "import: [radio, gar".chars().count());
+    assert_eq!(
+        definition(&ws, "aircraft/a.yaml", second)[0].path,
+        "modules/garmin/gns-430.yaml"
+    );
+    assert_eq!(
+        definition(&ws, "aircraft/a.yaml", Pos::new(2, 12))[0].path,
+        "modules/radio.yaml"
+    );
+    let (shown, range) = hover_import(&ws, "aircraft/a.yaml", second).expect("a hover");
+    assert_eq!(
+        shown,
+        "`profiles/modules/garmin/gns-430.yaml`, with 1 state entry and 1 event entry, by Ann"
+    );
+    assert_eq!(range, Range::new(Pos::new(2, 17), Pos::new(2, 31)));
+    let (shown, _) = hover_import(&ws, "aircraft/a.yaml", Pos::new(2, 12)).expect("a hover");
+    assert_eq!(
+        shown,
+        "`profiles/modules/radio.yaml`, with 1 state entry and 0 event entries"
+    );
+    assert!(hover_import(&ws, "aircraft/a.yaml", Pos::new(1, 3)).is_none());
 }

@@ -7,6 +7,11 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-11-30, in [modules](#modules), an import is the module's path from `profiles/modules/` without `.yaml`, as `gns-430` or `garmin/gns-430`, so a module may sit in a subfolder there ([profiles log](log.md#2026-11-30-an-import-completes-on-the-line-enter-makes-and-names-its-module-from-profilesmodules); user, 2026-11-30).
+> The examples below still write `modules/` before a module's path, which names a file in `profiles/modules/modules/` and fails the load as a missing module, so read `modules/gns-430` there as `gns-430`.
+> In [what fails a load](#what-fails-a-load), a missing module's error names the nearest module, and a module imported twice in one file is a warning.
+
+> **Note**
 > From 2026-11-29, a name's text on a YAML line takes double quotes when it holds more single quotes than double, as a script's strings do, where the note of stage 22d below has single quotes alone outside scripts ([03-the-extension](03-the-extension.md)'s note of it; user, 2026-11-29).
 
 > **Note**

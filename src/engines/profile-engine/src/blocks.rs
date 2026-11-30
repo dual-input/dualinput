@@ -110,7 +110,7 @@ pub(crate) const TOP: &[Field] = &[
     field(
         "import",
         1,
-        "The modules it uses, each by its path from profiles/ without .yaml",
+        "The modules it uses, each by its path from profiles/modules/ without .yaml, as gns-430",
     ),
     field(
         "state",

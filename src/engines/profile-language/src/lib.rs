@@ -37,8 +37,8 @@ pub use format::{Unformatted, edit_between, format};
 pub use hover::hover;
 pub use indent::{indent_after, indent_closing};
 pub use navigate::{
-    EntrySymbol, Location, Workspace, closure, definition, imports, prepare_rename, programs,
-    references, rename, workspace_symbols,
+    EntrySymbol, Location, Workspace, closure, definition, hover_import, imports, prepare_rename,
+    programs, references, rename, workspace_symbols,
 };
 pub use symbols::{Fold, Symbol, SymbolKind, folds, symbols};
 pub use test_notes::{TestNote, test_notes};

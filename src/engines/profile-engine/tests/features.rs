@@ -233,7 +233,7 @@ fn a_module_holds_no_seats_or_locations() {
     let files = tree(&[
         (
             "p.yaml",
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: modules/m\n",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: m\n",
         ),
         (
             "modules/m.yaml",

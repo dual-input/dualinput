@@ -11,11 +11,12 @@ use lsp_types::{
     GotoDefinitionParams, HoverParams, NumberOrString, ReferenceParams, RenameParams,
     SignatureHelpParams, TextDocumentPositionParams, WorkspaceSymbolParams,
 };
-use profile_engine::{Place, ProgramPlace};
+use profile_engine::{Place, ProgramPlace, module_import, nearest_module};
 use profile_language::{
     Completion, CompletionKind, Context, Location, Pos, Symbol, SymbolKind, Unformatted, Workspace,
-    complete, definition, edit_between, every_completions, fix, folds, format, hover, in_script,
-    indent_after, indent_closing, prepare_rename, references, rename, symbols, workspace_symbols,
+    complete, definition, edit_between, every_completions, fix, folds, format, hover, hover_import,
+    imports, in_script, indent_after, indent_closing, prepare_rename, references, rename, symbols,
+    workspace_symbols,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -180,14 +181,7 @@ impl Server {
         let Some(Folder { rel, texts, .. }) = self.workspace_of(&file) else {
             return Ok(json!([]));
         };
-        let modules: Vec<String> = texts
-            .iter()
-            .filter_map(|(k, _)| {
-                k.strip_prefix("modules/")
-                    .map(|m| format!("modules/{}", m.trim_end_matches(".yaml")))
-            })
-            .filter(|m| format!("{m}.yaml") != rel)
-            .collect();
+        let modules = importable(&texts, &rel);
         let cx = Context {
             module: rel.starts_with("modules/"),
             modules: &modules,
@@ -248,7 +242,11 @@ impl Server {
             }
             return Ok(json!({ "contents": { "kind": "markdown", "value": value } }));
         }
-        Ok(match hover(&text, at) {
+        let module = || {
+            let Folder { rel, texts, .. } = self.workspace_of(&file)?;
+            hover_import(&workspace(&texts), &rel, at)
+        };
+        Ok(match hover(&text, at).or_else(module) {
             Some((value, range)) => json!({
                 "contents": { "kind": "markdown", "value": value },
                 "range": lines.range(range),
@@ -448,14 +446,20 @@ impl Server {
 
     fn code_actions(&mut self, p: CodeActionParams) -> Result<Value, String> {
         let uri = p.text_document.uri;
-        let (_, text) = self.document(&uri)?;
+        let (file, text) = self.document(&uri)?;
         let lines = Lines::new(&text);
         let mut out = Vec::new();
         for d in p.context.diagnostics {
             let Some(NumberOrString::String(code)) = &d.code else {
                 continue;
             };
-            let Some(found) = fix(&text, code, lines.pos(d.range.start)) else {
+            let at = lines.pos(d.range.start);
+            let found = if code == "module-missing" {
+                self.nearest_import(&file, &text, at)
+            } else {
+                fix(&text, code, at)
+            };
+            let Some(found) = found else {
                 continue;
             };
             let edits: Vec<Value> = found
@@ -472,6 +476,25 @@ impl Server {
             }));
         }
         Ok(Value::Array(out))
+    }
+
+    /// The quick fix for an import at `at` of a module that doesn't exist: the nearest module in
+    /// its place, which the engine's error names, so `modules/radio` becomes `radio` when
+    /// `profiles/modules/radio.yaml` is the module. It needs the workspace's modules, which the
+    /// profile language's own fixes don't see.
+    fn nearest_import(&self, file: &Path, text: &str, at: Pos) -> Option<profile_language::Fix> {
+        let Folder { rel, texts, .. } = self.workspace_of(file)?;
+        let (import, range) = imports(text).into_iter().find(|(_, r)| r.contains(at))?;
+        let name = module_import(&import)?;
+        let modules = importable(&texts, &rel);
+        let near = nearest_module(name, &modules)?;
+        Some(profile_language::Fix {
+            title: format!("Import `{near}`, the nearest module"),
+            edits: vec![profile_language::Edit {
+                range,
+                text: near.to_string(),
+            }],
+        })
     }
 
     /// The server's commands, each on a file's URI but `dualInput.localFolder`, which takes none
@@ -581,6 +604,16 @@ impl Server {
         self.show_sim();
         Ok(())
     }
+}
+
+/// The modules the file at `rel` may import, each as an import names it, as `gns-430`: every
+/// module in its profiles' folder but itself.
+fn importable(texts: &[(String, String)], rel: &str) -> Vec<String> {
+    texts
+        .iter()
+        .filter(|(k, _)| k != rel)
+        .filter_map(|(k, _)| module_import(k).map(String::from))
+        .collect()
 }
 
 fn workspace(texts: &[(String, String)]) -> Workspace<'_> {

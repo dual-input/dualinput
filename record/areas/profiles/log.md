@@ -8,6 +8,36 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-30: An import completes on the line Enter makes, and names its module from `profiles/modules/`
+
+The user found that completion offered nothing on the new line under the C172's `import:`, and asked us to check everything the editor does with an import (user, 2026-11-30).
+We drove the language server through each case with a copy of the user's C172 profile and its two modules, as its tests do, and found ten problems:
+
+1. Enter after an import puts the caret at the list's indent, 2 spaces in, where completion took the line for a key and found none.
+2. A dash with no space after it completed nothing.
+3. Completion offered modules the file already imported.
+4. No list opened while typing a value or, with an inline completion provider such as Copilot on, a key, until Ctrl+Space.
+   A plain value takes the grammar's `string.unquoted.plain`, which VS Code counts as a string, and VS Code's default `editor.quickSuggestions` is `strings: "off"` and `other: "offWhenInlineCompletions"` (read in VS Code's `workbench.desktop.main.js` and in vscode-textmate's standard token types, 2026-11-30).
+5. A misspelled import's error named no module, and while one was missing, the profile's every other error, TypeScript's among them, went from the editor, since a missing module fails the whole load.
+6. Go to Definition on the second item of `import: [a, b]` opened `a`, since every item took the whole value's range.
+7. The MCP server's build tool, on a module no profile imports, waited 5s and answered with no build and no reason.
+8. A module imported twice in one file raised nothing.
+9. A hover on an import showed nothing.
+10. The extension took only `profiles/modules/*.yaml` as modules, while `serve` and the engine took a module anywhere under `profiles/modules/`, so a module in a subfolder imported and built but got no editor.
+
+An import named a module by its path from `profiles/`, as `modules/gns-430`, so every import repeated `modules/`, and an import such as `aircraft/asobo-c172sp` loaded a profile as a module.
+The user asked why it couldn't name `gns-430` and `garmin/gns-430` alike, so it does (user, 2026-11-30):
+
+- An import is a module's path from `profiles/modules/` without `.yaml`, as `gns-430` or `garmin/gns-430`, and a module may sit in a subfolder of `profiles/modules/`.
+- A missing module's error names the nearest module, one with the same file's name in another folder or one a letter or two off it, and a quick fix imports it, so an import written with `modules/` before its path takes one click.
+- In the editor, the rest of a profile is checked while an import is missing, and TypeScript's check waits until it's found; a build still fails on it.
+- A module imported twice in one file is the warning `import-twice`.
+- A hover on an import gives the module's file, how many entries of each kind it holds, and its authors.
+- The extension turns quick suggestions on in profiles, for strings too, and word-based suggestions off, so the server's list opens as you type and no words from the file fill it.
+- An explicit build of a module nothing imports fails with "No profile imports …, so there's nothing to build", which Build now and the MCP server's build tool show.
+
+[01-format-and-delivery](01-format-and-delivery.md) and [03-the-extension](03-the-extension.md) each gain a note of it.
+
 ## 2026-11-29: A Run of `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1')` turned the C172's avionics bus 1 off and on
 
 Stage 25c's check in the sim asked whether our module's calculator code with a component's name, `0 'BUS_1_To_AVIONICS_BUS_1'_n (>K:2:ELECTRICAL_LINE_CONNECTION_SET)`, reaches the line as the avionics switch's own code does.

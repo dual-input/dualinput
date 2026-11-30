@@ -117,7 +117,7 @@ pub fn near(text: &str) -> Option<&'static Unit> {
 }
 
 /// The fewest single-character insertions, deletions, and substitutions that turn `a` into `b`.
-fn edits(a: &str, b: &str) -> usize {
+pub(crate) fn edits(a: &str, b: &str) -> usize {
     let b: Vec<char> = b.chars().collect();
     let mut row: Vec<usize> = (0..=b.len()).collect();
     for (i, ca) in a.chars().enumerate() {

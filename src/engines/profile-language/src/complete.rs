@@ -4,9 +4,12 @@
 //! of 2026-11-29). Inside a script, `in_script` says so, and the server asks TypeScript instead,
 //! with the paces `every_completions` gives inside `.every('')` beside TypeScript's own.
 
-use profile_engine::{Call, Field, LEVEL, Pace, Table, fields, in_expression, read_name, units};
+use profile_engine::{
+    Call, Field, LEVEL, Pace, Table, fields, in_expression, module_file, read_name, units,
+};
 
 use crate::hover::at_60_fps;
+use crate::navigate::imports;
 use crate::outline::{self, Head, Outline, indent_of, is_blank, is_comment};
 use crate::{Pos, Range};
 
@@ -14,7 +17,8 @@ use crate::{Pos, Range};
 pub struct Context<'a> {
     /// Whether the file is a module, in `profiles/modules/`, rather than a profile.
     pub module: bool,
-    /// The modules a file may import, each as an import names it, as `modules/kfc-150`.
+    /// The modules a file may import, each as an import names it, its path from
+    /// `profiles/modules/` without `.yaml`, as `kfc-150` or `bendix-king/kfc-150`.
     pub modules: &'a [String],
 }
 
@@ -107,6 +111,23 @@ pub fn complete(text: &str, at: Pos, cx: &Context) -> Vec<Completion> {
     let indent = indent_of(&before);
     let typed = &before[indent..];
     let from = |column: usize| Range::new(Pos::new(at.line, column + 1), at);
+    // A module the file imports on another line, or another item of the line's own list, isn't
+    // offered again.
+    let taken: Vec<String> = imports(text)
+        .into_iter()
+        .filter(|(_, r)| !r.contains(at))
+        .map(|(file, _)| file)
+        .collect();
+    let modules: Vec<String> = cx
+        .modules
+        .iter()
+        .filter(|m| module_file(m).is_none_or(|f| !taken.contains(&f)))
+        .cloned()
+        .collect();
+    let cx = &Context {
+        module: cx.module,
+        modules: &modules,
+    };
     let mut out = if typed.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         if alone(&o, l) {
             let snippet = if cx.module { &NEW_MODULE } else { &NEW_PROFILE };
@@ -299,6 +320,22 @@ fn keys(
     };
     match p.as_slice() {
         ["aircraft", "variants"] => snippets(&[&VARIANT], &mut out),
+        // A new line under `import:`, where Enter puts the caret at the list's indent, takes the
+        // next item, its dash with it.
+        ["import"] => {
+            for (n, m) in cx.modules.iter().enumerate() {
+                out.push(Completion {
+                    label: m.clone(),
+                    kind: CompletionKind::Module,
+                    detail: None,
+                    insert: format!("- {m}"),
+                    replace,
+                    sort: format!("0{n:02}"),
+                    filter: None,
+                    again: false,
+                });
+            }
+        }
         ["state"] => snippets(
             &[&STATE_ENTRY, &READ_ONLY, &COUNTED, &EVENT_ENTRY],
             &mut out,
@@ -416,7 +453,7 @@ fn field(f: &Field, n: usize, replace: Range) -> Completion {
     }
 }
 
-/// The completions for a value, after `key: ` or `- ` on the line typed so far.
+/// The completions for a value, after `key: `, `- `, or a dash alone on the line typed so far.
 fn values(
     o: &Outline,
     l: usize,
@@ -427,10 +464,13 @@ fn values(
 ) -> Option<Vec<Completion>> {
     let path = parents(o, l, indent)?;
     let typed_chars = typed.chars().count();
-    let (key, path, mut start, space) = if let Some(rest) = typed.strip_prefix("- ") {
+    let (key, path, mut start, space) = if typed == "-" || typed.starts_with("- ") {
         let (key, path) = path.split_last()?;
+        let rest = &typed[1..];
         let lead = rest.len() - rest.trim_start().len();
-        (key.clone(), path.to_vec(), indent + 2 + lead, "")
+        // A dash with no space after it takes one before the item.
+        let space = if rest.is_empty() { " " } else { "" };
+        (key.clone(), path.to_vec(), indent + 1 + lead, space)
     } else {
         let Head::Key { key, value } = outline::head(typed, 0).0 else {
             return None;

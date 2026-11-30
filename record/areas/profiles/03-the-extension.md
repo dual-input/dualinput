@@ -10,6 +10,16 @@ Decides:     What the extension does for an author; the profile language and its
 > From 2026-11-30, the block this document's notes name `entries:` is `state:`, so the outline, completion, Enter, and the formatter's placing of lines act in `state:` as the notes below have them act in `entries:` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-11-30; user, 2026-11-30).
 
 > **Note**
+> From 2026-11-30, an import names a module by its path from `profiles/modules/`, as [01-format-and-delivery](01-format-and-delivery.md)'s note of it gives, and the extension's handling of imports changes as below ([profiles log](log.md#2026-11-30-an-import-completes-on-the-line-enter-makes-and-names-its-module-from-profilesmodules); user, 2026-11-30):
+>
+> - The extension names a module's files by `**/profiles/modules/**/*.yaml`, so a module in a subfolder gets the language.
+> - In [completion and hovers](#completion-and-hovers), `import:` offers the modules the file doesn't import yet, on the new line Enter makes under it, with the item's dash, and after a dash with or without its space; and a hover on an import gives the module's file, how many entries of each kind it holds, and its authors.
+> - The extension sets `editor.quickSuggestions` to on for strings and other text in profiles, and `editor.wordBasedSuggestions` off, since VS Code counts a plain value as a string and turns quick suggestions off in strings, and in other text while an inline completion provider such as Copilot is on.
+> - In [checks](#checks), a missing module's error names the nearest module, and a quick fix imports it.
+>   While a module is missing, `serve` still runs every other check on the profile, TypeScript's waits until the module is found, and a build still fails on it.
+> - Build now on a module nothing imports says so, as the MCP server's build tool does.
+
+> **Note**
 > A test note is about the entry or field it touches, after its value or right above it with no blank line between, and about none anywhere else; the Testing panel names it as `pilot_door.read` in the profile's own colors, or by its line, muted ([profiles log](log.md#2026-11-29-a-test-note-is-about-the-entry-or-field-it-touches-and-shows-orange-in-the-editor); user, 2026-11-29).
 > In [highlighting](#highlighting), a note's `@test` and text take an orange of their own, with its `#` or `//` a comment's.
 

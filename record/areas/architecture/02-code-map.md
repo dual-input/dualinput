@@ -821,7 +821,7 @@ On a new PC, in order:
 
 The profiles, plugins, and modules that [01-format-and-delivery](../profiles/01-format-and-delivery.md#the-repository) puts in a public repository of their own live in `profiles/` here instead, with `aircraft/` where that repository has `profiles/` (user, 2026-10-15).
 
-- An import still names a module's path without `.yaml`, from `profiles/`, so `modules/gns-430` names `profiles/modules/gns-430.yaml`.
+- An import names a module by its path from `profiles/modules/`, as [01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-11-30 gives.
 - CI checks and builds the profiles against the profile engine at the same commit, and fails when a released level's schema or declarations differ from what its release tag holds, so a bundle it publishes loads in every released core at its level.
   It also reads each bundle back against its level's frozen schema and compiles every script at one target, and nothing holds a released level's builder output to its release tag ([publishing](../profiles/02-units.md#publishing)).
   It publishes them on this repository's GitHub Pages site, from a `pages` branch it only adds files to, on each merge that changes a bundle and on each release, and only bundles at levels a release supports.

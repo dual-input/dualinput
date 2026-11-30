@@ -51,7 +51,7 @@ use lsp_types::{
 };
 use profile_build::Service;
 use profile_engine::{
-    Diagnostic, Files, LEVEL, Place, Program, Severity, check, module_source, program, source,
+    Diagnostic, Files, LEVEL, Place, Program, Severity, check, partial_source, program,
 };
 use profile_language::{Pos, Workspace, closure, imports, programs};
 use serde_json::{Value, json};
@@ -335,6 +335,10 @@ impl Files for Overlay<'_> {
             Some(text) => Some(text.clone().into_bytes()),
             None => std::fs::read(&path).ok(),
         }
+    }
+
+    fn modules(&self) -> Vec<String> {
+        crate::modules_in(self.root)
     }
 }
 
@@ -955,23 +959,22 @@ impl Server {
         files
     }
 
-    /// The engine's checks of one program, the files they read, and whether they passed.
+    /// The engine's checks of one program, the files they read, and whether they passed. A module
+    /// that's missing or doesn't parse leaves the rest of the program checked, so a misspelled or
+    /// half-typed import hides no other error, and TypeScript's check waits until it's found,
+    /// since each of the module's `state.<key>` reads would fail it.
     fn engine(&self, root: &Root) -> (BTreeSet<PathBuf>, Vec<(PathBuf, Diagnostic)>, bool) {
         let files = Overlay {
             root: &root.profiles,
             open: &self.open,
         };
-        let found = if root.module {
-            module_source(&files, &root.rel)
-        } else {
-            source(&files, &root.rel)
-        };
-        let (paths, report) = match &found {
-            Ok(src) => (
-                src.paths().iter().map(|p| p.to_string()).collect(),
-                check(src, LEVEL),
-            ),
-            Err(report) => (vec![root.rel.clone()], report.clone()),
+        let (found, mut report) = partial_source(&files, &root.rel, root.module);
+        let paths: Vec<String> = match &found {
+            Some(src) => {
+                report.extend(check(src, LEVEL));
+                src.paths().iter().map(|p| p.to_string()).collect()
+            }
+            None => vec![root.rel.clone()],
         };
         let diagnostics: Vec<(PathBuf, Diagnostic)> = report
             .diagnostics
@@ -980,21 +983,18 @@ impl Server {
             .collect();
         let mut set: BTreeSet<PathBuf> = paths.iter().map(|p| full(&root.profiles, p)).collect();
         set.extend(diagnostics.iter().map(|(f, _)| f.clone()));
-        (set, diagnostics, found.is_ok() && !report.has_errors())
+        (set, diagnostics, found.is_some() && !report.has_errors())
     }
 
-    /// The program TypeScript checks for a root, from the open editors' text.
+    /// The program TypeScript checks for a root, from the open editors' text, of the files that
+    /// read, so completion and hovers in a script still work while an import is misspelled.
     fn program_of(&self, root: &Root) -> Option<Program> {
         let files = Overlay {
             root: &root.profiles,
             open: &self.open,
         };
-        let found = if root.module {
-            module_source(&files, &root.rel)
-        } else {
-            source(&files, &root.rel)
-        };
-        found.ok().map(|src| program(&src, LEVEL))
+        let (found, _) = partial_source(&files, &root.rel, root.module);
+        found.map(|src| program(&src, LEVEL))
     }
 
     fn next_due(&self) -> Option<Instant> {
@@ -1146,14 +1146,18 @@ impl Server {
                 })
                 .collect()
         };
+        // A build someone asked for, through "Build now" or the MCP server's build tool, says why
+        // it built nothing, where the MCP server would otherwise wait for a build that never
+        // comes and answer with none.
         if profiles.is_empty() {
-            eprintln!(
-                "No profile imports {}, so its save built nothing",
+            let why = format!(
+                "No profile imports {}, so there's nothing to build",
                 file.display()
             );
-            if let Some(request) = request {
-                self.send(Response::new_ok(request, Value::Null).into());
+            if request.is_some() {
+                return Err(why);
             }
+            eprintln!("{why}");
             return Ok(());
         }
         let id = self.next_build;

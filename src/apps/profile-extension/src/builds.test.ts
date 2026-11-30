@@ -42,5 +42,7 @@ test("a file is a profile or a module by its folder, as the language's patterns 
   assert.equal(kindOf("/c:/dualinput/Profiles/Modules/kfc-150.YAML"), "module")
   assert.equal(kindOf("C:\\dualinput\\profiles\\aircraft\\bksq-baronpro.yaml"), "profile")
   assert.equal(kindOf("/c:/dualinput/profiles/aircraft/nested/bksq-baronpro.yaml"), null)
+  assert.equal(kindOf("/c:/dualinput/profiles/modules/garmin/gns-430.yaml"), "module")
+  assert.equal(kindOf("/c:/dualinput/profiles/modules/garmin/old/gns-430.yaml"), "module")
   assert.equal(kindOf("/c:/dualinput/.github/workflows/ci.yaml"), null)
 })

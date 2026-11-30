@@ -54,7 +54,20 @@ pub fn imports(text: &str) -> Vec<(String, Range)> {
     };
     match item.value() {
         Some(v) => match flow_items(&v.raw) {
-            Some(items) => items.iter().for_each(|i| push(i, v.range(item.line))),
+            // Each item of `[a, b]` takes its own text, so Go to Definition on `b` opens `b`.
+            Some(items) => {
+                let mut from = 0;
+                for i in items {
+                    let Some(start) = v.raw[from..].find(&i).map(|s| s + from) else {
+                        continue;
+                    };
+                    from = start + i.len();
+                    let column = v.column + 1 + v.raw[..start].chars().count();
+                    let line = item.line + 1;
+                    let end = Pos::new(line, column + i.chars().count());
+                    push(&i, Range::new(Pos::new(line, column), end));
+                }
+            }
             None => push(&v.raw, v.range(item.line)),
         },
         None => {
@@ -103,6 +116,32 @@ pub fn definition(ws: &Workspace, path: &str, at: Pos) -> Vec<Location> {
             }]
         })
         .unwrap_or_default()
+}
+
+/// What a hover on an import at `at` shows, in Markdown: the module's file, how many entries of
+/// each kind it holds, and its authors, as "`profiles/modules/radio.yaml`, with 2 state entries
+/// and 1 event entry, by Ann"; none on a module the workspace doesn't hold, whose import shows the
+/// `module-missing` error.
+pub fn hover_import(ws: &Workspace, path: &str, at: Pos) -> Option<(String, Range)> {
+    let text = ws.files.get(path)?;
+    let (file, range) = imports(text).into_iter().find(|(_, r)| r.contains(at))?;
+    let module = ws.files.get(file.as_str())?;
+    let found = entries(module);
+    let counted = |n: usize, kind: &str| match n {
+        1 => format!("1 {kind} entry"),
+        n => format!("{n} {kind} entries"),
+    };
+    let events = found.iter().filter(|e| e.event).count();
+    let mut value = format!(
+        "`profiles/{file}`, with {} and {}",
+        counted(found.len() - events, "state"),
+        counted(events, "event")
+    );
+    let o = outline::parse(module);
+    if let Some(authors) = o.top("authors").and_then(|a| a.value()?.text()) {
+        value.push_str(&format!(", by {authors}"));
+    }
+    Some((value, range))
 }
 
 /// Every script's read of the entry at `at`, an entry's key or a `state.<key>`, across every

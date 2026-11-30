@@ -48,11 +48,11 @@ state:
       }
 ";
 
-/// A profile like `PROFILE` that imports `modules/radio`.
+/// A profile like `PROFILE` that imports `radio`.
 fn importing(name: &str) -> String {
     PROFILE
         .replace("name: Test", &format!("name: {name}"))
-        .replace("\nstate:", "\nimport: modules/radio\n\nstate:")
+        .replace("\nstate:", "\nimport: radio\n\nstate:")
 }
 
 const MODULE: &str = "state:
@@ -937,7 +937,7 @@ fn a_module_checked_on_its_own_loses_that_checks_errors_once_a_profile_imports_i
     });
     s.open(
         "aircraft/test.yaml",
-        &profile.replace("\nstate:", "\nimport: modules/radio\n\nstate:"),
+        &profile.replace("\nstate:", "\nimport: radio\n\nstate:"),
     );
     let uri = s.uri("aircraft/test.yaml");
     s.wait("textDocument/publishDiagnostics", |p| {
@@ -1045,4 +1045,103 @@ fn a_new_profile_written_by_its_snippet_with_its_blanks_filled_builds() {
     let build = s.build("aircraft/new.yaml");
     assert_eq!(build["errors"], 0, "{build}\n{text}");
     assert!(build["hash"].is_string());
+}
+
+/// The case from the C172's profile: Enter on an import list, then completion, which offers the
+/// modules the profile doesn't import yet, a subfolder's among them; the nearest module's quick
+/// fix for an import written with `modules/` before its path, with the profile's other errors
+/// still showing beside it; a hover on an import; and Build on a module nothing imports.
+#[test]
+fn an_import_completes_on_a_new_line_and_a_missing_one_hides_no_other_error() {
+    let garmin = MODULE.replace("com_power", "gps_power");
+    let lone = MODULE.replace("com_power", "lone_power");
+    let mut s = Session::start(
+        "imports",
+        &[
+            ("aircraft/test.yaml", PROFILE),
+            ("modules/radio.yaml", MODULE),
+            ("modules/garmin/gns-430.yaml", &garmin),
+            ("modules/lone.yaml", &lone),
+        ],
+        json!({}),
+    );
+    let uri = s.uri("aircraft/test.yaml");
+    let text = PROFILE.replace("\nstate:", "\nimport:\n  - radio\n  \n\nstate:");
+    let line = text.lines().position(|l| l == "  ").expect("the new line");
+    s.open("aircraft/test.yaml", &text);
+    let found = s
+        .request(
+            "textDocument/completion",
+            json!({ "textDocument": { "uri": uri }, "position": { "line": line, "character": 2 } }),
+        )
+        .expect("answers");
+    let items = found["items"].as_array().cloned().unwrap_or_default();
+    let labels: Vec<&str> = items.iter().filter_map(|i| i["label"].as_str()).collect();
+    assert_eq!(labels, ["garmin/gns-430", "lone"]);
+    assert_eq!(items[0]["textEdit"]["newText"], "- garmin/gns-430");
+
+    let old = PROFILE
+        .replace("\nstate:", "\nimport:\n  - modules/radio\n\nstate:")
+        .replace(
+            "    write: L('BATTERY_1')",
+            "    write: L('BATTERY_1')\n    owner: captain",
+        );
+    s.change("aircraft/test.yaml", &old, 2);
+    let shown = s.wait("textDocument/publishDiagnostics", |p| {
+        p["uri"] == uri.as_str() && p.to_string().contains("module-missing")
+    });
+    let diagnostics = shown["diagnostics"].as_array().cloned().unwrap_or_default();
+    assert!(
+        diagnostics.iter().any(|d| d["code"] == "owner"),
+        "{diagnostics:?}"
+    );
+    let missing = diagnostics
+        .iter()
+        .find(|d| d["code"] == "module-missing")
+        .expect("the missing module's error");
+    assert_eq!(
+        missing["message"],
+        "There's no module `modules/radio`, since profiles/modules/modules/radio.yaml doesn't exist. The nearest is `radio`"
+    );
+    let fixes = s
+        .request(
+            "textDocument/codeAction",
+            json!({ "textDocument": { "uri": uri }, "range": missing["range"], "context": { "diagnostics": [missing] } }),
+        )
+        .expect("answers");
+    assert_eq!(fixes[0]["title"], "Import `radio`, the nearest module");
+    assert_eq!(
+        fixes[0]["edit"]["changes"][uri.as_str()][0]["newText"],
+        "radio"
+    );
+
+    let fixed = old.replace("modules/radio", "radio");
+    s.change("aircraft/test.yaml", &fixed, 3);
+    let at = fixed
+        .lines()
+        .position(|l| l == "  - radio")
+        .expect("the import");
+    let hover = s
+        .request(
+            "textDocument/hover",
+            json!({ "textDocument": { "uri": uri }, "position": { "line": at, "character": 5 } }),
+        )
+        .expect("answers");
+    assert_eq!(
+        hover["contents"]["value"],
+        "`profiles/modules/radio.yaml`, with 1 state entry and 0 event entries"
+    );
+
+    let lone = s.uri("modules/lone.yaml");
+    let refused = s
+        .request(
+            "workspace/executeCommand",
+            json!({ "command": "dualInput.build", "arguments": [lone] }),
+        )
+        .expect_err("nothing to build");
+    assert!(
+        refused.starts_with("No profile imports")
+            && refused.ends_with("so there's nothing to build"),
+        "{refused}"
+    );
 }

@@ -42,7 +42,10 @@ pub use names::{
 };
 pub use program::{Compiled, Program, ProgramFile, ProgramPlace, TypeError};
 pub use report::{Diagnostic, Place, Report, Severity};
-pub use source::{Files, Source, module_file, module_source, source};
+pub use source::{
+    Files, Source, module_file, module_import, module_source, nearest_module, partial_source,
+    source,
+};
 
 use check::{File, Mode};
 

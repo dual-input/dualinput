@@ -20,7 +20,7 @@
       {
         "id": "dualinput-profile",
         "aliases": ["Dual Input Profile"],
-        "filenamePatterns": ["**/profiles/aircraft/*.yaml", "**/profiles/modules/*.yaml"],
+        "filenamePatterns": ["**/profiles/aircraft/*.yaml", "**/profiles/modules/**/*.yaml"],
         "configuration": "./language-configuration.json",
         "icon": {
           "light": "./icons/language-light.svg",
@@ -139,7 +139,9 @@
         "editor.tabSize": 2,
         "editor.insertSpaces": true,
         "editor.rulers": [{ "column": 100, "color": "#80808026" }],
-        "editor.bracketPairColorization.enabled": false
+        "editor.bracketPairColorization.enabled": false,
+        "editor.quickSuggestions": { "other": "on", "comments": "off", "strings": "on" },
+        "editor.wordBasedSuggestions": "off"
       },
       "editor.tokenColorCustomizations": {
         "textMateRules": [

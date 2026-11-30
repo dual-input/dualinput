@@ -30,12 +30,16 @@ export type Kind = "profile" | "module"
  * same folders in `contributes.languages`' `filenamePatterns`, and the aircraft one in
  * `activationEvents`, and `kindOf` below reads a path by them, so change all of them together.
  */
-export const PATTERNS = ["**/profiles/aircraft/*.yaml", "**/profiles/modules/*.yaml"]
+export const PATTERNS = ["**/profiles/aircraft/*.yaml", "**/profiles/modules/**/*.yaml"]
 
-/** A profile or a module, by the folder its path puts it in, as `PATTERNS` names them, or null for any other file. */
+/**
+ * A profile or a module, by the folder its path puts it in, as `PATTERNS` names them, or null for any other file: a
+ * profile sits in `aircraft/` itself, and a module anywhere under `modules/`, as `modules/garmin/gns-430.yaml`.
+ */
 export function kindOf(path: string): Kind | null {
-  const folder = /\/profiles\/(aircraft|modules)\/[^/]+\.yaml$/i.exec(path.replaceAll("\\", "/"))?.[1]?.toLowerCase()
-  return folder === "aircraft" ? "profile" : folder === "modules" ? "module" : null
+  const slashed = path.replaceAll("\\", "/")
+  if (/\/profiles\/aircraft\/[^/]+\.yaml$/i.test(slashed)) return "profile"
+  return /\/profiles\/modules\/(?:[^/]+\/)*[^/]+\.yaml$/i.test(slashed) ? "module" : null
 }
 
 /** A profile's name, its file's name without `.yaml`, from its URI. */

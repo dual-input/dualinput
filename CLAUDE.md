@@ -108,6 +108,16 @@ If the tree holds changes you didn't make, stop and ask before rebasing, because
 Don't run `git merge` without `--ff-only`, or `git pull` without `--rebase`.
 The Claude desktop app's `sync_with_base_branch` tool merges too, so don't use it.
 
+**Once a worktree's work has all landed, archive its session, which removes the worktree.**
+A built worktree holds its own build output, 30 GB for stage 25c's, and finished worktrees filled the disk until the user cleared them by hand (user, 2026-11-30).
+A session in its own worktree does this after its last report, once the work it was started for is on local `main`, and a session kept for a run of requests, such as a patches loop, does it when the user says the run is over.
+Run each step in the worktree's root, and none needs an ask, since they delete only build output:
+
+1. If `git log --oneline main..HEAD` prints anything, or `git status --short` shows any path but `src/apps/mcp-server/target/`, the work hasn't all landed, so ask the user and stop.
+2. Unlink a `node_modules` junction with `cmd /c rmdir node_modules`, before any recursive delete, so no delete follows it into the main checkout.
+3. Delete `src/apps/mcp-server/target` and `target`, each with `cmd /c rmdir /s /q "\\?\<the worktree's full path>\<folder>"`, the path written out in full: the app keeps a worktree whose `git status --short` shows anything, and git's own removal stops on long paths.
+4. Call `archive_session` with `session_id` set to `self`, which stops the session and has the Claude app remove the worktree.
+
 **Ask before a code review, except at a build stage's close.**
 After writing or substantially changing product code, ask the user whether to run the `code-reviewer` agent, because the user decides which changes are worth a review.
 A build stage's close runs it without asking, alongside the bench, as [working a stage](record/areas/build/plan.md#working-a-stage) says, so the review doesn't wait for the bench (user, 2026-10-24).

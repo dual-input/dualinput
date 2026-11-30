@@ -128,7 +128,7 @@ pub(crate) fn place(text: &str) -> String {
 }
 
 /// The line with each tab before its text as `TAB` spaces.
-fn expand_tabs(line: &str) -> String {
+pub(crate) fn expand_tabs(line: &str) -> String {
     let lead = line.len() - line.trim_start_matches([' ', '\t']).len();
     if !line[..lead].contains('\t') {
         return line.to_string();

@@ -1008,7 +1008,7 @@ impl Checker {
     fn bare_notes(&mut self, script: &Text) {
         let mut offset = 0;
         for line in script.text.split('\n') {
-            if let Some(at) = tree::bare_note(line) {
+            if let Some(at) = tree::note_start(line) {
                 self.error(
                     &script.at(offset + line[..at].chars().count()),
                     "test-note",

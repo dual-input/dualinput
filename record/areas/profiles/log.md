@@ -8,6 +8,20 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-30: The review of the `@test` change found notes it left without their `#`, and a tab-indented script's note given `#`
+
+The code-reviewer agent's review of the two entries below, which the user asked for, found these (user, 2026-11-30):
+
+- A note typed less indented than the lines below it, which the outline reads as an item, held those lines as its value's, so a second note among them kept no marker, the whole file went unformatted, and the error still said to format it.
+  The formatter writes markers in passes until a pass finds none.
+- In a file indented with tabs, the outline found no blocks, since it counts spaces alone, so a note in a script took `#`, and one in a description became a comment, which changed the description's text.
+  The outline reads each tab before a line's text as 2 spaces, as the formatter's placing does.
+- A note indented under a value YAML had already closed, with a quote or a comment after it, counted as part of the value, and kept no marker.
+  Only a plain value with no comment after it, or a quote or a bracket its line leaves open, takes the lines below it.
+- Blank lines between a script's leading comments went, though the comment said they stayed as typed, so one blank line stays for each run of them.
+- The test of where a note's `@test` starts lived in the engine and in the profile language, and it lives in the engine alone, as `tree::note_start`.
+  The walk that finds a file's blocks is written once too, so the Testing panel no longer lists a `// @test` in a folded `write: >`, which `script-block` refuses anyway.
+
 ## 2026-11-30: A TODO comment's word shows in bold yellow, and keeps its line
 
 The user asked for `# TODO` lines to stand out, and said highlighting alone would do, since VS Code keeps no list of TODOs of its own (user, 2026-11-30).

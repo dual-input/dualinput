@@ -63,7 +63,8 @@ fn style() -> ConfigurationBuilder {
 
 fn run(text: &str, config: &Configuration) -> Option<String> {
     // A comment above the function, as a test note, would follow the `=`, and dprint would indent
-    // the function under it, so the comments go back above the function as they were typed.
+    // the function under it, so the comments go back above the function as they were typed, with
+    // one blank line for each run of them, as dprint keeps between statements.
     let mut comments = String::new();
     let mut text = text.trim();
     while text.starts_with("//") {
@@ -71,6 +72,9 @@ fn run(text: &str, config: &Configuration) -> Option<String> {
         comments.push_str(line.trim_end());
         comments.push('\n');
         text = rest.trim_start();
+        if rest[..rest.len() - text.len()].contains('\n') {
+            comments.push('\n');
+        }
     }
     let source = format!("{AS_VALUE}{text}");
     let out = format_text(FormatTextOptions {
@@ -147,10 +151,11 @@ mod tests {
 
     #[test]
     fn a_comment_above_the_function_stays_above_it() {
-        let noted = "// @test the clock steps\n\n// @test and wraps\n(value)=>write(L('X'),value)";
+        let noted =
+            "// @test the clock steps\n\n\n// @test and wraps\n(value)=>write(L('X'),value)";
         assert_eq!(
             format_script(noted, 94).as_deref(),
-            Some("// @test the clock steps\n// @test and wraps\n(value) => write(L('X'), value)")
+            Some("// @test the clock steps\n\n// @test and wraps\n(value) => write(L('X'), value)")
         );
         assert_eq!(format_script("// @test alone", 94), None);
     }

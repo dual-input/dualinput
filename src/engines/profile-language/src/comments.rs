@@ -232,7 +232,7 @@ fn kind(text: &str, item: Option<usize>) -> Kind<'_> {
 
 /// Whether a comment's text after its `#` starts with the word `TODO`, as `# TODO: find the
 /// variable`. A TODO keeps its line, since the editor colors its word only at a comment's start,
-/// and a reflow would join it to the line above it and the line below it to it. `todo` in the profile grammar,
+/// and a reflow would join it into the line above. `todo` in the profile grammar,
 /// src/apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json, reads one the same way to
 /// color it, so change both together.
 fn todo(text: &str) -> bool {

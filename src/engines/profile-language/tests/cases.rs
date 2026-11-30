@@ -394,6 +394,36 @@ fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() 
     // A description's block is text, and `@test` after a value is part of the value.
     let kept = "state:\n  a:\n    name: A @test part of the name\n    description: |\n      @test part of the description\n    read: L('X')\n    write: none\n";
     assert_eq!(formatted(kept), kept);
+    // A note typed less indented than the lines below it, which holds them until it's a comment,
+    // and a note among those lines.
+    let read = "    read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')\n    write: K('MIXTURE1_SET')\n";
+    let notes = |outer: &str, inner: &str| {
+        read.replace("    read", &format!("{outer}the mixture holds\n    read"))
+            .replace("    write", &format!("{inner}both levers move\n    write"))
+    };
+    assert_eq!(
+        formatted(&edited(read, &notes("  @test ", "    @test "))),
+        edited(read, &notes("    # @test ", "    # @test "))
+    );
+    // Below a value YAML has closed, a quote or a comment after it, a note is no part of it.
+    for name in ["'A'", "A # the name"] {
+        let typed = format!(
+            "state:\n  a:\n    name: {name}\n      @test the name shows\n    read: L('X')\n    write: none\n"
+        );
+        let name = name.trim_matches('\'');
+        assert_eq!(
+            formatted(&typed),
+            format!(
+                "state:\n  a:\n    name: {name}\n    # @test the name shows\n    read: L('X')\n    write: none\n"
+            )
+        );
+    }
+    // In a file indented with tabs, which the formatter counts as 2 spaces each.
+    let tabbed = "state:\n\tclock:\n\t\tname: Clock\n\t\tdescription: |\n\t\t\t@test part of it\n\t\tread: L('X')\n\t\twrite: |\n\t\t\t(value) => {\n\t\t\t\t@test the mode steps\n\t\t\t\twrite(L('X'), value)\n\t\t\t}\n";
+    assert_eq!(
+        formatted(tabbed),
+        "state:\n  clock:\n    name: Clock\n    description: |\n      @test part of it\n    read: L('X')\n    write: |\n      (value) => {\n        // @test the mode steps\n        write(L('X'), value)\n      }\n"
+    );
 }
 
 const PROFILE: &str = "maker: M

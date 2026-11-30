@@ -12,7 +12,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::outline::{self, Item};
+use profile_engine::tree::note_start;
+
+use crate::outline::{self, Item, Outline, is_open};
+use crate::place::expand_tabs;
 use crate::{Edit, Pos, Range};
 
 /// One `@test` comment.
@@ -33,11 +36,28 @@ pub struct TestNote {
 }
 
 /// What a comment's text after its `#` or `//` says to check, when it's a test note.
-/// `bare_note` in profile-engine's `tree.rs` reads a note's `@test` the same way, for the errors
-/// on one typed without its marker, so change both together.
 pub(crate) fn note_text(comment: &str) -> Option<&str> {
-    let rest = comment.trim_start().strip_prefix("@test")?;
-    (rest.is_empty() || rest.starts_with(char::is_whitespace)).then(|| rest.trim())
+    let at = note_start(comment)?;
+    Some(comment[at + "@test".len()..].trim())
+}
+
+/// The lines of a text's blocks: a write function's `|` block's, which take `//` comments, and
+/// every other block's, such as a description's, which take none. A folded block, `>`, joins its
+/// lines with spaces, so a `//` in one would end its script at that line.
+fn blocks(o: &Outline) -> (BTreeSet<usize>, BTreeSet<usize>) {
+    let mut script = BTreeSet::new();
+    let mut text = BTreeSet::new();
+    for (_, item) in o.walk() {
+        if let Some(block) = &item.block {
+            let lines = block.lines.iter().copied();
+            if item.key().as_deref() == Some("write") && block.header.starts_with('|') {
+                script.extend(lines);
+            } else {
+                text.extend(lines);
+            }
+        }
+    }
+    (script, text)
 }
 
 /// Each bare note in a text, a line that's `@test` and what it says with no `#` or `//` before
@@ -45,45 +65,55 @@ pub(crate) fn note_text(comment: &str) -> Option<&str> {
 /// and `#` among YAML's lines. Any other block's text, such as a description's, takes no comments,
 /// and YAML reads a line that goes on with a value as part of the value, so neither holds one.
 pub(crate) fn bare_notes(text: &str) -> Vec<(usize, &'static str)> {
-    let o = outline::parse(text);
-    let mut script = BTreeSet::new();
-    let mut not_comments = BTreeSet::new();
+    // YAML refuses a tab in a line's indent, which the formatter's placing counts as 2 spaces, so
+    // the outline reads the blocks as placing will.
+    let expanded: Vec<String> = text.split('\n').map(expand_tabs).collect();
+    let expanded = expanded.join("\n");
+    let o = outline::parse(&expanded);
+    let (script, mut not_comments) = blocks(&o);
     for (_, item) in o.walk() {
-        if let Some(block) = &item.block {
-            let lines = block.lines.iter().copied();
-            // A folded block, `>`, joins its lines with spaces, so a `//` in one would end its
-            // script at that line.
-            if item.key().as_deref() == Some("write") && block.header.starts_with('|') {
-                script.extend(lines);
-            } else {
-                not_comments.extend(lines);
-            }
+        // YAML reads the lines below a value as part of it only where the value goes on: a plain
+        // one with no comment after it, or a quote or a bracket its line leaves open. A line the
+        // outline reads as an item though it's no key, as a note without its marker is, holds the
+        // lines below it too, which wait for the next pass of `notes_as_comments`.
+        let goes_on = item
+            .value()
+            .is_none_or(|v| is_open(&v.raw) || (!v.quoted() && item.comment.is_none()));
+        if goes_on {
+            not_comments.extend(item.more.iter().copied());
         }
-        not_comments.extend(item.more.iter().copied());
     }
     o.lines
         .iter()
         .enumerate()
-        .filter(|(n, line)| note_text(line).is_some() && !not_comments.contains(n))
+        .filter(|(n, line)| note_start(line).is_some() && !not_comments.contains(n))
         .map(|(n, _)| (n, if script.contains(&n) { "//" } else { "#" }))
         .collect()
 }
 
 /// The text with each bare note written as a comment, its marker and a space before its `@test`.
+/// A pass may leave a note among the lines another holds, so passes run until one finds none, and
+/// each writes at least one marker.
 pub(crate) fn notes_as_comments(text: &str) -> String {
-    let bare: BTreeMap<usize, &str> = bare_notes(text).into_iter().collect();
-    let lines: Vec<String> = text
-        .split('\n')
-        .enumerate()
-        .map(|(n, line)| match bare.get(&n) {
-            Some(marker) => {
-                let at = line.len() - line.trim_start().len();
-                format!("{}{marker} {}", &line[..at], &line[at..])
-            }
-            None => line.to_string(),
-        })
-        .collect();
-    lines.join("\n")
+    let mut text = text.to_string();
+    loop {
+        let bare: BTreeMap<usize, &str> = bare_notes(&text).into_iter().collect();
+        if bare.is_empty() {
+            return text;
+        }
+        let lines: Vec<String> = text
+            .split('\n')
+            .enumerate()
+            .map(|(n, line)| match bare.get(&n) {
+                Some(marker) => {
+                    let at = line.len() - line.trim_start().len();
+                    format!("{}{marker} {}", &line[..at], &line[at..])
+                }
+                None => line.to_string(),
+            })
+            .collect();
+        text = lines.join("\n");
+    }
 }
 
 /// The edit that writes the line `line`, from 1, as a comment if it's a bare note, which Enter at
@@ -103,10 +133,8 @@ pub fn note_comment(text: &str, line: usize) -> Option<Edit> {
 /// Every test note in a profile's or a module's text, in the order of their lines.
 pub fn test_notes(text: &str) -> Vec<TestNote> {
     let o = outline::parse(text);
-    // A block's lines are its text, not the file's comments: a write function's, which takes `//`
-    // comments, or another's, such as a description's, which takes none.
-    let mut script = BTreeSet::new();
-    let mut not_comments = BTreeSet::new();
+    // A block's lines are its text, not the file's comments.
+    let (script, mut not_comments) = blocks(&o);
     let mut after_values = Vec::new();
     // What each line's note would be about, an entry and a field of it, by what the note touches:
     // the item its line is the head of, or whose script it's in, or the item right below a comment
@@ -115,16 +143,10 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
     // has nothing to do with.
     let mut places: BTreeMap<usize, Place> = BTreeMap::new();
     for (path, item) in o.walk() {
-        if let Some(block) = &item.block {
-            let lines = block.lines.iter().copied();
-            if item.key().as_deref() == Some("write") {
-                script.extend(lines.clone());
-            } else {
-                not_comments.extend(lines.clone());
-            }
-            if let Some(place) = place_of(&path, item) {
-                places.extend(lines.map(|l| (l, place.clone())));
-            }
+        if let Some(block) = &item.block
+            && let Some(place) = place_of(&path, item)
+        {
+            places.extend(block.lines.iter().map(|&l| (l, place.clone())));
         }
         not_comments.extend(item.more.iter().copied());
         if let Some(comment) = &item.comment {

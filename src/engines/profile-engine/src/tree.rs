@@ -152,22 +152,22 @@ pub fn parse_keeping_brackets(
     Ok((root, bracketed))
 }
 
-/// Whether saphyr stopped at a bare note, as `bare_note` reads one: `line` is from 1, and
-/// `column` from 0, in characters.
+/// Whether saphyr stopped at a test note typed without its `#`, as `@test the key holds START` on
+/// a line of its own, which an agent writing the file can leave for Build to find: `line` is from
+/// 1, and `column` from 0, in characters.
 fn stopped_at_note(text: &str, line: usize, column: usize) -> bool {
     line.checked_sub(1)
         .and_then(|l| text.split('\n').nth(l))
-        .and_then(|typed| Some(typed[..bare_note(typed)?].chars().count()))
+        .and_then(|typed| Some(typed[..note_start(typed)?].chars().count()))
         == Some(column)
 }
 
-/// The byte where a line's test note starts when it's typed without its `#` or `//`, as
-/// `@test the key holds START` on a line of its own, which an agent writing the file can leave for
-/// Build to find. The profile language's formatter writes the comment's marker, and its
-/// `test_notes::note_text` reads a note's `@test` as this does, so change both together.
-pub(crate) fn bare_note(line: &str) -> Option<usize> {
-    let at = line.len() - line.trim_start().len();
-    let rest = line[at..].strip_prefix("@test")?;
+/// The byte where a test note's `@test` starts in `text`, when only whitespace comes before it and
+/// whitespace or nothing after it: in a comment's text after its `#` or `//`, or in a line typed
+/// without either. Every reader of a note, here and in the profile language, reads it with this.
+pub fn note_start(text: &str) -> Option<usize> {
+    let at = text.len() - text.trim_start().len();
+    let rest = text[at..].strip_prefix("@test")?;
     (rest.is_empty() || rest.starts_with(char::is_whitespace)).then_some(at)
 }
 

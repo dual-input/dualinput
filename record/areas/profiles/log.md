@@ -8,6 +8,18 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-30: A TODO comment's word shows in bold yellow, and keeps its line
+
+The user asked for `# TODO` lines to stand out, and said highlighting alone would do, since VS Code keeps no list of TODOs of its own (user, 2026-11-30).
+
+- A comment whose text starts with the word `TODO`, as `# TODO: find the variable`, on its own line or after a value, or `// TODO …` in a write function, shows its `TODO` in bold yellow, `#e3dc6a` in the dark palette and `#746d00` in the light, and the rest of its line keeps a comment's gray.
+- The user picked it from three looks drawn in the palette: the word in yellow, the word in red, and the whole line in red, as a test note's is all orange (user, 2026-11-30).
+- The palette's gold, `#f0c45a` dark and `#8f6a00` light, marks Dual Input's own functions in a script, so the TODO's yellow leans green of it, and the grammar's tests check that only a TODO's word takes it.
+- The formatter keeps a TODO's line, as it keeps a test note's, since the editor colors the word only at a comment's start, and a reflow would join the TODO to the line above it and the line below it to the TODO.
+- The extension lists TODOs nowhere.
+
+[03-the-extension](03-the-extension.md) gains a note of it.
+
 ## 2026-11-30: A test note typed without its `#` becomes a comment on Enter and on each format
 
 The user, writing the C172's profile in the sim, found typing the `#` before each `@test` a chore, and asked for `@test` alone to start a note (user, 2026-11-30).

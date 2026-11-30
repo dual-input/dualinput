@@ -5,8 +5,9 @@
 //! only `#` ends a paragraph, and a line that looks laid out by hand keeps its line: a heading, a
 //! line with more than one space after its `#` that doesn't go on with a list item, a line with
 //! two spaces in a row, a line that starts with an entry's key or a field and a colon, an entry
-//! set aside, and a test note, `# @test …`, whose line is the note the Testing panel lists. A list
-//! item starts a line of its own, and the lines under it indented to its first word go on with it.
+//! set aside, a test note, `# @test …`, whose line is the note the Testing panel lists, and a
+//! TODO, `# TODO …`, whose word the editor colors. A list item starts a line of its own, and the
+//! lines under it indented to its first word go on with it.
 
 use profile_engine::is_entry_key;
 
@@ -205,7 +206,7 @@ fn kind(text: &str, item: Option<usize>) -> Kind<'_> {
     if let Some(level) = divider(text) {
         return Kind::Divider(level);
     }
-    if note_text(text).is_some() {
+    if note_text(text).is_some() || todo(text) {
         return Kind::Kept;
     }
     let Some(line) = text.strip_prefix(' ') else {
@@ -227,6 +228,17 @@ fn kind(text: &str, item: Option<usize>) -> Kind<'_> {
         Some(m) => Kind::Item(&line[..m], &line[m..]),
         None => Kind::Prose(line),
     }
+}
+
+/// Whether a comment's text after its `#` starts with the word `TODO`, as `# TODO: find the
+/// variable`. A TODO keeps its line, since the editor colors its word only at a comment's start,
+/// and a reflow would join it to the line above it and the line below it to it. `todo` in the profile grammar,
+/// src/apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json, reads one the same way to
+/// color it, so change both together.
+fn todo(text: &str) -> bool {
+    text.trim_start()
+        .strip_prefix("TODO")
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with([' ', '\t', ':']))
 }
 
 /// Whether a line's text reads as prose: no two spaces in a row, as an aligned table has, and no
@@ -374,6 +386,9 @@ mod tests {
                 " goes on",
                 format!(" @test {}", "long ".repeat(25)).as_str(),
                 " after it",
+                " TODO: find the variable",
+                " goes on",
+                " TODOS reflow",
             ],
             0,
         );
@@ -387,6 +402,8 @@ mod tests {
                 "# A known limit: as goes on",
                 format!("# @test {}", "long ".repeat(25).trim_end()).as_str(),
                 "# after it",
+                "# TODO: find the variable",
+                "# goes on TODOS reflow",
             ]
         );
     }

@@ -476,6 +476,10 @@
           {
             "scope": ["keyword.other.test.dualinput-profile"],
             "settings": { "foreground": "#e69250", "fontStyle": "bold" }
+          },
+          {
+            "scope": ["keyword.other.todo.dualinput-profile"],
+            "settings": { "foreground": "#e3dc6a", "fontStyle": "bold" }
           }
         ],
         "[*Light*]": {
@@ -811,6 +815,10 @@
             {
               "scope": ["keyword.other.test.dualinput-profile"],
               "settings": { "foreground": "#b54c1b", "fontStyle": "bold" }
+            },
+            {
+              "scope": ["keyword.other.todo.dualinput-profile"],
+              "settings": { "foreground": "#746d00", "fontStyle": "bold" }
             }
           ]
         }

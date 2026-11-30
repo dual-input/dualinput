@@ -133,14 +133,18 @@ state:
       }
   # @test the cover flips from either seat
   # @testing stays a comment, as does a comment that only holds @test
+  # TODO: find the light's own variable
+  # TODOS stays a comment
   test_light:
     name: Test light
     read: L('TEST_LIGHT') # @test it lights for both pilots
     write: |
       (value) => {
         // @test it goes out with the battery
+        // TODO wire it to the battery
         write(L('TEST_LIGHT'), value)
       }
+    owner: shared # TODO check both seats
   # === FSC SECTION ===
   # ═══ FSC PADDED ═════════════════════════════════════════════════════════════
   # --- Fsc subsection ---
@@ -400,6 +404,23 @@ test("a test note's @test and text take the note's scopes, on its own line, afte
   await lacks("  # @testing stays a comment, as does a comment that only holds @test", "@test", NOTE)
 })
 
+const TODO = "keyword.other.todo.dualinput-profile"
+
+test("a TODO's word takes its scope, on its own line, after a value, and in a script, and the rest of its line stays a comment", async () => {
+  const own = "  # TODO: find the light's own variable"
+  await looks(own, "TODO", TODO)
+  await looks(own, "# TODO: find the light's own variable", COMMENT)
+  await lacks(own, ": find the light's own variable", TODO)
+  const after = "    owner: shared # TODO check both seats"
+  await looks(after, "TODO", TODO)
+  await lacks(after, "shared", TODO)
+  await lacks(after, " check both seats", TODO)
+  const script = "        // TODO wire it to the battery"
+  await looks(script, "TODO", TODO)
+  await lacks(script, " wire it to the battery", TODO)
+  await lacks("  # TODOS stays a comment", "TODOS", TODO)
+})
+
 test("a script ends at the first line not indented below its key", async () => {
   await looks("  after_script:", "after_script", ENTRY)
   await lacks("  after_script:", "after_script", SCRIPT)
@@ -535,6 +556,18 @@ for (const palette of ["dark", "light"] as const) {
       assert.deepEqual(lookOf(painted, line, "it "), note, line)
     }
     assert.notDeepEqual(note, lookOf(painted, "  # @testing stays a comment, as does a comment that only holds @test", "@testing"))
+    // A TODO's word looks the same wherever it's written, bold in a color no other look takes, and the rest of its line a comment's.
+    const todoLine = "  # TODO: find the light's own variable"
+    const todo = lookOf(painted, todoLine, "TODO")
+    const comment = lookOf(painted, "  # Only the seven breakers that export a variable are synced: the others read through", "Only")
+    assert.equal(todo.fontStyle, 2)
+    assert.deepEqual(lookOf(painted, todoLine, "find"), comment)
+    for (const [line, rest] of [["    owner: shared # TODO check both seats", "check"], ["        // TODO wire it to the battery", "wire"]]) {
+      assert.deepEqual(lookOf(painted, line!, "TODO"), todo, line)
+      assert.deepEqual(lookOf(painted, line!, rest!), comment, line)
+    }
+    const colored = painted.flat().filter((look) => look.color === todo.color).length
+    assert.equal(colored, 3 * "TODO".length, "only the three TODOs' words take a TODO's color")
     const number = lookOf(painted, "      range: [0, 359]", "359")
     for (const [line, text] of [["  pace: 2 frames", "2 frames"], ["        write(K('AP_MASTER'), value).every('2 frames')", "2 frames"], ["    write: none", "none"], ["    owner: pilot_flying", "pilot_flying"], ["    write: K('COVER_SET', 2, value)", "2"], ["        write(K('ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE', 1, 1))", "1"]]) {
       assert.deepEqual(lookOf(painted, line!, text!), number, `${text} looks like a number`)

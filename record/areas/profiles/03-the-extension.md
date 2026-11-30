@@ -7,6 +7,13 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-11-30, a TODO, a comment whose text starts with the word `TODO`, as `# TODO: find the variable` or `// TODO …` in a write function, shows its word in bold yellow ([profiles log](log.md#2026-11-30-a-todo-comments-word-shows-in-bold-yellow-and-keeps-its-line); user, 2026-11-30):
+>
+> - In [highlighting](#highlighting)'s table, a TODO's word takes a yellow no other look takes, bold, and the rest of its line keeps a comment's gray.
+> - In [comments](#comments), a TODO keeps its line, as a test note does.
+> - The extension lists TODOs nowhere, since VS Code keeps no list of them.
+
+> **Note**
 > From 2026-11-30, a test note can be typed without its `#` or `//`, as `@test the key holds START` on a line of its own, and the extension writes the marker, since YAML refuses a line that starts with `@` ([profiles log](log.md#2026-11-30-a-test-note-typed-without-its--becomes-a-comment-on-enter-and-on-each-format); user, 2026-11-30):
 >
 > - In [formatting](#formatting), the formatter writes such a line as `# @test …` among YAML's lines, and as `// @test …` in a write function's `|` block, before it places lines, and Enter at the line's end writes the marker at once.

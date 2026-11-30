@@ -15,8 +15,8 @@
       "patterns": [{ "include": "#script-names" }]
     },
     "L:meta.embedded.block.javascript.dualinput-profile comment.line.double-slash": {
-      "comment": "Reaches into a script's line comments, which the rule above leaves out, for a test note.",
-      "patterns": [{ "include": "#script-test-note" }]
+      "comment": "Reaches into a script's line comments, which the rule above leaves out, for a test note and a TODO.",
+      "patterns": [{ "include": "#script-test-note" }, { "include": "#script-todo" }]
     }
   },
   "repository": {
@@ -47,6 +47,7 @@
     "comment": {
       "patterns": [
         { "include": "#test-note" },
+        { "include": "#todo" },
         {
           "match": "^[ \\t]*(#.*)$",
           "captures": {
@@ -58,6 +59,7 @@
     "trailing-comment": {
       "patterns": [
         { "include": "#test-note" },
+        { "include": "#todo" },
         {
           "match": "(?:^|(?<=[ \\t]))(#.*)$",
           "captures": {
@@ -81,6 +83,22 @@
       "captures": {
         "1": { "name": "meta.test-note.dualinput-profile keyword.other.test.dualinput-profile" },
         "2": { "name": "meta.test-note.dualinput-profile" }
+      }
+    },
+    "todo": {
+      "comment": "A TODO, a comment whose text starts with the word `TODO`, on its own line or after a value. Its `TODO` takes a bold yellow of its own, so it's found at a glance, and the rest of the line stays a comment. `todo` in src/engines/profile-language/src/comments.rs reads one the same way, to keep its line, so change both together.",
+      "match": "(?:^[ \\t]*|(?<=[ \\t]))(#[ \\t]*)(TODO)(?=[ \\t:]|$)(.*)$",
+      "captures": {
+        "1": { "name": "comment.line.number-sign.dualinput-profile" },
+        "2": { "name": "comment.line.number-sign.dualinput-profile keyword.other.todo.dualinput-profile" },
+        "3": { "name": "comment.line.number-sign.dualinput-profile" }
+      }
+    },
+    "script-todo": {
+      "comment": "A write function's TODO, `// TODO …`, in the text after the `//` of VS Code's JavaScript grammar's line comment.",
+      "match": "(?<=//)[ \\t]*(TODO)(?=[ \\t:]|$)",
+      "captures": {
+        "1": { "name": "keyword.other.todo.dualinput-profile" }
       }
     },
     "entries-block": {
@@ -324,7 +342,7 @@
         "2": { "name": "entity.name.tag.field.dualinput-profile" },
         "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" },
         "4": { "name": "punctuation.definition.block.scalar.dualinput-profile" },
-        "5": { "name": "comment.line.number-sign.dualinput-profile", "patterns": [{ "include": "#test-note" }] }
+        "5": { "name": "comment.line.number-sign.dualinput-profile", "patterns": [{ "include": "#test-note" }, { "include": "#todo" }] }
       },
       "while": "^(?=\\1[ \\t]+\\S|[ \\t]*$)",
       "contentName": "meta.embedded.block.javascript.dualinput-profile",

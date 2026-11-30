@@ -15,7 +15,7 @@ use crate::format::{
 };
 use crate::names::{self, Allowed, Name};
 use crate::report::{Diagnostic, Place, Report};
-use crate::tree::{Kind, Node, Text};
+use crate::tree::{self, Kind, Node, Text};
 use crate::units;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -915,6 +915,9 @@ impl Checker {
                         "A script is a `|` block: write `write: |`, and the script on the lines below it, indented 2 spaces more than `write`",
                     );
                 }
+                if self.mode == Mode::Source && t.block && !t.folded {
+                    self.bare_notes(t);
+                }
                 Some((
                     WriteAt::Ready(Write::Function(t.text.clone())),
                     Some(t.clone()),
@@ -997,6 +1000,22 @@ impl Checker {
                 );
                 None
             }
+        }
+    }
+
+    /// Refuses each test note in a script typed without its `//`, as `@test the clock steps`,
+    /// which TypeScript reads as a decorator and a run of unknown names.
+    fn bare_notes(&mut self, script: &Text) {
+        let mut offset = 0;
+        for line in script.text.split('\n') {
+            if let Some(at) = tree::bare_note(line) {
+                self.error(
+                    &script.at(offset + line[..at].chars().count()),
+                    "test-note",
+                    "A test note in a script is a comment, so write it as `// @test …`, or format the file, which writes the `//`",
+                );
+            }
+            offset += line.chars().count() + 1;
         }
     }
 

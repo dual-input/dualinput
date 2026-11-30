@@ -7,6 +7,16 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-11-30, a test note can be typed without its `#` or `//`, as `@test the key holds START` on a line of its own, and the extension writes the marker, since YAML refuses a line that starts with `@` ([profiles log](log.md#2026-11-30-a-test-note-typed-without-its--becomes-a-comment-on-enter-and-on-each-format); user, 2026-11-30):
+>
+> - In [formatting](#formatting), the formatter writes such a line as `# @test …` among YAML's lines, and as `// @test …` in a write function's `|` block, before it places lines, and Enter at the line's end writes the marker at once.
+>   A line in any block but a write function's `|` block, such as a description's, stays text, and so does `@test` after a value, or on a line YAML reads as part of the value above it.
+> - In [scripts](#scripts), the formatter keeps a comment above a script's function, such as a `// @test` note, above it as typed; before, dprint indented the function 2 spaces under the comment.
+> - In [checks](#checks), a file holding such a line, as an agent writing it directly can leave one, fails with an error that says to write the marker or format the file: `yaml` at a YAML line, and `test-note` in a script.
+>   The engine raises `test-note` before TypeScript's check, so a build shows it in place of the six errors TypeScript gave on the line.
+> - In [cases](#cases), `profile-language`'s tests write such a line in the C172's profile as a comment wherever one goes, and leave it in a description and after a value; the language server's tests press Enter after one; and the engine's tests give each error.
+
+> **Note**
 > From 2026-11-30, the block this document's notes name `entries:` is `state:`, so the outline, completion, Enter, and the formatter's placing of lines act in `state:` as the notes below have them act in `entries:` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-11-30; user, 2026-11-30).
 
 > **Note**

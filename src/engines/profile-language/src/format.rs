@@ -7,9 +7,11 @@
 //! in single quotes where it doesn't; headings in Layout's forms; comments reflowed; and each
 //! script in the layout `script` gives it.
 //!
-//! Before it reads the file as YAML, it places each line by its key, as `place` gives, and it
-//! writes a name call in the layout `calls` gives, a pace as the engine writes one, and `True` and
-//! `False` as `true` and `false` (the note of 2026-11-29 in 03-the-extension.md).
+//! Before it reads the file as YAML, it writes each test note typed without its `#` or `//` as a
+//! comment, as `test_notes::bare_notes` finds them, since YAML reserves the `@` such a line starts
+//! with, and places each line by its key, as `place` gives. It writes a name call in the layout
+//! `calls` gives, a pace as the engine writes one, and `True` and `False` as `true` and `false`
+//! (the notes of 2026-11-29 and 2026-11-30 in 03-the-extension.md).
 //!
 //! It never changes the order of entries, which is the author's and the bundle's, or the words of
 //! a comment. A script that doesn't parse keeps its lines, only their indentation moving as a
@@ -28,6 +30,7 @@ use crate::outline::{
 };
 use crate::place::place;
 use crate::script::{canonical_script, format_script};
+use crate::test_notes::notes_as_comments;
 use crate::{Edit, Pos, Range};
 
 /// The name the formatter gives the engine as a file's, for its errors.
@@ -44,7 +47,9 @@ pub enum Unformatted {
 
 /// The file written in the format's layout.
 pub fn format(text: &str) -> Result<String, Unformatted> {
-    let text = place(text.strip_prefix('\u{FEFF}').unwrap_or(text));
+    let text = place(&notes_as_comments(
+        text.strip_prefix('\u{FEFF}').unwrap_or(text),
+    ));
     let (before, brackets) =
         tree::parse_keeping_brackets(FILE, &text).map_err(Unformatted::Yaml)?;
     let outline = outline::parse(&text);

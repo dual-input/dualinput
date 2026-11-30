@@ -8,6 +8,27 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-11-30: A test note typed without its `#` becomes a comment on Enter and on each format
+
+The user, writing the C172's profile in the sim, found typing the `#` before each `@test` a chore, and asked for `@test` alone to start a note (user, 2026-11-30).
+A line that starts with `@` can't stay in the file as typed.
+YAML reserves `@`, so saphyr stops at it with "unexpected character: `@'" (measured with profile-engine's `tree::parse`, 2026-11-30).
+The docs site's build, `src/docs-site/lib/aircraft.ts`, parses every profile in `profiles/aircraft/` with the `yaml` package and stops on an error.
+So the file holds `# @test …`, and the extension writes the `#` (user, 2026-11-30):
+
+- The formatter writes a line that's `@test`, alone or followed by whitespace and text, as `# @test …` among YAML's lines, and as `// @test …` in a write function's `|` block, before it places lines or lays out a script, so the comment takes a comment's indent and the script's layout keeps it.
+  The note's text stays as typed.
+- Enter at the end of such a line writes its marker at once, through the same formatting as you type that sets the new line's indent, and the new line takes the indent it takes after a comment.
+  Before, Enter after a line such as `@test holds: START`, which reads as a key, went where it goes after a field's value.
+- A line of a description's block, or of any block but a write function's `|` block, stays text, and so does `@test` after a value, or on a line YAML reads as the value going on.
+- A file that reaches Build or the checker with such a line, as an agent writing it directly can leave one, fails with an error that says to write the marker or format the file: at a YAML line, the `yaml` error says so in place of saphyr's words, and in a script, the new error `test-note` does.
+  The engine's check runs before TypeScript's, so the build no longer shows the six errors TypeScript gave on such a line, `TS1146: Declaration expected.` and five on unknown names (measured with `dualinput-profile-builder build`, 2026-11-30).
+
+We found a slip older than this change while trying it: a comment above a script's function, such as a `// @test` note, left the function indented 2 spaces under it, since the formatter lays a script out as an assignment's value, `x = …`, and dprint indents a value below a comment after the `=`.
+The formatter keeps a script's comments above its function as typed, and lays out the rest.
+
+[03-the-extension](03-the-extension.md) gains a note of it.
+
 ## 2026-11-30: The Sync log's filter hides what a word with a dash in front would find
 
 The user, writing the C172's profile in the sim, asked to keep noisy entries such as the trim out of the Sync log by typing `-trim` in its filter box (user, 2026-11-30).

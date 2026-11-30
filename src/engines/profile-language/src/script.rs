@@ -62,7 +62,17 @@ fn style() -> ConfigurationBuilder {
 }
 
 fn run(text: &str, config: &Configuration) -> Option<String> {
-    let source = format!("{AS_VALUE}{}", text.trim());
+    // A comment above the function, as a test note, would follow the `=`, and dprint would indent
+    // the function under it, so the comments go back above the function as they were typed.
+    let mut comments = String::new();
+    let mut text = text.trim();
+    while text.starts_with("//") {
+        let (line, rest) = text.split_once('\n').unwrap_or((text, ""));
+        comments.push_str(line.trim_end());
+        comments.push('\n');
+        text = rest.trim_start();
+    }
+    let source = format!("{AS_VALUE}{text}");
     let out = format_text(FormatTextOptions {
         path: Path::new("script.js"),
         extension: None,
@@ -76,7 +86,7 @@ fn run(text: &str, config: &Configuration) -> Option<String> {
     // A value dprint moves to the line below the `=` would leave the script's first line out of
     // place, so the script stays as typed.
     let script = out.strip_prefix(AS_VALUE)?.trim_end();
-    (!script.is_empty()).then(|| script.to_string())
+    (!script.is_empty()).then(|| format!("{comments}{script}"))
 }
 
 #[cfg(test)]
@@ -133,6 +143,16 @@ mod tests {
             format_script("value => write(L('A'), value)", 94).as_deref(),
             Some("(value) => write(L('A'), value)")
         );
+    }
+
+    #[test]
+    fn a_comment_above_the_function_stays_above_it() {
+        let noted = "// @test the clock steps\n\n// @test and wraps\n(value)=>write(L('X'),value)";
+        assert_eq!(
+            format_script(noted, 94).as_deref(),
+            Some("// @test the clock steps\n// @test and wraps\n(value) => write(L('X'), value)")
+        );
+        assert_eq!(format_script("// @test alone", 94), None);
     }
 
     #[test]

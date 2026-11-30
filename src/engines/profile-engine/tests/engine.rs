@@ -1351,6 +1351,33 @@ fn a_script_other_than_a_literal_block_fails_with_script_block() {
     assert_eq!(found, [24, 30, 35], "{yaml}");
 }
 
+/// A test note typed in a script without its `//`, as an agent writing the file can leave one, is
+/// an error that says to write it, rather than TypeScript's errors on a decorator and unknown
+/// names (record/areas/profiles/03-the-extension.md's note of 2026-11-30).
+#[test]
+fn a_test_note_in_a_script_without_its_slashes_fails_with_test_note() {
+    let yaml = format!(
+        "{HEAD}state:\n  clock:\n    name: Clock\n    read: L('X')\n    write: |\n      (value) => {{\n        @test the clock steps\n        // @test and wraps\n        write(L('X'), value)\n      }}\n"
+    );
+    let report = check(
+        &source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads"),
+        LEVEL,
+    );
+    let found: Vec<(usize, usize, &str)> = report
+        .errors()
+        .map(|d| (d.at.line, d.at.column, d.message.as_str()))
+        .collect();
+    assert_eq!(
+        found,
+        [(
+            13,
+            9,
+            "A test note in a script is a comment, so write it as `// @test …`, or format the file, which writes the `//`"
+        )],
+        "{yaml}"
+    );
+}
+
 #[test]
 fn a_script_and_a_comment_take_double_quotes() {
     let yaml = format!(

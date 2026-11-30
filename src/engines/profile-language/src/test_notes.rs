@@ -5,11 +5,15 @@
 //! A note is one line: a comment, `# @test the key holds START`, on its own line or after a value,
 //! or a write function's, `// @test …`. The formatter keeps a note's line as written, neither
 //! joined to the lines around it nor broken, so the note's text is its line's.
+//!
+//! An author can leave out the comment's `#` or `//`: YAML reserves `@`, so a line that starts with
+//! `@test` doesn't parse, and the formatter, and Enter on the line, write the comment's marker
+//! before it (03-the-extension.md, its note of 2026-11-30).
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::outline::{self, Item};
-use crate::{Pos, Range};
+use crate::{Edit, Pos, Range};
 
 /// One `@test` comment.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,9 +33,71 @@ pub struct TestNote {
 }
 
 /// What a comment's text after its `#` or `//` says to check, when it's a test note.
+/// `bare_note` in profile-engine's `tree.rs` reads a note's `@test` the same way, for the errors
+/// on one typed without its marker, so change both together.
 pub(crate) fn note_text(comment: &str) -> Option<&str> {
     let rest = comment.trim_start().strip_prefix("@test")?;
     (rest.is_empty() || rest.starts_with(char::is_whitespace)).then(|| rest.trim())
+}
+
+/// Each bare note in a text, a line that's `@test` and what it says with no `#` or `//` before
+/// it, by its line from 0, with the marker its comment takes: `//` in a write function's `|` block,
+/// and `#` among YAML's lines. Any other block's text, such as a description's, takes no comments,
+/// and YAML reads a line that goes on with a value as part of the value, so neither holds one.
+pub(crate) fn bare_notes(text: &str) -> Vec<(usize, &'static str)> {
+    let o = outline::parse(text);
+    let mut script = BTreeSet::new();
+    let mut not_comments = BTreeSet::new();
+    for (_, item) in o.walk() {
+        if let Some(block) = &item.block {
+            let lines = block.lines.iter().copied();
+            // A folded block, `>`, joins its lines with spaces, so a `//` in one would end its
+            // script at that line.
+            if item.key().as_deref() == Some("write") && block.header.starts_with('|') {
+                script.extend(lines);
+            } else {
+                not_comments.extend(lines);
+            }
+        }
+        not_comments.extend(item.more.iter().copied());
+    }
+    o.lines
+        .iter()
+        .enumerate()
+        .filter(|(n, line)| note_text(line).is_some() && !not_comments.contains(n))
+        .map(|(n, _)| (n, if script.contains(&n) { "//" } else { "#" }))
+        .collect()
+}
+
+/// The text with each bare note written as a comment, its marker and a space before its `@test`.
+pub(crate) fn notes_as_comments(text: &str) -> String {
+    let bare: BTreeMap<usize, &str> = bare_notes(text).into_iter().collect();
+    let lines: Vec<String> = text
+        .split('\n')
+        .enumerate()
+        .map(|(n, line)| match bare.get(&n) {
+            Some(marker) => {
+                let at = line.len() - line.trim_start().len();
+                format!("{}{marker} {}", &line[..at], &line[at..])
+            }
+            None => line.to_string(),
+        })
+        .collect();
+    lines.join("\n")
+}
+
+/// The edit that writes the line `line`, from 1, as a comment if it's a bare note, which Enter at
+/// its end makes, so the note an author just typed reads as one at once.
+pub fn note_comment(text: &str, line: usize) -> Option<Edit> {
+    let at = line.checked_sub(1)?;
+    let (_, marker) = bare_notes(text).into_iter().find(|(n, _)| *n == at)?;
+    let typed = text.split('\n').nth(at)?;
+    let indent = typed.chars().count() - typed.trim_start().chars().count();
+    let start = Pos::new(line, indent + 1);
+    Some(Edit {
+        range: Range::new(start, start),
+        text: format!("{marker} "),
+    })
 }
 
 /// Every test note in a profile's or a module's text, in the order of their lines.
@@ -272,6 +338,43 @@ state:
     fn a_note_with_spaces_after_it_starts_at_its_at_test_and_takes_them_with_it() {
         let notes = test_notes("x:\n  read: L('Y') # @test çalışıyor         \n");
         assert_eq!(notes, [after(2, 18, "çalışıyor", NOTHING, 15, 42)]);
+    }
+
+    #[test]
+    fn a_bare_note_takes_the_marker_its_place_takes_and_none_in_a_text_or_a_value() {
+        let text = "\
+@test the profile loads
+state:
+  clock:
+    name: Clock @test part of the name
+    description: |
+      @test part of the description
+    @test reads the clock
+    read: L('X')
+    write: |
+      (value) => {
+        @test the mode steps
+        write(L('X'), value)
+      }
+  folded:
+    write: >
+      @test a folded script's text
+    @tested
+";
+        assert_eq!(bare_notes(text), [(0, "#"), (6, "#"), (10, "//")]);
+        let inserted = |line: usize, column: usize, marker: &str| Edit {
+            range: Range::new(Pos::new(line, column), Pos::new(line, column)),
+            text: marker.into(),
+        };
+        assert_eq!(note_comment(text, 7), Some(inserted(7, 5, "# ")));
+        assert_eq!(note_comment(text, 11), Some(inserted(11, 9, "// ")));
+        for line in [0, 4, 6, 8, 16, 17, 99] {
+            assert_eq!(note_comment(text, line), None, "line {line}");
+        }
+        assert_eq!(
+            notes_as_comments("a:\r\n  b: 1\r\n  @test  two  spaces\r\n@test"),
+            "a:\r\n  b: 1\r\n  # @test  two  spaces\r\n# @test"
+        );
     }
 
     #[test]

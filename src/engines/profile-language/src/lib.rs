@@ -41,7 +41,7 @@ pub use navigate::{
     programs, references, rename, workspace_symbols,
 };
 pub use symbols::{Fold, Symbol, SymbolKind, folds, symbols};
-pub use test_notes::{TestNote, test_notes};
+pub use test_notes::{TestNote, note_comment, test_notes};
 
 /// A place in a file: a line and a column from 1, the column in characters, as the engine's
 /// `Place` counts them.

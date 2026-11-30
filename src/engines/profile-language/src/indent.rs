@@ -10,6 +10,7 @@
 //! back 2.
 
 use crate::outline::{self, Head, Item, Outline, indent_of, is_blank, is_block_header, is_comment};
+use crate::test_notes::note_text;
 
 /// The indentation, in spaces, that the line `line`, from 1, takes when Enter has just started
 /// it, from the nearest line above it that isn't blank; none at the file's first line.
@@ -53,7 +54,9 @@ fn rule(o: &Outline, above: usize) -> usize {
         let opens = end.ends_with('{') || end.ends_with('(') || end.ends_with("=>");
         return if opens { indent + 2 } else { indent };
     }
-    if is_comment(text) {
+    // A test note typed without its `#` is a comment once Enter writes its `#`, even one such as
+    // `@test holds: START` that reads as a key.
+    if is_comment(text) || note_text(text).is_some() {
         return indent;
     }
     match outline::head(text, indent).0 {
@@ -145,6 +148,14 @@ mod tests {
         assert_eq!(indent_after(PROFILE, 5), Some(6));
         assert_eq!(indent_after(PROFILE, 6), Some(8));
         assert_eq!(indent_after(PROFILE, 7), Some(8));
+    }
+
+    #[test]
+    fn enter_after_a_bare_note_keeps_its_indent_as_after_a_comment() {
+        let text = "state:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n    @test holds: START\n";
+        assert_eq!(indent_after(text, 7), Some(4));
+        let comment = text.replace("@test", "# @test");
+        assert_eq!(indent_after(&comment, 7), Some(4));
     }
 
     #[test]

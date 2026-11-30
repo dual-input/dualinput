@@ -1145,3 +1145,57 @@ fn an_import_completes_on_a_new_line_and_a_missing_one_hides_no_other_error() {
         "{refused}"
     );
 }
+
+/// Enter at the end of a test note typed without its `#` or `//` writes the comment's marker
+/// before its `@test`, beside the new line's indent, among YAML's lines and in a script
+/// (record/areas/profiles/03-the-extension.md's note of 2026-11-30).
+#[test]
+fn enter_after_a_bare_test_note_writes_its_comments_marker() {
+    let mut s = Session::start("bare-note", &[("aircraft/test.yaml", PROFILE)], json!({}));
+    let uri = s.uri("aircraft/test.yaml");
+    // Each note with the line Enter made below it.
+    let text = PROFILE
+        .replace(
+            "    name: Battery 1\n",
+            "    name: Battery 1\n    @test the battery holds\n  \n",
+        )
+        .replace(
+            "state.battery_1 ? value : 0)\n",
+            "state.battery_1 ? value : 0)\n        @test the pump follows\n        \n",
+        );
+    s.open("aircraft/test.yaml", &text);
+    let mut enter = |line: usize, character: usize| {
+        s.request(
+            "textDocument/onTypeFormatting",
+            json!({
+                "textDocument": { "uri": uri },
+                "position": { "line": line, "character": character },
+                "ch": "\n",
+                "options": { "tabSize": 2, "insertSpaces": true },
+            }),
+        )
+        .expect("answers")
+    };
+    let at = |line: usize, character: usize| json!({ "line": line, "character": character });
+    let note = |holding: &str| {
+        text.lines()
+            .position(|l| l.contains(holding))
+            .expect("the note")
+    };
+    let battery = note("@test the battery");
+    assert_eq!(
+        enter(battery + 1, 2),
+        json!([
+            { "range": { "start": at(battery, 4), "end": at(battery, 4) }, "newText": "# " },
+            { "range": { "start": at(battery + 1, 0), "end": at(battery + 1, 2) }, "newText": "    " },
+        ])
+    );
+    let pump = note("@test the pump");
+    assert_eq!(
+        enter(pump + 1, 8),
+        json!([{ "range": { "start": at(pump, 8), "end": at(pump, 8) }, "newText": "// " }])
+    );
+    // Enter after any other line leaves it as it is.
+    let name = note("name: Battery 1");
+    assert_eq!(enter(name + 1, 4), json!([]));
+}

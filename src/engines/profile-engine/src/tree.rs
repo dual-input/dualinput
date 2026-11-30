@@ -117,10 +117,16 @@ pub fn parse_keeping_brackets(
 ) -> Result<(Node, Vec<Diagnostic>), Vec<Diagnostic>> {
     let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
     let docs = MarkedYaml::load_from_str(text).map_err(|e| {
+        let (line, column) = (e.marker().line(), e.marker().col());
+        let message = if stopped_at_note(text, line, column) {
+            "A test note is a comment, so write it as `# @test …`, or format the file, which writes the `#`: YAML refuses a line that starts with `@`".to_string()
+        } else {
+            format!("The YAML doesn't parse: {}", e.info())
+        };
         vec![Diagnostic::error(
-            Place::new(file, e.marker().line(), e.marker().col() + 1),
+            Place::new(file, line, column + 1),
             "yaml",
-            format!("The YAML doesn't parse: {}", e.info()),
+            message,
         )]
     })?;
     let mut docs = docs.into_iter();
@@ -144,6 +150,25 @@ pub fn parse_keeping_brackets(
     let mut bracketed = Vec::new();
     let root = convert(file, &lines, &doc, &mut bracketed).map_err(|e| vec![e])?;
     Ok((root, bracketed))
+}
+
+/// Whether saphyr stopped at a bare note, as `bare_note` reads one: `line` is from 1, and
+/// `column` from 0, in characters.
+fn stopped_at_note(text: &str, line: usize, column: usize) -> bool {
+    line.checked_sub(1)
+        .and_then(|l| text.split('\n').nth(l))
+        .and_then(|typed| Some(typed[..bare_note(typed)?].chars().count()))
+        == Some(column)
+}
+
+/// The byte where a line's test note starts when it's typed without its `#` or `//`, as
+/// `@test the key holds START` on a line of its own, which an agent writing the file can leave for
+/// Build to find. The profile language's formatter writes the comment's marker, and its
+/// `test_notes::note_text` reads a note's `@test` as this does, so change both together.
+pub(crate) fn bare_note(line: &str) -> Option<usize> {
+    let at = line.len() - line.trim_start().len();
+    let rest = line[at..].strip_prefix("@test")?;
+    (rest.is_empty() || rest.starts_with(char::is_whitespace)).then_some(at)
 }
 
 fn place(file: &str, node: &MarkedYaml) -> Place {
@@ -391,6 +416,31 @@ mod tests {
     fn only(errors: Vec<Diagnostic>) -> Diagnostic {
         assert_eq!(errors.len(), 1, "{errors:?}");
         errors.into_iter().next().expect("one error")
+    }
+
+    #[test]
+    fn a_test_note_without_its_hash_says_to_write_it_and_any_other_at_sign_gets_saphyrs_words() {
+        let error = only(
+            parse("a.yaml", "state:\n  a:\n    @test the key holds\n").expect_err("a bare note"),
+        );
+        assert_eq!(
+            (error.code.as_str(), error.at.line, error.at.column),
+            ("yaml", 3, 5)
+        );
+        assert_eq!(
+            error.message,
+            "A test note is a comment, so write it as `# @test …`, or format the file, which writes the `#`: YAML refuses a line that starts with `@`"
+        );
+        let last = only(parse("a.yaml", "a: 1\n@test").expect_err("a bare note"));
+        assert!(last.message.starts_with("A test note"), "{}", last.message);
+        for other in ["a: 1\n@tested\n", "a: 1\n@ test\n"] {
+            let error = only(parse("a.yaml", other).expect_err("an @"));
+            assert!(
+                error.message.starts_with("The YAML doesn't parse: "),
+                "{other:?}: {}",
+                error.message
+            );
+        }
     }
 
     #[test]

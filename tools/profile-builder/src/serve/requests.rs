@@ -15,8 +15,8 @@ use profile_engine::{Place, ProgramPlace, module_import, nearest_module};
 use profile_language::{
     Completion, CompletionKind, Context, Location, Pos, Symbol, SymbolKind, Unformatted, Workspace,
     complete, definition, edit_between, every_completions, fix, folds, format, hover, hover_import,
-    imports, in_script, indent_after, indent_closing, prepare_rename, references, rename, symbols,
-    workspace_symbols,
+    imports, in_script, indent_after, indent_closing, note_comment, prepare_rename, references,
+    rename, symbols, workspace_symbols,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -430,18 +430,28 @@ impl Server {
     fn on_type(&mut self, p: DocumentOnTypeFormattingParams) -> Result<Value, String> {
         let (_, text) = self.document(&p.text_document_position.text_document.uri)?;
         let line = p.text_document_position.position.line as usize;
+        let lines = Lines::new(&text);
+        let mut edits = Vec::new();
+        // Enter finished the line above the new one, and the new line's number from 0, `line`, is
+        // that line's from 1. A test note typed there without its `#` or `//` gets its comment's
+        // marker, since YAML refuses a line that starts with `@`.
+        if p.ch == "\n"
+            && let Some(note) = note_comment(&text, line)
+        {
+            edits.push(json!({ "range": lines.range(note.range), "newText": note.text }));
+        }
         let indent = match p.ch.as_str() {
             "\n" => indent_after(&text, line + 1),
             "}" => indent_closing(&text, line + 1),
             _ => None,
         };
-        let range = Lines::new(&text).indentation(line);
-        Ok(match indent {
-            Some(n) if n as u32 != range.end.character => {
-                json!([{ "range": range, "newText": " ".repeat(n) }])
-            }
-            _ => json!([]),
-        })
+        let range = lines.indentation(line);
+        if let Some(n) = indent
+            && n as u32 != range.end.character
+        {
+            edits.push(json!({ "range": range, "newText": " ".repeat(n) }));
+        }
+        Ok(Value::Array(edits))
     }
 
     fn code_actions(&mut self, p: CodeActionParams) -> Result<Value, String> {

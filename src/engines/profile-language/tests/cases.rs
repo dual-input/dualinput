@@ -353,6 +353,49 @@ fn a_file_that_still_doesnt_parse_once_placed_gets_no_edits() {
     assert!(matches!(format(&typed), Err(Unformatted::Yaml(_))));
 }
 
+/// A test note typed without its `#` or `//`, which YAML refuses, becomes a comment wherever one
+/// goes, and stays as it is where it's text (03-the-extension.md's note of 2026-11-30).
+#[test]
+fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() {
+    // Among YAML's lines, at the indent the formatter gives a comment, wherever it's typed, with
+    // its text as typed.
+    let name = "    name: Mixture\n";
+    for (typed, note) in [
+        ("    @test the mixture holds", "the mixture holds"),
+        ("@test the mixture holds", "the mixture holds"),
+        ("      @test the mixture holds", "the mixture holds"),
+        ("    @test  lean:  rich", " lean:  rich"),
+        ("    @test", ""),
+    ] {
+        let comment = format!("    # @test {note}").trim_end().to_string();
+        assert_eq!(
+            formatted(&edited(name, &format!("{typed}\n{name}"))),
+            edited(name, &format!("{comment}\n{name}")),
+            "{typed:?}"
+        );
+    }
+    // In a write function's script, as a `//` comment, which the script's layout keeps, above
+    // the function too.
+    let line = "        const presses = (value - state.clock_top_mode + 3) % 3\n";
+    assert_eq!(
+        formatted(&edited(
+            line,
+            &format!("        @test the mode steps\n{line}")
+        )),
+        edited(line, &format!("        // @test the mode steps\n{line}"))
+    );
+    let arrow =
+        "    write: |\n      (value) => {\n        const presses = (value - state.clock_top_mode";
+    let above = |marker: &str| arrow.replace("|\n", &format!("|\n      {marker}@test the mode\n"));
+    assert_eq!(
+        formatted(&edited(arrow, &above(""))),
+        edited(arrow, &above("// "))
+    );
+    // A description's block is text, and `@test` after a value is part of the value.
+    let kept = "state:\n  a:\n    name: A @test part of the name\n    description: |\n      @test part of the description\n    read: L('X')\n    write: none\n";
+    assert_eq!(formatted(kept), kept);
+}
+
 const PROFILE: &str = "maker: M
 name: A
 status: complete

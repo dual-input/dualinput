@@ -1,0 +1,48 @@
+authors: xip
+
+state:
+  adf_ant_mode:
+    name: ADF ANT/ADF
+    read: instrument('KR87', 'AntMode')
+    write:
+      toggle: H('adf_AntAdf')
+  bfo:
+    name: ADF BFO
+    read: instrument('KR87', 'BfoMode')
+    write:
+      toggle: H('adf_bfo')
+  right_display_mode:
+    name: ADF FRQ/FLT/ET window
+    read: instrument('KR87', 'RightDisplayMode')
+    write: |
+      (value) => {
+        const now = state.right_display_mode
+        if (value === now) {
+          return
+        }
+        if (value === 0) {
+          // Outside FRQ, the transfer only brings the window back, with no swap.
+          write(H('adf_frqTransfert'))
+        } else if (now === 0 && value === 2) {
+          // From FRQ the window reaches ET by way of FLT.
+          write(H('adf_FltEt')).repeat(2)
+        } else {
+          write(H('adf_FltEt'))
+        }
+      }
+  adf_active:
+    name: ADF Active Frequency
+    read: A('ADF ACTIVE FREQUENCY:1', 'Frequency ADF BCD32')
+    write: K('ADF_ACTIVE_SET')
+  adf_standby:
+    name: ADF Standby Frequency
+    read: A('ADF STANDBY FREQUENCY:1', 'Frequency ADF BCD32')
+    write: K('ADF_STBY_SET')
+  adf_set_reset:
+    name: ADF SET/RST
+    on: H('adf_SetRst')
+    write: H('adf_SetRst')
+  adf_volume:
+    name: ADF Power/Volume
+    read: A('ADF VOLUME:1', 'Percent')
+    write: K('ADF_VOLUME_SET')

@@ -9,6 +9,11 @@ aircraft:
     g1000: asobo_c172sp_g1000
     g1000_skis: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis
 
+import:
+  - asobo_autopilot_as140
+  - asobo_transponder_as76c
+  - asobo_adf_87
+
 displays:
   - AS1000_MFD
   - AS1000_PFD
@@ -219,6 +224,19 @@ state:
     name: Fuel Selector
     read: A("FUELSYSTEM JUNCTION SETTING:'FuelSelector'_n", 'Enum')
     write: K('FUELSYSTEM_JUNCTION_SET', 1)
+  elt:
+    name: ELT
+    read: L('XMLVAR_ELT_STATE')
+    write: |
+      (value) => {
+        if (value === 2) {
+          write(B('SAFETY_ELT_1_ON'))
+        } else if (value === 1) {
+          write(B('SAFETY_ELT_1_ARM'))
+        } else if (value === 3) {
+          write(B('SAFETY_ELT_1_TEST'))
+        }
+      }
 
   # ═══ Panel Lights ═══════════════════════════════════════════════════════════════════════════════
   lights_panel:

@@ -1,0 +1,51 @@
+authors: xip
+
+state:
+  ident:
+    name: AS76C IDENT
+    on: K('XPNDR_IDENT_ON')
+    write: B('NAVCOM_TRANSPONDER_IDT_PUSH')
+  zero:
+    name: AS76C 0
+    on: H('Transponder0')
+    write: B('NAVCOM_TRANSPONDER_0_PUSH')
+  one:
+    name: AS76C 1
+    on: H('Transponder1')
+    write: B('NAVCOM_TRANSPONDER_1_PUSH')
+  two:
+    name: AS76C 2
+    on: H('Transponder2')
+    write: B('NAVCOM_TRANSPONDER_2_PUSH')
+  three:
+    name: AS76C 3
+    on: H('Transponder3')
+    write: B('NAVCOM_TRANSPONDER_3_PUSH')
+  four:
+    name: AS76C 4
+    on: H('Transponder4')
+    write: B('NAVCOM_TRANSPONDER_4_PUSH')
+  five:
+    name: AS76C 5
+    on: H('Transponder5')
+    write: B('NAVCOM_TRANSPONDER_5_PUSH')
+  six:
+    name: AS76C 6
+    on: H('Transponder6')
+    write: B('NAVCOM_TRANSPONDER_6_PUSH')
+  seven:
+    name: AS76C 7
+    on: H('Transponder7')
+    write: B('NAVCOM_TRANSPONDER_7_PUSH')
+  clear:
+    name: AS76C CLR
+    on: H('TransponderCLR')
+    write: B('NAVCOM_TRANSPONDER_CLR_PUSH')
+  vfr:
+    name: AS76C VFR
+    on: H('TransponderVFR')
+    write: B('NAVCOM_TRANSPONDER_VFR_PUSH')
+  mode:
+    name: AS76C Mode
+    read: A('TRANSPONDER STATE:1', 'Enum')
+    write: A('TRANSPONDER STATE:1', 'Enum')

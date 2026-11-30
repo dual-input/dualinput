@@ -1,0 +1,62 @@
+authors: xip
+
+state:
+  ap_master:
+    name: AS140 AP Master
+    read: A('AUTOPILOT MASTER', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_KAP140_AP_TOGGLE')
+  heading:
+    name: AS140 HDG
+    read: A('AUTOPILOT HEADING LOCK', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_KAP140_HDG_TOGGLE')
+  nav:
+    name: AS140 NAV
+    read: A('AUTOPILOT NAV1 LOCK', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_KAP140_NAV_TOGGLE') # @test confirm works
+  apr:
+    name: AS140 APR
+    read: A('AUTOPILOT APPROACH HOLD', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_KAP14_APR_TOGGLE') # @test confirm works
+  rev:
+    name: AS140 REV
+    read: A('AUTOPILOT BACKCOURSE HOLD', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_KAP140_REV_TOGGLE') # @test confirm works
+  alt:
+    name: AS140 ALT
+    read: A('AUTOPILOT ALTITUDE LOCK', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_KAP140_ALT_TOGGLE')
+  alt_arm:
+    name: AS140 ARM
+    read: A('AUTOPILOT VERTICAL HOLD', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_KAP140_ARM_TOGGLE')
+  baro_mode:
+    name: AS140 BARO Push
+    on: H('KAP140_Push_BARO')
+    write: |
+      (value) => {
+        write(B('AUTOPILOT_KAP140_BARO_PUSH'))
+        write(B('AUTOPILOT_KAP140_BARO_RELEASE'))
+      }
+  baro_mode_long:
+    name: AS140 BARO Hold
+    on: H('KAP140_Long_Push_BARO')
+    write: |
+      (value) => {
+        write(B('AUTOPILOT_KAP140_BARO_PUSH'))
+        write(L('DUMMY'), 1).repeat(16).every('100ms') // @test check live
+        write(B('AUTOPILOT_KAP140_BARO_RELEASE'))
+      }
+  autopilot_baro:
+    name: AS140 Altimeter
+    read: A('KOHLSMAN SETTING MB:2', 'Millibars')
+    write: K('KOHLSMAN_SET', Math.round(value * 16), 2)
+  #
+  # Not synced: UP and DN buttons, knobs. Sync ALT and VS in the aircraft profile instead.
+  #

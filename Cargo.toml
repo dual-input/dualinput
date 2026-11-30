@@ -27,7 +27,7 @@ resolver = "3"
 # src/apps/desktop/Cargo.toml and src/apps/mcp-server/Cargo.toml name the same one, which
 # tools/check.ts fails if either differs from.
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 
 # A replay of the core has to visit everything in the order the run did, and a HashMap's

@@ -73,7 +73,7 @@ impl Field {
 /// a bundle writes and a formatter puts a file in. `seats` comes last, since an airliner's profile
 /// may hold hundreds of seats (record/areas/profiles/01-format-and-delivery.md, "Layout").
 pub const LAYOUT: &[&str] = &[
-    "maker", "name", "status", "authors", "aircraft", "import", "displays", "entries", "seats",
+    "maker", "name", "status", "authors", "aircraft", "import", "displays", "state", "seats",
 ];
 
 pub(crate) const TOP: &[Field] = &[
@@ -113,7 +113,7 @@ pub(crate) const TOP: &[Field] = &[
         "The modules it uses, each by its path from profiles/ without .yaml",
     ),
     field(
-        "entries",
+        "state",
         1,
         "The controls the profile syncs: with read, one whose value every machine keeps the same, and with on, an event every machine repeats",
     ),

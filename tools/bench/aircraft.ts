@@ -229,7 +229,7 @@ export function writeProfiles(folder: string, { seats = true } = {}): string {
     "aircraft:",
     "  variants:",
     `    plane: ${PLANE.path}`,
-    "entries:",
+    "state:",
     ...Object.entries(LOCATED).map(([key, located]) => entry(key, located)),
     ...(seats ? ["seats:", seat("pilot", "Pilot", SEATS.pilot), seat("copilot", "Copilot", SEATS.copilot)] : []),
   ]

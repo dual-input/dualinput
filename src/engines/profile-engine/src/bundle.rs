@@ -2,7 +2,7 @@
 //! bytes on any PC, and its hash (record/areas/profiles/02-units.md, "A bundle's bytes").
 //!
 //! The top-level keys come in `LAYOUT`'s order, the format's layout's, from `maker` to `seats`
-//! (record/areas/profiles/01-format-and-delivery.md, "Layout"). Under `entries`, the state
+//! (record/areas/profiles/01-format-and-delivery.md, "Layout"). Under `state`, the state
 //! entries come first and the event entries after them, each kind in its source's order, since
 //! the checker keeps the two kinds apart; each entry's fields come in the order of the format's
 //! tables, every script as a `|` block of the compiled JavaScript, and every other value plain
@@ -73,9 +73,9 @@ fn block(out: &mut Out, p: &Profile, key: &str) {
         }
         // A bundle has its modules merged in.
         "import" => {}
-        "entries" => {
+        "state" => {
             if !p.state.is_empty() || !p.events.is_empty() {
-                out.line(0, "entries:");
+                out.line(0, "state:");
                 for e in &p.state {
                     state_entry(out, e);
                 }

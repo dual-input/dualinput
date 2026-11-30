@@ -130,9 +130,9 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// Where the tool writes its fields, as `["entries", "mixture_1", "location"]`.
+    /// Where the tool writes its fields, as `["state", "mixture_1", "location"]`.
     pub fn path<'a>(&'a self, field: &'a str) -> [&'a str; 3] {
-        ["entries", &self.key, field]
+        ["state", &self.key, field]
     }
 
     pub fn applies(&self, variant: &str) -> bool {
@@ -165,7 +165,7 @@ impl Facts {
             })
             .collect();
         let mut entries = Vec::new();
-        for (key, entry) in yaml::get(&root, "entries")
+        for (key, entry) in yaml::get(&root, "state")
             .map(yaml::entries)
             .unwrap_or_default()
         {
@@ -359,7 +359,7 @@ aircraft:
     press: bksq-aircraft-baronpropress
 
 # ═══ STATE
-entries:
+state:
   battery:
     name: Battery
     read: L('BKSQ_Battery')

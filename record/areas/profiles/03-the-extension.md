@@ -7,6 +7,9 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-11-30, the block this document's notes name `entries:` is `state:`, so the outline, completion, Enter, and the formatter's placing of lines act in `state:` as the notes below have them act in `entries:` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-11-30; user, 2026-11-30).
+
+> **Note**
 > A test note is about the entry or field it touches, after its value or right above it with no blank line between, and about none anywhere else; the Testing panel names it as `pilot_door.read` in the profile's own colors, or by its line, muted ([profiles log](log.md#2026-11-29-a-test-note-is-about-the-entry-or-field-it-touches-and-shows-orange-in-the-editor); user, 2026-11-29).
 > In [highlighting](#highlighting), a note's `@test` and text take an orange of their own, with its `#` or `//` a comment's.
 

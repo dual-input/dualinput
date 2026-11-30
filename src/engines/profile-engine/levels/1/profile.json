@@ -39,7 +39,7 @@
                 "aircraft",
                 "import",
                 "displays",
-                "entries",
+                "state",
                 "seats"
               ]
             }
@@ -70,7 +70,131 @@
       ],
       "description": "The instruments pointer sync plays presses into: an identifier, for every instrument that carries it, or a full key, identifier|query, for one"
     },
-    "entries": {
+    "import": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "The modules it uses, each by its path from profiles/ without .yaml"
+    },
+    "maker": {
+      "description": "Who makes the aircraft, as the EFB app's list of supported aircraft shows it",
+      "type": "string"
+    },
+    "name": {
+      "description": "The aircraft's model, as the EFB app's list of supported aircraft shows it",
+      "type": "string"
+    },
+    "seats": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "eye": {
+            "description": "Where the eyes are, [up, forward] in meters from the hip, in the seat's own frame",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "facing": {
+            "description": "Which way the seat faces, in degrees from the nose, positive to the right, 0 unless given",
+            "type": "number"
+          },
+          "feet": {
+            "description": "Where the feet are, [up, forward] in meters from the hip, in the seat's own frame",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "hip": {
+            "description": "Where the figure's hip sits, [x, y, z] in meters from the aircraft's reference point",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "knees": {
+            "description": "Where the knees are, [up, forward] in meters from the hip, in the seat's own frame",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "name": {
+            "description": "The seat's name, which a pilot reads",
+            "type": "string"
+          },
+          "only": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "description": "The variant IDs the seat applies to"
+          },
+          "take_radius": {
+            "description": "How near its eye the camera takes the seat, in meters, 0.4 unless given",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "hip",
+          "knees",
+          "feet",
+          "eye"
+        ],
+        "type": "object"
+      },
+      "description": "Where each seated figure sits, by the seat's key",
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "name",
+            "hip",
+            "knees",
+            "feet",
+            "eye",
+            "facing",
+            "take_radius",
+            "only",
+            "maker",
+            "status",
+            "authors",
+            "aircraft",
+            "import",
+            "displays",
+            "state",
+            "seats"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "state": {
       "additionalProperties": {
         "oneOf": [
           {
@@ -425,135 +549,11 @@
             "aircraft",
             "import",
             "displays",
-            "entries",
+            "state",
             "seats"
           ]
         },
         "pattern": "^[a-z][a-z0-9_]*$"
-      },
-      "type": "object"
-    },
-    "import": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      ],
-      "description": "The modules it uses, each by its path from profiles/ without .yaml"
-    },
-    "maker": {
-      "description": "Who makes the aircraft, as the EFB app's list of supported aircraft shows it",
-      "type": "string"
-    },
-    "name": {
-      "description": "The aircraft's model, as the EFB app's list of supported aircraft shows it",
-      "type": "string"
-    },
-    "seats": {
-      "additionalProperties": {
-        "additionalProperties": false,
-        "properties": {
-          "eye": {
-            "description": "Where the eyes are, [up, forward] in meters from the hip, in the seat's own frame",
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 2,
-            "minItems": 2,
-            "type": "array"
-          },
-          "facing": {
-            "description": "Which way the seat faces, in degrees from the nose, positive to the right, 0 unless given",
-            "type": "number"
-          },
-          "feet": {
-            "description": "Where the feet are, [up, forward] in meters from the hip, in the seat's own frame",
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 2,
-            "minItems": 2,
-            "type": "array"
-          },
-          "hip": {
-            "description": "Where the figure's hip sits, [x, y, z] in meters from the aircraft's reference point",
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 3,
-            "minItems": 3,
-            "type": "array"
-          },
-          "knees": {
-            "description": "Where the knees are, [up, forward] in meters from the hip, in the seat's own frame",
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 2,
-            "minItems": 2,
-            "type": "array"
-          },
-          "name": {
-            "description": "The seat's name, which a pilot reads",
-            "type": "string"
-          },
-          "only": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ],
-            "description": "The variant IDs the seat applies to"
-          },
-          "take_radius": {
-            "description": "How near its eye the camera takes the seat, in meters, 0.4 unless given",
-            "exclusiveMinimum": 0,
-            "type": "number"
-          }
-        },
-        "required": [
-          "name",
-          "hip",
-          "knees",
-          "feet",
-          "eye"
-        ],
-        "type": "object"
-      },
-      "description": "Where each seated figure sits, by the seat's key",
-      "propertyNames": {
-        "not": {
-          "enum": [
-            "name",
-            "hip",
-            "knees",
-            "feet",
-            "eye",
-            "facing",
-            "take_radius",
-            "only",
-            "maker",
-            "status",
-            "authors",
-            "aircraft",
-            "import",
-            "displays",
-            "entries",
-            "seats"
-          ]
-        }
       },
       "type": "object"
     },

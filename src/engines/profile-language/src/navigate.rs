@@ -275,11 +275,11 @@ fn scan(line: &str, l: usize, from: usize, out: &mut Vec<Read>) {
     }
 }
 
-/// A file's entries, in `entries`.
+/// A file's entries, in `state`.
 fn entries(text: &str) -> Vec<EntrySymbol> {
     let o = outline::parse(text);
     let mut out = Vec::new();
-    let Some(item) = o.top("entries") else {
+    let Some(item) = o.top("state") else {
         return out;
     };
     for e in &item.children {

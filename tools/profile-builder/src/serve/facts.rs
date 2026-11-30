@@ -138,7 +138,7 @@ pub(crate) fn read(text: &str) -> Option<Facts> {
                     facts.variants = Some((key.at.line - 1, named));
                 }
             }
-            "entries" => entries(&mut facts, node, next, &all),
+            "state" => entries(&mut facts, node, next, &all),
             _ => {}
         }
     }
@@ -291,7 +291,7 @@ name: Baron 58P
 displays:
   - BlackSquareTablet
   - 'KX155B|Index=1'
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')   # the master
@@ -364,7 +364,7 @@ entries:
 
     #[test]
     fn an_entrys_own_end_leaves_the_comments_above_the_next_and_its_only_reads() {
-        let text = "entries:\n  battery:\n    read: L('B')\n    only: [g1000]\n\n  # ── Lights\n  # The beacon.\n  beacon:\n    read: L('C')\n    only: g1000\n";
+        let text = "state:\n  battery:\n    read: L('B')\n    only: [g1000]\n\n  # ── Lights\n  # The beacon.\n  beacon:\n    read: L('C')\n    only: g1000\n";
         let facts = read(text).expect("parses");
         let battery = facts.entry("battery").expect("battery");
         assert_eq!((battery.line, battery.end, battery.last), (1, 3, 6));
@@ -406,7 +406,7 @@ entries:
 
     #[test]
     fn each_read_naming_an_instrument_reads_whole_or_half_typed_with_what_it_names() {
-        let text = "entries:\n  adf:\n    read: instrument('KR87|Index=1', 'bfoMode')   # BFO\n  xpdr:\n    read: instrument('KT76C', 'newC\n  dme:\n    read: instrument(\n  battery:\n    read: L('BATTERY')\n";
+        let text = "state:\n  adf:\n    read: instrument('KR87|Index=1', 'bfoMode')   # BFO\n  xpdr:\n    read: instrument('KT76C', 'newC\n  dme:\n    read: instrument(\n  battery:\n    read: L('BATTERY')\n";
         let facts = read(text).expect("parses");
         let named = |entry: &str, line, key: Option<&str>, path: Option<&str>| InstrumentRead {
             entry: entry.into(),
@@ -430,6 +430,6 @@ entries:
         let half = TEXT.replace("L('BATTERY')   #", "L('BATT   #");
         let facts = read(&half).expect("parses");
         assert!(!facts.watches.iter().any(|w| w.entry == "battery"));
-        assert_eq!(read("entries:\n  a: [1\n"), None);
+        assert_eq!(read("state:\n  a: [1\n"), None);
     }
 }

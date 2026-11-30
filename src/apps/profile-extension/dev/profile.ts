@@ -28,7 +28,7 @@ aircraft:
 displays:
   - BlackSquareTablet
 
-entries:
+state:
   # ═══ ELECTRICAL ═════════════════════════════════════════════════════════════════════════════════
   battery:
     name: Battery
@@ -323,7 +323,7 @@ export function factsOf(lines: Line[]): Facts {
       continue
     }
     if (block === "aircraft" && /^ {2}variants:/.test(text)) facts.variants = number
-    if (block !== "entries") continue
+    if (block !== "state") continue
     const heading = /^ {2}# ═══ (.+?) ═*$/.exec(text)
     if (heading) section = heading[1]!
     const key = /^ {2}([a-z0-9_]+):\s*$/.exec(text)

@@ -28,7 +28,7 @@ fn line_of(text: &str, holding: &str) -> usize {
 fn the_58ps_outline_holds_its_sections_subsections_and_entries_by_name() {
     let found = symbols(BARON);
     let names: Vec<&str> = found.iter().map(|s| s.name.as_str()).collect();
-    assert_eq!(names, ["aircraft", "entries", "seats"]);
+    assert_eq!(names, ["aircraft", "state", "seats"]);
     let entries = &found[1];
     let electrical = &entries.children[0];
     assert_eq!(
@@ -80,7 +80,7 @@ fn the_58ps_outline_holds_its_sections_subsections_and_entries_by_name() {
 
 #[test]
 fn the_formatter_writes_every_rule_of_layout() {
-    let out_of_layout = "entries:   \r\n    # === ELECTRICAL ===\r\n\r\n    battery:\r\n        write: {toggle: B('BAT_TOGGLE')}\r\n        read: B('BAT')\r\n        name: \"Battery\"\r\n        only:\r\n        - press\r\n        - turbo\r\n\r\n    # Above the starter.\r\n    starter:\r\n        name: 'Starter'\r\n        read: L('STARTER')\r\n        ignore: [K('A'), K('B')]\r\n        write: |\r\n            (value) => {\r\n              write(L('STARTER'), value)\r\n            }\r\n    # ─── Breakers ──────────\r\n    breaker:\r\n        name: Breaker\r\n        read: L('BR')\r\n        write:\r\n            dec: K('BR_DEC')\r\n            inc: K('BR_INC')\r\n            range:\r\n            - 0\r\n            - 10\r\n            wrap: true\r\naircraft:\r\n    variants:\r\n        press: a-press\r\n        turbo: a-turbo\r\nstatus: complete\r\nname: Model\r\nmaker: Maker";
+    let out_of_layout = "state:   \r\n    # === ELECTRICAL ===\r\n\r\n    battery:\r\n        write: {toggle: B('BAT_TOGGLE')}\r\n        read: B('BAT')\r\n        name: \"Battery\"\r\n        only:\r\n        - press\r\n        - turbo\r\n\r\n    # Above the starter.\r\n    starter:\r\n        name: 'Starter'\r\n        read: L('STARTER')\r\n        ignore: [K('A'), K('B')]\r\n        write: |\r\n            (value) => {\r\n              write(L('STARTER'), value)\r\n            }\r\n    # ─── Breakers ──────────\r\n    breaker:\r\n        name: Breaker\r\n        read: L('BR')\r\n        write:\r\n            dec: K('BR_DEC')\r\n            inc: K('BR_INC')\r\n            range:\r\n            - 0\r\n            - 10\r\n            wrap: true\r\naircraft:\r\n    variants:\r\n        press: a-press\r\n        turbo: a-turbo\r\nstatus: complete\r\nname: Model\r\nmaker: Maker";
     // A heading's rule runs on to column 100.
     let in_layout = "maker: Maker
 name: Model
@@ -91,7 +91,7 @@ aircraft:
     press: a-press
     turbo: a-turbo
 
-entries:
+state:
   # ═══ ELECTRICAL
   battery:
     name: Battery
@@ -142,7 +142,7 @@ fn the_formatter_writes_the_58ps_profile_as_it_stands() {
 fn comments_reflow_by_paragraph_and_lines_laid_out_by_hand_keep_theirs() {
     let long = "word ".repeat(30);
     let text = format!(
-        "entries:\n  # {long}\n  # tail of the paragraph.\n  #\n  # - a list item\n  #   that goes on\n  #   under its first word\n  # 1. a numbered one\n  #   a diagram's line\n  # a  table's line\n  # read: L('X')\n  # A known limit: as\n  # it reflows.\n  a:\n    name: A  # a comment after a value\n    read: L('X')\n    write: none\n"
+        "state:\n  # {long}\n  # tail of the paragraph.\n  #\n  # - a list item\n  #   that goes on\n  #   under its first word\n  # 1. a numbered one\n  #   a diagram's line\n  # a  table's line\n  # read: L('X')\n  # A known limit: as\n  # it reflows.\n  a:\n    name: A  # a comment after a value\n    read: L('X')\n    write: none\n"
     );
     let out = formatted(&text);
     let comments: Vec<&str> = out
@@ -178,7 +178,7 @@ fn comments_reflow_by_paragraph_and_lines_laid_out_by_hand_keep_theirs() {
 
 #[test]
 fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
-    let text = "entries:\n  a:\n    name: \"Left mixture\"\n    description: \"Radio: COM1\"\n    read: L(\"it's\")\n    write: |\n      (value) => write(L(\"'\"), value)\n";
+    let text = "state:\n  a:\n    name: \"Left mixture\"\n    description: \"Radio: COM1\"\n    read: L(\"it's\")\n    write: |\n      (value) => write(L(\"'\"), value)\n";
     let out = formatted(text);
     assert!(out.contains("    name: Left mixture\n"), "{out}");
     assert!(out.contains("    description: 'Radio: COM1'\n"), "{out}");
@@ -189,7 +189,7 @@ fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
         "{out}"
     );
     // A write line keeps its expression as the formatter writes its name in single quotes.
-    let line = "entries:\n  a:\n    name: A\n    read: L('A')\n    write: K(\"X\", Math.round(value * 16), 0)\n";
+    let line = "state:\n  a:\n    name: A\n    read: L('A')\n    write: K(\"X\", Math.round(value * 16), 0)\n";
     let out = formatted(line);
     assert!(
         out.contains("    write: K('X', Math.round(value * 16), 0)\n"),
@@ -201,7 +201,7 @@ fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
 /// with the caret right after the text, and nowhere else on the line.
 #[test]
 fn a_caret_in_a_write_lines_expression_is_in_a_script() {
-    let text = "entries:\n  a:\n    name: A\n    read: L('A')\n    write: K('KOHLSMAN_SET', Math., 0)\n  b:\n    name: B\n    read: L('B')\n    write: L('B', Math.)\n";
+    let text = "state:\n  a:\n    name: A\n    read: L('A')\n    write: K('KOHLSMAN_SET', Math., 0)\n  b:\n    name: B\n    read: L('B')\n    write: L('B', Math.)\n";
     let caret = |line: usize, after: &str| {
         let l = text.lines().nth(line - 1).expect("the line");
         Pos::new(line, l.find(after).expect("it") + after.chars().count() + 1)
@@ -222,7 +222,7 @@ fn a_caret_in_a_write_lines_expression_is_in_a_script() {
 #[test]
 fn a_file_that_doesnt_parse_gets_no_edits() {
     assert!(matches!(
-        format("entries:\n  a: [1, 2\n  b: 3\n"),
+        format("state:\n  a: [1, 2\n  b: 3\n"),
         Err(Unformatted::Yaml(_))
     ));
 }
@@ -230,7 +230,7 @@ fn a_file_that_doesnt_parse_gets_no_edits() {
 const C172: &str = include_str!("../../../../profiles/aircraft/asobo-c172sp.yaml");
 
 /// A profile with one stepping write, a heading indicator's.
-const STEPPING: &str = "maker: M\nname: A\nstatus: complete\n\naircraft:\n  variants:\n    a: x\n\nentries:\n  heading_compass:\n    name: Heading Compass\n    read: A('HEADING INDICATOR:0', 'Degrees')\n    write:\n      inc: K('GYRO_DRIFT_INC')\n      dec: K('GYRO_DRIFT_DEC')\n      wrap: true\n      range: [0, 359]\n";
+const STEPPING: &str = "maker: M\nname: A\nstatus: complete\n\naircraft:\n  variants:\n    a: x\n\nstate:\n  heading_compass:\n    name: Heading Compass\n    read: A('HEADING INDICATOR:0', 'Degrees')\n    write:\n      inc: K('GYRO_DRIFT_INC')\n      dec: K('GYRO_DRIFT_DEC')\n      wrap: true\n      range: [0, 359]\n";
 
 /// The C172's profile with `from` replaced by `to`, which must be in it.
 fn edited(from: &str, to: &str) -> String {
@@ -364,7 +364,7 @@ aircraft:
 
 import: modules/radio
 
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')
@@ -375,7 +375,7 @@ entries:
       }
 ";
 
-const MODULE: &str = "entries:
+const MODULE: &str = "state:
   com_power:
     name: COM power
     read: L('COM_POWER')
@@ -389,7 +389,7 @@ fn workspace<'a>() -> Workspace<'a> {
             ("aircraft/a.yaml", PROFILE),
             ("aircraft/b.yaml", "import: modules/radio\n"),
             ("modules/radio.yaml", MODULE),
-            ("modules/lone.yaml", "entries: {}\n"),
+            ("modules/lone.yaml", "state: {}\n"),
         ]),
     }
 }
@@ -460,7 +460,7 @@ fn offered(text: &str, line: usize, module: bool) -> Vec<Completion> {
 #[test]
 fn a_variables_unit_completes_from_the_sdks_list_most_used_first_and_a_calls_other_texts_get_nothing()
  {
-    let entry = "aircraft:\n  variants:\n    a: x\nentries:\n  a:\n    name: A\n    ";
+    let entry = "aircraft:\n  variants:\n    a: x\nstate:\n  a:\n    name: A\n    ";
     let at = |line: &str| offered(&format!("{entry}{line}"), 7, false);
     let units = at("read: A('PLANE ALTITUDE', '");
     assert_eq!(
@@ -517,10 +517,10 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
             .any(|k| matches!(k.as_str(), "maker" | "aircraft" | "seats")),
         "{module:?}"
     );
-    assert!(module.contains(&"entries".to_string()));
+    assert!(module.contains(&"state".to_string()));
 
     let entry =
-        "aircraft:\n  variants:\n    press: x\n    turbo: y\nentries:\n  a:\n    name: A\n    ";
+        "aircraft:\n  variants:\n    press: x\n    turbo: y\nstate:\n  a:\n    name: A\n    ";
     let fields = labels(entry, 8, false);
     // A new entry may be either kind, so it's offered `on` beside `read`.
     assert_eq!(
@@ -566,7 +566,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     };
     assert!(insert("write function").starts_with(" |\n  (value) => {"));
     assert!(insert("toggle").starts_with("\n  toggle:"));
-    let counted = "entries:\n  c:\n    name: C\n    read:\n      inc: K('A')\n      dec: K('B')\n      wrap: false\n      range: [0, 10]\n    write: ";
+    let counted = "state:\n  c:\n    name: C\n    read:\n      inc: K('A')\n      dec: K('B')\n      wrap: false\n      range: [0, 10]\n    write: ";
     let steps = offered(counted, 9, false);
     let stepping = steps.iter().find(|c| c.label == "stepping write");
     assert_eq!(
@@ -581,7 +581,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         held.iter().map(|c| &c.label).collect::<Vec<_>>()
     );
 
-    let event = "entries:\n  a:\n    name: A\n    on: H('X')\n    write: ";
+    let event = "state:\n  a:\n    name: A\n    on: H('X')\n    write: ";
     assert_eq!(
         labels(event, 5, false),
         [
@@ -596,12 +596,12 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         ]
     );
     assert_eq!(
-        labels("entries:\n  a:\n    on: ", 3, false),
+        labels("state:\n  a:\n    on: ", 3, false),
         ["L('')", "Z('')", "B('')", "K('')", "H('')"]
     );
     // An entry's kind comes from its fields, whatever indent the file takes.
     let wide = labels(
-        "entries:\n    a:\n        name: A\n        on: K('X')\n        ",
+        "state:\n    a:\n        name: A\n        on: K('X')\n        ",
         5,
         false,
     );
@@ -626,21 +626,21 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     let location = format!("{entry}location:\n      ");
     assert_eq!(labels(&location, 9, false)[..2], ["press", "turbo"]);
 
-    let snippets: Vec<CompletionKind> = offered("entries:\n  ", 2, false)
+    let snippets: Vec<CompletionKind> = offered("state:\n  ", 2, false)
         .iter()
         .map(|c| c.kind)
         .collect();
     assert!(snippets.iter().all(|k| *k == CompletionKind::Snippet));
-    assert_eq!(labels("entries:\n  ", 2, false)[0], "state entry");
+    assert_eq!(labels("state:\n  ", 2, false)[0], "state entry");
     assert_eq!(labels("", 1, false), ["new profile"]);
     assert_eq!(labels("", 1, true), ["new module"]);
 }
 
 #[test]
 fn enter_indents_as_the_formatter_writes_and_a_closing_brace_moves_back() {
-    let text = "entries:\n  a:\n    name: A\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        const f = (\n          1)\n        const g = () =>\n";
+    let text = "state:\n  a:\n    name: A\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        const f = (\n          1)\n        const g = () =>\n";
     let after = |line: &str| indent_after(text, line_of(text, line) + 1);
-    assert_eq!(after("entries:"), Some(2));
+    assert_eq!(after("state:"), Some(2));
     assert_eq!(after("  a:"), Some(4));
     assert_eq!(after("name: A"), Some(4));
     assert_eq!(after("write: |"), Some(6));
@@ -648,9 +648,9 @@ fn enter_indents_as_the_formatter_writes_and_a_closing_brace_moves_back() {
     assert_eq!(after("if (value)"), Some(8));
     assert_eq!(after("const f = ("), Some(10));
     assert_eq!(after("const g"), Some(10));
-    let closed = "entries:\n  a:\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        }\n";
+    let closed = "state:\n  a:\n    write: |\n      (value) => {\n        if (value) write(K('X'))\n        }\n";
     assert_eq!(indent_closing(closed, 6), Some(6));
-    let empty = "entries:\n  a:\n    write: |\n      (value) => {\n        }\n";
+    let empty = "state:\n  a:\n    write: |\n      (value) => {\n        }\n";
     assert_eq!(indent_closing(empty, 5), Some(6));
     assert_eq!(indent_closing(closed, 2), None);
 }
@@ -659,7 +659,7 @@ fn enter_indents_as_the_formatter_writes_and_a_closing_brace_moves_back() {
 /// under a map's keys until the map has what it needs (03-the-extension.md's note of 2026-11-29).
 #[test]
 fn enter_goes_to_the_next_entrys_key_once_an_entry_has_what_it_needs() {
-    let text = "entries:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n  b:\n    name: B\n    read: L('Y')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n      range: [0, 359]\n  c:\n    name: C\n    on: K('C')\n    write:\n";
+    let text = "state:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n  b:\n    name: B\n    read: L('Y')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n      range: [0, 359]\n  c:\n    name: C\n    on: K('C')\n    write:\n";
     let after = |holding: &str| indent_after(text, line_of(text, holding) + 1);
     assert_eq!(after("name: A"), Some(4));
     assert_eq!(after("read: L('X')"), Some(4));
@@ -679,24 +679,23 @@ fn enter_goes_to_the_next_entrys_key_once_an_entry_has_what_it_needs() {
         indent_after(&stops, line_of(&stops, "wrap: false") + 1),
         Some(2)
     );
-    let toggle =
-        "entries:\n  a:\n    name: A\n    read: L('X')\n    write:\n      toggle: K('T')\n";
+    let toggle = "state:\n  a:\n    name: A\n    read: L('X')\n    write:\n      toggle: K('T')\n";
     assert_eq!(indent_after(toggle, 7), Some(2));
     // A counted entry's write steps by its count, and its count needs its wrap and range.
-    let counted = "entries:\n  c:\n    name: C\n    read:\n      inc: K('A')\n      wrap: false\n      range: [0, 10]\n    write:\n      inc: K('A')\n      dec: K('B')\n";
+    let counted = "state:\n  c:\n    name: C\n    read:\n      inc: K('A')\n      wrap: false\n      range: [0, 10]\n    write:\n      inc: K('A')\n      dec: K('B')\n";
     let at = |holding: &str| indent_after(counted, line_of(counted, holding) + 1);
     assert_eq!(at("wrap: false"), Some(6));
     assert_eq!(at("range: [0, 10]"), Some(4));
     assert_eq!(indent_after(counted, 11), Some(2));
     // With another of the entry's fields below, Enter stays under its fields.
     let middle =
-        "entries:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n    owner: shared\n";
+        "state:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n    owner: shared\n";
     assert_eq!(indent_after(middle, 6), Some(4));
 }
 
 #[test]
 fn headings_are_offered_on_any_blank_line_in_entries_and_after_a_hash() {
-    let text = "maker: M\n\nentries:\n  a:\n    name: A\n    read: L('X')\n    write: none\n\n";
+    let text = "maker: M\n\nstate:\n  a:\n    name: A\n    read: L('X')\n    write: none\n\n";
     let headings = |text: &str, line: usize| -> Vec<Completion> {
         offered(text, line, false)
             .into_iter()
@@ -716,7 +715,7 @@ fn headings_are_offered_on_any_blank_line_in_entries_and_after_a_hash() {
         assert_eq!(found.len(), 2, "{hash:?}");
         assert_eq!(found[1].filter.as_deref(), Some("# subsection"));
     }
-    // Among the top-level keys, above `entries:`, none.
+    // Among the top-level keys, above `state:`, none.
     assert!(headings(text, 2).is_empty());
 }
 
@@ -744,9 +743,9 @@ fn paces_are_offered_in_pace_and_in_every_and_n_goes_in_selected() {
         Some("2 frames apart, about 33ms at 60 fps")
     );
     let map =
-        "entries:\n  a:\n    name: A\n    read: L('X')\n    write:\n      inc: K('I')\n      pace:";
+        "state:\n  a:\n    name: A\n    read: L('X')\n    write:\n      inc: K('I')\n      pace:";
     assert_eq!(offered(map, 7, false)[3].insert, " 50ms");
-    let script = "entries:\n  a:\n    name: A\n    read: L('X')\n    write: |\n      (value) => {\n        write(K('I')).repeat(2).every('2 fr')\n";
+    let script = "state:\n  a:\n    name: A\n    read: L('X')\n    write: |\n      (value) => {\n        write(K('I')).repeat(2).every('2 fr')\n";
     let at = Pos::new(
         7,
         line_of_text(script, 7).rfind("')").expect("the quote") + 1,
@@ -764,7 +763,7 @@ fn line_of_text(text: &str, line: usize) -> &str {
 
 #[test]
 fn a_hover_on_a_pace_says_what_it_spaces_and_how_long_it_is_at_60_fps() {
-    let text = "aircraft:\n  variants:\n    a: x\n  pace: 2 frames\nentries:\n  a:\n    name: A\n    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: false\n      pace: 40ms\n";
+    let text = "aircraft:\n  variants:\n    a: x\n  pace: 2 frames\nstate:\n  a:\n    name: A\n    read: L('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: false\n      pace: 40ms\n";
     let (aircraft, _) = hover(text, Pos::new(4, 10)).expect("a hover");
     assert!(aircraft.starts_with("Spaces every stepping write's steps and every chain's actions **2 frames** apart, about 33ms at 60 fps, unless"), "{aircraft}");
     let (write, _) = hover(text, Pos::new(13, 14)).expect("a hover");
@@ -778,7 +777,8 @@ fn a_hover_on_a_pace_says_what_it_spaces_and_how_long_it_is_at_60_fps() {
 /// the read's unit (record/areas/profiles/01-format-and-delivery.md, the note of stage 25b).
 #[test]
 fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
-    let entry = "entries:\n  heading:\n    name: Heading\n    read: A('GYRO DRIFT ERROR:0', 'Degrees')\n    ";
+    let entry =
+        "state:\n  heading:\n    name: Heading\n    read: A('GYRO DRIFT ERROR:0', 'Degrees')\n    ";
     let fields = labels(entry, 5, false);
     assert_eq!(
         fields[..3],
@@ -786,7 +786,7 @@ fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
         "{fields:?}"
     );
     let out = formatted(
-        "entries:\n  h:\n    name: H\n    write: K('X')\n    tolerance: 0.1\n    read: A('X', 'Degrees')\n",
+        "state:\n  h:\n    name: H\n    write: K('X')\n    tolerance: 0.1\n    read: A('X', 'Degrees')\n",
     );
     assert!(
         out.contains("    read: A('X', 'Degrees')\n    tolerance: 0.1\n    write: K('X')\n"),

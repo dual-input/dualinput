@@ -889,7 +889,7 @@ impl Server {
 }
 
 /// The key of the entry `line` is in, counted from 0: the nearest key above it at an entry's
-/// indent, two spaces under `entries:`, or none above the first entry.
+/// indent, two spaces under `state:`, or none above the first entry.
 fn entry_of(lines: &[String], line: usize) -> Option<String> {
     for l in lines.iter().take(line + 1).rev() {
         let key = l
@@ -969,7 +969,7 @@ mod tests {
 
     #[test]
     fn a_watch_lines_entry_is_the_nearest_key_at_an_entrys_indent_above_it() {
-        let text = "maker: X\nentries:\n  # Lights\n  beacon:\n    name: Beacon\n    read: L('BEACON')\n\n  com:\n    read:\n      inc: K('COM_INC')\n";
+        let text = "maker: X\nstate:\n  # Lights\n  beacon:\n    name: Beacon\n    read: L('BEACON')\n\n  com:\n    read:\n      inc: K('COM_INC')\n";
         let lines: Vec<String> = text.lines().map(str::to_string).collect();
         assert_eq!(entry_of(&lines, 5).as_deref(), Some("beacon"));
         assert_eq!(entry_of(&lines, 9).as_deref(), Some("com"));

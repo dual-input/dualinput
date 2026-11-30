@@ -29,7 +29,7 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
             if on(&key) {
                 let range = key.range(l);
                 let by_variant = matches!(p.as_slice(), ["aircraft", "variants"])
-                    || matches!(p.as_slice(), ["entries", _, "location"]);
+                    || matches!(p.as_slice(), ["state", _, "location"]);
                 if by_variant {
                     return variant(&o, &name).map(|m| (m, range));
                 }
@@ -69,7 +69,7 @@ fn pace(path: &[&str], value: &outline::Token) -> Option<String> {
             "every stepping write's steps and every chain's actions",
             ", unless a write's `pace` or a chain's `.every()` sets its own",
         ),
-        ["entries", _, "write"] => ("this write's steps", ""),
+        ["state", _, "write"] => ("this write's steps", ""),
         _ => return None,
     };
     Some(format!(
@@ -83,17 +83,12 @@ fn pace(path: &[&str], value: &outline::Token) -> Option<String> {
 /// same` for `A('GYRO DRIFT ERROR:0', 'Degrees')`, if the value is a number. A read that names no
 /// unit, as `L('X')` or an `instrument()`, is in its own units.
 fn tolerance(o: &Outline, path: &[&str], value: &outline::Token) -> Option<String> {
-    let ["entries", key] = path else {
+    let ["state", key] = path else {
         return None;
     };
     let shown = value.text()?;
     shown.trim().parse::<f64>().ok()?;
-    let read = o
-        .top("entries")?
-        .child(key)?
-        .child("read")?
-        .value()?
-        .text()?;
+    let read = o.top("state")?.child(key)?.child("read")?.value()?.text()?;
     let unit = match calls::read(&read) {
         Some(("A" | "L" | "Z", args)) => match args.get(1) {
             Some(Arg::Text(unit)) => Some(unit.clone()),

@@ -368,7 +368,7 @@ impl Checker {
                         self.text(item, "Each import");
                     }
                 }
-                "entries" => self.entries(node),
+                "state" => self.entries(node),
                 other => match features::owner(other, |m| m.blocks) {
                     Some((m, _)) => (m.check_block)(self, key, node),
                     None => unreachable!("every block in blocks::TOP is read above"),
@@ -489,10 +489,10 @@ impl Checker {
         pace
     }
 
-    /// Each entry in `entries`, a state entry when it has `read` and an event entry when it has
+    /// Each entry in `state`, a state entry when it has `read` and an event entry when it has
     /// `on`, so an author groups a panel's switches and its buttons under one heading.
     fn entries(&mut self, node: &Node) {
-        let Some(entries) = self.map(node, "`entries`") else {
+        let Some(entries) = self.map(node, "`state`") else {
             return;
         };
         for (key, value) in entries {

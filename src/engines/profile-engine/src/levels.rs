@@ -292,7 +292,7 @@ pub fn schema(level: u32, file: Schema) -> String {
                 "status" => json!({ "enum": f.words }),
                 "aircraft" => aircraft.clone(),
                 "import" => text_or_texts.clone(),
-                "entries" => entries.clone(),
+                "state" => entries.clone(),
                 _ => json!({}),
             }),
             |m| m.blocks,

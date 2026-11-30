@@ -13,7 +13,7 @@ aircraft:
 displays:
   - BlackSquareTablet
 
-entries:
+state:
   # ═══ ELECTRICAL ═════════════════════════════════════════════════════════════════════════════════
   battery:
     name: Battery

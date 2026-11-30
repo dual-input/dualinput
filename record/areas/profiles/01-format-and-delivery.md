@@ -142,6 +142,14 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - A tolerance the value crosses at every reading acts as none, and so does one finer than `f32` can tell apart at the entry's values.
 > - In [what fails a load](#what-fails-a-load), `tolerance` fails the load when it isn't a positive number, and on an event entry, a counting read, or a read of text, such as `A('TITLE', 'string')`, each with an error that names the field.
 
+> **Note**
+> From 2026-11-30, the block that holds every entry, which the note of 2026-11-28 above names `entries:`, is `state:`, named for state sync, the feature that reads it, as `displays:` holds what pointer sync replays into and `seats:` what the avatars sit in (user, 2026-11-30).
+>
+> - An event entry goes in `state:` too, though a press isn't state, and a script's `state` still holds only the entries with `read:`, so TypeScript refuses `state.go_around` when `go_around` is an event entry.
+> - In [layout](#layout), the top-level keys come in this order: `maker`, `name`, `status`, `authors`, `aircraft`, `import`, `displays`, `state`, `seats`.
+> - An entry's key can't be `state`, since it's a top-level key, and can be `entries`.
+> - The examples below write state entries in `state:` and event entries in `events:`, and both kinds go in `state:`.
+
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

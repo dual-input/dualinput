@@ -122,7 +122,7 @@ pub fn complete(text: &str, at: Pos, cx: &Context) -> Vec<Completion> {
     out
 }
 
-/// A section's and a subsection's headings, on a blank line in `entries:` whatever the caret's
+/// A section's and a subsection's headings, on a blank line in `state:` whatever the caret's
 /// column, or on a line holding only `#` or `# `, each written over the whole line at the entries'
 /// indent, where the outline reads it. Among the top-level keys, which the formatter puts in their
 /// order, a heading would end up wherever its key went, so none is offered there.
@@ -133,7 +133,7 @@ fn headings(o: &Outline, l: usize) -> Vec<Completion> {
         return Vec::new();
     }
     let pad = o
-        .top("entries")
+        .top("state")
         .and_then(|e| e.children.first())
         .map_or(2, |c| c.indent);
     let replace = Range::new(
@@ -152,12 +152,12 @@ fn headings(o: &Outline, l: usize) -> Vec<Completion> {
         .collect()
 }
 
-/// Whether line `l`, from 0, sits between `entries:` and the top-level key after it.
+/// Whether line `l`, from 0, sits between `state:` and the top-level key after it.
 fn in_entries(o: &Outline, l: usize) -> bool {
     let Some(at) = o
         .items
         .iter()
-        .position(|i| i.key().as_deref() == Some("entries"))
+        .position(|i| i.key().as_deref() == Some("state"))
     else {
         return false;
     };
@@ -234,15 +234,15 @@ pub(crate) fn siblings(
 }
 
 /// The table whose fields an item at `path` holds, where `event` says whether the entry it's in
-/// is an event entry, since `entries` holds both kinds.
+/// is an event entry, since `state` holds both kinds.
 pub(crate) fn table_of<'p>(path: &[&'p str], event: bool) -> Option<Table<'p>> {
     Some(match path {
         [] => Table::Top,
         ["aircraft"] => Table::Aircraft,
-        ["entries", _] if event => Table::EventEntry,
-        ["entries", _] => Table::StateEntry,
-        ["entries", _, "write"] if !event => Table::Steps,
-        ["entries", _, "read"] => Table::Count,
+        ["state", _] if event => Table::EventEntry,
+        ["state", _] => Table::StateEntry,
+        ["state", _, "write"] if !event => Table::Steps,
+        ["state", _, "read"] => Table::Count,
         [block, _] if !fields(Table::Item(block)).is_empty() => Table::Item(block),
         _ => return None,
     })
@@ -259,11 +259,11 @@ pub(crate) fn field_at(path: &[&str], key: &str, event: bool) -> Option<Field> {
 }
 
 /// Whether the entry that holds line `l`, from 0, is an event entry, as `outline::is_event` tells
-/// one. The entry is the last under `entries:` that starts at or above `l`, so a blank line after
+/// one. The entry is the last under `state:` that starts at or above `l`, so a blank line after
 /// its fields is its own, and line `l` itself is left out, since it may be half typed: a new
 /// entry with neither `read:` nor `on:` is a state entry until its author types `on`.
 pub(crate) fn event_entry(o: &Outline, l: usize) -> bool {
-    o.top("entries")
+    o.top("state")
         .and_then(|entries| entries.children.iter().rev().find(|e| e.line <= l))
         .is_some_and(|entry| outline::is_event(&entry.children, Some(l)))
 }
@@ -299,14 +299,14 @@ fn keys(
     };
     match p.as_slice() {
         ["aircraft", "variants"] => snippets(&[&VARIANT], &mut out),
-        ["entries"] => snippets(
+        ["state"] => snippets(
             &[&STATE_ENTRY, &READ_ONLY, &COUNTED, &EVENT_ENTRY],
             &mut out,
         ),
         // An event entry's write takes no map, since an event has no value of the cockpit's to
         // compare or step from.
-        ["entries", _, "write"] if event => {}
-        ["entries", _, "write"] => {
+        ["state", _, "write"] if event => {}
+        ["state", _, "write"] => {
             let counted = counted_entry(o, l, indent);
             if present.is_empty() {
                 out.push(field(&fields(Table::Toggle)[0], 0, replace));
@@ -321,7 +321,7 @@ fn keys(
                 }
             }
         }
-        ["entries", _, "location"] => {
+        ["state", _, "location"] => {
             for (n, id) in variant_ids(o).into_iter().enumerate() {
                 if !has(&id) {
                     out.push(Completion {
@@ -397,7 +397,7 @@ fn field(f: &Field, n: usize, replace: Range) -> Completion {
     let key = f.key;
     let insert = match key {
         "aircraft" => "aircraft:\n  variants:\n    $0".to_string(),
-        "entries" | "seats" | "variants" => format!("{key}:\n  $0"),
+        "state" | "seats" | "variants" => format!("{key}:\n  $0"),
         "location" | "hip" => format!("{key}: [${{1:0}}, ${{2:0}}, ${{3:0}}]"),
         "knees" | "feet" | "eye" => format!("{key}: [${{1:0}}, ${{2:0}}]"),
         "range" => "range: [${1:0}, ${2:359}]".to_string(),
@@ -462,7 +462,7 @@ fn values(
             again: false,
         });
     };
-    if key == "pace" && matches!(p.as_slice(), ["aircraft"] | ["entries", _, "write"]) {
+    if key == "pace" && matches!(p.as_slice(), ["aircraft"] | ["state", _, "write"]) {
         let paces = PACES.iter().enumerate();
         return Some(paces.map(|(n, p)| pace(n, *p, space, replace)).collect());
     }
@@ -493,8 +493,8 @@ fn values(
     // The key being valued decides the entry's kind where it's `read` or `on`, since the entry's
     // other lines may not say yet.
     let event = match (p.as_slice(), key.as_str()) {
-        (["entries", _], "on") => true,
-        (["entries", _], "read") => false,
+        (["state", _], "on") => true,
+        (["state", _], "read") => false,
         _ => event_entry(o, l),
     };
     let f = field_at(&p, &key, event)?;
@@ -517,7 +517,7 @@ fn values(
     }
     if let Some(allowed) = f.names {
         // An event entry's write is most often the name it's on.
-        if key == "write" && event && matches!(p.as_slice(), ["entries", _]) {
+        if key == "write" && event && matches!(p.as_slice(), ["state", _]) {
             let on = siblings(o, l, indent)
                 .into_iter()
                 .find(|(k, _, _)| k == "on")
@@ -551,9 +551,9 @@ fn values(
     // already holds a map or a block on the lines below gets none, since a form would add a second.
     if key == "write" && !holds_lines_below(o, l) {
         let forms: &[&Snippet] = match p.as_slice() {
-            ["entries", _] if event => &[&FUNCTION],
-            ["entries", _] if counts(o, l, indent) => &[&TOGGLE, &COUNTED_STEPPING, &FUNCTION],
-            ["entries", _] => &[&TOGGLE, &STEPPING, &FUNCTION],
+            ["state", _] if event => &[&FUNCTION],
+            ["state", _] if counts(o, l, indent) => &[&TOGGLE, &COUNTED_STEPPING, &FUNCTION],
+            ["state", _] => &[&TOGGLE, &STEPPING, &FUNCTION],
             _ => &[],
         };
         for (n, s) in forms.iter().enumerate() {
@@ -790,20 +790,20 @@ impl Snippet {
     }
 }
 
-/// The checker refuses an empty `entries:`, so a new file's snippet writes one entry with blanks.
+/// The checker refuses an empty `state:`, so a new file's snippet writes one entry with blanks.
 /// Its variant, `id: folder` with its placeholders untouched, is one the profile extension's Add
 /// takes the place of, as `PLACEHOLDER` in tools/profile-builder/src/serve/variants.rs has it, so
 /// change both together.
 pub(crate) const NEW_PROFILE: Snippet = Snippet {
     label: "new profile",
     detail: "A profile: its maker, name, status, authors, one variant, and one state entry",
-    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|partial,complete,flawless,experimental|}\nauthors: ${4:authors}\n\naircraft:\n  variants:\n    ${5:id}: ${6:folder}\n\nentries:\n  ${7:key}:\n    name: ${8:name}\n    read: L('${9}')\n    write: L('${9}')\n",
+    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|partial,complete,flawless,experimental|}\nauthors: ${4:authors}\n\naircraft:\n  variants:\n    ${5:id}: ${6:folder}\n\nstate:\n  ${7:key}:\n    name: ${8:name}\n    read: L('${9}')\n    write: L('${9}')\n",
 };
 
 pub(crate) const NEW_MODULE: Snippet = Snippet {
     label: "new module",
     detail: "A module: its authors and one state entry",
-    body: "authors: ${1:authors}\n\nentries:\n  ${2:key}:\n    name: ${3:name}\n    read: L('${4}')\n    write: L('${4}')\n",
+    body: "authors: ${1:authors}\n\nstate:\n  ${2:key}:\n    name: ${3:name}\n    read: L('${4}')\n    write: L('${4}')\n",
 };
 
 const STATE_ENTRY: Snippet = Snippet {

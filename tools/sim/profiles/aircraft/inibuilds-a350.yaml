@@ -10,7 +10,7 @@ aircraft:
     a350: A350
   pace: 2 frames
 
-entries:
+state:
   baro:
     name: Captain's baro
     read: A('KOHLSMAN SETTING MB:1', 'Millibars')

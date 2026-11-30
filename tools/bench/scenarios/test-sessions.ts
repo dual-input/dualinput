@@ -29,7 +29,7 @@ authors: The bench
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')

@@ -48,7 +48,7 @@ aircraft:
   variants:
     press: bksq-aircraft-baronpropress
 displays: BlackSquareTablet
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')
@@ -141,7 +141,7 @@ authors: The bench
 aircraft:
   variants:
     a2a: pa24-250
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')

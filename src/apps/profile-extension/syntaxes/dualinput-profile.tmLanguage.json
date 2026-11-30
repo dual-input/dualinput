@@ -85,7 +85,7 @@
     },
     "entries-block": {
       "comment": "The blocks whose keys at the first indent are entries or seats, which runs until the next top-level key.",
-      "begin": "^(entries|seats)[ \\t]*(:)(?=[ \\t]|$)",
+      "begin": "^(state|seats)[ \\t]*(:)(?=[ \\t]|$)",
       "beginCaptures": {
         "1": { "name": "entity.name.tag.block.dualinput-profile" },
         "2": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }

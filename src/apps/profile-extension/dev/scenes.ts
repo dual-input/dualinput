@@ -179,7 +179,7 @@ const ABOVE = 10
 const indentOf = (text: string) => text.length - text.trimStart().length
 
 /**
- * The scopes line `number` sits in, by their first lines: its block's key, as `entries:`, its section's heading, and its
+ * The scopes line `number` sits in, by their first lines: its block's key, as `state:`, its section's heading, and its
  * entry's key, the ranges `serve`'s symbols give sticky scroll.
  */
 function scopesOf(number: number): number[] {

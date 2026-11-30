@@ -13,7 +13,7 @@ displays:
   - AS1000_MFD
   - AS1000_PFD
 
-entries:
+state:
   # ═══ Mixture, Throttle, Trim, Flaps ═════════════════════════════════════════════════════════════
   mixture:
     name: Mixture

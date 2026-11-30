@@ -45,7 +45,7 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
     // What each line's note would be about, an entry and a field of it, by what the note touches:
     // the item its line is the head of, or whose script it's in, or the item right below a comment
     // with no blank line between them. A note anywhere else, before a blank line, after an entry's
-    // last field, or outside `entries:`, is about none, since the item nearest it may be one it
+    // last field, or outside `state:`, is about none, since the item nearest it may be one it
     // has nothing to do with.
     let mut places: BTreeMap<usize, Place> = BTreeMap::new();
     for (path, item) in o.walk() {
@@ -137,10 +137,10 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
 /// entry itself.
 type Place = (String, Option<String>);
 
-/// What an item under `entries:` is, by `path`, the keys above it: an entry, or one of an entry's
-/// fields, a list's item taking its list's. None for an item outside `entries:`.
+/// What an item under `state:` is, by `path`, the keys above it: an entry, or one of an entry's
+/// fields, a list's item taking its list's. None for an item outside `state:`.
 fn place_of(path: &[String], item: &Item) -> Option<Place> {
-    if path.first().map(String::as_str) != Some("entries") {
+    if path.first().map(String::as_str) != Some("state") {
         return None;
     }
     let Some(entry) = path.get(1) else {
@@ -198,7 +198,7 @@ mod tests {
     fn a_note_is_about_the_entry_or_field_it_touches_and_about_none_where_it_touches_none() {
         let text = "\
 # @test the profile loads
-entries:
+state:
   # @test the key holds START
   magneto:
     name: Magneto
@@ -238,7 +238,7 @@ entries:
     #[test]
     fn a_write_functions_note_is_a_slash_comment_and_a_description_holds_none() {
         let text = "\
-entries:
+state:
   clock:
     name: Clock
     description: |

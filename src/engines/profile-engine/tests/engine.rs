@@ -35,7 +35,7 @@ aircraft:
     press: bksq-aircraft-baronpropress
   pace: 2 frames
 import: modules/radio
-entries:
+state:
   mixture_1:
     name: Left mixture
     description: 'Full rich: the lever at its top'
@@ -82,7 +82,7 @@ entries:
 
 const RADIO: &str = "\
 authors: Someone else
-entries:
+state:
   com_1:
     name: COM 1
     read: A('COM ACTIVE FREQUENCY:1', 'MHz')
@@ -118,7 +118,7 @@ status: experimental
 aircraft:
   variants:
     a: x
-entries:
+state:
   pitot_cover:
     name: Pitot cover
     read: A('COVER ON:2', 'Bool')
@@ -228,7 +228,7 @@ fn a_script_with_blank_lines_at_its_end_or_none_comes_back_the_same() {
             .collect();
         let trailing = "\n".repeat(text.len() - text.trim_end_matches('\n').len());
         let yaml = format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: {block}\n{body}{}",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: {block}\n{body}{}",
             if trailing.len() > 1 {
                 &trailing[1..]
             } else {
@@ -251,7 +251,7 @@ fn a_script_with_blank_lines_at_its_end_or_none_comes_back_the_same() {
 fn an_entry_without_read_or_on_names_both_and_one_with_both_is_an_error() {
     let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n";
     let message = |body: &str, code: &str| {
-        let yaml = format!("{head}entries:\n  x:\n    name: X\n{body}");
+        let yaml = format!("{head}state:\n  x:\n    name: X\n{body}");
         let report = check(
             &source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads"),
             LEVEL,
@@ -281,7 +281,7 @@ fn an_entry_without_read_or_on_names_both_and_one_with_both_is_an_error() {
 /// (record/areas/sync/05-units.md, the note of stage 25b).
 #[test]
 fn a_tolerance_loads_on_a_read_of_a_number_and_fails_anywhere_else() {
-    let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n";
+    let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n";
     let report = |body: &str| {
         let yaml = format!("{head}{body}");
         check(
@@ -335,7 +335,7 @@ fn a_tolerance_loads_on_a_read_of_a_number_and_fails_anywhere_else() {
 #[test]
 fn each_error_is_reported_at_its_place_with_its_code() {
     let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n    b: y\n";
-    let entry = |rest: &str| format!("entries:\n  x:\n    name: X\n{rest}");
+    let entry = |rest: &str| format!("state:\n  x:\n    name: X\n{rest}");
     for (body, code, line, column) in [
         ("unknown: 1\n".to_string(), "unknown-block", 8, 1),
         (
@@ -344,16 +344,16 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             13,
             5,
         ),
-        ("entries:\n  X:\n    name: X\n".to_string(), "key-form", 9, 3),
+        ("state:\n  X:\n    name: X\n".to_string(), "key-form", 9, 3),
         (entry("    read: L('X')\n"), "required", 9, 3),
         (
-            "entries:\n  x:\n    name: 5\n    read: L('X')\n    write: L('X')\n".to_string(),
+            "state:\n  x:\n    name: 5\n    read: L('X')\n    write: L('X')\n".to_string(),
             "type",
             10,
             11,
         ),
         (
-            "entries:\n  x:\n    name: \"\"\n    read: L('X')\n    write: L('X')\n".to_string(),
+            "state:\n  x:\n    name: \"\"\n    read: L('X')\n    write: L('X')\n".to_string(),
             "type",
             10,
             11,
@@ -365,14 +365,14 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             11,
         ),
         (
-            "entries:\n  x:\n    name: X\n    on: A('X', 'Bool')\n    write: K('X')\n"
+            "state:\n  x:\n    name: X\n    on: A('X', 'Bool')\n    write: K('X')\n"
                 .to_string(),
             "name-kind",
             11,
             9,
         ),
         (
-            "entries:\n  x:\n    name: X\n    on: instrument('G', 'a')\n    write: H('X')\n"
+            "state:\n  x:\n    name: X\n    on: instrument('G', 'a')\n    write: H('X')\n"
                 .to_string(),
             "name-kind",
             11,
@@ -485,20 +485,20 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             13,
         ),
         (
-            "entries:\n  x:\n    name: X\n    on: K('X')\n    write: none\n".to_string(),
+            "state:\n  x:\n    name: X\n    on: K('X')\n    write: none\n".to_string(),
             "write",
             12,
             12,
         ),
         (
-            "entries:\n  x:\n    name: X\n    on: K('X')\n    write:\n      toggle: K('X')\n"
+            "state:\n  x:\n    name: X\n    on: K('X')\n    write:\n      toggle: K('X')\n"
                 .to_string(),
             "write",
             13,
             7,
         ),
         (
-            "entries:\n  x:\n    name: X\n    on: K('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n"
+            "state:\n  x:\n    name: X\n    on: K('X')\n    write:\n      inc: K('I')\n      dec: K('D')\n"
                 .to_string(),
             "write",
             13,
@@ -545,7 +545,7 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             12,
         ),
         (
-            "entries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n  y:\n    name: Y\n    on: H('Y')\n    write: B('Y_Set', 1)\n"
+            "state:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n  y:\n    name: Y\n    on: H('Y')\n    write: B('Y_Set', 1)\n"
                 .to_string(),
             "own-value",
             16,
@@ -564,14 +564,14 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             12,
         ),
         (
-            "entries:\n  x:\n    name: X\n    read: L('X')\n    on: K('X')\n    write: L('X')\n"
+            "state:\n  x:\n    name: X\n    read: L('X')\n    on: K('X')\n    write: L('X')\n"
                 .to_string(),
             "entry-kind",
             12,
             5,
         ),
         (
-            "entries:\n  x:\n    name: X\n    on: K('X')\n    write: K('X')\n    owner: shared\n"
+            "state:\n  x:\n    name: X\n    on: K('X')\n    write: K('X')\n    owner: shared\n"
                 .to_string(),
             "unknown-field",
             13,
@@ -659,7 +659,7 @@ aircraft:
   variants:
     pace: x
     a: y
-entries:
+state:
   name:
     name: N
     read: L('X')
@@ -721,7 +721,7 @@ aircraft:
   variants:
     a: x
   pace: 40 ms
-entries:
+state:
   knob:
     name: Knob
     read: L('KNOB')
@@ -778,7 +778,7 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_holds_none() {
 
 #[test]
 fn only_a_state_entry_takes_a_description() {
-    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    description: An event\n    on: K('X')\n    write: K('X')\n";
+    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    description: An event\n    on: K('X')\n    write: K('X')\n";
     let report = check(
         &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
         LEVEL,
@@ -791,11 +791,11 @@ fn a_key_defined_in_a_profile_and_its_module_and_a_module_with_only_fail_in_the_
     let files = tree(&[
         (
             "p.yaml",
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: [modules/m]\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nimport: [modules/m]\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
         ),
         (
             "modules/m.yaml",
-            "entries:\n  x:\n    name: X\n    read: L('Y')\n    write: L('Y')\n    only: a\n",
+            "state:\n  x:\n    name: X\n    read: L('Y')\n    write: L('Y')\n    only: a\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);
@@ -821,7 +821,7 @@ fn an_import_cycle_fails_at_the_import_that_closes_it() {
 
 #[test]
 fn an_ignore_on_a_watched_variable_is_a_warning() {
-    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    ignore: L('X')\n";
+    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    ignore: L('X')\n";
     let report = check(
         &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
         LEVEL,
@@ -835,7 +835,7 @@ fn an_ignore_on_a_watched_variable_is_a_warning() {
 fn a_unit_a_letter_off_one_the_sdk_lists_is_a_warning_at_the_unit_and_one_off_none_is_not() {
     let yaml = |unit: &str| {
         format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: A('PLANE ALTITUDE', '{unit}')\n    write: none\n"
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    read: A('PLANE ALTITUDE', '{unit}')\n    write: none\n"
         )
     };
     let checked = |unit: &str| {
@@ -903,10 +903,10 @@ fn each_variants_file_declares_only_its_own_entries() {
     );
 }
 
-/// A profile of one variant whose entries are `entries`, under `entries:`.
+/// A profile of one variant whose entries are `entries`, under `state:`.
 fn one_variant(entries: &str) -> String {
     format!(
-        "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n{entries}"
+        "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n{entries}"
     )
 }
 
@@ -1112,7 +1112,7 @@ fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_no_aircraf
     }
     // An entry is a state entry or an event entry, the first and second of `oneOf`.
     let kind = |s: &serde_json::Value, at: usize| {
-        s["properties"]["entries"]["additionalProperties"]["oneOf"][at].clone()
+        s["properties"]["state"]["additionalProperties"]["oneOf"][at].clone()
     };
     let state = |s: &serde_json::Value| kind(s, 0);
     for key in ["only", "location"] {
@@ -1142,7 +1142,7 @@ fn the_levels_files_name_every_field() {
         "description",
         "authors",
         "variants",
-        "entries",
+        "state",
         "read",
         "on",
         "toggle",
@@ -1174,7 +1174,7 @@ fn quotes(yaml: &str) -> Vec<(usize, usize, String)> {
 #[test]
 fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
     let yaml = format!(
-        "{HEAD}entries:\n  radio:\n    name: \"Radio: COM1\"\n    description: \"Pilot's\"\n    read: L('X')\n    write: L('X')\n    only: [\"a\"]\n"
+        "{HEAD}state:\n  radio:\n    name: \"Radio: COM1\"\n    description: \"Pilot's\"\n    read: L('X')\n    write: L('X')\n    only: [\"a\"]\n"
     );
     let found = quotes(&yaml);
     let places: Vec<(usize, usize)> = found.iter().map(|(l, c, _)| (*l, *c)).collect();
@@ -1191,7 +1191,7 @@ fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
 #[test]
 fn a_name_calls_double_quoted_text_fails_at_that_text_unless_it_holds_more_single_quotes() {
     let yaml = format!(
-        "{HEAD}entries:\n  x:\n    name: X\n    read: A('X', \"Bool\")\n    write: K(\"it's\", value)\n  y:\n    name: Y\n    read: A(\"LINE CONNECTION ON:'BUS_1'\", 'Bool')\n    write: L('it\\'s')\n"
+        "{HEAD}state:\n  x:\n    name: X\n    read: A('X', \"Bool\")\n    write: K(\"it's\", value)\n  y:\n    name: Y\n    read: A(\"LINE CONNECTION ON:'BUS_1'\", 'Bool')\n    write: L('it\\'s')\n"
     );
     let found = quotes(&yaml);
     assert_eq!(found.len(), 1, "{found:?}");
@@ -1211,7 +1211,7 @@ fn a_script_other_than_a_literal_block_fails_with_script_block() {
         format!("  {key}:\n    name: X\n    read: L('{key}')\n    write: {write}\n")
     };
     let yaml = format!(
-        "{HEAD}entries:\n{}{}{}{}{}",
+        "{HEAD}state:\n{}{}{}{}{}",
         entry(
             "literal",
             "|\n      (value) => {\n        write(L('A'), value)\n      }"
@@ -1239,7 +1239,7 @@ fn a_script_other_than_a_literal_block_fails_with_script_block() {
 #[test]
 fn a_script_and_a_comment_take_double_quotes() {
     let yaml = format!(
-        "{HEAD}entries:\n  x:\n    name: X # \"a comment\"\n    read: L('X')\n    write: |\n      (value) => write(L(\"X\"), value + \"'\".length)\n"
+        "{HEAD}state:\n  x:\n    name: X # \"a comment\"\n    read: L('X')\n    write: |\n      (value) => write(L(\"X\"), value + \"'\".length)\n"
     );
     assert!(quotes(&yaml).is_empty());
 }
@@ -1249,7 +1249,7 @@ fn a_script_and_a_comment_take_double_quotes() {
 #[test]
 fn a_bundle_that_holds_double_quotes_reads_back() {
     let yaml =
-        format!("{HEAD}entries:\n  x:\n    name: 'true'\n    read: L('X')\n    write: L('X')\n");
+        format!("{HEAD}state:\n  x:\n    name: 'true'\n    read: L('X')\n    write: L('X')\n");
     let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
     let bytes = write(&s, &compiled(&s));
     let text = String::from_utf8(bytes.clone()).expect("UTF-8");
@@ -1263,7 +1263,7 @@ fn a_bundle_that_holds_double_quotes_reads_back() {
 #[test]
 fn each_key_of_state_carries_its_entrys_name_as_a_doc_comment() {
     let yaml = format!(
-        "{HEAD}entries:\n  battery_1:\n    name: Battery 1\n    read: L('X')\n    write: L('X')\n  odd:\n    name: Ends */ here\n    read: L('Y')\n    write: |\n      (value) => write(L('Y'), value)\n"
+        "{HEAD}state:\n  battery_1:\n    name: Battery 1\n    read: L('X')\n    write: L('X')\n  odd:\n    name: Ends */ here\n    read: L('Y')\n    write: |\n      (value) => write(L('Y'), value)\n"
     );
     let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
     let p = program(&s, LEVEL);
@@ -1308,7 +1308,7 @@ fn a_place_in_a_script_maps_to_the_program_and_back() {
     let one_line = source(
         &tree(&[(
             "p.yaml",
-            &format!("{HEAD}entries:\n  x:\n    name: X\n    read: L('X')\n    write: '(value) => write(L(''X''), value)'\n"),
+            &format!("{HEAD}state:\n  x:\n    name: X\n    read: L('X')\n    write: '(value) => write(L(''X''), value)'\n"),
         )]),
         "p.yaml",
     )

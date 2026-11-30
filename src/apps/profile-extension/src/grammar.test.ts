@@ -53,7 +53,7 @@ seats:
     name: Copilot
     hip: [-0.282, 0.212, -0.09]
 
-entries:
+state:
   # ═══ ELECTRICAL
   battery:
     name: Battery
@@ -407,7 +407,7 @@ test("a script ends at the first line not indented below its key", async () => {
 })
 
 test("blocks, fields, and entries' keys take their own scopes", async () => {
-  await looks("entries:", "entries", BLOCK)
+  await looks("state:", "state", BLOCK)
   await looks("maker: Black Square", "maker", BLOCK)
   await looks("  battery:", "battery", ENTRY)
   await looks("  copilot:", "copilot", ENTRY)
@@ -511,7 +511,7 @@ for (const palette of ["dark", "light"] as const) {
   test(`the ${palette} palette gives each name one look wherever it's declared and used, and tells the looks apart`, async () => {
     const painted = await paint([{ settings: { foreground: "#ff00ff" } }, ...(PALETTES[palette] as IRawTheme["settings"])])
     // A block's key and an entry's key are what an author navigates by, and a field's key sits under them.
-    const block = lookOf(painted, "entries:", "entries")
+    const block = lookOf(painted, "state:", "state")
     const field = lookOf(painted, "    name: Battery", "name")
     const entry = lookOf(painted, "  battery:", "battery")
     assert.deepEqual(entry, block)

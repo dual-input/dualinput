@@ -1,7 +1,7 @@
 //! A file's symbols and folding ranges, from which an editor draws its outline, breadcrumbs,
 //! sticky scroll, and Go to Symbol (record/areas/profiles/03-the-extension.md, "The outline").
 //!
-//! The tree holds `aircraft` with its variants; `entries`, holding its sections, each section its
+//! The tree holds `aircraft` with its variants; `state`, holding its sections, each section its
 //! subsections, and each its entries; and `seats`, each seat by its `name:`. An entry shows its
 //! `name:` with its key beside it, so the outline reads as the cockpit does.
 
@@ -11,7 +11,7 @@ use crate::outline::{self, Item, Outline, comment_text, is_comment};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SymbolKind {
-    /// A top-level block, as `entries`.
+    /// A top-level block, as `state`.
     Block,
     /// `# ═══ TITLE`
     Section,
@@ -55,7 +55,7 @@ pub fn symbols(text: &str) -> Vec<Symbol> {
                 .child("variants")
                 .map(|v| v.children.iter().filter_map(|c| variant(&o, c)).collect())
                 .unwrap_or_default(),
-            "entries" => entries(&o, item),
+            "state" => entries(&o, item),
             "seats" => item.children.iter().filter_map(|c| seat(&o, c)).collect(),
             _ => continue,
         };

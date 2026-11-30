@@ -392,7 +392,7 @@ aircraft:
     press: bksq-aircraft-baronpropress
 
 # ═══ STATE
-entries:
+state:
   mixture_1:
     name: Left mixture
     read: L('BKSQ_MixtureLeverPosition_1')
@@ -414,7 +414,7 @@ entries:
     fn a_value_on_its_keys_line_is_replaced_and_keeps_its_comment_where_it_was() {
         let out = set(
             PROFILE,
-            &["entries", "mixture_1", "location"],
+            &["state", "mixture_1", "location"],
             &line("[0.3, 0.6, 1.9]"),
         )
         .unwrap();
@@ -429,7 +429,7 @@ entries:
     fn a_missing_key_goes_at_the_end_of_its_map_past_a_block_scalar() {
         let out = set(
             PROFILE,
-            &["entries", "beacon", "location"],
+            &["state", "beacon", "location"],
             &line("[1, 2, 3]"),
         )
         .unwrap();
@@ -437,7 +437,7 @@ entries:
             out.ends_with("    write: L('BEACON')\n    location: [1, 2, 3]\n"),
             "{out}"
         );
-        let out = set(PROFILE, &["entries", "mixture_1", "deadband"], &line("2")).unwrap();
+        let out = set(PROFILE, &["state", "mixture_1", "deadband"], &line("2")).unwrap();
         assert!(
             out.contains("    location: [0.21, 0.55, 1.92]              # hypothetical\n    deadband: 2\n  # ── Lights\n"),
             "the new key goes before the comment at its map's parent's indentation: {out}"
@@ -446,7 +446,7 @@ entries:
 
     #[test]
     fn a_list_at_its_keys_indentation_is_part_of_its_value() {
-        let out = set(PROFILE, &["entries", "beacon", "only"], &line("[press]")).unwrap();
+        let out = set(PROFILE, &["state", "beacon", "only"], &line("[press]")).unwrap();
         assert!(
             out.contains("    only: [press]\n    read: L('BEACON')"),
             "{out}"
@@ -469,14 +469,14 @@ entries:
             ("base".into(), line("[0.2, 0.5, 1.9]")),
             ("press".into(), line("[0.3, 0.6, 1.9]")),
         ]);
-        let out = set(PROFILE, &["entries", "mixture_1", "location"], &map).unwrap();
+        let out = set(PROFILE, &["state", "mixture_1", "location"], &map).unwrap();
         assert!(
             out.contains("    location:                                 # hypothetical\n      base: [0.2, 0.5, 1.9]\n      press: [0.3, 0.6, 1.9]\n  # ── Lights"),
             "{out}"
         );
         let back = set(
             &out,
-            &["entries", "mixture_1", "location"],
+            &["state", "mixture_1", "location"],
             &line("[1, 1, 1]"),
         )
         .unwrap();
@@ -490,7 +490,7 @@ entries:
 
     #[test]
     fn a_removed_key_takes_its_value_and_a_missing_one_changes_nothing() {
-        let out = remove(PROFILE, &["entries", "mixture_1", "write"]).unwrap();
+        let out = remove(PROFILE, &["state", "mixture_1", "write"]).unwrap();
         assert!(!out.contains("(value) =>"), "{out}");
         assert!(out.contains("    read: L('BKSQ_MixtureLeverPosition_1')\n    location:"));
         assert_eq!(remove(PROFILE, &["seats", "pilot"]).unwrap(), PROFILE);
@@ -499,7 +499,7 @@ entries:
     #[test]
     fn crlf_lines_stay_crlf_and_an_empty_file_gets_its_first_key() {
         let crlf = PROFILE.replace('\n', "\r\n");
-        let out = set(&crlf, &["entries", "beacon", "deadband"], &line("1")).unwrap();
+        let out = set(&crlf, &["state", "beacon", "deadband"], &line("1")).unwrap();
         assert!(
             out.contains("L('BEACON')\r\n    deadband: 1\r\n"),
             "{out:?}"

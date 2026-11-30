@@ -11,7 +11,7 @@ aircraft:
   variants:
     a320: FNX_32X
 
-entries:
+state:
   battery_1:
     name: Battery 1
     read: L('S_OH_ELEC_BAT1')

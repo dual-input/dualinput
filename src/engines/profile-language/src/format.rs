@@ -112,7 +112,7 @@ enum Lead {
 enum Ctx {
     Top,
     Aircraft,
-    /// `entries`, whose entries keep their order.
+    /// `state`, whose entries keep their order.
     Entries,
     Entry,
     Write,
@@ -131,7 +131,7 @@ impl Ctx {
         match self {
             Ctx::Top => match key {
                 "aircraft" => Ctx::Aircraft,
-                "entries" => Ctx::Entries,
+                "state" => Ctx::Entries,
                 k if !fields(Table::Item(k)).is_empty() => Ctx::Items(k.to_string()),
                 _ => Ctx::Keep,
             },
@@ -600,7 +600,7 @@ fn quote_as_needed(text: &str) -> String {
 }
 
 /// A tree as the comparison of a file before and after reads it: its maps' keys sorted, but for
-/// the entries of `entries`, whose order is the bundle's; each name call by its kind and values;
+/// the entries of `state`, whose order is the bundle's; each name call by its kind and values;
 /// and each pace as the engine reads it.
 #[derive(Debug, PartialEq)]
 enum Canon {
@@ -622,7 +622,7 @@ fn root(node: &Node, brackets: &[Place]) -> Canon {
     let mut map: Vec<(String, Canon)> = entries
         .iter()
         .map(|(k, v)| {
-            let ordered = k.text == "entries";
+            let ordered = k.text == "state";
             (k.text.clone(), canon(v, brackets, ordered, false))
         })
         .collect();
@@ -715,7 +715,7 @@ mod tests {
 
     #[test]
     fn values_go_plain_or_in_single_quotes() {
-        let text = "entries:\n  a:\n    name: \"Left mixture\"\n    description: 'Radio: COM1'\n    read: L(\"X\")\n    write: \"true\"\n";
+        let text = "state:\n  a:\n    name: \"Left mixture\"\n    description: 'Radio: COM1'\n    read: L(\"X\")\n    write: \"true\"\n";
         let out = formatted(text);
         assert!(out.contains("name: Left mixture\n"), "{out}");
         assert!(out.contains("description: 'Radio: COM1'\n"), "{out}");
@@ -725,7 +725,7 @@ mod tests {
 
     #[test]
     fn a_script_takes_the_layout_and_one_that_doesnt_parse_keeps_its_lines() {
-        let entry = "entries:\n  a:\n    name: A\n    read: B('X')\n";
+        let entry = "state:\n  a:\n    name: A\n    read: B('X')\n";
         let messy = format!(
             "{entry}    write: |\n      (value) => {{\n          while (state.a === 2) {{\n\n      write(B('X'), value).repeat(2).every(\"1 frame\");\n            }}\n          }}\n"
         );
@@ -744,7 +744,7 @@ mod tests {
 
     #[test]
     fn a_script_on_the_write_line_goes_into_a_block_and_keeps_to_the_width() {
-        let entry = "entries:\n  a:\n    name: A\n    read: L('X')\n";
+        let entry = "state:\n  a:\n    name: A\n    read: L('X')\n";
         let short = format!("{entry}    write: (value)=>write(L(\"X\"),value*100)\n");
         assert_eq!(
             formatted(&short),
@@ -764,7 +764,7 @@ mod tests {
 
     #[test]
     fn a_call_is_laid_out_only_in_a_field_that_takes_a_name() {
-        let text = "entries:\n  a:\n    name: B (aux)\n    read: B ('AUX')\n    write: none\n    ignore:\n      - K( 'X' )\n";
+        let text = "state:\n  a:\n    name: B (aux)\n    read: B ('AUX')\n    write: none\n    ignore:\n      - K( 'X' )\n";
         let out = formatted(text);
         assert!(out.contains("    name: B (aux)\n"), "{out}");
         assert!(out.contains("    read: B('AUX')\n"), "{out}");
@@ -773,7 +773,7 @@ mod tests {
 
     #[test]
     fn a_write_yaml_reads_as_a_boolean_a_number_or_null_stays_on_its_line() {
-        let entry = "entries:\n  a:\n    name: A\n    read: L('X')\n";
+        let entry = "state:\n  a:\n    name: A\n    read: L('X')\n";
         for value in ["true", "0", "null"] {
             let text = format!("{entry}    write: {value}\n");
             assert_eq!(formatted(&text), text);

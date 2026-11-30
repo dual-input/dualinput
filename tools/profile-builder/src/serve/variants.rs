@@ -466,7 +466,7 @@ aircraft:
 
 # ═══ STATE
 
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')
@@ -565,10 +565,10 @@ entries:
             !gains_nothing(&list, SKIS, SKIS, "id"),
             "`id` is a new variant"
         );
-        let text = "maker: M\naircraft:\n  variants:\n    id: folder\n\nentries:\n  a:\n    read: L('A')\n    write: L('A')\n";
+        let text = "maker: M\naircraft:\n  variants:\n    id: folder\n\nstate:\n  a:\n    read: L('A')\n    write: L('A')\n";
         let after = applied(text, edit(text, SKIS, "skis").expect("an edit"));
         assert!(
-            after.contains(&format!("  variants:\n    skis: {SKIS}\n\nentries:")),
+            after.contains(&format!("  variants:\n    skis: {SKIS}\n\nstate:")),
             "{after}"
         );
         let kept = variants(&[("id", &["folder"]), ("g1000", &["asobo_c172sp_g1000"])]);
@@ -587,7 +587,7 @@ entries:
 
     #[test]
     fn a_profile_with_no_aircraft_gets_one_in_its_layout_place() {
-        let text = "maker: M\nname: Test\nstatus: experimental\n\n# ═══ STATE\n\nentries:\n  a:\n    read: L('A')\n    write: L('A')\n";
+        let text = "maker: M\nname: Test\nstatus: experimental\n\n# ═══ STATE\n\nstate:\n  a:\n    read: L('A')\n    write: L('A')\n";
         let after = applied(
             text,
             edit(text, "asobo_c172sp", "classic").expect("an edit"),

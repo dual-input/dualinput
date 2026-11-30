@@ -33,7 +33,7 @@ authors: The bench
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')
@@ -92,7 +92,7 @@ const LOGO = "  logo:\n    name: Logo light\n    read: L('LOGO')\n    write: L('
  * profile that names a display raises the clients crate's trouble when no cockpit panel says
  * hello within 10s, so the other cases keep a profile without one.
  */
-const WITH_DISPLAY = profile().replace("\nentries:\n", `\ndisplays: ${TABLET}\nentries:\n`)
+const WITH_DISPLAY = profile().replace("\nstate:\n", `\ndisplays: ${TABLET}\nstate:\n`)
 
 const FILE = "aircraft/bksq-baronpro.yaml"
 

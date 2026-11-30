@@ -1,6 +1,6 @@
 //! Indentation as you type, from the formatter's rules: a new line goes where the formatter would
 //! put it (record/areas/profiles/03-the-extension.md, "Formatting", and its note of 2026-11-29).
-//! Under a key that holds a map or a list, as `entries:` or an entry's key, it goes 2 deeper, and
+//! Under a key that holds a map or a list, as `state:` or an entry's key, it goes 2 deeper, and
 //! after `write: |`, 2 deeper than `write:`. Under an entry's field with a value, it stays under the
 //! fields until the entry has its name, its `read` or `on`, and its write, then goes to the entries'
 //! indent, where the next line is most often the next entry's key; under a key of a write's or a
@@ -75,7 +75,7 @@ fn after_value(o: &Outline, above: usize) -> Option<usize> {
     let [entries, entry, field, rest @ ..] = path.as_slice() else {
         return None;
     };
-    if entries.indent != 0 || entries.key().as_deref() != Some("entries") {
+    if entries.indent != 0 || entries.key().as_deref() != Some("state") {
         return None;
     }
     match rest {
@@ -135,7 +135,7 @@ fn map_done(entry: &Item, map: &Item, above: usize) -> bool {
 mod tests {
     use super::*;
 
-    const PROFILE: &str = "entries:\n  mixture_1:\n    name: Left mixture\n    write: |\n      (value) => {\n        write(L('X'), value)\n";
+    const PROFILE: &str = "state:\n  mixture_1:\n    name: Left mixture\n    write: |\n      (value) => {\n        write(L('X'), value)\n";
 
     #[test]
     fn enter_indents_as_the_formatter_writes() {

@@ -3,7 +3,7 @@
 //! as typed (record/areas/profiles/03-the-extension.md's note of 2026-11-29). The format names
 //! every key a block takes, and the checker refuses an item keyed by one of them, as
 //! `profile_engine::taken` gives them, so each key has one place: a top-level key at column 0; in
-//! `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in `entries:` and
+//! `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in `state:` and
 //! `seats:`, a field under the item above it, a write's or a count's map's key under its map, and
 //! any other key an item of its own.
 //!
@@ -24,7 +24,7 @@ use crate::outline::{self, Head, comment_text, indent_of, is_blank, is_comment, 
 /// its text and stays.
 const TAB: usize = 2;
 
-/// The indents the formatter writes: an item of `entries:` or `seats:`, or a key of
+/// The indents the formatter writes: an item of `state:` or `seats:`, or a key of
 /// `aircraft:`; an item's field, or a variant ID; and a key of a write's or a count's map.
 const ITEM: usize = 2;
 const FIELD: usize = 4;
@@ -141,7 +141,7 @@ fn expand_tabs(line: &str) -> String {
 }
 
 /// Each line's indent: a comment at the indent the line below it moved to, by as far as that line
-/// moved, and a heading or a divider in `entries:` at the entries' indent, unless the line below it
+/// moved, and a heading or a divider in `state:` at the entries' indent, unless the line below it
 /// starts the next block, which the heading then stays above; a blank line holds no text.
 fn comments_with_the_line_below(lines: &[Line]) -> Vec<Option<usize>> {
     let mut placed = vec![None; lines.len()];
@@ -359,7 +359,7 @@ impl Placer {
     fn open_block(&mut self, key: &str) {
         self.block = match key {
             "aircraft" => Block::Aircraft,
-            "entries" => Block::Entries,
+            "state" => Block::Entries,
             k => match LAYOUT.iter().find(|l| **l == k) {
                 Some(l) if !fields(Table::Item(l)).is_empty() => Block::Items(l),
                 _ => Block::Held,
@@ -403,75 +403,74 @@ mod tests {
 
     #[test]
     fn every_block_takes_its_keys_places() {
-        let typed = "maker: M\n  name: A\naircraft:\n variants:\n      press: a-press\n      turbo:\n        - a-turbo\n  pace: 2 frames\nentries:\n  a:\n      name: A\n  read: L('X')\n    write: none\n      only:\n        - press\nseats:\n    pilot:\n  name: Pilot\n        hip: [0, 0, 0]\n";
-        let placed = "maker: M\nname: A\naircraft:\n  variants:\n    press: a-press\n    turbo:\n      - a-turbo\n  pace: 2 frames\nentries:\n  a:\n    name: A\n    read: L('X')\n    write: none\n    only:\n      - press\nseats:\n  pilot:\n    name: Pilot\n    hip: [0, 0, 0]\n";
+        let typed = "maker: M\n  name: A\naircraft:\n variants:\n      press: a-press\n      turbo:\n        - a-turbo\n  pace: 2 frames\nstate:\n  a:\n      name: A\n  read: L('X')\n    write: none\n      only:\n        - press\nseats:\n    pilot:\n  name: Pilot\n        hip: [0, 0, 0]\n";
+        let placed = "maker: M\nname: A\naircraft:\n  variants:\n    press: a-press\n    turbo:\n      - a-turbo\n  pace: 2 frames\nstate:\n  a:\n    name: A\n    read: L('X')\n    write: none\n    only:\n      - press\nseats:\n  pilot:\n    name: Pilot\n    hip: [0, 0, 0]\n";
         assert_eq!(place(typed), placed);
         assert_eq!(place(placed), placed);
     }
 
     #[test]
     fn a_line_that_isnt_a_key_moves_with_the_line_that_holds_it() {
-        let typed = "entries:\n  a:\n      name: A\n      read: L('X')\n      location:\n        press: [0, 0, 0]\n        turbo: [0, 0, 1]\n      ignore: [K('A'),\n        K('B')]\n      write: |\n        (value) => {\n          name: 1\n        }\n";
-        let placed = "entries:\n  a:\n    name: A\n    read: L('X')\n    location:\n      press: [0, 0, 0]\n      turbo: [0, 0, 1]\n    ignore: [K('A'),\n      K('B')]\n    write: |\n      (value) => {\n        name: 1\n      }\n";
+        let typed = "state:\n  a:\n      name: A\n      read: L('X')\n      location:\n        press: [0, 0, 0]\n        turbo: [0, 0, 1]\n      ignore: [K('A'),\n        K('B')]\n      write: |\n        (value) => {\n          name: 1\n        }\n";
+        let placed = "state:\n  a:\n    name: A\n    read: L('X')\n    location:\n      press: [0, 0, 0]\n      turbo: [0, 0, 1]\n    ignore: [K('A'),\n      K('B')]\n    write: |\n      (value) => {\n        name: 1\n      }\n";
         assert_eq!(place(typed), placed);
     }
 
     #[test]
     fn a_line_half_typed_beside_a_key_that_moves_stays_beside_it() {
-        let typed = "entries:\n  a:\n      read: L('X')\n      name: Left mixture\n      descr\n";
+        let typed = "state:\n  a:\n      read: L('X')\n      name: Left mixture\n      descr\n";
         assert_eq!(
             place(typed),
-            "entries:\n  a:\n    read: L('X')\n    name: Left mixture\n    descr\n"
+            "state:\n  a:\n    read: L('X')\n    name: Left mixture\n    descr\n"
         );
     }
 
     #[test]
     fn a_tab_inside_a_scripts_text_stays() {
-        let typed = "entries:\n  a:\n      write: |\n        \t(value) => {\n        }\n";
+        let typed = "state:\n  a:\n      write: |\n        \t(value) => {\n        }\n";
         assert_eq!(
             place(typed),
-            "entries:\n  a:\n    write: |\n      \t(value) => {\n      }\n"
+            "state:\n  a:\n    write: |\n      \t(value) => {\n      }\n"
         );
     }
 
     #[test]
     fn a_comment_moves_with_the_line_below_it_and_a_heading_to_the_entries_indent() {
-        let typed = "entries:\n  a:\n    name: A\n    write: none\n    # trailing\n    # ── Breakers\n    # about b\n    b:\n      name: B\n";
-        let placed = "entries:\n  a:\n    name: A\n    write: none\n  # trailing\n  # ── Breakers\n  # about b\n  b:\n    name: B\n";
+        let typed = "state:\n  a:\n    name: A\n    write: none\n    # trailing\n    # ── Breakers\n    # about b\n    b:\n      name: B\n";
+        let placed = "state:\n  a:\n    name: A\n    write: none\n  # trailing\n  # ── Breakers\n  # about b\n  b:\n    name: B\n";
         assert_eq!(place(typed), placed);
         // A comment above a line that didn't move stays where it was typed, and so does a
         // heading above the next block.
-        let kept = "entries:\n  a:\n    name: A\n    # set aside\n  b:\n    name: B\n\n# ═══ SEATS\nseats:\n";
+        let kept = "state:\n  a:\n    name: A\n    # set aside\n  b:\n    name: B\n\n# ═══ SEATS\nseats:\n";
         assert_eq!(place(kept), kept);
     }
 
     #[test]
     fn a_line_it_cant_place_keeps_its_indent() {
-        let typed = "entries:\n   name: A\n  a:\n    name: A\n     raed: L('X')\n    write: K('X')\n        wrap: true\nnewer:\n  entries:\n    x: 1\n";
+        let typed = "state:\n   name: A\n  a:\n    name: A\n     raed: L('X')\n    write: K('X')\n        wrap: true\nnewer:\n  entries:\n    x: 1\n";
         assert_eq!(place(typed), typed);
     }
 
     #[test]
     fn a_top_level_key_typed_in_entries_ends_them_and_name_there_is_a_field() {
-        let typed =
-            "entries:\n  a:\n    name: A\n  seats:\n    pilot:\n      name: Pilot\nname: B\n";
-        let placed = "entries:\n  a:\n    name: A\nseats:\n  pilot:\n    name: Pilot\nname: B\n";
+        let typed = "state:\n  a:\n    name: A\n  seats:\n    pilot:\n      name: Pilot\nname: B\n";
+        let placed = "state:\n  a:\n    name: A\nseats:\n  pilot:\n    name: Pilot\nname: B\n";
         assert_eq!(place(typed), placed);
     }
 
     #[test]
     fn a_field_typed_at_column_0_goes_under_its_entry() {
         let typed =
-            "entries:\n  a:\n    name: A\nread: L('X')\n  write:\n    toggle: K('X')\nseats:\n";
-        let placed = "entries:\n  a:\n    name: A\n    read: L('X')\n    write:\n      toggle: K('X')\nseats:\n";
+            "state:\n  a:\n    name: A\nread: L('X')\n  write:\n    toggle: K('X')\nseats:\n";
+        let placed = "state:\n  a:\n    name: A\n    read: L('X')\n    write:\n      toggle: K('X')\nseats:\n";
         assert_eq!(place(typed), placed);
     }
 
     #[test]
     fn a_tab_before_a_lines_text_counts_as_2_spaces() {
         assert_eq!(
-            place("entries:\r\n\ta:\r\n\t\tname: A\r\n"),
-            "entries:\n  a:\n    name: A\n"
+            place("state:\r\n\ta:\r\n\t\tname: A\r\n"),
+            "state:\n  a:\n    name: A\n"
         );
     }
 }

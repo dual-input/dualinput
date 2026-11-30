@@ -475,7 +475,7 @@ mod tests {
         );
     }
 
-    const TEXT: &str = "maker: M\nname: Test\nstatus: experimental\n\naircraft:\n  variants:\n    a: test-aircraft\n\nentries:\n  vs:\n    name: Vertical speed\n    read: instrument('KAS297B_1', 'armed #2')   # the KAS 297B\n    write: none\n";
+    const TEXT: &str = "maker: M\nname: Test\nstatus: experimental\n\naircraft:\n  variants:\n    a: test-aircraft\n\nstate:\n  vs:\n    name: Vertical speed\n    read: instrument('KAS297B_1', 'armed #2')   # the KAS 297B\n    write: none\n";
 
     fn applied(text: &str, edit: Option<Edit>) -> String {
         let Some(edit) = edit else {

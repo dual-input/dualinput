@@ -20,7 +20,21 @@
       ],
       "description": "The instruments pointer sync plays presses into: an identifier, for every instrument that carries it, or a full key, identifier|query, for one"
     },
-    "entries": {
+    "import": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "The modules it uses, each by its path from profiles/ without .yaml"
+    },
+    "state": {
       "additionalProperties": {
         "oneOf": [
           {
@@ -299,27 +313,13 @@
             "aircraft",
             "import",
             "displays",
-            "entries",
+            "state",
             "seats"
           ]
         },
         "pattern": "^[a-z][a-z0-9_]*$"
       },
       "type": "object"
-    },
-    "import": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      ],
-      "description": "The modules it uses, each by its path from profiles/ without .yaml"
     }
   },
   "title": "A Dual Input module, at level 1 of the format",

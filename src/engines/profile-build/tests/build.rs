@@ -45,7 +45,7 @@ aircraft:
   variants:
     base: bksq-aircraft-baronpro
     press: bksq-aircraft-baronpropress
-entries:
+state:
   mixture_1:
     name: Left mixture
     read: L('BKSQ_MixtureLeverPosition_1')
@@ -182,7 +182,7 @@ fn a_chain_takes_every_only_after_repeat_and_each_once() {
 fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
     let profile = |body: &str| {
         format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n    b: y\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n    b: y\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
         )
     };
     // Each body, the reserved name it declares, and the column of that name, on line 14.
@@ -274,7 +274,7 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
 fn a_write_line_with_an_expression_builds_as_a_line_and_its_type_errors_land_in_it() {
     let profile = |write: &str| {
         format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: A('KOHLSMAN SETTING MB:0', 'Millibars')\n    write: {write}\n"
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    read: A('KOHLSMAN SETTING MB:0', 'Millibars')\n    write: {write}\n"
         )
     };
     let good = profile("K('KOHLSMAN_SET', Math.round(value * 16), 0)");
@@ -300,7 +300,7 @@ fn a_write_line_with_an_expression_builds_as_a_line_and_its_type_errors_land_in_
 
 #[test]
 fn an_event_entrys_function_that_names_expect_fails_at_its_place() {
-    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    on: K('X')\n    write: |\n      (value) => {\n        write(H('X'))\n        expect(1)\n      }\n";
+    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    on: K('X')\n    write: |\n      (value) => {\n        write(H('X'))\n        expect(1)\n      }\n";
     with_compiler(move |compiler| {
         let built = build(&tree(&[("p.yaml", yaml)]), "p.yaml", compiler);
         assert!(built.bundle.is_none());
@@ -320,7 +320,7 @@ fn an_event_entrys_function_that_names_expect_fails_at_its_place() {
 fn a_write_function_types_what_the_sandbox_runs_and_nothing_it_lacks() {
     let profile = |body: &str| {
         format!(
-            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nentries:\n  x:\n    name: X\n    read: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
+            "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: |\n      (value) => {{\n        {body}\n      }}\n"
         )
     };
     let fine = [

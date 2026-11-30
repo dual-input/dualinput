@@ -314,7 +314,7 @@ aircraft:
 
 # ═══ STATE
 
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')

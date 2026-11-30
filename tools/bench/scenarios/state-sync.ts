@@ -28,7 +28,7 @@ aircraft:
   variants:
     press: bksq-aircraft-baronpropress
 displays: BlackSquareTablet
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')

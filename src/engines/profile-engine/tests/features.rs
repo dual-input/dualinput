@@ -32,7 +32,7 @@ aircraft:
   variants:
     base: bksq-aircraft-baronpro
     press: bksq-aircraft-baronpropress
-entries:
+state:
   mixture_1:
     name: Left mixture
     read: L('BKSQ_MixtureLeverPosition_1')
@@ -116,7 +116,7 @@ seats:
     knees: [0.05, 0.45]
     feet: [-0.42, 0.62]
     eye: [0.63, -0.05]
-entries:
+state:
   ap_master:
     name: Autopilot master
     on: K('AP_MASTER')
@@ -150,7 +150,7 @@ maker: M
         .collect();
     assert_eq!(keys, layout, "{text}");
     assert_eq!(keys.last(), Some(&"seats"));
-    // Under `entries`, the state entries come first and the event entries after them.
+    // Under `state`, the state entries come first and the event entries after them.
     let at = |key: &str| text.find(key).unwrap_or_else(|| panic!("{key} in {text}"));
     assert!(at("  battery:") < at("  ap_master:"), "{text}");
 }
@@ -182,7 +182,7 @@ fn a_variant_gets_its_own_seats_and_locations() {
 fn each_error_avatars_adds_is_reported_at_its_place() {
     let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n";
     let entry = |rest: &str| {
-        format!("{head}entries:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n{rest}")
+        format!("{head}state:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n{rest}")
     };
     let seat = |rest: &str| format!("{head}seats:\n  pilot:\n    name: Pilot\n{rest}");
     let full = "    hip: [0, 0, 0]\n    knees: [0, 0]\n    feet: [0, 0]\n    eye: [0, 0]\n";
@@ -237,7 +237,7 @@ fn a_module_holds_no_seats_or_locations() {
         ),
         (
             "modules/m.yaml",
-            "entries:\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    location: [0, 0, 0]\n    deadband: 1\nseats:\n  pilot:\n    name: Pilot\n",
+            "state:\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    location: [0, 0, 0]\n    deadband: 1\nseats:\n  pilot:\n    name: Pilot\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);

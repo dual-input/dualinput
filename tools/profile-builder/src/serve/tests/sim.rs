@@ -37,7 +37,7 @@ aircraft:
 
 displays: GNS_DISABLED
 
-entries:
+state:
   battery:
     name: Battery
     read: L('BATTERY')
@@ -534,7 +534,7 @@ fn an_entry_only_for_another_variant_shows_no_error_box() {
 
 #[test]
 fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_with_a_crew() {
-    let other = "maker: X\nname: Other\nstatus: experimental\n\naircraft:\n  variants:\n    x: other-aircraft\n\nentries:\n  lamp:\n    name: Lamp\n    read: L('LAMP')\n    write: L('LAMP')\n";
+    let other = "maker: X\nname: Other\nstatus: experimental\n\naircraft:\n  variants:\n    x: other-aircraft\n\nstate:\n  lamp:\n    name: Lamp\n    read: L('LAMP')\n    write: L('LAMP')\n";
     let files = [(FILE, PROFILE), ("aircraft/other.yaml", other)];
     let mut s = Session::start("sim-status", &files, json!({}));
     s.open(FILE, PROFILE);

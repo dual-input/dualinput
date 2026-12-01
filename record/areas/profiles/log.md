@@ -21,20 +21,31 @@ What changed, by rules the user agreed to (user, 2026-12-01):
 
 - `serve` folds no entry whose `only` names a variant missing from `variants:`.
   Text being typed into `only` reads as such a variant until it's done, and one left that way is an error the checker reports, which a fold would hide once the cursor left.
-- The extension holds back a new fold on an entry with a cursor in it until every cursor has left the entry, and dims the entry meanwhile, so an edit that takes an entry out of the filter, as `only: g1000` to `only: basic` while the filter shows `g1000`, moves neither the cursor nor the view.
-  Enter at the end of a held entry's last line puts the cursor on a new line below the entry, which would count as leaving it, so the extension counts that line as the entry's own until `serve` sends its next folds.
-  An entry the filter stops listing before the cursor leaves stays open, and an entry the author opened by hand stays open until the filter changes, as before.
+- The extension holds back a new fold on an entry any selection reaches into, a cursor's among them, until every selection has left the entry, and dims the entry meanwhile, so an edit that takes an entry out of the filter, as `only: g1000` to `only: basic` while the filter shows `g1000`, moves neither the cursor nor the view.
+  An entry an author opened by hand stays open until the filter changes, as before, and one the filter stops listing before the cursor leaves stays open too.
 - The extension saves each profile's picked variants in VS Code's workspace state, by the profile's URI, and removes them on a pick of every variant or none.
   As a server starts, the extension hands each saved filter back through `dualInput.showVariants`, as the picker does.
   `serve` keeps a filter for a profile whose text it doesn't have, or whose YAML has never parsed, until it has facts to read it by, so a filter can come before or after the client opens the file.
   `serve` reads a saved filter as it reads a picked one, so it forgets a variant the profile no longer names.
+
+The code-reviewer agent's review of this change, which the user asked for, found four ways the hold still let go too soon or folded the wrong lines, and each is fixed (user, 2026-12-01):
+
+- The C172's entries end on `only:`, so Enter after it, to write the next key, put the cursor on a line with nothing on it yet, below the entry's own last line, and the entry folded once `serve`'s next folds came.
+  `serve` sends each fold with the last of the entry's lines and the blank and comment lines after it, up to the next entry, and the hold holds while a selection is anywhere in those.
+  Between `serve`'s folds, a line added at a held entry's end counts as the entry's own.
+- A held entry whose key line an edit deleted kept its line number, and once the cursor moved, the extension folded whatever region held that line.
+  An edit that adds or takes away lines from the key line on drops the hold, since its lines can't tell a key moved down from a key deleted, and the entry stays open until `serve`'s next folds hold or fold it again.
+- VS Code moves a selection's start or end that a fold hides to the end of the key line (read in VS Code 1.148.0, `workbench.desktop.main.js`, `adjustSelections`), so a selection run out of a held entry with Shift+Down came to cover every line the fold hid, ready for Delete.
+  The hold tests every line each selection runs over.
+- `editor.fold` acts on whichever editor is active as it runs, so a fold asked for one editor ran in another once the author had switched.
+  A fold for an editor that's no longer active waits until it's active again.
 
 Two limits stay:
 
 - Each new server folds every entry the filter hides, including those the author had opened by hand.
 - A saved filter stays in the workspace state, unused, after its profile is renamed or deleted.
 
-`serve`'s tests `a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks` and `a_filter_given_before_its_file_opens_folds_once_it_opens`, in `tools/profile-builder/src/serve/tests/sim.rs`, check its half, and `src/apps/profile-extension/src/variant-filter.test.ts` checks the extension's rules for holding a fold, moving a held entry with an edit, and saving a pick.
+`serve`'s tests `a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks` and `a_filter_given_before_its_file_opens_folds_once_it_opens`, in `tools/profile-builder/src/serve/tests/sim.rs`, check its half, and `src/apps/profile-extension/src/variant-filter.test.ts` checks the extension's rules for holding a fold by each selection, moving or dropping a held entry with an edit, and saving a pick.
 The folding itself and the workspace state are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet.
 
 [The build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant) gains a note of it.

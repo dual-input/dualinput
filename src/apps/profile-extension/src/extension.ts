@@ -29,7 +29,7 @@ import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
 import type { FromTests, ToTests } from "../tests/src/messages.ts"
 import { type TestList, TestsBridge } from "./tests-panel.ts"
-import { type Filters, type Fold, type Folds, foldChanges, holding, pickItems, shifted, shiftedFolds, withPick } from "./variant-filter.ts"
+import { type Filters, type Fold, type Folds, foldChanges, holding, pickItems, type Selected, shifted, shiftedFolds, withPick } from "./variant-filter.ts"
 
 /** The language's ID, which package.json's `contributes.languages` names too. */
 const LANGUAGE = "dualinput-profile"
@@ -590,16 +590,17 @@ function isTexts(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string")
 }
 
-/** The line of each of an editor's cursors, from 0. */
-function cursorLines(editor: vscode.TextEditor): number[] {
-  return editor.selections.map((selection) => selection.active.line)
+/** The lines each of an editor's selections runs over, a cursor's among them. */
+function selected(editor: vscode.TextEditor): Selected[] {
+  return editor.selections.map(({ start, end }) => ({ from: start.line, to: end.line }))
 }
 
 /**
  * Folds and dims the entries each filtered profile hides, as `serve` sends them (record/areas/build/plan.md, "22k
  * Filtering a profile by variant"). VS Code can't hide a line, so an entry folds to its key line. Its `editor.fold`
  * folds only in the active editor, so a profile folds as its editor becomes active, and the dimming, a decoration,
- * shows in every editor of the file. A new fold on an entry that holds a cursor waits until every cursor has left it.
+ * shows in every editor of the file. A new fold on an entry a selection reaches into, a cursor's among them, waits until
+ * every selection has left it.
  */
 class Filtered implements vscode.Disposable {
   /** Each filtered profile's entries to fold, by its URI, which the server writes as VS Code does. */
@@ -610,9 +611,9 @@ class Filtered implements vscode.Disposable {
    */
   private readonly folded = new Map<string, number[]>()
   /**
-   * The entries of each profile whose fold waits for every cursor to leave them, kept in step with its edits. Only the
-   * folds of the profile's latest `dualInput/folds` wait here, so an entry the filter has stopped listing by the time
-   * the cursor leaves stays open.
+   * The entries of each profile whose fold waits for every selection to leave them, kept in step with its edits. Only
+   * the folds of the profile's latest `dualInput/folds` wait here, so an entry the filter has stopped listing by the
+   * time the cursor leaves stays open.
    */
   private readonly held = new Map<string, Fold[]>()
   /** The folds being made, one after another, so each starts from the lines the one before it left. */
@@ -668,10 +669,13 @@ class Filtered implements vscode.Disposable {
   }
 
   private async foldNow(editor: vscode.TextEditor): Promise<void> {
+    // `editor.fold` and `editor.unfold` act on whichever editor is active as they run, so an editor the author has left
+    // since this fold was asked for folds as it becomes active again.
+    if (editor !== vscode.window.activeTextEditor) return
     const uri = editor.document.uri.toString()
     const folds = this.files.get(uri) ?? []
     const { fold, unfold } = foldChanges(this.folded.get(uri) ?? [], folds.map((f) => f.line))
-    const { fold: now, hold } = holding(folds.filter((f) => fold.includes(f.line)), cursorLines(editor))
+    const { fold: now, hold } = holding(folds.filter((f) => fold.includes(f.line)), selected(editor))
     // A held entry stays out of the folded lines, so the next fold, or the cursor leaving it, folds it. Both are kept
     // before the folds are made, so an edit typed meanwhile moves them, and a `dualInput/folds` that comes meanwhile
     // clears the held entries.
@@ -685,7 +689,7 @@ class Filtered implements vscode.Disposable {
     this.shade(editor)
   }
 
-  /** A cursor moved: each held entry of the active editor's profile that no cursor is in any longer folds. */
+  /** A selection moved: each held entry of the active editor's profile that no selection reaches into any longer folds. */
   private release(editor: vscode.TextEditor): void {
     if (!this.held.has(editor.document.uri.toString())) return
     this.folding = this.folding.then(() => this.releaseNow(editor)).catch(() => {})
@@ -694,7 +698,7 @@ class Filtered implements vscode.Disposable {
   private async releaseNow(editor: vscode.TextEditor): Promise<void> {
     if (editor !== vscode.window.activeTextEditor) return
     const uri = editor.document.uri.toString()
-    const { fold, hold } = holding(this.held.get(uri) ?? [], cursorLines(editor))
+    const { fold, hold } = holding(this.held.get(uri) ?? [], selected(editor))
     if (fold.length === 0) return
     this.folded.set(uri, [...(this.folded.get(uri) ?? []), ...fold.map((f) => f.line)])
     if (hold.length > 0) this.held.set(uri, hold)

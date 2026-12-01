@@ -311,7 +311,8 @@ fn connected(name: &str) -> Session {
     s
 }
 
-/// `PROFILE` with a second variant, `b`, and `on_ground` given `only: <only>`.
+/// `PROFILE` with a second variant, `b`, and `on_ground` given `only: <only>`, with a blank line
+/// and a heading's comment between it and the next entry.
 fn two_variants(only: &str) -> String {
     PROFILE
         .replace(
@@ -320,8 +321,18 @@ fn two_variants(only: &str) -> String {
         )
         .replace(
             "    write: none\n  throttle:",
-            &format!("    write: none\n    only: {only}\n  throttle:"),
+            &format!("    write: none\n    only: {only}\n\n  # The engine.\n  throttle:"),
         )
+}
+
+/// The fold `serve` sends for `on_ground` in `two_variants`' text: its key's line, its own last,
+/// the `only:` line, and the line above the next entry's key.
+fn on_ground_fold(text: &str) -> Value {
+    json!({
+        "line": line_of(text, "  on_ground:"),
+        "last": line_of(text, "    only:"),
+        "through": line_of(text, "  throttle:") - 1,
+    })
 }
 
 #[test]
@@ -347,11 +358,10 @@ fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
     );
     s.execute("dualInput.showVariants", json!([uri, ["a"]]))
         .expect("filters");
-    let on_ground = line_of(&text, "  on_ground:");
     let folds = s.wait("dualInput/folds", |_| true);
     assert_eq!(
         folds["folds"],
-        json!([{ "line": on_ground, "last": line_of(&text, "  throttle:") - 1 }]),
+        json!([on_ground_fold(&text)]),
         "an entry of `b` alone folds, and one of every variant stays"
     );
     assert_eq!(
@@ -394,6 +404,7 @@ fn a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks() {
     let text = two_variants("[b]");
     let on_ground = (
         line_of(&text, "  on_ground:"),
+        line_of(&text, "    only:"),
         line_of(&text, "  throttle:") - 1,
     );
     assert_eq!(folds("[b]"), [on_ground]);
@@ -417,10 +428,7 @@ fn a_filter_given_before_its_file_opens_folds_once_it_opens() {
         .expect("keeps the filter");
     s.open(FILE, &text);
     let folds = s.wait("dualInput/folds", |_| true);
-    assert_eq!(
-        folds["folds"],
-        json!([{ "line": line_of(&text, "  on_ground:"), "last": line_of(&text, "  throttle:") - 1 }]),
-    );
+    assert_eq!(folds["folds"], json!([on_ground_fold(&text)]));
     assert!(
         titles(&s.lenses(FILE))
             .iter()

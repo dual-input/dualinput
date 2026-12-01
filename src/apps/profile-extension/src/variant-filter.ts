@@ -3,8 +3,12 @@
 // (record/areas/build/plan.md, "22k Filtering a profile by variant"). It imports nothing of VS Code's, so Node's test
 // runner tests it alone.
 
-/** One entry a filter folds: its key's line and its last, each from 0, as LSP counts lines. */
-export type Fold = { line: number; last: number }
+/**
+ * One entry a filter folds, by lines from 0, as LSP counts them: its key's, its own last, where its fold and its dimming
+ * end, and `through`, the last of its lines with the blank and comment lines after it, where a cursor still counts as
+ * in the entry.
+ */
+export type Fold = { line: number; last: number; through: number }
 
 /** The server's `dualInput/folds`: every entry one profile's filter folds, which replace the profile's last. */
 export type Folds = { uri: string; folds: Fold[] }
@@ -43,27 +47,35 @@ export function shifted(lines: number[], { start, end, breaks }: Edit): number[]
   return lines.flatMap((line) => (line <= start ? [line] : line <= end ? [] : [line + by]))
 }
 
+/** The lines one selection runs over, from its start to its end, each from 0; a cursor's selection is one line. */
+export type Selected = { from: number; to: number }
+
 /**
- * The new folds to make now, and those to hold, by the lines of the editor's cursors. VS Code moves a cursor out of a
- * region it folds, so an entry whose `only` is edited to a variant the filter hides would fold under the cursor and
- * take the cursor and the view with it. An entry that holds a cursor waits until every cursor has left it, and dims
- * meanwhile.
+ * The new folds to make now, and those to hold, by the editor's selections. VS Code moves a selection's start or end
+ * that a fold hides to the end of the key line, so an entry whose `only` is edited to a variant the filter hides would
+ * fold under the cursor and take the cursor and the view with it, and a selection running out of the entry would come
+ * to cover every line the fold hides (read in VS Code 1.148.0, workbench.desktop.main.js, `adjustSelections`). An
+ * entry any selection reaches into waits until every selection has left it, and dims meanwhile.
  */
-export function holding(folds: Fold[], cursors: number[]): { fold: Fold[]; hold: Fold[] } {
-  const holds = ({ line, last }: Fold): boolean => cursors.some((cursor) => cursor >= line && cursor <= last)
+export function holding(folds: Fold[], selections: Selected[]): { fold: Fold[]; hold: Fold[] } {
+  const holds = ({ line, through }: Fold): boolean => selections.some(({ from, to }) => from <= through && to >= line)
   return { fold: folds.filter((fold) => !holds(fold)), hold: folds.filter(holds) }
 }
 
 /**
- * Held entries after an edit, so a cursor's move is tested against the entry's lines as they stand. The key line moves
- * as `shifted` moves a folded line, and an edit that starts inside the entry grows or shrinks it, so a line added below
- * its last one, as Enter at the end of that line makes, counts as the entry's until the server's next folds.
+ * Held entries after an edit, so a selection's move is tested against each entry's lines as they stand. An edit that
+ * starts inside an entry grows or shrinks it, so a line added below its last one, as Enter at the end of that line
+ * makes, counts as the entry's until the server's next folds. An edit that adds or takes away lines from the key line
+ * on, or replaces it, may have moved or deleted the key, which an edit's lines can't tell apart, so the entry is no
+ * longer held, and stays open until the server's next folds hold or fold it again; held at its old line, it would fold
+ * whatever region holds that line once the cursor moved.
  */
 export function shiftedFolds(folds: Fold[], { start, end, breaks }: Edit): Fold[] {
   const by = breaks - (end - start)
-  return folds.flatMap(({ line, last }) => {
-    if (line > start && line <= end) return []
-    return [{ line: line > end ? line + by : line, last: last < start ? last : last > end ? last + by : start + breaks }]
+  const moved = (at: number): number => (at < start ? at : at > end ? at + by : start + breaks)
+  return folds.flatMap(({ line, last, through }) => {
+    if ((line > start && line <= end) || (line === start && (end > start || breaks > 0))) return []
+    return [{ line: line > end ? line + by : line, last: moved(last), through: moved(through) }]
   })
 }
 

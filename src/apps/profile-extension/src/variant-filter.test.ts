@@ -35,31 +35,42 @@ test("only the folds that changed are made or undone", () => {
   assert.deepEqual(foldChanges([4, 12], []), { fold: [], unfold: [4, 12] })
 })
 
-test("a fold waits while any cursor is in its entry, from its key line to its last", () => {
+/** A cursor on `line`, as `holding` takes the editor's selections. */
+const cursor = (line: number) => ({ from: line, to: line })
+
+test("a fold waits while any selection reaches into its entry, from its key line through the blank lines after it", () => {
+  // The first entry's own last line is 6, and line 7, blank, counts as its own too.
   const entries = [
-    { line: 4, last: 7 },
-    { line: 12, last: 15 },
+    { line: 4, last: 6, through: 7 },
+    { line: 12, last: 15, through: 15 },
   ]
   // The cursor on `only:`, line 6, in the first entry.
-  assert.deepEqual(holding(entries, [6]), { fold: [entries[1]], hold: [entries[0]] })
-  assert.deepEqual(holding(entries, [4, 15]), { fold: [], hold: entries }, "a cursor on each entry's first or last line")
-  assert.deepEqual(holding(entries, [8, 11]), { fold: entries, hold: [] }, "cursors between the entries")
+  assert.deepEqual(holding(entries, [cursor(6)]), { fold: [entries[1]], hold: [entries[0]] })
+  assert.deepEqual(holding(entries, [cursor(7)]), { fold: [entries[1]], hold: [entries[0]] }, "a cursor on the blank line Enter made after it")
+  assert.deepEqual(holding(entries, [cursor(4), cursor(15)]), { fold: [], hold: entries }, "a cursor on each entry's first or last line")
+  assert.deepEqual(holding(entries, [cursor(8), cursor(11)]), { fold: entries, hold: [] }, "cursors between the entries")
+  assert.deepEqual(holding(entries, [{ from: 6, to: 9 }]), { fold: [entries[1]], hold: [entries[0]] }, "a selection running out of the first entry")
+  assert.deepEqual(holding(entries, [{ from: 1, to: 13 }]), { fold: [], hold: entries }, "a selection over both")
   assert.deepEqual(holding(entries, []), { fold: entries, hold: [] })
 })
 
-test("a held entry follows an edit, and grows with a line added at its end", () => {
-  const entry = [{ line: 4, last: 7 }]
+test("a held entry follows an edit, grows with a line added at its end, and goes with an edit to its key line's lines", () => {
+  const entry = [{ line: 4, last: 7, through: 7 }]
   // Enter at the end of its last line: the cursor's new line is the entry's.
-  assert.deepEqual(shiftedFolds(entry, { start: 7, end: 7, breaks: 1 }), [{ line: 4, last: 8 }])
-  // Typing within a line moves nothing.
+  assert.deepEqual(shiftedFolds(entry, { start: 7, end: 7, breaks: 1 }), [{ line: 4, last: 8, through: 8 }])
+  // Typing within a line moves nothing, its key line's included.
   assert.deepEqual(shiftedFolds(entry, { start: 6, end: 6, breaks: 0 }), entry)
+  assert.deepEqual(shiftedFolds(entry, { start: 4, end: 4, breaks: 0 }), entry)
   // A line joined to the one above, inside the entry.
-  assert.deepEqual(shiftedFolds(entry, { start: 5, end: 6, breaks: 0 }), [{ line: 4, last: 6 }])
+  assert.deepEqual(shiftedFolds(entry, { start: 5, end: 6, breaks: 0 }), [{ line: 4, last: 6, through: 6 }])
   // A line typed above it moves it whole, and one typed below it moves nothing.
-  assert.deepEqual(shiftedFolds(entry, { start: 2, end: 2, breaks: 1 }), [{ line: 5, last: 8 }])
+  assert.deepEqual(shiftedFolds(entry, { start: 2, end: 2, breaks: 1 }), [{ line: 5, last: 8, through: 8 }])
   assert.deepEqual(shiftedFolds(entry, { start: 9, end: 9, breaks: 1 }), entry)
-  // An edit that replaced its key line leaves nothing to hold.
+  // An edit that replaced its key line, deleted its lines from the key line on, or typed a line break on the key line,
+  // which may have moved the key down, leaves nothing to hold.
   assert.deepEqual(shiftedFolds(entry, { start: 3, end: 5, breaks: 0 }), [])
+  assert.deepEqual(shiftedFolds(entry, { start: 4, end: 8, breaks: 0 }), [])
+  assert.deepEqual(shiftedFolds(entry, { start: 4, end: 4, breaks: 1 }), [])
 })
 
 test("a pick saves the profile's filter, and picking every variant or none removes it", () => {

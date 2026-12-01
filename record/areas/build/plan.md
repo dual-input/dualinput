@@ -1398,7 +1398,7 @@ Done on 2026-11-26, with the sim case's second half, a session's profile loading
 ## 22k Filtering a profile by variant
 
 > **Note**
-> The folding below has two exceptions: an entry whose `only` names a variant the profile lacks stays shown, and a new fold on an entry with a cursor in it waits until every cursor has left the entry, so editing `only` moves neither the cursor nor the view.
+> The folding below has two exceptions: an entry whose `only` names a variant the profile lacks stays shown, and a new fold on an entry a selection reaches into, a cursor's among them, waits until every selection has left the entry, so editing `only` moves neither the cursor nor the view.
 > The extension also keeps each profile's filter in VS Code's workspace state and hands it to each new server, so a filter outlasts a Reload Window, an update, and a restart of VS Code ([profiles log](../profiles/log.md#2026-12-01-a-filtered-entry-folds-once-the-cursor-leaves-it-and-each-profiles-filter-outlasts-a-reload); user, 2026-12-01).
 
 The user asked on 2026-11-26 for a way to see only the entries of the variants being worked on, in a profile with many, and settled with us that it's small enough to build from this stage alone (user, 2026-11-26):

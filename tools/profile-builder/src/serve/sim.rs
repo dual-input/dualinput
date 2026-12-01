@@ -90,14 +90,16 @@ pub(super) fn filter_title(shown: &[&str]) -> String {
     }
 }
 
-/// The entries a filter showing the variants `shown` folds, each by its key's line and its own
-/// last line, from 0: each whose `only` names none of them. An entry with no `only` is every
-/// variant's.
+/// The entries a filter showing the variants `shown` folds: each whose `only` names none of them.
+/// An entry with no `only` is every variant's. Each comes as three lines, from 0: its key's, its
+/// own last, where its fold and its dimming end, and the last of its lines with the blank and
+/// comment lines after it, where the extension's test of whether a cursor is in it ends, so a
+/// cursor on a line just typed below the entry, with nothing on it yet, holds the entry's fold.
 ///
 /// An entry whose `only` names a variant the profile lacks stays shown, so text typed into `only`,
 /// which reads as such a variant until it's done, as `g1000 @tes` does, folds nothing under the
 /// cursor, and an `only` left misspelled stays in sight beside the checker's error.
-pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Vec<(usize, usize)> {
+pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Vec<(usize, usize, usize)> {
     let ids = variant_ids(facts);
     facts
         .entries
@@ -107,7 +109,7 @@ pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Vec<(usize, usi
                 && e.only.iter().all(|o| ids.contains(o.as_str()))
                 && !e.only.iter().any(|o| shown.contains(o))
         })
-        .map(|e| (e.line, e.end))
+        .map(|e| (e.line, e.end, e.last))
         .collect()
 }
 
@@ -193,7 +195,7 @@ pub(crate) struct Sim {
     /// Each profile's filter: the variants its entries show, as the author picked them, where a
     /// profile with none shows them all, and the entries `serve` last sent the extension to fold.
     filters: BTreeMap<PathBuf, BTreeSet<String>>,
-    folds: BTreeMap<PathBuf, Vec<(usize, usize)>>,
+    folds: BTreeMap<PathBuf, Vec<(usize, usize, usize)>>,
 }
 
 /// A socket to the core, and the core's slice `core` once it comes.
@@ -1069,7 +1071,7 @@ impl Server {
             }
             let lines: Vec<Value> = folds
                 .iter()
-                .map(|(line, last)| json!({ "line": line, "last": last }))
+                .map(|(line, end, last)| json!({ "line": line, "last": end, "through": last }))
                 .collect();
             self.notify(
                 "dualInput/folds",

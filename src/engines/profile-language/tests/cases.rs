@@ -426,6 +426,54 @@ fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() 
     );
 }
 
+/// A comment's opening `todo`, in any case, is written `TODO`, the word the editor colors, with a
+/// colon after it when text follows, wherever a comment goes, and stays as typed in a
+/// description's text (03-the-extension.md's note of 2026-12-01).
+#[test]
+fn a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes() {
+    let name = "    name: Clock OAT/volts\n";
+    let read = "    read: instrument('M803', 'topSelectorMode')\n";
+    let script = "        const presses = (value - state.clock_top_mode + 3) % 3\n";
+    // A TODO on a line of its own, after a value, and in a write function.
+    let own_line = |todo: &str| edited(name, &format!("    # {todo}\n{name}"));
+    let after_value = |todo: &str| edited(read, &read.replace(")\n", &format!(") # {todo}\n")));
+    let in_script = |todo: &str| edited(script, &format!("        // {todo}\n{script}"));
+    let comments: [&dyn Fn(&str) -> String; 3] = [&own_line, &after_value, &in_script];
+    for (typed, written) in [
+        ("todo find the variable", "TODO: find the variable"),
+        ("TODO find the variable", "TODO: find the variable"),
+        ("todo: find the variable", "TODO: find the variable"),
+        ("Todo find the variable", "TODO: find the variable"),
+        ("ToDo: find the variable", "TODO: find the variable"),
+        ("todo", "TODO"),
+        ("todo - find the variable", "TODO - find the variable"),
+    ] {
+        for comment in comments {
+            assert_eq!(formatted(&comment(typed)), comment(written), "{typed:?}");
+        }
+    }
+    // A TODO already written so, another separator than a colon, `todo` that's no word of its own,
+    // and `todo` after a comment's first word stay as typed.
+    for kept in [
+        "TODO",
+        "TODO: find the variable",
+        "TODO - find the variable",
+        "todos find the variable",
+        "todolist",
+        "the todo list",
+    ] {
+        for comment in comments {
+            assert_eq!(formatted(&comment(kept)), comment(kept), "{kept:?}");
+        }
+    }
+    // A description's block is text, which takes no comments.
+    let described = edited(
+        name,
+        &format!("{name}    description: |\n      # todo find the variable\n      // todo\n"),
+    );
+    assert_eq!(formatted(&described), described);
+}
+
 const PROFILE: &str = "maker: M
 name: A
 status: complete

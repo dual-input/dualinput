@@ -86,7 +86,7 @@
       }
     },
     "todo": {
-      "comment": "A TODO, a comment whose text starts with the word `TODO`, on its own line or after a value. Its `TODO` takes a bold yellow of its own, so it's found at a glance, and the rest of the line stays a comment. `todo` in src/engines/profile-language/src/comments.rs reads one the same way, to keep its line, so change both together.",
+      "comment": "A TODO, a comment whose text starts with the word `TODO`, on its own line or after a value. Its `TODO` takes a bold yellow of its own, so it's found at a glance, and the rest of the line stays a comment. `todo` in src/engines/profile-language/src/comments.rs reads one the same way, to keep its line, and src/engines/profile-language/src/todos.rs writes a comment's opening `todo` in any case as `TODO`, so the word matches in capitals alone; change the three together.",
       "match": "(?:^[ \\t]*|(?<=[ \\t]))(#[ \\t]*)(TODO)(?=[ \\t:]|$)(.*)$",
       "captures": {
         "1": { "name": "comment.line.number-sign.dualinput-profile" },

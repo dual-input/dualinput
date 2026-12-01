@@ -32,6 +32,7 @@ mod place;
 mod script;
 mod symbols;
 mod test_notes;
+mod todos;
 
 pub use complete::{Completion, CompletionKind, Context, complete, every_completions, in_script};
 pub use fixes::{Fix, fix};
@@ -45,6 +46,7 @@ pub use navigate::{
 };
 pub use symbols::{Fold, Symbol, SymbolKind, folds, symbols};
 pub use test_notes::{TestNote, note_comment, test_notes};
+pub use todos::todo_written;
 
 /// A place in a file: a line and a column from 1, the column in characters, as the engine's
 /// `Place` counts them.

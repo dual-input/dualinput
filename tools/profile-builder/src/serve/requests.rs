@@ -16,7 +16,7 @@ use profile_language::{
     Completion, CompletionKind, Context, Location, Pos, Symbol, SymbolKind, Unformatted, Workspace,
     complete, definition, edit_between, every_completions, fix, folds, format, hover, hover_import,
     imports, in_script, indent_after, indent_closing, note_comment, prepare_rename, references,
-    rename, symbols, workspace_symbols,
+    rename, symbols, todo_written, workspace_symbols,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -439,6 +439,12 @@ impl Server {
             && let Some(note) = note_comment(&text, line)
         {
             edits.push(json!({ "range": lines.range(note.range), "newText": note.text }));
+        }
+        // A TODO typed there as `todo` gets its word in capitals, which the editor colors.
+        if p.ch == "\n"
+            && let Some(todo) = todo_written(&text, line)
+        {
+            edits.push(json!({ "range": lines.range(todo.range), "newText": todo.text }));
         }
         let indent = match p.ch.as_str() {
             "\n" => indent_after(&text, line + 1),

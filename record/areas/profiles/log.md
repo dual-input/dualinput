@@ -39,6 +39,37 @@ The folding itself and the workspace state are VS Code's, which only a check in 
 
 [The build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant) gains a note of it.
 
+## 2026-12-01: A comment's opening `todo`, in any case, is written `TODO`, on Enter and on each format
+
+The user, writing the C172's profile, wanted `todo` typed in any case to come out as `TODO:`, since the editor colors a TODO's word only in capitals (user, 2026-12-01).
+The rules below are the ones the user agreed to that day.
+
+| Typed | Written |
+| --- | --- |
+| `# todo find the variable` | `# TODO: find the variable` |
+| `# TODO find the variable` | `# TODO: find the variable` |
+| `# todo: find the variable` | `# TODO: find the variable` |
+| `# todo` | `# TODO` |
+| `// todo check the range` | `// TODO: check the range` |
+
+- The formatter writes a comment's opening `todo`, in any case, followed by a space, a tab, a colon, or the line's end, as `TODO`, in a YAML comment on a line of its own or after a value, and in a write function's `//` comment.
+  A description's `|` block takes no comments, so a `# todo` there stays.
+- It puts a colon right after the word when the text after it starts with a letter, a digit, a quote, or a backtick, and leaves a lone `TODO`, and text after another separator, as `# TODO - find`, as typed.
+- It writes the word in `format()`, before it places lines, as it writes a bare test note's `#`, so a save, Format Document, and the MCP server's `format` tool all write it, and Enter at the end of the line writes it at once.
+- The highlight and the formatter's rule that keeps a TODO's line still match `TODO` in capitals alone, since the formatter writes it so.
+
+A write function's `//` comment started at the first `//` that came at the line's start or after a space, so `'a // todo b'` held one inside its string.
+For a test note, that only listed a note too many, but writing a TODO's word there would change what the script does, and the formatter's check that the file reads as the same profile can't catch it, since it reads the script after the word is written.
+`script_comment` in `profile-language` finds that `//` as the first outside the line's strings, for test notes too.
+It counts `'`, `"`, and `` ` `` strings on the line alone, so a line inside a template literal that spans lines, or a regular expression holding a quote, can still mislead it.
+The outline reads a line that starts with `#` as a comment even inside a quoted value broken across lines, so a `# todo` there would be written in capitals too.
+We haven't seen either in a profile.
+
+Tests hold this: `a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes` in `src/engines/profile-language/tests/cases.rs`, on the C172's profile, and `enter_after_a_todo_writes_its_word_in_capitals` in `tools/profile-builder/src/serve/tests.rs`.
+We haven't watched it in VS Code yet.
+
+[03-the-extension](03-the-extension.md) gains a note of it.
+
 ## 2026-12-01: Code lenses stay while a profile is typed, through a build that fails and YAML that doesn't parse
 
 The user, writing the C172's profile in the sim, found every lens disappearing for a second whenever the open text had an error, and the line being typed jumping up by as many lines as there were lenses above it, sometimes a couple dozen, then back down (user, 2026-12-01).

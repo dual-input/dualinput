@@ -234,7 +234,8 @@ fn kind(text: &str, item: Option<usize>) -> Kind<'_> {
 /// variable`. A TODO keeps its line, since the editor colors its word only at a comment's start,
 /// and a reflow would join it into the line above. `todo` in the profile grammar,
 /// src/apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json, reads one the same way to
-/// color it, so change both together.
+/// color it, and todos.rs writes a comment's opening `todo` in any case as this reads it, so change
+/// the three together.
 fn todo(text: &str) -> bool {
     text.trim_start()
         .strip_prefix("TODO")

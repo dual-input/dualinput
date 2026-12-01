@@ -9,12 +9,13 @@
 //!
 //! Before it reads the file as YAML, it writes each test note typed without its `#` or `//` as a
 //! comment, as `test_notes::bare_notes` finds them, since YAML reserves the `@` such a line starts
-//! with, and places each line by its key, as `place` gives. It writes a name call in the layout
-//! `calls` gives, a pace as the engine writes one, and `True` and `False` as `true` and `false`
-//! (the notes of 2026-11-29 and 2026-11-30 in 03-the-extension.md).
+//! with; writes a comment's opening `todo` in any case as `TODO`, as `todos` gives; and places
+//! each line by its key, as `place` gives. It writes a name call in the layout `calls` gives, a
+//! pace as the engine writes one, and `True` and `False` as `true` and `false` (the notes of
+//! 2026-11-29, 2026-11-30, and 2026-12-01 in 03-the-extension.md).
 //!
 //! It never changes the order of entries, which is the author's and the bundle's, or the words of
-//! a comment. A script that doesn't parse keeps its lines, only their indentation moving as a
+//! a comment, but for a TODO's. A script that doesn't parse keeps its lines, only their indentation moving as a
 //! whole. A file that still doesn't parse once its lines are placed gets no edits, and neither
 //! does one whose formatted text the engine reads as a different profile from the placed one,
 //! which only a mistake of the formatter's own could give.
@@ -31,6 +32,7 @@ use crate::outline::{
 use crate::place::place;
 use crate::script::{canonical_script, format_script};
 use crate::test_notes::notes_as_comments;
+use crate::todos::todos_written;
 use crate::{Edit, Pos, Range};
 
 /// The name the formatter gives the engine as a file's, for its errors.
@@ -47,9 +49,9 @@ pub enum Unformatted {
 
 /// The file written in the format's layout.
 pub fn format(text: &str) -> Result<String, Unformatted> {
-    let text = place(&notes_as_comments(
+    let text = place(&todos_written(&notes_as_comments(
         text.strip_prefix('\u{FEFF}').unwrap_or(text),
-    ));
+    )));
     let (before, brackets) =
         tree::parse_keeping_brackets(FILE, &text).map_err(Unformatted::Yaml)?;
     let outline = outline::parse(&text);

@@ -1199,3 +1199,55 @@ fn enter_after_a_bare_test_note_writes_its_comments_marker() {
     let name = note("name: Battery 1");
     assert_eq!(enter(name + 1, 4), json!([]));
 }
+
+/// Enter at the end of a TODO typed as `todo` writes its word as the editor colors it, `TODO`,
+/// with a colon when text follows, after a value, on a line of its own, and in a script
+/// (record/areas/profiles/03-the-extension.md's note of 2026-12-01).
+#[test]
+fn enter_after_a_todo_writes_its_word_in_capitals() {
+    let mut s = Session::start("todo", &[("aircraft/test.yaml", PROFILE)], json!({}));
+    let uri = s.uri("aircraft/test.yaml");
+    let text = PROFILE
+        .replace(
+            "    name: Battery 1\n",
+            "    name: Battery 1 # todo the name\n    # Todo find the variable\n    \n",
+        )
+        .replace(
+            "state.battery_1 ? value : 0)\n",
+            "state.battery_1 ? value : 0)\n        // todo\n        \n",
+        );
+    s.open("aircraft/test.yaml", &text);
+    let mut enter = |line: usize| {
+        s.request(
+            "textDocument/onTypeFormatting",
+            json!({
+                "textDocument": { "uri": uri },
+                "position": { "line": line, "character": 4 },
+                "ch": "\n",
+                "options": { "tabSize": 2, "insertSpaces": true },
+            }),
+        )
+        .expect("answers")
+    };
+    let at = |line: usize, character: usize| json!({ "line": line, "character": character });
+    let line_of = |holding: &str| {
+        text.lines()
+            .position(|l| l.contains(holding))
+            .expect("the line")
+    };
+    for (holding, column, written) in [
+        ("# todo the name", 22, "TODO:"),
+        ("# Todo find", 6, "TODO:"),
+        ("// todo", 11, "TODO"),
+    ] {
+        let line = line_of(holding);
+        assert_eq!(
+            enter(line + 1)[0],
+            json!({ "range": { "start": at(line, column), "end": at(line, column + 4) }, "newText": written }),
+            "{holding}"
+        );
+    }
+    // Enter after any other line leaves it as it is.
+    let read = line_of("read: L('BATTERY_1')");
+    assert_eq!(enter(read + 1), json!([]));
+}

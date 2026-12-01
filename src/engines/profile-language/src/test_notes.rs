@@ -44,7 +44,7 @@ pub(crate) fn note_text(comment: &str) -> Option<&str> {
 /// The lines of a text's blocks: a write function's `|` block's, which take `//` comments, and
 /// every other block's, such as a description's, which take none. A folded block, `>`, joins its
 /// lines with spaces, so a `//` in one would end its script at that line.
-fn blocks(o: &Outline) -> (BTreeSet<usize>, BTreeSet<usize>) {
+pub(crate) fn blocks(o: &Outline) -> (BTreeSet<usize>, BTreeSet<usize>) {
     let mut script = BTreeSet::new();
     let mut text = BTreeSet::new();
     for (_, item) in o.walk() {
@@ -239,12 +239,25 @@ fn place_of(path: &[String], item: &Item) -> Option<Place> {
     Some((entry.clone(), (!keys.is_empty()).then(|| keys.join("."))))
 }
 
-/// The byte where a script line's `//` comment starts: at the line's start, or after a space, so
-/// a `//` inside a text such as a URL's starts none.
-fn script_comment(line: &str) -> Option<usize> {
-    line.match_indices("//")
-        .map(|(at, _)| at)
-        .find(|&at| line[..at].trim().is_empty() || line[..at].ends_with(char::is_whitespace))
+/// The byte where a script line's `//` comment starts: the first `//` outside the line's strings,
+/// so a `//` inside a text such as a URL's starts none. The formatter writes a TODO's word in the
+/// comment this finds, so a `//` it took inside a string would change what the script does.
+pub(crate) fn script_comment(line: &str) -> Option<usize> {
+    let mut quote = None;
+    let mut chars = line.char_indices();
+    while let Some((at, c)) = chars.next() {
+        match quote {
+            Some(_) if c == '\\' => {
+                chars.next();
+            }
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None if matches!(c, '\'' | '"' | '`') => quote = Some(c),
+            None if line[at..].starts_with("//") => return Some(at),
+            None => {}
+        }
+    }
+    None
 }
 
 #[cfg(test)]
@@ -337,6 +350,7 @@ state:
         write(L('X'), value) // @test and wraps
         const url = 'https://dualinput.app/@test'
         const path = 'a//@test b'
+        const said = \"it's // @test\" + 'a // @test'
       }
 ";
         let clock = (Some("clock"), Some("write"));

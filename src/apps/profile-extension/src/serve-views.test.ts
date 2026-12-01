@@ -43,7 +43,7 @@ export const VIEWS = {
     },
     "status": {
       "dualInput": "0.0.1",
-      "extension": "0.1.0",
+      "extension": "0.2.0",
       "kind": "other-release",
       "update": "dual-input"
     },

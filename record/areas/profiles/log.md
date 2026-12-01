@@ -40,10 +40,13 @@ The code-reviewer agent's review of this change, which the user asked for, found
 - `editor.fold` acts on whichever editor is active as it runs, so a fold asked for one editor ran in another once the author had switched.
   A fold for an editor that's no longer active waits until it's active again.
 
-Two limits stay:
+Four limits stay, the last two from the review, which the user accepted as limits (user, 2026-12-02):
 
 - Each new server folds every entry the filter hides, including those the author had opened by hand.
 - A saved filter stays in the workspace state, unused, after its profile is renamed or deleted.
+- A held entry whose `only` the author sets back to a shown variant, then leaves within `serve`'s 300ms pause, folds on the folds from before the edit, and unfolds once the next ones come.
+  Closing it would take `serve` sending folds after every pause in a filtered file, changed or not, and a check in the extension.
+- VS Code reports no editor for an input box such as Source Control's message or a Chat input, so folds that come while the focus is in one land there, and the entries stay dimmed but open until the filter changes; VS Code's API can't aim a fold at an editor.
 
 `serve`'s tests `a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks` and `a_filter_given_before_its_file_opens_folds_once_it_opens`, in `tools/profile-builder/src/serve/tests/sim.rs`, check its half, and `src/apps/profile-extension/src/variant-filter.test.ts` checks the extension's rules for holding a fold by each selection, moving or dropping a held entry with an edit, and saving a pick.
 The folding itself and the workspace state are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet.

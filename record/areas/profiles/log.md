@@ -39,6 +39,22 @@ The folding itself and the workspace state are VS Code's, which only a check in 
 
 [The build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant) gains a note of it.
 
+## 2026-12-01: The review of the TODO change found a second format rewriting what the first wrote
+
+The code-reviewer agent's review of the entry below, which the user asked for, found these (user, 2026-12-01):
+
+- A paragraph's reflow could open a wrapped line with a `todo` from the middle of a sentence, and the next format wrote it `TODO:` and kept it apart from its paragraph; `@test` there read as a test note the same way.
+  A wrapped line never opens with either: the word before it goes down too.
+- A `// todo` in a script on its `write:` line was YAML's text until the format moved the script into a block, so only the next format wrote it, and CI's `format --check` would refuse a file saved once.
+  The formatter writes TODOs again once its same-profile check has passed.
+- The TODO pass and the Testing panel each found a file's comments in code of their own, and the panel read a tab-indented file's blocks wrongly, listing a description's `# @test` and missing a script's `// @test`.
+  Both read the comments `test_notes::comments` finds, from the outline with each tab counted as 2 spaces.
+- `script_comment` skips a `/* */` comment on its line, so the panel lists `/* don't */ // @test x`, which the apostrophe had hidden.
+- The outline reads no block whose header has a tag or an anchor, as `description: !!str |`, or that sits under a list's dash, as `- description: |`, so a `# todo` in one is written in capitals.
+  No profile uses either, so it joins the known limits.
+
+`a_wrapped_line_never_opens_with_a_todo_or_a_notes_word` in `src/engines/profile-language/src/comments.rs`, and a one-line `write:` and a paragraph whose `todo` falls at the wrap, each formatted twice, in `cases.rs`, check the first two.
+
 ## 2026-12-01: A comment's opening `todo`, in any case, is written `TODO`, on Enter and on each format
 
 The user, writing the C172's profile, wanted `todo` typed in any case to come out as `TODO:`, since the editor colors a TODO's word only in capitals (user, 2026-12-01).

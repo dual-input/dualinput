@@ -472,6 +472,36 @@ fn a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes
         &format!("{name}    description: |\n      # todo find the variable\n      // todo\n"),
     );
     assert_eq!(formatted(&described), described);
+    // A script on its `write:` line, which the formatter moves into a block, in the same format.
+    let flaps = "    write: K('FLAPS_CONTINUOUS_SET')\n";
+    let written = formatted(&edited(
+        flaps,
+        "    write: (value) => write(K('FLAPS_CONTINUOUS_SET'), value) // todo check the range\n",
+    ));
+    assert_eq!(
+        written,
+        edited(
+            flaps,
+            "    write: |\n      (value) => write(K('FLAPS_CONTINUOUS_SET'), value) // TODO: check the range\n"
+        )
+    );
+    assert_eq!(formatted(&written), written);
+    // A paragraph whose `todo` falls where its line would wrap, which a second format would read
+    // as a TODO if a wrapped line opened with it.
+    // 19 words fill a comment's line at this indent.
+    let paragraph = format!("    #{} todo stays in the sentence\n", " word".repeat(19));
+    let wrapped = formatted(&edited(name, &format!("{paragraph}{name}")));
+    assert_eq!(
+        wrapped,
+        edited(
+            name,
+            &format!(
+                "    #{}\n    # word todo stays in the sentence\n{name}",
+                " word".repeat(18)
+            )
+        )
+    );
+    assert_eq!(formatted(&wrapped), wrapped);
 }
 
 const PROFILE: &str = "maker: M

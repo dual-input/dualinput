@@ -7,11 +7,13 @@
 //! two spaces in a row, a line that starts with an entry's key or a field and a colon, an entry
 //! set aside, a test note, `# @test …`, whose line is the note the Testing panel lists, and a
 //! TODO, `# TODO …`, whose word the editor colors. A list item starts a line of its own, and the
-//! lines under it indented to its first word go on with it.
+//! lines under it indented to its first word go on with it. A paragraph's wrapped line never
+//! opens with `todo` or `@test`, which would read as a TODO or a note on the next format.
 
 use profile_engine::is_entry_key;
 
 use crate::test_notes::note_text;
+use crate::todos::opens_todo;
 
 /// The column a comment's paragraphs fill to.
 pub(crate) const WIDTH: usize = 100;
@@ -271,27 +273,36 @@ fn flush(open: &mut Option<Paragraph>, width: usize, out: &mut Vec<Written>) {
     let marker = p.marker.unwrap_or("");
     let first = format!("# {marker}");
     let rest = format!("# {}", " ".repeat(marker.chars().count()));
-    let mut line = first;
-    let mut empty = true;
-    for word in p.words.iter().filter(|w| !w.is_empty()) {
-        let fits = line.chars().count() + 1 + word.chars().count() <= width;
-        if !empty && !fits {
-            out.push(Written {
-                text: std::mem::replace(&mut line, rest.clone()),
-                heading: false,
-            });
-            empty = true;
+    // Each word, but a line's first, takes a space before it, which this counts after each.
+    let taken = |words: &[&str]| words.iter().map(|w| w.chars().count() + 1).sum::<usize>();
+    let mut lines: Vec<Vec<&str>> = Vec::new();
+    let mut line: Vec<&str> = Vec::new();
+    for &word in p.words.iter().filter(|w| !w.is_empty()) {
+        let fits = first.chars().count() + taken(&line) + word.chars().count() <= width;
+        if !line.is_empty() && !fits {
+            // A line that opens with `todo` or `@test` reads as a TODO or a test note on the next
+            // format, which keeps it apart from its paragraph, so the word before it goes down too.
+            let mut next = Vec::new();
+            while line.len() > 1 && opens_kept(next.first().copied().unwrap_or(word)) {
+                next.insert(0, line.pop().expect("a word"));
+            }
+            lines.push(std::mem::replace(&mut line, next));
         }
-        if !empty {
-            line.push(' ');
-        }
-        line.push_str(word);
-        empty = false;
+        line.push(word);
     }
-    out.push(Written {
-        text: line.trim_end().to_string(),
-        heading: false,
-    });
+    lines.push(line);
+    for (n, words) in lines.iter().enumerate() {
+        let lead = if n == 0 { &first } else { &rest };
+        out.push(Written {
+            text: format!("{lead}{}", words.join(" ")).trim_end().to_string(),
+            heading: false,
+        });
+    }
+}
+
+/// Whether a comment line opening with `word` keeps its line, as a TODO or a test note does.
+fn opens_kept(word: &str) -> bool {
+    opens_todo(word) || note_text(word).is_some()
 }
 
 #[cfg(test)]
@@ -373,6 +384,25 @@ mod tests {
     fn a_list_item_reflows_under_its_first_word() {
         let lines = reflow(&[" - one", "   two", " 1. three", "    four"], 0);
         assert_eq!(texts(&lines), ["# - one two", "# 1. three four"]);
+    }
+
+    #[test]
+    fn a_wrapped_line_never_opens_with_a_todo_or_a_notes_word() {
+        // 19 words fill a line to the width, so the 20th would open the next.
+        let filled = " word".repeat(19);
+        for opener in ["todo", "Todo:", "TODO", "@test"] {
+            let lines = reflow(&[format!("{filled} {opener} later").as_str()], 0);
+            assert_eq!(
+                texts(&lines),
+                [
+                    format!("#{}", " word".repeat(18)),
+                    format!("# word {opener} later")
+                ],
+                "{opener}"
+            );
+        }
+        let lines = reflow(&[format!("{filled} todos later").as_str()], 0);
+        assert_eq!(texts(&lines)[1], "# todos later");
     }
 
     #[test]

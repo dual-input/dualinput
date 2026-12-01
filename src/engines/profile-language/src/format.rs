@@ -9,16 +9,16 @@
 //!
 //! Before it reads the file as YAML, it writes each test note typed without its `#` or `//` as a
 //! comment, as `test_notes::bare_notes` finds them, since YAML reserves the `@` such a line starts
-//! with; writes a comment's opening `todo` in any case as `TODO`, as `todos` gives; and places
-//! each line by its key, as `place` gives. It writes a name call in the layout `calls` gives, a
-//! pace as the engine writes one, and `True` and `False` as `true` and `false` (the notes of
-//! 2026-11-29, 2026-11-30, and 2026-12-01 in 03-the-extension.md).
+//! with; writes a comment's opening `todo` in any case as `TODO`, as `todos` gives, before it
+//! reflows the comment; and places each line by its key, as `place` gives. It writes a name call
+//! in the layout `calls` gives, a pace as the engine writes one, and `True` and `False` as `true`
+//! and `false` (the notes of 2026-11-29, 2026-11-30, and 2026-12-01 in 03-the-extension.md).
 //!
 //! It never changes the order of entries, which is the author's and the bundle's, or the words of
-//! a comment, but for a TODO's. A script that doesn't parse keeps its lines, only their indentation moving as a
-//! whole. A file that still doesn't parse once its lines are placed gets no edits, and neither
-//! does one whose formatted text the engine reads as a different profile from the placed one,
-//! which only a mistake of the formatter's own could give.
+//! a comment, but for a TODO's. A script that doesn't parse keeps its lines, only their
+//! indentation moving as a whole. A file that still doesn't parse once its lines are placed gets
+//! no edits, and neither does one whose formatted text the engine reads as a different profile
+//! from the placed one, which only a mistake of the formatter's own could give.
 
 use profile_engine::tree::{self, Kind, Node};
 use profile_engine::{Diagnostic, LAYOUT, Pace, Place, Table, fields, plain, single_quoted};
@@ -65,7 +65,10 @@ pub fn format(text: &str) -> Result<String, Unformatted> {
     if !same(&root(&before, &brackets), &root(&after, &[])) {
         return Err(Unformatted::Changed);
     }
-    Ok(out)
+    // A script on its `write:` line is YAML's text until the writer moves it into a `|` block, so
+    // only then does a `// todo` in it read as a comment, and without this the next format would
+    // write it, which CI's `format --check` would refuse a file saved once for.
+    Ok(todos_written(&out))
 }
 
 /// The one edit that turns `old` into `new`, over whole lines, or none when they're the same.

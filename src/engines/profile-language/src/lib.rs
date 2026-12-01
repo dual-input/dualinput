@@ -16,7 +16,9 @@
 //! It reads a file's lines as an outline of its own rather than through the engine's tree, since
 //! the tree holds no comments and an editor asks about a file mid-edit, when it may not parse.
 //! The formatter checks what it writes against the engine's tree, so the outline can't change
-//! what a profile means.
+//! what a profile means, but for the comments the formatter writes before and after that check:
+//! a bare test note's `#` or `//`, and a TODO's word, which a line the outline misreads as a
+//! comment can take in, in the cases 03-the-extension.md's note of 2026-12-01 gives.
 
 mod calls;
 mod comments;

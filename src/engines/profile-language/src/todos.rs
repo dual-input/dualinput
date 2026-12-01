@@ -14,9 +14,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::outline::{self, Outline};
-use crate::place::expand_tabs;
-use crate::test_notes::{blocks, script_comment};
+use crate::test_notes::comments;
 use crate::{Edit, Pos, Range};
 
 /// A TODO's word on line `line`, from 0, typed as the bytes `start..end` hold it, to be written
@@ -29,72 +27,52 @@ struct Word {
     written: &'static str,
 }
 
-/// How a comment's text after its `#` or `//` writes its TODO's word: where the word starts and
-/// ends in the text, and its written form, or none when the text starts with no `todo` as a word,
-/// or one already written so.
-fn todo_word(comment: &str) -> Option<(usize, usize, &'static str)> {
+/// The bytes a TODO's word takes at the start of a comment's text after its `#` or `//`: `todo` in
+/// any case, followed by a space, a tab, a colon, or the text's end.
+fn word_at(comment: &str) -> Option<(usize, usize)> {
     let start = comment.len() - comment.trim_start_matches([' ', '\t']).len();
     let end = start + "todo".len();
     let typed = comment.get(start..end)?;
-    if !typed.eq_ignore_ascii_case("todo") {
-        return None;
-    }
-    let rest = &comment[end..];
-    let after = rest.trim_start_matches([' ', '\t']);
-    let written = match rest.chars().next() {
-        None | Some(':') => "TODO",
-        Some(' ' | '\t')
-            if after
-                .starts_with(|c: char| c.is_alphanumeric() || matches!(c, '\'' | '"' | '`')) =>
-        {
-            "TODO:"
-        }
-        Some(' ' | '\t') => "TODO",
-        Some(_) => return None,
-    };
-    (typed != written).then_some((start, end, written))
+    let ends = comment[end..]
+        .chars()
+        .next()
+        .is_none_or(|c| matches!(c, ' ' | '\t' | ':'));
+    (typed.eq_ignore_ascii_case("todo") && ends).then_some((start, end))
 }
 
-/// Each TODO's word in a text to write anew: in a YAML comment, on a line of its own or after a
-/// value, and in a write function's `//` comment. Any other block's text, such as a description's,
-/// takes no comments, so a `# todo` there stays.
+/// Whether a comment's text after its `#` or `//` starts with a TODO's word, in any case.
+pub(crate) fn opens_todo(comment: &str) -> bool {
+    word_at(comment).is_some()
+}
+
+/// How a comment's text after its `#` or `//` writes its TODO's word: where the word starts and
+/// ends in the text, and its written form, or none when the text starts with no TODO, or one
+/// already written so.
+fn todo_word(comment: &str) -> Option<(usize, usize, &'static str)> {
+    let (start, end) = word_at(comment)?;
+    let rest = &comment[end..];
+    let after = rest.trim_start_matches([' ', '\t']);
+    let colon = rest.starts_with([' ', '\t'])
+        && after.starts_with(|c: char| c.is_alphanumeric() || matches!(c, '\'' | '"' | '`'));
+    let written = if colon { "TODO:" } else { "TODO" };
+    (&comment[start..end] != written).then_some((start, end, written))
+}
+
+/// Each TODO's word in a text to write anew, in each comment `comments` finds, so a `# todo` in a
+/// block that takes no comments, such as a description's, stays.
 fn words(text: &str) -> Vec<Word> {
-    // YAML refuses a tab in a line's indent, which the formatter's placing counts as 2 spaces, so
-    // the outline reads the blocks as placing will. Expanding a line's indent leaves its text, so a
-    // comment's place measured from the line's end, or from its first text, holds in either.
-    let expanded: Vec<String> = text.split('\n').map(expand_tabs).collect();
-    let expanded = expanded.join("\n");
-    let o: Outline = outline::parse(&expanded);
-    let (script, text_blocks) = blocks(&o);
     let lines: Vec<&str> = text
         .split('\n')
         .map(|l| l.strip_suffix('\r').unwrap_or(l))
         .collect();
-    // Each comment by its line, and the byte its text starts at, after its `#` or `//`.
-    let mut comments: BTreeMap<usize, usize> = BTreeMap::new();
-    for (_, item) in o.walk() {
-        if let Some(comment) = &item.comment {
-            let line = lines[item.line];
-            comments.insert(item.line, line.trim_end().len() - comment.text.len() + 1);
-        }
-    }
-    for (n, line) in lines.iter().enumerate() {
-        if script.contains(&n) {
-            if let Some(at) = script_comment(line) {
-                comments.insert(n, at + 2);
-            }
-        } else if !text_blocks.contains(&n) && outline::is_comment(line) {
-            comments.insert(n, line.len() - line.trim_start().len() + 1);
-        }
-    }
-    comments
+    comments(text)
         .into_iter()
-        .filter_map(|(line, at)| {
-            let (start, end, written) = todo_word(&lines[line][at..])?;
+        .filter_map(|c| {
+            let (start, end, written) = todo_word(&lines[c.line][c.text..])?;
             Some(Word {
-                line,
-                start: at + start,
-                end: at + end,
+                line: c.line,
+                start: c.text + start,
+                end: c.text + end,
                 written,
             })
         })

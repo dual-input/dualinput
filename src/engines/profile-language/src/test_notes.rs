@@ -130,12 +130,63 @@ pub fn note_comment(text: &str, line: usize) -> Option<Edit> {
     })
 }
 
+/// Where a comment is in a text: its line from 0, and the bytes its `#` or `//`, and its text after
+/// that, start at, in the line without a `\r` at its end.
+pub(crate) struct CommentPlace {
+    pub(crate) line: usize,
+    pub(crate) marker: usize,
+    pub(crate) text: usize,
+}
+
+/// Every comment in a text, in the order of their lines: a YAML comment, on a line of its own or
+/// after a value, and a write function's `//` comment. A block's lines, such as a description's,
+/// are its text, which holds none. Test notes and TODOs are comments these find.
+pub(crate) fn comments(text: &str) -> Vec<CommentPlace> {
+    // YAML refuses a tab in a line's indent, which the formatter's placing counts as 2 spaces, so
+    // the outline reads the blocks as placing will. Expanding a line's indent leaves the rest of it
+    // as typed, so a comment measured from the line's end, or from its first text, holds in either.
+    let expanded: Vec<String> = text.split('\n').map(expand_tabs).collect();
+    let expanded = expanded.join("\n");
+    let o = outline::parse(&expanded);
+    let (script, text_blocks) = blocks(&o);
+    let lines: Vec<&str> = text
+        .split('\n')
+        .map(|l| l.strip_suffix('\r').unwrap_or(l))
+        .collect();
+    // Each comment's line, with the byte its marker starts at and the marker's length.
+    let mut found: BTreeMap<usize, (usize, usize)> = BTreeMap::new();
+    for (_, item) in o.walk() {
+        if let Some(comment) = &item.comment {
+            // The outline reads a comment after a value from the line with its trailing
+            // whitespace cut, so the comment ends where the cut line does. Measured from the whole
+            // line, a note with spaces after it would start past its `#`, inside a character for a
+            // line with one of more than a byte.
+            let at = lines[item.line].trim_end().len() - comment.text.len();
+            found.insert(item.line, (at, 1));
+        }
+    }
+    for (n, line) in lines.iter().enumerate() {
+        if script.contains(&n) {
+            if let Some(at) = script_comment(line) {
+                found.insert(n, (at, 2));
+            }
+        } else if !text_blocks.contains(&n) && outline::is_comment(line) {
+            found.insert(n, (line.len() - line.trim_start().len(), 1));
+        }
+    }
+    found
+        .into_iter()
+        .map(|(line, (marker, length))| CommentPlace {
+            line,
+            marker,
+            text: marker + length,
+        })
+        .collect()
+}
+
 /// Every test note in a profile's or a module's text, in the order of their lines.
 pub fn test_notes(text: &str) -> Vec<TestNote> {
     let o = outline::parse(text);
-    // A block's lines are its text, not the file's comments.
-    let (script, mut not_comments) = blocks(&o);
-    let mut after_values = Vec::new();
     // What each line's note would be about, an entry and a field of it, by what the note touches:
     // the item its line is the head of, or whose script it's in, or the item right below a comment
     // with no blank line between them. A note anywhere else, before a blank line, after an entry's
@@ -147,10 +198,6 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
             && let Some(place) = place_of(&path, item)
         {
             places.extend(block.lines.iter().map(|&l| (l, place.clone())));
-        }
-        not_comments.extend(item.more.iter().copied());
-        if let Some(comment) = &item.comment {
-            after_values.push((item.line, comment.text.clone()));
         }
         let Some(place) = place_of(&path, item) else {
             continue;
@@ -198,26 +245,9 @@ pub fn test_notes(text: &str) -> Vec<TestNote> {
             remove,
         });
     };
-    for (line, text) in o.lines.iter().enumerate() {
-        if script.contains(&line) {
-            if let Some(at) = script_comment(text) {
-                note(line, at, &text[at + 2..]);
-            }
-        } else if !not_comments.contains(&line) && outline::is_comment(text) {
-            let at = text.len() - text.trim_start().len();
-            note(line, at, outline::comment_text(text));
-        }
+    for c in comments(text) {
+        note(c.line, c.marker, &o.line(c.line)[c.text..]);
     }
-    for (line, comment) in after_values {
-        // The outline reads a comment after a value from the line with its trailing whitespace
-        // cut, so the comment ends where the cut line does. Measured from the whole line, a note
-        // with spaces after it would start past its `#`, inside a character for a line with one
-        // of more than a byte.
-        let text = o.line(line);
-        let at = text.trim_end().len() - comment.len();
-        note(line, at, comment.strip_prefix('#').unwrap_or(&comment));
-    }
-    notes.sort_by_key(|n| n.at);
     notes
 }
 
@@ -239,23 +269,29 @@ fn place_of(path: &[String], item: &Item) -> Option<Place> {
     Some((entry.clone(), (!keys.is_empty()).then(|| keys.join("."))))
 }
 
-/// The byte where a script line's `//` comment starts: the first `//` outside the line's strings,
-/// so a `//` inside a text such as a URL's starts none. The formatter writes a TODO's word in the
-/// comment this finds, so a `//` it took inside a string would change what the script does.
+/// The byte where a script line's `//` comment starts: the first `//` outside the line's strings
+/// and its `/* */` comments, so a `//` inside a text such as a URL's starts none. The formatter
+/// writes a TODO's word in the comment this finds, so a `//` it took inside a string would change
+/// what the script does. Every character it looks for is ASCII, which no byte of a longer
+/// character in UTF-8 can be, so it reads the line's bytes.
 pub(crate) fn script_comment(line: &str) -> Option<usize> {
+    let bytes = line.as_bytes();
     let mut quote = None;
-    let mut chars = line.char_indices();
-    while let Some((at, c)) = chars.next() {
-        match quote {
-            Some(_) if c == '\\' => {
-                chars.next();
+    let mut at = 0;
+    while at < bytes.len() {
+        match (quote, bytes[at]) {
+            (Some(_), b'\\') => at += 1,
+            (Some(q), c) if c == q => quote = None,
+            (Some(_), _) => {}
+            (None, q @ (b'\'' | b'"' | b'`')) => quote = Some(q),
+            (None, b'/') if bytes.get(at + 1) == Some(&b'/') => return Some(at),
+            // A `/* */` comment that runs past the line's end holds the rest of it.
+            (None, b'/') if bytes.get(at + 1) == Some(&b'*') => {
+                at += 2 + line[at + 2..].find("*/")? + 1;
             }
-            Some(q) if c == q => quote = None,
-            Some(_) => {}
-            None if matches!(c, '\'' | '"' | '`') => quote = Some(c),
-            None if line[at..].starts_with("//") => return Some(at),
-            None => {}
+            (None, _) => {}
         }
+        at += 1;
     }
     None
 }
@@ -351,6 +387,7 @@ state:
         const url = 'https://dualinput.app/@test'
         const path = 'a//@test b'
         const said = \"it's // @test\" + 'a // @test'
+        /* don't */ write(L('Y'), 1) // @test after one
       }
 ";
         let clock = (Some("clock"), Some("write"));
@@ -359,6 +396,7 @@ state:
             [
                 note(8, 12, "the clock's mode steps through all four", clock),
                 after(9, 33, "and wraps", clock, 29, 48),
+                after(13, 41, "after one", clock, 37, 56),
             ]
         );
     }

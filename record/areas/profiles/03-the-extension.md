@@ -7,18 +7,19 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
-> From 2026-12-01, the formatter writes a TODO's word the one way the editor colors it, so an author can type `todo` in any case ([profiles log](log.md#2026-12-01-a-comments-opening-todo-in-any-case-is-written-todo-on-enter-and-on-each-format); user, 2026-12-01):
+> From 2026-12-01, the formatter writes a TODO's word the one way the editor colors it, so an author can type `todo` in any case ([profiles log](log.md#2026-12-01-a-comments-opening-todo-in-any-case-is-written-todo-on-enter-and-on-each-format), and [its review](log.md#2026-12-01-the-review-of-the-todo-change-found-a-second-format-rewriting-what-the-first-wrote); user, 2026-12-01):
 >
 > - In [formatting](#formatting), where a comment's text starts with `todo` in any case, followed by a space, a tab, a colon, or the line's end, the formatter writes the word as `TODO`, and adds a colon right after it when the text after it starts with a letter, a digit, a quote, or a backtick.
 >   So `# todo find the variable` and `# TODO find the variable` become `# TODO: find the variable`, `# todo` becomes `# TODO`, `# todo - find` becomes `# TODO - find`, and `// todo check the range` becomes `// TODO: check the range`, while `todos`, `todolist`, and a `todo` that isn't a comment's first word stay as typed.
 >   It's the one change the formatter makes to a comment's words.
 > - It writes the word in a YAML comment, on a line of its own or after a value, and in a write function's `//` comment, and leaves a block that takes no comments, such as a description's `|` block, as typed.
-> - Enter at the end of the line writes the word at once, as it writes a test note's `#`, and a save and any full format write it too, the MCP server's `format` tool among them.
-> - `profile-language`'s `script_comment` takes a write function's `//` comment, a test note's included, to start at the first `//` outside the line's strings, so the formatter leaves `'a // todo'` as typed.
+> - Enter at the end of the line writes the word at once, as it writes a test note's `#`, and a save and any full format write it too, the MCP server's `format` tool among them, in a script the format moves from its `write:` line into a block as well.
+> - In [comments](#comments), a paragraph's wrapped line never opens with `todo` or `@test`, which the next format would read as a TODO or a test note and keep apart from its paragraph, so the word before it goes down too.
+> - `profile-language`'s `script_comment` takes a write function's `//` comment, a test note's included, to start at the first `//` outside the line's strings and its `/* */` comments, so the formatter leaves `'a // todo'` as typed.
 > - In [known limits](#known-limits), `script_comment` counts `'`, `"`, and `` ` `` strings on one line at a time, so a `// todo` on a line inside a template literal that spans lines, or after a regular expression holding a quote, is written `// TODO:` inside the string, which changes what the script does, and the formatter's same-profile check reads the text after the word is written, so it can't catch it.
->   A `# todo` line inside a quoted value broken across lines is written in capitals too.
->   We haven't seen either in a profile.
-> - In [cases](#cases), `profile-language`'s tests write each typed form of the word on a line of its own, after a value, and in a script in the C172's profile, and check that `TODO - find`, `todos`, `todolist`, `the todo list`, and a description's `# todo` stay as typed; the language server's tests press Enter after a TODO in each of those three places.
+>   A `# todo` line inside a quoted value broken across lines is written in capitals too, and so is one in a block whose header the outline doesn't read, as `description: !!str |`, or under a list's dash, as `- description: |`.
+>   We haven't seen any of these in a profile.
+> - In [cases](#cases), `profile-language`'s tests write each typed form of the word on a line of its own, after a value, and in a script in the C172's profile, and check that `TODO - find`, `todos`, `todolist`, `the todo list`, and a description's `# todo` stay as typed, and that a second format changes nothing a first wrote; the language server's tests press Enter after a TODO in each of those three places.
 
 > **Note**
 > From 2026-11-30, a TODO, a comment whose text starts with the word `TODO`, as `# TODO: find the variable` or `// TODO …` in a write function, shows its word in bold yellow ([profiles log](log.md#2026-11-30-a-todo-comments-word-shows-in-bold-yellow-and-keeps-its-line); user, 2026-11-30):

@@ -1114,6 +1114,15 @@ fn every_lens_stays_through_yaml_that_doesnt_parse_on_the_line_its_key_moved_to(
     let radio = line_of(&typed, "instrument('KX155B_9'");
     s.execute("dualInput.panel.inspector", json!([uri, radio]))
         .expect("opens on the radio's read");
+
+    // A key that loses its `:`, as one renamed by backspacing, takes its own entry's lens with
+    // it, and only that one: the user accepted it on 2026-12-01.
+    let renaming = text.replace("  battery:\n", "  batt\n");
+    assert!(facts::read(&renaming).is_none(), "the YAML doesn't parse");
+    s.change(FILE, &renaming, 3);
+    let battery = line_of(&text, "  battery:") as u64;
+    let without: Vec<(String, u64)> = before.into_iter().filter(|(_, l)| *l != battery).collect();
+    assert_eq!(places(&s.lenses(FILE)), without);
 }
 
 #[test]

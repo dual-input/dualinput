@@ -93,6 +93,8 @@ What changed:
   The variant filter's folds are unchanged: `serve` sends them only once the YAML parses, and until then VS Code moves the folds it already has along with the text.
 
 An edit that drops the variant covering the loaded aircraft keeps the Run lenses too.
+A key that loses its `:`, as one renamed by backspacing, takes its own entry's lenses with it until the `:` is back, so the line being typed moves up a line.
+The user accepted that, since keeping them means changing how the outline, which every feature of the language reads, takes a line with no `:` (user, 2026-12-01).
 Two tests in `tools/profile-builder/src/serve/tests/sim.rs` hold this, `run_lenses_stay_through_text_that_doesnt_build_once_a_bundle_loaded_in_the_flight` and `every_lens_stays_through_yaml_that_doesnt_parse_on_the_line_its_key_moved_to`; we haven't watched it in VS Code yet.
 
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.

@@ -9,6 +9,7 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 > **Note**
 > In [starting one](#starting-one), the Run lenses come once the open text's bundle has loaded in the session's flight and stay until the flight ends, where this design shows them only while Run can run, so a file that doesn't build keeps its Run lenses, and a Run opens the panel on the build's first error.
 > Every lens also stays through YAML that doesn't parse, on its key's line as the profile language's outline reads it; the outline leaves out only a key still missing its `:`, so a new entry's Run lens comes once its `write:` has one.
+> A key that loses its `:`, as one renamed by backspacing, takes its own entry's lenses with it until the `:` is back, so the line being typed moves up a line; renaming with F2 keeps them.
 > VS Code gives each lens a line of height, so a lens that disappeared moved every line below it, the line being typed among them ([profiles log](log.md#2026-12-01-code-lenses-stay-while-a-profile-is-typed-through-a-build-that-fails-and-yaml-that-doesnt-parse); user, 2026-12-01).
 
 > **Note**

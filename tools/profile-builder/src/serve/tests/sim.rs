@@ -4,7 +4,7 @@
 //! lenses, the panel's commands, the picker's Sync, a new socket, and the views as the
 //! extension's types read them.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -21,7 +21,7 @@ use tokio::sync::mpsc::error::TryRecvError;
 use super::{PATIENCE, Session};
 use crate::serve::connection::{Down, Up};
 use crate::serve::facts;
-use crate::serve::sim::{Inputs, PanelState, RUN_PILOT_FLYING_TITLE, Saved, panel_view};
+use crate::serve::sim::{Inputs, PanelState, RUN_PILOT_FLYING_TITLE, Saved, folded, panel_view};
 use crate::serve::view::Mcp;
 use crate::serve::worker::{Bundle, Failure};
 
@@ -311,17 +311,22 @@ fn connected(name: &str) -> Session {
     s
 }
 
-#[test]
-fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
-    let text = PROFILE
+/// `PROFILE` with a second variant, `b`, and `on_ground` given `only: <only>`.
+fn two_variants(only: &str) -> String {
+    PROFILE
         .replace(
             "    a: test-aircraft\n",
             "    a: test-aircraft\n    b: test-aircraft-b\n",
         )
         .replace(
             "    write: none\n  throttle:",
-            "    write: none\n    only: [b]\n  throttle:",
-        );
+            &format!("    write: none\n    only: {only}\n  throttle:"),
+        )
+}
+
+#[test]
+fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
+    let text = two_variants("[b]");
     let mut s = Session::start("sim-filter", &[(FILE, &text)], json!({}));
     s.open(FILE, &text);
     s.settle();
@@ -379,6 +384,48 @@ fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
     assert_eq!(
         filter(&s.lenses(FILE))[0].0,
         "$(filter)\u{a0}Showing all entries"
+    );
+}
+
+#[test]
+fn a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks() {
+    let shown = BTreeSet::from(["a".to_string()]);
+    let folds = |only: &str| folded(&facts::read(&two_variants(only)).expect("parses"), &shown);
+    let text = two_variants("[b]");
+    let on_ground = (
+        line_of(&text, "  on_ground:"),
+        line_of(&text, "  throttle:") - 1,
+    );
+    assert_eq!(folds("[b]"), [on_ground]);
+    assert_eq!(
+        folds("b @tes"),
+        [],
+        "text being typed after `b` reads as one variant the profile lacks"
+    );
+    assert_eq!(folds("[b, c]"), [], "`c` isn't one of the profile's");
+    assert_eq!(folds("[a, b]"), [], "`a` is shown");
+}
+
+#[test]
+fn a_filter_given_before_its_file_opens_folds_once_it_opens() {
+    // The extension hands back each saved filter as a new server starts, before or after the
+    // client opens the file, so the server keeps a filter for a file whose text it doesn't have.
+    let text = two_variants("[b]");
+    let mut s = Session::start("sim-filter-restored", &[(FILE, &text)], json!({}));
+    let uri = s.uri(FILE);
+    s.execute("dualInput.showVariants", json!([uri, ["a"]]))
+        .expect("keeps the filter");
+    s.open(FILE, &text);
+    let folds = s.wait("dualInput/folds", |_| true);
+    assert_eq!(
+        folds["folds"],
+        json!([{ "line": line_of(&text, "  on_ground:"), "last": line_of(&text, "  throttle:") - 1 }]),
+    );
+    assert!(
+        titles(&s.lenses(FILE))
+            .iter()
+            .any(|(title, _)| title == "$(filter)\u{a0}Showing entries for a"),
+        "the lens says what the file shows"
     );
 }
 

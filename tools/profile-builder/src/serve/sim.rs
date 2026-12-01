@@ -93,12 +93,30 @@ pub(super) fn filter_title(shown: &[&str]) -> String {
 /// The entries a filter showing the variants `shown` folds, each by its key's line and its own
 /// last line, from 0: each whose `only` names none of them. An entry with no `only` is every
 /// variant's.
+///
+/// An entry whose `only` names a variant the profile lacks stays shown, so text typed into `only`,
+/// which reads as such a variant until it's done, as `g1000 @tes` does, folds nothing under the
+/// cursor, and an `only` left misspelled stays in sight beside the checker's error.
 pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Vec<(usize, usize)> {
+    let ids = variant_ids(facts);
     facts
         .entries
         .iter()
-        .filter(|e| !e.only.is_empty() && !e.only.iter().any(|o| shown.contains(o)))
+        .filter(|e| {
+            !e.only.is_empty()
+                && e.only.iter().all(|o| ids.contains(o.as_str()))
+                && !e.only.iter().any(|o| shown.contains(o))
+        })
         .map(|e| (e.line, e.end))
+        .collect()
+}
+
+/// The IDs `variants:` gives a profile's variants.
+fn variant_ids(facts: &Facts) -> BTreeSet<&str> {
+    facts
+        .variants
+        .iter()
+        .flat_map(|(_, v)| v.iter().map(|(id, _)| id.as_str()))
         .collect()
 }
 
@@ -107,11 +125,7 @@ pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Vec<(usize, usi
 /// kept as the author set it would fold by a variant renamed or deleted since, with no lens left to
 /// clear it once the profile has one variant.
 fn shown_by(filter: Option<&BTreeSet<String>>, facts: &Facts) -> Option<BTreeSet<String>> {
-    let ids: BTreeSet<&str> = facts
-        .variants
-        .iter()
-        .flat_map(|(_, v)| v.iter().map(|(id, _)| id.as_str()))
-        .collect();
+    let ids = variant_ids(facts);
     let shown: BTreeSet<String> = filter?
         .iter()
         .filter(|id| ids.contains(id.as_str()))
@@ -984,6 +998,10 @@ impl Server {
 
     /// `dualInput.showVariants`: the variants a profile's entries show, from the filter's picker,
     /// where every one, or none, shows them all.
+    ///
+    /// The extension also hands back each filter it saved as a new server starts, which can come
+    /// before the file's text or while its YAML doesn't parse. With no facts to judge it by, the
+    /// filter is kept as given, and `shown_by` reads it against the facts once they come.
     pub(super) fn show_variants(&mut self, args: &[Value]) -> Result<(), String> {
         let usage = "dualInput.showVariants takes a profile's URI and the variants to show";
         let file = args
@@ -997,11 +1015,10 @@ impl Server {
             .and_then(|a| serde_json::from_value(a).ok())
             .ok_or(usage)?;
         self.fresh(&file);
-        let filters = self
-            .sim
-            .facts
-            .get(&file)
-            .is_some_and(|f| shown_by(Some(&picked), f).is_some());
+        let filters = match self.sim.facts.get(&file) {
+            Some(facts) => shown_by(Some(&picked), facts).is_some(),
+            None => !picked.is_empty(),
+        };
         if filters {
             self.sim.filters.insert(file, picked);
         } else {

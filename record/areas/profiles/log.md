@@ -8,6 +8,37 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-01: A filtered entry folds once the cursor leaves it, and each profile's filter outlasts a reload
+
+The user, writing the C172's profile with its three variants filtered by [stage 22k's lens](../build/plan.md#22k-filtering-a-profile-by-variant), found two faults (user, 2026-12-01):
+
+- Typing ` @tes` after `only: g1000`, in an entry the filter showed, folded the entry once typing paused, since `only` read as one variant, `g1000 @tes`, that the filter didn't show.
+  VS Code moves the cursor out of a region it folds, so the cursor and the view jumped.
+  The user saw the same while adding a variant to an entry's `only`.
+- `serve` held the filter only while it ran, so each Reload Window, extension update, and restart of VS Code lost it, including each rebuild of the extension installed after a landing.
+
+What changed, by rules the user agreed to (user, 2026-12-01):
+
+- `serve` folds no entry whose `only` names a variant missing from `variants:`.
+  Text being typed into `only` reads as such a variant until it's done, and one left that way is an error the checker reports, which a fold would hide once the cursor left.
+- The extension holds back a new fold on an entry with a cursor in it until every cursor has left the entry, and dims the entry meanwhile, so an edit that takes an entry out of the filter, as `only: g1000` to `only: basic` while the filter shows `g1000`, moves neither the cursor nor the view.
+  Enter at the end of a held entry's last line puts the cursor on a new line below the entry, which would count as leaving it, so the extension counts that line as the entry's own until `serve` sends its next folds.
+  An entry the filter stops listing before the cursor leaves stays open, and an entry the author opened by hand stays open until the filter changes, as before.
+- The extension saves each profile's picked variants in VS Code's workspace state, by the profile's URI, and removes them on a pick of every variant or none.
+  As a server starts, the extension hands each saved filter back through `dualInput.showVariants`, as the picker does.
+  `serve` keeps a filter for a profile whose text it doesn't have, or whose YAML has never parsed, until it has facts to read it by, so a filter can come before or after the client opens the file.
+  `serve` reads a saved filter as it reads a picked one, so it forgets a variant the profile no longer names.
+
+Two limits stay:
+
+- Each new server folds every entry the filter hides, including those the author had opened by hand.
+- A saved filter stays in the workspace state, unused, after its profile is renamed or deleted.
+
+`serve`'s tests `a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks` and `a_filter_given_before_its_file_opens_folds_once_it_opens`, in `tools/profile-builder/src/serve/tests/sim.rs`, check its half, and `src/apps/profile-extension/src/variant-filter.test.ts` checks the extension's rules for holding a fold, moving a held entry with an edit, and saving a pick.
+The folding itself and the workspace state are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet.
+
+[The build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant) gains a note of it.
+
 ## 2026-12-01: Code lenses stay while a profile is typed, through a build that fails and YAML that doesn't parse
 
 The user, writing the C172's profile in the sim, found every lens disappearing for a second whenever the open text had an error, and the line being typed jumping up by as many lines as there were lenses above it, sometimes a couple dozen, then back down (user, 2026-12-01).

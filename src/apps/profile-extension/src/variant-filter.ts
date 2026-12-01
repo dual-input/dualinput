@@ -1,6 +1,7 @@
-// Filtering a profile's entries by variant: the picker's items, and which entries to fold and unfold as `serve`'s
-// `dualInput/folds` changes (record/areas/build/plan.md, "22k Filtering a profile by variant"). It imports nothing of
-// VS Code's, so Node's test runner tests it alone.
+// Filtering a profile's entries by variant: the picker's items, which entries to fold and unfold as `serve`'s
+// `dualInput/folds` changes, which folds wait for the cursor to leave, and the filters the extension saves
+// (record/areas/build/plan.md, "22k Filtering a profile by variant"). It imports nothing of VS Code's, so Node's test
+// runner tests it alone.
 
 /** One entry a filter folds: its key's line and its last, each from 0, as LSP counts lines. */
 export type Fold = { line: number; last: number }
@@ -40,4 +41,39 @@ export type Edit = { start: number; end: number; breaks: number }
 export function shifted(lines: number[], { start, end, breaks }: Edit): number[] {
   const by = breaks - (end - start)
   return lines.flatMap((line) => (line <= start ? [line] : line <= end ? [] : [line + by]))
+}
+
+/**
+ * The new folds to make now, and those to hold, by the lines of the editor's cursors. VS Code moves a cursor out of a
+ * region it folds, so an entry whose `only` is edited to a variant the filter hides would fold under the cursor and
+ * take the cursor and the view with it. An entry that holds a cursor waits until every cursor has left it, and dims
+ * meanwhile.
+ */
+export function holding(folds: Fold[], cursors: number[]): { fold: Fold[]; hold: Fold[] } {
+  const holds = ({ line, last }: Fold): boolean => cursors.some((cursor) => cursor >= line && cursor <= last)
+  return { fold: folds.filter((fold) => !holds(fold)), hold: folds.filter(holds) }
+}
+
+/**
+ * Held entries after an edit, so a cursor's move is tested against the entry's lines as they stand. The key line moves
+ * as `shifted` moves a folded line, and an edit that starts inside the entry grows or shrinks it, so a line added below
+ * its last one, as Enter at the end of that line makes, counts as the entry's until the server's next folds.
+ */
+export function shiftedFolds(folds: Fold[], { start, end, breaks }: Edit): Fold[] {
+  const by = breaks - (end - start)
+  return folds.flatMap(({ line, last }) => {
+    if (line > start && line <= end) return []
+    return [{ line: line > end ? line + by : line, last: last < start ? last : last > end ? last + by : start + breaks }]
+  })
+}
+
+/** The filters the extension keeps in VS Code's workspace state: each profile's shown variants, by its URI as the server writes it. */
+export type Filters = Record<string, string[]>
+
+/** The saved filters after a pick in a profile of the variants `ids`, where picking every variant, or none, keeps no filter. */
+export function withPick(saved: Filters, uri: string, picked: string[], ids: string[]): Filters {
+  const filters = { ...saved }
+  delete filters[uri]
+  if (picked.length > 0 && !ids.every((id) => picked.includes(id))) filters[uri] = picked
+  return filters
 }

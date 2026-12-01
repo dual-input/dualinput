@@ -29,7 +29,7 @@ import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
 import type { FromTests, ToTests } from "../tests/src/messages.ts"
 import { type TestList, TestsBridge } from "./tests-panel.ts"
-import { type Fold, type Folds, foldChanges, pickItems, shifted } from "./variant-filter.ts"
+import { type Filters, type Fold, type Folds, foldChanges, holding, pickItems, shifted, shiftedFolds, withPick } from "./variant-filter.ts"
 
 /** The language's ID, which package.json's `contributes.languages` names too. */
 const LANGUAGE = "dualinput-profile"
@@ -48,6 +48,9 @@ const TESTS_VIEW = "dualInput.tests"
 
 /** The section of the Sync log's options, as `dualInput.syncLog.clearOnPlay`, which package.json's `configuration` lists. */
 const SYNC_LOG_SETTINGS = "dualInput.syncLog"
+
+/** The workspace state's key for each profile's variant filter. */
+const FILTERS = "dualInput.variantFilters"
 
 let client: LanguageClient | undefined
 
@@ -200,10 +203,15 @@ export function activate(context: vscode.ExtensionContext): void {
   server.onNotification("dualInput/syncLog", (update: Update) => syncLog.show(update))
   server.onNotification("dualInput/folds", (folds: Folds) => void filtered.show(folds))
   server.onNotification("dualInput/tests", (list: TestList) => tests.show(list))
-  // A stopped server sends nothing more, so the panel and the boxes would show the last state they heard as the sim's,
-  // and the Sync log's rows go with it, since a new server numbers its rows afresh. A new server starts with no filter,
-  // so the folds it made go too, and it sends the Testing panel's list once it has the settings.
+  // The workspace's state keeps each profile's filter through a Reload Window, an update, and a restart of VS Code,
+  // and keeps it out of the repository and the profile.
+  const savedFilters = (): Filters => context.workspaceState.get<Filters>(FILTERS) ?? {}
+  // A new server starts with no filter, so it gets each saved one back, as the picker gives it, and keeps the filter of
+  // a profile that isn't open until it opens. A stopped server sends nothing more, so the panel and the boxes would
+  // show the last state they heard as the sim's, and the Sync log's rows go with it, since a new server numbers its rows
+  // afresh. The folds it made go too, and a new server sends the Testing panel's list once it has the settings.
   server.onDidChangeState(({ newState }) => {
+    if (newState === State.Running) for (const [uri, shown] of Object.entries(savedFilters())) tell("dualInput.showVariants", [uri, shown])
     if (newState !== State.Stopped) return
     bridge.reset()
     syncLog.reset()
@@ -270,7 +278,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (file) void openPanel("dualInput.panel.addAircraft", [file])
     }),
     // The filter's lens passes the profile's URI, its variants, those it shows, and the loaded aircraft's, as the server
-    // wrote them, and the picker's choice goes back to the server, which sends the folds.
+    // wrote them, and the picker's choice is saved and goes back to the server, which sends the folds.
     vscode.commands.registerCommand("dualInput.filterVariants", async (uri: unknown, ids: unknown, shown: unknown, loaded: unknown) => {
       if (typeof uri !== "string" || !isTexts(ids) || !isTexts(shown)) return
       const picked = await vscode.window.showQuickPick(pickItems(ids, shown, typeof loaded === "string" ? loaded : null), {
@@ -278,7 +286,12 @@ export function activate(context: vscode.ExtensionContext): void {
         title: "Filter entries by variant",
         placeHolder: "Selecting none or all shows every entry",
       })
-      if (picked) tell("dualInput.showVariants", [uri, picked.map((item) => item.label)])
+      if (!picked) return
+      const labels = picked.map((item) => item.label)
+      context.workspaceState.update(FILTERS, withPick(savedFilters(), uri, labels, ids)).then(undefined, (error: unknown) => {
+        output.error(`Dual Input couldn't save ${profileName(uri)}'s filter: ${error instanceof Error ? error.message : String(error)}`)
+      })
+      tell("dualInput.showVariants", [uri, labels])
     }),
     vscode.commands.registerCommand("dualInput.buildNow", async () => {
       const file = active()
@@ -577,11 +590,16 @@ function isTexts(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string")
 }
 
+/** The line of each of an editor's cursors, from 0. */
+function cursorLines(editor: vscode.TextEditor): number[] {
+  return editor.selections.map((selection) => selection.active.line)
+}
+
 /**
  * Folds and dims the entries each filtered profile hides, as `serve` sends them (record/areas/build/plan.md, "22k
  * Filtering a profile by variant"). VS Code can't hide a line, so an entry folds to its key line. Its `editor.fold`
  * folds only in the active editor, so a profile folds as its editor becomes active, and the dimming, a decoration,
- * shows in every editor of the file.
+ * shows in every editor of the file. A new fold on an entry that holds a cursor waits until every cursor has left it.
  */
 class Filtered implements vscode.Disposable {
   /** Each filtered profile's entries to fold, by its URI, which the server writes as VS Code does. */
@@ -591,6 +609,12 @@ class Filtered implements vscode.Disposable {
    * filter folded, and an entry an author opened stays open until the filter changes.
    */
   private readonly folded = new Map<string, number[]>()
+  /**
+   * The entries of each profile whose fold waits for every cursor to leave them, kept in step with its edits. Only the
+   * folds of the profile's latest `dualInput/folds` wait here, so an entry the filter has stopped listing by the time
+   * the cursor leaves stays open.
+   */
+  private readonly held = new Map<string, Fold[]>()
   /** The folds being made, one after another, so each starts from the lines the one before it left. */
   private folding: Promise<void> = Promise.resolve()
   private readonly dim = vscode.window.createTextEditorDecorationType({ opacity: "0.45" })
@@ -600,15 +624,20 @@ class Filtered implements vscode.Disposable {
     this.listening = [
       vscode.window.onDidChangeActiveTextEditor((editor) => void (editor && this.fold(editor))),
       vscode.window.onDidChangeVisibleTextEditors((editors) => editors.forEach((editor) => this.shade(editor))),
+      vscode.window.onDidChangeTextEditorSelection(({ textEditor }) => this.release(textEditor)),
       vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
         const uri = document.uri.toString()
-        let lines = this.folded.get(uri)
-        if (!lines) return
-        for (const { range, text } of contentChanges) lines = shifted(lines, { start: range.start.line, end: range.end.line, breaks: text.split("\n").length - 1 })
-        this.folded.set(uri, lines)
+        const edits = contentChanges.map(({ range, text }) => ({ start: range.start.line, end: range.end.line, breaks: text.split("\n").length - 1 }))
+        const lines = this.folded.get(uri)
+        if (lines) this.folded.set(uri, edits.reduce(shifted, lines))
+        const held = this.held.get(uri)
+        if (held) this.held.set(uri, edits.reduce(shiftedFolds, held))
       }),
       // A closed document's folds go with it, so it folds afresh as it opens again.
-      vscode.workspace.onDidCloseTextDocument((document) => this.folded.delete(document.uri.toString())),
+      vscode.workspace.onDidCloseTextDocument((document) => {
+        this.folded.delete(document.uri.toString())
+        this.held.delete(document.uri.toString())
+      }),
     ]
   }
 
@@ -616,6 +645,8 @@ class Filtered implements vscode.Disposable {
   async show({ uri, folds }: Folds): Promise<void> {
     if (folds.length > 0) this.files.set(uri, folds)
     else this.files.delete(uri)
+    // The next fold of the profile's editor holds again what it must, from these folds.
+    this.held.delete(uri)
     for (const editor of vscode.window.visibleTextEditors) if (editor.document.uri.toString() === uri) this.shade(editor)
     const editor = vscode.window.activeTextEditor
     if (editor?.document.uri.toString() === uri) await this.fold(editor)
@@ -638,13 +669,37 @@ class Filtered implements vscode.Disposable {
 
   private async foldNow(editor: vscode.TextEditor): Promise<void> {
     const uri = editor.document.uri.toString()
-    const lines = (this.files.get(uri) ?? []).map((f) => f.line)
-    const { fold, unfold } = foldChanges(this.folded.get(uri) ?? [], lines)
-    if (unfold.length > 0) await vscode.commands.executeCommand("editor.unfold", { selectionLines: unfold, levels: 1 })
-    if (fold.length > 0) await vscode.commands.executeCommand("editor.fold", { selectionLines: fold, levels: 1 })
+    const folds = this.files.get(uri) ?? []
+    const { fold, unfold } = foldChanges(this.folded.get(uri) ?? [], folds.map((f) => f.line))
+    const { fold: now, hold } = holding(folds.filter((f) => fold.includes(f.line)), cursorLines(editor))
+    // A held entry stays out of the folded lines, so the next fold, or the cursor leaving it, folds it. Both are kept
+    // before the folds are made, so an edit typed meanwhile moves them, and a `dualInput/folds` that comes meanwhile
+    // clears the held entries.
+    const lines = folds.filter((f) => !hold.includes(f)).map((f) => f.line)
     if (lines.length > 0) this.folded.set(uri, lines)
     else this.folded.delete(uri)
+    if (hold.length > 0) this.held.set(uri, hold)
+    else this.held.delete(uri)
+    if (unfold.length > 0) await vscode.commands.executeCommand("editor.unfold", { selectionLines: unfold, levels: 1 })
+    if (now.length > 0) await vscode.commands.executeCommand("editor.fold", { selectionLines: now.map((f) => f.line), levels: 1 })
     this.shade(editor)
+  }
+
+  /** A cursor moved: each held entry of the active editor's profile that no cursor is in any longer folds. */
+  private release(editor: vscode.TextEditor): void {
+    if (!this.held.has(editor.document.uri.toString())) return
+    this.folding = this.folding.then(() => this.releaseNow(editor)).catch(() => {})
+  }
+
+  private async releaseNow(editor: vscode.TextEditor): Promise<void> {
+    if (editor !== vscode.window.activeTextEditor) return
+    const uri = editor.document.uri.toString()
+    const { fold, hold } = holding(this.held.get(uri) ?? [], cursorLines(editor))
+    if (fold.length === 0) return
+    this.folded.set(uri, [...(this.folded.get(uri) ?? []), ...fold.map((f) => f.line)])
+    if (hold.length > 0) this.held.set(uri, hold)
+    else this.held.delete(uri)
+    await vscode.commands.executeCommand("editor.fold", { selectionLines: fold.map((f) => f.line), levels: 1 })
   }
 
   private shade(editor: vscode.TextEditor): void {

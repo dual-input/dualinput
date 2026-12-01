@@ -8,6 +8,32 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-01: Code lenses stay while a profile is typed, through a build that fails and YAML that doesn't parse
+
+The user, writing the C172's profile in the sim, found every lens disappearing for a second whenever the open text had an error, and the line being typed jumping up by as many lines as there were lenses above it, sometimes a couple dozen, then back down (user, 2026-12-01).
+VS Code gives each lens a line of height, so a lens that disappears moves every line below it.
+Two of `serve`'s rules removed them:
+
+- A Run lens showed only while `authoring` held the open text's bundle as loaded, and `authoring` refuses the bundle of text that doesn't build, so a new entry with no `write:` yet, or a TypeScript error, removed every Run lens.
+- `serve` read a file's lenses from the engine's tree, which has nothing for YAML that doesn't parse, so a key half typed with no `:` removed every lens: Run, Pick displays, Pick from the cockpit, the variant filter, and Add.
+
+What changed:
+
+- Once the open text's bundle has loaded in the session's flight, the Run lenses stay until the flight ends, and a Run of text that doesn't build opens the panel on the build's first error.
+  The core sets the loaded aircraft only while a flight loads ([the aircraft](../core/03-sim-seam-and-wasm-module.md#the-aircraft)), so after that first load every refusal `authoring` can give comes from the open text: a build that fails, a bundle that doesn't read, a `maker:` or `name:` other than the session's profile's, or `variants:` that stop covering the loaded aircraft.
+  Before any bundle has loaded in the flight, a refusal still keeps the Run lenses away, as for a profile that doesn't cover the loaded aircraft.
+  The lens's title stays `▶ Run`, since a title that changed with each pause's build would flicker above every entry.
+- When the YAML doesn't parse, `serve` reads the lenses' places from the profile language's outline, the reading of a file's lines that every feature of the language uses on text mid-edit.
+  The outline reads by indentation and leaves out a line that's neither a key nor a list item, so a key still missing its `:` takes no other lens with it: a new entry's Run lens comes once its `write:` has its `:`, and every other lens stays on its key's line.
+  The profile language gives the outline's keys as `keys`, and `serve`'s facts take the same reading from the tree or from those keys; a test checks that both give the same facts for text that parses.
+- The instrument inspector's item in the completion list reads the outline the same way.
+  The variant filter's folds are unchanged: `serve` sends them only once the YAML parses, and until then VS Code moves the folds it already has along with the text.
+
+An edit that drops the variant covering the loaded aircraft keeps the Run lenses too.
+Two tests in `tools/profile-builder/src/serve/tests/sim.rs` hold this, `run_lenses_stay_through_text_that_doesnt_build_once_a_bundle_loaded_in_the_flight` and `every_lens_stays_through_yaml_that_doesnt_parse_on_the_line_its_key_moved_to`; we haven't watched it in VS Code yet.
+
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
+
 ## 2026-11-30: The review of the `@test` change found notes it left without their `#`, and a tab-indented script's note given `#`
 
 The code-reviewer agent's review of the two entries below, which the user asked for, found these (user, 2026-11-30):

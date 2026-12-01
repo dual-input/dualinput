@@ -166,6 +166,9 @@ pub(crate) struct Sim {
     boxes: BTreeMap<PathBuf, Vec<LineBox>>,
     view: Option<Value>,
     lenses: Lenses,
+    /// Whether the open text's bundle has loaded in the session's flight, from which the Run
+    /// lenses show until the flight ends.
+    loaded: bool,
     /// Whether the editor takes `workspace/codeLens/refresh` and `workspace/applyEdit`.
     refresh: bool,
     apply: bool,
@@ -219,7 +222,8 @@ pub(crate) struct Program {
 /// What the code lenses show, which the editor asks again for when it changes.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Lenses {
-    /// Whether Run can run: in the session's flight, with the open text's bundle accepted.
+    /// Whether the Run lenses show: once the open text's bundle has loaded in the session's
+    /// flight.
     runs: bool,
     /// Whether the picker and the instrument inspector can open: in the session's flight.
     picks: bool,
@@ -260,6 +264,7 @@ impl Sim {
             boxes: BTreeMap::new(),
             view: None,
             lenses: Lenses::default(),
+            loaded: false,
             refresh: workspace
                 .and_then(|w| w.code_lens.as_ref())
                 .and_then(|c| c.refresh_support)
@@ -425,7 +430,27 @@ impl Server {
                 self.sim.asked.clear();
             }
         }
+        self.note_loaded();
         self.show_sim();
+    }
+
+    /// Notes whether the open text's bundle has loaded in the session's flight.
+    ///
+    /// Each lens takes a line of height, so Run lenses that went while the open text didn't build
+    /// moved every line below them, the one being typed among them. Once a bundle has loaded in
+    /// the flight, what refuses a later one is the open text mid-edit, such as a write half typed,
+    /// so the Run lenses stay until the flight ends, and Run's panel says why a Run refuses. A
+    /// refusal before then holds, as for a profile that covers none of the aircraft, so the Run
+    /// lenses wait for a load (record/areas/profiles/log.md, "2026-12-01: Code lenses stay while
+    /// a profile is typed, through a build that fails and YAML that doesn't parse").
+    fn note_loaded(&mut self) {
+        let (in_flight, loaded) = self.sim.ours().map_or((false, false), |s| {
+            (
+                s.status.in_flight,
+                matches!(s.status.bundle, BundleState::Loaded { .. }),
+            )
+        });
+        self.sim.loaded = in_flight && (self.sim.loaded || loaded);
     }
 
     /// The newest bundle's hash, or its build's error, which tells a bundle this socket had from
@@ -928,20 +953,16 @@ impl Server {
     }
 
     fn lenses(&mut self) -> Lenses {
-        let (in_flight, loaded, flying) = match self.sim.ours() {
-            Some(s) => (
-                s.status.in_flight,
-                matches!(s.status.bundle, BundleState::Loaded { .. }),
-                s.status.flying,
-            ),
-            None => (false, false, false),
-        };
+        let (in_flight, flying) = self
+            .sim
+            .ours()
+            .map_or((false, false), |s| (s.status.in_flight, s.status.flying));
         let aircraft = self
             .sim
             .ours()
             .and_then(|s| Some((s.status.aircraft.clone()?, s.status.title.clone()?)));
         Lenses {
-            runs: in_flight && loaded,
+            runs: self.sim.loaded,
             picks: in_flight,
             flying,
             program: self.program().map(|p| (p.root, p.rel)),
@@ -1044,11 +1065,13 @@ impl Server {
         }
     }
 
-    /// The code lenses of a file: Run above each entry that writes, while Run can run, and
-    /// Pick displays above `displays:`, each only in the session's profile and the modules it
-    /// imports; and in any profile, while an aircraft the profile doesn't name by its own path is
-    /// loaded in a flight, the lens that adds it, above `variants:`, or `aircraft:` in a profile
-    /// with no `variants:` yet (record/areas/profiles/07-adding-an-aircraft.md, "The lens").
+    /// The code lenses of a file: Run above each entry that writes, once a bundle has loaded in
+    /// the session's flight, and Pick displays above `displays:`, each only in the session's
+    /// profile and the modules it imports; and in any profile, while an aircraft the profile
+    /// doesn't name by its own path is loaded in a flight, the lens that adds it, above
+    /// `variants:`, or `aircraft:` in a profile with no `variants:` yet
+    /// (record/areas/profiles/07-adding-an-aircraft.md, "The lens"). Text whose YAML doesn't parse
+    /// has its lenses where the outline reads its keys, so a key half typed costs only its own.
     pub(super) fn code_lenses(&mut self, uri: &str) -> Value {
         let lenses = self.lenses();
         let Some(file) = path_of(uri) else {
@@ -1061,9 +1084,7 @@ impl Server {
         let Some(text) = self.text_of(&file).filter(|_| sim || profile) else {
             return json!([]);
         };
-        let Some(facts) = facts::read(&text) else {
-            return json!([]);
-        };
+        let facts = facts::read_any(&text);
         let lines = Lines::new(&text);
         let uri = uri_of(&file);
         let at = |line: usize, column: usize, length: usize| {
@@ -1160,7 +1181,7 @@ impl Server {
             return None;
         }
         let line = at.line as usize;
-        let read = facts::read(text)?
+        let read = facts::read_any(text)
             .instrument_reads
             .into_iter()
             .find(|r| r.line == line)?;
@@ -1931,7 +1952,7 @@ fn run_view(
         .map(|rel| format!("{rel}:{}:{}", entry.line + 1, entry.column + 1))
         .unwrap_or_default();
     let preview = match (i.built, state.map(|r| &r.preview)) {
-        // A file that doesn't build has no Run, and the panel shows the build's first error.
+        // A Run of text that doesn't build refuses, and the panel shows the build's first error.
         (Some(Err(f)), _) => Preview::Error {
             message: f.message.clone(),
             place: f.place.clone(),

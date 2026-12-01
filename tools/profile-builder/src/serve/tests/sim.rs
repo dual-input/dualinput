@@ -21,7 +21,7 @@ use tokio::sync::mpsc::error::TryRecvError;
 use super::{PATIENCE, Session};
 use crate::serve::connection::{Down, Up};
 use crate::serve::facts;
-use crate::serve::sim::{Inputs, PanelState, Saved, panel_view};
+use crate::serve::sim::{Inputs, PanelState, RUN_PILOT_FLYING_TITLE, Saved, panel_view};
 use crate::serve::view::Mcp;
 use crate::serve::worker::{Bundle, Failure};
 
@@ -832,7 +832,7 @@ fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
         "no entry holds the file's first line"
     );
 
-    // Text that doesn't build has no Run, and the preview shows the build's first error.
+    // Text that doesn't build has the build's first error in Run's preview.
     s.bundle();
     let broken = PROFILE.replacen("    write: L('THROTTLE')\n", "", 1);
     s.change(FILE, &broken, 2);
@@ -922,17 +922,134 @@ fn lenses_come_with_a_flight_and_say_pilot_flying_only_to_the_pilot_monitoring()
     );
     assert_eq!(found[0], run("battery"));
 
-    // A bundle authoring refused has no Run, and out of the flight there's no lens.
-    monitoring.bundle = BundleState::Refused {
-        why: "the open text doesn't build".into(),
-    };
-    s.slice(&slice(monitoring.clone()));
-    s.asked_for("workspace/codeLens/refresh");
-    assert_eq!(titles(&s.lenses(FILE)), [pick, inspect]);
+    // Out of the flight there's no lens.
     monitoring.in_flight = false;
     s.slice(&slice(monitoring));
     s.asked_for("workspace/codeLens/refresh");
     assert_eq!(s.lenses(FILE), json!([]));
+}
+
+/// Each lens's title and the line it stands on, from 0.
+fn places(lenses: &Value) -> Vec<(String, u64)> {
+    lenses
+        .as_array()
+        .expect("lenses")
+        .iter()
+        .map(|l| {
+            (
+                l["command"]["title"].as_str().expect("a title").to_string(),
+                l["range"]["start"]["line"].as_u64().expect("a line"),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn run_lenses_stay_through_text_that_doesnt_build_once_a_bundle_loaded_in_the_flight() {
+    let mut s = connected("sim-lenses-build");
+    let refresh = "workspace/codeLens/refresh";
+    let refused = |why: &str| Status {
+        bundle: BundleState::Refused { why: why.into() },
+        ..flying()
+    };
+    let covers_none = "this profile covers none of the session's aircraft, `test-aircraft`";
+    let run = |found: &[(String, u64)]| found.iter().filter(|(t, _)| t.contains("Run")).count();
+
+    // A refusal before a bundle has loaded in the flight holds, so there's no Run lens.
+    s.slice(&slice(refused(covers_none)));
+    s.asked_for(refresh);
+    let found = places(&s.lenses(FILE));
+    assert_eq!((found.len(), run(&found)), (2, 0), "{found:?}");
+
+    s.slice(&slice(flying()));
+    s.asked_for(refresh);
+    let loaded = places(&s.lenses(FILE));
+    assert_eq!(run(&loaded), 4, "{loaded:?}");
+
+    // A write half typed doesn't build, and authoring refuses its bundle. Control passing after it
+    // changes a title, which tells the refusal was taken.
+    s.bundle();
+    let broken = PROFILE.replace("write: L('BATTERY')", "write: L('BATT");
+    s.change(FILE, &broken, 2);
+    let failed = s.bundle();
+    assert_eq!(failed["t"], "failed", "{failed}");
+    let error = failed["error"].as_str().expect("an error");
+    let mut monitoring = refused(&format!("the open text doesn't build: {error}"));
+    s.slice(&slice(monitoring.clone()));
+    monitoring.flying = false;
+    s.slice(&slice(monitoring.clone()));
+    s.asked_for(refresh);
+    let throttle = line_of(PROFILE, "  throttle:") as u64;
+    let pilot_flying_only: Vec<(String, u64)> = loaded
+        .iter()
+        .map(|(t, l)| {
+            let title = if *l == throttle {
+                RUN_PILOT_FLYING_TITLE
+            } else {
+                t
+            };
+            (title.to_string(), *l)
+        })
+        .collect();
+    assert_eq!(places(&s.lenses(FILE)), pilot_flying_only);
+
+    // Leaving the flight ends it, so the next flight's Run lenses wait for a bundle of its own.
+    monitoring.in_flight = false;
+    s.slice(&slice(monitoring));
+    s.asked_for(refresh);
+    assert_eq!(s.lenses(FILE), json!([]));
+    s.slice(&slice(refused(covers_none)));
+    s.asked_for(refresh);
+    assert_eq!(run(&places(&s.lenses(FILE))), 0);
+}
+
+#[test]
+fn every_lens_stays_through_yaml_that_doesnt_parse_on_the_line_its_key_moved_to() {
+    let text = PROFILE.replace(
+        "    a: test-aircraft\n",
+        "    a: test-aircraft\n    b: test-aircraft-b\n",
+    );
+    let mut s = Session::start("sim-lenses-parse", &[(FILE, &text)], json!({}));
+    s.open(FILE, &text);
+    s.settle();
+    assert!(s.connect(messages::VERSION), "the core heard the open");
+    // An aircraft the profile covers by its folder alone, so the lens that adds it shows too.
+    s.slice(&slice(Status {
+        aircraft: Some("test-aircraft/presets/test/skis".into()),
+        title: Some("Test Aircraft Skis".into()),
+        ..flying()
+    }));
+    s.asked_for("workspace/codeLens/refresh");
+    let before = places(&s.lenses(FILE));
+    let kinds: Vec<&str> = before
+        .iter()
+        .map(|(t, _)| t.split('\u{a0}').next().expect("an icon"))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            "$(add)",
+            "$(filter)",
+            "$(play)",
+            "$(play)",
+            "$(play)",
+            "$(play)",
+            "$(inspect)",
+            "$(inspect)"
+        ]
+    );
+
+    // A key half typed above `throttle:`, with no `:` yet, which YAML can't parse, has no lens,
+    // and each lens below it moves down a line with its key.
+    let typed = text.replace("  throttle:\n", "  new_ent\n  throttle:\n");
+    assert!(facts::read(&typed).is_none(), "the YAML doesn't parse");
+    s.change(FILE, &typed, 2);
+    let at = line_of(&text, "  throttle:") as u64;
+    let moved: Vec<(String, u64)> = before
+        .iter()
+        .map(|(t, l)| (t.clone(), if *l >= at { l + 1 } else { *l }))
+        .collect();
+    assert_eq!(places(&s.lenses(FILE)), moved);
 }
 
 #[test]

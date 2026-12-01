@@ -4,11 +4,15 @@
 //! (record/areas/profiles/04-the-extension-in-the-sim.md, 07-adding-an-aircraft.md).
 //!
 //! It reads the engine's tree, which holds each node's place, so a file whose YAML doesn't parse
-//! has no facts, and the server keeps the ones its last text that parsed gave.
+//! has no facts, and the server keeps the ones its last text that parsed gave. The code lenses
+//! can't wait for text that parses: each takes a line of height, so lenses that went while a key
+//! was half typed moved the line being typed. They read such text through the profile language's
+//! outline, which reads any text by its indentation, and the same reading runs on either.
 
 use messages::authoring::Reads;
 use profile_engine::tree::{self, Kind, Node};
 use profile_engine::{Name, read_name};
+use profile_language::{Key, Pos, keys};
 
 use super::variants::Variant;
 
@@ -108,89 +112,181 @@ impl Facts {
 /// The facts of a file's text, or none when its YAML doesn't parse.
 pub(crate) fn read(text: &str) -> Option<Facts> {
     let (root, _) = tree::parse_keeping_brackets(FILE, text).ok()?;
-    let Kind::Map(top) = &root.kind else {
-        return Some(Facts::default());
+    Some(facts_of(&root, text))
+}
+
+/// The facts of any text: the tree's when its YAML parses, and otherwise the outline's, which
+/// reads a key with no `:` yet as nothing, so only what that key would hold goes missing.
+pub(crate) fn read_any(text: &str) -> Facts {
+    read(text).unwrap_or_else(|| outlined(text))
+}
+
+fn outlined(text: &str) -> Facts {
+    let root = Key {
+        key: None,
+        at: Pos::new(1, 1),
+        value: None,
+        children: keys(text),
+    };
+    facts_of(&root, text)
+}
+
+/// A value as one of the two readers gives it: the engine's tree, or the profile language's
+/// outline, whose keys stand for their values.
+trait Yaml {
+    /// A map's keys, each with its line and column, from 0, the column in characters, and its
+    /// value, or none for a value that's no map.
+    fn map(&self) -> Option<Vec<(&str, usize, usize, &Self)>>;
+    /// A scalar's text, trimmed.
+    fn text(&self) -> Option<String>;
+    /// A list's items' texts, or none for a value that's no list.
+    fn list(&self) -> Option<Vec<String>>;
+    /// Its line and column, from 0, the column in characters.
+    fn place(&self) -> (usize, usize);
+}
+
+impl Yaml for Node {
+    fn map(&self) -> Option<Vec<(&str, usize, usize, &Node)>> {
+        match &self.kind {
+            Kind::Map(entries) => Some(
+                entries
+                    .iter()
+                    .map(|(k, v)| (k.text.as_str(), k.at.line - 1, k.at.column - 1, v))
+                    .collect(),
+            ),
+            _ => None,
+        }
+    }
+
+    fn text(&self) -> Option<String> {
+        self.str().map(|t| t.text.trim().to_string())
+    }
+
+    fn list(&self) -> Option<Vec<String>> {
+        match &self.kind {
+            Kind::Seq(items) => Some(items.iter().filter_map(Yaml::text).collect()),
+            _ => None,
+        }
+    }
+
+    fn place(&self) -> (usize, usize) {
+        (self.at.line - 1, self.at.column - 1)
+    }
+}
+
+/// The outline gives a value written on its key's line, or what the key holds below it, which is
+/// a map when those lines are keys and a list when they're list items.
+impl Yaml for Key {
+    fn map(&self) -> Option<Vec<(&str, usize, usize, &Key)>> {
+        let keyed: Vec<_> = self
+            .children
+            .iter()
+            .filter_map(|c| Some((c.key.as_deref()?, c.at.line - 1, c.at.column - 1, c)))
+            .collect();
+        (self.value.is_none() && !keyed.is_empty()).then_some(keyed)
+    }
+
+    fn text(&self) -> Option<String> {
+        let text = self.value.as_ref()?.text.as_ref()?;
+        Some(text.trim().to_string())
+    }
+
+    fn list(&self) -> Option<Vec<String>> {
+        if let Some(value) = &self.value {
+            return value.items.clone();
+        }
+        let items = !self.children.is_empty() && self.children.iter().all(|c| c.key.is_none());
+        items.then(|| self.children.iter().filter_map(Yaml::text).collect())
+    }
+
+    fn place(&self) -> (usize, usize) {
+        let at = self.value.as_ref().map_or(self.at, |v| v.at);
+        (at.line - 1, at.column - 1)
+    }
+}
+
+fn facts_of<Y: Yaml>(root: &Y, text: &str) -> Facts {
+    let mut facts = Facts::default();
+    let Some(top) = root.map() else {
+        return facts;
     };
     let all: Vec<&str> = text.split('\n').collect();
-    let lines = all.len();
-    let mut facts = Facts::default();
-    for (n, (key, node)) in top.iter().enumerate() {
+    for (n, &(key, line, _, node)) in top.iter().enumerate() {
         // The line before the next top-level key, from 0, or the file's last.
-        let next = top.get(n + 1).map_or(lines.saturating_sub(1), |(k, _)| {
-            k.at.line.saturating_sub(2)
-        });
-        match key.text.as_str() {
-            "maker" => facts.maker = text_of(node),
-            "name" => facts.model = text_of(node),
-            "displays" => facts.displays = Some((key.at.line - 1, texts(node))),
+        let next = top
+            .get(n + 1)
+            .map_or(all.len().saturating_sub(1), |&(_, l, ..)| {
+                l.saturating_sub(1)
+            });
+        match key {
+            "maker" => facts.maker = node.text(),
+            "name" => facts.model = node.text(),
+            "displays" => facts.displays = Some((line, texts(node))),
             "aircraft" => {
-                facts.aircraft = Some(key.at.line - 1);
-                if let Kind::Map(fields) = &node.kind
-                    && let Some((key, variants)) = fields.iter().find(|(k, _)| k.text == "variants")
-                {
-                    let named = match &variants.kind {
-                        Kind::Map(each) => each
-                            .iter()
-                            .map(|(id, paths)| (id.text.clone(), texts(paths)))
-                            .collect(),
-                        _ => Vec::new(),
-                    };
-                    facts.variants = Some((key.at.line - 1, named));
+                facts.aircraft = Some(line);
+                if let Some((line, variants)) = child_at(node, "variants") {
+                    let named = variants
+                        .map()
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|(id, _, _, paths)| (id.to_string(), texts(paths)))
+                        .collect();
+                    facts.variants = Some((line, named));
                 }
             }
             "state" => entries(&mut facts, node, next, &all),
             _ => {}
         }
     }
-    Some(facts)
+    facts
 }
 
 /// Each entry, a state entry with `read:` and an event entry with `on:`, as the checker tells them.
-fn entries(facts: &mut Facts, block: &Node, end: usize, text: &[&str]) {
-    let Kind::Map(entries) = &block.kind else {
+fn entries<Y: Yaml>(facts: &mut Facts, block: &Y, end: usize, text: &[&str]) {
+    let Some(entries) = block.map() else {
         return;
     };
-    for (n, (key, node)) in entries.iter().enumerate() {
+    for (n, &(key, line, column, node)) in entries.iter().enumerate() {
         let last = entries
             .get(n + 1)
-            .map_or(end, |(k, _)| k.at.line.saturating_sub(2))
-            .max(key.at.line - 1);
-        let own = (key.at.line - 1..=last)
+            .map_or(end, |&(_, l, ..)| l.saturating_sub(1))
+            .max(line);
+        let own = (line..=last)
             .rev()
             .find(|&l| {
                 let t = text.get(l).map_or("", |l| l.trim());
                 !t.is_empty() && !t.starts_with('#')
             })
-            .unwrap_or(key.at.line - 1);
-        let field = |name: &str| child(node, name);
+            .unwrap_or(line);
+        let field = |name: &str| child_at(node, name).map(|(_, v)| v);
         let event = field("read").is_none() && field("on").is_some();
         let watch = field(if event { "on" } else { "read" });
-        let counting = watch.is_some_and(|w| matches!(w.kind, Kind::Map(_)));
+        let counting = watch.is_some_and(|w| w.map().is_some());
         let kind = match (event, counting) {
             (true, _) => EntryKind::Event,
             (false, true) => EntryKind::Counting,
             (false, false) => EntryKind::State,
         };
         if let Some(watch) = watch {
-            watch_lines(facts, &key.text, watch, kind);
+            watch_lines(facts, key, watch, kind);
             if kind == EntryKind::State
-                && let Some(read) = instrument_read(&key.text, watch)
+                && let Some(read) = instrument_read(key, watch)
             {
                 facts.instrument_reads.push(read);
             }
         }
         facts.entries.push(Entry {
-            key: key.text.clone(),
+            key: key.to_string(),
             name: field("name")
-                .and_then(text_of)
-                .unwrap_or_else(|| key.text.clone()),
+                .and_then(Yaml::text)
+                .unwrap_or_else(|| key.to_string()),
             kind,
-            line: key.at.line - 1,
-            column: key.at.column - 1,
+            line,
+            column,
             last,
             end: own,
-            writes: field("write").is_some_and(|w| text_of(w).as_deref() != Some("none")),
-            pilot_flying: field("owner").and_then(text_of).as_deref() == Some("pilot_flying"),
+            writes: field("write").is_some_and(|w| w.text().as_deref() != Some("none")),
+            pilot_flying: field("owner").and_then(Yaml::text).as_deref() == Some("pilot_flying"),
             only: field("only").map(texts).unwrap_or_default(),
         });
     }
@@ -199,9 +295,9 @@ fn entries(facts: &mut Facts, block: &Node, end: usize, text: &[&str]) {
 /// The name calls an entry's `read:` or `on:` names: a state entry's variable as a value, an
 /// event entry's event as occurrences, and a counting map's `inc:`, `dec:`, and `set:` as occurrences
 /// and its `count:` as a value.
-fn watch_lines(facts: &mut Facts, entry: &str, watch: &Node, kind: EntryKind) {
-    let mut push = |node: &Node, reads: Reads, of: Option<&str>| {
-        let Some(text) = text_of(node) else {
+fn watch_lines<Y: Yaml>(facts: &mut Facts, entry: &str, watch: &Y, kind: EntryKind) {
+    let mut push = |node: &Y, reads: Reads, of: Option<&str>| {
+        let Some(text) = node.text() else {
             return;
         };
         // A name half typed reads as no name call, and gets no box until it's whole.
@@ -209,7 +305,7 @@ fn watch_lines(facts: &mut Facts, entry: &str, watch: &Node, kind: EntryKind) {
             return;
         };
         facts.watches.push(WatchLine {
-            line: node.at.line - 1,
+            line: node.place().0,
             text,
             name,
             reads,
@@ -217,15 +313,15 @@ fn watch_lines(facts: &mut Facts, entry: &str, watch: &Node, kind: EntryKind) {
             entry: entry.to_string(),
         });
     };
-    match (kind, &watch.kind) {
-        (EntryKind::Counting, Kind::Map(fields)) => {
-            for (key, node) in fields {
-                let reads = match key.text.as_str() {
+    match (kind, watch.map()) {
+        (EntryKind::Counting, Some(fields)) => {
+            for (key, _, _, node) in fields {
+                let reads = match key {
                     "inc" | "dec" | "set" => Reads::Occurrences,
                     "count" => Reads::Value,
                     _ => continue,
                 };
-                push(node, reads, Some(&key.text));
+                push(node, reads, Some(key));
             }
         }
         (EntryKind::Event, _) => push(watch, Reads::Occurrences, None),
@@ -235,8 +331,8 @@ fn watch_lines(facts: &mut Facts, entry: &str, watch: &Node, kind: EntryKind) {
 
 /// The `instrument()` a `read:` value names, whole or half typed, as `instrument('KR87', '`, whose
 /// key reads once its first text is closed.
-fn instrument_read(entry: &str, read: &Node) -> Option<InstrumentRead> {
-    let text = text_of(read)?;
+fn instrument_read<Y: Yaml>(entry: &str, read: &Y) -> Option<InstrumentRead> {
+    let text = read.text()?;
     let args = text
         .strip_prefix("instrument")?
         .trim_start()
@@ -254,32 +350,28 @@ fn instrument_read(entry: &str, read: &Node) -> Option<InstrumentRead> {
             (key, None)
         }
     };
+    let (line, column) = read.place();
     Some(InstrumentRead {
         entry: entry.to_string(),
-        line: read.at.line - 1,
-        column: read.at.column - 1,
+        line,
+        column,
         key,
         path,
     })
 }
 
-fn child<'n>(node: &'n Node, key: &str) -> Option<&'n Node> {
-    match &node.kind {
-        Kind::Map(entries) => entries.iter().find(|(k, _)| k.text == key).map(|(_, v)| v),
-        _ => None,
-    }
-}
-
-fn text_of(node: &Node) -> Option<String> {
-    node.str().map(|t| t.text.trim().to_string())
+/// A map's value under `key`, with the key's line, from 0.
+fn child_at<'y, Y: Yaml>(node: &'y Y, key: &str) -> Option<(usize, &'y Y)> {
+    node.map()?
+        .into_iter()
+        .find(|(k, ..)| *k == key)
+        .map(|(_, line, _, value)| (line, value))
 }
 
 /// A field that takes a list, or one item on its own, as its texts.
-fn texts(node: &Node) -> Vec<String> {
-    match &node.kind {
-        Kind::Seq(items) => items.iter().filter_map(text_of).collect(),
-        _ => text_of(node).into_iter().collect(),
-    }
+fn texts<Y: Yaml>(node: &Y) -> Vec<String> {
+    node.list()
+        .unwrap_or_else(|| node.text().into_iter().collect())
 }
 
 #[cfg(test)]
@@ -431,5 +523,39 @@ state:
         let facts = read(&half).expect("parses");
         assert!(!facts.watches.iter().any(|w| w.entry == "battery"));
         assert_eq!(read("state:\n  a: [1\n"), None);
+    }
+
+    /// A profile of every field the facts read, in each form a field takes.
+    const EVERY_FORM: &str = "maker: Asobo\nname: Cessna 172 Skyhawk\naircraft:\n  variants:\n    g1000: asobo_c172sp_g1000\n    skis:\n      - asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis\n    classic: [asobo_c172sp]\ndisplays: [AS1000_PFD, 'AS1000_MFD']\nstate:\n  com:\n    read:\n      inc: K('COM_INC')\n      count: L('COM_COUNT')\n      range: [0, 100]\n    write:\n      inc: K('COM_INC')\n    only: [g1000, 'skis']\n  clock:\n    read: \"instrument('M803', 'topSelectorMode')\"\n    write: |\n      (value) => {\n        write(B('X'))\n      }\n    owner: pilot_flying\n    only: classic\n\n  # ── Lights\n  beacon:\n    read: L('BEACON')\n    write:\n";
+
+    #[test]
+    fn the_outline_reads_text_that_parses_as_the_tree_does() {
+        let instruments = "state:\n  adf:\n    read: instrument('KR87|Index=1', 'bfoMode')   # BFO\n  xpdr:\n    read: instrument('KT76C', 'newC\n";
+        for text in [TEXT, EVERY_FORM, instruments, ""] {
+            assert_eq!(Some(outlined(text)), read(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn text_that_doesnt_parse_reads_through_the_outline_with_the_key_half_typed_left_out() {
+        let broken = TEXT.replace("  throttle:\n", "  new_ent\n  throttle:\n");
+        assert_eq!(read(&broken), None);
+        let facts = read_any(&broken);
+        let entries: Vec<(&str, usize, bool)> = facts
+            .entries
+            .iter()
+            .map(|e| (e.key.as_str(), e.line, e.writes))
+            .collect();
+        assert_eq!(
+            entries,
+            [
+                ("battery", 6, true),
+                ("throttle", 12, false),
+                ("com", 16, true),
+                ("ap_master", 25, true)
+            ]
+        );
+        assert_eq!(facts.displays.map(|(line, _)| line), Some(2));
+        assert_eq!(read_any(TEXT), read(TEXT).expect("parses"));
     }
 }

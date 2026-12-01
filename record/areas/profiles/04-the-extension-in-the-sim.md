@@ -7,6 +7,11 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 ```
 
 > **Note**
+> In [starting one](#starting-one), the Run lenses come once the open text's bundle has loaded in the session's flight and stay until the flight ends, where this design shows them only while Run can run, so a file that doesn't build keeps its Run lenses, and a Run opens the panel on the build's first error.
+> Every lens also stays through YAML that doesn't parse, on its key's line as the profile language's outline reads it; the outline leaves out only a key still missing its `:`, so a new entry's Run lens comes once its `write:` has one.
+> VS Code gives each lens a line of height, so a lens that disappeared moved every line below it, the line being typed among them ([profiles log](log.md#2026-12-01-code-lenses-stay-while-a-profile-is-typed-through-a-build-that-fails-and-yaml-that-doesnt-parse); user, 2026-12-01).
+
+> **Note**
 > In [what `authoring` does](#what-authoring-does), it parses each `authoring.open`'s names and writes their keys in a job too, off the loop, as it reads a bundle, and on the loop only starts their watch, since the 58P's open of 230 names took 817 to 1,070µs against a handler's 1ms, 426 to 586µs of it in `Names::open`; until a client's first names are read, its boxes show as waiting ([profiles log](log.md#2026-11-28-an-opens-names-are-read-in-a-job-off-the-loop); user, 2026-11-28).
 
 > **Note**

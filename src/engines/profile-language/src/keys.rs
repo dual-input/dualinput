@@ -1,0 +1,96 @@
+//! A file's keys and list items, where each sits and what it holds, for a reader outside the
+//! language that needs places in a file mid-edit, whose YAML may not parse, as the extension's code
+//! lenses do (record/areas/profiles/04-the-extension-in-the-sim.md, "Starting one").
+
+use crate::Pos;
+use crate::outline::{self, Head, Item};
+
+/// A key or a list item, as the outline reads it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Key {
+    /// Its key's text, or none for a list item.
+    pub key: Option<String>,
+    /// Where its key starts, or a list item's dash.
+    pub at: Pos,
+    /// Its value, when it's written on its key's line.
+    pub value: Option<Value>,
+    /// What it holds on the lines below it.
+    pub children: Vec<Key>,
+}
+
+/// A value written on its key's line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Value {
+    pub at: Pos,
+    /// The text a scalar holds, its quotes taken off, or none for a block's header, a list or a
+    /// map in brackets, or a quote that doesn't close on its line.
+    pub text: Option<String>,
+    /// The texts of a list in brackets' items, their quotes taken off, or none for any other value.
+    pub items: Option<Vec<String>>,
+}
+
+/// A file's top-level keys and list items. A line that's neither, such as a key half typed, is
+/// left out, so the key it would have been has nothing until its `:` is typed.
+pub fn keys(text: &str) -> Vec<Key> {
+    of(&outline::parse(text).items)
+}
+
+fn of(items: &[Item]) -> Vec<Key> {
+    items
+        .iter()
+        .filter(|item| !matches!(item.head, Head::Text(_)))
+        .map(|item| Key {
+            key: item.key(),
+            at: Pos::new(item.line + 1, item.indent + 1),
+            value: item.value().map(|v| Value {
+                at: Pos::new(item.line + 1, v.column + 1),
+                text: v.text(),
+                items: outline::flow_items(&v.raw).map(|items| {
+                    items
+                        .into_iter()
+                        .map(|i| outline::unquote(&i).unwrap_or(i))
+                        .collect()
+                }),
+            }),
+            children: of(&item.children),
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_key_half_typed_is_left_out_and_the_keys_after_it_keep_their_places() {
+        let text = "state:\n  batt\n  beacon:\n    only: ['a', b]\n    write: |\n      x\n";
+        let state = &keys(text)[0];
+        assert_eq!(state.children.len(), 1, "the half-typed key is no key");
+        let beacon = &state.children[0];
+        assert_eq!(
+            (beacon.key.as_deref(), beacon.at),
+            (Some("beacon"), Pos::new(3, 3))
+        );
+        let only = beacon.children[0].value.as_ref().expect("a value");
+        assert_eq!(only.at, Pos::new(4, 11));
+        assert_eq!(only.items, Some(vec!["a".to_string(), "b".to_string()]));
+        let write = beacon.children[1].value.as_ref().expect("a header");
+        assert_eq!((write.text.as_deref(), &write.items), (None, &None));
+    }
+
+    #[test]
+    fn a_list_items_have_no_key_and_a_scalar_its_text() {
+        let found = keys("displays:\n  - A\n  - 'B|Index=1'\n");
+        let items: Vec<(Option<&str>, Option<&str>)> = found[0]
+            .children
+            .iter()
+            .map(|c| {
+                (
+                    c.key.as_deref(),
+                    c.value.as_ref().and_then(|v| v.text.as_deref()),
+                )
+            })
+            .collect();
+        assert_eq!(items, [(None, Some("A")), (None, Some("B|Index=1"))]);
+    }
+}

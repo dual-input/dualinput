@@ -167,7 +167,7 @@ pub(crate) struct Sim {
     view: Option<Value>,
     lenses: Lenses,
     /// Whether the open text's bundle has loaded in the session's flight, from which the Run
-    /// lenses show until the flight ends.
+    /// lenses show until the flight ends or the socket closes.
     loaded: bool,
     /// Whether the editor takes `workspace/codeLens/refresh` and `workspace/applyEdit`.
     refresh: bool,
@@ -436,13 +436,14 @@ impl Server {
 
     /// Notes whether the open text's bundle has loaded in the session's flight.
     ///
-    /// Each lens takes a line of height, so Run lenses that went while the open text didn't build
-    /// moved every line below them, the one being typed among them. Once a bundle has loaded in
-    /// the flight, what refuses a later one is the open text mid-edit, such as a write half typed,
-    /// so the Run lenses stay until the flight ends, and Run's panel says why a Run refuses. A
-    /// refusal before then holds, as for a profile that covers none of the aircraft, so the Run
-    /// lenses wait for a load (record/areas/profiles/log.md, "2026-12-01: Code lenses stay while
-    /// a profile is typed, through a build that fails and YAML that doesn't parse").
+    /// Each lens takes a line of height, so a Run lens that goes while the open text doesn't build
+    /// moves every line below it, the one being typed among them. Once a bundle has loaded in the
+    /// flight, a later refusal comes from the open text mid-edit, such as a write half typed, or
+    /// from the session's profile loading again after a save, so the Run lenses stay until the
+    /// flight ends or the socket closes, and Run's panel says why a Run refuses. A refusal before
+    /// then holds, as for a profile that covers none of the aircraft, so the Run lenses wait for a
+    /// load (record/areas/profiles/log.md, "2026-12-01: Code lenses stay while a profile is typed,
+    /// through a build that fails and YAML that doesn't parse").
     fn note_loaded(&mut self) {
         let (in_flight, loaded) = self.sim.ours().map_or((false, false), |s| {
             (
@@ -1291,18 +1292,22 @@ impl Server {
                 _ => {}
             },
             // The instrument inspector, on the `read:` line from 0 that the lens or the
-            // completion item names, or for the MCP server's tool, on a file alone.
+            // completion item names, or for the MCP server's tool, on a file alone. The lens and
+            // the item read the line from the text as it stands, YAML that doesn't parse
+            // included, so it's found in the same reading: in the facts of the last text that
+            // parsed, it can be another entry's line, whose `read:` a pick would then write.
             "dualInput.panel.inspector" => {
                 let file = file()?;
                 self.fresh(&file);
                 let read = match args.get(1).and_then(Value::as_u64) {
                     Some(line) => {
-                        let read = self
-                            .sim
-                            .facts
-                            .get(&file)
-                            .and_then(|f| f.instrument_reads.iter().find(|r| r.line as u64 == line))
-                            .cloned()
+                        let text = self
+                            .text_of(&file)
+                            .ok_or_else(|| format!("{} doesn't read", file.display()))?;
+                        let read = facts::read_any(&text)
+                            .instrument_reads
+                            .into_iter()
+                            .find(|r| r.line as u64 == line)
                             .ok_or("There's no `read: instrument(` line there")?;
                         Some(read)
                     }

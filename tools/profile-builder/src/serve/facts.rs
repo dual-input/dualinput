@@ -5,8 +5,8 @@
 //!
 //! It reads the engine's tree, which holds each node's place, so a file whose YAML doesn't parse
 //! has no facts, and the server keeps the ones its last text that parsed gave. The code lenses
-//! can't wait for text that parses: each takes a line of height, so lenses that went while a key
-//! was half typed moved the line being typed. They read such text through the profile language's
+//! can't wait for text that parses: each takes a line of height, so a lens that goes while a key
+//! is half typed moves the line being typed. They read such text through the profile language's
 //! outline, which reads any text by its indentation, and the same reading runs on either.
 
 use messages::authoring::Reads;
@@ -533,6 +533,31 @@ state:
         let instruments = "state:\n  adf:\n    read: instrument('KR87|Index=1', 'bfoMode')   # BFO\n  xpdr:\n    read: instrument('KT76C', 'newC\n";
         for text in [TEXT, EVERY_FORM, instruments, ""] {
             assert_eq!(Some(outlined(text)), read(text), "{text}");
+        }
+    }
+
+    /// The outline reads a form the formatter doesn't write, such as a map in brackets, otherwise
+    /// than the tree, which would move a lens once the YAML broke elsewhere in the file.
+    #[test]
+    fn the_outline_reads_every_profile_in_the_repository_as_the_tree_does() {
+        fn yaml(folder: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for entry in std::fs::read_dir(folder).expect("the folder should read") {
+                let path = entry.expect("the entry should read").path();
+                if path.is_dir() {
+                    yaml(&path, out);
+                } else if path.extension().is_some_and(|e| e == "yaml") {
+                    out.push(path);
+                }
+            }
+        }
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut files = Vec::new();
+        yaml(&root.join("profiles"), &mut files);
+        yaml(&root.join("tools/sim/profiles"), &mut files);
+        assert!(files.len() >= 9, "{files:?}");
+        for file in files {
+            let text = std::fs::read_to_string(&file).expect("the profile should read");
+            assert_eq!(Some(outlined(&text)), read(&text), "{}", file.display());
         }
     }
 

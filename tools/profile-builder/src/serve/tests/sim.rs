@@ -1001,6 +1001,16 @@ fn run_lenses_stay_through_text_that_doesnt_build_once_a_bundle_loaded_in_the_fl
     s.slice(&slice(refused(covers_none)));
     s.asked_for(refresh);
     assert_eq!(run(&places(&s.lenses(FILE))), 0);
+
+    // So does a socket that closes, as a core that restarts closes it.
+    s.slice(&slice(flying()));
+    s.asked_for(refresh);
+    s.tell(Down::Closed);
+    s.asked_for(refresh);
+    s.open_socket(messages::VERSION);
+    s.slice(&slice(refused(covers_none)));
+    s.asked_for(refresh);
+    assert_eq!(run(&places(&s.lenses(FILE))), 0);
 }
 
 #[test]
@@ -1050,6 +1060,13 @@ fn every_lens_stays_through_yaml_that_doesnt_parse_on_the_line_its_key_moved_to(
         .map(|(t, l)| (t.clone(), if *l >= at { l + 1 } else { *l }))
         .collect();
     assert_eq!(places(&s.lenses(FILE)), moved);
+
+    // Pick from the cockpit finds its line in the same reading, where the facts of the last text
+    // that parsed have the radio's `read:` a line higher.
+    let uri = s.uri(FILE);
+    let radio = line_of(&typed, "instrument('KX155B_9'");
+    s.execute("dualInput.panel.inspector", json!([uri, radio]))
+        .expect("opens on the radio's read");
 }
 
 #[test]

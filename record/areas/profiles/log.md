@@ -20,7 +20,8 @@ Two of `serve`'s rules removed them:
 What changed:
 
 - Once the open text's bundle has loaded in the session's flight, the Run lenses stay until the flight ends, and a Run of text that doesn't build opens the panel on the build's first error.
-  The core sets the loaded aircraft only while a flight loads ([the aircraft](../core/03-sim-seam-and-wasm-module.md#the-aircraft)), so after that first load every refusal `authoring` can give comes from the open text: a build that fails, a bundle that doesn't read, a `maker:` or `name:` other than the session's profile's, or `variants:` that stop covering the loaded aircraft.
+  The core sets the loaded aircraft only while a flight loads ([the aircraft](../core/03-sim-seam-and-wasm-module.md#the-aircraft)), so after that first load a refusal comes from the open text, as a build that fails, a bundle that doesn't read, a `maker:` or `name:` other than the session's profile's, or `variants:` that stop covering the loaded aircraft.
+  The one other is "the session's profile hasn't loaded yet", for the moment a save in a test session takes to load the new pin, since the profile loader unloads the old one first (read in `src/platform/profile-loader/src/lib.rs`, `load`).
   Before any bundle has loaded in the flight, a refusal still keeps the Run lenses away, as for a profile that doesn't cover the loaded aircraft.
   The lens's title stays `▶ Run`, since a title that changed with each pause's build would flicker above every entry.
 - When the YAML doesn't parse, `serve` reads the lenses' places from the profile language's outline, the reading of a file's lines that every feature of the language uses on text mid-edit.

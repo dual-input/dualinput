@@ -144,19 +144,28 @@ pub(crate) fn written(groups: &[PickerGroup], displays: &[String]) -> Vec<String
     out
 }
 
-/// The edit that makes a file's `displays` the list `displays`, one to a line, or none when it
-/// already is: the `displays:` key's lines replaced, or, in a file with none, a `displays:` key
-/// added before the first top-level key the format's layout puts after it, with the comments above
-/// that key left with it; then the whole text as the formatter writes it.
-pub(crate) fn edit(text: &str, displays: &[String]) -> Result<Option<Edit>, String> {
+/// The edit that makes a file's `displays` the list `displays`, one to a line, each with the
+/// variants its `only` names, written as a key with its `only:` below it, or none when it already
+/// is: the `displays:` key's lines replaced, or, in a file with none, a `displays:` key added
+/// before the first top-level key the format's layout puts after it, with the comments above that
+/// key left with it; then the whole text as the formatter writes it.
+pub(crate) fn edit(text: &str, displays: &[(String, Vec<String>)]) -> Result<Option<Edit>, String> {
     let mut editing = yaml_edit::read(text, "Sync")?;
-    let block: Vec<String> = if displays.is_empty() {
-        Vec::new()
-    } else {
-        std::iter::once("displays:".to_string())
-            .chain(displays.iter().map(|d| format!("  - {}", scalar(d))))
-            .collect()
-    };
+    let mut block: Vec<String> = Vec::new();
+    for (d, only) in displays {
+        if block.is_empty() {
+            block.push("displays:".to_string());
+        }
+        let ids: Vec<String> = only.iter().map(|id| scalar(id)).collect();
+        match ids.as_slice() {
+            [] => block.push(format!("  - {}", scalar(d))),
+            [id] => block.extend([format!("  - {}:", scalar(d)), format!("      only: {id}")]),
+            ids => block.extend([
+                format!("  - {}:", scalar(d)),
+                format!("      only: [{}]", ids.join(", ")),
+            ]),
+        }
+    }
     if let Some(&(_, at)) = editing.top.iter().find(|(k, _)| k == "displays") {
         // Its lines are its key's and the ones below it indented or blank; a comment at the
         // file's edge after them is the next key's.
@@ -340,9 +349,14 @@ state:
         format!("{}{}{}", &text[..from], edit.text, &text[to..])
     }
 
+    /// Displays of every variant, by name.
+    fn bare(names: &[&str]) -> Vec<(String, Vec<String>)> {
+        names.iter().map(|n| (n.to_string(), Vec::new())).collect()
+    }
+
     #[test]
     fn sync_adds_displays_in_its_layout_place_and_leaves_the_comments_above_the_next_key() {
-        let displays = ["GNS_DISABLED".to_string(), "KX155B|Index=1".to_string()];
+        let displays = bare(&["GNS_DISABLED", "KX155B|Index=1"]);
         let after = applied(PROFILE, edit(PROFILE, &displays).expect("an edit"));
         let at = |part: &str| {
             after
@@ -364,7 +378,7 @@ state:
             "\n# ═══ STATE",
             "\ndisplays: BlackSquareTablet\n\n# ═══ STATE",
         );
-        let displays = ["BlackSquareTablet".to_string(), "KX155B".to_string()];
+        let displays = bare(&["BlackSquareTablet", "KX155B"]);
         let after = applied(&text, edit(&text, &displays).expect("an edit"));
         assert!(
             after.contains("displays:\n  - BlackSquareTablet\n  - KX155B\n\n# ═══ STATE"),
@@ -376,10 +390,30 @@ state:
         assert!(!cleared.contains("displays"), "{cleared}");
     }
 
+    /// A display written as a key keeps its `only` through Sync, one variant written on its own
+    /// and several in brackets, as the formatter writes them.
+    #[test]
+    fn sync_writes_a_display_with_its_variants_as_a_key() {
+        let displays = vec![
+            ("AS530".to_string(), vec!["basic".to_string()]),
+            (
+                "AS1000_PFD".to_string(),
+                vec!["g1000".to_string(), "skis".to_string()],
+            ),
+            ("KX155B".to_string(), Vec::new()),
+        ];
+        let after = applied(PROFILE, edit(PROFILE, &displays).expect("an edit"));
+        assert!(
+            after.contains("displays:\n  - AS530:\n      only: basic\n  - AS1000_PFD:\n      only: [g1000, skis]\n  - KX155B\n"),
+            "{after}"
+        );
+        assert_eq!(edit(&after, &displays).expect("no edit"), None);
+    }
+
     #[test]
     fn sync_keeps_the_files_line_ends() {
         let text = PROFILE.replace('\n', "\r\n");
-        let after = applied(&text, edit(&text, &["A".to_string()]).expect("an edit"));
+        let after = applied(&text, edit(&text, &bare(&["A"])).expect("an edit"));
         assert!(after.contains("displays:\r\n  - A\r\n"), "{after}");
         assert!(!after.replace("\r\n", "").contains('\n'));
     }

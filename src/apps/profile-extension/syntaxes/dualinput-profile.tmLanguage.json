@@ -6,7 +6,9 @@
     { "include": "#entries-block" },
     { "include": "#variant-map" },
     { "include": "#block-key" },
+    { "include": "#only" },
     { "include": "#field" },
+    { "include": "#list-key" },
     { "include": "#list-item" }
   ],
   "injections": {
@@ -184,6 +186,17 @@
       "beginCaptures": {
         "2": { "name": "entity.name.tag.field.dualinput-profile" },
         "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
+      },
+      "end": "$",
+      "patterns": [{ "include": "#value" }]
+    },
+    "list-key": {
+      "comment": "A list item that's a key, as an import or a display with its `only:` below it, `- gns-430:`: its name looks as a bare item's does, and its colon as a key's. A name call holding `: `, as `- L('A: B')`, stays a value, as `head` in src/engines/profile-language/src/outline.rs reads it, so change both together.",
+      "begin": "^([ \\t]*)(-)[ \\t]+([^ \\t#'\"\\[{|>&*!(][^(]*?)[ \\t]*(:)(?=[ \\t]|$)",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.block.sequence.item.dualinput-profile" },
+        "3": { "name": "string.unquoted.plain.dualinput-profile" },
+        "4": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
       },
       "end": "$",
       "patterns": [{ "include": "#value" }]

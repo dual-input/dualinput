@@ -7,6 +7,17 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-02, the editor reads an import or a display written as a key, `- gns-430:` with `only:` below it ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-02; [profiles log](log.md#2026-12-02-an-import-or-a-display-takes-only-and-a-020-core-refuses-a-bundle-whose-display-has-one); user, 2026-12-02):
+>
+> - In [completion and hovers](#completion-and-hovers), Enter at the end of `- gns-430:` indents the next line 6 spaces, 2 past the key, where `only` completes in a profile and nothing does in a module, and Enter after `only:` goes back to the list's indent, where the next module completes; a hover on `only` says what it limits.
+> - In [navigation](#navigation), Go to Definition and the hover on an import work on its key, and the missing module's quick fix replaces the key alone.
+> - In [formatting](#formatting), the formatter keeps each item's form, and writes a keyed item's `only` 2 spaces past its key, in brackets.
+> - In [highlighting](#highlighting), the key looks as a bare item does, with a key's colon, and the IDs in `only` look as variants.
+> - The variant filter folds and dims a keyed import or display whose `only` it hides, as it does an entry.
+> - The display picker's Sync keeps each display's `only`.
+>   In [known limits](#known-limits), the picker ticks a row by the display's name, whatever its `only`, so a display limited to other variants shows ticked when the loaded cockpit has its panel, and unticking it takes it out of every variant.
+
+> **Note**
 > From 2026-12-02, a write function's `wait()` is one of the names Dual Input gives every script ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-02; user, 2026-12-02):
 >
 > - In [highlighting](#highlighting), `wait` before a `(` looks as `write()` does, in gold, and a pace written out in it, as `wait('1500ms')`, looks as `.every()`'s does.

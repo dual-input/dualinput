@@ -4,9 +4,9 @@
 // runner tests it alone.
 
 /**
- * One entry a filter folds, by lines from 0, as LSP counts them: its key's, its own last, where its fold and its dimming
- * end, and `through`, the last of its lines with the blank and comment lines after it, where a cursor still counts as
- * in the entry.
+ * One entry a filter folds, or an import or a display written as a key, `- gns-430:`, which folds as an entry does, by
+ * lines from 0, as LSP counts them: its key's, its own last, where its fold and its dimming end, and `through`, the last
+ * of its lines with the blank and comment lines after it, where a cursor still counts as in the entry.
  */
 export type Fold = { line: number; last: number; through: number }
 

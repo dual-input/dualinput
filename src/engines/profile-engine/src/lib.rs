@@ -72,6 +72,7 @@ pub fn read(bundle: &[u8], level: u32) -> Result<Profile, Report> {
     let files = [File {
         root: &root,
         module: false,
+        scope: Vec::new(),
     }];
     let (checked, report) = check::check(&files, level, Mode::Bundle);
     if report.has_errors() {
@@ -90,10 +91,12 @@ fn checked(source: &Source, level: u32) -> (check::Checked, Report) {
     let files: Vec<File> = source
         .files
         .iter()
+        .zip(source::scopes(source))
         .enumerate()
-        .map(|(i, f)| File {
+        .map(|(i, (f, scope))| File {
             root: &f.root,
             module: i > 0 || source.module,
+            scope,
         })
         .collect();
     check::check(&files, level, Mode::Source)

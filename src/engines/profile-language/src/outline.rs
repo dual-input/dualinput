@@ -41,6 +41,9 @@ pub(crate) enum Head {
     Key { key: Token, value: Option<Token> },
     /// `- value`, or `-` alone with what it holds below.
     Dash { value: Option<Token> },
+    /// A list item that's a key, `- key:` with what it holds on the lines below, or `- key:
+    /// value`, as an import with its `only:` below it, `- gns-430:`. Its `indent` is its dash's.
+    Item { key: Token, value: Option<Token> },
     /// A line that's neither, such as a key half typed, with its text after its indentation.
     Text(String),
 }
@@ -93,26 +96,31 @@ impl Token {
 }
 
 impl Item {
-    /// Its key's text, for a key.
+    /// Its key's text, for a key or a list item that's a key.
     pub(crate) fn key(&self) -> Option<String> {
-        match &self.head {
-            Head::Key { key, .. } => Some(key.text().unwrap_or_else(|| key.raw.clone())),
-            _ => None,
-        }
+        self.key_token()
+            .map(|key| key.text().unwrap_or_else(|| key.raw.clone()))
     }
 
     pub(crate) fn key_token(&self) -> Option<&Token> {
         match &self.head {
-            Head::Key { key, .. } => Some(key),
+            Head::Key { key, .. } | Head::Item { key, .. } => Some(key),
             _ => None,
         }
     }
 
     pub(crate) fn value(&self) -> Option<&Token> {
         match &self.head {
-            Head::Key { value, .. } | Head::Dash { value } => value.as_ref(),
+            Head::Key { value, .. } | Head::Dash { value } | Head::Item { value, .. } => {
+                value.as_ref()
+            }
             Head::Text(_) => None,
         }
+    }
+
+    /// Whether it's a list item, `- value` or `- key:`.
+    pub(crate) fn is_list_item(&self) -> bool {
+        matches!(self.head, Head::Dash { .. } | Head::Item { .. })
     }
 
     /// The child whose key is `key`.
@@ -417,23 +425,42 @@ pub(crate) fn entry(text: &str) -> Item {
     }
 }
 
-/// A line's head: a key and its value, or a list item's value, with a comment after either.
+/// A line's head: a key and its value, a list item's value, or a list item that's a key and its
+/// value, with a comment after any of them.
 pub(crate) fn head(text: &str, indent: usize) -> (Head, Option<Comment>) {
     let rest = &text[indent..];
     if rest == "-" || rest.starts_with("- ") {
-        let (value, comment) = value_and_comment(&rest[1..], indent + 1);
+        let after = &rest[1..];
+        let inner = after.trim_start();
+        let column = indent + 1 + (after.len() - inner.len());
+        // A list item's text is a key only where it's a name or quoted, so a name call holding
+        // `: `, as `- L('A: B')`, stays a value.
+        let named = |key: &Token| {
+            !key.raw.starts_with(['[', '{', '|', '>', '&', '*', '!'])
+                && (key.quoted() || !key.raw.contains('('))
+        };
+        if let Some((key, value, comment)) = keyed(inner, column).filter(|(k, ..)| named(k)) {
+            return (Head::Item { key, value }, comment);
+        }
+        let (value, comment) = value_and_comment(after, indent + 1);
         return (Head::Dash { value }, comment);
     }
-    let Some(colon) = key_end(rest) else {
+    let Some((key, value, comment)) = keyed(rest, indent) else {
         return (Head::Text(rest.trim_end().to_string()), None);
     };
+    (Head::Key { key, value }, comment)
+}
+
+/// A key and its value, from `rest`, which starts at `column`, if it holds a key.
+fn keyed(rest: &str, column: usize) -> Option<(Token, Option<Token>, Option<Comment>)> {
+    let colon = key_end(rest)?;
     let key = Token {
         raw: rest[..colon].trim_end().to_string(),
-        column: indent,
+        column,
     };
-    let column = indent + rest[..colon + 1].chars().count();
-    let (value, comment) = value_and_comment(&rest[colon + 1..], column);
-    (Head::Key { key, value }, comment)
+    let after = column + rest[..colon + 1].chars().count();
+    let (value, comment) = value_and_comment(&rest[colon + 1..], after);
+    Some((key, value, comment))
 }
 
 /// The byte where a line's key ends, at its `:`, if the line holds a key.

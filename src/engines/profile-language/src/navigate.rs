@@ -40,7 +40,8 @@ pub struct EntrySymbol {
     pub range: Range,
 }
 
-/// The modules a file imports, each as its file's path from `profiles/`, with the import's text.
+/// The modules a file imports, each as its file's path from `profiles/`, with the import's text:
+/// the item's, or the key's of an import written as a key, `- gns-430:`.
 pub fn imports(text: &str) -> Vec<(String, Range)> {
     let o = outline::parse(text);
     let Some(item) = o.top("import") else {
@@ -72,8 +73,8 @@ pub fn imports(text: &str) -> Vec<(String, Range)> {
         },
         None => {
             for c in &item.children {
-                if let Some(v) = c.value() {
-                    push(&v.raw, v.range(c.line));
+                if let Some(t) = c.key_token().or_else(|| c.value()) {
+                    push(&t.raw, t.range(c.line));
                 }
             }
         }

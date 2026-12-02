@@ -315,6 +315,13 @@ impl<'t> Writer<'_, 't> {
                 let lead = format!("{pad}-");
                 self.holding(item, value.as_ref(), &lead, &comment, indent, ctx, parent);
             }
+            // A list item that's a key, as an import with its `only:` below it, holds its fields
+            // 2 past its key, which sits 2 past its dash.
+            Head::Item { key, value } => {
+                let lead = format!("{pad}- {}:", key_out(key));
+                let key = item.key().unwrap_or_default();
+                self.holding(item, value.as_ref(), &lead, &comment, indent + 2, ctx, &key);
+            }
         }
     }
 

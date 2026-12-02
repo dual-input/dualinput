@@ -8,6 +8,74 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: An import or a display takes `only`, and a 0.2.0 core refuses a bundle whose display has one
+
+The C172's profile covers three variants, and the GNS 530, which the user is writing a module for, is only in `basic`, the C172 Classic, while `import` and `displays` took bare names, so every module and every display applied to every variant (user, 2026-12-02).
+A module is shared between aircraft and can't know any aircraft's variant IDs, so the profile that imports it scopes it.
+The user agreed to this shape that day:
+
+```yaml
+import:
+  - asobo_autopilot_as140
+  - asobo_mpa_gns530:
+      only: basic
+
+displays:
+  - AS530
+  - AS1000_PFD:
+      only: [g1000, g1000_skis]
+```
+
+What it does:
+
+- An item of `import` or `displays` is a name, or a list item written as a key with its fields below it, of which `only` is the one so far.
+- An import with `only` brings everything its module holds to those variants alone: its entries, its displays, and the modules it imports.
+  The checker sets the `only` of each entry the module brings to its import's variants, the field a profile's own entries already take (`scopes` in `src/engines/profile-engine/src/source.rs`).
+  So `Profile::resolve` picks a variant's entries by one rule, and a bundle, which has no `import`, carries each entry's variants in its `only`.
+  Two entries watching one name fail with `watch-twice` only where both apply, so two modules imported for different variants may both watch a radio's variable.
+- A display with `only` is in pointer sync's list on those variants alone, and a bundle writes it as a key with `only:` below it.
+- A variant ID the aircraft doesn't have fails with `variant-unknown`, as on an entry.
+
+The task left two rules to us, and we chose these:
+
+- A module has no variants, so `only` in a module's own `import` or `displays` fails with `module-only`, as on its entries.
+  An item written as a key with no fields, `- gns-430:`, loads in a module and in a profile, as the name alone, so the checker raises nothing while an author types the field.
+- A module two imports reach applies to the variants of both, and to every variant once either import has no `only`, since each import says the module belongs on its variants.
+  A display named twice joins the same way.
+  Refusing two imports with different variants was the other choice, and it would have made an author restructure modules that each bring a third.
+  A module named twice in one file still warns with `import-twice`, whose message says to import it once with every variant it applies to.
+
+An item written as a key needs its dash: `import:` with `gns-430:` below it and no dash fails with `type`, since it reads as a map of the block's own fields.
+
+The editor reads the key form (`Head::Item` in `src/engines/profile-language/src/outline.rs`):
+
+- Enter at the end of `- gns-430:` indents the next line 6 spaces, 2 past the key, where `only` completes in a profile and nothing does in a module, and `only:` completes the profile's variant IDs.
+  After `only:`, Enter goes back to the list's indent, where the next module completes, as after a bare import.
+- Go to Definition, the hover, the missing module's quick fix, and `import-twice` work on an import's key, and the quick fix replaces the key alone, so its `:` and its `only` stay.
+- The formatter keeps each item's form, and writes a keyed item's `only` 2 spaces past its key, in brackets, as an entry's.
+- The grammar colors the key as it colors a bare item, its colon as a key's, and the IDs in `only` as variants, as in an entry.
+- The variant filter folds and dims an import or a display whose `only` names none of the variants it shows, as it does an entry.
+- The display picker's Sync keeps each display's `only`, and writes a display it adds for every variant.
+
+One limit stays: the picker ticks a row by the display's name, whatever its `only`, so a display limited to other variants shows ticked when the loaded cockpit has its panel, and unticking it takes it out of every variant.
+
+We asked whether a core of release 0.2.0, which crews run, reads a bundle whose profile uses the key form, since `profiles.dualinput.app` serves the bundles built from `main` to every core.
+It reads one whose imports alone take `only`, if none of their modules holds a display, and refuses one with a display that has `only` (read in Dual Input 0.2.0, the release commit `db46b1d1`):
+
+- At 0.2.0 a state entry and an event entry each take `only` in a bundle (`src/engines/profile-engine/src/blocks.rs`), so a bundle's entries carrying their import's variants read as a profile's own do.
+- At 0.2.0 pointer sync reads each display as text (`check_block` in `src/engines/profile-engine/src/features/pointer_sync.rs`), so a display written as a key fails with `type`, and the core refuses the whole bundle, as [the entry on notes](#2026-12-02-an-entrys-description-is-notes-on-every-entry-which-a-020-core-refuses-in-a-bundle) traces.
+  That holds for a display an import with `only` brings, since the bundle writes it with its import's variants.
+
+So from the push that gives the C172's profile a display with `only`, or an import with `only` whose module holds a display, every core on 0.2.0 refuses the C172's profile until its crew updates.
+The GNS 530 module in the user's copy held no `displays` on 2026-12-02, so limiting its import alone leaves the profile readable on 0.2.0.
+
+The key form goes into level 1 in place, as `notes` did, since CI compares a level's files with its release tag only from 1.0.0 on ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
+The change leaves `messages::HASH` as it was, since the messages crate depends on no profile crate.
+
+`src/engines/profile-engine/tests/scoped.rs` holds the engine's half, `cases.rs` and `indent.rs` in `profile-language` the editor's, `an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one` and `a_filter_folds_an_import_or_a_display_written_as_a_key_as_an_entry` the language server's, and `grammar.test.ts` the grammar's.
+We haven't watched it in VS Code or the sim yet.
+This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [the build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant).
+
 ## 2026-12-02: Calculator code calls the presets of the C172 Classic's `[UID]` input events, so our module sends their names
 
 The C172 Classic's KR87 ADF names its input events with a literal `[UID]`, as `AS87_FREQUENCY_MHZ_[UID]`, which SimConnect lists in that spelling, and the aircraft's own code writes as `[uid]`.

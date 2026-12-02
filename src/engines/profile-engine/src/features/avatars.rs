@@ -39,6 +39,7 @@ pub(crate) const MODULE: Module = Module {
     emit_block,
     emit_fields,
     items: |_| SEAT,
+    listed: |_| &[],
     schema,
 };
 

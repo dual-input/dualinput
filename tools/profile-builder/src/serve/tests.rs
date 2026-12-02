@@ -1146,6 +1146,96 @@ fn an_import_completes_on_a_new_line_and_a_missing_one_hides_no_other_error() {
     );
 }
 
+/// The import cases above, on an import written as a key, `- radio:` with `only:` below it: its
+/// field completes where Enter puts the caret, a missing one's quick fix puts the nearest module in
+/// its key's place, its hover names its module, and the module it names twice warns.
+#[test]
+fn an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one() {
+    let garmin = MODULE
+        .replace("com_power", "gps_power")
+        .replace("COM_POWER", "GPS_POWER");
+    let mut s = Session::start(
+        "keyed-imports",
+        &[
+            ("aircraft/test.yaml", PROFILE),
+            ("modules/radio.yaml", MODULE),
+            ("modules/garmin/gns-430.yaml", &garmin),
+        ],
+        json!({}),
+    );
+    let uri = s.uri("aircraft/test.yaml");
+    let text = PROFILE.replace("\nstate:", "\nimport:\n  - radio:\n      \n\nstate:");
+    let line = text
+        .lines()
+        .position(|l| l == "      ")
+        .expect("the new line");
+    s.open("aircraft/test.yaml", &text);
+    let found = s
+        .request(
+            "textDocument/completion",
+            json!({ "textDocument": { "uri": uri }, "position": { "line": line, "character": 6 } }),
+        )
+        .expect("answers");
+    let items = found["items"].as_array().cloned().unwrap_or_default();
+    let labels: Vec<&str> = items.iter().filter_map(|i| i["label"].as_str()).collect();
+    assert_eq!(labels, ["only"]);
+
+    let old = PROFILE.replace(
+        "\nstate:",
+        "\nimport:\n  - modules/radio:\n      only: a\n  - garmin/gns-430\n  - garmin/gns-430\n\nstate:",
+    );
+    s.change("aircraft/test.yaml", &old, 2);
+    let shown = s.wait("textDocument/publishDiagnostics", |p| {
+        p["uri"] == uri.as_str() && p.to_string().contains("module-missing")
+    });
+    let diagnostics = shown["diagnostics"].as_array().cloned().unwrap_or_default();
+    let missing = diagnostics
+        .iter()
+        .find(|d| d["code"] == "module-missing")
+        .expect("the missing module's error");
+    let fixes = s
+        .request(
+            "textDocument/codeAction",
+            json!({ "textDocument": { "uri": uri }, "range": missing["range"], "context": { "diagnostics": [missing] } }),
+        )
+        .expect("answers");
+    let edit = &fixes[0]["edit"]["changes"][uri.as_str()][0];
+    assert_eq!(edit["newText"], "radio");
+    assert_eq!(
+        (
+            edit["range"]["start"]["character"].as_u64(),
+            edit["range"]["end"]["character"].as_u64()
+        ),
+        (Some(4), Some(17)),
+        "the key alone, so its `:` and its `only` stay"
+    );
+
+    let fixed = old.replace("modules/radio", "radio");
+    s.change("aircraft/test.yaml", &fixed, 3);
+    let shown = s.wait("textDocument/publishDiagnostics", |p| {
+        p["uri"] == uri.as_str() && !p.to_string().contains("module-missing")
+    });
+    let codes: Vec<&str> = shown["diagnostics"]
+        .as_array()
+        .map(|d| d.iter().filter_map(|d| d["code"].as_str()).collect())
+        .unwrap_or_default();
+    assert_eq!(codes, ["import-twice"], "{shown}");
+    let at = fixed
+        .lines()
+        .position(|l| l == "  - radio:")
+        .expect("the import");
+    let hover = s
+        .request(
+            "textDocument/hover",
+            json!({ "textDocument": { "uri": uri }, "position": { "line": at, "character": 5 } }),
+        )
+        .expect("answers");
+    assert_eq!(
+        hover["contents"]["value"],
+        "`profiles/modules/radio.yaml`, with 1 state entry and 0 event entries"
+    );
+}
+
 /// Enter at the end of a test note typed without its `#` or `//` writes the comment's marker
 /// before its `@test`, beside the new line's indent, among YAML's lines and in a script
 /// (record/areas/profiles/03-the-extension.md's note of 2026-11-30).

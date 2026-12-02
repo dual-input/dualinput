@@ -208,7 +208,11 @@ pub(crate) fn parents(o: &Outline, l: usize, indent: usize) -> Option<Vec<String
         }
         let at = indent_of(text);
         match outline::head(text, at).0 {
-            Head::Key { key, value: None } => path.push(key.text().unwrap_or(key.raw)),
+            // A list item that's a key holds its fields as an entry's key does, so a line under
+            // `- gns-430:` takes the fields of an import written as a key.
+            Head::Key { key, value: None } | Head::Item { key, value: None } => {
+                path.push(key.text().unwrap_or(key.raw));
+            }
             Head::Dash { value: None } => path.push("-".into()),
             _ => return None,
         }
@@ -266,6 +270,7 @@ pub(crate) fn table_of<'p>(path: &[&'p str], event: bool) -> Option<Table<'p>> {
         ["state", _, "write"] if !event => Table::Steps,
         ["state", _, "read"] => Table::Count,
         [block, _] if !fields(Table::Item(block)).is_empty() => Table::Item(block),
+        [block, _] if !fields(Table::Listed(block)).is_empty() => Table::Listed(block),
         _ => return None,
     })
 }

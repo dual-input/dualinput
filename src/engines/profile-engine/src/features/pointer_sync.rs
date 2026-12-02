@@ -3,11 +3,11 @@
 //! (record/areas/profiles/01-format-and-delivery.md, "Displays").
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::json;
 
-use crate::blocks::field;
+use crate::blocks::{Field, field, profile_only};
 use crate::bundle::{Out, scalar};
-use crate::check::Checker;
+use crate::check::{Checker, either};
 use crate::features::{self, Module};
 use crate::format::Resolved;
 use crate::tree::{Key, Node};
@@ -25,38 +25,76 @@ pub(crate) const MODULE: Module = Module {
     emit_block,
     emit_fields,
     items: |_| &[],
-    schema,
+    listed: |_| ITEM,
+    // levels.rs writes `displays`' schema from `ITEM`, as it writes `import`'s.
+    schema: |_| json!({}),
 };
+
+/// The fields of a display written as a key, as `- AS530:` with `only:` below it.
+const ITEM: &[Field] = &[profile_only(
+    "only",
+    1,
+    "The variant IDs the display applies to",
+)];
 
 /// Pointer sync's blocks of a profile.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Blocks {
-    /// Each display, by its identifier or its full key, the profile's first, then its modules'.
-    pub displays: Vec<String>,
+    /// Each display, the profile's first, then its modules'.
+    pub displays: Vec<Display>,
+}
+
+/// One display, by its identifier or its full key.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Display {
+    pub key: String,
+    /// The variants it applies to, or every variant when empty: its own `only`, or in a module,
+    /// the variants of the imports that bring the module.
+    pub only: Vec<String>,
 }
 
 impl Blocks {
-    /// A panel a variant lacks never appears, so the displays need no `only`, and every
-    /// variant has them all.
-    pub(crate) fn resolve(&self, _: &str) -> Blocks {
-        self.clone()
+    /// The displays one variant has.
+    pub(crate) fn resolve(&self, variant: &str) -> Blocks {
+        Blocks {
+            displays: self
+                .displays
+                .iter()
+                .filter(|d| d.only.is_empty() || d.only.iter().any(|o| o == variant))
+                .cloned()
+                .collect(),
+        }
     }
 }
 
 /// The displays the loaded profile names.
-pub fn displays(profile: &Resolved) -> &[String] {
-    &profile.features.pointer_sync.displays
+pub fn displays(profile: &Resolved) -> Vec<&str> {
+    profile
+        .features
+        .pointer_sync
+        .displays
+        .iter()
+        .map(|d| d.key.as_str())
+        .collect()
 }
 
 fn check_block(c: &mut Checker, _: &Key, node: &Node) {
-    for item in Checker::items(node) {
-        let Some(display) = c.text(item, "Each display") else {
-            continue;
+    let scope = c.scope().to_vec();
+    for item in c.listed(node, ITEM, "Each display") {
+        let only = if item.only.is_empty() {
+            scope.clone()
+        } else {
+            item.only
         };
-        // A module's displays join its profile's, and one named twice is one display.
+        // A module's displays join its profile's, and one named twice is one display, which
+        // applies wherever either does.
         let displays = &mut c.profile.features.pointer_sync.displays;
-        if !displays.contains(&display) {
-            displays.push(display);
+        match displays.iter_mut().find(|d| d.key == item.name) {
+            Some(d) => d.only = either(&d.only, &only),
+            None => displays.push(Display {
+                key: item.name,
+                only,
+            }),
         }
     }
 }
@@ -72,18 +110,16 @@ fn emit_block(_: &str, blocks: &features::Blocks, out: &mut Out) {
     }
     out.line(0, "displays:");
     for d in displays {
-        out.line(1, &format!("- {}", scalar(d)));
+        if d.only.is_empty() {
+            out.line(1, &format!("- {}", scalar(&d.key)));
+            continue;
+        }
+        out.line(1, &format!("- {}:", scalar(&d.key)));
+        out.line(3, "only:");
+        for id in &d.only {
+            out.line(4, &format!("- {}", scalar(id)));
+        }
     }
 }
 
 fn emit_fields(_: &features::EntryFields, _: &mut Out) {}
-
-fn schema(key: &str) -> Value {
-    match key {
-        "displays" => {
-            let display = json!({ "type": "string" });
-            json!({ "anyOf": [display, { "type": "array", "items": display }] })
-        }
-        _ => json!({}),
-    }
-}

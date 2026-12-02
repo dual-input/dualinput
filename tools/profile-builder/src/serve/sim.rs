@@ -90,27 +90,38 @@ pub(super) fn filter_title(shown: &[&str]) -> String {
     }
 }
 
-/// The entries a filter showing the variants `shown` folds: each whose `only` names none of them.
-/// An entry with no `only` is every variant's. Each comes as three lines, from 0: its key's, its
-/// own last, where its fold and its dimming end, and the last of its lines with the blank and
-/// comment lines after it, where the extension's test of whether a cursor is in it ends, so a
-/// cursor on a line just typed below the entry, with nothing on it yet, holds the entry's fold.
+/// The entries, and the imports and displays written as a key, `- gns-430:`, that a filter showing
+/// the variants `shown` folds: each whose `only` names none of them. One with no `only` is every
+/// variant's. Each comes as three lines, from 0: its key's, its own last, where its fold and its
+/// dimming end, and the last of its lines with the blank and comment lines after it, where the
+/// extension's test of whether a cursor is in it ends, so a cursor on a line just typed below the
+/// entry, with nothing on it yet, holds the entry's fold.
 ///
 /// An entry whose `only` names a variant the profile lacks stays shown, so text typed into `only`,
 /// which reads as such a variant until it's done, as `g1000 @tes` does, folds nothing under the
 /// cursor, and an `only` left misspelled stays in sight beside the checker's error.
 pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Vec<(usize, usize, usize)> {
     let ids = variant_ids(facts);
-    facts
+    let entries = facts
         .entries
         .iter()
-        .filter(|e| {
-            !e.only.is_empty()
-                && e.only.iter().all(|o| ids.contains(o.as_str()))
-                && !e.only.iter().any(|o| shown.contains(o))
+        .map(|e| (&e.only, (e.line, e.end, e.last)));
+    let listed = facts
+        .imports
+        .iter()
+        .chain(facts.displays.iter().flat_map(|(_, d)| d))
+        .map(|i| (&i.only, (i.line, i.end, i.last)));
+    let mut out: Vec<(usize, usize, usize)> = entries
+        .chain(listed)
+        .filter(|(only, _)| {
+            !only.is_empty()
+                && only.iter().all(|o| ids.contains(o.as_str()))
+                && !only.iter().any(|o| shown.contains(o))
         })
-        .map(|e| (e.line, e.end, e.last))
-        .collect()
+        .map(|(_, lines)| lines)
+        .collect();
+    out.sort_unstable();
+    out
 }
 
 /// The IDs `variants:` gives a profile's variants.
@@ -1520,9 +1531,9 @@ impl Server {
             .sim
             .facts
             .get(file)
-            .and_then(|f| f.displays.as_ref())
-            .map_or(&[][..], |(_, d)| &d[..]);
-        displays::groups(panels, named, ticks)
+            .map(Facts::displays_named)
+            .unwrap_or_default();
+        displays::groups(panels, &named, ticks)
     }
 
     /// The picker's Sync: the ticked rows written into the file's `displays`, through the editor,
@@ -1536,14 +1547,27 @@ impl Server {
         let text = self
             .text_of(&file)
             .ok_or_else(|| format!("couldn't read {}", file.display()))?;
-        let named: Vec<String> = self
+        let listed = self
             .sim
             .facts
             .get(&file)
-            .and_then(|f| f.displays.as_ref())
-            .map(|(_, d)| d.clone())
+            .and_then(|f| f.displays.clone())
+            .map(|(_, d)| d)
             .unwrap_or_default();
-        let written = displays::written(&self.picker_groups(), &named);
+        let named: Vec<String> = listed.iter().map(|d| d.name.clone()).collect();
+        // A display the picker writes keeps the variants its `only` named, and a new one is
+        // every variant's.
+        let written: Vec<(String, Vec<String>)> = displays::written(&self.picker_groups(), &named)
+            .into_iter()
+            .map(|name| {
+                let only = listed
+                    .iter()
+                    .find(|d| d.name == name)
+                    .map(|d| d.only.clone())
+                    .unwrap_or_default();
+                (name, only)
+            })
+            .collect();
         if let Some(edit) = displays::edit(&text, &written)? {
             self.apply_edit(&file, &text, vec![edit], "Sync displays")?;
         }
@@ -1859,12 +1883,10 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
             _ => Body::Nothing,
         },
         (true, PanelState::Picker { active, ticks, .. }, facts) => {
-            let named = facts
-                .and_then(|f| f.displays.as_ref())
-                .map_or(&[][..], |(_, d)| &d[..]);
+            let named = facts.map(Facts::displays_named).unwrap_or_default();
             Body::Picker {
                 picker: PickerView {
-                    groups: displays::groups(&slice.panels, named, ticks),
+                    groups: displays::groups(&slice.panels, &named, ticks),
                     active: active.clone().unwrap_or_default(),
                 },
             }

@@ -119,6 +119,13 @@ pub(crate) const TOP: &[Field] = &[
     ),
 ];
 
+/// The fields of an import written as a key, as `- gns-430:` with `only:` below it.
+pub(crate) const IMPORT_ITEM: &[Field] = &[profile_only(
+    "only",
+    1,
+    "The variant IDs the module applies to, with every entry, display, and module it brings",
+)];
+
 pub(crate) const AIRCRAFT: &[Field] = &[
     field(
         "variants",
@@ -330,6 +337,9 @@ pub enum Table<'a> {
     /// Each item of a feature's block, by the block's key, as each seat in `seats`; a block
     /// whose items are plain values, as `displays`' are, holds none.
     Item(&'a str),
+    /// An item of a block that lists names, `import` or `displays`, written as a key with its
+    /// fields below it, as `- gns-430:` with `only:`, by the block's key.
+    Listed(&'a str),
 }
 
 /// The fields `table` holds, the format's own and each feature's: a file's top level in
@@ -360,7 +370,20 @@ pub fn fields(table: Table) -> Vec<Field> {
             .find(|m| m.blocks.iter().any(|b| b.key == block))
             .map(|m| (m.items)(block).to_vec())
             .unwrap_or_default(),
+        Table::Listed(block) => listed(block).to_vec(),
     }
+}
+
+/// The fields of an item written as a key in the block `block`, the format's own `import` or a
+/// feature's block that lists names, as `displays`; none for a block that lists no names.
+pub(crate) fn listed(block: &str) -> &'static [Field] {
+    if block == "import" {
+        return IMPORT_ITEM;
+    }
+    MODULES
+        .iter()
+        .find(|m| m.blocks.iter().any(|b| b.key == block))
+        .map_or(&[], |m| (m.listed)(block))
 }
 
 #[cfg(test)]
@@ -419,5 +442,19 @@ mod tests {
         let seat: Vec<&str> = fields(Table::Item("seats")).iter().map(|f| f.key).collect();
         assert_eq!(seat[..5], ["name", "hip", "knees", "feet", "eye"]);
         assert!(fields(Table::Item("displays")).is_empty());
+    }
+
+    /// An import or a display written as a key takes `only`, which a module can't hold, and a
+    /// block that lists no names takes no keyed item.
+    #[test]
+    fn an_import_or_a_display_written_as_a_key_takes_only_in_a_profile() {
+        for block in ["import", "displays"] {
+            let keys: Vec<(&str, bool)> = fields(Table::Listed(block))
+                .iter()
+                .map(|f| (f.key, f.profile_only))
+                .collect();
+            assert_eq!(keys, [("only", true)], "{block}");
+        }
+        assert!(fields(Table::Listed("seats")).is_empty());
     }
 }

@@ -63,7 +63,43 @@
         },
         {
           "items": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "only": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          ],
+                          "description": "The variant IDs the display applies to"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                },
+                "maxProperties": 1,
+                "minProperties": 1,
+                "type": "object"
+              }
+            ]
           },
           "type": "array"
         }
@@ -77,7 +113,43 @@
         },
         {
           "items": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "only": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          ],
+                          "description": "The variant IDs the module applies to, with every entry, display, and module it brings"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                },
+                "maxProperties": 1,
+                "minProperties": 1,
+                "type": "object"
+              }
+            ]
           },
           "type": "array"
         }

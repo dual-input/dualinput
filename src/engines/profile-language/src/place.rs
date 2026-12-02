@@ -293,7 +293,9 @@ impl Placer {
     /// that goes on past its line, or an anchor for the lines it holds.
     fn after(&mut self, typed: usize, placed: usize, head: &Head, every: bool) {
         let value = match head {
-            Head::Key { value, .. } | Head::Dash { value } => value.as_ref(),
+            Head::Key { value, .. } | Head::Dash { value } | Head::Item { value, .. } => {
+                value.as_ref()
+            }
             Head::Text(_) => None,
         };
         if let Some(header) = block_header(head) {
@@ -375,7 +377,9 @@ impl Placer {
 /// A line's block header, `|` or `>` with what follows it, if its value is one.
 fn block_header(head: &Head) -> Option<&str> {
     match head {
-        Head::Key { value: Some(v), .. } | Head::Dash { value: Some(v) }
+        Head::Key { value: Some(v), .. }
+        | Head::Dash { value: Some(v) }
+        | Head::Item { value: Some(v), .. }
             if outline::is_block_header(&v.raw) =>
         {
             Some(v.raw.as_str())

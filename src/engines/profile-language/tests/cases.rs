@@ -1065,3 +1065,81 @@ fn definition_and_hover_on_an_import_reach_its_module() {
     );
     assert!(hover_import(&ws, "aircraft/a.yaml", Pos::new(1, 3)).is_none());
 }
+
+const VARIANTS: &str =
+    "maker: M\nname: A\nstatus: complete\n\naircraft:\n  variants:\n    basic: x\n    g1000: y\n\n";
+
+/// An import or a display written as a key, `- gns-430:` with `only:` below it, completes its
+/// field where Enter puts the caret below it, and the variants `only` names; after its `only:`,
+/// Enter goes back to the list, where the next module completes, leaving out the keyed one.
+#[test]
+fn an_import_or_a_display_written_as_a_key_completes_its_field_and_then_the_next_item() {
+    let lines = |text: &str| text.split('\n').count();
+    let keyed = format!("{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n");
+    let below = indent_after(&keyed, lines(&keyed)).expect("an indent");
+    let field = format!("{keyed}{}", " ".repeat(below));
+    assert_eq!(labels(&field, lines(&field), false), ["only"]);
+    assert!(
+        labels(&field, lines(&field), true).is_empty(),
+        "a module can't scope its imports"
+    );
+    let only = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      only: ");
+    assert_eq!(labels(&only, lines(&only), false), ["basic", "g1000"]);
+    let done = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      only: basic\n");
+    let next = format!(
+        "{done}{}",
+        " ".repeat(indent_after(&done, lines(&done)).expect("an indent"))
+    );
+    let new = offered(&next, lines(&next), false);
+    assert_eq!(
+        new.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),
+        ["radio"]
+    );
+    assert_eq!(new[0].insert, "- radio");
+    let display = format!("{VARIANTS}displays:\n  - AS1000_PFD:\n      ");
+    assert_eq!(labels(&display, lines(&display), false), ["only"]);
+}
+
+#[test]
+fn definition_and_hover_on_an_import_written_as_a_key_reach_its_module_and_its_variants() {
+    let profile = "maker: M\naircraft:\n  variants:\n    basic: x\nimport:\n  - radio\n  - garmin/gns-430:\n      only: basic\n";
+    let ws = Workspace {
+        files: BTreeMap::from([
+            ("aircraft/a.yaml", profile),
+            ("modules/radio.yaml", MODULE),
+            ("modules/garmin/gns-430.yaml", "authors: Ann\n"),
+        ]),
+    };
+    let key = Pos::new(7, 8);
+    assert_eq!(
+        definition(&ws, "aircraft/a.yaml", key)[0].path,
+        "modules/garmin/gns-430.yaml"
+    );
+    let (shown, range) = hover_import(&ws, "aircraft/a.yaml", key).expect("a hover");
+    assert_eq!(
+        shown,
+        "`profiles/modules/garmin/gns-430.yaml`, with 0 state entries and 0 event entries, by Ann"
+    );
+    assert_eq!(range, Range::new(Pos::new(7, 5), Pos::new(7, 19)));
+    let (shown, _) = hover(profile, Pos::new(8, 8)).expect("a hover on only");
+    assert_eq!(
+        shown,
+        "**only**: The variant IDs the module applies to, with every entry, display, and module it brings\n\nOptional."
+    );
+    let variant = definition(&ws, "aircraft/a.yaml", Pos::new(8, 14));
+    assert_eq!(variant[0].range.start, Pos::new(4, 5));
+}
+
+/// The formatter keeps each item's form, bare or written as a key, and writes a keyed item's
+/// `only` as an entry's, 2 past its key and in brackets.
+#[test]
+fn the_formatter_keeps_an_items_form_and_writes_its_only_in_brackets() {
+    let typed = format!(
+        "{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n        only:\n          - basic\n          - g1000\n\ndisplays:\n  - AS530:\n      only: basic\n  - AS1000_PFD\n"
+    );
+    let written = format!(
+        "{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n      only: [basic, g1000]\n\ndisplays:\n  - AS530:\n      only: basic\n  - AS1000_PFD\n"
+    );
+    assert_eq!(formatted(&typed), written);
+    assert_eq!(formatted(&written), written);
+}

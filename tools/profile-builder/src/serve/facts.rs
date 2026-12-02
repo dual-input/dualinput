@@ -1,7 +1,7 @@
 //! What the sim's features read of a profile's or a module's text: its maker and model, each name
 //! call on a `read:` or `on:` line with how its line watches it, each entry with whether it writes and
-//! who owns it, its `displays`, and its `aircraft:` and `variants:`
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, 07-adding-an-aircraft.md).
+//! who owns it, its `import` and `displays` with each item's variants, and its `aircraft:` and
+//! `variants:` (record/areas/profiles/04-the-extension-in-the-sim.md, 07-adding-an-aircraft.md).
 //!
 //! It reads the engine's tree, which holds each node's place, so a file whose YAML doesn't parse
 //! has no facts, and the server keeps the ones its last text that parsed gave. The code lenses
@@ -28,8 +28,10 @@ pub(crate) struct Facts {
     /// instrument inspector opens on.
     pub(crate) instrument_reads: Vec<InstrumentRead>,
     pub(crate) entries: Vec<Entry>,
-    /// The `displays:` key's line, from 0, and what it names, as written.
-    pub(crate) displays: Option<(usize, Vec<String>)>,
+    /// Each item of `import`.
+    pub(crate) imports: Vec<Listed>,
+    /// The `displays:` key's line, from 0, and each of its items.
+    pub(crate) displays: Option<(usize, Vec<Listed>)>,
     /// The `aircraft:` key's line, from 0.
     pub(crate) aircraft: Option<usize>,
     /// The `variants:` key's line under `aircraft:`, from 0, and each variant's ID and the paths
@@ -96,9 +98,31 @@ pub(crate) struct Entry {
     pub(crate) only: Vec<String>,
 }
 
+/// An item of `import` or `displays`: a name, or a list item written as a key with its `only:`
+/// below it, as `- gns-430:`.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Listed {
+    pub(crate) name: String,
+    /// The variant IDs its `only` names, as written, or none for an item of every variant.
+    pub(crate) only: Vec<String>,
+    /// Its line, its own last line, and its last with the blank and comment lines after it, each
+    /// from 0, as an entry's `line`, `end`, and `last`.
+    pub(crate) line: usize,
+    pub(crate) end: usize,
+    pub(crate) last: usize,
+}
+
 impl Facts {
     pub(crate) fn entry(&self, key: &str) -> Option<&Entry> {
         self.entries.iter().find(|e| e.key == key)
+    }
+
+    /// What `displays` names, as written.
+    pub(crate) fn displays_named(&self) -> Vec<String> {
+        self.displays
+            .iter()
+            .flat_map(|(_, d)| d.iter().map(|d| d.name.clone()))
+            .collect()
     }
 
     /// The entry whose lines hold `line`, from 0.
@@ -124,6 +148,7 @@ pub(crate) fn read_any(text: &str) -> Facts {
 fn outlined(text: &str) -> Facts {
     let root = Key {
         key: None,
+        item: false,
         at: Pos::new(1, 1),
         value: None,
         children: keys(text),
@@ -141,6 +166,10 @@ trait Yaml {
     fn text(&self) -> Option<String>;
     /// A list's items' texts, or none for a value that's no list.
     fn list(&self) -> Option<Vec<String>>;
+    /// A list's items, each with its line, from 0: an item's text, or a list item written as a
+    /// key, `- gns-430:`, with its key's text and what the key holds; none for a value that's no
+    /// list.
+    fn listed(&self) -> Option<Vec<(String, usize, Option<&Self>)>>;
     /// Its line and column, from 0, the column in characters.
     fn place(&self) -> (usize, usize);
 }
@@ -167,6 +196,24 @@ impl Yaml for Node {
             Kind::Seq(items) => Some(items.iter().filter_map(Yaml::text).collect()),
             _ => None,
         }
+    }
+
+    fn listed(&self) -> Option<Vec<(String, usize, Option<&Node>)>> {
+        let Kind::Seq(items) = &self.kind else {
+            return None;
+        };
+        fn item(i: &Node) -> Option<(String, usize, Option<&Node>)> {
+            match &i.kind {
+                Kind::Map(entries) => match entries.as_slice() {
+                    [(key, value)] => {
+                        Some((key.text.trim().to_string(), key.at.line - 1, Some(value)))
+                    }
+                    _ => None,
+                },
+                _ => Some((i.text()?, i.place().0, None)),
+            }
+        }
+        Some(items.iter().filter_map(item).collect())
     }
 
     fn place(&self) -> (usize, usize) {
@@ -199,6 +246,24 @@ impl Yaml for Key {
         items.then(|| self.children.iter().filter_map(Yaml::text).collect())
     }
 
+    fn listed(&self) -> Option<Vec<(String, usize, Option<&Key>)>> {
+        if let Some(value) = &self.value {
+            let line = value.at.line - 1;
+            let items = value.items.as_ref()?;
+            return Some(items.iter().map(|t| (t.clone(), line, None)).collect());
+        }
+        let items = !self.children.is_empty() && self.children.iter().all(|c| c.item);
+        items.then(|| {
+            self.children
+                .iter()
+                .filter_map(|c| match &c.key {
+                    Some(key) => Some((key.clone(), c.at.line - 1, Some(c))),
+                    None => Some((c.text()?, c.place().0, None)),
+                })
+                .collect()
+        })
+    }
+
     fn place(&self) -> (usize, usize) {
         let at = self.value.as_ref().map_or(self.at, |v| v.at);
         (at.line - 1, at.column - 1)
@@ -221,7 +286,8 @@ fn facts_of<Y: Yaml>(root: &Y, text: &str) -> Facts {
         match key {
             "maker" => facts.maker = node.text(),
             "name" => facts.model = node.text(),
-            "displays" => facts.displays = Some((line, texts(node))),
+            "import" => facts.imports = listed(node, next, &all),
+            "displays" => facts.displays = Some((line, listed(node, next, &all))),
             "aircraft" => {
                 facts.aircraft = Some(line);
                 if let Some((line, variants)) = child_at(node, "variants") {
@@ -251,13 +317,7 @@ fn entries<Y: Yaml>(facts: &mut Facts, block: &Y, end: usize, text: &[&str]) {
             .get(n + 1)
             .map_or(end, |&(_, l, ..)| l.saturating_sub(1))
             .max(line);
-        let own = (line..=last)
-            .rev()
-            .find(|&l| {
-                let t = text.get(l).map_or("", |l| l.trim());
-                !t.is_empty() && !t.starts_with('#')
-            })
-            .unwrap_or(line);
+        let own = own_end(line, last, text);
         let field = |name: &str| child_at(node, name).map(|(_, v)| v);
         let event = field("read").is_none() && field("on").is_some();
         let watch = field(if event { "on" } else { "read" });
@@ -290,6 +350,50 @@ fn entries<Y: Yaml>(facts: &mut Facts, block: &Y, end: usize, text: &[&str]) {
             only: field("only").map(texts).unwrap_or_default(),
         });
     }
+}
+
+/// The last line from `line` to `last` with text that isn't a comment, from 0: an entry's or an
+/// item's own last line, without the blank and comment lines that sit above the next.
+fn own_end(line: usize, last: usize, text: &[&str]) -> usize {
+    (line..=last)
+        .rev()
+        .find(|&l| {
+            let t = text.get(l).map_or("", |l| l.trim());
+            !t.is_empty() && !t.starts_with('#')
+        })
+        .unwrap_or(line)
+}
+
+/// The items of a block that lists names, `import` or `displays`, each with its variants and its
+/// lines, as an entry has them; one name on its own is a list of one. `end` is the block's last
+/// line, from 0.
+fn listed<Y: Yaml>(node: &Y, end: usize, text: &[&str]) -> Vec<Listed> {
+    let items = node.listed().unwrap_or_else(|| {
+        node.text()
+            .map(|t| vec![(t, node.place().0, None)])
+            .unwrap_or_default()
+    });
+    let starts: Vec<usize> = items.iter().map(|&(_, line, _)| line).collect();
+    items
+        .into_iter()
+        .enumerate()
+        .map(|(n, (name, line, held))| {
+            let last = starts
+                .get(n + 1)
+                .map_or(end, |l| l.saturating_sub(1))
+                .max(line);
+            Listed {
+                name,
+                only: held
+                    .and_then(|h| child_at(h, "only"))
+                    .map(|(_, v)| texts(v))
+                    .unwrap_or_default(),
+                line,
+                end: own_end(line, last, text),
+                last,
+            }
+        })
+        .collect()
 }
 
 /// The name calls an entry's `read:` or `on:` names: a state entry's variable as a value, an
@@ -413,15 +517,10 @@ state:
         let facts = read(TEXT).expect("parses");
         assert_eq!(facts.maker.as_deref(), Some("Black Square"));
         assert_eq!(facts.model.as_deref(), Some("Baron 58P"));
+        assert_eq!(facts.displays.as_ref().map(|(line, _)| *line), Some(2));
         assert_eq!(
-            facts.displays,
-            Some((
-                2,
-                vec![
-                    "BlackSquareTablet".to_string(),
-                    "KX155B|Index=1".to_string()
-                ]
-            ))
+            facts.displays_named(),
+            ["BlackSquareTablet", "KX155B|Index=1"]
         );
         let watched: Vec<(usize, &str, Reads, Option<&str>)> = facts
             .watches
@@ -525,8 +624,32 @@ state:
         assert_eq!(read("state:\n  a: [1\n"), None);
     }
 
+    #[test]
+    fn an_import_or_a_display_reads_with_its_variants_and_its_lines() {
+        let text = "import:\n  - radio\n  - gns:\n      only: basic\n\n  # The GTN.\n  - gtn:\n      only:\n        - g1000\n        - skis\ndisplays: AS530\nstate:\n";
+        let facts = read(text).expect("parses");
+        let items: Vec<(&str, Vec<&str>, usize, usize, usize)> = facts
+            .imports
+            .iter()
+            .map(|i| {
+                let only = i.only.iter().map(String::as_str).collect();
+                (i.name.as_str(), only, i.line, i.end, i.last)
+            })
+            .collect();
+        assert_eq!(
+            items,
+            [
+                ("radio", vec![], 1, 1, 1),
+                ("gns", vec!["basic"], 2, 3, 5),
+                ("gtn", vec!["g1000", "skis"], 6, 9, 9),
+            ]
+        );
+        assert_eq!(facts.displays_named(), ["AS530"]);
+        assert_eq!(Some(outlined(text)), read(text));
+    }
+
     /// A profile of every field the facts read, in each form a field takes.
-    const EVERY_FORM: &str = "maker: Asobo\nname: Cessna 172 Skyhawk\naircraft:\n  variants:\n    g1000: asobo_c172sp_g1000\n    skis:\n      - asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis\n    classic: [asobo_c172sp]\ndisplays: [AS1000_PFD, 'AS1000_MFD']\nstate:\n  com:\n    read:\n      inc: K('COM_INC')\n      count: L('COM_COUNT')\n      range: [0, 100]\n    write:\n      inc: K('COM_INC')\n    only: [g1000, 'skis']\n  clock:\n    read: \"instrument('M803', 'topSelectorMode')\"\n    write: |\n      (value) => {\n        write(B('X'))\n      }\n    owner: pilot_flying\n    only: classic\n\n  # ── Lights\n  beacon:\n    read: L('BEACON')\n    write:\n";
+    const EVERY_FORM: &str = "maker: Asobo\nname: Cessna 172 Skyhawk\naircraft:\n  variants:\n    g1000: asobo_c172sp_g1000\n    skis:\n      - asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis\n    classic: [asobo_c172sp]\nimport:\n  - radio\n  - gns:\n      only: classic\n  - gtn:\ndisplays: [AS1000_PFD, 'AS1000_MFD']\nstate:\n  com:\n    read:\n      inc: K('COM_INC')\n      count: L('COM_COUNT')\n      range: [0, 100]\n    write:\n      inc: K('COM_INC')\n    only: [g1000, 'skis']\n  clock:\n    read: \"instrument('M803', 'topSelectorMode')\"\n    write: |\n      (value) => {\n        write(B('X'))\n      }\n    owner: pilot_flying\n    only: classic\n\n  # ── Lights\n  beacon:\n    read: L('BEACON')\n    write:\n";
 
     #[test]
     fn the_outline_reads_text_that_parses_as_the_tree_does() {

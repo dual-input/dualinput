@@ -417,6 +417,33 @@ fn a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks() {
     assert_eq!(folds("[a, b]"), [], "`a` is shown");
 }
 
+/// An import or a display written as a key folds as an entry does when its `only` names no
+/// variant the filter shows, and a bare one, every variant's, never does.
+#[test]
+fn a_filter_folds_an_import_or_a_display_written_as_a_key_as_an_entry() {
+    let shown = BTreeSet::from(["a".to_string()]);
+    let text = two_variants("[b]").replace(
+        "displays: GNS_DISABLED\n",
+        "import:\n  - radio\n  - gns:\n      only: b\n  - gtn:\n      only: [a]\ndisplays:\n  - GNS_DISABLED:\n      only:\n        - b\n\n  - KX155B\n",
+    );
+    let found = folded(&facts::read(&text).expect("parses"), &shown);
+    let gns = line_of(&text, "  - gns:");
+    let display = line_of(&text, "  - GNS_DISABLED:");
+    let on_ground = (
+        line_of(&text, "  on_ground:"),
+        line_of(&text, "    only: [b]"),
+        line_of(&text, "  throttle:") - 1,
+    );
+    assert_eq!(
+        found,
+        [
+            (gns, gns + 1, gns + 1),
+            (display, display + 2, display + 3),
+            on_ground
+        ]
+    );
+}
+
 #[test]
 fn a_filter_given_before_its_file_opens_folds_once_it_opens() {
     // The extension hands back each saved filter as a new server starts, before or after the

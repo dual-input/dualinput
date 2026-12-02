@@ -7,6 +7,18 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-02, an item of `import` or `displays` may be a list item written as a key with `only:` below it, as `- gns-430:`, so a profile limits a module or a display to some of its variants ([profiles log](log.md#2026-12-02-an-import-or-a-display-takes-only-and-a-020-core-refuses-a-bundle-whose-display-has-one); user, 2026-12-02):
+>
+> - In [modules](#modules), an import with `only` brings its module's entries, displays, and imports to those variants alone, and a module two imports reach applies to the variants of both, or to every variant once either has no `only`.
+>   A module still can't use `only`, in its own `import` and `displays` as on its entries.
+> - In [displays](#displays), a display takes `only`, and one named twice applies wherever either does.
+> - In [what fails a load](#what-fails-a-load), `only` on a display loads, and `only` naming an unknown variant fails, as on an entry.
+>   An item written as a key fails with `type` when it has no dash, when it holds more than one key, or when what's below the key isn't fields, and a field other than `only` fails with `unknown-field`.
+> - In [delivery](#delivery), a bundle writes its import's variants as the `only` of each entry a module brought, and a display with `only` as a key with `only:` below it.
+> - In [levels](#levels), the key form joins level 1 itself.
+>   A core of release 0.2.0 reads each display as a name, so it refuses a bundle with a display that has `only`, including one that an import with `only` brings, and reads a bundle whose imports alone take `only`, since it already reads `only` on a bundle's entries.
+
+> **Note**
 > From 2026-12-02, in [write functions](#write-functions), `wait(pace)` puts `pace` between the writes before it and the writes after it, so a write function can hold a button between its push and its release, for the cockpit's animation and sound ([sync's units](../sync/05-units.md)' note of 2026-12-02; user, 2026-12-02):
 >
 > - It takes a pace as `.every()` does, which TypeScript checks as it's typed and the sync engine fails the write over when it doesn't read as one, and returns nothing.

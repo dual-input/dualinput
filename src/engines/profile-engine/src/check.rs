@@ -30,6 +30,18 @@ pub(crate) enum Mode {
 pub(crate) struct File<'a> {
     pub(crate) root: &'a Node,
     pub(crate) module: bool,
+    /// The variants a module applies to, as `source::scopes` gives them, or none for every
+    /// variant, as a profile's own file has.
+    pub(crate) scope: Vec<String>,
+}
+
+/// An item of `import` or `displays`: a name, or a name written as a key with its fields below
+/// it, as `- gns-430:` with `only:`.
+pub(crate) struct Listed {
+    pub(crate) name: String,
+    pub(crate) at: Place,
+    /// The variants its `only` names, or none for every variant.
+    pub(crate) only: Vec<String>,
 }
 
 /// A write function, and where it sits.
@@ -56,6 +68,9 @@ struct Placed {
     event: bool,
     watches: Vec<(Name, Place)>,
     only: Vec<(String, Place)>,
+    /// The variants it applies to, or none for every variant: its own `only`, or in a module,
+    /// the module's.
+    applies: Vec<String>,
     ignore: Vec<(Name, Place)>,
 }
 
@@ -77,6 +92,7 @@ pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report)
         scripts: Vec::new(),
         placed: Vec::new(),
         module: false,
+        scope: Vec::new(),
         variants_named: Vec::new(),
     };
     for file in files {
@@ -103,7 +119,10 @@ pub(crate) struct Checker {
     placed: Vec<Placed>,
     /// Whether the file being walked is a module.
     module: bool,
-    /// Each variant ID a feature's field named, which must be one of the profile's.
+    /// The variants the file being walked applies to, or none for every variant.
+    scope: Vec<String>,
+    /// Each variant ID a feature's field or a keyed item's `only` named, which must be one of
+    /// the profile's.
     pub(crate) variants_named: Vec<(String, Place)>,
 }
 
@@ -309,8 +328,99 @@ impl Checker {
         }
     }
 
+    /// The variants the file being walked applies to, or none for every variant.
+    pub(crate) fn scope(&self) -> &[String] {
+        &self.scope
+    }
+
+    /// The items of a block that lists names, `import` or `displays`: each a name, or a list item
+    /// written as a key with its fields below it, which `fields` holds, as `- gns-430:` with
+    /// `only:`. `what` names an item, as "Each import". A keyed item takes the list's form alone,
+    /// since one written without its dash, `import:` with `gns-430:` below it, reads as the
+    /// block's own field to anyone who knows the other blocks.
+    pub(crate) fn listed(
+        &mut self,
+        node: &Node,
+        fields: &'static [Field],
+        what: &str,
+    ) -> Vec<Listed> {
+        if let Kind::Map(_) = node.kind {
+            self.error(
+                &node.at,
+                "type",
+                format!("{what} is a list item: write one with fields as `- <name>:`, with its fields below it"),
+            );
+            return Vec::new();
+        }
+        let module = self.module;
+        let mut out = Vec::new();
+        for item in Self::items(node) {
+            let Kind::Map(entries) = &item.kind else {
+                if let Some(name) = self.text(item, what) {
+                    out.push(Listed {
+                        name: name.trim().to_string(),
+                        at: item.at.clone(),
+                        only: Vec::new(),
+                    });
+                }
+                continue;
+            };
+            let [(key, value)] = entries.as_slice() else {
+                self.error(
+                    &item.at,
+                    "type",
+                    format!(
+                        "{what} written as a key is one key, with its fields indented below it"
+                    ),
+                );
+                continue;
+            };
+            let mut only = Vec::new();
+            match &value.kind {
+                // `- gns-430:` alone is the name with no fields, as an author leaves it while
+                // typing its first.
+                Kind::Null => {}
+                Kind::Map(found) => {
+                    for (k, v) in found {
+                        let Some(field) = self.field(fields, k, module, "field of a list item")
+                        else {
+                            continue;
+                        };
+                        match field.key {
+                            "only" => {
+                                for id in Self::items(v) {
+                                    if let Some(text) = self.text(id, "Each of `only`'s variants") {
+                                        self.variants_named.push((text.clone(), id.at.clone()));
+                                        only.push(text);
+                                    }
+                                }
+                            }
+                            _ => unreachable!("every field of a keyed list item is read above"),
+                        }
+                    }
+                }
+                _ => self.error(
+                    &value.at,
+                    "type",
+                    format!(
+                        "`{}`'s fields are a map, indented below it, not {}",
+                        key.text,
+                        value.what()
+                    ),
+                ),
+            }
+            out.push(Listed {
+                name: key.text.trim().to_string(),
+                at: key.at.clone(),
+                only,
+            });
+        }
+        out
+    }
+
     fn top(&mut self, file: &File) {
         self.module = file.module;
+        self.scope = file.scope.clone();
         if self.mode == Mode::Source {
             self.quotes(file.root);
         }
@@ -365,19 +475,20 @@ impl Checker {
                         );
                     }
                     let mut seen: Vec<String> = Vec::new();
-                    for item in Self::items(node) {
-                        let Some(name) = self.text(item, "Each import") else {
-                            continue;
-                        };
-                        let name = name.trim().to_string();
-                        if seen.contains(&name) {
+                    for item in self.listed(node, blocks::IMPORT_ITEM, "Each import") {
+                        if seen.contains(&item.name) {
+                            // `source::scopes` joins the variants of both imports, so the module
+                            // applies to each one's, as one import naming them all would say.
                             self.report.push(Diagnostic::warning(
-                                item.at.clone(),
+                                item.at,
                                 "import-twice",
-                                format!("`{name}` is imported above already, so this import adds nothing"),
+                                format!(
+                                    "`{}` is imported above already: import a module once, with every variant it applies to",
+                                    item.name
+                                ),
                             ));
                         } else {
-                            seen.push(name);
+                            seen.push(item.name);
                         }
                     }
                 }
@@ -569,6 +680,7 @@ impl Checker {
             event,
             watches: Vec::new(),
             only: Vec::new(),
+            applies: Vec::new(),
             ignore: Vec::new(),
         };
         let mut name = None;
@@ -698,6 +810,13 @@ impl Checker {
                 );
             }
         }
+        // A module can't hold `only`, so an entry in one applies where the module's imports do, and
+        // a bundle, which has its modules merged in, carries that as the entry's `only`.
+        placed.applies = if placed.only.is_empty() {
+            self.scope.clone()
+        } else {
+            placed.only.iter().map(|(id, _)| id.clone()).collect()
+        };
         let write = write.and_then(|(w, _)| self.finish_write(w, counted));
         // An entry with neither `read` nor `on` is checked as a state entry, so its error names
         // both, since either might be what its author left out.
@@ -725,7 +844,7 @@ impl Checker {
         let (Some(name), Some((read, _)), Some(write)) = (name, watch, write) else {
             return;
         };
-        let only: Vec<String> = placed.only.iter().map(|(id, _)| id.clone()).collect();
+        let only = placed.applies.clone();
         let ignore: Vec<Name> = placed.ignore.iter().map(|(n, _)| n.clone()).collect();
         let line = matches!(write, Write::Line(_));
         let index = if event {
@@ -1256,7 +1375,7 @@ impl Checker {
         for variant in &variants {
             let mut watched: BTreeMap<(char, String), &str> = BTreeMap::new();
             for p in &placed {
-                if !p.only.is_empty() && !p.only.iter().any(|(id, _)| id == variant) {
+                if !p.applies.is_empty() && !p.applies.iter().any(|id| id == variant) {
                     continue;
                 }
                 for (name, at) in &p.watches {
@@ -1318,6 +1437,18 @@ struct CountAt {
     count: Option<Name>,
     wrap: bool,
     range: (f64, f64),
+}
+
+/// The variants of two scopes together, each a list of variant IDs or none for every variant, so
+/// a module or a display that two imports bring applies wherever either brings it. When `b` adds
+/// no variant, it gives `a` as it is.
+pub(crate) fn either(a: &[String], b: &[String]) -> Vec<String> {
+    if a.is_empty() || b.is_empty() {
+        return Vec::new();
+    }
+    let mut out = a.to_vec();
+    out.extend(b.iter().filter(|id| !a.contains(id)).cloned());
+    out
 }
 
 /// What a field sends with the name it holds, which decides the values the name may carry there.

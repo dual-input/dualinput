@@ -238,11 +238,34 @@ pub fn schema(level: u32, file: Schema) -> String {
     // to compare or step from.
     let state_write = json!({ "anyOf": [{ "type": "string" }, toggle, steps] });
     let event_write = json!({ "type": "string", "not": { "pattern": r"^\s*none\s*$" } });
+    // A block that lists names, `import` or `displays`: one name, or a list of names and of list
+    // items written as a key with the fields `item` holds below it, as `- gns-430:` with `only:`.
+    // In a module, which holds none of those fields, a keyed item has nothing below it.
+    let listed = |item: &[Field]| {
+        let held = object(
+            fields(item, &|f| match f.key {
+                "only" => text_or_texts.clone(),
+                _ => json!({}),
+            }),
+            &[],
+        );
+        let keyed = json!({
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 1,
+            "additionalProperties": { "anyOf": [{ "type": "null" }, held] },
+        });
+        let name = json!({ "type": "string" });
+        json!({ "anyOf": [name, { "type": "array", "items": { "anyOf": [name, keyed] } }] })
+    };
     // Each feature's blocks or fields of one kind, `of` picking which, after the format's own.
     let with_features = |own: Map<String, Value>, of: fn(&Module) -> &'static [Field]| {
         let mut all = own;
         for m in features::MODULES {
-            all.extend(fields(of(m), &|f| (m.schema)(f.key)));
+            all.extend(fields(of(m), &|f| match (m.listed)(f.key) {
+                [] => (m.schema)(f.key),
+                item => listed(item),
+            }));
         }
         all
     };
@@ -298,7 +321,7 @@ pub fn schema(level: u32, file: Schema) -> String {
                 "maker" | "name" | "authors" => json!({ "type": "string" }),
                 "status" => json!({ "enum": f.words }),
                 "aircraft" => aircraft.clone(),
-                "import" => text_or_texts.clone(),
+                "import" => listed(blocks::IMPORT_ITEM),
                 "state" => entries.clone(),
                 _ => json!({}),
             }),

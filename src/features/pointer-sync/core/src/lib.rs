@@ -70,7 +70,7 @@ pub fn register(r: &mut Registry) {
 }
 
 /// The loaded profile's displays, or none while no profile is loaded.
-fn profile_displays<'v>(view: &'v View<'_>) -> &'v [String] {
+fn profile_displays<'v>(view: &'v View<'_>) -> Vec<&'v str> {
     view.read::<Profiles>()
         .loaded()
         .map(|l| profile_engine::features::pointer_sync::displays(&l.profile))

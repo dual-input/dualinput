@@ -8,8 +8,11 @@ use crate::outline::{self, Head, Item};
 /// A key or a list item, as the outline reads it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Key {
-    /// Its key's text, or none for a list item.
+    /// Its key's text, a list item's that's a key among them, as `gns-430` in `- gns-430:`; none
+    /// for any other list item.
     pub key: Option<String>,
+    /// Whether it's a list item, `- value` or `- key:`.
+    pub item: bool,
     /// Where its key starts, or a list item's dash.
     pub at: Pos,
     /// Its value, when it's written on its key's line.
@@ -41,6 +44,7 @@ fn of(items: &[Item]) -> Vec<Key> {
         .filter(|item| !matches!(item.head, Head::Text(_)))
         .map(|item| Key {
             key: item.key(),
+            item: item.is_list_item(),
             at: Pos::new(item.line + 1, item.indent + 1),
             value: item.value().map(|v| Value {
                 at: Pos::new(item.line + 1, v.column + 1),
@@ -92,5 +96,22 @@ mod tests {
             })
             .collect();
         assert_eq!(items, [(None, Some("A")), (None, Some("B|Index=1"))]);
+    }
+
+    #[test]
+    fn a_list_item_written_as_a_key_has_its_key_and_its_fields() {
+        let found = keys("import:\n  - radio\n  - gns:\n      only: [basic]\n  - L('A: b')\n");
+        let items: Vec<(Option<&str>, bool, usize)> = found[0]
+            .children
+            .iter()
+            .map(|c| (c.key.as_deref(), c.item, c.children.len()))
+            .collect();
+        assert_eq!(
+            items,
+            [(None, true, 0), (Some("gns"), true, 1), (None, true, 0)],
+            "a name call holding a colon stays a value"
+        );
+        assert_eq!(found[0].children[1].at, Pos::new(3, 3));
+        assert!(!found[0].item);
     }
 }

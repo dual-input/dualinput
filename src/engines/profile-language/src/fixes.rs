@@ -80,7 +80,9 @@ fn quotes(line: &str, l: usize, column: usize) -> Option<Fix> {
     let indent = indent_of(line);
     let (head, _) = outline::head(line, indent);
     let tokens: Vec<Token> = match head {
-        Head::Key { key, value } => std::iter::once(key).chain(value).collect(),
+        Head::Key { key, value } | Head::Item { key, value } => {
+            std::iter::once(key).chain(value).collect()
+        }
         Head::Dash { value } => value.into_iter().collect(),
         Head::Text(_) => Vec::new(),
     };

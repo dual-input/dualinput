@@ -42,6 +42,11 @@ pub(crate) struct Module {
     /// The fields of each item one of its blocks holds, by the block's key, as a seat's in
     /// `seats`, for an editor; none for a block of plain values.
     pub(crate) items: fn(&str) -> &'static [Field],
+    /// The fields of an item written as a key in one of its blocks that lists names, by the
+    /// block's key, as a display's `only` under `- AS530:`; none for any other block. The checker
+    /// reads such an item through `Checker::listed`, and the levels' schemas write the block's
+    /// schema from these, in place of `schema`'s.
+    pub(crate) listed: fn(&str) -> &'static [Field],
     /// The schema of one of its blocks or fields, by its key.
     pub(crate) schema: fn(&str) -> Value,
 }

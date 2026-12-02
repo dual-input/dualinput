@@ -48,6 +48,16 @@ aircraft:
     press: bksq-aircraft-baronpropress
   pace: 2 frames
 
+import:
+  - radio
+  - garmin/gns-430:
+      only: [press]
+
+displays:
+  - AS530:   # the GPS
+      only:
+        - press
+
 seats:
   copilot:
     name: Copilot
@@ -478,6 +488,19 @@ test("a variant ID takes the variant scope where `variants` declares it and wher
   await looks("      press: [0.21, 0.55, 1.92]", "press", VARIANT)
   await looks("      press: [0.21, 0.55, 1.92]", "0.21", NUMBER)
   await looks("    owner: pilot_flying", "owner", FIELD)
+})
+
+test("an import or a display written as a key looks as a bare one does, with a key's colon, and its `only` names variants", async () => {
+  await looks("  - radio", "radio", PLAIN)
+  await looks("  - garmin/gns-430:", "-", "punctuation.definition.block.sequence.item.dualinput-profile")
+  await looks("  - garmin/gns-430:", "garmin/gns-430", PLAIN)
+  await looks("  - garmin/gns-430:", ":", "punctuation.separator.key-value.mapping.dualinput-profile")
+  await looks("      only: [press]", "only", FIELD)
+  await looks("      only: [press]", "press", VARIANT)
+  await looks("  - AS530:   # the GPS", "AS530", PLAIN)
+  await looks("  - AS530:   # the GPS", "# the GPS", COMMENT)
+  await looks("        - press", "press", VARIANT)
+  await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "TOGGLE_FLIGHT_DIRECTOR", NAME)
 })
 
 test("a pace takes the pace scope, in the YAML and in a chain's .every()", async () => {

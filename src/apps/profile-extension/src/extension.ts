@@ -597,7 +597,9 @@ function selected(editor: vscode.TextEditor): Selected[] {
 
 /**
  * Folds and dims the entries each filtered profile hides, as `serve` sends them (record/areas/build/plan.md, "22k
- * Filtering a profile by variant"). VS Code can't hide a line, so an entry folds to its key line. Its `editor.fold`
+ * Filtering a profile by variant"), and the imports and displays written as a key, `- gns-430:`, whose `only` the
+ * filter hides, each of which this class treats as an entry. VS Code can't hide a line, so an entry folds to its key
+ * line. Its `editor.fold`
  * folds only in the active editor, so a profile folds as its editor becomes active, and the dimming, a decoration,
  * shows in every editor of the file. A new fold on an entry a selection reaches into, a cursor's among them, waits until
  * every selection has left it.

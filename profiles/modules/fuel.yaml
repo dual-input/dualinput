@@ -1,13 +1,12 @@
-authors: xip
+authors: Dual Input
 
-# Every tank the sim keeps, both ways an aircraft can define them: the 11 named tanks of the older
-# fuel system, and tanks 1 to 20 of the newer one, which numbers its own. A tank an aircraft lacks
-# reads 0 and never changes, and in an aircraft on the newer system, as the C172, a numbered tank
-# and its named twin read the same, so each change goes out twice, harmlessly. The pilot flying owns
-# every tank, so the other machine's own burn is put back once it drifts past the tolerance, a
-# fraction of the tank, which keeps the sending pace about the same in a C172 and an airliner. An
-# aircraft that runs its own fuel model writes these from it, so its profile leaves this module out
-# and syncs that model instead.
+# Syncs the fuel in the sim's own tanks, which is where most simpler aircraft keep it. The pilot
+# flying owns it, so the other pilot's changes are put back.
+#
+# An aircraft that runs its own fuel model writes the sim's tanks back from it, so these writes
+# don't hold there. Before importing, Run a tank's entry and check that its level stays; if it
+# doesn't, leave this module out, and sync fuel the aircraft's own way or start both pilots with the
+# same fuel.
 state:
   fuel_center:
     name: Fuel Center

@@ -1,9 +1,10 @@
-authors: xip
+authors: Dual Input
 
-# Each payload station's weight, 1 to 50, the most stations any aircraft we've read declares: the
-# PMDG 777-300ER's max_number_of_stations, with 35 of them used. In the C172 the six are the pilot,
-# the copilot, two passengers, and two baggage areas. A station an aircraft lacks reads 0. The pilot
-# flying owns them all, as the fuel module's tanks.
+# Syncs each payload station's weight. The pilot flying owns them, so the other pilot's changes are
+# put back.
+#
+# An aircraft whose EFB or loadsheet writes the stations itself can overwrite a synced weight.
+# Before importing, Run a station's entry and check that its weight stays.
 state:
   payload_station_1:
     name: Payload Station 1

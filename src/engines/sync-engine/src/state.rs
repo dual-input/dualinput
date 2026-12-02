@@ -379,9 +379,21 @@ impl Engine {
             if !self.log.is_on() {
                 return;
             }
-            // The row's write has landed once its last value reads back after its last step.
+            // The row's write has landed once its last value reads back after its last step. A
+            // write function's value that reads back while the run still has actions after a
+            // wait lands as the run ends, where a stepping write's later steps still go pending.
             let more = slot.pending.iter().any(|q| q.row == row);
-            let stepping = self.runs.get(&Slot::State(i)).is_some_and(|r| r.row == row);
+            let running = self.runs.get_mut(&Slot::State(i)).filter(|r| r.row == row);
+            let stepping = running.is_some();
+            if let Some(run) = running
+                && !more
+                && run.count.is_none()
+            {
+                run.closing = Some(Step::ReadBack {
+                    value: value.clone(),
+                    landed: true,
+                });
+            }
             for older in replaced {
                 self.note_state(i, older, cx.at, || Step::Replaced);
             }
@@ -810,9 +822,18 @@ impl Engine {
     ) -> Applied {
         let waits = how.checked
             && self.state.get(i).is_some_and(|s| s.reading.is_some())
-            && (!self.waiting.is_empty() || (self.decides(i) && self.pending_besides(i)));
+            && (!self.waiting.is_empty()
+                || (self.decides(i) && self.pending_besides(i))
+                || self.own_run(i));
         if !waits {
             return self.write_now(i, wanted, how, row, cx, out);
+        }
+        // The stream counts an arrival applied as the next of its entry comes, so the entry's run
+        // still under way answers it no more, and the write that waits answers the newer one.
+        if how.answers
+            && let Some(run) = self.runs.get_mut(&Slot::State(i))
+        {
+            run.answers = false;
         }
         if self.log.is_on() {
             let ahead = self.ahead_of(i);
@@ -859,12 +880,30 @@ impl Engine {
         if !self.decides(i) {
             return Vec::new();
         }
-        self.state
-            .iter()
-            .enumerate()
-            .filter(|(j, s)| *j != i && s.pending.iter().any(|p| p.flags))
-            .map(|(_, s)| s.entry.key.clone())
+        let own = self.own_run(i).then(|| key(i)).flatten();
+        own.into_iter()
+            .chain(
+                self.state
+                    .iter()
+                    .enumerate()
+                    .filter(|(j, s)| *j != i && s.pending.iter().any(|p| p.flags))
+                    .map(|(_, s)| s.entry.key.clone()),
+            )
             .collect()
+    }
+
+    /// Whether the entry's write function still has actions to send, after a wait or a chain's
+    /// repeats. A function aims from where its own write will land, as `run_aimed` says, so a
+    /// newer value that cut the run short would aim from a value the dropped actions never
+    /// reach: a write of 2 to the C172's clock, cut after its first press by a write of 0, would
+    /// press once from where 2 would have been, and leave the clock on 2. So the newer value
+    /// waits for the run's last action, and several collapse into one write of the newest. A
+    /// stepping write counts from its own steps, so it aims again from where it stands.
+    fn own_run(&self, i: usize) -> bool {
+        self.state
+            .get(i)
+            .is_some_and(|s| matches!(s.entry.write, Write::Function(_)))
+            && self.runs.contains_key(&Slot::State(i))
     }
 
     /// Whether the entry's write decides from the cockpit's readings, rather than setting a value.
@@ -899,7 +938,7 @@ impl Engine {
     pub(crate) fn release(&mut self, cx: Ctx, out: &mut Vec<Out>) {
         while let Some(&Waiting { i, ready, .. }) = self.waiting.front() {
             if self.decides(i) {
-                let blocked = self.pending_besides(i);
+                let blocked = self.pending_besides(i) || self.own_run(i);
                 if blocked || !ready {
                     if let Some(front) = self.waiting.front_mut() {
                         front.ready = !blocked;
@@ -1112,13 +1151,12 @@ impl Engine {
         run.row = row;
         let stepping = run.takes_frames();
         run.answers = how.answers && stepping;
+        // Each follows the run's first `writes`, before any `waits`.
+        run.then = match pending {
+            Some(value) => Some(Step::Pending { value }),
+            None => already.then_some(Step::AlreadyMatches),
+        };
         self.start(slot_id, run, cx, out);
-        if let Some(value) = pending {
-            self.note_state(i, row, cx.at, || Step::Pending { value });
-        }
-        if already {
-            self.note_state(i, row, cx.at, || Step::AlreadyMatches);
-        }
         if stepping && how.answers {
             Applied::Stepping
         } else {

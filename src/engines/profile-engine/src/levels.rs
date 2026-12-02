@@ -99,7 +99,7 @@ declare function expect(reading: number | string): void;
 /**
  * Sends the writes after it this long after the writes before it, as for a button held between its push and its release, for the cockpit's animation and sound.
  *
- * Avoid it where you can: while it waits, every other cockpit change from the crew waits behind it. The function doesn't pause, so `state` after a wait still reads the cockpit as it was when the function ran.
+ * Avoid it where you can: while it waits, every other cockpit change from the crew waits behind it, so where the cockpit acts on an event of its own for the press, as a long press's, write that event instead. The function doesn't pause, so `state` after a wait still reads the cockpit as it was when the function ran. A wait with no write after it does nothing.
  */
 declare function wait(pace: Pace): void;
 "#,

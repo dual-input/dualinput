@@ -10,9 +10,12 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > From 2026-12-02, in [write functions](#write-functions), `wait(pace)` puts `pace` between the writes before it and the writes after it, so a write function can hold a button between its push and its release, for the cockpit's animation and sound ([sync's units](../sync/05-units.md)' note of 2026-12-02; user, 2026-12-02):
 >
 > - It takes a pace as `.every()` does, which TypeScript checks as it's typed and the sync engine fails the write over when it doesn't read as one, and returns nothing.
+>   A wait with no write after it does nothing, since it has nothing to space.
 > - It's there for looks, and its hover says to avoid it: while it waits, every later cockpit change from the crew waits behind it on the receiving PC, so a press written as the event the cockpit acts on, where there is one, syncs without the lag.
 > - The function doesn't pause, so `state` after a `wait()` still reads the cockpit as it was when the function ran.
-> - A new value for the entry while its write waits replaces the write, as it cuts a stepping write short, so the actions after the wait never go: the cockpit stream holds every later arrival behind the wait but the next of the same entry, which it hands over at once, so a crew member's second long press during a hold sends a push, a push, and a release.
+> - The cockpit stream holds every later arrival behind a write that waits but the next of the same entry, which it hands over at once.
+>   For an event entry, that newer firing replaces the write, as a new value cuts a stepping write short, so the actions after the wait never go: a crew member's second long press during a hold sends a push, a push, and a release.
+>   For a state entry, the newer value waits for the write's last action, and then works out its own writes from where that write lands ([sync's units](../sync/05-units.md)' note of 2026-12-02).
 >   The author writes the release in every path the function takes, and a profile's reload during a wait leaves the button held until someone presses it.
 > - In [what fails a load](#what-fails-a-load), a script that declares `wait` fails the build, as one that declares `write` does, and a write line's expression that calls it fails with `line-expression`, since a line is one action.
 > - `wait()` is part of level 1, so a core of release 0.2.0, whose write functions have no `wait()`, runs one that calls it as a function that throws, which writes nothing.

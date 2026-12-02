@@ -66,6 +66,14 @@ pub(crate) struct Run {
     pub(crate) tokens: bool,
     /// The Sync log's row whose write it is.
     pub(crate) row: u32,
+    /// The row's step that follows its first `writes`, as `pending` or `already matches`, which
+    /// goes before a wait's `waits`, since the value went pending as the write started.
+    pub(crate) then: Option<Step>,
+    /// The step that ends the row, held to the run's end when it came while the run still ran:
+    /// a state entry's last value read back, or an event entry's token used, before a wait's
+    /// later actions went. Logged when it came, the row would end on those actions' `writes`,
+    /// which the Sync log shows as a write still under way.
+    pub(crate) closing: Option<Step>,
 }
 
 impl Run {
@@ -85,6 +93,8 @@ impl Run {
             count: None,
             tokens: false,
             row: 0,
+            then: None,
+            closing: None,
         }
     }
 
@@ -239,9 +249,11 @@ pub(crate) fn action(name: &Name, value: Option<&Value>) -> Action {
 
 impl Engine {
     /// The links a function's run wrote: each write's action, sent the times its chain asks, at
-    /// its own pace, or else the aircraft's, and each `wait()`.
+    /// its own pace, or else the aircraft's, and each `wait()` with an action after it. A wait
+    /// with none spaces nothing, and kept, it would hold every later arrival, a catch-up, and the
+    /// check of the write for its pace with nothing left to send.
     pub(crate) fn links_of(&self, wrote: Vec<Wrote>) -> Vec<Link> {
-        wrote
+        let mut links: Vec<Link> = wrote
             .into_iter()
             .map(|w| match w {
                 Wrote::Action(w) => Link::Chain(Chain {
@@ -252,7 +264,11 @@ impl Engine {
                 }),
                 Wrote::Wait(pace) => Link::Wait(pace),
             })
-            .collect()
+            .collect();
+        while matches!(links.last(), Some(Link::Wait(_))) {
+            links.pop();
+        }
+        links
     }
 
     /// Starts `run` for `slot`, in place of any it had, and sends what's due at once. The run it
@@ -262,6 +278,9 @@ impl Engine {
         if let Some(old) = self.runs.remove(&slot) {
             run.answers |= old.answers;
             run.catch_up |= old.catch_up;
+            if let Some(step) = old.closing {
+                self.note_slot(slot, old.row, cx.at, || step);
+            }
             self.take_over(slot, old.row, run.row, cx);
         }
         self.runs.insert(slot, run);
@@ -339,6 +358,7 @@ impl Engine {
             }
             let chain = match run.links.front_mut() {
                 None => {
+                    self.logged_writes(slot, row, cx.at, &mut written);
                     let run = self.runs.remove(&slot);
                     if let Some(run) = run {
                         self.ended(slot, run, cx, out);
@@ -350,10 +370,7 @@ impl Engine {
                     run.links.pop_front();
                     run.due = after(pace, frame, cx.at);
                     if logging {
-                        if !written.is_empty() {
-                            let actions = std::mem::take(&mut written);
-                            self.note_slot(slot, row, cx.at, || Step::Writes { actions });
-                        }
+                        self.logged_writes(slot, row, cx.at, &mut written);
                         self.note_slot(slot, row, cx.at, || Step::Waits {
                             pace: pace.to_string(),
                         });
@@ -393,8 +410,21 @@ impl Engine {
                 break;
             }
         }
+        self.logged_writes(slot, row, cx.at, &mut written);
+    }
+
+    /// Logs the actions of a call so far as one `writes` step of `row`, then the step that
+    /// follows the run's first, as its `pending`, while the run still holds it.
+    fn logged_writes(&mut self, slot: Slot, row: u32, at: u64, written: &mut Vec<crate::Written>) {
+        if !self.log.is_on() {
+            return;
+        }
         if !written.is_empty() {
-            self.note_slot(slot, row, cx.at, || Step::Writes { actions: written });
+            let actions = std::mem::take(written);
+            self.note_slot(slot, row, at, || Step::Writes { actions });
+        }
+        if let Some(step) = self.runs.get_mut(&slot).and_then(|r| r.then.take()) {
+            self.note_slot(slot, row, at, || step);
         }
     }
 
@@ -409,6 +439,9 @@ impl Engine {
     /// PC to hold and send back in turn. `Engine::expire` keeps the token while the run runs
     /// (record/areas/sync/05-units.md, the note of 2026-12-02).
     fn ended(&mut self, slot: Slot, run: Run, cx: Ctx, out: &mut Vec<Out>) {
+        if let Some(step) = run.closing {
+            self.note_slot(slot, run.row, cx.at, || step);
+        }
         if let Slot::Event(_) = slot {
             for t in self
                 .tokens

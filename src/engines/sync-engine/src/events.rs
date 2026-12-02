@@ -200,7 +200,18 @@ impl Engine {
                 && (t.value.is_none() || t.value.map(|v| v as f32) == value.map(|v| v as f32))
         })?;
         let token = self.tokens.remove(found);
-        if !self.stopped(token.slot) {
+        // An event entry's press reported while its write still holds the button ends the row
+        // as the release goes, after that release's `writes` (`Run::closing`).
+        let held = match token.slot {
+            Slot::Event(_) => self
+                .runs
+                .get_mut(&token.slot)
+                .filter(|r| r.row == token.row),
+            Slot::State(_) => None,
+        };
+        if let Some(run) = held {
+            run.closing = Some(Step::TokenUsed);
+        } else if !self.stopped(token.slot) {
             self.note_slot(token.slot, token.row, cx.at, || Step::TokenUsed);
         }
         Some((token.slot, token.row))

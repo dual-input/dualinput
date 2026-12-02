@@ -3675,3 +3675,130 @@ fn a_reading_passed_on_a_write_that_never_lands_goes_out_once_its_check_gives_up
     let sent: Vec<Option<Value>> = pm.sends().iter().map(|c| c.value.clone()).collect();
     assert_eq!(sent, vec![Some(Value::Number(0.0))]);
 }
+
+/// A newer value for an entry whose write function still presses waits for that write's last
+/// action, then aims from where it lands: cut short instead, the newer write would press once
+/// from 2, where the first would have ended, and leave the clock on 2 rather than 0.
+#[test]
+fn a_newer_value_waits_for_its_entrys_own_write_and_aims_from_where_it_lands() {
+    let (mode, p) = clock();
+    let push = b("INSTRUMENT_CLOCK_OAT_Push");
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&mode, 0.0);
+    assert_eq!(
+        pm.arrive("clock", 2.0, stamp(PF, 1, &[])),
+        Applied::Stepping
+    );
+    pm.frame();
+    pm.read(&mode, 1.0);
+    pm.wait(200_000);
+    assert_eq!(
+        pm.arrive("clock", 0.0, stamp(PF, 2, &[])),
+        Applied::Stepping,
+        "the newer value waits behind the write still pressing"
+    );
+    pm.wait(150_000);
+    pm.read(&mode, 2.0);
+    pm.wait(100_000);
+    pm.read(&mode, 0.0);
+    pm.wait(2 * SECOND);
+    assert_eq!(pm.acts(), vec![fire(&push), fire(&push), fire(&push)]);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+    assert_eq!(pm.flags(), 0);
+    let stepped = pm
+        .out
+        .iter()
+        .filter(|o| matches!(o, Out::Stepped(e) if e == "clock"))
+        .count();
+    assert_eq!(
+        stepped, 1,
+        "the newer arrival is answered once, as its write goes"
+    );
+}
+
+/// A wait with no write after it spaces nothing, so it's dropped, and the arrival is answered at
+/// once rather than holding the crew's changes for nothing.
+#[test]
+fn a_wait_with_no_write_after_it_is_dropped() {
+    let press = b("PRESS");
+    let function = "() => {\n  write(B('PRESS'))\n  wait('1000ms')\n}".to_string();
+    let p = profile(
+        vec![],
+        vec![event("press", h("PRESSED"), Write::Function(function))],
+    );
+    let mut pm = Machine::new(PM, &p);
+    assert_eq!(pm.arrive_fired("press", None), Applied::Done);
+    assert_eq!(pm.acts(), vec![fire(&press)]);
+    assert!(!pm.engine.writing("press"));
+}
+
+/// An aircraft that reports a held press while it's still held uses the token then, and the row
+/// ends `token used` after the release's `writes`, rather than on a `writes` the Sync log would
+/// show as still under way.
+#[test]
+fn a_held_press_reported_during_its_hold_ends_its_row_after_the_release() {
+    let (_, _, long, p) = long_press("300ms");
+    let mut pm = Machine::logging(PM, &p);
+    pm.arrive_fired("baro_long", None);
+    pm.frame();
+    pm.fired(&long, None);
+    while pm.engine.writing("baro_long") {
+        pm.frame();
+    }
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+    assert_eq!(
+        pm.rows(),
+        vec![row(
+            1,
+            "baro_long",
+            &[
+                "arrived none",
+                "writes B('BARO_PUSH')",
+                "waits 300ms",
+                "writes B('BARO_RELEASE')",
+                "token used",
+            ]
+        )]
+    );
+}
+
+/// A state entry's write function whose value reads back while its run still waits goes
+/// `pending` before the wait, and lands as the run's last action goes.
+#[test]
+fn a_function_value_that_reads_back_during_a_wait_lands_as_its_last_action_goes() {
+    let mode = l("MODE");
+    let function =
+        "(value) => {\n  write(B('MODE_PUSH'))\n  wait('300ms')\n  write(B('MODE_RELEASE'))\n}";
+    let p = profile(
+        vec![state(
+            "mode",
+            mode.clone(),
+            Write::Function(function.into()),
+        )],
+        vec![],
+    );
+    let mut pm = Machine::logging(PM, &p);
+    pm.read(&mode, 0.0);
+    pm.arrive("mode", 1.0, stamp(PF, 1, &[]));
+    pm.frame();
+    pm.read(&mode, 1.0);
+    pm.wait(2 * SECOND);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+    assert_eq!(pm.flags(), 0);
+    assert_eq!(
+        pm.rows(),
+        vec![row(
+            1,
+            "mode",
+            &[
+                "arrived 1",
+                "writes B('MODE_PUSH')",
+                "pending 1",
+                "waits 300ms",
+                "read back 1",
+                "writes B('MODE_RELEASE')",
+                "read back 1, landed",
+            ]
+        )]
+    );
+}

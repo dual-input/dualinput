@@ -4,6 +4,28 @@ What our experiments and the build's stages found about keeping cockpits in sync
 The probes are in [experiments/areas/sync](../../../experiments/areas/sync), and their raw output is in its `results/` folder.
 Every entry of 2026-10-05 was measured on MSFS 2024 SunRise 12.2.282174.999, on our development machine with Flow Pro 26.33.5, ChasePlane 2026.39.1.16, and GSX Pro 4.0.19 installed, with the frame rate capped near 30 fps unless the entry says otherwise.
 
+## 2026-12-02: The code review of wait() found a newer value aiming from a write it cut short, so a newer value waits for its entry's own write
+
+**Asked:** what does the code-reviewer agent find in the change that added `wait()` and the rule for a reading on a write's way, the entry below (user, 2026-12-02)?
+
+**Expected:** no prediction.
+
+**Found:** four things, read in the code rather than measured:
+
+- A state entry's write function aims from its own write still on its way, as stage 25b's note in [the sync units](05-units.md) has it, and a newer value for the entry started its run at once, in place of the run still sending (read in `src/engines/sync-engine/src/state.rs`, `write_now` and `run_aimed`, and `runs.rs`, `start`).
+  So the newer run aimed from the value the older one would have reached, and the older run's later actions never went.
+  The C172's clock, its presses 300ms apart, given 2 and then 0 within 200ms, would press once more from 2, end on 2, and send 2 to the crew at the check.
+  The same holds for a `.repeat()` chain a frame a press, in a window of a few frames, as the 58P's armed vertical speed steps with `H:` events.
+- A row whose value read back while its write still waited ended on the `writes` of the actions after the wait, which the Sync log shows as a write still under way, and so did an event's row whose token was used during a hold.
+- A wait with no action after it held the stream, a catch-up, and the write's check for its pace, with nothing left to send.
+- The Sync log put a row's `pending` after a wait's `waits`, though the value went pending as the write started.
+
+**Changed:** a state entry's newer value waits while the entry's own write function still has actions to send, then aims from where that write lands, so values that come meanwhile collapse into one write of the newest; an event entry's newer firing still replaces its write (user, 2026-12-02).
+A row whose wait ends early closes as the write's last action goes, a trailing wait is dropped, `pending` comes before `waits`, and `wait()`'s hover says to write the cockpit's own event for a press where it has one.
+Engine tests cover each, among them the clock's two values.
+
+**Affects:** [the sync units](05-units.md)' note of 2026-12-02, [01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-12-02, and [06-the-sync-log](../profiles/06-the-sync-log.md)'s note of 2026-12-02.
+
 ## 2026-12-02: A write function's two presses sent the clock's middle mode to the crew, so a reading on a write's way waits for it
 
 **Asked:** a state entry's write function gives the engine only the value it ends at, so when its actions take the control through other values first, does a reading of one of them go to the crew as the pilot's change?

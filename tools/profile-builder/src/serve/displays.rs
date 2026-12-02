@@ -5,9 +5,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use messages::authoring::CockpitPanel;
-use profile_engine::key_names;
+use profile_engine::{either, key_names};
 use profile_language::Edit;
 
+use super::facts::Listed;
 use super::view::{DisplayRow, PickerGroup};
 use super::yaml_edit::{self, scalar};
 
@@ -142,6 +143,28 @@ pub(crate) fn written(groups: &[PickerGroup], displays: &[String]) -> Vec<String
         }
     }
     out
+}
+
+/// Each display Sync writes, with the variants its `only` names: those of every display `listed`
+/// holds that it names or that names it, joined as two imports' are, so a display whose key the
+/// pick writes another way, as `KAS297B_1` for `KAS297B_1|Index=1`, or one listed twice, keeps
+/// every variant it had. A display none of them names, which the author just ticked, is every
+/// variant's.
+pub(crate) fn scoped(written: Vec<String>, listed: &[Listed]) -> Vec<(String, Vec<String>)> {
+    written
+        .into_iter()
+        .map(|name| {
+            let mut only: Option<Vec<String>> = None;
+            let named = |d: &&Listed| key_names(&name, &d.name) || key_names(&d.name, &name);
+            for d in listed.iter().filter(named) {
+                only = Some(match only {
+                    Some(had) => either(&had, &d.only),
+                    None => d.only.clone(),
+                });
+            }
+            (name, only.unwrap_or_default())
+        })
+        .collect()
 }
 
 /// The edit that makes a file's `displays` the list `displays`, one to a line, each with the
@@ -408,6 +431,39 @@ state:
             "{after}"
         );
         assert_eq!(edit(&after, &displays).expect("no edit"), None);
+    }
+
+    /// A display keeps its variants when the pick writes its key another way, and one listed
+    /// twice keeps both lists' variants; one nothing listed names is every variant's.
+    #[test]
+    fn a_written_display_keeps_the_variants_of_every_listed_display_it_names() {
+        let listed = |name: &str, only: &[&str]| Listed {
+            name: name.into(),
+            only: only.iter().map(|s| s.to_string()).collect(),
+            line: 0,
+            end: 0,
+            last: 0,
+        };
+        let displays = [
+            listed("KAS297B_1|Index=1", &["basic"]),
+            listed("AS530", &["basic"]),
+            listed("AS530", &["g1000"]),
+            listed("KX155B", &[]),
+            listed("KX155B|Index=2", &["basic"]),
+        ];
+        let written = ["KAS297B_1", "AS530", "KX155B|Index=1", "GNS_DISABLED"]
+            .map(String::from)
+            .to_vec();
+        let only = |ids: &[&str]| ids.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            scoped(written, &displays),
+            [
+                ("KAS297B_1".to_string(), only(&["basic"])),
+                ("AS530".to_string(), only(&["basic", "g1000"])),
+                ("KX155B|Index=1".to_string(), only(&[])),
+                ("GNS_DISABLED".to_string(), only(&[])),
+            ]
+        );
     }
 
     #[test]

@@ -5,7 +5,8 @@
 //! `profile_engine::taken` gives them, so each key has one place: a top-level key at column 0; in
 //! `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in `state:` and
 //! `seats:`, a field under the item above it, a write's or a count's map's key under its map, and
-//! any other key an item of its own.
+//! any other key an item of its own; and in `import:` and `displays:`, a field of a list item
+//! written as a key, as `only:` under `- gns-430:`, 2 past that key.
 //!
 //! A line that isn't a key moves with the line that holds it, the nearest line above it indented
 //! less, as YAML reads the lines as typed, so a script keeps its place under its `write: |`; and a
@@ -109,6 +110,8 @@ pub(crate) fn place(text: &str) -> String {
         item: false,
         map: false,
         variants: false,
+        lists: false,
+        listed: None,
         anchor: None,
         script: None,
     };
@@ -184,12 +187,29 @@ struct Placer {
     map: bool,
     /// Whether `aircraft:` has its `variants:` above, which a variant ID goes under.
     variants: bool,
+    /// Whether the block lists names that take fields as a key, as `import` and `displays` do.
+    lists: bool,
+    /// The list item that's a key above, `- gns-430:`, whose fields go 2 past its key: its dash's
+    /// indent as typed, and its key's column as placed.
+    listed: Option<(usize, usize)>,
     anchor: Option<Anchor>,
     script: Option<Script>,
 }
 
 impl Placer {
     fn line(&mut self, raw: &str) -> Line {
+        let line = self.place_line(raw);
+        if let (Kind::Placed(placed), None) = (line.kind, &self.script) {
+            self.listed = match outline::head(&line.text, 0).0 {
+                Head::Item { key, .. } if self.lists => Some((line.typed, placed + key.column)),
+                _ if self.listed.is_some_and(|(dash, _)| line.typed > dash) => self.listed,
+                _ => None,
+            };
+        }
+        line
+    }
+
+    fn place_line(&mut self, raw: &str) -> Line {
         if let Some(line) = self.in_script(raw) {
             return line;
         }
@@ -216,6 +236,15 @@ impl Placer {
             )),
             _ => None,
         };
+        // YAML reads a line at a keyed item's own column as a second key of the item, so a field
+        // typed below `- gns-430:` anywhere past its dash goes 2 past its key, as its author meant.
+        if let (Some((dash, at)), Some((k, _))) = (self.listed, &key)
+            && typed > dash
+            && !self.top(typed, k)
+        {
+            self.after(typed, at + 2, &head, false);
+            return line(Kind::Placed(at + 2));
+        }
         if let Some(a) = self.anchor
             && a.every
             && typed > a.typed
@@ -368,6 +397,8 @@ impl Placer {
             },
         };
         self.known_block = LAYOUT.contains(&key);
+        self.lists = !fields(Table::Listed(key)).is_empty();
+        self.listed = None;
         self.item = false;
         self.map = false;
         self.variants = false;

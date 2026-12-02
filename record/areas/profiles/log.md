@@ -59,6 +59,17 @@ The editor reads the key form (`Head::Item` in `src/engines/profile-language/src
 
 One limit stays: the picker ticks a row by the display's name, whatever its `only`, so a display limited to other variants shows ticked when the loaded cockpit has its panel, and unticking it takes it out of every variant.
 
+The code-reviewer agent's review of this change, which the user asked for, found five faults in the editor's half, each fixed (user, 2026-12-02):
+
+- A list item whose comment held `: `, as `- radio  # TODO: check`, read as a key, so the formatter didn't write its TODO, its import named no module, and the grammar colored the comment as the item's name.
+  The outline and the grammar take a list item's comment off before they look for a key.
+- A field typed at its keyed item's own column, `    only:` under `  - gns-430:`, which YAML reads as a second key of the item, took completion's offer of `only`, and the formatter refused the file as a fault of its own.
+  The formatter places a keyed item's field 2 spaces past its key, as its author meant, and Enter measures from the key rather than the dash.
+- The display picker's Sync looked up a display's `only` by its exact name, so a display whose key the pick writes another way, as `KAS297B_1` for `KAS297B_1|Index=1`, or one listed twice, lost its variants.
+  Sync joins the `only` of every listed display a written one names or that names it.
+- Each format moved a keyed item's value broken across lines 2 spaces further right.
+- The grammar read no quoted key, as `- 'AS430|Index=1':`, which the outline reads.
+
 We asked whether a core of release 0.2.0, which crews run, reads a bundle whose profile uses the key form, since `profiles.dualinput.app` serves the bundles built from `main` to every core.
 It reads one whose imports alone take `only`, if none of their modules holds a display, and refuses one with a display that has `only` (read in Dual Input 0.2.0, the release commit `db46b1d1`):
 
@@ -72,7 +83,7 @@ The GNS 530 module in the user's copy held no `displays` on 2026-12-02, so limit
 The key form goes into level 1 in place, as `notes` did, since CI compares a level's files with its release tag only from 1.0.0 on ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
 The change leaves `messages::HASH` as it was, since the messages crate depends on no profile crate.
 
-`src/engines/profile-engine/tests/scoped.rs` holds the engine's half, `cases.rs` and `indent.rs` in `profile-language` the editor's, `an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one` and `a_filter_folds_an_import_or_a_display_written_as_a_key_as_an_entry` the language server's, and `grammar.test.ts` the grammar's.
+`src/engines/profile-engine/tests/scoped.rs` holds the engine's half, `cases.rs`, `indent.rs`, and `keys.rs` in `profile-language` the editor's, `an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one`, `a_filter_folds_an_import_or_a_display_written_as_a_key_as_an_entry`, and `a_written_display_keeps_the_variants_of_every_listed_display_it_names` the language server's, and `grammar.test.ts` the grammar's.
 We haven't watched it in VS Code or the sim yet.
 This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [the build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant).
 

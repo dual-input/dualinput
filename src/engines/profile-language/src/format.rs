@@ -366,7 +366,13 @@ impl<'t> Writer<'_, 't> {
         }
         if !item.more.is_empty() {
             self.out.push(format!("{lead} {}{comment}", value.raw));
-            self.more(item, indent);
+            // `more` keeps each line's depth below the item's dash, which for a list item that's
+            // a key sits 2 before the `indent` its fields take.
+            let dash = match item.head {
+                Head::Item { .. } => indent - 2,
+                _ => indent,
+            };
+            self.more(item, dash);
             return;
         }
         if value.raw.starts_with('{')

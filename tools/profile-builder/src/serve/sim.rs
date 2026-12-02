@@ -1555,19 +1555,7 @@ impl Server {
             .map(|(_, d)| d)
             .unwrap_or_default();
         let named: Vec<String> = listed.iter().map(|d| d.name.clone()).collect();
-        // A display the picker writes keeps the variants its `only` named, and a new one is
-        // every variant's.
-        let written: Vec<(String, Vec<String>)> = displays::written(&self.picker_groups(), &named)
-            .into_iter()
-            .map(|name| {
-                let only = listed
-                    .iter()
-                    .find(|d| d.name == name)
-                    .map(|d| d.only.clone())
-                    .unwrap_or_default();
-                (name, only)
-            })
-            .collect();
+        let written = displays::scoped(displays::written(&self.picker_groups(), &named), &listed);
         if let Some(edit) = displays::edit(&text, &written)? {
             self.apply_edit(&file, &text, vec![edit], "Sync displays")?;
         }

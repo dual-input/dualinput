@@ -57,6 +57,9 @@ displays:
   - AS530:   # the GPS
       only:
         - press
+  - AS1000_MFD   # note: check the knobs
+  - 'AS430|Index=1':
+      only: press
 
 seats:
   copilot:
@@ -501,6 +504,13 @@ test("an import or a display written as a key looks as a bare one does, with a k
   await looks("  - AS530:   # the GPS", "# the GPS", COMMENT)
   await looks("        - press", "press", VARIANT)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "TOGGLE_FLIGHT_DIRECTOR", NAME)
+  // A colon in an item's comment makes no key of the item.
+  await looks("  - AS1000_MFD   # note: check the knobs", "AS1000_MFD", PLAIN)
+  await looks("  - AS1000_MFD   # note: check the knobs", "# note: check the knobs", COMMENT)
+  await lacks("  - AS1000_MFD   # note: check the knobs", ":", "punctuation.separator.key-value")
+  await looks("  - 'AS430|Index=1':", "AS430|Index=1", "string.quoted.single.dualinput-profile")
+  await looks("  - 'AS430|Index=1':", ":", "punctuation.separator.key-value.mapping.dualinput-profile")
+  await looks("      only: press", "press", VARIANT)
 })
 
 test("a pace takes the pace scope, in the YAML and in a chain's .every()", async () => {

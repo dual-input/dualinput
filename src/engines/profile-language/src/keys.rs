@@ -113,5 +113,16 @@ mod tests {
         );
         assert_eq!(found[0].children[1].at, Pos::new(3, 3));
         assert!(!found[0].item);
+        // A colon in an item's comment makes no key of the item.
+        let commented = keys("import:\n  - radio   # TODO: check\n  - gns:  # see: x\n");
+        let items: Vec<(Option<&str>, Option<&str>)> = commented[0]
+            .children
+            .iter()
+            .map(|c| {
+                let text = c.value.as_ref().and_then(|v| v.text.as_deref());
+                (c.key.as_deref(), text)
+            })
+            .collect();
+        assert_eq!(items, [(None, Some("radio")), (Some("gns"), None)]);
     }
 }

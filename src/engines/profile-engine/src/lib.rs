@@ -29,7 +29,7 @@ pub mod units;
 
 pub use blocks::{Field, LAYOUT, Table, Taken, fields, taken, taken_keys};
 pub use bundle::{hash, plain, single_quoted};
-pub use check::{is_entry_key, is_variant_id};
+pub use check::{either, is_entry_key, is_variant_id};
 pub use format::{
     Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Read, Resolved, StateEntry,
     Steps, Variant, Write,

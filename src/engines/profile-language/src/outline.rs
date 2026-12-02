@@ -41,8 +41,8 @@ pub(crate) enum Head {
     Key { key: Token, value: Option<Token> },
     /// `- value`, or `-` alone with what it holds below.
     Dash { value: Option<Token> },
-    /// A list item that's a key, `- key:` with what it holds on the lines below, or `- key:
-    /// value`, as an import with its `only:` below it, `- gns-430:`. Its `indent` is its dash's.
+    /// A list item that's a key: `- key:` with what it holds on the lines below, as an import
+    /// with its `only:` below it, `- gns-430:`, or `- key: value`. Its `indent` is its dash's.
     Item { key: Token, value: Option<Token> },
     /// A line that's neither, such as a key half typed, with its text after its indentation.
     Text(String),
@@ -430,19 +430,23 @@ pub(crate) fn entry(text: &str) -> Item {
 pub(crate) fn head(text: &str, indent: usize) -> (Head, Option<Comment>) {
     let rest = &text[indent..];
     if rest == "-" || rest.starts_with("- ") {
-        let after = &rest[1..];
-        let inner = after.trim_start();
-        let column = indent + 1 + (after.len() - inner.len());
-        // A list item's text is a key only where it's a name or quoted, so a name call holding
-        // `: `, as `- L('A: B')`, stays a value.
+        // The item's comment comes off first, so a colon in it, as in `- radio  # TODO: check`,
+        // makes no key. A list item's text is a key only where it's a name or quoted, so a name
+        // call holding `: `, as `- L('A: B')`, stays a value. The grammar's `list-key` rule in
+        // src/apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json reads the same
+        // items as keys, so change both together.
+        let (value, comment) = value_and_comment(&rest[1..], indent + 1);
         let named = |key: &Token| {
             !key.raw.starts_with(['[', '{', '|', '>', '&', '*', '!'])
                 && (key.quoted() || !key.raw.contains('('))
         };
-        if let Some((key, value, comment)) = keyed(inner, column).filter(|(k, ..)| named(k)) {
-            return (Head::Item { key, value }, comment);
+        let keyed = value
+            .as_ref()
+            .and_then(|v| keyed(&v.raw, v.column))
+            .filter(|(k, ..)| named(k));
+        if let Some((key, held, inner)) = keyed {
+            return (Head::Item { key, value: held }, comment.or(inner));
         }
-        let (value, comment) = value_and_comment(after, indent + 1);
         return (Head::Dash { value }, comment);
     }
     let Some((key, value, comment)) = keyed(rest, indent) else {

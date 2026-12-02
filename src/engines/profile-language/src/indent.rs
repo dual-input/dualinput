@@ -63,9 +63,9 @@ fn rule(o: &Outline, above: usize) -> usize {
     }
     match outline::head(text, indent).0 {
         Head::Key { value: None, .. } | Head::Dash { value: None } => indent + 2,
-        // A list item that's a key, `- gns-430:`, holds its fields 2 deeper than its key, which
-        // sits 2 past its dash.
-        Head::Item { value: None, .. } => indent + 4,
+        // A list item that's a key, `- gns-430:`, holds its fields 2 deeper than its key, since
+        // YAML reads a line at the key's own column as a second key of the item.
+        Head::Item { key, value: None } => key.column + 2,
         Head::Key { value: Some(v), .. } | Head::Dash { value: Some(v) }
             if is_block_header(&v.raw) =>
         {
@@ -201,6 +201,8 @@ mod tests {
         assert_eq!(indent_after(text, 5), Some(2));
         let listed = "import:\n  - gns:\n      only:\n        - basic\n";
         assert_eq!(indent_after(listed, 4), Some(8));
+        // Its fields go 2 past its key, wherever the key sits after the dash.
+        assert_eq!(indent_after("import:\n  -   gns:\n", 3), Some(8));
     }
 
     #[test]

@@ -1442,7 +1442,7 @@ struct CountAt {
 /// The variants of two scopes together, each a list of variant IDs or none for every variant, so
 /// a module or a display that two imports bring applies wherever either brings it. When `b` adds
 /// no variant, it gives `a` as it is.
-pub(crate) fn either(a: &[String], b: &[String]) -> Vec<String> {
+pub fn either(a: &[String], b: &[String]) -> Vec<String> {
     if a.is_empty() || b.is_empty() {
         return Vec::new();
     }

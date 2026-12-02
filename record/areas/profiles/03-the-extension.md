@@ -11,10 +11,11 @@ Decides:     What the extension does for an author; the profile language and its
 >
 > - In [completion and hovers](#completion-and-hovers), Enter at the end of `- gns-430:` indents the next line 6 spaces, 2 past the key, where `only` completes in a profile and nothing does in a module, and Enter after `only:` goes back to the list's indent, where the next module completes; a hover on `only` says what it limits.
 > - In [navigation](#navigation), Go to Definition and the hover on an import work on its key, and the missing module's quick fix replaces the key alone.
-> - In [formatting](#formatting), the formatter keeps each item's form, and writes a keyed item's `only` 2 spaces past its key, in brackets.
+> - In [formatting](#formatting), the formatter keeps each item's form, and writes a keyed item's `only` 2 spaces past its key, in brackets, where it also moves a field typed at the key's own column, which YAML reads as a second key of the item.
+>   A list item is a key only before its comment, so `- radio  # TODO: check` stays a bare import.
 > - In [highlighting](#highlighting), the key looks as a bare item does, with a key's colon, and the IDs in `only` look as variants.
 > - The variant filter folds and dims a keyed import or display whose `only` it hides, as it does an entry.
-> - The display picker's Sync keeps each display's `only`.
+> - The display picker's Sync keeps each display's `only`, joining those of every listed display a written one names or that names it, so a key the pick writes another way, as `KAS297B_1` for `KAS297B_1|Index=1`, keeps its variants.
 >   In [known limits](#known-limits), the picker ticks a row by the display's name, whatever its `only`, so a display limited to other variants shows ticked when the loaded cockpit has its panel, and unticking it takes it out of every variant.
 
 > **Note**

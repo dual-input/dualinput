@@ -1143,3 +1143,34 @@ fn the_formatter_keeps_an_items_form_and_writes_its_only_in_brackets() {
     assert_eq!(formatted(&typed), written);
     assert_eq!(formatted(&written), written);
 }
+
+/// A field typed at its keyed item's own column, which YAML reads as a second key of the item,
+/// goes 2 past the key, as its author meant; a keyed item's value broken across lines keeps its
+/// place through every format; and a colon in an item's comment makes no key of it, so its TODO
+/// is written as one and its import still reaches its module.
+#[test]
+fn the_formatter_places_a_keyed_items_field_and_leaves_a_comments_colon_alone() {
+    let slipped = format!("{VARIANTS}import:\n  - garmin/gns-430:\n    only: basic\n");
+    assert_eq!(
+        formatted(&slipped),
+        format!("{VARIANTS}import:\n  - garmin/gns-430:\n      only: basic\n")
+    );
+    let broken = format!("{VARIANTS}import:\n  - garmin/gns-430: [basic,\n      g1000]\n");
+    assert_eq!(formatted(&broken), broken);
+    let noted = format!("{VARIANTS}import:\n  - radio   # todo: check its modes\n");
+    assert_eq!(
+        formatted(&noted),
+        format!("{VARIANTS}import:\n  - radio   # TODO: check its modes\n")
+    );
+    let ws = Workspace {
+        files: BTreeMap::from([
+            ("aircraft/a.yaml", noted.as_str()),
+            ("modules/radio.yaml", MODULE),
+        ]),
+    };
+    let at = Pos::new(line_of(&noted, "  - radio"), 6);
+    assert_eq!(
+        definition(&ws, "aircraft/a.yaml", at)[0].path,
+        "modules/radio.yaml"
+    );
+}

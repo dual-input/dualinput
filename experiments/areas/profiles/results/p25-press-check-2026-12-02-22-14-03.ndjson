@@ -1,0 +1,7 @@
+{"t":1796249643225,"s":0.024,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796249643244,"s":0.043,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796249643244,"s":0.043,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796249643244,"s":0.043,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796249643246,"s":0.045,"kind":"write","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar ← 0, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar ← 0, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar ← 0","object":0,"values":[0,0,0]}
+{"t":1796249643652,"s":0.451,"kind":"write","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar ← 0.01, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar ← 0.01, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar ← 0.01","object":0,"values":[0.01,0.01,0.01]}
+{"t":1796249644060,"s":0.859,"kind":"step","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0"}

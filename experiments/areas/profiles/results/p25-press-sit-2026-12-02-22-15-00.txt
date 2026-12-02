@@ -1,0 +1,20 @@
+p25 · A button's press through its O:_ButtonAnimVar, sit, MSFS 2024
+2026-12-02T22:15:00.445Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Path given: CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior, alias interior
+O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0
+O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0
+O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button
+O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button
+M803 before: top 0, bottom 0
+1 beep: B:INSTRUMENT_Clock_OAT_Push through calculator code → ok
+2 beeps: SimConnect writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar
+3 beeps: calculator code writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar → ok
+4 beeps: SimConnect writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar
+After 1 beep, OAT 1 → 0.8 → 0.6000000000000001 → 0.4000000000000001 → 0.20000000000000007 → 5.551115123125783e-17 → 0; Select no change
+After 2 beeps, OAT 1 → 0.8 → 0.6000000000000001 → 0.4000000000000001 → 0.20000000000000007 → 5.551115123125783e-17 → 0; Select no change
+After 3 beeps, OAT no change; Select no change
+After 4 beeps, OAT no change; Select 1 → 0.8 → 0.6000000000000001 → 0.4000000000000001 → 0.20000000000000007 → 5.551115123125783e-17 → 0
+M803 after: top 0, bottom 0
+M803 put back through H:oclock_oat and H:oclock_select: top 0, bottom 0
+SimConnect exceptions: none

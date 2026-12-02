@@ -1,0 +1,8 @@
+p24 · A component's O: variable by its path, from SimConnect and calculator code, MSFS 2024
+2026-12-02T22:03:59.040Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Phase 1, read-back: 100 of 100 top-level candidates read the probe's 1 back, and 2 of 2 made-up paths did, so a read-back marks no real component
+Phase 2, decay: clock buttons at depth 1 or 2 whose _ButtonAnimVar left 0.01: none
+Phase 2, decay at depth 3, the OAT button under every pair of candidates: none
+Calculator code: not tried, since no path was found
+SimConnect exceptions: none

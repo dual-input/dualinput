@@ -1,0 +1,8 @@
+p25 · A button's press through its O:_ButtonAnimVar, check, MSFS 2024
+2026-12-02T22:14:03.201Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Path given: CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior, alias interior
+O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0
+O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0
+O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button
+SimConnect exceptions: none

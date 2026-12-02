@@ -8,6 +8,48 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: A SimConnect write to a button's `O:_ButtonAnimVar`, by its component path, plays its press and click with no input event
+
+An entry that writes through a control's input event, `B:…_Push`, moves the button on the other PC and plays its click, while one that can reach the control only through `H:`, `K:`, or an `L:` variable lands with the button still.
+We asked whether anything, documented or not, plays a button's press, and so its click, on the receiving PC, without touching the pilot's input or the flight.
+We expected whatever plays the press animation to play the click, since the click is a sound trigger on that animation.
+
+Dev Mode's behaviors debugger shows how the C172 Classic's clock plays a press (the user's screenshot, 2026-12-02):
+
+- The M803 clock is an attachment of its own, `asobo_clock_as803` from `asobo-simattachmentlib-instruments`, and its OAT button is the component `INSTRUMENT_CLOCK_OAT_BUTTON`, at the path `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON`.
+- The button's animation is `100 (O:_ButtonAnimVar) *`, and its update takes 0.2 off `_ButtonAnimVar` ten times a second, down to 0.
+- The animation plays `CLOCK_PUSH_BUTTON_ON` as it passes 10% going forward, and `CLOCK_PUSH_BUTTON_OFF` as it passes 50% coming back.
+- A mouse click runs `1 (>O:_ButtonAnimVar) (>B:INSTRUMENT_Clock_OAT_Push)`, and an input event's press writes the same `1 (>O:_ButtonAnimVar)` (read in the sim's `fs-base-aircraft-common`, `ModelBehaviorDefs\Asobo\Inputs\Generic.xml`, `ASOBO_GIE_Anim_Handling`).
+
+So a write of 1 to that variable plays the press and its click, and leaves the button's own code, which sends the event, unrun.
+We tried it, the user watching and listening, each attempt cued by beeps (measured on MSFS 2024 SunRise 12.2.282174.999, 2026-12-02, in a C172SP Classic Passengers flight):
+
+- A SimConnect data definition of `O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar`, set to 1, moved the button and played its click, as the input event's press did, and the variable fell 1, 0.8, 0.6, 0.4, 0.2, 0 at the button's 10 Hz, as it had after the input event.
+- The same write to the Select button's path, `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON`, played its click and fell the same way, but the user saw the button stay still; whether it moves on a mouse click we didn't check.
+- Calculator code writing the same variable, through fsc-editor's link module, did nothing, and read 0 where SimConnect had written.
+- An earlier run, the user listening, heard nothing from `Coherent.call('PLAY_INSTRUMENT_SOUND', 'gns530_push_button_on')` from the AS530's panel or the KR87's, or from `SimVar.SetSimVarValue('W:gns530_push_button_on', 'number', 1)` from the AS530's, though each call resolved.
+
+SimConnect reads the path in a way the SDK's page on `SimConnect_AddToDataDefinition` doesn't say, which its "I and O Vars" remark gives as `O:Path:To:Component@alias:NAME` (p24, the same flight):
+
+- A path that names no component isn't refused: a write there reads back, and every such path, with no alias or inside a valid one, reads and writes one variable per name, apart from any component's.
+- An alias must name a model, such as `interior` or `ENGINE`, or an attachment's alias in the preset's `attached_objects.cfg`, such as `Interior_Classic` or `GNS530`, or the variable reads 0 and a write does nothing; the clock's attachment has no alias.
+- The real path reached the button only with no alias: with `@interior` or `@Interior_Classic` it fell into the shared variable, though the clock attaches to the interior model.
+- Case doesn't matter: the same path in lowercase reached the button.
+
+So a wrong path fails silently, and only a test tells a real one: we wrote 0.01, which the button's update takes to 0 within 100ms only at the real button, and which moves the press 1% of its travel and never reaches the click.
+None of 1,333 guessed paths for the OAT button fell, to three levels deep, and the real path and its Select sibling did, so a path comes from the behaviors debugger, not from guessing.
+
+The other leads went nowhere or stayed untried:
+
+- None of the 430 `Coherent.call` and `Coherent.trigger` names in the sim's `fs-base-*` JavaScript sets a component's variable or plays an animation, and `SimConnect.h` has nothing for a component beyond data definitions (read in MSFS 2024 SDK 1.8.1).
+- The WASM API's `fsVarsRegisterOVar(name, componentPath)` and `fsVarsOVarSet` would do the same from our module, which already binds them; untried, since a new module loads only at the sim's start.
+- Shadowing a shared template from a Community package, to add a trigger of our own, would change every aircraft that uses the template, and a sim update to it would meet our stale copy; untried.
+- Every button we tried has an input event, because the C172 Classic's do; a button reached only through `H:` should behave the same, since the variable belongs to the button's template and not its input event, but that's unverified.
+- The M803's top display didn't move on a direct `H:oclock_oat` in this flight, so it couldn't show whether any attempt sent an event.
+
+Nothing in the product changes; whether a profile gets a way to write a press is the user's call.
+The probes are [p24-component-paths.mjs](../../../experiments/areas/profiles/p24-component-paths.mjs) and [p25-press-sitting.mjs](../../../experiments/areas/profiles/p25-press-sitting.mjs), and their runs are in [results](../../../experiments/areas/profiles/results); p24's first two runs came from earlier versions of it, which wrote at paths with no alias only.
+
 ## 2026-12-02: The fuel module covers the newer fuel system's numbered tanks, and the payload module 50 stations
 
 The user asked whether the 11 named tanks and 15 stations are all an aircraft can have (user, 2026-12-02).

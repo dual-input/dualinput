@@ -1,0 +1,9 @@
+p24 · How SimConnect resolves an O: variable's component path, MSFS 2024
+2026-12-02T22:17:01.318Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+1. Read-back: wrote 1 at 3 made-up paths with no alias, and 3 read it back
+2. Aliases that held a written 1: @Interior_Classic, @Exterior, @Interior_Passengers, @Interior_Door_Copilot, @GNS530, @GNS430, @interior, @INTERIOR, @ENGINE, foo@ENGINE; that read 0: @DUALINPUT_P24_NO_SUCH, @Asobo_Clock_AS803, @AS803, @CLOCK_DIGITAL_01, @ATTACH_Clock, ENGINE@foo
+3. One name: wrote 7 at O:foo@Interior_Classic:DUALINPUT_P24_21355_C, then 9 at O:foo:bar:DUALINPUT_P24_21355_C; read 9 at O:bar@Interior_Classic:DUALINPUT_P24_21355_C, 9 at O:x@Exterior:DUALINPUT_P24_21355_C, 9 at O:somewhere:else:DUALINPUT_P24_21355_C, 0 at O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:DUALINPUT_P24_21355_C
+4. Decay: of 1333 guessed paths for the OAT button, to depth 3 with no alias and to depth 2 with @Interior_Classic or @interior, none fell to 0
+5. The real path: O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar fell to 0; O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar kept 0.01; O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar kept 0.01; O:clock_digital_01:instrument_clock_oat_button:_ButtonAnimVar fell to 0; O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar fell to 0
+SimConnect exceptions: none

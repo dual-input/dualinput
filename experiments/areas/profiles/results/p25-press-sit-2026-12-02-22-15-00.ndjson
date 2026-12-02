@@ -1,0 +1,25 @@
+{"t":1796249700476,"s":0.031,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796249700487,"s":0.042,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796249700487,"s":0.042,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796249700487,"s":0.042,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796249700488,"s":0.043,"kind":"write","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar ← 0, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar ← 0, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar ← 0, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar ← 0","object":0,"values":[0,0,0,0]}
+{"t":1796249700909,"s":0.464,"kind":"write","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar ← 0.01, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar ← 0.01, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar ← 0.01, O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar ← 0.01","object":0,"values":[0.01,0.01,0.01,0.01]}
+{"t":1796249701315,"s":0.87,"kind":"step","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0"}
+{"t":1796249701315,"s":0.87,"kind":"step","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0"}
+{"t":1796249701315,"s":0.87,"kind":"step","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button"}
+{"t":1796249701316,"s":0.871,"kind":"step","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button"}
+{"t":1796249706375,"s":5.93,"kind":"step","text":"M803 before: top 0, bottom 0"}
+{"t":1796249712393,"s":11.948,"kind":"link","text":"1 (>B:INSTRUMENT_Clock_OAT_Push) → ok 0 (15ms)","code":"1 (>B:INSTRUMENT_Clock_OAT_Push)","token":7013160,"ok":true,"value":0,"ms":15}
+{"t":1796249712424,"s":11.979,"kind":"step","text":"1 beep: B:INSTRUMENT_Clock_OAT_Push through calculator code → ok"}
+{"t":1796249716385,"s":15.94,"kind":"write","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar ← 1","object":0,"values":[1]}
+{"t":1796249716385,"s":15.94,"kind":"step","text":"2 beeps: SimConnect writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar"}
+{"t":1796249720407,"s":19.962,"kind":"link","text":"1 (>O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar, number) → ok 0 (17ms)","code":"1 (>O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar, number)","token":7013161,"ok":true,"value":0,"ms":17}
+{"t":1796249720451,"s":20.006,"kind":"step","text":"3 beeps: calculator code writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar → ok"}
+{"t":1796249724383,"s":23.938,"kind":"write","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar ← 1","object":0,"values":[1]}
+{"t":1796249724383,"s":23.938,"kind":"step","text":"4 beeps: SimConnect writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON:_ButtonAnimVar"}
+{"t":1796249726891,"s":26.446,"kind":"step","text":"After 1 beep, OAT 1 → 0.8 → 0.6000000000000001 → 0.4000000000000001 → 0.20000000000000007 → 5.551115123125783e-17 → 0; Select no change"}
+{"t":1796249726891,"s":26.446,"kind":"step","text":"After 2 beeps, OAT 1 → 0.8 → 0.6000000000000001 → 0.4000000000000001 → 0.20000000000000007 → 5.551115123125783e-17 → 0; Select no change"}
+{"t":1796249726891,"s":26.446,"kind":"step","text":"After 3 beeps, OAT no change; Select no change"}
+{"t":1796249726891,"s":26.446,"kind":"step","text":"After 4 beeps, OAT no change; Select 1 → 0.8 → 0.6000000000000001 → 0.4000000000000001 → 0.20000000000000007 → 5.551115123125783e-17 → 0"}
+{"t":1796249731929,"s":31.484,"kind":"step","text":"M803 after: top 0, bottom 0"}
+{"t":1796249747031,"s":46.586,"kind":"step","text":"M803 put back through H:oclock_oat and H:oclock_select: top 0, bottom 0"}

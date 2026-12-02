@@ -8,6 +8,17 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: The PMDG 777's stock tanks take no write from outside, while its payload stations do
+
+The fuel module writes each stock tank's level, and the user asked whether an airliner that keeps its own fuel model would let it (user, 2026-12-02).
+FS Copilot's PMDG 777 profile writes the stock tank levels and stations 1 to 33 itself, which says only that someone tried (FS Copilot profiles, `definitions/PMDG 777-300ER.yaml`).
+
+In the PMDG 777-300ER on the ground, powered with its engines off, with 50,000 kg loaded through its tablet, a SimConnect write of `FUEL TANK LEFT MAIN LEVEL` from 0.7988 to 0.7, as Dual Input's core writes, never showed: the level read 0.7988 at every one of the 180 sim frames after it, and 8s later, with no exception, and a write from a panel did the same (measured on MSFS 2024, 2026-12-02, pmdg-aircraft-77w 2.4.146, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
+The same SimConnect write took in the C172, so the 777 either puts its own level back within the frame or makes the sim ignore the write; for the fuel module both mean the same.
+A write of `PAYLOAD STATION WEIGHT:1` from 2,280 to 3,000 lb held for 40s, and the total weight followed it, so the payload module can write the 777's stations, at least on the ground; whether the tablet writes them again later, as at a loadsheet, is unverified.
+
+Changed: nothing in either module. The PMDG 777's profile leaves the fuel module out and syncs fuel through the aircraft's own route, which the profile's author finds, as [modules](01-format-and-delivery.md#modules) has it, and it can import the payload module.
+
 ## 2026-12-02: A SimConnect write to a button's `O:_ButtonAnimVar`, by its component path, plays its press and click with no input event
 
 An entry that writes through a control's input event, `B:…_Push`, moves the button on the other PC and plays its click, while one that can reach the control only through `H:`, `K:`, or an `L:` variable lands with the button still.

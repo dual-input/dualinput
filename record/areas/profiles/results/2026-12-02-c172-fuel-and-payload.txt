@@ -45,3 +45,18 @@ Run fuel_tank_1 0.5142859816551208: taken; it read 0.514 again.
 PMDG 777-300ER, pmdg-aircraft-77w 2.4.146, SimObjects\Airplanes\PMDG 777-300ER\presets\pmdg\PMDG 777-300ER\config\flight_model.cfg:
   [FUEL]: center1, center2, leftmain, rightmain (the older fuel system)
   [WEIGHT_AND_BALANCE]: max_number_of_stations = 50; station_load.0 to .35 without .16, 35 stations
+
+PMDG 777-300ER, pmdg-aircraft-77w 2.4.146, MSFS 2024, 2026-12-02: on the ground, external power and
+battery on, engines off, 50,000 kg of fuel loaded through the aircraft's tablet.
+Reads: FUEL TOTAL QUANTITY WEIGHT 50005.88 kg; LEFT MAIN and RIGHT MAIN QUANTITY 8227.15 gal, LEVEL
+0.7987527251243591, CAPACITY 10300 gal; CENTER and CENTER2 0, capacities 27290 and 5625 gal;
+FUELSYSTEM TANK LEVEL:1 to :4 all 0; PAYLOAD STATION COUNT 35; stations 1 to 13 in lb:
+2280 7980 60040 40075 34132 7813 0 190 190 0 300 400 600; TOTAL WEIGHT 287688.84 kg.
+Panel write (SimVar.SetSimVarValue) of LEFT MAIN LEVEL 0.7 and PAYLOAD STATION WEIGHT:1 3000 lb, then
+reads about every 6s for 40s: the level read 0.7988 every time; station 1 read 3000 and TOTAL WEIGHT
+288015 kg every time.
+Panel write of LEFT MAIN LEVEL 0.7 again, sampled every 100ms for 3.3s: 0.7988 at all 30 samples.
+SimConnect write (SetDataOnSimObject, as Dual Input's core writes) of LEFT MAIN LEVEL 0.7, read every
+sim frame from 300ms before it to 2.7s after: 180 frames, 0.7988 at every one, no exception; 0.7988
+again 5s and 8s after.
+Station 1 written back to 2280 lb: TOTAL WEIGHT 287689 kg again.

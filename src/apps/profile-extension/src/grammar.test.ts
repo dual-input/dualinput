@@ -186,6 +186,9 @@ state:
         write(K('AP_MASTER'))
           .repeat(2)
           .every('3 frames')
+        wait('1500ms')
+        wait(hold)
+        const done = await.wait
       }
   after_script:
     name: After a script # with a trailing comment
@@ -356,6 +359,12 @@ test("a script is JavaScript, with Dual Input's names painted at every depth", a
   await looks("        write(A(\"DOUBLE QUOTED\", 'Bool'), value)", "DOUBLE QUOTED", NAME)
   await looks("        expect(Math.round(value))", "expect", BUILTIN)
   await looks("        expect(Math.round(value))", "value", GIVEN)
+  // `wait()` looks as `write()` does, with a pace written out as `.every()`'s looks, and its own name elsewhere keeps
+  // JavaScript's look.
+  await looks("        wait('1500ms')", "wait", BUILTIN)
+  await looks("        wait('1500ms')", "1500ms", PACE)
+  await looks("        wait(hold)", "wait", BUILTIN)
+  await lacks("        const done = await.wait", "wait", BUILTIN)
 })
 
 test("an expression in a write line's call looks as it does in a script's call", async () => {

@@ -202,11 +202,11 @@ export type Preview =
   /** The build's first error, since a file that doesn't build has no Run. `where` is its place, as `bksq-baronpro.yaml:270:42`. */
   | { kind: "error"; message: string; where: string }
 
-/** One action of a Run, or a run of the same action from a chain's `.repeat()` or a counting entry's steps. */
+/** One action of a Run, or a run of the same action from a chain's `.repeat()` or a counting entry's steps, or a write function's `wait()`. */
 export type Action = {
-  /** Sets an `L:`, `Z:`, or `A:` variable, fires a `K:` or `H:` event, or calls a `B:` input event's preset. */
-  does: "set" | "fire" | "call"
-  /** The name with its prefix, as `L:BKSQ_MixtureLeverPosition_1`. */
+  /** Sets an `L:`, `Z:`, or `A:` variable, fires a `K:` or `H:` event, calls a `B:` input event's preset, or waits. */
+  does: "set" | "fire" | "call" | "wait"
+  /** The name with its prefix, as `L:BKSQ_MixtureLeverPosition_1`, or a wait's pace, as `1500ms`. */
   name: string
   /** The values it carries, as the `0.5` a set writes or an event's arguments. */
   values: string[]

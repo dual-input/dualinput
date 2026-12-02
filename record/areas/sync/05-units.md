@@ -117,6 +117,22 @@ Decides:     What each of sync's three units holds and offers; a cockpit message
 > **Note**
 > From stage 22m, in [reaching the sim](#reaching-the-sim), a profile's `K:` event goes as calculator code from our module, through the routine that fires `H:` events and calls presets, renamed `Events`, rather than through `key`, which keeps the platform's own events and sends each by the legacy call alone, since the C172's covers ignored `K:COVER_SET` through SimConnect and took it as calculator code ([04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md); [profiles log](../profiles/log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code); user, 2026-11-27).
 
+> **Note**
+> From 2026-12-02, a write function may call `wait()` between its actions ([profiles' format note of 2026-12-02](../profiles/01-format-and-delivery.md)), and two rules change with it (user, 2026-12-02):
+>
+> - In [writing](#writing), a function's run keeps its waits among its actions: the action after a wait goes the wait's pace after the action before it, counted as a chain's pace is, so a run that waits takes frames, and an arrival waits on its last action as on a stepping write's last step, which holds every later arrival in the stream until then.
+>   `plan` shows each wait between the actions, and the Sync log shows a `waits` step.
+> - In [its own echo](#its-own-echo), while an entry waits for its own write function's value to read back, a reading that matches no pending value is that write on its way, which the Sync log shows as `passes`, not a local change, since two presses of the C172's clock 300ms apart sent its middle mode to the crew ([sync log](log.md#2026-12-02-a-write-functions-two-presses-sent-the-clocks-middle-mode-to-the-crew-so-a-reading-on-a-writes-way-waits-for-it)).
+>   If the write never lands, the latest reading goes out as a local change once the check flags the write, unless it's back at the synced value, so two pilots who change one control at once end on one value rather than apart.
+> - In [events](#events), the token an event entry's write leaves for the name it watches lasts while the write runs and 1s after its last action.
+>   An aircraft can report a held press only at its release (unverified: we haven't measured whether the C172's KAP 140 reports its long press at the release or while the button is held, and the rule holds either way).
+>   If the token has expired by then, the receiving PC sends the press back as its pilot's, the sender's PC holds it and sends it back in turn, and the loop never ends (read in `src/engines/sync-engine/src/runs.rs`, `ended`, and its test `a_held_press_reported_at_its_release_uses_its_token_and_isnt_sent_back`).
+>
+> Known limits:
+>
+> - A profile's reload while a write waits drops the actions after the wait, as it drops a stepping write's later steps, so a held button stays held until someone presses it.
+> - Both kinds of wait count the sim's frames, so in active pause, which keeps the frames coming, a hold runs its full length while the sim's time stands still ([environment log](../environment/log.md#2026-10-03-the-pause-menu-is-the-sim-pause-and-lets-the-clock-run-active-pause-stops-it-and-only-simconnect-raised-a-full-pause)).
+
 The sync engine is one state machine for each loaded profile, with no I/O, so the IDE and the bench link it on their own.
 The cockpit stream, in the platform, carries every cockpit message in causal order, holds each state entry's newest value, paces what it applies, keeps what it sent for a replay, and runs catch-up, which the catching-up machine asks for.
 State sync is the feature that joins the engine to the sim, the stream, and the session.

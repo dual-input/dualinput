@@ -790,7 +790,7 @@ fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
             values: vec![Wire::Number(0.0), Wire::Number(1.0)],
         },
         preview: Preview::Sends {
-            actions: vec![Planned {
+            actions: vec![Planned::Send {
                 action: Action::Set {
                     name: "L('BATTERY')".into(),
                     value: Wire::Number(0.5),
@@ -1679,7 +1679,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
             values: vec![Wire::Number(0.0), Wire::Number(1.0)],
         },
         preview: Preview::Sends {
-            actions: vec![Planned {
+            actions: vec![Planned::Send {
                 action: Action::Key {
                     name: "K('HDG_INC')".into(),
                     values: vec![],
@@ -2089,6 +2089,10 @@ fn sync_log_views() -> (Value, Value) {
                 values: vec![one()],
             }],
         },
+        Step::Waits {
+            pace: "1500ms".into(),
+        },
+        Step::Passes { value: one() },
         Step::FunctionFailed {
             error: failed("ReferenceError: valu is not defined"),
         },

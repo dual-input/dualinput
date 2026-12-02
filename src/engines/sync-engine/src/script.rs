@@ -25,10 +25,10 @@ use crate::Value;
 
 /// What level 1's declarations give a write function, beside the JavaScript the sandbox runs:
 /// a name call for each kind of name, `value` for the place a name takes the written value,
-/// `write()` with its chain's `repeat` and `every`, `expect()`, and `state`. The functions keep
-/// each action as a plain object, and the script's own value, the function that takes them, stays
-/// out of every global, so a write function can't reach it (src/engines/profile-engine/src/levels.rs
-/// holds the declarations, so change both together).
+/// `write()` with its chain's `repeat` and `every`, `wait()`, `expect()`, and `state`. The
+/// functions keep each action and each wait as a plain object, and the script's own value, the
+/// function that takes them, stays out of every global, so a write function can't reach it
+/// (src/engines/profile-engine/src/levels.rs holds the declarations, so change both together).
 ///
 /// A variable's unit comes before a value its write places, and a text is the unit while anything
 /// else is the value, as `L('X', value * 2)` sets `L:X` in its default unit, since a variable that
@@ -63,6 +63,9 @@ const PRELUDE: &str = r#"(function (g) {
       },
     };
   };
+  g.wait = function (pace) {
+    actions.push({ waits: true, pace });
+  };
   g.expect = function (reading) {
     if (expected.called) {
       throw new Error("expect() goes once in a run, since an entry has one reading to check");
@@ -87,12 +90,26 @@ pub(crate) struct Written {
     pub(crate) every: Option<Pace>,
 }
 
+/// One thing a run handed the engine, in call order: an action, or a `wait()` before the next.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Wrote {
+    Action(Written),
+    Wait(Pace),
+}
+
 /// What a run wrote, and the reading it gave `expect()`, which a state entry's function calls to
 /// say what its entry will read once the write lands, where the sim rounds what it's given.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Ran {
-    pub(crate) written: Vec<Written>,
+    pub(crate) wrote: Vec<Wrote>,
     pub(crate) expected: Option<Value>,
+}
+
+impl Ran {
+    /// Whether the run wrote an action, which a run of nothing but waits didn't.
+    pub(crate) fn writes(&self) -> bool {
+        self.wrote.iter().any(|w| matches!(w, Wrote::Action(_)))
+    }
 }
 
 /// Why a run wrote nothing.
@@ -220,7 +237,11 @@ impl Script {
                 let actions: Array = taken.get("actions")?;
                 let mut raw = Vec::new();
                 for action in actions.iter::<Object>() {
-                    raw.push(read_raw(&action?)?);
+                    let action = action?;
+                    raw.push(match action.get::<_, Option<bool>>("waits")? {
+                        Some(true) => RawItem::Wait(raw_value(&action.get("pace")?)?),
+                        _ => RawItem::Action(read_raw(&action)?),
+                    });
                 }
                 let expect: Object = taken.get("expected")?;
                 let expected = if expect.get::<_, bool>("called")? {
@@ -248,12 +269,26 @@ impl Script {
                 ));
             }
         };
-        let written = raw
+        let wrote = raw
             .into_iter()
-            .map(|r| written(r, value))
+            .map(|r| match r {
+                RawItem::Action(r) => written(r, value).map(Wrote::Action),
+                RawItem::Wait(pace) => waited(pace).map(Wrote::Wait),
+            })
             .collect::<Result<_, _>>()
             .map_err(RunFailed::Wrong)?;
-        Ok(Ran { written, expected })
+        Ok(Ran { wrote, expected })
+    }
+}
+
+/// A `wait()`'s pace, which TypeScript's type for it lets through in forms the format refuses,
+/// such as `'0ms'` or one built at run time, as it does a chain's.
+fn waited(pace: Option<RawValue>) -> Result<Pace, String> {
+    match pace {
+        Some(RawValue::Text(text)) => Pace::parse(&text).ok_or_else(|| {
+            format!("wait() takes a pace that reads as `1 frame`, `<n> frames`, or `<n>ms`, not `{text}`")
+        }),
+        _ => Err("wait() takes a pace, as '2 frames' or '500ms'".into()),
     }
 }
 
@@ -262,6 +297,12 @@ fn to_js<'js>(ctx: &Ctx<'js>, value: &Value) -> sandbox::rquickjs::Result<JsValu
         Value::Number(n) => JsValue::new_float(ctx.clone(), *n),
         Value::Text(t) => sandbox::rquickjs::String::from_str(ctx.clone(), t)?.into_value(),
     })
+}
+
+/// What the prelude kept of a run, before it's checked: an action, or a `wait()` with its pace.
+enum RawItem {
+    Action(Raw),
+    Wait(Option<RawValue>),
 }
 
 /// An action as the prelude kept it, before it's checked.

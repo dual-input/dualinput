@@ -1,0 +1,28 @@
+The C172's clock top display, `clock_top_mode`, read as instrument('M803', 'topSelectorMode'), written by
+    (value) => {
+      const presses = (value - state.clock_top_mode + 3) % 3
+      if (presses > 0) {
+        write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+      }
+    }
+MSFS 2024, 2026-12-02, Asobo C172SP Classic (asobo_c172sp/presets/asobo/c172sp_classic_passengers), alone in a
+session after preflight. Recorded: one Run of clock_top_mode to 2 from 0, which state sync read as one local
+change, 2. Each Play puts the clock back to 0 with one press, then plays the change as a crew member's.
+Rows from the MCP server's sync_log tool, entry clock_top_mode, after each Play.
+
+Record:
+{"rows":[{"cause":{"kind":"local-change"},"entry":"clock_top_mode","id":0,"notes":[{"kind":"ran","ms":117}],"steps":[{"detail":"2","ms":0,"word":"local-change"},{"ms":50,"word":"sent"}],"time":1796240982502,"value":"2","verdict":"sent"}]}
+
+Play 1, presses one frame apart:
+{"rows":[{"cause":{"kind":"catch-up","playback":true},"entry":"clock_top_mode","id":6,"steps":[{"detail":"0","ms":0,"word":"catch-up"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"0","ms":0,"word":"pending"},{"also":"landed","detail":"0","ms":208,"word":"read-back"}],"time":1796240989953,"value":"0","verdict":"landed"},{"cause":{"kind":"arrived","playback":true},"entry":"clock_top_mode","id":95,"steps":[{"detail":"2","ms":0,"word":"arrived"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"2","ms":0,"word":"pending"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":8,"word":"writes"},{"also":"landed","detail":"2","ms":191,"word":"read-back"}],"time":1796240992780,"value":"2","verdict":"landed"}]}
+
+Play 2, presses one frame apart:
+{"rows":[{"cause":{"kind":"catch-up","playback":true},"entry":"clock_top_mode","id":101,"steps":[{"detail":"0","ms":0,"word":"catch-up"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"0","ms":0,"word":"pending"},{"also":"landed","detail":"0","ms":284,"word":"read-back"}],"time":1796241010311,"value":"0","verdict":"landed"},{"cause":{"kind":"arrived","playback":true},"entry":"clock_top_mode","id":190,"steps":[{"detail":"2","ms":0,"word":"arrived"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"2","ms":0,"word":"pending"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"also":"landed","detail":"2","ms":268,"word":"read-back"}],"time":1796241013137,"value":"2","verdict":"landed"}]}
+
+The write's chain then changed to .repeat(presses).every('300ms'), and the profile built into the session.
+
+Play 3, presses 300ms apart:
+{"rows":[{"cause":{"kind":"catch-up","playback":true},"entry":"clock_top_mode","id":198,"steps":[{"detail":"0","ms":0,"word":"catch-up"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"0","ms":0,"word":"pending"},{"also":"landed","detail":"0","ms":33,"word":"read-back"}],"time":1796241084494,"value":"0","verdict":"landed"},{"cause":{"kind":"arrived","playback":true},"entry":"clock_top_mode","id":287,"steps":[{"detail":"2","ms":0,"word":"arrived"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"2","ms":0,"word":"pending"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":305,"word":"writes"},{"also":"landed","detail":"2","ms":477,"word":"read-back"}],"time":1796241087369,"value":"2","verdict":"landed"},{"cause":{"kind":"local-change"},"entry":"clock_top_mode","id":288,"steps":[{"detail":"1","ms":0,"word":"local-change"},{"ms":50,"word":"sent"}],"time":1796241087602,"value":"1","verdict":"sent"}]}
+
+Play 4, presses 300ms apart:
+{"rows":[{"cause":{"kind":"catch-up","playback":true},"entry":"clock_top_mode","id":294,"steps":[{"detail":"0","ms":0,"word":"catch-up"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"0","ms":0,"word":"pending"},{"also":"landed","detail":"0","ms":81,"word":"read-back"}],"time":1796241103317,"value":"0","verdict":"landed"},{"cause":{"kind":"arrived","playback":true},"entry":"clock_top_mode","id":383,"steps":[{"detail":"2","ms":0,"word":"arrived"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":0,"word":"writes"},{"detail":"2","ms":0,"word":"pending"},{"detail":"B('INSTRUMENT_CLOCK_OAT_Push')","ms":303,"word":"writes"},{"also":"landed","detail":"2","ms":482,"word":"read-back"}],"time":1796241106247,"value":"2","verdict":"landed"},{"cause":{"kind":"local-change"},"entry":"clock_top_mode","id":384,"steps":[{"detail":"1","ms":0,"word":"local-change"},{"ms":50,"word":"sent"}],"time":1796241106483,"value":"1","verdict":"sent"}]}

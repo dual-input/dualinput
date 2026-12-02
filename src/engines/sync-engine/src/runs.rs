@@ -1,13 +1,13 @@
 //! A write in progress: its actions, each sent the times its chain asks, spaced at its pace, a
-//! stepping write's steps among them, which the engine sends as the sim's frames come
-//! (record/areas/sync/05-units.md, "Writing").
+//! stepping write's steps among them, and the waits a write function put between them, which the
+//! engine sends as the sim's frames come (record/areas/sync/05-units.md, "Writing").
 
 use std::collections::VecDeque;
 
 use profile_engine::{Arg, KeyValue, Name, Pace};
 
-use crate::script::Written;
-use crate::{Action, CHECK, Ctx, Engine, Out, Planned, Slot, Step, Value};
+use crate::script::Wrote;
+use crate::{Action, CHECK, Ctx, Engine, Out, Planned, Slot, Step, TOKEN, Value};
 
 /// One action, sent `times` times, `pace` apart.
 #[derive(Clone, Debug)]
@@ -17,6 +17,14 @@ pub(crate) struct Chain {
     pub(crate) pace: Pace,
     /// For a stepping write's steps, how far each moves its count.
     pub(crate) step: Option<f64>,
+}
+
+/// One part of a run: a chain, or a write function's `wait()`, after which the next chain's
+/// first action goes.
+#[derive(Clone, Debug)]
+pub(crate) enum Link {
+    Chain(Chain),
+    Wait(Pace),
 }
 
 /// When a chain's next action goes.
@@ -39,7 +47,7 @@ pub(crate) struct Count {
 
 #[derive(Debug)]
 pub(crate) struct Run {
-    chains: VecDeque<Chain>,
+    links: VecDeque<Link>,
     due: Due,
     /// Whether each step's value goes pending, which a put-back's and a shadow's don't.
     pub(crate) checked: bool,
@@ -62,8 +70,12 @@ pub(crate) struct Run {
 
 impl Run {
     pub(crate) fn new(chains: Vec<Chain>) -> Run {
+        Run::of(chains.into_iter().map(Link::Chain).collect())
+    }
+
+    pub(crate) fn of(links: Vec<Link>) -> Run {
         Run {
-            chains: chains.into(),
+            links: links.into(),
             due: Due::Now,
             checked: true,
             flags: true,
@@ -78,23 +90,36 @@ impl Run {
 
     /// Whether it takes more than the call it starts in: a chain's first action goes at once,
     /// and the next chain starts as the one before sends its last, so only a chain that sends
-    /// more than once waits.
+    /// more than once, or a `wait()`, takes frames.
     pub(crate) fn takes_frames(&self) -> bool {
-        self.chains.iter().any(|c| c.times > 1)
+        self.links.iter().any(|link| match link {
+            Link::Chain(c) => c.times > 1,
+            Link::Wait(_) => true,
+        })
     }
 
-    /// Its chains as a plan shows them, each action with its times and its pace, in the
-    /// spacing `Engine::step_run` sends them at, so change both together.
+    /// Its links as a plan shows them, each action with its times and its pace, and each wait, in
+    /// the spacing `Engine::step_run` sends them at, so change both together.
     pub(crate) fn planned(&self) -> Vec<Planned> {
-        self.chains
+        self.links
             .iter()
-            .filter(|c| c.times > 0)
-            .map(|c| Planned {
-                action: c.action.clone(),
-                times: c.times,
-                every: c.pace,
+            .filter_map(|link| match link {
+                Link::Chain(c) => (c.times > 0).then(|| Planned::Send {
+                    action: c.action.clone(),
+                    times: c.times,
+                    every: c.pace,
+                }),
+                Link::Wait(pace) => Some(Planned::Wait { pace: *pace }),
             })
             .collect()
+    }
+}
+
+/// When the next action goes, `pace` after the frame `frame` at `at`.
+fn after(pace: Pace, frame: u64, at: u64) -> Due {
+    match pace {
+        Pace::Frames(n) => Due::Frame(frame + u64::from(n)),
+        Pace::Ms(ms) => Due::At(at + u64::from(ms) * 1_000),
     }
 }
 
@@ -213,16 +238,19 @@ pub(crate) fn action(name: &Name, value: Option<&Value>) -> Action {
 }
 
 impl Engine {
-    /// The chains a function's run wrote: each write's action, sent the times its chain asks, at
-    /// its own pace, or else the aircraft's.
-    pub(crate) fn chains_of(&self, written: Vec<Written>) -> Vec<Chain> {
-        written
+    /// The links a function's run wrote: each write's action, sent the times its chain asks, at
+    /// its own pace, or else the aircraft's, and each `wait()`.
+    pub(crate) fn links_of(&self, wrote: Vec<Wrote>) -> Vec<Link> {
+        wrote
             .into_iter()
-            .map(|w| Chain {
-                action: action(&w.name, w.value.as_ref()),
-                times: w.times,
-                pace: w.every.unwrap_or(self.pace),
-                step: None,
+            .map(|w| match w {
+                Wrote::Action(w) => Link::Chain(Chain {
+                    action: action(&w.name, w.value.as_ref()),
+                    times: w.times,
+                    pace: w.every.unwrap_or(self.pace),
+                    step: None,
+                }),
+                Wrote::Wait(pace) => Link::Wait(pace),
             })
             .collect()
     }
@@ -283,9 +311,10 @@ impl Engine {
     }
 
     /// Sends what's due of `slot`'s run: a chain's first action in the same call as the action
-    /// before it, and each of its others its pace after the one before. `Run::planned` shows a
-    /// write's plan in this spacing, so change both together. The actions of one call are one
-    /// `writes` step of the run's row.
+    /// before it, or a wait's pace after it, and each of its others its pace after the one
+    /// before. `Run::planned` shows a write's plan in this spacing, so change both together. The
+    /// actions of one call before a wait, and those after it, are each one `writes` step of the
+    /// run's row, with the wait's `waits` step between them.
     fn step_run(&mut self, slot: Slot, cx: Ctx, out: &mut Vec<Out>) {
         let frame = self.frame;
         let logging = self.log.is_on();
@@ -301,15 +330,37 @@ impl Engine {
             if !due {
                 break;
             }
-            while run.chains.front().is_some_and(|c| c.times == 0) {
-                run.chains.pop_front();
+            while run
+                .links
+                .front()
+                .is_some_and(|link| matches!(link, Link::Chain(c) if c.times == 0))
+            {
+                run.links.pop_front();
             }
-            let Some(chain) = run.chains.front_mut() else {
-                let run = self.runs.remove(&slot);
-                if let Some(run) = run {
-                    self.ended(slot, run, cx, out);
+            let chain = match run.links.front_mut() {
+                None => {
+                    let run = self.runs.remove(&slot);
+                    if let Some(run) = run {
+                        self.ended(slot, run, cx, out);
+                    }
+                    break;
                 }
-                break;
+                Some(Link::Wait(pace)) => {
+                    let pace = *pace;
+                    run.links.pop_front();
+                    run.due = after(pace, frame, cx.at);
+                    if logging {
+                        if !written.is_empty() {
+                            let actions = std::mem::take(&mut written);
+                            self.note_slot(slot, row, cx.at, || Step::Writes { actions });
+                        }
+                        self.note_slot(slot, row, cx.at, || Step::Waits {
+                            pace: pace.to_string(),
+                        });
+                    }
+                    continue;
+                }
+                Some(Link::Chain(chain)) => chain,
             };
             chain.times -= 1;
             let action = chain.action.clone();
@@ -317,10 +368,7 @@ impl Engine {
             let pace = chain.pace;
             let more = chain.times > 0;
             run.due = if more {
-                match pace {
-                    Pace::Frames(n) => Due::Frame(frame + u64::from(n)),
-                    Pace::Ms(ms) => Due::At(cx.at + u64::from(ms) * 1_000),
-                }
+                after(pace, frame, cx.at)
             } else {
                 Due::Now
             };
@@ -350,9 +398,26 @@ impl Engine {
         }
     }
 
-    /// A run sent its last action: its values pending from now, the arrival it answers
-    /// applied, and its catch-up write made.
+    /// A run sent its last action: its values pending from now, the token for its event entry's
+    /// own event lasting a token's time from now, the arrival it answers applied, and its
+    /// catch-up write made.
+    ///
+    /// Without the token's later time, a held press loops between two cockpits: the C172's long
+    /// press of its autopilot's BARO button, written as a push, a wait, and a release, could
+    /// fire `H:KAP140_Long_Push_BARO` at the release, past the 1s of a token left as the press
+    /// arrived, and the receiving PC would send it back as its pilot's press, for the sender's
+    /// PC to hold and send back in turn. `Engine::expire` keeps the token while the run runs
+    /// (record/areas/sync/05-units.md, the note of 2026-12-02).
     fn ended(&mut self, slot: Slot, run: Run, cx: Ctx, out: &mut Vec<Out>) {
+        if let Slot::Event(_) = slot {
+            for t in self
+                .tokens
+                .iter_mut()
+                .filter(|t| t.slot == slot && t.row == run.row)
+            {
+                t.until = t.until.max(cx.at + TOKEN);
+            }
+        }
         if let Slot::State(i) = slot {
             if let Some(s) = self.state.get_mut(i) {
                 for p in s.pending.iter_mut().filter(|p| p.due.is_none()) {

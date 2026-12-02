@@ -11,6 +11,9 @@ Decides:     What crosses the wire, the order changes apply in, how a conflict r
 > The log's line stays, and [the EFB app has no button that marks the moment](../interface/decisions.md#mark-the-moment-leaves-the-efb-app), though `recording.mark` stays in the core.
 
 > **Note**
+> From 2026-12-02, so that a write function can wait between its actions, two rules in [keeping a change from applying twice](#keeping-a-change-from-applying-twice) change, as [the sync units](05-units.md)' note of 2026-12-02 gives them (user, 2026-12-02): an event entry's token lasts while its write runs and 1s after the write's last action, and a reading that a write function passes on its way to its value isn't a pilot's change.
+
+> **Note**
 > In [checking that a write landed](#checking-that-a-write-landed), the log gets a line for each write that never lands, and the notification still shows once per entry per flight, since one line per entry hid 39 heading-bug writes that never landed behind a first that looked like rounding ([sync log](log.md#2026-11-16-the-drift-after-a-handover-was-the-hosts-heading-bug-which-no-write-moved-after-its-first-and-every-_set-preset-that-missed-took-the-value-of-its-first-call); user, 2026-11-17).
 
 A state entry crosses the wire as its new value, and each receiving machine moves its cockpit to that value through the entry's write, then reads it back to check.

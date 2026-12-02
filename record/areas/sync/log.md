@@ -4,6 +4,30 @@ What our experiments and the build's stages found about keeping cockpits in sync
 The probes are in [experiments/areas/sync](../../../experiments/areas/sync), and their raw output is in its `results/` folder.
 Every entry of 2026-10-05 was measured on MSFS 2024 SunRise 12.2.282174.999, on our development machine with Flow Pro 26.33.5, ChasePlane 2026.39.1.16, and GSX Pro 4.0.19 installed, with the frame rate capped near 30 fps unless the entry says otherwise.
 
+## 2026-12-02: A write function's two presses sent the clock's middle mode to the crew, so a reading on a write's way waits for it
+
+**Asked:** a state entry's write function gives the engine only the value it ends at, so when its actions take the control through other values first, does a reading of one of them go to the crew as the pilot's change?
+The C172's clock top display, `clock_top_mode`, steps its mode with each press of `B:INSTRUMENT_CLOCK_OAT_Push`, so a write from 0 to 2 presses twice and passes 1.
+The question came up while scoping `wait()`, which puts a gap between such presses.
+
+**Expected:** yes, whenever the panel's read of the instrument, every 250ms, lands between the presses: with presses one frame apart, about 1 time in 8 at 30 fps, and nearly every time with a gap longer than 250ms between them (arithmetic).
+
+**Found:** on MSFS 2024, 2026-12-02, in the Asobo C172SP Classic, alone in a session, we recorded the clock going from 0 to 2 and played it back as a crew member's change ([results](results/2026-12-02-clock-middle-mode.txt)).
+
+- With the presses a frame apart, as the profile writes them, two playbacks sent nothing back.
+  The Sync log stamped the second press 8ms after the first in one playback and in the same millisecond in the other, under the 33ms a frame takes at 30 fps, so mode 1 lasted at most 8ms of each 250ms between reads.
+  We didn't measure the sim's frame rate, so we don't know whether it ran past 100 fps or the frames' events reached the core bunched.
+- With `.every('300ms')` on the presses, both playbacks read mode 1, 233ms and 236ms after the arrival, and sent it as a local change, though the clock then read 2 and the write landed.
+  With a crew, the crew member's clock would take the 1, and the two clocks would end apart.
+
+**Changed:** while an entry waits for its own write function's value to read back, a reading that matches no pending value is the write on its way, which the Sync log shows as `passes`, and the engine sends nothing (user, 2026-12-02).
+If the write never lands, its check flags it as before, and the latest reading then goes out as a local change, unless it's back at the synced value, so two pilots who change one control at once end on the same value, at most 1.5s late, rather than apart.
+A name, a toggle, and a stepping write put each value they write pending, so the rule holds for write functions only.
+Its cost: a pilot's own change to that control on the receiving PC, before the write reads back, goes out only once the write's check gives up.
+A function with no `expect()` whose write the sim reads back rounded, as the 58P's heading bug's would be, sends the reading at the check rather than at once, and is flagged, as before.
+
+**Affects:** [the sync units](05-units.md)' note of 2026-12-02, which gives the rule, and the notes of 2026-12-02 that point to it in [02-live-sync](02-live-sync.md) and [06-the-sync-log](../profiles/06-the-sync-log.md), and [01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-12-02, which adds `wait()`.
+
 ## 2026-11-23: A catch-up crawls when its writes never land, since each toggle, stepping write, or write function waits out the 1.5s check of the write before it
 
 **Asked:** [stage 22g](../build/plan.md#22g-the-extension-in-the-sim)'s session in the sim on 2026-11-23, run by `tools/sim/authoring.ts`, had a real core flying the Black Square Baron 58P Professional host, and a bench core on a stand-in join as the second pilot.

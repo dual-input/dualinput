@@ -189,6 +189,18 @@ pub enum Step {
     Writes {
         actions: Vec<Written>,
     },
+    /// A write function's `wait()`, which spaces the actions on either side of it, with its pace,
+    /// as `1500ms`.
+    Waits {
+        pace: String,
+    },
+    /// A reading that matches no pending value while the row's write function waits for its
+    /// value to read back, which the engine takes as the write on its way, as two presses of a
+    /// clock's mode button pass its middle mode. It goes out as a local change only if the
+    /// write never lands.
+    Passes {
+        value: Value,
+    },
     FunctionFailed {
         error: String,
     },

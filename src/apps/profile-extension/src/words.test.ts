@@ -43,6 +43,8 @@ const SENT = [
   "now-reads",
   "already-matches",
   "writes",
+  "waits",
+  "passes",
   "function-failed",
   "pending",
   "read-back",

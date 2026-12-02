@@ -362,8 +362,30 @@
       "contentName": "string.unquoted.block.dualinput-profile"
     },
     "script-names": {
-      "comment": "What Dual Input gives every script. A script may not declare `state`, `write`, or `expect` (the `reserved-name` check), so each one in a script is Dual Input's.",
-      "patterns": [{ "include": "#name-call" }, { "include": "#given" }, { "include": "#write-chain" }, { "include": "#expect" }]
+      "comment": "What Dual Input gives every script. A script may not declare `state`, `write`, `wait`, or `expect` (the `reserved-name` check), so each one in a script is Dual Input's.",
+      "patterns": [{ "include": "#name-call" }, { "include": "#given" }, { "include": "#write-chain" }, { "include": "#wait" }, { "include": "#expect" }]
+    },
+    "wait": {
+      "comment": "`wait()`, which spaces a write function's actions, and looks as `write()` does, with a pace written out, as in `wait('1500ms')`, that looks as `.every()`'s does.",
+      "patterns": [
+        {
+          "match": "(?<![\\w$.])(wait)[ \\t]*(\\()[ \\t]*(['\"])(\\d+(?:\\.\\d+)?[ \\t]*(?:frames?|ms))(\\3)[ \\t]*(\\))",
+          "captures": {
+            "1": { "name": "support.function.builtin.dualinput-profile" },
+            "2": { "name": "meta.brace.round.js" },
+            "3": { "name": "punctuation.definition.string.begin.dualinput-profile" },
+            "4": { "name": "constant.numeric.pace.dualinput-profile" },
+            "5": { "name": "punctuation.definition.string.end.dualinput-profile" },
+            "6": { "name": "meta.brace.round.js" }
+          }
+        },
+        {
+          "match": "(?<![\\w$.])(wait)(?=[ \\t]*\\()",
+          "captures": {
+            "1": { "name": "support.function.builtin.dualinput-profile" }
+          }
+        }
+      ]
     },
     "expect": {
       "comment": "`expect()`, which says what a state entry will read once its writes land, and looks as `write()` does.",

@@ -590,8 +590,20 @@ fn action_of(action: Action) -> sim_variables::Action {
 }
 
 fn planned_of(planned: &Planned) -> wire::Planned {
-    wire::Planned {
-        action: match &planned.action {
+    let (action, times, every) = match planned {
+        Planned::Send {
+            action,
+            times,
+            every,
+        } => (action, *times, every),
+        Planned::Wait { pace } => {
+            return wire::Planned::Wait {
+                pace: pace.to_string(),
+            };
+        }
+    };
+    wire::Planned::Send {
+        action: match action {
             Action::Set { name, value } => wire::Action::Set {
                 name: name.to_string(),
                 value: crate::shown(value),
@@ -610,8 +622,8 @@ fn planned_of(planned: &Planned) -> wire::Planned {
                 name: name.to_string(),
             },
         },
-        times: planned.times,
-        every: planned.every.to_string(),
+        times,
+        every: every.to_string(),
     }
 }
 

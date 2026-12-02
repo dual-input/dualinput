@@ -205,13 +205,18 @@ pub enum Given {
     Steps(i32),
 }
 
-/// One action of a write outside a sync, as its plan shows it: sent `times` times, `every`
-/// apart, the first in the same call as the action before it, or at once for the write's first.
+/// One part of a write outside a sync, as its plan shows it.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Planned {
-    pub action: Action,
-    pub times: u64,
-    pub every: Pace,
+pub enum Planned {
+    /// An action sent `times` times, `every` apart, the first in the same call as the part before
+    /// it, or at once for the write's first.
+    Send {
+        action: Action,
+        times: u64,
+        every: Pace,
+    },
+    /// A write function's `wait()`, which the next action goes after.
+    Wait { pace: Pace },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -443,9 +448,9 @@ impl Engine {
         self.settled
     }
 
-    /// Whether `entry`'s write has actions still to send, such as a stepping write's later steps
-    /// or a chain's repeats, which `frame` carries on, so the profile extension's Run knows when
-    /// its last action went.
+    /// Whether `entry`'s write has actions still to send, such as a stepping write's later steps,
+    /// a chain's repeats, or the actions after a `wait()`, which `frame` carries on, so the
+    /// profile extension's Run knows when its last action went.
     pub fn writing(&self, entry: &str) -> bool {
         self.keys
             .get(entry)

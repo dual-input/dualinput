@@ -72,6 +72,7 @@ var dualInputBuild = {
   reservedNames: {
     state: "holds the values of the profile's state entries",
     write: "hands Dual Input an action",
+    wait: "spaces a write function's actions",
     expect: "says what a state entry will read once its writes land",
     L: "names an `L:` variable",
     Z: "names a `Z:` variable",

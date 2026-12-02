@@ -151,7 +151,7 @@ impl Engine {
                     .script
                     .run(Slot::State(i), Some(&wanted))
                     .map_err(|failed| function_failed(entry, failed))?;
-                (Run::new(self.chains_of(ran.written)), Some(wanted))
+                (Run::of(self.links_of(ran.wrote)), Some(wanted))
             }
             Write::Toggle(name) => (single(&name, None), Some(wanted)),
             Write::Steps(s) => {
@@ -172,11 +172,11 @@ impl Engine {
                 // A function's value goes pending whatever it wrote, as in a sync, unless the
                 // cockpit already reads it, or a write of its own on its way brings it there, so
                 // no change comes to match it.
+                written = ran.writes();
                 let reads = ran.expected.unwrap_or(wanted);
                 let from = aim.as_ref().unwrap_or(&reading);
                 let reads = (!same_within(tolerance, from, &reads)).then_some(reads);
-                written = !ran.written.is_empty();
-                (Run::new(self.chains_of(ran.written)), reads)
+                (Run::of(self.links_of(ran.wrote)), reads)
             }
         };
         run.flags = false;
@@ -223,7 +223,7 @@ impl Engine {
             }
         };
         number_for_k(entry, &write, value.as_ref())?;
-        let chains = self
+        let links = self
             .firing(i, write, value.as_ref())
             .map_err(|unfired| match unfired {
                 Unfired::NoValue(what) => {
@@ -234,7 +234,7 @@ impl Engine {
                     "`{entry}` is an event entry whose write toggles, steps, or writes none, which a profile's check refuses"
                 ),
             })?;
-        let mut run = Run::new(chains);
+        let mut run = Run::of(links);
         run.checked = false;
         run.flags = false;
         Ok(Once {

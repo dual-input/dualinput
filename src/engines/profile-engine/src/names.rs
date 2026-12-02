@@ -492,6 +492,7 @@ fn refused_in_line(name: &str) -> Option<String> {
     Some(match name {
         "state" => "A write line converts `value` and reads no other entry, so it can't use `state`; a write that reads another entry is a write function".into(),
         "write" => "A write line's call is its one action, so it can't call `write()`; a write that sends more is a write function".into(),
+        "wait" => "A write line's call is its one action, so it has nothing to `wait()` between; a write that sends more is a write function".into(),
         "expect" => "A write line takes no `expect()`; a write that the sim reads back as another value is a write function".into(),
         _ if Call::ALL.iter().any(|c| c.word() == name) => format!(
             "A write line's call names one thing, so `{name}()` can't go inside it; a write that sends more is a write function"
@@ -1302,6 +1303,7 @@ mod tests {
             ("K('X', state.y * value)", "`state`"),
             ("K('X', (write(L('Y'), 1), value))", "`write()`"),
             ("K('X', (expect(1), value))", "`expect()`"),
+            ("K('X', (wait('1 frame'), value))", "`wait()`"),
             ("K('X', L('Y') + value)", "`L()`"),
             ("K('X', 2 * 3)", "doesn't use `value`"),
             ("K('X', [...state])", "`state`"),

@@ -198,6 +198,7 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
         ("const g = function state() {}", "state", 28),
         ("class K {}", "K", 15),
         ("let expect = 1", "expect", 13),
+        ("function wait() {}", "wait", 18),
     ];
     let messages = [
         (
@@ -229,6 +230,10 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
         (
             "expect",
             "A script can't declare `expect`, which says what a state entry will read once its writes land",
+        ),
+        (
+            "wait",
+            "A script can't declare `wait`, which spaces a write function's actions",
         ),
     ];
     let cases: Vec<(String, &str, usize)> = cases

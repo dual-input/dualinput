@@ -2,7 +2,8 @@
 //! exactly what the build takes, and the snippets, each only where it fits
 //! (record/areas/profiles/03-the-extension.md, "Completion and hovers" and "Snippets", and its note
 //! of 2026-11-29). Inside a script, `in_script` says so, and the server asks TypeScript instead,
-//! with the paces `every_completions` gives inside `.every('')` beside TypeScript's own.
+//! with the paces `every_completions` gives inside `.every('')` and `wait('')` beside TypeScript's
+//! own.
 
 use profile_engine::{
     Call, Field, LEVEL, Pace, Table, fields, in_expression, module_file, read_name, units,
@@ -504,7 +505,11 @@ fn values(
     };
     if key == "pace" && matches!(p.as_slice(), ["aircraft"] | ["state", _, "write"]) {
         let paces = PACES.iter().enumerate();
-        return Some(paces.map(|(n, p)| pace(n, *p, space, replace)).collect());
+        return Some(
+            paces
+                .map(|(n, p)| pace(n, *p, space, replace, true))
+                .collect(),
+        );
     }
     if key == "only" {
         for (n, id) in variant_ids(o).into_iter().enumerate() {
@@ -752,12 +757,20 @@ const PACES: [(&str, &str); 7] = [
     ("<n>ms", "${1:200}ms"),
 ];
 
-/// A pace's completion, its detail saying how long the pace is at 60 fps.
-fn pace(n: usize, (label, insert): (&str, &str), space: &str, replace: Range) -> Completion {
+/// A pace's completion, its detail saying how long the pace is at 60 fps, and with `apart`, that
+/// it spaces actions, where a `wait()`'s is how long it waits.
+fn pace(
+    n: usize,
+    (label, insert): (&str, &str),
+    space: &str,
+    replace: Range,
+    apart: bool,
+) -> Completion {
+    let apart = if apart { " apart" } else { "" };
     let detail = match Pace::parse(label) {
-        Some(p) => format!("{p} apart, {}", at_60_fps(p)),
-        None if label.ends_with("frames") => "Frames apart, at the sim's frame rate".to_string(),
-        None => "Milliseconds apart".to_string(),
+        Some(p) => format!("{p}{apart}, {}", at_60_fps(p)),
+        None if label.ends_with("frames") => format!("Frames{apart}, at the sim's frame rate"),
+        None => format!("Milliseconds{apart}"),
     };
     Completion {
         label: label.to_string(),
@@ -771,9 +784,9 @@ fn pace(n: usize, (label, insert): (&str, &str), space: &str, replace: Range) ->
     }
 }
 
-/// The paces inside a script's `.every('')` at `at`, where TypeScript's type for a pace takes any
-/// number and so offers at most its one literal, `1 frame`, each in place of what's typed between
-/// the quote and the caret; or none anywhere else.
+/// The paces inside a script's `.every('')` or `wait('')` at `at`, where TypeScript's type for a
+/// pace takes any number and so offers at most its one literal, `1 frame`, each in place of what's
+/// typed between the quote and the caret; or none anywhere else.
 pub fn every_completions(text: &str, at: Pos) -> Vec<Completion> {
     let Some(l) = at.line.checked_sub(1) else {
         return Vec::new();
@@ -788,10 +801,24 @@ pub fn every_completions(text: &str, at: Pos) -> Vec<Completion> {
         .chars()
         .take(at.column.saturating_sub(1))
         .collect();
-    let Some(call) = before.rfind(".every(") else {
+    // A `wait(` is Dual Input's only with no name or `.` right before it, as `items.wait(` isn't.
+    let every = before
+        .rfind(".every(")
+        .map(|at| (at + ".every(".len(), true));
+    let wait = before
+        .match_indices("wait(")
+        .filter(|(at, _)| {
+            !before[..*at]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '$' | '.'))
+        })
+        .last()
+        .map(|(at, _)| (at + "wait(".len(), false));
+    let Some((call, apart)) = every.max(wait) else {
         return Vec::new();
     };
-    let arg = before[call + ".every(".len()..].trim_start();
+    let arg = before[call..].trim_start();
     let Some(quote) = arg.chars().next().filter(|c| matches!(c, '\'' | '"' | '`')) else {
         return Vec::new();
     };
@@ -803,7 +830,7 @@ pub fn every_completions(text: &str, at: Pos) -> Vec<Completion> {
     PACES
         .iter()
         .enumerate()
-        .map(|(n, p)| pace(n, *p, "", Range::new(start, at)))
+        .map(|(n, p)| pace(n, *p, "", Range::new(start, at), apart))
         .collect()
 }
 

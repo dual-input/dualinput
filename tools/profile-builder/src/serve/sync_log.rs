@@ -213,14 +213,10 @@ impl SyncLogRows {
     /// of the entry while the Run runs, or within the engine's check after its last action, gets
     /// the note.
     pub(crate) fn ran(&mut self, entry: &str, now: Instant, preview: Option<&Preview>) {
-        let takes = match preview {
-            Some(Preview::Sends { actions }) => lasts(actions),
-            _ => Duration::ZERO,
-        };
         self.ran = Some(Ran {
             entry: entry.to_string(),
             sent: now,
-            until: now + takes + CHECK,
+            until: now + takes(preview) + CHECK,
         });
     }
 
@@ -294,18 +290,30 @@ fn open(row: &Row) -> bool {
                 | Step::Pending { .. }
                 | Step::ReadBack { landed: false, .. }
                 | Step::Compared
+                | Step::Waits { .. }
+                | Step::Passes { .. }
         ) || (checked && matches!(step, Step::Writes { .. }))
     })
 }
 
+/// How long a Run's plan takes from its first action to its last, nothing for a plan that sends
+/// nothing, which the MCP server's Run tool waits out too.
+pub(crate) fn takes(preview: Option<&Preview>) -> Duration {
+    match preview {
+        Some(Preview::Sends { actions }) => lasts(actions),
+        _ => Duration::ZERO,
+    }
+}
+
 /// How long a Run's plan takes from its first action to its last: each action after a chain's
-/// first, its pace apart.
+/// first, its pace apart, and each wait.
 fn lasts(actions: &[Planned]) -> Duration {
     actions
         .iter()
-        .map(|a| {
-            pace(&a.every)
-                .saturating_mul(u32::try_from(a.times.saturating_sub(1)).unwrap_or(u32::MAX))
+        .map(|a| match a {
+            Planned::Send { times, every, .. } => pace(every)
+                .saturating_mul(u32::try_from(times.saturating_sub(1)).unwrap_or(u32::MAX)),
+            Planned::Wait { pace: waits } => pace(waits),
         })
         .sum()
 }
@@ -481,6 +489,8 @@ fn said(step: &Step) -> Shown {
             // A write function's run that wrote nothing carries no actions.
             with("writes", (!written.is_empty()).then(|| written.join(", ")))
         }
+        Step::Waits { pace } => with("waits", Some(pace.clone())),
+        Step::Passes { value: v } => with("passes", Some(value(v))),
         Step::FunctionFailed { error } => with("function-failed", Some(error.clone())),
         Step::Pending { value: v } => with("pending", Some(value(v))),
         Step::ReadBack { value: v, landed } => Shown {
@@ -664,7 +674,7 @@ mod tests {
         let mut rows = SyncLogRows::default();
         let sent = Instant::now();
         let plan = Preview::Sends {
-            actions: vec![Planned {
+            actions: vec![Planned::Send {
                 action: messages::authoring::Action::Fire {
                     name: "K('CRS_INC')".into(),
                 },
@@ -711,6 +721,25 @@ mod tests {
                 vec![],
             ]
         );
+    }
+
+    #[test]
+    fn a_runs_length_counts_its_waits() {
+        let fire = |name: &str| Planned::Send {
+            action: messages::authoring::Action::Fire { name: name.into() },
+            times: 1,
+            every: "1 frame".into(),
+        };
+        let plan = Preview::Sends {
+            actions: vec![
+                fire("B('BARO_PUSH')"),
+                Planned::Wait {
+                    pace: "1500ms".into(),
+                },
+                fire("B('BARO_RELEASE')"),
+            ],
+        };
+        assert_eq!(takes(Some(&plan)), Duration::from_millis(1_500));
     }
 
     #[test]

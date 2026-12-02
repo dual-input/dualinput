@@ -372,6 +372,8 @@ pub(crate) enum Does {
     Set,
     Fire,
     Call,
+    /// A write function's `wait()`, whose name is its pace, as `1500ms`.
+    Wait,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -539,9 +541,25 @@ fn steps(text: &str) -> Option<i32> {
 }
 
 /// One of the sync engine's planned actions as the preview shows it, its name with its prefix, as
-/// `L:BKSQ_MixtureLeverPosition_1`.
+/// `L:BKSQ_MixtureLeverPosition_1`, or a wait, named by its pace.
 pub(crate) fn action(planned: &wire::Planned) -> Action {
-    let (does, name, values) = match &planned.action {
+    let (action, times, every) = match planned {
+        wire::Planned::Send {
+            action,
+            times,
+            every,
+        } => (action, *times, every),
+        wire::Planned::Wait { pace } => {
+            return Action {
+                does: Does::Wait,
+                name: pace.clone(),
+                values: Vec::new(),
+                times: 1,
+                apart: None,
+            };
+        }
+    };
+    let (does, name, values) = match action {
         wire::Action::Set { name, value } => {
             let input = read_name(name).is_some_and(|n| matches!(n, Name::B { .. }));
             let does = if input { Does::Call } else { Does::Set };
@@ -569,8 +587,8 @@ pub(crate) fn action(planned: &wire::Planned) -> Action {
         does,
         name: prefixed(name),
         values,
-        times: planned.times,
-        apart: (planned.times > 1).then(|| planned.every.clone()),
+        times,
+        apart: (times > 1).then(|| every.clone()),
     }
 }
 
@@ -703,7 +721,7 @@ mod tests {
 
     #[test]
     fn a_planned_action_reads_with_its_prefix_and_its_pace_between_repeats() {
-        let planned = |action, times| wire::Planned {
+        let planned = |action, times| wire::Planned::Send {
             action,
             times,
             every: "1 frame".into(),
@@ -762,5 +780,18 @@ mod tests {
             1,
         );
         assert_eq!(action(&line).values, ["'BUS_1_To_AVIONICS_BUS_1'", "1"]);
+        let wait = wire::Planned::Wait {
+            pace: "1500ms".into(),
+        };
+        assert_eq!(
+            action(&wait),
+            Action {
+                does: Does::Wait,
+                name: "1500ms".into(),
+                values: Vec::new(),
+                times: 1,
+                apart: None
+            }
+        );
     }
 }

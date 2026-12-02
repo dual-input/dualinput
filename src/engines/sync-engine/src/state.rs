@@ -42,6 +42,9 @@ pub(crate) struct StateSlot {
     history: Vec<(Value, u64)>,
     /// A write that waits for the entry's first reading, so a toggle never flips blind.
     awaiting_reading: Option<(Value, How)>,
+    /// A reading passed while the entry's write function waited for its value to read back,
+    /// which goes out as a local change if the write never lands.
+    passed: bool,
     /// A change handed to the stream that it hasn't sent yet, and its row.
     sending: Option<Value>,
     sending_row: u32,
@@ -258,6 +261,7 @@ impl Engine {
             pending: Vec::new(),
             history: Vec::new(),
             awaiting_reading: None,
+            passed: false,
             sending: None,
             sending_row: 0,
             last_sent: None,
@@ -369,6 +373,9 @@ impl Engine {
                 Vec::new()
             };
             slot.pending.drain(..=p);
+            if !slot.pending.iter().any(|q| q.written) {
+                slot.passed = false;
+            }
             if !self.log.is_on() {
                 return;
             }
@@ -402,7 +409,33 @@ impl Engine {
             self.note_state(i, row, cx.at, || Step::NowReads { value });
             return;
         }
+        // A write function's actions can take the control through other values on the way to
+        // the one it waits for, and only that last one reads back: two presses of the C172's
+        // clock button 300ms apart passed its middle mode, which went out as this pilot's change.
+        // So while the entry waits for its function's write to read back, a reading that matches
+        // nothing is that write on its way, and goes out only if the write never lands (measured
+        // on MSFS 2024, 2026-12-02, record/areas/sync/log.md, "A write function's two presses
+        // sent the clock's middle mode to the crew, so a reading on a write's way waits for it").
+        if let Some(row) = self.on_its_way(i) {
+            if let Some(slot) = self.state.get_mut(i) {
+                slot.passed = true;
+            }
+            self.note_state(i, row, cx.at, || Step::Passes { value });
+            return;
+        }
         self.local_change(i, value, cx, out);
+    }
+
+    /// The row of the entry's write function whose write went out and hasn't read back, if one
+    /// has. A name, a toggle, and a stepping write put every value they write pending, and a
+    /// function gives the engine only the value it ends at, so only a function's write can pass
+    /// values the engine never heard of.
+    fn on_its_way(&self, i: usize) -> Option<u32> {
+        let slot = self.state.get(i)?;
+        if !matches!(slot.entry.write, Write::Function(_)) {
+            return None;
+        }
+        slot.pending.iter().rev().find(|p| p.written).map(|p| p.row)
     }
 
     /// A counting entry's `inc`, `dec`, or `set`.
@@ -984,9 +1017,10 @@ impl Engine {
             // does, since it takes no `expect()`.
             write @ (Write::Function(_) | Write::Line(_)) => match self.run_aimed(i, &wanted) {
                 Ok((ran, _)) if matches!(write, Write::Line(_)) => {
-                    Run::new(self.chains_of(ran.written))
+                    Run::of(self.links_of(ran.wrote))
                 }
                 Ok((ran, aim)) => {
+                    let writes = ran.writes();
                     // Without the reading a function expects, a reading the sim rounded matches
                     // no write and goes back to the crew as this pilot's change: the 58P's
                     // heading-bug preset turns degrees into 1/16,384ths of a turn, so a written
@@ -1007,18 +1041,17 @@ impl Engine {
                         if self.log.is_on() {
                             pending = Some(reads.clone());
                         }
-                        let written = !ran.written.is_empty();
-                        self.pend(i, reads, None, how.flags, row, written);
+                        self.pend(i, reads, None, how.flags, row, writes);
                     }
                     already = checked && there;
                     // A run that writes nothing, as a transponder function that skips while the
                     // battery is off, is a step of its own, since no action logs one.
-                    if ran.written.is_empty() {
+                    if !writes {
                         self.note_state(i, row, cx.at, || Step::Writes {
                             actions: Vec::new(),
                         });
                     }
-                    Run::new(self.chains_of(ran.written))
+                    Run::of(self.links_of(ran.wrote))
                 }
                 Err(RunFailed::Limit(failed)) => {
                     tracing::info!(entry = self.state.get(i).map(|s| s.entry.key.as_str()), %failed, "a write function reached a limit, so its entry stops on this machine");
@@ -1215,6 +1248,16 @@ impl Engine {
             };
             slot.pending.retain(|p| p.due.is_none_or(|d| cx.at < d));
             let reading = slot.reading.clone();
+            // A write function's write that never landed leaves the readings it passed as the
+            // cockpit's own: the latest goes out as a local change, as it would have with no write
+            // on its way, unless it's back at the synced value.
+            let passed = slot.passed && !slot.pending.iter().any(|p| p.written);
+            if passed {
+                slot.passed = false;
+            }
+            let goes_out = reading
+                .clone()
+                .filter(|r| passed && !slot.synced.as_ref().is_some_and(|s| slot.same(s, r)));
             let tolerance = slot.entry.tolerance;
             let due = match slot.compare.is_empty() {
                 true => Vec::new(),
@@ -1244,9 +1287,6 @@ impl Engine {
                     });
                 }
             }
-            if late.is_empty() && skipped.is_empty() {
-                continue;
-            }
             for row in skipped {
                 self.note_state(i, row, cx.at, || Step::WarningSkipped);
             }
@@ -1261,6 +1301,9 @@ impl Engine {
             }
             if let Some((wanted, _)) = late.into_iter().last() {
                 self.flag(i, Flagged::NeverLanded { wanted, reading }, out);
+            }
+            if let Some(value) = goes_out {
+                self.local_change(i, value, cx, out);
             }
         }
         self.unread_catch_up(cx, out);
@@ -1346,6 +1389,7 @@ impl Engine {
                 };
                 s.stopped = true;
                 s.pending.clear();
+                s.passed = false;
                 s.awaiting_reading = None;
                 if s.sending.take().is_some() {
                     out.push(Out::Withdraw(s.entry.key.clone()));

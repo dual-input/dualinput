@@ -394,7 +394,7 @@ test("Run: a name, a toggle that matches and one that differs, a stepping write 
   // The preview gives the actions the Run then sends, and the stand-in sees no call from it.
   assert.equal(await serve.panel({ t: "run", entry: "heading", typed: number(3) }), null)
   let s = await serve.state((s) => s.run?.preview.t === "sends", "the heading bug's preview")
-  assert.deepEqual(s.run!.preview, { t: "sends", actions: [{ action: { t: "key", name: "K('HDG_INC')", values: [] }, times: 3, every: "2 frames" }] })
+  assert.deepEqual(s.run!.preview, { t: "sends", actions: [{ t: "send", action: { t: "key", name: "K('HDG_INC')", values: [] }, times: 3, every: "2 frames" }] })
   await sleep(300)
   assert.equal(await keysSent(p, "HDG_INC"), 0, "the preview sent nothing")
   assert.deepEqual((await ran(serve, "heading", number(3))).outcome, taken)

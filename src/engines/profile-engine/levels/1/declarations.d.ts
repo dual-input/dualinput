@@ -3528,7 +3528,7 @@ declare function K(name: string, ...values: (number | string | Value)[]): ValueE
 /** An H: event. */
 declare function H(name: string): Event;
 
-/** The spacing of a repeated write's actions. */
+/** The spacing of a repeated write's actions, or a wait's length. */
 type Pace = "1 frame" | `${number} frames` | `${number}ms`;
 
 // Each step of a chain offers only the call that means something after it, so a completion
@@ -3553,6 +3553,13 @@ declare function write(target: ValueEvent | ValueVariable): Write;
 
 /** In a state entry's function, says what the entry will read once its writes land, where the sim reads back another value than the one written, as one it rounds; called at most once a run. */
 declare function expect(reading: number | string): void;
+
+/**
+ * Sends the writes after it this long after the writes before it, as for a button held between its push and its release, for the cockpit's animation and sound.
+ *
+ * Avoid it where you can: while it waits, every other cockpit change from the crew waits behind it. The function doesn't pause, so `state` after a wait still reads the cockpit as it was when the function ran.
+ */
+declare function wait(pace: Pace): void;
 
 /** A variable's unit: one the SDK lists, or any other text the sim reads. */
 type Unit =

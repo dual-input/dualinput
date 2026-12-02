@@ -903,6 +903,15 @@ fn paces_are_offered_in_pace_and_in_every_and_n_goes_in_selected() {
     assert_eq!(found[1].insert, "2 frames");
     assert_eq!(found[0].replace.start, Pos::new(7, at.column - 4));
     assert!(every_completions(script, Pos::new(7, 10)).is_empty());
+    // A wait's paces say how long it waits, not how far apart, and `items.wait(` is no wait.
+    let waits = "state:\n  a:\n    name: A\n    read: L('X')\n    write: |\n      (value) => {\n        wait('15\n        items.wait('15\n";
+    let found = every_completions(waits, Pos::new(7, line_of_text(waits, 7).len() + 1));
+    assert_eq!(found.len(), 7);
+    assert_eq!(
+        found[1].detail.as_deref(),
+        Some("2 frames, about 33ms at 60 fps")
+    );
+    assert!(every_completions(waits, Pos::new(8, line_of_text(waits, 8).len() + 1)).is_empty());
 }
 
 fn line_of_text(text: &str, line: usize) -> &str {

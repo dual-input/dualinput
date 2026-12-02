@@ -1523,6 +1523,74 @@ export const SYNC_LOG = {
       },
       "entry": "entry_27",
       "id": 26,
+      "notes": [
+        {
+          "kind": "unloaded"
+        }
+      ],
+      "open": false,
+      "steps": [
+        {
+          "also": null,
+          "detail": "1",
+          "links": [],
+          "ms": 0,
+          "word": "arrived"
+        },
+        {
+          "also": null,
+          "detail": "1500ms",
+          "links": [],
+          "ms": 0,
+          "word": "waits"
+        }
+      ],
+      "time": 0,
+      "value": "1",
+      "verdict": "waits"
+    },
+    {
+      "cause": {
+        "from": "Ana",
+        "kind": "arrived",
+        "playback": false
+      },
+      "entry": "entry_28",
+      "id": 27,
+      "notes": [
+        {
+          "kind": "unloaded"
+        }
+      ],
+      "open": false,
+      "steps": [
+        {
+          "also": null,
+          "detail": "1",
+          "links": [],
+          "ms": 0,
+          "word": "arrived"
+        },
+        {
+          "also": null,
+          "detail": "1",
+          "links": [],
+          "ms": 0,
+          "word": "passes"
+        }
+      ],
+      "time": 0,
+      "value": "1",
+      "verdict": "passes"
+    },
+    {
+      "cause": {
+        "from": "Ana",
+        "kind": "arrived",
+        "playback": false
+      },
+      "entry": "entry_29",
+      "id": 28,
       "notes": [],
       "open": false,
       "steps": [
@@ -1551,8 +1619,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_28",
-      "id": 27,
+      "entry": "entry_30",
+      "id": 29,
       "notes": [
         {
           "kind": "unloaded"
@@ -1585,8 +1653,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_29",
-      "id": 28,
+      "entry": "entry_31",
+      "id": 30,
       "notes": [
         {
           "kind": "unloaded"
@@ -1619,8 +1687,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_30",
-      "id": 29,
+      "entry": "entry_32",
+      "id": 31,
       "notes": [],
       "open": false,
       "steps": [
@@ -1649,8 +1717,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_31",
-      "id": 30,
+      "entry": "entry_33",
+      "id": 32,
       "notes": [],
       "open": false,
       "steps": [
@@ -1679,8 +1747,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_32",
-      "id": 31,
+      "entry": "entry_34",
+      "id": 33,
       "notes": [],
       "open": false,
       "steps": [
@@ -1709,8 +1777,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_33",
-      "id": 32,
+      "entry": "entry_35",
+      "id": 34,
       "notes": [],
       "open": false,
       "steps": [
@@ -1739,8 +1807,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_34",
-      "id": 33,
+      "entry": "entry_36",
+      "id": 35,
       "notes": [],
       "open": false,
       "steps": [
@@ -1769,8 +1837,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_35",
-      "id": 34,
+      "entry": "entry_37",
+      "id": 36,
       "notes": [],
       "open": false,
       "steps": [
@@ -1799,8 +1867,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_36",
-      "id": 35,
+      "entry": "entry_38",
+      "id": 37,
       "notes": [],
       "open": false,
       "steps": [
@@ -1829,8 +1897,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_37",
-      "id": 36,
+      "entry": "entry_39",
+      "id": 38,
       "notes": [],
       "open": false,
       "steps": [
@@ -1859,8 +1927,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_38",
-      "id": 37,
+      "entry": "entry_40",
+      "id": 39,
       "notes": [],
       "open": false,
       "steps": [
@@ -1889,8 +1957,8 @@ export const SYNC_LOG = {
         "kind": "arrived",
         "playback": false
       },
-      "entry": "entry_39",
-      "id": 38,
+      "entry": "entry_41",
+      "id": 40,
       "notes": [],
       "open": false,
       "steps": [
@@ -1917,8 +1985,8 @@ export const SYNC_LOG = {
       "cause": {
         "kind": "local-change"
       },
-      "entry": "entry_40",
-      "id": 39,
+      "entry": "entry_42",
+      "id": 41,
       "notes": [
         {
           "kind": "ran",
@@ -1948,8 +2016,8 @@ export const SYNC_LOG = {
         "kind": "catch-up",
         "playback": true
       },
-      "entry": "entry_41",
-      "id": 40,
+      "entry": "entry_43",
+      "id": 42,
       "notes": [],
       "open": false,
       "steps": [
@@ -1969,8 +2037,8 @@ export const SYNC_LOG = {
       "cause": {
         "kind": "control-passed"
       },
-      "entry": "entry_42",
-      "id": 41,
+      "entry": "entry_44",
+      "id": 43,
       "notes": [],
       "open": false,
       "steps": [
@@ -1991,7 +2059,7 @@ export const SYNC_LOG = {
         "kind": "local-change"
       },
       "entry": "battery",
-      "id": 42,
+      "id": 44,
       "notes": [],
       "open": true,
       "steps": [

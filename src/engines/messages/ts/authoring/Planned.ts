@@ -2,6 +2,6 @@
 import type { Action } from "./Action.ts";
 
 /**
- * One action of a write, sent `times` times, `every` apart, such as `1 frame` or `50ms`.
+ * One part of a write's plan.
  */
-export type Planned = { action: Action, times: number, every: string, };
+export type Planned = { "t": "send", action: Action, times: number, every: string, } | { "t": "wait", pace: string, };

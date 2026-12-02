@@ -7,6 +7,13 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-02, a write function's `wait()` is one of the names Dual Input gives every script ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-02; user, 2026-12-02):
+>
+> - In [highlighting](#highlighting), `wait` before a `(` looks as `write()` does, in gold, and a pace written out in it, as `wait('1500ms')`, looks as `.every()`'s does.
+> - In [completion and hovers](#completion-and-hovers), the paces `.every('')` offers come inside `wait('')` too, each detail saying how long it waits rather than how far apart, and the hover, from level 1's declaration, says to avoid it, since while it waits every later cockpit change from the crew waits behind it.
+> - In [checks](#checks), `reserved-name` refuses a script that declares `wait`, and a write line's expression that calls it fails with `line-expression`.
+
+> **Note**
 > From 2026-12-02, an entry's `description` is `notes`, on every entry ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-02; user, 2026-12-02), so wherever this document names a description's block, read an entry's `notes:` block.
 > A `notes:` block is text for pilots, so every line inside one is part of the notes: the Testing panel lists no `@test` line there, the formatter leaves a `@test` or `# todo` line there as typed, and [highlighting](#highlighting) colors each line green, as text an author writes, a `# @test` or `# TODO` line included ([profiles log](log.md#2026-12-02-the-editor-colors-an-entrys-notes-block-as-text-as-the-rest-of-the-extension-reads-it)).
 > Completion offers `notes` on an entry of either kind, right after `name`, and its hover says what the notes are for.

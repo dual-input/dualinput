@@ -6,7 +6,7 @@
 
 use profile_engine::{EventEntry, Name, Write};
 
-use crate::runs::{Chain, Run, action};
+use crate::runs::{Chain, Link, Run, action};
 use crate::script::RunFailed;
 use crate::{
     Action, Applied, Change, ChangeKind, Ctx, Engine, Out, Role, Slot, Step, TOKEN, Value, Watch,
@@ -250,16 +250,25 @@ impl Engine {
     }
 
     /// Drops the tokens and `ignore`s whose time is up, each a step of the row that left it, since
-    /// an aircraft that masks an event never reports it.
+    /// an aircraft that masks an event never reports it. An event entry's token lasts while its
+    /// write still runs, as a held press's does, and `Engine::ended` gives it a token's time
+    /// from the write's last action.
     pub(crate) fn expire(&mut self, cx: Ctx) {
+        let running: Vec<(Slot, u32)> = self
+            .runs
+            .iter()
+            .filter(|(slot, _)| matches!(slot, Slot::Event(_)))
+            .map(|(slot, run)| (*slot, run.row))
+            .collect();
+        let lasts = |t: &Token| t.until > cx.at || running.contains(&(t.slot, t.row));
         if !self.log.is_on() {
-            self.tokens.retain(|t| t.until > cx.at);
+            self.tokens.retain(lasts);
             self.ignores.retain(|t| t.until > cx.at);
             return;
         }
         let (tokens, expired): (Vec<_>, Vec<_>) = std::mem::take(&mut self.tokens)
             .into_iter()
-            .partition(|t| t.until > cx.at);
+            .partition(lasts);
         self.tokens = tokens;
         let expired: Vec<_> = expired
             .into_iter()
@@ -430,8 +439,8 @@ impl Engine {
         slot.driven.received(cx.at);
         let watched = slot.entry.on.clone();
         let write = slot.entry.write.clone();
-        let chains = match self.firing(i, write, value.as_ref()) {
-            Ok(chains) => chains,
+        let links = match self.firing(i, write, value.as_ref()) {
+            Ok(links) => links,
             Err(Unfired::NoValue(what)) => {
                 tracing::info!(
                     entry = self.events.get(i).map(|e| e.entry.key.as_str()),
@@ -477,12 +486,12 @@ impl Engine {
             }
         };
         self.leave_token(&watched, None, cx, Slot::Event(i), row);
-        if chains.is_empty() {
+        if !links.iter().any(|link| matches!(link, Link::Chain(_))) {
             self.note_event(i, row, cx.at, || Step::Writes {
                 actions: Vec::new(),
             });
         }
-        let mut run = Run::new(chains);
+        let mut run = Run::of(links);
         let stepping = run.takes_frames();
         run.answers = stepping;
         run.checked = false;
@@ -495,14 +504,14 @@ impl Engine {
         }
     }
 
-    /// The chains an event entry's `write` makes for a firing that carried `value`, or why it
+    /// The links an event entry's `write` makes for a firing that carried `value`, or why it
     /// makes none.
     pub(crate) fn firing(
         &mut self,
         i: usize,
         write: Write,
         value: Option<&Value>,
-    ) -> Result<Vec<Chain>, Unfired> {
+    ) -> Result<Vec<Link>, Unfired> {
         match write {
             Write::Name(name @ (Name::L { .. } | Name::Z { .. } | Name::A { .. }))
                 if value.is_none() =>
@@ -512,16 +521,16 @@ impl Engine {
             Write::Line(_) if value.is_none() => {
                 Err(Unfired::NoValue("converts the event's value".into()))
             }
-            Write::Name(name) => Ok(vec![Chain {
+            Write::Name(name) => Ok(vec![Link::Chain(Chain {
                 action: action(&name, value),
                 times: 1,
                 pace: self.pace,
                 step: None,
-            }]),
+            })]),
             Write::Function(_) | Write::Line(_) => self
                 .script
                 .run(Slot::Event(i), value)
-                .map(|ran| self.chains_of(ran.written))
+                .map(|ran| self.links_of(ran.wrote))
                 .map_err(Unfired::Failed),
             // The checker refuses each of these on an event entry, which has no value of the
             // cockpit's to compare or step from (record/areas/profiles/01-format-and-delivery.md,

@@ -400,19 +400,26 @@ pub enum Seen {
 pub enum Preview {
     /// Nothing typed yet, for an entry whose field needs a value.
     Waiting,
-    /// The actions in the order Run sends them, none when the write sends nothing.
+    /// The actions, and a write function's waits between them, in the order Run sends them, none
+    /// when the write sends nothing.
     Sends { actions: Vec<Planned> },
     /// Why Run can't write it, in words for the author.
     Refused { why: String },
 }
 
-/// One action of a write, sent `times` times, `every` apart, such as `1 frame` or `50ms`.
+/// One part of a write's plan.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "t", rename_all = "kebab-case")]
 #[ts(export, export_to = "authoring/")]
-pub struct Planned {
-    pub action: Action,
-    pub times: u64,
-    pub every: String,
+pub enum Planned {
+    /// An action, sent `times` times, `every` apart, such as `1 frame` or `50ms`.
+    Send {
+        action: Action,
+        times: u64,
+        every: String,
+    },
+    /// A write function's `wait()`, such as `1500ms`, which the next action goes after.
+    Wait { pace: String },
 }
 
 /// An action, its name as the profile writes a name call, such as `L('BKSQ_X')`.

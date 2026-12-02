@@ -349,6 +349,8 @@ fn said(step: &Step) -> String {
                 .collect();
             format!("writes {}", actions.join(", ")).trim().to_string()
         }
+        Step::Waits { pace } => format!("waits {pace}"),
+        Step::Passes { value } => format!("passes {}", v(value)),
         Step::FunctionFailed { .. } => "function failed".into(),
         Step::Pending { value } => format!("pending {}", v(value)),
         Step::ReadBack { value, landed } => {
@@ -976,9 +978,10 @@ fn a_reading_that_matches_what_a_write_function_expects_is_its_read_back() {
     assert_eq!(pm.flags(), 0, "{:?}", pm.out);
     assert!(pm.sends().is_empty());
 
-    // Without `expect()`, the rounded reading is this pilot's own turn, and what a function
-    // returns goes unused, as the rounded value here, and write()'s chain, which a function
-    // written `(value) => write(...)` returns.
+    // Without `expect()`, the rounded reading is this pilot's own turn once the write's check
+    // gives up on the value it waits for, and what a function returns goes unused, as the
+    // rounded value here, and write()'s chain, which a function written `(value) => write(...)`
+    // returns.
     for function in [
         "(value) => write(B('INSTRUMENT_Heading_Bug_Set'), value)",
         "(value) => { write(B('INSTRUMENT_Heading_Bug_Set'), value); return Math.round(value * 16384 / 360) * 360 / 16384 }",
@@ -994,7 +997,9 @@ fn a_reading_that_matches_what_a_write_function_expects_is_its_read_back() {
         };
         assert_eq!(pm.acts(), vec![set(&preset, 1.0)], "{function}");
         pm.read(&bug, rounded);
+        pm.wait(2 * SECOND);
         assert_eq!(pm.sends().len(), 1, "{function}");
+        assert_eq!(pm.flags(), 1, "{function}");
     }
 }
 
@@ -2068,19 +2073,31 @@ fn sent_once(m: &mut Machine, entry: &str, given: Given) -> Vec<(u64, Action)> {
     sent
 }
 
-/// A plan's actions, each with the frame it goes in, for paces in frames.
+/// A plan's actions, each with the frame it goes in, for paces and waits in frames.
 fn in_frames(planned: &[Planned]) -> Vec<(u64, Action)> {
+    let frames_of = |pace: &Pace| {
+        let Pace::Frames(n) = pace else {
+            panic!("these tests pace in frames: {planned:?}");
+        };
+        u64::from(*n)
+    };
     let mut at = 0;
     let mut frames = Vec::new();
     for p in planned {
-        for n in 0..p.times {
-            if n > 0 {
-                let Pace::Frames(every) = p.every else {
-                    panic!("these tests pace in frames: {p:?}");
-                };
-                at += u64::from(every);
+        match p {
+            Planned::Send {
+                action,
+                times,
+                every,
+            } => {
+                for n in 0..*times {
+                    if n > 0 {
+                        at += frames_of(every);
+                    }
+                    frames.push((at, action.clone()));
+                }
             }
-            frames.push((at, p.action.clone()));
+            Planned::Wait { pace } => at += frames_of(pace),
         }
     }
     frames
@@ -2365,7 +2382,11 @@ fn a_runs_preview_leaves_the_engine_as_it_found_it() {
     m.read(&battery, 0.0);
     let before = m.engine.give();
     let planned = m.engine.plan("heading", number(103.0)).unwrap();
-    assert_eq!(planned.iter().map(|p| p.times).sum::<u64>(), 3);
+    let times = |p: &Planned| match p {
+        Planned::Send { times, .. } => *times,
+        Planned::Wait { .. } => 0,
+    };
+    assert_eq!(planned.iter().map(times).sum::<u64>(), 3);
     assert_eq!(
         m.engine.plan("heading", number(103.0)).unwrap(),
         planned,
@@ -3449,4 +3470,208 @@ fn a_second_run_before_the_first_lands_turns_from_where_it_will_land() {
         m.out.extend(out);
     }
     assert_eq!(turns(&m.acts()), vec![1.0, 1.0]);
+}
+
+fn b(name: &str) -> Name {
+    Name::B {
+        name: name.into(),
+        value: None,
+    }
+}
+
+fn h(name: &str) -> Name {
+    Name::H { name: name.into() }
+}
+
+fn fire(name: &Name) -> Action {
+    Action::Fire { name: name.clone() }
+}
+
+/// A long press written as a push, a wait, and a release, which the C172's autopilot's BARO
+/// button takes as its `H:KAP140_Long_Push_BARO` (record/areas/profiles/01-format-and-delivery.md,
+/// the note of 2026-12-02).
+fn long_press(wait: &str) -> (Name, Name, Name, Resolved) {
+    let (push, release, long) = (b("BARO_PUSH"), b("BARO_RELEASE"), h("LONG_PUSH_BARO"));
+    let function = format!(
+        "() => {{\n  write(B('BARO_PUSH'))\n  wait('{wait}')\n  write(B('BARO_RELEASE'))\n}}"
+    );
+    let p = profile(
+        vec![],
+        vec![event("baro_long", long.clone(), Write::Function(function))],
+    );
+    (push, release, long, p)
+}
+
+/// A wait spaces the actions on either side of it, and the plan shows it between them.
+#[test]
+fn a_wait_spaces_the_actions_around_it_and_the_plan_shows_it() {
+    let (push, release, _, p) = long_press("3 frames");
+    let mut m = Machine::only_asked(PF, &p);
+    let planned = m
+        .engine
+        .plan("baro_long", Given::Nothing)
+        .expect("the write should have a plan");
+    assert_eq!(
+        planned,
+        vec![
+            Planned::Send {
+                action: fire(&push),
+                times: 1,
+                every: Pace::Frames(1),
+            },
+            Planned::Wait {
+                pace: Pace::Frames(3),
+            },
+            Planned::Send {
+                action: fire(&release),
+                times: 1,
+                every: Pace::Frames(1),
+            },
+        ]
+    );
+    assert_eq!(
+        previewed_then_sent(&mut m, "baro_long", Given::Nothing),
+        vec![(0, fire(&push)), (3, fire(&release))]
+    );
+}
+
+/// A crew member's press whose write waits holds the stream until the release goes, and the
+/// log shows the wait between the two writes.
+#[test]
+fn an_arrival_whose_write_waits_answers_once_its_last_action_goes() {
+    let (push, release, _, p) = long_press("100ms");
+    let mut pm = Machine::logging(PM, &p);
+    assert_eq!(pm.arrive_fired("baro_long", None), Applied::Stepping);
+    assert_eq!(pm.acts(), vec![fire(&push)]);
+    let mut frames = 0;
+    while pm.engine.writing("baro_long") {
+        assert!(
+            !pm.out.iter().any(|o| matches!(o, Out::Stepped(_))),
+            "the arrival waits on the release"
+        );
+        pm.frame();
+        frames += 1;
+    }
+    // 6 frames of 16,667µs are the first at least 100ms after the push.
+    assert_eq!(frames, 6);
+    assert_eq!(pm.acts(), vec![fire(&release)]);
+    assert!(
+        pm.out
+            .iter()
+            .any(|o| matches!(o, Out::Stepped(e) if e == "baro_long"))
+    );
+    assert_eq!(
+        pm.rows(),
+        vec![row(
+            1,
+            "baro_long",
+            &[
+                "arrived none",
+                "writes B('BARO_PUSH')",
+                "waits 100ms",
+                "writes B('BARO_RELEASE')",
+            ]
+        )]
+    );
+}
+
+/// A pace the format refuses fails the write, which sends nothing, as a chain's does.
+#[test]
+fn a_wait_whose_pace_the_format_refuses_fails_the_write() {
+    let (_, _, _, p) = long_press("0ms");
+    let mut pm = Machine::logging(PM, &p);
+    assert_eq!(pm.arrive_fired("baro_long", None), Applied::Done);
+    assert!(pm.acts().is_empty());
+    assert_eq!(
+        pm.rows(),
+        vec![row(1, "baro_long", &["arrived none", "function failed"])]
+    );
+}
+
+/// An aircraft can report a held press at its release, past the 1s a token lasts from the
+/// press's arrival, so the token lasts until 1s after the write's last action, and the report
+/// isn't sent back to the crew member, whose PC would hold it and send it back in turn.
+#[test]
+fn a_held_press_reported_at_its_release_uses_its_token_and_isnt_sent_back() {
+    let (_, release, long, p) = long_press("1500ms");
+    let mut pm = Machine::new(PM, &p);
+    pm.arrive_fired("baro_long", None);
+    while pm.engine.writing("baro_long") {
+        pm.frame();
+    }
+    assert!(pm.acts().contains(&fire(&release)));
+    pm.wait(100_000);
+    pm.fired(&long, None);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+}
+
+/// The C172's clock: its top display's mode steps with each press of its button, so a write
+/// from 0 to 2 presses twice, and the mode passes 1 on its way (record/areas/sync/log.md,
+/// 2026-12-02).
+fn clock() -> (Name, Resolved) {
+    let mode = l("CLOCK_TOP_MODE");
+    let function = r#"(value) => {
+      const presses = (value - state.clock + 3) % 3
+      if (presses > 0) {
+        write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses).every('300ms')
+      }
+    }"#;
+    let entry = state("clock", mode.clone(), Write::Function(function.into()));
+    (mode, profile(vec![entry], vec![]))
+}
+
+/// A reading a write function's presses pass on their way waits for the write, and once its
+/// value reads back, nothing goes to the crew.
+#[test]
+fn a_reading_a_write_function_passes_waits_for_the_write_and_goes_nowhere_once_it_lands() {
+    let (mode, p) = clock();
+    let mut pm = Machine::logging(PM, &p);
+    pm.read(&mode, 0.0);
+    pm.arrive("clock", 2.0, stamp(PF, 1, &[]));
+    pm.frame();
+    pm.read(&mode, 1.0);
+    pm.wait(400_000);
+    pm.read(&mode, 2.0);
+    pm.wait(2 * SECOND);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+    assert_eq!(pm.flags(), 0);
+    assert_eq!(
+        pm.rows(),
+        vec![row(
+            1,
+            "clock",
+            &[
+                "arrived 2",
+                "writes B('INSTRUMENT_CLOCK_OAT_Push')",
+                "pending 2",
+                "passes 1",
+                "writes B('INSTRUMENT_CLOCK_OAT_Push')",
+                "read back 2, landed",
+            ]
+        )]
+    );
+}
+
+/// A pilot who presses the clock's button while their crew member's write still presses it
+/// leaves a reading the write never reads back: once the write's check gives up, that reading
+/// goes out as the pilot's change, so the two clocks end on it, rather than apart.
+#[test]
+fn a_reading_passed_on_a_write_that_never_lands_goes_out_once_its_check_gives_up() {
+    let (mode, p) = clock();
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&mode, 0.0);
+    pm.arrive("clock", 2.0, stamp(PF, 1, &[]));
+    pm.frame();
+    pm.read(&mode, 1.0);
+    pm.wait(400_000);
+    pm.read(&mode, 0.0);
+    pm.wait(SECOND);
+    assert!(
+        pm.sends().is_empty(),
+        "nothing goes out while the write may still land"
+    );
+    pm.wait(SECOND);
+    assert_eq!(pm.flags(), 1, "the write that never landed is flagged");
+    let sent: Vec<Option<Value>> = pm.sends().iter().map(|c| c.value.clone()).collect();
+    assert_eq!(sent, vec![Some(Value::Number(0.0))]);
 }

@@ -909,8 +909,13 @@ impl Server {
     /// The last Run's result, as `authoring` last gave it in this client's slice, and what the
     /// Run sent was planned to send, or `null` before the first.
     pub(super) fn last_run(&self) -> Value {
+        // How long the Run's plan takes, its waits included, so the MCP server's Run tool answers
+        // only once its last action has gone.
+        let takes = super::sync_log::takes(self.sim.ran.as_ref());
         match self.sim.ours().and_then(|s| s.last.as_ref()) {
-            Some(last) => json!({ "result": last, "sent": self.sim.ran }),
+            Some(last) => {
+                json!({ "result": last, "sent": self.sim.ran, "takesMs": takes.as_millis() })
+            }
             None => Value::Null,
         }
     }

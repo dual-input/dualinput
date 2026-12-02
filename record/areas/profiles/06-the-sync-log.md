@@ -7,6 +7,14 @@ Decides:     What the sync engine logs, and that it costs nothing while nobody w
 ```
 
 > **Note**
+> From 2026-12-02, [steps](#steps) holds two more, both on the row whose write they belong to ([sync's units](../sync/05-units.md)' note of 2026-12-02; user, 2026-12-02):
+>
+> - `waits`, with its pace: a write function's `wait()`, between the `writes` before it and those after it.
+> - `passes`, with the value: a reading that matched no pending value while the row's write function waited for its value to read back, which the engine doesn't send; if the write never lands, the entry's latest reading goes out then.
+>
+> In [Run and the Sync log](#run-and-the-sync-log), a Run counts as running, for the note under a local change's row, until its plan's last action, its waits included, and the MCP server's Run tool answers only after that action.
+
+> **Note**
 > The view's dev page, `sync-log`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the Sync log inside a copy of VS Code's window, beside the Dual Input panel ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
 
 > **Note**

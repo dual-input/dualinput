@@ -129,6 +129,14 @@ export const WORDS = {
     label: "writes",
     definition: "The engine set these values or fired these events in the sim.",
   },
+  waits: {
+    label: "waits",
+    definition: "The write function's wait() held the writes after it this long behind the writes before it, and later changes from your crew waited for it.",
+  },
+  passes: {
+    label: "passes",
+    definition: "The cockpit passed this value on the way to the write function's value, so the engine didn't send it. If the write never lands, your latest reading goes out then.",
+  },
   "function-failed": {
     label: "function failed",
     definition: "The entry's write function threw an error. The engine still checks whether the value reads back, as it does for any write.",

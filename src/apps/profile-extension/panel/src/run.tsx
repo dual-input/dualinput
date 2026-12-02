@@ -168,7 +168,7 @@ function Sends({ preview, onReveal }: { preview: Preview; onReveal: (where: stri
   )
 }
 
-/** An action in words, its verbs muted so the names and values stand out: `set L:BKSQ_MixtureLeverPosition_1 to 0.5`. */
+/** An action in words, its verbs muted so the names and values stand out: `set L:BKSQ_MixtureLeverPosition_1 to 0.5`, or `wait 1500ms`. */
 function ActionLine({ action: { does, name, values, times, apart } }: { action: Action }) {
   const muted = (words: string) => <span className="text-muted-foreground">{words}</span>
   return (

@@ -640,6 +640,23 @@ fn a_sent_name_keeps_to_the_modules_characters_and_a_watched_one_takes_any() {
         LEVEL,
     );
     assert_eq!(report.errors().count(), 0, "{report}");
+    // Completion puts `K('')` in a sent field, so an empty name's error says what's missing.
+    let empty = check(
+        &source(
+            &tree(&[(
+                "p.yaml",
+                "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    read: L('X')\n    write:\n      toggle: K('')\n",
+            )]),
+            "p.yaml",
+        )
+        .expect("loads"),
+        LEVEL,
+    );
+    let error = empty
+        .errors()
+        .find(|d| d.code == "sent-name")
+        .unwrap_or_else(|| panic!("no sent-name in:\n{empty}"));
+    assert_eq!(error.message, "`K('')` names no event");
 }
 
 /// The diagnostic `code` in `report`, by its file, line, and column.

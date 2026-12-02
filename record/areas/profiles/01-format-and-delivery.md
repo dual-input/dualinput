@@ -7,6 +7,10 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-02, in [what fails a load](#what-fails-a-load), a `B()`, `K()`, or `H()` that a profile sends, in a `write`, a `toggle`, a stepping write's `inc` or `dec`, or a write function's `write()`, fails with the error `sent-name` when its name is empty or holds any character but letters, digits, and `_ - . : [ ]`, since our module fires nothing for such a name; a write function's fails as it runs ([profiles log](log.md#2026-12-02-calculator-code-calls-the-presets-of-the-c172-classics-uid-input-events-so-our-module-sends-their-names); user, 2026-12-02).
+> A name a profile only watches takes any character, since the sim reports it by its own spelling.
+
+> **Note**
 > From 2026-12-02, the field this document calls `description` is `notes`, and every entry may carry it, an event entry as well as a state entry ([profiles log](log.md#2026-12-02-an-entrys-description-is-notes-on-every-entry-which-a-020-core-refuses-in-a-bundle); user, 2026-12-02):
 >
 > - In [layout](#layout), `notes` comes right after `name`, so a formatted state entry's fields run `name`, `notes`, `read`, `tolerance`, `write`, `default`, `owner`, `only`, `ignore`, `location`, and `deadband`, and an event entry's `name`, `notes`, `on`, `write`, `only`, `ignore`, and `location`.

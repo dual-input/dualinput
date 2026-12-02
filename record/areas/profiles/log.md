@@ -24,16 +24,17 @@ It does (measured on MSFS 2024 SunRise 12.2.282174.999, 2026-12-02, in a C172SP 
 What changed:
 
 - Our module takes `[` and `]` in an event's name, beside letters, digits, and `_ - . :` (`plain` in `src/sim-package/wasm-module/src/aircraft.rs`).
-- The checker refuses, at load, a `B()`, `K()`, or `H()` that a field sends whose name holds any other character, with the code `sent-name`, and the sync engine refuses one that a write function builds, so such a name fails where the author can see it rather than in the module (`sent_name_problem` in `src/engines/profile-engine/src/names.rs`).
+- The checker refuses, at load, a `B()`, `K()`, or `H()` that a field sends whose name is empty or holds any other character, with the code `sent-name`, and the sync engine refuses one that a write function builds, so such a name fails where the author can see it rather than in the module (`sent_name_problem` in `src/engines/profile-engine/src/names.rs`).
   That covers `=` too: the `Events` slot carries a preset as `B<name>=<value>` and splits at the first `=`, so a name holding one became another write, as `B('A=5')` called `5 (>B:A)`, or was dropped.
   A name a profile only watches takes any character, since the sim reports it by its own spelling.
+- A bundle built before this change that sends such a name fails to load, where it loaded before with that one write doing nothing, and a write function that sends one fails whole, where it sent its other writes; no profile in `profiles/` holds one.
 - `plain` lives outside the slots' structs, so the change leaves the slots hash and the module's version as they were, and an older module in Community keeps dropping bracketed names while it shows as running; only development builds carry one, so the user accepted that (user, 2026-12-02).
 
 One limit stays, which the user accepted (user, 2026-12-02): a Run of a `B:`, `K:`, or `H:` name the aircraft lacks has the outcome `taken`, since calculator code fires nothing for it and reports nothing.
 
 The probe is [p23-uid-input-events.mjs](../../../experiments/areas/profiles/p23-uid-input-events.mjs), and its two runs are in [results](../../../experiments/areas/profiles/results).
 Its "main bus" reads `A:ELECTRICAL MAIN BUS VOLTAGE`, which read 0 V in this aircraft while `A:ELECTRICAL BUS VOLTAGE:1` read 28 V.
-This affects [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md).
+This affects [01-format-and-delivery](01-format-and-delivery.md) and [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md).
 
 ## 2026-12-02: The editor colors an entry's notes block as text, as the rest of the extension reads it
 

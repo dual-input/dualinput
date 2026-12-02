@@ -571,7 +571,7 @@ import:
 - A module is a profile without `aircraft:`: it holds `authors`, `state`, `events`, and `displays`.
   FS Copilot's 11 modules include the GNS 430, PMS50's and TDS's GTNs, the KFC 150 autopilot, and fuel and payload (read in the FS Copilot fork, `Definitions/modules/`).
 - Dual Input ships a fuel module and a payload module, whose state entries the pilot flying owns, and a profile imports them, or leaves them out and syncs fuel and payload its own way (user, 2026-11-25).
-  Each module is `profiles/modules/fuel.yaml` or `payload.yaml`: every legacy tank's `FUEL TANK <name> LEVEL` and `PAYLOAD STATION WEIGHT:1` to `:15`, which a C172 on the newer fuel system fills too, while a tank or station an aircraft lacks reads 0 ([profiles log](log.md#2026-12-02-the-fuel-and-payload-modules-sync-each-tanks-level-and-each-stations-weight-and-both-write-in-the-c172)).
+  Each module is `profiles/modules/fuel.yaml` or `payload.yaml`: the older fuel system's 11 named tanks, `FUEL TANK <name> LEVEL`, with the newer one's `FUELSYSTEM TANK LEVEL:1` to `:20`, and `PAYLOAD STATION WEIGHT:1` to `:50`, while a tank or station an aircraft lacks reads 0 ([profiles log](log.md#2026-12-02-the-fuel-module-covers-the-newer-fuel-systems-numbered-tanks-and-the-payload-module-50-stations)).
   A burning tank would send a change at every tick, so each tank takes a `tolerance` of 0.002 of the tank, which paces it by the burn's share of the tank whatever the tank's size.
 - An import is the module's path from `profiles/`, without `.yaml`, so `modules/gns-430` names `profiles/modules/gns-430.yaml`.
 - A module can't use `only` or `location`: variant IDs belong to each profile, and a GNS 430 sits somewhere different in every cockpit.

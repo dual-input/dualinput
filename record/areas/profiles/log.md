@@ -8,6 +8,20 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: The fuel module covers the newer fuel system's numbered tanks, and the payload module 50 stations
+
+The user asked whether the 11 named tanks and 15 stations are all an aircraft can have (user, 2026-12-02).
+They aren't: the newer fuel system numbers an aircraft's own tanks from 1, as `Tank.N`, read as `FUELSYSTEM TANK LEVEL:N`, and an aircraft declares its own `max_number_of_stations`, numbered from 0, and neither page gives a limit ([flight_model.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight_model.cfg/); [modular fuel system information](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight-model/modular-fuel-system-information/)).
+The PMDG 777-300ER keeps the older system, with `center1`, `center2`, `leftmain`, and `rightmain`, and declares `max_number_of_stations = 50`, of which it uses 35, `station_load.0` to `.35` without `.16` (read in pmdg-aircraft-77w 2.4.146, `SimObjects\Airplanes\PMDG 777-300ER\presets\pmdg\PMDG 777-300ER\config\flight_model.cfg`).
+In the C172, a Run setting `FUELSYSTEM TANK LEVEL:1` to 0.6 moved `FUEL TANK LEFT MAIN LEVEL` with it, and `:4` reads 0 (measured on MSFS 2024, 2026-12-02, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
+
+Changed:
+
+- The fuel module gains tanks 1 to 20 of the newer system beside the 11 named ones, in one module, since entries an aircraft doesn't fill do nothing (user, 2026-12-02).
+  In an aircraft on the newer system, a numbered tank and its named twin read the same, so a change goes out twice and lands as one value; whether every aircraft maps them one to one, as the C172 does, is unverified.
+- The payload module syncs stations 1 to 50, the PMDG's declared maximum.
+- An aircraft that runs its own fuel model writes the sim's tanks from it, so its profile leaves the fuel module out and syncs that model, as [modules](01-format-and-delivery.md#modules) has it.
+
 ## 2026-12-02: The fuel and payload modules sync each tank's level and each station's weight, and both write in the C172
 
 The fuel and payload modules the format promised were never written, so no profile synced fuel, payload, or weight and balance, and the user asked for them, as modules that work in any aircraft, as FS Copilot's do (user, 2026-12-02).

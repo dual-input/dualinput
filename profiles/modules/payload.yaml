@@ -1,8 +1,9 @@
 authors: xip
 
-# Each payload station's weight: in the C172 the pilot, the copilot, two passengers, and two baggage
-# areas. A station an aircraft lacks reads 0. The pilot flying owns them all, as the fuel module's
-# tanks.
+# Each payload station's weight, 1 to 50, the most stations any aircraft we've read declares: the
+# PMDG 777-300ER's max_number_of_stations, with 35 of them used. In the C172 the six are the pilot,
+# the copilot, two passengers, and two baggage areas. A station an aircraft lacks reads 0. The pilot
+# flying owns them all, as the fuel module's tanks.
 state:
   payload_station_1:
     name: Payload Station 1
@@ -78,4 +79,179 @@ state:
     name: Payload Station 15
     read: A('PAYLOAD STATION WEIGHT:15', 'Pounds')
     write: A('PAYLOAD STATION WEIGHT:15', 'Pounds')
+    owner: pilot_flying
+  payload_station_16:
+    name: Payload Station 16
+    read: A('PAYLOAD STATION WEIGHT:16', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:16', 'Pounds')
+    owner: pilot_flying
+  payload_station_17:
+    name: Payload Station 17
+    read: A('PAYLOAD STATION WEIGHT:17', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:17', 'Pounds')
+    owner: pilot_flying
+  payload_station_18:
+    name: Payload Station 18
+    read: A('PAYLOAD STATION WEIGHT:18', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:18', 'Pounds')
+    owner: pilot_flying
+  payload_station_19:
+    name: Payload Station 19
+    read: A('PAYLOAD STATION WEIGHT:19', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:19', 'Pounds')
+    owner: pilot_flying
+  payload_station_20:
+    name: Payload Station 20
+    read: A('PAYLOAD STATION WEIGHT:20', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:20', 'Pounds')
+    owner: pilot_flying
+  payload_station_21:
+    name: Payload Station 21
+    read: A('PAYLOAD STATION WEIGHT:21', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:21', 'Pounds')
+    owner: pilot_flying
+  payload_station_22:
+    name: Payload Station 22
+    read: A('PAYLOAD STATION WEIGHT:22', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:22', 'Pounds')
+    owner: pilot_flying
+  payload_station_23:
+    name: Payload Station 23
+    read: A('PAYLOAD STATION WEIGHT:23', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:23', 'Pounds')
+    owner: pilot_flying
+  payload_station_24:
+    name: Payload Station 24
+    read: A('PAYLOAD STATION WEIGHT:24', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:24', 'Pounds')
+    owner: pilot_flying
+  payload_station_25:
+    name: Payload Station 25
+    read: A('PAYLOAD STATION WEIGHT:25', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:25', 'Pounds')
+    owner: pilot_flying
+  payload_station_26:
+    name: Payload Station 26
+    read: A('PAYLOAD STATION WEIGHT:26', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:26', 'Pounds')
+    owner: pilot_flying
+  payload_station_27:
+    name: Payload Station 27
+    read: A('PAYLOAD STATION WEIGHT:27', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:27', 'Pounds')
+    owner: pilot_flying
+  payload_station_28:
+    name: Payload Station 28
+    read: A('PAYLOAD STATION WEIGHT:28', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:28', 'Pounds')
+    owner: pilot_flying
+  payload_station_29:
+    name: Payload Station 29
+    read: A('PAYLOAD STATION WEIGHT:29', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:29', 'Pounds')
+    owner: pilot_flying
+  payload_station_30:
+    name: Payload Station 30
+    read: A('PAYLOAD STATION WEIGHT:30', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:30', 'Pounds')
+    owner: pilot_flying
+  payload_station_31:
+    name: Payload Station 31
+    read: A('PAYLOAD STATION WEIGHT:31', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:31', 'Pounds')
+    owner: pilot_flying
+  payload_station_32:
+    name: Payload Station 32
+    read: A('PAYLOAD STATION WEIGHT:32', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:32', 'Pounds')
+    owner: pilot_flying
+  payload_station_33:
+    name: Payload Station 33
+    read: A('PAYLOAD STATION WEIGHT:33', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:33', 'Pounds')
+    owner: pilot_flying
+  payload_station_34:
+    name: Payload Station 34
+    read: A('PAYLOAD STATION WEIGHT:34', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:34', 'Pounds')
+    owner: pilot_flying
+  payload_station_35:
+    name: Payload Station 35
+    read: A('PAYLOAD STATION WEIGHT:35', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:35', 'Pounds')
+    owner: pilot_flying
+  payload_station_36:
+    name: Payload Station 36
+    read: A('PAYLOAD STATION WEIGHT:36', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:36', 'Pounds')
+    owner: pilot_flying
+  payload_station_37:
+    name: Payload Station 37
+    read: A('PAYLOAD STATION WEIGHT:37', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:37', 'Pounds')
+    owner: pilot_flying
+  payload_station_38:
+    name: Payload Station 38
+    read: A('PAYLOAD STATION WEIGHT:38', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:38', 'Pounds')
+    owner: pilot_flying
+  payload_station_39:
+    name: Payload Station 39
+    read: A('PAYLOAD STATION WEIGHT:39', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:39', 'Pounds')
+    owner: pilot_flying
+  payload_station_40:
+    name: Payload Station 40
+    read: A('PAYLOAD STATION WEIGHT:40', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:40', 'Pounds')
+    owner: pilot_flying
+  payload_station_41:
+    name: Payload Station 41
+    read: A('PAYLOAD STATION WEIGHT:41', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:41', 'Pounds')
+    owner: pilot_flying
+  payload_station_42:
+    name: Payload Station 42
+    read: A('PAYLOAD STATION WEIGHT:42', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:42', 'Pounds')
+    owner: pilot_flying
+  payload_station_43:
+    name: Payload Station 43
+    read: A('PAYLOAD STATION WEIGHT:43', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:43', 'Pounds')
+    owner: pilot_flying
+  payload_station_44:
+    name: Payload Station 44
+    read: A('PAYLOAD STATION WEIGHT:44', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:44', 'Pounds')
+    owner: pilot_flying
+  payload_station_45:
+    name: Payload Station 45
+    read: A('PAYLOAD STATION WEIGHT:45', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:45', 'Pounds')
+    owner: pilot_flying
+  payload_station_46:
+    name: Payload Station 46
+    read: A('PAYLOAD STATION WEIGHT:46', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:46', 'Pounds')
+    owner: pilot_flying
+  payload_station_47:
+    name: Payload Station 47
+    read: A('PAYLOAD STATION WEIGHT:47', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:47', 'Pounds')
+    owner: pilot_flying
+  payload_station_48:
+    name: Payload Station 48
+    read: A('PAYLOAD STATION WEIGHT:48', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:48', 'Pounds')
+    owner: pilot_flying
+  payload_station_49:
+    name: Payload Station 49
+    read: A('PAYLOAD STATION WEIGHT:49', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:49', 'Pounds')
+    owner: pilot_flying
+  payload_station_50:
+    name: Payload Station 50
+    read: A('PAYLOAD STATION WEIGHT:50', 'Pounds')
+    write: A('PAYLOAD STATION WEIGHT:50', 'Pounds')
     owner: pilot_flying

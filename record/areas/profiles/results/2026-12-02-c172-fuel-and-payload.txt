@@ -36,3 +36,12 @@ Run payload_station_3 0: taken.
 
 LEVEL times capacity is 1.5 gal more than QUANTITY both times: 0.5142859816551208 x 28 = 14.4 against
 12.9, and 0.6 x 28 = 16.8 against 15.3.
+
+Later the same day, after the fuel module gained the newer fuel system's numbered tanks:
+Run fuel_tank_1 (FUELSYSTEM TANK LEVEL:1) 0.6: taken; FUEL TANK LEFT MAIN LEVEL read 0.6 too.
+FUELSYSTEM TANK LEVEL:4 read 0.
+Run fuel_tank_1 0.5142859816551208: taken; it read 0.514 again.
+
+PMDG 777-300ER, pmdg-aircraft-77w 2.4.146, SimObjects\Airplanes\PMDG 777-300ER\presets\pmdg\PMDG 777-300ER\config\flight_model.cfg:
+  [FUEL]: center1, center2, leftmain, rightmain (the older fuel system)
+  [WEIGHT_AND_BALANCE]: max_number_of_stations = 50; station_load.0 to .35 without .16, 35 stations

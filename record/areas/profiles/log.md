@@ -8,6 +8,18 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: The PMDG 777 puts a tank's level back within a frame, and an `A:` write in calculator code needs its unit
+
+The entry below left open whether the 777 puts its own tank level back or makes the sim ignore a write, and the user asked whether calculator code, which FS Copilot's PMDG profile writes, behaves differently (user, 2026-12-02).
+That profile writes `${value} 1 (>A:FUEL TANK CENTER LEVEL)` and the same for the other tanks and stations 1 to 33, with no unit (FS Copilot profiles, `definitions/PMDG 777-300ER.yaml`).
+
+In the same flight, calculator code run through fsc-editor's Link module, `0.7 (>A:FUEL TANK LEFT MAIN LEVEL, percent over 100)`, showed for one sim frame, 0.7 with the total fuel at 46,915 kg, and the next frame, 22ms later, read 0.7988 and 50,006 kg again (measured on MSFS 2024, 2026-12-02, pmdg-aircraft-77w 2.4.146, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
+So the 777 writes its own level back every frame, and a SimConnect write never shows because it lands before that in the frame.
+FS Copilot's form, `0.7 1 (>A:FUEL TANK LEFT MAIN LEVEL)`, never showed in 182 frames, and on payload station 1, whose writes hold, neither `3000 1 (>A:PAYLOAD STATION WEIGHT:1)` nor `3000 (>A:PAYLOAD STATION WEIGHT:1)` changed it, while `3000 (>A:PAYLOAD STATION WEIGHT:1, pounds)` did.
+An `A:` write in calculator code without its unit changes nothing, so that profile's fuel and payload writes did nothing in the 777, whatever its fuel model does.
+
+Changed: nothing in the modules, whose writes go through SimConnect with each variable's unit; the 777's profile still needs a fuel route of PMDG's own.
+
 ## 2026-12-02: The PMDG 777's stock tanks take no write from outside, while its payload stations do
 
 The fuel module writes each stock tank's level, and the user asked whether an airliner that keeps its own fuel model would let it (user, 2026-12-02).

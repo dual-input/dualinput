@@ -60,3 +60,15 @@ SimConnect write (SetDataOnSimObject, as Dual Input's core writes) of LEFT MAIN 
 sim frame from 300ms before it to 2.7s after: 180 frames, 0.7988 at every one, no exception; 0.7988
 again 5s and 8s after.
 Station 1 written back to 2280 lb: TOTAL WEIGHT 287689 kg again.
+
+PMDG 777-300ER, the same flight, calculator code run through fsc-editor's Link module (fsc-editor-link
+in Community), each read through SimConnect:
+"0.7 (>A:FUEL TANK LEFT MAIN LEVEL, percent over 100)": ok; read every sim frame:
+  16ms 0.7988 (fuel 50006 kg); 346ms 0.7 (fuel 46915 kg); 368ms 0.7988 (fuel 50006 kg); 143 frames;
+  0.7988 again 5s and 8s after.
+"0.7 1 (>A:FUEL TANK LEFT MAIN LEVEL)", FS Copilot's PMDG profile's form: ok, 0.7 left on the stack;
+  0.7988 at all 182 frames, and 5s and 8s after.
+"3000 1 (>A:PAYLOAD STATION WEIGHT:1)": ok, 3000 left on the stack; station 1 read 2280.00 lb 1s after.
+"3000 (>A:PAYLOAD STATION WEIGHT:1)": ok; station 1 read 2280.00 lb 1s after.
+"3000 (>A:PAYLOAD STATION WEIGHT:1, pounds)": ok; station 1 read 3000.00 lb 1s after.
+"2280 (>A:PAYLOAD STATION WEIGHT:1, pounds)": ok; station 1 read 2280.00 lb 1s after.

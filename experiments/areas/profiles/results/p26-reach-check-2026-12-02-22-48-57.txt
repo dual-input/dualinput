@@ -1,0 +1,26 @@
+p26 · How far a SimConnect O: write reaches in the C172 Classic, check, MSFS 2024
+2026-12-02T22:48:57.017Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Button: AS530:AS530_PUSH_CLEAR_1, _ButtonAnimVar. State: LIGHTINGKNOBS:LIGHTING_KNOB_PANEL, LIGHTING_PANEL_1_Position, input event LIGHTING_PANEL_1
+1. O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button
+1. O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button
+1. O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0
+2. Before: input event LIGHTING_PANEL_1 reads 0; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL:LIGHTING_PANEL_1_Position; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL@Interior_Classic:LIGHTING_PANEL_1_Position; 0 at O:DUALINPUT_P26_NO_SUCH:LIGHTING_PANEL_1_Position
+2. After setting the input event to 50: it reads 50; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL:LIGHTING_PANEL_1_Position; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL@Interior_Classic:LIGHTING_PANEL_1_Position; 0 at O:DUALINPUT_P26_NO_SUCH:LIGHTING_PANEL_1_Position; light potentiometers changed: LIGHT POTENTIOMETER:3 10 → 50
+2. Input event put back to 0: it reads 0; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL:LIGHTING_PANEL_1_Position; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL@Interior_Classic:LIGHTING_PANEL_1_Position; 0 at O:DUALINPUT_P26_NO_SUCH:LIGHTING_PANEL_1_Position
+3. Module: stage 0, frames 16020, exceptions 0, so its cases are skipped
+4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0
+4. _ButtonAnimVar at clock_digital_01:instrument_clock_oat_button: own variable, read 0
+4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior: shared variable, read 0.01
+4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@DUALINPUT_P26_NO_SUCH: alias refused, read 0
+4. _ButtonAnimVar at INSTRUMENT_CLOCK_OAT_BUTTON: shared variable, read 0.01
+4. _ButtonAnimVar at CLOCK_DIGITAL_01: own variable, read 0
+4. DUALINPUT_P26_NO_SUCH_VAR at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0
+4. _ButtonAnimVr at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0
+4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1: own variable, read 0
+4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@GNS530: own variable, read 0
+4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@Interior_Classic: shared variable, read 0.01
+4. LIGHTING_PANEL_1_Position at LIGHTINGKNOBS:LIGHTING_KNOB_PANEL: own variable, read 0
+4. LIGHTING_PANEL_1_Position at LIGHTINGKNOBS:LIGHTING_KNOB_PANEL: own variable, read 0
+4. LIGHTING_PANEL_1_PositionX at LIGHTINGKNOBS:LIGHTING_KNOB_PANEL: own variable, read 0
+SimConnect exceptions: none

@@ -1,0 +1,31 @@
+p27 · An H:-only button's press, and O: variables from a WASM module, sit, MSFS 2024
+2026-12-02T23:17:46.822Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: Black Square Baron 58P Professional N513LW
+0. Module: answers; frames 152580, exceptions 0
+1. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+1. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp@interior: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+1. _ButtonAnimVar at avionics:weatherradar:radarrangeup: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+1. _ButtonAnimVar at AVIONICS:WeatherRadar:DUALINPUT_P27_NO_SUCH: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+1. _ButtonAnimVar at DUALINPUT_P27_NO_SUCH: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+1. DUALINPUT_P27_NO_SUCH_VAR at AVIONICS:WeatherRadar:RadarRangeUp: fsVarsGetOVarId id -1, error -2, value 0
+2. SimConnect wrote 0.01: O:AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar: 0 → 0.01 → 0, fell to 0
+2. SimConnect wrote 0.01: O:AVIONICS:WeatherRadar:RadarRangeUp@interior:_ButtonAnimVar: 0 → 0.01 → 0, fell to 0
+2. SimConnect wrote 0.01: O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar: 0 → 0.01 → 0, fell to 0
+3. Module read before: id -1, error -2, value 0
+3. The module wrote 0.01 through fsVarsOVarSet: O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar: 0
+3. Module read after: id -1, error -2, value 0
+4. The module wrote 7 at O:DUALINPUT_P27_NO_SUCH:DUALINPUT_P27_SHARED; SimConnect reads 0 there, and 0 at O:somewhere:else:DUALINPUT_P27_SHARED
+5. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. _ButtonAnimVar at avionics:weatherradar:radarrangeup: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp@interior: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp@DUALINPUT_P27_NO_SUCH: alias refused, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. _ButtonAnimVar at RadarRangeUp: shared variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. _ButtonAnimVar at WeatherRadar:RadarRangeUp: shared variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. _ButtonAnimVar at AVIONICS:WeatherRadar: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. DUALINPUT_P27_NO_SUCH_VAR at AVIONICS:WeatherRadar:RadarRangeUp: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+5. _ButtonAnimVr at AVIONICS:WeatherRadar:RadarRangeUp: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0
+1 beep: SimConnect writes 1 to O:AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar
+2 beeps: SimConnect writes 1 to O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar, since the module's lookup doesn't find it
+After 1 beep: Range Up 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0; Range Down no change
+After 2 beeps: Range Up no change; Range Down 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0
+SimConnect exceptions: none

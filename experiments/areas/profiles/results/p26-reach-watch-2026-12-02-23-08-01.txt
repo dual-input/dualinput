@@ -1,0 +1,8 @@
+p26 · watch press, MSFS 2024
+2026-12-02T23:08:01.097Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Beep 1: SimConnect writes 100 to O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar
+Beep 2: SimConnect writes 100 to O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar
+After beep 1: O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar 100 → 30 → 0
+After beep 2: O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar 100 → 30 → 0
+Input event HANDLING_FLAPS 0 → 0; sim variables changed: none

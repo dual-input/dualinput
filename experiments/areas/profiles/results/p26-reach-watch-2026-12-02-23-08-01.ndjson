@@ -1,0 +1,11 @@
+{"t":1796252881117,"s":0.02,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796252881131,"s":0.034,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796252881131,"s":0.034,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796252881132,"s":0.035,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796252884162,"s":3.065,"kind":"write","text":"O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar ← 100","object":0,"values":[100]}
+{"t":1796252884163,"s":3.066,"kind":"step","text":"Beep 1: SimConnect writes 100 to O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar"}
+{"t":1796252888163,"s":7.066,"kind":"write","text":"O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar ← 100","object":0,"values":[100]}
+{"t":1796252888164,"s":7.067,"kind":"step","text":"Beep 2: SimConnect writes 100 to O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar"}
+{"t":1796252890665,"s":9.568,"kind":"step","text":"After beep 1: O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar 100 → 30 → 0"}
+{"t":1796252890666,"s":9.569,"kind":"step","text":"After beep 2: O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar 100 → 30 → 0"}
+{"t":1796252890686,"s":9.589,"kind":"step","text":"Input event HANDLING_FLAPS 0 → 0; sim variables changed: none"}

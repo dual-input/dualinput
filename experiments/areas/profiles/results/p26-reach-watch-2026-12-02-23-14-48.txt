@@ -1,0 +1,8 @@
+p26 · watch state, MSFS 2024
+2026-12-02T23:14:48.850Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Beep 1: SimConnect writes 8192.5 to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position, which read 0
+Beep 2: SimConnect writes 0 back to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position
+After beep 1: O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position 8192.5
+After beep 2: O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position 0
+Input event HANDLING_FLAPS 0 → 0; sim variables changed: none

@@ -1,0 +1,8 @@
+p26 · watch module, MSFS 2024
+2026-12-02T23:15:15.276Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Beep 1: the module writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar
+Beep 2: the module writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar
+After beep 1: O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0
+After beep 2: O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0
+Input event HANDLING_FLAPS 0 → 0; sim variables changed: none

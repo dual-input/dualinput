@@ -1,0 +1,9 @@
+{"t":1796253315299,"s":0.023,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796253315314,"s":0.038,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796253315314,"s":0.038,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796253315314,"s":0.038,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796253318342,"s":3.066,"kind":"step","text":"Beep 1: the module writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar"}
+{"t":1796253322347,"s":7.071,"kind":"step","text":"Beep 2: the module writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar"}
+{"t":1796253324858,"s":9.582,"kind":"step","text":"After beep 1: O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0"}
+{"t":1796253324859,"s":9.583,"kind":"step","text":"After beep 2: O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0"}
+{"t":1796253324872,"s":9.596,"kind":"step","text":"Input event HANDLING_FLAPS 0 → 0; sim variables changed: none"}

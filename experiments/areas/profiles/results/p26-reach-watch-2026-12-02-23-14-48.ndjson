@@ -1,0 +1,11 @@
+{"t":1796253288883,"s":0.033,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796253288894,"s":0.044,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796253288895,"s":0.045,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796253288895,"s":0.045,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796253291924,"s":3.074,"kind":"write","text":"O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position ← 8192.5","object":0,"values":[8192.5]}
+{"t":1796253291924,"s":3.074,"kind":"step","text":"Beep 1: SimConnect writes 8192.5 to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position, which read 0"}
+{"t":1796253295922,"s":7.072,"kind":"write","text":"O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position ← 0","object":0,"values":[0]}
+{"t":1796253295922,"s":7.072,"kind":"step","text":"Beep 2: SimConnect writes 0 back to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position"}
+{"t":1796253298436,"s":9.586,"kind":"step","text":"After beep 1: O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position 8192.5"}
+{"t":1796253298436,"s":9.586,"kind":"step","text":"After beep 2: O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position 0"}
+{"t":1796253298456,"s":9.606,"kind":"step","text":"Input event HANDLING_FLAPS 0 → 0; sim variables changed: none"}

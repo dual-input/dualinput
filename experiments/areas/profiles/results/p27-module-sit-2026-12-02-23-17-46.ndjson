@@ -1,0 +1,53 @@
+{"t":1796253466842,"s":0.02,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796253466859,"s":0.037,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796253466859,"s":0.037,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796253466859,"s":0.037,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796253466885,"s":0.063,"kind":"step","text":"0. Module: answers; frames 152580, exceptions 0"}
+{"t":1796253466934,"s":0.112,"kind":"step","text":"1. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796253466959,"s":0.137,"kind":"step","text":"1. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp@interior: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796253466997,"s":0.175,"kind":"step","text":"1. _ButtonAnimVar at avionics:weatherradar:radarrangeup: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796253467022,"s":0.2,"kind":"step","text":"1. _ButtonAnimVar at AVIONICS:WeatherRadar:DUALINPUT_P27_NO_SUCH: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796253467059,"s":0.237,"kind":"step","text":"1. _ButtonAnimVar at DUALINPUT_P27_NO_SUCH: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796253467071,"s":0.249,"kind":"step","text":"1. DUALINPUT_P27_NO_SUCH_VAR at AVIONICS:WeatherRadar:RadarRangeUp: fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253467072,"s":0.25,"kind":"write","text":"O:AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar ← 0, O:AVIONICS:WeatherRadar:RadarRangeUp@interior:_ButtonAnimVar ← 0, O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar ← 0","object":0,"values":[0,0,0]}
+{"t":1796253467480,"s":0.658,"kind":"write","text":"O:AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar ← 0.01, O:AVIONICS:WeatherRadar:RadarRangeUp@interior:_ButtonAnimVar ← 0.01, O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar ← 0.01","object":0,"values":[0.01,0.01,0.01]}
+{"t":1796253467887,"s":1.065,"kind":"step","text":"2. SimConnect wrote 0.01: O:AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar: 0 → 0.01 → 0, fell to 0"}
+{"t":1796253467887,"s":1.065,"kind":"step","text":"2. SimConnect wrote 0.01: O:AVIONICS:WeatherRadar:RadarRangeUp@interior:_ButtonAnimVar: 0 → 0.01 → 0, fell to 0"}
+{"t":1796253467887,"s":1.065,"kind":"step","text":"2. SimConnect wrote 0.01: O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar: 0 → 0.01 → 0, fell to 0"}
+{"t":1796253467909,"s":1.087,"kind":"step","text":"3. Module read before: id -1, error -2, value 0"}
+{"t":1796253467909,"s":1.087,"kind":"write","text":"O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253468750,"s":1.928,"kind":"step","text":"3. The module wrote 0.01 through fsVarsOVarSet: O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar: 0"}
+{"t":1796253468763,"s":1.941,"kind":"step","text":"3. Module read after: id -1, error -2, value 0"}
+{"t":1796253469006,"s":2.184,"kind":"step","text":"4. The module wrote 7 at O:DUALINPUT_P27_NO_SUCH:DUALINPUT_P27_SHARED; SimConnect reads 0 there, and 0 at O:somewhere:else:DUALINPUT_P27_SHARED"}
+{"t":1796253469018,"s":2.196,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253469173,"s":2.351,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253469185,"s":2.363,"kind":"step","text":"5. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253469197,"s":2.375,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253469356,"s":2.534,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253469368,"s":2.546,"kind":"step","text":"5. _ButtonAnimVar at avionics:weatherradar:radarrangeup: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253469380,"s":2.558,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@interior:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253469548,"s":2.726,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@interior:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253469561,"s":2.739,"kind":"step","text":"5. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp@interior: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253469561,"s":2.739,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@DUALINPUT_P27_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253469717,"s":2.895,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@DUALINPUT_P27_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253469741,"s":2.919,"kind":"step","text":"5. _ButtonAnimVar at AVIONICS:WeatherRadar:RadarRangeUp@DUALINPUT_P27_NO_SUCH: alias refused, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253469753,"s":2.931,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253469921,"s":3.099,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253469933,"s":3.111,"kind":"step","text":"5. _ButtonAnimVar at RadarRangeUp: shared variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253469934,"s":3.112,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253470103,"s":3.281,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253470129,"s":3.307,"kind":"step","text":"5. _ButtonAnimVar at WeatherRadar:RadarRangeUp: shared variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253470130,"s":3.308,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253470286,"s":3.464,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796253470298,"s":3.476,"kind":"step","text":"5. _ButtonAnimVar at AVIONICS:WeatherRadar: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253470311,"s":3.489,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:DUALINPUT_P27_NO_SUCH_VAR ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253470470,"s":3.648,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:DUALINPUT_P27_NO_SUCH_VAR ← 0","object":0,"values":[0]}
+{"t":1796253470484,"s":3.662,"kind":"step","text":"5. DUALINPUT_P27_NO_SUCH_VAR at AVIONICS:WeatherRadar:RadarRangeUp: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253470497,"s":3.675,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVr ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796253470656,"s":3.834,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVr ← 0","object":0,"values":[0]}
+{"t":1796253470670,"s":3.848,"kind":"step","text":"5. _ButtonAnimVr at AVIONICS:WeatherRadar:RadarRangeUp: own variable, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796253476673,"s":9.851,"kind":"write","text":"O:AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar ← 1","object":0,"values":[1]}
+{"t":1796253476674,"s":9.852,"kind":"step","text":"1 beep: SimConnect writes 1 to O:AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar"}
+{"t":1796253480686,"s":13.864,"kind":"write","text":"O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar ← 1","object":0,"values":[1]}
+{"t":1796253480686,"s":13.864,"kind":"step","text":"2 beeps: SimConnect writes 1 to O:AVIONICS:WeatherRadar:RadarRangeDown:_ButtonAnimVar, since the module's lookup doesn't find it"}
+{"t":1796253483201,"s":16.379,"kind":"step","text":"After 1 beep: Range Up 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0; Range Down no change"}

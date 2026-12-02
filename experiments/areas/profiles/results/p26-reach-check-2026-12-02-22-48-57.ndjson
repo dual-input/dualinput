@@ -1,0 +1,56 @@
+{"t":1796251737047,"s":0.03,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796251737057,"s":0.04,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796251737058,"s":0.041,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796251737058,"s":0.041,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796251737070,"s":0.053,"kind":"write","text":"O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar ← 0, O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar ← 0, O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar ← 0","object":0,"values":[0,0,0]}
+{"t":1796251737487,"s":0.47,"kind":"write","text":"O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar ← 0.01, O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar ← 0.01, O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar ← 0.01","object":0,"values":[0.01,0.01,0.01]}
+{"t":1796251737891,"s":0.874,"kind":"step","text":"1. O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button"}
+{"t":1796251737891,"s":0.874,"kind":"step","text":"1. O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button"}
+{"t":1796251737891,"s":0.874,"kind":"step","text":"1. O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0"}
+{"t":1796251737907,"s":0.89,"kind":"step","text":"2. Before: input event LIGHTING_PANEL_1 reads 0; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL:LIGHTING_PANEL_1_Position; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL@Interior_Classic:LIGHTING_PANEL_1_Position; 0 at O:DUALINPUT_P26_NO_SUCH:LIGHTING_PANEL_1_Position"}
+{"t":1796251737907,"s":0.89,"kind":"write","text":"input event LIGHTING_PANEL_1 ← 50","inputEvent":"LIGHTING_PANEL_1","hash":"8210702418028666615","value":50}
+{"t":1796251738727,"s":1.71,"kind":"step","text":"2. After setting the input event to 50: it reads 50; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL:LIGHTING_PANEL_1_Position; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL@Interior_Classic:LIGHTING_PANEL_1_Position; 0 at O:DUALINPUT_P26_NO_SUCH:LIGHTING_PANEL_1_Position; light potentiometers changed: LIGHT POTENTIOMETER:3 10 → 50"}
+{"t":1796251738727,"s":1.71,"kind":"write","text":"input event LIGHTING_PANEL_1 ← 0","inputEvent":"LIGHTING_PANEL_1","hash":"8210702418028666615","value":0}
+{"t":1796251739554,"s":2.537,"kind":"step","text":"2. Input event put back to 0: it reads 0; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL:LIGHTING_PANEL_1_Position; 0 at O:LIGHTINGKNOBS:LIGHTING_KNOB_PANEL@Interior_Classic:LIGHTING_PANEL_1_Position; 0 at O:DUALINPUT_P26_NO_SUCH:LIGHTING_PANEL_1_Position"}
+{"t":1796251739555,"s":2.538,"kind":"step","text":"3. Module: stage 0, frames 16020, exceptions 0, so its cases are skipped"}
+{"t":1796251739567,"s":2.55,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251739742,"s":2.725,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251739742,"s":2.725,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0"}
+{"t":1796251739754,"s":2.737,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251739920,"s":2.903,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251739920,"s":2.903,"kind":"step","text":"4. _ButtonAnimVar at clock_digital_01:instrument_clock_oat_button: own variable, read 0"}
+{"t":1796251739932,"s":2.915,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@interior:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251740097,"s":3.08,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@interior:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251740097,"s":3.08,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior: shared variable, read 0.01"}
+{"t":1796251740108,"s":3.091,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@DUALINPUT_P26_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251740269,"s":3.252,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@DUALINPUT_P26_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796251740270,"s":3.253,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@DUALINPUT_P26_NO_SUCH: alias refused, read 0"}
+{"t":1796251740282,"s":3.265,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251740450,"s":3.433,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251740450,"s":3.433,"kind":"step","text":"4. _ButtonAnimVar at INSTRUMENT_CLOCK_OAT_BUTTON: shared variable, read 0.01"}
+{"t":1796251740462,"s":3.445,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251740624,"s":3.607,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251740624,"s":3.607,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01: own variable, read 0"}
+{"t":1796251740635,"s":3.618,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:DUALINPUT_P26_NO_SUCH_VAR ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251740794,"s":3.777,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:DUALINPUT_P26_NO_SUCH_VAR ← 0","object":0,"values":[0]}
+{"t":1796251740794,"s":3.777,"kind":"step","text":"4. DUALINPUT_P26_NO_SUCH_VAR at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0"}
+{"t":1796251740807,"s":3.79,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVr ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251740965,"s":3.948,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVr ← 0","object":0,"values":[0]}
+{"t":1796251740965,"s":3.948,"kind":"step","text":"4. _ButtonAnimVr at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0"}
+{"t":1796251740981,"s":3.964,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251741158,"s":4.141,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251741158,"s":4.141,"kind":"step","text":"4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1: own variable, read 0"}
+{"t":1796251741171,"s":4.154,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@GNS530:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251741341,"s":4.324,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@GNS530:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251741341,"s":4.324,"kind":"step","text":"4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@GNS530: own variable, read 0"}
+{"t":1796251741342,"s":4.325,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@Interior_Classic:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251741516,"s":4.499,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@Interior_Classic:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251741516,"s":4.499,"kind":"step","text":"4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@Interior_Classic: shared variable, read 0.01"}
+{"t":1796251741529,"s":4.512,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:LIGHTING_PANEL_1_Position ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251741698,"s":4.681,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:LIGHTING_PANEL_1_Position ← 0","object":0,"values":[0]}
+{"t":1796251741698,"s":4.681,"kind":"step","text":"4. LIGHTING_PANEL_1_Position at LIGHTINGKNOBS:LIGHTING_KNOB_PANEL: own variable, read 0"}
+{"t":1796251741698,"s":4.681,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:LIGHTING_PANEL_1_Position ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251741861,"s":4.844,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:LIGHTING_PANEL_1_Position ← 0","object":0,"values":[0]}
+{"t":1796251741861,"s":4.844,"kind":"step","text":"4. LIGHTING_PANEL_1_Position at LIGHTINGKNOBS:LIGHTING_KNOB_PANEL: own variable, read 0"}
+{"t":1796251741873,"s":4.856,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:LIGHTING_PANEL_1_PositionX ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251742037,"s":5.02,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:LIGHTING_PANEL_1_PositionX ← 0","object":0,"values":[0]}

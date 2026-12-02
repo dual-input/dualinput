@@ -1,0 +1,49 @@
+p26 · How far a SimConnect O: write reaches in the C172 Classic, sit, MSFS 2024
+2026-12-02T22:53:09.598Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+Button: AS530:AS530_PUSH_CLEAR_1, _ButtonAnimVar. State: HANDLING:HANDLING_LEVER_FLAPS, HANDLING_Flaps_Position, input event HANDLING_FLAPS
+1. O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button
+1. O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button
+1. O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0
+2. Before: input event HANDLING_FLAPS reads 0; 0 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 0 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position
+2. After setting the input event to 8192: it reads 50.0031; 8192.5 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 8192.5 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position; sim variables changed: FLAPS HANDLE PERCENT 0 → 50.0031, FLAPS HANDLE INDEX 0 → 1
+2. Input event put back to 0: it reads 0; 0 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 0 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position
+3. Module: answers; frames 38010, exceptions 0
+3. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id 257, error 0, value 0; fsVarsRegisterOVar id 257, error 0, value 0
+3. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+3. DUALINPUT_P26_NO_SUCH_VAR at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id 674, error 0, value 0; fsVarsRegisterOVar id 674, error 0, value 0
+3. _ButtonAnimVar at DUALINPUT_P26_NO_SUCH: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+3. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1: fsVarsGetOVarId id 450, error 0, value 0; fsVarsRegisterOVar id 450, error 0, value 0
+3. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@GNS530: fsVarsGetOVarId id 450, error 0, value 0; fsVarsRegisterOVar id 450, error 0, value 0
+3. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@Interior_Classic: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0
+3. HANDLING_Flaps_Position at HANDLING:HANDLING_LEVER_FLAPS: fsVarsGetOVarId id 140, error 0, value 0; fsVarsRegisterOVar id 140, error 0, value 0
+3. The module wrote 0.01 to the clock's button through fsVarsOVarSet; SimConnect read 0 → 0.01 → 0; fell to 0, so the write reached the button
+3. The state variable: the module reads id 140, error 0, value 0; SimConnect reads 0
+3. Fresh DUALINPUT_P26_FRESH_93305 at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0; then fsVarsGetOVarId id 685, error 0, value 0
+3. Fresh _ButtonAnimVar93305 at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0; then fsVarsGetOVarId id 686, error 0, value 0
+3. Fresh HANDLING_Flaps_Position93305 at HANDLING:HANDLING_LEVER_FLAPS: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0; then fsVarsGetOVarId id 687, error 0, value 0
+3. Fresh _ButtonAnimVar at DUALINPUT_P26_FRESH_PATH_93305: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0.01; then fsVarsGetOVarId id -1, error -2, value 0
+4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0; fsVarsGetOVarId id 257, error 0, value 0
+4. _ButtonAnimVar at clock_digital_01:instrument_clock_oat_button: own variable, read 0; fsVarsGetOVarId id 257, error 0, value 0
+4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior: shared variable, read 0.01; fsVarsGetOVarId id -1, error -2, value 0
+4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@DUALINPUT_P26_NO_SUCH: alias refused, read 0; fsVarsGetOVarId id -1, error -2, value 0
+4. _ButtonAnimVar at INSTRUMENT_CLOCK_OAT_BUTTON: shared variable, read 0.01; fsVarsGetOVarId id -1, error -2, value 0
+4. _ButtonAnimVar at CLOCK_DIGITAL_01: own variable, read 0; fsVarsGetOVarId id 672, error 0, value 0
+4. DUALINPUT_P26_NO_SUCH_VAR at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0; fsVarsGetOVarId id 674, error 0, value 0
+4. _ButtonAnimVr at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0; fsVarsGetOVarId id 676, error 0, value 0
+4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1: own variable, read 0; fsVarsGetOVarId id 450, error 0, value 0
+4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@GNS530: own variable, read 0; fsVarsGetOVarId id 450, error 0, value 0
+4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@Interior_Classic: shared variable, read 0.01; fsVarsGetOVarId id -1, error -2, value 0
+4. HANDLING_Flaps_Position at HANDLING:HANDLING_LEVER_FLAPS: own variable, read 0; fsVarsGetOVarId id 140, error 0, value 0
+4. HANDLING_Flaps_Position at HANDLING:HANDLING_LEVER_FLAPS: own variable, read 0; fsVarsGetOVarId id 140, error 0, value 0
+4. HANDLING_Flaps_PositionX at HANDLING:HANDLING_LEVER_FLAPS: own variable, read 0; fsVarsGetOVarId id 681, error 0, value 0
+1 beep: SimConnect writes 1 to O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar
+2 beeps: SimConnect writes 8192.5 to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position, which read 0
+3 beeps: SimConnect writes 0 back to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position
+4 beeps: the module writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar
+After 1 beep: press 1 → 0; state no change; clock no change; input event 0 → 0; sim variables changed: none
+After 2 beeps: press no change; state 8192.5; clock no change; input event 0 → 0; sim variables changed: none
+After 3 beeps: press no change; state 0; clock no change; input event 0 → 0; sim variables changed: none
+After 4 beeps: press no change; state no change; clock 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0; input event 0 → 0; sim variables changed: none
+Put back through the input event: it reads 0; 0 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 0 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position
+SimConnect exceptions: none

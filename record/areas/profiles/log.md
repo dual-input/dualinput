@@ -8,6 +8,59 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-03: An `O:` variable reads and writes through SimConnect in either kind of aircraft, our module's Vars API reaches only the C172's, and a marker in the shared variable catches a wrong path but not a wrong name
+
+Before profiles get `O()`, we asked how far the clock's press, in the 2026-12-02 entry below, reaches.
+The cases were a variable that holds a control's state, a component inside an attachment with an alias, a button only an `H:` event reaches, and our module's Vars API.
+The user also asked for a check that tells an author their path is wrong, if one holds (user, 2026-12-02).
+We expected every case to behave as the clock had.
+
+Measured on MSFS 2024 SunRise 12.2.282174.999, 2026-12-02 and 2026-12-03, in a C172SP Classic Passengers flight and a Black Square Baron 58P Professional one, the user watching and listening at each cued press:
+
+- **Aliases:** the GNS 530's CLR button, at `AS530:AS530_PUSH_CLEAR_1` (the user's screenshot of the behaviors debugger), pressed and clicked with no alias and with its attachment's alias, `@GNS530`.
+  With `@Interior_Classic` it fell into the shared variable.
+  The flap lever, at `HANDLING:HANDLING_LEVER_FLAPS`, sits in the interior model itself, and read the same with no alias and with `@Interior_Classic`.
+  So an alias reaches a component when it names the attachment or model the component sits in, and no alias reached every component we tried.
+- **The press's value is the template's:** a write of 1 to the CLR button's `_ButtonAnimVar` moved it 1% of its travel, which the user didn't see, and a write of 100 pressed it.
+  The CLR button is Asobo's `ASOBO_GT_Push_Button_Timed`, which animates `(O:_ButtonAnimVar)` from 0 to 100, where the clock's `ASOBO_GT_Push_Button` animates `100 (O:_ButtonAnimVar) *` (read in the sim's fs-base-aircraft-common, `ModelBehaviorDefs\Asobo\Generic\Complex\PushButton.xml`, and `ModelBehaviorDefs\Asobo\GPS\AS430.xml`, whose CLR button sets `EXTRA_OPTION` to `_Timed`).
+  The behaviors debugger's animation code shows which scale a button has.
+- **A state variable reads but drives nothing:** the flaps' input event keeps the handle in `O:HANDLING_Flaps_Position`, in position 16k (read in the same package, `ModelBehaviorDefs\Asobo\Common\Inputs\Handling_Inputs.xml`).
+  `O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position` followed it, from 0 to 8192.5 at half flaps.
+  A write of 8192.5 held, and moved neither the lever, which the user watched, nor `FLAPS HANDLE PERCENT`, nor the input event's value.
+  The panel dimmer has no such variable: Asobo's lighting input event keeps its state in an `L:` variable named for its preset, `L:LIGHTING_PANEL_1` (read in `ModelBehaviorDefs\Asobo\Common\Inputs\Lighting_Inputs.xml`).
+- **A button only `H:` reaches:** the Baron's weather radar range buttons run only `(>H:bksq_wradar1_radarRangeInc)` and `(>H:bksq_wradar1_radarRangeDec)` on a click, through `ASOBO_GT_Push_Button` (read in bksq-aircraft-baronpro, `SimObjects\Airplanes\bksq-aircraft-baronpro\model.base\BaronProfessional_Base_INT.xml`, which the 58P's interior includes).
+  A SimConnect write of 1 to each one's `_ButtonAnimVar` pressed and clicked it, and the radar's range stayed.
+  Their path, `AVIONICS:WeatherRadar:RadarRangeUp`, came from the nesting of `<Component>` elements in that file, with no debugger, and `@interior` reached it too.
+- **Our module:** a probe module's `fsVarsRegisterOVar(name, path)` and `fsVarsOVarSet` pressed and clicked the clock's OAT button twice, and its lookups found the GNS 530's button and the flap lever at the same paths and aliases as SimConnect.
+  In the Baron its lookups refused every path, the real ones included, while SimConnect reached them, and back in a C172 flight after the Baron they found the C172's paths again.
+  So the Vars API reached the components of the C172 Classic, an aircraft built of 2024 attachments, and none of the Baron's, a single model of the 2020 kind; with one aircraft of each, that the kind of aircraft decides it is unverified.
+
+Two checks that a path names a real component, run on real paths and wrong ones:
+
+| What's wrong | SimConnect marker | Module's `fsVarsGetOVarId` |
+| --- | --- | --- |
+| The path names no component: the button's name alone, or part of its path | Caught: the shared variable | Caught: -1 |
+| The alias names nothing | Caught: the alias drops the marker | Caught: -1 |
+| The alias names a model the component isn't in, `@interior` on the clock | Caught: the shared variable | Caught: -1 |
+| The component has no variable of that name, made up or misspelled | Missed: reads as the component's own | Caught: -1, until a SimConnect data definition creates it |
+| The path stops at a real ancestor, `CLOCK_DIGITAL_01` | Missed: reads as the component's own | Untested before SimConnect had read it |
+| A real path in the Baron | Passes | Wrongly refused: -1 |
+
+- The marker check, [lib/path-check.mjs](../../../experiments/areas/profiles/lib/path-check.mjs), writes a marker at a made-up path with the author's alias and variable name, reads that path and the author's, and puts back what the shared variable held.
+  It writes only that shared variable, which every path naming no component shares and no component reads.
+- A SimConnect data definition of a name a real component doesn't have creates the variable there.
+  `fsVarsGetOVarId` refused three fresh names at real components, and after one SimConnect read of each returned new ids, 682 to 684, where the real variables had 140 to 450.
+  A flight's load clears them: a made-up name SimConnect had read in the first C172 flight was refused again in the second.
+- `fsVarsRegisterOVar` creates a name a real component doesn't have, and returns -1 for a path that names no component, so the module never reaches the shared variable.
+
+So SimConnect reads and writes an `O:` variable in both kinds of aircraft, and the module only in the C172.
+The marker check holds in both, and misses a wrong variable name.
+The module's lookup catches a wrong name too, but only in an aircraft whose components the Vars API reaches, and only before anything defines that name through SimConnect.
+
+Nothing in the product changes yet; the design for `O()` goes to the user.
+The probes are [p26-reach-sitting.mjs](../../../experiments/areas/profiles/p26-reach-sitting.mjs), [p27-module-sitting.mjs](../../../experiments/areas/profiles/p27-module-sitting.mjs), and the probe module in [p27-module](../../../experiments/areas/profiles/p27-module), and their runs are in [results](../../../experiments/areas/profiles/results).
+p26's first check guessed the dimmer's variable, and its first `sit` and first `watch press` came before the user knew where to look and before we wrote 100 to the CLR button, so the later runs are the ones the findings rest on.
+
 ## 2026-12-02: The PMDG 777 puts a tank's level back within a frame, and an `A:` write in calculator code needs its unit
 
 The entry below left open whether the 777 puts its own tank level back or makes the sim ignore a write, and the user asked whether calculator code, which FS Copilot's PMDG profile writes, behaves differently (user, 2026-12-02).

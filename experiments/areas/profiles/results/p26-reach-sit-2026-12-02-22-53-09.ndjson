@@ -1,0 +1,85 @@
+{"t":1796251989617,"s":0.019,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1796251989631,"s":0.033,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1796251989631,"s":0.033,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1796251989632,"s":0.034,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1796251989644,"s":0.046,"kind":"write","text":"O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar ← 0, O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar ← 0, O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar ← 0","object":0,"values":[0,0,0]}
+{"t":1796251990050,"s":0.452,"kind":"write","text":"O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar ← 0.01, O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar ← 0.01, O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar ← 0.01","object":0,"values":[0.01,0.01,0.01]}
+{"t":1796251990454,"s":0.856,"kind":"step","text":"1. O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button"}
+{"t":1796251990454,"s":0.856,"kind":"step","text":"1. O:AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar after a write of 0.01: 0 → 0.01 → 0; fell to 0, so the write reached the button"}
+{"t":1796251990454,"s":0.856,"kind":"step","text":"1. O:AS530:AS530_PUSH_CLEAR_1@Interior_Classic:_ButtonAnimVar after a write of 0.01: 0 → 0.01; never fell to 0"}
+{"t":1796251990475,"s":0.877,"kind":"step","text":"2. Before: input event HANDLING_FLAPS reads 0; 0 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 0 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position"}
+{"t":1796251990476,"s":0.878,"kind":"write","text":"input event HANDLING_FLAPS ← 8192","inputEvent":"HANDLING_FLAPS","hash":"13998713293320135111","value":8192}
+{"t":1796251991314,"s":1.716,"kind":"step","text":"2. After setting the input event to 8192: it reads 50.0031; 8192.5 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 8192.5 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position; sim variables changed: FLAPS HANDLE PERCENT 0 → 50.0031, FLAPS HANDLE INDEX 0 → 1"}
+{"t":1796251991314,"s":1.716,"kind":"write","text":"input event HANDLING_FLAPS ← 0","inputEvent":"HANDLING_FLAPS","hash":"13998713293320135111","value":0}
+{"t":1796251992135,"s":2.537,"kind":"step","text":"2. Input event put back to 0: it reads 0; 0 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 0 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position"}
+{"t":1796251992166,"s":2.568,"kind":"step","text":"3. Module: answers; frames 38010, exceptions 0"}
+{"t":1796251992203,"s":2.605,"kind":"step","text":"3. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id 257, error 0, value 0; fsVarsRegisterOVar id 257, error 0, value 0"}
+{"t":1796251992236,"s":2.638,"kind":"step","text":"3. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@Interior_Classic: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796251992269,"s":2.671,"kind":"step","text":"3. DUALINPUT_P26_NO_SUCH_VAR at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id 674, error 0, value 0; fsVarsRegisterOVar id 674, error 0, value 0"}
+{"t":1796251992302,"s":2.704,"kind":"step","text":"3. _ButtonAnimVar at DUALINPUT_P26_NO_SUCH: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796251992334,"s":2.736,"kind":"step","text":"3. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1: fsVarsGetOVarId id 450, error 0, value 0; fsVarsRegisterOVar id 450, error 0, value 0"}
+{"t":1796251992378,"s":2.78,"kind":"step","text":"3. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@GNS530: fsVarsGetOVarId id 450, error 0, value 0; fsVarsRegisterOVar id 450, error 0, value 0"}
+{"t":1796251992410,"s":2.812,"kind":"step","text":"3. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@Interior_Classic: fsVarsGetOVarId id -1, error -2, value 0; fsVarsRegisterOVar id -1, error -2, value 0"}
+{"t":1796251992434,"s":2.836,"kind":"step","text":"3. HANDLING_Flaps_Position at HANDLING:HANDLING_LEVER_FLAPS: fsVarsGetOVarId id 140, error 0, value 0; fsVarsRegisterOVar id 140, error 0, value 0"}
+{"t":1796251992434,"s":2.836,"kind":"write","text":"O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796251993274,"s":3.676,"kind":"step","text":"3. The module wrote 0.01 to the clock's button through fsVarsOVarSet; SimConnect read 0 → 0.01 → 0; fell to 0, so the write reached the button"}
+{"t":1796251993305,"s":3.707,"kind":"step","text":"3. The state variable: the module reads id 140, error 0, value 0; SimConnect reads 0"}
+{"t":1796251993359,"s":3.761,"kind":"step","text":"3. Fresh DUALINPUT_P26_FRESH_93305 at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0; then fsVarsGetOVarId id 685, error 0, value 0"}
+{"t":1796251993402,"s":3.804,"kind":"step","text":"3. Fresh _ButtonAnimVar93305 at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0; then fsVarsGetOVarId id 686, error 0, value 0"}
+{"t":1796251993445,"s":3.847,"kind":"step","text":"3. Fresh HANDLING_Flaps_Position93305 at HANDLING:HANDLING_LEVER_FLAPS: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0; then fsVarsGetOVarId id 687, error 0, value 0"}
+{"t":1796251993489,"s":3.891,"kind":"step","text":"3. Fresh _ButtonAnimVar at DUALINPUT_P26_FRESH_PATH_93305: fsVarsGetOVarId id -1, error -2, value 0; then SimConnect reads 0.01; then fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796251993500,"s":3.902,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251993672,"s":4.074,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251993695,"s":4.097,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0; fsVarsGetOVarId id 257, error 0, value 0"}
+{"t":1796251993705,"s":4.107,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251993875,"s":4.277,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251993896,"s":4.298,"kind":"step","text":"4. _ButtonAnimVar at clock_digital_01:instrument_clock_oat_button: own variable, read 0; fsVarsGetOVarId id 257, error 0, value 0"}
+{"t":1796251993897,"s":4.299,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@interior:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251994053,"s":4.455,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@interior:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251994074,"s":4.476,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@interior: shared variable, read 0.01; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796251994086,"s":4.488,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@DUALINPUT_P26_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251994240,"s":4.642,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@DUALINPUT_P26_NO_SUCH:_ButtonAnimVar ← 0","object":0,"values":[0]}
+{"t":1796251994261,"s":4.663,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON@DUALINPUT_P26_NO_SUCH: alias refused, read 0; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796251994273,"s":4.675,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251994440,"s":4.842,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251994462,"s":4.864,"kind":"step","text":"4. _ButtonAnimVar at INSTRUMENT_CLOCK_OAT_BUTTON: shared variable, read 0.01; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796251994473,"s":4.875,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251994629,"s":5.031,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251994652,"s":5.054,"kind":"step","text":"4. _ButtonAnimVar at CLOCK_DIGITAL_01: own variable, read 0; fsVarsGetOVarId id 672, error 0, value 0"}
+{"t":1796251994663,"s":5.065,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:DUALINPUT_P26_NO_SUCH_VAR ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251994828,"s":5.23,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:DUALINPUT_P26_NO_SUCH_VAR ← 0","object":0,"values":[0]}
+{"t":1796251994850,"s":5.252,"kind":"step","text":"4. DUALINPUT_P26_NO_SUCH_VAR at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0; fsVarsGetOVarId id 674, error 0, value 0"}
+{"t":1796251994861,"s":5.263,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVr ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251995037,"s":5.439,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVr ← 0","object":0,"values":[0]}
+{"t":1796251995059,"s":5.461,"kind":"step","text":"4. _ButtonAnimVr at CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON: own variable, read 0; fsVarsGetOVarId id 676, error 0, value 0"}
+{"t":1796251995070,"s":5.472,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251995234,"s":5.636,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251995256,"s":5.658,"kind":"step","text":"4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1: own variable, read 0; fsVarsGetOVarId id 450, error 0, value 0"}
+{"t":1796251995267,"s":5.669,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@GNS530:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251995432,"s":5.834,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@GNS530:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251995454,"s":5.856,"kind":"step","text":"4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@GNS530: own variable, read 0; fsVarsGetOVarId id 450, error 0, value 0"}
+{"t":1796251995465,"s":5.867,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@Interior_Classic:_ButtonAnimVar ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251995621,"s":6.023,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH@Interior_Classic:_ButtonAnimVar ← 0.01","object":0,"values":[0.01]}
+{"t":1796251995643,"s":6.045,"kind":"step","text":"4. _ButtonAnimVar at AS530:AS530_PUSH_CLEAR_1@Interior_Classic: shared variable, read 0.01; fsVarsGetOVarId id -1, error -2, value 0"}
+{"t":1796251995654,"s":6.056,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:HANDLING_Flaps_Position ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251995818,"s":6.22,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:HANDLING_Flaps_Position ← 0","object":0,"values":[0]}
+{"t":1796251995829,"s":6.231,"kind":"step","text":"4. HANDLING_Flaps_Position at HANDLING:HANDLING_LEVER_FLAPS: own variable, read 0; fsVarsGetOVarId id 140, error 0, value 0"}
+{"t":1796251995840,"s":6.242,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:HANDLING_Flaps_Position ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251996006,"s":6.408,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:HANDLING_Flaps_Position ← 0","object":0,"values":[0]}
+{"t":1796251996029,"s":6.431,"kind":"step","text":"4. HANDLING_Flaps_Position at HANDLING:HANDLING_LEVER_FLAPS: own variable, read 0; fsVarsGetOVarId id 140, error 0, value 0"}
+{"t":1796251996040,"s":6.442,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:HANDLING_Flaps_PositionX ← -31415.9265","object":0,"values":[-31415.9265]}
+{"t":1796251996215,"s":6.617,"kind":"write","text":"O:DUALINPUT_PCHECK_NO_SUCH:HANDLING_Flaps_PositionX ← 0","object":0,"values":[0]}
+{"t":1796251996236,"s":6.638,"kind":"step","text":"4. HANDLING_Flaps_PositionX at HANDLING:HANDLING_LEVER_FLAPS: own variable, read 0; fsVarsGetOVarId id 681, error 0, value 0"}
+{"t":1796252002270,"s":12.672,"kind":"write","text":"O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar ← 1","object":0,"values":[1]}
+{"t":1796252003797,"s":14.199,"kind":"step","text":"1 beep: SimConnect writes 1 to O:AS530:AS530_PUSH_CLEAR_1:_ButtonAnimVar"}
+{"t":1796252006268,"s":16.67,"kind":"write","text":"O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position ← 8192.5","object":0,"values":[8192.5]}
+{"t":1796252007787,"s":18.189,"kind":"step","text":"2 beeps: SimConnect writes 8192.5 to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position, which read 0"}
+{"t":1796252010271,"s":20.673,"kind":"write","text":"O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position ← 0","object":0,"values":[0]}
+{"t":1796252011794,"s":22.196,"kind":"step","text":"3 beeps: SimConnect writes 0 back to O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position"}
+{"t":1796252015777,"s":26.179,"kind":"step","text":"4 beeps: the module writes 1 to O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar"}
+{"t":1796252018286,"s":28.688,"kind":"step","text":"After 1 beep: press 1 → 0; state no change; clock no change; input event 0 → 0; sim variables changed: none"}
+{"t":1796252018286,"s":28.688,"kind":"step","text":"After 2 beeps: press no change; state 8192.5; clock no change; input event 0 → 0; sim variables changed: none"}
+{"t":1796252018287,"s":28.689,"kind":"step","text":"After 3 beeps: press no change; state 0; clock no change; input event 0 → 0; sim variables changed: none"}
+{"t":1796252018287,"s":28.689,"kind":"step","text":"After 4 beeps: press no change; state no change; clock 1 → 0.8 → 0.6 → 0.4 → 0.2 → 0 → 0; input event 0 → 0; sim variables changed: none"}
+{"t":1796252018287,"s":28.689,"kind":"write","text":"input event HANDLING_FLAPS ← 0","inputEvent":"HANDLING_FLAPS","hash":"13998713293320135111","value":0}
+{"t":1796252019118,"s":29.52,"kind":"step","text":"Put back through the input event: it reads 0; 0 at O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position; 0 at O:HANDLING:HANDLING_LEVER_FLAPS@Interior_Classic:HANDLING_Flaps_Position; 0 at O:DUALINPUT_P26_NO_SUCH:HANDLING_Flaps_Position"}

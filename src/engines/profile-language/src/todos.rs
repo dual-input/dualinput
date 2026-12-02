@@ -59,7 +59,7 @@ fn todo_word(comment: &str) -> Option<(usize, usize, &'static str)> {
 }
 
 /// Each TODO's word in a text to write anew, in each comment `comments` finds, so a `# todo` in a
-/// block that takes no comments, such as a description's, stays.
+/// block that takes no comments, such as an entry's `notes:`, stays.
 fn words(text: &str) -> Vec<Word> {
     let lines: Vec<&str> = text
         .split('\n')
@@ -157,8 +157,8 @@ mod tests {
 state:
   clock:
     name: Clock # todo the name
-    description: |
-      # todo part of the description
+    notes: |
+      # todo part of the notes
     read: L('X')
     write: |
       (value) => {

@@ -20,7 +20,11 @@ Decides:     The profile's two blocks, the fields of an entry, the writer API, a
 > From stage 25, a state entry's write function says what its entry will read by calling `expect()`, in place of the value the note above has it return ([profiles' format note of stage 25](../profiles/01-format-and-delivery.md); user, 2026-11-29).
 
 > **Note**
-> Stage 11b's tentative decision that [the profile format gains a name, a status, and an entry's description](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-description) adds an optional `description` to a state entry, which the checklist shows under its name, until the apps' design confirms it (user, 2026-10-30).
+> Stage 11b's [tentative decision on the profile format's additions](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes) adds an optional `description` to a state entry, which the checklist shows under its name, until the apps' design confirms it (user, 2026-10-30).
+
+> **Note**
+> From 2026-12-02, an entry's `description` is `notes`, and every entry takes it, an event entry as well as a state entry, in the field after `name` (user, 2026-12-02; [the tentative decision](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes)).
+> The checklist shows a counting entry's notes under its name, and where pilots read the notes of any other entry is still open.
 
 > **Note**
 > From 2026-11-28, a profile holds both kinds of entry in one block, `entries:`, in place of the two blocks below, so a section's heading holds a panel's switches and its buttons together ([01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).

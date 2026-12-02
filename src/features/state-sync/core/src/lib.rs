@@ -156,7 +156,7 @@ fn checklist(profile: &Resolved) -> Vec<ChecklistRow> {
                 id: entry.key.clone(),
                 name: entry.name.clone(),
                 default: count.default.to_string(),
-                description: entry.description.clone(),
+                notes: entry.notes.clone(),
             }),
             profile_engine::Read::Name(_) => None,
         })

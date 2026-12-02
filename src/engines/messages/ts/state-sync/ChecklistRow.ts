@@ -4,4 +4,8 @@
  * One row of the pilot flying's preflight checklist: a counted control and the value it starts
  * at.
  */
-export type ChecklistRow = { id: string, name: string, default: string, description: string | null, };
+export type ChecklistRow = { id: string, name: string, default: string, 
+/**
+ * The entry's notes for pilots, which the checklist shows under `name`.
+ */
+notes: string | null, };

@@ -7,6 +7,11 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-02, an entry's `description` is `notes`, on every entry ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-02; user, 2026-12-02), so wherever this document names a description's block, read an entry's `notes:` block.
+> A `notes:` block is text for pilots, so every line inside one is part of the notes: the Testing panel lists no `@test` line there, and the formatter leaves a `@test` or `# todo` line there as typed.
+> Completion offers `notes` on an entry of either kind, right after `name`, and its hover says what the notes are for.
+
+> **Note**
 > From 2026-12-01, the formatter writes a TODO's word the one way the editor colors it, so an author can type `todo` in any case ([profiles log](log.md#2026-12-01-a-comments-opening-todo-in-any-case-is-written-todo-on-enter-and-on-each-format), and [its review](log.md#2026-12-01-the-review-of-the-todo-change-found-a-second-format-rewriting-what-the-first-wrote); user, 2026-12-01):
 >
 > - In [formatting](#formatting), where a comment's text starts with `todo` in any case, followed by a space, a tab, a colon, or the line's end, the formatter writes the word as `TODO`, and adds a colon right after it when the text after it starts with a letter, a digit, a quote, or a backtick.

@@ -725,10 +725,10 @@ mod tests {
 
     #[test]
     fn values_go_plain_or_in_single_quotes() {
-        let text = "state:\n  a:\n    name: \"Left mixture\"\n    description: 'Radio: COM1'\n    read: L(\"X\")\n    write: \"true\"\n";
+        let text = "state:\n  a:\n    name: \"Left mixture\"\n    notes: 'Radio: COM1'\n    read: L(\"X\")\n    write: \"true\"\n";
         let out = formatted(text);
         assert!(out.contains("name: Left mixture\n"), "{out}");
-        assert!(out.contains("description: 'Radio: COM1'\n"), "{out}");
+        assert!(out.contains("notes: 'Radio: COM1'\n"), "{out}");
         assert!(out.contains("read: L('X')\n"), "{out}");
         assert!(out.contains("write: 'true'\n"), "{out}");
     }

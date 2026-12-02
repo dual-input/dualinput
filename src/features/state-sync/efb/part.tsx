@@ -12,7 +12,7 @@ const NAME = "state-sync"
 function PreflightChecklist() {
   const items = useCoreSlice<StateSyncSlice>(NAME)?.checklist ?? []
   if (items.length === 0) return null
-  return <Checklist items={items.map((item) => ({ ...item, description: item.description ?? undefined }))} />
+  return <Checklist items={items.map((item) => ({ ...item, notes: item.notes ?? undefined }))} />
 }
 
 export const stateSync = definePart({ name: NAME, preflight: PreflightChecklist })

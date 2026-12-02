@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use profile_language::{
     Completion, CompletionKind, Context, Pos, Range, SymbolKind, Unformatted, Workspace, complete,
     definition, every_completions, folds, format, hover, hover_import, in_script, indent_after,
-    indent_closing, programs, references, rename, symbols,
+    indent_closing, programs, references, rename, symbols, test_notes,
 };
 
 const BARON: &str = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");
@@ -178,10 +178,10 @@ fn comments_reflow_by_paragraph_and_lines_laid_out_by_hand_keep_theirs() {
 
 #[test]
 fn double_quotes_outside_a_script_go_single_and_a_scripts_stay() {
-    let text = "state:\n  a:\n    name: \"Left mixture\"\n    description: \"Radio: COM1\"\n    read: L(\"it's\")\n    write: |\n      (value) => write(L(\"'\"), value)\n";
+    let text = "state:\n  a:\n    name: \"Left mixture\"\n    notes: \"Radio: COM1\"\n    read: L(\"it's\")\n    write: |\n      (value) => write(L(\"'\"), value)\n";
     let out = formatted(text);
     assert!(out.contains("    name: Left mixture\n"), "{out}");
-    assert!(out.contains("    description: 'Radio: COM1'\n"), "{out}");
+    assert!(out.contains("    notes: 'Radio: COM1'\n"), "{out}");
     // A name's text that holds more single quotes than double keeps double quotes.
     assert!(out.contains("    read: L(\"it's\")\n"), "{out}");
     assert!(
@@ -391,8 +391,8 @@ fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() 
         formatted(&edited(arrow, &above(""))),
         edited(arrow, &above("// "))
     );
-    // A description's block is text, and `@test` after a value is part of the value.
-    let kept = "state:\n  a:\n    name: A @test part of the name\n    description: |\n      @test part of the description\n    read: L('X')\n    write: none\n";
+    // An entry's `notes:` block is text, and `@test` after a value is part of the value.
+    let kept = "state:\n  a:\n    name: A @test part of the name\n    notes: |\n      @test part of the notes\n    read: L('X')\n    write: none\n";
     assert_eq!(formatted(kept), kept);
     // A note typed less indented than the lines below it, which holds them until it's a comment,
     // and a note among those lines.
@@ -419,16 +419,16 @@ fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() 
         );
     }
     // In a file indented with tabs, which the formatter counts as 2 spaces each.
-    let tabbed = "state:\n\tclock:\n\t\tname: Clock\n\t\tdescription: |\n\t\t\t@test part of it\n\t\tread: L('X')\n\t\twrite: |\n\t\t\t(value) => {\n\t\t\t\t@test the mode steps\n\t\t\t\twrite(L('X'), value)\n\t\t\t}\n";
+    let tabbed = "state:\n\tclock:\n\t\tname: Clock\n\t\tnotes: |\n\t\t\t@test part of it\n\t\tread: L('X')\n\t\twrite: |\n\t\t\t(value) => {\n\t\t\t\t@test the mode steps\n\t\t\t\twrite(L('X'), value)\n\t\t\t}\n";
     assert_eq!(
         formatted(tabbed),
-        "state:\n  clock:\n    name: Clock\n    description: |\n      @test part of it\n    read: L('X')\n    write: |\n      (value) => {\n        // @test the mode steps\n        write(L('X'), value)\n      }\n"
+        "state:\n  clock:\n    name: Clock\n    notes: |\n      @test part of it\n    read: L('X')\n    write: |\n      (value) => {\n        // @test the mode steps\n        write(L('X'), value)\n      }\n"
     );
 }
 
 /// A comment's opening `todo`, in any case, is written `TODO`, the word the editor colors, with a
-/// colon after it when text follows, wherever a comment goes, and stays as typed in a
-/// description's text (03-the-extension.md's note of 2026-12-01).
+/// colon after it when text follows, wherever a comment goes, and stays as typed in an entry's
+/// `notes:` (03-the-extension.md's note of 2026-12-01).
 #[test]
 fn a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes() {
     let name = "    name: Clock OAT/volts\n";
@@ -466,12 +466,12 @@ fn a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes
             assert_eq!(formatted(&comment(kept)), comment(kept), "{kept:?}");
         }
     }
-    // A description's block is text, which takes no comments.
-    let described = edited(
+    // An entry's `notes:` block is text, which takes no comments.
+    let noted = edited(
         name,
-        &format!("{name}    description: |\n      # todo find the variable\n      // todo\n"),
+        &format!("{name}    notes: |\n      # todo find the variable\n      // todo\n"),
     );
-    assert_eq!(formatted(&described), described);
+    assert_eq!(formatted(&noted), noted);
     // A script on its `write:` line, which the formatter moves into a block, in the same format.
     let flaps = "    write: K('FLAPS_CONTINUOUS_SET')\n";
     let written = formatted(&edited(
@@ -674,10 +674,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         "aircraft:\n  variants:\n    press: x\n    turbo: y\nstate:\n  a:\n    name: A\n    ";
     let fields = labels(entry, 8, false);
     // A new entry may be either kind, so it's offered `on` beside `read`.
-    assert_eq!(
-        fields[..5],
-        ["description", "read", "on", "tolerance", "write"]
-    );
+    assert_eq!(fields[..5], ["notes", "read", "on", "tolerance", "write"]);
     assert!(
         !fields
             .iter()
@@ -931,11 +928,7 @@ fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
     let entry =
         "state:\n  heading:\n    name: Heading\n    read: A('GYRO DRIFT ERROR:0', 'Degrees')\n    ";
     let fields = labels(entry, 5, false);
-    assert_eq!(
-        fields[..3],
-        ["description", "tolerance", "write"],
-        "{fields:?}"
-    );
+    assert_eq!(fields[..3], ["notes", "tolerance", "write"], "{fields:?}");
     let out = formatted(
         "state:\n  h:\n    name: H\n    write: K('X')\n    tolerance: 0.1\n    read: A('X', 'Degrees')\n",
     );
@@ -961,6 +954,34 @@ fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
         shown.starts_with("Readings closer than **0.1**, in the read's own units, count"),
         "{shown}"
     );
+}
+
+/// An event entry takes `notes` too, which completion offers and the formatter puts after `name`,
+/// and its block is text for pilots, so a `# @test` line in it is no test note
+/// (record/areas/interface/decisions.md, "The profile format gains a name, a status, and an
+/// entry's notes").
+#[test]
+fn an_event_entry_takes_notes_after_its_name_and_they_hold_no_test_note() {
+    let entry = "state:\n  go_around:\n    name: Go-around\n    on: K('AUTO_THROTTLE_TO_GA')\n    ";
+    let fields = labels(entry, 5, false);
+    assert_eq!(
+        fields.first().map(String::as_str),
+        Some("notes"),
+        "{fields:?}"
+    );
+    let out = formatted(
+        "state:\n  g:\n    name: G\n    on: K('X')\n    write: K('X')\n    notes: |\n      Press it once.\n      # @test not a test note here\n",
+    );
+    assert_eq!(
+        out,
+        "state:\n  g:\n    name: G\n    notes: |\n      Press it once.\n      # @test not a test note here\n    on: K('X')\n    write: K('X')\n"
+    );
+    let (shown, _) = hover(&out, Pos::new(4, 6)).expect("a hover");
+    assert_eq!(
+        shown,
+        "**notes**: Notes for pilots on the event\n\nOptional."
+    );
+    assert!(test_notes(&out).is_empty(), "{:?}", test_notes(&out));
 }
 
 /// An import completes on the new line Enter makes under `import:`, which takes its dash with it,

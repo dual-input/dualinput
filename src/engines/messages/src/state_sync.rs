@@ -27,7 +27,8 @@ pub struct ChecklistRow {
     pub id: String,
     pub name: String,
     pub default: String,
-    pub description: Option<String>,
+    /// The entry's notes for pilots, which the checklist shows under `name`.
+    pub notes: Option<String>,
 }
 
 /// State sync's `unit` message to the profile extension: the steps its engine logged in one call,

@@ -94,9 +94,7 @@ fn block(out: &mut Out, p: &Profile, key: &str) {
 fn state_entry(out: &mut Out, e: &StateEntry) {
     out.line(1, &format!("{}:", e.key));
     out.line(2, &format!("name: {}", scalar(&e.name)));
-    if let Some(description) = &e.description {
-        out.line(2, &format!("description: {}", scalar(description)));
-    }
+    notes(out, &e.notes);
     match &e.read {
         Read::Name(n) => out.line(2, &format!("read: {}", name(n))),
         Read::Count(c) => count(out, c),
@@ -121,12 +119,19 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
 fn event_entry(out: &mut Out, e: &EventEntry) {
     out.line(1, &format!("{}:", e.key));
     out.line(2, &format!("name: {}", scalar(&e.name)));
+    notes(out, &e.notes);
     out.line(2, &format!("on: {}", name(&e.on)));
     write(out, &e.write);
     list(out, "only", e.only.iter().map(|s| scalar(s)));
     list(out, "ignore", e.ignore.iter().map(name));
     for m in crate::features::MODULES {
         (m.emit_fields)(&e.features, out);
+    }
+}
+
+fn notes(out: &mut Out, notes: &Option<String>) {
+    if let Some(notes) = notes {
+        out.line(2, &format!("notes: {}", scalar(notes)));
     }
 }
 

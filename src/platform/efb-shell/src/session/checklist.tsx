@@ -2,14 +2,14 @@
 // its rows with. Its rows read as an aircraft's
 // checklist does, each control, dots, then its starting value, and a row checked turns green. Each row is at
 // least 44px tall, so a VR controller's pointer lands on one without careful aim. Profile authors write the
-// names, values, and descriptions, and Dual Input makes some entries itself, so the rows take any length rather
+// names, values, and notes, and Dual Input makes some entries itself, so the rows take any length rather
 // than a format limiting it (record/areas/interface/decisions.md, "The checklist takes any entry an author writes").
 
 import { Button, cx, showPress } from "@dualinput/ui"
 import { RotateCcw } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
 
-export type ChecklistItem = { id: string; name: string; default: string; description?: string }
+export type ChecklistItem = { id: string; name: string; default: string; notes?: string }
 
 /** A name too long for its line slides left to show its end while the pointer rests on its row: after a beat, so a pointer passing over doesn't set it moving, at a pace to read by, and back once the pointer leaves. */
 const SLIDE = { wait: 500, pxPerSecond: 50, backMs: 250 }
@@ -82,7 +82,7 @@ export function Checklist({ items }: { items: ChecklistItem[] }) {
                   <span className="relative top-px mr-3 w-0 min-w-6 grow overflow-hidden whitespace-nowrap opacity-40">{LEADER}</span>
                   <span className="relative top-px max-w-[50%] shrink-0 break-words text-right">{capFirst(item.default)}</span>
                 </div>
-                {item.description && <span className="mt-0.5 pl-7 text-[11px] leading-snug opacity-60">{item.description}</span>}
+                {item.notes && <span className="mt-0.5 pl-7 text-[11px] leading-snug opacity-60">{item.notes}</span>}
               </div>
             </li>
           )

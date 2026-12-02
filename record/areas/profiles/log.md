@@ -8,6 +8,27 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: An entry's description is notes, on every entry, which a 0.2.0 core refuses in a bundle
+
+The user renamed a state entry's `description` to `notes`, and let every entry take them, an event entry included (user, 2026-12-02).
+The checklist shows a counting entry's notes under its name, as it showed the description, and where pilots read any other entry's notes is a later call, so no part of Dual Input shows them yet.
+`description` went with no alias, since no profile in `profiles/` used it, and CI holds level 1's files to no release tag before 1.0.0 ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
+`ChecklistRow`'s field, which carries the notes from the core to the EFB app, is `notes` too, so one word names them from the profile to the checklist.
+
+We asked whether a core of release 0.2.0 reads a bundle whose entry carries `notes`, since `profiles.dualinput.app` serves the bundles built from `main` to every core, and that decides when the C172's profile can use them.
+We expected a refusal, since the checker refuses any field its tables lack.
+It refuses the whole bundle (read in Dual Input 0.2.0, the release commit `db46b1d1`):
+
+- `profile_engine::read` checks a bundle at the core's level, 1, and returns an error when the check reports any (`src/engines/profile-engine/src/lib.rs`).
+- At 0.2.0, a state entry's fields hold `description` and no `notes`, and an event entry's hold neither, so `notes` raises `unknown-field` (`src/engines/profile-engine/src/blocks.rs`, and `field_in` in `check.rs`).
+- The loader's `checked_bundle` passes the error on, `read_back` logs "couldn't get the session's profile, since its bundle doesn't read" and marks the load failed, and the match check shows that pilot "Your PC couldn't download this aircraft's profile", over "Your switches, knobs, and displays won't sync" (`src/platform/profile-loader/src/lib.rs`, `compare`).
+- A 0.2.0 core takes the newest bundle the index lists at level 1 or below (`bundle_for` in `src/engines/profile-engine/src/index.rs`), and CI publishes `main`'s bundles at level 1, the level 0.2.0 released, since publishing counts the level of every release, one before 1.0.0 included, so each gets the tree's profiles, though a release before 1.0.0 freezes no level (`tools/lib/levels.ts`; user, 2026-11-21).
+
+So from the push that puts `notes` in the C172's profile, every core on 0.2.0 refuses the C172's profile, and a later release changes that only for the crews that update.
+That's the trade `tools/lib/levels.ts` names for a release before 1.0.0: its core may refuse a bundle published after its level changed, until it updates.
+A bundle with no notes reads on 0.2.0 as before, since a bundle writes `notes` only on an entry that has them.
+This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), [the profile entries](../sync/01-profile-entries.md), and [the interface's tentative decisions](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes).
+
 ## 2026-12-01: A filtered entry folds once the cursor leaves it, and each profile's filter outlasts a reload
 
 The user, writing the C172's profile with its three variants filtered by [stage 22k's lens](../build/plan.md#22k-filtering-a-profile-by-variant), found two faults (user, 2026-12-01):

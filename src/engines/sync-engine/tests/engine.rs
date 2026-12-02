@@ -54,7 +54,7 @@ fn state(key: &str, read: Name, write: Write) -> StateEntry {
     StateEntry {
         key: key.into(),
         name: key.replace('_', " "),
-        description: None,
+        notes: None,
         read: Read::Name(read),
         tolerance: None,
         write,
@@ -69,6 +69,7 @@ fn event(key: &str, on: Name, write: Write) -> EventEntry {
     EventEntry {
         key: key.into(),
         name: key.replace('_', " "),
+        notes: None,
         on,
         write,
         only: Vec::new(),

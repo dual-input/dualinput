@@ -243,7 +243,7 @@ pub fn schema(level: u32, file: Schema) -> String {
         object(
             with_features(
                 fields(table, &|f| match f.key {
-                    "name" | "description" => json!({ "type": "string" }),
+                    "name" | "notes" => json!({ "type": "string" }),
                     "on" => name(Allowed::On),
                     "read" => json!({ "anyOf": [name(Allowed::Read), count.clone()] }),
                     "write" if event => event_write.clone(),

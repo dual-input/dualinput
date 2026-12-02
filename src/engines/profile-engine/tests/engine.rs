@@ -38,7 +38,7 @@ import: radio
 state:
   mixture_1:
     name: Left mixture
-    description: 'Full rich: the lever at its top'
+    notes: 'Full rich: the lever at its top'
     read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
     owner: pilot_flying
@@ -75,6 +75,7 @@ state:
       dec: K('SOME_AC_HDG_DEC')
   ap_master:
     name: Autopilot master
+    notes: Its button is on the yoke
     on: K('AP_MASTER')
     write: K('AP_MASTER')
     ignore: K('TOGGLE_FLIGHT_DIRECTOR')
@@ -170,10 +171,14 @@ fn a_bundle_written_and_read_back_gives_the_profile_it_was_written_from() {
     assert_eq!(p.status, ProfileStatus::Experimental);
     assert_eq!(p.authors.as_deref(), Some("Dual Input"));
     assert_eq!(
-        p.state[0].description.as_deref(),
+        p.state[0].notes.as_deref(),
         Some("Full rich: the lever at its top")
     );
-    assert_eq!(p.state[1].description, None);
+    assert_eq!(p.state[1].notes, None);
+    assert_eq!(
+        p.events[0].notes.as_deref(),
+        Some("Its button is on the yoke")
+    );
     let keys: Vec<&str> = p.state.iter().map(|e| e.key.as_str()).collect();
     assert_eq!(
         keys,
@@ -776,14 +781,26 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_holds_none() {
     );
 }
 
+/// Every entry takes `notes`, and none takes `description`, so one word names an entry's notes
+/// (record/areas/interface/decisions.md, "The profile format gains a name, a status, and an
+/// entry's notes").
 #[test]
-fn only_a_state_entry_takes_a_description() {
-    let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n    description: An event\n    on: K('X')\n    write: K('X')\n";
-    let report = check(
-        &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
-        LEVEL,
-    );
-    assert_eq!(place_of(&report, "unknown-field"), ("p.yaml", 10, 5));
+fn every_entry_takes_notes_and_none_takes_a_description() {
+    let event = |field: &str| {
+        format!(
+            "{HEAD}state:\n  x:\n    name: X\n    {field}: Press it once\n    on: K('X')\n    write: K('X')\n"
+        )
+    };
+    let report = |yaml: &str| {
+        check(
+            &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
+            LEVEL,
+        )
+    };
+    let noted = report(&event("notes"));
+    assert!(noted.diagnostics.is_empty(), "{noted}");
+    let described = report(&event("description"));
+    assert_eq!(place_of(&described, "unknown-field"), ("p.yaml", 10, 5));
 }
 
 #[test]
@@ -1252,16 +1269,7 @@ fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_no_aircraf
 fn the_levels_files_name_every_field() {
     let schema = profile_engine::schema(LEVEL, profile_engine::Schema::Profile);
     for key in [
-        "name",
-        "status",
-        "description",
-        "authors",
-        "variants",
-        "state",
-        "read",
-        "on",
-        "toggle",
-        "range",
+        "name", "status", "notes", "authors", "variants", "state", "read", "on", "toggle", "range",
         "pace",
     ] {
         assert!(schema.contains(&format!("\"{key}\"")), "{key}");
@@ -1289,11 +1297,11 @@ fn quotes(yaml: &str) -> Vec<(usize, usize, String)> {
 #[test]
 fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
     let yaml = format!(
-        "{HEAD}state:\n  radio:\n    name: \"Radio: COM1\"\n    description: \"Pilot's\"\n    read: L('X')\n    write: L('X')\n    only: [\"a\"]\n"
+        "{HEAD}state:\n  radio:\n    name: \"Radio: COM1\"\n    notes: \"Pilot's\"\n    read: L('X')\n    write: L('X')\n    only: [\"a\"]\n"
     );
     let found = quotes(&yaml);
     let places: Vec<(usize, usize)> = found.iter().map(|(l, c, _)| (*l, *c)).collect();
-    assert_eq!(places, [(9, 11), (10, 18), (13, 12)], "{found:?}");
+    assert_eq!(places, [(9, 11), (10, 12), (13, 12)], "{found:?}");
     assert_eq!(
         found[0].2,
         "Outside a script, a profile writes text in single quotes, as `'Radio: COM1'`"

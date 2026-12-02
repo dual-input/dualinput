@@ -209,10 +209,6 @@
                 "description": "With a counting read, the shadow value's starting value",
                 "type": "number"
               },
-              "description": {
-                "description": "What the checklist shows under the control's name",
-                "type": "string"
-              },
               "ignore": {
                 "anyOf": [
                   {
@@ -255,6 +251,10 @@
               },
               "name": {
                 "description": "The control's name for people",
+                "type": "string"
+              },
+              "notes": {
+                "description": "Notes for pilots on the control, which the preflight checklist shows under a counting entry's name",
                 "type": "string"
               },
               "only": {
@@ -482,6 +482,10 @@
                 "description": "The event's name for people",
                 "type": "string"
               },
+              "notes": {
+                "description": "Notes for pilots on the event",
+                "type": "string"
+              },
               "on": {
                 "description": "A K:, H:, or B: event, or an L: or Z: variable, each rise from 0 one occurrence",
                 "pattern": "^\\s*(L|Z|B|K|H)\\s*\\(.*\\)\\s*$",
@@ -523,7 +527,7 @@
         "not": {
           "enum": [
             "name",
-            "description",
+            "notes",
             "read",
             "tolerance",
             "write",

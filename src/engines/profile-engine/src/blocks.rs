@@ -136,9 +136,9 @@ pub(crate) const AIRCRAFT: &[Field] = &[
 pub(crate) const STATE_ENTRY: &[Field] = &[
     field("name", 1, "The control's name for people").with_required(),
     field(
-        "description",
+        "notes",
         1,
-        "What the checklist shows under the control's name",
+        "Notes for pilots on the control, which the preflight checklist shows under a counting entry's name",
     ),
     field(
         "read",
@@ -173,6 +173,7 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
 
 pub(crate) const EVENT_ENTRY: &[Field] = &[
     field("name", 1, "The event's name for people").with_required(),
+    field("notes", 1, "Notes for pilots on the event"),
     field(
         "on",
         1,
@@ -403,7 +404,7 @@ mod tests {
             keys,
             [
                 "name",
-                "description",
+                "notes",
                 "read",
                 "tolerance",
                 "write",

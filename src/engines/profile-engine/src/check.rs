@@ -572,7 +572,7 @@ impl Checker {
             ignore: Vec::new(),
         };
         let mut name = None;
-        let mut description = None;
+        let mut notes = None;
         let mut watch: Option<(Read, Place)> = None;
         let mut count: Option<CountAt> = None;
         let mut write: Option<(WriteAt, Place)> = None;
@@ -586,7 +586,7 @@ impl Checker {
             };
             match field.key {
                 "name" => name = self.text(value, "`name`"),
-                "description" => description = self.text(value, "`description`"),
+                "notes" => notes = self.text(value, "`notes`"),
                 "read" | "on" => {
                     if let (Kind::Map(_), false) = (&value.kind, event) {
                         count = self.count(value, &mut placed);
@@ -735,6 +735,7 @@ impl Checker {
             self.profile.events.push(EventEntry {
                 key: key.text.clone(),
                 name,
+                notes,
                 on,
                 write,
                 only,
@@ -746,7 +747,7 @@ impl Checker {
             self.profile.state.push(StateEntry {
                 key: key.text.clone(),
                 name,
-                description,
+                notes,
                 read,
                 tolerance: tolerance.map(|(t, _)| t),
                 write,

@@ -469,7 +469,7 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
 - **Decided:** the start card names the loaded aircraft by maker, model, and tail number (`A:ATC ID`), at the world map too, and holds Host and Join.
   - A first visit shows a guide in the page's room, its pages Flying together, Who flies, Preflight, Profiles, and the aircraft check; Skip guide and Done close it for good, and "Have a nice flight!" fades in as it goes.
-  - A later visit shows the profile authors' notes, once the format holds them, on a slip that looks foreign to Dual Input, scrolling inside the slip and signed from the profile's `authors`.
+  - A later visit shows the profile authors' notes, a text for the whole profile apart from an entry's `notes`, once the format holds them, on a slip that looks foreign to Dual Input, scrolling inside the slip and signed from the profile's `authors`.
   - With no notes, the rest of the page holds the pilot's figure on foot, which follows the cursor, reacts to Host, the code, and Join, leaps away when one succeeds, and slumps when one is refused.
   - An unsupported aircraft is amber everywhere, not red, and home keeps Host and Join there, listing what still works, then offering the aircraft picker and how to build a profile.
 
@@ -550,18 +550,20 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
   - A value never truncates, and wraps past half the row.
   - A name is cut hard at the line's edge, and slides to its end while pointed at.
   - Names and values read as written, with the first letter a capital, so "cabin PRESS valve" reads "Cabin PRESS valve".
-  - An optional `description` shows under the name, at any length.
+  - An entry's optional `notes` show under the name, at any length.
   - Rows go by entry ID.
 
   Reset checklist, under the rows and disabled until a row is checked, unchecks them all with no confirmation, and nothing clears them by itself.
   While the session card is unfolded, the whole checklist, its title and subtitle included, shows at 50% opacity, and it comes up to full as the card folds, or at once under a pointer or keyboard focus, so it never reads as disabled.
-  Settled by the user on 2026-10-30 and 2026-10-31.
+  Every entry takes `notes`, and the checklist shows only its own rows' notes, so another entry's notes reach no pilot until a later call says where pilots read them, such as a Notes page in the EFB app (user, 2026-12-02).
+  Settled by the user on 2026-10-30, 2026-10-31, and 2026-12-02.
 - **Because:**
-  - Dual Input's own items, the counted controls, are the PF's, and items for every pilot come only from profile authors after v1 ([the profile format's additions](#the-profile-format-gains-a-name-a-status-and-an-entrys-description)).
+  - Dual Input's own items, the counted controls, are the PF's, and items for every pilot come only from profile authors after v1 ([the profile format's additions](#the-profile-format-gains-a-name-a-status-and-an-entrys-notes)).
   - An automatic clear on a reload could clear a pilot's checks on a signal that wasn't a reload (user, 2026-10-31).
 - **Leaves out:**
   - How a value displays, since v1's `default` is a bare number with no unit, zero padding, or switch labels.
   - Where the checked rows live; the call that had the core keep them, so a reload of the EFB's panel doesn't lose them, went with the automatic clear.
+  - Where pilots read the notes of an entry the checklist doesn't hold.
 
 ## The session card folds with the page's scroll while a checklist waits under it
 
@@ -750,7 +752,7 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
   Settled by the user on 2026-10-29, 2026-10-31, and 2026-11-01.
 
-## The profile format gains a name, a status, and an entry's description
+## The profile format gains a name, a status, and an entry's notes
 
 - **Decided:** level 1 of the profile format gains `maker` and `name`, the aircraft's maker and model, apart, as the EFB app's list shows them, and `status`, how well a shared cockpit works in the aircraft, which the profile's authors set and that list tags the aircraft with, and [stage 11b](../build/plan.md#11b-the-apps) adds them.
   `status` takes one of four values, best first:
@@ -760,9 +762,10 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
   - `experimental`: the aircraft is built in a way that works against a shared cockpit, as a custom flight model can.
 
   A maintainer reviewing a profile's change checks a `flawless` claim against what crews report, and the profile authors' documentation, [stage 22e](../build/plan.md#22e-the-docs)'s, says `flawless` needs no known issue.
-  A state entry gains an optional `description`, which the checklist shows under its name ([profile entries](../sync/01-profile-entries.md)).
-  The `checklist:` block and the authors' notes come after v1, and the design has made room for both.
-  Settled by the user on 2026-10-26, 2026-10-30, and 2026-11-25.
+  Every entry, of either kind, gains optional `notes` for pilots, which the checklist shows under the name of each entry it holds ([profile entries](../sync/01-profile-entries.md)).
+  Where pilots read the notes of any other entry is a later call, so nothing shows them yet, and the profile engine keeps them in the profile it resolves for that call's design.
+  The `checklist:` block and the authors' notes, the slip for the whole profile that home shows signed from `authors`, come after v1, and the design has made room for both; an entry's `notes` are apart from that slip.
+  Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, and 2026-12-02.
 - **Because:** a profile is usually as complete as its aircraft lets it be, so what differs between aircraft is how well a shared cockpit works in each, not how far along its profile is (user, 2026-11-25).
   The key was `maturity` until then, `stable` or `experimental`, and nearly every profile that works with rough edges would have claimed `stable` ([issue 5](https://github.com/dual-input/dualinput/issues/5)).
   `complete` measures a profile against what its aircraft allows, since a value measured against the whole cockpit would put a finished profile on a limited aircraft in `partial`, beside one barely started (user, 2026-11-25).

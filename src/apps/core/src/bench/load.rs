@@ -121,7 +121,7 @@ fn entry(place: u16) -> StateEntry {
     StateEntry {
         key: format!("e{place}"),
         name: format!("Entry {place}"),
-        description: None,
+        notes: None,
         read: Read::Name(Name::L { name, unit: None }),
         tolerance: None,
         write: Write::Function(function),

@@ -1,5 +1,5 @@
 //! Hovers outside scripts (record/areas/profiles/03-the-extension.md, "Completion and hovers", and
-//! its note of 2026-11-29): on a field, its description and whether it's required; on a variant ID,
+//! its note of 2026-11-29): on a field, what it holds and whether it's required; on a variant ID,
 //! the SimObjects folders or presets it covers; on a pace, what it spaces and how long it is at 60
 //! fps; and on a tolerance, how far apart it lets two readings be, in the read's unit. Inside a
 //! script, the server asks TypeScript.

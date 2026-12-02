@@ -42,7 +42,7 @@ pub(crate) fn note_text(comment: &str) -> Option<&str> {
 }
 
 /// The lines of a text's blocks: a write function's `|` block's, which take `//` comments, and
-/// every other block's, such as a description's, which take none. A folded block, `>`, joins its
+/// every other block's, such as an entry's `notes:`, which take none. A folded block, `>`, joins its
 /// lines with spaces, so a `//` in one would end its script at that line.
 pub(crate) fn blocks(o: &Outline) -> (BTreeSet<usize>, BTreeSet<usize>) {
     let mut script = BTreeSet::new();
@@ -62,7 +62,7 @@ pub(crate) fn blocks(o: &Outline) -> (BTreeSet<usize>, BTreeSet<usize>) {
 
 /// Each bare note in a text, a line that's `@test` and what it says with no `#` or `//` before
 /// it, by its line from 0, with the marker its comment takes: `//` in a write function's `|` block,
-/// and `#` among YAML's lines. Any other block's text, such as a description's, takes no comments,
+/// and `#` among YAML's lines. Any other block's text, such as an entry's `notes:`, takes no comments,
 /// and YAML reads a line that goes on with a value as part of the value, so neither holds one.
 pub(crate) fn bare_notes(text: &str) -> Vec<(usize, &'static str)> {
     // YAML refuses a tab in a line's indent, which the formatter's placing counts as 2 spaces, so
@@ -139,7 +139,7 @@ pub(crate) struct CommentPlace {
 }
 
 /// Every comment in a text, in the order of their lines: a YAML comment, on a line of its own or
-/// after a value, and a write function's `//` comment. A block's lines, such as a description's,
+/// after a value, and a write function's `//` comment. A block's lines, such as an entry's `notes:`,
 /// are its text, which holds none. Test notes and TODOs are comments these find.
 pub(crate) fn comments(text: &str) -> Vec<CommentPlace> {
     // YAML refuses a tab in a line's indent, which the formatter's placing counts as 2 spaces, so
@@ -373,12 +373,12 @@ state:
     }
 
     #[test]
-    fn a_write_functions_note_is_a_slash_comment_and_a_description_holds_none() {
+    fn a_write_functions_note_is_a_slash_comment_and_an_entrys_notes_hold_none() {
         let text = "\
 state:
   clock:
     name: Clock
-    description: |
+    notes: |
       # @test not a comment here
     write: |
       (value) => {
@@ -421,8 +421,8 @@ state:
 state:
   clock:
     name: Clock @test part of the name
-    description: |
-      @test part of the description
+    notes: |
+      @test part of the notes
     @test reads the clock
     read: L('X')
     write: |

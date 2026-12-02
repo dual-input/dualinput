@@ -7,6 +7,13 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-02, the field this document calls `description` is `notes`, and every entry may carry it, an event entry as well as a state entry ([profiles log](log.md#2026-12-02-an-entrys-description-is-notes-on-every-entry-which-a-020-core-refuses-in-a-bundle); user, 2026-12-02):
+>
+> - In [layout](#layout), `notes` comes right after `name`, so a formatted state entry's fields run `name`, `notes`, `read`, `tolerance`, `write`, `default`, `owner`, `only`, `ignore`, `location`, and `deadband`, and an event entry's `name`, `notes`, `on`, `write`, `only`, `ignore`, and `location`.
+> - In [what fails a load](#what-fails-a-load), `description` fails with `unknown-field`, as any field the format lacks does.
+> - In [levels](#levels), `notes` is a field of level 1, so a core of release 0.2.0, which reads level 1 without it, refuses a bundle whose entry carries notes.
+
+> **Note**
 > From 2026-11-30, in [modules](#modules), an import is the module's path from `profiles/modules/` without `.yaml`, as `gns-430` or `garmin/gns-430`, so a module may sit in a subfolder there ([profiles log](log.md#2026-11-30-an-import-completes-on-the-line-enter-makes-and-names-its-module-from-profilesmodules); user, 2026-11-30).
 > The examples below still write `modules/` before a module's path, which names a file in `profiles/modules/modules/` and fails the load as a missing module, so read `modules/gns-430` there as `gns-430`.
 > In [what fails a load](#what-fails-a-load), a missing module's error names the nearest module, and a module imported twice in one file is a warning.
@@ -21,7 +28,7 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - A write function's `write()` on an `L:` or `A:` variable needs a value, which level 1's declarations require, so TypeScript refuses `write(L('X'))`; and a `K:` event with `value` among its values, written with none, takes the function's own value there.
 
 > **Note**
-> Stage 11b's tentative decision that [the profile format gains a name, a status, and an entry's description](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-description) adds `maker` and `name`, the aircraft's maker and model apart, and `status`, how well a shared cockpit works in the aircraft, to [a profile's top-level keys](#a-profile) at level 1, and an optional `description` to a state entry, until the apps' design confirms it (user, 2026-10-26, 2026-10-30, 2026-11-01, and 2026-11-25).
+> Stage 11b's tentative decision that [the profile format gains a name, a status, and an entry's notes](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes) adds `maker` and `name`, the aircraft's maker and model apart, and `status`, how well a shared cockpit works in the aircraft, to [a profile's top-level keys](#a-profile) at level 1, and an optional `description` to a state entry, until the apps' design confirms it (user, 2026-10-26, 2026-10-30, 2026-11-01, and 2026-11-25).
 
 > **Note**
 > In [write functions](#write-functions), a state entry's function may return the value its entry will read once the write lands, a number or a text of the entry's type, and the sync engine waits for that reading in place of the value it gave the function; an event entry's function still returns nothing.

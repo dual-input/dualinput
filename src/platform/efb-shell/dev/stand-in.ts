@@ -141,9 +141,9 @@ const STATE_SYNC = "state-sync"
  * starting value and adds itself, then a display page a profile's author asks for.
  */
 const CHECKLIST = [
-  { id: "rate-knob", name: "Pressurization rate knob", default: "Center", description: null },
-  { id: "panel-dimmer", name: "Panel lights dimmer", default: "Full bright", description: null },
-  { id: "gps", name: "GPS", default: "Map page", description: null },
+  { id: "rate-knob", name: "Pressurization rate knob", default: "Center", notes: null },
+  { id: "panel-dimmer", name: "Panel lights dimmer", default: "Full bright", notes: null },
+  { id: "gps", name: "GPS", default: "Map page", notes: null },
 ]
 const noTraffic = { missing: 0, others: 0, packs: null }
 const PACKS = [{ name: "fsltl-traffic-base", version: "1.0.0" }]

@@ -56,8 +56,9 @@ pub struct Variant {
 pub struct StateEntry {
     pub key: String,
     pub name: String,
-    /// What the checklist shows under `name`.
-    pub description: Option<String>,
+    /// Notes for pilots, which the preflight checklist shows under `name` when `read` counts
+    /// events.
+    pub notes: Option<String>,
     pub read: Read,
     /// A positive number in `read`'s units, under which two of the entry's values count as the
     /// same, so a value the aircraft moves slowly on its own, as the C172's gyro drifts its heading
@@ -77,6 +78,8 @@ pub struct StateEntry {
 pub struct EventEntry {
     pub key: String,
     pub name: String,
+    /// Notes for pilots.
+    pub notes: Option<String>,
     /// A `K:`, `H:`, or `B:` event, or an `L:` or `Z:` variable, each rise of it from 0 one
     /// occurrence.
     pub on: Name,

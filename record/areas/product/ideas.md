@@ -98,6 +98,15 @@ Pushback, jetways, the fuel truck, and GSX show on both machines, so both pilots
   The sim's own services are the same on every aircraft, so they belong in Dual Input's own code, while GSX is one product, so it comes through a [plugin](#plugins).
   Until ground operations sync is built, [traffic sync](03-v1-scope.md#traffic-sync) sets who flies a pushback.
 
+### Fuel in aircraft with their own fuel model
+
+An aircraft that keeps its own fuel model gets its fuel synced through that model's own route, such as its tablet's loadsheet or the variables the model reads its quantities from, since the fuel module's writes to the sim's tanks don't hold there.
+
+- **Tech:** the PMDG 777 writes its tank levels back every frame, so a write of a stock tank from outside, through SimConnect or calculator code, lasts at most one frame ([profiles log](../profiles/log.md#2026-12-02-the-pmdg-777-puts-a-tanks-level-back-within-a-frame-and-an-a-write-in-calculator-code-needs-its-unit)).
+  Each such aircraft needs its own route, which its profile finds, so it's a profile's work, or a [plugin](#plugins)'s where the route is a vendor's interface.
+- **Product:** until then, both pilots start with the same zero fuel weight and fuel, as FS Copilot's users learned to, and the two tanks drift apart only as far as the two machines' burn differs (user, 2026-12-02, from FS Copilot's Discord).
+  The [preflight match check](#preflight-match-check) could compare them at the start for such an aircraft.
+
 ### ATC sync
 
 ATC audio captured on one machine plays on the other, as in our FS Copilot fork's traffic and ATC work (FS Copilot fork, `record/traffic-atc/docs/01-design.md`).
@@ -133,7 +142,7 @@ It replaces loading the host's flight on every machine with `SimConnect_FlightLo
 ### Preflight match check
 
 Before a session starts, Dual Input compares each pilot's aircraft package and version, warns when the liveries differ, and says how to fix what doesn't match.
-The check leaves out Dual Input's own version, which the connection checks, and fuel and payload, which sync throughout the flight.
+The check leaves out Dual Input's own version, which the connection checks, and fuel and payload, which the fuel and payload modules sync throughout the flight, except in an aircraft with [its own fuel model](#fuel-in-aircraft-with-their-own-fuel-model), whose fuel the check could compare.
 
 - **Tech:** each package's version is in its `manifest.json`, which our probe p16 read for every installed package ([aircraft log](../aircraft/log.md#2026-10-16-a-streamed-package-keeps-no-version-on-disk-while-every-installed-one-with-a-manifest-has-its-package_version)).
   On livery N324DU the A220's DisplayUnits panel identifies itself as `DisplayUnits|config=N324DU`, while FS Copilot's profile matches only `DisplayUnits|config=Default`, so by our reading, not yet flown, that display syncs on no other livery, which is why the check compares liveries (measured on MSFS 2024, 2026-09-17, FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-09-17 — The A220's DisplayUnits key carries the livery, and the profile names only Default").

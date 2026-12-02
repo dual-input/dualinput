@@ -471,3 +471,53 @@ fn answer(applied: Applied) -> Answer {
         Applied::Stepping => Answer::Unfinished,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A counting entry's notes reach the pilot flying under its row, and an entry the checklist
+    /// doesn't hold keeps its notes off it (record/areas/interface/decisions.md, "The checklist
+    /// takes any entry an author writes, and every pilot has one").
+    #[test]
+    fn the_checklist_holds_each_counting_entry_with_its_notes_and_no_other_entry() {
+        let bundle = "\
+maker: M
+name: C
+status: experimental
+aircraft:
+  variants:
+    a: x
+state:
+  heading:
+    name: Heading bug
+    notes: Set it to the runway's heading
+    default: 0
+    read:
+      inc: K('HEADING_BUG_INC')
+      dec: K('HEADING_BUG_DEC')
+      wrap: true
+      range: [0, 359]
+    write:
+      inc: K('HEADING_BUG_INC')
+      dec: K('HEADING_BUG_DEC')
+  battery:
+    name: Battery
+    notes: On before the engines start
+    read: L('BATTERY')
+    write: L('BATTERY')
+";
+        let profile = profile_engine::read(bundle.as_bytes(), profile_engine::LEVEL)
+            .unwrap_or_else(|report| panic!("{report}"))
+            .resolve("a");
+        assert_eq!(
+            checklist(&profile),
+            [ChecklistRow {
+                id: "heading".into(),
+                name: "Heading bug".into(),
+                default: "0".into(),
+                notes: Some("Set it to the runway's heading".into()),
+            }]
+        );
+    }
+}

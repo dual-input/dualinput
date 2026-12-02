@@ -786,21 +786,25 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_holds_none() {
 /// entry's notes").
 #[test]
 fn every_entry_takes_notes_and_none_takes_a_description() {
-    let event = |field: &str| {
-        format!(
-            "{HEAD}state:\n  x:\n    name: X\n    {field}: Press it once\n    on: K('X')\n    write: K('X')\n"
-        )
-    };
-    let report = |yaml: &str| {
+    let report = |field: &str, kind: &str| {
+        let yaml = format!(
+            "{HEAD}state:\n  x:\n    name: X\n    {field}: Press it once\n    {kind}\n    write: K('X')\n"
+        );
         check(
-            &source(&tree(&[("p.yaml", yaml)]), "p.yaml").expect("loads"),
+            &source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads"),
             LEVEL,
         )
     };
-    let noted = report(&event("notes"));
-    assert!(noted.diagnostics.is_empty(), "{noted}");
-    let described = report(&event("description"));
-    assert_eq!(place_of(&described, "unknown-field"), ("p.yaml", 10, 5));
+    for kind in ["read: L('X')", "on: K('X')"] {
+        let noted = report("notes", kind);
+        assert!(noted.diagnostics.is_empty(), "{kind}\n{noted}");
+        let described = report("description", kind);
+        assert_eq!(
+            place_of(&described, "unknown-field"),
+            ("p.yaml", 10, 5),
+            "{kind}"
+        );
+    }
 }
 
 #[test]

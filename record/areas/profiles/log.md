@@ -8,6 +8,16 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: The editor colors an entry's notes block as text, as the rest of the extension reads it
+
+The code review of the `notes` change found that the editor's grammar had a block rule only for a write function's `|` block, so it read every other block's lines as YAML.
+In a `notes: |` block, a `# @test` line took a test note's orange, a `# TODO` line a TODO's yellow, and a line such as `Tip: set it first` a field key's blue.
+The Testing panel, the formatter, and the TODO writer read each of those lines as part of the notes, which the checklist shows pilots.
+So an author could write a test note there, see it colored as one, and never find it in the Testing panel, while every pilot read it under the entry's checklist row.
+A description's block had the same fault, and no profile wrote one.
+The grammar's `text-block` rule takes any block but a write function's `|` block as text, in the green of text an author writes, as `blocks` in `profile-language`'s `test_notes.rs` tells the two apart, and the grammar's test covers a `notes: |` block's three kinds of line.
+This affects [03-the-extension](03-the-extension.md).
+
 ## 2026-12-02: An entry's description is notes, on every entry, which a 0.2.0 core refuses in a bundle
 
 The user renamed a state entry's `description` to `notes`, and let every entry take them, an event entry included (user, 2026-12-02).

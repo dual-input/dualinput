@@ -145,6 +145,13 @@ state:
         write(L('TEST_LIGHT'), value)
       }
     owner: shared # TODO check both seats
+  fuel_selector:
+    name: Fuel selector
+    on: K('FUEL_SELECTOR_SET')
+    notes: |
+      Tip: set it before the run-up
+      # @test not a test note here
+      # TODO not a TODO here
   # === FSC SECTION ===
   # ═══ FSC PADDED ═════════════════════════════════════════════════════════════
   # --- Fsc subsection ---
@@ -419,6 +426,16 @@ test("a TODO's word takes its scope, on its own line, after a value, and in a sc
   await looks(script, "TODO", TODO)
   await lacks(script, " wire it to the battery", TODO)
   await lacks("  # TODOS stays a comment", "TODOS", TODO)
+})
+
+test("any block but a write function's is text, so a `#` line in one is neither a comment, a test note, nor a TODO, and it ends at the first line not indented below its key", async () => {
+  await looks("    notes: |", "notes", FIELD)
+  await looks("    notes: |", "|", "punctuation.definition.block.scalar.dualinput-profile")
+  for (const line of ["      Tip: set it before the run-up", "      # @test not a test note here", "      # TODO not a TODO here"]) {
+    await looks(line, line.trim(), "string.unquoted.block.dualinput-profile")
+    for (const scope of ["comment", NOTE, TODO, FIELD]) await lacks(line, line.trim(), scope)
+  }
+  await looks("  # === FSC SECTION ===", "# === FSC SECTION ===", SECTION)
 })
 
 test("a script ends at the first line not indented below its key", async () => {

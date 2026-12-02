@@ -8,7 +8,7 @@ Decides:     What the extension does for an author; the profile language and its
 
 > **Note**
 > From 2026-12-02, an entry's `description` is `notes`, on every entry ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-02; user, 2026-12-02), so wherever this document names a description's block, read an entry's `notes:` block.
-> A `notes:` block is text for pilots, so every line inside one is part of the notes: the Testing panel lists no `@test` line there, and the formatter leaves a `@test` or `# todo` line there as typed.
+> A `notes:` block is text for pilots, so every line inside one is part of the notes: the Testing panel lists no `@test` line there, the formatter leaves a `@test` or `# todo` line there as typed, and [highlighting](#highlighting) colors each line green, as text an author writes, a `# @test` or `# TODO` line included ([profiles log](log.md#2026-12-02-the-editor-colors-an-entrys-notes-block-as-text-as-the-rest-of-the-extension-reads-it)).
 > Completion offers `notes` on an entry of either kind, right after `name`, and its hover says what the notes are for.
 
 > **Note**

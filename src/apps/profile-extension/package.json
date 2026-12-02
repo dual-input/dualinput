@@ -237,6 +237,7 @@
           {
             "scope": [
               "string.unquoted.plain.dualinput-profile",
+              "string.unquoted.block.dualinput-profile",
               "string.quoted.single.dualinput-profile",
               "string.quoted.double.dualinput-profile",
               "meta.embedded.block.javascript.dualinput-profile string",
@@ -576,6 +577,7 @@
             {
               "scope": [
                 "string.unquoted.plain.dualinput-profile",
+                "string.unquoted.block.dualinput-profile",
                 "string.quoted.single.dualinput-profile",
                 "string.quoted.double.dualinput-profile",
                 "meta.embedded.block.javascript.dualinput-profile string",

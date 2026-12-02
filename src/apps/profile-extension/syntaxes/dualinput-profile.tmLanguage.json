@@ -121,6 +121,7 @@
       "patterns": [
         { "include": "#comment-line" },
         { "include": "#script" },
+        { "include": "#text-block" },
         { "include": "#only" },
         { "include": "#variant-map" },
         { "include": "#field" },
@@ -347,6 +348,18 @@
       "while": "^(?=\\1[ \\t]+\\S|[ \\t]*$)",
       "contentName": "meta.embedded.block.javascript.dualinput-profile",
       "patterns": [{ "include": "source.js" }]
+    },
+    "text-block": {
+      "comment": "Any other block, as an entry's `notes: |`, and the lines indented below it, which are its text, so a `# @test` or `# TODO` line in one is part of what pilots read rather than a comment, as the Testing panel and the formatter read it. `blocks` in src/engines/profile-language/src/test_notes.rs tells the two kinds of block apart the same way, so change both together.",
+      "begin": "^([ \\t]+)([A-Za-z_][\\w-]*)[ \\t]*(:)[ \\t]+([|>][-+1-9]*)[ \\t]*(#.*)?$",
+      "beginCaptures": {
+        "2": { "name": "entity.name.tag.field.dualinput-profile" },
+        "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" },
+        "4": { "name": "punctuation.definition.block.scalar.dualinput-profile" },
+        "5": { "name": "comment.line.number-sign.dualinput-profile", "patterns": [{ "include": "#test-note" }, { "include": "#todo" }] }
+      },
+      "while": "^(?=\\1[ \\t]+\\S|[ \\t]*$)",
+      "contentName": "string.unquoted.block.dualinput-profile"
     },
     "script-names": {
       "comment": "What Dual Input gives every script. A script may not declare `state`, `write`, or `expect` (the `reserved-name` check), so each one in a script is Dual Input's.",

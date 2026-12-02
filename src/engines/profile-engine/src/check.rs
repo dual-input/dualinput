@@ -1122,6 +1122,12 @@ impl Checker {
             self.error(&node.at, "name-kind", format!("{what}: {why}"));
             return None;
         }
+        if sends != Sends::Nothing
+            && let Some(why) = names::sent_name_problem(&name)
+        {
+            self.error(&node.at, "sent-name", why);
+            return None;
+        }
         if (name.takes_value() || parsed.line) && sends != Sends::Value {
             self.error(
                 &node.at,

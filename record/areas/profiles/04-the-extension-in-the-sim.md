@@ -355,6 +355,7 @@ Each is a starting value:
 ## Known limits
 
 - A misspelled `L:` reads 0, with no mark ([a name the aircraft lacks](#a-name-the-aircraft-lacks)).
+- A Run of a `B:`, `K:`, or `H:` name the aircraft lacks has the outcome `taken`, since calculator code fires nothing for it and reports nothing ([profiles log](log.md#2026-12-02-calculator-code-calls-the-presets-of-the-c172-classics-uid-input-events-so-our-module-sends-their-names)).
 - Watching a name creates an `L:` the aircraft lacks, so a pause in the middle of typing a name leaves an unused `L:` in the sim until it restarts, which the SDK says doesn't keep one between runs ([03-01](../../learn/foundations/03-01-units-and-variables.md#l-and-z-local-variables)).
 - A name an author types and abandons keeps its watch in the sim until the flight ends, since `sim-variables` never takes one back mid-flight, and what many such watches cost the sim's frame is unmeasured; `serve` sends names only as typing pauses.
 - A revert inside one frame goes unseen.

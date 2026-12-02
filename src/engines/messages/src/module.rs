@@ -122,6 +122,10 @@ impl SimEvent {
         }
     }
 
+    /// The event a slot's text holds, its name ending at the first `=`. A name holding one would
+    /// read as a shorter name with a value, so `sent_name_problem` in
+    /// src/engines/profile-engine/src/names.rs keeps `=` out of every name a profile sends, and
+    /// the two change together.
     fn read(text: &str) -> Option<SimEvent> {
         match text.split_at_checked(1)? {
             ("H", name) => Some(SimEvent::H(name.to_string())),

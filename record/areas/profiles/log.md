@@ -8,6 +8,33 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: Calculator code calls the presets of the C172 Classic's `[UID]` input events, so our module sends their names
+
+The C172 Classic's KR87 ADF names its input events with a literal `[UID]`, as `AS87_FREQUENCY_MHZ_[UID]`, which SimConnect lists in that spelling, and the aircraft's own code writes as `[uid]`.
+A profile's `B('AS87_FREQUENCY_MHZ_[UID]_Set')` passed the checker and reached our module, which took no name with a bracket and dropped the write without a word, while Run's outcome was `taken`.
+We asked whether calculator code, which our module sends each `B:` write as, reaches such an input event in either spelling, before letting the module send brackets.
+
+It does (measured on MSFS 2024 SunRise 12.2.282174.999, 2026-12-02, in a C172SP Classic Passengers flight with its engine running, through fsc-editor's link module):
+
+- `1410000 (>B:AS87_FREQUENCY_MHZ_[UID]_Set)` and `1420000 (>B:AS87_FREQUENCY_MHZ_[uid]_Set)` each set `A:ADF STANDBY FREQUENCY:1` to the value, and fired the aircraft's own `K:ADF_STBY_SET` with it in BCD, 336592896 (`0x14100000`) and 337641472 (`0x14200000`), so the knob's own `_Set` code ran.
+- `(B:AS87_FREQUENCY_MHZ_[UID], Number)` read the value in both spellings, and SimConnect's input event read it within 800ms.
+- An input event no aircraft has read 0 and took a write with no error, so calculator code never tells us a name is wrong.
+- A first run, in a flight the user saw hadn't loaded properly, gave the same results, except that SimConnect's input event read one write behind.
+
+What changed:
+
+- Our module takes `[` and `]` in an event's name, beside letters, digits, and `_ - . :` (`plain` in `src/sim-package/wasm-module/src/aircraft.rs`).
+- The checker refuses, at load, a `B()`, `K()`, or `H()` that a field sends whose name holds any other character, with the code `sent-name`, and the sync engine refuses one that a write function builds, so such a name fails where the author can see it rather than in the module (`sent_name_problem` in `src/engines/profile-engine/src/names.rs`).
+  That covers `=` too: the `Events` slot carries a preset as `B<name>=<value>` and splits at the first `=`, so a name holding one became another write, as `B('A=5')` called `5 (>B:A)`, or was dropped.
+  A name a profile only watches takes any character, since the sim reports it by its own spelling.
+- `plain` lives outside the slots' structs, so the change leaves the slots hash and the module's version as they were, and an older module in Community keeps dropping bracketed names while it shows as running; only development builds carry one, so the user accepted that (user, 2026-12-02).
+
+One limit stays, which the user accepted (user, 2026-12-02): a Run of a `B:`, `K:`, or `H:` name the aircraft lacks has the outcome `taken`, since calculator code fires nothing for it and reports nothing.
+
+The probe is [p23-uid-input-events.mjs](../../../experiments/areas/profiles/p23-uid-input-events.mjs), and its two runs are in [results](../../../experiments/areas/profiles/results).
+Its "main bus" reads `A:ELECTRICAL MAIN BUS VOLTAGE`, which read 0 V in this aircraft while `A:ELECTRICAL BUS VOLTAGE:1` read 28 V.
+This affects [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md).
+
 ## 2026-12-02: The editor colors an entry's notes block as text, as the rest of the extension reads it
 
 The code review of the `notes` change found that the editor's grammar had a block rule only for a write function's `|` block, so it read every other block's lines as YAML.

@@ -99,12 +99,18 @@ pub(crate) struct Aircraft {
 }
 
 /// Whether `name` can go into calculator code as an event's name. A name that could close the
-/// code's parenthesis or add a word to it is no event's, so it fires nothing.
+/// code's parenthesis or add a word to it is no event's, so it fires nothing. The brackets are
+/// in the set because the C172 Classic's KR87 names its input events with a literal `[UID]`, as
+/// `AS87_FREQUENCY_MHZ_[UID]`, and calculator code called their presets by those names (measured
+/// on MSFS 2024, 2026-12-02, record/areas/profiles/log.md, "Calculator code calls the presets of
+/// the C172 Classic's `[UID]` input events, so our module sends their names").
+/// `sent_name_problem` in src/engines/profile-engine/src/names.rs refuses at load each name this
+/// refuses, so change both together.
 fn plain(name: &str) -> bool {
     !name.is_empty()
         && name
             .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':'))
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':' | '[' | ']'))
 }
 
 /// Runs calculator code that gives no result.

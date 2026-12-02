@@ -15,7 +15,9 @@
 
 use std::collections::BTreeMap;
 
-use profile_engine::{Arg, Name, Pace, component_name_problem, count_in_k_name, scope_in_l_name};
+use profile_engine::{
+    Arg, Name, Pace, component_name_problem, count_in_k_name, scope_in_l_name, sent_name_problem,
+};
 use sandbox::rquickjs::{Array, Ctx, Function, Object, Persistent, Value as JsValue};
 use sandbox::{Failed, Sandbox};
 
@@ -413,6 +415,10 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
         })
     };
     let name = name_of()?;
+    // A name the function built at run time gets the check the checker makes of one in a field.
+    if let Some(message) = sent_name_problem(&name) {
+        return Err(message);
+    }
     let value = match raw.value {
         None => None,
         Some(RawValue::Number(n)) if n.is_finite() => Some(Value::Number(n)),

@@ -89,6 +89,32 @@ pub fn component_name_problem(name: &str) -> Option<String> {
     })
 }
 
+/// The error for an event's name a profile sends that our module would drop: a `B()`, `K()`, or
+/// `H()` in a `write`, a `toggle`, a stepping write's `inc` or `dec`, or a write function's
+/// `write()`. The module writes the name into calculator code, as `(>B:name)`, where a space or a
+/// `)` would change the code, so it fires nothing for a name with any character but these, and the
+/// checker refuses one at load instead of letting it reach the sim and do nothing. `=` stays out
+/// too, since the `Events` slot's text puts a preset's value after one (`SimEvent` in
+/// src/engines/messages/src/module.rs). `plain` in src/sim-package/wasm-module/src/aircraft.rs
+/// takes the same characters, so change both together. A name a profile only watches is the
+/// sim's own spelling and takes any. A write function builds its names at run time, so the sync
+/// engine checks them here too.
+pub fn sent_name_problem(name: &Name) -> Option<String> {
+    let (Name::B { name: text, .. } | Name::K { name: text, .. } | Name::H { name: text }) = name
+    else {
+        return None;
+    };
+    let sendable = !text.is_empty()
+        && text
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':' | '[' | ']'));
+    (!sendable).then(|| {
+        format!(
+            "Dual Input sends an event whose name holds letters, digits, and `_ - . : [ ]` only, so it can't send `{name}`"
+        )
+    })
+}
+
 /// What a name names, which decides the fields it may stand in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kind {

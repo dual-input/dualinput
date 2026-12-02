@@ -1,0 +1,11 @@
+p23 · Calculator code and input events named with a literal [UID], MSFS 2024
+2026-12-02T11:36:36.798Z, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+Aircraft: C172SP Classic Passengers
+AS87_FREQUENCY_MHZ_[UID]: listed, hash 11228293771825788541
+At the start: standby 1400000 Hz, active 890000 Hz, main bus 0 V; AS87_FREQUENCY_MHZ_[UID] through SimConnect 1400000; (B:…[UID]) ok 1400000; (B:…[uid]) ok 1400000
+A  uppercase, as SimConnect lists it: `1410000 (>B:AS87_FREQUENCY_MHZ_[UID]_Set)` → ok 0; then standby 1410000 Hz, active 890000 Hz, main bus 0 V; AS87_FREQUENCY_MHZ_[UID] through SimConnect 1410000; (B:…[UID]) ok 1410000; (B:…[uid]) ok 1410000; K:ADF_STBY_SET heard [336592896 0 0 0 0]; 4.8s after the write, AS87_FREQUENCY_MHZ_[UID] through SimConnect 1410000
+B  lowercase, as the aircraft's code writes it: `1420000 (>B:AS87_FREQUENCY_MHZ_[uid]_Set)` → ok 0; then standby 1420000 Hz, active 890000 Hz, main bus 0 V; AS87_FREQUENCY_MHZ_[UID] through SimConnect 1420000; (B:…[UID]) ok 1420000; (B:…[uid]) ok 1420000; K:ADF_STBY_SET heard [337641472 0 0 0 0]; 4.8s after the write, AS87_FREQUENCY_MHZ_[UID] through SimConnect 1420000
+C  a read of an input event no aircraft has: `(B:DUALINPUT_P23_NO_SUCH_EVENT, Number)` → ok 0; then standby 1420000 Hz, active 890000 Hz, main bus 0 V; AS87_FREQUENCY_MHZ_[UID] through SimConnect 1420000; (B:…[UID]) ok 1420000; (B:…[uid]) ok 1420000; K:ADF_STBY_SET heard nothing; 4.8s after the write, AS87_FREQUENCY_MHZ_[UID] through SimConnect 1420000
+D  a preset no aircraft has: `1 (>B:DUALINPUT_P23_NO_SUCH_EVENT_Set)` → ok 0; then standby 1420000 Hz, active 890000 Hz, main bus 0 V; AS87_FREQUENCY_MHZ_[UID] through SimConnect 1420000; (B:…[UID]) ok 1420000; (B:…[uid]) ok 1420000; K:ADF_STBY_SET heard nothing; 4.8s after the write, AS87_FREQUENCY_MHZ_[UID] through SimConnect 1420000
+At the end, after putting the standby frequency back: standby 1400000 Hz, active 890000 Hz, main bus 0 V; AS87_FREQUENCY_MHZ_[UID] through SimConnect 1400000; (B:…[UID]) ok 1400000; (B:…[uid]) ok 1400000
+Exceptions: none

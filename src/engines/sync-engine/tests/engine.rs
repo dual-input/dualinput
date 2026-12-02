@@ -2390,6 +2390,7 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
     let x = l("X");
     let y = l("Y");
     let z = l("Z");
+    let w = l("W");
     let cargo = Name::Z {
         name: "CARGO".into(),
         unit: None,
@@ -2418,11 +2419,16 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
                 cargo.clone(),
                 Write::Function("(value) => { write(L('1:CARGO'), value) }".into()),
             ),
+            state(
+                "unsendable",
+                w.clone(),
+                Write::Function("(value) => { write(B('X=1_Set')) }".into()),
+            ),
         ],
         vec![],
     );
     let mut m = Machine::new(PF, &p);
-    for name in [&lamp, &x, &y, &z, &cargo] {
+    for name in [&lamp, &x, &y, &z, &cargo, &w] {
         m.read(name, 0.0);
     }
     let why = |m: &mut Machine, entry: &str| {
@@ -2451,6 +2457,13 @@ fn a_run_that_cant_write_says_why_in_words_for_the_author() {
         scoped.starts_with("`scoped`'s write function failed: `1:` makes this a Z: variable")
             && scoped.contains("Z('CARGO')"),
         "{scoped}"
+    );
+    let unsendable = why(&mut m, "unsendable");
+    assert!(
+        unsendable.starts_with(
+            "`unsendable`'s write function failed: Dual Input sends an event whose name"
+        ) && unsendable.contains("`B('X=1_Set')`"),
+        "{unsendable}"
     );
     // Each pass keeps an action, so the loop can reach the memory limit before the time limit.
     let looped = why(&mut m, "loops");

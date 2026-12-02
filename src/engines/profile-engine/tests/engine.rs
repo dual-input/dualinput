@@ -563,6 +563,26 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             15,
         ),
         (
+            entry("    read: L('X')\n    write: B('X=1_Set')\n"),
+            "sent-name",
+            12,
+            12,
+        ),
+        (
+            entry("    read: L('X')\n    write:\n      toggle: H('X Y')\n"),
+            "sent-name",
+            13,
+            15,
+        ),
+        (
+            entry(
+                "    read: L('X')\n    write:\n      inc: K('A(B)')\n      dec: K('D')\n      wrap: false\n",
+            ),
+            "sent-name",
+            13,
+            12,
+        ),
+        (
             entry("    read: L('X')\n    write: L('X')\n    owner: captain\n"),
             "owner",
             13,
@@ -600,6 +620,26 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             "expected {code} at {line}:{column} in:\n{yaml}\ngot:\n{report}"
         );
     }
+}
+
+/// Our module writes a sent event's name into calculator code, so a name a profile sends keeps to
+/// the characters the module takes, among them the brackets of the C172 Classic's
+/// `AS87_FREQUENCY_MHZ_[UID]`, while a name it only watches is the sim's own spelling and takes
+/// any.
+#[test]
+fn a_sent_name_keeps_to_the_modules_characters_and_a_watched_one_takes_any() {
+    let report = check(
+        &source(
+            &tree(&[(
+                "p.yaml",
+                "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  adf:\n    name: ADF\n    read: B('AS87_FREQUENCY_MHZ_[UID]')\n    write: B('AS87_FREQUENCY_MHZ_[UID]_Set')\n  x:\n    name: X\n    on: H('X Y=1')\n    write: H('X')\n    ignore: K('A B')\n",
+            )]),
+            "p.yaml",
+        )
+        .expect("loads"),
+        LEVEL,
+    );
+    assert_eq!(report.errors().count(), 0, "{report}");
 }
 
 /// The diagnostic `code` in `report`, by its file, line, and column.

@@ -8,6 +8,24 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-02: The fuel and payload modules sync each tank's level and each station's weight, and both write in the C172
+
+The fuel and payload modules the format promised were never written, so no profile synced fuel, payload, or weight and balance, and the user asked for them, as modules that work in any aircraft, as FS Copilot's do (user, 2026-12-02).
+FS Copilot's two modules read the 11 legacy tanks' `FUEL TANK <name> LEVEL` and `PAYLOAD STATION WEIGHT:1` to `:15` (read in the FS Copilot fork, `Definitions/modules/fuel.yaml` and `payload.yaml`).
+We expected the legacy tank variables to miss an aircraft built on the newer fuel system, as the C172 is.
+
+They don't: in the C172 Classic, the legacy left and right main tanks read the same 12.9 gal as `FUELSYSTEM TANK QUANTITY:1` and `:2`, the center tank's 1.6 gal capacity is the third, and the other 8 legacy tanks read a capacity of 0 (measured on MSFS 2024, 2026-12-02, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
+A Run setting the left main's level to 0.6 moved both variables to 15.3 gal, and the total weight by the fuel's 14.4 lb, and a Run setting payload station 3 to 150 lb moved the total weight by 150 lb and the CG with it; both held 3s later, and both went back.
+`PAYLOAD STATION COUNT` reads 6, the pilot, the copilot, two passengers, and two baggage areas, and a station past it reads 0.
+`LEVEL` counts 1.5 gal per tank that `QUANTITY` leaves out, most likely the unusable fuel, so the modules sync the level, which carries all of it.
+
+Changed:
+
+- `profiles/modules/fuel.yaml` holds the 11 tanks, each read and written as its `LEVEL` in `Percent Over 100`, and `profiles/modules/payload.yaml` stations 1 to 15 in pounds, every entry owned by the pilot flying.
+- Each tank takes `tolerance: 0.002`, a fraction of the tank, so the pace of sending follows the burn's share of the tank, not its size: about every 50s for a C172 main at 4 gal/h, and about every 95s for a 40,000 kg airliner tank at 3,000 kg/h; the other machine's own burn is put back past it, as the C172's gyro drift is.
+  An aircraft that lacks a tank or a station reads 0 there, which never changes, so the modules need no list per aircraft.
+- [01-format-and-delivery](01-format-and-delivery.md)'s Modules section says how the fuel module paces a burning tank.
+
 ## 2026-12-02: An import or a display takes `only`, and a 0.2.0 core refuses a bundle whose display has one
 
 The C172's profile covers three variants, and the GNS 530, which the user is writing a module for, is only in `basic`, the C172 Classic, while `import` and `displays` took bare names, so every module and every display applied to every variant (user, 2026-12-02).

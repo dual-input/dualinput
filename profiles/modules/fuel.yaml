@@ -1,0 +1,74 @@
+authors: xip
+
+# Each tank by the sim's own names, which an aircraft with a newer fuel system fills too: in the
+# C172 the two mains and the center mirror FUELSYSTEM TANK QUANTITY 1 to 3. A tank an aircraft lacks
+# reads 0 and never changes. The pilot flying owns every tank, so the other machine's own burn is
+# put back once it drifts past the tolerance, a fraction of the tank, which keeps the sending pace
+# about the same in a C172 and an airliner.
+state:
+  fuel_center:
+    name: Fuel Center
+    read: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_center_2:
+    name: Fuel Center 2
+    read: A('FUEL TANK CENTER2 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK CENTER2 LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_center_3:
+    name: Fuel Center 3
+    read: A('FUEL TANK CENTER3 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK CENTER3 LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_left_main:
+    name: Fuel Left Main
+    read: A('FUEL TANK LEFT MAIN LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK LEFT MAIN LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_right_main:
+    name: Fuel Right Main
+    read: A('FUEL TANK RIGHT MAIN LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK RIGHT MAIN LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_left_aux:
+    name: Fuel Left Aux
+    read: A('FUEL TANK LEFT AUX LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK LEFT AUX LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_right_aux:
+    name: Fuel Right Aux
+    read: A('FUEL TANK RIGHT AUX LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK RIGHT AUX LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_left_tip:
+    name: Fuel Left Tip
+    read: A('FUEL TANK LEFT TIP LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK LEFT TIP LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_right_tip:
+    name: Fuel Right Tip
+    read: A('FUEL TANK RIGHT TIP LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK RIGHT TIP LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_external_1:
+    name: Fuel External 1
+    read: A('FUEL TANK EXTERNAL1 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK EXTERNAL1 LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_external_2:
+    name: Fuel External 2
+    read: A('FUEL TANK EXTERNAL2 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK EXTERNAL2 LEVEL', 'Percent Over 100')
+    owner: pilot_flying

@@ -1,0 +1,38 @@
+The fuel and payload modules' variables in the C172SP Classic Passengers, MSFS 2024, 2026-12-02,
+on the ground with the engine off. Reads through the sim's inspector, SimVar.GetSimVarValue in the
+AS430's panel; writes through the MCP server's Run of profiles/modules/fuel.yaml and payload.yaml.
+
+Reads before any write
+  FUEL TANK LEFT MAIN   QUANTITY 12.900007486343384 gal  LEVEL 0.5142859816551208  CAPACITY 28 gal
+  FUEL TANK RIGHT MAIN  QUANTITY 12.900007486343384 gal  LEVEL 0.5142859816551208  CAPACITY 28 gal
+  FUEL TANK CENTER      QUANTITY 0                       LEVEL 0                   CAPACITY 1.600000023841858 gal
+  CENTER2 CENTER3 LEFT AUX RIGHT AUX LEFT TIP RIGHT TIP EXTERNAL1 EXTERNAL2: all 0, capacity 0
+  FUELSYSTEM TANK QUANTITY:1 :2 :3   12.900007486343384, 12.900007486343384, 0 gal (the same tanks)
+  FUEL TOTAL QUANTITY   25.80001449584961 gal
+  TOTAL WEIGHT          2079.80029296875 lb
+  PAYLOAD STATION COUNT 6
+  PAYLOAD STATION WEIGHT and NAME, 1 to 8:
+    1  170  TT:MENU.PAYLOAD.PILOT
+    2  170  TT:MENU.PAYLOAD.COPILOT
+    3  0    TT:MENU.PAYLOAD.PASSENGER_LEFT
+    4  0    TT:MENU.PAYLOAD.PASSENGER_RIGHT
+    5  0    TT:MENU.PAYLOAD.TAIL_1
+    6  0    TT:MENU.PAYLOAD.TAIL_2
+    7  0    TT:MENU.PAYLOAD.TAIL_2
+    8  0    TT:MENU.PAYLOAD.TAIL_2
+
+Run fuel_left_main 0.6: taken. Then, and again 3s later:
+  FUEL TANK LEFT MAIN QUANTITY 15.300000667572021 gal, LEVEL 0.6000000238418579
+  FUELSYSTEM TANK QUANTITY:1   15.300000667572021 gal, LEVEL 0.6000000238418579
+  FUEL TOTAL QUANTITY          28.200008392333984 gal
+  TOTAL WEIGHT                 2094.2001953125 lb
+Run fuel_left_main 0.5142859816551208: taken; the tank read 12.900007486343384 gal again.
+
+Run payload_station_3 150: taken. Then, and again 3s later:
+  PAYLOAD STATION WEIGHT:3 150 lb
+  TOTAL WEIGHT 2229.800048828125 lb
+  CG PERCENT 0.21140187978744507
+Run payload_station_3 0: taken.
+
+LEVEL times capacity is 1.5 gal more than QUANTITY both times: 0.5142859816551208 x 28 = 14.4 against
+12.9, and 0.6 x 28 = 16.8 against 15.3.

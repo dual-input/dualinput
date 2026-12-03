@@ -8,6 +8,25 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-03: An Asobo momentary switch written from outside springs back unless its hold variable is 1
+
+The user synced the G1000 C172's standby battery switch through its input event, `B:ELECTRICAL_BATTERY_STBY_2`, and found the other machine's switch wouldn't stay at TEST (user, 2026-12-03).
+
+The switch's template, `ASOBO_ELECTRICAL_Switch_Battery_STBY_SubTemplate`, makes it a momentary `ASOBO_GT_Switch_3States`, with 0 as ARM, 1 as OFF, and 2 as TEST, and names its hold variable `L:XMLVAR_STBYBattery_IsHeld` (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo\Common\Subtemplates\Electrical_Subtemplates.xml`).
+An update 5 times a second moves a momentary switch from its last position to the one before once a timer runs out there, 0.1s for this switch, unless the hold variable is 1, and only a click sets it, while the click's release clears it (read in the same SDK, `ModelBehaviorDefs\Asobo\Generic\Subtemplates\Interactions_Subtemplates.xml`, `ASOBO_GT_Interaction_LeftSingle_MultiStates_Base_2`).
+The input event's value is the switch's position: both read 1 at OFF.
+
+Through SimConnect, as the core writes (measured on MSFS 2024, 2026-12-03, the C172SP G1000 Passengers, [results](results/2026-12-03-c172-standby-battery-hold.txt)):
+
+- The input event set to 2 alone showed TEST and went back to OFF 414ms later.
+- The hold variable written to 1, then the input event to 2, held TEST for the 3s watched.
+- The hold variable written back to 0 put the switch at OFF 176ms later.
+
+The profile's two entries for the switch, one on the standby battery's line and one on `L:XMLVAR_STBYBattery_Test`, became one `standby_battery` entry: it reads the input event, and its write function writes the hold variable, 1 for TEST and 0 otherwise, before the position.
+
+Every Asobo momentary switch built on this template works the same way, and the template's default hold variable is `O:XMLVAR_MomentarySwitch_IsHeld`, which `O()` names, where a subtemplate names none of its own.
+The magneto key's starter names `L:XMLVAR_Magneto_Starter_IsHeld` (read in the same SDK, `ModelBehaviorDefs\Asobo\Common\Subtemplates\Engine_Subtemplates.xml`, `ASOBO_ENGINE_Magneto_SubTemplate`), so the C172's magnetos entry, whose key springs back from START after about 2.7s, could hold it the same way; that's unverified, since a test runs the starter.
+
 ## 2026-12-03: Run follows the cursor into each entry it can run, once a Run has finished showing
 
 The user asked that Run's island follow the cursor while it shows Run, and agreed to the rules below (user, 2026-12-03).

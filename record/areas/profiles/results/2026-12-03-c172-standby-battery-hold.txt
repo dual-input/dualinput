@@ -1,0 +1,33 @@
+The C172SP G1000 Passengers in MSFS 2024 (SunRise 12.2.282174.999), on the ground, a Dual Input
+session in flight with no crew member, 2026-12-03. SimConnect reads, and the switch's input event
+set through SimConnect_SetInputEvent, as Dual Input's core sets it.
+
+== Read only, the switch at OFF
+LINE CONNECTION ON:'STBY_Battery_To_ESSENTIAL_BUS'_n = 0
+L:XMLVAR_BatterySTBY_SwitchState = 1
+L:XMLVAR_STBYBattery_Test = 0
+B:ELECTRICAL_BATTERY_STBY_2 = 1
+input events with STBY: ELECTRICAL_BATTERY_STBY_2 ELECTRICAL_BREAKER_BTN_BREAKER_ESS_STBY_IND ELECTRICAL_BREAKER_BTN_BREAKER_ESS_STBY_BATT
+
+== Every sim frame, rows printed where a value changed; ms from the burst's start, the write at about 100ms
+before: pos 1  held 0  test 0  line 0
+20:35:37.295    +0.1s  write     input event ELECTRICAL_BATTERY_STBY_2 ← 2
+-- A: set TEST alone
+   15ms  pos 1  held 0  test 0  line 0
+  109ms  pos 2  held 0  test 1  line 0
+  523ms  pos 1  held 0  test 0  line 0
+20:35:39.299    +2.2s  write     L:XMLVAR_STBYBattery_IsHeld ← 1
+20:35:39.299    +2.2s  write     input event ELECTRICAL_BATTERY_STBY_2 ← 2
+-- B: IsHeld 1, then set TEST
+   14ms  pos 1  held 0  test 0  line 0
+  106ms  pos 2  held 1  test 1  line 0
+20:35:42.311    +5.2s  write     L:XMLVAR_STBYBattery_IsHeld ← 0
+-- C: IsHeld 0
+   17ms  pos 2  held 1  test 1  line 0
+  116ms  pos 2  held 0  test 1  line 0
+  292ms  pos 1  held 0  test 0  line 0
+after: pos 1  held 0  test 0  line 0
+
+pos is L:XMLVAR_BatterySTBY_SwitchState, held L:XMLVAR_STBYBattery_IsHeld, test
+L:XMLVAR_STBYBattery_Test, and line LINE CONNECTION ON:'STBY_Battery_To_ESSENTIAL_BUS'_n.
+Phase B watched for 3,000ms and the switch stayed at 2 throughout.

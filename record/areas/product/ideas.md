@@ -125,6 +125,43 @@ Time, date, sim rate, pause, and weather match on both machines.
 - **Product:** weather changes more than the view.
   The wind on the navigation display comes from each machine's own weather, so with different weather the other pilot reads a different wind (unverified).
 
+### A write by the crew member's seat
+
+A write function learns the seat of the crew member whose change it writes, and an entry's `location` holds several points, so a change moves the control, and the figure's hand, on that crew member's side of the cockpit (user, 2026-12-03).
+The C172's G1000 has NAV volume, the heading knob, and every autopilot button on both the PFD's bezel and the MFD's, and each pair sets one shared value (user, 2026-12-03).
+A state entry writes one control, so when the right-seat pilot turns the MFD's heading knob, a G1000 module whose entry writes the PFD's knob turns the PFD's knob on the other machine.
+The gist the user agreed on 2026-12-03:
+
+- A write function takes a second argument, `context`, as `(value, context) => { ... }`, and a function written `(value) =>` works as before.
+  The name `context` leaves room for more fields (user, 2026-12-03).
+- `context.seat` gives the seat's `key`, as `seats:` names it, and its `side`: `left` or `right` by which side of the centerline its hip is on, the rule [seats](../profiles/01-format-and-delivery.md#seats) uses to pick a seat's hand rules, or `center` for a hip on the centerline.
+  A module branches on `side`, since it can't know a profile's seat keys, as it can't know variant IDs.
+  It's `null` when no seat made the change: a crew member on foot or with a free camera, and a catch-up.
+- `location` takes a list of points, not a map from seat to point, so a profile names no seat there (user, 2026-12-03).
+- For a change made without a click, the figure reaches for the point nearest its seat, and a click already brings the hand where it went.
+- A module still holds no `location`, since a G1000 sits somewhere different in each cockpit, and a profile could give an imported entry its points by key, the later field [modules](../profiles/01-format-and-delivery.md#modules) notes.
+- Left out: choosing by the click's point when a crew member reaches across to the other bezel, since the hand already goes where the click went, and only which control moves would differ.
+
+A sketch, in which both input event names are hypothetical:
+
+```js
+(value, context) => {
+  if (context?.seat?.side === 'right') write(B('AS1000_HEADING_MFD_Set'), value)
+  else write(B('AS1000_HEADING_PFD_Set'), value)
+}
+```
+
+- **Tech:**
+  - A cockpit change names the pilot who made it, in its stamp's `origin` (read in `src/engines/messages/src/sync.rs`, `Stamp`), and each crew member's pose names their seat (read in `src/engines/messages/src/avatars.rs`, `Body::Seated`).
+    So a receiving core could read the sender's seat from their newest pose, which changes no message, or the change could carry it, which changes `messages::HASH`.
+    A pose goes at most every 33ms on a channel of its own, so the change of a pilot who moves seat and turns a knob at once might be written as from their old seat (unverified).
+  - Avatars reaches for one point per variant (read in `src/features/avatars/core/src/lib.rs`, `sent`), and the click tool writes one point per variant ([the authoring tool](../avatars/01-avatars.md#the-authoring-tool)), so both would take a list.
+  - The checker takes a `location` of three numbers or a map from variant to three numbers (read in `src/engines/profile-engine/src/features/avatars.rs`), so a core from before the change refuses a bundle with a list.
+    A core from before the change also calls a two-argument function with `context` undefined, so a function that reads `context.seat` throws and writes nothing, while one that reads `context?.seat?.side` takes its other branch.
+- **Product:** each pilot works the controls on their own side, as a crew does in the real aircraft, and the other machine shows the knob they turned.
+- **Next:** it reaches the profile engine's level 1 declarations and schemas, the sync engine, avatars, the click tool, Run in `authoring` and the MCP server, and the profile authors' docs, so it would be a build stage with a design first, set aside on 2026-12-03 (user).
+  The design's calls: how the seat reaches the receiving machine, which seat a Run passes, how near the centerline a hip counts as `center`, how a list of points is written alone and inside the variant map, and how a profile gives an imported entry its points.
+
 ## Session
 
 ### The PF's spot on the world map

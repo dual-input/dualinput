@@ -14,7 +14,7 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 > - Every name with one alias and one variable shares one made-up path, so the checks run in rounds, one at a time, each taking every name waiting; a verdict belongs to the aircraft, so every client served shares it.
 > - A wrong path shows as the error in its name's box, Run's preview refuses with it, and Run refuses to send it; a check that hasn't finished holds nothing up.
 > - The verdicts last until this pilot's aircraft changes. A check can't tell a variable the component lacks, which SimConnect creates there for the read, or a path that stops at a component above the one meant, so `O()`'s hover says so.
-> - A known limit: a wrong path in the session's own profile shares the made-up path's variable, so state sync sees the marker come and go there, sends both changes to the crew, and an `on:` on that name may fire.
+> - A known limit: a wrong path in the session's own profile shares the made-up path's variable, so state sync sees the marker come and go there, sends both changes to the crew, and an `on:` on that name may fire; the user accepted it, since without the check that path would sync nothing at all (user, 2026-12-03).
 
 > **Note**
 > In [starting one](#starting-one), the Run lenses come once the open text's bundle has loaded in the session's flight and stay until the flight ends, where this design shows them only while Run can run, so a file that doesn't build keeps its Run lenses, and a Run opens the panel on the build's first error.

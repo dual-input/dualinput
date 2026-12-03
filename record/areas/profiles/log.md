@@ -8,6 +8,19 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-03: After a TEST written from outside, the standby battery springs back from ARM too, unless the hold variable is 1 there
+
+The user played back a recording of the switch going TEST, OFF, ARM, OFF as the other pilot, with the entry writing the hold variable 1 for TEST and 0 otherwise, as the entry below has it.
+TEST held, and each ARM after a TEST went back to OFF 74ms to 107ms after it landed, while an ARM with no TEST before it held (measured on MSFS 2024, 2026-12-03, the C172SP G1000 Passengers, [results](results/2026-12-03-c172-standby-battery-arm.txt)).
+
+The template's timer explains it (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo\Generic\Subtemplates\Interactions_Subtemplates.xml`, `ASOBO_GT_Interaction_LeftSingle_MultiStates_Base_2`).
+At TEST the update sets `O:XMLVAR_SwitchStateTimer`, and while the hold variable is 1 it leaves the timer run out without springing.
+Only a spring or a click to ARM clears the timer, and the update looks at it only at ARM and TEST, so a written OFF leaves it run out, and the next ARM springs to OFF.
+The clicking pilot's switch holds, since its spring from TEST and its click to ARM each clear the timer.
+
+Written through SimConnect as the entry writes it, TEST, then OFF, then ARM with the hold variable 0 went back to OFF 155ms after it landed, and the same with the hold variable 1 at ARM stayed for the 1.9s watched.
+The entry writes the hold variable 1 for ARM and TEST and 0 for OFF, where the template never springs a switch.
+
 ## 2026-12-03: An Asobo momentary switch written from outside springs back unless its hold variable is 1
 
 The user synced the G1000 C172's standby battery switch through its input event, `B:ELECTRICAL_BATTERY_STBY_2`, and found the other machine's switch wouldn't stay at TEST (user, 2026-12-03).

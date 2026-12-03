@@ -1,0 +1,33 @@
+The C172SP G1000 Passengers in MSFS 2024 (SunRise 12.2.282174.999), on the ground, a Dual Input
+session in flight with no crew member, 2026-12-03.
+
+== The Sync log, a recording of the switch played back as the other pilot, with the entry writing
+== the hold 1 for TEST and 0 otherwise (times in ms after the first row)
+     0  arrived 2   writes L('XMLVAR_STBYBattery_IsHeld') 1, B('ELECTRICAL_BATTERY_STBY_2_Set', 2) 2   landed
+  2330  arrived 1   writes L('XMLVAR_STBYBattery_IsHeld') 0, B('ELECTRICAL_BATTERY_STBY_2_Set', 1) 1   landed
+  3158  arrived 0   writes L('XMLVAR_STBYBattery_IsHeld') 0, B('ELECTRICAL_BATTERY_STBY_2_Set', 0) 0   landed
+  3242  local change 1   sent
+  5733  arrived 1   already matches
+The same ARM after a TEST went back to OFF 74ms, 90ms, and 107ms after landing in three other
+playbacks that day, and an ARM with no TEST before it since the last spring held 526ms and 1,463ms
+until the next change arrived.
+
+== The switch written as the entry writes it, through SimConnect: TEST with the hold 1, OFF with
+== the hold 0, then ARM, every sim frame after ARM, rows printed where a value changed
+before: pos 1  held 0  line 0
+-- A: ARM with the hold 0, as the entry writes it
+  after TEST 1s: pos 2  held 1  line 0
+  after OFF 1s:  pos 1  held 0  line 0
+     16ms  pos 1  held 0  line 0
+    115ms  pos 0  held 0  line 1
+    270ms  pos 1  held 0  line 0
+-- B: ARM with the hold 1
+  after TEST 1s: pos 2  held 1  line 0
+  after OFF 1s:  pos 1  held 0  line 0
+     16ms  pos 1  held 0  line 0
+    116ms  pos 0  held 1  line 1
+after: pos 1  held 0  line 0
+
+pos is L:XMLVAR_BatterySTBY_SwitchState, held L:XMLVAR_STBYBattery_IsHeld, and line
+LINE CONNECTION ON:'STBY_Battery_To_ESSENTIAL_BUS'_n. Each ARM was watched for 1,900ms; in B the
+switch stayed at ARM throughout.

@@ -124,6 +124,12 @@ test("a switch with nothing staged says so", (t) => {
   assert.throws(() => readyToSwitch(s), (e: unknown) => e instanceof Failed && /nothing is staged in .*release-folder-next; run node tools\/build\.ts stage first/.test(e.message))
 })
 
+test("a program shows in a folder whose name has a letter outside ASCII", async (t) => {
+  const folder = path.join(temp(t), "café")
+  const program = await startFake(t, path.join(folder, "dualinput-desktop.exe"))
+  assert.deepEqual(processesIn(folder), [{ pid: program.pid, name: "dualinput-desktop.exe" }])
+})
+
 test("a switch refuses while a program runs from the release folder, and names it", async (t) => {
   const s = staged(t)
   const app = await startFake(t, path.join(s.current, "dualinput-core.exe"))
@@ -154,7 +160,7 @@ test("a switch renames the staged folder in, and keeps the one before in place o
   assert.equal(fs.existsSync(s.next), false)
 
   // A second rename that fails puts the running folder back.
-  assert.throws(() => swapFolders(s.current, s.next, s.old), (e: unknown) => e instanceof Failed && e.message.startsWith("not switched: "))
+  assert.throws(() => swapFolders(s.current, s.next, s.old), (e: unknown) => e instanceof Failed && e.message.startsWith("couldn't switch the release folders: "))
   assert.equal(fs.readFileSync(path.join(s.current, "dualinput-desktop.exe"), "utf8"), "staged build")
 })
 
@@ -164,15 +170,18 @@ test("the MCP programs swap where their bytes differ, and the running server sto
   const mcp = path.join(dir, "mcp")
   write(bin, { "dualinput-mcp-launcher.exe": "launcher", "dualinput-mcp-server.exe": "new server", "dualinput-profile-builder.exe": "new builder" })
   write(mcp, { "dualinput-mcp-launcher.exe": "launcher", "1.2.3/dualinput-mcp-server.exe.old": "from a switch before" })
-  // The server before runs, as an AI session's launcher would have started it.
+  // The server before runs, as an AI session's launcher would have started it, and so does one
+  // of another release, which a launcher downloaded for an installed core.
   const server = await startFake(t, path.join(mcp, "1.2.3", "dualinput-mcp-server.exe"))
   const exited = once(server, "exit")
+  const another = await startFake(t, path.join(mcp, "1.1.0", "dualinput-mcp-server.exe"))
 
   const swap = swapMcpPrograms(bin, mcp, "1.2.3")
   assert.deepEqual(swap.same, [path.join(mcp, "dualinput-mcp-launcher.exe")])
   assert.deepEqual(swap.swapped, [path.join(mcp, "1.2.3", "dualinput-mcp-server.exe"), path.join(mcp, "1.2.3", "dualinput-profile-builder.exe")])
   assert.deepEqual(swap.stopped, [{ pid: server.pid, name: "dualinput-mcp-server.exe" }])
   await exited
+  assert.equal(another.exitCode, null, "the other release's server keeps running")
   assert.equal(fs.readFileSync(path.join(mcp, "1.2.3", "dualinput-mcp-server.exe"), "utf8"), "new server")
   assert.equal(fs.readFileSync(path.join(mcp, "1.2.3", "dualinput-profile-builder.exe"), "utf8"), "new builder")
   // PING.EXE's bytes, which ran as the server before.
@@ -189,6 +198,9 @@ test("a launcher goes aside under a stamped name while the one a switch before l
   const launcher = path.join(mcp, "dualinput-mcp-launcher.exe")
   const running = await startFake(t, path.join(dir, "start", "dualinput-mcp-launcher.exe"))
   fs.renameSync(path.join(dir, "start", "dualinput-mcp-launcher.exe"), `${launcher}.old`)
+  // Windows shows a program whose file moved while it runs at the path it started from.
+  assert.deepEqual(processesIn(path.join(dir, "start")), [{ pid: running.pid, name: "dualinput-mcp-launcher.exe" }])
+  assert.deepEqual(processesIn(mcp), [])
 
   const swap = swapMcpPrograms(bin, mcp, "1.2.3", "20261203210000")
   assert.deepEqual(swap.swapped, [launcher])

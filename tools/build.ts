@@ -36,11 +36,12 @@
 // target/release-folder, our package in Community, and the extension with its MCP programs.
 // `stage` builds what `release` builds, into target/release-folder-next, and touches nothing
 // that runs, so the app and the sim keep running through it. It ends by saying whether our
-// package differs from the copy in Community. `switch` then takes a few seconds: it renames the
-// staged folder in, installs the package only when it changed, installs the extension in
-// VS Code, and swaps the MCP programs in %APPDATA%\DualInput\mcp\. It refuses while the dev app
-// runs, and while the sim runs when the package changed (tools/lib/dev-build.ts).
+// package differs from the copy in Community. `switch` then takes a few seconds: it installs the
+// package only when it changed, installs the extension in VS Code, swaps the MCP programs in
+// %APPDATA%\DualInput\mcp\, and renames the staged folder in. It refuses while the dev app runs,
+// and while the sim runs when the package changed (tools/lib/dev-build.ts).
 
+import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -69,6 +70,8 @@ main(async () => {
   if (args.length && !step) throw new Failed(`unknown arguments: ${args.join(" ")}; run node tools/build.ts [${STEPS.join("|")}]`)
   if (step === "extension") return buildExtension()
   if (step === "switch") return switchIn()
+  // A stage that fails partway leaves nothing staged, so `switch` can't put an older build in.
+  if (step === "stage") fs.rmSync(NEXT_RELEASE_FOLDER, { recursive: true, force: true })
 
   requireSdk()
   checkStock()
@@ -126,32 +129,44 @@ async function buildExtension(): Promise<void> {
   console.log(`packed the profile extension in ${fromRoot(vsix)}`)
 }
 
-/** Puts what `stage` built in place of the running setup's, as the header above describes. */
+/**
+ * Puts what `stage` built in place of the running setup's, as the header above describes. Each
+ * step leaves what's already in place as it is, and the release folder renames in last, so
+ * running it again after a step failed finishes the switch from the same staged build.
+ */
 function switchIn(): void {
   const vsix = extensionVsix(EXTENSION_PACKAGE)
   const cfgs = userCfgs()
   const copies = readyToSwitch({ current: RELEASE_FOLDER, next: NEXT_RELEASE_FOLDER, old: OLD_RELEASE_FOLDER, vsix, cfgs, simProcess: SIM_PROCESS })
-  swapFolders(RELEASE_FOLDER, NEXT_RELEASE_FOLDER, OLD_RELEASE_FOLDER)
-  console.log(`switched ${fromRoot(RELEASE_FOLDER)} to the staged build, and kept the one before in ${fromRoot(OLD_RELEASE_FOLDER)}`)
 
   if (packageChanged(copies)) {
-    for (const copy of install(path.join(RELEASE_FOLDER, PACKAGE_NAME), cfgs)) console.log(`installed our package in ${copy}`)
+    for (const copy of install(path.join(NEXT_RELEASE_FOLDER, PACKAGE_NAME), cfgs)) console.log(`installed our package in ${copy}`)
   } else if (copies.length) {
     console.log("left our package in Community as it was, since the staged one is the same")
   }
 
   // VS Code's `code` is a .cmd file, which Node starts only through a shell.
-  run("cmd", ["/c", "code", "--install-extension", vsix, "--force"])
+  const code = (args: string[]) => ["/c", "code", ...args]
+  // `root` in tools/profile-builder/src/serve/mcp.rs names the same folder, in the core's data
+  // folder, so change both together.
   const mcp = path.join(process.env.APPDATA ?? "", "DualInput", "mcp")
-  if (!fs.existsSync(mcp)) {
-    console.log(`swapped no MCP program, since ${mcp} doesn't exist; the Dual Input panel's setup makes it`)
+  if (spawnSync("cmd", ["/c", "where", "code"], { stdio: "ignore" }).status !== 0) {
+    console.log("installed no extension and swapped no MCP program, since VS Code's code isn't on the PATH")
   } else {
-    // `--locate-extension` isn't in `code --help`, but VS Code 1.148 prints the installed folder.
-    const installed = output("cmd", ["/c", "code", "--locate-extension", extensionId()]).trim()
-    const swap = swapMcpPrograms(path.join(installed, "bin"), mcp, workspaceVersion())
-    for (const file of swap.swapped) console.log(`swapped ${file}`)
-    for (const file of swap.same) console.log(`kept ${file}, which is the same`)
-    for (const r of swap.stopped) console.log(`stopped ${r.name} (pid ${r.pid}); its launcher starts the new one at the next request`)
+    run("cmd", code(["--install-extension", vsix, "--force"]))
+    if (!fs.existsSync(mcp)) {
+      console.log(`swapped no MCP program, since ${mcp} doesn't exist; the Dual Input panel's setup makes it`)
+    } else {
+      // `--locate-extension` isn't in `code --help`, but VS Code 1.148 prints the installed folder.
+      const installed = output("cmd", code(["--locate-extension", extensionId()])).trim()
+      const swap = swapMcpPrograms(path.join(installed, "bin"), mcp, workspaceVersion())
+      for (const file of swap.swapped) console.log(`swapped ${file}`)
+      for (const file of swap.same) console.log(`kept ${file}, which is the same`)
+      for (const r of swap.stopped) console.log(`stopped ${r.name} (pid ${r.pid}); its launcher starts the new one at the next request`)
+    }
   }
-  console.log("switched; run Developer: Reload Window in VS Code, so the extension and its language server run the new build")
+
+  swapFolders(RELEASE_FOLDER, NEXT_RELEASE_FOLDER, OLD_RELEASE_FOLDER)
+  console.log(`switched ${fromRoot(RELEASE_FOLDER)} to the staged build, and kept the one before in ${fromRoot(OLD_RELEASE_FOLDER)}`)
+  console.log("start the dev app, and run Developer: Reload Window in VS Code, so the extension and its language server run the new build")
 }

@@ -11,13 +11,14 @@ use std::path::{Path, PathBuf};
 
 /// The programs' file names. src/apps/mcp-launcher/src/main.rs names the server and the builder
 /// the same, src/apps/mcp-server/src/main.rs the builder, tools/lib/profile-extension.ts packs all
-/// three under these names, and tools/bench/mcp.ts lays them out under them, so change them
-/// together.
+/// three under these names, and tools/bench/mcp.ts and tools/lib/dev-build.ts lay them out under
+/// them, so change them together.
 pub(crate) const LAUNCHER: &str = "dualinput-mcp-launcher.exe";
 const SERVER: &str = "dualinput-mcp-server.exe";
 const BUILDER: &str = "dualinput-profile-builder.exe";
 
-/// `mcp\` in the core's data folder `data`.
+/// `mcp\` in the core's data folder `data`. `switchIn` in tools/build.ts names the same folder, so
+/// change both together.
 pub(crate) fn root(data: &Path) -> PathBuf {
     data.join("mcp")
 }

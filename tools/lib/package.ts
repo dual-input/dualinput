@@ -75,10 +75,10 @@ export function layOutPackage(wasm: string, pages: Built[], dir = PACKAGE, versi
   fs.writeFileSync(path.join(dir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
-type PackageFile = { path: string; size: number; written: number }
+export type PackageFile = { path: string; size: number; written: number }
 
 /** Every file under `dir`, by its path from `dir` with `/` between folders, in order of path. */
-function filesIn(dir: string): PackageFile[] {
+export function filesIn(dir: string): PackageFile[] {
   return fs
     .readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile())

@@ -1,15 +1,16 @@
-// Staging a development build while the dev app and the sim run, then switching it in within
-// seconds. `node tools/build.ts release` lays out target/release-folder, which the dev app runs
-// from, and `install` refuses while the sim runs, so a rebuild meant stopping the app, and often
-// closing the sim, for a build of about 7 minutes (user, 2026-12-03). So `stage` builds into
-// target/release-folder-next, and `switch` renames it in and installs our package only when it
-// differs from the copy in Community (record/areas/build/01-the-build.md, "Our package").
+// Rebuilding a developer's running setup while it keeps running: the dev app, the desktop app
+// run from target/release-folder, our package in Community, and the profile extension with its
+// MCP programs. Windows won't delete a running program's files, and the sim reads packages only
+// as it starts, so `stage` builds into target/release-folder-next and touches nothing that runs.
+// `switch` then puts the build in place in seconds, and installs our package only when it
+// differs from the copy in Community, so the sim closes only for a changed package
+// (record/areas/build/01-the-build.md, the note of 2026-12-03).
 
 import fs from "node:fs"
 import path from "node:path"
 
 import { packagesFolders, simRunning } from "./install.ts"
-import { PACKAGE_NAME } from "./package.ts"
+import { filesIn, PACKAGE_NAME } from "./package.ts"
 import { RELEASE_FOLDER } from "./release.ts"
 import { fromRoot } from "./repo.ts"
 import { Failed, output } from "./run.ts"
@@ -27,8 +28,9 @@ export const OLD_RELEASE_FOLDER = `${RELEASE_FOLDER}-old`
  * already names the same paths and sizes, true to the files beside it.
  */
 export function packageDifferences(fresh: string, installed: string): string[] {
-  const ours = filesIn(fresh)
-  const theirs = fs.existsSync(installed) ? filesIn(installed) : []
+  const listed = (dir: string) => filesIn(dir).flatMap((f) => (f.path === "layout.json" ? [] : [f.path]))
+  const ours = listed(fresh)
+  const theirs = fs.existsSync(installed) ? listed(installed) : []
   const differ = (file: string) => {
     if (!theirs.includes(file)) return true
     const a = path.join(fresh, file)
@@ -38,15 +40,6 @@ export function packageDifferences(fresh: string, installed: string): string[] {
   const changed = ours.filter(differ)
   const gone = theirs.filter((file) => !ours.includes(file))
   return [...changed, ...gone].sort()
-}
-
-/** Every file under `dir` but layout.json, by its path from `dir` with `/` between folders. */
-function filesIn(dir: string): string[] {
-  return fs
-    .readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((e) => e.isFile())
-    .map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/"))
-    .filter((file) => file !== "layout.json")
 }
 
 export type InstalledCopy = { copy: string; differences: string[] }
@@ -78,18 +71,21 @@ export type Running = { pid: number; name: string }
 
 /** Each process whose program is in `folder` or a folder inside it. */
 export function processesIn(folder: string): Running[] {
-  // tasklist gives no program's path, and Get-CimInstance does. A program renamed while it runs
-  // shows its new path, so the name comes from `Name`, which keeps the one it started with.
+  // tasklist gives no program's path, and Get-CimInstance does: the path the program started
+  // from, which stays when its file is renamed aside to `.old` while it runs. Windows PowerShell
+  // writes in the console's code page, which would garble a path with a letter outside it, so
+  // each path comes as Base64 of its UTF-8 bytes.
   const listed = output("powershell", [
     "-NoProfile",
     "-NonInteractive",
     "-Command",
-    "Get-CimInstance Win32_Process | ForEach-Object { '{0}|{1}|{2}' -f $_.ProcessId, $_.Name, $_.ExecutablePath }",
+    "Get-CimInstance Win32_Process | ForEach-Object { '{0}|{1}|{2}' -f $_.ProcessId, $_.Name, [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$_.ExecutablePath)) }",
   ])
   const inside = `${fs.realpathSync.native(folder).toLowerCase()}${path.sep}`
   return listed.split(/\r?\n/).flatMap((line) => {
     const [pid, name, program] = line.split("|")
-    return name && program?.toLowerCase().startsWith(inside) ? [{ pid: Number(pid), name }] : []
+    const file = Buffer.from(program ?? "", "base64").toString("utf8")
+    return name && file.toLowerCase().startsWith(inside) ? [{ pid: Number(pid), name }] : []
   })
 }
 
@@ -103,8 +99,8 @@ export type Switch = { current: string; next: string; old: string; vsix: string;
 
 /**
  * Throws `Failed` when the switch can't go through, before it changes anything: with nothing
- * staged, while a program runs from `current`, or while the sim runs and the staged package
- * differs from a copy in Community. It returns those copies.
+ * staged, with the staged .vsix gone, while a program runs from `current`, or while the sim runs
+ * and the staged package differs from a copy in Community. It returns those copies.
  */
 export function readyToSwitch(s: Switch): InstalledCopy[] {
   if (!fs.existsSync(s.next)) throw new Failed(`nothing is staged in ${fromRoot(s.next)}; run node tools/build.ts stage first`)
@@ -133,15 +129,25 @@ export function swapFolders(current: string, next: string, old: string): void {
     }
     fs.renameSync(next, current)
   } catch (error) {
-    if (moved && !fs.existsSync(current)) fs.renameSync(old, current)
+    const cause = (error as Error).message
+    if (moved && !fs.existsSync(current)) {
+      try {
+        fs.renameSync(old, current)
+      } catch (back) {
+        throw new Failed(`couldn't switch the release folders: ${cause}, nor put ${fromRoot(current)} back: ${(back as Error).message}; the build before is in ${fromRoot(old)}`)
+      }
+    }
     // A terminal whose current folder is inside one holds it as a running program does.
-    throw new Failed(`not switched: ${(error as Error).message}; stop what holds the folder, such as a terminal open inside it, and switch again`)
+    throw new Failed(`couldn't switch the release folders: ${cause}; stop what holds them, such as a terminal open inside one, and run node tools/build.ts switch again`)
   }
 }
 
-/** The launcher, which goes at the MCP folder's root. */
+/**
+ * The launcher, which goes at the MCP folder's root, and the programs that go in its `<version>`
+ * folder, which the launcher starts. tools/profile-builder/src/serve/mcp.rs names the same files
+ * and lays them out the same way, so change both together.
+ */
 const LAUNCHER = "dualinput-mcp-launcher.exe"
-/** The programs that go in the MCP folder's `<version>` folder, which the launcher starts. */
 const VERSIONED = ["dualinput-mcp-server.exe", "dualinput-profile-builder.exe"]
 
 export type McpSwap = { swapped: string[]; same: string[]; stopped: Running[] }
@@ -149,12 +155,13 @@ export type McpSwap = { swapped: string[]; same: string[]; stopped: Running[] }
 /**
  * Copies each MCP program from `bin`, the installed extension's, into `mcp`, the MCP folder: the
  * launcher at its root, and the server and the builder in its `version` folder. A rebuild keeps
- * the version, and the extension copies them in only while its version has no folder there, so
- * an AI session would keep running the build before (record/areas/profiles/08-the-mcp-server.md,
- * "Setting it up"). A program whose bytes differ is renamed aside to `<name>.old`, since Windows
- * lets a running program be renamed but not deleted, and the new one copied in. Then the server
- * and the builder running from `mcp` stop, and each launcher starts the new server at its
- * client's next request.
+ * the version, and the extension copies the server and the builder in only while its version has
+ * no folder there, so an AI session would keep running the build before. A program whose bytes
+ * differ is renamed aside to `<name>.old`, since Windows lets a running program be renamed but not
+ * deleted, and the new one copied in. Then the server and the builder running from the version's
+ * folder stop, and each launcher starts the new server at its client's next request, while a
+ * server of another release, which a launcher downloaded for an installed core, keeps running
+ * (record/areas/profiles/08-the-mcp-server.md, "Setting it up").
  */
 export function swapMcpPrograms(bin: string, mcp: string, version: string, stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14)): McpSwap {
   const swap: McpSwap = { swapped: [], same: [], stopped: [] }
@@ -172,7 +179,7 @@ export function swapMcpPrograms(bin: string, mcp: string, version: string, stamp
     swap.swapped.push(to)
   }
   if (swap.swapped.some((file) => VERSIONED.includes(path.basename(file)))) {
-    for (const running of processesIn(mcp).filter((r) => VERSIONED.includes(r.name))) {
+    for (const running of processesIn(path.join(mcp, version)).filter((r) => VERSIONED.includes(r.name))) {
       try {
         process.kill(running.pid)
         swap.stopped.push(running)

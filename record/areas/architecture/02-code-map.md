@@ -805,6 +805,7 @@ A feature's block that a released level of the profile format holds stays in the
 - **`tools/build.ts`** builds every row of the table but the backend's, the profiles', and the docs' site's, then lays out the Community package with its `layout.json` and `manifest.json`, as p08's build script does.
   Node 22.18 or later runs it by stripping its types, so our build scripts use no `enum` and name each import's `.ts` (documented, [Node's TypeScript support](https://nodejs.org/api/typescript.html)).
   `node tools/build.ts install` copies a development build's package into `Community`, since only an installed desktop app writes it ([our package](../build/01-the-build.md#our-package)).
+  `node tools/build.ts stage` rebuilds what a developer runs while the desktop app and the sim keep running, and `switch` then puts it in place in seconds, with the app stopped and, when our package changed, the sim closed, as the last note at the top of [the build](../build/01-the-build.md) says.
 - **Packing a release** takes `vpk`, which needs the .NET 8 SDK on the build machine (documented, [Velopack's Rust guide](https://docs.velopack.io/getting-started/rust)).
 - **`tools/setup.ts`** installs cargo-msfs at the tag it names, the one CI installs too, then installs the SDK version `msfs-sdk.txt` names into cargo-msfs's folder through `tools/msfs-sdk`.
 

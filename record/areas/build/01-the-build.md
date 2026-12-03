@@ -35,6 +35,18 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 > It draws the panel, the Sync log, and an editor of a profile inside a copy of VS Code 1.148's window, and the tool pictures the whole window, with a layout beside each picture that gives each part's region, so a doc can crop to one.
 > Its scenes are fixed IDs, as the EFB app's are, and the tool's list of pages gives it a browser window 1,800px wide, since the VS Code window and its navigator don't fit the default 1,280px.
 
+> **Note**
+> Since 2026-12-03, a developer rebuilds their running setup in two steps, so the dev app and the sim keep running through the build.
+> The running setup is our package in `Community`, the profile extension with its MCP programs, and the dev app: the desktop app run from `target/release-folder`.
+> `release` lays out `target/release-folder`, and `install` refuses while the sim runs ([our package](#our-package)), so the developer stopped the dev app, and often closed the sim, for the whole build of about 7 minutes (user, 2026-12-03).
+>
+> - `node tools/build.ts stage` builds what `release` builds, lays out the folder in `target/release-folder-next`, and packs the extension.
+>   It ends by saying whether our package differs from each copy in `Community`, file by file, passing over `layout.json`, whose dates change with every build.
+> - `node tools/build.ts switch` refuses while a program runs from `target/release-folder`, and while the sim runs when the package differs.
+>   It deletes the `target/release-folder-old` a switch before left, renames `target/release-folder` to `target/release-folder-old`, then renames `target/release-folder-next` to `target/release-folder`, and installs the package only when it differs.
+>   It installs the `.vsix` with VS Code's `code`, then swaps each MCP program whose bytes differ into `%APPDATA%\DualInput\mcp\` ([setting it up](../profiles/08-the-mcp-server.md#setting-it-up)), renaming the one before aside to `.old`, and stops the servers and builders running from there.
+> - Stopping and starting the dev app, and closing and starting the sim, stay with the developer, and CI and the release workflow run `release` as before.
+
 `tools/build.ts` lays out one folder, which becomes a release's `current\`: the desktop app, the core, the core helper, the SDK's `SimConnect.dll` and the three C runtime DLLs it imports, and our one Community package, `dualinput`.
 One line of Cargo config links every x86_64 program's C runtime statically, the build installs the SDK version the repository names, and the sim's stock files that our `VCockpit.js` and BlurPage copy start from live in the tree.
 The Coherent GT check is a Node tool of its own on acorn, run on every bundle after each edit and in CI, and the message crate's hash is SHA-256 over its own source and the locked versions of what it depends on.

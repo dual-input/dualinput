@@ -24,6 +24,12 @@ function treeManifest(): Manifest {
   return JSON.parse(fs.readFileSync(path.join(EXTENSION, "package.json"), "utf8")) as Manifest
 }
 
+/** The extension's ID in VS Code, `<publisher>.<name>` from the manifest, as dual-input.dualinput-profiles. */
+export function extensionId(): string {
+  const manifest = treeManifest()
+  return `${manifest.publisher}.${manifest.name}`
+}
+
 /**
  * The .vsix of `version` in `folder`, named for the manifest's `name`, as
  * dualinput-profiles-<version>.vsix: `packProfileExtension` writes it into EXTENSION_PACKAGE,

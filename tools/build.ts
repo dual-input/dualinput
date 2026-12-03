@@ -11,6 +11,8 @@
 //   node tools/build.ts install
 //   node tools/build.ts release
 //   node tools/build.ts extension
+//   node tools/build.ts stage
+//   node tools/build.ts switch
 //
 // `install` then copies the package into each of the sim's Community folders, and refuses
 // while the sim runs. Only an installed desktop app writes our package there otherwise, and
@@ -29,30 +31,44 @@
 // (record/areas/profiles/03-the-extension.md, "Packing and publishing"). Neither needs the SDK,
 // so a profile's author or a developer working on the format can build it from a tree that
 // lacks one.
+//
+// `stage` and `switch` rebuild a developer's running setup: the dev app, run from
+// target/release-folder, our package in Community, and the extension with its MCP programs.
+// `stage` builds what `release` builds, into target/release-folder-next, and touches nothing
+// that runs, so the app and the sim keep running through it. It ends by saying whether our
+// package differs from the copy in Community. `switch` then takes a few seconds: it renames the
+// staged folder in, installs the package only when it changed, installs the extension in
+// VS Code, and swaps the MCP programs in %APPDATA%\DualInput\mcp\. It refuses while the dev app
+// runs, and while the sim runs when the package changed (tools/lib/dev-build.ts).
 
+import fs from "node:fs"
 import path from "node:path"
 
 import { extensionIcon, languageIcons } from "./icons.ts"
 import { buildPrograms, MCP_SERVER } from "./lib/cargo.ts"
 import { buildDesktopPages, DESKTOP } from "./lib/desktop-pages.ts"
-import { install, refuseWhileSimRuns, userCfgs } from "./lib/install.ts"
+import { installedCopies, NEXT_RELEASE_FOLDER, OLD_RELEASE_FOLDER, packageChanged, packageLine, readyToSwitch, swapFolders, swapMcpPrograms } from "./lib/dev-build.ts"
+import { install, refuseWhileSimRuns, SIM_PROCESS, userCfgs } from "./lib/install.ts"
 import { writeMessageTypes } from "./lib/messages.ts"
 import { buildModule } from "./lib/module.ts"
-import { layOutPackage, PACKAGE } from "./lib/package.ts"
+import { layOutPackage, PACKAGE, PACKAGE_NAME, workspaceVersion } from "./lib/package.ts"
 import { buildPages, checkPages } from "./lib/pages.ts"
 import { panelCompileProblem } from "./lib/panel.ts"
-import { packProfileExtension } from "./lib/profile-extension.ts"
+import { EXTENSION_PACKAGE, extensionId, extensionVsix, packProfileExtension } from "./lib/profile-extension.ts"
 import { layOutRelease, RELEASE_FOLDER } from "./lib/release.ts"
 import { fromRoot } from "./lib/repo.ts"
-import { Failed, main, run } from "./lib/run.ts"
+import { Failed, main, output, run } from "./lib/run.ts"
 import { requireSdk } from "./lib/sdk.ts"
 import { checkStock } from "./lib/stock.ts"
 
+const STEPS = ["install", "release", "extension", "stage", "switch"]
+
 main(async () => {
   const args = process.argv.slice(2)
-  const step = args.length === 1 && ["install", "release", "extension"].includes(args[0]!) ? args[0] : undefined
-  if (args.length && !step) throw new Failed(`unknown arguments: ${args.join(" ")}; run node tools/build.ts [install|release|extension]`)
+  const step = args.length === 1 && STEPS.includes(args[0]!) ? args[0] : undefined
+  if (args.length && !step) throw new Failed(`unknown arguments: ${args.join(" ")}; run node tools/build.ts [${STEPS.join("|")}]`)
   if (step === "extension") return buildExtension()
+  if (step === "switch") return switchIn()
 
   requireSdk()
   checkStock()
@@ -76,17 +92,28 @@ main(async () => {
     for (const copy of install(PACKAGE, userCfgs())) console.log(`installed our package in ${copy}`)
   }
   if (step === "release") {
-    const { "dualinput-core": core, "dualinput-core-helper": helper } = buildPrograms(
-      ["--release", "-p", "dualinput-core", "-p", "dualinput-core-helper"],
-      ["dualinput-core", "dualinput-core-helper"],
-    )
-    const { "dualinput-desktop": desktop } = buildPrograms(["--release"], ["dualinput-desktop"], DESKTOP)
-    // The sim edge's build script copies the SDK's SimConnect.dll beside the core it builds.
-    layOutRelease({ desktop, core, helper, simConnect: path.join(path.dirname(core), "SimConnect.dll") }, PACKAGE)
+    buildRelease(RELEASE_FOLDER)
     console.log(`laid out the release in ${RELEASE_FOLDER}; pack it with node tools/release.ts pack`)
     await buildExtension()
   }
+  if (step === "stage") {
+    buildRelease(NEXT_RELEASE_FOLDER)
+    console.log(`staged the release in ${NEXT_RELEASE_FOLDER}`)
+    await buildExtension()
+    console.log(packageLine(installedCopies(PACKAGE, userCfgs())))
+  }
 })
+
+/** Builds the programs a release ships with Cargo's release profile, and lays them out with our package in `folder`. */
+function buildRelease(folder: string): void {
+  const { "dualinput-core": core, "dualinput-core-helper": helper } = buildPrograms(
+    ["--release", "-p", "dualinput-core", "-p", "dualinput-core-helper"],
+    ["dualinput-core", "dualinput-core-helper"],
+  )
+  const { "dualinput-desktop": desktop } = buildPrograms(["--release"], ["dualinput-desktop"], DESKTOP)
+  // The sim edge's build script copies the SDK's SimConnect.dll beside the core it builds.
+  layOutRelease({ desktop, core, helper, simConnect: path.join(path.dirname(core), "SimConnect.dll") }, PACKAGE, folder)
+}
 
 async function buildExtension(): Promise<void> {
   const built = buildPrograms(
@@ -97,4 +124,34 @@ async function buildExtension(): Promise<void> {
   const programs = { builder: built["dualinput-profile-builder"], server, launcher: built["dualinput-mcp-launcher"] }
   const vsix = await packProfileExtension(programs, await extensionIcon(), languageIcons())
   console.log(`packed the profile extension in ${fromRoot(vsix)}`)
+}
+
+/** Puts what `stage` built in place of the running setup's, as the header above describes. */
+function switchIn(): void {
+  const vsix = extensionVsix(EXTENSION_PACKAGE)
+  const cfgs = userCfgs()
+  const copies = readyToSwitch({ current: RELEASE_FOLDER, next: NEXT_RELEASE_FOLDER, old: OLD_RELEASE_FOLDER, vsix, cfgs, simProcess: SIM_PROCESS })
+  swapFolders(RELEASE_FOLDER, NEXT_RELEASE_FOLDER, OLD_RELEASE_FOLDER)
+  console.log(`switched ${fromRoot(RELEASE_FOLDER)} to the staged build, and kept the one before in ${fromRoot(OLD_RELEASE_FOLDER)}`)
+
+  if (packageChanged(copies)) {
+    for (const copy of install(path.join(RELEASE_FOLDER, PACKAGE_NAME), cfgs)) console.log(`installed our package in ${copy}`)
+  } else if (copies.length) {
+    console.log("left our package in Community as it was, since the staged one is the same")
+  }
+
+  // VS Code's `code` is a .cmd file, which Node starts only through a shell.
+  run("cmd", ["/c", "code", "--install-extension", vsix, "--force"])
+  const mcp = path.join(process.env.APPDATA ?? "", "DualInput", "mcp")
+  if (!fs.existsSync(mcp)) {
+    console.log(`swapped no MCP program, since ${mcp} doesn't exist; the Dual Input panel's setup makes it`)
+  } else {
+    // `--locate-extension` isn't in `code --help`, but VS Code 1.148 prints the installed folder.
+    const installed = output("cmd", ["/c", "code", "--locate-extension", extensionId()]).trim()
+    const swap = swapMcpPrograms(path.join(installed, "bin"), mcp, workspaceVersion())
+    for (const file of swap.swapped) console.log(`swapped ${file}`)
+    for (const file of swap.same) console.log(`kept ${file}, which is the same`)
+    for (const r of swap.stopped) console.log(`stopped ${r.name} (pid ${r.pid}); its launcher starts the new one at the next request`)
+  }
+  console.log("switched; run Developer: Reload Window in VS Code, so the extension and its language server run the new build")
 }

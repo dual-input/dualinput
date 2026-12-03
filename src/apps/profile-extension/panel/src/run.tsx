@@ -198,14 +198,18 @@ function ActionLine({ action: { does, name, values, times, apart } }: { action: 
   )
 }
 
-/** The reason fsc-editor built Run: an aircraft that owns a variable puts it back faster than an author sees, who'd read it as a write with no effect. */
+/**
+ * The reason fsc-editor built Run: an aircraft that owns a variable puts it back faster than an author sees, who'd read
+ * it as a write with no effect. A pilot's hardware control, such as a throttle quadrant, puts one back too, so the note
+ * names no culprit.
+ */
 function PutBack({ revert }: { revert: Revert }) {
   return (
     <Note tint="bg-warning/10 text-warning" icon={<RotateCcw />}>
       <p className="font-medium">
         Back to <span className="font-mono">{revert.to}</span> after {revert.afterMs}ms
       </p>
-      <p className="mt-0.5 text-xs opacity-80">Your write landed, and the aircraft put the value back.</p>
+      <p className="mt-0.5 text-xs opacity-80">Your write landed, and something put the value back, such as the aircraft or a hardware control.</p>
     </Note>
   )
 }

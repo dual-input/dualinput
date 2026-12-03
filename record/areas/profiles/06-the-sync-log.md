@@ -275,7 +275,7 @@ pub enum Source { Member(String), Playback }
 ## Run and the Sync log
 
 - A Run's own decisions don't show in the log, since `authoring`'s engine takes them, outside the sync's path: `write_once` writes with no stamp, no conflict rule, and no wait behind another entry's write, refuses an entry with no reading where a sync waits for one, and flags nothing (read in `src/engines/sync-engine/src/once.rs`, `write_once`).
-  Run's preview and revert notice show what it sends and whether the aircraft put it back ([the panel's Run](04-the-extension-in-the-sim.md#the-panels-run)).
+  Run's preview and revert notice show what it sends and whether something put it back, such as the aircraft or a hardware control ([the panel's Run](04-the-extension-in-the-sim.md#the-panels-run)).
 - A Run's write lands in the cockpit, and state sync's engine reads it as a local change, so that's what the log shows.
 - When a local change of an entry starts while a Run of that entry runs, or within 1.5s of its last action, `serve` adds a note under its row, such as "You ran Mixture 40ms before this. Run skips most of an incoming change's path: record and play back to see all of it." (user, 2026-11-25).
   The view's draft refines the words.

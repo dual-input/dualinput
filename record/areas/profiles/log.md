@@ -19,7 +19,7 @@ They agreed to the rules below (user, 2026-12-03).
 - During a playback, Play stays off, and Record stays off as before.
 - Play sits beside Stop, so a press meant for Stop can land on Play, which keeps the recording and puts the cockpit back as any Play does; the user accepted that, with no confirm.
 
-We added one rule of our own, for a case the user's rules didn't name: a Play during a recording while the session runs a bundle other than the open text's, because the text is unsaved or its save hasn't loaded yet.
+We added one rule for a case the user's rules didn't name, and the user kept it once the code review had run (user, 2026-12-03): a Play during a recording while the session runs a bundle other than the open text's, because the text is unsaved or its save hasn't loaded yet.
 
 - `serve` sends that Play as `tape.stop`, because Play would be off once the recording stopped.
   Sent to the core as a Play, it would play the bundle the session pinned rather than the open text.

@@ -24,7 +24,11 @@ export function Recorder({ recorder, host }: { recorder: RecorderView; host: Pan
         <Transport label="Stop" lit={null} disabled={kind !== "recording" && kind !== "putting-back" && kind !== "playing"} onClick={host.stop}>
           <Square className="size-3 fill-current" />
         </Transport>
-        {/* Play during a recording stops it and plays it, so one press does what Stop and then Play did (user, 2026-12-03). */}
+        {/*
+          Play during a recording stops it and plays it, as Stop and then Play do (user, 2026-12-03), and `serve` sends it as a
+          Stop while the text is unsaved. `send_tape` in tools/profile-builder/src/serve/sim.rs turns each button on from the
+          same states, so change both together.
+        */}
         <Transport label="Play" lit={kind === "putting-back" || kind === "playing" ? "play" : null} disabled={kind !== "recorded" && kind !== "recording"} onClick={host.play}>
           {/* The triangle's weight sits left of its box's center, so it moves right to look centered. */}
           <Play className="ml-0.5 size-3.5 fill-current" />

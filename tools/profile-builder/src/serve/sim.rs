@@ -1560,7 +1560,9 @@ impl Server {
 
     /// One of `tape`'s commands, only while the recorder's view, from the text as it stands, has
     /// its button on, as the island draws them, since the island's view can trail an edit by the
-    /// bundle's build, and the MCP server's tools have no buttons.
+    /// bundle's build, and the MCP server's tools have no buttons. The island's `Recorder`, in
+    /// src/apps/profile-extension/panel/src/recorder.tsx, turns each button on from the same
+    /// states, so change both together.
     fn send_tape(&mut self, command: &'static str) {
         let recorder = self.view().recorder;
         // A Play during a recording is a Stop and then a Play, which the core takes as one command.

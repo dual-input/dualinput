@@ -22,7 +22,7 @@ use super::{PATIENCE, Session};
 use crate::serve::connection::{Down, Up};
 use crate::serve::facts;
 use crate::serve::sim::{Inputs, PanelState, RUN_PILOT_FLYING_TITLE, Saved, folded, panel_view};
-use crate::serve::view::Mcp;
+use crate::serve::view::{Mcp, Recorder};
 use crate::serve::worker::{Bundle, Failure};
 
 /// A profile with an entry of each kind a box and Run show: a value, a `Bool`, an entry the pilot
@@ -1857,12 +1857,17 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
         text: "maker: M".into(),
         hash: "b".repeat(64),
     });
-    let tape = TapeSlice::default();
-    let view = |written: Option<&str>| {
+    let empty = TapeSlice::default();
+    let recording = TapeSlice {
+        state: TapeState::Recording { elapsed_ms: 2_000 },
+        off: None,
+        stopped: None,
+    };
+    let recorder = |tape: &TapeSlice, written: Option<&str>| {
         let inputs = Inputs {
             socket: Some(Some(&core)),
             slice: Some(&flight),
-            tape: Some(&tape),
+            tape: Some(tape),
             runs: true,
             built: Some(&built),
             written,
@@ -1872,9 +1877,26 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
             saved: None,
             mcp: &Mcp::NotSetUp,
         };
-        serde_json::to_value(panel_view(&inputs)).expect("encodes")["recorder"].clone()
+        panel_view(&inputs).recorder
     };
+    let view =
+        |written: Option<&str>| serde_json::to_value(recorder(&empty, written)).expect("encodes");
     let saved = "b".repeat(64);
+    // During a recording, either reason keeps Play from playing once the recording stops, so
+    // `serve` sends a Play pressed then as a Stop.
+    for (written, what) in [
+        (Some(saved.as_str()), "a save on its way"),
+        (None, "unsaved"),
+    ] {
+        assert_eq!(
+            recorder(&recording, written),
+            Recorder::Recording {
+                elapsed_ms: 2_000,
+                plays: false
+            },
+            "{what}"
+        );
+    }
     assert_eq!(
         view(Some(&saved)),
         json!({ "kind": "off", "why": "loading", "lengthMs": null }),

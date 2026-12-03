@@ -17,11 +17,17 @@ They agreed to the rules below (user, 2026-12-03).
   So the slice `tape` goes straight from `recording` to `restoring`, with no `recorded` between, and the island lights Play as the putting back starts, as it does for a Play pressed after Stop.
   The MCP server's `play` tool sends the same command through `serve`, so it does the same.
 - During a playback, Play stays off, and Record stays off as before.
-- While the session runs a bundle other than the open text's, because the text is unsaved or its save hasn't loaded yet, `serve` sends a Play pressed during a recording as `tape.stop`, because Play would be off once the recording stopped.
-  The island then shows Play off, as after Stop: with "Save the profile to record or play" for unsaved text, and with no line for a save on its way.
-  Sent to the core as a Play, it would play the bundle the session pinned rather than the open text.
-  `serve`'s view of a recording, `Recorder::Recording`, carries `plays`, whether Play could act once the recording stopped; serde leaves it out of what the panel gets, so the panel's Play stays on through every recording.
 - Play sits beside Stop, so a press meant for Stop can land on Play, which keeps the recording and puts the cockpit back as any Play does; the user accepted that, with no confirm.
+
+We added one rule of our own, for a case the user's rules didn't name: a Play during a recording while the session runs a bundle other than the open text's, because the text is unsaved or its save hasn't loaded yet.
+
+- `serve` sends that Play as `tape.stop`, because Play would be off once the recording stopped.
+  Sent to the core as a Play, it would play the bundle the session pinned rather than the open text.
+- The island then shows Play off, as after Stop: with "Save the profile to record or play" for unsaved text, and with no line for a save on its way.
+- `serve`'s view of a recording, `Recorder::Recording`, carries `plays`, whether Play could act once the recording stopped; serde leaves it out of what the panel gets, so the panel's Play stays on through every recording.
+- A Play pressed right after an edit waits in `serve` for the edit's bundle, up to 5s, as any Play does, and the recording runs on until the Stop goes.
+- The MCP server's `play` tool waits its 7s for a playback that never starts, then answers with why Play is off, or with "the recorder can't do that now" when the save on its way has loaded meanwhile.
+  The code review of this change found both waits, and we left them, since each needs an edit made during a recording.
 
 `tape.play`'s doc comment in the messages crate says so too, so `messages::HASH` changes.
 A core of the same version from an older build still serves the extension, since `clients` only logs "a client's version differs from the core's" for a client of another hash (read in `src/platform/clients/src/sockets.rs`, `hello`).

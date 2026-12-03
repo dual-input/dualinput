@@ -394,8 +394,9 @@ export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (
     play() {
       heard("play()")
       const r = view().recorder
-      if (r.kind !== "recorded") return
-      const { lengthMs } = r
+      // A Play during a recording stops it and plays what it kept, as `tape` does.
+      if (r.kind !== "recorded" && r.kind !== "recording") return
+      const lengthMs = r.kind === "recording" ? r.elapsedMs + (Date.now() - recorderSince) : r.lengthMs
       setRecorder({ kind: "putting-back", lengthMs })
       playTimers.push(
         window.setTimeout(() => setRecorder({ kind: "playing", atMs: 0, lengthMs }), PUTTING_BACK_MS),

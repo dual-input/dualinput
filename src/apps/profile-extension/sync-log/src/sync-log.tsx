@@ -61,10 +61,11 @@ export function SyncLog({ rows, palette, syntax, options, host, filter: first = 
               The toolbar's padding is the header's, and the search icon with its margin is the chevrons' 20px column, so the
               filter's text starts where the Time column does. The count sits beside the filters that change it, first in the
               group at the right, so it grows leftward into the room there and Filters and Clear keep their place whatever
-              it says.
+              it says. The filter takes the room up to that group, short of it by a gap, and stops at 40rem in a wide panel,
+              so a click in the empty space beside its placeholder lands in the field.
             */}
             <div className={cx(HEAD_LINE, "px-3.5")}>
-              <label className="flex w-72 shrink items-center text-muted-foreground">
+              <label className="mr-6 flex min-w-0 max-w-[40rem] flex-1 items-center text-muted-foreground">
                 <Search className="mr-1.5 size-3.5 shrink-0" />
                 <Input look="flat" aria-label="Filter by entry" placeholder="Filter: climb rate, battery" value={filter} onChange={(event) => setFilter(event.target.value)} className="text-foreground" />
               </label>

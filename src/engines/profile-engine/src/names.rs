@@ -23,6 +23,16 @@ pub enum Name {
         name: String,
         unit: Option<String>,
     },
+    /// An `O:` variable, a cockpit component's own, by the component's path and the variable's
+    /// name after it, as `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar`, in its
+    /// unit, `Number` when the name gives none. SimConnect takes any path, and one that names no
+    /// component reads and writes a variable every such path shares
+    /// (record/areas/profiles/log.md, "2026-12-03: An `O:` variable reads and writes through
+    /// SimConnect in either kind of aircraft").
+    O {
+        name: String,
+        unit: Option<String>,
+    },
     /// An `A:` variable, with its index in the name, as `GENERAL ENG THROTTLE LEVER POSITION:1`.
     A {
         name: String,
@@ -130,6 +140,7 @@ pub(crate) enum Kind {
 pub enum Call {
     L,
     Z,
+    O,
     A,
     B,
     K,
@@ -143,9 +154,10 @@ impl Call {
     /// `plain`), its Sync log's `CALL` and `NEXT` (src/apps/profile-extension/sync-log/src/rows.ts),
     /// and the bench's `openNames` (tools/bench/serve.ts) list the calls too, so change them
     /// together.
-    pub const ALL: [Call; 7] = [
+    pub const ALL: [Call; 8] = [
         Call::L,
         Call::Z,
+        Call::O,
         Call::A,
         Call::B,
         Call::K,
@@ -158,6 +170,7 @@ impl Call {
         match self {
             Call::L => "L",
             Call::Z => "Z",
+            Call::O => "O",
             Call::A => "A",
             Call::B => "B",
             Call::K => "K",
@@ -172,6 +185,7 @@ impl Call {
         match self {
             Call::L => "L('')",
             Call::Z => "Z('')",
+            Call::O => "O('')",
             Call::A => "A('', '')",
             Call::B => "B('')",
             Call::K => "K('')",
@@ -187,7 +201,7 @@ impl Call {
 pub enum Allowed {
     /// A state entry's `read`: a variable, an input event, or an `instrument()` value.
     Read,
-    /// An event entry's `on`: an event, or an `L:` or `Z:` variable as a pulse.
+    /// An event entry's `on`: an event, or an `L:`, `Z:`, or `O:` variable as a pulse.
     On,
     /// A `write` that's a name.
     Write,
@@ -202,13 +216,26 @@ impl Allowed {
     /// The calls it takes, in `Call::ALL`'s order.
     pub fn calls(self) -> &'static [Call] {
         match self {
-            Allowed::Read => &[Call::L, Call::Z, Call::A, Call::B, Call::Instrument],
-            Allowed::On => &[Call::L, Call::Z, Call::B, Call::K, Call::H],
-            Allowed::Write | Allowed::Ignore => {
-                &[Call::L, Call::Z, Call::A, Call::B, Call::K, Call::H]
-            }
+            Allowed::Read => &[
+                Call::L,
+                Call::Z,
+                Call::O,
+                Call::A,
+                Call::B,
+                Call::Instrument,
+            ],
+            Allowed::On => &[Call::L, Call::Z, Call::O, Call::B, Call::K, Call::H],
+            Allowed::Write | Allowed::Ignore => &[
+                Call::L,
+                Call::Z,
+                Call::O,
+                Call::A,
+                Call::B,
+                Call::K,
+                Call::H,
+            ],
             Allowed::Event => &[Call::B, Call::K, Call::H],
-            Allowed::Variable => &[Call::L, Call::Z, Call::A],
+            Allowed::Variable => &[Call::L, Call::Z, Call::O, Call::A],
         }
     }
 
@@ -222,14 +249,14 @@ impl Allowed {
                 "`read` takes a variable, an input event, or an instrument() value, and {name} is an event, which an entry follows with `on`"
             ),
             Allowed::On => format!(
-                "`on` takes a K:, H:, or B: event, or an L: or Z: variable as a pulse, and {name} isn't one"
+                "`on` takes a K:, H:, or B: event, or an L:, Z:, or O: variable as a pulse, and {name} isn't one"
             ),
             Allowed::Write | Allowed::Ignore => {
                 "instrument() can be read but never written or ignored; write the gauge through its H: events".to_string()
             }
             Allowed::Event => format!("this takes an event, K(), H(), or B(), and {name} isn't one"),
             Allowed::Variable => {
-                format!("this takes a variable, L(), Z(), or A(), and {name} isn't one")
+                format!("this takes a variable, L(), Z(), O(), or A(), and {name} isn't one")
             }
         })
     }
@@ -238,7 +265,7 @@ impl Allowed {
 impl Name {
     pub(crate) fn kind(&self) -> Kind {
         match self {
-            Name::L { .. } | Name::Z { .. } | Name::A { .. } => Kind::Variable,
+            Name::L { .. } | Name::Z { .. } | Name::O { .. } | Name::A { .. } => Kind::Variable,
             Name::B { .. } | Name::K { .. } | Name::H { .. } => Kind::Event,
             Name::Instrument { .. } => Kind::Instrument,
         }
@@ -249,6 +276,7 @@ impl Name {
         match self {
             Name::L { .. } => Call::L,
             Name::Z { .. } => Call::Z,
+            Name::O { .. } => Call::O,
             Name::A { .. } => Call::A,
             Name::B { .. } => Call::B,
             Name::K { .. } => Call::K,
@@ -263,6 +291,7 @@ impl Name {
         match self {
             Name::L { name, .. } => ('L', name.clone()),
             Name::Z { name, .. } => ('Z', name.clone()),
+            Name::O { name, .. } => ('O', name.clone()),
             Name::A { name, .. } => ('A', name.clone()),
             Name::B { name, .. } => ('B', name.clone()),
             Name::K { name, .. } => ('K', name.clone()),
@@ -677,6 +706,33 @@ pub fn scope_in_l_name(name: &str, unit: Option<&str>) -> Option<String> {
     })
 }
 
+/// The error for an `O()` name that isn't a component's path and a variable after it, as
+/// `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar`. SimConnect takes any text, and
+/// one that names no component reads and writes a variable every such path shares, so a name with
+/// no path, or an empty part, would load and do nothing. Whether the path names a component of
+/// the aircraft only the sim can say, which authoring checks while the author is in a flight. A
+/// write function builds its names at run time, so the sync engine checks them here too.
+pub fn component_path_problem(name: &str) -> Option<String> {
+    if let Some(bare) = name.strip_prefix("O:") {
+        return Some(format!(
+            "Leave out `O:`: Dual Input writes it before the path, so the name is '{bare}'"
+        ));
+    }
+    let Some((path, variable)) = name.rsplit_once(':') else {
+        return Some(format!(
+            "`O('{name}')` needs the component's path, then `:` and the variable's name, as O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar'); Dev Mode's behaviors debugger shows a component's path"
+        ));
+    };
+    if variable.is_empty() {
+        return Some(format!(
+            "`O('{name}')` needs the variable's name after its last `:`"
+        ));
+    }
+    path.split(':')
+        .any(str::is_empty)
+        .then(|| format!("`O('{name}')` has an empty part between its `:`s"))
+}
+
 /// The name a call's values make, and whether it's a write line's, one that holds an expression,
 /// or `value` where `Name` keeps no place for it.
 fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
@@ -691,8 +747,8 @@ fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
     // A variable's unit comes before the value a write places, and a text in quotes is the unit
     // while anything else is the value, so `L('X', value * 2)` sets `L:X` in its default unit. A
     // variable that holds text names its unit, `'string'`, so a text is never its value. The
-    // prelude's `variable` in src/engines/sync-engine/src/script.rs and level 1's `L()`, `Z()`, and
-    // `A()` in levels.rs tell the two apart the same way, so change all three together.
+    // prelude's `variable` in src/engines/sync-engine/src/script.rs and level 1's `L()`, `Z()`,
+    // `O()`, and `A()` in levels.rs tell the two apart the same way, so change all three together.
     // An empty unit, as tabbing past the second blank of `A('', '')` leaves it, is no unit, so
     // `A('X', '')` gets the error `A('X')` gets rather than reaching the sim with no scale.
     let named = |unit: &String| (!unit.trim().is_empty()).then(|| unit.clone());
@@ -725,6 +781,13 @@ fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
         "Z" => {
             let (unit, placed) = unit(&rest)?;
             Ok((Name::Z { name, unit }, placed))
+        }
+        "O" => {
+            let (unit, placed) = unit(&rest)?;
+            if let Some(message) = component_path_problem(&name) {
+                return Err(NotAName(message));
+            }
+            Ok((Name::O { name, unit }, placed))
         }
         "A" => match unit(&rest)? {
             (Some(unit), placed) => Ok((Name::A { name, unit }, placed)),
@@ -997,6 +1060,11 @@ impl fmt::Display for Name {
                 name,
                 unit: Some(unit),
             } => write!(f, "Z({}, {})", js_quoted(name), js_quoted(unit)),
+            Name::O { name, unit: None } => write!(f, "O({})", js_quoted(name)),
+            Name::O {
+                name,
+                unit: Some(unit),
+            } => write!(f, "O({}, {})", js_quoted(name), js_quoted(unit)),
             Name::A { name, unit } => write!(f, "A({}, {})", js_quoted(name), js_quoted(unit)),
             Name::B { name, value: None } => write!(f, "B({})", js_quoted(name)),
             Name::B {
@@ -1173,6 +1241,47 @@ mod tests {
             assert!(allowed.refuses(&z).is_none(), "{allowed:?}");
         }
         assert!(Allowed::Event.refuses(&z).is_some());
+    }
+
+    #[test]
+    fn an_o_goes_wherever_an_l_goes_by_a_components_path_and_a_variable() {
+        let o = parse("O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar')")
+            .expect("a name");
+        assert_eq!(o.call(), Call::O);
+        assert_eq!(o.kind(), Kind::Variable);
+        for allowed in [
+            Allowed::Read,
+            Allowed::On,
+            Allowed::Write,
+            Allowed::Ignore,
+            Allowed::Variable,
+        ] {
+            assert!(allowed.refuses(&o).is_none(), "{allowed:?}");
+        }
+        assert!(Allowed::Event.refuses(&o).is_some());
+        for text in [
+            "O('AS530:AS530_PUSH_CLEAR_1@GNS530:_ButtonAnimVar')",
+            "O('HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position', 'Number')",
+        ] {
+            assert_eq!(parse(text).expect(text).to_string(), text);
+        }
+        assert!(super::parse("O('A:B', value * 100)").expect("a name").line);
+    }
+
+    #[test]
+    fn an_o_with_no_path_an_empty_part_or_its_prefix_is_an_error() {
+        for (text, says) in [
+            ("O('_ButtonAnimVar')", "path"),
+            ("O('A:B:')", "after its last"),
+            ("O('A::B:x')", "empty part"),
+            ("O(':x')", "empty part"),
+            ("O('O:A:B')", "Leave out `O:`"),
+        ] {
+            let Err(NotAName(message)) = parse(text) else {
+                panic!("{text} should fail");
+            };
+            assert!(message.contains(says), "{text}: {message}");
+        }
     }
 
     #[test]

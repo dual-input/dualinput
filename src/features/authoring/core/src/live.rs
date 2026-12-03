@@ -14,7 +14,9 @@ use messages::authoring::{
 };
 use messages::session::Phase;
 use messages::sync::Value;
-use profile_engine::{KeyValue, LEVEL, Owner, Profile, Resolved, Shown, key_names};
+use profile_engine::{
+    KeyValue, LEVEL, Name, Owner, Profile, Resolved, Shown, key_names, read_name,
+};
 use profile_loader::Profiles;
 use sandbox::Sandbox;
 use session::Session;
@@ -36,6 +38,12 @@ const READING: &str = "the open text's new bundle is still being read";
 
 pub(crate) struct Live {
     pub(crate) names: Names,
+    /// The `O()` names this client's open files, bundle, or Runs named since authoring last
+    /// took them for its checks.
+    wants: Vec<Name>,
+    /// Why each `O()` name a check found wrong is, by the name as SimConnect takes it, as
+    /// authoring last told this client.
+    wrong: BTreeMap<String, String>,
     /// The job reading the newest `authoring.open`'s names.
     opening: Option<JobId>,
     bundle: Option<Bundle>,
@@ -60,6 +68,8 @@ struct Bundle {
     shown: Shown,
     profile: Resolved,
     engine: Engine,
+    /// Each `O()` the bundle's text writes out, which its checks start from as it loads.
+    o_names: Vec<Name>,
 }
 
 /// A Run whose value the revert notice watches.
@@ -83,6 +93,8 @@ impl Live {
             number,
             inspecting: Inspecting::default(),
             names: Names::default(),
+            wants: Vec::new(),
+            wrong: BTreeMap::new(),
             opening: None,
             bundle: None,
             state: BundleState::None,
@@ -152,7 +164,11 @@ impl Live {
                 .map_err(|e| format!("the job's result didn't decode: {e}"))
         });
         match read {
-            Ok(read) => self.names.open(read, cx),
+            Ok(read) => {
+                self.names.open(read, cx);
+                let opened = self.names.opened().iter().filter_map(|o| o.name.clone());
+                self.wants.extend(opened);
+            }
             Err(error) => tracing::error!(error, "authoring couldn't read an open's names"),
         }
     }
@@ -205,11 +221,12 @@ impl Live {
         else {
             return;
         };
-        let profile = result.and_then(|bytes| {
-            postcard::from_bytes::<Result<Profile, String>>(&bytes)
+        let read = result.and_then(|bytes| {
+            postcard::from_bytes::<Result<(Profile, Vec<Name>), String>>(&bytes)
                 .map_err(|e| format!("the job's result didn't decode: {e}"))?
         });
-        match profile.and_then(|profile| on_aircraft(profile, cx)) {
+        let o_names = read.as_ref().map(|(_, o)| o.clone()).unwrap_or_default();
+        match read.and_then(|(profile, _)| on_aircraft(profile, cx)) {
             Ok((shown, profile)) => {
                 let load = Load {
                     at: cx.now(),
@@ -218,6 +235,11 @@ impl Live {
                 };
                 let engine = Engine::load_only_asked(&profile, Sandbox::new(), load);
                 self.names.watch_engine(engine.watches(), cx);
+                // Every `O()` the bundle names gets its check as it loads, its writes and its
+                // write functions' among them, so a Run seldom comes before the check is done.
+                self.wants
+                    .extend(engine.watches().iter().map(|w| w.name.clone()));
+                self.wants.extend(o_names.iter().cloned());
                 tracing::info!(hash, "authoring loaded the open text's bundle");
                 self.state = BundleState::Loaded { hash: hash.clone() };
                 self.bundle = Some(Bundle {
@@ -225,6 +247,7 @@ impl Live {
                     shown,
                     profile,
                     engine,
+                    o_names,
                 });
                 self.revert = None;
                 self.replan();
@@ -277,7 +300,8 @@ impl Live {
         self.outline(active.as_deref(), panels, cx);
     }
 
-    /// What Run sends for the value typed, worked out by the engine with nothing sent.
+    /// What Run sends for the value typed, worked out by the engine with nothing sent, or why it
+    /// won't, as for an `O()` whose path names no component.
     fn replan(&mut self) {
         let Panel::Run { entry, typed } = &self.panel else {
             self.preview = None;
@@ -292,12 +316,44 @@ impl Live {
             },
             (Some(_), None) => Preview::Waiting,
             (Some(bundle), Some(given)) => match bundle.engine.plan(entry, given_of(given)) {
-                Ok(planned) => Preview::Sends {
-                    actions: planned.iter().map(planned_of).collect(),
+                Ok(planned) => match wrong_path(&planned, &mut self.wants, &self.wrong) {
+                    Some(why) => Preview::Refused { why },
+                    None => Preview::Sends {
+                        actions: planned.iter().map(planned_of).collect(),
+                    },
                 },
                 Err(why) => Preview::Refused { why },
             },
         });
+    }
+
+    /// The `O()` names to check that this client named since the last take.
+    pub(crate) fn take_wants(&mut self) -> Vec<Name> {
+        std::mem::take(&mut self.wants)
+    }
+
+    /// Why each `O()` name the checks found wrong is, which plans the preview again.
+    pub(crate) fn wrong_names(&mut self, wrong: BTreeMap<String, String>) {
+        self.wrong = wrong;
+        self.replan();
+    }
+
+    /// Why `name` is wrong, once a check found it so.
+    pub(crate) fn problem(&self, name: &Name) -> Option<&str> {
+        problem(&self.wrong, name)
+    }
+
+    /// The aircraft changed, so every `O()` this client names wants its check again.
+    pub(crate) fn recheck(&mut self) {
+        self.wrong.clear();
+        let opened = self.names.opened().iter().filter_map(|o| o.name.clone());
+        self.wants.extend(opened);
+        if let Some(bundle) = &self.bundle {
+            self.wants
+                .extend(bundle.engine.watches().iter().map(|w| w.name.clone()));
+            self.wants.extend(bundle.o_names.iter().cloned());
+        }
+        self.replan();
     }
 
     /// The values the panel's entry's watch has read, for its buttons.
@@ -373,6 +429,16 @@ impl Live {
         let Some(ctx) = engine_ctx(cx) else {
             return refused("the session hasn't said who flies yet".into());
         };
+        // A Run whose actions write an `O()` its check found wrong would land in the variable
+        // every wrong path shares, which reads back what it wrote, so it refuses. A check still
+        // running holds no Run up: the bundle's load starts the check of every `O()` it writes
+        // out, so most are done by the first Run, and the author sees a later verdict in the
+        // preview.
+        if let Ok(planned) = bundle.engine.plan(entry, given_of(&asked.given))
+            && let Some(why) = wrong_path(&planned, &mut self.wants, &self.wrong)
+        {
+            return refused(why);
+        }
         let watch = watch_of(&bundle.profile, entry);
         let before = watch
             .as_ref()
@@ -510,12 +576,17 @@ fn send_outline(socket: u64, instruments: Vec<String>, cx: &Cx) {
     );
 }
 
-/// Runs at the edge on the open text's bundle: its profile, checked at this core's level, or why
-/// it doesn't read.
+/// Runs at the edge on the open text's bundle: its profile, checked at this core's level, with
+/// each `O()` its text writes out, or why it doesn't read. Finding the names reads every `O(` of
+/// the text, so it runs here, off the loop, as the check does.
 fn checked(bytes: Vec<u8>) -> Result<Vec<u8>, String> {
-    let profile = profile_engine::read(&bytes, LEVEL)
-        .map_err(|report| format!("the bundle doesn't read: {report}"));
-    postcard::to_stdvec(&profile).map_err(|e| e.to_string())
+    let read = profile_engine::read(&bytes, LEVEL)
+        .map_err(|report| format!("the bundle doesn't read: {report}"))
+        .map(|profile| {
+            let names = written_o_names(&String::from_utf8_lossy(&bytes));
+            (profile, names)
+        });
+    postcard::to_stdvec(&read).map_err(|e| e.to_string())
 }
 
 /// The open text's profile as this pilot's variant has it, as the profile loader resolves the
@@ -627,6 +698,83 @@ fn planned_of(planned: &Planned) -> wire::Planned {
     }
 }
 
+/// Why a plan writes an `O()` a check found wrong, after asking for a check of each `O()` it
+/// writes.
+fn wrong_path(
+    planned: &[Planned],
+    wants: &mut Vec<Name>,
+    wrong: &BTreeMap<String, String>,
+) -> Option<String> {
+    let names = planned.iter().filter_map(|p| match p {
+        Planned::Send {
+            action: Action::Set { name, .. },
+            ..
+        } => Some(name),
+        _ => None,
+    });
+    let mut found = None;
+    for name in names {
+        wants.push(name.clone());
+        if found.is_none() {
+            found = problem(wrong, name).map(str::to_string);
+        }
+    }
+    found
+}
+
+/// Why `name` is wrong, among the `O()` names a check found wrong.
+fn problem<'w>(wrong: &'w BTreeMap<String, String>, name: &Name) -> Option<&'w str> {
+    let Name::O { name: path, .. } = name else {
+        return None;
+    };
+    wrong.get(&format!("O:{path}")).map(String::as_str)
+}
+
+/// Each `O()` the bundle's text writes out with its path in quotes, in a field or a write
+/// function, so its check starts as the bundle loads. One a write function builds at run time, or
+/// one whose call spans lines, gets its check when a preview or a Run plans it.
+fn written_o_names(text: &str) -> Vec<Name> {
+    let mut names = Vec::new();
+    let mut from = 0;
+    while let Some(found) = text[from..].find("O(") {
+        let start = from + found;
+        from = start + 2;
+        let before = text[..start].chars().next_back();
+        if before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '$' | '.')) {
+            continue;
+        }
+        let Some(end) = call_end(&text[start..]) else {
+            continue;
+        };
+        if let Some(name) = read_name(&text[start..start + end])
+            && !names.contains(&name)
+        {
+            names.push(name);
+        }
+    }
+    names
+}
+
+/// The length of the call at the start of `text`, through its `)`, with quotes kept whole, or
+/// none for one that doesn't close on its line.
+fn call_end(text: &str) -> Option<usize> {
+    let mut quote = None;
+    let mut escaped = false;
+    for (at, c) in text.char_indices() {
+        match (quote, c) {
+            (_, '\n') => return None,
+            (Some(_), _) if escaped => escaped = false,
+            (Some(_), '\\') => escaped = true,
+            (Some(q), c) if c == q => quote = None,
+            (Some(_), _) => {}
+            (None, '\'' | '"') => quote = Some(c),
+            (None, ')') => return Some(at + 1),
+            (None, _) => {}
+        }
+    }
+    None
+}
+
 fn given_of(given: &wire::Given) -> Given {
     match given {
         wire::Given::Value { value } => Given::Value(crate::value_of(value)),
@@ -669,6 +817,20 @@ fn refusal(state: &BundleState) -> String {
 mod tests {
     use super::*;
     use crate::names::engine_key;
+
+    #[test]
+    fn the_bundles_text_gives_each_o_it_writes_out_once() {
+        let text = "state:\n  oat:\n    read: O('A:B:_ButtonAnimVar')\n    write: |\n      (value) => { write(O(\"A:B:_ButtonAnimVar\"), 1); write(O('C:D:x', 'Bool'), value); FOO(1); O(path) }\n";
+        let names: Vec<String> = written_o_names(text)
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+        assert_eq!(
+            names,
+            ["O('A:B:_ButtonAnimVar')", "O('C:D:x', 'Bool')"],
+            "one name in two quotes is one, another call that ends in O( isn't one, and a path built at run time waits for its plan"
+        );
+    }
 
     #[test]
     fn the_engines_key_for_a_state_entrys_watch_is_the_panels() {

@@ -1,4 +1,4 @@
-# The units a variable's name reads it in, as the second argument of A(), L(), and Z(), which
+# The units a variable's name reads it in, as the second argument of A(), L(), Z(), and O(), which
 # profile-language completes from this file and the checker warns a letter or two off one of.
 #
 # Read from the MSFS 2024 SDK's Simulation Variable Units page on 2026-11-29:

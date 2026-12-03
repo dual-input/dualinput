@@ -316,7 +316,21 @@ const NAMES: OpenName[] = [
   value("L('BATERY')"),
   value("A('NO SUCH VARIABLE', 'Number')"),
   value("instrument('KX155B_9', 'freq')"),
+  // A component's O:, whose path authoring checks with a marker at a made-up path.
+  value("O('CLOCK:OAT_BUTTON:_ButtonAnimVar')"),
 ]
+
+/** The made-up path authoring's check of an `O()` path writes its marker at, as src/features/authoring/core/src/paths.rs names it. */
+const MADE_UP = "O:DUALINPUT_AUTHORING_CHECK:_ButtonAnimVar"
+
+/** How many times `p`'s core wrote the variable `name`, through any definition that holds it. */
+async function writesThroughAny(p: Pilot, name: string): Promise<number> {
+  const calls = (await p.core.report()).calls
+  const defined = calls
+    .filter((c) => c.function === "AddToDataDefinition" && c.arguments.includes(`"${name}"`))
+    .map((c) => ({ unit: c.unit, definition: /definition: (\d+)/.exec(c.arguments)![1] }))
+  return calls.filter((c) => c.function === "SetDataOnSimObject" && defined.some((d) => c.unit === d.unit && c.arguments.includes(`definition: ${d.definition},`))).length
+}
 
 test("live values: each kind of name gets its value or its firings, a misspelled L: reads 0, a misspelled A: and an instrument no panel holds get errors, a line typed later reads without a save, and a Run before the flight is refused", { timeout: 150_000 }, async (t) => {
   const { run, net, local, session } = await bench(t, "authoring-values")
@@ -343,6 +357,11 @@ test("live values: each kind of name gets its value or its firings, a misspelled
   assert.deepEqual(got(s, "instrument('KX155B_9', 'freq')"), { t: "error", error: "no panel holds `KX155B_9`" })
   assert.deepEqual(got(s, "L('SPD_COUNT')"), num(7))
   for (const name of ["K('AP_MASTER')", "H('FUEL')", "L('TICK')", "K('COM_INC')"]) assert.deepEqual(got(s, name), { t: "fired", times: 0, last: null }, name)
+  // The stand-in sim keeps each name apart, so the check passes the O(): its marker goes out at the
+  // made-up path, and what that path held goes back, and the box keeps the value.
+  await settles("the check's two writes at its made-up path", () => writesThroughAny(p, MADE_UP), 2)
+  await settles("the made-up path, put back", () => variable(p, MADE_UP), 0)
+  assert.deepEqual(got(serve.slice(), "O('CLOCK:OAT_BUTTON:_ButtonAnimVar')"), num(0), "an O() whose path the check passed shows its value")
 
   setVariable(p, "L:BATTERY", 1)
   p.core.act({ act: "set-input", name: "LIGHTING_NAV_1", value: 1 })

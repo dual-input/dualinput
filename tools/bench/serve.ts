@@ -173,7 +173,7 @@ export const occurrences = (name: string): OpenName => ({ name, reads: "occurren
 export function openNames(file: string): OpenName[] {
   const names: OpenName[] = []
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = /^\s*(read|on|inc|dec|set|count):\s*((?:L|Z|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
+    const m = /^\s*(read|on|inc|dec|set|count):\s*((?:L|Z|O|A|B|K|H|instrument)\(.*\))\s*(?:#.*)?$/.exec(line)
     if (!m) continue
     const name = m[2]!
     const reads = m[1] === "read" || m[1] === "count" ? value(name) : occurrences(name)

@@ -15,6 +15,7 @@
 mod inspecting;
 mod live;
 mod names;
+mod paths;
 
 use std::collections::BTreeMap;
 
@@ -31,10 +32,13 @@ use messages::sync::Value;
 use profile_engine::{Name, key_names};
 use profile_loader::{ProfileLoaded, Profiles};
 use session::{FlightChanged, Session, SessionEnded, SessionStarted};
-use sim_service::{ANNOUNCE_EVERY, SimAwareness, SimCx, SimEvent, SimService, SimUnit};
+use sim_service::{
+    ANNOUNCE_EVERY, AircraftChanged, SimAwareness, SimCx, SimEvent, SimService, SimUnit,
+};
 use sim_variables::{VariablesEvent, VariablesUnit};
 
 use crate::live::Live;
+use crate::paths::Paths;
 
 /// Authoring's state.
 #[derive(Default)]
@@ -62,6 +66,9 @@ pub struct Authoring {
     lives: u32,
     /// The walks each panel's `inspector` module was last told, by the panel's socket.
     walking: BTreeMap<u64, Vec<Walk>>,
+    /// The check of each `O()` name a client names, which belongs to the aircraft, so every client
+    /// shares it.
+    paths: Paths,
 }
 
 /// A `profile-extension` client, and the last `authoring.open` and `authoring.panel` it sent,
@@ -98,6 +105,7 @@ pub fn register(r: &mut Registry) {
     me.on::<ClientJoined>(Authoring::joined)
         .on::<ClientLeft>(Authoring::left)
         .on::<FlightChanged>(|me, _, cx| me.refresh(cx))
+        .on::<AircraftChanged>(Authoring::aircraft_changed)
         .on::<SessionStarted>(|me, _, cx| me.refresh(cx))
         .on::<SessionEnded>(|me, _, cx| me.refresh(cx))
         .on::<ProfileLoaded>(Authoring::profile_loaded)
@@ -177,6 +185,27 @@ impl Authoring {
         }
     }
 
+    /// This pilot's aircraft changed, and its components with it, so every `O()` path a client
+    /// names is checked again.
+    fn aircraft_changed(me: &mut Authoring, _: &AircraftChanged, cx: &mut Cx) {
+        me.paths.reset(cx);
+        for live in me.live.values_mut() {
+            live.recheck();
+        }
+        me.check_paths(cx);
+    }
+
+    /// Hands the next check of `O()` paths every name a client named since the last, and starts
+    /// it when none is running. Each handler that calls into a `Live` ends here.
+    fn check_paths(&mut self, cx: &Cx) {
+        for live in self.live.values_mut() {
+            for name in live.take_wants() {
+                self.paths.want(&name);
+            }
+        }
+        self.paths.start(cx);
+    }
+
     fn panels_changed(&mut self, cx: &Cx) {
         self.panels = cx
             .read::<Clients>()
@@ -247,11 +276,15 @@ impl Authoring {
             let mut live = Live::start(&client.names, self.lives, cx);
             live.load(client.bundle.clone(), cx);
             live.panel(client.panel.clone(), &self.panels, cx);
+            live.wrong_names(self.paths.wrong());
             self.live.insert(socket, live);
         }
         match (self.live.is_empty(), self.frames) {
             (false, None) => self.frames = Some(cx.sim().frames()),
             (true, Some(_)) => {
+                // Closing the connection would drop a round's read, so the round ends first,
+                // putting back what each made-up path held.
+                self.paths.reset(cx);
                 self.frames = None;
                 cx.sim().close();
             }
@@ -330,6 +363,7 @@ impl Authoring {
                 live.load(bundle, cx);
             }
         }
+        me.check_paths(cx);
         Ok(())
     }
 
@@ -340,6 +374,7 @@ impl Authoring {
             live.panel(panel, &me.panels, cx);
         }
         me.send_walks(cx);
+        me.check_paths(cx);
         Ok(())
     }
 
@@ -363,6 +398,7 @@ impl Authoring {
                 outcome,
             });
         }
+        me.check_paths(cx);
         Ok(())
     }
 
@@ -371,6 +407,7 @@ impl Authoring {
         if let Some(live) = me.live.values_mut().find(|l| l.reads(job)) {
             live.bundle_read(job, result, cx);
         }
+        me.check_paths(cx);
     }
 
     /// A job's read of a client's open names, which goes to the `Live` that started it.
@@ -378,6 +415,7 @@ impl Authoring {
         if let Some(live) = me.live.values_mut().find(|l| l.opens(job)) {
             live.names_read(job, result, cx);
         }
+        me.check_paths(cx);
     }
 
     /// The session's profile loaded, as at each save's reload in a test session, so each
@@ -386,6 +424,7 @@ impl Authoring {
         for live in me.live.values_mut() {
             live.profile_loaded(cx);
         }
+        me.check_paths(cx);
     }
 
     /// A watch's event, which each `Live` takes if the watch is its own.
@@ -393,10 +432,12 @@ impl Authoring {
         for live in me.live.values_mut() {
             live.got(&event, cx);
         }
+        me.check_paths(cx);
     }
 
-    /// The sim drew a frame, which carries on each client's Run's later steps and watches for
-    /// its revert. Authoring's own connection carries only this subscription.
+    /// What authoring's own connection to the sim brings: each frame, which carries on each
+    /// client's Run's later steps and watches for its revert, and the readings and refusals of
+    /// the check of `O()` paths, which runs on that connection too.
     fn on_sim(me: &mut Authoring, event: SimEvent, cx: &mut Cx) {
         match event {
             SimEvent::Frame { call, .. } if Some(call) == me.frames => {
@@ -414,12 +455,25 @@ impl Authoring {
                         last.outcome = outcome;
                     }
                 }
+                me.paths.got(&event, cx);
             }
             SimEvent::Lost if me.frames.is_some() => {
                 tracing::info!("authoring's connection to the sim was lost and opens again");
+                me.paths.lost();
+            }
+            // The check takes each reading and refusal of its own as the guard runs, and the arm
+            // runs only when one finished a round.
+            SimEvent::Values { .. } | SimEvent::Failed { .. } | SimEvent::Exception { .. }
+                if me.paths.got(&event, cx) =>
+            {
+                let wrong = me.paths.wrong();
+                for live in me.live.values_mut() {
+                    live.wrong_names(wrong.clone());
+                }
             }
             _ => {}
         }
+        me.check_paths(cx);
     }
 
     /// The slice `authoring`, as the client at `socket` gets it.
@@ -436,11 +490,18 @@ impl Authoring {
                     .iter()
                     .map(|o| Watched {
                         name: o.text.clone(),
-                        got: match (live.names.shown(o), unheld(o.name.as_ref(), me, view)) {
-                            (wire::Got::Waiting, Some(key)) => wire::Got::Error {
-                                error: format!("no panel holds `{key}`"),
+                        got: match o.name.as_ref().and_then(|n| live.problem(n)) {
+                            Some(why) => wire::Got::Error {
+                                error: why.to_string(),
                             },
-                            (got, _) => got,
+                            None => {
+                                match (live.names.shown(o), unheld(o.name.as_ref(), me, view)) {
+                                    (wire::Got::Waiting, Some(key)) => wire::Got::Error {
+                                        error: format!("no panel holds `{key}`"),
+                                    },
+                                    (got, _) => got,
+                                }
+                            }
                         },
                     })
                     .collect(),

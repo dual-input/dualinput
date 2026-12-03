@@ -76,6 +76,7 @@ var dualInputBuild = {
     expect: "says what a state entry will read once its writes land",
     L: "names an `L:` variable",
     Z: "names a `Z:` variable",
+    O: "names an `O:` variable",
     A: "names an `A:` variable",
     B: "names an input event",
     K: "names a `K:` event",

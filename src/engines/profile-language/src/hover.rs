@@ -1,8 +1,8 @@
 //! Hovers outside scripts (record/areas/profiles/03-the-extension.md, "Completion and hovers", and
 //! its note of 2026-11-29): on a field, what it holds and whether it's required; on a variant ID,
 //! the SimObjects folders or presets it covers; on a pace, what it spaces and how long it is at 60
-//! fps; and on a tolerance, how far apart it lets two readings be, in the read's unit. Inside a
-//! script, the server asks TypeScript.
+//! fps; on a tolerance, how far apart it lets two readings be, in the read's unit; and on an
+//! `O()`, what Dual Input checks of it. Inside a script, the server asks TypeScript.
 
 use profile_engine::Pace;
 
@@ -51,7 +51,7 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
                 "only" => variant_in(&o, &value, l, column),
                 "pace" => pace(&p, &value).map(|m| (m, value.range(l))),
                 "tolerance" => tolerance(&o, &p, &value).map(|m| (m, value.range(l))),
-                _ => None,
+                _ => component_variable(&value).map(|m| (m, value.range(l))),
             }
         }
         Head::Dash { value: Some(value) } if p.last() == Some(&"only") && on(&value) => {
@@ -90,7 +90,7 @@ fn tolerance(o: &Outline, path: &[&str], value: &outline::Token) -> Option<Strin
     shown.trim().parse::<f64>().ok()?;
     let read = o.top("state")?.child(key)?.child("read")?.value()?.text()?;
     let unit = match calls::read(&read) {
-        Some(("A" | "L" | "Z", args)) => match args.get(1) {
+        Some(("A" | "L" | "Z" | "O", args)) => match args.get(1) {
             Some(Arg::Text(unit)) => Some(unit.clone()),
             _ => None,
         },
@@ -103,6 +103,24 @@ fn tolerance(o: &Outline, path: &[&str], value: &outline::Token) -> Option<Strin
     Some(format!(
         "Readings closer than {amount} count as the same, so a change smaller than that can go unseen on the other cockpit."
     ))
+}
+
+/// What an `O()` on a line outside a script names, and what Dual Input can and can't check of it,
+/// as a write function's hover on `O()` shows it: level 1's doc comment on its first declaration,
+/// in src/engines/profile-engine/src/levels.rs, which this reads so the words live in one place.
+fn component_variable(value: &outline::Token) -> Option<String> {
+    let text = value.text()?;
+    let ("O", _) = calls::read(&text)? else {
+        return None;
+    };
+    let declarations = profile_engine::declarations(profile_engine::LEVEL);
+    let end = declarations.find("*/\ndeclare function O(")?;
+    let start = declarations[..end].rfind("/**")? + "/**".len();
+    let doc: Vec<&str> = declarations[start..end]
+        .lines()
+        .map(|line| line.trim().trim_start_matches('*').trim())
+        .collect();
+    Some(format!("**O()**: {}", doc.join("\n").trim()))
 }
 
 /// How long a pace is at 60 fps, in the other unit from the one it's written in, as `about 33ms

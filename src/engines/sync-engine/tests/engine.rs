@@ -3219,6 +3219,56 @@ fn a_z_variable_syncs_as_an_l_does_from_a_name_and_from_a_function() {
 }
 
 #[test]
+fn an_o_variable_syncs_as_an_l_does_and_a_function_that_names_no_path_fails() {
+    let flaps = Name::O {
+        name: "HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position".into(),
+        unit: None,
+    };
+    let oat = Name::O {
+        name: "CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar".into(),
+        unit: None,
+    };
+    let lamp = l("LAMP");
+    let p = profile(
+        vec![
+            state("flaps", flaps.clone(), Write::Name(flaps.clone())),
+            state(
+                "oat",
+                oat.clone(),
+                Write::Function(
+                    "(value) => { write(O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar'), value) }"
+                        .into(),
+                ),
+            ),
+            state(
+                "pathless",
+                lamp.clone(),
+                Write::Function("(value) => { write(O('_ButtonAnimVar'), value) }".into()),
+            ),
+        ],
+        vec![],
+    );
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&flaps, 0.0);
+    pm.read(&oat, 0.0);
+    pm.read(&lamp, 0.0);
+    pm.arrive("flaps", 8192.0, stamp(PF, 1, &[]));
+    pm.frame();
+    assert_eq!(pm.acts(), vec![set(&flaps, 8192.0)]);
+    pm.read(&flaps, 8192.0);
+    pm.arrive("oat", 1.0, stamp(PF, 2, &[]));
+    pm.frame();
+    assert_eq!(pm.acts(), vec![set(&oat, 1.0)]);
+    let pathless = pm.engine.plan("pathless", number(1.0)).unwrap_err();
+    assert!(
+        pathless.starts_with(
+            "`pathless`'s write function failed: `O('_ButtonAnimVar')` needs the component's path"
+        ),
+        "{pathless}"
+    );
+}
+
+#[test]
 fn a_stop_ends_every_row_whose_write_it_cuts_off() {
     let push = Name::H {
         name: "AP_PUSH".into(),

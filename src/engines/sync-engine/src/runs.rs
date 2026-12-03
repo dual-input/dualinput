@@ -216,13 +216,15 @@ pub(crate) fn action(name: &Name, value: Option<&Value>) -> Action {
             name: name.clone(),
             value: Value::Number(*own),
         },
-        Name::L { .. } | Name::Z { .. } | Name::A { .. } | Name::B { .. } => match value {
-            Some(v) => Action::Set {
-                name: name.clone(),
-                value: v.clone(),
-            },
-            None => Action::Fire { name: name.clone() },
-        },
+        Name::L { .. } | Name::Z { .. } | Name::O { .. } | Name::A { .. } | Name::B { .. } => {
+            match value {
+                Some(v) => Action::Set {
+                    name: name.clone(),
+                    value: v.clone(),
+                },
+                None => Action::Fire { name: name.clone() },
+            }
+        }
         Name::K { values, .. } => {
             let written = value.and_then(Value::number).map(KeyValue::Number);
             let mut out = Vec::new();

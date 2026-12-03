@@ -191,6 +191,7 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
         ("let write = 1", "write", 13),
         ("function L() {}", "L", 18),
         ("let Z = 1", "Z", 13),
+        ("let O = 1", "O", 13),
         ("const f = (A: number) => A", "A", 20),
         ("const { B } = { B: 1 }", "B", 17),
         ("const [K] = [1]", "K", 16),
@@ -216,6 +217,10 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
         (
             "Z",
             "A script can't declare `Z`, which names a `Z:` variable",
+        ),
+        (
+            "O",
+            "A script can't declare `O`, which names an `O:` variable",
         ),
         (
             "A",

@@ -646,7 +646,7 @@ fn item_start(list: &[char]) -> usize {
 /// Where the caret is in a value that starts with a name's call.
 #[derive(Debug, PartialEq, Eq)]
 enum InCall {
-    /// In the text after an `A()`, `L()`, or `Z()` call's name, its unit, with this many
+    /// In the text after an `A()`, `L()`, `Z()`, or `O()` call's name, its unit, with this many
     /// characters typed of it.
     Unit(usize),
     /// Anywhere else inside the call's parentheses.
@@ -683,7 +683,7 @@ fn in_call(value: &str) -> InCall {
             None => {}
         }
     }
-    let takes_unit = matches!(word, "A" | "L" | "Z");
+    let takes_unit = matches!(word, "A" | "L" | "Z" | "O");
     if takes_unit && quote.is_some() && texts == 1 {
         InCall::Unit(typed)
     } else {
@@ -741,6 +741,9 @@ fn about(call: Call) -> &'static str {
         Call::L => "An L: variable, in its unit, Number unless given",
         Call::Z => {
             "A Z: variable, also called L:1:, one for each instance of an aircraft, in its unit, Number unless given"
+        }
+        Call::O => {
+            "An O: variable, a cockpit component's own, by the component's path from Dev Mode's behaviors debugger, `:`, and the variable's name"
         }
         Call::A => "An A: variable, in its unit",
         Call::B => "An input event",

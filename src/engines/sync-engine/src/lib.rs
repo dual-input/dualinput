@@ -107,7 +107,7 @@ pub enum Watching {
     /// A variable's, an input event's, or an instrument's value, read once when watching starts
     /// and on each change.
     Value,
-    /// An `L:` or `Z:` variable whose every rise from 0 is one occurrence.
+    /// An `L:`, `Z:`, or `O:` variable whose every rise from 0 is one occurrence.
     Pulse,
     /// Each time a `K:`, `H:`, or `B:` event fires.
     Occurrence,
@@ -181,7 +181,7 @@ pub enum Out {
 /// One action of a write, in call order.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
-    /// Sets an `L:`, `Z:`, or `A:` variable, or an input event, to a value.
+    /// Sets an `L:`, `Z:`, `O:`, or `A:` variable, or an input event, to a value.
     Set { name: Name, value: Value },
     /// Sends a `K:` event with its values, in the event's order.
     Key {

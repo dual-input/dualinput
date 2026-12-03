@@ -7,6 +7,16 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 ```
 
 > **Note**
+> From 2026-12-03, `authoring` checks the path of each `O()` that a client's open files watch, that its bundle names, or that a Run plans.
+> SimConnect takes any path, and one that names no component reads and writes a variable every such path shares, so without the check a wrong path reads back what a Run wrote ([profiles log](log.md#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight); user, 2026-12-02):
+>
+> - On its own connection to the sim, it writes a marker at a made-up path, `DUALINPUT_AUTHORING_CHECK`, with the name's alias and variable, lets two frames pass, reads that path and the name's own once, and writes back what the made-up path held: a name that reads the marker is wrong, and so is an alias that drops it.
+> - Every name with one alias and one variable shares one made-up path, so the checks run in rounds, one at a time, each taking every name waiting; a verdict belongs to the aircraft, so every client served shares it.
+> - A wrong path shows as the error in its name's box, Run's preview refuses with it, and Run refuses to send it; a check that hasn't finished holds nothing up.
+> - The verdicts last until this pilot's aircraft changes. A check can't tell a variable the component lacks, which SimConnect creates there for the read, or a path that stops at a component above the one meant, so `O()`'s hover says so.
+> - A known limit: a wrong path in the session's own profile shares the made-up path's variable, so state sync sees the marker come and go there, sends both changes to the crew, and an `on:` on that name may fire.
+
+> **Note**
 > In [starting one](#starting-one), the Run lenses come once the open text's bundle has loaded in the session's flight and stay until the flight ends, where this design shows them only while Run can run, so a file that doesn't build keeps its Run lenses, and a Run opens the panel on the build's first error.
 > Every lens also stays through YAML that doesn't parse, on its key's line as the profile language's outline reads it; the outline leaves out only a key still missing its `:`, so a new entry's Run lens comes once its `write:` has one.
 > A key that loses its `:`, as one renamed by backspacing, takes its own entry's lenses with it until the `:` is back, so the line being typed moves up a line; renaming with F2 keeps them.

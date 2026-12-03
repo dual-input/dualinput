@@ -1,0 +1,69 @@
+---
+title: Component variables
+description: "Name a cockpit component's own O: variable with O(), such as the one that plays a button's press."
+reader: profile-author
+level: any
+need: "Profile author: sync a button's press, or a value only one cockpit component holds."
+sources:
+  - src/engines/profile-engine/src/names.rs
+  - src/engines/profile-engine/src/levels.rs
+  - src/features/authoring/core/src/paths.rs
+  - record/areas/profiles/log.md
+  - record/learn/foundations/02-03-the-running-sim.md
+---
+
+Some of what a cockpit does lives only in one component's own `O:` variables.
+The commonest is a button's press: when a button's own code sends only an `H:` or `K:` event, the event syncs, and the button on the other PC stays still and silent.
+`O()` names such a variable by the component's path and the variable's name, and it goes wherever `L()` goes: `read:`, `on:`, a `write:`, and a write function's `write()`.
+
+This plays the press of the Black Square Baron's radar range button on the other PC, its sound included, beside the event that changes the range:
+
+```yaml
+state:
+  radar_range_up:
+    name: Radar range up
+    on: H('bksq_wradar1_radarRangeInc')
+    write: |
+      () => {
+        write(H('bksq_wradar1_radarRangeInc'))
+        write(O('AVIONICS:WeatherRadar:RadarRangeUp:_ButtonAnimVar'), 1)
+      }
+```
+
+The write to `_ButtonAnimVar` moves the button and plays its sound, and runs none of the button's own code, so the range changes only once.
+
+## Finding the name
+
+1. Turn on **Developer Mode** in the sim's General options, then in a flight open **Tools**, then **Behaviors**, and select the button itself, not the instrument it sits on.
+2. Copy the **Path** its **Inspector** tab shows, such as `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON`.
+3. Add `:` and the variable's name from the animation code the same window shows, such as `_ButtonAnimVar` in `100 (O:_ButtonAnimVar) *`.
+
+Leave off any `@` and alias.
+A path with no alias reached every component we tried, and an alias reaches a component only when it names the model or attachment the component sits in.
+
+In an aircraft whose model behaviors you can read as XML, the path is the nesting of `<Component>` IDs, as `AVIONICS:WeatherRadar:RadarRangeUp` in the Baron's interior file.
+
+## A button's press
+
+A press is the value that pushes the animation to its end, so it comes from the animation code:
+
+| Animation code | A press |
+| --- | --- |
+| `100 (O:_ButtonAnimVar) *` | `1` |
+| `(O:_ButtonAnimVar)` | `100` |
+
+The button's own code brings the variable back to 0, so you write the press and nothing else.
+
+## What Dual Input checks
+
+While you're in a session's flight, Dual Input checks that each `O()` path names a component of your aircraft.
+In VS Code, a wrong path shows its error in place of the live value after a `read:` or `on:` line, and in the Dual Input panel's preview, and **Run** won't send the write.
+
+<Caution /> It can't check that the path reaches the button itself, or that the component has the variable.
+A path that stops at a component above the button, such as `CLOCK_DIGITAL_01`, passes, and so does a variable name the component doesn't have.
+Neither moves anything in the cockpit, so check both against the **Behaviors** window, and watch the cockpit when you select **Run**.
+
+## Variables that only hold a control's state
+
+Some variables hold a control's state for the component's own code, such as the C172's flap lever, which keeps the handle's position in `HANDLING_Flaps_Position`.
+`O()` reads such a variable as the control moves, but writing it moved nothing in our tests, so move the control itself through its `B:`, `K:`, or `L:` name.

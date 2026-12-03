@@ -2,5 +2,12 @@
   "title": "Profile authors",
   "description": "Writing the profiles that tell Dual Input what to sync.",
   "icon": "FileCode",
-  "root": true
+  "root": true,
+  "pages": [
+    "index",
+    "---Names---",
+    "component-variables",
+    "---When something's wrong---",
+    "[Send a bug report](/send-a-bug-report#sending-the-log)"
+  ]
 }

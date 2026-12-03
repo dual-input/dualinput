@@ -98,10 +98,10 @@ export type ActionPart = { part: "kind" | "name" | "argument" | "number" | "give
  * The kinds a name call opens with, as the profile grammar's `name-call` reads them. `Call::ALL` in
  * src/engines/profile-engine/src/names.rs lists the calls, so change both together.
  */
-const CALL = /^(L|Z|A|B|K|H|instrument)\(/
+const CALL = /^(L|Z|O|A|B|K|H|instrument)\(/
 const QUOTED = /^(['"])((?:\\.|(?!\1).)*)\1/
 /** Where the next action starts after an action's values: `, ` before a name call. */
-const NEXT = /, (?=(?:L|Z|A|B|K|H|instrument)\()/
+const NEXT = /, (?=(?:L|Z|O|A|B|K|H|instrument)\()/
 
 /**
  * A `writes` step's detail in pieces. `serve` writes each action as the profile writes its name, then the values it

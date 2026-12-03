@@ -94,12 +94,12 @@
               "ignore": {
                 "anyOf": [
                   {
-                    "pattern": "^\\s*(L|Z|A|B|K|H)\\s*\\(.*\\)\\s*$",
+                    "pattern": "^\\s*(L|Z|O|A|B|K|H)\\s*\\(.*\\)\\s*$",
                     "type": "string"
                   },
                   {
                     "items": {
-                      "pattern": "^\\s*(L|Z|A|B|K|H)\\s*\\(.*\\)\\s*$",
+                      "pattern": "^\\s*(L|Z|O|A|B|K|H)\\s*\\(.*\\)\\s*$",
                       "type": "string"
                     },
                     "type": "array"
@@ -125,7 +125,7 @@
               "read": {
                 "anyOf": [
                   {
-                    "pattern": "^\\s*(L|Z|A|B|instrument)\\s*\\(.*\\)\\s*$",
+                    "pattern": "^\\s*(L|Z|O|A|B|instrument)\\s*\\(.*\\)\\s*$",
                     "type": "string"
                   },
                   {
@@ -155,7 +155,7 @@
                     "properties": {
                       "count": {
                         "description": "A variable whose change is added to the shadow",
-                        "pattern": "^\\s*(L|Z|A)\\s*\\(.*\\)\\s*$",
+                        "pattern": "^\\s*(L|Z|O|A)\\s*\\(.*\\)\\s*$",
                         "type": "string"
                       },
                       "dec": {
@@ -285,12 +285,12 @@
               "ignore": {
                 "anyOf": [
                   {
-                    "pattern": "^\\s*(L|Z|A|B|K|H)\\s*\\(.*\\)\\s*$",
+                    "pattern": "^\\s*(L|Z|O|A|B|K|H)\\s*\\(.*\\)\\s*$",
                     "type": "string"
                   },
                   {
                     "items": {
-                      "pattern": "^\\s*(L|Z|A|B|K|H)\\s*\\(.*\\)\\s*$",
+                      "pattern": "^\\s*(L|Z|O|A|B|K|H)\\s*\\(.*\\)\\s*$",
                       "type": "string"
                     },
                     "type": "array"
@@ -307,8 +307,8 @@
                 "type": "string"
               },
               "on": {
-                "description": "A K:, H:, or B: event, or an L: or Z: variable, each rise from 0 one occurrence",
-                "pattern": "^\\s*(L|Z|B|K|H)\\s*\\(.*\\)\\s*$",
+                "description": "A K:, H:, or B: event, or an L:, Z:, or O: variable, each rise from 0 one occurrence",
+                "pattern": "^\\s*(L|Z|O|B|K|H)\\s*\\(.*\\)\\s*$",
                 "type": "string"
               },
               "write": {

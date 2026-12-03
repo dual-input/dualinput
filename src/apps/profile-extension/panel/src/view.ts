@@ -204,7 +204,7 @@ export type Preview =
 
 /** One action of a Run, or a run of the same action from a chain's `.repeat()` or a counting entry's steps, or a write function's `wait()`. */
 export type Action = {
-  /** Sets an `L:`, `Z:`, or `A:` variable, fires a `K:` or `H:` event, calls a `B:` input event's preset, or waits. */
+  /** Sets an `L:`, `Z:`, `O:`, or `A:` variable, fires a `K:` or `H:` event, calls a `B:` input event's preset, or waits. */
   does: "set" | "fire" | "call" | "wait"
   /** The name with its prefix, as `L:BKSQ_MixtureLeverPosition_1`, or a wait's pace, as `1500ms`. */
   name: string

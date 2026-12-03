@@ -15,10 +15,13 @@ use crate::{Got, Reads, Watch};
 /// What the sim, or a panel module, reads for a name, which every watch of that name shares.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Source {
-    /// An `L:`, `Z:`, or `A:` variable, by its name as SimConnect takes it and its unit, so
+    /// An `L:`, `Z:`, `O:`, or `A:` variable, by its name as SimConnect takes it and its unit, so
     /// `L('X')` and `L('X', 'Number')` are one. SimConnect takes a `Z:` by its prefix, on the
     /// object a request names, which for a profile is the user's aircraft (documented,
-    /// SimConnect_AddToDataDefinition, "Z (or L:1) variables").
+    /// SimConnect_AddToDataDefinition, "Z (or L:1) variables"), and an `O:` the same way, by its
+    /// component's path and its name (measured on MSFS 2024, 2026-12-03,
+    /// record/areas/profiles/log.md, "An `O:` variable reads and writes through SimConnect in
+    /// either kind of aircraft").
     Variable { name: String, unit: String },
     /// A `K:` event, which one listen hears.
     Key(String),
@@ -43,6 +46,10 @@ impl Source {
             },
             Name::Z { name, unit } => Source::Variable {
                 name: format!("Z:{name}"),
+                unit: unit.clone().unwrap_or_else(|| "Number".to_string()),
+            },
+            Name::O { name, unit } => Source::Variable {
+                name: format!("O:{name}"),
                 unit: unit.clone().unwrap_or_else(|| "Number".to_string()),
             },
             Name::A { name, unit } => Source::Variable {
@@ -252,6 +259,21 @@ mod tests {
             z,
             Source::of(&l("Anim_CARGO_LEFT_Position", None).name),
             "an L: of the same name is the sim-wide variable"
+        );
+    }
+
+    #[test]
+    fn an_o_reads_by_its_prefix_path_and_name_in_number() {
+        let o = Source::of(&Name::O {
+            name: "CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar".into(),
+            unit: None,
+        });
+        assert_eq!(
+            o,
+            Source::Variable {
+                name: "O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar".into(),
+                unit: "Number".into(),
+            }
         );
     }
 

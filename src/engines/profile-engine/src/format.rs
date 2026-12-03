@@ -80,8 +80,8 @@ pub struct EventEntry {
     pub name: String,
     /// Notes for pilots.
     pub notes: Option<String>,
-    /// A `K:`, `H:`, or `B:` event, or an `L:` or `Z:` variable, each rise of it from 0 one
-    /// occurrence.
+    /// A `K:`, `H:`, or `B:` event, or an `L:`, `Z:`, or `O:` variable, each rise of it from 0
+    /// one occurrence.
     pub on: Name,
     pub write: Write,
     pub only: Vec<String>,
@@ -104,6 +104,7 @@ impl Read {
             Read::Name(
                 Name::L { unit: Some(u), .. }
                 | Name::Z { unit: Some(u), .. }
+                | Name::O { unit: Some(u), .. }
                 | Name::A { unit: u, .. },
             ) => u.eq_ignore_ascii_case("string"),
             Read::Name(Name::Instrument { text, .. }) => *text,

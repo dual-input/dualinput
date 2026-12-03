@@ -8,6 +8,30 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-03: Profiles name a component's `O:` variable with `O()`, and authoring checks its path in the flight
+
+From the entry below, the user decided that profiles get `O()`, read and written through the core's SimConnect as `A:`, `L:`, and `Z:` variables are, and that authoring checks each path with the marker while the author is in a flight (user, 2026-12-03).
+A wrong path would otherwise read back what a Run wrote, and the user's rule is that a failure we can detect gets a check (user, 2026-12-02).
+
+- `O(name, unit)` takes the component's path and the variable's name as one string, as SimConnect takes it after `O:`, and goes wherever `L()` goes.
+  A name with no path, an empty part between its `:`s, or `O:` in front fails the load, and a write function's name fails its run the same way.
+- `authoring` checks the path of each `O()` the open files watch, the bundle names, or a Run plans, on its own connection, with the marker of [lib/path-check.mjs](../../../experiments/areas/profiles/lib/path-check.mjs) and the made-up path `DUALINPUT_AUTHORING_CHECK`.
+  A wrong path shows in its name's box, Run's preview refuses with it, and Run refuses to send it; a pilot's session runs no check.
+  The code review found that checks overlapping on one made-up path read each other's marker, so the checks run in rounds, one at a time, shared by every client, and reset when this pilot's aircraft changes.
+  The bench's authoring scenario runs a round on the stand-in sim, which keeps every name apart, so it shows the marker going out and coming back, and not a wrong path.
+- A wrong path in the session's own profile shares the made-up path's variable, so state sync sends the marker's coming and going to the crew, which [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md)'s note of 2026-12-03 states as a known limit.
+- The check misses a variable the component doesn't have, and a path that stops at a component above the one meant, as `CLOCK_DIGITAL_01` does above the clock's OAT button, as the entry below found, so `O()`'s hover and the profile authors' page say so.
+
+Older cores, measured with 0.2.0's profile engine, built alone from the release commit `db46b1d1`, reading bundles the new builder made from three test profiles (measured, 2026-12-03, no sim needed):
+
+- An `O()` in a `read:` makes a 0.2.0 core refuse the whole bundle, with "bundle.yaml:10:11: error name: `O` isn't a name", so the pilot can't load the profile until they update.
+- An `O()` as a `write:` line, or in a write function, loads, since 0.2.0 takes a `write:` it can't read as a name for a write function.
+  0.2.0 compiles a write function at its first run, and its prelude defines no `O`, so that entry's write fails each time it runs, and the rest of the profile syncs (read in Dual Input 0.2.0, `src/engines/sync-engine/src/script.rs`).
+- `messages::HASH` and `SLOTS_HASH` stay as they were, since neither the messages crate nor the module's slots changed.
+
+`O()` goes into level 1 in place, as `notes` and `only` did, since CI compares a level's files with its release tag only from 1.0.0 on.
+The authoring check hasn't run against the built core in the sim yet.
+
 ## 2026-12-03: An `O:` variable reads and writes through SimConnect in either kind of aircraft, our module's Vars API reaches only the C172's, and a marker in the shared variable catches a wrong path but not a wrong name
 
 Before profiles get `O()`, we asked how far the clock's press, in the 2026-12-02 entry below, reaches.

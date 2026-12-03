@@ -131,6 +131,13 @@ state:
         write(Z('DOOR'), value)
         expect(Math.round(value))
       }
+  oat_button:
+    name: OAT button
+    read: O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar')
+    write: |
+      (value) => {
+        write(O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar'), value)
+      }
   hsi_course:
     name: HSI course
     write:
@@ -334,6 +341,9 @@ test("a name call's kind, name, texts, and punctuation each take their own scope
   await looks("    read: Z('Anim_CARGO_LEFT_Position')", "Z", KIND)
   await looks("    read: Z('Anim_CARGO_LEFT_Position')", "Anim_CARGO_LEFT_Position", NAME)
   await looks("        write(Z('DOOR'), value)", "Z", KIND)
+  await looks("    read: O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar')", "O", KIND)
+  await looks("    read: O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar')", "CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar", NAME)
+  await looks("        write(O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar'), value)", "O", KIND)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "K", KIND)
   await looks("      - K('TOGGLE_FLIGHT_DIRECTOR')", "TOGGLE_FLIGHT_DIRECTOR", NAME)
   const nested = "    on: K('NESTED', round(value))"

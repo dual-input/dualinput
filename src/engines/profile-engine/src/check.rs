@@ -1281,6 +1281,7 @@ impl Checker {
         let unit = match name {
             Name::L { unit: Some(u), .. }
             | Name::Z { unit: Some(u), .. }
+            | Name::O { unit: Some(u), .. }
             | Name::A { unit: u, .. } => u,
             _ => return,
         };

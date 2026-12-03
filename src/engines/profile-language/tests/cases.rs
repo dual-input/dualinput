@@ -693,11 +693,18 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     assert_eq!(labels("import: ", 1, false), ["radio", "garmin/gns-430"]);
     assert_eq!(
         words("read: "),
-        ["L('')", "Z('')", "A('', '')", "B('')", "instrument('', '')"]
+        [
+            "L('')",
+            "Z('')",
+            "O('')",
+            "A('', '')",
+            "B('')",
+            "instrument('', '')"
+        ]
     );
     assert_eq!(words("write: ")[..3], ["none", "L('')", "Z('')"]);
     let write = offered(&format!("{entry}write: "), 8, false);
-    assert_eq!(write[3].insert, "A('$1', '$2')");
+    assert_eq!(write[4].insert, "A('$1', '$2')");
     let forms = &write[write.len() - 3..];
     assert_eq!(
         forms.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),
@@ -736,6 +743,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
             "H('X')",
             "L('')",
             "Z('')",
+            "O('')",
             "A('', '')",
             "B('')",
             "K('')",
@@ -745,7 +753,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     );
     assert_eq!(
         labels("state:\n  a:\n    on: ", 3, false),
-        ["L('')", "Z('')", "B('')", "K('')", "H('')"]
+        ["L('')", "Z('')", "O('')", "B('')", "K('')", "H('')"]
     );
     // An entry's kind comes from its fields, whatever indent the file takes.
     let wide = labels(
@@ -963,6 +971,24 @@ fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
         shown.starts_with("Readings closer than **0.1**, in the read's own units, count"),
         "{shown}"
     );
+}
+
+/// A hover on an `O()` outside a script says what Dual Input checks of it, in the words its
+/// declaration gives a write function's hover, and no other name call has one.
+#[test]
+fn an_o_outside_a_script_hovers_with_what_its_check_catches() {
+    let text = "state:\n  oat:\n    name: OAT\n    read: O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar')\n    write: none\n";
+    let (shown, _) = hover(text, Pos::new(4, 13)).expect("a hover on O()");
+    assert!(shown.starts_with("**O()**: An O: variable"), "{shown}");
+    assert!(
+        shown.contains("It can't check that the path reaches the button itself"),
+        "{shown}"
+    );
+    assert!(
+        !shown.contains(" * "),
+        "the doc comment's stars are gone: {shown}"
+    );
+    assert!(hover(&text.replace("O('CLOCK", "L('CLOCK"), Pos::new(4, 13)).is_none());
 }
 
 /// An event entry takes `notes` too, which completion offers and the formatter puts after `name`,

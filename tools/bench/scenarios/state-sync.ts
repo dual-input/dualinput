@@ -45,6 +45,10 @@ state:
     name: Cargo door
     read: Z('CARGO')
     write: Z('CARGO')
+  oat_button:
+    name: OAT button
+    read: O('CLOCK:OAT_BUTTON:_ButtonAnimVar')
+    write: O('CLOCK:OAT_BUTTON:_ButtonAnimVar')
   throttle:
     name: Throttle
     owner: pilot_flying
@@ -264,6 +268,9 @@ test("a switch flipped on one core's aircraft moves on the other's, and nothing 
   setVariable(pf, "Z:CARGO", 1)
   await settles("the PM's cargo door, a Z: variable", () => variable(pm, "Z:CARGO"), 1)
   assert.equal(await variable(pm, "L:CARGO"), 0, "the sim-wide L: of the same name stays as it was")
+  // An O: variable, a component's own, goes by the same route, under its prefix and its component's path.
+  setVariable(pf, "O:CLOCK:OAT_BUTTON:_ButtonAnimVar", 1)
+  await settles("the PM's OAT button, an O: variable", () => variable(pm, "O:CLOCK:OAT_BUTTON:_ButtonAnimVar"), 1)
   assert.equal(await variable(pm, "L:THROTTLE"), 0)
   setVariable(pm, "L:THROTTLE", 0.5)
   await settles("the PM's own throttle, put back", () => variable(pm, "L:THROTTLE"), 0)

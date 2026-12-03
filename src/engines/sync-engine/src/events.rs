@@ -33,6 +33,7 @@ pub(crate) fn ident(name: &Name) -> (char, &str) {
     match name {
         Name::L { name, .. } => ('L', name),
         Name::Z { name, .. } => ('Z', name),
+        Name::O { name, .. } => ('O', name),
         Name::A { name, .. } => ('A', name),
         Name::B { name, .. } => ('B', name),
         Name::K { name, .. } => ('K', name),
@@ -132,7 +133,7 @@ impl Engine {
         let i = self.events.len();
         self.keys.insert(entry.key.clone(), Slot::Event(i));
         let (watching, role) = match entry.on {
-            Name::L { .. } | Name::Z { .. } => (Watching::Pulse, Role::Pulse(i)),
+            Name::L { .. } | Name::Z { .. } | Name::O { .. } => (Watching::Pulse, Role::Pulse(i)),
             _ => (Watching::Occurrence, Role::Event(i)),
         };
         self.watches.push(Watch {
@@ -524,11 +525,9 @@ impl Engine {
         value: Option<&Value>,
     ) -> Result<Vec<Link>, Unfired> {
         match write {
-            Write::Name(name @ (Name::L { .. } | Name::Z { .. } | Name::A { .. }))
-                if value.is_none() =>
-            {
-                Err(Unfired::NoValue(format!("sets `{name}`")))
-            }
+            Write::Name(
+                name @ (Name::L { .. } | Name::Z { .. } | Name::O { .. } | Name::A { .. }),
+            ) if value.is_none() => Err(Unfired::NoValue(format!("sets `{name}`"))),
             Write::Line(_) if value.is_none() => {
                 Err(Unfired::NoValue("converts the event's value".into()))
             }

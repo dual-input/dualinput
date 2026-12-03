@@ -3514,6 +3514,16 @@ declare function Z(name: string, unit?: Unit): Variable;
 declare function Z(name: string, value: number | Value): ValueVariable;
 /** A Z: variable in its unit, with the value a write sets it to. */
 declare function Z(name: string, unit: Unit, value: number | string | Value): ValueVariable;
+/**
+ * An O: variable, a cockpit component's own: the component's path from Dev Mode's behaviors debugger, then `:` and the variable's name, as O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar'), in its unit, Number when left out. Leave off any `@alias`.
+ *
+ * In a flight, Dual Input checks that the path names a component of the aircraft. It can't check that the path reaches the button itself rather than a component above it, or that the component has the variable: either reads 0, and a write to it moves nothing in the cockpit. A press's value is its template's: 1 where the animation reads `100 (O:_ButtonAnimVar) *`, and 100 where it reads `(O:_ButtonAnimVar)`. A variable where the component only keeps a control's state, as the C172's flaps keep the handle's position in HANDLING_Flaps_Position, reads the state, but a write to it moved nothing; move such a control through its B:, K:, or L: name.
+ */
+declare function O(name: string, unit?: Unit): Variable;
+/** An O: variable in its default unit, Number, with the value a write sets it to. */
+declare function O(name: string, value: number | Value): ValueVariable;
+/** An O: variable in its unit, with the value a write sets it to. */
+declare function O(name: string, unit: Unit, value: number | string | Value): ValueVariable;
 /** An A: variable, with its index in the name, in its unit. */
 declare function A(name: string, unit: Unit): Variable;
 /** An A: variable in its unit, with the value a write sets it to. */

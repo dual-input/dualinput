@@ -94,8 +94,8 @@ struct Record {
     /// Its occurrences since its line was watched, and the last value one carried.
     fired: u32,
     carried: Option<f64>,
-    /// An `L:` or `Z:` pulse's last value, whose every rise from 0 is one occurrence, as the sync
-    /// engine counts a pulse.
+    /// An `L:`, `Z:`, or `O:` pulse's last value, whose every rise from 0 is one occurrence, as
+    /// the sync engine counts a pulse.
     pulse: Option<f64>,
 }
 
@@ -109,7 +109,7 @@ pub(crate) enum For {
     Nobody,
 }
 
-/// One name of a watch of open names: its key, and whether it's an `L:` or `Z:` pulse.
+/// One name of a watch of open names: its key, and whether it's an `L:`, `Z:`, or `O:` pulse.
 type Place = (Key, bool);
 
 #[derive(Default)]
@@ -170,7 +170,7 @@ impl Names {
                 .into_iter()
                 .map(|(key, name)| {
                     let pulse = key.1 == Reads::Occurrences
-                        && matches!(name, Name::L { .. } | Name::Z { .. });
+                        && matches!(name, Name::L { .. } | Name::Z { .. } | Name::O { .. });
                     (key, pulse)
                 })
                 .collect();

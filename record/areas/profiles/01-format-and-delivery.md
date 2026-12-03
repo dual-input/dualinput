@@ -194,6 +194,14 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - An entry's key can't be `state`, since it's a top-level key, and can be `entries`.
 > - The examples below write state entries in `state:` and event entries in `events:`, and both kinds go in `state:`.
 
+> **Note**
+> From 2026-12-03, in [names](#names), `O(name, unit)` names an `O:` variable, a cockpit component's own, by the component's path and the variable's name after it, as `O('CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar')`, so a profile can play the press of a button whose own code sends only an `H:` or `K:` event ([profiles log][o]; user, 2026-12-02):
+>
+> - It takes a unit as `L()` does, `Number` if left out, and goes wherever `L()` goes; the core reads and writes it through SimConnect as `O:` and the name.
+> - In [what fails a load](#what-fails-a-load), an `O()` name with no path before its variable, with an empty part between its `:`s, or with `O:` in front fails the load, and a script that declares `O` fails the build.
+> - SimConnect takes any path, so only the sim can say whether one names a component: authoring checks each `O()` path while the author is in a session's flight, and a wrong one shows in its name's box and in Run's preview, and Run won't send it ([04-the-extension-in-the-sim](04-the-extension-in-the-sim.md)'s note of 2026-12-03).
+
+[o]: log.md#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code
 [wasm]: log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs

@@ -184,7 +184,7 @@ pub(crate) const EVENT_ENTRY: &[Field] = &[
     field(
         "on",
         1,
-        "A K:, H:, or B: event, or an L: or Z: variable, each rise from 0 one occurrence",
+        "A K:, H:, or B: event, or an L:, Z:, or O: variable, each rise from 0 one occurrence",
     )
     .with_required()
     .with_names(Allowed::On),

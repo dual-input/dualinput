@@ -16,7 +16,8 @@
 use std::collections::BTreeMap;
 
 use profile_engine::{
-    Arg, Name, Pace, component_name_problem, count_in_k_name, scope_in_l_name, sent_name_problem,
+    Arg, Name, Pace, component_name_problem, component_path_problem, count_in_k_name,
+    scope_in_l_name, sent_name_problem,
 };
 use sandbox::rquickjs::{Array, Ctx, Function, Object, Persistent, Value as JsValue};
 use sandbox::{Failed, Sandbox};
@@ -49,6 +50,7 @@ const PRELUDE: &str = r#"(function (g) {
   g.value = marker;
   g.L = variable("L");
   g.Z = variable("Z");
+  g.O = variable("O");
   g.A = variable("A");
   g.B = (name, ...values) => ({ kind: "B", name, values: values.map(own) });
   g.K = (name, ...values) => ({ kind: "K", name, values: values.map(own) });
@@ -395,7 +397,7 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
         let name = raw
             .name
             .clone()
-            .ok_or("write() takes a name from L(), Z(), A(), B(), K(), or H()")?;
+            .ok_or("write() takes a name from L(), Z(), O(), A(), B(), K(), or H()")?;
         Ok(match raw.kind.as_deref() {
             Some("L") => {
                 if let Some(message) = scope_in_l_name(&name, raw.unit.as_deref()) {
@@ -410,6 +412,15 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                 name,
                 unit: raw.unit.clone(),
             },
+            Some("O") => {
+                if let Some(message) = component_path_problem(&name) {
+                    return Err(message);
+                }
+                Name::O {
+                    name,
+                    unit: raw.unit.clone(),
+                }
+            }
             Some("A") => Name::A {
                 name,
                 unit: raw.unit.clone().ok_or("A() takes a unit every time")?,
@@ -452,7 +463,11 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
                 }
                 Name::K { name, values }
             }
-            _ => return Err("write() takes a name from L(), Z(), A(), B(), K(), or H()".into()),
+            _ => {
+                return Err(
+                    "write() takes a name from L(), Z(), O(), A(), B(), K(), or H()".into(),
+                );
+            }
         })
     };
     let name = name_of()?;
@@ -490,7 +505,7 @@ fn written(raw: Raw, run_value: Option<&Value>) -> Result<Written, String> {
         })?),
     };
     let value = match (&name, value) {
-        (Name::L { .. } | Name::Z { .. } | Name::A { .. }, None) => {
+        (Name::L { .. } | Name::Z { .. } | Name::O { .. } | Name::A { .. }, None) => {
             return Err("write() sets a variable to a value, and got none".into());
         }
         (Name::B { value: Some(_), .. }, Some(_)) => {

@@ -834,6 +834,7 @@ fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
             to: Wire::Number(0.0),
             after_ms: 120,
         },
+        going: false,
     });
     s.slice(&state);
     let view = s.view(|v| v["body"]["run"]["revert"] != Value::Null);
@@ -933,6 +934,210 @@ fn run_shows_its_entry_and_sends_the_core_what_the_field_holds() {
                 .as_str()
                 .is_some_and(|m| error.ends_with(m))
     });
+}
+
+/// How long a case waits to see that the server sent the core nothing, after the request that
+/// would have made it send, which the server answers once it has sent everything it will.
+const NOTHING_FOR: Duration = Duration::from_millis(100);
+
+/// Hands the server `slice` with `L('BATTERY')` reading `n` and `K('COM_INC')` fired `n` times,
+/// and waits for the view to show `n` on whichever of the two entries Run shows, so the server has
+/// handled the slice before the case goes on.
+fn slice_seen(s: &mut Session, mut slice: AuthoringSlice, n: u32) {
+    slice.names = vec![
+        watched("L('BATTERY')", number(f64::from(n))),
+        watched(
+            "K('COM_INC')",
+            Got::Fired {
+                times: n,
+                last: None,
+            },
+        ),
+    ];
+    s.slice(&slice);
+    let n = n.to_string();
+    s.view(|v| {
+        v["body"]["run"]["live"].as_array().is_some_and(|live| {
+            live.iter().any(|r| {
+                r["value"]
+                    .as_str()
+                    .is_some_and(|value| value.trim_start_matches('×') == n)
+            })
+        })
+    });
+}
+
+#[test]
+fn run_follows_the_cursor_into_each_entry_it_can_run_once_a_run_has_finished() {
+    // A blank line and a heading below the battery, which sit above the next entry.
+    let profile = PROFILE.replace(
+        "    write: L('BATTERY')\n",
+        "    write: L('BATTERY')\n\n  # On the ground.\n",
+    );
+    let mut s = Session::start("sim-follow", &[(FILE, profile.as_str())], json!({}));
+    s.open(FILE, &profile);
+    s.settle();
+    assert!(
+        s.connect(messages::VERSION),
+        "the core heard the server's open"
+    );
+    s.slice(&slice(flying()));
+    let text = s.bundle()["text"]
+        .as_str()
+        .expect("the open text's bundle")
+        .to_string();
+    // The core has the open text's bundle, so a Run goes at once.
+    let mut loaded = slice(flying());
+    loaded.status.bundle = BundleState::Loaded {
+        hash: profile_engine::hash(text.as_bytes()),
+    };
+    let uri = s.uri(FILE);
+    let at = |line: usize| json!([uri, { "line": line, "character": 4 }]);
+    let inside = |part: &str| at(line_of(&profile, part));
+    let half = json!({ "t": "value", "value": { "as": "number", "value": 0.5 } });
+
+    s.execute("dualInput.panel.open", json!([uri, "battery"]))
+        .expect("opens");
+    s.execute("dualInput.panel.typed", json!(["0.5"]))
+        .expect("types");
+    slice_seen(&mut s, loaded.clone(), 701);
+    s.commands("authoring.panel", NOTHING_FOR);
+
+    // Another entry that writes, whose field starts empty.
+    s.execute("dualInput.panel.follow", inside("write: L('THROTTLE')"))
+        .expect("follows");
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        [json!({ "t": "run", "entry": "throttle" })]
+    );
+
+    // Top-level keys, blank lines, a heading below an entry that writes, and an entry that writes
+    // nothing keep it.
+    for line in [
+        line_of(&profile, "displays:"),
+        line_of(&profile, "state:") - 1,
+        line_of(&profile, "state:"),
+        line_of(&profile, "# On the ground.") - 1,
+        line_of(&profile, "# On the ground."),
+        line_of(&profile, "read: A('SIM ON GROUND'"),
+    ] {
+        s.execute("dualInput.panel.follow", at(line))
+            .expect("follows");
+    }
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        Vec::<Value>::new()
+    );
+
+    // Back in the first entry, its field holds what was typed there.
+    s.execute("dualInput.panel.follow", inside("read: L('BATTERY')"))
+        .expect("follows");
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        [json!({ "t": "run", "entry": "battery", "typed": half })]
+    );
+
+    // While a Run's actions or its revert window go, Run stays on its entry, and follows the
+    // cursor once the Run has finished.
+    let mut going = loaded.clone();
+    going.last = Some(RunResult {
+        run: 1,
+        entry: "battery".into(),
+        outcome: Outcome::Taken,
+        going: true,
+    });
+    slice_seen(&mut s, going.clone(), 702);
+    s.execute("dualInput.panel.follow", inside("inc: K('COM_INC')"))
+        .expect("follows");
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        Vec::<Value>::new(),
+        "the Run is under way"
+    );
+    if let Some(last) = going.last.as_mut() {
+        last.going = false;
+    }
+    s.slice(&going);
+    s.command("authoring.panel", |p| p["entry"] == "com");
+
+    // A Run the slice hasn't reported yet holds Run too, until the slice reports it.
+    s.execute("dualInput.panel.run", json!(["+3"]))
+        .expect("runs");
+    s.command("authoring.run", |r| r["entry"] == "com");
+    s.commands("authoring.panel", NOTHING_FOR);
+    s.execute("dualInput.panel.follow", inside("read: L('BATTERY')"))
+        .expect("follows");
+    slice_seen(&mut s, going.clone(), 703);
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        Vec::<Value>::new(),
+        "the slice still reports the Run before"
+    );
+    going.last = Some(RunResult {
+        run: 2,
+        entry: "com".into(),
+        outcome: Outcome::Taken,
+        going: false,
+    });
+    s.slice(&going);
+    s.command("authoring.panel", |p| p["entry"] == "battery");
+
+    // Typing in Run's field while a Run is under way drops the entry the cursor settled in
+    // meanwhile, since the author went back to work on Run's own.
+    going.last = Some(RunResult {
+        run: 3,
+        entry: "battery".into(),
+        outcome: Outcome::Taken,
+        going: true,
+    });
+    slice_seen(&mut s, going.clone(), 704);
+    s.execute("dualInput.panel.follow", inside("write: L('THROTTLE')"))
+        .expect("follows");
+    s.execute("dualInput.panel.typed", json!(["1"]))
+        .expect("types");
+    s.commands("authoring.panel", NOTHING_FOR);
+    if let Some(last) = going.last.as_mut() {
+        last.going = false;
+    }
+    slice_seen(&mut s, going.clone(), 705);
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        Vec::<Value>::new(),
+        "the typing won over the cursor"
+    );
+
+    // A lens drops it too, and a Run of an entry other than the one Run shows holds nothing.
+    if let Some(last) = going.last.as_mut() {
+        last.going = true;
+    }
+    slice_seen(&mut s, going.clone(), 706);
+    s.execute("dualInput.panel.follow", inside("write: L('THROTTLE')"))
+        .expect("follows");
+    s.execute("dualInput.panel.open", json!([uri, "com"]))
+        .expect("opens");
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        [json!({ "t": "run", "entry": "com", "typed": { "t": "steps", "steps": 3 } })],
+        "the lens's entry, with the steps typed there before"
+    );
+    s.execute("dualInput.panel.follow", inside("write: L('THROTTLE')"))
+        .expect("follows");
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        [json!({ "t": "run", "entry": "throttle" })],
+        "the battery's Run is under way, and Run shows the COM"
+    );
+
+    // While the panel shows anything but Run, the cursor moves nothing.
+    s.execute("dualInput.panel.pick", json!([uri]))
+        .expect("picks");
+    s.commands("authoring.panel", NOTHING_FOR);
+    s.execute("dualInput.panel.follow", inside("write: L('THROTTLE')"))
+        .expect("follows");
+    assert_eq!(
+        s.commands("authoring.panel", NOTHING_FOR),
+        Vec::<Value>::new()
+    );
 }
 
 /// Each lens's title and its command's arguments.
@@ -1723,6 +1928,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
             to: Wire::Number(0.0),
             after_ms: 120,
         },
+        going: false,
     });
     let mut event = slice(flying());
     event.names = vec![watched(

@@ -125,11 +125,19 @@ impl Facts {
             .collect()
     }
 
-    /// The entry whose lines hold `line`, from 0.
+    /// The entry whose lines hold `line`, from 0, the blank and comment lines below it included.
     pub(crate) fn entry_at(&self, line: usize) -> Option<&Entry> {
         self.entries
             .iter()
             .find(|e| line >= e.line && line <= e.last)
+    }
+
+    /// The entry whose own lines hold `line`, from 0: from its key to its last field, without the
+    /// blank and comment lines below it, which sit above the next entry, a heading among them.
+    pub(crate) fn own_entry_at(&self, line: usize) -> Option<&Entry> {
+        self.entries
+            .iter()
+            .find(|e| line >= e.line && line <= e.end)
     }
 }
 

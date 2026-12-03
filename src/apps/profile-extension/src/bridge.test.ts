@@ -88,6 +88,22 @@ test("a stopped server puts the panel back to Dual Input not running", () => {
   assert.deepEqual(posted.at(-1), { kind: "view", view: { ...NOT_RUNNING, palette: "dark", syntax: SYNTAX.dark } })
 })
 
+test("the bridge knows whether the panel shows Run, which the cursor moves only while it does", () => {
+  const { bridge } = bridged()
+  const run: ServerView["body"] = {
+    kind: "run",
+    run: { name: "Battery", key: "battery", takes: "value", live: [], field: "", seen: [], preview: { kind: "waiting" }, refused: null, revert: null },
+  }
+  assert.equal(bridge.showsRun(), false)
+  bridge.show({ ...FLYING, body: run })
+  assert.equal(bridge.showsRun(), true)
+  bridge.show({ ...FLYING, body: { kind: "picker", picker: { groups: [], active: "" } } })
+  assert.equal(bridge.showsRun(), false)
+  bridge.show({ ...FLYING, body: run })
+  bridge.reset()
+  assert.equal(bridge.showsRun(), false)
+})
+
 test("each of the panel's calls goes to the server as its command, with its value", () => {
   const { bridge, sent, posted, revealed } = bridged()
   const calls: [FromPanel, Command][] = [

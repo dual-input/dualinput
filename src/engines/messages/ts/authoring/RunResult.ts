@@ -9,4 +9,12 @@ export type RunResult = {
  * The Run's number, counting up from 1 for each Run the core took, so a client tells a new
  * result from the one before it.
  */
-run: number, entry: string, outcome: Outcome, };
+run: number, entry: string, outcome: Outcome, 
+/**
+ * Whether it's under way: its actions still going, or its revert notice's window after its
+ * last action still open, `REVERT_WINDOW` in src/features/authoring/core/src/live.rs, so the
+ * panel holds its entry until the Run has finished showing. A slice that lacks it, from an
+ * older build of this release's core, reads it as false, so the panel follows the cursor
+ * rather than stopping at a slice it can't read.
+ */
+going: boolean, };

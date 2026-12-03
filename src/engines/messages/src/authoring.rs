@@ -444,6 +444,13 @@ pub struct RunResult {
     pub run: u32,
     pub entry: String,
     pub outcome: Outcome,
+    /// Whether it's under way: its actions still going, or its revert notice's window after its
+    /// last action still open, `REVERT_WINDOW` in src/features/authoring/core/src/live.rs, so the
+    /// panel holds its entry until the Run has finished showing. A slice that lacks it, from an
+    /// older build of this release's core, reads it as false, so the panel follows the cursor
+    /// rather than stopping at a slice it can't read.
+    #[serde(default)]
+    pub going: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]

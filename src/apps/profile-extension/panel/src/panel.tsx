@@ -46,7 +46,7 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
     ) : null
   const tool =
     body.kind === "run" ? (
-      // A new entry starts its value field afresh.
+      // Each entry's value field starts from what `serve` kept of it, so Run mounts again for each entry.
       <Run key={body.run.key} run={body.run} host={host} />
     ) : body.kind === "picker" ? (
       <Picker picker={body.picker} host={host} />

@@ -8,6 +8,39 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-03: Run follows the cursor into each entry it can run, once a Run has finished showing
+
+The user asked that Run's island follow the cursor while it shows Run, and agreed to the rules below (user, 2026-12-03).
+Until then, Run changed entry only from a lens or "Run entry", so an author working down a profile clicked a lens for every entry.
+
+- The extension waits until the active editor's cursor has rested 200ms, in a profile or a module, and while the panel shows Run, sends `serve` its place in `dualInput.panel.follow`.
+  A lens, "Run entry", and another editor becoming active each drop a move still settling, so a lens's entry isn't overridden by a move just before it.
+- `serve` shows Run for the entry at that place when it has a Run lens: it writes, in the session's profile or a module it imports.
+  A line outside every entry's own lines keeps Run where it is, as a top-level key's, or a blank line or heading between entries, and so does an entry that writes nothing, so the island never empties.
+  The display picker and the instrument inspector don't follow the cursor, and the author has no way to pin Run to stop it following.
+- A review of this entry found that `serve`'s `entry_at`, which "Run entry" uses, counts the blank and comment lines below an entry as the entry's, so a heading between two entries would have moved Run to the entry above.
+  Following counts an entry's own lines alone, from its key to its last field, as the entry's fold does.
+- `serve` keeps each entry's value field as the author left it while `serve` runs, so coming back to an entry, by the cursor or by a lens, finds what was typed.
+- Run holds its entry while a Run of it is under way, and then moves to the entry the cursor last settled in during the Run.
+  A Run is under way in three spans: while `serve` holds it for the bundle, while `serve` has sent it and the slice hasn't reported it, and while the slice's `last` says `going`.
+  `authoring` reports `going` from a Run's taking until 1s after its last action, when its revert notice's window closes, even once the notice has come, so the notice stays in sight.
+  Typing in Run's field, running it, and a lens each drop the entry the cursor settled in during a Run, since each is the author at work on an entry of their own choosing.
+  `going` is a new field of the messages crate, so `messages::HASH` changes; a slice without it, from an older build of the core, reads it as false, so Run follows without the hold until the core updates.
+- Run's value field took the focus as Run opened, which a Run that follows the cursor would take from the editor, along with the keys typed there.
+  The field takes the focus when the panel has it, as a lens and "Run entry" give it, or else at the panel's next focus, since VS Code focuses the page inside a webview 50ms after the webview itself, and `serve`'s view can come first (read in VS Code 1.148.0, `workbench.desktop.main.js`, the webview element's `_doFocus`).
+
+The code-reviewer agent's review of this change, which the user asked for, found four ways it went wrong, and each is fixed (user, 2026-12-03):
+
+- A cursor that settled in another entry during a Run stayed pending after the author went back to the panel to type in Run's field, so the Run's end swapped Run's entry, and its field took the focus and the rest of the typing.
+- `going` had no default, so an older build of the core, which the extension meets between its install and the core's restart after a landing, sent a slice `serve` couldn't read once a Run had a result, and the panel stopped updating.
+- A write whose chain opens with a `wait()` sends nothing as it's taken, so `authoring` never reported it as going; it counts from its taking while its steps are still to go, and its revert notice watches it as any Run's does.
+- A Run held Run's switch after a lens had taken Run off its entry, where its notice could no longer show.
+
+`serve`'s test `run_follows_the_cursor_into_each_entry_it_can_run_once_a_run_has_finished`, in `tools/profile-builder/src/serve/tests/sim.rs`, checks which lines Run follows to, the fields kept, the holds, and what drops a pending entry, and `src/apps/profile-extension/src/follow.test.ts` checks the extension's wait.
+The bench's authoring scenario checks `going` on the core, through a Run that steps, a Run that holds, and one whose value comes back.
+In all three runs on 2026-12-03, its test of the 58P's slice with two clients missed its handler budget, its slowest input at 1,509µs, 1,217µs, and 1,604µs against 1ms, with 3 to 9 of about 2,200 inputs over, while MSFS ran on the same PC; that test runs no Run, so the change reaches it only as an empty `last`, and a run on a quiet PC settles whether the budget holds.
+The cursor's events and where the focus lands are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet: whether a click into an editor in another group reports its selection before VS Code makes that editor active, which the extension would drop, and whether an edit another tool makes moves the cursor into another entry.
+
 ## 2026-12-03: Profiles name a component's `O:` variable with `O()`, and authoring checks its path in the flight
 
 From the entry below, the user decided that profiles get `O()`, read and written through the core's SimConnect as `A:`, `L:`, and `Z:` variables are, and that authoring checks each path with the marker while the author is in a flight (user, 2026-12-03).

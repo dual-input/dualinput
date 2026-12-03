@@ -21,6 +21,7 @@ import type { FromSyncLog, ToSyncLog } from "../sync-log/src/messages.ts"
 import type { SyncLogOptions, Update } from "../sync-log/src/view.ts"
 import { type Box, type BoxKind, boxColumn, boxStyle, byKind, KINDS, type Values } from "./boxes.ts"
 import { PanelBridge, placeOf, type ServerView } from "./bridge.ts"
+import { Follow } from "./follow.ts"
 import { webviewPage } from "./page.ts"
 import { isForced, type Palette, paletteFor, type Rule, palettes, uiThemeOf, withPalette } from "./palette.ts"
 import { type Build, Builds, kindOf, PATTERNS, profileName } from "./builds.ts"
@@ -123,6 +124,7 @@ export function activate(context: vscode.ExtensionContext): void {
    * it's shown and asks for the view the server sends next, and with the focus there, Enter in Run's value field runs.
    */
   const openPanel = async (command: string, args: unknown[]): Promise<void> => {
+    follow.stop()
     await vscode.commands.executeCommand(`${VIEW}.focus`)
     tell(command, args)
   }
@@ -138,6 +140,16 @@ export function activate(context: vscode.ExtensionContext): void {
     },
     syntax,
   )
+  const follow = new Follow({ showsRun: () => bridge.showsRun(), execute: ({ command, arguments: args }) => tell(command, args) })
+  // Run follows the active editor's cursor alone, in a profile or a module. A selection that changes in another visible
+  // editor moves nothing, and neither does one in a diff's other side, as Source Control's `git:` copy, which is no file
+  // `serve` holds.
+  const cursorMoved = ({ textEditor }: vscode.TextEditorSelectionChangeEvent): void => {
+    const document = textEditor.document
+    if (textEditor !== vscode.window.activeTextEditor || document.languageId !== LANGUAGE || document.uri.scheme !== "file") return
+    const at = textEditor.selection.active
+    follow.moved({ uri: server.code2ProtocolConverter.asUri(document.uri), line: at.line, character: at.character })
+  }
   // An option the log's menus set goes into the author's user settings, as the setting's own editor would put it.
   const setOption = (name: keyof SyncLogOptions, on: boolean): void => {
     vscode.workspace
@@ -240,6 +252,10 @@ export function activate(context: vscode.ExtensionContext): void {
       badge()
     }),
     vscode.window.onDidChangeActiveTextEditor(focusTests),
+    vscode.window.onDidChangeTextEditorSelection(cursorMoved),
+    // Another editor becoming active moves no cursor, so a move still settling in the one before is dropped.
+    vscode.window.onDidChangeActiveTextEditor(() => follow.stop()),
+    { dispose: () => follow.stop() },
     vscode.window.onDidChangeActiveColorTheme(repaint),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("dualInput.colors")) repaint()

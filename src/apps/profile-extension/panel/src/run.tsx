@@ -1,10 +1,10 @@
-// Run, for the entry whose Run lens you clicked: its live value, the value field, the values its watch has seen, what
-// Run sends for the value typed, and a notice when the aircraft puts a run's value back
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run").
+// Run, for the entry whose Run lens you clicked, or the entry the editor's cursor settled in since: its live value, the
+// value field, the values its watch has seen, what Run sends for the value typed, and a notice when the aircraft puts a
+// run's value back (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run").
 
 import { Button, Card, cx, fadeMask, Input, Link, NO_SCROLLBAR, Tooltip, useScroller } from "@dualinput/ui"
 import { CircleAlert, Lock, Play, RotateCcw } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 
 import { FOOT } from "./island.ts"
@@ -23,6 +23,18 @@ export function Run({ run, host }: { run: RunView; host: PanelHost }) {
     setText(next)
     host.typed(next)
   }
+  // A lens or "Run entry" focuses the panel as Run opens, so its field takes the focus and Enter runs. Run that follows
+  // the editor's cursor opens in a panel without the focus, and a field that took it there would take the keys the
+  // author is typing in the editor, so the field waits for the panel's next focus. That wait covers a lens too: VS Code
+  // hands this page the focus 50ms after the panel's, which the view can beat (read in VS Code 1.148.0,
+  // workbench.desktop.main.js, the webview element's `_doFocus`, and contrib/webview/browser/pre/index.html).
+  const field = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const take = () => field.current?.focus()
+    if (document.hasFocus()) return take()
+    window.addEventListener("focus", take, { once: true })
+    return () => window.removeEventListener("focus", take)
+  }, [])
   const runs = !run.refused && run.preview.kind !== "error"
   const canRun = (value: string) => runs && (run.takes === "event" || value.trim() !== "")
   // It scrolls as our apps' pages do, with no scrollbar and a fade at an end that has more past it.
@@ -57,7 +69,7 @@ export function Run({ run, host }: { run: RunView; host: PanelHost }) {
         >
           {/* At 13px, as the variant's field in Add this aircraft is, since a monospaced value reads larger than the
               kit field's 14px words; a style, since the field's own class sets its size. */}
-          <Input autoFocus aria-label="Value" className="mr-2 flex-1 font-mono" style={{ fontSize: 13 }} placeholder={PLACEHOLDERS[run.takes]} value={text} onChange={(event) => type(event.target.value)} />
+          <Input ref={field} aria-label="Value" className="mr-2 flex-1 font-mono" style={{ fontSize: 13 }} placeholder={PLACEHOLDERS[run.takes]} value={text} onChange={(event) => type(event.target.value)} />
           <Button type="submit" disabled={!canRun(text)}>
             <Play />
             Run

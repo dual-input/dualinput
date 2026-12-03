@@ -116,6 +116,11 @@ export class PanelBridge {
     this.send()
   }
 
+  /** Whether the panel shows Run, as the server last sent it, which the cursor moves only while it does. */
+  showsRun(): boolean {
+    return this.view.body.kind === "run"
+  }
+
   /** The server stopped, so nothing tells the panel its state any more. */
   reset(): void {
     this.show(NOT_RUNNING)

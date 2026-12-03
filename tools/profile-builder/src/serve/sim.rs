@@ -187,6 +187,15 @@ pub(crate) struct Sim {
     /// ends, since the log's rows outlast it.
     last_program: Option<Program>,
     panel: PanelState,
+    /// The value field of each entry Run left, by its file and key, as the author left it, which
+    /// Run's field starts from when it comes back to the entry, so moving away and back finds what
+    /// was typed while this server runs (user, 2026-12-03).
+    fields: BTreeMap<(PathBuf, String), String>,
+    /// The entry the cursor settled in while a Run was under way, which Run moves to once it ends.
+    following: Option<(PathBuf, String)>,
+    /// While the slice hasn't reported a Run `serve` sent, the number of the last Run it had
+    /// reported, 0 before any, so the Run sent counts as under way before the slice says it is.
+    awaiting: Option<u32>,
     /// The file the author last opened, typed in, or named in a panel's command, which the status
     /// line is about while the panel shows neither Run nor the picker.
     last_file: Option<PathBuf>,
@@ -287,6 +296,9 @@ impl Sim {
             program: None,
             last_program: None,
             panel: PanelState::Nothing,
+            fields: BTreeMap::new(),
+            following: None,
+            awaiting: None,
             last_file: None,
             boxes: BTreeMap::new(),
             view: None,
@@ -407,9 +419,14 @@ impl Server {
                         if profile(Some(&next)) != profile(self.sim.slice.as_ref()) {
                             self.sim.bundle_due = Some(Instant::now());
                         }
+                        let reported = next.last.as_ref().map_or(0, |l| l.run);
+                        if self.sim.awaiting.is_some_and(|n| n != reported) {
+                            self.sim.awaiting = None;
+                        }
                         self.sim.slice = Some(next);
                         self.inspector_panels();
                         self.release_held();
+                        self.follow_on();
                     }
                     // A core of another release may shape its slice otherwise, and comes up to 20
                     // times a second, so only this release's failing to read is a fault worth a line.
@@ -447,6 +464,11 @@ impl Server {
                 let name = self.sim.asked.remove(&id).unwrap_or("a command");
                 if let Some(error) = error {
                     eprintln!("Dual Input didn't take {name}: {error}");
+                    // A Run the core didn't take is never reported, so it stops holding Run's
+                    // entry.
+                    if name == command::RUN {
+                        self.sim.awaiting = None;
+                    }
                 }
             }
             Down::Heard(_) => {}
@@ -455,6 +477,7 @@ impl Server {
                 self.sim.slice = None;
                 self.sim.tape = None;
                 self.sim.asked.clear();
+                self.sim.awaiting = None;
             }
         }
         self.note_loaded();
@@ -1270,27 +1293,28 @@ impl Server {
                 if facts.entry(&key).is_none() {
                     return Err(format!("{} has no entry `{key}`", file.display()));
                 }
-                let field = match &self.sim.panel {
-                    PanelState::Run {
-                        file: f,
-                        key: k,
-                        field,
-                    } if *f == file && *k == key => field.clone(),
-                    _ => String::new(),
-                };
-                self.sim.last_file = Some(file.clone());
-                self.sim.panel = PanelState::Run { file, key, field };
+                self.run_on(file, key);
                 self.send_panel();
+            }
+            // The cursor settled in the active editor while Run showed.
+            "dualInput.panel.follow" => {
+                let file = file()?;
+                let at: Position = args
+                    .get(1)
+                    .cloned()
+                    .and_then(|at| serde_json::from_value(at).ok())
+                    .ok_or_else(|| format!("{command} takes a file's URI and a position"))?;
+                self.follow(file, at.line as usize);
             }
             "dualInput.panel.pick" => {
                 let file = file()?;
                 self.fresh(&file);
                 self.sim.last_file = Some(file.clone());
-                self.sim.panel = PanelState::Picker {
+                self.put_panel(PanelState::Picker {
                     file,
                     active: None,
                     ticks: BTreeMap::new(),
-                };
+                });
                 self.send_panel();
             }
             "dualInput.panel.addAircraft" => {
@@ -1304,13 +1328,16 @@ impl Server {
                 }
                 self.fresh(&file);
                 self.sim.last_file = Some(file.clone());
-                self.sim.panel = PanelState::Add { file };
+                self.put_panel(PanelState::Add { file });
                 self.send_panel();
             }
             "dualInput.panel.add" => self.add(args.first())?,
+            // Typing in Run's field, as running it, is the author at work on its entry, which wins
+            // over where the cursor settled before, as a lens does.
             "dualInput.panel.typed" => {
                 if let PanelState::Run { field, .. } = &mut self.sim.panel {
                     *field = text(0).unwrap_or_default();
+                    self.sim.following = None;
                     self.send_panel();
                 }
             }
@@ -1349,8 +1376,10 @@ impl Server {
                     None => None,
                 };
                 self.sim.last_file = Some(file.clone());
-                self.sim.panel =
-                    PanelState::Inspector(Box::new(Inspecting::new(file, read.as_ref())));
+                self.put_panel(PanelState::Inspector(Box::new(Inspecting::new(
+                    file,
+                    read.as_ref(),
+                ))));
                 self.send_panel();
                 self.inspector_panels();
             }
@@ -1395,7 +1424,7 @@ impl Server {
             }
             "dualInput.panel.write" => self.sync()?,
             "dualInput.panel.leave" => {
-                self.sim.panel = PanelState::Nothing;
+                self.put_panel(PanelState::Nothing);
                 self.send_panel();
             }
             "dualInput.panel.record" => self.hold_or_send(Held::Tape(tape::command::RECORD)),
@@ -1407,6 +1436,85 @@ impl Server {
         Ok(())
     }
 
+    /// Puts `panel` in the panel's place. Run leaves its entry's value field in `fields`, and the
+    /// entry the cursor settled in during a Run is dropped, so a lens's entry wins over it.
+    fn put_panel(&mut self, panel: PanelState) {
+        if let PanelState::Run { file, key, field } = std::mem::replace(&mut self.sim.panel, panel)
+        {
+            self.sim.fields.insert((file, key), field);
+        }
+        self.sim.following = None;
+    }
+
+    /// Shows Run on the entry `key`, its value field as the author last left it there.
+    fn run_on(&mut self, file: PathBuf, key: String) {
+        self.put_panel(PanelState::Nothing);
+        let field = self
+            .sim
+            .fields
+            .remove(&(file.clone(), key.clone()))
+            .unwrap_or_default();
+        self.sim.last_file = Some(file.clone());
+        self.sim.panel = PanelState::Run { file, key, field };
+    }
+
+    /// The cursor settled at `line` of `file` while Run showed, so Run follows it to an entry
+    /// with a Run lens there: one that writes, in the session's profile or a module it imports.
+    /// Any other line keeps the entry Run shows, as a heading's, a blank one, a top-level key's,
+    /// or an entry's that writes nothing, so the island never empties as the cursor passes between
+    /// entries (user, 2026-12-03).
+    fn follow(&mut self, file: PathBuf, line: usize) {
+        if !matches!(self.sim.panel, PanelState::Run { .. }) {
+            return;
+        }
+        self.fresh(&file);
+        let runs = self.program().is_some_and(|p| p.files.contains(&file));
+        let key = self
+            .sim
+            .facts
+            .get(&file)
+            .and_then(|f| f.own_entry_at(line))
+            .filter(|e| e.writes && runs)
+            .map(|e| e.key.clone());
+        if let Some(key) = key {
+            self.sim.following = Some((file, key));
+            self.follow_on();
+        }
+    }
+
+    /// Moves Run to the entry the cursor settled in once no Run is under way: none held for the
+    /// bundle, none sent that the slice hasn't reported, and none on the entry Run shows whose
+    /// actions or revert window the slice reports going. A Run then finishes showing on its own
+    /// entry, its revert notice included (user, 2026-12-03); a lens that took Run off the entry
+    /// left nothing of it to show.
+    fn follow_on(&mut self) {
+        let held = matches!(self.sim.held, Some((Held::Run(_), _)));
+        let shown = match &self.sim.panel {
+            PanelState::Run { key, .. } => Some(key.as_str()),
+            _ => None,
+        };
+        let going = self
+            .sim
+            .ours()
+            .and_then(|s| s.last.as_ref())
+            .is_some_and(|l| l.going && shown == Some(l.entry.as_str()));
+        if held || going || self.sim.awaiting.is_some() {
+            return;
+        }
+        let Some((file, key)) = self.sim.following.take() else {
+            return;
+        };
+        if let PanelState::Run {
+            file: on, key: at, ..
+        } = &self.sim.panel
+            && (on, at) == (&file, &key)
+        {
+            return;
+        }
+        self.run_on(file, key);
+        self.send_panel();
+    }
+
     /// Runs the panel's entry with the value field's text, while Run can run in its file.
     fn run(&mut self, text: String) {
         let PanelState::Run { file, key, field } = &mut self.sim.panel else {
@@ -1414,6 +1522,7 @@ impl Server {
         };
         *field = text.clone();
         let (file, key) = (file.clone(), key.clone());
+        self.sim.following = None;
         self.send_panel();
         let Some(entry) = self.sim.facts.get(&file).and_then(|f| f.entry(&key)) else {
             return;
@@ -1518,6 +1627,10 @@ impl Server {
             .log
             .ran(&asked.entry, Instant::now(), preview.as_ref());
         self.sim.ran = preview;
+        self.sim.awaiting = self
+            .sim
+            .ours()
+            .map(|s| s.last.as_ref().map_or(0, |l| l.run));
         self.command(command::RUN, &asked);
     }
 
@@ -1559,7 +1672,7 @@ impl Server {
         if let Some(edit) = displays::edit(&text, &written)? {
             self.apply_edit(&file, &text, vec![edit], "Sync displays")?;
         }
-        self.sim.panel = PanelState::Nothing;
+        self.put_panel(PanelState::Nothing);
         self.send_panel();
         Ok(())
     }
@@ -1597,7 +1710,7 @@ impl Server {
         if let Some(edit) = inspector::edit(&text, &read, &name)? {
             self.apply_edit(&file, &text, vec![edit], "Pick from the cockpit")?;
         }
-        self.sim.panel = PanelState::Nothing;
+        self.put_panel(PanelState::Nothing);
         self.send_panel();
         Ok(())
     }
@@ -1656,7 +1769,7 @@ impl Server {
         {
             self.apply_edit(&file, &text, vec![edit], "Add this aircraft")?;
         }
-        self.sim.panel = PanelState::Nothing;
+        self.put_panel(PanelState::Nothing);
         self.send_panel();
         Ok(())
     }

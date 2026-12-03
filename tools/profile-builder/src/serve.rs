@@ -69,17 +69,19 @@ const PAUSE: Duration = Duration::from_millis(300);
 /// client registers with VS Code under these IDs; the panel's go to the server from its calls.
 /// The extension registers its own under other IDs, as src/apps/profile-extension/src/
 /// extension.ts says, `PANEL_COMMANDS` in src/apps/profile-extension/src/bridge.ts names the
-/// panel's, `SYNC_LOG_COMMANDS` in src/apps/profile-extension/src/sync-log.ts the Sync log's, and
+/// panel's, `FOLLOW` in src/apps/profile-extension/src/follow.ts the one the cursor sends,
+/// `SYNC_LOG_COMMANDS` in src/apps/profile-extension/src/sync-log.ts the Sync log's, and
 /// `TESTS_COMMANDS` in src/apps/profile-extension/src/tests-panel.ts the Testing panel's, so change
-/// all five together. The MCP server's tools, in src/apps/mcp-server/src/tools.rs, send the
+/// all six together. The MCP server's tools, in src/apps/mcp-server/src/tools.rs, send the
 /// panel's, the Testing panel's, and the last two by name too.
-const COMMANDS: [&str; 33] = [
+const COMMANDS: [&str; 34] = [
     "dualInput.build",
     "dualInput.removeLocalBundle",
     "dualInput.importers",
     "dualInput.localFolder",
     "dualInput.showVariants",
     "dualInput.panel.open",
+    "dualInput.panel.follow",
     "dualInput.panel.pick",
     "dualInput.panel.addAircraft",
     "dualInput.panel.typed",

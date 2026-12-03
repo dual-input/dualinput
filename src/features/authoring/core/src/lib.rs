@@ -80,7 +80,7 @@ struct Client {
     names: Vec<OpenName>,
     bundle: Option<OpenBundle>,
     panel: Panel,
-    /// Its last Run's result.
+    /// Its last Run's result, whose `going` the slice reads from the client's `Live` as it's built.
     last: Option<RunResult>,
 }
 
@@ -396,6 +396,7 @@ impl Authoring {
                 run: number,
                 entry: run.entry,
                 outcome,
+                going: false,
             });
         }
         me.check_paths(cx);
@@ -519,7 +520,10 @@ impl Authoring {
                 }),
                 _ => None,
             },
-            last: client.and_then(|c| c.last.clone()),
+            last: client.and_then(|c| c.last.clone()).map(|last| RunResult {
+                going: live.is_some_and(|l| l.going(last.run)),
+                ..last
+            }),
             panels: match client.map(|c| &c.panel) {
                 Some(Panel::Picker { .. } | Panel::Inspector { .. }) => me
                     .panels

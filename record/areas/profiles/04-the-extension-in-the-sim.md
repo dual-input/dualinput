@@ -7,6 +7,16 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 ```
 
 > **Note**
+> From 2026-12-03, in [starting one](#starting-one), Run follows the cursor: while the panel shows Run, and the active editor's cursor rests 200ms in another entry with a Run lens, in a profile or a module, the panel shows Run for that entry ([profiles log](log.md#2026-12-03-run-follows-the-cursor-into-each-entry-it-can-run-once-a-run-has-finished-showing); user, 2026-12-03).
+>
+> - A line outside every entry's own lines, as a heading or a blank line between entries, or an entry that writes nothing, keeps the entry Run shows, so the island never empties.
+> - The display picker and the instrument inspector don't follow the cursor, and the author has no way to pin Run to stop it following.
+> - Each entry keeps the value typed in its field while `serve` runs, so coming back to it, by the cursor or a lens, finds what was typed.
+> - A Run holds its entry while it's under way: while `serve` holds it for the bundle, while `serve` has sent it and the slice hasn't reported it, and while the slice's last Run says `going`, which `authoring` reports until 1s after the Run's last action, when the revert notice's window closes.
+>   Run then moves to the entry the cursor last settled in during the Run, unless the author typed in Run's field, ran it, or clicked a lens since.
+> - The value field takes the focus only when the panel has it, as after a lens or "Run entry", so Run that follows the cursor leaves the focus in the editor.
+
+> **Note**
 > From 2026-12-03, `authoring` checks the path of each `O()` that a client's open files watch, that its bundle names, or that a Run plans.
 > SimConnect takes any path, and one that names no component reads and writes a variable every such path shares, so without the check a wrong path reads back what a Run wrote ([profiles log](log.md#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight); user, 2026-12-02):
 >

@@ -416,7 +416,9 @@ test("Run: a name, a toggle that matches and one that differs, a stepping write 
   assert.deepEqual(s.run!.preview, { t: "sends", actions: [{ t: "send", action: { t: "key", name: "K('HDG_INC')", values: [] }, times: 3, every: "2 frames" }] })
   await sleep(300)
   assert.equal(await keysSent(p, "HDG_INC"), 0, "the preview sent nothing")
-  assert.deepEqual((await ran(serve, "heading", number(3))).outcome, taken)
+  const heading = await ran(serve, "heading", number(3))
+  assert.deepEqual(heading.outcome, taken)
+  assert.equal(heading.going, true, "a Run is under way while its steps go")
   await settles("the heading bug's steps", () => keysSent(p, "HDG_INC"), 3)
 
   assert.deepEqual((await ran(serve, "battery", number(1))).outcome, taken)
@@ -427,6 +429,7 @@ test("Run: a name, a toggle that matches and one that differs, a stepping write 
   assert.deepEqual(s.run!.seen, { t: "values", values: [{ as: "number", value: 0 }, { as: "number", value: 1 }] })
   await sleep(1_500)
   assert.deepEqual(serve.slice()!.last!.outcome, taken, "a write that holds gives no notice")
+  assert.equal(serve.slice()!.last!.going, false, "a Run has finished once its revert window closed")
 
   setVariable(p, "L:LAMP", 1)
   await sleep(300)
@@ -459,6 +462,9 @@ test("Run: a name, a toggle that matches and one that differs, a stepping write 
   assert.deepEqual(reverted.to, { as: "number", value: 0 })
   console.log(`measure: the revert notice said back to 0 after ${reverted.after_ms}ms, against the stand-in's 120ms`)
   assert.ok(reverted.after_ms >= 100 && reverted.after_ms <= 400, `back after ${reverted.after_ms}ms`)
+  // The window runs on past the notice, so the panel holds the Run's entry until it closes.
+  assert.equal(s.last!.going, true, "the Run is under way once its notice comes")
+  await serve.state((s) => s.last?.run === stuck.run && !s.last.going, "the stuck switch's Run finishing")
 
   // A changed write function runs without a save, and a toggle right after the new bundle runs on the readings authoring held.
   const changed = build(run, profile(LEVELER), "changed")

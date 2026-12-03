@@ -29,8 +29,9 @@ use crate::{Authoring, PanelSeen};
 
 /// How long after a Run's last action its revert notice watches for the value to come back,
 /// which caught 97.4% of the 6,760 reverts fsc-editor saw across 101 variables
-/// (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run"). `QUIET_FOR` in
-/// src/apps/mcp-server/src/tools.rs waits a little past it, so change both together.
+/// (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run"), and so how long the
+/// slice reports the Run as `going`. `QUIET_FOR` in src/apps/mcp-server/src/tools.rs waits a
+/// little past it, so change both together.
 const REVERT_WINDOW: Duration = Duration::from_secs(1);
 
 /// What a Run and a preview say while a job reads the open text's new bundle.
@@ -54,7 +55,7 @@ pub(crate) struct Live {
     reading: Option<(JobId, String)>,
     panel: Panel,
     preview: Option<Preview>,
-    revert: Option<Revert>,
+    going: Option<Going>,
     /// The instruments outlined in each panel, by the panel's socket.
     outlined: BTreeMap<u64, Vec<String>>,
     /// The number the instrument inspector's walks for this client carry, and its list.
@@ -72,16 +73,24 @@ struct Bundle {
     o_names: Vec<Name>,
 }
 
-/// A Run whose value the revert notice watches.
-struct Revert {
+/// A Run that sent something or has steps still to go, from its taking until `REVERT_WINDOW` after
+/// its last action, which the slice reports as under way, so the panel holds its entry until the
+/// Run has finished showing.
+struct Going {
     run: u32,
     entry: String,
-    /// The entry's watch.
+    /// When the Run's last action went, once it has.
+    last_action: Option<u64>,
+    /// The revert notice's watch, until it sees the value come back, or none for an entry with no
+    /// watch or no reading before the Run.
+    revert: Option<Revert>,
+}
+
+/// The entry's watch, which the revert notice reads every frame of the window.
+struct Revert {
     key: Key,
     /// Its reading before the Run.
     before: Value,
-    /// When the Run's last action went, once it has.
-    last_action: Option<u64>,
     /// Whether the reading has left `before`.
     left: bool,
 }
@@ -102,7 +111,7 @@ impl Live {
             reading: None,
             panel: Panel::Nothing,
             preview: None,
-            revert: None,
+            going: None,
             outlined: BTreeMap::new(),
         };
         live.open(names, cx);
@@ -249,7 +258,7 @@ impl Live {
                     engine,
                     o_names,
                 });
-                self.revert = None;
+                self.going = None;
                 self.replan();
             }
             Err(why) => {
@@ -267,7 +276,7 @@ impl Live {
             self.names.end_engine(cx);
         }
         self.state = state;
-        self.revert = None;
+        self.going = None;
         self.replan();
     }
 
@@ -449,20 +458,26 @@ impl Live {
             Err(why) => return refused(why),
         };
         let sent = carry_out(outs, cx);
+        // A chain that opens with a `wait()` sends nothing yet, and its steps go on later frames.
         let writing = bundle.engine.writing(entry);
-        self.revert = match (watch, before) {
-            (Some(key), Some(before)) if sent => Some(Revert {
-                run,
-                entry: entry.to_string(),
+        self.going = (sent || writing).then(|| Going {
+            run,
+            entry: entry.to_string(),
+            last_action: (!writing).then(|| cx.now()),
+            revert: watch.zip(before).map(|(key, before)| Revert {
                 key,
                 before,
-                last_action: (!writing).then(|| cx.now()),
                 left: false,
             }),
-            _ => None,
-        };
+        });
         self.replan();
         Outcome::Taken
+    }
+
+    /// Whether the Run numbered `run` is under way: its actions still going, or its revert
+    /// notice's window still open, even once the notice has seen the value come back.
+    pub(crate) fn going(&self, run: u32) -> bool {
+        self.going.as_ref().is_some_and(|g| g.run == run)
     }
 
     /// One of the sim's frames: the engine's due steps go out, and the revert notice reads the
@@ -472,21 +487,22 @@ impl Live {
         let bundle = self.bundle.as_mut()?;
         let outs = bundle.engine.frame(ctx);
         carry_out(outs, cx);
-        let revert = self.revert.as_mut()?;
+        let going = self.going.as_mut()?;
         let now = cx.now();
-        let Some(at) = revert.last_action else {
-            if !bundle.engine.writing(&revert.entry) {
-                revert.last_action = Some(now);
+        let Some(at) = going.last_action else {
+            if !bundle.engine.writing(&going.entry) {
+                going.last_action = Some(now);
             }
             return None;
         };
         let since = now.saturating_sub(at);
         if since > REVERT_WINDOW.as_micros() as u64 {
-            self.revert = None;
+            self.going = None;
             return None;
         }
+        let revert = going.revert.as_mut()?;
         let reading = self.names.value(&revert.key)?;
-        if !bundle.engine.same(&revert.entry, reading, &revert.before) {
+        if !bundle.engine.same(&going.entry, reading, &revert.before) {
             revert.left = true;
             return None;
         }
@@ -494,13 +510,14 @@ impl Live {
             return None;
         }
         let notice = (
-            revert.run,
+            going.run,
             Outcome::Reverted {
                 to: crate::shown(&revert.before),
                 after_ms: (since / 1_000) as u32,
             },
         );
-        self.revert = None;
+        // The notice is told, and the window runs on, so the Run stays under way until it closes.
+        going.revert = None;
         Some(notice)
     }
 

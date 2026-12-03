@@ -267,10 +267,19 @@ impl Tape {
         Ok(())
     }
 
+    /// Puts the cockpit back as it was at Record, then plays the recording. A Play during a
+    /// recording first stops it, keeping what it has, as Stop does, so one press ends the
+    /// recording and plays it, and the slice goes from recording to putting back with no recorded
+    /// state between (record/areas/profiles/log.md, "2026-12-03: Play during a recording stops it
+    /// and plays it, in one command to the core").
     fn play(me: &mut Tape, _: Value, cx: &mut Cx) -> Result<(), String> {
         refuse(off(&cx.view()))?;
-        if !matches!(me.running, Running::Nothing) {
-            return Err("the recorder is running, so press Stop first".into());
+        match me.running {
+            Running::Nothing => {}
+            Running::Recording => me.end_running(cx),
+            Running::Restoring | Running::Playing { .. } => {
+                return Err("a playback is running, so press Stop first".into());
+            }
         }
         let Some(recording) = &me.recording else {
             return Err("there's no recording to play".into());

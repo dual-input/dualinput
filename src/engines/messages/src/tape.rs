@@ -14,7 +14,8 @@ pub mod command {
     pub const RECORD: &str = "tape.record";
     /// Stops a recording, or a playback with its catch-up.
     pub const STOP: &str = "tape.stop";
-    /// Puts the cockpit back as it was at Record, then plays the recording into it.
+    /// Puts the cockpit back as it was at Record, then plays the recording into it. During a
+    /// recording, it stops the recording first, as `STOP` does.
     pub const PLAY: &str = "tape.play";
 }
 

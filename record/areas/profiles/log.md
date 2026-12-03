@@ -8,6 +8,28 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-03: Play during a recording stops it and plays it, in one command to the core
+
+The user asked that Play be on while the recorder records, so one press goes from recording to playback rather than two, Stop and then Play.
+They agreed to the rules below (user, 2026-12-03).
+
+- `tape` takes a `tape.play` that arrives during a recording as Stop and then Play in the same command: it ends the recording, keeping what it has, and starts the playback.
+  So the slice `tape` goes straight from `recording` to `restoring`, with no `recorded` between, and the island lights Play as the putting back starts, as it does for a Play pressed after Stop.
+  The MCP server's `play` tool sends the same command through `serve`, so it does the same.
+- During a playback, Play stays off, and Record stays off as before.
+- While the session runs a bundle other than the open text's, because the text is unsaved or its save hasn't loaded yet, `serve` sends a Play pressed during a recording as `tape.stop`, because Play would be off once the recording stopped.
+  The island then shows Play off, as after Stop: with "Save the profile to record or play" for unsaved text, and with no line for a save on its way.
+  Sent to the core as a Play, it would play the bundle the session pinned rather than the open text.
+  `serve`'s view of a recording, `Recorder::Recording`, carries `plays`, whether Play could act once the recording stopped; serde leaves it out of what the panel gets, so the panel's Play stays on through every recording.
+- Play sits beside Stop, so a press meant for Stop can land on Play, which keeps the recording and puts the cockpit back as any Play does; the user accepted that, with no confirm.
+
+`tape.play`'s doc comment in the messages crate says so too, so `messages::HASH` changes.
+A core of the same version from an older build still serves the extension, since `clients` only logs "a client's version differs from the core's" for a client of another hash (read in `src/platform/clients/src/sockets.rs`, `hello`).
+That core refuses a Play during a recording with "the recorder is running, so press Stop first", and keeps recording.
+
+`serve`'s test `the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_with_a_crew`, in `tools/profile-builder/src/serve/tests/sim.rs`, checks that a Play during a recording reaches the core as a Play, and as a Stop with the open text unsaved.
+The bench's `tape` scenario checks the core's side: a recording of the battery, played by one press 1.5s in, puts the battery back to Record's 0 and then plays it, and the slice shows no `recorded` between `recording` and `restoring`.
+
 ## 2026-12-03: After a TEST written from outside, the standby battery springs back from ARM too, unless the hold variable is 1 there
 
 The user played back a recording of the switch going TEST, OFF, ARM, OFF as the other pilot, with the entry writing the hold variable 1 for TEST and 0 otherwise, as the entry below has it.

@@ -85,6 +85,11 @@ pub(crate) enum Recorder {
     Recording {
         #[serde(rename = "elapsedMs")]
         elapsed_ms: u64,
+        /// Whether Play could act once the recording stopped, which it can't while the open text
+        /// is unsaved or its save hasn't loaded. Only `serve` reads it, as it sends a Play
+        /// pressed during the recording.
+        #[serde(skip)]
+        plays: bool,
     },
     Recorded {
         #[serde(rename = "lengthMs")]

@@ -24,7 +24,8 @@ export function Recorder({ recorder, host }: { recorder: RecorderView; host: Pan
         <Transport label="Stop" lit={null} disabled={kind !== "recording" && kind !== "putting-back" && kind !== "playing"} onClick={host.stop}>
           <Square className="size-3 fill-current" />
         </Transport>
-        <Transport label="Play" lit={kind === "putting-back" || kind === "playing" ? "play" : null} disabled={kind !== "recorded"} onClick={host.play}>
+        {/* Play during a recording stops it and plays it, so one press does what Stop and then Play did (user, 2026-12-03). */}
+        <Transport label="Play" lit={kind === "putting-back" || kind === "playing" ? "play" : null} disabled={kind !== "recorded" && kind !== "recording"} onClick={host.play}>
           {/* The triangle's weight sits left of its box's center, so it moves right to look centered. */}
           <Play className="ml-0.5 size-3.5 fill-current" />
         </Transport>

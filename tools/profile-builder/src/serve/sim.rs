@@ -1563,11 +1563,23 @@ impl Server {
     /// bundle's build, and the MCP server's tools have no buttons.
     fn send_tape(&mut self, command: &'static str) {
         let recorder = self.view().recorder;
+        // A Play during a recording is a Stop and then a Play, which the core takes as one command.
+        // While the open text is unsaved or its save hasn't loaded, Play is off once the recording
+        // stops, so only the Stop goes, and the island shows Play off, as after pressing Stop.
+        let command = match (command, &recorder) {
+            (tape::command::PLAY, Recorder::Recording { plays: false, .. }) => tape::command::STOP,
+            _ => command,
+        };
         let on = match command {
             tape::command::RECORD => {
                 matches!(recorder, Recorder::Empty | Recorder::Recorded { .. })
             }
-            tape::command::PLAY => matches!(recorder, Recorder::Recorded { .. }),
+            tape::command::PLAY => {
+                matches!(
+                    recorder,
+                    Recorder::Recorded { .. } | Recorder::Recording { .. }
+                )
+            }
             _ => matches!(
                 recorder,
                 Recorder::Recording { .. }
@@ -2037,7 +2049,12 @@ fn recorder(status: &Status, tape: Option<&TapeSlice>, unsaved: bool, saving: bo
     };
     if let Some(t) = tape {
         match t.state {
-            TapeState::Recording { elapsed_ms } => return Recorder::Recording { elapsed_ms },
+            TapeState::Recording { elapsed_ms } => {
+                return Recorder::Recording {
+                    elapsed_ms,
+                    plays: !unsaved && !saving,
+                };
+            }
             TapeState::Restoring { length_ms } => return Recorder::PuttingBack { length_ms },
             TapeState::Playing { at_ms, length_ms } => {
                 return Recorder::Playing { at_ms, length_ms };

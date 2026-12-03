@@ -9,6 +9,15 @@ Decides:     What a recording holds and how long it's kept; how playback puts th
 > **Note**
 > The panel's dev page that [the recorder's island](#the-recorders-island) and the checks below name, `profile-panel`, is `profile-extension` in `tools/lib/dev-pages.ts`, which draws the panel inside a copy of VS Code's window ([profiles log](log.md#2026-11-28-one-dev-page-draws-the-profile-extension-in-a-copy-of-vs-codes-window-which-the-screenshot-tool-pictures)).
 
+> **Note**
+> From 2026-12-03, Play is on during a recording too, so one press ends the recording and plays it, where Stop and then Play took two ([profiles log](log.md#2026-12-03-play-during-a-recording-stops-it-and-plays-it-in-one-command-to-the-core); user, 2026-12-03):
+>
+> - In [what an author does](#what-an-author-does), Play pressed in step 3 in place of Stop stops the recording, keeps it, and plays it, as Stop and then Play do.
+> - In [how it works](#how-it-works), `tape` takes a `tape.play` that arrives during a recording as Stop and then Play in the same command, so the slice goes straight from `recording` to `restoring`; during a playback it still refuses Play.
+> - In [when the recorder works](#when-the-recorder-works), while the open text is unsaved or its save hasn't loaded, `serve` sends a Play pressed during a recording as `tape.stop`, and the island shows Play off, as after Stop.
+> - In [the recorder's island](#the-recorders-island), Play is on while recording and while recorded, and Record stays off from Play to the playback's end.
+> - In [cases](#cases), the bench's `tape` scenario plays a recording by a Play pressed during it.
+
 The recorder lets one author on one PC see what a crewmate's changes do in their cockpit.
 You press Record and work the cockpit, press Stop, and press Play: Dual Input puts the cockpit back as it was when you pressed Record, then plays each change you made into it as if a crewmate had sent it, at the pace you made it.
 The aircraft goes back to where it stood at Record too, and flies the path you flew.

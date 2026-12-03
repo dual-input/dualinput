@@ -284,7 +284,7 @@ export type PanelHost = {
   record(): void
   /** Stops a recording, or a playback with its putting back. */
   stop(): void
-  /** Puts the cockpit back as it was at Record, then plays the recording into it. */
+  /** Puts the cockpit back as it was at Record, then plays the recording into it, first stopping a recording that runs. */
   play(): void
   /** Copies the MCP server's programs into `mcp\` in the core's data folder, or tries again after a failure. */
   setUpMcp(): void

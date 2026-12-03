@@ -3,7 +3,8 @@
 // cockpit back as it stood at Record, then plays each recorded change into it as a crewmate's at
 // its recorded time, a press on a fake cockpit panel's display included, while the stand-in's
 // aircraft flies the recorded path through `Follow`; what Stop, a member joining, and a save's
-// reload stop; and what the recorder refuses (record/areas/profiles/05-the-recorder.md, "Cases").
+// reload stop; Play during a recording, which stops it and plays it; and what the recorder
+// refuses (record/areas/profiles/05-the-recorder.md, "Cases").
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -604,6 +605,31 @@ test("Stop while the cockpit is put back, and while a knob's steps hold later ch
   setVariable(james, "L:APU", 1)
   await settles("Adam's APU master, from James", () => variable(adam, "L:APU"), 1)
   assert.equal((await cockpit(adam)).waiting, 0, "nothing waits in Adam's stream")
+})
+
+test("Play during a recording stops it, keeps it, and plays it in one step: the slice goes from recording to putting back with no recorded state between, and the cockpit goes back to Record's values before the recorded change plays", { timeout: 120_000 }, async (t) => {
+  const { run, net, local } = await bench(t, "tape-record-play")
+  const p = await pilot(t, run, net, "James", local)
+  await alone(p)
+  const seen = p.deck.received().length
+  await p.deck.ok("tape.record")
+  await sleep(500)
+  setVariable(p, "L:BATTERY", 1)
+  await sleep(1_000)
+  // Putting back the battery alone ends before the deck's next slice, so the cockpit stream's
+  // test unit holds it open for 1s, which the slice then shows.
+  p.core.cockpit({ act: "settle", ms: 1_000 })
+  const at = p.core.lineCount()
+  await p.deck.ok("tape.play")
+  const s = await tapeUntil(p, (s) => s.state.kind === "recorded" && tapes(p, seen).some((x) => x.state.kind === "playing"), "the playback's end")
+  const kinds = tapes(p, seen)
+    .map((x) => x.state.kind)
+    .filter((k, i, all) => i === 0 || k !== all[i - 1])
+  assert.deepEqual(kinds, ["recording", "restoring", "playing", "recorded"], "the slice's states, each run of one state once")
+  const length = lengthOf(s)
+  assert.ok(length >= 1_400 && length <= 2_500, `the recording kept ${length}ms, from Record to Play`)
+  assert.deepEqual(course(frames(p, at), "L:BATTERY"), [1, 0, 1], "the battery, put back to Record's 0, then played")
+  assert.match(p.core.log(), /a recording stopped[\s\S]*a playback started/, "the recording stopped before the playback started")
 })
 
 test("a save stops a recording and a playback, which the slice says, the recorder is off while the reloaded profile loads, and the recording plays again after it", { timeout: 180_000 }, async (t) => {

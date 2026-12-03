@@ -700,15 +700,30 @@ fn the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_wit
         s.execute(panel, json!([])).expect("taken");
         assert_eq!(s.command(core, |_| true), Value::Null, "{core}");
     }
-    // A Play right after an edit waits for the edit's bundle, and then the recorder is off,
-    // since it would play the bundle the session pinned, so the core never hears it.
+    // A Play during a recording reaches the core as a Play, which stops the recording and plays
+    // it in one step.
+    s.tape(&tape(TapeState::Recording { elapsed_ms: 2_000 }));
+    s.view(|v| v["recorder"] == json!({ "kind": "recording", "elapsedMs": 2_000 }));
+    s.execute("dualInput.panel.play", json!([])).expect("taken");
+    assert_eq!(s.command("tape.play", |_| true), Value::Null);
+    // A Play right after an edit waits for the edit's bundle, and then plays nothing, since it
+    // would play the bundle the session pinned. During a recording it reaches the core as a
+    // Stop, as pressing Stop and then Play would.
     s.change(
         FILE,
         &PROFILE.replace("name: Battery", "name: Batteries"),
         2,
     );
     s.execute("dualInput.panel.play", json!([])).expect("taken");
+    assert_eq!(s.command("tape.stop", |_| true), Value::Null);
+    assert!(
+        s.commands("tape.play", Duration::from_millis(300))
+            .is_empty()
+    );
+    // With the recording stopped, the recorder is off, so the core never hears a Play.
+    s.tape(&tape(TapeState::Recorded { length_ms: 1_000 }));
     s.view(|v| v["recorder"]["why"] == "unsaved");
+    s.execute("dualInput.panel.play", json!([])).expect("taken");
     assert!(
         s.commands("tape.play", Duration::from_millis(500))
             .is_empty()

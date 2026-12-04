@@ -17,6 +17,7 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 - `experiments/` holds probes and prototypes, and their raw results, in `experiments/areas/<area>/`, the same path the area has under `record/`.
   A finding worth keeping goes in the area's log in `record/areas/<area>/`, and the area's README links to that log and says nothing else that can go stale.
   `experiments/tools/` drives the sim's inspector on 127.0.0.1:19999, which runs JavaScript in any panel, so a panel probe needs no one to paste it.
+  Its `devmode.mjs` reads and clicks Dev Mode's windows with the sim behind another window, and exports every component's path and code from the Behaviors window, so a path needs no one's screenshot.
 - `.claude/rules/` holds the conventions agents follow, and Claude Code loads the files there on its own.
   `writing.md` is how everything agents write is written, and it loads into every session.
   `chapter-guide.md` is how a learning chapter is written, and it loads when a file in `record/learn/` is read.

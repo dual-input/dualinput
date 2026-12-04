@@ -8,6 +8,48 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-04: Dev Mode's Behaviors window saves each model's whole component tree, and an agent can drive it with the sim behind another window
+
+A component's path, which [`O()`](#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight) takes, came from Dev Mode's Behaviors window, read off a screenshot the user took ([the 2026-12-02 entry](#2026-12-02-a-simconnect-write-to-a-buttons-o_buttonanimvar-by-its-component-path-plays-its-press-and-click-with-no-input-event)).
+We asked whether an agent can read Dev Mode's windows, and act in them, with nobody at the sim.
+We expected them to be drawn natively, so that only their pixels would say what they hold.
+
+Measured on MSFS 2024 1.9.24.0, as its window's title gives it, on 2026-12-02 and 2026-12-04, with Developer Mode on, in a C172SP Classic Passengers flight and a Black Square Baron 58P Professional one:
+
+- Dev Mode's windows are Dear ImGui, drawn into the sim's frame.
+  `%APPDATA%\Microsoft Flight Simulator 2024\imgui.ini` keeps their layout, Windows' UI Automation finds no child in the sim's window, and the inspector on 127.0.0.1:19999 lists no Dev Mode page.
+  Nothing on disk, in the SDK's SimConnect or WASM headers, or in our earlier records lists a model's components.
+- `PrintWindow` reads the frame, Dev Mode included, with the sim's window behind another and without bringing it forward.
+- Mouse and character messages posted to the sim's window reach Dev Mode while the sim is behind another window.
+  With the sim in front and the cursor over it, Dev Mode follows the real cursor, and a posted click lands where the cursor is.
+  A submenu opens when the pointer rests on it, and a click on it closes it again.
+- A Dev Mode window outside the sim's window is a top-level window of its own, titled as the Dev Mode window is.
+  The Aircraft Selector opened at x −554, off the screen, where an earlier layout had left it; `PrintWindow` read it there, and posted clicks in it loaded the C172 into the Baron's flight.
+- Windows' own OCR reads Dev Mode's menu labels well enough to click them by name, in about 100ms, and garbles long file names, reading `classic` as `c1assic` and `.xml` as `.xm1`.
+- The Behaviors window's General → File → Save.. → Behavior (.behavior.xml) saves the selected model's behaviors, compiled, through a Save As dialog of Windows' own.
+  The export lists every component of the model in one flat list, where `OwnerID` is the index of the component's parent, and its mouse rects, animations, updates, visibility, materials, and input events each name their component by that index, with their code in a table of strings at the end.
+  Rebuilt from `OwnerID`, the interior's flap lever is `HANDLING:HANDLING_LEVER_FLAPS`, as the window's Inspector shows it, and the clock's buttons are `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON` and `…_SELECT_BUTTON`, the paths SimConnect took on 2026-12-02.
+- The export reads as XML but isn't well formed, since its string table names each element by a number, such as `<11295986230710394147>`.
+  Asobo's exports say `Version="2"` and the Baron's `Version="1"`, and both rebuild alike.
+- Inputs (.actiondb) saves the model's input events as actions, in XML too.
+  Each ticked type opens its own Save As, and the sim writes the files once the last one closes.
+  The dialog opened on the folder and name the user had typed in their own earlier try, Downloads and `behaviors-export-test` (user, 2026-12-03), so it remembers the last save rather than offering a default.
+  The dialogs never took the focus from the window in front: 100 of 100 samples over 20s of saving found the Claude app there.
+- Each model keeps its own ticks, Behavior off and Inputs on until someone changes them, and Save is grayed while both are off.
+- The window opens on whichever SimObject it last showed, which was a windmill in the scenery, `VO_Windmill24 (AI)`.
+  Its SimObject list names each object by its `A:TITLE`, and its filter matches the title and not the `(User)` after it.
+
+So an agent can export every model of the user's aircraft and search the exports for a path.
+The C172 Classic's 42 models, the interior, the exterior, and each attachment, hold 655 components and exported in 357s from one command, about 8.5s a model; the Baron's 2 hold 1,210 and exported in 34s.
+Each model's export came out byte for byte the same in every run, and the C172's interior and clock matched the ones saved by hand on 2026-12-02.
+
+Changed: [devmode.mjs](../../../experiments/tools/devmode.mjs) does it.
+`export <folder>` saves each model as `NN.behavior.xml`, a picture of its entry in the list, and `NN.txt`, each component's path with the code that touches it.
+Its steps also capture any of the sim's windows, read their text by OCR, click and type in them, and fill a Save As.
+It needs Developer Mode on, a flight loaded, and the sim behind another window, and the Save As dialog shows for about a second per model where the sim's window is.
+
+Untried: Ctrl+G, which the Inspector says shows the interaction under the cursor; the Console's Log To File; and the Variables tab's live values, which SimConnect reads anyway once the path is known.
+
 ## 2026-12-03: Play during a recording stops it and plays it, in one command to the core
 
 The user asked that Play be on while the recorder records, so one press goes from recording to playback rather than two, Stop and then Play.

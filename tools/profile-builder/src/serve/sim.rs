@@ -21,7 +21,7 @@ use messages::backend::{Older, older};
 use messages::clients::{CORE, CoreSlice, FromClient, Hello, ToClient, component};
 use messages::state_sync::{self, SyncLog};
 use messages::tape::{self as tape, TapeOff, TapeSlice, TapeState, TapeStopped};
-use profile_engine::Nesting;
+use profile_engine::{Nesting, variant_item};
 use profile_language::{Edit, Pos, Workspace, closure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -128,13 +128,7 @@ pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Filtered {
         .map(|i| (&i.variants, (i.line, i.end, i.last)));
     let mut filtered = Filtered::default();
     for (variants, lines) in entries.chain(listed) {
-        let split: Vec<(&str, bool)> = variants
-            .iter()
-            .map(|v| match v.strip_prefix('-') {
-                Some(id) => (id.trim(), true),
-                None => (v.as_str(), false),
-            })
-            .collect();
+        let split: Vec<(&str, bool)> = variants.iter().map(|v| variant_item(v)).collect();
         if split.is_empty() || !split.iter().all(|(id, _)| ids.contains(id)) {
             continue;
         }

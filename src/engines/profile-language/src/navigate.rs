@@ -12,7 +12,6 @@ use std::collections::BTreeMap;
 use profile_engine::{is_entry_key, module_file};
 
 use crate::complete::{inline_script, parents, variant_ids, variant_list};
-use crate::hover::unminus;
 use crate::outline::{self, Head, Outline, flow_items, indent_of};
 use crate::{Edit, Pos, Range};
 
@@ -473,7 +472,7 @@ fn variant_at(text: &str, at: Pos) -> Option<String> {
         }
         _ => None,
     }?;
-    let id = unminus(&id).to_string();
+    let id = profile_engine::variant_item(&id).0.to_string();
     variant_ids(&o).contains(&id).then_some(id)
 }
 

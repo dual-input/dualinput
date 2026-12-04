@@ -18,7 +18,7 @@ use crate::report::{Diagnostic, Place, Report};
 use crate::source::{Brought, Import};
 use crate::tree::{self, Kind, Node, Text};
 use crate::units;
-use crate::variants::Nesting;
+use crate::variants::{Nesting, variant_item};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -398,7 +398,7 @@ impl Checker {
                 continue;
             };
             let text = text.trim().to_string();
-            let id = text.strip_prefix('-').unwrap_or(&text).trim();
+            let (id, _) = variant_item(&text);
             if id.is_empty() {
                 self.error(
                     &item.at,
@@ -1586,10 +1586,10 @@ impl Checker {
             };
             let message = match &c.import {
                 Some(module) => format!(
-                    "`{module}` is imported for `{folder}`, which brings it to `{variant}`, a preset in `{folder}`'s folder, where its `{mine}` and `{other}` both watch {name}{more}. Leave the import out of `{variant}` with `-{variant}` in its `variants`"
+                    "`{module}` is imported for `{folder}`, which brings it to `{variant}`, a preset in `{folder}`'s folder, where its `{mine}` watches {name} as `{other}` does{more}. Leave the import out of `{variant}` with `-{variant}` in its `variants`"
                 ),
                 None => format!(
-                    "`{mine}`'s `variants` names `{folder}`, which brings it to `{variant}`, a preset in `{folder}`'s folder, where it and `{other}` both watch {name}{more}. Leave it out of `{variant}` with `-{variant}`"
+                    "`{mine}`'s `variants` names `{folder}`, which brings it to `{variant}`, a preset in `{folder}`'s folder, where it watches {name} as `{other}` does{more}. Leave it out of `{variant}` with `-{variant}`"
                 ),
             };
             self.error(&at, "watch-twice", message);

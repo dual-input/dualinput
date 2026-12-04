@@ -266,13 +266,23 @@ fn location(node: &saphyr::MarkedYaml<'_>) -> Option<Location> {
 /// applies to one variant takes one point; one that applies to several takes a point for each,
 /// keeping the others' points, so walking the entries once with each variant loaded leaves
 /// every variant its own. A single point written before for all of them stays each other
-/// variant's.
+/// variant's. A preset's variant takes the point of the variant that names its folder, as the
+/// checker gives it one, so it gets a point of its own only when it's the one loaded or the map
+/// named it before; otherwise a mark in the folder's aircraft would leave it the old point.
 pub fn located(entry: &Entry, variants: &[Variant], variant: &str, point: [f64; 3]) -> Location {
     let nesting = Nesting::new(variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice())));
-    let applies: Vec<&str> = variants
+    let reached: Vec<&str> = variants
         .iter()
         .map(|v| v.id.as_str())
         .filter(|v| entry.applies(&nesting, v))
+        .collect();
+    let named = |v: &str| matches!(&entry.location, Some(Location::ByVariant(points)) if points.iter().any(|(w, _)| w == v));
+    let applies: Vec<&str> = reached
+        .iter()
+        .copied()
+        .filter(|v| {
+            *v == variant || named(v) || !nesting.folders_of(v).iter().any(|f| reached.contains(f))
+        })
         .collect();
     if applies.len() <= 1 {
         return Location::Everywhere(point);
@@ -335,7 +345,7 @@ pub fn write_seat(text: &str, seat: &Seat) -> Result<String, String> {
     text = if seat.only.is_empty() {
         yaml::remove(&text, &at("variants"))?
     } else {
-        let ids: Vec<String> = seat.only.iter().map(|o| id_out(o)).collect();
+        let ids: Vec<String> = seat.only.iter().map(|o| variant_out(o)).collect();
         yaml::set(
             &text,
             &at("variants"),
@@ -345,9 +355,9 @@ pub fn write_seat(text: &str, seat: &Seat) -> Result<String, String> {
     Ok(text)
 }
 
-/// A `variants` item: a variant's ID, and `-` before one, plain, as YAML reads them back.
-fn id_out(item: &str) -> String {
-    if profile_engine::is_variant_id(item.strip_prefix('-').unwrap_or(item)) {
+/// A `variants` item as the formatter writes it, plain where `plain_variant_item` says it goes so.
+fn variant_out(item: &str) -> String {
+    if profile_engine::plain_variant_item(item) {
         item.to_string()
     } else {
         quoted(item)
@@ -447,6 +457,47 @@ state:
         assert_eq!(read_back(&again).features.avatars.seats, vec![moved]);
         assert_eq!(Facts::read(&again).unwrap().seats[0].facing, 12.5);
         assert!(!again.contains("take_radius"), "{again}");
+    }
+
+    /// A mark in the folder's aircraft leaves the preset's variant to inherit the new point, and a
+    /// mark in the preset's own aircraft gives it a point of its own.
+    #[test]
+    fn a_presets_variant_takes_its_folders_point_unless_its_own_aircraft_is_marked() {
+        let variant = |id: &str, path: &str| Variant {
+            id: id.into(),
+            paths: vec![path.into()],
+        };
+        let variants = [
+            variant("basic", "asobo_c172sp"),
+            variant(
+                "ifd",
+                "asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers",
+            ),
+            variant("g1000", "asobo_c172sp_g1000"),
+        ];
+        let old = [0.1, 0.1, 0.1];
+        let entry = Entry {
+            event: false,
+            key: "fuel".into(),
+            name: "Fuel".into(),
+            variants: Vec::new(),
+            location: Some(Location::Everywhere(old)),
+            deadband: None,
+        };
+        let point = [0.2, 0.2, 0.2];
+        assert_eq!(
+            located(&entry, &variants, "basic", point),
+            Location::ByVariant(vec![("basic".into(), point), ("g1000".into(), old)]),
+            "the IFD's preset takes basic's new point"
+        );
+        assert_eq!(
+            located(&entry, &variants, "ifd", point),
+            Location::ByVariant(vec![
+                ("basic".into(), old),
+                ("ifd".into(), point),
+                ("g1000".into(), old)
+            ])
+        );
     }
 
     #[test]

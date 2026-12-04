@@ -17,8 +17,8 @@ use messages::avatars::slots::{
 use messages::module::slots::SlotHeader;
 use messages::module::{ModuleStatus, STATUS};
 use messages::session::PALETTE;
-use profile_engine::Nesting;
 use profile_engine::features::avatars::Seat;
+use profile_engine::{Nesting, variant_item};
 use sim_client::message::{Camera, Message};
 use sim_client::{Area, InitPosition, Tag, Value, Var};
 use simconnect_types::SIMCONNECT_SIMOBJECT_TYPE_ALL;
@@ -820,7 +820,7 @@ impl Session {
                     .into_iter()
                     .map(|v| v.id)
                     .collect();
-                let named = ids.iter().map(|i| i.strip_prefix('-').unwrap_or(i));
+                let named = ids.iter().map(|i| variant_item(i).0);
                 if let Some(bad) = named.clone().find(|i| !known.iter().any(|k| k == i)) {
                     return Err(format!(
                         "the profile has no variant {bad}; it has {}",

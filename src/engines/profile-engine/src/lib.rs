@@ -48,7 +48,7 @@ pub use source::{
     Files, Source, module_file, module_import, module_source, nearest_module, partial_source,
     source,
 };
-pub use variants::Nesting;
+pub use variants::{Nesting, plain_variant_item, variant_item};
 
 use check::{File, Mode};
 

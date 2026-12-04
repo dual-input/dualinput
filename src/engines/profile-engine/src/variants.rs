@@ -9,6 +9,30 @@
 //! bundle holds each list expanded, so a core, which loads the one variant `covering` picks, keeps
 //! whatever lists that variant, with no nesting of its own.
 
+use crate::check::is_variant_id;
+
+/// A `variants` item's ID, and whether its `-` leaves that variant out: `basic` names `basic`,
+/// and `-ifd_passengers` leaves `ifd_passengers` out.
+pub fn variant_item(item: &str) -> (&str, bool) {
+    match item.trim().strip_prefix('-') {
+        Some(id) => (id.trim(), true),
+        None => (item.trim(), false),
+    }
+}
+
+/// Whether a `variants` item goes plain, with no quotes, as a profile's author writes it: a
+/// variant's ID, or `-` and one, which YAML reads back as the same text, though `plain` in
+/// bundle.rs quotes any text that starts with `-`.
+pub fn plain_variant_item(item: &str) -> bool {
+    let (id, out) = variant_item(item);
+    let written = if out {
+        format!("-{id}")
+    } else {
+        id.to_string()
+    };
+    is_variant_id(id) && item == written
+}
+
 /// A profile's variants, each with the variants it inherits.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Nesting {
@@ -136,10 +160,7 @@ impl Nesting {
     fn split(&self, list: &[String]) -> (Vec<usize>, Vec<usize>, Vec<String>) {
         let (mut named, mut out, mut unknown) = (Vec::new(), Vec::new(), Vec::new());
         for item in list {
-            let (id, leaves) = match item.trim().strip_prefix('-') {
-                Some(id) => (id.trim(), true),
-                None => (item.trim(), false),
-            };
+            let (id, leaves) = variant_item(item);
             match (self.place(id), leaves) {
                 (Some(i), false) => named.push(i),
                 (Some(i), true) => out.push(i),

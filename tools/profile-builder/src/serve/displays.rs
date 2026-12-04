@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use messages::authoring::CockpitPanel;
-use profile_engine::{Nesting, is_variant_id, key_names};
+use profile_engine::{Nesting, key_names, plain_variant_item};
 use profile_language::Edit;
 
 use super::facts::Listed;
@@ -181,10 +181,11 @@ pub(crate) fn scoped(
         .collect()
 }
 
-/// The edit that makes a file's `displays` the list `displays`, one to a line, each with its
-/// `variants`, written as a key with its `variants:` below it, or none when it already is: the `displays:` key's lines replaced, or, in a file with none, a `displays:` key added
-/// before the first top-level key the format's layout puts after it, with the comments above that
-/// key left with it; then the whole text as the formatter writes it.
+/// The edit that makes a file's `displays` the list `displays`, or none when the file's already
+/// is: one display to a line, each with `variants` written as a key with `variants:` below it;
+/// the `displays:` key's lines replaced, or, in a file with none, a `displays:` key added before
+/// the first top-level key the format's layout puts after it, with the comments above that key
+/// left with it; then the whole text as the formatter writes it.
 pub(crate) fn edit(text: &str, displays: &[(String, Vec<String>)]) -> Result<Option<Edit>, String> {
     let mut editing = yaml_edit::read(text, "Sync")?;
     let mut block: Vec<String> = Vec::new();
@@ -192,10 +193,12 @@ pub(crate) fn edit(text: &str, displays: &[(String, Vec<String>)]) -> Result<Opt
         if block.is_empty() {
             block.push("displays:".to_string());
         }
-        // A variant's ID, and `-` before one, go plain, as YAML reads them back.
         let item = |id: &String| {
-            let plain = is_variant_id(id.strip_prefix('-').unwrap_or(id));
-            if plain { id.clone() } else { scalar(id) }
+            if plain_variant_item(id) {
+                id.clone()
+            } else {
+                scalar(id)
+            }
         };
         let ids: Vec<String> = variants.iter().map(item).collect();
         match ids.as_slice() {

@@ -4,7 +4,7 @@
 //! fps; on a tolerance, how far apart it lets two readings be, in the read's unit; and on an
 //! `O()`, what Dual Input checks of it. Inside a script, the server asks TypeScript.
 
-use profile_engine::Pace;
+use profile_engine::{Pace, variant_item};
 
 use crate::calls::{self, Arg};
 use crate::complete::{event_entry, field_at, parents, variant_ids, variant_list};
@@ -158,7 +158,7 @@ fn variant_in(
 ) -> Option<(String, Range)> {
     let Some(items) = flow_items(&value.raw) else {
         let id = value.text()?;
-        return variant(o, unminus(&id)).map(|m| (m, value.range(l)));
+        return variant(o, variant_item(&id).0).map(|m| (m, value.range(l)));
     };
     // Each item's place in the value, found in its order.
     let mut from = 0;
@@ -170,15 +170,10 @@ fn variant_in(
         if column >= start && column <= end {
             let id = outline::unquote(&item)?;
             let range = Range::new(Pos::new(l + 1, start + 1), Pos::new(l + 1, end + 1));
-            return variant(o, unminus(&id)).map(|m| (m, range));
+            return variant(o, variant_item(&id).0).map(|m| (m, range));
         }
     }
     None
-}
-
-/// A `variants` item's ID, without the `-` that leaves it out.
-pub(crate) fn unminus(item: &str) -> &str {
-    item.strip_prefix('-').unwrap_or(item).trim()
 }
 
 /// What a variant covers, in Markdown, if the profile has it.

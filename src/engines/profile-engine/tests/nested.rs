@@ -210,7 +210,7 @@ fn a_name_watched_twice_through_inheriting_fails_on_the_import_that_inherits() {
     );
     assert_eq!(
         d.message,
-        "`asobo_mpa_gns530` is imported for `basic`, which brings it to `ifd_passengers`, a preset in `basic`'s folder, where its `gns_com` and `ifd_com` both watch L('COM_FREQ'). Leave the import out of `ifd_passengers` with `-ifd_passengers` in its `variants`"
+        "`asobo_mpa_gns530` is imported for `basic`, which brings it to `ifd_passengers`, a preset in `basic`'s folder, where its `gns_com` watches L('COM_FREQ') as `ifd_com` does. Leave the import out of `ifd_passengers` with `-ifd_passengers` in its `variants`"
     );
     let left_out = files(&profile("[basic, -ifd_passengers]"));
     assert!(left_out.diagnostics.is_empty(), "{left_out}");

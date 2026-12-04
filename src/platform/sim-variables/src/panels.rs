@@ -7,7 +7,8 @@ use std::collections::BTreeMap;
 use clients::{Sender, To};
 use kernel::{Cx, View};
 use messages::sim_variables::{
-    FromInstrumentReads, HeardH, INSTRUMENT_READS, InstrumentPath, InstrumentPaths, Reading,
+    Fallback, FromInstrumentReads, HeardH, INSTRUMENT_READS, InstrumentPath, InstrumentPaths,
+    Reading,
 };
 use messages::sync::Value;
 use profile_engine::key_names;
@@ -160,15 +161,26 @@ impl SimVariables {
             .collect();
         let mut paths = Vec::new();
         for source in sources {
-            let Source::Instrument { key, path, text } = &source else {
+            let Source::Instrument {
+                key,
+                path,
+                text,
+                fallback,
+            } = &source
+            else {
                 continue;
             };
+            let fallback = fallback.as_ref().map(|f| match f {
+                profile_engine::Fallback::Number(n) => Fallback::Number(*n),
+                profile_engine::Fallback::Text(t) => Fallback::Text(t.clone()),
+            });
             for instrument in instruments.iter().filter(|i| key_names(key, i)) {
                 paths.push(InstrumentPath {
                     number: self.panels.number(&source),
                     instrument: instrument.clone(),
                     path: path.clone(),
                     text: *text,
+                    fallback: fallback.clone(),
                 });
             }
         }

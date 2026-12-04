@@ -216,6 +216,7 @@ pub(crate) fn picked(
         key: written_key(panels, instrument),
         path: path.to_string(),
         text,
+        fallback: None,
     };
     Some(name.to_string())
 }

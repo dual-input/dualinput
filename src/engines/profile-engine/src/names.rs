@@ -57,13 +57,62 @@ pub enum Name {
     },
     /// A value in a gauge's JavaScript: the instrument's key, then a dotted path from its
     /// object. It reads a number unless `text`, which `'string'` after the path gives, so a
-    /// write function compares it with no conversion
+    /// write function compares it with no conversion. A path that meets `null` or `undefined`
+    /// reads as an error, unless the call ends in `.fallback()`, whose value it reads there
     /// (record/areas/plugins/01-plugins.md, "Its values").
     Instrument {
         key: String,
         path: String,
         text: bool,
+        fallback: Option<Fallback>,
     },
+}
+
+/// What an `instrument()` that ends in `.fallback()` reads where its path meets `null` or
+/// `undefined`, as a path to a page's tab does on a page with no tabs: text, as `.fallback('')`,
+/// for a read of text, and a number, as `.fallback(-1)`, for any other.
+///
+/// The sim-variables crate keys its ordered maps by what it reads, fallback included, and an
+/// `f64` has no order of its own, so a number here orders by `total_cmp`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub enum Fallback {
+    Number(f64),
+    Text(String),
+}
+
+impl Ord for Fallback {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        use std::cmp::Ordering;
+        match (self, other) {
+            (Fallback::Number(a), Fallback::Number(b)) => a.total_cmp(b),
+            (Fallback::Text(a), Fallback::Text(b)) => a.cmp(b),
+            (Fallback::Number(_), Fallback::Text(_)) => Ordering::Less,
+            (Fallback::Text(_), Fallback::Number(_)) => Ordering::Greater,
+        }
+    }
+}
+
+impl PartialOrd for Fallback {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl PartialEq for Fallback {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other).is_eq()
+    }
+}
+
+impl Eq for Fallback {}
+
+impl fmt::Display for Fallback {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Fallback::Number(n) => write!(f, "{n}"),
+            Fallback::Text(t) => write!(f, "{}", js_quoted(t)),
+        }
+    }
 }
 
 /// One of a `K:` event's values: a number, `value`, the place the written value goes, or the name
@@ -386,27 +435,23 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
     if !p.eat('(') {
         return Err(NotAName(format!("`{}` isn't a name", text.trim())));
     }
-    let mut args = Vec::new();
+    let args = p.values(true, text.trim())?;
     p.space();
-    if !p.eat(')') {
-        loop {
-            p.space();
-            args.push(p.arg(args.is_empty(), text.trim())?);
-            p.space();
-            if p.eat(')') {
-                break;
-            }
-            if !p.eat(',') {
-                return Err(needs_comma(text.trim()));
-            }
+    // A method after the call, as `.fallback('')`, which `build` says whether the call takes.
+    let more = || NotAName(format!("`{}` has more after its `)`", text.trim()));
+    let mut then = None;
+    if p.eat('.') {
+        p.space();
+        let method = p.ident();
+        p.space();
+        if method.is_empty() || !p.eat('(') {
+            return Err(more());
         }
+        then = Some((method, p.values(false, text.trim())?));
+        p.space();
     }
-    p.space();
     if p.at != p.chars.len() {
-        return Err(NotAName(format!(
-            "`{}` has more after its `)`",
-            text.trim()
-        )));
+        return Err(more());
     }
     let problems = args
         .iter()
@@ -415,7 +460,7 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, NotAName> {
             _ => None,
         })
         .collect();
-    let (name, line) = build(&call, args)?;
+    let (name, line) = build(&call, args, then)?;
     let requoted = if line {
         let mut out = String::new();
         let mut from = 0;
@@ -733,9 +778,22 @@ pub fn component_path_problem(name: &str) -> Option<String> {
         .then(|| format!("`O('{name}')` has an empty part between its `:`s"))
 }
 
-/// The name a call's values make, and whether it's a write line's, one that holds an expression,
-/// or `value` where `Name` keeps no place for it.
-fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
+/// The name a call's values make, with the method after it, if any, and whether it's a write
+/// line's, one that holds an expression, or `value` where `Name` keeps no place for it.
+fn build(
+    call: &str,
+    args: Vec<Raw>,
+    then: Option<(String, Vec<Raw>)>,
+) -> Result<(Name, bool), NotAName> {
+    if let Some((method, _)) = &then
+        && call != "instrument"
+    {
+        return Err(NotAName(if method == "fallback" {
+            "`.fallback()` goes only after `instrument()`, whose path can meet null or undefined".to_string()
+        } else {
+            format!("`{call}()` takes no method after it, such as `.{method}()`")
+        }));
+    }
     let mut args = args.into_iter();
     let Some(Raw::Str(name)) = args.next() else {
         return Err(NotAName(format!(
@@ -869,11 +927,40 @@ fn build(call: &str, args: Vec<Raw>) -> Result<(Name, bool), NotAName> {
                     "`{path}` is a path of names separated by dots, such as `config.range`, and none of them empty"
                 )));
             }
+            // A fallback of the read's own kind, so a write function compares it as it does a
+            // reading, with no conversion.
+            let fallback = match then {
+                None => None,
+                Some((method, values)) if method == "fallback" => {
+                    Some(match (text, values.as_slice()) {
+                        (true, [Raw::Str(t)]) => Fallback::Text(t.clone()),
+                        (false, [Raw::Number(n)]) => Fallback::Number(*n),
+                        (true, _) => {
+                            return Err(NotAName(
+                                "`.fallback()` on a read of text takes one text, in quotes, such as `.fallback('')`"
+                                    .into(),
+                            ));
+                        }
+                        (false, _) => {
+                            return Err(NotAName(
+                                "`.fallback()` on a read of a number takes one number, such as `.fallback(-1)`; a read of text puts `'string'` after its path"
+                                    .into(),
+                            ));
+                        }
+                    })
+                }
+                Some((method, _)) => {
+                    return Err(NotAName(format!(
+                        "`instrument()` takes `.fallback()` after it, and no other method, such as `.{method}()`"
+                    )));
+                }
+            };
             Ok((
                 Name::Instrument {
                     key: name,
                     path: path.clone(),
                     text,
+                    fallback,
                 },
                 false,
             ))
@@ -921,6 +1008,27 @@ impl Parser {
     fn space(&mut self) {
         while self.peek().is_some_and(char::is_whitespace) {
             self.at += 1;
+        }
+    }
+
+    /// A call's values, from after its `(` to past its `)`. `named` says the first is the call's
+    /// name, a text in quotes alone, as a name call's is and a method's isn't.
+    fn values(&mut self, named: bool, call: &str) -> Result<Vec<Raw>, NotAName> {
+        let mut values = Vec::new();
+        self.space();
+        if self.eat(')') {
+            return Ok(values);
+        }
+        loop {
+            self.space();
+            values.push(self.arg(named && values.is_empty(), call)?);
+            self.space();
+            if self.eat(')') {
+                return Ok(values);
+            }
+            if !self.eat(',') {
+                return Err(needs_comma(call));
+            }
         }
     }
 
@@ -1083,12 +1191,21 @@ impl fmt::Display for Name {
                 }
                 write!(f, ")")
             }
-            Name::Instrument { key, path, text } => {
+            Name::Instrument {
+                key,
+                path,
+                text,
+                fallback,
+            } => {
                 write!(f, "instrument({}, {}", js_quoted(key), js_quoted(path))?;
                 if *text {
                     write!(f, ", 'string'")?;
                 }
-                write!(f, ")")
+                write!(f, ")")?;
+                if let Some(fallback) = fallback {
+                    write!(f, ".fallback({fallback})")?;
+                }
+                Ok(())
             }
         }
     }
@@ -1170,6 +1287,10 @@ mod tests {
             "H('bksq_wradar1_radarAlertToggle')",
             "instrument('KNS81', 'waypoints.0.frequency')",
             "instrument('KNS81', 'waypoints.0.ident', 'string')",
+            "instrument('wt-ifd_1', 'tab.value.title', 'string').fallback('')",
+            "instrument('KNS81', 'selected', 'string').fallback(\"it's\")",
+            "instrument('KNS81', 'selected.index').fallback(-1)",
+            "instrument('KNS81', 'selected.index').fallback(0.5)",
             "L(\"it's\")",
             "L('say \"it\\'s\"')",
         ] {
@@ -1486,6 +1607,42 @@ mod tests {
         assert!(matches!(text, Name::Instrument { text: true, .. }));
         assert!(parse("instrument('KR87A', 'bfoMode', 'Bool')").is_err());
         assert!(parse("instrument('KR87A', 'bfoMode', 2)").is_err());
+    }
+
+    #[test]
+    fn a_fallback_is_one_value_of_its_reads_kind_after_an_instrument_alone() {
+        let text = parse("instrument('wt-ifd_1', 'tab.value.title', 'string') . fallback ( '' )")
+            .expect("a name");
+        assert!(matches!(
+            text,
+            Name::Instrument { text: true, fallback: Some(Fallback::Text(ref t)), .. } if t.is_empty()
+        ));
+        let number = parse("instrument('KNS81', 'selected.index').fallback(-1)").expect("a name");
+        assert!(matches!(
+            number,
+            Name::Instrument { text: false, fallback: Some(Fallback::Number(n)), .. } if n == -1.0
+        ));
+        let plain = parse("instrument('KNS81', 'selected.index')").expect("a name");
+        assert!(matches!(plain, Name::Instrument { fallback: None, .. }));
+        for (written, says) in [
+            ("instrument('K', 'a', 'string').fallback(0)", "takes one text"),
+            ("instrument('K', 'a').fallback('')", "takes one number"),
+            ("instrument('K', 'a').fallback()", "takes one number"),
+            ("instrument('K', 'a').fallback(1, 2)", "takes one number"),
+            ("instrument('K', 'a').fallback(value)", "takes one number"),
+            ("instrument('K', 'a', 'string').fallback('a' + 'b')", "takes one text"),
+            ("instrument('K', 'a').orEmpty()", "no other method"),
+            ("L('X').fallback(0)", "only after `instrument()`"),
+            ("K('X').repeat(2)", "takes no method"),
+            ("instrument('K', 'a').", "has more after"),
+            ("instrument('K', 'a').fallback", "has more after"),
+            ("instrument('K', 'a').fallback(0).fallback(1)", "has more after"),
+        ] {
+            let Err(NotAName(message)) = parse(written) else {
+                panic!("{written} should fail");
+            };
+            assert!(message.contains(says), "{written}: {message}");
+        }
     }
 
     #[test]

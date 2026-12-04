@@ -1,10 +1,11 @@
 //! Hovers outside scripts (record/areas/profiles/03-the-extension.md, "Completion and hovers", and
 //! its note of 2026-11-29): on a field, what it holds and whether it's required; on a variant ID,
 //! the SimObjects folders or presets it covers; on a pace, what it spaces and how long it is at 60
-//! fps; on a tolerance, how far apart it lets two readings be, in the read's unit; and on an
-//! `O()`, what Dual Input checks of it. Inside a script, the server asks TypeScript.
+//! fps; on a tolerance, how far apart it lets two readings be, in the read's unit; on an `O()`,
+//! what Dual Input checks of it; and on an `instrument()`, what it reads where its path meets null
+//! or undefined. Inside a script, the server asks TypeScript.
 
-use profile_engine::{Pace, variant_item};
+use profile_engine::{Pace, js_quoted, variant_item};
 
 use crate::calls::{self, Arg};
 use crate::complete::{event_entry, field_at, parents, variant_ids, variant_list};
@@ -51,7 +52,7 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
                 _ if variant_list(&p, &name) => variant_in(&o, &value, l, column),
                 "pace" => pace(&p, &value).map(|m| (m, value.range(l))),
                 "tolerance" => tolerance(&o, &p, &value).map(|m| (m, value.range(l))),
-                _ => component_variable(&value).map(|m| (m, value.range(l))),
+                _ => name_call(&value).map(|m| (m, value.range(l))),
             }
         }
         Head::Dash { value: Some(value) }
@@ -94,7 +95,7 @@ fn tolerance(o: &Outline, path: &[&str], value: &outline::Token) -> Option<Strin
     shown.trim().parse::<f64>().ok()?;
     let read = o.top("state")?.child(key)?.child("read")?.value()?.text()?;
     let unit = match calls::read(&read) {
-        Some(("A" | "L" | "Z" | "O", args)) => match args.get(1) {
+        Some(("A" | "L" | "Z" | "O", args, _)) => match args.get(1) {
             Some(Arg::Text(unit)) => Some(unit.clone()),
             _ => None,
         },
@@ -109,14 +110,56 @@ fn tolerance(o: &Outline, path: &[&str], value: &outline::Token) -> Option<Strin
     ))
 }
 
+/// The hover on a name call on a line outside a script, for the calls whose text leaves out
+/// something an author needs: an `O()` and an `instrument()`.
+fn name_call(value: &outline::Token) -> Option<String> {
+    let text = value.text()?;
+    match calls::read(&text)? {
+        ("O", _, _) => component_variable(),
+        ("instrument", args, then) => Some(instrument(&args, then)),
+        _ => None,
+    }
+}
+
+/// What an `instrument()` reads, and what it reads where its path meets null or undefined: its
+/// fallback, or an error, with the `.fallback()` that would read a value there, since a gauge can
+/// leave a field empty on a page that doesn't show it, and the error leaves the entry with no
+/// reading (record/areas/plugins/01-plugins.md, "Its values").
+fn instrument(args: &[Arg], then: Option<(&str, Vec<Arg>)>) -> String {
+    let text = matches!(args.get(2), Some(Arg::Text(t)) if t.eq_ignore_ascii_case("string"));
+    let reads = if text { "text" } else { "a number" };
+    let fallback = match then {
+        Some(("fallback", values)) => match values.as_slice() {
+            [Arg::Text(t)] => Some(js_quoted(t)),
+            [Arg::Code(c)] => Some(c.clone()),
+            _ => None,
+        },
+        _ => None,
+    };
+    let there = match fallback {
+        Some(value) => format!(
+            "it reads `{value}`, its fallback. A field that doesn't exist is still an error."
+        ),
+        None => {
+            let example = if text {
+                "`.fallback('')`"
+            } else {
+                "`.fallback(-1)`, or another number the field never holds,"
+            };
+            format!(
+                "it reads an error, which leaves the entry with no reading. If the gauge leaves the field empty where it has nothing to show, end the call in {example} to read that value there instead."
+            )
+        }
+    };
+    format!(
+        "**instrument()** reads {reads} from the instrument's JavaScript. Where its path meets null or undefined, {there}"
+    )
+}
+
 /// What an `O()` on a line outside a script names, and what Dual Input can and can't check of it,
 /// as a write function's hover on `O()` shows it: level 1's doc comment on its first declaration,
 /// in src/engines/profile-engine/src/levels.rs, which this reads so the words live in one place.
-fn component_variable(value: &outline::Token) -> Option<String> {
-    let text = value.text()?;
-    let ("O", _) = calls::read(&text)? else {
-        return None;
-    };
+fn component_variable() -> Option<String> {
     let declarations = profile_engine::declarations(profile_engine::LEVEL);
     let end = declarations.find("*/\ndeclare function O(")?;
     let start = declarations[..end].rfind("/**")? + "/**".len();

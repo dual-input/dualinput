@@ -666,6 +666,49 @@ fn a_variables_unit_completes_from_the_sdks_list_most_used_first_and_a_calls_oth
     assert!(at("read: instrument('M803', '").is_empty());
 }
 
+/// After an `instrument()` call's `.`, `.fallback()` completes, with a value of the read's kind
+/// to fill in, over what's typed of it.
+#[test]
+fn an_instruments_fallback_completes_after_its_dot() {
+    let entry = "aircraft:\n  variants:\n    a: x\nstate:\n  a:\n    name: A\n    ";
+    let at = |line: &str| offered(&format!("{entry}{line}"), 7, false);
+    let text = at("read: instrument('IFD', 'tab.title', 'string').");
+    assert_eq!(text.len(), 1);
+    assert_eq!(text[0].label, "fallback");
+    assert_eq!(text[0].insert, "fallback('$1')");
+    let number = at("read: instrument('IFD', 'tab.index').fa");
+    assert_eq!(number[0].insert, "fallback(${1:-1})");
+    let column = "    read: instrument('IFD', 'tab.index').fa".chars().count() + 1;
+    assert_eq!(
+        number[0].replace,
+        Range::new(Pos::new(7, column - 2), Pos::new(7, column))
+    );
+    // A dot inside the path, or after another call, isn't one.
+    assert!(
+        !at("read: instrument('IFD', 'tab.")
+            .iter()
+            .any(|c| c.label == "fallback")
+    );
+    assert!(!at("read: L('X').").iter().any(|c| c.label == "fallback"));
+}
+
+/// A hover on an `instrument()` outside a script says what it reads where its path meets null or
+/// undefined: its fallback, or an error, with the `.fallback()` of its kind that reads a value.
+#[test]
+fn an_instrument_hovers_with_what_it_reads_where_its_path_meets_nothing() {
+    let at = |read: &str| {
+        let text = format!("state:\n  tab:\n    name: Tab\n    read: {read}\n    write: none\n");
+        hover(&text, Pos::new(4, 13)).expect("a hover on instrument()").0
+    };
+    let text = at("instrument('IFD', 'tab.title', 'string').fallback('')");
+    assert!(text.starts_with("**instrument()** reads text"), "{text}");
+    assert!(text.contains("it reads `''`, its fallback"), "{text}");
+    let number = at("instrument('IFD', 'tab.index')");
+    assert!(number.starts_with("**instrument()** reads a number"), "{number}");
+    assert!(number.contains("`.fallback(-1)`"), "{number}");
+    assert!(at("instrument('IFD', 'tab.title', 'string')").contains("`.fallback('')`"));
+}
+
 #[test]
 fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     let top = "maker: M\n\n";

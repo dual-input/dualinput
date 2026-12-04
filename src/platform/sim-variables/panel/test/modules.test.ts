@@ -70,9 +70,9 @@ test("instrument-reads reads each path, sends only what changed, and says an err
   sent.length = 0
   hear({
     paths: [
-      { number: 0, instrument: "KR87A", path: "bfoMode", text: false },
-      { number: 1, instrument: "KR87A", path: "nested.ranges.1", text: false },
-      { number: 2, instrument: "KR87A", path: "inherited", text: false },
+      { number: 0, instrument: "KR87A", path: "bfoMode", text: false, fallback: null },
+      { number: 1, instrument: "KR87A", path: "nested.ranges.1", text: false, fallback: null },
+      { number: 2, instrument: "KR87A", path: "inherited", text: false, fallback: null },
     ],
   })
   assert.equal(sent.length, 1, "the first read goes at once")
@@ -91,6 +91,34 @@ test("instrument-reads reads each path, sends only what changed, and says an err
   assert.deepEqual(sent, [{ t: "read", readings: [{ number: 0, reading: { as: "number", value: 0 } }] }])
 })
 
+test("instrument-reads reads a path's fallback where it meets null or undefined, and an error for a field that doesn't exist", (t) => {
+  const element = gauge({ tab: { value: undefined }, page: { title: null }, index: null })
+  const module = instrumentReads()
+  t.after(() => module.stop!())
+  const { ctx, sent, hear } = context([element])
+  module.start(ctx)
+  sent.length = 0
+  hear({
+    paths: [
+      { number: 0, instrument: "KR87A", path: "tab.value.info.title", text: true, fallback: "" },
+      { number: 1, instrument: "KR87A", path: "page.title", text: true, fallback: "none" },
+      { number: 2, instrument: "KR87A", path: "index", text: false, fallback: -1 },
+      { number: 3, instrument: "KR87A", path: "tab.missing.title", text: true, fallback: "" },
+      { number: 4, instrument: "KR87A", path: "tab.value.info.title", text: true, fallback: null },
+      { number: 5, instrument: "KR87A", path: "index", text: false, fallback: null },
+    ],
+  })
+  const read = sent[0] as unknown as { readings: { number: number; reading: { as: string; value: unknown } }[] }
+  assert.deepEqual(read.readings.slice(0, 3), [
+    { number: 0, reading: { as: "text", value: "" } },
+    { number: 1, reading: { as: "text", value: "none" } },
+    { number: 2, reading: { as: "number", value: -1 } },
+  ])
+  assert.deepEqual(read.readings[3], { number: 3, reading: { as: "error", value: "Error: no data property missing" } }, "a typo stays an error")
+  assert.deepEqual(read.readings[4], { number: 4, reading: { as: "error", value: "Error: nothing at info" } }, "a path with no fallback errors")
+  assert.deepEqual(read.readings[5], { number: 5, reading: { as: "error", value: "it reads null" } })
+})
+
 test("instrument-reads fails a reading of the other kind than its entry reads", (t) => {
   const element = gauge({ ident: "ADF", mode: 2, armed: true })
   const module = instrumentReads()
@@ -100,10 +128,10 @@ test("instrument-reads fails a reading of the other kind than its entry reads", 
   sent.length = 0
   hear({
     paths: [
-      { number: 0, instrument: "KR87A", path: "ident", text: true },
-      { number: 1, instrument: "KR87A", path: "ident", text: false },
-      { number: 2, instrument: "KR87A", path: "mode", text: true },
-      { number: 3, instrument: "KR87A", path: "armed", text: true },
+      { number: 0, instrument: "KR87A", path: "ident", text: true, fallback: null },
+      { number: 1, instrument: "KR87A", path: "ident", text: false, fallback: null },
+      { number: 2, instrument: "KR87A", path: "mode", text: true, fallback: null },
+      { number: 3, instrument: "KR87A", path: "armed", text: true, fallback: null },
     ],
   })
   const read = sent[0] as unknown as { readings: { number: number; reading: { as: string; value: unknown } }[] }

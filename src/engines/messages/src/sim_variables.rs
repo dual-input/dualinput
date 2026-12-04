@@ -56,14 +56,14 @@ pub enum Reading {
 
 /// What the core tells the `instrument-reads` module: every path it reads, which replaces the
 /// paths it read before.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "sim-variables/")]
 pub struct InstrumentPaths {
     pub paths: Vec<InstrumentPath>,
 }
 
 /// One value the module reads.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "sim-variables/")]
 pub struct InstrumentPath {
     pub number: u32,
@@ -73,4 +73,17 @@ pub struct InstrumentPath {
     /// Whether the entry reads text, which a reading of a number or a boolean fails, as a
     /// reading of text fails an entry that reads a number.
     pub text: bool,
+    /// What the path reads where it meets `null` or `undefined`, which its `instrument()`'s
+    /// `.fallback()` gives, or none, for a path that reads an error there.
+    pub fallback: Option<Fallback>,
+}
+
+/// A path's fallback, as JSON's number or string, so the module reads it as it would a field's
+/// value.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(untagged)]
+#[ts(export, export_to = "sim-variables/")]
+pub enum Fallback {
+    Number(f64),
+    Text(String),
 }

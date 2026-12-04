@@ -231,9 +231,24 @@
         { "include": "#double-quoted" },
         { "include": "#flow-sequence" },
         { "include": "#name-call" },
+        { "include": "#fallback" },
         { "include": "#plain" },
         { "include": "#trailing-comment" }
       ]
+    },
+    "fallback": {
+      "comment": "`.fallback()` right after a name call, as in `instrument('IFD', 'tab.title', 'string').fallback('')`, which looks as a write function's `.repeat()` does, its value as a name call's arguments do.",
+      "begin": "(?<=\\))[ \\t]*(\\.)[ \\t]*(fallback)[ \\t]*(\\()",
+      "beginCaptures": {
+        "1": { "name": "punctuation.accessor.dualinput-profile" },
+        "2": { "name": "support.function.builtin.dualinput-profile" },
+        "3": { "name": "punctuation.name-call.dualinput-profile" }
+      },
+      "end": "(\\))|$",
+      "endCaptures": {
+        "1": { "name": "punctuation.name-call.dualinput-profile" }
+      },
+      "patterns": [{ "include": "#arguments" }]
     },
     "plain": {
       "comment": "Any other value, such as an entry's `name: Left alternator`, up to a trailing comment. A value that opens with a quote, a bracket, a block scalar's `|` or `>`, or a name call takes its own pattern.",

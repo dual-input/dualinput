@@ -24,6 +24,12 @@ Decides:     That plugins come after v1; the `instrument()` name, what its path 
 > From 2026-11-29, in [the instrument name](#the-instrument-name), a path is names separated by dots, none of them empty, whatever each name holds, so `radios.nav-1` and `VOR 1` load, since [what a path reaches](#what-a-path-reaches) has the panel module read each step as an own data property, which calls nothing: the path `getWaypoint()` reads a field named `getWaypoint()`, parentheses included ([profiles log](../profiles/log.md#2026-11-29-an-instrument-path-takes-any-name-between-its-dots-and-the-inspectors-review-fixed-five-bugs); user, 2026-11-29).
 > A field whose name holds a dot is the one no path reaches.
 
+> **Note**
+> From 2026-12-04, in [its values](#its-values), an `instrument()` that ends in `.fallback(value)` reads `value` where its path meets `null` or `undefined`, at any step or at its end, in place of an error, so an entry keeps a reading where its gauge leaves a field `undefined` on purpose, as the IFD 550 leaves its active page tab on a page with no tabs ([profiles log](../profiles/log.md#2026-12-04-an-instrument-ending-in-fallback-reads-its-value-where-its-path-meets-null-or-undefined-and-a-020-core-refuses-the-bundle); user, 2026-12-04).
+> The value is text on a read of text, as `.fallback('')`, and a number on a read of a number, as `.fallback(-1)`.
+> A field that doesn't exist is still an error, with `.fallback()` or without, and so is `null` or `undefined` on a path whose `instrument()` has no `.fallback()`, so a wrong path still shows at the first load.
+> In [reading it in the panel](#reading-it-in-the-panel), the core sends each path's fallback with it, and `instrument-reads` reads it in place of `null` or `undefined`.
+
 v1 builds no plugins.
 The Baron 58P's profile reads the settings that live only in its gauges' JavaScript through a name, `instrument()`, which a panel module of state sync's reads every 250ms.
 It writes them only through the gauges' own H: events, in write functions that check the mode another entry syncs.

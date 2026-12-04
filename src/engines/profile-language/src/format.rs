@@ -624,8 +624,8 @@ fn quote_as_needed(text: &str) -> String {
 }
 
 /// A tree as the comparison of a file before and after reads it: its maps' keys sorted, but for
-/// the entries of `state`, whose order is the bundle's; each name call by its kind and values;
-/// and each pace as the engine reads it.
+/// the entries of `state`, whose order is the bundle's; each name call by its kind and values,
+/// and its method's; and each pace as the engine reads it.
 #[derive(Debug, PartialEq)]
 enum Canon {
     /// A bracketed map, which the engine's tree leaves out, and the formatter writes out.
@@ -634,7 +634,7 @@ enum Canon {
     Bool(bool),
     Number(u64),
     Text(String),
-    Call(String, Vec<Arg>),
+    Call(String, Vec<Arg>, Option<(String, Vec<Arg>)>),
     Seq(Vec<Canon>),
     Map(Vec<(String, Canon)>),
 }
@@ -663,7 +663,11 @@ fn canon(node: &Node, brackets: &[Place], ordered: bool, names: bool) -> Canon {
         Kind::Bool(b) => Canon::Bool(*b),
         Kind::Number(n) => Canon::Number(n.to_bits()),
         Kind::Str(t) => match calls::read(&t.text).filter(|_| names) {
-            Some((kind, args)) => Canon::Call(kind.to_string(), args),
+            Some((kind, args, then)) => Canon::Call(
+                kind.to_string(),
+                args,
+                then.map(|(method, args)| (method.to_string(), args)),
+            ),
             None => Canon::Text(t.text.clone()),
         },
         Kind::Seq(items) => Canon::Seq(

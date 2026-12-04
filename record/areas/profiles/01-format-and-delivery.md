@@ -214,6 +214,16 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > - In [what fails a load](#what-fails-a-load), an `O()` name with no path before its variable, with an empty part between its `:`s, or with `O:` in front fails the load, and a script that declares `O` fails the build.
 > - SimConnect takes any path, so only the sim can say whether one names a component: authoring checks each `O()` path while the author is in a session's flight, and a wrong one shows in its name's box and in Run's preview, and Run won't send it ([04-the-extension-in-the-sim](04-the-extension-in-the-sim.md)'s note of 2026-12-03).
 
+> **Note**
+> From 2026-12-04, in [names](#names), an `instrument()` may end in `.fallback(value)`, which it reads where its path meets `null` or `undefined` ([01-plugins](../plugins/01-plugins.md)'s note of 2026-12-04; [profiles log][fallback]; user, 2026-12-04).
+>
+> - In [what fails a load](#what-fails-a-load), each of these fails the load:
+>   - a `.fallback()` after any call but `instrument()`
+>   - a `.fallback()` whose value isn't text on a read of text, or a number on a read of a number
+>   - any method but `.fallback()` after a name call
+> - In [levels](#levels), the method joins level 1, and a core of release 0.2.0, whose name reader takes nothing after a call's `)`, refuses a bundle that holds one.
+
+[fallback]: log.md#2026-12-04-an-instrument-ending-in-fallback-reads-its-value-where-its-path-meets-null-or-undefined-and-a-020-core-refuses-the-bundle
 [o]: log.md#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight
 [22n]: log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z
 [22m]: log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code

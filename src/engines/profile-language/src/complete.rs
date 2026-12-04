@@ -3,12 +3,13 @@
 //! (record/areas/profiles/03-the-extension.md, "Completion and hovers" and "Snippets", and its note
 //! of 2026-11-29). Inside a script, `in_script` says so, and the server asks TypeScript instead,
 //! with the paces `every_completions` gives inside `.every('')` and `wait('')` beside TypeScript's
-//! own.
+//! own. After an `instrument()` call's `.`, the one method it takes, `.fallback()`, completes.
 
 use profile_engine::{
     Call, Field, LEVEL, Pace, Table, fields, in_expression, module_file, read_name, units,
 };
 
+use crate::calls;
 use crate::hover::at_60_fps;
 use crate::navigate::imports;
 use crate::outline::{self, Head, Outline, indent_of, is_blank, is_comment};
@@ -565,6 +566,10 @@ fn values(
     // that wait for a database of the sim's names.
     if f.names.is_some() && start <= cursor {
         let value: String = line[start..cursor].iter().collect();
+        if let Some((typed, text)) = after_instrument(&value) {
+            let from = Pos::new(at.line, at.column - typed);
+            return Some(vec![fallback(Range::new(from, at), text)]);
+        }
         match in_call(&value) {
             InCall::Unit(typed) => {
                 let from = Pos::new(at.line, at.column - typed);
@@ -701,6 +706,41 @@ fn in_call(value: &str) -> InCall {
         InCall::Unit(typed)
     } else {
         InCall::Elsewhere
+    }
+}
+
+/// Where the caret is after an `instrument()` call and the `.` after it, as in
+/// `instrument('G', 'a').fa`: how many characters of the method are typed, and whether the call
+/// reads text, which decides the fallback's kind.
+fn after_instrument(value: &str) -> Option<(usize, bool)> {
+    let dot = value.rfind('.')?;
+    let typed = &value[dot + 1..];
+    if !typed.chars().all(|c| c.is_ascii_alphabetic()) {
+        return None;
+    }
+    let ("instrument", args, None) = calls::read(&value[..dot])? else {
+        return None;
+    };
+    let text = matches!(args.get(2), Some(calls::Arg::Text(t)) if t.eq_ignore_ascii_case("string"));
+    Some((typed.chars().count(), text))
+}
+
+/// `.fallback()`, the one method `instrument()` takes, with the caret inside its quotes for a read
+/// of text, and `-1` selected to type over for a number.
+fn fallback(replace: Range, text: bool) -> Completion {
+    Completion {
+        label: "fallback".to_string(),
+        kind: CompletionKind::Name,
+        detail: Some("What it reads where its path meets null or undefined".to_string()),
+        insert: if text {
+            "fallback('$1')".to_string()
+        } else {
+            "fallback(${1:-1})".to_string()
+        },
+        replace,
+        sort: "000".to_string(),
+        filter: None,
+        again: false,
     }
 }
 

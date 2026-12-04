@@ -8,6 +8,33 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-04: An `instrument()` ending in `.fallback()` reads its value where its path meets null or undefined, and a 0.2.0 core refuses the bundle
+
+The user's IFD 550 module syncs the IFD's page tab through `instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string')`.
+On the FREQ and SVS pages, which have no tabs, `_activePageTab.value` holds `undefined`, so the read fails with "nothing at tabInfo" (measured on MSFS 2024, 2026-12-04, while building the C172's profile).
+When one pilot left FREQ for FMS, the other pilot's IFD stayed on FREQ: its entry read an error there, and the sync engine holds a write to an entry with no reading.
+The session building the C172's profile found no other field of the IFD's that names the page on every page.
+
+The user decided (user, 2026-12-04):
+
+- An `instrument()` may end in `.fallback(value)`, and it reads `value` wherever its path meets `null` or `undefined`, at any step or at its end, in place of the error.
+  The user picked the name `fallback` over the `ifNothing`, `nothingAs`, `orEmpty`, and `or` we proposed.
+- The value is of the read's own kind: text in quotes on a read that ends in `'string'`, as `.fallback('')`, and a number on any other, as `.fallback(-1)`, since a number has no empty value of its own, so the author picks one the field never holds.
+- A field that doesn't exist is still an error, with the call or without it, and so is null or undefined on a path without the call, so a typo, or a field an aircraft update renamed, still shows at the first load.
+
+The core sends each path's fallback to the panel module `instrument-reads` beside its path, and the module reads it in place of `null` or `undefined`, through the conversion a field's value takes ([its values](../plugins/01-plugins.md#its-values)).
+We passed over turning the error into the fallback in the core, which would have had to tell "nothing at" from "no data property" by the error's words.
+So `messages::HASH` changes, and so does the sim package, whose panel module reads the fallback.
+
+The call joins level 1, which can change until 1.0.0, as it did for `notes` ([the entry on notes](#2026-12-02-an-entrys-description-is-notes-on-every-entry-which-a-020-core-refuses-in-a-bundle)).
+We expected a core of release 0.2.0 to refuse a bundle that holds a `.fallback()`, since its name reader takes nothing after a call's `)`.
+It does: 0.2.0's profile engine, taken from the release commit `db46b1d1`, failed each such `read:` line with "has more after its `)`", and so refused the whole bundle ([raw results](results/2026-12-04-fallback-on-0.2.0.txt)).
+So from the push that puts a `.fallback()` in the C172's profile, every core on 0.2.0 refuses that profile until its crew updates, as with `notes`, and a bundle with none reads on 0.2.0 as before.
+
+In the editor, a `.` after an `instrument()` completes `.fallback()` with a value of the read's kind, a hover on an `instrument()` says what it reads where its path meets null or undefined, the formatter lays the method out as it does a call, and the grammar paints it as a write function's `.repeat()`.
+
+This affects [01-plugins](../plugins/01-plugins.md) and [01-format-and-delivery](01-format-and-delivery.md), which gain a note of it.
+
 ## 2026-12-04: A preset's variant inherits its folder's, `variants` replaces `only`, and a 0.2.0 core reads the expanded bundle
 
 The user's C172 profile named the IFD's preset, `asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers`, as its own variant, `ifd_passengers`, inside the folder its variant `basic` names, `asobo_c172sp`.

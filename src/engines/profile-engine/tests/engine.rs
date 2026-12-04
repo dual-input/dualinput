@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use profile_engine::{
-    Compiled, Files, LEVEL, Name, Owner, Pace, Place, ProfileStatus, ProgramPlace, Read, Severity,
-    Write, check, program, read, source, write,
+    Compiled, Fallback, Files, LEVEL, Name, Owner, Pace, Place, ProfileStatus, ProgramPlace, Read,
+    Severity, Write, check, program, read, source, write,
 };
 
 struct Tree(BTreeMap<String, String>);
@@ -1166,6 +1166,40 @@ fn a_write_line_in_a_block_loads_as_a_line_and_its_bundle_reads_back() {
         back.state[0].write,
         Write::Line("L('Y', value > 0 ? 1 : 0)".into())
     );
+}
+
+/// A bundle writes an `instrument()`'s `.fallback()` as the source does, so the core that reads
+/// the bundle reads the fallback too.
+#[test]
+fn an_instruments_fallback_loads_and_its_bundle_reads_back() {
+    let yaml = one_variant(concat!(
+        "  tab:\n    name: Tab\n",
+        "    read: instrument('wt-ifd_1', 'view.tab.value.title', 'string').fallback('')\n",
+        "    write: none\n",
+        "  page:\n    name: Page\n",
+        "    read: instrument('wt-ifd_1', 'view.page.index').fallback(-1)\n",
+        "    write: none\n",
+    ));
+    let s = source(&tree(&[("p.yaml", &yaml)]), "p.yaml").expect("loads");
+    let report = check(&s, LEVEL);
+    assert!(!report.has_errors(), "{report}");
+    let bytes = write(&s, &compiled(&s));
+    let text = String::from_utf8(bytes.clone()).expect("a bundle is UTF-8");
+    assert!(
+        text.contains(
+            "read: instrument('wt-ifd_1', 'view.tab.value.title', 'string').fallback('')\n"
+        ),
+        "{text}"
+    );
+    let back = read(&bytes, LEVEL).unwrap_or_else(|r| panic!("{r}"));
+    assert!(matches!(
+        &back.state[0].read,
+        Read::Name(Name::Instrument { fallback: Some(Fallback::Text(t)), .. }) if t.is_empty()
+    ));
+    assert!(matches!(
+        &back.state[1].read,
+        Read::Name(Name::Instrument { fallback: Some(Fallback::Number(n)), .. }) if *n == -1.0
+    ));
 }
 
 #[test]

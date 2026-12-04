@@ -1,0 +1,57 @@
+A profile whose instrument() reads end in .fallback(), built into a bundle by the profile engine
+after this change, then read by Dual Input 0.2.0's profile engine (src/engines/profile-engine at
+the release commit db46b1d1) as a core of 0.2.0 reads one: profile_engine::read at level 1.
+Run on 2026-12-04. The `ifd_tab` path is the one the user's IFD 550 module reads; the `ifd_page`
+path is made up, to give a read of a number a fallback.
+
+== The profile, aircraft/p.yaml
+
+maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+
+aircraft:
+  variants:
+    ifd_passengers: asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers
+
+state:
+  ifd_tab:
+    name: IFD tab
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string').fallback('')
+    write: none
+  ifd_page:
+    name: IFD page
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService.page.index').fallback(-1)
+    write: none
+  battery:
+    name: Battery
+    read: L('BATTERY')
+    write: L('BATTERY')
+
+== The bundle the builder wrote
+
+maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+aircraft:
+  variants:
+    ifd_passengers: asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers
+state:
+  ifd_tab:
+    name: IFD tab
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string').fallback('')
+    write: none
+  ifd_page:
+    name: IFD page
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService.page.index').fallback(-1)
+    write: none
+  battery:
+    name: Battery
+    read: L('BATTERY')
+    write: L('BATTERY')
+
+== What 0.2.0's engine says
+
+0.2.0 refused the bundle:
+bundle.yaml:10:11: error name: `instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string').fallback('')` has more after its `)`
+bundle.yaml:14:11: error name: `instrument('wt-ifd_1', 'fsInstrument.viewService.page.index').fallback(-1)` has more after its `)`

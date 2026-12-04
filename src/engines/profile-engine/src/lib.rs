@@ -38,7 +38,7 @@ pub use format::{
 pub use index::{Covering, Index, IndexBundle, IndexProfile, Shown, covering, covers};
 pub use levels::{Schema, declarations, schema};
 pub use names::{
-    Allowed, Arg, Call, KeyValue, Name, component_name_problem, component_path_problem,
+    Allowed, Arg, Call, Fallback, KeyValue, Name, component_name_problem, component_path_problem,
     count_in_k_name, in_expression, js_quoted, key_names, name_requoted, read_name,
     scope_in_l_name, sent_name_problem,
 };

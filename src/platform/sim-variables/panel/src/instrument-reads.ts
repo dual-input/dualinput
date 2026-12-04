@@ -4,6 +4,7 @@
 // in the pilot's input path, and a gauge whose read throws keeps running. It runs in Coherent GT,
 // so it keeps to ES2017, and esbuild compiles it to es2017.
 
+import type { Fallback } from "../../../../engines/messages/ts/sim-variables/Fallback.ts"
 import type { FromInstrumentReads } from "../../../../engines/messages/ts/sim-variables/FromInstrumentReads.ts"
 import type { InstrumentPaths } from "../../../../engines/messages/ts/sim-variables/InstrumentPaths.ts"
 import type { PathReading } from "../../../../engines/messages/ts/sim-variables/PathReading.ts"
@@ -31,7 +32,7 @@ const EVERY_MS = 250
  */
 const MOST_TEXT = 4 * 1024
 
-type Path = { number: number; element: Element; steps: string[]; text: boolean; last: string | null }
+type Path = { number: number; element: Element; steps: string[]; text: boolean; fallback: Fallback | null; last: string | null }
 
 /**
  * Walks a dotted path from `start`. Each step must be an own data property of the object before
@@ -40,16 +41,22 @@ type Path = { number: number; element: Element; steps: string[]; text: boolean; 
  * src/engines/profile-engine/src/names.rs takes a path of names separated by dots, and `read` and
  * `names` in src/features/authoring/panel/src/inspector.ts make the same test and leave out a
  * field whose name holds a dot, so change all three together.
+ *
+ * The sync engine holds a write to an entry with no reading, so a path whose `instrument()` ends
+ * in `.fallback()` reads its `fallback` where it meets `null` or `undefined`, at any step or at
+ * its end, as a path to a page's tab does on a page with no tabs. A field that doesn't exist
+ * throws with or without it, so a typo stays an error.
  */
-function walk(start: unknown, steps: string[]): unknown {
+function walk(start: unknown, steps: string[], fallback: Fallback | null): unknown {
   let at: unknown = start
   for (const step of steps) {
+    if ((at === null || at === undefined) && fallback !== null) return fallback
     if (at === null || (typeof at !== "object" && typeof at !== "function")) throw new Error(`nothing at ${step}`)
     const found = Object.getOwnPropertyDescriptor(at, step)
     if (!found || !("value" in found)) throw new Error(`no data property ${step}`)
     at = found.value
   }
-  return at
+  return (at === null || at === undefined) && fallback !== null ? fallback : at
 }
 
 /**
@@ -80,7 +87,7 @@ export function instrumentReads(): PanelModuleDef {
         for (const path of paths) {
           let now: Reading
           try {
-            now = reading(walk(path.element, path.steps), path.text)
+            now = reading(walk(path.element, path.steps, path.fallback), path.text)
           } catch (e) {
             now = { as: "error", value: String(e) }
           }
@@ -98,7 +105,7 @@ export function instrumentReads(): PanelModuleDef {
         paths = []
         for (const p of message.paths) {
           const element = ctx.instruments.filter((e) => keyFor(e) === p.instrument)[0]
-          if (element) paths.push({ number: p.number, element, steps: p.path.split("."), text: p.text, last: null })
+          if (element) paths.push({ number: p.number, element, steps: p.path.split("."), text: p.text, fallback: p.fallback, last: null })
         }
         if (timer === null) timer = setInterval(read, EVERY_MS)
         read()

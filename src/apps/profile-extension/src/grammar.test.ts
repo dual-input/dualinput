@@ -111,6 +111,12 @@ state:
   kas_arm:
     name: Altitude arm
     read: instrument('KAS297B_1|Index=1', 'optionalArmingMode')
+  ifd_tab:
+    name: IFD tab
+    read: instrument('wt-ifd_1', 'tab.value.title', 'string').fallback('')
+  ifd_page:
+    name: IFD page
+    read: instrument('wt-ifd_1', 'page.index').fallback(-1)
   kas_armed_vs:
     write: |
       (value) => {
@@ -350,6 +356,16 @@ test("a name call's kind, name, texts, and punctuation each take their own scope
   await lacks(nested, "round", ARGUMENT)
   await looks(nested, "value", GIVEN)
   await looks(nested, "))", PUNCTUATION)
+})
+
+test("an instrument()'s `.fallback()` looks as a write function's `.repeat()` does, and its value as a call's argument", async () => {
+  const text = "    read: instrument('wt-ifd_1', 'tab.value.title', 'string').fallback('')"
+  await looks(text, "fallback", BUILTIN)
+  await looks(text, "('')", PUNCTUATION)
+  const number = "    read: instrument('wt-ifd_1', 'page.index').fallback(-1)"
+  await looks(number, "fallback", BUILTIN)
+  await looks(number, "-1", NUMBER)
+  await lacks(number, "fallback", PLAIN)
 })
 
 test("a script is JavaScript, with Dual Input's names painted at every depth", async () => {

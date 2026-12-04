@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 
 use messages::sync::Value;
-use profile_engine::Name;
+use profile_engine::{Fallback, Name};
 
 use crate::{Got, Reads, Watch};
 
@@ -34,6 +34,7 @@ pub(crate) enum Source {
         key: String,
         path: String,
         text: bool,
+        fallback: Option<Fallback>,
     },
 }
 
@@ -59,10 +60,16 @@ impl Source {
             Name::B { name, .. } => Source::Input(name.clone()),
             Name::K { name, .. } => Source::Key(name.clone()),
             Name::H { name } => Source::Html(name.clone()),
-            Name::Instrument { key, path, text } => Source::Instrument {
+            Name::Instrument {
+                key,
+                path,
+                text,
+                fallback,
+            } => Source::Instrument {
                 key: key.clone(),
                 path: path.clone(),
                 text: *text,
+                fallback: fallback.clone(),
             },
         }
     }
@@ -385,6 +392,7 @@ mod tests {
                 key: "KR87A".into(),
                 path: "bfoMode".into(),
                 text: false,
+                fallback: None,
             },
             reads: Reads::Value,
         };

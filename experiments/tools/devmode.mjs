@@ -12,7 +12,7 @@
  *   click <x> <y>               a left click; rclick and dclick for right and double
  *   move <x> <y>                the mouse, with no button
  *   wheel <x> <y> <notches>     the wheel, positive away from the user
- *   key <name>                  a key, such as escape, enter, down, ctrl+a
+ *   key <name>                  a key, such as escape, enter, or down; backspace*30 presses it 30 times
  *   type <text>                 text, as typed characters
  *   save <path>                 fills the Save As dialogs the sim opened, and saves
  *   wait <ms>                   a pause
@@ -125,22 +125,24 @@ public static class DualInputDevMode {
       return r.X + "," + r.Y;
     }
   }
-  // Per pixel row of a region: how many pixels are a selected list row's blue, and how many
-  // are bright, as text is. Dev Mode draws a selected row in (34,60,90).
+  // Per pixel row of a region: how many pixels are a selected list row's blue, how many are
+  // bright, as text is, and how many are a list's border. Dev Mode draws a selected row in
+  // (34,60,90) and a list's border in (65,65,74).
   public static string Rows(IntPtr h, int x, int y, int w, int hh) {
     using (Bitmap bmp = Frame(h)) {
       Rectangle r = Clip(bmp, x, y, w, hh);
-      var blue = new StringBuilder(); var bright = new StringBuilder();
+      var blue = new StringBuilder(); var bright = new StringBuilder(); var border = new StringBuilder();
       for (int yy = r.Y; yy < r.Y + r.Height; yy++) {
-        int nb = 0, nl = 0;
+        int nb = 0, nl = 0, nd = 0;
         for (int xx = r.X; xx < r.X + r.Width; xx++) {
           Color c = bmp.GetPixel(xx, yy);
           if (Math.Abs(c.R - 34) < 10 && Math.Abs(c.G - 60) < 10 && Math.Abs(c.B - 90) < 10) nb++;
           if (c.R + c.G + c.B > 420) nl++;
+          if (Math.Abs(c.R - 65) < 6 && Math.Abs(c.G - 65) < 6 && Math.Abs(c.B - 74) < 6) nd++;
         }
-        blue.Append(nb).Append(','); bright.Append(nl).Append(',');
+        blue.Append(nb).Append(','); bright.Append(nl).Append(','); border.Append(nd).Append(',');
       }
-      return r.Y + ";" + blue.ToString().TrimEnd(',') + ";" + bright.ToString().TrimEnd(',');
+      return r.Y + ";" + blue.ToString().TrimEnd(',') + ";" + bright.ToString().TrimEnd(',') + ";" + border.ToString().TrimEnd(',');
     }
   }
 
@@ -375,8 +377,8 @@ const AT = {
   firstRow: 109,
   rowHeight: 20,
   rowFrom: -31, rowWidth: 670,
-  // The C172 Classic's list of 43 models showed 20 rows and part of a 21st.
-  visibleRows: 21,
+  listBorder: -29,
+  maxRows: 40,
 }
 
 // The Behaviors window's menu bar: General, with Options beside it. OCR can split the bar
@@ -461,13 +463,13 @@ const at = (g, [dx, dy]) => ({ x: g.x + dx, y: g.y + dy })
 const click = (host, p) => host.ask({ step: "click", ...p })
 const move = (host, p) => host.ask({ step: "move", ...p })
 
-/** Pixel rows of a band: [{ y, blue, bright }]. */
+/** Pixel rows of a band: [{ y, blue, bright, border }]. */
 async function rows(host, x, y, w, h) {
   const reply = await host.ask({ step: "rows", x, y, w, h })
   if (failed(reply)) throw new Error(reply)
-  const [y0, blue, bright] = reply.slice(3).split(";")
-  const b = blue.split(",").map(Number), l = bright.split(",").map(Number)
-  return b.map((n, i) => ({ y: Number(y0) + i, blue: n, bright: l[i] }))
+  const [y0, blue, bright, border] = reply.slice(3).split(";")
+  const b = blue.split(",").map(Number), l = bright.split(",").map(Number), d = border.split(",").map(Number)
+  return b.map((n, i) => ({ y: Number(y0) + i, blue: n, bright: l[i], border: d[i] }))
 }
 
 /*
@@ -542,14 +544,22 @@ async function closeMenus(host, g) {
  */
 async function listRows(host, g) {
   const top = g.y + AT.firstRow - AT.rowHeight / 2
-  const band = await rows(host, g.x + AT.rowFrom, top, AT.rowWidth, AT.rowHeight * AT.visibleRows)
+  // The list's left border runs down to its last visible pixel row, which depends on how
+  // tall the Behaviors window is.
+  // Other frames below the list can have borders in the same column, so this follows the
+  // border's unbroken run from the list's top.
+  const edge = await rows(host, g.x + AT.listBorder, top, 1, AT.rowHeight * AT.maxRows)
+  const run = edge.findIndex((p) => p.border === 0)
+  if (run <= 0) throw new Error(`no list border at x ${g.x + AT.listBorder} below y ${top}: is the model list open?`)
+  const bottom = edge[run - 1].y
+  const band = await rows(host, g.x + AT.rowFrom, top, AT.rowWidth, bottom - top)
   // The entry's text covers much of its row, and an unselected row has no blue at all.
   const blue = band.filter((p) => p.blue > 40)
   const whole = blue.length >= AT.rowHeight - 2 && blue.at(-1).y - blue[0].y < AT.rowHeight + 2
   return {
     selected: whole ? Math.round((blue[0].y + blue.at(-1).y) / 2) : null,
     first: top + AT.rowHeight / 2,
-    bottom: top + band.length,
+    bottom,
     textAt: (y) => band.some((p) => Math.abs(p.y - y) < 7 && p.bright > 0),
     pixels: band.map((p) => `${p.blue}/${p.bright}`).join(","),
   }
@@ -744,7 +754,11 @@ function parseSteps(argv) {
       const r = region(i)
       if (r) { [s.x, s.y, s.w, s.h] = r; i += 4 }
     } else if (step === "wait") s.ms = Number(args[0])
-    else if (step === "key") s.name = args[0]
+    else if (step === "key") {
+      const m = /^(.+)\*(\d+)$/.exec(args[0])
+      s.name = m ? m[1] : args[0]
+      s.n = m ? Number(m[2]) : 1
+    }
     else if (step === "type") s.text = args[0]
     else if (step === "save") s.path = resolve(args[0])
     else if (step !== "windows" && step !== "clip") { s.x = Number(args[0]); s.y = Number(args[1]); s.n = Number(args[2] ?? 0) }

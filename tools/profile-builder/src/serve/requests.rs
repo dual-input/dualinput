@@ -554,9 +554,15 @@ impl Server {
             return Some(Response::new_ok(id, self.last_run()));
         }
         if p.command == "dualInput.status" {
-            // The MCP server's status tool, which needs the aircraft's path and whether the files
-            // differ from the session's bundle, which the status line doesn't show alone.
-            return Some(Response::new_ok(id, self.tools_status()));
+            // The MCP server's status and build tools, which need the aircraft's path, whether the
+            // files differ from the session's bundle, and whether the session runs the bundle of
+            // the file a tool names, which the panel's view doesn't show alone.
+            let of = p
+                .arguments
+                .first()
+                .and_then(Value::as_str)
+                .and_then(path_of);
+            return Some(Response::new_ok(id, self.tools_status(of.as_deref())));
         }
         if p.command == "dualInput.mcp.setUp" {
             return match self.set_up_mcp() {

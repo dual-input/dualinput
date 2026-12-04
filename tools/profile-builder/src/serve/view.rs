@@ -55,8 +55,29 @@ pub(crate) struct BuildView {
     #[serde(rename = "builtAt")]
     pub(crate) built_at: Option<String>,
     /// The hash of the bundle the sim runs, as 64 hex digits, while the profile is the one the
-    /// session flies and this pilot is in its flight, or none.
+    /// session flies and this pilot is in its flight, or none. It's empty between two loads, as
+    /// through a save's reload, while the sim runs no bundle of the profile.
     pub(crate) sim: Option<String>,
+    /// Why the sim runs another bundle than the one in the local folder, where Dual Input knows,
+    /// which the island says once the bundle has had its time to load.
+    pub(crate) why: Option<NotLoaded>,
+}
+
+/// Why the sim doesn't run the profile's bundle in the local folder, for the author to act on
+/// (record/areas/profiles/log.md, "2026-12-04: The status island says why a saved profile isn't
+/// in the sim").
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub(crate) enum NotLoaded {
+    /// The bundle covers none of the loaded aircraft, named by its `A:TITLE`, so the core never
+    /// offers it to the session.
+    Uncovered { aircraft: String },
+    /// Dual Input couldn't read the bundle, with the first error it found, such as "`O` isn't a
+    /// name" from a profile engine older than the extension's.
+    Unreadable { error: String },
+    /// Dual Input is another build of its release, `version`, than the extension, so the two may
+    /// differ in what a profile can say and in their messages.
+    OtherBuild { version: String },
 }
 
 /// The MCP server's island (record/areas/profiles/08-the-mcp-server.md, "The island").

@@ -7,6 +7,13 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 ```
 
 > **Note**
+> From 2026-12-04, in [the tools](#the-tools), Status gives `inSim` and `whyNot` ([profiles log](log.md#2026-12-04-the-status-island-says-why-a-saved-profile-isnt-in-the-sim); user, 2026-12-04).
+> `inSim` says whether the session runs the bundle in the local folder of the profile of the file a tool last named, as the status island does: `yes`, `loading` for up to 10s after the build, `no`, or null outside the session's flight, for a profile the session doesn't fly, and after a failed build.
+> Where it's `no` and Dual Input knows why, `whyNot` gives the island's reason by its kind: `uncovered` with the loaded `aircraft`, `unreadable` with the first `error`, or `other-build` with the core's `version`.
+> Build gives the same two for its file's profile, waiting while it's `loading`.
+> `serve` works both out when asked, through `dualInput.status` with the file's URI, rather than from the panel's view, which shows the panel's file's build.
+
+> **Note**
 > From 2026-11-29, [the tools](#the-tools) include Tests and Check test, the Testing panel as tools: Tests takes a file and gives its test notes, each with its line, its text, its entry, and whether it's checked, and Check test checks or unchecks one by its text ([profiles log](log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes); user, 2026-11-29).
 > They work outside a session, as Build and Format do, since a note is the files' own, and a check either makes shows in VS Code's panel within a second.
 

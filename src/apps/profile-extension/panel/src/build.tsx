@@ -6,10 +6,11 @@
 import { cx, Link, Spinner } from "@dualinput/ui"
 import { Check } from "lucide-react"
 import { useEffect, useState } from "react"
+import type { ReactNode } from "react"
 
 import { buildState, builtTime } from "../../src/build-state.ts"
 import { CUT, FOOT } from "./island.ts"
-import type { BuildView, PanelHost } from "./view.ts"
+import type { BuildView, NotLoaded, PanelHost } from "./view.ts"
 
 export function Build({ build, host }: { build: BuildView; host: PanelHost }) {
   const now = useNow(build)
@@ -37,7 +38,8 @@ export function Build({ build, host }: { build: BuildView; host: PanelHost }) {
             Loading
           </span>
         )}
-        {state.kind === "not-in-sim" && <span className="text-muted-foreground">Not in the sim</span>}
+        {/* Amber once Dual Input knows why, since the line under it then gives the author something to do. */}
+        {state.kind === "not-in-sim" && <span className={state.why ? "text-warning" : "text-muted-foreground"}>Not in the sim</span>}
         {state.kind === "failed" && <span className="text-warning">Profile build failed · {state.errors === 1 ? "1 error" : `${state.errors} errors`}</span>}
         {state.kind === "not-built" && <span className="text-muted-foreground">Profile not built yet</span>}
         {time && <span className="ml-auto pl-3 text-[11px] tabular-nums text-muted-foreground">{time}</span>}
@@ -51,8 +53,34 @@ export function Build({ build, host }: { build: BuildView; host: PanelHost }) {
         </p>
       )}
       {state.kind === "not-built" && <p className="mt-0.5 text-xs text-muted-foreground">Save with Ctrl+S to build it</p>}
+      {state.kind === "not-in-sim" && <p className="mt-0.5 break-words text-xs text-muted-foreground">{whyNot(state.why)}</p>}
     </div>
   )
+}
+
+/**
+ * Why the sim doesn't run the bundle, in the author's terms, with what to do only where the author can act on it, since
+ * advice about our builds means nothing to an author who can't see what went wrong (user, 2026-12-04). With no reason,
+ * Dual Input's log is the place to look, and the line's way to it is the one docs/send-a-bug-report.mdx gives, so change
+ * both together.
+ */
+function whyNot(why: NotLoaded | null): ReactNode {
+  switch (why?.kind) {
+    case undefined:
+      return "Dual Input gave no reason. Check its log: EFB app › Settings › Recordings."
+    case "uncovered":
+      return (
+        <>
+          This profile doesn't cover the aircraft you're flying. Add it to <span className="font-mono">variants</span>.
+        </>
+      )
+    // Dual Input's words as it gives them, backticks and all, as Run shows them, since a name it quotes, as `O`, set in
+    // the editor's font would read as a zero.
+    case "unreadable":
+      return `Dual Input can't read this profile: ${why.error}${/[.!?]$/.test(why.error) ? "" : "."}`
+    case "other-build":
+      return `The running Dual Input and this extension come from different code, though both say ${why.version}.`
+  }
 }
 
 /**

@@ -1856,6 +1856,7 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
     let built: Result<Bundle, Failure> = Ok(Bundle {
         text: "maker: M".into(),
         hash: "b".repeat(64),
+        covers: vec!["test-aircraft".into()],
     });
     let empty = TapeSlice::default();
     let recording = TapeSlice {
@@ -1913,6 +1914,199 @@ fn a_save_the_session_hasnt_loaded_yet_waits_and_edits_not_saved_ask_for_a_save(
     );
 }
 
+/// `authoring`'s refusal of a bundle an older profile engine can't read, a warning first, as the
+/// engine's report lists its findings in the bundle's order.
+const UNREAD: &str = "the bundle doesn't read: bundle.yaml:12:7: warning quotes: `L(\"X\")` takes single quotes\nbundle.yaml:270:42: error name-kind: `O` isn't a name\nbundle.yaml:301:9: error name-kind: `O` isn't a name\n";
+
+#[test]
+fn a_save_the_sim_doesnt_run_says_why_where_dual_input_knows() {
+    let saved = "b".repeat(64);
+    let ours = CoreSlice {
+        version: messages::VERSION.into(),
+        hash: messages::HASH.into(),
+        username: None,
+    };
+    let theirs = CoreSlice {
+        hash: "0".repeat(64),
+        ..ours.clone()
+    };
+    let bundle = |hash: &str, covers: &str| -> Result<Bundle, Failure> {
+        Ok(Bundle {
+            text: "maker: M".into(),
+            hash: hash.into(),
+            covers: vec![covers.into()],
+        })
+    };
+    let refused = |why: &str| {
+        slice(Status {
+            bundle: BundleState::Refused { why: why.into() },
+            ..flying()
+        })
+    };
+    let why = |core: &CoreSlice,
+               slice: &AuthoringSlice,
+               built: &Result<Bundle, Failure>,
+               in_folder: &str| {
+        let inputs = Inputs {
+            socket: Some(Some(core)),
+            slice: Some(slice),
+            tape: None,
+            runs: true,
+            built: Some(built),
+            written: None,
+            panel: &PanelState::Nothing,
+            facts: None,
+            rel: Some(FILE.into()),
+            saved: Some(Saved {
+                hash: Some(in_folder),
+                errors: 0,
+                built_at: Some("2026-12-04T14:32:05.000Z"),
+                session: true,
+            }),
+            mcp: &Mcp::NotSetUp,
+        };
+        serde_json::to_value(panel_view(&inputs)).expect("encodes")["build"]["why"].clone()
+    };
+    let unread = refused(UNREAD);
+    let elsewhere = bundle(&saved, "another-aircraft");
+    let here = bundle(&saved, "test-aircraft");
+
+    assert_eq!(
+        why(&theirs, &unread, &elsewhere, &saved),
+        json!({ "kind": "uncovered", "aircraft": "Test Aircraft" }),
+        "a bundle that covers none of the loaded aircraft says so first, since the author fixes it"
+    );
+    assert_eq!(
+        why(&theirs, &unread, &here, &saved),
+        json!({ "kind": "unreadable", "error": "`O` isn't a name" }),
+        "Dual Input's own first error, past the warning, beats its build"
+    );
+    assert_eq!(
+        why(&theirs, &slice(flying()), &here, &saved),
+        json!({ "kind": "other-build", "version": messages::VERSION })
+    );
+    let other_profile =
+        refused("this profile is for the M Other, and the session flies the M Test");
+    assert_eq!(
+        why(&ours, &other_profile, &here, &saved),
+        json!(null),
+        "a refusal that isn't the profile engine's says nothing of the sim's load"
+    );
+    let typed_since = bundle(&"c".repeat(64), "another-aircraft");
+    assert_eq!(
+        why(&ours, &unread, &typed_since, &saved),
+        json!(null),
+        "what `authoring` and the variants say of open text typed since the save isn't the saved bundle's"
+    );
+    assert_eq!(
+        why(&theirs, &unread, &typed_since, &saved),
+        json!({ "kind": "other-build", "version": messages::VERSION })
+    );
+    assert_eq!(
+        why(
+            &theirs,
+            &unread,
+            &bundle(PINNED, "another-aircraft"),
+            PINNED
+        ),
+        json!(null),
+        "the sim runs the bundle in the local folder, so there's nothing to say"
+    );
+}
+
+#[test]
+fn between_two_loads_the_sim_runs_no_bundle_of_the_sessions_profile() {
+    let core = CoreSlice {
+        version: messages::VERSION.into(),
+        hash: messages::HASH.into(),
+        username: None,
+    };
+    // A save's reload: the core has unloaded the profile and not yet read the new bundle.
+    let reloading = slice(Status {
+        profile: None,
+        bundle: BundleState::None,
+        ..flying()
+    });
+    let saved = "b".repeat(64);
+    let inputs = Inputs {
+        socket: Some(Some(&core)),
+        slice: Some(&reloading),
+        tape: None,
+        runs: false,
+        built: None,
+        written: None,
+        panel: &PanelState::Nothing,
+        facts: None,
+        rel: Some(FILE.into()),
+        saved: Some(Saved {
+            hash: Some(&saved),
+            errors: 0,
+            built_at: Some("2026-12-04T14:32:05Z"),
+            session: true,
+        }),
+        mcp: &Mcp::NotSetUp,
+    };
+    let view = serde_json::to_value(panel_view(&inputs)).expect("encodes");
+    assert_eq!(
+        (&view["build"]["sim"], &view["build"]["why"]),
+        (&json!(""), &json!(null)),
+        "the island reads it as loading, not as a profile the session doesn't fly"
+    );
+}
+
+#[test]
+fn the_mcp_servers_tools_read_a_build_as_in_the_sim_loading_or_not_and_why() {
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    use crate::serve::sim::in_sim;
+    use crate::serve::view::{BuildView, NotLoaded};
+
+    // 2026-12-04T14:32:05Z, the build's time below.
+    let built = UNIX_EPOCH + Duration::from_secs(1_796_394_725);
+    let build = |hash: &str, sim: Option<&str>, errors: usize| BuildView {
+        hash: Some(hash.into()),
+        errors,
+        built_at: Some("2026-12-04T14:32:05Z".into()),
+        sim: sim.map(str::to_string),
+        why: Some(NotLoaded::OtherBuild {
+            version: "0.2.0".into(),
+        }),
+    };
+    let after = |secs| built + Duration::from_secs(secs);
+    let at = |b: &BuildView, now: SystemTime| {
+        let (in_sim, why_not) = in_sim(Some(b), now);
+        (in_sim, why_not["kind"].clone())
+    };
+    assert_eq!(
+        at(&build("b", Some("a"), 0), after(3)),
+        (json!("loading"), json!(null)),
+        "a Dual Input of another build may yet load it"
+    );
+    assert_eq!(
+        at(&build("b", Some(""), 0), after(3)),
+        (json!("loading"), json!(null)),
+        "between two loads"
+    );
+    assert_eq!(
+        at(&build("b", Some("a"), 0), after(10)),
+        (json!("no"), json!("other-build"))
+    );
+    assert_eq!(
+        at(&build("a", Some("a"), 0), after(3)),
+        (json!("yes"), json!(null))
+    );
+    for (b, what) in [
+        (
+            build("a", None, 0),
+            "outside the flight, or a profile it doesn't fly",
+        ),
+        (build("b", Some("a"), 2), "a build that failed"),
+    ] {
+        assert_eq!(at(&b, after(30)), (json!(null), json!(null)), "{what}");
+    }
+    assert_eq!(in_sim(None, after(30)), (json!(null), json!(null)));
+}
+
 #[test]
 fn the_views_serve_sends_are_the_extensions_types() {
     let facts = facts::read(PROFILE).expect("parses");
@@ -1933,10 +2127,23 @@ fn the_views_serve_sends_are_the_extensions_types() {
     let built: Result<Bundle, Failure> = Ok(Bundle {
         text: "maker: M".into(),
         hash: "b".repeat(64),
+        covers: vec!["test-aircraft".into()],
     });
     let failed: Result<Bundle, Failure> = Err(Failure {
         message: "Cannot find name 'valu'. Did you mean 'value'?".into(),
         place: format!("{FILE}:16:12"),
+    });
+    let elsewhere: Result<Bundle, Failure> = Ok(Bundle {
+        covers: vec!["another-aircraft".into()],
+        ..built.clone().expect("built")
+    });
+    let another_build = CoreSlice {
+        hash: "0".repeat(64),
+        ..core.clone()
+    };
+    let unread = slice(Status {
+        bundle: BundleState::Refused { why: UNREAD.into() },
+        ..flying()
     });
 
     let mut lever = slice(flying());
@@ -2113,6 +2320,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
         })
     }
     let loading = "c".repeat(64);
+    let built_hash = "b".repeat(64);
     let flying_with = |tape| Inputs {
         tape: Some(tape),
         ..base(Some(Some(&core)), Some(&flight), true, &nothing)
@@ -2210,6 +2418,29 @@ fn the_views_serve_sends_are_the_extensions_types() {
                 ..base(Some(Some(&core)), Some(&away), true, &nothing)
             },
         ),
+        (
+            "a build that covers none of the loaded aircraft",
+            Inputs {
+                built: Some(&elsewhere),
+                saved: saved(Some(&built_hash), 0),
+                ..base(Some(Some(&core)), Some(&flight), true, &nothing)
+            },
+        ),
+        (
+            "a build Dual Input couldn't read",
+            Inputs {
+                built: Some(&built),
+                saved: saved(Some(&built_hash), 0),
+                ..base(Some(Some(&core)), Some(&unread), true, &nothing)
+            },
+        ),
+        (
+            "a build, with Dual Input another build",
+            Inputs {
+                saved: saved(Some(&built_hash), 0),
+                ..base(Some(Some(&another_build)), Some(&flight), true, &nothing)
+            },
+        ),
         ("recording", flying_with(&recording)),
         ("recorded, stopped by a join", flying_with(&recorded)),
         ("restoring", flying_with(&restoring)),
@@ -2238,7 +2469,10 @@ fn the_views_serve_sends_are_the_extensions_types() {
         kinds.push((view["status"]["kind"].clone(), view["body"]["kind"].clone()));
         recorders.push(view["recorder"]["kind"].clone());
         if !view["build"].is_null() {
-            sims.push(view["build"]["sim"].clone());
+            sims.push((
+                view["build"]["sim"].clone(),
+                view["build"]["why"]["kind"].clone(),
+            ));
         }
         let text = serde_json::to_string_pretty(&view).expect("encodes");
         let indented = text.replace('\n', "\n  ");
@@ -2271,13 +2505,25 @@ fn the_views_serve_sends_are_the_extensions_types() {
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
+            ("in-flight", "nothing"),
+            ("in-flight", "nothing"),
+            ("in-flight", "nothing"),
         ]
         .map(|(status, body)| (json!(status), json!(body)))
     );
-    // The island names the bundle the sim runs only in the session's flight.
+    // The island names the bundle the sim runs only in the session's flight, and why it runs
+    // another only where Dual Input knows.
     assert_eq!(
         sims,
-        [json!(PINNED), json!(PINNED), json!(PINNED), json!(null)]
+        [
+            (json!(PINNED), json!(null)),
+            (json!(PINNED), json!(null)),
+            (json!(PINNED), json!(null)),
+            (json!(null), json!(null)),
+            (json!(PINNED), json!("uncovered")),
+            (json!(PINNED), json!("unreadable")),
+            (json!(PINNED), json!("other-build")),
+        ]
     );
     assert_eq!(
         recorders.get(recorders.len() - 5..),

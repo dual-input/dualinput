@@ -61,6 +61,8 @@ impl Diagnostic {
     }
 }
 
+// `first_error` in tools/profile-builder/src/serve/sim.rs reads an error's words back from this
+// form, in the refusal `authoring` sends of a bundle the core can't read, so change both together.
 impl fmt::Display for Diagnostic {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let severity = match self.severity {

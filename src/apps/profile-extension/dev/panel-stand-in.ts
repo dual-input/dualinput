@@ -23,7 +23,12 @@ function recorderFor(status: Status): RecorderView {
 const PINNED = "1a2b3c4".padEnd(64, "0")
 const SAVED = "7c9e01f".padEnd(64, "0")
 /** The profile's build as the sim runs it, built at 14:32 on the day the island was drawn. */
-const IN_SIM: BuildView = { hash: PINNED, errors: 0, builtAt: new Date(2026, 10, 27, 14, 32, 5).toISOString(), sim: PINNED }
+const IN_SIM: BuildView = { hash: PINNED, errors: 0, builtAt: new Date(2026, 10, 27, 14, 32, 5).toISOString(), sim: PINNED, why: null }
+/**
+ * A save the sim still doesn't run once its 10s have passed, built at 14:32 the day before `CLOCK` in
+ * tools/screenshots.ts, whose pictures read the time from that clock, so its 10s have passed in a picture too.
+ */
+const NOT_IN_SIM: BuildView = { ...IN_SIM, hash: SAVED, builtAt: new Date(2026, 10, 20, 14, 32, 5).toISOString() }
 
 /** The build as a status leaves it: one the sim runs in the session's flight in its profile, and otherwise one no sim does. */
 const buildFor = (status: Status): BuildView => (status.kind === "in-flight" && status.runs ? IN_SIM : { ...IN_SIM, sim: null })
@@ -259,10 +264,15 @@ export const SCENES: Record<string, Scene> = {
   get "Build, loading"(): Scene {
     return { ...nothing, build: { ...IN_SIM, hash: SAVED, builtAt: new Date().toISOString() } }
   },
-  "Build, not in the sim": { ...nothing, build: { ...IN_SIM, hash: SAVED } },
+  "Build, not in the sim": { ...nothing, build: NOT_IN_SIM },
+  // The Baron's profile once its variants lost the path of the aircraft the author flies, which the sim titles as here.
+  "Build, not in the sim, aircraft not covered": { ...nothing, build: { ...NOT_IN_SIM, why: { kind: "uncovered", aircraft: "Black Square Baron 58P Professional N515MR" } } },
+  // A profile that uses `O()`, which Dual Input 0.2.0's profile engine doesn't know, in that engine's words.
+  "Build, not in the sim, Dual Input can't read it": { ...nothing, build: { ...NOT_IN_SIM, why: { kind: "unreadable", error: "`O` isn't a name" } } },
+  "Build, not in the sim, another build": { ...nothing, build: { ...NOT_IN_SIM, why: { kind: "other-build", version: "0.2.0" } } },
   "Build, failed": { ...nothing, build: { ...IN_SIM, errors: 2 } },
-  "Build, failed, nothing built": { ...nothing, build: { hash: null, errors: 1, builtAt: null, sim: PINNED } },
-  "Build, not built yet": { ...nothing, build: { hash: null, errors: 0, builtAt: null, sim: PINNED } },
+  "Build, failed, nothing built": { ...nothing, build: { hash: null, errors: 1, builtAt: null, sim: PINNED, why: null } },
+  "Build, not built yet": { ...nothing, build: { hash: null, errors: 0, builtAt: null, sim: PINNED, why: null } },
   "Build, outside a session": at({ kind: "no-session" }),
   "MCP server, not set up": at({ kind: "not-running" }),
   "MCP server, set up": { ...SWITCH, mcp: SET_UP },

@@ -35,9 +35,23 @@ export type BuildView = {
   errors: number
   /** When the bundle in the local folder was built, as an ISO time. */
   builtAt: string | null
-  /** The hash of the bundle the sim runs, while the profile is the session's and you're in its flight, or null. */
+  /**
+   * The hash of the bundle the sim runs, while the profile is the session's and you're in its flight, or null. It's empty
+   * between two loads, as through a save's reload, while the sim runs no bundle of the profile.
+   */
   sim: string | null
+  /** Why the sim runs another bundle than the one in the local folder, where Dual Input knows, which the island says once the bundle has had its time to load. */
+  why: NotLoaded | null
 }
+
+/**
+ * Why the sim doesn't run the profile's bundle in the local folder (record/areas/profiles/log.md, "2026-12-04: The status
+ * island says why a saved profile isn't in the sim"). `uncovered` names the loaded aircraft by its `A:TITLE`, which none of
+ * the bundle's variants cover, so Dual Input never offers the bundle to the session. `unreadable` gives the first error
+ * Dual Input found in the bundle, such as "`O` isn't a name" from a profile engine older than the extension's. And
+ * `other-build` is a Dual Input of the extension's release, `version`, from another build.
+ */
+export type NotLoaded = { kind: "uncovered"; aircraft: string } | { kind: "unreadable"; error: string } | { kind: "other-build"; version: string }
 
 /**
  * Whether the MCP server is set up for an AI tool, from `serve`'s check of `mcp\` in the core's data folder

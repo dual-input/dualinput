@@ -33,9 +33,9 @@ use super::inspector::{self, Inspecting};
 use super::sync_log::SyncLogRows;
 use super::variants;
 use super::view::{
-    Body, BoxKind, BuildView, LineBox, Mcp, PickerView, Preview, Recorder, RecorderOff, Refusal,
-    Revert, RunView, Seen, ServerView, Status, Stopped, StoppedBy, Stopping, Takes, Update, action,
-    box_text, given, reading, shown, typed,
+    Body, BoxKind, BuildView, LineBox, Mcp, NotLoaded, PickerView, Preview, Recorder, RecorderOff,
+    Refusal, Revert, RunView, Seen, ServerView, Status, Stopped, StoppedBy, Stopping, Takes,
+    Update, action, box_text, given, reading, shown, typed,
 };
 use super::worker::{Bundle, Failure, Job};
 use super::{PAUSE, Server, full, locate};
@@ -898,22 +898,40 @@ impl Server {
 
     /// The Dual Input panel's view, as things stand.
     fn view(&mut self) -> ServerView {
+        let file = self.panel_file().map(Path::to_path_buf);
+        self.view_with_build_of(file.as_deref())
+    }
+
+    /// The panel's view, with the status island's build of `of`: its own when it's a profile, or
+    /// the session's profile's when it's a module that profile imports. The panel shows its own
+    /// file's, and the MCP server's tools ask for the file they name.
+    fn view_with_build_of(&mut self, of: Option<&Path>) -> ServerView {
         let runs = self.runs();
         let file = self.panel_file().map(Path::to_path_buf);
-        let session = self.program().map(|p| full(&p.root, &p.rel));
+        let program = self.program();
+        let session = program.as_ref().map(|p| full(&p.root, &p.rel));
         let written = session.as_ref().and_then(|p| self.written.get(p));
-        // The profile whose build the status island shows: the panel's file when it's a profile, or the
-        // session's profile when the panel's file is a module it imports.
-        let profile = match &file {
-            Some(f) if is_profile(f) => Some(f.clone()),
-            _ if runs => session.clone(),
+        // A save's reload unloads the session's profile until the core has read the new bundle,
+        // and the slice names no profile meanwhile, so the program found before it stands in for
+        // the build while this pilot is in the flight, which the sim runs no bundle of yet.
+        let in_flight = self.sim.ours().is_some_and(|s| s.status.in_flight);
+        let flown = program.or_else(|| self.sim.last_program.clone().filter(|_| in_flight));
+        let flown_file = flown.as_ref().map(|p| full(&p.root, &p.rel));
+        let profile = match of {
+            Some(f) if is_profile(f) => Some(f.to_path_buf()),
+            _ if flown
+                .as_ref()
+                .is_some_and(|p| of.is_none_or(|f| p.files.contains(f))) =>
+            {
+                flown_file.clone()
+            }
             _ => None,
         };
         let saved = profile.as_ref().map(|p| Saved {
             hash: self.written.get(p).map(String::as_str),
             errors: self.errors.get(p).copied().unwrap_or(0),
             built_at: self.built_at.get(p).map(String::as_str),
-            session: session.as_ref() == Some(p),
+            session: flown_file.as_ref() == Some(p),
         });
         let mcp = self.mcp_view();
         panel_view(&Inputs {
@@ -957,9 +975,14 @@ impl Server {
     /// What the MCP server's status tool gives beyond the status line: the aircraft, by the path a
     /// profile's variants name, its title, and its package's folder on disk, where an AI reads
     /// its files; the profile that covers it; whether the open text differs from the bundle the
-    /// session runs, which the status line shows only with a crew; and whether that's settled,
-    /// since an edit's bundle builds only once typing pauses.
-    pub(super) fn tools_status(&self) -> Value {
+    /// session runs, which the status line shows only with a crew; whether that's settled, since
+    /// an edit's bundle builds only once typing pauses; and whether the session runs the bundle
+    /// in the local folder of `of`'s profile, or else the panel's file's, as the status island
+    /// says it.
+    pub(super) fn tools_status(&mut self, of: Option<&Path>) -> Value {
+        let panel = self.panel_file().map(Path::to_path_buf);
+        let build = self.view_with_build_of(of.or(panel.as_deref())).build;
+        let (in_sim, why_not) = in_sim(build.as_ref(), SystemTime::now());
         let slice = self.sim.ours();
         let status = slice.map(|s| &s.status);
         let profile = status.and_then(|s| s.profile.as_ref());
@@ -974,6 +997,8 @@ impl Server {
             "profile": profile,
             "differs": differs,
             "settled": self.bundle_settled(),
+            "inSim": in_sim,
+            "whyNot": why_not,
         })
     }
 
@@ -2012,16 +2037,25 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
         _ => Body::Nothing,
     };
     // The sim runs the bundle the session pinned, which the island compares only in the session's
-    // own profile, since another aircraft's profile is never in the sim.
-    let build = i.saved.as_ref().map(|saved| BuildView {
-        hash: saved.hash.map(str::to_string),
-        errors: saved.errors,
-        built_at: saved.built_at.map(str::to_string),
-        sim: s
-            .profile
-            .as_ref()
-            .filter(|_| saved.session && matches!(status, Status::InFlight { .. }))
-            .map(|p| p.hash.clone()),
+    // own profile, since another aircraft's profile is never in the sim; between two loads, as
+    // through a save's reload, it runs none, which an empty hash says.
+    let build = i.saved.as_ref().map(|saved| {
+        let sim = (saved.session && matches!(status, Status::InFlight { .. })).then(|| {
+            s.profile
+                .as_ref()
+                .map_or_else(String::new, |p| p.hash.clone())
+        });
+        let why = match (saved.hash, &sim) {
+            (Some(hash), Some(sim)) if hash != sim && saved.errors == 0 => not_loaded(i, s, hash),
+            _ => None,
+        };
+        BuildView {
+            hash: saved.hash.map(str::to_string),
+            errors: saved.errors,
+            built_at: saved.built_at.map(str::to_string),
+            sim,
+            why,
+        }
     });
     ServerView {
         status,
@@ -2031,6 +2065,79 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
         build,
         mcp: i.mcp.clone(),
     }
+}
+
+/// Why the sim runs another bundle than `hash`, the session's profile's in the local folder, where
+/// Dual Input knows. The core never offers a bundle that covers none of the loaded aircraft, and
+/// never loads one its profile engine can't read, which `authoring` reports of the open text, so
+/// both are known only while the open text is the bundle in the local folder. A core of another
+/// build may read a bundle as the builder does, and may not, so its build comes last.
+fn not_loaded(i: &Inputs, s: &wire::Status, hash: &str) -> Option<NotLoaded> {
+    if let Some(Ok(open)) = i.built
+        && open.hash == hash
+    {
+        if let Some(aircraft) = &s.aircraft
+            && !profile_engine::covers(&open.covers, aircraft)
+        {
+            return Some(NotLoaded::Uncovered {
+                aircraft: s.title.clone().unwrap_or_else(|| aircraft.clone()),
+            });
+        }
+        if let BundleState::Refused { why } = &s.bundle
+            && let Some(error) = first_error(why)
+        {
+            return Some(NotLoaded::Unreadable { error });
+        }
+    }
+    match i.socket {
+        Some(Some(core)) if core.hash != messages::HASH => Some(NotLoaded::OtherBuild {
+            version: core.version.clone(),
+        }),
+        _ => None,
+    }
+}
+
+/// The first error of a profile engine's report in `authoring`'s refusal of a bundle, as
+/// "the bundle doesn't read: bundle.yaml:270:42: error name-kind: `O` isn't a name", whose place is
+/// a line of the bundle rather than of a file the author has, so the island gives the words alone.
+/// A refusal without one, as for a profile the session doesn't fly, gives none, since it says
+/// nothing of whether the core's loader read the bundle. `Diagnostic`'s `Display` in
+/// src/engines/profile-engine/src/report.rs writes each error in this form, so change both
+/// together.
+fn first_error(why: &str) -> Option<String> {
+    why.lines().find_map(|line| {
+        let (_, finding) = line.split_once(": error ")?;
+        let (_, words) = finding.split_once(": ")?;
+        Some(words.trim().to_string())
+    })
+}
+
+/// How long a save the sim doesn't run yet reads as loading, after which the build's reason
+/// shows. `LOADING_MS` in src/apps/profile-extension/src/build-state.ts is the status island's same
+/// 10s, so change both together.
+const LOADING: Duration = Duration::from_secs(10);
+
+/// Whether the session runs a profile's bundle in the local folder, as the status island says it,
+/// for the MCP server's tools: `yes`; `loading` for `LOADING` after its build; `no`, with why where
+/// Dual Input knows; or null outside the session's flight, for a profile the session doesn't fly,
+/// and after a build that failed, whose problems say more.
+pub(super) fn in_sim(build: Option<&BuildView>, now: SystemTime) -> (Value, Value) {
+    let Some(build) = build.filter(|b| b.errors == 0) else {
+        return (Value::Null, Value::Null);
+    };
+    let (Some(hash), Some(sim)) = (&build.hash, &build.sim) else {
+        return (Value::Null, Value::Null);
+    };
+    if hash == sim {
+        return (json!("yes"), Value::Null);
+    }
+    let built = build.built_at.as_deref().and_then(crate::utc_secs);
+    let until = built.map(|secs| UNIX_EPOCH + Duration::from_secs(secs) + LOADING);
+    if until.is_some_and(|until| now < until) {
+        return (json!("loading"), Value::Null);
+    }
+    let why = serde_json::to_value(&build.why).expect("a reason should encode");
+    (json!("no"), why)
 }
 
 /// The recorder's island: what `tape` runs, or else why it can't act, which is the core's to say

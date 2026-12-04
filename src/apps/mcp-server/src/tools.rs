@@ -48,6 +48,11 @@ const QUIET_FOR: Duration = Duration::from_millis(1_200);
 /// aircraft's pace.
 const RUN_WITHIN: Duration = Duration::from_secs(20);
 
+/// The longest Build's answer waits for `serve` to stop reporting its bundle as loading, which it
+/// does 10s after the build at the latest, `LOADING` in tools/profile-builder/src/serve/sim.rs,
+/// with room past it for the build's time, which `serve` keeps to the second.
+const LOADS_WITHIN: Duration = Duration::from_secs(12);
+
 #[derive(Clone)]
 pub(crate) struct Server {
     serve: Arc<Serve>,
@@ -98,10 +103,10 @@ fn no_arguments() -> Arc<JsonObject> {
 fn tools() -> Vec<Tool> {
     let string = |description: &str| json!({ "type": "string", "description": description });
     vec![
-        Tool::new("status", "Where Dual Input stands. `status.kind` says whether Dual Input runs and where its session stands, `in-flight` once the session's flight has started; there, `runs` says whether the file a tool last named is the session's profile or a module it imports, where Run and Panels act. `aircraft` is the loaded aircraft: `path` as a profile's variants name it, below SimObjects\\Airplanes\\, its folder alone, as `bksq-aircraft-baronpropress`, for an aircraft built the MSFS 2020 way, or its folder and preset, as `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`; `title` its A:TITLE as the sim gives it; and `package` its package's folder on this PC, where its files are, with the aircraft in SimObjects\\Airplanes\\ under it, null outside a session or for an aircraft streamed with no folder on disk. `profile` is the bundle the session runs, `local` when it came from the local folder Build writes to; a build whose hash equals that bundle's changes nothing in the session. `differs` says whether the files on disk differ from that bundle, false with no session. `recorder` is the recorder's state; off, its `why` of `unsaved` means the files differ from the bundle the session runs, so build first.", no_arguments()),
+        Tool::new("status", "Where Dual Input stands. `status.kind` says whether Dual Input runs and where its session stands, `in-flight` once the session's flight has started; there, `runs` says whether the file a tool last named is the session's profile or a module it imports, where Run and Panels act. `aircraft` is the loaded aircraft: `path` as a profile's variants name it, below SimObjects\\Airplanes\\, its folder alone, as `bksq-aircraft-baronpropress`, for an aircraft built the MSFS 2020 way, or its folder and preset, as `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`; `title` its A:TITLE as the sim gives it; and `package` its package's folder on this PC, where its files are, with the aircraft in SimObjects\\Airplanes\\ under it, null outside a session or for an aircraft streamed with no folder on disk. `profile` is the bundle the session runs, `local` when it came from the local folder Build writes to; a build whose hash equals that bundle's changes nothing in the session. `differs` says whether the files on disk differ from that bundle, false with no session. `inSim` says whether the session runs the bundle in the local folder of the profile of the file a tool last named: `yes`; `loading` for up to 10s after its build; `no`; or null outside the session's flight, for a profile the session doesn't fly, or after a build that failed. When it's `no`, `whyNot` says why, where Dual Input knows: `uncovered`, the profile's variants cover none of the loaded `aircraft`; `unreadable`, Dual Input couldn't read the bundle, with the first `error` it found; or `other-build`, the author's Dual Input and this server come from different code, though both are `version`. With `whyNot` null, nothing knows why, and the author's Dual Input log may say. `recorder` is the recorder's state; off, its `why` of `unsaved` means the files differ from the bundle the session runs, so build first.", no_arguments()),
         Tool::new("values", "Each read: or on: line's live value or error in a profile's file, from the files as they are on disk: each row its line, the line's text, the entry it's in, and its value as `kind` says, `value`, `firing` with how many times the event fired as ×N, or `error`. To read a name the profile doesn't watch yet, put it on a read: or on: line in your working copy first.", file_schema(json!({ "entry": { "type": "string", "description": "Only this entry's lines, by its key", "optional": true } }))),
         Tool::new("run", "Runs one entry's write in the sim with a value, from the files as they are on disk, as Run does in VS Code. Writing the file first reloads nothing, so edit and run as often as you like. It answers once the write's last action has gone and the entry's readings hold still: `sent` is what the write sent, each action with how many times and how far apart, and each wait a write function put between them; `outcome` is `taken`, `refused` with why, or `reverted` once something put the value back, such as the aircraft or the pilot's hardware control; and `live` is the readings of the entry's read: or on: names, each with `of` naming which of them it's for when there are several, as a counting entry's `inc` and `dec`.", file_schema(json!({ "entry": string("The entry's key"), "value": string("The value, such as 0.5 or 1; a step count such as +3 or -2 for a counting entry; empty for an event entry") }))),
-        Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash.", file_schema(json!({}))),
+        Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash. In the session's flight it waits while the session loads the bundle, up to 10s, and gives `inSim` and `whyNot` for the file's profile as status does.", file_schema(json!({}))),
         Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
         Tool::new("tests", "The file's test notes, which the author checks off on a test flight in VS Code's Testing panel. A test note is a comment that starts with @test, as `# @test the key holds START`, or `// @test` in a write function, on its own line or after a value. Each gives its `line`, from 1, its `text` after @test, the `entry` and the `field` it's about, which are what it sits after or right above, each null where it touches neither, and whether it's `checked`. To leave the author a note to test, write one in the file, and once one has passed, take its comment out.", file_schema(json!({}))),
         Tool::new("check_test", "Checks one of the file's test notes off, as the author does in VS Code's Testing panel, which shows it checked within a second, and gives the file's test notes as the tests tool does. `checked` false unchecks it.", file_schema(json!({ "text": string("The note's text after @test, as the tests tool gives it"), "checked": { "type": "boolean", "description": "False to uncheck the note", "optional": true } }))),
@@ -424,6 +429,8 @@ impl Server {
             "aircraft": more["aircraft"],
             "profile": more["profile"],
             "differs": more["differs"],
+            "inSim": more["inSim"],
+            "whyNot": more["whyNot"],
             "recorder": view["recorder"],
         })))
     }
@@ -605,9 +612,27 @@ impl Server {
             })
             .await
             .unwrap_or(Value::Null);
-        text(shown(
-            &json!({ "build": build, "problems": self.problems(None) }),
-        ))
+        // A bundle that built reloads in the session's flight, which `serve` reports as `loading`
+        // of this file's profile until the session runs it or 10s have passed, and then whether
+        // it runs and why not, where Dual Input knows.
+        let until = Instant::now() + LOADS_WITHIN;
+        let sim = loop {
+            let sim = self
+                .serve
+                .command("dualInput.status", json!([uri_of(file)]))
+                .await
+                .unwrap_or(Value::Null);
+            if sim["inSim"] != "loading" || Instant::now() >= until {
+                break sim;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        };
+        text(shown(&json!({
+            "build": build,
+            "problems": self.problems(None),
+            "inSim": sim["inSim"],
+            "whyNot": sim["whyNot"],
+        })))
     }
 
     /// The errors and warnings `serve` last published, for `file` or for every file.

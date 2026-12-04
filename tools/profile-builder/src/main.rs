@@ -326,6 +326,22 @@ pub(crate) fn utc(secs: u64) -> String {
     )
 }
 
+/// The count of seconds since 1970 of a time as `utc` writes it, by Howard Hinnant's
+/// days-from-civil algorithm, the inverse of `utc`'s, or none for text of another form. A
+/// fraction of a second, as JavaScript's `toISOString` writes, is left out.
+pub(crate) fn utc_secs(time: &str) -> Option<u64> {
+    let part = |at: std::ops::Range<usize>| time.get(at)?.parse::<i64>().ok();
+    let (year, month, day) = (part(0..4)?, part(5..7)?, part(8..10)?);
+    let (hour, minute, second) = (part(11..13)?, part(14..16)?, part(17..19)?);
+    let year = if month <= 2 { year - 1 } else { year };
+    let era = year.div_euclid(400);
+    let yoe = year - era * 400;
+    let doy = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    u64::try_from(days * 86_400 + hour * 3_600 + minute * 60 + second).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -335,5 +351,14 @@ mod tests {
         assert_eq!(utc(0), "1970-01-01T00:00:00Z");
         assert_eq!(utc(1_792_505_000), "2026-10-20T14:03:20Z");
         assert_eq!(utc(951_782_400), "2000-02-29T00:00:00Z");
+    }
+
+    #[test]
+    fn utc_time_reads_back_as_the_seconds_it_was_written_from() {
+        for secs in [0, 951_782_400, 1_792_505_000, 1_796_394_725] {
+            assert_eq!(utc_secs(&utc(secs)), Some(secs), "{}", utc(secs));
+        }
+        assert_eq!(utc_secs("2026-10-20T14:03:20.512Z"), Some(1_792_505_000));
+        assert_eq!(utc_secs("yesterday"), None);
     }
 }

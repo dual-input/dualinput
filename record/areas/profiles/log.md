@@ -8,6 +8,42 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-04: The status island says why a saved profile isn't in the sim
+
+After a restart, the installed 0.2.0 release had started at login, so a 0.2.0 core answered an extension and a sim package built from `main`.
+The island said `Loading` for 10s after each save, then `Not in the sim`, and nothing said why (user, 2026-12-04).
+The two builds' message crates differ, and the core only logs a client of another hash ([a client whose version differs](../core/02-clients-and-panel-bridge.md#a-client-whose-version-differs)), while the released 0.2.0 core also can't read a bundle that names `O()`, which `main`'s can.
+The user decided that a failure says why wherever Dual Input knows it, in the author's terms, and says what to do only where the author can act on it, since advice about how our builds differ means nothing to an author who can't see what went wrong (user, 2026-12-04).
+
+`serve` already holds what tells why, so neither the core nor its messages change.
+When the sim still runs another bundle 10s after the build, the line under `Not in the sim` gives the first of these that holds, and `Not in the sim` turns amber:
+
+1. **None of the bundle's variants covers the loaded aircraft.**
+   `serve` checks with `profile_engine::covers`, as the core's loader does before it offers a bundle, so the core never offered it.
+   "This profile doesn't cover the aircraft you're flying. Add it to `variants`."
+2. **`authoring` refused the bundle with an error of the profile engine's.**
+   `serve` takes the first error's words from the report in the refusal, since the report's places are lines of the bundle rather than of the author's files.
+   "Dual Input can't read this profile: \`O\` isn't a name."
+3. **The core's slice `core` names another `messages::HASH` than `serve`'s.**
+   "The running Dual Input and this extension come from different code, though both say 0.2.0."
+
+When none holds, `Not in the sim` stays muted, with "Dual Input gave no reason. Check its log: EFB app › Settings › Recordings."
+We drew each reason with a way to fix it first, as "Start the Dual Input that matches this extension", before the user cut the advice an author can't act on.
+
+- The first two hold only while the open text's bundle is the one in the local folder, since `authoring` reports on the open text, and typing after the save changes it.
+- A refusal with no error of the engine's, as one for a profile the session doesn't fly, tells nothing of the load.
+- A core of the extension's own build shares the builder's profile engine, so it reads every bundle the builder reads, and a core that refuses one is another build.
+- The reason waits out the 10s too, since a core of another build may yet load the bundle, and `authoring`'s word on the text before a save can trail the save by a moment.
+- Every 0.2.0 core already sends the slice `core`'s hash, and words its refusal as "the bundle doesn't read: bundle.yaml:270:42: error name-kind: \`O\` isn't a name", the form `serve` reads, so the case that prompted this shows its reason.
+- A save's reload unloads the session's profile until the core has read the new bundle, and the slice names no profile meanwhile, so `serve` keeps the program it found last as the session's while this pilot is in the flight, and the build's `sim` is empty, which reads as loading.
+  Without it, the island showed the hash alone for the moment of the reload.
+- The MCP server's `status` and `build` give `inSim`, `yes`, `loading`, `no`, or null, and `whyNot`, which `serve` works out for the file a tool names, as the island does; `build` waits while it's `loading`.
+  The code review found that reading them from the panel's view gave the panel's file's build, and stopped `build`'s wait at the reload's view.
+
+A known gap: when a crew member's later save is the one the session pinned, the island still says nothing of it, since the slice `profiles` that names whose bundle is pinned is one `serve` doesn't watch.
+
+[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
+
 ## 2026-12-04: Nothing but Dev Mode's UI saves a model's behaviors, so devmode.mjs's export is the route we have
 
 The export in the entry below takes Developer Mode on, a flight in the aircraft, and about 8.5s a model, so we asked whether a command, an API, or a file gives the same tree without the UI (user, 2026-12-04).

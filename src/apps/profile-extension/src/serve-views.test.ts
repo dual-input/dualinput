@@ -508,7 +508,8 @@ export const VIEWS = {
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 0,
       "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "why": null
     },
     "mcp": {
       "kind": "not-set-up"
@@ -532,7 +533,8 @@ export const VIEWS = {
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 0,
       "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "why": null
     },
     "mcp": {
       "kind": "not-set-up"
@@ -556,7 +558,8 @@ export const VIEWS = {
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 2,
       "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "why": null
     },
     "mcp": {
       "kind": "not-set-up"
@@ -580,7 +583,8 @@ export const VIEWS = {
       "builtAt": null,
       "errors": 0,
       "hash": null,
-      "sim": null
+      "sim": null,
+      "why": null
     },
     "mcp": {
       "kind": "not-set-up"
@@ -592,6 +596,94 @@ export const VIEWS = {
     },
     "status": {
       "kind": "no-session"
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "a build that covers none of the loaded aircraft": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "builtAt": "2026-11-27T14:32:05.000Z",
+      "errors": 0,
+      "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "why": {
+        "aircraft": "Test Aircraft",
+        "kind": "uncovered"
+      }
+    },
+    "mcp": {
+      "kind": "not-set-up"
+    },
+    "recorder": {
+      "kind": "off",
+      "lengthMs": null,
+      "why": "unsaved"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "a build Dual Input couldn't read": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "builtAt": "2026-11-27T14:32:05.000Z",
+      "errors": 0,
+      "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "why": {
+        "error": "`O` isn't a name",
+        "kind": "unreadable"
+      }
+    },
+    "mcp": {
+      "kind": "not-set-up"
+    },
+    "recorder": {
+      "kind": "off",
+      "lengthMs": null,
+      "why": "unsaved"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "a build, with Dual Input another build": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "builtAt": "2026-11-27T14:32:05.000Z",
+      "errors": 0,
+      "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "why": {
+        "kind": "other-build",
+        "version": "0.2.0"
+      }
+    },
+    "mcp": {
+      "kind": "not-set-up"
+    },
+    "recorder": {
+      "kind": "empty"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
     },
     "unpinned": false
   } satisfies ServerView,

@@ -65,11 +65,14 @@ pub(crate) enum Done {
     },
 }
 
-/// The open text's bundle, as the builder writes it, and its hash.
+/// The open text's bundle, as the builder writes it, its hash, and the paths its variants name,
+/// by which the status island tells a bundle that covers none of the loaded aircraft, which the
+/// core never offers to the session.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Bundle {
     pub(crate) text: String,
     pub(crate) hash: String,
+    pub(crate) covers: Vec<String>,
 }
 
 /// A build's first error, and where it is, as `aircraft/bksq-baronpro.yaml:270:45`.
@@ -173,9 +176,10 @@ fn work(inbox: &Receiver<Job>, done: &Sender<Done>) {
                     &rel,
                     &mut compiler,
                 );
+                let covers = built.covers.into_iter().flat_map(|v| v.paths).collect();
                 let bundle = match (built.bundle, built.hash) {
                     (Some(bytes), Some(hash)) => match String::from_utf8(bytes) {
-                        Ok(text) => Ok(Bundle { text, hash }),
+                        Ok(text) => Ok(Bundle { text, hash, covers }),
                         Err(_) => Err(Failure {
                             message: "The bundle isn't UTF-8 text, a fault of the builder's".into(),
                             place: format!("{rel}:1:1"),

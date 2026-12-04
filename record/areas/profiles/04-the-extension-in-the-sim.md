@@ -7,6 +7,16 @@ Decides:     What an author sees with the sim: live values on watch lines, the D
 ```
 
 > **Note**
+> From 2026-12-04, in [the Dual Input panel](#the-dual-input-panel), where Dual Input knows why the sim doesn't run a save, the status island's `Not in the sim` turns amber, and the line under it says why, in the author's terms, from the first of these that holds ([profiles log](log.md#2026-12-04-the-status-island-says-why-a-saved-profile-isnt-in-the-sim); user, 2026-12-04):
+>
+> - The bundle covers none of the loaded aircraft, which `serve` checks as the core's loader does, and the line says to add it to `variants`.
+> - `authoring` refused the bundle with an error of its profile engine's, which the line gives.
+> - The core's slice `core` names another message crate's hash than `serve`'s, a Dual Input of another build, which the line calls different code with the same version.
+>
+> The line says what to do only where the author can act on it, and with none of these, it points to Dual Input's log.
+> In [the connection](#the-connection), `serve` keeps talking to a core of its release and another build, as the core does with such a client, and says so only when the sim doesn't run a save.
+
+> **Note**
 > From 2026-12-03, in [starting one](#starting-one), Run follows the cursor: while the panel shows Run, and the active editor's cursor rests 200ms in another entry with a Run lens, in a profile or a module, the panel shows Run for that entry ([profiles log](log.md#2026-12-03-run-follows-the-cursor-into-each-entry-it-can-run-once-a-run-has-finished-showing); user, 2026-12-03).
 >
 > - A line outside every entry's own lines, as a heading or a blank line between entries, or an entry that writes nothing, keeps the entry Run shows, so the island never empties.

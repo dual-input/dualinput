@@ -8,6 +8,28 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-04: Nothing but Dev Mode's UI saves a model's behaviors, so devmode.mjs's export is the route we have
+
+The export in the entry below takes Developer Mode on, a flight in the aircraft, and about 8.5s a model, so we asked whether a command, an API, or a file gives the same tree without the UI (user, 2026-12-04).
+We expected an SDK tool or an undocumented call to reach it.
+
+Read on MSFS 2024 1.9.24.0 and the MSFS 2024 SDK 1.8.1, 2026-12-04:
+
+- SimConnect has no call for it: the sim's `SimConnect_internal.dll` exports one function beyond `SimConnect.h`, `SimConnect_InternalOpen`, and the SDK's `SimConnect.dll` none (read in both DLLs' export tables).
+- The sim's own export table holds 48 functions, the WASM compiler's helpers, memory traces, and GPU hooks, none of them for behaviors (read in `FlightSimulator2024.exe`'s export table).
+- `model_behaviors.user.cfg`, which the Behaviors window writes, holds only its window, option, and interaction flags, such as `show_behavior_viewer` and `restrict_selection_to_user_container` (read in `%APPDATA%\Microsoft Flight Simulator 2024\model_behaviors.user.cfg`).
+- No file holds the tree.
+  The C172 Classic and Asobo's attachment libraries stream, so none of their files is on disk.
+  The Baron's interior ships as plain XML with 452 `<Component>` elements and 877 `<UseTemplate>` uses, against the 1,051 components of its export, so the sim's templates make more than half of its tree (read in bksq-aircraft-baronpro 0.1.1, `SimObjects\Airplanes\bksq-aircraft-baronpro\model.base\BaronProfessional_Base_INT.xml`).
+
+The SDK's WASM and SimConnect headers have no call that lists components either, as the 2026-12-02 entry below found.
+
+Changed: nothing; `devmode.mjs export` is how an agent gets a model's tree.
+The other routes cover less, and none is tried:
+
+- Dev Mode's Behavior viewer opens a model's XML from disk and compiles it ([Behaviors Debug](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/behaviors-debug-window/)), which needs the UI too, and a model whose XML is readable, so third-party aircraft only.
+- Expanding a model's templates ourselves, from its plain XML and `fs-base-aircraft-common`'s `ModelBehaviorDefs`, would need no sim, but would be a second template engine to keep in step with the sim's, again for third-party aircraft only.
+
 ## 2026-12-04: Dev Mode's Behaviors window saves each model's whole component tree, and an agent can drive it with the sim behind another window
 
 A component's path, which [`O()`](#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight) takes, came from Dev Mode's Behaviors window, read off a screenshot the user took ([the 2026-12-02 entry](#2026-12-02-a-simconnect-write-to-a-buttons-o_buttonanimvar-by-its-component-path-plays-its-press-and-click-with-no-input-event)).

@@ -119,6 +119,21 @@ test("instrument-reads reads a path's fallback where it meets null or undefined,
   assert.deepEqual(read.readings[5], { number: 5, reading: { as: "error", value: "it reads null" } })
 })
 
+test("instrument-reads says an error after a text that reads `error`", async (t) => {
+  const element = gauge({ status: "error" })
+  const module = instrumentReads()
+  t.after(() => module.stop!())
+  const { ctx, sent, hear } = context([element])
+  module.start(ctx)
+  sent.length = 0
+  hear({ paths: [{ number: 0, instrument: "KR87A", path: "status", text: true, fallback: null }] })
+  assert.deepEqual(sent, [{ t: "read", readings: [{ number: 0, reading: { as: "text", value: "error" } }] }])
+  sent.length = 0
+  ;(element as { status: unknown }).status = 7
+  await sleep(300)
+  assert.deepEqual(sent, [{ t: "read", readings: [{ number: 0, reading: { as: "error", value: "it reads number, and its entry reads text" } }] }])
+})
+
 test("instrument-reads fails a reading of the other kind than its entry reads", (t) => {
   const element = gauge({ ident: "ADF", mode: 2, armed: true })
   const module = instrumentReads()

@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use messages::authoring::{self as wire, CockpitPanel, FieldKind, Panel};
-use profile_engine::{Name, key_names};
+use profile_engine::{Fallback, Name, key_names};
 use profile_language::Edit;
 
 use super::displays::written_key;
@@ -195,12 +195,16 @@ fn row(item: &wire::FieldItem) -> FieldRow {
 
 /// The `instrument()` a pick of `path` writes, by the key the display picker would write for the
 /// instrument, with `'string'` for a field the list shows as text, or none for a path that isn't
-/// one of the list's fields.
+/// one of the list's fields. It keeps `kept`, the line's `.fallback()`, when the field reads the
+/// fallback's kind, so a pick on the IFD's page tab, whose entry needs `.fallback('')`, doesn't
+/// quietly leave the entry with no reading again; a fallback of the other kind would fail the
+/// load, so it goes.
 pub(crate) fn picked(
     panels: &[CockpitPanel],
     instrument: &str,
     path: &str,
     fields: Option<&wire::Fields>,
+    kept: Option<&Fallback>,
 ) -> Option<String> {
     let list = fields
         .filter(|f| f.instrument == instrument)?
@@ -212,11 +216,14 @@ pub(crate) fn picked(
         }
         _ => None,
     })?;
+    let fallback = kept
+        .filter(|f| matches!(f, Fallback::Text(_)) == text)
+        .cloned();
     let name = Name::Instrument {
         key: written_key(panels, instrument),
         path: path.to_string(),
         text,
-        fallback: None,
+        fallback,
     };
     Some(name.to_string())
 }
@@ -320,6 +327,7 @@ mod tests {
             column,
             key: key.map(str::to_string),
             path: path.map(str::to_string),
+            fallback: None,
         }
     }
 
@@ -429,21 +437,38 @@ mod tests {
         let panels = [panel(&["KR87", "KAS297B_1|Index=1"])];
         let f = fields("KAS297B_1|Index=1");
         assert_eq!(
-            picked(&panels, "KAS297B_1|Index=1", "armedVerticalSpeed", Some(&f)).as_deref(),
+            picked(&panels, "KAS297B_1|Index=1", "armedVerticalSpeed", Some(&f), None).as_deref(),
             Some("instrument('KAS297B_1', 'armedVerticalSpeed')"),
             "the identifier alone, which no other instrument carries"
         );
         assert_eq!(
-            picked(&panels, "KAS297B_1|Index=1", "settings.ident", Some(&f)).as_deref(),
+            picked(&panels, "KAS297B_1|Index=1", "settings.ident", Some(&f), None).as_deref(),
             Some("instrument('KAS297B_1', 'settings.ident', 'string')")
         );
+        let text = Fallback::Text(String::new());
+        let number = Fallback::Number(-1.0);
+        let pick = |path, kept| picked(&panels, "KAS297B_1|Index=1", path, Some(&f), Some(kept));
         assert_eq!(
-            picked(&panels, "KAS297B_1|Index=1", "settings", Some(&f)),
+            pick("settings.ident", &text).as_deref(),
+            Some("instrument('KAS297B_1', 'settings.ident', 'string').fallback('')"),
+            "a pick keeps the line's fallback when the field reads its kind"
+        );
+        assert_eq!(
+            pick("armedVerticalSpeed", &number).as_deref(),
+            Some("instrument('KAS297B_1', 'armedVerticalSpeed').fallback(-1)")
+        );
+        assert_eq!(
+            pick("armedVerticalSpeed", &text).as_deref(),
+            Some("instrument('KAS297B_1', 'armedVerticalSpeed')"),
+            "a fallback of the other kind would fail the load, so it goes"
+        );
+        assert_eq!(
+            picked(&panels, "KAS297B_1|Index=1", "settings", Some(&f), None),
             None,
             "an object isn't a field"
         );
         assert_eq!(
-            picked(&panels, "KR87", "armedVerticalSpeed", Some(&f)),
+            picked(&panels, "KR87", "armedVerticalSpeed", Some(&f), None),
             None,
             "another instrument's list"
         );
@@ -457,7 +482,8 @@ mod tests {
                 &shared,
                 "KX155B|Index=2",
                 "armedVerticalSpeed",
-                Some(&fields("KX155B|Index=2"))
+                Some(&fields("KX155B|Index=2")),
+                None
             )
             .as_deref(),
             Some("instrument('KX155B|Index=2', 'armedVerticalSpeed')")
@@ -469,7 +495,8 @@ mod tests {
                 &[panel(&[wasm])],
                 wasm,
                 "armedVerticalSpeed",
-                Some(&fields(wasm))
+                Some(&fields(wasm)),
+                None
             )
             .as_deref(),
             Some(format!("instrument('{wasm}', 'armedVerticalSpeed')").as_str())

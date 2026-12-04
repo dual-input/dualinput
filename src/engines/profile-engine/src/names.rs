@@ -73,7 +73,9 @@ pub enum Name {
 /// for a read of text, and a number, as `.fallback(-1)`, for any other.
 ///
 /// The sim-variables crate keys its ordered maps by what it reads, fallback included, and an
-/// `f64` has no order of its own, so a number here orders by `total_cmp`.
+/// `f64` has no total order, which a map's key needs, so a number here orders by `total_cmp`, and
+/// equality follows the same order, so `Eq` agrees with `Ord`, where a derived `PartialEq` would
+/// call `0` and `-0` equal while `cmp` orders them apart.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum Fallback {
     Number(f64),

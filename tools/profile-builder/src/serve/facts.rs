@@ -11,7 +11,7 @@
 
 use messages::authoring::Reads;
 use profile_engine::tree::{self, Kind, Node};
-use profile_engine::{Name, read_name};
+use profile_engine::{Fallback, Name, read_name};
 use profile_language::{Key, Pos, keys};
 
 use super::variants::Variant;
@@ -66,6 +66,8 @@ pub(crate) struct InstrumentRead {
     /// whole call reads as a name.
     pub(crate) key: Option<String>,
     pub(crate) path: Option<String>,
+    /// The call's `.fallback()`, once the whole call reads as a name, which a pick keeps.
+    pub(crate) fallback: Option<Fallback>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -450,8 +452,13 @@ fn instrument_read<Y: Yaml>(entry: &str, read: &Y) -> Option<InstrumentRead> {
         .strip_prefix("instrument")?
         .trim_start()
         .strip_prefix('(')?;
-    let (key, path) = match read_name(&text) {
-        Some(Name::Instrument { key, path, .. }) => (Some(key), Some(path)),
+    let (key, path, fallback) = match read_name(&text) {
+        Some(Name::Instrument {
+            key,
+            path,
+            fallback,
+            ..
+        }) => (Some(key), Some(path), fallback),
         _ => {
             let args = args.trim_start();
             let key = args
@@ -460,7 +467,7 @@ fn instrument_read<Y: Yaml>(entry: &str, read: &Y) -> Option<InstrumentRead> {
                 .filter(|q| matches!(q, '\'' | '"'))
                 .and_then(|q| args[1..].split_once(q))
                 .map(|(key, _)| key.to_string());
-            (key, None)
+            (key, None, None)
         }
     };
     let (line, column) = read.place();
@@ -470,6 +477,7 @@ fn instrument_read<Y: Yaml>(entry: &str, read: &Y) -> Option<InstrumentRead> {
         column,
         key,
         path,
+        fallback,
     })
 }
 
@@ -606,7 +614,7 @@ state:
 
     #[test]
     fn each_read_naming_an_instrument_reads_whole_or_half_typed_with_what_it_names() {
-        let text = "state:\n  adf:\n    read: instrument('KR87|Index=1', 'bfoMode')   # BFO\n  xpdr:\n    read: instrument('KT76C', 'newC\n  dme:\n    read: instrument(\n  battery:\n    read: L('BATTERY')\n";
+        let text = "state:\n  adf:\n    read: instrument('KR87|Index=1', 'bfoMode')   # BFO\n  xpdr:\n    read: instrument('KT76C', 'newC\n  dme:\n    read: instrument(\n  battery:\n    read: L('BATTERY')\n  tab:\n    read: instrument('IFD', 'tab.title', 'string').fallback('')\n";
         let facts = read(text).expect("parses");
         let named = |entry: &str, line, key: Option<&str>, path: Option<&str>| InstrumentRead {
             entry: entry.into(),
@@ -614,6 +622,7 @@ state:
             column: 10,
             key: key.map(str::to_string),
             path: path.map(str::to_string),
+            fallback: None,
         };
         assert_eq!(
             facts.instrument_reads,
@@ -621,6 +630,10 @@ state:
                 named("adf", 2, Some("KR87|Index=1"), Some("bfoMode")),
                 named("xpdr", 4, Some("KT76C"), None),
                 named("dme", 6, None, None),
+                InstrumentRead {
+                    fallback: Some(Fallback::Text(String::new())),
+                    ..named("tab", 10, Some("IFD"), Some("tab.title"))
+                },
             ]
         );
     }

@@ -6,10 +6,9 @@
 //! own. After an `instrument()` call's `.`, the one method it takes, `.fallback()`, completes.
 
 use profile_engine::{
-    Call, Field, LEVEL, Pace, Table, fields, in_expression, module_file, read_name, units,
+    Call, Field, LEVEL, Name, Pace, Table, fields, in_expression, module_file, read_name, units,
 };
 
-use crate::calls;
 use crate::hover::at_60_fps;
 use crate::navigate::imports;
 use crate::outline::{self, Head, Outline, indent_of, is_blank, is_comment};
@@ -711,17 +710,22 @@ fn in_call(value: &str) -> InCall {
 
 /// Where the caret is after an `instrument()` call and the `.` after it, as in
 /// `instrument('G', 'a').fa`: how many characters of the method are typed, and whether the call
-/// reads text, which decides the fallback's kind.
+/// reads text, which decides the fallback's kind. It reads the call as the engine does, so a call
+/// the engine refuses, or one that already has its fallback, completes nothing.
 fn after_instrument(value: &str) -> Option<(usize, bool)> {
     let dot = value.rfind('.')?;
     let typed = &value[dot + 1..];
     if !typed.chars().all(|c| c.is_ascii_alphabetic()) {
         return None;
     }
-    let ("instrument", args, None) = calls::read(&value[..dot])? else {
+    let Name::Instrument {
+        text,
+        fallback: None,
+        ..
+    } = read_name(&value[..dot])?
+    else {
         return None;
     };
-    let text = matches!(args.get(2), Some(calls::Arg::Text(t)) if t.eq_ignore_ascii_case("string"));
     Some((typed.chars().count(), text))
 }
 

@@ -5,7 +5,7 @@
 //! what Dual Input checks of it; and on an `instrument()`, what it reads where its path meets null
 //! or undefined. Inside a script, the server asks TypeScript.
 
-use profile_engine::{Pace, js_quoted, variant_item};
+use profile_engine::{Fallback, Name, Pace, read_name, variant_item};
 
 use crate::calls::{self, Arg};
 use crate::complete::{event_entry, field_at, parents, variant_ids, variant_list};
@@ -111,31 +111,22 @@ fn tolerance(o: &Outline, path: &[&str], value: &outline::Token) -> Option<Strin
 }
 
 /// The hover on a name call on a line outside a script, for the calls whose text leaves out
-/// something an author needs: an `O()` and an `instrument()`.
+/// something an author needs: an `O()` and an `instrument()`. It reads the call as the engine
+/// does, so a call the engine refuses gets no hover, and its error shows instead.
 fn name_call(value: &outline::Token) -> Option<String> {
-    let text = value.text()?;
-    match calls::read(&text)? {
-        ("O", _, _) => component_variable(),
-        ("instrument", args, then) => Some(instrument(&args, then)),
+    match read_name(&value.text()?)? {
+        Name::O { .. } => component_variable(),
+        Name::Instrument { text, fallback, .. } => Some(instrument(text, fallback.as_ref())),
         _ => None,
     }
 }
 
 /// What an `instrument()` reads, and what it reads where its path meets null or undefined: its
 /// fallback, or an error, with the `.fallback()` that would read a value there, since a gauge can
-/// leave a field empty on a page that doesn't show it, and the error leaves the entry with no
-/// reading (record/areas/plugins/01-plugins.md, "Its values").
-fn instrument(args: &[Arg], then: Option<(&str, Vec<Arg>)>) -> String {
-    let text = matches!(args.get(2), Some(Arg::Text(t)) if t.eq_ignore_ascii_case("string"));
+/// leave a field `undefined` on a page that doesn't show it, and the error leaves the entry with
+/// no reading (record/areas/plugins/01-plugins.md, "Its values").
+fn instrument(text: bool, fallback: Option<&Fallback>) -> String {
     let reads = if text { "text" } else { "a number" };
-    let fallback = match then {
-        Some(("fallback", values)) => match values.as_slice() {
-            [Arg::Text(t)] => Some(js_quoted(t)),
-            [Arg::Code(c)] => Some(c.clone()),
-            _ => None,
-        },
-        _ => None,
-    };
     let there = match fallback {
         Some(value) => format!(
             "it reads `{value}`, its fallback. A field that doesn't exist is still an error."
@@ -147,7 +138,7 @@ fn instrument(args: &[Arg], then: Option<(&str, Vec<Arg>)>) -> String {
                 "`.fallback(-1)`, or another number the field never holds,"
             };
             format!(
-                "it reads an error, which leaves the entry with no reading. If the gauge leaves the field empty where it has nothing to show, end the call in {example} to read that value there instead."
+                "it reads an error, which leaves the entry with no reading. If the gauge leaves the field null or undefined on purpose, as where it has nothing to show, end the call in {example} to read that value there instead."
             )
         }
     };

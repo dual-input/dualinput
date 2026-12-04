@@ -1752,8 +1752,9 @@ impl Server {
         Ok(())
     }
 
-    /// The inspector's pick: the field's `instrument()`, with `'string'` for text, in place of the
-    /// value of the `read:` line the inspector opened on, through the editor, and the island left.
+    /// The inspector's pick: the field's `instrument()`, with `'string'` for text and the line's
+    /// `.fallback()` when the field reads its kind, in place of the value of the `read:` line the
+    /// inspector opened on, through the editor, and the island left.
     fn pick_field(&mut self, path: &str) -> Result<(), String> {
         let PanelState::Inspector(inspecting) = &self.sim.panel else {
             return Ok(());
@@ -1766,11 +1767,6 @@ impl Server {
         let entry =
             entry.ok_or("the inspector opened on no `read:` line, so a pick has nowhere to go")?;
         let instrument = instrument.ok_or("no instrument's fields show to pick from")?;
-        let ours = self.sim.ours();
-        let panels = ours.map_or(&[][..], |s| &s.panels[..]);
-        let fields = ours.and_then(|s| s.fields.as_ref());
-        let name = inspector::picked(panels, &instrument, path, fields)
-            .ok_or_else(|| format!("`{path}` isn't a field the inspector lists"))?;
         self.fresh(&file);
         let text = self
             .text_of(&file)
@@ -1782,6 +1778,11 @@ impl Server {
             .and_then(|f| f.instrument_reads.iter().find(|r| r.entry == entry))
             .cloned()
             .ok_or_else(|| format!("`{entry}` has no `read: instrument(` line to write into"))?;
+        let ours = self.sim.ours();
+        let panels = ours.map_or(&[][..], |s| &s.panels[..]);
+        let fields = ours.and_then(|s| s.fields.as_ref());
+        let name = inspector::picked(panels, &instrument, path, fields, read.fallback.as_ref())
+            .ok_or_else(|| format!("`{path}` isn't a field the inspector lists"))?;
         if let Some(edit) = inspector::edit(&text, &read, &name)? {
             self.apply_edit(&file, &text, vec![edit], "Pick from the cockpit")?;
         }

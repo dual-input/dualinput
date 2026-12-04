@@ -690,16 +690,30 @@ fn an_instruments_fallback_completes_after_its_dot() {
             .any(|c| c.label == "fallback")
     );
     assert!(!at("read: L('X').").iter().any(|c| c.label == "fallback"));
+    assert!(
+        !at("read: instrument('IFD', 'tab.title', 'string').fallback('').")
+            .iter()
+            .any(|c| c.label == "fallback"),
+        "a call that has its fallback takes no second"
+    );
 }
 
 /// A hover on an `instrument()` outside a script says what it reads where its path meets null or
 /// undefined: its fallback, or an error, with the `.fallback()` of its kind that reads a value.
 #[test]
 fn an_instrument_hovers_with_what_it_reads_where_its_path_meets_nothing() {
-    let at = |read: &str| {
+    let hovered = |read: &str| {
         let text = format!("state:\n  tab:\n    name: Tab\n    read: {read}\n    write: none\n");
-        hover(&text, Pos::new(4, 13)).expect("a hover on instrument()").0
+        hover(&text, Pos::new(4, 13)).map(|(shown, _)| shown)
     };
+    let at = |read: &str| hovered(read).expect("a hover on instrument()");
+    // A call the engine refuses shows its error, and no hover that reads it otherwise.
+    for refused in [
+        "instrument('IFD', 'tab.title', 'string').fallback(0)",
+        "instrument('IFD', 'tab.index').orEmpty()",
+    ] {
+        assert_eq!(hovered(refused), None, "{refused}");
+    }
     let text = at("instrument('IFD', 'tab.title', 'string').fallback('')");
     assert!(text.starts_with("**instrument()** reads text"), "{text}");
     assert!(text.contains("it reads `''`, its fallback"), "{text}");

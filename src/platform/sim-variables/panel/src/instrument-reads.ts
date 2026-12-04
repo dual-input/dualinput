@@ -32,7 +32,8 @@ const EVERY_MS = 250
  */
 const MOST_TEXT = 4 * 1024
 
-type Path = { number: number; element: Element; steps: string[]; text: boolean; fallback: Fallback | null; last: string | null }
+/** A path the module reads, with its last reading as sent, and whether that reading was an error. */
+type Path = { number: number; element: Element; steps: string[]; text: boolean; fallback: Fallback | null; last: string | null; failing: boolean }
 
 /**
  * Walks a dotted path from `start`. Each step must be an own data property of the object before
@@ -42,10 +43,11 @@ type Path = { number: number; element: Element; steps: string[]; text: boolean; 
  * `names` in src/features/authoring/panel/src/inspector.ts make the same test and leave out a
  * field whose name holds a dot, so change all three together.
  *
- * The sync engine holds a write to an entry with no reading, so a path whose `instrument()` ends
- * in `.fallback()` reads its `fallback` where it meets `null` or `undefined`, at any step or at
- * its end, as a path to a page's tab does on a page with no tabs. A field that doesn't exist
- * throws with or without it, so a typo stays an error.
+ * Where a path meets `null` or `undefined`, at any step or at its end, as a path to a page's tab
+ * does on a page with no tabs, it reads its `instrument()`'s `.fallback()` value if it has one,
+ * since an error there would leave the entry with no reading, and the sync engine holds every
+ * write to such an entry. A field that doesn't exist throws with or without one, so a typo stays
+ * an error.
  */
 function walk(start: unknown, steps: string[], fallback: Fallback | null): unknown {
   let at: unknown = start
@@ -94,8 +96,9 @@ export function instrumentReads(): PanelModuleDef {
           const text = JSON.stringify(now)
           if (text === path.last) continue
           // A failing path says so once, until it reads a value again.
-          if (now.as === "error" && path.last !== null && path.last.indexOf('"error"') !== -1) continue
+          if (now.as === "error" && path.failing) continue
           path.last = text
+          path.failing = now.as === "error"
           readings.push({ number: path.number, reading: now })
         }
         if (readings.length > 0) ctx.send({ t: "read", readings } satisfies FromInstrumentReads)
@@ -105,7 +108,7 @@ export function instrumentReads(): PanelModuleDef {
         paths = []
         for (const p of message.paths) {
           const element = ctx.instruments.filter((e) => keyFor(e) === p.instrument)[0]
-          if (element) paths.push({ number: p.number, element, steps: p.path.split("."), text: p.text, fallback: p.fallback, last: null })
+          if (element) paths.push({ number: p.number, element, steps: p.path.split("."), text: p.text, fallback: p.fallback, last: null, failing: false })
         }
         if (timer === null) timer = setInterval(read, EVERY_MS)
         read()

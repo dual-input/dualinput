@@ -1,6 +1,6 @@
 // Dual Input's icons, from the glyph and the palette: the app's icon, the sky glyph on the apps' background, which
-// Windows shows for the desktop app, in its taskbar, and in its tray, and our GitHub organization and Discord server
-// show; and the glyph alone in white, as the sim draws every other icon in its toolbar and its EFB, for the banner's
+// Windows shows for the desktop app, in its taskbar, and in its tray, and for the core and the core helper, whose build
+// scripts embed the same file, and which our GitHub organization and Discord server show; and the glyph alone in white, as the sim draws every other icon in its toolbar and its EFB, for the banner's
 // toolbar button and our app's button in the EFB.
 //
 //   node tools/icons.ts    writes the files below

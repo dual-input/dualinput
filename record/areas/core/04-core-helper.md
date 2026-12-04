@@ -279,6 +279,7 @@ opus-rs's default complexity, 9, took about 1% of a core for a continuous tone, 
 | `opus-rs` 0.1.39 | Opus | [Above](#opus) |
 | `ogg` 0.9.2 | Reading the sounds | Pure Rust, at 11.5 million downloads across its versions (read on crates.io, 2026-10-16); at 24 kbps, an Ogg Opus cue is about 30 times smaller than the same cue as 48 kHz 16-bit WAV, which is what the core embeds and sends at each start (arithmetic) |
 | The message crate, with postcard | The pipe | [The pipe](#the-pipe) |
+| `winresource` 0.1.34, a build dependency | The program's icon and version resource | [What a release holds](../build/01-the-build.md#what-a-release-holds) |
 
 ## Budgets
 

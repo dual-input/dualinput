@@ -22,8 +22,9 @@ fn main() {
     let root = manifest.join("../../..");
     let paths = sources(&root);
 
-    // Cargo runs this again when one of these changes, and only then, so the core's own
-    // code compiles again only when the commit or its sources change.
+    // Cargo runs this again when one of these changes, or the icon `windows_resources`
+    // embeds, and only then, so the core's own code compiles again only when the commit,
+    // its sources, or its icon change.
     for path in &paths {
         println!("cargo::rerun-if-changed={}", root.join(path).display());
     }
@@ -81,8 +82,9 @@ const ICON: &str = "../desktop/icons/icon.ico";
 /// src/apps/core-helper/build.rs gives the helper the same resources, so change both together.
 fn windows_resources() {
     println!("cargo::rerun-if-changed={ICON}");
-    // `WindowsResource::new` takes the version from CARGO_PKG_VERSION, the workspace's, and
-    // tauri.conf.json's productName names the desktop app the same.
+    // `WindowsResource::new` sets the version from CARGO_PKG_VERSION, the workspace's.
+    // tauri.conf.json's productName gives the desktop app the same name, Dual Input, so
+    // change them together.
     winresource::WindowsResource::new()
         .set_icon(ICON)
         .set("ProductName", "Dual Input")

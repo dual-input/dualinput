@@ -96,6 +96,10 @@ features = [
 [build-dependencies]
 cc = "1.8.0"
 sha2 = "0.10.9"
+# Writes the program's icon and version as Windows resources and compiles them with the
+# Windows SDK's rc.exe. Its default toml feature reads [package.metadata.winresource], which
+# we don't write.
+winresource = { version = "0.1.34", default-features = false }
 
 [dev-dependencies]
 cc = "1.8.0"

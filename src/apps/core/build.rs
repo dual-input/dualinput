@@ -5,6 +5,8 @@
 //! (record/areas/core/01-loop-and-edge.md, "Running a replay").
 //!
 //! It writes them as constants into OUT_DIR/build_info.rs, which src/recording/build_info.rs includes.
+//!
+//! It also gives the program Dual Input's icon and name, in `windows_resources`.
 
 use std::env;
 use std::ffi::OsStr;
@@ -66,6 +68,27 @@ fn main() {
     );
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo should set OUT_DIR"));
     std::fs::write(out.join("build_info.rs"), build_info).expect("OUT_DIR should be writable");
+
+    windows_resources();
+}
+
+/// The desktop app's icon, which tools/icons.ts draws, relative to this crate's folder, where
+/// Cargo runs the script and rc.exe looks for it.
+const ICON: &str = "../desktop/icons/icon.ico";
+
+/// Task Manager shows a program by the icon and the file description its Windows resources
+/// carry, so these give the core Dual Input's icon and name there.
+/// src/apps/core-helper/build.rs gives the helper the same resources, so change both together.
+fn windows_resources() {
+    println!("cargo::rerun-if-changed={ICON}");
+    // `WindowsResource::new` takes the version from CARGO_PKG_VERSION, the workspace's, and
+    // tauri.conf.json's productName names the desktop app the same.
+    winresource::WindowsResource::new()
+        .set_icon(ICON)
+        .set("ProductName", "Dual Input")
+        .set("FileDescription", "Dual Input")
+        .compile()
+        .expect("the Windows SDK's rc.exe should compile the core's icon and version");
 }
 
 /// What the core is built from, relative to the root, as git takes paths: the workspace's

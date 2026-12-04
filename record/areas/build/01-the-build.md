@@ -63,7 +63,7 @@ The research behind it is in this area's [log](log.md).
 | In the folder | Built by |
 | --- | --- |
 | `dualinput-desktop.exe` | `tools/build.ts` builds its window's pages with esbuild and the kit's stylesheet into `target/desktop-pages`, then `cargo build` from `src/apps/desktop` compiles them in; the crate turns on Tauri's `custom-protocol` feature, so the program serves them with no Tauri CLI and no bundling step ([the kit](../interface/decisions.md#the-apps-draw-with-a-kit-of-our-own-components-styled-with-tailwind-3)) |
-| `dualinput-core.exe` and `dualinput-core-helper.exe` | `cargo build --release` |
+| `dualinput-core.exe` and `dualinput-core-helper.exe` | `cargo build --release`. Each crate's build script gives its program the desktop app's icon and a Windows version resource with Dual Input as its file description and product name, through the winresource crate and the Windows SDK's `rc.exe`, so Task Manager and the volume mixer show our icon and name for them |
 | `SimConnect.dll` | Copied from the pinned SDK ([the SDK](#the-sdk)), for the core, which loads it from its own folder |
 | `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`, and `MSVCP140.dll` | Copied from the MSVC tools' redistributable folder, for `SimConnect.dll`, which imports them ([the C runtime](#the-c-runtime)) |
 | `dualinput\` | Our Community package ([our package](#our-package)) |
@@ -222,7 +222,7 @@ No step of the build rewrites `for`-`of` loops, which settles the spine's [left 
 
 | Component | Its version | Its hash |
 | --- | --- | --- |
-| The core, the core helper, and the WASM module | `CARGO_PKG_VERSION`, which each crate inherits from `[workspace.package]` | `messages::HASH` |
+| The core, the core helper, their programs' Windows version resources, and the WASM module | `CARGO_PKG_VERSION`, which each crate inherits from `[workspace.package]` | `messages::HASH` |
 | The desktop app's Rust side, and its program's Windows version resource | `CARGO_PKG_VERSION`, from its own `Cargo.toml`, since it's a Cargo workspace of its own, and `tools/check.ts` fails if that differs from the root's | `messages::HASH`, from the root's `Cargo.lock` ([the message crate's hash](#the-message-crates-hash)) |
 | Our code in the sim | `stamp.ts` | `stamp.ts` |
 | Our package's `manifest.json` | `tools/build.ts` | None |
@@ -351,7 +351,7 @@ Their looks are the interface's [tentative decision on the icon and the preview]
 
 | Tool | Draws | From |
 | --- | --- | --- |
-| `node tools/icons.ts` | The desktop app's `src/apps/desktop/icons/icon.ico`; our app's icon in the EFB and the banner's toolbar icon, `efb-icon.svg` and `banner-icon.svg` in `src/sim-package/pages/`; and `target/icons/avatar.png`, for our GitHub organization and Discord server | The glyph's path and how the icon places it, in `src/packages/ui/src/glyph.ts`, which the kit's mark draws from too, and the palette |
+| `node tools/icons.ts` | The desktop app's `src/apps/desktop/icons/icon.ico`, which the core's and the core helper's programs carry too; our app's icon in the EFB and the banner's toolbar icon, `efb-icon.svg` and `banner-icon.svg` in `src/sim-package/pages/`; and `target/icons/avatar.png`, for our GitHub organization and Discord server | The glyph's path and how the icon places it, in `src/packages/ui/src/glyph.ts`, which the kit's mark draws from too, and the palette |
 | `node tools/splash.ts` | Setup.exe's splash, `src/apps/desktop/icons/splash.gif` | Its own code |
 | `node tools/screenshots.ts` | A picture of every scene of the apps' dev pages, a layout beside each, and the repository's social preview, in `docs/screenshots/` | The dev pages' stand-in cores, whose sessions are made up, so no real pilot's data shows |
 

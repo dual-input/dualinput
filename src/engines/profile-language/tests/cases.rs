@@ -80,7 +80,7 @@ fn the_58ps_outline_holds_its_sections_subsections_and_entries_by_name() {
 
 #[test]
 fn the_formatter_writes_every_rule_of_layout() {
-    let out_of_layout = "state:   \r\n    # === ELECTRICAL ===\r\n\r\n    battery:\r\n        write: {toggle: B('BAT_TOGGLE')}\r\n        read: B('BAT')\r\n        name: \"Battery\"\r\n        only:\r\n        - press\r\n        - turbo\r\n\r\n    # Above the starter.\r\n    starter:\r\n        name: 'Starter'\r\n        read: L('STARTER')\r\n        ignore: [K('A'), K('B')]\r\n        write: |\r\n            (value) => {\r\n              write(L('STARTER'), value)\r\n            }\r\n    # ─── Breakers ──────────\r\n    breaker:\r\n        name: Breaker\r\n        read: L('BR')\r\n        write:\r\n            dec: K('BR_DEC')\r\n            inc: K('BR_INC')\r\n            range:\r\n            - 0\r\n            - 10\r\n            wrap: true\r\naircraft:\r\n    variants:\r\n        press: a-press\r\n        turbo: a-turbo\r\nstatus: complete\r\nname: Model\r\nmaker: Maker";
+    let out_of_layout = "state:   \r\n    # === ELECTRICAL ===\r\n\r\n    battery:\r\n        write: {toggle: B('BAT_TOGGLE')}\r\n        read: B('BAT')\r\n        name: \"Battery\"\r\n        variants:\r\n        - press\r\n        - turbo\r\n\r\n    # Above the starter.\r\n    starter:\r\n        name: 'Starter'\r\n        read: L('STARTER')\r\n        ignore: [K('A'), K('B')]\r\n        write: |\r\n            (value) => {\r\n              write(L('STARTER'), value)\r\n            }\r\n    # ─── Breakers ──────────\r\n    breaker:\r\n        name: Breaker\r\n        read: L('BR')\r\n        write:\r\n            dec: K('BR_DEC')\r\n            inc: K('BR_INC')\r\n            range:\r\n            - 0\r\n            - 10\r\n            wrap: true\r\naircraft:\r\n    variants:\r\n        press: a-press\r\n        turbo: a-turbo\r\nstatus: complete\r\nname: Model\r\nmaker: Maker";
     // A heading's rule runs on to column 100.
     let in_layout = "maker: Maker
 name: Model
@@ -98,7 +98,7 @@ state:
     read: B('BAT')
     write:
       toggle: B('BAT_TOGGLE')
-    only: [press, turbo]
+    variants: [press, turbo]
   # Above the starter.
   starter:
     name: Starter
@@ -578,13 +578,24 @@ fn definition_references_and_rename_reach_across_a_profile_and_its_module() {
     assert!(rename(&ws, "modules/radio.yaml", Pos::new(2, 4), "battery").is_err());
 
     let variant = Pos::new(line_of(PROFILE, "press: a-press"), 6);
-    let text = PROFILE.replace("    write: |", "    only: [turbo]\n    write: |");
+    let text = PROFILE.replace("    write: |", "    variants: [turbo]\n    write: |");
     let ws = Workspace {
         files: BTreeMap::from([("aircraft/a.yaml", text.as_str())]),
     };
-    let only = Pos::new(line_of(&text, "only: [turbo]"), 13);
+    let only = Pos::new(line_of(&text, "variants: [turbo]"), 17);
     let found = definition(&ws, "aircraft/a.yaml", only);
     assert_eq!(found[0].range.start, Pos::new(variant.line + 1, 5));
+
+    // A variant left out with `-` reaches its line, and hovers, as one named does.
+    let left_out = PROFILE.replace("    write: |", "    variants: [-turbo]\n    write: |");
+    let ws = Workspace {
+        files: BTreeMap::from([("aircraft/a.yaml", left_out.as_str())]),
+    };
+    let at = Pos::new(line_of(&left_out, "variants: [-turbo]"), 18);
+    let found = definition(&ws, "aircraft/a.yaml", at);
+    assert_eq!(found[0].range.start, Pos::new(variant.line + 1, 5));
+    let (shown, _) = hover(&left_out, at).expect("a hover on the variant");
+    assert!(shown.starts_with("**turbo** covers"), "{shown}");
 }
 
 /// The labels the completion at the end of line `line` offers.
@@ -688,8 +699,18 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
         labels("maker: M\nstatus: ", 2, false),
         ["flawless", "complete", "partial", "experimental"]
     );
-    assert_eq!(words("only: "), ["press", "turbo"]);
-    assert_eq!(words("only: [press, "), ["press", "turbo"]);
+    assert_eq!(words("variants: "), ["press", "turbo"]);
+    assert_eq!(words("variants: [press, "), ["press", "turbo"]);
+    assert_eq!(words("variants: [press, -"), ["press", "turbo"]);
+    let left_out = offered(&format!("{entry}variants: [press, -tu"), 8, false);
+    assert_eq!(
+        (
+            left_out[0].replace.start.column,
+            left_out[0].insert.as_str()
+        ),
+        (24, "press"),
+        "the ID goes after the `-`, which stays"
+    );
     assert_eq!(labels("import: ", 1, false), ["radio", "garmin/gns-430"]);
     assert_eq!(
         words("read: "),
@@ -1095,8 +1116,8 @@ fn definition_and_hover_on_an_import_reach_its_module() {
 const VARIANTS: &str =
     "maker: M\nname: A\nstatus: complete\n\naircraft:\n  variants:\n    basic: x\n    g1000: y\n\n";
 
-/// An import or a display written as a key, `- gns-430:` with `only:` below it, completes its
-/// field where Enter puts the caret below it, and the variants `only` names; after its `only:`,
+/// An import or a display written as a key, `- gns-430:` with `variants:` below it, completes its
+/// field where Enter puts the caret below it, and the variants it names; after its `variants:`,
 /// Enter goes back to the list, where the next module completes, leaving out the keyed one.
 #[test]
 fn an_import_or_a_display_written_as_a_key_completes_its_field_and_then_the_next_item() {
@@ -1104,14 +1125,14 @@ fn an_import_or_a_display_written_as_a_key_completes_its_field_and_then_the_next
     let keyed = format!("{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n");
     let below = indent_after(&keyed, lines(&keyed)).expect("an indent");
     let field = format!("{keyed}{}", " ".repeat(below));
-    assert_eq!(labels(&field, lines(&field), false), ["only"]);
+    assert_eq!(labels(&field, lines(&field), false), ["variants"]);
     assert!(
         labels(&field, lines(&field), true).is_empty(),
         "a module can't scope its imports"
     );
-    let only = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      only: ");
+    let only = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      variants: ");
     assert_eq!(labels(&only, lines(&only), false), ["basic", "g1000"]);
-    let done = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      only: basic\n");
+    let done = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      variants: basic\n");
     let next = format!(
         "{done}{}",
         " ".repeat(indent_after(&done, lines(&done)).expect("an indent"))
@@ -1123,12 +1144,12 @@ fn an_import_or_a_display_written_as_a_key_completes_its_field_and_then_the_next
     );
     assert_eq!(new[0].insert, "- radio");
     let display = format!("{VARIANTS}displays:\n  - AS1000_PFD:\n      ");
-    assert_eq!(labels(&display, lines(&display), false), ["only"]);
+    assert_eq!(labels(&display, lines(&display), false), ["variants"]);
 }
 
 #[test]
 fn definition_and_hover_on_an_import_written_as_a_key_reach_its_module_and_its_variants() {
-    let profile = "maker: M\naircraft:\n  variants:\n    basic: x\nimport:\n  - radio\n  - garmin/gns-430:\n      only: basic\n";
+    let profile = "maker: M\naircraft:\n  variants:\n    basic: x\nimport:\n  - radio\n  - garmin/gns-430:\n      variants: basic\n";
     let ws = Workspace {
         files: BTreeMap::from([
             ("aircraft/a.yaml", profile),
@@ -1147,24 +1168,24 @@ fn definition_and_hover_on_an_import_written_as_a_key_reach_its_module_and_its_v
         "`profiles/modules/garmin/gns-430.yaml`, with 0 state entries and 0 event entries, by Ann"
     );
     assert_eq!(range, Range::new(Pos::new(7, 5), Pos::new(7, 19)));
-    let (shown, _) = hover(profile, Pos::new(8, 8)).expect("a hover on only");
+    let (shown, _) = hover(profile, Pos::new(8, 8)).expect("a hover on variants");
     assert_eq!(
         shown,
-        "**only**: The variant IDs the module applies to, with every entry, display, and module it brings\n\nOptional."
+        "**variants**: The variant IDs the module applies to, with every entry, display, and module it brings, and -<id> for one it leaves out\n\nOptional."
     );
-    let variant = definition(&ws, "aircraft/a.yaml", Pos::new(8, 14));
+    let variant = definition(&ws, "aircraft/a.yaml", Pos::new(8, 18));
     assert_eq!(variant[0].range.start, Pos::new(4, 5));
 }
 
 /// The formatter keeps each item's form, bare or written as a key, and writes a keyed item's
-/// `only` as an entry's, 2 past its key and in brackets.
+/// `variants` as an entry's, 2 past its key and in brackets.
 #[test]
-fn the_formatter_keeps_an_items_form_and_writes_its_only_in_brackets() {
+fn the_formatter_keeps_an_items_form_and_writes_its_variants_in_brackets() {
     let typed = format!(
-        "{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n        only:\n          - basic\n          - g1000\n\ndisplays:\n  - AS530:\n      only: basic\n  - AS1000_PFD\n"
+        "{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n        variants:\n          - basic\n          - -g1000\n\ndisplays:\n  - AS530:\n      variants: basic\n  - AS1000_PFD\n"
     );
     let written = format!(
-        "{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n      only: [basic, g1000]\n\ndisplays:\n  - AS530:\n      only: basic\n  - AS1000_PFD\n"
+        "{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n      variants: [basic, -g1000]\n\ndisplays:\n  - AS530:\n      variants: basic\n  - AS1000_PFD\n"
     );
     assert_eq!(formatted(&typed), written);
     assert_eq!(formatted(&written), written);
@@ -1176,10 +1197,10 @@ fn the_formatter_keeps_an_items_form_and_writes_its_only_in_brackets() {
 /// is written as one and its import still reaches its module.
 #[test]
 fn the_formatter_places_a_keyed_items_field_and_leaves_a_comments_colon_alone() {
-    let slipped = format!("{VARIANTS}import:\n  - garmin/gns-430:\n    only: basic\n");
+    let slipped = format!("{VARIANTS}import:\n  - garmin/gns-430:\n    variants: basic\n");
     assert_eq!(
         formatted(&slipped),
-        format!("{VARIANTS}import:\n  - garmin/gns-430:\n      only: basic\n")
+        format!("{VARIANTS}import:\n  - garmin/gns-430:\n      variants: basic\n")
     );
     let broken = format!("{VARIANTS}import:\n  - garmin/gns-430: [basic,\n      g1000]\n");
     assert_eq!(formatted(&broken), broken);

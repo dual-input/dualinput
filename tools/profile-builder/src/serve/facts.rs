@@ -94,17 +94,18 @@ pub(crate) struct Entry {
     /// Whether it has a write, which Run runs: a `write:` that isn't `none`.
     pub(crate) writes: bool,
     pub(crate) pilot_flying: bool,
-    /// The variant IDs its `only` names, as written, or none for an entry of every variant.
-    pub(crate) only: Vec<String>,
+    /// Its `variants` as written, each a variant's ID or `-` and one it leaves out, or none for
+    /// an entry of every variant.
+    pub(crate) variants: Vec<String>,
 }
 
-/// An item of `import` or `displays`: a name, or a list item written as a key with its `only:`
-/// below it, as `- gns-430:`.
+/// An item of `import` or `displays`: a name, or a list item written as a key with its
+/// `variants:` below it, as `- gns-430:`.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Listed {
     pub(crate) name: String,
-    /// The variant IDs its `only` names, as written, or none for an item of every variant.
-    pub(crate) only: Vec<String>,
+    /// Its `variants` as written, or none for an item of every variant.
+    pub(crate) variants: Vec<String>,
     /// Its line, its own last line, and its last with the blank and comment lines after it, each
     /// from 0, as an entry's `line`, `end`, and `last`.
     pub(crate) line: usize,
@@ -355,7 +356,7 @@ fn entries<Y: Yaml>(facts: &mut Facts, block: &Y, end: usize, text: &[&str]) {
             end: own,
             writes: field("write").is_some_and(|w| w.text().as_deref() != Some("none")),
             pilot_flying: field("owner").and_then(Yaml::text).as_deref() == Some("pilot_flying"),
-            only: field("only").map(texts).unwrap_or_default(),
+            variants: field("variants").map(texts).unwrap_or_default(),
         });
     }
 }
@@ -392,8 +393,8 @@ fn listed<Y: Yaml>(node: &Y, end: usize, text: &[&str]) -> Vec<Listed> {
                 .max(line);
             Listed {
                 name,
-                only: held
-                    .and_then(|h| child_at(h, "only"))
+                variants: held
+                    .and_then(|h| child_at(h, "variants"))
                     .map(|(_, v)| texts(v))
                     .unwrap_or_default(),
                 line,
@@ -562,16 +563,16 @@ state:
     }
 
     #[test]
-    fn an_entrys_own_end_leaves_the_comments_above_the_next_and_its_only_reads() {
-        let text = "state:\n  battery:\n    read: L('B')\n    only: [g1000]\n\n  # ── Lights\n  # The beacon.\n  beacon:\n    read: L('C')\n    only: g1000\n";
+    fn an_entrys_own_end_leaves_the_comments_above_the_next_and_its_variants_read() {
+        let text = "state:\n  battery:\n    read: L('B')\n    variants: [g1000, -skis]\n\n  # ── Lights\n  # The beacon.\n  beacon:\n    read: L('C')\n    variants: g1000\n";
         let facts = read(text).expect("parses");
         let battery = facts.entry("battery").expect("battery");
         assert_eq!((battery.line, battery.end, battery.last), (1, 3, 6));
-        assert_eq!(battery.only, ["g1000"]);
+        assert_eq!(battery.variants, ["g1000", "-skis"]);
         let beacon = facts.entry("beacon").expect("beacon");
         assert_eq!((beacon.line, beacon.end), (7, 9));
         assert_eq!(
-            beacon.only,
+            beacon.variants,
             ["g1000"],
             "one ID on its own reads as a list of one"
         );
@@ -634,13 +635,13 @@ state:
 
     #[test]
     fn an_import_or_a_display_reads_with_its_variants_and_its_lines() {
-        let text = "import:\n  - radio\n  - gns:\n      only: basic\n\n  # The GTN.\n  - gtn:\n      only:\n        - g1000\n        - skis\ndisplays: AS530\nstate:\n";
+        let text = "import:\n  - radio\n  - gns:\n      variants: basic\n\n  # The GTN.\n  - gtn:\n      variants:\n        - g1000\n        - -skis\ndisplays: AS530\nstate:\n";
         let facts = read(text).expect("parses");
         let items: Vec<(&str, Vec<&str>, usize, usize, usize)> = facts
             .imports
             .iter()
             .map(|i| {
-                let only = i.only.iter().map(String::as_str).collect();
+                let only = i.variants.iter().map(String::as_str).collect();
                 (i.name.as_str(), only, i.line, i.end, i.last)
             })
             .collect();
@@ -649,7 +650,7 @@ state:
             [
                 ("radio", vec![], 1, 1, 1),
                 ("gns", vec!["basic"], 2, 3, 5),
-                ("gtn", vec!["g1000", "skis"], 6, 9, 9),
+                ("gtn", vec!["g1000", "-skis"], 6, 9, 9),
             ]
         );
         assert_eq!(facts.displays_named(), ["AS530"]);
@@ -657,7 +658,7 @@ state:
     }
 
     /// A profile of every field the facts read, in each form a field takes.
-    const EVERY_FORM: &str = "maker: Asobo\nname: Cessna 172 Skyhawk\naircraft:\n  variants:\n    g1000: asobo_c172sp_g1000\n    skis:\n      - asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis\n    classic: [asobo_c172sp]\nimport:\n  - radio\n  - gns:\n      only: classic\n  - gtn:\ndisplays: [AS1000_PFD, 'AS1000_MFD']\nstate:\n  com:\n    read:\n      inc: K('COM_INC')\n      count: L('COM_COUNT')\n      range: [0, 100]\n    write:\n      inc: K('COM_INC')\n    only: [g1000, 'skis']\n  clock:\n    read: \"instrument('M803', 'topSelectorMode')\"\n    write: |\n      (value) => {\n        write(B('X'))\n      }\n    owner: pilot_flying\n    only: classic\n\n  # ── Lights\n  beacon:\n    read: L('BEACON')\n    write:\n";
+    const EVERY_FORM: &str = "maker: Asobo\nname: Cessna 172 Skyhawk\naircraft:\n  variants:\n    g1000: asobo_c172sp_g1000\n    skis:\n      - asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis\n    classic: [asobo_c172sp]\nimport:\n  - radio\n  - gns:\n      variants: classic\n  - gtn:\ndisplays: [AS1000_PFD, 'AS1000_MFD']\nstate:\n  com:\n    read:\n      inc: K('COM_INC')\n      count: L('COM_COUNT')\n      range: [0, 100]\n    write:\n      inc: K('COM_INC')\n    variants: [g1000, '-skis']\n  clock:\n    read: \"instrument('M803', 'topSelectorMode')\"\n    write: |\n      (value) => {\n        write(B('X'))\n      }\n    owner: pilot_flying\n    variants: -classic\n\n  # ── Lights\n  beacon:\n    read: L('BEACON')\n    write:\n";
 
     #[test]
     fn the_outline_reads_text_that_parses_as_the_tree_does() {

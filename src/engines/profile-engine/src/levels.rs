@@ -249,12 +249,13 @@ pub fn schema(level: u32, file: Schema) -> String {
     let state_write = json!({ "anyOf": [{ "type": "string" }, toggle, steps] });
     let event_write = json!({ "type": "string", "not": { "pattern": r"^\s*none\s*$" } });
     // A block that lists names, `import` or `displays`: one name, or a list of names and of list
-    // items written as a key with the fields `item` holds below it, as `- gns-430:` with `only:`.
+    // items written as a key with the fields `item` holds below it, as `- gns-430:` with
+    // `variants:`.
     // In a module, which holds none of those fields, a keyed item has nothing below it.
     let listed = |item: &[Field]| {
         let held = object(
             fields(item, &|f| match f.key {
-                "only" => text_or_texts.clone(),
+                "variants" => text_or_texts.clone(),
                 _ => json!({}),
             }),
             &[],
@@ -291,7 +292,7 @@ pub fn schema(level: u32, file: Schema) -> String {
                     "tolerance" => json!({ "type": "number", "exclusiveMinimum": 0 }),
                     "default" => json!({ "type": "number" }),
                     "owner" => json!({ "enum": f.words }),
-                    "only" => text_or_texts.clone(),
+                    "variants" => text_or_texts.clone(),
                     "ignore" => name_or_names.clone(),
                     _ => json!({}),
                 }),

@@ -1398,6 +1398,9 @@ Done on 2026-11-26, with the sim case's second half, a session's profile loading
 ## 22k Filtering a profile by variant
 
 > **Note**
+> From 2026-12-04, `only` is `variants`, which leaves a variant out with `-<id>`, and the filter dims without folding an entry, an import, or a display that leaves a shown variant out ([03-the-extension](../profiles/03-the-extension.md)'s note of 2026-12-04; user, 2026-12-04).
+
+> **Note**
 > From 2026-12-02, an import or a display written as a key with `only:` below it, as `- gns-430:`, folds and dims as an entry does, by its `only` ([profiles log](../profiles/log.md#2026-12-02-an-import-or-a-display-takes-only-and-a-020-core-refuses-a-bundle-whose-display-has-one); user, 2026-12-02).
 
 > **Note**

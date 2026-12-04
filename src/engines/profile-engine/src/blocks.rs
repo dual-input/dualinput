@@ -119,11 +119,11 @@ pub(crate) const TOP: &[Field] = &[
     ),
 ];
 
-/// The fields of an import written as a key, as `- gns-430:` with `only:` below it.
+/// The fields of an import written as a key, as `- gns-430:` with `variants:` below it.
 pub(crate) const IMPORT_ITEM: &[Field] = &[profile_only(
-    "only",
+    "variants",
     1,
-    "The variant IDs the module applies to, with every entry, display, and module it brings",
+    "The variant IDs the module applies to, with every entry, display, and module it brings, and -<id> for one it leaves out",
 )];
 
 pub(crate) const AIRCRAFT: &[Field] = &[
@@ -174,7 +174,11 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
     ),
     field("owner", 1, "pilot_flying, or shared, the default")
         .with_words(&["pilot_flying", "shared"]),
-    profile_only("only", 1, "The variant IDs the entry applies to"),
+    profile_only(
+        "variants",
+        1,
+        "The variant IDs the entry applies to, and -<id> for one it leaves out",
+    ),
     field("ignore", 1, "The names this entry's action also fires").with_names(Allowed::Ignore),
 ];
 
@@ -195,7 +199,11 @@ pub(crate) const EVENT_ENTRY: &[Field] = &[
     )
     .with_required()
     .with_names(Allowed::Write),
-    profile_only("only", 1, "The variant IDs the entry applies to"),
+    profile_only(
+        "variants",
+        1,
+        "The variant IDs the entry applies to, and -<id> for one it leaves out",
+    ),
     field("ignore", 1, "The names this entry's action also fires").with_names(Allowed::Ignore),
 ];
 
@@ -338,7 +346,7 @@ pub enum Table<'a> {
     /// whose items are plain values, as `displays`' are, holds none.
     Item(&'a str),
     /// An item of a block that lists names, `import` or `displays`, written as a key with its
-    /// fields below it, as `- gns-430:` with `only:`, by the block's key.
+    /// fields below it, as `- gns-430:` with `variants:`, by the block's key.
     Listed(&'a str),
 }
 
@@ -433,7 +441,7 @@ mod tests {
                 "write",
                 "default",
                 "owner",
-                "only",
+                "variants",
                 "ignore",
                 "location",
                 "deadband"
@@ -444,16 +452,16 @@ mod tests {
         assert!(fields(Table::Item("displays")).is_empty());
     }
 
-    /// An import or a display written as a key takes `only`, which a module can't hold, and a
+    /// An import or a display written as a key takes `variants`, which a module can't hold, and a
     /// block that lists no names takes no keyed item.
     #[test]
-    fn an_import_or_a_display_written_as_a_key_takes_only_in_a_profile() {
+    fn an_import_or_a_display_written_as_a_key_takes_variants_in_a_profile() {
         for block in ["import", "displays"] {
             let keys: Vec<(&str, bool)> = fields(Table::Listed(block))
                 .iter()
                 .map(|f| (f.key, f.profile_only))
                 .collect();
-            assert_eq!(keys, [("only", true)], "{block}");
+            assert_eq!(keys, [("variants", true)], "{block}");
         }
         assert!(fields(Table::Listed("seats")).is_empty());
     }

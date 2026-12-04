@@ -11,7 +11,8 @@ use std::collections::BTreeMap;
 
 use profile_engine::{is_entry_key, module_file};
 
-use crate::complete::{inline_script, parents, variant_ids};
+use crate::complete::{inline_script, parents, variant_ids, variant_list};
+use crate::hover::unminus;
 use crate::outline::{self, Head, Outline, flow_items, indent_of};
 use crate::{Edit, Pos, Range};
 
@@ -426,13 +427,15 @@ fn scope(ws: &Workspace, path: &str) -> Vec<String> {
     out
 }
 
-/// The variant ID at `at`, in an `only:` or as a `location:` map's key.
+/// The variant ID at `at`, in a `variants` list, with or without its `-`, or as a `location:`
+/// map's key.
 fn variant_at(text: &str, at: Pos) -> Option<String> {
     let o: Outline = outline::parse(text);
     let l = at.line.checked_sub(1)?;
     let line = o.line(l);
     let indent = indent_of(line);
     let path = parents(&o, l, indent)?;
+    let p: Vec<&str> = path.iter().map(String::as_str).collect();
     let column = at.column.checked_sub(1)?;
     let on = |t: &outline::Token| column >= t.column && column <= t.column + t.raw.chars().count();
     let id = match outline::head(line, indent).0 {
@@ -444,7 +447,8 @@ fn variant_at(text: &str, at: Pos) -> Option<String> {
         Head::Key {
             key,
             value: Some(v),
-        } if key.text().as_deref() == Some("only") && on(&v) => match flow_items(&v.raw) {
+        } if key.text().is_some_and(|k| variant_list(&p, &k)) && on(&v) => match flow_items(&v.raw)
+        {
             Some(items) => {
                 let offset = column - v.column;
                 let mut from = 0;
@@ -461,12 +465,15 @@ fn variant_at(text: &str, at: Pos) -> Option<String> {
             None => v.text(),
         },
         Head::Dash { value: Some(v) }
-            if path.last().map(String::as_str) == Some("only") && on(&v) =>
+            if p.split_last()
+                .is_some_and(|(key, path)| variant_list(path, key))
+                && on(&v) =>
         {
             v.text()
         }
         _ => None,
     }?;
+    let id = unminus(&id).to_string();
     variant_ids(&o).contains(&id).then_some(id)
 }
 

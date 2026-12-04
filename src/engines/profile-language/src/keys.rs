@@ -67,7 +67,7 @@ mod tests {
 
     #[test]
     fn a_key_half_typed_is_left_out_and_the_keys_after_it_keep_their_places() {
-        let text = "state:\n  batt\n  beacon:\n    only: ['a', b]\n    write: |\n      x\n";
+        let text = "state:\n  batt\n  beacon:\n    variants: ['a', b]\n    write: |\n      x\n";
         let state = &keys(text)[0];
         assert_eq!(state.children.len(), 1, "the half-typed key is no key");
         let beacon = &state.children[0];
@@ -76,7 +76,7 @@ mod tests {
             (Some("beacon"), Pos::new(3, 3))
         );
         let only = beacon.children[0].value.as_ref().expect("a value");
-        assert_eq!(only.at, Pos::new(4, 11));
+        assert_eq!(only.at, Pos::new(4, 15));
         assert_eq!(only.items, Some(vec!["a".to_string(), "b".to_string()]));
         let write = beacon.children[1].value.as_ref().expect("a header");
         assert_eq!((write.text.as_deref(), &write.items), (None, &None));
@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn a_list_item_written_as_a_key_has_its_key_and_its_fields() {
-        let found = keys("import:\n  - radio\n  - gns:\n      only: [basic]\n  - L('A: b')\n");
+        let found = keys("import:\n  - radio\n  - gns:\n      variants: [basic]\n  - L('A: b')\n");
         let items: Vec<(Option<&str>, bool, usize)> = found[0]
             .children
             .iter()

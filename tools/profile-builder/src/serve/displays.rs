@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use messages::authoring::CockpitPanel;
-use profile_engine::{either, key_names};
+use profile_engine::{Nesting, is_variant_id, key_names};
 use profile_language::Edit;
 
 use super::facts::Listed;
@@ -145,47 +145,68 @@ pub(crate) fn written(groups: &[PickerGroup], displays: &[String]) -> Vec<String
     out
 }
 
-/// Each display Sync writes, with the variants its `only` names: those of every display `listed`
-/// holds that it names or that names it, joined as two imports' are, so a display whose key the
-/// pick writes another way, as `KAS297B_1` for `KAS297B_1|Index=1`, or one listed twice, keeps
-/// every variant it had. A display none of them names, which the author just ticked, is every
-/// variant's.
-pub(crate) fn scoped(written: Vec<String>, listed: &[Listed]) -> Vec<(String, Vec<String>)> {
+/// Each display Sync writes, with its `variants`: those of every display `listed` holds that it
+/// names or that names it, so a display whose key the pick writes another way, as `KAS297B_1` for
+/// `KAS297B_1|Index=1`, or one listed twice, keeps every variant it had. One list, or several the
+/// same, stays as written; several that differ join as two imports' do, each expanded against the
+/// profile's variants, `nesting`, and written back as the list that applies to every variant
+/// either did. A display none of them names, which the author just ticked, is every variant's.
+pub(crate) fn scoped(
+    written: Vec<String>,
+    listed: &[Listed],
+    nesting: &Nesting,
+) -> Vec<(String, Vec<String>)> {
     written
         .into_iter()
         .map(|name| {
-            let mut only: Option<Vec<String>> = None;
             let named = |d: &&Listed| key_names(&name, &d.name) || key_names(&d.name, &name);
-            for d in listed.iter().filter(named) {
-                only = Some(match only {
-                    Some(had) => either(&had, &d.only),
-                    None => d.only.clone(),
-                });
-            }
-            (name, only.unwrap_or_default())
+            let lists: Vec<&Vec<String>> =
+                listed.iter().filter(named).map(|d| &d.variants).collect();
+            let variants = match lists.as_slice() {
+                [] => Vec::new(),
+                [first, rest @ ..] if rest.iter().all(|l| l == first) => (*first).clone(),
+                _ if lists.iter().any(|l| l.is_empty()) => Vec::new(),
+                _ => {
+                    let mut ids: Vec<String> = Vec::new();
+                    for id in lists.iter().flat_map(|l| nesting.expand(l)) {
+                        if !ids.contains(&id) {
+                            ids.push(id);
+                        }
+                    }
+                    nesting.written(&ids)
+                }
+            };
+            (name, variants)
         })
         .collect()
 }
 
-/// The edit that makes a file's `displays` the list `displays`, one to a line, each with the
-/// variants its `only` names, written as a key with its `only:` below it, or none when it already
-/// is: the `displays:` key's lines replaced, or, in a file with none, a `displays:` key added
+/// The edit that makes a file's `displays` the list `displays`, one to a line, each with its
+/// `variants`, written as a key with its `variants:` below it, or none when it already is: the `displays:` key's lines replaced, or, in a file with none, a `displays:` key added
 /// before the first top-level key the format's layout puts after it, with the comments above that
 /// key left with it; then the whole text as the formatter writes it.
 pub(crate) fn edit(text: &str, displays: &[(String, Vec<String>)]) -> Result<Option<Edit>, String> {
     let mut editing = yaml_edit::read(text, "Sync")?;
     let mut block: Vec<String> = Vec::new();
-    for (d, only) in displays {
+    for (d, variants) in displays {
         if block.is_empty() {
             block.push("displays:".to_string());
         }
-        let ids: Vec<String> = only.iter().map(|id| scalar(id)).collect();
+        // A variant's ID, and `-` before one, go plain, as YAML reads them back.
+        let item = |id: &String| {
+            let plain = is_variant_id(id.strip_prefix('-').unwrap_or(id));
+            if plain { id.clone() } else { scalar(id) }
+        };
+        let ids: Vec<String> = variants.iter().map(item).collect();
         match ids.as_slice() {
             [] => block.push(format!("  - {}", scalar(d))),
-            [id] => block.extend([format!("  - {}:", scalar(d)), format!("      only: {id}")]),
+            [id] => block.extend([
+                format!("  - {}:", scalar(d)),
+                format!("      variants: {id}"),
+            ]),
             ids => block.extend([
                 format!("  - {}:", scalar(d)),
-                format!("      only: [{}]", ids.join(", ")),
+                format!("      variants: [{}]", ids.join(", ")),
             ]),
         }
     }
@@ -413,55 +434,77 @@ state:
         assert!(!cleared.contains("displays"), "{cleared}");
     }
 
-    /// A display written as a key keeps its `only` through Sync, one variant written on its own
-    /// and several in brackets, as the formatter writes them.
+    /// A display written as a key keeps its `variants` through Sync, one variant written on its
+    /// own and several in brackets, as the formatter writes them.
     #[test]
     fn sync_writes_a_display_with_its_variants_as_a_key() {
         let displays = vec![
             ("AS530".to_string(), vec!["basic".to_string()]),
             (
                 "AS1000_PFD".to_string(),
-                vec!["g1000".to_string(), "skis".to_string()],
+                vec!["g1000".to_string(), "-skis".to_string()],
             ),
             ("KX155B".to_string(), Vec::new()),
         ];
         let after = applied(PROFILE, edit(PROFILE, &displays).expect("an edit"));
         assert!(
-            after.contains("displays:\n  - AS530:\n      only: basic\n  - AS1000_PFD:\n      only: [g1000, skis]\n  - KX155B\n"),
+            after.contains("displays:\n  - AS530:\n      variants: basic\n  - AS1000_PFD:\n      variants: [g1000, -skis]\n  - KX155B\n"),
             "{after}"
         );
         assert_eq!(edit(&after, &displays).expect("no edit"), None);
     }
 
     /// A display keeps its variants when the pick writes its key another way, and one listed
-    /// twice keeps both lists' variants; one nothing listed names is every variant's.
+    /// twice keeps both lists' variants, a list left as written and two that differ joined as the
+    /// list that reaches what either did; one nothing listed names is every variant's.
     #[test]
     fn a_written_display_keeps_the_variants_of_every_listed_display_it_names() {
-        let listed = |name: &str, only: &[&str]| Listed {
+        let listed = |name: &str, variants: &[&str]| Listed {
             name: name.into(),
-            only: only.iter().map(|s| s.to_string()).collect(),
+            variants: variants.iter().map(|s| s.to_string()).collect(),
             line: 0,
             end: 0,
             last: 0,
         };
+        let paths: Vec<(&str, Vec<String>)> = vec![
+            ("basic", vec!["asobo_c172sp".into()]),
+            ("g1000", vec!["asobo_c172sp_g1000".into()]),
+            (
+                "ifd",
+                vec!["asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers".into()],
+            ),
+            (
+                "skis",
+                vec!["asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis".into()],
+            ),
+        ];
+        let nesting = Nesting::new(paths.iter().map(|(id, p)| (*id, p.as_slice())));
         let displays = [
             listed("KAS297B_1|Index=1", &["basic"]),
-            listed("AS530", &["basic"]),
+            listed("AS530", &["basic", "-ifd"]),
             listed("AS530", &["g1000"]),
             listed("KX155B", &[]),
             listed("KX155B|Index=2", &["basic"]),
+            listed("AS1000_PFD", &["-basic"]),
         ];
-        let written = ["KAS297B_1", "AS530", "KX155B|Index=1", "GNS_DISABLED"]
-            .map(String::from)
-            .to_vec();
-        let only = |ids: &[&str]| ids.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let written = [
+            "KAS297B_1",
+            "AS530",
+            "KX155B|Index=1",
+            "GNS_DISABLED",
+            "AS1000_PFD",
+        ]
+        .map(String::from)
+        .to_vec();
+        let ids = |ids: &[&str]| ids.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         assert_eq!(
-            scoped(written, &displays),
+            scoped(written, &displays, &nesting),
             [
-                ("KAS297B_1".to_string(), only(&["basic"])),
-                ("AS530".to_string(), only(&["basic", "g1000"])),
-                ("KX155B|Index=1".to_string(), only(&[])),
-                ("GNS_DISABLED".to_string(), only(&[])),
+                ("KAS297B_1".to_string(), ids(&["basic"])),
+                ("AS530".to_string(), ids(&["basic", "g1000", "-ifd"])),
+                ("KX155B|Index=1".to_string(), ids(&[])),
+                ("GNS_DISABLED".to_string(), ids(&[])),
+                ("AS1000_PFD".to_string(), ids(&["-basic"])),
             ]
         );
     }

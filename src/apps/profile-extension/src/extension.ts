@@ -613,8 +613,9 @@ function selected(editor: vscode.TextEditor): Selected[] {
 
 /**
  * Folds and dims the entries each filtered profile hides, as `serve` sends them (record/areas/build/plan.md, "22k
- * Filtering a profile by variant"), and the imports and displays written as a key, `- gns-430:`, whose `only` the
- * filter hides, each of which this class treats as an entry. VS Code can't hide a line, so an entry folds to its key
+ * Filtering a profile by variant"), and the imports and displays written as a key, `- gns-430:`, whose `variants` the
+ * filter hides, each of which this class treats as an entry. An entry whose `variants` leaves out a variant the filter
+ * shows, as `-ifd_passengers` under the IFD's filter, stays open and dims, as a fold does while the cursor holds it. VS Code can't hide a line, so an entry folds to its key
  * line. Its `editor.fold`
  * folds only in the active editor, so a profile folds as its editor becomes active, and the dimming, a decoration,
  * shows in every editor of the file. A new fold on an entry a selection reaches into, a cursor's among them, waits until
@@ -623,6 +624,8 @@ function selected(editor: vscode.TextEditor): Selected[] {
 class Filtered implements vscode.Disposable {
   /** Each filtered profile's entries to fold, by its URI, which the server writes as VS Code does. */
   private readonly files = new Map<string, Fold[]>()
+  /** Each filtered profile's entries the filter shows marked as left out, by its URI. */
+  private readonly out = new Map<string, Fold[]>()
   /**
    * The key lines the filter folded in each profile, kept in step with its edits, so a change unfolds only those the
    * filter folded, and an entry an author opened stays open until the filter changes.
@@ -661,9 +664,11 @@ class Filtered implements vscode.Disposable {
   }
 
   /** The server's `dualInput/folds`, whose entries replace the profile's last, and none clears its filter. */
-  async show({ uri, folds }: Folds): Promise<void> {
+  async show({ uri, folds, out }: Folds): Promise<void> {
     if (folds.length > 0) this.files.set(uri, folds)
     else this.files.delete(uri)
+    if (out.length > 0) this.out.set(uri, out)
+    else this.out.delete(uri)
     // The next fold of the profile's editor holds again what it must, from these folds.
     this.held.delete(uri)
     for (const editor of vscode.window.visibleTextEditors) if (editor.document.uri.toString() === uri) this.shade(editor)
@@ -672,8 +677,8 @@ class Filtered implements vscode.Disposable {
   }
 
   async clear(): Promise<void> {
-    const uris = [...this.files.keys()]
-    for (const uri of uris) await this.show({ uri, folds: [] })
+    const uris = new Set([...this.files.keys(), ...this.out.keys()])
+    for (const uri of uris) await this.show({ uri, folds: [], out: [] })
   }
 
   dispose(): void {
@@ -726,7 +731,8 @@ class Filtered implements vscode.Disposable {
 
   private shade(editor: vscode.TextEditor): void {
     const { document } = editor
-    const folds = (this.files.get(document.uri.toString()) ?? []).filter((f) => f.line < document.lineCount)
+    const uri = document.uri.toString()
+    const folds = [...(this.files.get(uri) ?? []), ...(this.out.get(uri) ?? [])].filter((f) => f.line < document.lineCount)
     const ranges = folds.map((f) => new vscode.Range(f.line, 0, Math.min(f.last, document.lineCount - 1), Number.MAX_SAFE_INTEGER))
     editor.setDecorations(this.dim, ranges)
   }

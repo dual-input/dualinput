@@ -339,7 +339,7 @@
             "write",
             "default",
             "owner",
-            "only",
+            "variants",
             "ignore",
             "location",
             "deadband",

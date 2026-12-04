@@ -78,7 +78,7 @@ fn rule(o: &Outline, above: usize) -> usize {
     }
 }
 
-/// Where Enter goes after a field of a list item that's a key, as `only:` under an import's
+/// Where Enter goes after a field of a list item that's a key, as `variants:` under an import's
 /// `- gns-430:`, on its line `above`: the list's indent once the item has every field it takes and
 /// none below, where the next line is most often the next item, or else its fields' indent.
 fn after_listed(o: &Outline, above: usize) -> Option<usize> {
@@ -191,15 +191,16 @@ mod tests {
         assert_eq!(indent_after(&comment, 7), Some(4));
     }
 
-    /// After an import written as a key, Enter goes to its fields' indent, and after its `only:`,
-    /// which is every field it takes, back to the list's, where completion offers the next module.
+    /// After an import written as a key, Enter goes to its fields' indent, and after its
+    /// `variants:`, which is every field it takes, back to the list's, where completion offers the
+    /// next module.
     #[test]
     fn enter_under_an_import_written_as_a_key_goes_to_its_field_then_the_list() {
-        let text = "import:\n  - radio\n  - gns:\n      only: basic\n";
+        let text = "import:\n  - radio\n  - gns:\n      variants: basic\n";
         assert_eq!(indent_after(text, 3), Some(2));
         assert_eq!(indent_after(text, 4), Some(6));
         assert_eq!(indent_after(text, 5), Some(2));
-        let listed = "import:\n  - gns:\n      only:\n        - basic\n";
+        let listed = "import:\n  - gns:\n      variants:\n        - basic\n";
         assert_eq!(indent_after(listed, 4), Some(8));
         // Its fields go 2 past its key, wherever the key sits after the dash.
         assert_eq!(indent_after("import:\n  -   gns:\n", 3), Some(8));

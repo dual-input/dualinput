@@ -17,6 +17,12 @@ use crate::format::{
 };
 use crate::names::Name;
 
+/// The key a bundle writes an entry's, a seat's, or a display's variants under: `only`, the name a
+/// core of release 0.2.0 reads, which knows no `variants` there. The builder expands each list into
+/// plain variant IDs, as `variants::Nesting::expand` gives them, so the bundle reads the same to
+/// that core, and the checker reads this key as `variants` in a bundle alone.
+pub(crate) const VARIANTS: &str = "only";
+
 /// SHA-256 over the bytes, in lowercase hex, which Windows' `Get-FileHash` gives too, so anyone
 /// can check a bundle against its name.
 pub fn hash(bytes: &[u8]) -> String {
@@ -109,7 +115,7 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
     if e.owner == Owner::PilotFlying {
         out.line(2, "owner: pilot_flying");
     }
-    list(out, "only", e.only.iter().map(|s| scalar(s)));
+    list(out, VARIANTS, e.only.iter().map(|s| scalar(s)));
     list(out, "ignore", e.ignore.iter().map(name));
     for m in crate::features::MODULES {
         (m.emit_fields)(&e.features, out);
@@ -122,7 +128,7 @@ fn event_entry(out: &mut Out, e: &EventEntry) {
     notes(out, &e.notes);
     out.line(2, &format!("on: {}", name(&e.on)));
     write(out, &e.write);
-    list(out, "only", e.only.iter().map(|s| scalar(s)));
+    list(out, VARIANTS, e.only.iter().map(|s| scalar(s)));
     list(out, "ignore", e.ignore.iter().map(name));
     for m in crate::features::MODULES {
         (m.emit_fields)(&e.features, out);

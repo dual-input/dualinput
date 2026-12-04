@@ -21,6 +21,7 @@ use messages::backend::{Older, older};
 use messages::clients::{CORE, CoreSlice, FromClient, Hello, ToClient, component};
 use messages::state_sync::{self, SyncLog};
 use messages::tape::{self as tape, TapeOff, TapeSlice, TapeState, TapeStopped};
+use profile_engine::Nesting;
 use profile_language::{Edit, Pos, Workspace, closure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -90,38 +91,68 @@ pub(super) fn filter_title(shown: &[&str]) -> String {
     }
 }
 
-/// The entries, and the imports and displays written as a key, `- gns-430:`, that a filter showing
-/// the variants `shown` folds: each whose `only` names none of them. One with no `only` is every
-/// variant's. Each comes as three lines, from 0: its key's, its own last, where its fold and its
-/// dimming end, and the last of its lines with the blank and comment lines after it, where the
-/// extension's test of whether a cursor is in it ends, so a cursor on a line just typed below the
-/// entry, with nothing on it yet, holds the entry's fold.
+/// An entry's or an item's lines, from 0: its key's, its own last, where its fold and its dimming
+/// end, and the last of its lines with the blank and comment lines after it, where the extension's
+/// test of whether a cursor is in it ends, so a cursor on a line just typed below the entry, with
+/// nothing on it yet, holds the entry's fold.
+pub(super) type Span = (usize, usize, usize);
+
+/// What a filter does to a profile's entries, and to its imports and displays written as a key,
+/// `- gns-430:`: those it folds, and those it shows marked as left out of a variant it shows.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct Filtered {
+    pub(super) fold: Vec<Span>,
+    pub(super) out: Vec<Span>,
+}
+
+/// What a filter showing the variants `shown` does, by each entry's and item's `variants` as
+/// written, which is what sets a variant apart: it folds each that names none of them and leaves
+/// none of them out, and marks as left out each whose `-<id>` names one, as `-ifd_passengers` under
+/// the IFD's filter. One with no `variants` is every variant's, and so is one that only leaves
+/// variants out, wherever the filter shows a variant it doesn't leave out. Picking a preset's
+/// variant and its folder's together shows what loads in the preset (user, 2026-12-04).
 ///
-/// An entry whose `only` names a variant the profile lacks stays shown, so text typed into `only`,
-/// which reads as such a variant until it's done, as `g1000 @tes` does, folds nothing under the
-/// cursor, and an `only` left misspelled stays in sight beside the checker's error.
-pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Vec<(usize, usize, usize)> {
+/// An entry whose `variants` names a variant the profile lacks stays shown, so text typed into
+/// `variants`, which reads as such a variant until it's done, as `g1000 @tes` does, folds nothing
+/// under the cursor, and a list left misspelled stays in sight beside the checker's error.
+pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Filtered {
     let ids = variant_ids(facts);
     let entries = facts
         .entries
         .iter()
-        .map(|e| (&e.only, (e.line, e.end, e.last)));
+        .map(|e| (&e.variants, (e.line, e.end, e.last)));
     let listed = facts
         .imports
         .iter()
         .chain(facts.displays.iter().flat_map(|(_, d)| d))
-        .map(|i| (&i.only, (i.line, i.end, i.last)));
-    let mut out: Vec<(usize, usize, usize)> = entries
-        .chain(listed)
-        .filter(|(only, _)| {
-            !only.is_empty()
-                && only.iter().all(|o| ids.contains(o.as_str()))
-                && !only.iter().any(|o| shown.contains(o))
-        })
-        .map(|(_, lines)| lines)
-        .collect();
-    out.sort_unstable();
-    out
+        .map(|i| (&i.variants, (i.line, i.end, i.last)));
+    let mut filtered = Filtered::default();
+    for (variants, lines) in entries.chain(listed) {
+        let split: Vec<(&str, bool)> = variants
+            .iter()
+            .map(|v| match v.strip_prefix('-') {
+                Some(id) => (id.trim(), true),
+                None => (v.as_str(), false),
+            })
+            .collect();
+        if split.is_empty() || !split.iter().all(|(id, _)| ids.contains(id)) {
+            continue;
+        }
+        let names = |out: bool| {
+            split
+                .iter()
+                .filter(move |(_, o)| *o == out)
+                .map(|(id, _)| *id)
+        };
+        if names(true).any(|id| shown.contains(id)) {
+            filtered.out.push(lines);
+        } else if names(false).next().is_some() && !names(false).any(|id| shown.contains(id)) {
+            filtered.fold.push(lines);
+        }
+    }
+    filtered.fold.sort_unstable();
+    filtered.out.sort_unstable();
+    filtered
 }
 
 /// The IDs `variants:` gives a profile's variants.
@@ -213,9 +244,10 @@ pub(crate) struct Sim {
     /// The Sync log's rows, which outlast the socket, so a core that restarts keeps them.
     log: SyncLogRows,
     /// Each profile's filter: the variants its entries show, as the author picked them, where a
-    /// profile with none shows them all, and the entries `serve` last sent the extension to fold.
+    /// profile with none shows them all, and what `serve` last sent the extension to fold and to
+    /// mark.
     filters: BTreeMap<PathBuf, BTreeSet<String>>,
-    folds: BTreeMap<PathBuf, Vec<(usize, usize, usize)>>,
+    folds: BTreeMap<PathBuf, Filtered>,
 }
 
 /// A socket to the core, and the core's slice `core` once it comes.
@@ -859,7 +891,7 @@ impl Server {
             let boxes = match (self.sim.ours(), self.sim.facts.get(&file)) {
                 (Some(slice), Some(facts)) => {
                     let mut shown = boxes(slice, facts);
-                    // A profile for another aircraft, or an entry whose `only` leaves out the
+                    // A profile for another aircraft, or an entry whose `variants` leaves out the
                     // loaded aircraft's variant, names what its own aircraft has, so the loaded
                     // one refusing those names says nothing an author can act on.
                     match loaded(&file, facts, slice) {
@@ -1103,9 +1135,9 @@ impl Server {
         }
     }
 
-    /// The entries each filtered profile folds, sent to the extension as `dualInput/folds` when
-    /// they changed, and an empty list once for a profile whose filter cleared. A file edited
-    /// since typing last paused waits for the pause, as its boxes do.
+    /// The entries each filtered profile folds, and those it marks as left out, sent to the
+    /// extension as `dualInput/folds` when they changed, and empty lists once for a profile whose
+    /// filter cleared. A file edited since typing last paused waits for the pause, as its boxes do.
     fn show_folds(&mut self) {
         let files: BTreeSet<PathBuf> = self
             .sim
@@ -1118,30 +1150,31 @@ impl Server {
             if self.sim.stale.contains(&file) {
                 continue;
             }
-            let folds = self.sim.facts.get(&file).map_or_else(Vec::new, |facts| {
-                shown_by(self.sim.filters.get(&file), facts)
-                    .map_or_else(Vec::new, |shown| folded(facts, &shown))
-            });
-            if self
+            let folds = self
                 .sim
-                .folds
+                .facts
                 .get(&file)
-                .map_or(folds.is_empty(), |f| *f == folds)
-            {
-                if folds.is_empty() {
+                .map_or_else(Filtered::default, |facts| {
+                    shown_by(self.sim.filters.get(&file), facts)
+                        .map_or_else(Filtered::default, |shown| folded(facts, &shown))
+                });
+            let none = folds == Filtered::default();
+            if self.sim.folds.get(&file).map_or(none, |f| *f == folds) {
+                if none {
                     self.sim.folds.remove(&file);
                 }
                 continue;
             }
-            let lines: Vec<Value> = folds
-                .iter()
-                .map(|(line, end, last)| json!({ "line": line, "last": end, "through": last }))
-                .collect();
+            let lines = |all: &[Span]| -> Vec<Value> {
+                all.iter()
+                    .map(|(line, end, last)| json!({ "line": line, "last": end, "through": last }))
+                    .collect()
+            };
             self.notify(
                 "dualInput/folds",
-                json!({ "uri": uri_of(&file), "folds": lines }),
+                json!({ "uri": uri_of(&file), "folds": lines(&folds.fold), "out": lines(&folds.out) }),
             );
-            if folds.is_empty() {
+            if none {
                 self.sim.folds.remove(&file);
             } else {
                 self.sim.folds.insert(file, folds);
@@ -1707,7 +1740,16 @@ impl Server {
             .map(|(_, d)| d)
             .unwrap_or_default();
         let named: Vec<String> = listed.iter().map(|d| d.name.clone()).collect();
-        let written = displays::scoped(displays::written(&self.picker_groups(), &named), &listed);
+        let variants = self
+            .sim
+            .facts
+            .get(&file)
+            .and_then(|f| f.variants.clone())
+            .map(|(_, v)| v)
+            .unwrap_or_default();
+        let nesting = Nesting::new(variants.iter().map(|(id, p)| (id.as_str(), p.as_slice())));
+        let picked = displays::written(&self.picker_groups(), &named);
+        let written = displays::scoped(picked, &listed, &nesting);
         if let Some(edit) = displays::edit(&text, &written)? {
             self.apply_edit(&file, &text, vec![edit], "Sync displays")?;
         }
@@ -1877,12 +1919,15 @@ fn loaded<'a>(file: &Path, facts: &'a Facts, slice: &AuthoringSlice) -> Loaded<'
     }
 }
 
-/// Whether the entry that holds `line`, from 0, is the variant `id`'s: one whose `only` names it,
-/// or one with no `only`, which is every variant's.
+/// Whether the entry that holds `line`, from 0, loads in the variant `id`: one whose `variants`
+/// reach it, as a preset's variant inherits its folder's, or one with none, which is every
+/// variant's.
 fn entry_of_variant(facts: &Facts, line: usize, id: &str) -> bool {
+    let named = facts.variants.as_ref().map_or(&[][..], |(_, v)| &v[..]);
+    let nesting = Nesting::new(named.iter().map(|(v, p)| (v.as_str(), p.as_slice())));
     facts
         .entry_at(line)
-        .is_none_or(|e| e.only.is_empty() || e.only.iter().any(|o| o == id))
+        .is_none_or(|e| nesting.applies(&e.variants, id))
 }
 /// The boxes of one file's watch lines, from the slice.
 fn boxes(slice: &AuthoringSlice, facts: &Facts) -> Vec<LineBox> {

@@ -7,6 +7,17 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-04, an entry's, a seat's, an import's, and a display's `only` is `variants`, which leaves a variant out with `-<id>`, and a preset's variant inherits its folder's ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-04; user, 2026-12-04), so wherever this document or its notes name `only`, read `variants`:
+>
+> - In [completion and hovers](#completion-and-hovers), `variants` completes the profile's variant IDs, and after a typed `-` the ID goes after it; a hover and Go to Definition on `-ifd_passengers` reach the variant as on `ifd_passengers`.
+> - In [highlighting](#highlighting), `-ifd_passengers` looks as its ID does, its `-` with it, and `aircraft:`'s own `variants` stays a map whose keys are the IDs.
+> - In [formatting](#formatting), `variants` goes in brackets, as `only` did, and a `-<id>` stays as typed.
+> - The variant filter reads each list as written, without inheritance: under a filter showing `ifd_passengers` alone, an entry with `variants: basic` folds, though it loads in the IFD's preset, and one with `variants: [basic, -ifd_passengers]` dims without folding, so the author sees what the preset leaves out.
+>   Picking `ifd_passengers` and `basic` together shows everything that loads in the IFD's preset, and a list that just leaves variants out, as `variants: -ifd_passengers`, shows under any filter that shows a variant it keeps.
+> - The boxes hide a name's error on an entry the loaded aircraft doesn't load, and an entry that reaches the loaded preset through its folder's variant counts as loaded.
+> - The display picker's Sync keeps a display's `variants` as written, and joins two lists that differ into one that reaches every variant either did.
+
+> **Note**
 > From 2026-12-02, the editor reads an import or a display written as a key, `- gns-430:` with `only:` below it ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-02; [profiles log](log.md#2026-12-02-an-import-or-a-display-takes-only-and-a-020-core-refuses-a-bundle-whose-display-has-one); user, 2026-12-02):
 >
 > - In [completion and hovers](#completion-and-hovers), Enter at the end of `- gns-430:` indents the next line 6 spaces, 2 past the key, where `only` completes in a profile and nothing does in a module, and Enter after `only:` goes back to the list's indent, where the next module completes; a hover on `only` says what it limits.

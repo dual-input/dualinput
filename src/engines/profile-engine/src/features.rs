@@ -32,7 +32,7 @@ pub(crate) struct Module {
     pub(crate) check_block: fn(&mut Checker, &Key, &Node),
     /// Checks one of its fields of an entry into the entry's fields. A variant ID it reads goes
     /// into `Checker::variants_named`, which the checker holds to the profile's variants as it
-    /// holds `only`.
+    /// holds a `variants` list's.
     pub(crate) check_field: fn(&mut Checker, &Key, &Node, &mut EntryFields),
     /// Writes one of its blocks, by its key, into a bundle, which writes each block at its key's
     /// place in `LAYOUT`.
@@ -43,7 +43,7 @@ pub(crate) struct Module {
     /// `seats`, for an editor; none for a block of plain values.
     pub(crate) items: fn(&str) -> &'static [Field],
     /// The fields of an item written as a key in one of its blocks that lists names, by the
-    /// block's key, as a display's `only` under `- AS530:`; none for any other block. The checker
+    /// block's key, as a display's `variants` under `- AS530:`; none for any other block. The checker
     /// reads such an item through `Checker::listed`, and the levels' schemas write the block's
     /// schema from these, in place of `schema`'s.
     pub(crate) listed: fn(&str) -> &'static [Field],

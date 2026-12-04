@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::blocks::{Field, field, profile_only};
-use crate::bundle::{Out, scalar};
+use crate::bundle::{Out, VARIANTS, scalar};
 use crate::check::{Checker, either};
 use crate::features::{self, Module};
 use crate::format::Resolved;
@@ -30,11 +30,11 @@ pub(crate) const MODULE: Module = Module {
     schema: |_| json!({}),
 };
 
-/// The fields of a display written as a key, as `- AS530:` with `only:` below it.
+/// The fields of a display written as a key, as `- AS530:` with `variants:` below it.
 const ITEM: &[Field] = &[profile_only(
-    "only",
+    "variants",
     1,
-    "The variant IDs the display applies to",
+    "The variant IDs the display applies to, and -<id> for one it leaves out",
 )];
 
 /// Pointer sync's blocks of a profile.
@@ -48,8 +48,9 @@ pub struct Blocks {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Display {
     pub key: String,
-    /// The variants it applies to, or every variant when empty: its own `only`, or in a module,
-    /// the variants of the imports that bring the module.
+    /// The variants it applies to, as plain IDs, or every variant when empty: its own `variants`
+    /// expanded, or in a module, the variants of the imports that bring the module. A bundle
+    /// writes it as `only`.
     pub only: Vec<String>,
 }
 
@@ -81,10 +82,10 @@ pub fn displays(profile: &Resolved) -> Vec<&str> {
 fn check_block(c: &mut Checker, _: &Key, node: &Node) {
     let scope = c.scope().to_vec();
     for item in c.listed(node, ITEM, "Each display") {
-        let only = if item.only.is_empty() {
+        let only = if item.variants.is_empty() {
             scope.clone()
         } else {
-            item.only
+            item.variants
         };
         // A module's displays join its profile's, and one named twice is one display, which
         // applies wherever either does.
@@ -115,7 +116,7 @@ fn emit_block(_: &str, blocks: &features::Blocks, out: &mut Out) {
             continue;
         }
         out.line(1, &format!("- {}:", scalar(&d.key)));
-        out.line(3, "only:");
+        out.line(3, &format!("{VARIANTS}:"));
         for id in &d.only {
             out.line(4, &format!("- {}", scalar(id)));
         }

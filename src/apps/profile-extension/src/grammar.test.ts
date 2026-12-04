@@ -51,15 +51,15 @@ aircraft:
 import:
   - radio
   - garmin/gns-430:
-      only: [press]
+      variants: [press]
 
 displays:
   - AS530:   # the GPS
-      only:
+      variants:
         - press
   - AS1000_MFD   # note: check the knobs
   - 'AS430|Index=1':
-      only: press
+      variants: -press
 
 seats:
   copilot:
@@ -73,13 +73,13 @@ state:
     read: B('ELECTRICAL_Battery_1')
     write:
       toggle: B('ELECTRICAL_Battery_1_Toggle')
-    only: [press]
+    variants: [press]
   external_power:
     name: External power
     read: A('EXTERNAL POWER ON:1', 'Bool')
     write:
       toggle: K('TOGGLE_EXTERNAL_POWER')
-    only: press
+    variants: press
 
   # ── Breakers
   # Only the seven breakers that export a variable are synced: the others read through
@@ -88,7 +88,7 @@ state:
     read: L('var_Breaker_LandingGearRelay_readonly')
     write:
       toggle: K('ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE', 2, 6)
-    only:
+    variants:
       - press
   breaker_starter:
     name: Starter relay breaker
@@ -489,13 +489,13 @@ test("blocks, fields, and entries' keys take their own scopes", async () => {
   await looks("    location:", "location", FIELD)
 })
 
-test("a variant ID takes the variant scope where `variants` declares it and where `only` and a `location` map use it", async () => {
+test("a variant ID takes the variant scope where `aircraft:` declares it and where a `variants` list and a `location` map use it", async () => {
   await looks("    press: bksq-aircraft-baronpropress", "press", VARIANT)
   await looks("    press: bksq-aircraft-baronpropress", "bksq-aircraft-baronpropress", PLAIN)
-  await looks("    only: [press]", "only", FIELD)
-  await looks("    only: [press]", "press", VARIANT)
-  await looks("    only: [press]", "[", "punctuation.definition.sequence.begin.dualinput-profile")
-  await looks("    only: press", "press", VARIANT)
+  await looks("    variants: [press]", "variants", FIELD)
+  await looks("    variants: [press]", "press", VARIANT)
+  await looks("    variants: [press]", "[", "punctuation.definition.sequence.begin.dualinput-profile")
+  await looks("    variants: press", "press", VARIANT)
   await looks("      - press", "press", VARIANT)
   await looks("      - press", "-", "punctuation.definition.block.sequence.item.dualinput-profile")
   await looks("      press: [0.21, 0.55, 1.92]", "press", VARIANT)
@@ -503,13 +503,13 @@ test("a variant ID takes the variant scope where `variants` declares it and wher
   await looks("    owner: pilot_flying", "owner", FIELD)
 })
 
-test("an import or a display written as a key looks as a bare one does, with a key's colon, and its `only` names variants", async () => {
+test("an import or a display written as a key looks as a bare one does, with a key's colon, and its `variants` names variants", async () => {
   await looks("  - radio", "radio", PLAIN)
   await looks("  - garmin/gns-430:", "-", "punctuation.definition.block.sequence.item.dualinput-profile")
   await looks("  - garmin/gns-430:", "garmin/gns-430", PLAIN)
   await looks("  - garmin/gns-430:", ":", "punctuation.separator.key-value.mapping.dualinput-profile")
-  await looks("      only: [press]", "only", FIELD)
-  await looks("      only: [press]", "press", VARIANT)
+  await looks("      variants: [press]", "variants", FIELD)
+  await looks("      variants: [press]", "press", VARIANT)
   await looks("  - AS530:   # the GPS", "AS530", PLAIN)
   await looks("  - AS530:   # the GPS", "# the GPS", COMMENT)
   await looks("        - press", "press", VARIANT)
@@ -520,7 +520,8 @@ test("an import or a display written as a key looks as a bare one does, with a k
   await lacks("  - AS1000_MFD   # note: check the knobs", ":", "punctuation.separator.key-value")
   await looks("  - 'AS430|Index=1':", "AS430|Index=1", "string.quoted.single.dualinput-profile")
   await looks("  - 'AS430|Index=1':", ":", "punctuation.separator.key-value.mapping.dualinput-profile")
-  await looks("      only: press", "press", VARIANT)
+  // A variant left out takes the variant scope, its `-` with it.
+  await looks("      variants: -press", "-press", VARIANT)
 })
 
 test("a pace takes the pace scope, in the YAML and in a chain's .every()", async () => {
@@ -615,7 +616,7 @@ for (const palette of ["dark", "light"] as const) {
     assert.deepEqual(lookOf(painted, "        write(K('COVER_SET', state.hsi_course, steps, -1, value))", "steps"), lookOf(painted, "        if (steps > 0) write(H('kas297b_100_INC')).repeat(steps)", "steps"))
     // A variant ID looks the same where it's declared and where it's used, as a value the format reads does.
     const variant = lookOf(painted, "    press: bksq-aircraft-baronpropress", "press")
-    for (const line of ["    only: [press]", "    only: press", "      - press", "      press: [0.21, 0.55, 1.92]"]) assert.deepEqual(lookOf(painted, line, "press"), variant)
+    for (const line of ["    variants: [press]", "    variants: press", "      - press", "      press: [0.21, 0.55, 1.92]"]) assert.deepEqual(lookOf(painted, line, "press"), variant)
     // A test note looks the same wherever it's written, its @test in its text's color and bold, and apart from a comment.
     const note = lookOf(painted, "  # @test the cover flips from either seat", "the cover")
     const noteWord = lookOf(painted, "  # @test the cover flips from either seat", "@test")

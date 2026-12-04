@@ -44,7 +44,7 @@ pub struct Aircraft {
     pub pace: Option<Pace>,
 }
 
-/// A variant: its short ID, which `only` uses, and the SimObjects folders or presets it
+/// A variant: its short ID, which a `variants` list uses, and the SimObjects folders or presets it
 /// covers, each a folder's name or a preset's path below `SimObjects\Airplanes\`, with `/`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Variant {
@@ -67,7 +67,8 @@ pub struct StateEntry {
     pub tolerance: Option<f64>,
     pub write: Write,
     pub owner: Owner,
-    /// The variants it applies to, or every variant when empty.
+    /// The variants it applies to, as plain IDs, its `variants` expanded, or every variant when
+    /// empty; a bundle writes it as `only`.
     pub only: Vec<String>,
     pub ignore: Vec<Name>,
     /// Each feature's fields of it, such as avatars' `location`.
@@ -209,7 +210,7 @@ impl Profile {
         crate::index::covering(variants, aircraft).map(|(id, _)| id)
     }
 
-    /// Each block as one variant has it, with the entries whose `only` leaves it out gone. It
+    /// Each block as one variant has it, with the entries whose variants leave it out gone. It
     /// takes the profile rather than copying it, since the core resolves a profile on its loop,
     /// where copying every entry's JavaScript would cost a large profile's load much of its
     /// handler's 1ms.

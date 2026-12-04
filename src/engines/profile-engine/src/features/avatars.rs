@@ -6,10 +6,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::blocks::{Field, Table, field, profile_only};
-use crate::bundle::{Out, scalar};
+use crate::bundle::{Out, VARIANTS, scalar};
 use crate::check::Checker;
 use crate::features::{self, Module};
 use crate::tree::{Key, Kind, Node};
+use crate::variants::Nesting;
 
 pub(crate) const MODULE: Module = Module {
     blocks: &[profile_only(
@@ -80,7 +81,11 @@ const SEAT: &[Field] = &[
         1,
         "How near its eye the camera takes the seat, in meters, 0.4 unless given",
     ),
-    profile_only("only", 1, "The variant IDs the seat applies to"),
+    profile_only(
+        "variants",
+        1,
+        "The variant IDs the seat applies to, and -<id> for one it leaves out",
+    ),
 ];
 
 /// Avatars' blocks of a profile.
@@ -103,6 +108,8 @@ pub struct Seat {
     /// Degrees from the nose, positive to the right.
     pub facing: f64,
     pub take_radius: Option<f64>,
+    /// The variants it applies to, as plain IDs, its `variants` expanded, or every variant when
+    /// empty; a bundle writes it as `only`.
     pub only: Vec<String>,
 }
 
@@ -114,7 +121,8 @@ pub struct EntryFields {
 }
 
 /// Where a control is: one point for every variant, or a point for each variant that has the
-/// control there, where a variant missing from the map gets no location.
+/// control there, where a variant missing from the map gets no location. A variant that inherits
+/// another, as a preset inherits its folder's, takes that one's point when the map gives it none.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Location {
     Everywhere([f64; 3]),
@@ -202,14 +210,7 @@ fn seat(c: &mut Checker, key: &Key, node: &Node) -> Option<Seat> {
                 }
                 seat.take_radius = Some(r);
             }
-            "only" => {
-                for item in Checker::items(value) {
-                    if let Some(id) = c.text(item, "Each of `only`'s variants") {
-                        c.variants_named.push((id.clone(), item.at.clone()));
-                        seat.only.push(id);
-                    }
-                }
-            }
+            "variants" => seat.only = c.variant_list(value).0,
             _ => unreachable!("every field of a seat is read above"),
         }
     }
@@ -266,6 +267,7 @@ fn check_field(c: &mut Checker, key: &Key, node: &Node, fields: &mut features::E
                             by.push((variant.text.clone(), p));
                         }
                     }
+                    inherit_points(c.nesting(), &mut by);
                     Some(Location::ByVariant(by))
                 }
                 _ => point::<3>(c, node, "`location`", "[x, y, z]").map(Location::Everywhere),
@@ -288,6 +290,27 @@ fn check_field(c: &mut Checker, key: &Key, node: &Node, fields: &mut features::E
     }
 }
 
+/// Adds a point for each variant the map gives none that inherits a variant it gives one, as
+/// `ifd_passengers` inherits `basic`, since the preset's cockpit is its folder's: the folder
+/// variant's point, so a bundle holds every variant's point and a core reads it by the one
+/// variant it loads. A bundle's maps hold every variant's point already, and reading one adds
+/// nothing, since the checker reads no nesting from a bundle.
+fn inherit_points(nesting: &Nesting, by: &mut Vec<(String, [f64; 3])>) {
+    let inherited: Vec<(String, [f64; 3])> = nesting
+        .ids()
+        .iter()
+        .filter(|id| !by.iter().any(|(v, _)| v == *id))
+        .filter_map(|id| {
+            let point = nesting
+                .folders_of(id)
+                .into_iter()
+                .find_map(|f| by.iter().find(|(v, _)| v == f).map(|(_, p)| *p))?;
+            Some((id.clone(), point))
+        })
+        .collect();
+    by.extend(inherited);
+}
+
 fn emit_block(_: &str, blocks: &features::Blocks, out: &mut Out) {
     let seats = &blocks.avatars.seats;
     if seats.is_empty() {
@@ -308,7 +331,7 @@ fn emit_block(_: &str, blocks: &features::Blocks, out: &mut Out) {
             out.line(2, &format!("take_radius: {r}"));
         }
         if !s.only.is_empty() {
-            out.line(2, "only:");
+            out.line(2, &format!("{VARIANTS}:"));
             for o in &s.only {
                 out.line(3, &format!("- {}", scalar(o)));
             }

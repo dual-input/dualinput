@@ -66,7 +66,7 @@ seats:
     eye: [0.63, -0.05]
     facing: 5
     take_radius: 0.25
-    only: press
+    variants: press
 ";
 
 fn compiled(s: &profile_engine::Source) -> Compiled {
@@ -99,7 +99,9 @@ fn seats_and_locations_check_and_come_back_from_a_bundle() {
         Some(Location::Everywhere([0.4, 0.6, 1.8]))
     );
     assert!(p.events[0].features.avatars.location.is_some());
-    // Written again from the bundle, it gives the same bytes.
+    // Written again from the bundle, with its variants under a source's key, it gives the same
+    // bytes.
+    let text = text.replace("    only:\n", "    variants:\n");
     let again = source(&tree(&[("b.yaml", &text)]), "b.yaml").expect("a bundle loads");
     assert_eq!(write(&again, &compiled(&again)), bytes);
 }
@@ -200,10 +202,10 @@ fn each_error_avatars_adds_is_reported_at_its_place() {
         (seat(&format!("{full}    eye: [0, 0, 0]\n")), "yaml", 14, 5),
         (seat(&format!("{full}    take_radius: 0\n")), "type", 14, 18),
         (
-            seat(&format!("{full}    only: b\n")),
+            seat(&format!("{full}    variants: b\n")),
             "variant-unknown",
             14,
-            11,
+            15,
         ),
         (
             seat(&format!("{full}    lean: 3\n")),

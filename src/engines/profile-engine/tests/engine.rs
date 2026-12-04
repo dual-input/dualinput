@@ -42,7 +42,7 @@ state:
     read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
     owner: pilot_flying
-    only: press
+    variants: press
   heading_bug:
     name: Heading bug
     read: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
@@ -211,9 +211,12 @@ fn a_bundle_written_and_read_back_gives_the_profile_it_was_written_from() {
     };
     assert_eq!(values, &[profile_engine::Arg::Value]);
 
-    // A bundle is a profile with nothing to merge, so it loads as a source of its own, and
-    // written again, with its JavaScript as the compiled scripts, it gives the same bytes.
-    let text = String::from_utf8(bytes.clone()).expect("UTF-8");
+    // A bundle is a profile with nothing to merge, so with its variants under a source's key it
+    // loads as a source of its own, and written again, with its JavaScript as the compiled
+    // scripts, it gives the same bytes.
+    let text = String::from_utf8(bytes.clone())
+        .expect("UTF-8")
+        .replace("    only:\n", "    variants:\n");
     let again = source(&tree(&[("b.yaml", &text)]), "b.yaml").expect("a bundle loads");
     assert_eq!(write(&again, &compiled(&again)), bytes);
 }
@@ -464,10 +467,10 @@ fn each_error_is_reported_at_its_place_with_its_code() {
             14,
         ),
         (
-            entry("    read: L('X')\n    write: L('X')\n    only: c\n"),
+            entry("    read: L('X')\n    write: L('X')\n    variants: c\n"),
             "variant-unknown",
             13,
-            11,
+            15,
         ),
         (
             entry(
@@ -865,7 +868,7 @@ fn every_entry_takes_notes_and_none_takes_a_description() {
 }
 
 #[test]
-fn a_key_defined_in_a_profile_and_its_module_and_a_module_with_only_fail_in_the_module() {
+fn a_key_defined_in_a_profile_and_its_module_and_a_module_with_variants_fail_in_the_module() {
     let files = tree(&[
         (
             "p.yaml",
@@ -873,7 +876,7 @@ fn a_key_defined_in_a_profile_and_its_module_and_a_module_with_only_fail_in_the_
         ),
         (
             "modules/m.yaml",
-            "state:\n  x:\n    name: X\n    read: L('Y')\n    write: L('Y')\n    only: a\n",
+            "state:\n  x:\n    name: X\n    read: L('Y')\n    write: L('Y')\n    variants: a\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);
@@ -1308,7 +1311,7 @@ fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_no_aircraf
         s["properties"]["state"]["additionalProperties"]["oneOf"][at].clone()
     };
     let state = |s: &serde_json::Value| kind(s, 0);
-    for key in ["only", "location"] {
+    for key in ["variants", "location"] {
         assert!(state(&profile)["properties"].get(key).is_some(), "{key}");
         assert!(state(&module)["properties"].get(key).is_none(), "{key}");
     }
@@ -1358,11 +1361,11 @@ fn quotes(yaml: &str) -> Vec<(usize, usize, String)> {
 #[test]
 fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
     let yaml = format!(
-        "{HEAD}state:\n  radio:\n    name: \"Radio: COM1\"\n    notes: \"Pilot's\"\n    read: L('X')\n    write: L('X')\n    only: [\"a\"]\n"
+        "{HEAD}state:\n  radio:\n    name: \"Radio: COM1\"\n    notes: \"Pilot's\"\n    read: L('X')\n    write: L('X')\n    variants: [\"a\"]\n"
     );
     let found = quotes(&yaml);
     let places: Vec<(usize, usize)> = found.iter().map(|(l, c, _)| (*l, *c)).collect();
-    assert_eq!(places, [(9, 11), (10, 12), (13, 12)], "{found:?}");
+    assert_eq!(places, [(9, 11), (10, 12), (13, 16)], "{found:?}");
     assert_eq!(
         found[0].2,
         "Outside a script, a profile writes text in single quotes, as `'Radio: COM1'`"

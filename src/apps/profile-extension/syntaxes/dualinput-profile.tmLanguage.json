@@ -4,9 +4,9 @@
   "patterns": [
     { "include": "#comment-line" },
     { "include": "#entries-block" },
-    { "include": "#variant-map" },
+    { "include": "#aircraft-block" },
     { "include": "#block-key" },
-    { "include": "#only" },
+    { "include": "#variant-list" },
     { "include": "#field" },
     { "include": "#list-key" },
     { "include": "#list-item" }
@@ -113,6 +113,16 @@
       "while": "^(?=[ \\t]|$|#)",
       "patterns": [{ "include": "#comment-line" }, { "include": "#entry" }, { "include": "#trailing-comment" }]
     },
+    "aircraft-block": {
+      "comment": "`aircraft:`, whose `variants` is a map from each variant's ID to what it covers, where anywhere else `variants` lists IDs, and which runs until the next top-level key.",
+      "begin": "^(aircraft)[ \\t]*(:)(?=[ \\t]|$)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag.block.dualinput-profile" },
+        "2": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
+      },
+      "while": "^(?=[ \\t]|$|#)",
+      "patterns": [{ "include": "#comment-line" }, { "include": "#variant-map" }, { "include": "#field" }, { "include": "#trailing-comment" }]
+    },
     "entry": {
       "begin": "^([ \\t]+)([A-Za-z_][\\w-]*)[ \\t]*(:)(?=[ \\t]|$)",
       "beginCaptures": {
@@ -124,7 +134,7 @@
         { "include": "#comment-line" },
         { "include": "#script" },
         { "include": "#text-block" },
-        { "include": "#only" },
+        { "include": "#variant-list" },
         { "include": "#variant-map" },
         { "include": "#field" },
         { "include": "#list-item" },
@@ -132,7 +142,7 @@
       ]
     },
     "variant-map": {
-      "comment": "`aircraft:`'s `variants`, and an entry's `location` when it's a map: their keys are variant IDs, which look as they do in `only`, so an ID looks the same where it's declared and where it's used.",
+      "comment": "`aircraft:`'s `variants`, and an entry's `location` when it's a map: their keys are variant IDs, which look as they do in a `variants` list, so an ID looks the same where it's declared and where it's used. An entry's own `variants` is a list, which `variant-list` takes first.",
       "begin": "^([ \\t]+)(variants|location)[ \\t]*(:)(?=[ \\t]|$)",
       "beginCaptures": {
         "2": { "name": "entity.name.tag.field.dualinput-profile" },
@@ -150,9 +160,9 @@
       "end": "$",
       "patterns": [{ "include": "#value" }]
     },
-    "only": {
-      "comment": "`only:` and the variant IDs it names, which look like the format's words, since each is one of the IDs `variants` declares. It takes each of a list's forms: `only: press`, `only: [press, pro]`, and a list on the lines below.",
-      "begin": "^([ \\t]+)(only)[ \\t]*(:)(?=[ \\t]|$)",
+    "variant-list": {
+      "comment": "`variants:` on an entry, a seat, an import, or a display, and the variant IDs it names, which look like the format's words, since each is one of the IDs `aircraft:`'s `variants` declares; an ID it leaves out, `-press`, looks the same, its `-` with it. It takes each of a list's forms: `variants: press`, `variants: [press, -pro]`, and a list on the lines below. `aircraft-block` takes `aircraft:`'s own `variants`, a map, before this rule can.",
+      "begin": "^([ \\t]+)(variants)[ \\t]*(:)(?=[ \\t]|$)",
       "beginCaptures": {
         "2": { "name": "entity.name.tag.field.dualinput-profile" },
         "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
@@ -169,7 +179,7 @@
         { "match": "\\[", "name": "punctuation.definition.sequence.begin.dualinput-profile" },
         { "match": "\\]", "name": "punctuation.definition.sequence.end.dualinput-profile" },
         { "match": ",", "name": "punctuation.separator.sequence.dualinput-profile" },
-        { "match": "[A-Za-z_][\\w-]*", "name": "constant.other.variant.dualinput-profile" }
+        { "match": "-?[A-Za-z_][\\w-]*", "name": "constant.other.variant.dualinput-profile" }
       ]
     },
     "block-key": {
@@ -191,7 +201,7 @@
       "patterns": [{ "include": "#value" }]
     },
     "list-key": {
-      "comment": "A list item that's a key, as an import or a display with its `only:` below it, `- gns-430:`: its name looks as a bare item's does, plain or quoted, and its colon as a key's. A name call holding `: `, as `- L('A: B')`, stays a value, and so does an item whose comment holds one, as `- radio  # TODO: check`, as `head` in src/engines/profile-language/src/outline.rs reads them, so change both together.",
+      "comment": "A list item that's a key, as an import or a display with its `variants:` below it, `- gns-430:`: its name looks as a bare item's does, plain or quoted, and its colon as a key's. A name call holding `: `, as `- L('A: B')`, stays a value, and so does an item whose comment holds one, as `- radio  # TODO: check`, as `head` in src/engines/profile-language/src/outline.rs reads them, so change both together.",
       "begin": "^([ \\t]*)(-)[ \\t]+(?:([^ \\t#'\"\\[{|>&*!(](?:[^( \\t]|[ \\t]+(?=[^ \\t#(]))*?)|('(?:[^']|'')*')|(\"(?:[^\"\\\\]|\\\\.)*\"))[ \\t]*(:)(?=[ \\t]|$)",
       "beginCaptures": {
         "2": { "name": "punctuation.definition.block.sequence.item.dualinput-profile" },

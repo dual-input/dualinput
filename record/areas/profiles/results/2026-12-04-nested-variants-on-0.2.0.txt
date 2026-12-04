@@ -1,0 +1,126 @@
+A profile with nested variants and exclusions, built into a bundle by the builder after this
+change, then read by Dual Input 0.2.0's profile engine (src/engines/profile-engine at the
+release commit db46b1d1) as a core of 0.2.0 reads one: profile_engine::read at level 1, the
+variant Profile::covers picks for each aircraft's path, then Profile::resolve. Run on
+2026-12-04. The profile has no displays, since 0.2.0 refuses any display written as a key
+(profiles log, 2026-12-02).
+
+== The profile, profiles/aircraft/c172-nested.yaml, and its module, profiles/modules/gns.yaml
+
+maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+
+aircraft:
+  variants:
+    basic: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+    ifd_passengers: asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers
+
+import:
+  - gns:
+      variants: [basic, -ifd_passengers]
+
+state:
+  clock:
+    name: Clock
+    read: L('CLOCK')
+    write: L('CLOCK')
+    variants: basic
+    location:
+      basic: [0.1, 0.2, 0.3]
+      g1000: [0.4, 0.5, 0.6]
+  yoke_lock:
+    name: Yoke lock
+    read: L('YOKE_LOCK')
+    write: L('YOKE_LOCK')
+    variants: -ifd_passengers
+  ifd_knob:
+    name: IFD knob
+    read: L('IFD_KNOB')
+    write: L('IFD_KNOB')
+    variants: ifd_passengers
+  battery:
+    name: Battery
+    read: L('BATTERY')
+    write: L('BATTERY')
+
+seats:
+  pilot:
+    name: Pilot
+    hip: [0.3, 0.1, 1.4]
+    knees: [0.05, 0.45]
+    feet: [-0.42, 0.62]
+    eye: [0.63, -0.05]
+    variants: basic
+
+---
+
+state:
+  gns_com:
+    name: GNS COM
+    read: L('GNS_COM')
+    write: L('GNS_COM')
+
+== The bundle the builder wrote
+
+maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+aircraft:
+  variants:
+    basic: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+    ifd_passengers: asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers
+state:
+  clock:
+    name: Clock
+    read: L('CLOCK')
+    write: L('CLOCK')
+    only:
+      - basic
+      - ifd_passengers
+    location:
+      basic: [0.1, 0.2, 0.3]
+      g1000: [0.4, 0.5, 0.6]
+      ifd_passengers: [0.1, 0.2, 0.3]
+  yoke_lock:
+    name: Yoke lock
+    read: L('YOKE_LOCK')
+    write: L('YOKE_LOCK')
+    only:
+      - basic
+      - g1000
+  ifd_knob:
+    name: IFD knob
+    read: L('IFD_KNOB')
+    write: L('IFD_KNOB')
+    only:
+      - ifd_passengers
+  battery:
+    name: Battery
+    read: L('BATTERY')
+    write: L('BATTERY')
+  gns_com:
+    name: GNS COM
+    read: L('GNS_COM')
+    write: L('GNS_COM')
+    only:
+      - basic
+seats:
+  pilot:
+    name: Pilot
+    hip: [0.3, 0.1, 1.4]
+    knees: [0.05, 0.45]
+    feet: [-0.42, 0.62]
+    eye: [0.63, -0.05]
+    only:
+      - basic
+      - ifd_passengers
+
+== What 0.2.0's engine loads for each aircraft, by the variant that covers it
+   (asobo_c172sp/presets/asobo/c172sp_classic, then the IFD's preset, then the G1000's)
+
+basic: state ["clock", "yoke_lock", "battery", "gns_com"], seats ["pilot"], clock at Some([0.1, 0.2, 0.3])
+ifd_passengers: state ["clock", "ifd_knob", "battery"], seats ["pilot"], clock at Some([0.1, 0.2, 0.3])
+g1000: state ["yoke_lock", "battery"], seats [], clock at None

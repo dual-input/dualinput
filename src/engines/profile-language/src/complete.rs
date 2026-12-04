@@ -295,6 +295,12 @@ pub(crate) fn event_entry(o: &Outline, l: usize) -> bool {
         .is_some_and(|entry| outline::is_event(&entry.children, Some(l)))
 }
 
+/// Whether `key`, under the keys `path`, is a list of variant IDs: `variants` on an entry, a
+/// seat, an import, or a display, and not `aircraft`'s map of the variants themselves.
+pub(crate) fn variant_list(path: &[&str], key: &str) -> bool {
+    key == "variants" && path != ["aircraft"]
+}
+
 /// The profile's variants' IDs, in its file's order.
 pub(crate) fn variant_ids(o: &Outline) -> Vec<String> {
     o.top("aircraft")
@@ -352,14 +358,14 @@ fn keys(
         ["state", _, "write"] => {
             let counted = counted_entry(o, l, indent);
             if present.is_empty() {
-                out.push(field(&fields(Table::Toggle)[0], 0, replace));
+                out.push(field(&fields(Table::Toggle)[0], 0, replace, Table::Toggle));
                 let steps = if counted { &COUNTED_STEPS } else { &STEPS };
                 out.push(steps.completion(replace, 1));
             } else if !has("toggle") {
                 for (n, f) in fields(Table::Steps).iter().enumerate() {
                     let refused = counted && matches!(f.key, "wrap" | "range");
                     if !has(f.key) && !refused {
-                        out.push(field(f, n, replace));
+                        out.push(field(f, n, replace, Table::Steps));
                     }
                 }
             }
@@ -401,7 +407,7 @@ fn keys(
             for (n, f) in offered.iter().enumerate() {
                 let refused = f.level > LEVEL || (cx.module && f.profile_only);
                 if !has(f.key) && !refused {
-                    out.push(field(f, n, replace));
+                    out.push(field(f, n, replace, table));
                 }
             }
         }
@@ -435,18 +441,21 @@ fn counts(o: &Outline, l: usize, indent: usize) -> bool {
         .any(|(k, v, _)| k == "read" && v.is_none())
 }
 
-/// A field's completion, which writes its key and offers its value next.
-fn field(f: &Field, n: usize, replace: Range) -> Completion {
+/// A field's completion, which writes its key and offers its value next. `table` holds the field,
+/// since `variants` is a map under `aircraft` and a list of IDs anywhere else.
+fn field(f: &Field, n: usize, replace: Range, table: Table) -> Completion {
     let key = f.key;
+    let list = key == "variants" && table != Table::Aircraft;
     let insert = match key {
         "aircraft" => "aircraft:\n  variants:\n    $0".to_string(),
-        "state" | "seats" | "variants" => format!("{key}:\n  $0"),
+        "state" | "seats" => format!("{key}:\n  $0"),
+        "variants" if !list => format!("{key}:\n  $0"),
         "location" | "hip" => format!("{key}: [${{1:0}}, ${{2:0}}, ${{3:0}}]"),
         "knees" | "feet" | "eye" => format!("{key}: [${{1:0}}, ${{2:0}}]"),
         "range" => "range: [${1:0}, ${2:359}]".to_string(),
         _ => format!("{key}: $0"),
     };
-    let again = f.names.is_some() || !f.words.is_empty() || matches!(key, "only" | "import");
+    let again = f.names.is_some() || !f.words.is_empty() || list || key == "import";
     Completion {
         label: key.to_string(),
         kind: CompletionKind::Field,
@@ -493,8 +502,12 @@ fn values(
             start += 1;
         }
     }
-    let replace = Range::new(Pos::new(at.line, start + 1), at);
     let p: Vec<&str> = path.iter().map(String::as_str).collect();
+    // An item that leaves a variant out keeps its `-`, and the ID goes after it.
+    if variant_list(&p, &key) && line.get(start) == Some(&'-') && start < cursor {
+        start += 1;
+    }
+    let replace = Range::new(Pos::new(at.line, start + 1), at);
     let mut out = Vec::new();
     let mut push = |label: String, kind, detail: Option<String>, insert: String, sort: String| {
         out.push(Completion {
@@ -516,7 +529,7 @@ fn values(
                 .collect(),
         );
     }
-    if key == "only" {
+    if variant_list(&p, &key) {
         for (n, id) in variant_ids(o).into_iter().enumerate() {
             push(
                 id.clone(),

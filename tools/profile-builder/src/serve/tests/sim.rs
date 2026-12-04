@@ -21,7 +21,9 @@ use tokio::sync::mpsc::error::TryRecvError;
 use super::{PATIENCE, Session};
 use crate::serve::connection::{Down, Up};
 use crate::serve::facts;
-use crate::serve::sim::{Inputs, PanelState, RUN_PILOT_FLYING_TITLE, Saved, folded, panel_view};
+use crate::serve::sim::{
+    Filtered, Inputs, PanelState, RUN_PILOT_FLYING_TITLE, Saved, folded, panel_view,
+};
 use crate::serve::view::{Mcp, Recorder};
 use crate::serve::worker::{Bundle, Failure};
 
@@ -311,9 +313,9 @@ fn connected(name: &str) -> Session {
     s
 }
 
-/// `PROFILE` with a second variant, `b`, and `on_ground` given `only: <only>`, with a blank line
-/// and a heading's comment between it and the next entry.
-fn two_variants(only: &str) -> String {
+/// `PROFILE` with a second variant, `b`, and `on_ground` given `variants: <variants>`, with a
+/// blank line and a heading's comment between it and the next entry.
+fn two_variants(variants: &str) -> String {
     PROFILE
         .replace(
             "    a: test-aircraft\n",
@@ -321,16 +323,16 @@ fn two_variants(only: &str) -> String {
         )
         .replace(
             "    write: none\n  throttle:",
-            &format!("    write: none\n    only: {only}\n\n  # The engine.\n  throttle:"),
+            &format!("    write: none\n    variants: {variants}\n\n  # The engine.\n  throttle:"),
         )
 }
 
 /// The fold `serve` sends for `on_ground` in `two_variants`' text: its key's line, its own last,
-/// the `only:` line, and the line above the next entry's key.
+/// the `variants:` line, and the line above the next entry's key.
 fn on_ground_fold(text: &str) -> Value {
     json!({
         "line": line_of(text, "  on_ground:"),
-        "last": line_of(text, "    only:"),
+        "last": line_of(text, "    variants:"),
         "through": line_of(text, "  throttle:") - 1,
     })
 }
@@ -364,6 +366,7 @@ fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
         json!([on_ground_fold(&text)]),
         "an entry of `b` alone folds, and one of every variant stays"
     );
+    assert_eq!(folds["out"], json!([]), "nothing leaves `a` out");
     assert_eq!(
         filter(&s.lenses(FILE))[0].0,
         "$(filter)\u{a0}Showing entries for a"
@@ -398,13 +401,19 @@ fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
 }
 
 #[test]
-fn a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks() {
+fn a_filter_folds_no_entry_whose_variants_name_a_variant_the_profile_lacks() {
     let shown = BTreeSet::from(["a".to_string()]);
-    let folds = |only: &str| folded(&facts::read(&two_variants(only)).expect("parses"), &shown);
+    let folds = |variants: &str| {
+        folded(
+            &facts::read(&two_variants(variants)).expect("parses"),
+            &shown,
+        )
+        .fold
+    };
     let text = two_variants("[b]");
     let on_ground = (
         line_of(&text, "  on_ground:"),
-        line_of(&text, "    only:"),
+        line_of(&text, "    variants:"),
         line_of(&text, "  throttle:") - 1,
     );
     assert_eq!(folds("[b]"), [on_ground]);
@@ -417,21 +426,53 @@ fn a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks() {
     assert_eq!(folds("[a, b]"), [], "`a` is shown");
 }
 
-/// An import or a display written as a key folds as an entry does when its `only` names no
+/// The filter reads each list as written: an entry that leaves a shown variant out shows marked
+/// as left out of it, one that leaves out only variants the filter hides shows as every other
+/// variant's, and one that names a hidden variant alone folds, whatever that variant inherits.
+#[test]
+fn a_filter_marks_what_leaves_a_shown_variant_out() {
+    let shown = BTreeSet::from(["a".to_string()]);
+    let filtered = |variants: &str| {
+        folded(
+            &facts::read(&two_variants(variants)).expect("parses"),
+            &shown,
+        )
+    };
+    let text = two_variants("[b]");
+    let on_ground = (
+        line_of(&text, "  on_ground:"),
+        line_of(&text, "    variants:"),
+        line_of(&text, "  throttle:") - 1,
+    );
+    let marked = Filtered {
+        fold: Vec::new(),
+        out: vec![on_ground],
+    };
+    assert_eq!(filtered("-a"), marked);
+    assert_eq!(filtered("[b, -a]"), marked);
+    assert_eq!(filtered("-b"), Filtered::default());
+    assert_eq!(
+        filtered("[b, -c]"),
+        Filtered::default(),
+        "`c` isn't one of the profile's"
+    );
+}
+
+/// An import or a display written as a key folds as an entry does when its `variants` names no
 /// variant the filter shows, and a bare one, every variant's, never does.
 #[test]
 fn a_filter_folds_an_import_or_a_display_written_as_a_key_as_an_entry() {
     let shown = BTreeSet::from(["a".to_string()]);
     let text = two_variants("[b]").replace(
         "displays: GNS_DISABLED\n",
-        "import:\n  - radio\n  - gns:\n      only: b\n  - gtn:\n      only: [a]\ndisplays:\n  - GNS_DISABLED:\n      only:\n        - b\n\n  - KX155B\n",
+        "import:\n  - radio\n  - gns:\n      variants: b\n  - gtn:\n      variants: [a]\ndisplays:\n  - GNS_DISABLED:\n      variants:\n        - b\n\n  - KX155B\n",
     );
-    let found = folded(&facts::read(&text).expect("parses"), &shown);
+    let found = folded(&facts::read(&text).expect("parses"), &shown).fold;
     let gns = line_of(&text, "  - gns:");
     let display = line_of(&text, "  - GNS_DISABLED:");
     let on_ground = (
         line_of(&text, "  on_ground:"),
-        line_of(&text, "    only: [b]"),
+        line_of(&text, "    variants: [b]"),
         line_of(&text, "  throttle:") - 1,
     );
     assert_eq!(
@@ -587,7 +628,7 @@ fn an_entry_only_for_another_variant_shows_no_error_box() {
         )
         .replace(
             "    read: instrument('KX155B_9', 'freq')\n    write: none\n",
-            "    read: instrument('KX155B_9', 'freq')\n    write: none\n    only: b\n",
+            "    read: instrument('KX155B_9', 'freq')\n    write: none\n    variants: b\n",
         );
     let mut s = Session::start("sim-boxes-only", &[(FILE, &text)], json!({}));
     s.open(FILE, &text);

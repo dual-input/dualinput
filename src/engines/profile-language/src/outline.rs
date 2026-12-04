@@ -42,7 +42,7 @@ pub(crate) enum Head {
     /// `- value`, or `-` alone with what it holds below.
     Dash { value: Option<Token> },
     /// A list item that's a key: `- key:` with what it holds on the lines below, as an import
-    /// with its `only:` below it, `- gns-430:`, or `- key: value`. Its `indent` is its dash's.
+    /// with its `variants:` below it, `- gns-430:`, or `- key: value`. Its `indent` is its dash's.
     Item { key: Token, value: Option<Token> },
     /// A line that's neither, such as a key half typed, with its text after its indentation.
     Text(String),

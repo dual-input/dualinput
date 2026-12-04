@@ -1146,7 +1146,7 @@ fn an_import_completes_on_a_new_line_and_a_missing_one_hides_no_other_error() {
     );
 }
 
-/// The import cases above, on an import written as a key, `- radio:` with `only:` below it: its
+/// The import cases above, on an import written as a key, `- radio:` with `variants:` below it: its
 /// field completes where Enter puts the caret, a missing one's quick fix puts the nearest module in
 /// its key's place, its hover names its module, and the module it names twice warns.
 #[test]
@@ -1178,11 +1178,11 @@ fn an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one() {
         .expect("answers");
     let items = found["items"].as_array().cloned().unwrap_or_default();
     let labels: Vec<&str> = items.iter().filter_map(|i| i["label"].as_str()).collect();
-    assert_eq!(labels, ["only"]);
+    assert_eq!(labels, ["variants"]);
 
     let old = PROFILE.replace(
         "\nstate:",
-        "\nimport:\n  - modules/radio:\n      only: a\n  - garmin/gns-430\n  - garmin/gns-430\n\nstate:",
+        "\nimport:\n  - modules/radio:\n      variants: a\n  - garmin/gns-430\n  - garmin/gns-430\n\nstate:",
     );
     s.change("aircraft/test.yaml", &old, 2);
     let shown = s.wait("textDocument/publishDiagnostics", |p| {
@@ -1207,7 +1207,7 @@ fn an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one() {
             edit["range"]["end"]["character"].as_u64()
         ),
         (Some(4), Some(17)),
-        "the key alone, so its `:` and its `only` stay"
+        "the key alone, so its `:` and its `variants` stay"
     );
 
     let fixed = old.replace("modules/radio", "radio");

@@ -26,6 +26,7 @@ mod report;
 mod source;
 pub mod tree;
 pub mod units;
+mod variants;
 
 pub use blocks::{Field, LAYOUT, Table, Taken, fields, taken, taken_keys};
 pub use bundle::{hash, plain, single_quoted};
@@ -47,6 +48,7 @@ pub use source::{
     Files, Source, module_file, module_import, module_source, nearest_module, partial_source,
     source,
 };
+pub use variants::Nesting;
 
 use check::{File, Mode};
 
@@ -73,7 +75,10 @@ pub fn read(bundle: &[u8], level: u32) -> Result<Profile, Report> {
     let files = [File {
         root: &root,
         module: false,
-        scope: Vec::new(),
+        brought: source::Brought {
+            every: true,
+            imports: Vec::new(),
+        },
     }];
     let (checked, report) = check::check(&files, level, Mode::Bundle);
     if report.has_errors() {
@@ -92,12 +97,12 @@ fn checked(source: &Source, level: u32) -> (check::Checked, Report) {
     let files: Vec<File> = source
         .files
         .iter()
-        .zip(source::scopes(source))
+        .zip(source::brought(source))
         .enumerate()
-        .map(|(i, (f, scope))| File {
+        .map(|(i, (f, brought))| File {
             root: &f.root,
             module: i > 0 || source.module,
-            scope,
+            brought,
         })
         .collect();
     check::check(&files, level, Mode::Source)

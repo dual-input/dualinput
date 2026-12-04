@@ -50,7 +50,7 @@ state:
     name: Left mixture
     read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
-    only: press
+    variants: press
   fuel_pump:
     name: Fuel pump
     read: L('SWITCH_FUEL_PUMP_1_1')

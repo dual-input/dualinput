@@ -10,8 +10,11 @@
  */
 export type Fold = { line: number; last: number; through: number }
 
-/** The server's `dualInput/folds`: every entry one profile's filter folds, which replace the profile's last. */
-export type Folds = { uri: string; folds: Fold[] }
+/**
+ * The server's `dualInput/folds`: every entry one profile's filter folds, and every entry it shows marked as left out of
+ * a variant it shows, which replace the profile's last.
+ */
+export type Folds = { uri: string; folds: Fold[]; out: Fold[] }
 
 /** One variant in the picker, ticked while the filter shows it. */
 export type Item = { label: string; description?: string; picked: boolean }
@@ -52,7 +55,7 @@ export type Selected = { from: number; to: number }
 
 /**
  * The new folds to make now, and those to hold, by the editor's selections. VS Code moves a selection's start or end
- * that a fold hides to the end of the key line, so an entry whose `only` is edited to a variant the filter hides would
+ * that a fold hides to the end of the key line, so an entry whose `variants` is edited to a variant the filter hides would
  * fold under the cursor and take the cursor and the view with it, and a selection running out of the entry would come
  * to cover every line the fold hides (read in VS Code 1.148.0, workbench.desktop.main.js, `adjustSelections`). An
  * entry any selection reaches into waits until every selection has left it, and dims meanwhile.

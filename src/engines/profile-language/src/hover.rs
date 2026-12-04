@@ -7,7 +7,7 @@
 use profile_engine::Pace;
 
 use crate::calls::{self, Arg};
-use crate::complete::{event_entry, field_at, parents, variant_ids};
+use crate::complete::{event_entry, field_at, parents, variant_ids, variant_list};
 use crate::outline::{self, Head, Outline, flow_items, indent_of};
 use crate::{Pos, Range};
 
@@ -48,13 +48,17 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
             }
             let value = value.filter(|v| on(v))?;
             match name.as_str() {
-                "only" => variant_in(&o, &value, l, column),
+                _ if variant_list(&p, &name) => variant_in(&o, &value, l, column),
                 "pace" => pace(&p, &value).map(|m| (m, value.range(l))),
                 "tolerance" => tolerance(&o, &p, &value).map(|m| (m, value.range(l))),
                 _ => component_variable(&value).map(|m| (m, value.range(l))),
             }
         }
-        Head::Dash { value: Some(value) } if p.last() == Some(&"only") && on(&value) => {
+        Head::Dash { value: Some(value) }
+            if p.split_last()
+                .is_some_and(|(key, path)| variant_list(path, key))
+                && on(&value) =>
+        {
             variant_in(&o, &value, l, column)
         }
         _ => None,
@@ -144,7 +148,8 @@ pub(crate) fn at_60_fps(pace: Pace) -> String {
     format!("{about}{shown}{unit} at 60 fps")
 }
 
-/// The hover on the variant ID at `column` of a value, one ID or a list of them in brackets.
+/// The hover on the variant ID at `column` of a value, one ID or a list of them in brackets, each
+/// with or without the `-` that leaves it out.
 fn variant_in(
     o: &Outline,
     value: &outline::Token,
@@ -153,7 +158,7 @@ fn variant_in(
 ) -> Option<(String, Range)> {
     let Some(items) = flow_items(&value.raw) else {
         let id = value.text()?;
-        return variant(o, &id).map(|m| (m, value.range(l)));
+        return variant(o, unminus(&id)).map(|m| (m, value.range(l)));
     };
     // Each item's place in the value, found in its order.
     let mut from = 0;
@@ -165,10 +170,15 @@ fn variant_in(
         if column >= start && column <= end {
             let id = outline::unquote(&item)?;
             let range = Range::new(Pos::new(l + 1, start + 1), Pos::new(l + 1, end + 1));
-            return variant(o, &id).map(|m| (m, range));
+            return variant(o, unminus(&id)).map(|m| (m, range));
         }
     }
     None
+}
+
+/// A `variants` item's ID, without the `-` that leaves it out.
+pub(crate) fn unminus(item: &str) -> &str {
+    item.strip_prefix('-').unwrap_or(item).trim()
 }
 
 /// What a variant covers, in Markdown, if the profile has it.

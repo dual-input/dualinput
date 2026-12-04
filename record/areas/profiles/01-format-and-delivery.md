@@ -7,6 +7,19 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-04, a variant that names a preset inherits each variant that names the preset's folder, and the field this document and its notes call `only` is `variants`, a list that leaves a variant out with `-<id>` ([profiles log](log.md#2026-12-04-a-presets-variant-inherits-its-folders-variants-replaces-only-and-a-020-core-reads-the-expanded-bundle); user, 2026-12-04):
+>
+> - In [the aircraft and its variants](#the-aircraft-and-its-variants), loading `asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers` makes its variant, `ifd_passengers`, and the variant that names `asobo_c172sp`, `basic`, both active, so whatever names `basic` reaches the IFD's preset too.
+> - In [state entries](#state-entries), [event entries](#event-entries), [seats](#seats), [modules](#modules), and [displays](#displays), `variants` takes the IDs `only` took, and `-ifd_passengers` leaves that variant out, with whatever inherits it, so `-basic` leaves out the IFD's preset too.
+>   A list that only leaves variants out, as `variants: -ifd_passengers`, applies to every variant but those.
+>   In [layout](#layout), `variants` takes `only`'s place among an entry's fields.
+> - In a `location` map, a preset's variant with no point of its own takes the point of the variant that names its folder, as `ifd_passengers` takes `basic`'s.
+> - In [what fails a load](#what-fails-a-load), `only` in a profile or a module fails with `unknown-field`, as any field the format lacks does; a list that leaves out every variant it names, as `[ifd_passengers, -basic]`, fails with `variant-none`; and a `-` with no ID fails with `variant-unknown`.
+>   Where inheriting makes two entries watch one name in a preset's variant, as when `gns`, imported for `basic`, brings an entry that watches a name an `ifd_passengers` entry also watches, `watch-twice` goes on that import, or on the entry's own `variants` when the profile wrote the entry, and says to leave the variant out with `-ifd_passengers`.
+> - In [delivery](#delivery), a bundle writes each list as the plain variant IDs it applies to, under the key `only`, which the checker reads as `variants` in a bundle alone, and gives `location` a point for each variant that takes its folder variant's, so a core loads whatever lists the one variant it picks, with no inheritance of its own.
+>   A core of release 0.2.0 reads such a bundle as the builder meant it.
+
+> **Note**
 > From 2026-12-02, an item of `import` or `displays` may be a list item written as a key with `only:` below it, as `- gns-430:`, so a profile limits a module or a display to some of its variants ([profiles log](log.md#2026-12-02-an-import-or-a-display-takes-only-and-a-020-core-refuses-a-bundle-whose-display-has-one); user, 2026-12-02):
 >
 > - In [modules](#modules), an import with `only` brings its module's entries, displays, and imports to those variants alone, and a module two imports reach applies to the variants of both, or to every variant once either has no `only`.

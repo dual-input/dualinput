@@ -36,10 +36,11 @@ pub fn walk(facts: &Facts, variant: &str, keys: &[String]) -> Result<Vec<Entry>,
     {
         return Err(format!("the profile has no entry {unknown}"));
     }
+    let nesting = facts.nesting();
     Ok(facts
         .entries
         .iter()
-        .filter(|e| e.applies(variant))
+        .filter(|e| e.applies(&nesting, variant))
         .filter(|e| keys.is_empty() || keys.contains(&e.key))
         .cloned()
         .collect())

@@ -8,6 +8,36 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-04: A preset's variant inherits its folder's, `variants` replaces `only`, and a 0.2.0 core reads the expanded bundle
+
+The user's C172 profile named the IFD's preset, `asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers`, as its own variant, `ifd_passengers`, inside the folder its variant `basic` names, `asobo_c172sp`.
+A core loads one variant for an aircraft, the preset's over its folder's (`covering` in `src/engines/profile-engine/src/index.rs`), so the IFD's preset lost everything marked `only: basic`, its imports included.
+The user decided five things (user, 2026-12-04):
+
+- A preset's variant inherits the variant that names its folder: loading the IFD's preset makes `ifd_passengers` and `basic` both active, so whatever names `basic` reaches it, as a bare folder already covered every preset in it.
+- `variants:` replaces `only:` on entries, seats, imports, and displays, as a list of IDs where `-<id>` leaves a variant out, the minus the Sync log's filter uses.
+  `only` goes with no alias, since level 1 can change until 1.0.0, as `description` did when it became `notes` (2026-12-02's entry below).
+- In a `location` map, a preset's variant with no point of its own takes the point of the variant that names its folder, as `ifd_passengers` takes `basic`'s.
+- When inheriting makes two entries watch one name in a preset's variant, `watch-twice` goes on the import that brought one of them there, and says to leave the variant out with `-<id>`.
+- The builder expands each list into plain variant IDs, so a core needs no inheritance of its own, and the editor's variant filter reads each list as written.
+
+We settled four readings the decisions left to us.
+A list that only leaves variants out, as `variants: -ifd_passengers`, starts from every variant.
+Leaving out `basic` leaves out every variant that inherits it, since loading the IFD's preset makes `basic` active.
+An entry the profile itself wrote that reaches the preset by inheriting gets the `watch-twice` error on its own `variants`.
+A variant that names presets in two folders inherits the variant that names each folder, whichever of its presets the sim loads, since the builder expands each list by variant ID: a hypothetical `passengers` naming a preset in `asobo_c172sp` and one in `asobo_c172sp_g1000` gets both `basic`'s and `g1000`'s entries in either aircraft.
+
+We asked whether a core of release 0.2.0 loads an expanded bundle as this builder meant it.
+We expected it to, since the bundle keeps 0.2.0's shape: each list under `only:`, as plain IDs the profile declares, and a `location` map keyed by those IDs.
+It does: 0.2.0's own profile engine, taken from the release commit `db46b1d1`, read a C172-shaped bundle with a preset in `basic`'s folder, an import that leaves the IFD out, and a list that only leaves it out, and loaded the right entries, seat, and point for each aircraft ([raw results](results/2026-12-04-nested-variants-on-0.2.0.txt)).
+The IFD's preset loaded `basic`'s clock and its point, and none of what left it out.
+That run held no display, since 0.2.0 refuses a display written as a key (2026-12-02's entry below).
+`messages::HASH` doesn't change, since nothing in `src/engines/messages` did, and the core reads the same `Profile` types.
+
+The user's C172 profile, as it stood in their working tree on 2026-12-04, builds with no error once its 84 `only:` lines read `variants:`, with `g1000_skis` inheriting `g1000`.
+
+This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [stage 22k](../build/plan.md#22k-filtering-a-profile-by-variant).
+
 ## 2026-12-04: The status island says why a saved profile isn't in the sim
 
 After a restart, the installed 0.2.0 release had started at login, so a 0.2.0 core answered an extension and a sim package built from `main`.

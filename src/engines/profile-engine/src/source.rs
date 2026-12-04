@@ -1,7 +1,6 @@
 //! A profile and its modules, read through whoever runs the engine, since the engine reads no
 //! file itself: the builder hands it files on disk, and the IDE its open editors.
 
-use crate::check::either;
 use crate::report::{Diagnostic, Place, Report};
 use crate::tree::{self, Kind, Node};
 use crate::units::{edits, most_edits};
@@ -174,9 +173,9 @@ impl<F: Files> Loader<'_, F> {
     }
 }
 
-/// The modules a file imports, each with its place and the variants its `only` names, in the
-/// order it lists them: a name, or a list item written as a key, as `- gns-430:` with `only:`
-/// below it. The checker reports an `import` of the wrong shape.
+/// The modules a file imports, each with its place and its `variants` as written, in the order it
+/// lists them: a name, or a list item written as a key, as `- gns-430:` with `variants:` below it.
+/// The checker reports an `import` of the wrong shape.
 fn imports(root: &Node) -> Vec<(String, Place, Vec<String>)> {
     let Kind::Map(entries) = &root.kind else {
         return Vec::new();
@@ -206,15 +205,15 @@ fn imports(root: &Node) -> Vec<(String, Place, Vec<String>)> {
                 let [(key, fields)] = keyed.as_slice() else {
                     return None;
                 };
-                let only = match &fields.kind {
+                let variants = match &fields.kind {
                     Kind::Map(f) => f
                         .iter()
-                        .find(|(k, _)| k.text == "only")
+                        .find(|(k, _)| k.text == "variants")
                         .map(|(_, v)| texts(v))
                         .unwrap_or_default(),
                     _ => Vec::new(),
                 };
-                Some((key.text.trim().to_string(), key.at.clone(), only))
+                Some((key.text.trim().to_string(), key.at.clone(), variants))
             }
             _ => n
                 .str()
@@ -223,51 +222,97 @@ fn imports(root: &Node) -> Vec<(String, Place, Vec<String>)> {
         .collect()
 }
 
-/// The variants each of a source's files applies to, or none for every variant, in its files'
-/// order. A profile applies to every variant; a module the profile imports, to its import's
-/// `only`; and a module a module imports, to that module's own, since a module has no variants.
-/// A module that two imports reach applies to the variants of both, so a module the profile
-/// imports for one variant, and that a module imported for every variant also imports, applies
-/// to every variant.
-pub(crate) fn scopes(source: &Source) -> Vec<Vec<String>> {
-    let files = &source.files;
-    let mut scopes: Vec<Option<Vec<String>>> = vec![None; files.len()];
-    if let Some(first) = scopes.first_mut() {
-        *first = Some(Vec::new());
+/// What brings a file into a profile, which decides the variants it applies to: a module applies
+/// wherever the profile's imports that bring it do, and the checker expands their `variants` once
+/// it has read the profile's.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Brought {
+    /// Whether it applies to every variant whatever its imports say: the profile itself, a module
+    /// read on its own, and a module that one of those brings through a module's import.
+    pub(crate) every: bool,
+    /// Each of the profile's imports that brings it, itself or through a module it imports.
+    pub(crate) imports: Vec<Import>,
+}
+
+/// One of the profile's imports.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Import {
+    /// The module it names, as written.
+    pub(crate) module: String,
+    pub(crate) at: Place,
+    /// Its `variants` as written, or none for every variant.
+    pub(crate) variants: Vec<String>,
+}
+
+impl Brought {
+    /// What brings a file that both `self` and `other` bring.
+    fn join(&self, other: &Brought) -> Brought {
+        let mut imports = self.imports.clone();
+        imports.extend(
+            other
+                .imports
+                .iter()
+                .filter(|i| !self.imports.iter().any(|h| h.at == i.at))
+                .cloned(),
+        );
+        Brought {
+            every: self.every || other.every,
+            imports,
+        }
     }
-    // Each pass can only widen a scope, toward every variant, so the passes end.
+}
+
+/// What brings each of a source's files, in its files' order. A module the profile imports comes
+/// through that import, and a module a module imports through whatever brings that module, since
+/// a module's import has no `variants`. A module that two imports reach comes through both, so it
+/// applies to the variants of both.
+pub(crate) fn brought(source: &Source) -> Vec<Brought> {
+    let files = &source.files;
+    let mut brought: Vec<Option<Brought>> = vec![None; files.len()];
+    if let Some(first) = brought.first_mut() {
+        *first = Some(Brought {
+            every: true,
+            imports: Vec::new(),
+        });
+    }
+    // Each pass can only add to what brings a file, from a finite set, so the passes end.
     let mut changed = true;
     while changed {
         changed = false;
         for (i, file) in files.iter().enumerate() {
-            let Some(from) = scopes[i].clone() else {
+            let Some(from) = brought[i].clone() else {
                 continue;
             };
-            for (name, _, only) in imports(&file.root) {
+            for (name, at, variants) in imports(&file.root) {
                 let Some(j) =
                     module_file(&name).and_then(|m| files.iter().position(|f| f.path == m))
                 else {
                     continue;
                 };
-                // A module's import can't take `only`, which the checker refuses, so it brings
-                // its module wherever the module itself applies.
                 let via = if i == 0 && !source.module {
-                    only
+                    Brought {
+                        every: false,
+                        imports: vec![Import {
+                            module: name,
+                            at,
+                            variants,
+                        }],
+                    }
                 } else {
                     from.clone()
                 };
-                let next = match &scopes[j] {
-                    Some(had) => either(had, &via),
+                let next = match &brought[j] {
+                    Some(had) => had.join(&via),
                     None => via,
                 };
-                if scopes[j].as_ref() != Some(&next) {
-                    scopes[j] = Some(next);
+                if brought[j].as_ref() != Some(&next) {
+                    brought[j] = Some(next);
                     changed = true;
                 }
             }
         }
     }
-    scopes.into_iter().map(Option::unwrap_or_default).collect()
+    brought.into_iter().map(Option::unwrap_or_default).collect()
 }
 
 /// A module's file from its import, its path from `profiles/modules/` without `.yaml`, as

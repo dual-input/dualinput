@@ -1,6 +1,6 @@
-//! An import or a display scoped to some of a profile's variants with `only`: what a scoped import
-//! brings applies to its variants alone, a bundle carries that as each brought entry's `only`, a
-//! display keeps its own, and a module can't scope.
+//! An import or a display scoped to some of a profile's variants with `variants`: what a scoped
+//! import brings applies to its variants alone, a bundle carries that as each brought entry's
+//! `only`, a display keeps its own, and a module can't scope.
 
 use std::collections::BTreeMap;
 
@@ -69,7 +69,7 @@ fn codes(report: &Report) -> Vec<&str> {
 #[test]
 fn a_scoped_import_brings_its_entries_displays_and_modules_to_its_variants_alone() {
     let profile = format!(
-        "{HEAD}import:\n  - radio\n  - gns:\n      only: basic\ndisplays:\n  - AS1000_PFD:\n      only: [g1000, skis]\n"
+        "{HEAD}import:\n  - radio\n  - gns:\n      variants: basic\ndisplays:\n  - AS1000_PFD:\n      variants: [g1000, skis]\n"
     );
     let gns = module("gns_com", "import: gns_nav\ndisplays: AS530\n");
     let nav = module("gns_nav", "");
@@ -101,7 +101,7 @@ fn a_scoped_import_brings_its_entries_displays_and_modules_to_its_variants_alone
 #[test]
 fn a_module_two_imports_reach_applies_to_the_variants_of_both() {
     let profile = format!(
-        "{HEAD}import:\n  - adf:\n      only: g1000\n  - gns:\n      only: basic\n  - panel:\n      only: skis\ndisplays:\n  - AS530:\n      only: skis\n"
+        "{HEAD}import:\n  - adf:\n      variants: g1000\n  - gns:\n      variants: basic\n  - panel:\n      variants: skis\ndisplays:\n  - AS530:\n      variants: skis\n"
     );
     let gns = module("gns_com", "import: adf\ndisplays: AS530\n");
     let adf = module("adf", "");
@@ -116,13 +116,13 @@ fn a_module_two_imports_reach_applies_to_the_variants_of_both() {
     ];
     let (p, _) = built(&files);
     let adf = p.state.iter().find(|e| e.key == "adf").expect("adf");
-    assert_eq!(adf.only, ["g1000", "basic"]);
+    assert_eq!(adf.only, ["basic", "g1000"], "in the profile's order");
     let d = &p.features.pointer_sync.displays;
     assert_eq!(
         (d[0].key.as_str(), d[0].only.as_slice()),
         ("AS530", &["skis".to_string(), "basic".to_string()][..])
     );
-    let everywhere = format!("{HEAD}import:\n  - gns:\n      only: basic\n  - adf\n");
+    let everywhere = format!("{HEAD}import:\n  - gns:\n      variants: basic\n  - adf\n");
     let (p, _) = built(&[
         ("p.yaml", everywhere.as_str()),
         ("modules/gns.yaml", gns.as_str()),
@@ -139,8 +139,9 @@ fn adf_text() -> &'static str {
 /// Two modules each brought to other variants may watch the same name, as two radios do.
 #[test]
 fn two_scoped_modules_may_watch_one_name_on_different_variants() {
-    let profile =
-        format!("{HEAD}import:\n  - a:\n      only: basic\n  - b:\n      only: [g1000, skis]\n");
+    let profile = format!(
+        "{HEAD}import:\n  - a:\n      variants: basic\n  - b:\n      variants: [g1000, skis]\n"
+    );
     let a = "state:\n  a_com:\n    name: N\n    read: L('COM')\n    write: L('COM')\n";
     let b = "state:\n  b_com:\n    name: N\n    read: L('COM')\n    write: L('COM')\n";
     let report = checked(&[
@@ -161,7 +162,7 @@ fn two_scoped_modules_may_watch_one_name_on_different_variants() {
 #[test]
 fn an_unknown_variant_in_an_import_or_a_display_fails_as_on_an_entry() {
     let profile = format!(
-        "{HEAD}import:\n  - radio:\n      only: g100\ndisplays:\n  - AS530:\n      only: [basic, skiis]\n"
+        "{HEAD}import:\n  - radio:\n      variants: g100\ndisplays:\n  - AS530:\n      variants: [basic, skiis]\n"
     );
     let radio = module("radio_com", "");
     let report = checked(&[("p.yaml", &profile), ("modules/radio.yaml", &radio)]);
@@ -172,11 +173,12 @@ fn an_unknown_variant_in_an_import_or_a_display_fails_as_on_an_entry() {
     );
 }
 
-/// A module has no variants, so `only` in its own `import` or `displays` fails as on its entries.
+/// A module has no variants, so `variants` in its own `import` or `displays` fails as on its
+/// entries.
 #[test]
 fn a_module_cant_scope_its_imports_or_its_displays() {
     let profile = format!("{HEAD}import: gns\n");
-    let gns = "import:\n  - nav:\n      only: basic\ndisplays:\n  - AS530:\n      only: basic\n  - AS430:\n";
+    let gns = "import:\n  - nav:\n      variants: basic\ndisplays:\n  - AS530:\n      variants: basic\n  - AS430:\n";
     let report = checked(&[
         ("p.yaml", &profile),
         ("modules/gns.yaml", gns),
@@ -198,13 +200,16 @@ fn an_item_written_as_a_key_takes_the_lists_form_and_only_its_fields() {
         .map(String::from)
         .collect::<Vec<_>>()
     };
-    assert_eq!(refused("import:\n  radio:\n    only: basic\n"), ["type"]);
+    assert_eq!(
+        refused("import:\n  radio:\n    variants: basic\n"),
+        ["type"]
+    );
     assert_eq!(
         refused("import:\n  - radio:\n      name: Radio\n"),
         ["unknown-field"]
     );
     assert_eq!(
-        refused("import:\n  - radio:\n      only: basic\n    other: x\n"),
+        refused("import:\n  - radio:\n      variants: basic\n    other: x\n"),
         ["type"]
     );
     assert_eq!(refused("import:\n  - radio: basic\n"), ["type"]);
@@ -216,8 +221,9 @@ fn an_item_written_as_a_key_takes_the_lists_form_and_only_its_fields() {
 
 #[test]
 fn an_import_named_twice_warns_whatever_its_variants() {
-    let profile =
-        format!("{HEAD}import:\n  - radio:\n      only: basic\n  - radio:\n      only: g1000\n");
+    let profile = format!(
+        "{HEAD}import:\n  - radio:\n      variants: basic\n  - radio:\n      variants: g1000\n"
+    );
     let radio = module("radio_com", "");
     let report = checked(&[("p.yaml", &profile), ("modules/radio.yaml", &radio)]);
     assert_eq!(codes(&report), ["import-twice"], "{report}");
@@ -237,7 +243,7 @@ fn the_levels_schemas_take_an_import_or_a_display_written_as_a_key() {
     let profile = parse(profile_engine::Schema::Profile);
     let module = parse(profile_engine::Schema::Module);
     for block in ["import", "displays"] {
-        assert!(keyed(&profile, block).get("only").is_some(), "{block}");
+        assert!(keyed(&profile, block).get("variants").is_some(), "{block}");
         assert_eq!(keyed(&module, block), serde_json::json!({}), "{block}");
     }
 }

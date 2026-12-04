@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use profile_engine::features::avatars::{Location, Seat};
-use profile_engine::{Files, Report, Variant, plain, single_quoted};
+use profile_engine::{Files, Nesting, Report, Variant, plain, single_quoted};
 use profile_language::Unformatted;
 
 use crate::yaml::{self, Value};
@@ -124,7 +124,8 @@ pub struct Entry {
     pub event: bool,
     pub key: String,
     pub name: String,
-    pub only: Vec<String>,
+    /// Its `variants` as written.
+    pub variants: Vec<String>,
     pub location: Option<Location>,
     pub deadband: Option<f64>,
 }
@@ -135,8 +136,10 @@ impl Entry {
         ["state", &self.key, field]
     }
 
-    pub fn applies(&self, variant: &str) -> bool {
-        self.only.is_empty() || self.only.iter().any(|o| o == variant)
+    /// Whether it loads in `variant`, as its `variants` reach it through the profile's
+    /// `nesting`.
+    pub fn applies(&self, nesting: &Nesting, variant: &str) -> bool {
+        nesting.applies(&self.variants, variant)
     }
 }
 
@@ -177,7 +180,7 @@ impl Facts {
                     .and_then(yaml::text)
                     .unwrap_or(key)
                     .to_string(),
-                only: field("only").map(strings).unwrap_or_default(),
+                variants: field("variants").map(strings).unwrap_or_default(),
                 location: field("location").and_then(location),
                 deadband: field("deadband").and_then(yaml::number),
             });
@@ -200,7 +203,7 @@ impl Facts {
                     eye: field("eye").and_then(yaml::numbers).unwrap_or_default(),
                     facing: field("facing").and_then(yaml::number).unwrap_or(0.0),
                     take_radius: field("take_radius").and_then(yaml::number),
-                    only: field("only").map(strings).unwrap_or_default(),
+                    only: field("variants").map(strings).unwrap_or_default(),
                 }
             })
             .collect();
@@ -209,6 +212,16 @@ impl Facts {
             entries,
             seats,
         })
+    }
+
+    /// The profile's variants, each with those it inherits, which a `variants` list reaches
+    /// through.
+    pub fn nesting(&self) -> Nesting {
+        Nesting::new(
+            self.variants
+                .iter()
+                .map(|v| (v.id.as_str(), v.paths.as_slice())),
+        )
     }
 
     /// The variant that covers the loaded aircraft's path, by the core's own rule.
@@ -230,7 +243,7 @@ impl Facts {
     }
 }
 
-/// A field that takes a list of text or one item, such as `only`.
+/// A field that takes a list of text or one item, such as `variants`.
 fn strings(node: &saphyr::MarkedYaml<'_>) -> Vec<String> {
     yaml::items(node)
         .into_iter()
@@ -255,10 +268,11 @@ fn location(node: &saphyr::MarkedYaml<'_>) -> Option<Location> {
 /// every variant its own. A single point written before for all of them stays each other
 /// variant's.
 pub fn located(entry: &Entry, variants: &[Variant], variant: &str, point: [f64; 3]) -> Location {
+    let nesting = Nesting::new(variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice())));
     let applies: Vec<&str> = variants
         .iter()
         .map(|v| v.id.as_str())
-        .filter(|v| entry.applies(v))
+        .filter(|v| entry.applies(&nesting, v))
         .collect();
     if applies.len() <= 1 {
         return Location::Everywhere(point);
@@ -319,16 +333,25 @@ pub fn write_seat(text: &str, seat: &Seat) -> Result<String, String> {
         None => yaml::remove(&text, &at("take_radius"))?,
     };
     text = if seat.only.is_empty() {
-        yaml::remove(&text, &at("only"))?
+        yaml::remove(&text, &at("variants"))?
     } else {
-        let only: Vec<String> = seat.only.iter().map(|o| quoted(o)).collect();
+        let ids: Vec<String> = seat.only.iter().map(|o| id_out(o)).collect();
         yaml::set(
             &text,
-            &at("only"),
-            &Value::Line(format!("[{}]", only.join(", "))),
+            &at("variants"),
+            &Value::Line(format!("[{}]", ids.join(", "))),
         )?
     };
     Ok(text)
+}
+
+/// A `variants` item: a variant's ID, and `-` before one, plain, as YAML reads them back.
+fn id_out(item: &str) -> String {
+    if profile_engine::is_variant_id(item.strip_prefix('-').unwrap_or(item)) {
+        item.to_string()
+    } else {
+        quoted(item)
+    }
 }
 
 /// Text as a YAML scalar, as the formatter writes one: plain where YAML reads it back as the same
@@ -366,7 +389,7 @@ state:
     write: L('BKSQ_Battery')
   mixture_1:
     name: Left mixture
-    only: press
+    variants: press
     read: L('BKSQ_MixtureLeverPosition_1')
     write: L('BKSQ_MixtureLeverPosition_1')
   ap_master:

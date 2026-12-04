@@ -188,14 +188,15 @@ enum Form {
 }
 
 /// A list of numbers or variant IDs goes on its key's line in brackets, and any other a line to
-/// an item. `only` is the one field whose items are variant IDs.
+/// an item. `variants` is the one field whose items are variant IDs: `aircraft`'s `variants` is a
+/// map, which never comes here.
 fn form(key: &str, items: &[String]) -> Form {
     let number = |raw: &str| {
         !raw.starts_with(['\'', '"'])
             && raw.chars().any(|c| c.is_ascii_digit())
             && raw.parse::<f64>().is_ok()
     };
-    if key == "only" || items.iter().all(|i| number(i)) {
+    if key == "variants" || items.iter().all(|i| number(i)) {
         Form::Flow
     } else {
         Form::Lines
@@ -315,7 +316,7 @@ impl<'t> Writer<'_, 't> {
                 let lead = format!("{pad}-");
                 self.holding(item, value.as_ref(), &lead, &comment, indent, ctx, parent);
             }
-            // A list item that's a key, as an import with its `only:` below it, holds its fields
+            // A list item that's a key, as an import with its `variants:` below it, holds its fields
             // 2 past its key, which sits 2 past its dash.
             Head::Item { key, value } => {
                 let lead = format!("{pad}- {}:", key_out(key));

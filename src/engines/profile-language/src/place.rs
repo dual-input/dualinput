@@ -6,7 +6,7 @@
 //! `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in `state:` and
 //! `seats:`, a field under the item above it, a write's or a count's map's key under its map, and
 //! any other key an item of its own; and in `import:` and `displays:`, a field of a list item
-//! written as a key, as `only:` under `- gns-430:`, 2 past that key.
+//! written as a key, as `variants:` under `- gns-430:`, 2 past that key.
 //!
 //! A line that isn't a key moves with the line that holds it, the nearest line above it indented
 //! less, as YAML reads the lines as typed, so a script keeps its place under its `write: |`; and a
@@ -438,8 +438,8 @@ mod tests {
 
     #[test]
     fn every_block_takes_its_keys_places() {
-        let typed = "maker: M\n  name: A\naircraft:\n variants:\n      press: a-press\n      turbo:\n        - a-turbo\n  pace: 2 frames\nstate:\n  a:\n      name: A\n  read: L('X')\n    write: none\n      only:\n        - press\nseats:\n    pilot:\n  name: Pilot\n        hip: [0, 0, 0]\n";
-        let placed = "maker: M\nname: A\naircraft:\n  variants:\n    press: a-press\n    turbo:\n      - a-turbo\n  pace: 2 frames\nstate:\n  a:\n    name: A\n    read: L('X')\n    write: none\n    only:\n      - press\nseats:\n  pilot:\n    name: Pilot\n    hip: [0, 0, 0]\n";
+        let typed = "maker: M\n  name: A\naircraft:\n variants:\n      press: a-press\n      turbo:\n        - a-turbo\n  pace: 2 frames\nstate:\n  a:\n      name: A\n  read: L('X')\n    write: none\n      variants:\n        - press\nseats:\n    pilot:\n  name: Pilot\n        hip: [0, 0, 0]\n";
+        let placed = "maker: M\nname: A\naircraft:\n  variants:\n    press: a-press\n    turbo:\n      - a-turbo\n  pace: 2 frames\nstate:\n  a:\n    name: A\n    read: L('X')\n    write: none\n    variants:\n      - press\nseats:\n  pilot:\n    name: Pilot\n    hip: [0, 0, 0]\n";
         assert_eq!(place(typed), placed);
         assert_eq!(place(placed), placed);
     }

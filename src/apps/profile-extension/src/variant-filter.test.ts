@@ -44,7 +44,7 @@ test("a fold waits while any selection reaches into its entry, from its key line
     { line: 4, last: 6, through: 7 },
     { line: 12, last: 15, through: 15 },
   ]
-  // The cursor on `only:`, line 6, in the first entry.
+  // The cursor on `variants:`, line 6, in the first entry.
   assert.deepEqual(holding(entries, [cursor(6)]), { fold: [entries[1]], hold: [entries[0]] })
   assert.deepEqual(holding(entries, [cursor(7)]), { fold: [entries[1]], hold: [entries[0]] }, "a cursor on the blank line Enter made after it")
   assert.deepEqual(holding(entries, [cursor(4), cursor(15)]), { fold: [], hold: entries }, "a cursor on each entry's first or last line")

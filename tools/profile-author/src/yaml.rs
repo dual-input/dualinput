@@ -404,7 +404,7 @@ state:
   # ── Lights
   beacon:
     name: Beacon
-    only:
+    variants:
     - press
     read: L('BEACON')
     write: L('BEACON')
@@ -446,9 +446,9 @@ state:
 
     #[test]
     fn a_list_at_its_keys_indentation_is_part_of_its_value() {
-        let out = set(PROFILE, &["state", "beacon", "only"], &line("[press]")).unwrap();
+        let out = set(PROFILE, &["state", "beacon", "variants"], &line("[press]")).unwrap();
         assert!(
-            out.contains("    only: [press]\n    read: L('BEACON')"),
+            out.contains("    variants: [press]\n    read: L('BEACON')"),
             "{out}"
         );
     }

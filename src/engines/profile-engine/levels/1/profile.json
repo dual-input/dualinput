@@ -76,7 +76,7 @@
                     {
                       "additionalProperties": false,
                       "properties": {
-                        "only": {
+                        "variants": {
                           "anyOf": [
                             {
                               "type": "string"
@@ -88,7 +88,7 @@
                               "type": "array"
                             }
                           ],
-                          "description": "The variant IDs the display applies to"
+                          "description": "The variant IDs the display applies to, and -<id> for one it leaves out"
                         }
                       },
                       "type": "object"
@@ -126,7 +126,7 @@
                     {
                       "additionalProperties": false,
                       "properties": {
-                        "only": {
+                        "variants": {
                           "anyOf": [
                             {
                               "type": "string"
@@ -138,7 +138,7 @@
                               "type": "array"
                             }
                           ],
-                          "description": "The variant IDs the module applies to, with every entry, display, and module it brings"
+                          "description": "The variant IDs the module applies to, with every entry, display, and module it brings, and -<id> for one it leaves out"
                         }
                       },
                       "type": "object"
@@ -212,7 +212,12 @@
             "description": "The seat's name, which a pilot reads",
             "type": "string"
           },
-          "only": {
+          "take_radius": {
+            "description": "How near its eye the camera takes the seat, in meters, 0.4 unless given",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "variants": {
             "anyOf": [
               {
                 "type": "string"
@@ -224,12 +229,7 @@
                 "type": "array"
               }
             ],
-            "description": "The variant IDs the seat applies to"
-          },
-          "take_radius": {
-            "description": "How near its eye the camera takes the seat, in meters, 0.4 unless given",
-            "exclusiveMinimum": 0,
-            "type": "number"
+            "description": "The variant IDs the seat applies to, and -<id> for one it leaves out"
           }
         },
         "required": [
@@ -252,7 +252,7 @@
             "eye",
             "facing",
             "take_radius",
-            "only",
+            "variants",
             "maker",
             "status",
             "authors",
@@ -328,20 +328,6 @@
               "notes": {
                 "description": "Notes for pilots on the control, which the preflight checklist shows under a counting entry's name",
                 "type": "string"
-              },
-              "only": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
-                  }
-                ],
-                "description": "The variant IDs the entry applies to"
               },
               "owner": {
                 "description": "pilot_flying, or shared, the default",
@@ -433,6 +419,20 @@
                 "description": "A positive number in the read's units, under which two values count as the same",
                 "exclusiveMinimum": 0,
                 "type": "number"
+              },
+              "variants": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "The variant IDs the entry applies to, and -<id> for one it leaves out"
               },
               "write": {
                 "anyOf": [
@@ -563,7 +563,7 @@
                 "pattern": "^\\s*(L|Z|O|B|K|H)\\s*\\(.*\\)\\s*$",
                 "type": "string"
               },
-              "only": {
+              "variants": {
                 "anyOf": [
                   {
                     "type": "string"
@@ -575,7 +575,7 @@
                     "type": "array"
                   }
                 ],
-                "description": "The variant IDs the entry applies to"
+                "description": "The variant IDs the entry applies to, and -<id> for one it leaves out"
               },
               "write": {
                 "description": "What to do on the other machines: a name or a function",
@@ -605,7 +605,7 @@
             "write",
             "default",
             "owner",
-            "only",
+            "variants",
             "ignore",
             "location",
             "deadband",

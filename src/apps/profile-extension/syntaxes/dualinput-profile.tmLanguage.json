@@ -237,11 +237,11 @@
       ]
     },
     "fallback": {
-      "comment": "`.fallback()` right after a name call, as in `instrument('IFD', 'tab.title', 'string').fallback('')`, which looks as a write function's `.repeat()` does, its value as a name call's arguments do.",
+      "comment": "`.fallback()` right after a name call, as in `instrument('IFD', 'tab.title', 'string').fallback('')`, which takes the call's own color, since it's part of the read the call names (user, 2026-12-04), and its value looks as a name call's arguments do.",
       "begin": "(?<=\\))[ \\t]*(\\.)[ \\t]*(fallback)[ \\t]*(\\()",
       "beginCaptures": {
         "1": { "name": "punctuation.accessor.dualinput-profile" },
-        "2": { "name": "support.function.builtin.dualinput-profile" },
+        "2": { "name": "entity.name.function.kind.dualinput-profile" },
         "3": { "name": "punctuation.name-call.dualinput-profile" }
       },
       "end": "(\\))|$",

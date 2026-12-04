@@ -358,12 +358,12 @@ test("a name call's kind, name, texts, and punctuation each take their own scope
   await looks(nested, "))", PUNCTUATION)
 })
 
-test("an instrument()'s `.fallback()` looks as a write function's `.repeat()` does, and its value as a call's argument", async () => {
+test("an instrument()'s `.fallback()` takes the call's own color, and its value looks as a call's argument", async () => {
   const text = "    read: instrument('wt-ifd_1', 'tab.value.title', 'string').fallback('')"
-  await looks(text, "fallback", BUILTIN)
+  await looks(text, "fallback", KIND)
   await looks(text, "('')", PUNCTUATION)
   const number = "    read: instrument('wt-ifd_1', 'page.index').fallback(-1)"
-  await looks(number, "fallback", BUILTIN)
+  await looks(number, "fallback", KIND)
   await looks(number, "-1", NUMBER)
   await lacks(number, "fallback", PLAIN)
 })

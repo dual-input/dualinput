@@ -6,11 +6,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::blocks::{Field, Table, field, profile_only};
-use crate::bundle::{Out, VARIANTS, scalar};
+use crate::bundle::{Out, scalar, variant_lines};
 use crate::check::Checker;
 use crate::features::{self, Module};
 use crate::tree::{Key, Kind, Node};
-use crate::variants::Nesting;
+use crate::variants::applies;
 
 pub(crate) const MODULE: Module = Module {
     blocks: &[profile_only(
@@ -108,9 +108,8 @@ pub struct Seat {
     /// Degrees from the nose, positive to the right.
     pub facing: f64,
     pub take_radius: Option<f64>,
-    /// The variants it applies to, as plain IDs, its `variants` expanded, or every variant when
-    /// empty; a bundle writes it as `only`.
-    pub only: Vec<String>,
+    /// Its `variants`, as written, which apply as an entry's do; none for every variant.
+    pub variants: Vec<String>,
 }
 
 /// Avatars' fields of an entry.
@@ -121,8 +120,9 @@ pub struct EntryFields {
 }
 
 /// Where a control is: one point for every variant, or a point for each variant that has the
-/// control there, where a variant missing from the map gets no location. A variant that inherits
-/// another, as a preset inherits its folder's, takes that one's point when the map gives it none.
+/// control there. An aircraft takes the point of the most specific variant it carries that the
+/// map gives one, so the IFD's presets take `basic`'s point unless `ifd` has its own, and an
+/// aircraft that carries none of the map's variants gets no location.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Location {
     Everywhere([f64; 3]),
@@ -130,23 +130,28 @@ pub enum Location {
 }
 
 impl Location {
-    pub fn at(&self, variant: &str) -> Option<[f64; 3]> {
+    /// The point an aircraft that carries the variants `carried`, the most specific first, takes,
+    /// with the variant whose point it is; none for one point for every variant.
+    pub fn at<S: AsRef<str>>(&self, carried: &[S]) -> Option<(Option<&str>, [f64; 3])> {
         match self {
-            Location::Everywhere(p) => Some(*p),
-            Location::ByVariant(points) => {
-                points.iter().find(|(v, _)| v == variant).map(|(_, p)| *p)
-            }
+            Location::Everywhere(p) => Some((None, *p)),
+            Location::ByVariant(points) => carried.iter().find_map(|c| {
+                points
+                    .iter()
+                    .find(|(v, _)| v == c.as_ref())
+                    .map(|(v, p)| (Some(v.as_str()), *p))
+            }),
         }
     }
 }
 
 impl Blocks {
-    pub(crate) fn resolve(&self, variant: &str) -> Blocks {
+    pub(crate) fn resolve(&self, carried: &[String]) -> Blocks {
         Blocks {
             seats: self
                 .seats
                 .iter()
-                .filter(|s| s.only.is_empty() || s.only.iter().any(|o| o == variant))
+                .filter(|s| applies(&s.variants, carried))
                 .cloned()
                 .collect(),
         }
@@ -183,7 +188,7 @@ fn seat(c: &mut Checker, key: &Key, node: &Node) -> Option<Seat> {
         eye: [0.0; 2],
         facing: 0.0,
         take_radius: None,
-        only: Vec::new(),
+        variants: Vec::new(),
     };
     let mut given = Vec::new();
     for (k, value) in fields {
@@ -210,7 +215,7 @@ fn seat(c: &mut Checker, key: &Key, node: &Node) -> Option<Seat> {
                 }
                 seat.take_radius = Some(r);
             }
-            "variants" => seat.only = c.variant_list(value).0,
+            "variants" => seat.variants = c.variant_list(value),
             _ => unreachable!("every field of a seat is read above"),
         }
     }
@@ -267,7 +272,7 @@ fn check_field(c: &mut Checker, key: &Key, node: &Node, fields: &mut features::E
                             by.push((variant.text.clone(), p));
                         }
                     }
-                    inherit_points(c.nesting(), &mut by);
+                    ties(c, points);
                     Some(Location::ByVariant(by))
                 }
                 _ => point::<3>(c, node, "`location`", "[x, y, z]").map(Location::Everywhere),
@@ -290,25 +295,51 @@ fn check_field(c: &mut Checker, key: &Key, node: &Node, fields: &mut features::E
     }
 }
 
-/// Adds a point for each variant the map gives none that inherits a variant it gives one, as
-/// `ifd_passengers` inherits `basic`, since the preset's cockpit is its folder's: the folder
-/// variant's point, so a bundle holds every variant's point and a core reads it by the one
-/// variant it loads. A bundle's maps hold every variant's point already, and reading one adds
-/// nothing, since the checker reads no nesting from a bundle.
-fn inherit_points(nesting: &Nesting, by: &mut Vec<(String, [f64; 3])>) {
-    let inherited: Vec<(String, [f64; 3])> = nesting
-        .ids()
-        .iter()
-        .filter(|id| !by.iter().any(|(v, _)| v == *id))
-        .filter_map(|id| {
-            let point = nesting
-                .folders_of(id)
-                .into_iter()
-                .find_map(|f| by.iter().find(|(v, _)| v == f).map(|(_, p)| *p))?;
-            Some((id.clone(), point))
-        })
-        .collect();
-    by.extend(inherited);
+/// An error on each two of a `location` map's variants that one aircraft can carry with neither
+/// more specific than the other, in practice two patterns. Picking one by the order of
+/// `aircraft.variants` would let a reorder move a hand, and authors write that order for no
+/// reason that means anything (user, 2026-12-05).
+fn ties(c: &mut Checker, points: &[(Key, Node)]) {
+    let named = |id: &str| points.iter().find(|(k, _)| k.text == id);
+    let mut found: Vec<((String, String), (String, String))> = Vec::new();
+    for w in c.witnesses() {
+        let given: Vec<&(String, _, String)> = w
+            .carried
+            .iter()
+            .filter(|(id, _, _)| named(id).is_some())
+            .collect();
+        let Some(&(_, kind, _)) = given.first().copied() else {
+            continue;
+        };
+        let tied: Vec<(String, String)> = given
+            .iter()
+            .filter(|(_, how, _)| *how == kind)
+            .map(|(id, _, path)| (id.clone(), path.clone()))
+            .collect();
+        for (i, a) in tied.iter().enumerate() {
+            for b in &tied[i + 1..] {
+                if !found.iter().any(|(x, y)| x.0 == a.0 && y.0 == b.0) {
+                    found.push((a.clone(), b.clone()));
+                }
+            }
+        }
+    }
+    for ((a, a_path), (b, b_path)) in found {
+        let later = [&a, &b]
+            .into_iter()
+            .filter_map(|id| named(id))
+            .max_by_key(|(k, _)| (k.at.line, k.at.column))
+            .map(|(k, _)| k.at.clone());
+        if let Some(at) = later {
+            c.error(
+                &at,
+                "location-tie",
+                format!(
+                    "`{a}`'s `{a_path}` and `{b}`'s `{b_path}` can cover one aircraft, and neither is more specific, so neither point can win there: keep the point of one of them"
+                ),
+            );
+        }
+    }
 }
 
 fn emit_block(_: &str, blocks: &features::Blocks, out: &mut Out) {
@@ -330,12 +361,7 @@ fn emit_block(_: &str, blocks: &features::Blocks, out: &mut Out) {
         if let Some(r) = s.take_radius {
             out.line(2, &format!("take_radius: {r}"));
         }
-        if !s.only.is_empty() {
-            out.line(2, &format!("{VARIANTS}:"));
-            for o in &s.only {
-                out.line(3, &format!("- {}", scalar(o)));
-            }
-        }
+        variant_lines(out, 2, &s.variants);
     }
 }
 

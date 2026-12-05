@@ -606,9 +606,10 @@ fn checked(bytes: Vec<u8>) -> Result<Vec<u8>, String> {
     postcard::to_stdvec(&read).map_err(|e| e.to_string())
 }
 
-/// The open text's profile as this pilot's variant has it, as the profile loader resolves the
-/// pinned one, unless its profile isn't the one the session flies, by the maker and model the
-/// EFB app names it by, so a Run never writes one aircraft's values into another.
+/// The open text's profile as this pilot's aircraft has it, for every variant that covers it, as
+/// the profile loader resolves the pinned one, unless its profile isn't the one the session
+/// flies, by the maker and model the EFB app names it by, so a Run never writes one aircraft's
+/// values into another.
 fn on_aircraft(profile: Profile, cx: &Cx) -> Result<(Shown, Resolved), String> {
     let Some(loaded) = cx.read::<Profiles>().loaded() else {
         return Err("the session's profile hasn't loaded yet".into());
@@ -628,12 +629,17 @@ fn on_aircraft(profile: Profile, cx: &Cx) -> Result<(Shown, Resolved), String> {
         .and_then(|s| s.aircraft)
         .map(|a| a.path)
         .unwrap_or_default();
-    let Some(variant) = profile.covers(&aircraft).map(str::to_string) else {
+    let carried: Vec<String> = profile
+        .carried(&aircraft)
+        .iter()
+        .map(|c| c.id.to_string())
+        .collect();
+    if carried.is_empty() {
         return Err(format!(
             "this profile covers none of the session's aircraft, `{aircraft}`"
         ));
-    };
-    Ok((shown, profile.resolve(&variant)))
+    }
+    Ok((shown, profile.resolve(carried)))
 }
 
 /// What the engine's calls know of the session, or `None` before this core has a control value.

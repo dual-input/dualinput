@@ -293,11 +293,11 @@ export function activate(context: vscode.ExtensionContext): void {
       const file = typeof uri === "string" ? uri : document && server.code2ProtocolConverter.asUri(document.uri)
       if (file) void openPanel("dualInput.panel.addAircraft", [file])
     }),
-    // The filter's lens passes the profile's URI, its variants, those it shows, and the loaded aircraft's, as the server
-    // wrote them, and the picker's choice is saved and goes back to the server, which sends the folds.
+    // The filter's lens passes the profile's URI, its variants, those it shows, and those the loaded aircraft carries, as
+    // the server wrote them, and the picker's choice is saved and goes back to the server, which sends the folds.
     vscode.commands.registerCommand("dualInput.filterVariants", async (uri: unknown, ids: unknown, shown: unknown, loaded: unknown) => {
       if (typeof uri !== "string" || !isTexts(ids) || !isTexts(shown)) return
-      const picked = await vscode.window.showQuickPick(pickItems(ids, shown, typeof loaded === "string" ? loaded : null), {
+      const picked = await vscode.window.showQuickPick(pickItems(ids, shown, isTexts(loaded) ? loaded : []), {
         canPickMany: true,
         title: "Filter entries by variant",
         placeHolder: "Selecting none or all shows every entry",

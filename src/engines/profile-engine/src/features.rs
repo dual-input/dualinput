@@ -69,11 +69,11 @@ pub struct EntryFields {
 }
 
 impl Blocks {
-    /// The blocks as one variant has them.
-    pub(crate) fn resolve(&self, variant: &str) -> Blocks {
+    /// The blocks as an aircraft that carries the variants `carried` has them.
+    pub(crate) fn resolve(&self, carried: &[String]) -> Blocks {
         Blocks {
-            avatars: self.avatars.resolve(variant),
-            pointer_sync: self.pointer_sync.resolve(variant),
+            avatars: self.avatars.resolve(carried),
+            pointer_sync: self.pointer_sync.resolve(carried),
         }
     }
 }

@@ -8,6 +8,56 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-05: A variant's path may be a pattern, and an aircraft carries every variant that covers it
+
+The C172 Classic has no folder of its own for the IFD: each IFD preset sits in `asobo_c172sp/presets/workingtitle/`, as `c172sp_ifd_passengers` and `c172sp_ifd_aerialad`.
+So covering every IFD preset meant listing each one, and every import that left the IFDs out had to name each one.
+And a core loaded one variant for an aircraft, the most specific, so a preset that's both an IFD and an aerial advertising preset could load only one of the two variants' entries.
+
+The user decided (user, 2026-12-05):
+
+- A variant's path may hold `*`, which stands for any text, none included, within one part of the path, and never crosses a `/`.
+  Matching ignores case, and `*` is the only special character.
+- An aircraft carries every variant that covers it: its folder's, its preset's, and each pattern it matches.
+  So the IFD's aerial advertising preset carries `basic`, `ifd`, and `aerial_advertising`, and the C172's variants become layers: two folders, the IFD as `asobo_c172sp/presets/workingtitle/c172sp_ifd_*`, and attachments such as skis and aerial advertising as patterns, each adding a control or two.
+- A variant names its folder exactly, so a `*` goes only after the first `/`, and a layer in both C172 folders lists one path for each.
+  The design review found that a folder pattern such as `asobo_*` would let one profile claim other aircraft, since a core takes the first published profile that covers an aircraft.
+- In a `location` map, an aircraft takes the point of the most specific variant it carries that the map gives one: a preset's beats a pattern's, and a pattern's beats a folder's.
+  Two patterns that both give an entry a point and can cover one aircraft fail the build with `location-tie`, since picking one by the order of `aircraft.variants` would let a reorder move a hand.
+- A seat applies as an entry does, so every seat whose `variants` apply stays.
+- Older builds aren't a consideration, since no release has reached anyone outside the project.
+- `import-twice` stays as it is.
+
+What we built:
+
+- A `variants` list applies to an aircraft when it names a variant the aircraft carries, or names none, and leaves out none it carries, on entries, imports, displays, and seats alike.
+  A preset needs no inheritance: its folder's variant covers it, so it carries that variant too.
+  `variants::Nesting`, the expansion into plain IDs, and the points copied to presets at build are gone.
+- A bundle writes each list as written, `-<id>` included, under `variants`, the key a source uses, and each `location` map as written.
+  An entry a module brings through two imports with different lists keeps both, as `- [basic, -ifd]` and `- [aerial_advertising]` under its `variants`, a form only a bundle holds, since one list can't always say "either".
+  A display named twice stays two items.
+- `watch-twice`, `variant-none`, `location-tie`, and the TypeScript check walk each set of variants an aircraft can carry, worked out from an aircraft at each variant's path, its `*`s kept as text, and one where each two paths in one folder meet (`witnesses` in `src/engines/profile-engine/src/variants.rs`).
+  The TypeScript check has a file for each such set, as `ifd+aerial_advertising+basic.ts`, so an `aerial_advertising` function that reads an entry imported for `[basic, -ifd]` fails, and its error ends `(on ifd + aerial_advertising + basic)`.
+  `watch-twice` goes on the entry, or the import, that's there through the less specific variant, says to leave it out of the other with `-<id>`, and names both patterns when two patterns overlap.
+- The checker refuses `**`, since an author who writes it expects it to cross a `/`, and such a path covers nothing.
+- CI refuses two profiles whose paths can cover one aircraft, a pattern and a preset it matches included.
+- In the editor, the variant filter marks each variant the loaded aircraft carries as the current aircraft's, Add says when a pattern covers the loaded aircraft, and an error box shows wherever its entry loads in the loaded aircraft.
+  A hover on a variant's path says what it covers, and one on a `location` map's variant names each more specific variant whose point an aircraft that carries both takes instead.
+  The grammar paints a `*` in a variant's path as it paints a regular expression's quantifier in a script.
+- The seat and location tools write a new point or seat under the most specific carried variant whose path names a folder or a preset whole, since a point under a pattern would move the hand in every cockpit the pattern covers.
+  The user put a redesign of those tools out of scope until the extension's authoring features are designed.
+
+Two limits we know of:
+
+- Two patterns can overlap in two ways at once, as `*a*` and `*b*` do in `ab` and `ba`, and the checks walk one aircraft for each two paths, so a check misses what holds only where they meet the other way.
+- A core of release 0.2.0 refuses every bundle that holds a `variants` list, since its checker names that field `only` and refuses `variants` as a field it doesn't know (read in release 0.2.0's `src/engines/profile-engine/src/check.rs`, at `db46b1d1`), and it reads a bundle with no list as before.
+  We didn't measure it, since the user ruled older builds out.
+
+`messages::HASH` doesn't change, since nothing in `src/engines/messages` did.
+The tests are `src/engines/profile-engine/tests/nested.rs` and the unit tests in `variants.rs` for the engine, `a_variant_path_and_a_location_point_say_what_covers_and_which_point_applies` in `profile-language`'s `cases.rs` for the hovers, and `grammar.test.ts` and `variant-filter.test.ts` for the extension.
+
+This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [07-adding-an-aircraft](07-adding-an-aircraft.md), which gain a note of it.
+
 ## 2026-12-04: An `instrument()` ending in `.fallback()` reads its value where its path meets null or undefined, and a 0.2.0 core refuses the bundle
 
 The user's IFD 550 module syncs the IFD's page tab through `instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string')`.

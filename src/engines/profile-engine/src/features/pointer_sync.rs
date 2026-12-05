@@ -6,11 +6,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::blocks::{Field, field, profile_only};
-use crate::bundle::{Out, VARIANTS, scalar};
-use crate::check::{Checker, either};
+use crate::bundle::{Out, VARIANTS, scalar, variant_item_text};
+use crate::check::Checker;
 use crate::features::{self, Module};
 use crate::format::Resolved;
 use crate::tree::{Key, Node};
+use crate::variants::applies;
 
 pub(crate) const MODULE: Module = Module {
     blocks: &[field(
@@ -40,7 +41,9 @@ const ITEM: &[Field] = &[profile_only(
 /// Pointer sync's blocks of a profile.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Blocks {
-    /// Each display, the profile's first, then its modules'.
+    /// Each display, the profile's first, then its modules'. A display named twice is two items,
+    /// one for each list, since it applies wherever either does, and one list can't always say
+    /// that.
     pub displays: Vec<Display>,
 }
 
@@ -48,23 +51,25 @@ pub struct Blocks {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Display {
     pub key: String,
-    /// The variants it applies to, as plain IDs, or every variant when empty: its own `variants`
-    /// expanded, or in a module, the variants of the imports that bring the module. A bundle
-    /// writes it as `only`.
-    pub only: Vec<String>,
+    /// Its `variants`, as written, or in a module, those of one import that brings the module;
+    /// none for every variant.
+    pub variants: Vec<String>,
 }
 
 impl Blocks {
-    /// The displays one variant has.
-    pub(crate) fn resolve(&self, variant: &str) -> Blocks {
-        Blocks {
-            displays: self
-                .displays
-                .iter()
-                .filter(|d| d.only.is_empty() || d.only.iter().any(|o| o == variant))
-                .cloned()
-                .collect(),
+    /// The displays an aircraft that carries the variants `carried` has, each key once.
+    pub(crate) fn resolve(&self, carried: &[String]) -> Blocks {
+        let mut displays: Vec<Display> = Vec::new();
+        for d in self
+            .displays
+            .iter()
+            .filter(|d| applies(&d.variants, carried))
+        {
+            if !displays.iter().any(|had| had.key == d.key) {
+                displays.push(d.clone());
+            }
         }
+        Blocks { displays }
     }
 }
 
@@ -80,22 +85,24 @@ pub fn displays(profile: &Resolved) -> Vec<&str> {
 }
 
 fn check_block(c: &mut Checker, _: &Key, node: &Node) {
-    let scope = c.scope().to_vec();
+    let scope = c.scope().clone();
     for item in c.listed(node, ITEM, "Each display") {
-        let only = if item.variants.is_empty() {
-            scope.clone()
+        // A module's display applies where the imports that bring the module do, so it takes
+        // one item for each of their lists.
+        let lists = if !item.variants.is_empty() || scope.is_every() {
+            vec![item.variants]
         } else {
-            item.variants
+            scope.lists().to_vec()
         };
-        // A module's displays join its profile's, and one named twice is one display, which
-        // applies wherever either does.
         let displays = &mut c.profile.features.pointer_sync.displays;
-        match displays.iter_mut().find(|d| d.key == item.name) {
-            Some(d) => d.only = either(&d.only, &only),
-            None => displays.push(Display {
-                key: item.name,
-                only,
-            }),
+        for variants in lists {
+            let display = Display {
+                key: item.name.clone(),
+                variants,
+            };
+            if !displays.contains(&display) {
+                displays.push(display);
+            }
         }
     }
 }
@@ -111,14 +118,14 @@ fn emit_block(_: &str, blocks: &features::Blocks, out: &mut Out) {
     }
     out.line(0, "displays:");
     for d in displays {
-        if d.only.is_empty() {
+        if d.variants.is_empty() {
             out.line(1, &format!("- {}", scalar(&d.key)));
             continue;
         }
         out.line(1, &format!("- {}:", scalar(&d.key)));
         out.line(3, &format!("{VARIANTS}:"));
-        for id in &d.only {
-            out.line(4, &format!("- {}", scalar(id)));
+        for item in &d.variants {
+            out.line(4, &format!("- {}", variant_item_text(item)));
         }
     }
 }

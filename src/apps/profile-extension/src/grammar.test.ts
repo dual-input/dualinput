@@ -46,6 +46,9 @@ status: experimental
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
+    skis: bksq-aircraft-baronpro/presets/*/baron_*_skis
+    floats:
+      - bksq-aircraft-baronpro/presets/blacksquare/baron_*_floats
   pace: 2 frames
 
 import:
@@ -517,6 +520,17 @@ test("a variant ID takes the variant scope where `aircraft:` declares it and whe
   await looks("      press: [0.21, 0.55, 1.92]", "press", VARIANT)
   await looks("      press: [0.21, 0.55, 1.92]", "0.21", NUMBER)
   await looks("    owner: pilot_flying", "owner", FIELD)
+})
+
+test("a `*` in a variant's path stands apart from the path around it, on the variant's line and below it", async () => {
+  const wildcard = "keyword.operator.wildcard.dualinput-profile"
+  await looks("    skis: bksq-aircraft-baronpro/presets/*/baron_*_skis", "skis", VARIANT)
+  await looks("    skis: bksq-aircraft-baronpro/presets/*/baron_*_skis", "bksq-aircraft-baronpro/presets/", PLAIN)
+  await looks("    skis: bksq-aircraft-baronpro/presets/*/baron_*_skis", "*", wildcard)
+  await looks("    skis: bksq-aircraft-baronpro/presets/*/baron_*_skis", "_skis", PLAIN)
+  await looks("      - bksq-aircraft-baronpro/presets/blacksquare/baron_*_floats", "-", "punctuation.definition.block.sequence.item.dualinput-profile")
+  await looks("      - bksq-aircraft-baronpro/presets/blacksquare/baron_*_floats", "*", wildcard)
+  await looks("      - bksq-aircraft-baronpro/presets/blacksquare/baron_*_floats", "baron_", PLAIN)
 })
 
 test("an import or a display written as a key looks as a bare one does, with a key's colon, and its `variants` names variants", async () => {

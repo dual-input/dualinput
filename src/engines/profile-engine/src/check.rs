@@ -18,7 +18,7 @@ use crate::report::{Diagnostic, Place, Report};
 use crate::source::{Brought, Import};
 use crate::tree::{self, Kind, Node, Text};
 use crate::units;
-use crate::variants::{Nesting, variant_item};
+use crate::variants::{Covering, Scope, Witness, applies, variant_item, witnesses};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -42,7 +42,7 @@ pub(crate) struct File<'a> {
 pub(crate) struct Listed {
     pub(crate) name: String,
     pub(crate) at: Place,
-    /// The variants its `variants` applies to, as plain IDs, or none for every variant.
+    /// Its `variants`, as written, or none for every variant.
     pub(crate) variants: Vec<String>,
 }
 
@@ -69,9 +69,8 @@ struct Placed {
     at: Place,
     event: bool,
     watches: Vec<(Name, Place)>,
-    /// The variants it applies to, as plain IDs, or none for every variant: its own `variants`,
-    /// or in a module, the module's.
-    applies: Vec<String>,
+    /// Where it applies: its own `variants`, or in a module, the module's.
+    applies: Scope,
     reach: Reach,
     ignore: Vec<(Name, Place)>,
 }
@@ -87,30 +86,40 @@ enum Reach {
     Imports(Vec<Import>),
 }
 
-/// One variant two entries both watch a name on, and, where just one of them reaches it by
-/// inheriting, where that one can be left out of it, with its key and the other's.
+/// Two entries that watch one name on an aircraft the witness `on` stands for, and, where one of
+/// them is there only through a less specific variant its list names than the other's, the place
+/// to leave it out of the other's variant.
 struct Clash<'p> {
-    variant: &'p str,
-    inherited: Option<(Vec<Cut>, &'p str, &'p str)>,
+    on: &'p Witness,
+    parted: Option<Parted<'p>>,
 }
 
-/// A place an entry can be left out of a variant, and the pair of entries that leaving it out
-/// there parts: the one that inherits the variant, the other, and the name both watch.
+/// How to part two entries that watch one name: leave `mine` out of `variant`, the variant
+/// `other` is there through, at each of `cuts`. `paths` holds, when both variants are patterns,
+/// `other`'s pattern and `mine`'s, which the error names, since it's their overlap that brings
+/// both entries to one aircraft.
+#[derive(Clone)]
 struct Parted<'p> {
-    cut: Cut,
+    cuts: Vec<Cut>,
     mine: &'p str,
     other: &'p str,
-    name: String,
+    variant: String,
+    paths: Option<(String, String)>,
 }
 
-/// Where an entry can be left out of a variant it reaches only by inheriting: its own
-/// `variants`, or an import that brings its module, `import` naming the module.
+/// Where an entry can be left out of a variant: its own `variants`, or an import that brings its
+/// module, `import` naming the module, with `through`, the less specific variant the list names
+/// that brings the entry there.
+#[derive(Clone, PartialEq)]
 struct Cut {
     at: Place,
-    /// The variant the list names that the left-out one inherits.
-    folder: String,
+    through: String,
     import: Option<String>,
 }
+
+/// Each place an entry can be left out of a variant, by the place and the variant, with each pair
+/// that leaving it out there parts and the name both of the pair watch.
+type Cuts<'p> = BTreeMap<(Place, String), Vec<(Cut, Parted<'p>, String)>>;
 
 pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report) {
     let mut c = Checker {
@@ -130,9 +139,9 @@ pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report)
         scripts: Vec::new(),
         placed: Vec::new(),
         module: false,
-        scope: Vec::new(),
+        scope: Scope::every(),
         brought: Brought::default(),
-        nesting: Nesting::default(),
+        witnesses: Vec::new(),
         variants_named: Vec::new(),
     };
     for file in files {
@@ -159,13 +168,15 @@ pub(crate) struct Checker {
     placed: Vec<Placed>,
     /// Whether the file being walked is a module.
     module: bool,
-    /// The variants the file being walked applies to, as plain IDs, or none for every variant.
-    scope: Vec<String>,
+    /// Where the file being walked applies: every variant for the profile, and for a module,
+    /// wherever the imports that bring it do.
+    scope: Scope,
     /// What brings the file being walked.
     brought: Brought,
-    /// The profile's variants, which every `variants` list in a source expands against, read
-    /// before the rest of the profile's file.
-    nesting: Nesting,
+    /// The aircraft that stand for every set of the profile's variants an aircraft can carry,
+    /// which the checks across variants walk, worked out from `aircraft`, which is read before
+    /// the rest of the profile's file.
+    witnesses: Vec<Witness>,
     /// Each variant ID a `variants` list or a feature's field named, which must be one of the
     /// profile's.
     pub(crate) variants_named: Vec<(String, Place)>,
@@ -227,11 +238,10 @@ impl Checker {
         module: bool,
         what: &str,
     ) -> Option<&'static Field> {
-        let wanted = match (self.mode, key.text.as_str()) {
-            (Mode::Bundle, crate::bundle::VARIANTS) => "variants",
-            (_, written) => written,
-        };
-        let Some(field) = tables.iter().find_map(|t| blocks::find(t, wanted)) else {
+        let Some(field) = tables
+            .iter()
+            .find_map(|t| blocks::find(t, key.text.as_str()))
+        else {
             let known: Vec<_> = tables
                 .iter()
                 .flat_map(|t| t.iter())
@@ -377,21 +387,22 @@ impl Checker {
         }
     }
 
-    /// The variants the file being walked applies to, as plain IDs, or none for every variant.
-    pub(crate) fn scope(&self) -> &[String] {
+    /// Where the file being walked applies: every variant for the profile, and for a module,
+    /// wherever the imports that bring it do.
+    pub(crate) fn scope(&self) -> &Scope {
         &self.scope
     }
 
-    /// The profile's variants, each with those it inherits; none in a bundle, whose lists are
-    /// expanded already.
-    pub(crate) fn nesting(&self) -> &Nesting {
-        &self.nesting
+    /// The aircraft that stand for every set of the profile's variants an aircraft can carry.
+    pub(crate) fn witnesses(&self) -> &[Witness] {
+        &self.witnesses
     }
 
-    /// A `variants` field's list, as the plain IDs it applies to, and its items as written: each
-    /// a variant's ID, or `-` and an ID for one it leaves out. A bundle's lists are expanded
-    /// already, so its IDs read as written. Each ID goes into `variants_named`.
-    pub(crate) fn variant_list(&mut self, node: &Node) -> (Vec<String>, Vec<String>) {
+    /// A `variants` field's items, as written: each a variant's ID, or `-` and an ID for one it
+    /// leaves out. Each ID goes into `variants_named`. A list that applies on no aircraft the
+    /// profile covers fails, as `[ifd, -basic]`, since every `ifd` preset sits in `basic`'s
+    /// folder.
+    pub(crate) fn variant_list(&mut self, node: &Node) -> Vec<String> {
         let mut written = Vec::new();
         for item in Self::items(node) {
             let Some(text) = self.text(item, "Each of `variants`' items") else {
@@ -403,25 +414,42 @@ impl Checker {
                 self.error(
                     &item.at,
                     "variant-unknown",
-                    "A `-` leaves a variant out, so write its ID right after it, as `-ifd_passengers`",
+                    "A `-` leaves a variant out, so write its ID right after it, as `-ifd`",
                 );
                 continue;
             }
             self.variants_named.push((id.to_string(), item.at.clone()));
             written.push(text);
         }
-        if self.mode == Mode::Bundle {
-            return (written.clone(), written);
-        }
-        let applies = self.nesting.expand(&written);
-        if !written.is_empty() && applies.is_empty() {
+        let known = |id: &str| self.profile.aircraft.variants.iter().any(|v| v.id == id);
+        // A list that names a variant the profile lacks fails with `variant-unknown` already.
+        let all_known = written.iter().all(|i| known(variant_item(i).0));
+        if !written.is_empty()
+            && all_known
+            && !self.witnesses.iter().any(|w| applies(&written, &w.ids()))
+        {
             self.error(
                 &node.at,
                 "variant-none",
-                "This `variants` leaves out every variant it names, so what it's on never loads",
+                "This `variants` applies on no aircraft the profile covers, since every one it names carries a variant it leaves out, so what it's on never loads",
             );
         }
-        (applies, written)
+        written
+    }
+
+    /// An entry's `variants`: its list, or in a bundle, for an entry a module brings through
+    /// imports with different lists, those lists, each an item, as `- [basic, -ifd]`.
+    fn variant_scope(&mut self, node: &Node) -> Scope {
+        let nested = self.mode == Mode::Bundle
+            && matches!(&node.kind, Kind::Seq(items) if items.iter().any(|i| matches!(i.kind, Kind::Seq(_))));
+        if !nested {
+            return Scope::of([self.variant_list(node)]);
+        }
+        let lists: Vec<Vec<String>> = Self::items(node)
+            .into_iter()
+            .map(|item| self.variant_list(item))
+            .collect();
+        Scope::of(lists)
     }
 
     /// The items of a block that lists names, `import` or `displays`: each a name, or a list item
@@ -478,7 +506,7 @@ impl Checker {
                             continue;
                         };
                         match field.key {
-                            "variants" => variants = self.variant_list(v).0,
+                            "variants" => variants = self.variant_list(v),
                             _ => unreachable!("every field of a keyed list item is read above"),
                         }
                     }
@@ -505,21 +533,10 @@ impl Checker {
     fn top(&mut self, file: &File) {
         self.module = file.module;
         self.brought = file.brought.clone();
-        let imports = &file.brought.imports;
-        self.scope = if file.brought.every || imports.iter().any(|i| i.variants.is_empty()) {
-            Vec::new()
+        self.scope = if file.brought.every {
+            Scope::every()
         } else {
-            let mut scope: Vec<String> = Vec::new();
-            for id in imports
-                .iter()
-                .flat_map(|i| self.nesting.expand(&i.variants))
-            {
-                if !scope.contains(&id) {
-                    scope.push(id);
-                }
-            }
-            scope.sort_by_key(|id| self.nesting.ids().iter().position(|v| v == id));
-            scope
+            Scope::of(file.brought.imports.iter().map(|i| i.variants.clone()))
         };
         if self.mode == Mode::Source {
             self.quotes(file.root);
@@ -528,9 +545,9 @@ impl Checker {
             return;
         };
         let mut aircraft = false;
-        // Every `variants` list expands against the profile's variants, so `aircraft` is read
-        // first, wherever the file puts it. The report is sorted by place, so its errors come out
-        // in the file's order all the same.
+        // A `variants` list's checks walk the profile's variants, so `aircraft` is read first,
+        // wherever the file puts it. The report is sorted by place, so its errors come out in
+        // the file's order all the same.
         let (first, rest): (Vec<_>, Vec<_>) =
             entries.iter().partition(|(k, _)| k.text == "aircraft");
         for (key, node) in first.into_iter().chain(rest) {
@@ -662,12 +679,8 @@ impl Checker {
                             let Some(path) = self.text(item, "A variant's folder or preset") else {
                                 continue;
                             };
-                            if path.contains('\\') {
-                                self.error(
-                                    &item.at,
-                                    "variant-path",
-                                    format!("Write `{path}` with `/`, as the core compares it"),
-                                );
+                            if let Some(why) = path_problem(&path) {
+                                self.error(&item.at, "variant-path", why);
                                 continue;
                             }
                             let lower = path.to_ascii_lowercase();
@@ -701,12 +714,8 @@ impl Checker {
         {
             self.error(&node.at, "required", "`aircraft` names its `variants`");
         }
-        // A bundle's lists are expanded already, so its variants inherit none.
-        if self.mode == Mode::Source {
-            let variants = &self.profile.aircraft.variants;
-            self.nesting =
-                Nesting::new(variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice())));
-        }
+        let variants = &self.profile.aircraft.variants;
+        self.witnesses = witnesses(variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice())));
     }
 
     fn pace(&mut self, node: &Node) -> Option<Pace> {
@@ -790,11 +799,11 @@ impl Checker {
             at: key.at.clone(),
             event,
             watches: Vec::new(),
-            applies: Vec::new(),
+            applies: Scope::every(),
             reach: Reach::Every,
             ignore: Vec::new(),
         };
-        let mut own: Option<(Vec<String>, Vec<String>, Place)> = None;
+        let mut own: Option<(Scope, Place)> = None;
         let mut name = None;
         let mut notes = None;
         let mut watch: Option<(Read, Place)> = None;
@@ -853,10 +862,7 @@ impl Checker {
                         "`owner` is `pilot_flying`, or `shared`, the default",
                     ),
                 },
-                "variants" => {
-                    let (applies, written) = self.variant_list(value);
-                    own = Some((applies, written, value.at.clone()));
-                }
+                "variants" => own = Some((self.variant_scope(value), value.at.clone())),
                 "ignore" => {
                     for item in Self::items(value) {
                         if let Some(n) = self.name(item, "`ignore`", takes(field), Sends::Nothing) {
@@ -922,7 +928,13 @@ impl Checker {
         // A module can't hold `variants`, so an entry in one applies where the module's imports
         // do, and a bundle, which has its modules merged in, carries that as the entry's own.
         (placed.applies, placed.reach) = match own {
-            Some((applies, written, at)) => (applies, Reach::Own(written, at)),
+            Some((scope, at)) => {
+                let written = match scope.lists() {
+                    [one] => one.clone(),
+                    _ => Vec::new(),
+                };
+                (scope, Reach::Own(written, at))
+            }
             None if self.brought.every => (self.scope.clone(), Reach::Every),
             None => (
                 self.scope.clone(),
@@ -956,7 +968,7 @@ impl Checker {
         let (Some(name), Some((read, _)), Some(write)) = (name, watch, write) else {
             return;
         };
-        let only = placed.applies.clone();
+        let variants = placed.applies.clone();
         let ignore: Vec<Name> = placed.ignore.iter().map(|(n, _)| n.clone()).collect();
         let line = matches!(write, Write::Line(_));
         let index = if event {
@@ -969,7 +981,7 @@ impl Checker {
                 notes,
                 on,
                 write,
-                only,
+                variants,
                 ignore,
                 features: entry_features,
             });
@@ -983,7 +995,7 @@ impl Checker {
                 tolerance: tolerance.map(|(t, _)| t),
                 write,
                 owner,
-                only,
+                variants,
                 ignore,
                 features: entry_features,
             });
@@ -1474,7 +1486,7 @@ impl Checker {
                 self.error(&at, "variant-unknown", message);
             }
         }
-        self.watched_twice(&placed, &variants);
+        self.watched_twice(&placed);
         let state_watches: Vec<(char, String)> = placed
             .iter()
             .filter(|p| !p.event)
@@ -1497,69 +1509,55 @@ impl Checker {
         self.placed = placed;
     }
 
-    /// An error on each pair of entries that watch one name on a variant both apply to, since one
-    /// entry whose function writes several targets covers what two would. Where just one of the
-    /// two reaches that variant only by inheriting a variant its list names, as a module imported
-    /// for `basic` reaches `ifd_passengers`, the error goes where that one can be left out of it:
-    /// on its import in the profile, or on its own `variants`.
-    fn watched_twice(&mut self, placed: &[Placed], variants: &[String]) {
+    /// An error on each pair of entries that watch one name on an aircraft both apply to, since
+    /// one entry whose function writes several targets covers what two would. Where one of the
+    /// two is there only through a less specific variant than the other, as a module imported for
+    /// `basic` is on the IFD's presets, which carry `ifd` too, the error goes where that one can
+    /// be left out of the other's variant: on its import in the profile, or on its own
+    /// `variants`.
+    fn watched_twice(&mut self, placed: &[Placed]) {
+        let witnesses = std::mem::take(&mut self.witnesses);
         // Each pair, by the later entry's watch, the earlier one's key, and the name, with each
-        // variant they both watch it on.
+        // aircraft they both watch it on.
         let mut twice: BTreeMap<(Place, String, String), Vec<Clash>> = BTreeMap::new();
-        for variant in variants {
+        for w in &witnesses {
+            let ids = w.ids();
             let mut watched: BTreeMap<(char, String), &Placed> = BTreeMap::new();
-            for p in placed {
-                if !p.applies.is_empty() && !p.applies.iter().any(|id| id == variant) {
-                    continue;
-                }
+            for p in placed.iter().filter(|p| p.applies.applies(&ids)) {
                 for (name, at) in &p.watches {
                     let identity = name.identity();
                     let Some(first) = watched.get(&identity) else {
                         watched.insert(identity, p);
                         continue;
                     };
-                    let inherited = match (
-                        self.cuts(&first.reach, variant),
-                        self.cuts(&p.reach, variant),
-                    ) {
-                        (Some(cuts), None) => Some((cuts, first.key.as_str(), p.key.as_str())),
-                        (None, Some(cuts)) => Some((cuts, p.key.as_str(), first.key.as_str())),
-                        _ => None,
-                    };
                     twice
                         .entry((at.clone(), first.key.clone(), name.to_string()))
                         .or_default()
-                        .push(Clash { variant, inherited });
+                        .push(Clash {
+                            on: w,
+                            parted: parted(first, p, w),
+                        });
                 }
             }
         }
-        // Each place an entry can be left out of a variant, with the variant, and each pair that
-        // leaving it out there parts.
-        let mut cut: BTreeMap<(Place, String), Vec<Parted>> = BTreeMap::new();
+        let mut cut: Cuts = BTreeMap::new();
         for ((at, first, name), on) in twice {
-            // A pair that also watches the name on a variant neither inherits needs one entry
-            // wherever it's watched, so leaving out a variant would settle only part of it.
-            if on.iter().all(|c| c.inherited.is_some()) {
-                for Clash { variant, inherited } in on {
-                    let Some((cuts, mine, other)) = inherited else {
-                        continue;
-                    };
-                    for c in cuts {
-                        cut.entry((c.at.clone(), variant.to_string()))
+            // A pair that also watches the name where neither is there through a less specific
+            // variant needs one entry wherever it's watched, so leaving out a variant would settle
+            // only part of it.
+            if on.iter().all(|c| c.parted.is_some()) {
+                for parted in on.into_iter().filter_map(|c| c.parted) {
+                    for c in &parted.cuts {
+                        cut.entry((c.at.clone(), parted.variant.clone()))
                             .or_default()
-                            .push(Parted {
-                                cut: c,
-                                mine,
-                                other,
-                                name: name.clone(),
-                            });
+                            .push((c.clone(), parted.clone(), name.clone()));
                     }
                 }
                 continue;
             }
-            let on = if on.len() < variants.len() {
-                let ids: Vec<&str> = on.iter().map(|c| c.variant).collect();
-                format!(" on {}", ids.join(", "))
+            let on = if on.len() < witnesses.len() {
+                let sets: Vec<String> = on.iter().map(|c| c.on.ids().join(" + ")).collect();
+                format!(" on {}", sets.join(", "))
             } else {
                 String::new()
             };
@@ -1572,61 +1570,115 @@ impl Checker {
             );
         }
         for ((at, variant), pairs) in cut {
-            let Parted {
-                cut: c,
-                mine,
-                other,
-                name,
-            } = &pairs[0];
-            let folder = &c.folder;
-            let more = match pairs.len() {
-                1 => String::new(),
-                2 => " (and 1 more name two entries watch there)".to_string(),
-                n => format!(" (and {} more names two entries watch there)", n - 1),
+            let (c, parted, name) = &pairs[0];
+            let (mine, other, through) = (parted.mine, parted.other, &c.through);
+            let others: std::collections::BTreeSet<&String> = pairs
+                .iter()
+                .map(|(_, _, n)| n)
+                .filter(|n| *n != name)
+                .collect();
+            let more = match others.len() {
+                0 => String::new(),
+                1 => " (and 1 more name two entries watch there)".to_string(),
+                n => format!(" (and {n} more names two entries watch there)"),
+            };
+            let paths = match &parted.paths {
+                Some((theirs, ours)) => {
+                    format!(
+                        " (`{through}`'s `{ours}` and `{variant}`'s `{theirs}` can cover one aircraft)"
+                    )
+                }
+                None => String::new(),
             };
             let message = match &c.import {
                 Some(module) => format!(
-                    "`{module}` is imported for `{folder}`, which brings it to `{variant}`, a preset in `{folder}`'s folder, where its `{mine}` watches {name} as `{other}` does{more}. Leave the import out of `{variant}` with `-{variant}` in its `variants`"
+                    "`{module}` is imported for `{through}`, which also brings it to aircraft that carry `{variant}`{paths}, where its `{mine}` watches {name} as `{other}` does{more}. Leave the import out of `{variant}` with `-{variant}` in its `variants`"
                 ),
                 None => format!(
-                    "`{mine}`'s `variants` names `{folder}`, which brings it to `{variant}`, a preset in `{folder}`'s folder, where it watches {name} as `{other}` does{more}. Leave it out of `{variant}` with `-{variant}`"
+                    "`{mine}`'s `variants` names `{through}`, which also brings it to aircraft that carry `{variant}`{paths}, where it watches {name} as `{other}` does{more}. Leave it out of `{variant}` with `-{variant}`"
                 ),
             };
             self.error(&at, "watch-twice", message);
         }
+        self.witnesses = witnesses;
     }
+}
 
-    /// Where an entry that `reach` brings can be left out of `variant`, when it reaches `variant`
-    /// only by inheriting a variant its list names: its own `variants`, or each of the profile's
-    /// imports that brings its module there. None when anything brings it there directly, as a
-    /// list that names `variant`, or none at all.
-    fn cuts(&self, reach: &Reach, variant: &str) -> Option<Vec<Cut>> {
-        match reach {
-            Reach::Every => None,
-            Reach::Own(written, at) => {
-                let folder = self.nesting.through(written, variant)?;
-                Some(vec![Cut {
-                    at: at.clone(),
-                    folder: folder.to_string(),
-                    import: None,
-                }])
-            }
-            Reach::Imports(imports) => {
-                let mut cuts = Vec::new();
-                for import in imports
-                    .iter()
-                    .filter(|i| self.nesting.applies(&i.variants, variant))
-                {
-                    let folder = self.nesting.through(&import.variants, variant)?;
-                    cuts.push(Cut {
-                        at: import.at.clone(),
-                        folder: folder.to_string(),
-                        import: Some(import.module.clone()),
-                    });
-                }
-                (!cuts.is_empty()).then_some(cuts)
-            }
-        }
+/// How to part `first` and `later`, two entries that watch one name on the aircraft `w` stands
+/// for: leave the one there through the less specific variant its list names out of the other's,
+/// or, when both are there through variants of one kind, as two patterns, the later one out of
+/// the earlier one's. None when either is there through every variant, or both through the same.
+fn parted<'p>(first: &'p Placed, later: &'p Placed, w: &Witness) -> Option<Parted<'p>> {
+    let (a, b) = (through(&first.reach, w)?, through(&later.reach, w)?);
+    let ((x, kx, _), (y, ky, _)) = (a.first()?, b.first()?);
+    if x == y {
+        return None;
+    }
+    let (mine, other, cuts, theirs) = if kx > ky {
+        (first, later, &a, &b[0])
+    } else {
+        (later, first, &b, &a[0])
+    };
+    let paths =
+        (kx == ky && *kx == Covering::Pattern).then(|| (theirs.2.clone(), cuts[0].2.clone()));
+    let cuts: Vec<Cut> = cuts
+        .iter()
+        .map(|(through, _, _)| through.clone())
+        .zip(cut_places(&mine.reach, w))
+        .map(|(through, (at, import))| Cut {
+            at,
+            through,
+            import,
+        })
+        .collect();
+    Some(Parted {
+        cuts,
+        mine: &mine.key,
+        other: &other.key,
+        variant: theirs.0.clone(),
+        paths,
+    })
+}
+
+/// The variant each list that brings an entry to the aircraft `w` stands for names, the most
+/// specific it carries, with how it covers and its path: one for the entry's own `variants`, or
+/// one for each of the profile's imports that brings its module there, in `cut_places`' order.
+/// None when anything brings it there with no list, or with one that names no variant.
+fn through(reach: &Reach, w: &Witness) -> Option<Vec<(String, Covering, String)>> {
+    let ids = w.ids();
+    let named = |list: &[String]| {
+        w.carried
+            .iter()
+            .find(|(id, _, _)| {
+                list.iter()
+                    .any(|item| variant_item(item) == (id.as_str(), false))
+            })
+            .cloned()
+    };
+    match reach {
+        Reach::Every => None,
+        Reach::Own(written, _) => named(written).map(|n| vec![n]),
+        Reach::Imports(imports) => imports
+            .iter()
+            .filter(|i| applies(&i.variants, &ids))
+            .map(|i| named(&i.variants))
+            .collect(),
+    }
+}
+
+/// Where an entry can be left out of a variant on the aircraft `w` stands for, with the module an
+/// import names: its own `variants`, or each of the profile's imports that brings its module
+/// there.
+fn cut_places(reach: &Reach, w: &Witness) -> Vec<(Place, Option<String>)> {
+    let ids = w.ids();
+    match reach {
+        Reach::Every => Vec::new(),
+        Reach::Own(_, at) => vec![(at.clone(), None)],
+        Reach::Imports(imports) => imports
+            .iter()
+            .filter(|i| applies(&i.variants, &ids))
+            .map(|i| (i.at.clone(), Some(i.module.clone())))
+            .collect(),
     }
 }
 
@@ -1639,18 +1691,6 @@ struct CountAt {
     count: Option<Name>,
     wrap: bool,
     range: (f64, f64),
-}
-
-/// The variants of two scopes together, each a list of variant IDs or none for every variant, so
-/// a module or a display that two imports bring applies wherever either brings it. When `b` adds
-/// no variant, it gives `a` as it is.
-pub fn either(a: &[String], b: &[String]) -> Vec<String> {
-    if a.is_empty() || b.is_empty() {
-        return Vec::new();
-    }
-    let mut out = a.to_vec();
-    out.extend(b.iter().filter(|id| !a.contains(id)).cloned());
-    out
 }
 
 /// What a field sends with the name it holds, which decides the values the name may carry there.
@@ -1705,6 +1745,28 @@ pub fn is_variant_id(id: &str) -> bool {
         .next()
         .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+}
+
+/// What's wrong with a variant's path, if anything. A folder is named exactly, since a `*` there
+/// would let the profile claim other aircraft, and the core takes the first published profile
+/// that covers an aircraft, so `asobo_*` would shadow every other Asobo aircraft's profile
+/// (user, 2026-12-05). A `*` never crosses a `/`, so `**` reads as one that would, and a path
+/// written so covers nothing.
+fn path_problem(path: &str) -> Option<String> {
+    let folder = path.split('/').next().unwrap_or(path);
+    if path.contains('\\') {
+        Some(format!("Write `{path}` with `/`, as the core compares it"))
+    } else if folder.contains('*') {
+        Some(format!(
+            "A variant names its folder exactly, so `{folder}` can't hold a `*`: for a layer in several folders, list one path for each folder under the variant"
+        ))
+    } else if path.contains("**") {
+        Some(format!(
+            "A `*` matches within one part of `{path}` and never crosses a `/`, so write one `*` in each part it stands in"
+        ))
+    } else {
+        None
+    }
 }
 
 /// Whether `key` can be an entry's key: lowercase snake_case that starts with a letter, as

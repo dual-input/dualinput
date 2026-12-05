@@ -163,8 +163,11 @@ export type AddView = {
   folder: string
   /** Its whole path, as `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`, or null for an aircraft built the MSFS 2020 way, which reports its folder alone. */
   preset: string | null
-  /** The variant whose paths cover it, by its preset or by its folder, or null when none does. */
-  cover: { variant: string; by: "preset" | "folder" } | null
+  /**
+   * The most specific variant whose paths cover it, by its preset, by a pattern, or by its folder, with the path that
+   * does, or null when none does.
+   */
+  cover: { variant: string; by: "preset" | "pattern" | "folder"; path: string } | null
   /** The variant that already names each path, if any, whose choice can't be picked. */
   named: { preset: string | null; folder: string | null }
   /** The profile's variants, by ID, in the file's order. */

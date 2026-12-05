@@ -20,11 +20,11 @@ export type Folds = { uri: string; folds: Fold[]; out: Fold[] }
 export type Item = { label: string; description?: string; picked: boolean }
 
 /**
- * The picker's variants, in the profile's order, those the filter shows ticked, and the one that covers the aircraft
- * loaded in the sim marked as the current aircraft, since it's usually the one an author tests.
+ * The picker's variants, in the profile's order, those the filter shows ticked, and each that the aircraft loaded in
+ * the sim carries marked as the current aircraft's, since it's usually the one an author tests.
  */
-export function pickItems(ids: string[], shown: string[], loaded: string | null): Item[] {
-  return ids.map((id) => ({ label: id, ...(id === loaded ? { description: "current aircraft" } : {}), picked: shown.includes(id) }))
+export function pickItems(ids: string[], shown: string[], loaded: string[]): Item[] {
+  return ids.map((id) => ({ label: id, ...(loaded.includes(id) ? { description: "current aircraft" } : {}), picked: shown.includes(id) }))
 }
 
 /**

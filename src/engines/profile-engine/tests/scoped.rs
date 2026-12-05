@@ -1,6 +1,6 @@
 //! An import or a display scoped to some of a profile's variants with `variants`: what a scoped
 //! import brings applies to its variants alone, a bundle carries that as each brought entry's
-//! `only`, a display keeps its own, and a module can't scope.
+//! `variants`, a display keeps its own, and a module can't scope.
 
 use std::collections::BTreeMap;
 
@@ -55,7 +55,7 @@ fn built(files: &[(&str, &str)]) -> (Profile, String) {
 
 fn keys(p: &Profile, variant: &str) -> Vec<String> {
     p.clone()
-        .resolve(variant)
+        .resolve(vec![variant.to_string()])
         .state
         .into_iter()
         .map(|e| e.key)
@@ -83,23 +83,29 @@ fn a_scoped_import_brings_its_entries_displays_and_modules_to_its_variants_alone
     let (p, text) = built(&files);
     assert_eq!(keys(&p, "basic"), ["radio_com", "gns_com", "gns_nav"]);
     assert_eq!(keys(&p, "g1000"), ["radio_com"]);
-    assert_eq!(displays(&p.clone().resolve("basic")), ["AS530"]);
-    assert_eq!(displays(&p.clone().resolve("skis")), ["AS1000_PFD"]);
+    assert_eq!(
+        displays(&p.clone().resolve(vec!["basic".into()])),
+        ["AS530"]
+    );
+    assert_eq!(
+        displays(&p.clone().resolve(vec!["skis".into()])),
+        ["AS1000_PFD"]
+    );
     // A bundle has no `import`, so the module's variants go on each entry it brought.
     assert!(
-        text.contains("  gns_com:\n    name: N\n    read: L('gns_com')\n    write: L('gns_com')\n    only:\n      - basic\n"),
+        text.contains("  gns_com:\n    name: N\n    read: L('gns_com')\n    write: L('gns_com')\n    variants:\n      - basic\n"),
         "{text}"
     );
     assert!(
-        text.contains("displays:\n  - AS1000_PFD:\n      only:\n        - g1000\n        - skis\n  - AS530:\n      only:\n        - basic\n"),
+        text.contains("displays:\n  - AS1000_PFD:\n      variants:\n        - g1000\n        - skis\n  - AS530:\n      variants:\n        - basic\n"),
         "{text}"
     );
 }
 
-/// A module two imports reach applies to the variants of both, and to every variant when either
-/// brings it to every variant; so does a display named twice.
+/// A module two imports reach applies wherever either brings it, and to every variant when either
+/// brings it to every variant; so does a display named twice. A bundle keeps each list.
 #[test]
-fn a_module_two_imports_reach_applies_to_the_variants_of_both() {
+fn a_module_two_imports_reach_applies_wherever_either_brings_it() {
     let profile = format!(
         "{HEAD}import:\n  - adf:\n      variants: g1000\n  - gns:\n      variants: basic\n  - panel:\n      variants: skis\ndisplays:\n  - AS530:\n      variants: skis\n"
     );
@@ -114,14 +120,18 @@ fn a_module_two_imports_reach_applies_to_the_variants_of_both() {
         ("modules/panel.yaml", panel.as_str()),
         ("modules/lights.yaml", lights.as_str()),
     ];
-    let (p, _) = built(&files);
+    let (p, text) = built(&files);
     let adf = p.state.iter().find(|e| e.key == "adf").expect("adf");
-    assert_eq!(adf.only, ["basic", "g1000"], "in the profile's order");
-    let d = &p.features.pointer_sync.displays;
-    assert_eq!(
-        (d[0].key.as_str(), d[0].only.as_slice()),
-        ("AS530", &["skis".to_string(), "basic".to_string()][..])
+    for (carried, applies) in [("basic", true), ("g1000", true), ("skis", false)] {
+        assert_eq!(adf.variants.applies(&[carried]), applies, "{carried}");
+    }
+    assert!(
+        text.contains("write: L('adf')\n    variants:\n      - [g1000]\n      - [basic]\n")
+            || text.contains("write: L('adf')\n    variants:\n      - [basic]\n      - [g1000]\n"),
+        "a bundle keeps both lists: {text}"
     );
+    let shown = |carried: &str| displays(&p.clone().resolve(vec![carried.into()])).len();
+    assert_eq!((shown("skis"), shown("basic"), shown("g1000")), (1, 1, 0));
     let everywhere = format!("{HEAD}import:\n  - gns:\n      variants: basic\n  - adf\n");
     let (p, _) = built(&[
         ("p.yaml", everywhere.as_str()),
@@ -129,7 +139,7 @@ fn a_module_two_imports_reach_applies_to_the_variants_of_both() {
         ("modules/adf.yaml", adf_text()),
     ]);
     let adf = p.state.iter().find(|e| e.key == "adf").expect("adf");
-    assert!(adf.only.is_empty(), "{:?}", adf.only);
+    assert!(adf.variants.is_every(), "{:?}", adf.variants);
 }
 
 fn adf_text() -> &'static str {

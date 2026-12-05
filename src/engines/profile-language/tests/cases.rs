@@ -598,6 +598,62 @@ fn definition_references_and_rename_reach_across_a_profile_and_its_module() {
     assert!(shown.starts_with("**turbo** covers"), "{shown}");
 }
 
+/// A variant's path says what it covers, a `*` in it included, and a `location` map's variant
+/// says which more specific variant's point an aircraft that carries both takes instead.
+#[test]
+fn a_variant_path_and_a_location_point_say_what_covers_and_which_point_applies() {
+    let text = "maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+aircraft:
+  variants:
+    basic: asobo_c172sp
+    ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*
+    skis:
+      - asobo_c172sp/presets/asobo/c172sp_*_skis
+state:
+  mixture:
+    name: Mixture
+    read: L('MIXTURE')
+    write: L('MIXTURE')
+    location:
+      basic: [0.1, 0.2, 0.3]
+      ifd: [0.4, 0.5, 0.6]
+";
+    let on = |line: &str, column: usize| {
+        hover(text, Pos::new(line_of(text, line), column))
+            .map(|(shown, _)| shown)
+            .unwrap_or_default()
+    };
+    let pattern = on("ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*", 20);
+    assert!(
+        pattern.starts_with(
+            "Covers each preset whose path matches `asobo_c172sp/presets/workingtitle/c172sp_ifd_*`"
+        ),
+        "{pattern}"
+    );
+    let item = on("- asobo_c172sp/presets/asobo/c172sp_*_skis", 12);
+    assert!(item.contains("`*` stands for any text"), "{item}");
+    assert_eq!(
+        on("basic: asobo_c172sp", 15),
+        "Covers the folder `asobo_c172sp` and every preset in it"
+    );
+    let id = on("ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*", 6);
+    assert!(
+        id.starts_with("**ifd** covers") && id.contains("a `*` stands for"),
+        "{id}"
+    );
+    let folder = on("basic: [0.1, 0.2, 0.3]", 8);
+    assert!(
+        folder.contains(
+            "An aircraft that also carries `ifd` takes that variant's point here instead"
+        ),
+        "{folder}"
+    );
+    let pattern_point = on("ifd: [0.4, 0.5, 0.6]", 8);
+    assert!(!pattern_point.contains("instead"), "{pattern_point}");
+}
+
 /// The labels the completion at the end of line `line` offers.
 fn labels(text: &str, line: usize, module: bool) -> Vec<String> {
     offered(text, line, module)

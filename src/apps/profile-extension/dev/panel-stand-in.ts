@@ -192,8 +192,17 @@ const C172: Status = { kind: "in-flight", aircraft: "Asobo Cessna 172 Skyhawk", 
 const noProfile = (title: string): Status => ({ kind: "no-profile", title, crew: false })
 
 const ADDING: Record<string, Scene> = {
-  "Add, covered by its folder": adding({ ...SKIS, cover: { variant: "g1000", by: "folder" }, named: { preset: null, folder: "g1000" }, variants: ["classic", "g1000"] }, C172),
-  "Add, its preset already in the profile": adding({ ...SKIS, cover: { variant: "skis", by: "preset" }, named: { preset: "skis", folder: "g1000" }, variants: ["classic", "g1000", "skis"] }, C172),
+  "Add, covered by its folder": adding({ ...SKIS, cover: { variant: "g1000", by: "folder", path: "asobo_c172sp_g1000" }, named: { preset: null, folder: "g1000" }, variants: ["classic", "g1000"] }, C172),
+  "Add, covered by a pattern": adding(
+    {
+      ...SKIS,
+      cover: { variant: "skis", by: "pattern", path: "asobo_c172sp_g1000/presets/asobo/c172sp_*_skis" },
+      named: { preset: null, folder: "g1000" },
+      variants: ["classic", "g1000", "skis"],
+    },
+    C172,
+  ),
+  "Add, its preset already in the profile": adding({ ...SKIS, cover: { variant: "skis", by: "preset", path: SKIS.preset }, named: { preset: "skis", folder: "g1000" }, variants: ["classic", "g1000", "skis"] }, C172),
   "Add, nothing covers it": adding(
     {
       title: "C172SP Classic Skydive",

@@ -1,11 +1,13 @@
 //! Hovers outside scripts (record/areas/profiles/03-the-extension.md, "Completion and hovers", and
 //! its note of 2026-11-29): on a field, what it holds and whether it's required; on a variant ID,
-//! the SimObjects folders or presets it covers; on a pace, what it spaces and how long it is at 60
-//! fps; on a tolerance, how far apart it lets two readings be, in the read's unit; on an `O()`,
-//! what Dual Input checks of it; and on an `instrument()`, what it reads where its path meets null
-//! or undefined. Inside a script, the server asks TypeScript.
+//! the SimObjects folders or presets it covers, and in a `location` map, which variant's point an
+//! aircraft that carries more than one takes; on a variant's path, what it covers, a `*` in it
+//! included; on a pace, what it spaces and how long it is at 60 fps; on a tolerance, how far apart
+//! it lets two readings be, in the read's unit; on an `O()`, what Dual Input checks of it; and on
+//! an `instrument()`, what it reads where its path meets null or undefined. Inside a script, the
+//! server asks TypeScript.
 
-use profile_engine::{Fallback, Name, Pace, read_name, variant_item};
+use profile_engine::{Covering, Fallback, Name, Pace, covers_path, read_name, variant_item};
 
 use crate::calls::{self, Arg};
 use crate::complete::{event_entry, field_at, parents, variant_ids, variant_list};
@@ -29,9 +31,11 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
             let name = key.text().unwrap_or_else(|| key.raw.clone());
             if on(&key) {
                 let range = key.range(l);
-                let by_variant = matches!(p.as_slice(), ["aircraft", "variants"])
-                    || matches!(p.as_slice(), ["state", _, "location"]);
-                if by_variant {
+                if let ["state", entry, "location"] = p.as_slice() {
+                    let taken = taken_instead(&o, entry, &name);
+                    return variant(&o, &name).map(|m| (format!("{m}{taken}"), range));
+                }
+                if matches!(p.as_slice(), ["aircraft", "variants"]) {
                     return variant(&o, &name).map(|m| (m, range));
                 }
                 let event = match name.as_str() {
@@ -48,6 +52,9 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
                 return Some((format!("**{name}**: {}\n\n{required}", field.about), range));
             }
             let value = value.filter(|v| on(v))?;
+            if matches!(p.as_slice(), ["aircraft", "variants"]) {
+                return variant_path_in(&value, l, column);
+            }
             match name.as_str() {
                 _ if variant_list(&p, &name) => variant_in(&o, &value, l, column),
                 "pace" => pace(&p, &value).map(|m| (m, value.range(l))),
@@ -62,7 +69,92 @@ pub fn hover(text: &str, at: Pos) -> Option<(String, Range)> {
         {
             variant_in(&o, &value, l, column)
         }
+        Head::Dash { value: Some(value) }
+            if matches!(p.as_slice(), ["aircraft", "variants", _]) && on(&value) =>
+        {
+            variant_path_in(&value, l, column)
+        }
         _ => None,
+    }
+}
+
+/// The hover on the variant path at `column` of a value, one path or a list of them in brackets.
+fn variant_path_in(value: &outline::Token, l: usize, column: usize) -> Option<(String, Range)> {
+    let Some(items) = flow_items(&value.raw) else {
+        return variant_path(&value.text()?).map(|m| (m, value.range(l)));
+    };
+    let mut from = 0;
+    for item in items {
+        let offset = value.raw[from..].find(&item)? + from;
+        from = offset + item.len();
+        let start = value.column + value.raw[..offset].chars().count();
+        let end = start + item.chars().count();
+        if column >= start && column <= end {
+            let range = Range::new(Pos::new(l + 1, start + 1), Pos::new(l + 1, end + 1));
+            return variant_path(&outline::unquote(&item)?).map(|m| (m, range));
+        }
+    }
+    None
+}
+
+/// What one of a variant's paths covers, in Markdown.
+fn variant_path(path: &str) -> Option<String> {
+    let path = path.trim();
+    if path.is_empty() {
+        return None;
+    }
+    Some(match Covering::of(path) {
+        Covering::Folder => format!("Covers the folder `{path}` and every preset in it"),
+        Covering::Preset => format!("Covers the preset `{path}`"),
+        Covering::Pattern => format!(
+            "Covers each preset whose path matches `{path}`, where a `*` stands for any text, none included, within its part of the path, and never a `/`"
+        ),
+    })
+}
+
+/// Which variants' points an aircraft that carries `id` takes in place of its point in `entry`'s
+/// `location`, in Markdown: each the map gives a point that's more specific and covers some of
+/// `id`'s aircraft, as `ifd`'s pattern covers some of `basic`'s folder. Nothing when none does.
+fn taken_instead(o: &Outline, entry: &str, id: &str) -> String {
+    let Some(map) = o
+        .top("state")
+        .and_then(|s| s.child(entry))
+        .and_then(|e| e.child("location"))
+    else {
+        return String::new();
+    };
+    let mine = paths_of(o, id);
+    let kind = |paths: &[String]| paths.iter().map(|p| Covering::of(p)).min();
+    let instead: Vec<String> = map
+        .children
+        .iter()
+        .filter_map(|c| c.key())
+        .filter(|other| other.as_str() != id)
+        .filter(|other| {
+            let theirs = paths_of(o, other);
+            kind(&theirs) < kind(&mine)
+                && theirs
+                    .iter()
+                    .any(|t| mine.iter().any(|m| covers_path(m, t).is_some()))
+        })
+        .map(|other| format!("`{other}`"))
+        .collect();
+    if instead.is_empty() {
+        return String::new();
+    }
+    format!(
+        "\n\nAn aircraft that also carries {} takes that variant's point here instead, since its path is more specific: a preset's beats a pattern's, and a pattern's beats a folder's",
+        or_list(&instead)
+    )
+}
+
+/// `a`, `a or b`, or `a, b, or c`.
+fn or_list(items: &[String]) -> String {
+    match items {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} or {b}"),
+        [rest @ .., last] => format!("{}, or {last}", rest.join(", ")),
     }
 }
 
@@ -215,8 +307,26 @@ fn variant(o: &Outline, id: &str) -> Option<String> {
     if !variant_ids(o).iter().any(|v| v == id) {
         return None;
     }
-    let item = o.top("aircraft")?.child("variants")?.child(id)?;
-    let paths: Vec<String> = match item.value() {
+    let paths = paths_of(o, id);
+    let listed: Vec<String> = paths.iter().map(|p| format!("`{p}`")).collect();
+    let star = if paths.iter().any(|p| p.contains('*')) {
+        ", where a `*` stands for any text within its part of the path"
+    } else {
+        ""
+    };
+    Some(format!("**{id}** covers {}{star}", listed.join(", ")))
+}
+
+/// The paths a variant names under `aircraft`'s `variants`, as written.
+fn paths_of(o: &Outline, id: &str) -> Vec<String> {
+    let Some(item) = o
+        .top("aircraft")
+        .and_then(|a| a.child("variants"))
+        .and_then(|v| v.child(id))
+    else {
+        return Vec::new();
+    };
+    match item.value() {
         Some(v) => flow_items(&v.raw)
             .map(|items| items.iter().filter_map(|i| outline::unquote(i)).collect())
             .or_else(|| v.text().map(|t| vec![t]))
@@ -226,7 +336,5 @@ fn variant(o: &Outline, id: &str) -> Option<String> {
             .iter()
             .filter_map(|c| c.value()?.text())
             .collect(),
-    };
-    let listed: Vec<String> = paths.iter().map(|p| format!("`{p}`")).collect();
-    Some(format!("**{id}** covers {}", listed.join(", ")))
+    }
 }

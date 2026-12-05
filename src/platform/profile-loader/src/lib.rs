@@ -505,7 +505,7 @@ impl Profiles {
         me.update(cx);
     }
 
-    /// The checked profile on this pilot's aircraft: the variant that covers it, resolved.
+    /// The checked profile on this pilot's aircraft, resolved for every variant that covers it.
     fn on_aircraft(&self, pin: Pin, profile: Profile, cx: &mut Cx) -> Load {
         let session = cx.read::<Session>();
         let aircraft = session
@@ -513,27 +513,34 @@ impl Profiles {
             .and_then(|me| session.member_key(messages::session::STATUS, &me))
             .and_then(|s| s.aircraft)
             .map(|a| a.path);
-        let Some(variant) = aircraft
+        let carried: Vec<String> = aircraft
             .as_deref()
-            .and_then(|a| profile.covers(a))
-            .map(str::to_string)
-        else {
+            .map(|a| {
+                profile
+                    .carried(a)
+                    .iter()
+                    .map(|c| c.id.to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        if carried.is_empty() {
             tracing::info!(
                 hash = hex(&pin.hash),
                 ?aircraft,
                 "the pinned bundle covers none of this pilot's aircraft, so nothing loads until the pin changes"
             );
             return Load::Uncovered(pin);
-        };
+        }
+        let variants = carried.join(", ");
         let loaded = Loaded {
             pin,
             shown: Shown::of(&profile),
-            profile: profile.resolve(&variant),
+            profile: profile.resolve(carried),
         };
         tracing::info!(
             hash = hex(&pin.hash),
             local = pin.local,
-            variant,
+            variants,
             "the profile loaded"
         );
         cx.raise(ProfileLoaded);

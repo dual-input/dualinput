@@ -18,7 +18,7 @@ use messages::module::slots::SlotHeader;
 use messages::module::{ModuleStatus, STATUS};
 use messages::session::PALETTE;
 use profile_engine::features::avatars::Seat;
-use profile_engine::{Nesting, variant_item};
+use profile_engine::variant_item;
 use sim_client::message::{Camera, Message};
 use sim_client::{Area, InitPosition, Tag, Value, Var};
 use simconnect_types::SIMCONNECT_SIMOBJECT_TYPE_ALL;
@@ -79,17 +79,17 @@ const LISTING: Duration = Duration::from_secs(2);
 /// each seat object seeds one, then each `PILOT_` node no seat object sits on. A seed takes
 /// `variants` with the loaded variant when the profile holds other variants' seats, since a
 /// variant with a different cabin gets seats of its own
-/// (record/areas/profiles/01-format-and-delivery.md, "Seats"). A seat applies as `nesting` reaches
-/// it, so a preset's variant has its folder's seats.
+/// (record/areas/profiles/01-format-and-delivery.md, "Seats"). A seat applies as an entry does,
+/// to an aircraft that carries the variants `carried`, so a preset has its folder's seats.
 pub fn seeds(
     existing: &[Seat],
-    nesting: &Nesting,
+    carried: &[String],
     variant: &str,
     objects: &[(String, Vec3)],
     nodes: &[(String, Vec3)],
 ) -> Vec<Seat> {
     let mut seats = existing.to_vec();
-    if existing.iter().any(|s| applies(s, nesting, variant)) {
+    if existing.iter().any(|s| applies(s, carried)) {
         return seats;
     }
     let start = seats.len();
@@ -126,7 +126,7 @@ pub fn seeds(
     }
     if start > 0 {
         for s in &mut seats[start..] {
-            s.only = vec![variant.to_string()];
+            s.variants = vec![variant.to_string()];
         }
     }
     seats
@@ -142,13 +142,13 @@ fn seat(key: String, name: String, hip: Vec3) -> Seat {
         eye: EYE,
         facing: 0.0,
         take_radius: None,
-        only: Vec::new(),
+        variants: Vec::new(),
     }
 }
 
-/// Whether `seat` applies to `variant`, as its `variants` reach it through the profile's `nesting`.
-pub fn applies(seat: &Seat, nesting: &Nesting, variant: &str) -> bool {
-    nesting.applies(&seat.only, variant)
+/// Whether `seat` applies to an aircraft that carries the variants `carried`.
+pub fn applies(seat: &Seat, carried: &[String]) -> bool {
+    profile_engine::applies(&seat.variants, carried)
 }
 
 /// A seat's key in the form an entry's key takes, lowercase snake_case starting with a letter.
@@ -398,8 +398,8 @@ fn describe(seat: &Seat) -> String {
     if let Some(r) = seat.take_radius {
         text += &format!(", take radius {}m", profile::meters(r));
     }
-    if !seat.only.is_empty() {
-        text += &format!(", variants {}", seat.only.join(", "));
+    if !seat.variants.is_empty() {
+        text += &format!(", variants {}", seat.variants.join(", "));
     }
     text
 }
@@ -426,8 +426,8 @@ struct Figure {
 struct Session {
     cockpit: Cockpit,
     file: ProfileFile,
-    /// The profile's variants, each with those it inherits.
-    nesting: Nesting,
+    /// The variants the loaded aircraft carries, the most specific first.
+    carried: Vec<String>,
     variant: String,
     seats: Vec<Seat>,
     /// Keys the profile holds that the author dropped or renamed since its last write.
@@ -456,8 +456,8 @@ pub fn run(file: ProfileFile) -> Result<(), String> {
     println!("variant: {variant}");
     let nodes = cockpit.model.seat_seeds().to_vec();
     let objects = seat_objects(&mut cockpit)?;
-    let nesting = facts.nesting();
-    let seats = seeds(&facts.seats, &nesting, &variant, &objects, &nodes);
+    let carried = facts.carried(&cockpit.aircraft);
+    let seats = seeds(&facts.seats, &carried, &variant, &objects, &nodes);
     for s in &seats {
         let from = if facts.seats.iter().any(|f| f.key == s.key) {
             "from the profile"
@@ -480,12 +480,12 @@ pub fn run(file: ProfileFile) -> Result<(), String> {
     cockpit.sim.make([op]);
     let selected = seats
         .iter()
-        .find(|s| applies(s, &nesting, &variant))
+        .find(|s| applies(s, &carried))
         .map(|s| s.key.clone());
     let mut session = Session {
         cockpit,
         file,
-        nesting,
+        carried,
         variant,
         seats,
         gone: Vec::new(),
@@ -750,8 +750,8 @@ impl Session {
                 // does, until it's marked; with none selected, the profile's seats are all
                 // other variants', as `seeds` takes them.
                 match self.selected_seat() {
-                    Some(s) => (seat.hip, seat.only) = (s.hip, s.only.clone()),
-                    None if !self.seats.is_empty() => seat.only = vec![self.variant.clone()],
+                    Some(s) => (seat.hip, seat.variants) = (s.hip, s.variants.clone()),
+                    None if !self.seats.is_empty() => seat.variants = vec![self.variant.clone()],
                     None => {}
                 }
                 self.seats.push(seat);
@@ -827,7 +827,7 @@ impl Session {
                         known.join(", ")
                     ));
                 }
-                seat.only = ids;
+                seat.variants = ids;
             }
             Command::Drop => {
                 let gone = self.seats.remove(at);
@@ -835,7 +835,7 @@ impl Session {
                 self.selected = self
                     .seats
                     .iter()
-                    .find(|s| applies(s, &self.nesting, &self.variant))
+                    .find(|s| applies(s, &self.carried))
                     .map(|s| s.key.clone());
                 println!("  dropped {}", gone.key);
             }
@@ -895,14 +895,10 @@ impl Session {
     /// one missing at the aircraft's place, where `Figure` moves it once it's fed. A figure
     /// whose create is still out goes when its object comes.
     fn sync_figures(&mut self) {
-        let (seats, nesting, variant) = (&self.seats, &self.nesting, &self.variant);
+        let (seats, carried) = (&self.seats, &self.carried);
         let (kept, gone): (Vec<Figure>, Vec<Figure>) = std::mem::take(&mut self.figures)
             .into_iter()
-            .partition(|f| {
-                seats
-                    .iter()
-                    .any(|s| s.key == f.key && applies(s, nesting, variant))
-            });
+            .partition(|f| seats.iter().any(|s| s.key == f.key && applies(s, carried)));
         self.figures = kept;
         for object in gone.into_iter().filter_map(|f| f.object) {
             let op = self.cockpit.sim.client.remove(object);
@@ -922,7 +918,7 @@ impl Session {
         let wanted: Vec<String> = self
             .seats
             .iter()
-            .filter(|s| applies(s, &self.nesting, &self.variant))
+            .filter(|s| applies(s, &self.carried))
             .map(|s| s.key.clone())
             .filter(|k| !self.figures.iter().any(|f| &f.key == k))
             .take(FIGURES.saturating_sub(self.figures.len()))
@@ -966,6 +962,11 @@ impl Session {
 mod tests {
     use super::*;
 
+    /// What the 58P's `press` aircraft carries.
+    fn press() -> Vec<String> {
+        vec!["press".into()]
+    }
+
     fn existing() -> Seat {
         seat("pilot".into(), "Pilot".into(), [0.28, 0.12, -0.05])
     }
@@ -980,7 +981,7 @@ mod tests {
             ("PILOT_1".to_string(), [-0.282, 0.13, -0.05]),
             ("PILOT_2".to_string(), [-0.2, -0.12, 0.1]),
         ];
-        let seats = seeds(&[], &Nesting::default(), "press", &objects, &nodes);
+        let seats = seeds(&[], &press(), "press", &objects, &nodes);
         let keys: Vec<&str> = seats.iter().map(|s| s.key.as_str()).collect();
         assert_eq!(
             keys,
@@ -993,29 +994,23 @@ mod tests {
             (seats[2].knees, seats[2].feet, seats[2].eye),
             (KNEES, FEET, EYE)
         );
-        assert!(seats.iter().all(|s| s.only.is_empty()));
+        assert!(seats.iter().all(|s| s.variants.is_empty()));
 
-        let kept = seeds(
-            &[existing()],
-            &Nesting::default(),
-            "press",
-            &objects,
-            &nodes,
-        );
+        let kept = seeds(&[existing()], &press(), "press", &objects, &nodes);
         assert_eq!(
             kept,
             vec![existing()],
             "with a seat of its own, the profile's seats stand, so a seat dropped stays dropped"
         );
 
-        let from_nodes = seeds(&[], &Nesting::default(), "press", &[], &nodes[..1]);
+        let from_nodes = seeds(&[], &press(), "press", &[], &nodes[..1]);
         assert_eq!(
             from_nodes[0].key, "copilot",
             "PILOT_1 is right of the centerline in the 58P"
         );
         let both = seeds(
             &[],
-            &Nesting::default(),
+            &press(),
             "press",
             &[],
             &[nodes[0].clone(), ("PILOT_3".into(), [-0.9, 0.1, -1.0])],
@@ -1026,16 +1021,16 @@ mod tests {
     #[test]
     fn a_seed_beside_another_variants_seat_is_the_loaded_variants_own() {
         let mut other = existing();
-        other.only = vec!["base".into()];
+        other.variants = vec!["base".into()];
         let objects = [("SEAT_DEFAULT_Pilot".to_string(), [0.283, 0.13, -0.04])];
-        let seats = seeds(&[other], &Nesting::default(), "press", &objects, &[]);
+        let seats = seeds(&[other], &press(), "press", &objects, &[]);
         assert_eq!(seats.len(), 2);
         assert_eq!(
             seats[1].key, "pilot_2",
             "the other variant's seat keeps its key"
         );
         assert_eq!(
-            seats[1].only,
+            seats[1].variants,
             ["press"],
             "so the base variant keeps one seat at that spot"
         );

@@ -447,6 +447,7 @@ export const VIEWS = {
       "add": {
         "cover": {
           "by": "folder",
+          "path": "test-aircraft",
           "variant": "a"
         },
         "folder": "test-aircraft",

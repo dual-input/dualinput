@@ -7,6 +7,15 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-05, a preset's path may hold `*`, and an aircraft carries every variant that covers it ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-05; user, 2026-12-05), which replaces the inheritance in the note of 2026-12-04 below:
+>
+> - In [completion and hovers](#completion-and-hovers), a hover on a variant's path says what it covers, a `*` included, and one on a `location` map's variant names each more specific variant in the map whose point an aircraft that carries both takes instead.
+> - In [highlighting](#highlighting), a `*` in a variant's path looks as a regular expression's quantifier does in a script.
+> - The variant filter stays literal, and its picker marks each variant the loaded aircraft carries as the current aircraft's.
+> - The boxes hide a name's error on an entry whose `variants` doesn't apply to what the loaded aircraft carries.
+> - The display picker's Sync keeps a display listed with two different lists as two items, one for each, since one list can't always say "either".
+
+> **Note**
 > From 2026-12-04, an entry's, a seat's, an import's, and a display's `only` is `variants`, which leaves a variant out with `-<id>`, and a preset's variant inherits its folder's ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-04; user, 2026-12-04), so wherever this document or its notes name `only`, read `variants`:
 >
 > - In [completion and hovers](#completion-and-hovers), `variants` completes the profile's variant IDs, and after a typed `-` the ID goes after it; a hover and Go to Definition on `-ifd_passengers` reach the variant as on `ifd_passengers`.

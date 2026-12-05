@@ -43,22 +43,17 @@ pub(crate) fn publish(
     if failed {
         return Err("Some profiles have errors, so nothing is published".into());
     }
-    // A bare folder covers every preset in it, so a folder in one profile and a preset in it in
-    // another cover that preset twice, as two of one path do.
+    // A core takes the first profile in the index that covers its aircraft, so two that can cover
+    // one aircraft would leave one of them unused there: a folder in one and a preset in it in
+    // another, or a pattern in one and a preset it matches in another, as two of one path do.
     let mut covered: Vec<(String, &str)> = Vec::new();
     let mut twice = Vec::new();
     for (path, b) in &built {
         for v in b.covers.iter().flat_map(|v| &v.paths) {
             let v = v.to_ascii_lowercase();
-            let folder = |p: &str| p.split('/').next().unwrap_or(p).to_string();
-            let overlaps = |o: &str| {
-                o == v
-                    || (!o.contains('/') && o == folder(&v))
-                    || (!v.contains('/') && v == folder(o))
-            };
             for (o, other) in covered
                 .iter()
-                .filter(|(o, other)| other != path && overlaps(o))
+                .filter(|(o, other)| other != path && profile_engine::paths_overlap(o, &v))
             {
                 twice.push(format!("{v} and {o} overlap, in {path} and {other}"));
             }
@@ -304,6 +299,26 @@ mod tests {
                 compiler,
             )
             .expect_err("a folder and a preset in it overlap");
+            assert!(error.contains("overlap"), "{error}");
+            assert!(files(&dir).is_empty());
+
+            // A pattern covers each preset it matches.
+            put(
+                &dir,
+                "a.yaml",
+                &BARON.replace(
+                    "bksq-aircraft-baronpropress",
+                    "bksq-aircraft-baronpropress/presets/*/pr*",
+                ),
+            );
+            let error = publish(
+                &dir.join("profiles"),
+                &dir.join("pages"),
+                1,
+                "2026-10-20T14:02:11Z",
+                compiler,
+            )
+            .expect_err("a pattern and a preset it matches overlap");
             assert!(error.contains("overlap"), "{error}");
             assert!(files(&dir).is_empty());
             let _ = std::fs::remove_dir_all(&dir);

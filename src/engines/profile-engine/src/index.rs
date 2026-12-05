@@ -25,8 +25,8 @@ pub struct IndexBundle {
     pub hash: String,
     /// When CI published it, in UTC, as `2026-10-20T14:02:11Z`.
     pub published: String,
-    /// The SimObjects folders and presets it covers, so a core matches an aircraft to a
-    /// profile without opening a bundle.
+    /// The SimObjects folders, presets, and patterns it covers, so a core matches an aircraft to
+    /// a profile without opening a bundle.
     pub variants: Vec<String>,
     /// What the EFB app shows of it, so a core lists every profile without opening a bundle.
     #[serde(flatten)]
@@ -64,41 +64,12 @@ impl IndexBundle {
     }
 }
 
-/// How a variant covers an aircraft: by its preset's whole path, or by its folder.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Covering {
-    Preset,
-    Folder,
-}
-
-/// The variant that covers an aircraft, of `variants`' IDs and paths, and how, given the path the
-/// sim service reports for it, as `a350/presets/inibuilds/a350-900_default_cabin`, compared
-/// ignoring case: a variant that names the preset beats one that names only its folder. The core
-/// loads the variant this picks, and the profile extension's island names it.
-pub fn covering<'a, I>(variants: I, aircraft: &str) -> Option<(&'a str, Covering)>
-where
-    I: IntoIterator<Item = (&'a str, &'a [String])> + Clone,
-{
-    let folder = aircraft.split('/').next().unwrap_or(aircraft);
-    let naming = |how: Covering| {
-        variants
-            .clone()
-            .into_iter()
-            .find(|(_, paths)| {
-                paths.iter().any(|p| match how {
-                    Covering::Preset => p.contains('/') && p.eq_ignore_ascii_case(aircraft),
-                    Covering::Folder => !p.contains('/') && p.eq_ignore_ascii_case(folder),
-                })
-            })
-            .map(|(id, _)| (id, how))
-    };
-    naming(Covering::Preset).or_else(|| naming(Covering::Folder))
-}
-
-/// Whether a bundle's variants cover an aircraft, given the path the sim service reports for
-/// it, compared ignoring case: a preset by its whole path, and a bare folder every preset in it.
+/// Whether any of a bundle's variant paths covers an aircraft, given the path the sim service
+/// reports for it, as `variants::covers_path` matches one.
 pub fn covers(variants: &[String], aircraft: &str) -> bool {
-    covering([("", variants)], aircraft).is_some()
+    variants
+        .iter()
+        .any(|p| crate::variants::covers_path(p, aircraft).is_some())
 }
 
 impl Index {
@@ -198,11 +169,17 @@ mod tests {
     }
 
     #[test]
-    fn a_bare_folder_covers_its_presets() {
+    fn a_folder_covers_its_presets_and_a_pattern_what_it_matches() {
         let mut b = bundle(1, "a1b2");
-        b.variants = vec!["A350".into(), "FNX_32X/presets/fenix/a320".into()];
+        b.variants = vec![
+            "A350".into(),
+            "FNX_32X/presets/fenix/a320".into(),
+            "asobo_c172sp/presets/*/c172sp_*_aerialad".into(),
+        ];
         assert!(b.covers("a350/presets/inibuilds/a350-900"));
         assert!(b.covers("fnx_32x/presets/fenix/a320"));
         assert!(!b.covers("fnx_32x/presets/fenix/a321"));
+        assert!(b.covers("asobo_c172sp/presets/asobo/c172sp_classic_aerialad"));
+        assert!(!b.covers("asobo_c172sp/presets/asobo/c172sp_classic"));
     }
 }

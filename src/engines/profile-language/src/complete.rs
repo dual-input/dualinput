@@ -1024,6 +1024,6 @@ const SEAT: Snippet = Snippet {
 
 const VARIANT: Snippet = Snippet {
     label: "variant",
-    detail: "A variant: a short ID and its SimObjects folder",
+    detail: "A variant: a short ID and its SimObjects folder, or a preset's path, where a * after the folder stands for any text within one part",
     body: "${1:id}: ${2:folder}",
 };

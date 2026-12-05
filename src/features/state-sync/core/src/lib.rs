@@ -509,7 +509,7 @@ state:
 ";
         let profile = profile_engine::read(bundle.as_bytes(), profile_engine::LEVEL)
             .unwrap_or_else(|report| panic!("{report}"))
-            .resolve("a");
+            .resolve(vec!["a".into()]);
         assert_eq!(
             checklist(&profile),
             [ChecklistRow {

@@ -91,7 +91,10 @@ fn seats_and_locations_check_and_come_back_from_a_bundle() {
     let mixture = &p.state[0].features.avatars;
     assert_eq!(mixture.deadband, Some(2.0));
     assert_eq!(
-        mixture.location.as_ref().and_then(|l| l.at("press")),
+        mixture
+            .location
+            .as_ref()
+            .and_then(|l| l.at(&["press"]).map(|(_, p)| p)),
         Some([0.2, 0.56, 1.9])
     );
     assert_eq!(
@@ -161,7 +164,7 @@ maker: M
 fn a_variant_gets_its_own_seats_and_locations() {
     let s = source(&tree(&[("p.yaml", PROFILE)]), "p.yaml").expect("loads");
     let p = read(&write(&s, &compiled(&s)), LEVEL).expect("reads");
-    let base = p.clone().resolve("base");
+    let base = p.clone().resolve(vec!["base".into()]);
     let keys: Vec<&str> = base
         .features
         .avatars
@@ -170,10 +173,13 @@ fn a_variant_gets_its_own_seats_and_locations() {
         .map(|s| s.key.as_str())
         .collect();
     assert_eq!(keys, ["pilot"], "the copilot's seat is the press's alone");
-    assert_eq!(p.resolve("press").features.avatars.seats.len(), 2);
+    assert_eq!(
+        p.resolve(vec!["press".into()]).features.avatars.seats.len(),
+        2
+    );
     let map = Location::ByVariant(vec![("press".into(), [1.0, 2.0, 3.0])]);
     assert_eq!(
-        map.at("base"),
+        map.at(&["base"]).map(|(_, p)| p),
         None,
         "a variant missing from the map gets no location"
     );

@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use profile_engine::features::avatars::{Location, Seat};
-use profile_engine::{Files, Nesting, Report, Variant, plain, single_quoted};
+use profile_engine::{Covering, Files, Report, Variant, plain, single_quoted};
 use profile_language::Unformatted;
 
 use crate::yaml::{self, Value};
@@ -136,10 +136,9 @@ impl Entry {
         ["state", &self.key, field]
     }
 
-    /// Whether it loads in `variant`, as its `variants` reach it through the profile's
-    /// `nesting`.
-    pub fn applies(&self, nesting: &Nesting, variant: &str) -> bool {
-        nesting.applies(&self.variants, variant)
+    /// Whether it loads in an aircraft that carries the variants `carried`.
+    pub fn applies(&self, carried: &[String]) -> bool {
+        profile_engine::applies(&self.variants, carried)
     }
 }
 
@@ -203,7 +202,7 @@ impl Facts {
                     eye: field("eye").and_then(yaml::numbers).unwrap_or_default(),
                     facing: field("facing").and_then(yaml::number).unwrap_or(0.0),
                     take_radius: field("take_radius").and_then(yaml::number),
-                    only: field("variants").map(strings).unwrap_or_default(),
+                    variants: field("variants").map(strings).unwrap_or_default(),
                 }
             })
             .collect();
@@ -214,33 +213,37 @@ impl Facts {
         })
     }
 
-    /// The profile's variants, each with those it inherits, which a `variants` list reaches
-    /// through.
-    pub fn nesting(&self) -> Nesting {
-        Nesting::new(
-            self.variants
-                .iter()
-                .map(|v| (v.id.as_str(), v.paths.as_slice())),
-        )
+    /// The variants the loaded aircraft at `aircraft` carries, the most specific first, by the
+    /// core's own rule.
+    pub fn carried(&self, aircraft: &str) -> Vec<String> {
+        carried_by(&self.variants, aircraft)
     }
 
-    /// The variant that covers the loaded aircraft's path, by the core's own rule.
+    /// The variant a mark or a new seat goes under in the loaded aircraft: the most specific it
+    /// carries whose path names the aircraft's preset or folder whole, since a pattern is a layer
+    /// such as skis on several cockpits, and a point under it would move the hand in all of them;
+    /// a pattern only when the aircraft carries nothing else.
     pub fn variant(&self, aircraft: &str) -> Option<String> {
-        let profile = profile_engine::Profile {
-            maker: String::new(),
-            name: String::new(),
-            status: profile_engine::ProfileStatus::Experimental,
-            authors: None,
-            aircraft: profile_engine::Aircraft {
-                variants: self.variants.clone(),
-                pace: None,
-            },
-            state: Vec::new(),
-            events: Vec::new(),
-            features: Default::default(),
-        };
-        profile.covers(aircraft).map(str::to_string)
+        let variants = self
+            .variants
+            .iter()
+            .map(|v| (v.id.as_str(), v.paths.as_slice()));
+        let carried = profile_engine::carried(variants, aircraft);
+        carried
+            .iter()
+            .find(|c| c.how != Covering::Pattern)
+            .or(carried.first())
+            .map(|c| c.id.to_string())
     }
+}
+
+/// The variants an aircraft at `path` carries, of `variants`, the most specific first.
+fn carried_by(variants: &[Variant], path: &str) -> Vec<String> {
+    let variants = variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice()));
+    profile_engine::carried(variants, path)
+        .iter()
+        .map(|c| c.id.to_string())
+        .collect()
 }
 
 /// A field that takes a list of text or one item, such as `variants`.
@@ -262,27 +265,36 @@ fn location(node: &saphyr::MarkedYaml<'_>) -> Option<Location> {
     (!points.is_empty()).then_some(Location::ByVariant(points))
 }
 
-/// The entry's location once the author marks `point` with `variant` loaded. An entry that
-/// applies to one variant takes one point; one that applies to several takes a point for each,
-/// keeping the others' points, so walking the entries once with each variant loaded leaves
-/// every variant its own. A single point written before for all of them stays each other
-/// variant's. A preset's variant takes the point of the variant that names its folder, as the
-/// checker gives it one, so it gets a point of its own only when it's the one loaded or the map
-/// named it before; otherwise a mark in the folder's aircraft would leave it the old point.
+/// The entry's location once the author marks `point` with `variant` loaded. An entry that loads
+/// in one cockpit takes one point; one that loads in several takes a point for each, by the
+/// variant that names the cockpit's folder or preset whole, keeping the others' points, so
+/// walking the entries once in each cockpit leaves each its own. A single point written before
+/// for all of them stays each other cockpit's. A preset takes the point of the variant that
+/// names its folder, as a core gives it one, so it gets a point of its own only when it's the
+/// one loaded or the map named it before; otherwise a mark in the folder's aircraft would leave
+/// it the old point.
 pub fn located(entry: &Entry, variants: &[Variant], variant: &str, point: [f64; 3]) -> Location {
-    let nesting = Nesting::new(variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice())));
-    let reached: Vec<&str> = variants
+    // Each variant that names a cockpit whole, with what an aircraft there carries.
+    let cockpits: Vec<(&str, Vec<String>)> = variants
         .iter()
-        .map(|v| v.id.as_str())
-        .filter(|v| entry.applies(&nesting, v))
-        .collect();
-    let named = |v: &str| matches!(&entry.location, Some(Location::ByVariant(points)) if points.iter().any(|(w, _)| w == v));
-    let applies: Vec<&str> = reached
-        .iter()
-        .copied()
-        .filter(|v| {
-            *v == variant || named(v) || !nesting.folders_of(v).iter().any(|f| reached.contains(f))
+        .filter_map(|v| {
+            let path = v.paths.iter().find(|p| !p.contains('*'))?;
+            Some((v.id.as_str(), carried_by(variants, path)))
         })
+        .filter(|(_, carried)| entry.applies(carried))
+        .collect();
+    let reached: Vec<&str> = cockpits.iter().map(|(v, _)| *v).collect();
+    let named = |v: &str| matches!(&entry.location, Some(Location::ByVariant(points)) if points.iter().any(|(w, _)| w == v));
+    let applies: Vec<&str> = cockpits
+        .iter()
+        .filter(|(v, carried)| {
+            *v == variant
+                || named(v)
+                || !carried
+                    .iter()
+                    .any(|c| c != v && reached.contains(&c.as_str()))
+        })
+        .map(|(v, _)| *v)
         .collect();
     if applies.len() <= 1 {
         return Location::Everywhere(point);
@@ -342,10 +354,10 @@ pub fn write_seat(text: &str, seat: &Seat) -> Result<String, String> {
         Some(r) => yaml::set(&text, &at("take_radius"), &Value::Line(meters(r)))?,
         None => yaml::remove(&text, &at("take_radius"))?,
     };
-    text = if seat.only.is_empty() {
+    text = if seat.variants.is_empty() {
         yaml::remove(&text, &at("variants"))?
     } else {
-        let ids: Vec<String> = seat.only.iter().map(|o| variant_out(o)).collect();
+        let ids: Vec<String> = seat.variants.iter().map(|o| variant_out(o)).collect();
         yaml::set(
             &text,
             &at("variants"),
@@ -438,7 +450,7 @@ state:
             eye: [0.63, -0.05],
             facing: 0.0,
             take_radius: Some(0.5),
-            only: Vec::new(),
+            variants: Vec::new(),
         }
     }
 

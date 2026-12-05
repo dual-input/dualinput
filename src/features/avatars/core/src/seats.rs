@@ -115,7 +115,7 @@ mod tests {
             eye: [0.63, -0.05],
             facing: 0.0,
             take_radius: None,
-            only: Vec::new(),
+            variants: Vec::new(),
         };
         vec![
             Place::of(&seat("pilot", 0.31)),

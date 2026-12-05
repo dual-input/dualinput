@@ -25,7 +25,7 @@
               }
             ]
           },
-          "description": "Each variant's short ID, and the SimObjects folders or presets it covers",
+          "description": "Each variant's short ID, and the SimObjects folders or presets it covers, where a * after the folder stands for any text within one part of a preset's path",
           "minProperties": 1,
           "propertyNames": {
             "not": {

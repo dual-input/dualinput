@@ -1,7 +1,8 @@
 //! The TypeScript program the builder checks a profile's write functions with: the level's
-//! declarations, and for each variant one file that declares `state` with that variant's
-//! entries and wraps each write function in a constant of its type, so a function that reads
-//! a key its variant lacks fails (record/areas/profiles/02-units.md, "The profile engine").
+//! declarations, and for each set of variants an aircraft can carry one file that declares
+//! `state` with the entries such an aircraft loads and wraps each write function in a constant
+//! of its type, so a function that reads a key some aircraft it runs on lacks fails
+//! (record/areas/profiles/02-units.md, "The profile engine").
 //!
 //! profile-build's driver.js finds the scripts as the values of a file's top-level constants,
 //! the only declarations here with a value, to refuse a script that declares a name Dual Input
@@ -14,11 +15,13 @@ use serde::{Deserialize, Serialize};
 use crate::check::Checked;
 use crate::format::{Profile, Read};
 use crate::report::{Diagnostic, Place, Report};
+use crate::variants::{Scope, witnesses};
 
 pub struct Program {
     /// The level's declarations, the scripts' whole world, since TypeScript checks with `noLib`.
     pub declarations: ProgramFile,
-    /// One file for each variant, or one for a module read on its own, which has none.
+    /// One file for each set of variants an aircraft can carry, named by their IDs joined with
+    /// `+`, as `ifd+basic.ts`, or one for a module read on its own, which has none.
     pub files: Vec<ProgramFile>,
     /// Each write function's source, in the order `Compiled` hands them back.
     pub scripts: Vec<String>,
@@ -40,7 +43,8 @@ impl Program {
     }
 
     /// Where a place in the YAML that's inside a script sits in the program: in each file that
-    /// holds the script, which is every variant's the script applies to, in the variants' order.
+    /// holds the script, which is every one for a set of variants the script applies to, in the
+    /// files' order.
     /// A place on a script's line before its text, as on `write:`, sits in none.
     pub fn to_program(&self, at: &Place) -> Vec<ProgramPlace> {
         self.spots
@@ -97,9 +101,10 @@ pub struct ProgramFile {
     pub text: String,
 }
 
-/// Where one script sits in a variant's file, and where its text starts in the YAML.
+/// Where one script sits in a file of the program, and where its text starts in the YAML.
 struct Spot {
     file: String,
+    /// The variants of the file's aircraft, as an error names them, as `ifd + basic`.
     variant: String,
     /// Its first line in the file, from 0.
     first: usize,
@@ -137,41 +142,47 @@ pub(crate) fn program(
     level: u32,
 ) -> Program {
     let p = &checked.profile;
-    // A module read on its own has no variants, so its one file declares every entry.
-    let variants: Vec<Option<&str>> = if p.aircraft.variants.is_empty() {
-        vec![None]
-    } else {
+    // A module read on its own has no variants, so its one file declares every entry. A profile
+    // gets a file for each set of variants an aircraft can carry, rather than one for each
+    // variant, since an `aerial_advertising` function that reads an entry imported for
+    // `[basic, -ifd]` runs on the IFD's aerial advertising preset too, which lacks it.
+    let sets: Vec<Option<Vec<String>>> = witnesses(
         p.aircraft
             .variants
             .iter()
-            .map(|v| Some(v.id.as_str()))
-            .collect()
-    };
+            .map(|v| (v.id.as_str(), v.paths.as_slice())),
+    )
+    .into_iter()
+    .map(|w| Some(w.ids().into_iter().map(String::from).collect()))
+    .collect();
+    let sets = if sets.is_empty() { vec![None] } else { sets };
+    let many_variants = sets.len() > 1;
     let mut files = Vec::new();
     let mut spots = Vec::new();
-    for variant in variants {
-        let name = format!("{}.ts", variant.unwrap_or("module"));
-        let applies = |only: &[String]| {
-            only.is_empty() || variant.is_none_or(|id| only.iter().any(|o| o == id))
+    for set in sets {
+        let (name, variant) = match &set {
+            Some(ids) => (format!("{}.ts", ids.join("+")), ids.join(" + ")),
+            None => ("module.ts".to_string(), String::new()),
         };
+        let applies = |scope: &Scope| set.as_ref().is_none_or(|ids| scope.applies(ids));
         // A file with an export is a module, so each variant's state and constants stay in
         // its own file. Each key's doc comment is its entry's name, which TypeScript's
         // completion and hovers show beside the key.
         let mut text = String::from("export {};\ndeclare const state: {\n");
-        for e in p.state.iter().filter(|e| applies(&e.only)) {
+        for e in p.state.iter().filter(|e| applies(&e.variants)) {
             text.push_str(&format!("  /** {} */\n", doc(&e.name)));
             text.push_str(&format!("  readonly {}: {};\n", e.key, value_type(&e.read)));
         }
         text.push_str("};\n");
         for script in &checked.scripts {
-            let (key, only, t) = if script.event {
+            let (key, scope, t) = if script.event {
                 let e = &p.events[script.entry];
-                (&e.key, &e.only, "number")
+                (&e.key, &e.variants, "number")
             } else {
                 let e = &p.state[script.entry];
-                (&e.key, &e.only, value_type(&e.read))
+                (&e.key, &e.variants, value_type(&e.read))
             };
-            if !applies(only) {
+            if !applies(scope) {
                 continue;
             }
             if script.line {
@@ -186,7 +197,7 @@ pub(crate) fn program(
                 text.push_str(&format!("{prefix}{body});\n"));
                 spots.push(Spot {
                     file: name.clone(),
-                    variant: variant.unwrap_or_default().to_string(),
+                    variant: variant.clone(),
                     first,
                     lines: body.split('\n').count(),
                     at: script.text.content.clone(),
@@ -207,7 +218,7 @@ pub(crate) fn program(
             text.push_str("\n);\n");
             spots.push(Spot {
                 file: name.clone(),
-                variant: variant.unwrap_or_default().to_string(),
+                variant: variant.clone(),
                 first,
                 lines: body.split('\n').count(),
                 at: script.text.content.clone(),
@@ -241,7 +252,7 @@ pub(crate) fn program(
             .collect(),
         spots,
         profile_file: profile_file.to_string(),
-        many_variants: p.aircraft.variants.len() > 1,
+        many_variants,
     }
 }
 
@@ -290,7 +301,7 @@ pub(crate) fn place(program: &Program, found: &[TypeError]) -> Report {
             Some(s) => (yaml(s, &at), s.variant.clone()),
             None => (
                 Place::new(&program.profile_file, 1, 1),
-                e.file.trim_end_matches(".ts").to_string(),
+                e.file.trim_end_matches(".ts").replace('+', " + "),
             ),
         };
         grouped

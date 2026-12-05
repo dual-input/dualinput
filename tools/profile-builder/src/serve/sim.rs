@@ -21,7 +21,7 @@ use messages::backend::{Older, older};
 use messages::clients::{CORE, CoreSlice, FromClient, Hello, ToClient, component};
 use messages::state_sync::{self, SyncLog};
 use messages::tape::{self as tape, TapeOff, TapeSlice, TapeState, TapeStopped};
-use profile_engine::{Nesting, variant_item};
+use profile_engine::variant_item;
 use profile_language::{Edit, Pos, Workspace, closure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -885,13 +885,13 @@ impl Server {
             let boxes = match (self.sim.ours(), self.sim.facts.get(&file)) {
                 (Some(slice), Some(facts)) => {
                     let mut shown = boxes(slice, facts);
-                    // A profile for another aircraft, or an entry whose `variants` leaves out the
-                    // loaded aircraft's variant, names what its own aircraft has, so the loaded
-                    // one refusing those names says nothing an author can act on.
+                    // A profile for another aircraft, or an entry whose `variants` doesn't load
+                    // in the loaded aircraft, names what its own aircraft has, so the loaded one
+                    // refusing those names says nothing an author can act on.
                     match loaded(&file, facts, slice) {
                         Loaded::Unknown => {}
-                        Loaded::Variant(id) => shown.retain(|b| {
-                            b.kind != BoxKind::Error || entry_of_variant(facts, b.line, id)
+                        Loaded::Carried(carried) => shown.retain(|b| {
+                            b.kind != BoxKind::Error || entry_loads(facts, b.line, &carried)
                         }),
                         Loaded::Other => shown.retain(|b| b.kind != BoxKind::Error),
                     }
@@ -1233,10 +1233,17 @@ impl Server {
                 .copied()
                 .filter(|id| filter.as_ref().is_some_and(|f| f.contains(*id)))
                 .collect();
-            let loaded = lenses.aircraft.as_ref().and_then(|(path, _)| {
-                let each = named.iter().map(|(id, p)| (id.as_str(), p.as_slice()));
-                profile_engine::covering(each, path).map(|(id, _)| id)
-            });
+            let loaded: Vec<&str> = lenses
+                .aircraft
+                .as_ref()
+                .map(|(path, _)| {
+                    let each = named.iter().map(|(id, p)| (id.as_str(), p.as_slice()));
+                    profile_engine::carried(each, path)
+                        .into_iter()
+                        .map(|c| c.id)
+                        .collect()
+                })
+                .unwrap_or_default();
             let indent = lines.indentation(*line).end.character as usize;
             out.push(json!({
                 "range": at(*line, indent, "variants".len()),
@@ -1734,16 +1741,8 @@ impl Server {
             .map(|(_, d)| d)
             .unwrap_or_default();
         let named: Vec<String> = listed.iter().map(|d| d.name.clone()).collect();
-        let variants = self
-            .sim
-            .facts
-            .get(&file)
-            .and_then(|f| f.variants.clone())
-            .map(|(_, v)| v)
-            .unwrap_or_default();
-        let nesting = Nesting::new(variants.iter().map(|(id, p)| (id.as_str(), p.as_slice())));
         let picked = displays::written(&self.picker_groups(), &named);
-        let written = displays::scoped(picked, &listed, &nesting);
+        let written = displays::scoped(picked, &listed);
         if let Some(edit) = displays::edit(&text, &written)? {
             self.apply_edit(&file, &text, vec![edit], "Sync displays")?;
         }
@@ -1891,8 +1890,8 @@ enum Loaded<'a> {
     /// Nothing the file says: no aircraft is loaded, or the file isn't a profile, as a module any
     /// aircraft's profile may import.
     Unknown,
-    /// The profile's variant that covers it.
-    Variant(&'a str),
+    /// The profile's variants that cover it, the most specific first.
+    Carried(Vec<&'a str>),
     /// None of the profile's variants covers it.
     Other,
 }
@@ -1908,21 +1907,23 @@ fn loaded<'a>(file: &Path, facts: &'a Facts, slice: &AuthoringSlice) -> Loaded<'
     };
     let named = facts.variants.as_ref().map_or(&[][..], |(_, v)| &v[..]);
     let each = named.iter().map(|(id, p)| (id.as_str(), p.as_slice()));
-    match profile_engine::covering(each, path) {
-        Some((id, _)) => Loaded::Variant(id),
-        None => Loaded::Other,
+    let carried: Vec<&str> = profile_engine::carried(each, path)
+        .into_iter()
+        .map(|c| c.id)
+        .collect();
+    if carried.is_empty() {
+        Loaded::Other
+    } else {
+        Loaded::Carried(carried)
     }
 }
 
-/// Whether the entry that holds `line`, from 0, loads in the variant `id`: one whose `variants`
-/// reach it, as a preset's variant inherits its folder's, or one with none, which is every
-/// variant's.
-fn entry_of_variant(facts: &Facts, line: usize, id: &str) -> bool {
-    let named = facts.variants.as_ref().map_or(&[][..], |(_, v)| &v[..]);
-    let nesting = Nesting::new(named.iter().map(|(v, p)| (v.as_str(), p.as_slice())));
+/// Whether the entry that holds `line`, from 0, loads in an aircraft that carries the variants
+/// `carried`: one whose `variants` apply there, or one with none, which is every variant's.
+fn entry_loads(facts: &Facts, line: usize, carried: &[&str]) -> bool {
     facts
         .entry_at(line)
-        .is_none_or(|e| nesting.applies(&e.variants, id))
+        .is_none_or(|e| profile_engine::applies(&e.variants, carried))
 }
 /// The boxes of one file's watch lines, from the slice.
 fn boxes(slice: &AuthoringSlice, facts: &Facts) -> Vec<LineBox> {

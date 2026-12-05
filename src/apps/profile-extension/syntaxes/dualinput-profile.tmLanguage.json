@@ -149,7 +149,7 @@
         "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
       },
       "while": "^(?=\\1[ \\t]|[ \\t]*$|[ \\t]*#)",
-      "patterns": [{ "include": "#comment-line" }, { "include": "#variant-key" }, { "include": "#value" }]
+      "patterns": [{ "include": "#comment-line" }, { "include": "#variant-key" }, { "include": "#variant-path-item" }, { "include": "#value" }]
     },
     "variant-key": {
       "begin": "^([ \\t]+)([A-Za-z_][\\w-]*)[ \\t]*(:)(?=[ \\t]|$)",
@@ -158,7 +158,22 @@
         "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
       },
       "end": "$",
-      "patterns": [{ "include": "#value" }]
+      "patterns": [{ "include": "#variant-path" }, { "include": "#value" }]
+    },
+    "variant-path": {
+      "comment": "A variant's path that holds a `*`, which stands for any text within one part of the path, so the `*` stands apart from the text around it, as a regular expression's quantifier does in a script. A path with no `*` is a plain value.",
+      "match": "\\G[ \\t]*([^ \\t#'\"\\[{|>&*!](?:[^ \\t#]|[ \\t]+(?=[^ \\t#]))*\\*(?:[^ \\t#]|[ \\t]+(?=[^ \\t#]))*)",
+      "captures": {
+        "1": { "name": "string.unquoted.plain.dualinput-profile", "patterns": [{ "match": "\\*", "name": "keyword.operator.wildcard.dualinput-profile" }] }
+      }
+    },
+    "variant-path-item": {
+      "comment": "One of a variant's paths written as a list item below its ID, `- asobo_c172sp/presets/*/c172sp_*_aerialad`, with its dash as a list item's and a `*` as in `variant-path`.",
+      "match": "^[ \\t]+(-)[ \\t]+([^ \\t#'\"\\[{|>&*!][^ \\t#]*/[^ \\t#]*)",
+      "captures": {
+        "1": { "name": "punctuation.definition.block.sequence.item.dualinput-profile" },
+        "2": { "name": "string.unquoted.plain.dualinput-profile", "patterns": [{ "match": "\\*", "name": "keyword.operator.wildcard.dualinput-profile" }] }
+      }
     },
     "variant-list": {
       "comment": "`variants:` on an entry, a seat, an import, or a display, and the variant IDs it names, which look like the format's words, since each is one of the IDs `aircraft:`'s `variants` declares; an ID it leaves out, `-press`, looks the same, its `-` with it. It takes each of a list's forms: `variants: press`, `variants: [press, -pro]`, and a list on the lines below. `aircraft-block` takes `aircraft:`'s own `variants`, a map, before this rule can.",

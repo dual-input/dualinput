@@ -59,7 +59,7 @@ fn state(key: &str, read: Name, write: Write) -> StateEntry {
         tolerance: None,
         write,
         owner: Owner::Shared,
-        only: Vec::new(),
+        variants: Default::default(),
         ignore: Vec::new(),
         features: Default::default(),
     }
@@ -72,7 +72,7 @@ fn event(key: &str, on: Name, write: Write) -> EventEntry {
         notes: None,
         on,
         write,
-        only: Vec::new(),
+        variants: Default::default(),
         ignore: Vec::new(),
         features: Default::default(),
     }
@@ -80,7 +80,7 @@ fn event(key: &str, on: Name, write: Write) -> EventEntry {
 
 fn profile(state: Vec<StateEntry>, events: Vec<EventEntry>) -> Resolved {
     Resolved {
-        variant: "base".into(),
+        variants: vec!["base".into()],
         pace: None,
         state,
         events,

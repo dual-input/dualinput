@@ -7,6 +7,19 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-05, a preset's path may hold `*`, and an aircraft carries every variant that covers it, which replaces the inheritance, the expanded lists, and the copied points of the note of 2026-12-04 below ([profiles log](log.md#2026-12-05-a-variants-path-may-be-a-pattern-and-an-aircraft-carries-every-variant-that-covers-it); user, 2026-12-05):
+>
+> - In [the aircraft and its variants](#the-aircraft-and-its-variants), a `*` after a path's folder stands for any text, none included, within one part of the path, and a folder is named exactly.
+>   An aircraft carries every variant one of whose paths covers it, the most specific first: a preset, then a pattern, then a folder.
+>   So the IFD's aerial advertising preset, `asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad`, carries `basic`, `ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*`, and `aerial_advertising: asobo_c172sp/presets/*/c172sp_*_aerialad`.
+> - In [state entries](#state-entries), [event entries](#event-entries), [seats](#seats), [modules](#modules), and [displays](#displays), a `variants` list applies to an aircraft when it names a variant the aircraft carries, or names none, and leaves out none it carries.
+>   A preset gets whatever names its folder's variant because that variant covers it too, so `[basic, -ifd]` loads in every aircraft of `basic`'s folder but the IFD's presets.
+> - In a `location` map, an aircraft takes the point of the most specific variant it carries that the map gives one, and two patterns that give an entry a point each and can cover one aircraft fail with `location-tie`.
+> - In [what fails a load](#what-fails-a-load), `variant-path` refuses a `*` in a folder and `**`, and `variant-none` refuses a list that applies on no aircraft the profile covers, as `[ifd, -basic]`.
+> - In [delivery](#delivery), a bundle writes each list as written, under `variants`, and an entry a module brings through imports with different lists keeps each list, so a core of release 0.2.0 refuses a bundle that holds one.
+>   CI refuses two profiles whose paths can cover one aircraft, a pattern and a preset it matches included.
+
+> **Note**
 > From 2026-12-04, a variant that names a preset inherits each variant that names the preset's folder, and the field this document and its notes call `only` is `variants`, a list that leaves a variant out with `-<id>` ([profiles log](log.md#2026-12-04-a-presets-variant-inherits-its-folders-variants-replaces-only-and-a-020-core-reads-the-expanded-bundle); user, 2026-12-04):
 >
 > - In [the aircraft and its variants](#the-aircraft-and-its-variants), loading `asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers` makes its variant, `ifd_passengers`, and the variant that names `asobo_c172sp`, `basic`, both active, so whatever names `basic` reaches the IFD's preset too.

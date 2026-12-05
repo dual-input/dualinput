@@ -205,8 +205,8 @@ impl Avatars {
         let at = |location: &Option<Location>| {
             location
                 .as_ref()
-                .and_then(|l| l.at(&profile.variant))
-                .map(v3::of)
+                .and_then(|l| l.at(&profile.variants))
+                .map(|(_, point)| v3::of(point))
         };
         let mut located = BTreeMap::new();
         for e in &profile.state {

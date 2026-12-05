@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::features::{Blocks, EntryFields};
 use crate::names::Name;
+use crate::variants::{Carried, Scope};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Profile {
@@ -45,7 +46,8 @@ pub struct Aircraft {
 }
 
 /// A variant: its short ID, which a `variants` list uses, and the SimObjects folders or presets it
-/// covers, each a folder's name or a preset's path below `SimObjects\Airplanes\`, with `/`.
+/// covers, each a folder's name or a preset's path below `SimObjects\Airplanes\`, with `/`, and a
+/// preset's path may hold `*`s after its folder.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Variant {
     pub id: String,
@@ -67,9 +69,9 @@ pub struct StateEntry {
     pub tolerance: Option<f64>,
     pub write: Write,
     pub owner: Owner,
-    /// The variants it applies to, as plain IDs, its `variants` expanded, or every variant when
-    /// empty; a bundle writes it as `only`.
-    pub only: Vec<String>,
+    /// Where it applies: its own `variants`, or in a module, those of the imports that bring the
+    /// module.
+    pub variants: Scope,
     pub ignore: Vec<Name>,
     /// Each feature's fields of it, such as avatars' `location`.
     pub features: EntryFields,
@@ -85,7 +87,7 @@ pub struct EventEntry {
     /// one occurrence.
     pub on: Name,
     pub write: Write,
-    pub only: Vec<String>,
+    pub variants: Scope,
     pub ignore: Vec<Name>,
     pub features: EntryFields,
 }
@@ -199,45 +201,46 @@ impl std::fmt::Display for Pace {
 }
 
 impl Profile {
-    /// The variant that covers an aircraft, given the path the sim service reports for it, as
-    /// `covering` picks it.
-    pub fn covers(&self, aircraft: &str) -> Option<&str> {
+    /// The variants that cover an aircraft, given the path the sim service reports for it, the
+    /// most specific first, as `variants::carried` gives them; none when the profile doesn't
+    /// cover it.
+    pub fn carried(&self, aircraft: &str) -> Vec<Carried<'_>> {
         let variants = self
             .aircraft
             .variants
             .iter()
             .map(|v| (v.id.as_str(), v.paths.as_slice()));
-        crate::index::covering(variants, aircraft).map(|(id, _)| id)
+        crate::variants::carried(variants, aircraft)
     }
 
-    /// Each block as one variant has it, with the entries whose variants leave it out gone. It
-    /// takes the profile rather than copying it, since the core resolves a profile on its loop,
-    /// where copying every entry's JavaScript would cost a large profile's load much of its
-    /// handler's 1ms.
-    pub fn resolve(self, variant: &str) -> Resolved {
-        let applies = |only: &[String]| only.is_empty() || only.iter().any(|o| o == variant);
+    /// Each block as an aircraft that carries the variants `carried`, the most specific first,
+    /// has it, with the entries whose variants leave it out gone. It takes the profile rather
+    /// than copying it, since the core resolves a profile on its loop, where copying every
+    /// entry's JavaScript would cost a large profile's load much of its handler's 1ms.
+    pub fn resolve(self, carried: Vec<String>) -> Resolved {
         Resolved {
-            features: self.features.resolve(variant),
-            variant: variant.to_string(),
+            features: self.features.resolve(&carried),
             pace: self.aircraft.pace,
             state: self
                 .state
                 .into_iter()
-                .filter(|e| applies(&e.only))
+                .filter(|e| e.variants.applies(&carried))
                 .collect(),
             events: self
                 .events
                 .into_iter()
-                .filter(|e| applies(&e.only))
+                .filter(|e| e.variants.applies(&carried))
                 .collect(),
+            variants: carried,
         }
     }
 }
 
-/// A profile as one variant has it, which the features read once it's loaded.
+/// A profile as one aircraft has it, which the features read once it's loaded.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Resolved {
-    pub variant: String,
+    /// The variants the aircraft carries, the most specific first.
+    pub variants: Vec<String>,
     pub pace: Option<Pace>,
     pub state: Vec<StateEntry>,
     pub events: Vec<EventEntry>,
@@ -272,18 +275,21 @@ mod tests {
     }
 
     #[test]
-    fn a_presets_match_beats_its_folders() {
+    fn a_preset_carries_its_folders_variant_after_its_own() {
         let p = profile(&[
             ("any", &["A350"]),
             ("a359", &["A350/presets/inibuilds/A350-900_Default_Cabin"]),
         ]);
+        let ids = |path: &str| -> Vec<String> {
+            p.carried(path).iter().map(|c| c.id.to_string()).collect()
+        };
         assert_eq!(
-            p.covers("a350/presets/inibuilds/a350-900_default_cabin"),
-            Some("a359")
+            ids("a350/presets/inibuilds/a350-900_default_cabin"),
+            ["a359", "any"]
         );
-        assert_eq!(p.covers("a350/presets/inibuilds/a350-1000"), Some("any"));
-        assert_eq!(p.covers("a350"), Some("any"));
-        assert_eq!(p.covers("fnx_32x"), None);
+        assert_eq!(ids("a350/presets/inibuilds/a350-1000"), ["any"]);
+        assert_eq!(ids("a350"), ["any"]);
+        assert!(ids("fnx_32x").is_empty());
     }
 
     #[test]

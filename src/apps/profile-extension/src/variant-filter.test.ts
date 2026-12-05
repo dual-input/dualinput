@@ -8,13 +8,13 @@ import { test } from "node:test"
 
 import { foldChanges, holding, pickItems, shifted, shiftedFolds, withPick } from "./variant-filter.ts"
 
-test("the picker lists the variants in the profile's order, those shown ticked, and the current aircraft's marked", () => {
-  assert.deepEqual(pickItems(["classic", "g1000", "skis"], ["g1000"], "skis"), [
+test("the picker lists the variants in the profile's order, those shown ticked, and each the current aircraft carries marked", () => {
+  assert.deepEqual(pickItems(["classic", "g1000", "skis"], ["g1000"], ["skis", "g1000"]), [
     { label: "classic", picked: false },
-    { label: "g1000", picked: true },
+    { label: "g1000", description: "current aircraft", picked: true },
     { label: "skis", description: "current aircraft", picked: false },
   ])
-  assert.deepEqual(pickItems(["a", "b"], [], null), [
+  assert.deepEqual(pickItems(["a", "b"], [], []), [
     { label: "a", picked: false },
     { label: "b", picked: false },
   ])

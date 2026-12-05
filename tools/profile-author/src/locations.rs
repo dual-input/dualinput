@@ -27,20 +27,19 @@ Typed here, each ended with Enter:
   back         the entry before
   quit         end; every mark is already written";
 
-/// The entries to walk with `variant` loaded: those `keys` names, or every one, that apply to
-/// it.
-pub fn walk(facts: &Facts, variant: &str, keys: &[String]) -> Result<Vec<Entry>, String> {
+/// The entries to walk in an aircraft that carries the variants `carried`: those `keys` names,
+/// or every one, that load there.
+pub fn walk(facts: &Facts, carried: &[String], keys: &[String]) -> Result<Vec<Entry>, String> {
     if let Some(unknown) = keys
         .iter()
         .find(|k| !facts.entries.iter().any(|e| &e.key == *k))
     {
         return Err(format!("the profile has no entry {unknown}"));
     }
-    let nesting = facts.nesting();
     Ok(facts
         .entries
         .iter()
-        .filter(|e| e.applies(&nesting, variant))
+        .filter(|e| e.applies(carried))
         .filter(|e| keys.is_empty() || keys.contains(&e.key))
         .cloned()
         .collect())
@@ -68,9 +67,9 @@ pub fn write_location(
     )
 }
 
-fn shown(location: &Option<Location>, variant: &str) -> String {
-    match location.as_ref().and_then(|l| l.at(variant)) {
-        Some(p) => format!(
+fn shown(location: &Option<Location>, carried: &[String]) -> String {
+    match location.as_ref().and_then(|l| l.at(carried)) {
+        Some((_, p)) => format!(
             "at [{}, {}, {}]",
             profile::meters(p[0]),
             profile::meters(p[1]),
@@ -83,7 +82,10 @@ fn shown(location: &Option<Location>, variant: &str) -> String {
 struct Walk {
     cockpit: Cockpit,
     file: ProfileFile,
+    /// The variant a mark goes under, as `Facts::variant` picks it.
     variant: String,
+    /// The variants the loaded aircraft carries, the most specific first.
+    carried: Vec<String>,
     entries: Vec<Entry>,
     at: usize,
     /// The state entry marked last, which a number typed here gives a deadband.
@@ -104,7 +106,8 @@ pub fn run(file: ProfileFile, keys: &[String]) -> Result<(), String> {
             cockpit.aircraft
         )
     })?;
-    let entries = walk(&facts, &variant, keys)?;
+    let carried = facts.carried(&cockpit.aircraft);
+    let entries = walk(&facts, &carried, keys)?;
     println!(
         "variant: {variant}; {}",
         plural(entries.len(), "entry", "entries")
@@ -117,6 +120,7 @@ pub fn run(file: ProfileFile, keys: &[String]) -> Result<(), String> {
         cockpit,
         file,
         variant,
+        carried,
         entries,
         at: 0,
         last: None,
@@ -208,7 +212,7 @@ impl Walk {
             self.entries.len(),
             e.key,
             e.name,
-            shown(&e.location, &self.variant)
+            shown(&e.location, &self.carried)
         );
     }
 
@@ -300,18 +304,18 @@ mod tests {
         let facts = Facts::read(PROFILE).unwrap();
         let keys = |w: Vec<Entry>| w.into_iter().map(|e| e.key).collect::<Vec<_>>();
         assert_eq!(
-            keys(walk(&facts, "base", &[]).unwrap()),
+            keys(walk(&facts, &["base".to_string()], &[]).unwrap()),
             ["battery", "ap_master"]
         );
         assert_eq!(
-            keys(walk(&facts, "press", &[]).unwrap()),
+            keys(walk(&facts, &["press".to_string()], &[]).unwrap()),
             ["battery", "mixture_1", "ap_master"]
         );
         assert_eq!(
-            keys(walk(&facts, "press", &["ap_master".into()]).unwrap()),
+            keys(walk(&facts, &["press".to_string()], &["ap_master".into()]).unwrap()),
             ["ap_master"]
         );
-        assert!(walk(&facts, "press", &["nope".into()]).is_err());
+        assert!(walk(&facts, &["press".to_string()], &["nope".into()]).is_err());
     }
 
     #[test]

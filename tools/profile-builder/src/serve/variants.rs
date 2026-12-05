@@ -5,10 +5,11 @@
 //! A path here is the core's, cut below `SimObjects\Airplanes\` and lowercased, as
 //! `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`, whose first part is the
 //! folder; an aircraft built the MSFS 2020 way gives its folder alone. A profile compares paths
-//! ignoring case, as the loader does, and a variant naming a preset beats one naming its folder.
+//! ignoring case, as the loader does, and a variant naming a preset is more specific than a
+//! pattern, and a pattern than a folder.
 
 use profile_engine::tree::{self, Kind};
-use profile_engine::{Covering, covering};
+use profile_engine::{Covering, carried};
 use profile_language::Edit;
 
 use super::view::{AddCover, AddNamed, AddSuggested, AddView, By};
@@ -67,13 +68,13 @@ pub(crate) fn has_own(variants: &Variants, path: &str) -> bool {
 }
 
 /// Whether adding `path` of the loaded aircraft at `loaded` into the variant `id` would change
-/// which variant covers it: not when a variant already names `path`, nor when `path` is the
-/// preset and `id` already covers it through its folder.
+/// what covers it: not when a variant already names `path`, nor when `path` is the preset and
+/// `id` already covers it through its folder or a pattern.
 pub(crate) fn gains_nothing(variants: &Variants, loaded: &str, path: &str, id: &str) -> bool {
     let variants = real(variants);
     has_own(variants, path)
         || path == loaded
-            && cover(variants, loaded).is_some_and(|c| c.by == By::Folder && c.variant == id)
+            && cover(variants, loaded).is_some_and(|c| c.by != By::Preset && c.variant == id)
 }
 
 /// The folder of a path, its first part.
@@ -81,17 +82,19 @@ pub(crate) fn folder_of(path: &str) -> &str {
     path.split('/').next().unwrap_or(path)
 }
 
-/// The variant that covers `path`, as the core picks it.
+/// The most specific variant that covers `path`, as the core orders them.
 fn cover(variants: &Variants, path: &str) -> Option<AddCover> {
     let ids = variants
         .iter()
         .map(|(id, paths)| (id.as_str(), paths.as_slice()));
-    covering(ids, path).map(|(id, how)| AddCover {
-        variant: id.to_string(),
-        by: match how {
+    carried(ids, path).first().map(|c| AddCover {
+        variant: c.id.to_string(),
+        by: match c.how {
             Covering::Preset => By::Preset,
+            Covering::Pattern => By::Pattern,
             Covering::Folder => By::Folder,
         },
+        path: c.path.to_string(),
     })
 }
 
@@ -366,7 +369,8 @@ mod tests {
             v.cover,
             Some(AddCover {
                 variant: "g1000".into(),
-                by: By::Folder
+                by: By::Folder,
+                path: "asobo_c172sp_g1000".into(),
             })
         );
         assert_eq!(
@@ -389,7 +393,8 @@ mod tests {
             v.cover,
             Some(AddCover {
                 variant: "skis".into(),
-                by: By::Preset
+                by: By::Preset,
+                path: SKIS.to_uppercase(),
             })
         );
         assert_eq!(v.named.preset.as_deref(), Some("skis"));

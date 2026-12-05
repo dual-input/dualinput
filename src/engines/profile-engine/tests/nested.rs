@@ -1,11 +1,10 @@
-//! A preset's variant inherits the variant that names its folder, and a `variants` list leaves a
-//! variant out with `-<id>`: what each reaches, a `location`'s point for a variant the map gives
-//! none, the error when inheriting makes two entries watch one name, and the bundle, which holds
-//! each list expanded so a core that reads it as written loads the same entries.
+//! An aircraft carries every variant that covers it: its folder's, its preset's, and each pattern
+//! it matches. A `variants` list applies where it names a carried variant and leaves out none:
+//! what each aircraft loads, whose `location` point it takes, the errors when two entries watch
+//! one name or two patterns' points tie, and the bundle, which holds each list as written.
 
 use std::collections::BTreeMap;
 
-use profile_engine::features::avatars::Location;
 use profile_engine::features::pointer_sync::displays;
 use profile_engine::{
     Compiled, Files, LEVEL, Profile, Report, check, program, read, source, write,
@@ -28,7 +27,7 @@ fn tree(files: &[(&str, &str)]) -> Tree {
     )
 }
 
-/// The C172's variants as its profile names them, with the IFD's preset in `basic`'s folder.
+/// The C172's variants with the IFD's preset named exactly, in `basic`'s folder.
 const HEAD: &str = "maker: Asobo
 name: Cessna 172 Skyhawk
 status: partial
@@ -37,6 +36,24 @@ aircraft:
     basic: asobo_c172sp
     g1000: asobo_c172sp_g1000
     ifd_passengers: asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers
+";
+
+/// The C172's variants as layers: two folders, the IFD's presets by a pattern, and attachments
+/// across both folders, as the user writes them (user, 2026-12-05).
+const LAYERS: &str = "maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+aircraft:
+  variants:
+    basic: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+    ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*
+    aerial_advertising:
+      - asobo_c172sp/presets/*/c172sp_*_aerialad
+      - asobo_c172sp_g1000/presets/*/c172sp_*_aerialad
+    skis:
+      - asobo_c172sp/presets/asobo/c172sp_*_skis
+      - asobo_c172sp_g1000/presets/asobo/c172sp_*_skis
 ";
 
 /// An entry keyed `key` that watches `L:<watched>`, with `more` among its fields.
@@ -64,12 +81,17 @@ fn built(files: &[(&str, &str)]) -> (Profile, String) {
     (p, text)
 }
 
-/// The keys of the entries a core loads for the aircraft at `path`, picking its variant as a
-/// core does.
+/// The variants the aircraft at `path` carries, the most specific first, as a core reads them.
+fn carried(p: &Profile, path: &str) -> Vec<String> {
+    p.carried(path).iter().map(|c| c.id.to_string()).collect()
+}
+
+/// The keys of the entries a core loads for the aircraft at `path`.
 fn loads(p: &Profile, path: &str) -> Vec<String> {
-    let variant = p.covers(path).expect("a variant covers it").to_string();
+    let carried = carried(p, path);
+    assert!(!carried.is_empty(), "a variant covers {path}");
     p.clone()
-        .resolve(&variant)
+        .resolve(carried)
         .state
         .into_iter()
         .map(|e| e.key)
@@ -77,8 +99,11 @@ fn loads(p: &Profile, path: &str) -> Vec<String> {
 }
 
 const IFD: &str = "asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers";
+const IFD_AERIAL: &str = "asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad";
 const CLASSIC: &str = "asobo_c172sp/presets/asobo/c172sp_classic";
+const CLASSIC_AERIAL: &str = "asobo_c172sp/presets/asobo/c172sp_classic_aerialad";
 const G1000: &str = "asobo_c172sp_g1000/presets/asobo/c172sp_avionics";
+const G1000_SKIS: &str = "asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis";
 
 fn codes(report: &Report) -> Vec<&str> {
     report.diagnostics.iter().map(|d| d.code.as_str()).collect()
@@ -94,19 +119,19 @@ fn a_preset_in_a_folder_variant_loads_what_names_either() {
         entry("battery", "BATTERY", ""),
     );
     let (p, text) = built(&[("p.yaml", &profile)]);
+    assert_eq!(carried(&p, IFD), ["ifd_passengers", "basic"]);
     assert_eq!(loads(&p, CLASSIC), ["clock", "battery"]);
     assert_eq!(loads(&p, IFD), ["clock", "ifd_knob", "battery"]);
     assert_eq!(loads(&p, G1000), ["g1000_knob", "battery"]);
-    // The bundle holds the list expanded, under the key a core of 0.2.0 reads.
+    // The bundle holds the list as written.
     assert!(
-        text.contains("  clock:\n    name: N\n    read: L('CLOCK')\n    write: L('CLOCK')\n    only:\n      - basic\n      - ifd_passengers\n"),
+        text.contains("  clock:\n    name: N\n    read: L('CLOCK')\n    write: L('CLOCK')\n    variants:\n      - basic\n"),
         "{text}"
     );
-    assert!(!text.contains("variants:\n      -"), "{text}");
 }
 
 #[test]
-fn a_minus_leaves_a_variant_out_with_whatever_inherits_it() {
+fn a_minus_leaves_out_every_aircraft_that_carries_the_variant() {
     let profile = format!(
         "{HEAD}state:\n{}{}{}",
         entry("clock", "CLOCK", "    variants: [basic, -ifd_passengers]\n"),
@@ -118,13 +143,54 @@ fn a_minus_leaves_a_variant_out_with_whatever_inherits_it() {
     assert_eq!(loads(&p, IFD), Vec::<String>::new());
     assert_eq!(loads(&p, G1000), ["yoke_lock", "trim"]);
     assert!(
-        text.contains("  yoke_lock:\n    name: N\n    read: L('YOKE_LOCK')\n    write: L('YOKE_LOCK')\n    only:\n      - basic\n      - g1000\n"),
-        "a list that only leaves out starts from every variant: {text}"
+        text.contains("write: L('YOKE_LOCK')\n    variants:\n      - -ifd_passengers\n"),
+        "{text}"
     );
 }
 
+/// Each C172 preset carries its folder's variant and every pattern it matches, and loads what
+/// names any of them, less what leaves one out.
 #[test]
-fn an_import_a_seat_and_a_display_inherit_and_leave_out_as_an_entry_does() {
+fn layers_load_together_and_a_minus_leaves_a_layer_out() {
+    let profile = format!(
+        "{LAYERS}import:\n  - asobo_mpa_gns530:\n      variants: [basic, -ifd]\n  - workingtitle_ifd550:\n      variants: ifd\nstate:\n{}{}{}{}",
+        entry("clock", "CLOCK", "    variants: basic\n"),
+        entry("banner", "BANNER", "    variants: aerial_advertising\n"),
+        entry("ski_lever", "SKIS", "    variants: skis\n"),
+        entry("battery", "BATTERY", ""),
+    );
+    let gns = format!("state:\n{}", entry("gns_com", "GNS_COM", ""));
+    let ifd = format!("state:\n{}", entry("ifd_com", "IFD_COM", ""));
+    let (p, _) = built(&[
+        ("p.yaml", &profile),
+        ("modules/asobo_mpa_gns530.yaml", &gns),
+        ("modules/workingtitle_ifd550.yaml", &ifd),
+    ]);
+    assert_eq!(
+        carried(&p, IFD_AERIAL),
+        ["ifd", "aerial_advertising", "basic"],
+        "patterns before their folder, in the profile's order"
+    );
+    assert_eq!(carried(&p, G1000_SKIS), ["skis", "g1000"]);
+    let cases: [(&str, &[&str]); 6] = [
+        (CLASSIC, &["clock", "battery", "gns_com"]),
+        (CLASSIC_AERIAL, &["clock", "banner", "battery", "gns_com"]),
+        (IFD, &["clock", "battery", "ifd_com"]),
+        (IFD_AERIAL, &["clock", "banner", "battery", "ifd_com"]),
+        (G1000, &["battery"]),
+        (G1000_SKIS, &["ski_lever", "battery"]),
+    ];
+    for (path, want) in cases {
+        let mut got = loads(&p, path);
+        let mut want: Vec<String> = want.iter().map(|k| k.to_string()).collect();
+        got.sort();
+        want.sort();
+        assert_eq!(got, want, "{path}");
+    }
+}
+
+#[test]
+fn an_import_a_seat_and_a_display_apply_as_an_entry_does() {
     let profile = format!(
         "{HEAD}import:\n  - radio:\n      variants: basic\n  - gns:\n      variants: [basic, -ifd_passengers]\ndisplays:\n  - AS530:\n      variants: basic\n  - AS1000_PFD:\n      variants: -basic\nseats:\n  pilot:\n    name: Pilot\n    hip: [0, 0, 0]\n    knees: [0, 0]\n    feet: [0, 0]\n    eye: [0, 0]\n    variants: [basic, -ifd_passengers]\n"
     );
@@ -137,55 +203,85 @@ fn an_import_a_seat_and_a_display_inherit_and_leave_out_as_an_entry_does() {
     ]);
     assert_eq!(loads(&p, CLASSIC), ["radio_com", "gns_com"]);
     assert_eq!(loads(&p, IFD), ["radio_com"]);
-    let ifd = p.clone().resolve("ifd_passengers");
-    assert_eq!(displays(&ifd), ["AS530"]);
-    assert!(ifd.features.avatars.seats.is_empty());
-    let g1000 = p.clone().resolve("g1000");
-    assert_eq!(displays(&g1000), ["AS1000_PFD"]);
-    assert_eq!(p.resolve("basic").features.avatars.seats.len(), 1);
+    let on = |path: &str| p.clone().resolve(carried(&p, path));
+    assert_eq!(displays(&on(IFD)), ["AS530"]);
+    assert!(on(IFD).features.avatars.seats.is_empty());
+    assert_eq!(displays(&on(G1000)), ["AS1000_PFD"]);
+    assert_eq!(on(CLASSIC).features.avatars.seats.len(), 1);
 }
 
+/// A preset's point beats a pattern's, and a pattern's beats its folder's; the bundle keeps the
+/// map as written, and a core picks the point by what the aircraft carries.
 #[test]
-fn a_preset_with_no_point_of_its_own_takes_its_folders_and_its_own_wins() {
+fn the_most_specific_carried_variant_with_a_point_gives_it() {
     let profile = format!(
-        "{HEAD}state:\n{}{}",
-        entry(
-            "fuel",
-            "FUEL",
-            "    location:\n      basic: [0.1, 0.2, 0.3]\n      g1000: [0.4, 0.5, 0.6]\n"
-        ),
+        "{LAYERS}    ifd_aerial: {IFD_AERIAL}\nstate:\n{}",
         entry(
             "mixture",
             "MIXTURE",
-            "    location:\n      basic: [0.1, 0.2, 0.3]\n      ifd_passengers: [0.7, 0.8, 0.9]\n"
+            "    location:\n      basic: [0.1, 0.2, 0.3]\n      ifd: [0.4, 0.5, 0.6]\n      ifd_aerial: [0.7, 0.8, 0.9]\n"
         ),
     );
     let (p, text) = built(&[("p.yaml", &profile)]);
-    let at = |key: &str, variant: &str| {
-        let e = p.state.iter().find(|e| e.key == key).expect("the entry");
-        e.features
-            .avatars
-            .location
-            .as_ref()
-            .and_then(|l: &Location| l.at(variant))
+    let at = |path: &str| {
+        let e = p
+            .state
+            .iter()
+            .find(|e| e.key == "mixture")
+            .expect("mixture");
+        let carried = carried(&p, path);
+        let location = e.features.avatars.location.as_ref().expect("a location");
+        location
+            .at(&carried)
+            .map(|(by, point)| (by.map(String::from), point))
     };
-    assert_eq!(at("fuel", "ifd_passengers"), Some([0.1, 0.2, 0.3]));
-    assert_eq!(at("mixture", "ifd_passengers"), Some([0.7, 0.8, 0.9]));
-    assert_eq!(at("mixture", "g1000"), None);
-    // The bundle holds the point, so a core reads it by the one variant it loads.
+    assert_eq!(at(CLASSIC), Some((Some("basic".into()), [0.1, 0.2, 0.3])));
+    assert_eq!(at(IFD), Some((Some("ifd".into()), [0.4, 0.5, 0.6])));
+    assert_eq!(
+        at(IFD_AERIAL),
+        Some((Some("ifd_aerial".into()), [0.7, 0.8, 0.9]))
+    );
+    assert_eq!(at(G1000), None);
     assert!(
-        text.contains("    location:\n      basic: [0.1, 0.2, 0.3]\n      g1000: [0.4, 0.5, 0.6]\n      ifd_passengers: [0.1, 0.2, 0.3]\n"),
+        text.contains("    location:\n      basic: [0.1, 0.2, 0.3]\n      ifd: [0.4, 0.5, 0.6]\n      ifd_aerial: [0.7, 0.8, 0.9]\n"),
         "{text}"
     );
 }
 
-/// A module imported for `basic` reaches `ifd_passengers`, where a module imported for it
-/// watches the same name, so the error goes on the first import, which `-ifd_passengers` settles.
+/// Two patterns one aircraft can match are equally specific, so a point for each fails rather
+/// than leaving the hand to the order of `aircraft.variants` (user, 2026-12-05).
 #[test]
-fn a_name_watched_twice_through_inheriting_fails_on_the_import_that_inherits() {
+fn two_patterns_points_on_one_aircraft_fail() {
+    let profile = format!(
+        "{LAYERS}state:\n{}",
+        entry(
+            "throttle",
+            "THROTTLE",
+            "    location:\n      ifd: [0.4, 0.5, 0.6]\n      aerial_advertising: [0.7, 0.8, 0.9]\n"
+        ),
+    );
+    let report = checked(&[("p.yaml", &profile)]);
+    assert_eq!(codes(&report), ["location-tie"], "{report}");
+    let d = &report.diagnostics[0];
+    assert!(
+        d.message
+            .contains("`ifd`'s `asobo_c172sp/presets/workingtitle/c172sp_ifd_*`")
+            && d.message
+                .contains("`asobo_c172sp/presets/*/c172sp_*_aerialad`"),
+        "{report}"
+    );
+    let apart = profile.replace("aerial_advertising: [0.7", "g1000: [0.7");
+    assert!(checked(&[("p.yaml", &apart)]).diagnostics.is_empty());
+}
+
+/// A module imported for `basic` loads on the IFD's presets, which carry `ifd`, where a module
+/// imported for `ifd` watches the same name, so the error goes on the first import, which
+/// `-ifd` settles.
+#[test]
+fn a_name_watched_twice_through_a_folder_fails_on_the_import_that_names_it() {
     let profile = |gns: &str| {
         format!(
-            "{HEAD}import:\n  - asobo_mpa_gns530:\n      variants: {gns}\n  - ifd:\n      variants: ifd_passengers\n"
+            "{LAYERS}import:\n  - asobo_mpa_gns530:\n      variants: {gns}\n  - ifd:\n      variants: ifd\n"
         )
     };
     let gns = format!("state:\n{}", entry("gns_com", "COM_FREQ", ""));
@@ -204,20 +300,43 @@ fn a_name_watched_twice_through_inheriting_fails_on_the_import_that_inherits() {
     let report = files(&profile("basic"));
     assert_eq!(codes(&report), ["watch-twice"], "{report}");
     let d = &report.diagnostics[0];
-    assert_eq!(
-        (d.at.file.as_str(), d.at.line, d.at.column),
-        ("p.yaml", 10, 5)
-    );
+    assert_eq!((d.at.file.as_str(), d.at.line), ("p.yaml", 16));
     assert_eq!(
         d.message,
-        "`asobo_mpa_gns530` is imported for `basic`, which brings it to `ifd_passengers`, a preset in `basic`'s folder, where its `gns_com` watches L('COM_FREQ') as `ifd_com` does. Leave the import out of `ifd_passengers` with `-ifd_passengers` in its `variants`"
+        "`asobo_mpa_gns530` is imported for `basic`, which also brings it to aircraft that carry `ifd`, where its `gns_com` watches L('COM_FREQ') as `ifd_com` does. Leave the import out of `ifd` with `-ifd` in its `variants`"
     );
-    let left_out = files(&profile("[basic, -ifd_passengers]"));
+    let left_out = files(&profile("[basic, -ifd]"));
     assert!(left_out.diagnostics.is_empty(), "{left_out}");
 }
 
-/// A profile's own entry that reaches a preset through its folder's variant gets the error on its
-/// `variants`; a pair that also watches the name where neither inherits gets the one for both.
+/// Two modules imported for two patterns that one preset matches watch one name there, so the
+/// error names both patterns.
+#[test]
+fn a_name_watched_twice_where_two_patterns_overlap_names_both() {
+    let profile = format!(
+        "{LAYERS}import:\n  - ifd:\n      variants: ifd\n  - banner:\n      variants: aerial_advertising\n"
+    );
+    let ifd = format!("state:\n{}", entry("ifd_com", "COM_FREQ", ""));
+    let banner = format!("state:\n{}", entry("banner_com", "COM_FREQ", ""));
+    let report = checked(&[
+        ("p.yaml", &profile),
+        ("modules/ifd.yaml", &ifd),
+        ("modules/banner.yaml", &banner),
+    ]);
+    assert_eq!(codes(&report), ["watch-twice"], "{report}");
+    let message = &report.diagnostics[0].message;
+    assert!(
+        message.starts_with("`banner` is imported for `aerial_advertising`")
+            && message.contains("`asobo_c172sp/presets/*/c172sp_*_aerialad`")
+            && message.contains("`asobo_c172sp/presets/workingtitle/c172sp_ifd_*`")
+            && message.ends_with("with `-ifd` in its `variants`"),
+        "{report}"
+    );
+}
+
+/// A profile's own entry that loads on a preset through its folder's variant gets the error on
+/// its `variants`; a pair that also watches the name where neither is more specific gets the one
+/// for both.
 #[test]
 fn a_name_watched_twice_through_an_entrys_own_list_fails_on_its_list() {
     let profile = format!(
@@ -231,7 +350,7 @@ fn a_name_watched_twice_through_an_entrys_own_list_fails_on_its_list() {
     assert_eq!((d.at.line, d.at.column), (14, 15), "{report}");
     assert!(
         d.message
-            .starts_with("`clock`'s `variants` names `basic`, which brings it to `ifd_passengers`")
+            .starts_with("`clock`'s `variants` names `basic`, which also brings it to aircraft that carry `ifd_passengers`")
             && d.message.ends_with("with `-ifd_passengers`"),
         "{report}"
     );
@@ -244,16 +363,16 @@ fn a_name_watched_twice_through_an_entrys_own_list_fails_on_its_list() {
     assert!(
         report.diagnostics[0]
             .message
-            .starts_with("`clock` already watches L('CLOCK') on basic, ifd_passengers"),
+            .starts_with("`clock` already watches L('CLOCK') on basic, ifd_passengers + basic"),
         "{report}"
     );
 }
 
 #[test]
-fn a_list_that_leaves_out_every_variant_or_a_bare_minus_fails() {
+fn a_list_that_applies_on_no_aircraft_or_a_bare_minus_fails() {
     let profile = format!(
-        "{HEAD}state:\n{}{}",
-        entry("a", "A", "    variants: [ifd_passengers, -basic]\n"),
+        "{LAYERS}state:\n{}{}",
+        entry("a", "A", "    variants: [ifd, -basic]\n"),
         entry("b", "B", "    variants: [basic, '-']\n"),
     );
     let report = checked(&[("p.yaml", &profile)]);
@@ -264,8 +383,68 @@ fn a_list_that_leaves_out_every_variant_or_a_bare_minus_fails() {
         .collect();
     assert_eq!(
         found,
-        [("variant-none", 14), ("variant-unknown", 19)],
+        [("variant-none", 20), ("variant-unknown", 25)],
         "{report}"
+    );
+}
+
+/// A folder is named exactly, so a profile can't claim other aircraft, and a `*` stays within
+/// one part of a path.
+#[test]
+fn a_star_in_a_folder_or_a_double_star_fails() {
+    for (path, wanted) in [
+        (
+            "asobo_c172sp*/presets/asobo/c172sp_*_skis",
+            "can't hold a `*`",
+        ),
+        ("asobo_*", "can't hold a `*`"),
+        (
+            "asobo_c172sp/presets/**/c172sp_*_skis",
+            "never crosses a `/`",
+        ),
+    ] {
+        let profile =
+            format!("maker: M\nname: A\nstatus: partial\naircraft:\n  variants:\n    a: {path}\n");
+        let report = checked(&[("p.yaml", &profile)]);
+        assert!(
+            codes(&report).contains(&"variant-path")
+                && report.diagnostics[0].message.contains(wanted),
+            "{path}: {report}"
+        );
+    }
+}
+
+/// TypeScript checks each write function once for each set of variants an aircraft it runs on
+/// can carry, so a banner function that reads the GNS 530's entry fails, since the IFD's aerial
+/// advertising preset lacks it.
+#[test]
+fn the_program_has_a_file_for_each_set_an_aircraft_can_carry() {
+    let profile = format!(
+        "{LAYERS}import:\n  - gns:\n      variants: [basic, -ifd]\nstate:\n{}",
+        entry("banner", "BANNER", "    variants: aerial_advertising\n"),
+    );
+    let gns = format!("state:\n{}", entry("gns_com", "GNS_COM", ""));
+    let s = source(
+        &tree(&[("p.yaml", &profile), ("modules/gns.yaml", &gns)]),
+        "p.yaml",
+    )
+    .expect("loads");
+    let program = program(&s, LEVEL);
+    let file = |name: &str| {
+        program
+            .files
+            .iter()
+            .find(|f| f.name == name)
+            .unwrap_or_else(|| {
+                let names: Vec<&str> = program.files.iter().map(|f| f.name.as_str()).collect();
+                panic!("no {name} among {names:?}")
+            })
+    };
+    let ifd_aerial = &file("ifd+aerial_advertising+basic.ts").text;
+    assert!(ifd_aerial.contains("readonly banner") && !ifd_aerial.contains("readonly gns_com"));
+    let classic_aerial = &file("aerial_advertising+basic.ts").text;
+    assert!(
+        classic_aerial.contains("readonly banner") && classic_aerial.contains("readonly gns_com")
     );
 }
 

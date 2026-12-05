@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use messages::authoring::CockpitPanel;
-use profile_engine::{Nesting, key_names, plain_variant_item};
+use profile_engine::{key_names, plain_variant_item};
 use profile_language::Edit;
 
 use super::facts::Listed;
@@ -145,40 +145,29 @@ pub(crate) fn written(groups: &[PickerGroup], displays: &[String]) -> Vec<String
     out
 }
 
-/// Each display Sync writes, with its `variants`: those of every display `listed` holds that it
+/// Each display Sync writes, with its `variants`: the list of each display `listed` holds that it
 /// names or that names it, so a display whose key the pick writes another way, as `KAS297B_1` for
-/// `KAS297B_1|Index=1`, or one listed twice, keeps every variant it had. One list, or several the
-/// same, stays as written; several that differ join as two imports' do, each expanded against the
-/// profile's variants, `nesting`, and written back as the list that applies to every variant
-/// either did. A display none of them names, which the author just ticked, is every variant's.
-pub(crate) fn scoped(
-    written: Vec<String>,
-    listed: &[Listed],
-    nesting: &Nesting,
-) -> Vec<(String, Vec<String>)> {
-    written
-        .into_iter()
-        .map(|name| {
-            let named = |d: &&Listed| key_names(&name, &d.name) || key_names(&d.name, &name);
-            let lists: Vec<&Vec<String>> =
-                listed.iter().filter(named).map(|d| &d.variants).collect();
-            let variants = match lists.as_slice() {
-                [] => Vec::new(),
-                [first, rest @ ..] if rest.iter().all(|l| l == first) => (*first).clone(),
-                _ if lists.iter().any(|l| l.is_empty()) => Vec::new(),
-                _ => {
-                    let mut ids: Vec<String> = Vec::new();
-                    for id in lists.iter().flat_map(|l| nesting.expand(l)) {
-                        if !ids.contains(&id) {
-                            ids.push(id);
-                        }
-                    }
-                    nesting.written(&ids)
-                }
-            };
-            (name, variants)
-        })
-        .collect()
+/// `KAS297B_1|Index=1`, keeps the variants it had. A display listed with several different lists
+/// stays one item for each, since it applies wherever any of them does, and one list can't always
+/// say that. One listed with no list, or that none of them names, which the author just ticked,
+/// is every variant's.
+pub(crate) fn scoped(written: Vec<String>, listed: &[Listed]) -> Vec<(String, Vec<String>)> {
+    let mut out = Vec::new();
+    for name in written {
+        let named = |d: &&Listed| key_names(&name, &d.name) || key_names(&d.name, &name);
+        let mut lists: Vec<Vec<String>> = Vec::new();
+        for d in listed.iter().filter(named) {
+            if !lists.contains(&d.variants) {
+                lists.push(d.variants.clone());
+            }
+        }
+        if lists.is_empty() || lists.iter().any(Vec::is_empty) {
+            out.push((name, Vec::new()));
+            continue;
+        }
+        out.extend(lists.into_iter().map(|l| (name.clone(), l)));
+    }
+    out
 }
 
 /// The edit that makes a file's `displays` the list `displays`, or none when the file's already
@@ -458,8 +447,8 @@ state:
     }
 
     /// A display keeps its variants when the pick writes its key another way, and one listed
-    /// twice keeps both lists' variants, a list left as written and two that differ joined as the
-    /// list that reaches what either did; one nothing listed names is every variant's.
+    /// with two different lists stays one item for each, since one list can't always say
+    /// "either"; one listed with no list, or that nothing listed names, is every variant's.
     #[test]
     fn a_written_display_keeps_the_variants_of_every_listed_display_it_names() {
         let listed = |name: &str, variants: &[&str]| Listed {
@@ -469,19 +458,6 @@ state:
             end: 0,
             last: 0,
         };
-        let paths: Vec<(&str, Vec<String>)> = vec![
-            ("basic", vec!["asobo_c172sp".into()]),
-            ("g1000", vec!["asobo_c172sp_g1000".into()]),
-            (
-                "ifd",
-                vec!["asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers".into()],
-            ),
-            (
-                "skis",
-                vec!["asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis".into()],
-            ),
-        ];
-        let nesting = Nesting::new(paths.iter().map(|(id, p)| (*id, p.as_slice())));
         let displays = [
             listed("KAS297B_1|Index=1", &["basic"]),
             listed("AS530", &["basic", "-ifd"]),
@@ -501,10 +477,11 @@ state:
         .to_vec();
         let ids = |ids: &[&str]| ids.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         assert_eq!(
-            scoped(written, &displays, &nesting),
+            scoped(written, &displays),
             [
                 ("KAS297B_1".to_string(), ids(&["basic"])),
-                ("AS530".to_string(), ids(&["basic", "g1000", "-ifd"])),
+                ("AS530".to_string(), ids(&["basic", "-ifd"])),
+                ("AS530".to_string(), ids(&["g1000"])),
                 ("KX155B|Index=1".to_string(), ids(&[])),
                 ("GNS_DISABLED".to_string(), ids(&[])),
                 ("AS1000_PFD".to_string(), ids(&["-basic"])),

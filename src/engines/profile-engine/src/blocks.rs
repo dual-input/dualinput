@@ -130,7 +130,7 @@ pub(crate) const AIRCRAFT: &[Field] = &[
     field(
         "variants",
         1,
-        "Each variant's short ID, and the SimObjects folders or presets it covers",
+        "Each variant's short ID, and the SimObjects folders or presets it covers, where a * after the folder stands for any text within one part of a preset's path",
     )
     .with_required(),
     field(

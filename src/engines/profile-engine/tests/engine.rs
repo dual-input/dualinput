@@ -191,7 +191,7 @@ fn a_bundle_written_and_read_back_gives_the_profile_it_was_written_from() {
         ]
     );
     assert_eq!(p.state[0].owner, Owner::PilotFlying);
-    assert_eq!(p.state[0].only, ["press"]);
+    assert_eq!(p.state[0].variants.lists(), [vec!["press".to_string()]]);
     let Write::Function(js) = &p.state[2].write else {
         panic!("a function")
     };
@@ -1320,8 +1320,13 @@ fn a_checked_profile_survives_postcard() {
     let bytes = postcard::to_stdvec(&p).expect("encodes");
     let back: profile_engine::Profile = postcard::from_bytes(&bytes).expect("decodes");
     assert_eq!(back, p);
-    assert_eq!(back.covers("bksq-aircraft-baronpropress"), Some("press"));
-    assert_eq!(back.clone().resolve("base").state.len(), 4);
+    let carried: Vec<&str> = back
+        .carried("bksq-aircraft-baronpropress")
+        .iter()
+        .map(|c| c.id)
+        .collect();
+    assert_eq!(carried, ["press"]);
+    assert_eq!(back.clone().resolve(vec!["base".into()]).state.len(), 4);
 }
 
 #[test]

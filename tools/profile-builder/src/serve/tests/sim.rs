@@ -354,7 +354,7 @@ fn the_filter_lens_shows_the_picked_variants_entries_and_folds_the_rest() {
         filter(&s.lenses(FILE)),
         [(
             "$(filter)\u{a0}Showing all entries".to_string(),
-            json!([uri, ["a", "b"], [], null])
+            json!([uri, ["a", "b"], [], []])
         )],
         "with no session, in a profile of two variants"
     );
@@ -1724,7 +1724,7 @@ fn the_lens_adds_the_loaded_aircraft_in_any_profile_and_add_writes_its_preset() 
             "title": "Test Aircraft Skis",
             "folder": "test-aircraft",
             "preset": "test-aircraft/presets/test/skis",
-            "cover": { "variant": "a", "by": "folder" },
+            "cover": { "variant": "a", "by": "folder", "path": "test-aircraft" },
             "named": { "preset": null, "folder": "a" },
             "variants": ["a"],
             "suggested": { "preset": "skis", "folder": "aircraft" },

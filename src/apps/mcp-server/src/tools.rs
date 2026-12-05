@@ -362,7 +362,7 @@ impl Server {
             "no-session" => "Dual Input holds no session; ask the author to host one from Dual Input's EFB app, since live values, Run, the panels, the Sync log, and the recorder work only in a session's flight".into(),
             "not-in-flight" => "the session's flight hasn't started; ask the author to load a flight".into(),
             "no-profile" => format!(
-                "no profile covers the loaded aircraft, {}; its profile's variants have to name it",
+                "no profile covers the loaded aircraft, {}; its profile's variants have to cover it",
                 status["title"].as_str().unwrap_or("the aircraft")
             ),
             other => format!("Dual Input says {other}"),

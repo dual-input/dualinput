@@ -16,12 +16,50 @@ use crate::format::{
     Count, EventEntry, Owner, Profile, ProfileStatus, Read, StateEntry, Steps, Write,
 };
 use crate::names::Name;
+use crate::variants::{Scope, plain_variant_item};
 
-/// The key a bundle writes an entry's, a seat's, or a display's variants under: `only`, the name a
-/// core of release 0.2.0 reads, which knows no `variants` there. The builder expands each list into
-/// plain variant IDs, as `variants::Nesting::expand` gives them, so the bundle reads the same to
-/// that core, and the checker reads this key as `variants` in a bundle alone.
-pub(crate) const VARIANTS: &str = "only";
+/// The key a bundle writes an entry's, a seat's, or a display's variants under, the source's own,
+/// each list as its author wrote it, since a core matches it against every variant the loaded
+/// aircraft carries.
+pub(crate) const VARIANTS: &str = "variants";
+
+/// A `variants` item as a bundle writes it: plain, as `-ifd`, where YAML reads it back the same.
+pub(crate) fn variant_item_text(item: &str) -> String {
+    if plain_variant_item(item) {
+        item.to_string()
+    } else {
+        scalar(item)
+    }
+}
+
+/// `variants:` with `list`'s items below it, at `depth`; nothing for an empty list, which is
+/// every variant.
+pub(crate) fn variant_lines(out: &mut Out, depth: usize, list: &[String]) {
+    if list.is_empty() {
+        return;
+    }
+    out.line(depth, &format!("{VARIANTS}:"));
+    for item in list {
+        out.line(depth + 1, &format!("- {}", variant_item_text(item)));
+    }
+}
+
+/// An entry's `variants`: its one list as a source writes it, or, for an entry a module brings
+/// through imports with different lists, each list as one item, as `- [basic, -ifd]`, a form only
+/// a bundle holds.
+fn scope_lines(out: &mut Out, scope: &Scope) {
+    match scope.lists() {
+        [] => {}
+        [one] => variant_lines(out, 2, one),
+        lists => {
+            out.line(2, &format!("{VARIANTS}:"));
+            for list in lists {
+                let items: Vec<String> = list.iter().map(|i| variant_item_text(i)).collect();
+                out.line(3, &format!("- [{}]", items.join(", ")));
+            }
+        }
+    }
+}
 
 /// SHA-256 over the bytes, in lowercase hex, which Windows' `Get-FileHash` gives too, so anyone
 /// can check a bundle against its name.
@@ -115,7 +153,7 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
     if e.owner == Owner::PilotFlying {
         out.line(2, "owner: pilot_flying");
     }
-    list(out, VARIANTS, e.only.iter().map(|s| scalar(s)));
+    scope_lines(out, &e.variants);
     list(out, "ignore", e.ignore.iter().map(name));
     for m in crate::features::MODULES {
         (m.emit_fields)(&e.features, out);
@@ -128,7 +166,7 @@ fn event_entry(out: &mut Out, e: &EventEntry) {
     notes(out, &e.notes);
     out.line(2, &format!("on: {}", name(&e.on)));
     write(out, &e.write);
-    list(out, VARIANTS, e.only.iter().map(|s| scalar(s)));
+    scope_lines(out, &e.variants);
     list(out, "ignore", e.ignore.iter().map(name));
     for m in crate::features::MODULES {
         (m.emit_fields)(&e.features, out);

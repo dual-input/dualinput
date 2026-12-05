@@ -30,12 +30,12 @@ mod variants;
 
 pub use blocks::{Field, LAYOUT, Table, Taken, fields, taken, taken_keys};
 pub use bundle::{hash, plain, single_quoted};
-pub use check::{either, is_entry_key, is_variant_id};
+pub use check::{is_entry_key, is_variant_id};
 pub use format::{
     Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Read, Resolved, StateEntry,
     Steps, Variant, Write,
 };
-pub use index::{Covering, Index, IndexBundle, IndexProfile, Shown, covering, covers};
+pub use index::{Index, IndexBundle, IndexProfile, Shown, covers};
 pub use levels::{Schema, declarations, schema};
 pub use names::{
     Allowed, Arg, Call, Fallback, KeyValue, Name, component_name_problem, component_path_problem,
@@ -48,7 +48,10 @@ pub use source::{
     Files, Source, module_file, module_import, module_source, nearest_module, partial_source,
     source,
 };
-pub use variants::{Nesting, plain_variant_item, variant_item};
+pub use variants::{
+    Carried, Covering, Scope, applies, carried, covers_path, paths_overlap, plain_variant_item,
+    variant_item,
+};
 
 use check::{File, Mode};
 

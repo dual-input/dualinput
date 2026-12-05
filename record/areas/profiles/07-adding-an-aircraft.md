@@ -7,6 +7,11 @@ Decides:     When the lens shows; what its island shows and offers; what Add wri
 ```
 
 > **Note**
+> From 2026-12-05, an aircraft carries every variant that covers it, and a preset's path may hold `*` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-05; user, 2026-12-05).
+> The island names the most specific of them, and says so when a pattern covers the aircraft, with the pattern; adding the preset to a variant that covers it through its folder or a pattern gains nothing.
+> `profile-engine` gives every variant that covers an aircraft, the most specific first, which the core's loader and the island share.
+
+> **Note**
 > From stage 22o, the lens and the island show in every VS Code window, since `authoring` serves each window with a slice of its own ([08-the-mcp-server](08-the-mcp-server.md#authoring-serves-several-clients); user, 2026-11-27).
 
 While an aircraft is loaded, a lens above `variants:` reads "Add" and the aircraft's title, and opens an island in the Dual Input panel.

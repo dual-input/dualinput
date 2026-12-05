@@ -34,8 +34,9 @@ export function Add({ add, syntax, host }: { add: AddView; syntax: Syntax; host:
   const [typed, setTyped] = useState<string | null>(null)
   const id = (typed ?? (picked === "folder" ? add.suggested.folder : add.suggested.preset)).trim()
   const joins = add.variants.includes(id)
-  // A variant that covers the aircraft through its folder already covers its preset, so the preset gains it nothing.
-  const already = picked === "preset" && add.cover?.by === "folder" && add.cover.variant === id
+  // A variant that covers the aircraft through its folder or a pattern already covers its preset, so the preset gains it
+  // nothing.
+  const already = picked === "preset" && add.cover !== null && add.cover.by !== "preset" && add.cover.variant === id
   const valid = ID.test(id)
   const ready = picked !== null && valid && !already
   const submit = () => {
@@ -171,6 +172,10 @@ function Explained({ add, variant, path }: { add: AddView; variant: Colored; pat
         {cover.by === "folder" ? (
           <p>
             The variant {variant(cover.variant)} already covers this aircraft through its folder {path(add.folder)}.
+          </p>
+        ) : cover.by === "pattern" ? (
+          <p>
+            The variant {variant(cover.variant)} already covers this aircraft through the pattern {path(cover.path)}.
           </p>
         ) : (
           <p>The variant {variant(cover.variant)} already names this {add.preset === null ? "folder" : "preset"}.</p>

@@ -53,7 +53,7 @@ fn a_modules_displays_join_its_profiles_and_come_back_from_a_bundle() {
     let text = String::from_utf8(bytes.clone()).expect("UTF-8");
     let p = read(&bytes, LEVEL).unwrap_or_else(|r| panic!("{r}\n{text}"));
     assert_eq!(
-        displays(&p.resolve("a")),
+        displays(&p.resolve(vec!["a".into()])),
         ["BlackSquareTablet", "CTP|side=left", "PMS50_GTN750"],
         "the module's join the profile's, and one named twice is one"
     );
@@ -80,7 +80,7 @@ fn one_display_on_its_own_is_a_list_of_one() {
         },
     );
     let p = read(&bytes, LEVEL).expect("reads");
-    assert_eq!(displays(&p.resolve("a")), ["DisplayUnits"]);
+    assert_eq!(displays(&p.resolve(vec!["a".into()])), ["DisplayUnits"]);
 }
 
 #[test]
@@ -97,7 +97,7 @@ fn a_wasm_instrument_is_a_display_like_any_other() {
     );
     let p = read(&bytes, LEVEL).expect("reads");
     assert_eq!(
-        displays(&p.resolve("a")),
+        displays(&p.resolve(vec!["a".into()])),
         ["DisplayUnits", "WasmInstrument|wasm_module=ND"]
     );
 }

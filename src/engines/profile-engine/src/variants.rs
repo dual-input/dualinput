@@ -1,18 +1,156 @@
-//! A `variants` list, which names the variants an entry, a seat, an import, or a display applies
-//! to, and the plain variant IDs it expands to (record/areas/profiles/01-format-and-delivery.md,
-//! its note of 2026-12-04).
+//! A profile's variants: which of them an aircraft carries, where a `variants` list applies, and
+//! the aircraft a check walks to see what two variants share
+//! (record/areas/profiles/01-format-and-delivery.md, "The aircraft and its variants").
 //!
-//! Loading a preset loads its folder's aircraft, so a variant that names a preset inherits each
-//! variant that names the folder the preset sits in: `ifd_passengers:
-//! asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers` inherits `basic: asobo_c172sp`. A list
-//! that names `basic` reaches `ifd_passengers` too, and `-ifd_passengers` leaves it out again. A
-//! bundle holds each list expanded, so a core, which loads the one variant `covering` picks, keeps
-//! whatever lists that variant, with no nesting of its own.
+//! An aircraft carries every variant that covers it, so the C172's IFD aerial advertising preset
+//! carries `basic`, which names its folder, and `ifd` and `aerial_advertising`, two patterns it
+//! matches. A list applies where it names a variant the aircraft carries, or names none, and
+//! leaves out none it carries, so the GNS 530's `[basic, -ifd]` loads in every aircraft of
+//! `basic`'s folder but the IFD's. A preset needs no rule to get its folder's entries: the folder's
+//! variant covers it, so it carries that variant too.
+
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize};
 
 use crate::check::is_variant_id;
 
+/// How one of a variant's paths covers an aircraft, the most specific first, which decides
+/// whose `location` point an aircraft takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Covering {
+    /// A preset's whole path, as `asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers`.
+    Preset,
+    /// A path with a `*` after its folder, as `asobo_c172sp/presets/workingtitle/c172sp_ifd_*`.
+    Pattern,
+    /// A folder alone, as `asobo_c172sp`, which covers every preset in it.
+    Folder,
+}
+
+impl Covering {
+    /// The kind of a variant's path, whether or not it covers anything.
+    pub fn of(path: &str) -> Covering {
+        if !path.contains('/') {
+            Covering::Folder
+        } else if path.contains('*') {
+            Covering::Pattern
+        } else {
+            Covering::Preset
+        }
+    }
+}
+
+/// A variant an aircraft carries: its ID, the most specific of its paths that covers the
+/// aircraft, and how that path covers it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Carried<'a> {
+    pub id: &'a str,
+    pub path: &'a str,
+    pub how: Covering,
+}
+
+/// How `path`, one of a variant's paths, covers the aircraft at `aircraft`, the path the sim
+/// service gives it, as `asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad`; none when it
+/// doesn't. A folder covers every aircraft whose first part it names, and a preset or a pattern
+/// one whose path has as many parts, each matching. A `*` stands for any text, none included,
+/// within one part. Both compare ignoring case, since one load reported a relative, mixed-case
+/// path and then an absolute, lowercase one (record/learn/foundations/02-02-aircraft.md).
+pub fn covers_path(path: &str, aircraft: &str) -> Option<Covering> {
+    let how = Covering::of(path);
+    let covered = match how {
+        Covering::Folder => part_matches(path, aircraft.split('/').next().unwrap_or(aircraft)),
+        _ => {
+            let (mine, theirs): (Vec<&str>, Vec<&str>) =
+                (path.split('/').collect(), aircraft.split('/').collect());
+            mine.len() == theirs.len() && mine.iter().zip(&theirs).all(|(p, t)| part_matches(p, t))
+        }
+    };
+    covered.then_some(how)
+}
+
+/// Whether one aircraft can be covered by both `a` and `b`, two variants' paths: a folder and any
+/// path in it, or two presets or patterns in one folder that one aircraft's path matches.
+pub fn paths_overlap(a: &str, b: &str) -> bool {
+    match (a.contains('/'), b.contains('/')) {
+        (false, _) => covers_path(a, b).is_some(),
+        (_, false) => covers_path(b, a).is_some(),
+        _ => meet_paths(a, b).is_some(),
+    }
+}
+
+/// Whether `text`, one part of a path, matches `pattern`, ignoring ASCII case, each `*` in
+/// `pattern` standing for any run of characters, none included.
+fn part_matches(pattern: &str, text: &str) -> bool {
+    let (p, t): (Vec<char>, Vec<char>) = (lower(pattern), lower(text));
+    // The usual walk for a pattern whose only wildcard is `*`: on a mismatch, the last `*` takes
+    // one more character and the match goes on from there.
+    let (mut i, mut j) = (0, 0);
+    let mut star: Option<(usize, usize)> = None;
+    while j < t.len() {
+        if i < p.len() && p[i] == '*' {
+            star = Some((i, j));
+            i += 1;
+        } else if i < p.len() && p[i] == t[j] {
+            i += 1;
+            j += 1;
+        } else if let Some((s, taken)) = star {
+            i = s + 1;
+            j = taken + 1;
+            star = Some((s, taken + 1));
+        } else {
+            return false;
+        }
+    }
+    p[i..].iter().all(|c| *c == '*')
+}
+
+fn lower(text: &str) -> Vec<char> {
+    text.chars().map(|c| c.to_ascii_lowercase()).collect()
+}
+
+/// The variants that cover the aircraft at `aircraft`, of `variants`' IDs and paths, the most
+/// specific first: by how the most specific of a variant's paths covers it, then in `variants`'
+/// order. The core loads a profile for these, and the island names them.
+pub fn carried<'a, I>(variants: I, aircraft: &str) -> Vec<Carried<'a>>
+where
+    I: IntoIterator<Item = (&'a str, &'a [String])>,
+{
+    let mut found: Vec<Carried<'a>> = variants
+        .into_iter()
+        .filter_map(|(id, paths)| {
+            paths
+                .iter()
+                .filter_map(|p| covers_path(p, aircraft).map(|how| (how, p.as_str())))
+                .min_by_key(|(how, _)| *how)
+                .map(|(how, path)| Carried { id, path, how })
+        })
+        .collect();
+    found.sort_by_key(|c| c.how);
+    found
+}
+
+/// Whether `list` applies to an aircraft that carries the variants `carried`: it names no
+/// variant, or one the aircraft carries, and leaves out none it carries. An empty list applies
+/// everywhere, and so does one that only leaves variants out, wherever it leaves none out.
+pub fn applies<S: AsRef<str>>(list: &[String], carried: &[S]) -> bool {
+    let has = |id: &str| carried.iter().any(|c| c.as_ref() == id);
+    let mut named = false;
+    let mut reached = false;
+    for item in list {
+        match variant_item(item) {
+            (id, true) if has(id) => return false,
+            (_, true) => {}
+            (id, false) => {
+                named = true;
+                reached |= has(id);
+            }
+        }
+    }
+    !named || reached
+}
+
 /// A `variants` item's ID, and whether its `-` leaves that variant out: `basic` names `basic`,
-/// and `-ifd_passengers` leaves `ifd_passengers` out.
+/// and `-ifd` leaves `ifd` out.
 pub fn variant_item(item: &str) -> (&str, bool) {
     match item.trim().strip_prefix('-') {
         Some(id) => (id.trim(), true),
@@ -33,168 +171,200 @@ pub fn plain_variant_item(item: &str) -> bool {
     is_variant_id(id) && item == written
 }
 
-/// A profile's variants, each with the variants it inherits.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Nesting {
-    ids: Vec<String>,
-    /// For each variant, by its place in `ids`, the places of those it inherits: each that names
-    /// the folder one of its presets sits in.
-    folders: Vec<Vec<usize>>,
-}
+/// Where an entry applies: on every variant when it holds no list, or wherever one of its lists
+/// applies. A profile's own entry holds its `variants`. A module's entry holds the `variants` of
+/// each import that brings the module, since a module two imports reach loads wherever either
+/// brings it, and one list can't always say that: no single list loads where `[basic, -ifd]` or
+/// `[aerial_advertising]` does.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Scope(Vec<Vec<String>>);
 
-impl Nesting {
-    /// The nesting of `variants`, each an ID with the folders and presets it names, a folder
-    /// compared ignoring case, as `covering` compares it.
-    pub fn new<'a>(variants: impl IntoIterator<Item = (&'a str, &'a [String])>) -> Nesting {
-        let variants: Vec<(&str, &[String])> = variants.into_iter().collect();
-        let names_folder = |paths: &[String], folder: &str| {
-            paths
-                .iter()
-                .any(|p| !p.contains('/') && p.eq_ignore_ascii_case(folder))
-        };
-        let folders = variants
-            .iter()
-            .enumerate()
-            .map(|(i, (_, paths))| {
-                let held: Vec<&str> = paths
-                    .iter()
-                    .filter_map(|p| p.split_once('/').map(|(folder, _)| folder))
-                    .collect();
-                (0..variants.len())
-                    .filter(|&j| j != i && held.iter().any(|f| names_folder(variants[j].1, f)))
-                    .collect()
-            })
-            .collect();
-        Nesting {
-            ids: variants.iter().map(|(id, _)| id.to_string()).collect(),
-            folders,
-        }
+impl Scope {
+    /// Every variant.
+    pub fn every() -> Scope {
+        Scope(Vec::new())
     }
 
-    /// The profile's variant IDs, in its order.
-    pub fn ids(&self) -> &[String] {
-        &self.ids
-    }
-
-    /// The variants `id` inherits, in the profile's order.
-    pub fn folders_of(&self, id: &str) -> Vec<&str> {
-        self.place(id).map_or_else(Vec::new, |i| {
-            self.folders[i]
-                .iter()
-                .map(|&j| self.ids[j].as_str())
-                .collect()
-        })
-    }
-
-    fn place(&self, id: &str) -> Option<usize> {
-        self.ids.iter().position(|v| v == id)
-    }
-
-    /// Whether the variant at `i` is one a list's IDs `named` reach: one of them, or one that
-    /// inherits one of them.
-    fn reached(&self, i: usize, named: &[usize]) -> bool {
-        named.contains(&i) || self.folders[i].iter().any(|f| named.contains(f))
-    }
-
-    /// The plain IDs `list` applies to, in the profile's order: each variant an item names, with
-    /// each variant that inherits it, less each an item written `-<id>` leaves out, with each that
-    /// inherits that one. A list that leaves variants out and names none starts from every
-    /// variant. An ID the profile lacks stays, after the rest, so a misspelled list applies to no
-    /// variant rather than every one. An empty list is every variant, and so is the list this
-    /// gives when it applies to none, which `applies` tells apart.
-    pub fn expand(&self, list: &[String]) -> Vec<String> {
-        let (named, out, unknown) = self.split(list);
-        let every = named.is_empty() && unknown.is_empty();
-        let mut ids: Vec<String> = (0..self.ids.len())
-            .filter(|&i| (every || self.reached(i, &named)) && !self.reached(i, &out))
-            .map(|i| self.ids[i].clone())
-            .collect();
-        ids.extend(unknown);
-        ids
-    }
-
-    /// Whether `list` applies to the variant `id`: an empty list to every variant, and any other
-    /// as `expand` reads it.
-    pub fn applies(&self, list: &[String], id: &str) -> bool {
-        list.is_empty() || self.expand(list).iter().any(|v| v == id)
-    }
-
-    /// The variant `list` names that brings it to `id` only because `id` inherits it, as
-    /// `ifd_passengers` inherits `basic`; none when the list names `id` itself, leaves it out,
-    /// or names no variant at all, as an empty list or one that only leaves variants out.
-    pub(crate) fn through(&self, list: &[String], id: &str) -> Option<&str> {
-        let (named, _, _) = self.split(list);
-        let i = self.place(id)?;
-        if named.is_empty() || named.contains(&i) || !self.expand(list).iter().any(|v| v == id) {
-            return None;
-        }
-        self.folders[i]
-            .iter()
-            .find(|f| named.contains(f))
-            .map(|&f| self.ids[f].as_str())
-    }
-
-    /// A list, as an author writes one, that applies to exactly `ids`: none for every variant;
-    /// otherwise each of `ids` that inherits none of them, and `-<id>` for each variant not among
-    /// them that inherits one that is.
-    pub fn written(&self, ids: &[String]) -> Vec<String> {
-        let held: Vec<usize> = (0..self.ids.len())
-            .filter(|&i| ids.contains(&self.ids[i]))
-            .collect();
-        if held.len() == self.ids.len() {
-            return Vec::new();
-        }
-        let inherits = |i: usize| self.folders[i].iter().any(|f| held.contains(f));
-        let named = held
-            .iter()
-            .filter(|&&i| !inherits(i))
-            .map(|&i| self.ids[i].clone());
-        let out = (0..self.ids.len())
-            .filter(|i| !held.contains(i) && inherits(*i))
-            .map(|i| format!("-{}", self.ids[i]));
-        named.chain(out).collect()
-    }
-
-    /// A list's items as the places of the variants it names and of those it leaves out, and the
-    /// IDs it names that the profile lacks.
-    fn split(&self, list: &[String]) -> (Vec<usize>, Vec<usize>, Vec<String>) {
-        let (mut named, mut out, mut unknown) = (Vec::new(), Vec::new(), Vec::new());
-        for item in list {
-            let (id, leaves) = variant_item(item);
-            match (self.place(id), leaves) {
-                (Some(i), false) => named.push(i),
-                (Some(i), true) => out.push(i),
-                (None, false) => unknown.push(id.to_string()),
-                (None, true) => {}
+    /// Wherever any of `lists` applies, each once; every variant when one of them is empty, or
+    /// when there are none.
+    pub fn of(lists: impl IntoIterator<Item = Vec<String>>) -> Scope {
+        let mut held: Vec<Vec<String>> = Vec::new();
+        for list in lists {
+            if list.is_empty() {
+                return Scope::every();
+            }
+            if !held.contains(&list) {
+                held.push(list);
             }
         }
-        (named, out, unknown)
+        Scope(held)
     }
+
+    /// Its lists, as written; none for every variant.
+    pub fn lists(&self) -> &[Vec<String>] {
+        &self.0
+    }
+
+    pub fn is_every(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// Whether it applies to an aircraft that carries the variants `carried`.
+    pub fn applies<S: AsRef<str>>(&self, carried: &[S]) -> bool {
+        self.0.is_empty() || self.0.iter().any(|list| applies(list, carried))
+    }
+}
+
+/// An aircraft a check across variants walks, by the variants it carries, the most specific
+/// first, each with its ID, how it covers the aircraft, and the path that does.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Witness {
+    pub(crate) carried: Vec<(String, Covering, String)>,
+}
+
+impl Witness {
+    pub(crate) fn ids(&self) -> Vec<&str> {
+        self.carried.iter().map(|(id, _, _)| id.as_str()).collect()
+    }
+}
+
+/// The aircraft that stand for every set of variants an aircraft can carry, so a check that holds
+/// on each holds on any aircraft the profile covers: an aircraft at each of the variants' paths,
+/// its `*`s kept as text, and one where each two paths in one folder meet. A `*` kept as text
+/// matches only a pattern's `*`, never a letter another path names, so each aircraft carries
+/// only what any aircraft there would.
+///
+/// Two patterns can meet in more than one way, as `*a*` and `*b*` do in `ab` and `ba`, and this
+/// takes one, so a check misses whatever only the other way holds (record/areas/profiles/
+/// 01-format-and-delivery.md, "The aircraft and its variants").
+pub(crate) fn witnesses<'a, I>(variants: I) -> Vec<Witness>
+where
+    I: IntoIterator<Item = (&'a str, &'a [String])> + Clone,
+{
+    let paths: Vec<&str> = variants
+        .clone()
+        .into_iter()
+        .flat_map(|(_, paths)| paths.iter().map(String::as_str))
+        .collect();
+    let mut aircraft: Vec<String> = paths.iter().map(|p| p.to_ascii_lowercase()).collect();
+    for (i, a) in paths.iter().enumerate() {
+        for b in &paths[i + 1..] {
+            if let Some(both) = meet_paths(a, b) {
+                aircraft.push(both);
+            }
+        }
+    }
+    let mut seen: BTreeSet<Vec<String>> = BTreeSet::new();
+    let mut out = Vec::new();
+    for path in aircraft {
+        let carried: Vec<(String, Covering, String)> = carried(variants.clone(), &path)
+            .into_iter()
+            .map(|c| (c.id.to_string(), c.how, c.path.to_string()))
+            .collect();
+        let ids: Vec<String> = carried.iter().map(|(id, _, _)| id.clone()).collect();
+        if !carried.is_empty() && seen.insert(ids) {
+            out.push(Witness { carried });
+        }
+    }
+    out
+}
+
+/// A path both `a` and `b` cover, when they're presets or patterns in one folder with as many
+/// parts and each two parts meet.
+fn meet_paths(a: &str, b: &str) -> Option<String> {
+    let (a, b): (Vec<&str>, Vec<&str>) = (a.split('/').collect(), b.split('/').collect());
+    if a.len() < 2 || a.len() != b.len() {
+        return None;
+    }
+    let parts: Option<Vec<String>> = a.iter().zip(&b).map(|(x, y)| meet(x, y)).collect();
+    parts.map(|p| p.join("/"))
+}
+
+/// A text both `a` and `b` match, each one part of a path, ignoring case, with a `*` wherever
+/// both leave the text free, so it matches as little else as it can; none when nothing matches
+/// both, as `*_skis` and `*_floats`.
+fn meet(a: &str, b: &str) -> Option<String> {
+    let (a, b) = (lower(a), lower(b));
+    let mut failed = BTreeSet::new();
+    meet_from(&a, &b, 0, 0, &mut failed).map(|c| c.into_iter().rev().collect())
+}
+
+/// The rest of `meet`'s text from `a[i..]` and `b[j..]`, reversed, with the places that meet
+/// nothing in `failed`, so each is tried once.
+fn meet_from(
+    a: &[char],
+    b: &[char],
+    i: usize,
+    j: usize,
+    failed: &mut BTreeSet<(usize, usize)>,
+) -> Option<Vec<char>> {
+    if i == a.len() && j == b.len() {
+        return Some(Vec::new());
+    }
+    if failed.contains(&(i, j)) {
+        return None;
+    }
+    let (x, y) = (a.get(i).copied(), b.get(j).copied());
+    let mut tries: Vec<(Option<char>, usize, usize)> = Vec::new();
+    if x == Some('*') && y == Some('*') {
+        tries.push((Some('*'), i + 1, j + 1));
+    }
+    if x == Some('*') {
+        tries.push((None, i + 1, j));
+    }
+    if y == Some('*') {
+        tries.push((None, i, j + 1));
+    }
+    match (x, y) {
+        (Some('*'), Some(c)) if c != '*' => tries.push((Some(c), i, j + 1)),
+        (Some(c), Some('*')) if c != '*' => tries.push((Some(c), i + 1, j)),
+        (Some(c), Some(d)) if c == d && c != '*' => tries.push((Some(c), i + 1, j + 1)),
+        _ => {}
+    }
+    for (c, i, j) in tries {
+        if let Some(mut rest) = meet_from(a, b, i, j, failed) {
+            rest.extend(c);
+            return Some(rest);
+        }
+    }
+    failed.insert((i, j));
+    None
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// The C172's variants: two folders, a preset in each, and a third preset in the first.
-    fn c172() -> Nesting {
-        let variants: Vec<(&str, Vec<String>)> = vec![
-            ("basic", vec!["asobo_c172sp".into()]),
-            ("g1000", vec!["ASOBO_C172SP_G1000".into()]),
+    /// The C172's variants as the user layers them: two folders, the IFD's presets, and two
+    /// attachments across folders.
+    fn c172() -> Vec<(&'static str, Vec<String>)> {
+        let v = |paths: &[&str]| paths.iter().map(|p| p.to_string()).collect();
+        vec![
+            ("basic", v(&["asobo_c172sp"])),
+            ("g1000", v(&["ASOBO_C172SP_G1000"])),
+            (
+                "ifd",
+                v(&["asobo_c172sp/presets/workingtitle/c172sp_ifd_*"]),
+            ),
+            (
+                "aerial_advertising",
+                v(&[
+                    "asobo_c172sp/presets/*/c172sp_*_aerialad",
+                    "asobo_c172sp_g1000/presets/*/c172sp_*_aerialad",
+                ]),
+            ),
             (
                 "skis",
-                vec!["asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis".into()],
+                v(&["asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis"]),
             ),
-            (
-                "ifd_passengers",
-                vec!["asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers".into()],
-            ),
-            (
-                "skydive",
-                vec!["asobo_c172sp/presets/asobo/c172sp_classic_skydive".into()],
-            ),
-        ];
-        Nesting::new(variants.iter().map(|(id, p)| (*id, p.as_slice())))
+        ]
+    }
+
+    fn ids<'a>(variants: &'a [(&'static str, Vec<String>)], aircraft: &str) -> Vec<&'a str> {
+        carried(variants.iter().map(|(id, p)| (*id, p.as_slice())), aircraft)
+            .into_iter()
+            .map(|c| c.id)
+            .collect()
     }
 
     fn list(items: &[&str]) -> Vec<String> {
@@ -202,83 +372,132 @@ mod tests {
     }
 
     #[test]
-    fn a_preset_inherits_the_variant_that_names_its_folder_ignoring_case() {
-        let n = c172();
-        assert_eq!(n.folders_of("ifd_passengers"), ["basic"]);
-        assert_eq!(n.folders_of("skis"), ["g1000"]);
-        assert!(n.folders_of("basic").is_empty());
+    fn a_star_is_any_text_within_one_part_ignoring_case() {
+        assert!(part_matches("c172sp_*_aerialad", "C172SP_IFD_AERIALAD"));
+        assert!(part_matches("c172sp_ifd_*", "c172sp_ifd_"));
+        assert!(part_matches("*", ""));
+        assert!(part_matches("a*b*c", "aXbYbZc"));
+        assert!(!part_matches("c172sp_ifd_*", "c172sp_classic"));
+        assert!(!part_matches("*_skis", "c172sp_skis_x"));
+        let ifd = "asobo_c172sp/presets/workingtitle/c172sp_ifd_*";
         assert_eq!(
-            n.expand(&list(&["basic"])),
-            ["basic", "ifd_passengers", "skydive"]
+            covers_path(
+                ifd,
+                "asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers"
+            ),
+            Some(Covering::Pattern)
         );
-        assert_eq!(n.expand(&list(&["ifd_passengers"])), ["ifd_passengers"]);
+        assert_eq!(covers_path(ifd, "asobo_c172sp/presets/workingtitle"), None);
+        assert_eq!(
+            covers_path(
+                "asobo_c172sp/presets/*",
+                "asobo_c172sp/presets/workingtitle/x"
+            ),
+            None,
+            "a `*` never crosses a `/`"
+        );
     }
 
     #[test]
-    fn a_minus_leaves_a_variant_out_with_each_that_inherits_it() {
-        let n = c172();
+    fn an_aircraft_carries_every_variant_that_covers_it_the_most_specific_first() {
+        let v = c172();
         assert_eq!(
-            n.expand(&list(&["basic", "-ifd_passengers"])),
-            ["basic", "skydive"]
+            ids(&v, "asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad"),
+            ["ifd", "aerial_advertising", "basic"]
         );
         assert_eq!(
-            n.expand(&list(&["-ifd_passengers"])),
-            ["basic", "g1000", "skis", "skydive"],
-            "a list that only leaves out starts from every variant"
+            ids(&v, "asobo_c172sp/presets/asobo/c172sp_classic"),
+            ["basic"]
         );
-        assert_eq!(n.expand(&list(&["-basic"])), ["g1000", "skis"]);
-        assert!(n.expand(&list(&["ifd_passengers", "-basic"])).is_empty());
-        assert!(!n.applies(&list(&["ifd_passengers", "-basic"]), "ifd_passengers"));
-        assert!(n.applies(&[], "skydive"), "no list is every variant");
+        assert_eq!(
+            ids(
+                &v,
+                "asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis"
+            ),
+            ["skis", "g1000"]
+        );
+        assert_eq!(ids(&v, "asobo_c172sp_g1000"), ["g1000"]);
+        assert!(ids(&v, "fnx_32x/presets/fenix/a320").is_empty());
     }
 
     #[test]
-    fn an_id_the_profile_lacks_stays_so_a_misspelled_list_applies_to_none() {
-        let n = c172();
-        assert_eq!(n.expand(&list(&["basci"])), ["basci"]);
-        assert!(!n.applies(&list(&["basci"]), "basic"));
-        assert_eq!(n.expand(&list(&["-basci"])).len(), 5);
+    fn a_list_names_a_carried_variant_and_leaves_out_none() {
+        let ifd_aerial = ["ifd", "aerial_advertising", "basic"];
+        let classic_aerial = ["aerial_advertising", "basic"];
+        let gns = list(&["basic", "-ifd"]);
+        assert!(!applies(&gns, &ifd_aerial));
+        assert!(applies(&gns, &classic_aerial));
+        assert!(applies(&gns, &["basic"]));
+        assert!(applies(&list(&["ifd"]), &ifd_aerial));
+        assert!(
+            applies(&list(&["-ifd"]), &classic_aerial),
+            "only leaving out"
+        );
+        assert!(!applies(&list(&["-ifd"]), &ifd_aerial));
+        assert!(applies(&[], &["g1000"]), "no list is every variant");
+        assert!(!applies(&list(&["g1000"]), &classic_aerial));
     }
 
     #[test]
-    fn through_names_the_folder_variant_a_list_reaches_a_preset_by() {
-        let n = c172();
+    fn a_scope_applies_where_any_of_its_lists_does() {
+        let scope = Scope::of([list(&["basic", "-ifd"]), list(&["aerial_advertising"])]);
+        assert!(scope.applies(&["ifd", "aerial_advertising", "basic"]));
+        assert!(!scope.applies(&["ifd", "basic"]));
+        assert!(scope.applies(&["basic"]));
+        assert!(Scope::of([list(&["basic"]), Vec::new()]).is_every());
         assert_eq!(
-            n.through(&list(&["basic"]), "ifd_passengers"),
-            Some("basic")
+            Scope::of([list(&["basic"]), list(&["basic"])])
+                .lists()
+                .len(),
+            1
         );
-        assert_eq!(
-            n.through(&list(&["basic", "ifd_passengers"]), "ifd_passengers"),
-            None
-        );
-        assert_eq!(
-            n.through(&list(&["basic", "-ifd_passengers"]), "ifd_passengers"),
-            None
-        );
-        assert_eq!(n.through(&list(&["-g1000"]), "ifd_passengers"), None);
-        assert_eq!(n.through(&list(&["basic"]), "basic"), None);
     }
 
     #[test]
-    fn a_written_list_expands_back_to_its_variants() {
-        let n = c172();
-        for ids in [
-            list(&["basic", "skydive"]),
-            list(&["basic", "ifd_passengers", "skydive"]),
-            list(&["ifd_passengers", "g1000", "skis"]),
-            list(&["g1000"]),
+    fn two_patterns_meet_where_one_aircraft_matches_both() {
+        let both = meet("c172sp_ifd_*", "c172sp_*_aerialad").expect("they meet");
+        assert!(part_matches("c172sp_ifd_*", &both) && part_matches("c172sp_*_aerialad", &both));
+        assert_eq!(meet("*_skis", "*_floats"), None);
+        assert_eq!(meet("*a*", "*b*").map(|m| m.len() >= 2), Some(true));
+        assert_eq!(meet("X*", "x*").as_deref(), Some("x*"));
+        let ifd = "asobo_c172sp/presets/workingtitle/c172sp_ifd_*";
+        assert!(paths_overlap(ifd, "ASOBO_C172SP"));
+        assert!(paths_overlap(
+            "asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad",
+            ifd
+        ));
+        assert!(!paths_overlap(ifd, "asobo_c172sp_g1000"));
+        assert!(!paths_overlap(
+            ifd,
+            "asobo_c172sp/presets/asobo/c172sp_classic"
+        ));
+    }
+
+    #[test]
+    fn witnesses_stand_for_each_set_of_variants_an_aircraft_can_carry() {
+        let v = c172();
+        let sets: Vec<Vec<String>> = witnesses(v.iter().map(|(id, p)| (*id, p.as_slice())))
+            .into_iter()
+            .map(|w| w.ids().into_iter().map(String::from).collect())
+            .collect();
+        for want in [
+            &["basic"][..],
+            &["g1000"],
+            &["ifd", "basic"],
+            &["aerial_advertising", "basic"],
+            &["aerial_advertising", "g1000"],
+            &["ifd", "aerial_advertising", "basic"],
+            &["skis", "g1000"],
         ] {
-            let written = n.written(&ids);
-            let mut back = n.expand(&written);
-            back.sort();
-            let mut want = ids.clone();
-            want.sort();
-            assert_eq!(back, want, "{written:?}");
+            assert!(
+                sets.iter().any(|s| s == want),
+                "{want:?} missing from {sets:?}"
+            );
         }
-        assert_eq!(
-            n.written(&list(&["basic", "skydive"])),
-            ["basic", "-ifd_passengers"]
+        assert!(
+            !sets.iter().any(|s| s.contains(&"skis".to_string())
+                && s.contains(&"aerial_advertising".to_string())),
+            "the skis preset isn't an aerial advertising one: {sets:?}"
         );
-        assert!(n.written(n.ids()).is_empty(), "every variant");
     }
 }

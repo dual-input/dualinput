@@ -292,12 +292,15 @@ pub(crate) struct AddView {
 pub(crate) struct AddCover {
     pub(crate) variant: String,
     pub(crate) by: By,
+    /// The variant's path that covers the aircraft.
+    pub(crate) path: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum By {
     Preset,
+    Pattern,
     Folder,
 }
 

@@ -7,7 +7,7 @@
 [package]
 name = "dualinput-mcp-server"
 # The root Cargo.toml's [workspace.package] names the same version, and tools/check.ts fails if they differ.
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 publish = false
 description = "Dual Input's MCP server: the profile extension's features as tools for an AI tool, through a serve of its own"

@@ -81,10 +81,22 @@ export function processesIn(folder: string): Running[] {
     "-Command",
     "Get-CimInstance Win32_Process | ForEach-Object { '{0}|{1}|{2}' -f $_.ProcessId, $_.Name, [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$_.ExecutablePath)) }",
   ])
+  // Windows gives a program's path as it was started, so one started through a folder's short
+  // name, as `RUNNER~1` in a CI runner's temp folder, reads short while the folder's real path
+  // reads long. Both sides go to their long form before they're compared, a path with a `~` by
+  // its folder, which stays when the program's file is renamed aside.
   const inside = `${fs.realpathSync.native(folder).toLowerCase()}${path.sep}`
+  const long = (file: string): string => {
+    if (!file.includes("~")) return file
+    try {
+      return path.join(fs.realpathSync.native(path.dirname(file)), path.basename(file))
+    } catch {
+      return file
+    }
+  }
   return listed.split(/\r?\n/).flatMap((line) => {
     const [pid, name, program] = line.split("|")
-    const file = Buffer.from(program ?? "", "base64").toString("utf8")
+    const file = long(Buffer.from(program ?? "", "base64").toString("utf8"))
     return name && file.toLowerCase().startsWith(inside) ? [{ pid: Number(pid), name }] : []
   })
 }

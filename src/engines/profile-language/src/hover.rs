@@ -7,7 +7,7 @@
 //! an `instrument()`, what it reads where its path meets null or undefined. Inside a script, the
 //! server asks TypeScript.
 
-use profile_engine::{Covering, Fallback, Name, Pace, covers_path, read_name, variant_item};
+use profile_engine::{Covering, Fallback, Name, Pace, paths_overlap, read_name, variant_item};
 
 use crate::calls::{self, Arg};
 use crate::complete::{event_entry, field_at, parents, variant_ids, variant_list};
@@ -124,18 +124,18 @@ fn taken_instead(o: &Outline, entry: &str, id: &str) -> String {
         return String::new();
     };
     let mine = paths_of(o, id);
-    let kind = |paths: &[String]| paths.iter().map(|p| Covering::of(p)).min();
+    // Path by path, since one variant can name a folder and a preset, as `basic` naming its
+    // folder and a G1000 preset is a folder on the IFD's presets.
     let instead: Vec<String> = map
         .children
         .iter()
         .filter_map(|c| c.key())
         .filter(|other| other.as_str() != id)
         .filter(|other| {
-            let theirs = paths_of(o, other);
-            kind(&theirs) < kind(&mine)
-                && theirs
-                    .iter()
-                    .any(|t| mine.iter().any(|m| covers_path(m, t).is_some()))
+            paths_of(o, other).iter().any(|t| {
+                mine.iter()
+                    .any(|m| Covering::of(t) < Covering::of(m) && paths_overlap(m, t))
+            })
         })
         .map(|other| format!("`{other}`"))
         .collect();

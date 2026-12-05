@@ -652,6 +652,18 @@ state:
     );
     let pattern_point = on("ifd: [0.4, 0.5, 0.6]", 8);
     assert!(!pattern_point.contains("instead"), "{pattern_point}");
+
+    // A variant that names a folder and a preset elsewhere is a folder on the IFD's presets.
+    let mixed = text.replace(
+        "    basic: asobo_c172sp\n",
+        "    basic: [asobo_c172sp, asobo_c172sp_g1000/presets/asobo/c172sp_skis]\n",
+    );
+    let (folder, _) = hover(
+        &mixed,
+        Pos::new(line_of(&mixed, "basic: [0.1, 0.2, 0.3]"), 8),
+    )
+    .expect("a hover on the point's variant");
+    assert!(folder.contains("also carries `ifd`"), "{folder}");
 }
 
 /// The labels the completion at the end of line `line` offers.

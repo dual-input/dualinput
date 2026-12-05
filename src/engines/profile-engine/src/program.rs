@@ -145,17 +145,28 @@ pub(crate) fn program(
     // A module read on its own has no variants, so its one file declares every entry. A profile
     // gets a file for each set of variants an aircraft can carry, rather than one for each
     // variant, since an `aerial_advertising` function that reads an entry imported for
-    // `[basic, -ifd]` runs on the IFD's aerial advertising preset too, which lacks it.
-    let sets: Vec<Option<Vec<String>>> = witnesses(
-        p.aircraft
-            .variants
-            .iter()
-            .map(|v| (v.id.as_str(), v.paths.as_slice())),
-    )
-    .into_iter()
-    .map(|w| Some(w.ids().into_iter().map(String::from).collect()))
-    .collect();
-    let sets = if sets.is_empty() { vec![None] } else { sets };
+    // `[basic, -ifd]` runs on the IFD's aerial advertising preset too, which lacks it. Which
+    // entries load turns on the set alone, so two aircraft of one set, which the checks keep apart
+    // by how each variant covers them, share one file.
+    let mut sets: Vec<Option<Vec<String>>> = Vec::new();
+    let mut seen: Vec<Vec<String>> = Vec::new();
+    let variants = p
+        .aircraft
+        .variants
+        .iter()
+        .map(|v| (v.id.as_str(), v.paths.as_slice()));
+    for w in witnesses(variants) {
+        let ids: Vec<String> = w.ids().into_iter().map(String::from).collect();
+        let mut sorted = ids.clone();
+        sorted.sort();
+        if !seen.contains(&sorted) {
+            seen.push(sorted);
+            sets.push(Some(ids));
+        }
+    }
+    if sets.is_empty() {
+        sets.push(None);
+    }
     let many_variants = sets.len() > 1;
     let mut files = Vec::new();
     let mut spots = Vec::new();

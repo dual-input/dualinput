@@ -244,7 +244,7 @@ pub struct Resolved {
     pub pace: Option<Pace>,
     pub state: Vec<StateEntry>,
     pub events: Vec<EventEntry>,
-    /// Each feature's blocks as this variant has them.
+    /// Each feature's blocks as this aircraft has them.
     pub features: Blocks,
 }
 

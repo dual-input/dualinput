@@ -223,8 +223,7 @@ fn imports(root: &Node) -> Vec<(String, Place, Vec<String>)> {
 }
 
 /// What brings a file into a profile, which decides the variants it applies to: a module applies
-/// wherever the profile's imports that bring it do, and the checker expands their `variants` once
-/// it has read the profile's.
+/// wherever any of the profile's imports that bring it does, each by its `variants` as written.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Brought {
     /// Whether it applies to every variant whatever its imports say: the profile itself, a module

@@ -274,6 +274,62 @@ fn two_patterns_points_on_one_aircraft_fail() {
     assert!(checked(&[("p.yaml", &apart)]).diagnostics.is_empty());
 }
 
+/// A preset that names where two patterns meet settles nothing for the other presets both match,
+/// so their points still tie; so do a pattern's and another variant's pattern path that cover
+/// some aircraft as patterns, though one of its paths is a preset.
+#[test]
+fn a_tie_stands_beside_a_preset_and_where_a_variant_covers_by_pattern_and_by_preset() {
+    let profile = format!(
+        "{LAYERS}    ifd_aerial: {IFD_AERIAL}\nstate:\n{}",
+        entry(
+            "throttle",
+            "THROTTLE",
+            "    location:\n      ifd: [0.4, 0.5, 0.6]\n      aerial_advertising: [0.7, 0.8, 0.9]\n      ifd_aerial: [0.1, 0.2, 0.3]\n"
+        ),
+    );
+    let report = checked(&[("p.yaml", &profile)]);
+    assert_eq!(codes(&report), ["location-tie"], "{report}");
+    let mixed = format!(
+        "maker: M\nname: A\nstatus: partial\naircraft:\n  variants:\n    x: [f/presets/a/x1, f/presets/b/x*]\n    y: f/presets/*/x*\nstate:\n{}",
+        entry(
+            "throttle",
+            "THROTTLE",
+            "    location:\n      x: [0.4, 0.5, 0.6]\n      y: [0.7, 0.8, 0.9]\n"
+        ),
+    );
+    let report = checked(&[("p.yaml", &mixed)]);
+    assert_eq!(codes(&report), ["location-tie"], "{report}");
+}
+
+/// A module two imports bring, for `basic` and for `aerial_advertising`, watches a name an
+/// `aerial_advertising` entry watches too: leaving the module out of `aerial_advertising` would
+/// undo its own import, so the error is the one for both entries.
+#[test]
+fn a_name_watched_twice_by_a_module_two_imports_bring_gets_no_advice_that_undoes_one() {
+    let profile = format!(
+        "{LAYERS}import:\n  - radio:\n      variants: basic\n  - banner:\n      variants: aerial_advertising\nstate:\n{}",
+        entry(
+            "banner_light",
+            "LIGHT",
+            "    variants: aerial_advertising\n"
+        ),
+    );
+    let lights = format!("state:\n{}", entry("light", "LIGHT", ""));
+    let report = checked(&[
+        ("p.yaml", &profile),
+        ("modules/radio.yaml", "import: lights\n"),
+        ("modules/banner.yaml", "import: lights\n"),
+        ("modules/lights.yaml", &lights),
+    ]);
+    assert_eq!(codes(&report), ["watch-twice"], "{report}");
+    assert!(
+        report.diagnostics[0]
+            .message
+            .contains("already watches L('LIGHT')"),
+        "{report}"
+    );
+}
+
 /// A module imported for `basic` loads on the IFD's presets, which carry `ifd`, where a module
 /// imported for `ifd` watches the same name, so the error goes on the first import, which
 /// `-ifd` settles.

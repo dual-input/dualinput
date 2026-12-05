@@ -39,7 +39,7 @@ What we built:
 - `watch-twice`, `variant-none`, `location-tie`, and the TypeScript check walk each set of variants an aircraft can carry, worked out from an aircraft at each variant's path, its `*`s kept as text, and one where each two paths in one folder meet (`witnesses` in `src/engines/profile-engine/src/variants.rs`).
   The TypeScript check has a file for each such set, as `ifd+aerial_advertising+basic.ts`, so an `aerial_advertising` function that reads an entry imported for `[basic, -ifd]` fails, and its error ends `(on ifd + aerial_advertising + basic)`.
   `watch-twice` goes on the entry, or the import, that's there through the less specific variant, says to leave it out of the other with `-<id>`, and names both patterns when two patterns overlap.
-- The checker refuses `**`, since an author who writes it expects it to cross a `/`, and such a path covers nothing.
+- The checker refuses `**`, since an author who writes it expects it to cross a `/`, which no `*` does.
 - CI refuses two profiles whose paths can cover one aircraft, a pattern and a preset it matches included.
 - In the editor, the variant filter marks each variant the loaded aircraft carries as the current aircraft's, Add says when a pattern covers the loaded aircraft, and an error box shows wherever its entry loads in the loaded aircraft.
   A hover on a variant's path says what it covers, and one on a `location` map's variant names each more specific variant whose point an aircraft that carries both takes instead.

@@ -235,8 +235,8 @@ impl Witness {
 /// only what any aircraft there would.
 ///
 /// Two patterns can meet in more than one way, as `*a*` and `*b*` do in `ab` and `ba`, and this
-/// takes one, so a check misses whatever only the other way holds (record/areas/profiles/
-/// 01-format-and-delivery.md, "The aircraft and its variants").
+/// takes one, so a check misses whatever only the other way holds (record/areas/profiles/log.md,
+/// 2026-12-05).
 pub(crate) fn witnesses<'a, I>(variants: I) -> Vec<Witness>
 where
     I: IntoIterator<Item = (&'a str, &'a [String])> + Clone,
@@ -254,15 +254,20 @@ where
             }
         }
     }
-    let mut seen: BTreeSet<Vec<String>> = BTreeSet::new();
+    // Two aircraft that carry the same variants each stand for something when a variant covers
+    // them in different ways, since which point an aircraft takes turns on how.
+    let mut seen: BTreeSet<Vec<(String, Covering)>> = BTreeSet::new();
     let mut out = Vec::new();
     for path in aircraft {
         let carried: Vec<(String, Covering, String)> = carried(variants.clone(), &path)
             .into_iter()
             .map(|c| (c.id.to_string(), c.how, c.path.to_string()))
             .collect();
-        let ids: Vec<String> = carried.iter().map(|(id, _, _)| id.clone()).collect();
-        if !carried.is_empty() && seen.insert(ids) {
+        let kinds: Vec<(String, Covering)> = carried
+            .iter()
+            .map(|(id, how, _)| (id.clone(), *how))
+            .collect();
+        if !carried.is_empty() && seen.insert(kinds) {
             out.push(Witness { carried });
         }
     }
@@ -305,22 +310,25 @@ fn meet_from(
         return None;
     }
     let (x, y) = (a.get(i).copied(), b.get(j).copied());
-    let mut tries: Vec<(Option<char>, usize, usize)> = Vec::new();
-    if x == Some('*') && y == Some('*') {
-        tries.push((Some('*'), i + 1, j + 1));
-    }
-    if x == Some('*') {
-        tries.push((None, i + 1, j));
-    }
-    if y == Some('*') {
-        tries.push((None, i, j + 1));
-    }
-    match (x, y) {
-        (Some('*'), Some(c)) if c != '*' => tries.push((Some(c), i, j + 1)),
-        (Some(c), Some('*')) if c != '*' => tries.push((Some(c), i + 1, j)),
-        (Some(c), Some(d)) if c == d && c != '*' => tries.push((Some(c), i + 1, j + 1)),
-        _ => {}
-    }
+    // A `*` takes the other's letters before it closes, and where both stand on one, the text
+    // takes a `*` and one of them stays open, so `c172sp_ifd_*` and `c172sp_*_aerialad` meet in
+    // `c172sp_ifd_*_aerialad` rather than in the one preset `c172sp_ifd_aerialad`, which a
+    // variant may name.
+    let tries: Vec<(Option<char>, usize, usize)> = match (x, y) {
+        (Some('*'), Some('*')) => vec![
+            (Some('*'), i, j + 1),
+            (Some('*'), i + 1, j),
+            (Some('*'), i + 1, j + 1),
+            (None, i + 1, j),
+            (None, i, j + 1),
+        ],
+        (Some('*'), Some(c)) => vec![(Some(c), i, j + 1), (None, i + 1, j)],
+        (Some(c), Some('*')) => vec![(Some(c), i + 1, j), (None, i, j + 1)],
+        (Some(c), Some(d)) if c == d => vec![(Some(c), i + 1, j + 1)],
+        (Some('*'), None) => vec![(None, i + 1, j)],
+        (None, Some('*')) => vec![(None, i, j + 1)],
+        _ => Vec::new(),
+    };
     for (c, i, j) in tries {
         if let Some(mut rest) = meet_from(a, b, i, j, failed) {
             rest.extend(c);
@@ -456,6 +464,7 @@ mod tests {
     #[test]
     fn two_patterns_meet_where_one_aircraft_matches_both() {
         let both = meet("c172sp_ifd_*", "c172sp_*_aerialad").expect("they meet");
+        assert_eq!(both, "c172sp_ifd_*_aerialad");
         assert!(part_matches("c172sp_ifd_*", &both) && part_matches("c172sp_*_aerialad", &both));
         assert_eq!(meet("*_skis", "*_floats"), None);
         assert_eq!(meet("*a*", "*b*").map(|m| m.len() >= 2), Some(true));

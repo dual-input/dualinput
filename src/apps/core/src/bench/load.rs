@@ -126,7 +126,7 @@ fn entry(place: u16) -> StateEntry {
         tolerance: None,
         write: Write::Function(function),
         owner: Owner::Shared,
-        only: Vec::new(),
+        variants: Default::default(),
         ignore: Vec::new(),
         features: Default::default(),
     }
@@ -229,7 +229,7 @@ impl Load {
     /// its entry has one.
     fn load_engine(&mut self, cx: &Cx) {
         let profile = Resolved {
-            variant: "bench".into(),
+            variants: vec!["bench".into()],
             pace: None,
             state: (0..WRITES).map(entry).collect(),
             events: Vec::new(),

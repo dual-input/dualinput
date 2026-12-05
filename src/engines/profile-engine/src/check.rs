@@ -1556,7 +1556,12 @@ impl Checker {
                 continue;
             }
             let on = if on.len() < witnesses.len() {
-                let sets: Vec<String> = on.iter().map(|c| c.on.ids().join(" + ")).collect();
+                let mut sets: Vec<String> = Vec::new();
+                for set in on.iter().map(|c| c.on.ids().join(" + ")) {
+                    if !sets.contains(&set) {
+                        sets.push(set);
+                    }
+                }
                 format!(" on {}", sets.join(", "))
             } else {
                 String::new()
@@ -1607,7 +1612,11 @@ impl Checker {
 /// How to part `first` and `later`, two entries that watch one name on the aircraft `w` stands
 /// for: leave the one there through the less specific variant its list names out of the other's,
 /// or, when both are there through variants of one kind, as two patterns, the later one out of
-/// the earlier one's. None when either is there through every variant, or both through the same.
+/// the earlier one's. None when either is there through every variant, or both through the same,
+/// or when another of the lists that brings the one to leave out names the other's variant, or a
+/// more specific one, as a module imported for `basic` and for `aerial_advertising` is when the
+/// other is there through `aerial_advertising`: leaving it out of that variant would undo that
+/// list.
 fn parted<'p>(first: &'p Placed, later: &'p Placed, w: &Witness) -> Option<Parted<'p>> {
     let (a, b) = (through(&first.reach, w)?, through(&later.reach, w)?);
     let ((x, kx, _), (y, ky, _)) = (a.first()?, b.first()?);
@@ -1619,6 +1628,12 @@ fn parted<'p>(first: &'p Placed, later: &'p Placed, w: &Witness) -> Option<Parte
     } else {
         (later, first, &b, &a[0])
     };
+    if cuts
+        .iter()
+        .any(|(id, how, _)| *id == theirs.0 || *how < theirs.1)
+    {
+        return None;
+    }
     let paths =
         (kx == ky && *kx == Covering::Pattern).then(|| (theirs.2.clone(), cuts[0].2.clone()));
     let cuts: Vec<Cut> = cuts
@@ -1750,8 +1765,8 @@ pub fn is_variant_id(id: &str) -> bool {
 /// What's wrong with a variant's path, if anything. A folder is named exactly, since a `*` there
 /// would let the profile claim other aircraft, and the core takes the first published profile
 /// that covers an aircraft, so `asobo_*` would shadow every other Asobo aircraft's profile
-/// (user, 2026-12-05). A `*` never crosses a `/`, so `**` reads as one that would, and a path
-/// written so covers nothing.
+/// (user, 2026-12-05). A `*` never crosses a `/`, and an author who writes `**` expects one that
+/// would.
 fn path_problem(path: &str) -> Option<String> {
     let folder = path.split('/').next().unwrap_or(path);
     if path.contains('\\') {

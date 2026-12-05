@@ -369,7 +369,7 @@ test("the apps see where the pilot is, the aircraft the sim last loaded by name,
   await watching.until(() => baron()?.installed === true, "the Baron's profile, installed")
   const { supported, ...rest } = profiles()!
   assert.deepEqual(rest, { loaded: null, pick_failed: 0, test: null })
-  assert.deepEqual(baron(), { maker: "Black Square", model: "Baron 58P Professional", status: "Partial", installed: true, folders: [BARON.path] })
+  assert.deepEqual(baron(), { maker: "Black Square", model: "Baron 58P Professional", status: "Experimental", installed: true, folders: [BARON.path] })
   // The packages folder holds no other aircraft the tree's profiles cover.
   assert.ok(supported.filter((p) => p.maker !== "Black Square").every((p) => !p.installed))
   assert.equal(sim()?.where, "main-menu")
@@ -380,7 +380,7 @@ test("the apps see where the pilot is, the aircraft the sim last loaded by name,
   a.core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: BARON.cfg } }] })
   const named = (want: NamedAircraft) => watching.until(() => JSON.stringify(sim()?.aircraft) === JSON.stringify(want), `the slice naming ${want.path}`)
   await named({ path: BARON.path, maker: "Black Square", model: "Baron 58P Professional", tail: "N58BS" })
-  await watching.until(() => profiles()?.loaded?.status === "Partial", "the loaded aircraft's status")
+  await watching.until(() => profiles()?.loaded?.status === "Experimental", "the loaded aircraft's status")
 
   // An `aircraft.cfg` in a `config` folder, whose token names no maker, and no profile covers it.
   a.core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: PA24.cfg } }] })

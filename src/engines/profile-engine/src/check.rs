@@ -18,7 +18,7 @@ use crate::report::{Diagnostic, Place, Report};
 use crate::source::{Brought, Import};
 use crate::tree::{self, Kind, Node, Text};
 use crate::units;
-use crate::variants::{Covering, Scope, Witness, applies, variant_item, witnesses};
+use crate::variants::{Covering, MOST_AIRCRAFT, Scope, Witness, applies, variant_item, witnesses};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -61,6 +61,8 @@ pub(crate) struct Script {
 pub(crate) struct Checked {
     pub(crate) profile: Profile,
     pub(crate) scripts: Vec<Script>,
+    /// The aircraft that stand for every set of the profile's variants an aircraft can carry.
+    pub(crate) witnesses: Vec<Witness>,
 }
 
 /// Where each entry's parts sit, for the checks across entries.
@@ -153,6 +155,7 @@ pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report)
         Checked {
             profile: c.profile,
             scripts: c.scripts,
+            witnesses: c.witnesses,
         },
         c.report,
     )
@@ -648,6 +651,7 @@ impl Checker {
             return;
         };
         let mut covered: BTreeMap<String, Place> = BTreeMap::new();
+        let mut paths_at = None;
         for (key, value) in entries {
             let Some(field) = self.field(blocks::AIRCRAFT, key, false, "field of `aircraft`")
             else {
@@ -655,6 +659,7 @@ impl Checker {
             };
             match field.key {
                 "variants" => {
+                    paths_at = Some(key.at.clone());
                     let Some(variants) = self.map(value, "`variants`") else {
                         continue;
                     };
@@ -715,7 +720,17 @@ impl Checker {
             self.error(&node.at, "required", "`aircraft` names its `variants`");
         }
         let variants = &self.profile.aircraft.variants;
-        self.witnesses = witnesses(variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice())));
+        let walk = witnesses(variants.iter().map(|v| (v.id.as_str(), v.paths.as_slice())));
+        self.witnesses = walk.witnesses;
+        if let Some(at) = walk.cut.then_some(paths_at).flatten() {
+            self.error(
+                &at,
+                "variant-overlap",
+                format!(
+                    "These paths can cover one aircraft together in more than {MOST_AIRCRAFT} ways, more than the checks across variants walk, so narrow the patterns that can match anywhere in a part, as `*_cfm` in place of `*_cfm*`"
+                ),
+            );
+        }
     }
 
     fn pace(&mut self, node: &Node) -> Option<Pace> {

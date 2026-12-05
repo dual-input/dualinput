@@ -118,8 +118,21 @@ pub fn check(source: &Source, level: u32) -> Report {
 
 /// The level's declarations, and every script, for TypeScript.
 pub fn program(source: &Source, level: u32) -> Program {
+    laid_out(source, level, program::Layout::Reads)
+}
+
+/// The program with a check file for each set of variants an aircraft can carry, each holding
+/// every script that applies there with the whole of `state`, which profile-build's tests check
+/// `program`'s errors against.
+#[doc(hidden)]
+pub fn program_per_set(source: &Source, level: u32) -> Program {
+    laid_out(source, level, program::Layout::Sets)
+}
+
+fn laid_out(source: &Source, level: u32, layout: program::Layout) -> Program {
     let (checked, _) = checked(source, level);
-    program::program(&checked, &source.files[0].path, declarations(level), level)
+    let file = &source.files[0].path;
+    program::program(&checked, file, declarations(level), level, layout)
 }
 
 /// TypeScript's errors, at the YAML's lines and columns.

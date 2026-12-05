@@ -1,0 +1,65 @@
+# The cfm engines' controls in the made-up family.
+state:
+  cfm_engine_0:
+    name: cfm engine 0
+    read: L('EX_CFM_ENGINE_0')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_0'), value)
+      }
+  cfm_engine_1:
+    name: cfm engine 1
+    read: L('EX_CFM_ENGINE_1')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_1'), value)
+        if (state.cfm_engine_0 > 0) write(K('EX_CFM_ENGINE_1_WITH_CFM_ENGINE_0'))
+      }
+  cfm_engine_2:
+    name: cfm engine 2
+    read: L('EX_CFM_ENGINE_2')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_2'), value)
+        if (state.cfm_engine_0 > 0) write(K('EX_CFM_ENGINE_2_WITH_CFM_ENGINE_0'))
+      }
+  cfm_engine_3:
+    name: cfm engine 3
+    read: L('EX_CFM_ENGINE_3')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_3'), value)
+        if (state.cfm_engine_0 > 0) write(K('EX_CFM_ENGINE_3_WITH_CFM_ENGINE_0'))
+      }
+  cfm_engine_4:
+    name: cfm engine 4
+    read: L('EX_CFM_ENGINE_4')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_4'), value)
+        if (state.cfm_engine_0 > 0) write(K('EX_CFM_ENGINE_4_WITH_CFM_ENGINE_0'))
+      }
+  cfm_engine_5:
+    name: cfm engine 5
+    read: L('EX_CFM_ENGINE_5')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_5'), value)
+        if (state.cfm_engine_0 > 0) write(K('EX_CFM_ENGINE_5_WITH_CFM_ENGINE_0'))
+      }
+  cfm_engine_6:
+    name: cfm engine 6
+    read: L('EX_CFM_ENGINE_6')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_6'), value)
+        if (state.cfm_engine_0 > 0) write(K('EX_CFM_ENGINE_6_WITH_CFM_ENGINE_0'))
+      }
+  cfm_engine_7:
+    name: cfm engine 7
+    read: L('EX_CFM_ENGINE_7')
+    write: |
+      (value) => {
+        write(L('EX_CFM_ENGINE_7'), value)
+        if (state.cfm_engine_0 > 0) write(K('EX_CFM_ENGINE_7_WITH_CFM_ENGINE_0'))
+      }

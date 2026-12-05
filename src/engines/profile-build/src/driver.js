@@ -20,14 +20,29 @@ var dualInputBuild = {
     };
   },
 
+  // Each declarations file a check parsed, by its name, with its text. The level's declarations
+  // are the same for every check, and TypeScript binds a parsed file once and reuses it in every
+  // program handed it after, as its language service does, so a check after the first parses
+  // only its scripts' files.
+  declared: {},
+
   // Type-checks a program held in memory, { roots, files }, and refuses each reserved name its
   // scripts declare. Lines and columns are from 0.
   check: function (json) {
     var project = JSON.parse(json);
     var files = project.files;
+    var declared = dualInputBuild.declared;
     var host = {
       getSourceFile: function (name, lang) {
-        return files[name] !== undefined ? ts.createSourceFile(name, files[name], lang) : undefined;
+        var text = files[name];
+        if (text === undefined) return undefined;
+        if (!/\.d\.ts$/.test(name)) return ts.createSourceFile(name, text, lang);
+        var kept = declared[name];
+        if (!kept || kept.text !== text) {
+          kept = { text: text, file: ts.createSourceFile(name, text, lang) };
+          declared[name] = kept;
+        }
+        return kept.file;
       },
       getDefaultLibFileName: function () { return "/lib.d.ts"; },
       writeFile: function () {},

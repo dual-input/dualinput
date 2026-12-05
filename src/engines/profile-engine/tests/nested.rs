@@ -470,14 +470,15 @@ fn a_star_in_a_folder_or_a_double_star_fails() {
     }
 }
 
-/// TypeScript checks each write function once for each set of variants an aircraft it runs on
-/// can carry, so a banner function that reads the GNS 530's entry fails, since the IFD's aerial
-/// advertising preset lacks it.
+/// TypeScript checks each write function against what it reads on each set of variants an
+/// aircraft it runs on can carry, so a banner function that reads the GNS 530's entry gets one
+/// check where the entry loads, and one with the whole of `state` where it doesn't, as on the IFD's
+/// aerial advertising preset, which fails.
 #[test]
-fn the_program_has_a_file_for_each_set_an_aircraft_can_carry() {
+fn a_script_has_a_check_for_each_way_what_it_reads_differs() {
+    let banner = "    variants: aerial_advertising\n";
     let profile = format!(
-        "{LAYERS}import:\n  - gns:\n      variants: [basic, -ifd]\nstate:\n{}",
-        entry("banner", "BANNER", "    variants: aerial_advertising\n"),
+        "{LAYERS}import:\n  - gns:\n      variants: [basic, -ifd]\nstate:\n  banner:\n    name: N\n    read: L('BANNER')\n    write: |\n      (value) => write(L('BANNER'), state.gns_com)\n{banner}",
     );
     let gns = format!("state:\n{}", entry("gns_com", "GNS_COM", ""));
     let s = source(
@@ -486,22 +487,21 @@ fn the_program_has_a_file_for_each_set_an_aircraft_can_carry() {
     )
     .expect("loads");
     let program = program(&s, LEVEL);
-    let file = |name: &str| {
-        program
-            .files
-            .iter()
-            .find(|f| f.name == name)
-            .unwrap_or_else(|| {
-                let names: Vec<&str> = program.files.iter().map(|f| f.name.as_str()).collect();
-                panic!("no {name} among {names:?}")
-            })
-    };
-    let ifd_aerial = &file("ifd+aerial_advertising+basic.ts").text;
-    assert!(ifd_aerial.contains("readonly banner") && !ifd_aerial.contains("readonly gns_com"));
-    let classic_aerial = &file("aerial_advertising+basic.ts").text;
+    let texts: Vec<&str> = program.checks.iter().map(|f| f.text.as_str()).collect();
+    assert_eq!(texts.len(), 2, "{texts:#?}");
+    let classic_aerial = texts
+        .iter()
+        .find(|t| t.contains("readonly gns_com"))
+        .expect("a check where the GNS loads");
     assert!(
-        classic_aerial.contains("readonly banner") && classic_aerial.contains("readonly gns_com")
+        !classic_aerial.contains("readonly banner"),
+        "{classic_aerial}"
     );
+    let ifd_aerial = texts
+        .iter()
+        .find(|t| t.contains("readonly banner"))
+        .expect("a check with the whole of `state` where it doesn't");
+    assert!(!ifd_aerial.contains("readonly gns_com"), "{ifd_aerial}");
 }
 
 /// `only` went with no alias, so a source that still writes it fails, and the error lists the

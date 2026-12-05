@@ -1,0 +1,767 @@
+# A made-up family of 25 overlapping preset paths in one folder, for profile-build's tests and
+# for timing a build: four models by prefix, four engines and three cabins by pattern, and two
+# variants of exact presets. Its write functions read entries that load wherever they run.
+maker: Example
+name: Twin family
+status: experimental
+aircraft:
+  variants:
+    base: example_twin
+    t100: example_twin/presets/example/t100_*
+    t200: example_twin/presets/example/t200_*
+    t300: example_twin/presets/example/t300_*
+    t400: example_twin/presets/example/t400_*
+    cfm: example_twin/presets/example/*_cfm_*
+    iae: example_twin/presets/example/*_iae_*
+    pw: example_twin/presets/example/*_pw_*
+    ge: example_twin/presets/example/*_ge_*
+    pax: example_twin/presets/example/*_pax
+    cargo: example_twin/presets/example/*_cargo
+    vip: example_twin/presets/example/*_vip
+    winglets:
+      - example_twin/presets/example/t100_cfm_pax
+      - example_twin/presets/example/t200_cfm_pax
+      - example_twin/presets/example/t200_iae_pax
+      - example_twin/presets/example/t300_cfm_pax
+      - example_twin/presets/example/t300_iae_cargo
+      - example_twin/presets/example/t400_pw_pax
+      - example_twin/presets/example/t400_ge_vip
+    tablet:
+      - example_twin/presets/example/t100_iae_vip
+      - example_twin/presets/example/t200_pw_cargo
+      - example_twin/presets/example/t300_ge_pax
+      - example_twin/presets/example/t300_pw_vip
+      - example_twin/presets/example/t400_cfm_cargo
+      - example_twin/presets/example/t400_iae_pax
+      - example_twin/presets/example/t100_ge_cargo
+
+import:
+  - engine_cfm:
+      variants: cfm
+  - engine_iae:
+      variants: iae
+  - engine_pw:
+      variants: pw
+  - engine_ge:
+      variants: ge
+  - cabin_lights:
+      variants: [base, -cargo]
+
+state:
+  panel_0:
+    name: Panel 0
+    read: L('EX_PANEL_0')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_0'), value)
+        if (state.panel_7 > 0) write(K('EX_PANEL_0_WITH_PANEL_7'))
+      }
+  panel_1:
+    name: Panel 1
+    read: L('EX_PANEL_1')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_1'), value)
+        if (state.panel_8 > 0) write(K('EX_PANEL_1_WITH_PANEL_8'))
+        if (state.panel_14 > 0) write(K('EX_PANEL_1_WITH_PANEL_14'))
+      }
+  panel_2:
+    name: Panel 2
+    read: L('EX_PANEL_2')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_2'), value)
+        if (state.panel_9 > 0) write(K('EX_PANEL_2_WITH_PANEL_9'))
+      }
+  panel_3:
+    name: Panel 3
+    read: L('EX_PANEL_3')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_3'), value)
+        if (state.panel_10 > 0) write(K('EX_PANEL_3_WITH_PANEL_10'))
+        if (state.panel_16 > 0) write(K('EX_PANEL_3_WITH_PANEL_16'))
+      }
+  panel_4:
+    name: Panel 4
+    read: L('EX_PANEL_4')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_4'), value)
+        if (state.panel_11 > 0) write(K('EX_PANEL_4_WITH_PANEL_11'))
+      }
+  panel_5:
+    name: Panel 5
+    read: L('EX_PANEL_5')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_5'), value)
+        if (state.panel_12 > 0) write(K('EX_PANEL_5_WITH_PANEL_12'))
+        if (state.panel_18 > 0) write(K('EX_PANEL_5_WITH_PANEL_18'))
+      }
+  panel_6:
+    name: Panel 6
+    read: L('EX_PANEL_6')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_6'), value)
+        if (state.panel_13 > 0) write(K('EX_PANEL_6_WITH_PANEL_13'))
+      }
+  panel_7:
+    name: Panel 7
+    read: L('EX_PANEL_7')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_7'), value)
+        if (state.panel_14 > 0) write(K('EX_PANEL_7_WITH_PANEL_14'))
+        if (state.panel_20 > 0) write(K('EX_PANEL_7_WITH_PANEL_20'))
+      }
+  panel_8:
+    name: Panel 8
+    read: L('EX_PANEL_8')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_8'), value)
+        if (state.panel_15 > 0) write(K('EX_PANEL_8_WITH_PANEL_15'))
+      }
+  panel_9:
+    name: Panel 9
+    read: L('EX_PANEL_9')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_9'), value)
+        if (state.panel_16 > 0) write(K('EX_PANEL_9_WITH_PANEL_16'))
+        if (state.panel_22 > 0) write(K('EX_PANEL_9_WITH_PANEL_22'))
+      }
+  panel_10:
+    name: Panel 10
+    read: L('EX_PANEL_10')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_10'), value)
+        if (state.panel_17 > 0) write(K('EX_PANEL_10_WITH_PANEL_17'))
+      }
+  panel_11:
+    name: Panel 11
+    read: L('EX_PANEL_11')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_11'), value)
+        if (state.panel_18 > 0) write(K('EX_PANEL_11_WITH_PANEL_18'))
+        if (state.panel_24 > 0) write(K('EX_PANEL_11_WITH_PANEL_24'))
+      }
+  panel_12:
+    name: Panel 12
+    read: L('EX_PANEL_12')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_12'), value)
+        if (state.panel_19 > 0) write(K('EX_PANEL_12_WITH_PANEL_19'))
+      }
+  panel_13:
+    name: Panel 13
+    read: L('EX_PANEL_13')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_13'), value)
+        if (state.panel_20 > 0) write(K('EX_PANEL_13_WITH_PANEL_20'))
+        if (state.panel_26 > 0) write(K('EX_PANEL_13_WITH_PANEL_26'))
+      }
+  panel_14:
+    name: Panel 14
+    read: L('EX_PANEL_14')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_14'), value)
+        if (state.panel_21 > 0) write(K('EX_PANEL_14_WITH_PANEL_21'))
+      }
+  panel_15:
+    name: Panel 15
+    read: L('EX_PANEL_15')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_15'), value)
+        if (state.panel_22 > 0) write(K('EX_PANEL_15_WITH_PANEL_22'))
+        if (state.panel_28 > 0) write(K('EX_PANEL_15_WITH_PANEL_28'))
+      }
+  panel_16:
+    name: Panel 16
+    read: L('EX_PANEL_16')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_16'), value)
+        if (state.panel_23 > 0) write(K('EX_PANEL_16_WITH_PANEL_23'))
+      }
+  panel_17:
+    name: Panel 17
+    read: L('EX_PANEL_17')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_17'), value)
+        if (state.panel_24 > 0) write(K('EX_PANEL_17_WITH_PANEL_24'))
+        if (state.panel_30 > 0) write(K('EX_PANEL_17_WITH_PANEL_30'))
+      }
+  panel_18:
+    name: Panel 18
+    read: L('EX_PANEL_18')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_18'), value)
+        if (state.panel_25 > 0) write(K('EX_PANEL_18_WITH_PANEL_25'))
+      }
+  panel_19:
+    name: Panel 19
+    read: L('EX_PANEL_19')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_19'), value)
+        if (state.panel_26 > 0) write(K('EX_PANEL_19_WITH_PANEL_26'))
+        if (state.panel_32 > 0) write(K('EX_PANEL_19_WITH_PANEL_32'))
+      }
+  panel_20:
+    name: Panel 20
+    read: L('EX_PANEL_20')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_20'), value)
+        if (state.panel_27 > 0) write(K('EX_PANEL_20_WITH_PANEL_27'))
+      }
+  panel_21:
+    name: Panel 21
+    read: L('EX_PANEL_21')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_21'), value)
+        if (state.panel_28 > 0) write(K('EX_PANEL_21_WITH_PANEL_28'))
+        if (state.panel_34 > 0) write(K('EX_PANEL_21_WITH_PANEL_34'))
+      }
+  panel_22:
+    name: Panel 22
+    read: L('EX_PANEL_22')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_22'), value)
+        if (state.panel_29 > 0) write(K('EX_PANEL_22_WITH_PANEL_29'))
+      }
+  panel_23:
+    name: Panel 23
+    read: L('EX_PANEL_23')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_23'), value)
+        if (state.panel_30 > 0) write(K('EX_PANEL_23_WITH_PANEL_30'))
+        if (state.panel_36 > 0) write(K('EX_PANEL_23_WITH_PANEL_36'))
+      }
+  panel_24:
+    name: Panel 24
+    read: L('EX_PANEL_24')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_24'), value)
+        if (state.panel_31 > 0) write(K('EX_PANEL_24_WITH_PANEL_31'))
+      }
+  panel_25:
+    name: Panel 25
+    read: L('EX_PANEL_25')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_25'), value)
+        if (state.panel_32 > 0) write(K('EX_PANEL_25_WITH_PANEL_32'))
+        if (state.panel_38 > 0) write(K('EX_PANEL_25_WITH_PANEL_38'))
+      }
+  panel_26:
+    name: Panel 26
+    read: L('EX_PANEL_26')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_26'), value)
+        if (state.panel_33 > 0) write(K('EX_PANEL_26_WITH_PANEL_33'))
+      }
+  panel_27:
+    name: Panel 27
+    read: L('EX_PANEL_27')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_27'), value)
+        if (state.panel_34 > 0) write(K('EX_PANEL_27_WITH_PANEL_34'))
+        if (state.panel_40 > 0) write(K('EX_PANEL_27_WITH_PANEL_40'))
+      }
+  panel_28:
+    name: Panel 28
+    read: L('EX_PANEL_28')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_28'), value)
+        if (state.panel_35 > 0) write(K('EX_PANEL_28_WITH_PANEL_35'))
+      }
+  panel_29:
+    name: Panel 29
+    read: L('EX_PANEL_29')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_29'), value)
+        if (state.panel_36 > 0) write(K('EX_PANEL_29_WITH_PANEL_36'))
+        if (state.panel_42 > 0) write(K('EX_PANEL_29_WITH_PANEL_42'))
+      }
+  panel_30:
+    name: Panel 30
+    read: L('EX_PANEL_30')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_30'), value)
+        if (state.panel_37 > 0) write(K('EX_PANEL_30_WITH_PANEL_37'))
+      }
+  panel_31:
+    name: Panel 31
+    read: L('EX_PANEL_31')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_31'), value)
+        if (state.panel_38 > 0) write(K('EX_PANEL_31_WITH_PANEL_38'))
+        if (state.panel_44 > 0) write(K('EX_PANEL_31_WITH_PANEL_44'))
+      }
+  panel_32:
+    name: Panel 32
+    read: L('EX_PANEL_32')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_32'), value)
+        if (state.panel_39 > 0) write(K('EX_PANEL_32_WITH_PANEL_39'))
+      }
+  panel_33:
+    name: Panel 33
+    read: L('EX_PANEL_33')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_33'), value)
+        if (state.panel_40 > 0) write(K('EX_PANEL_33_WITH_PANEL_40'))
+        if (state.panel_46 > 0) write(K('EX_PANEL_33_WITH_PANEL_46'))
+      }
+  panel_34:
+    name: Panel 34
+    read: L('EX_PANEL_34')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_34'), value)
+        if (state.panel_41 > 0) write(K('EX_PANEL_34_WITH_PANEL_41'))
+      }
+  panel_35:
+    name: Panel 35
+    read: L('EX_PANEL_35')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_35'), value)
+        if (state.panel_42 > 0) write(K('EX_PANEL_35_WITH_PANEL_42'))
+        if (state.panel_48 > 0) write(K('EX_PANEL_35_WITH_PANEL_48'))
+      }
+  panel_36:
+    name: Panel 36
+    read: L('EX_PANEL_36')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_36'), value)
+        if (state.panel_43 > 0) write(K('EX_PANEL_36_WITH_PANEL_43'))
+      }
+  panel_37:
+    name: Panel 37
+    read: L('EX_PANEL_37')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_37'), value)
+        if (state.panel_44 > 0) write(K('EX_PANEL_37_WITH_PANEL_44'))
+        if (state.panel_50 > 0) write(K('EX_PANEL_37_WITH_PANEL_50'))
+      }
+  panel_38:
+    name: Panel 38
+    read: L('EX_PANEL_38')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_38'), value)
+        if (state.panel_45 > 0) write(K('EX_PANEL_38_WITH_PANEL_45'))
+      }
+  panel_39:
+    name: Panel 39
+    read: L('EX_PANEL_39')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_39'), value)
+        if (state.panel_46 > 0) write(K('EX_PANEL_39_WITH_PANEL_46'))
+        if (state.panel_52 > 0) write(K('EX_PANEL_39_WITH_PANEL_52'))
+      }
+  panel_40:
+    name: Panel 40
+    read: L('EX_PANEL_40')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_40'), value)
+        if (state.panel_47 > 0) write(K('EX_PANEL_40_WITH_PANEL_47'))
+      }
+  panel_41:
+    name: Panel 41
+    read: L('EX_PANEL_41')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_41'), value)
+        if (state.panel_48 > 0) write(K('EX_PANEL_41_WITH_PANEL_48'))
+        if (state.panel_54 > 0) write(K('EX_PANEL_41_WITH_PANEL_54'))
+      }
+  panel_42:
+    name: Panel 42
+    read: L('EX_PANEL_42')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_42'), value)
+        if (state.panel_49 > 0) write(K('EX_PANEL_42_WITH_PANEL_49'))
+      }
+  panel_43:
+    name: Panel 43
+    read: L('EX_PANEL_43')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_43'), value)
+        if (state.panel_50 > 0) write(K('EX_PANEL_43_WITH_PANEL_50'))
+        if (state.panel_56 > 0) write(K('EX_PANEL_43_WITH_PANEL_56'))
+      }
+  panel_44:
+    name: Panel 44
+    read: L('EX_PANEL_44')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_44'), value)
+        if (state.panel_51 > 0) write(K('EX_PANEL_44_WITH_PANEL_51'))
+      }
+  panel_45:
+    name: Panel 45
+    read: L('EX_PANEL_45')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_45'), value)
+        if (state.panel_52 > 0) write(K('EX_PANEL_45_WITH_PANEL_52'))
+        if (state.panel_58 > 0) write(K('EX_PANEL_45_WITH_PANEL_58'))
+      }
+  panel_46:
+    name: Panel 46
+    read: L('EX_PANEL_46')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_46'), value)
+        if (state.panel_53 > 0) write(K('EX_PANEL_46_WITH_PANEL_53'))
+      }
+  panel_47:
+    name: Panel 47
+    read: L('EX_PANEL_47')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_47'), value)
+        if (state.panel_54 > 0) write(K('EX_PANEL_47_WITH_PANEL_54'))
+        if (state.panel_0 > 0) write(K('EX_PANEL_47_WITH_PANEL_0'))
+      }
+  panel_48:
+    name: Panel 48
+    read: L('EX_PANEL_48')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_48'), value)
+        if (state.panel_55 > 0) write(K('EX_PANEL_48_WITH_PANEL_55'))
+      }
+  panel_49:
+    name: Panel 49
+    read: L('EX_PANEL_49')
+    write: |
+      (value) => {
+        write(L('EX_PANEL_49'), value)
+        if (state.panel_56 > 0) write(K('EX_PANEL_49_WITH_PANEL_56'))
+        if (state.panel_2 > 0) write(K('EX_PANEL_49_WITH_PANEL_2'))
+      }
+  panel_50:
+    name: Panel 50
+    read: L('EX_PANEL_50')
+    write: L('EX_PANEL_50')
+  panel_51:
+    name: Panel 51
+    read: L('EX_PANEL_51')
+    write: L('EX_PANEL_51')
+  panel_52:
+    name: Panel 52
+    read: L('EX_PANEL_52')
+    write: L('EX_PANEL_52')
+  panel_53:
+    name: Panel 53
+    read: L('EX_PANEL_53')
+    write: L('EX_PANEL_53')
+  panel_54:
+    name: Panel 54
+    read: L('EX_PANEL_54')
+    write: L('EX_PANEL_54')
+  panel_55:
+    name: Panel 55
+    read: L('EX_PANEL_55')
+    write: L('EX_PANEL_55')
+  panel_56:
+    name: Panel 56
+    read: L('EX_PANEL_56')
+    write: L('EX_PANEL_56')
+  panel_57:
+    name: Panel 57
+    read: L('EX_PANEL_57')
+    write: L('EX_PANEL_57')
+  panel_58:
+    name: Panel 58
+    read: L('EX_PANEL_58')
+    write: L('EX_PANEL_58')
+  panel_59:
+    name: Panel 59
+    read: L('EX_PANEL_59')
+    write: L('EX_PANEL_59')
+  t100_switch_0:
+    name: T100 switch 0
+    read: L('EX_T100_SWITCH_0')
+    write: |
+      (value) => {
+        write(L('EX_T100_SWITCH_0'), value)
+        if (state.panel_0 > 0) write(K('EX_T100_SWITCH_0_WITH_PANEL_0'))
+      }
+    variants: t100
+  t100_switch_1:
+    name: T100 switch 1
+    read: L('EX_T100_SWITCH_1')
+    write: |
+      (value) => {
+        write(L('EX_T100_SWITCH_1'), value)
+        if (state.t100_switch_0 > 0) write(K('EX_T100_SWITCH_1_WITH_T100_SWITCH_0'))
+      }
+    variants: t100
+  t100_switch_2:
+    name: T100 switch 2
+    read: L('EX_T100_SWITCH_2')
+    write: |
+      (value) => {
+        write(L('EX_T100_SWITCH_2'), value)
+        if (state.t100_switch_0 > 0) write(K('EX_T100_SWITCH_2_WITH_T100_SWITCH_0'))
+      }
+    variants: t100
+  t100_switch_3:
+    name: T100 switch 3
+    read: L('EX_T100_SWITCH_3')
+    write: |
+      (value) => {
+        write(L('EX_T100_SWITCH_3'), value)
+        if (state.t100_switch_0 > 0) write(K('EX_T100_SWITCH_3_WITH_T100_SWITCH_0'))
+      }
+    variants: t100
+  t200_switch_0:
+    name: T200 switch 0
+    read: L('EX_T200_SWITCH_0')
+    write: |
+      (value) => {
+        write(L('EX_T200_SWITCH_0'), value)
+        if (state.panel_0 > 0) write(K('EX_T200_SWITCH_0_WITH_PANEL_0'))
+      }
+    variants: t200
+  t200_switch_1:
+    name: T200 switch 1
+    read: L('EX_T200_SWITCH_1')
+    write: |
+      (value) => {
+        write(L('EX_T200_SWITCH_1'), value)
+        if (state.t200_switch_0 > 0) write(K('EX_T200_SWITCH_1_WITH_T200_SWITCH_0'))
+      }
+    variants: t200
+  t200_switch_2:
+    name: T200 switch 2
+    read: L('EX_T200_SWITCH_2')
+    write: |
+      (value) => {
+        write(L('EX_T200_SWITCH_2'), value)
+        if (state.t200_switch_0 > 0) write(K('EX_T200_SWITCH_2_WITH_T200_SWITCH_0'))
+      }
+    variants: t200
+  t200_switch_3:
+    name: T200 switch 3
+    read: L('EX_T200_SWITCH_3')
+    write: |
+      (value) => {
+        write(L('EX_T200_SWITCH_3'), value)
+        if (state.t200_switch_0 > 0) write(K('EX_T200_SWITCH_3_WITH_T200_SWITCH_0'))
+      }
+    variants: t200
+  t300_switch_0:
+    name: T300 switch 0
+    read: L('EX_T300_SWITCH_0')
+    write: |
+      (value) => {
+        write(L('EX_T300_SWITCH_0'), value)
+        if (state.panel_0 > 0) write(K('EX_T300_SWITCH_0_WITH_PANEL_0'))
+      }
+    variants: t300
+  t300_switch_1:
+    name: T300 switch 1
+    read: L('EX_T300_SWITCH_1')
+    write: |
+      (value) => {
+        write(L('EX_T300_SWITCH_1'), value)
+        if (state.t300_switch_0 > 0) write(K('EX_T300_SWITCH_1_WITH_T300_SWITCH_0'))
+      }
+    variants: t300
+  t300_switch_2:
+    name: T300 switch 2
+    read: L('EX_T300_SWITCH_2')
+    write: |
+      (value) => {
+        write(L('EX_T300_SWITCH_2'), value)
+        if (state.t300_switch_0 > 0) write(K('EX_T300_SWITCH_2_WITH_T300_SWITCH_0'))
+      }
+    variants: t300
+  t300_switch_3:
+    name: T300 switch 3
+    read: L('EX_T300_SWITCH_3')
+    write: |
+      (value) => {
+        write(L('EX_T300_SWITCH_3'), value)
+        if (state.t300_switch_0 > 0) write(K('EX_T300_SWITCH_3_WITH_T300_SWITCH_0'))
+      }
+    variants: t300
+  t400_switch_0:
+    name: T400 switch 0
+    read: L('EX_T400_SWITCH_0')
+    write: |
+      (value) => {
+        write(L('EX_T400_SWITCH_0'), value)
+        if (state.panel_0 > 0) write(K('EX_T400_SWITCH_0_WITH_PANEL_0'))
+      }
+    variants: t400
+  t400_switch_1:
+    name: T400 switch 1
+    read: L('EX_T400_SWITCH_1')
+    write: |
+      (value) => {
+        write(L('EX_T400_SWITCH_1'), value)
+        if (state.t400_switch_0 > 0) write(K('EX_T400_SWITCH_1_WITH_T400_SWITCH_0'))
+      }
+    variants: t400
+  t400_switch_2:
+    name: T400 switch 2
+    read: L('EX_T400_SWITCH_2')
+    write: |
+      (value) => {
+        write(L('EX_T400_SWITCH_2'), value)
+        if (state.t400_switch_0 > 0) write(K('EX_T400_SWITCH_2_WITH_T400_SWITCH_0'))
+      }
+    variants: t400
+  t400_switch_3:
+    name: T400 switch 3
+    read: L('EX_T400_SWITCH_3')
+    write: |
+      (value) => {
+        write(L('EX_T400_SWITCH_3'), value)
+        if (state.t400_switch_0 > 0) write(K('EX_T400_SWITCH_3_WITH_T400_SWITCH_0'))
+      }
+    variants: t400
+  pax_cabin_0:
+    name: pax cabin 0
+    read: L('EX_PAX_CABIN_0')
+    write: |
+      (value) => {
+        write(L('EX_PAX_CABIN_0'), value)
+        if (state.pax_cabin_0 > 0) write(K('EX_PAX_CABIN_0_WITH_PAX_CABIN_0'))
+      }
+    variants: pax
+  pax_cabin_1:
+    name: pax cabin 1
+    read: L('EX_PAX_CABIN_1')
+    write: |
+      (value) => {
+        write(L('EX_PAX_CABIN_1'), value)
+        if (state.pax_cabin_0 > 0) write(K('EX_PAX_CABIN_1_WITH_PAX_CABIN_0'))
+      }
+    variants: pax
+  pax_cabin_2:
+    name: pax cabin 2
+    read: L('EX_PAX_CABIN_2')
+    write: |
+      (value) => {
+        write(L('EX_PAX_CABIN_2'), value)
+        if (state.pax_cabin_0 > 0) write(K('EX_PAX_CABIN_2_WITH_PAX_CABIN_0'))
+      }
+    variants: pax
+  cargo_cabin_0:
+    name: cargo cabin 0
+    read: L('EX_CARGO_CABIN_0')
+    write: |
+      (value) => {
+        write(L('EX_CARGO_CABIN_0'), value)
+        if (state.cargo_cabin_0 > 0) write(K('EX_CARGO_CABIN_0_WITH_CARGO_CABIN_0'))
+      }
+    variants: cargo
+  cargo_cabin_1:
+    name: cargo cabin 1
+    read: L('EX_CARGO_CABIN_1')
+    write: |
+      (value) => {
+        write(L('EX_CARGO_CABIN_1'), value)
+        if (state.cargo_cabin_0 > 0) write(K('EX_CARGO_CABIN_1_WITH_CARGO_CABIN_0'))
+      }
+    variants: cargo
+  cargo_cabin_2:
+    name: cargo cabin 2
+    read: L('EX_CARGO_CABIN_2')
+    write: |
+      (value) => {
+        write(L('EX_CARGO_CABIN_2'), value)
+        if (state.cargo_cabin_0 > 0) write(K('EX_CARGO_CABIN_2_WITH_CARGO_CABIN_0'))
+      }
+    variants: cargo
+  vip_cabin_0:
+    name: vip cabin 0
+    read: L('EX_VIP_CABIN_0')
+    write: |
+      (value) => {
+        write(L('EX_VIP_CABIN_0'), value)
+        if (state.vip_cabin_0 > 0) write(K('EX_VIP_CABIN_0_WITH_VIP_CABIN_0'))
+      }
+    variants: vip
+  vip_cabin_1:
+    name: vip cabin 1
+    read: L('EX_VIP_CABIN_1')
+    write: |
+      (value) => {
+        write(L('EX_VIP_CABIN_1'), value)
+        if (state.vip_cabin_0 > 0) write(K('EX_VIP_CABIN_1_WITH_VIP_CABIN_0'))
+      }
+    variants: vip
+  vip_cabin_2:
+    name: vip cabin 2
+    read: L('EX_VIP_CABIN_2')
+    write: |
+      (value) => {
+        write(L('EX_VIP_CABIN_2'), value)
+        if (state.vip_cabin_0 > 0) write(K('EX_VIP_CABIN_2_WITH_VIP_CABIN_0'))
+      }
+    variants: vip
+  winglet_lights:
+    name: Winglet lights
+    read: L('EX_WINGLET_LIGHTS')
+    write: |
+      (value) => {
+        write(L('EX_WINGLET_LIGHTS'), value)
+        if (state.panel_1 > 0) write(K('EX_WINGLET_LIGHTS_WITH_PANEL_1'))
+      }
+    variants: winglets
+  tablet_power:
+    name: Tablet power
+    read: L('EX_TABLET_POWER')
+    write: |
+      (value) => {
+        write(L('EX_TABLET_POWER'), value)
+        if (state.panel_2 > 0) write(K('EX_TABLET_POWER_WITH_PANEL_2'))
+      }
+    variants: tablet
+  tablet_brightness:
+    name: Tablet brightness
+    read: L('EX_TABLET_BRIGHTNESS')
+    write: |
+      (value) => {
+        write(L('EX_TABLET_BRIGHTNESS'), value)
+        if (state.tablet_power > 0) write(K('EX_TABLET_BRIGHTNESS_WITH_TABLET_POWER'))
+      }
+    variants: tablet

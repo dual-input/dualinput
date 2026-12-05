@@ -7,6 +7,13 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-05, TypeScript checks each write function once for each different group of entries its reads reach across the sets of variants it runs on, and keeps each check's result ([02-units](02-units.md)'s note of 2026-12-05; user, 2026-12-05):
+>
+> - In [TypeScript in two runtimes](#typescript-in-two-runtimes), the second runtime keeps each check file's diagnostics and each function's compiled output, so when a save follows the check that runs once typing pauses, its build finds every function that check already checked.
+>   The [profiles log](log.md#2026-12-05-each-write-function-is-checked-once-for-each-way-what-it-reads-differs-and-a-save-checks-only-what-changed)'s table gives the C172's save times before and after.
+> - In [building on save](#building-on-save), the status island says "Building" from the moment a save's build starts until it's done, then "Loading" in the same place, and shows the bundle's short hash only once the save settles, with In the sim, Not in the sim, or a failed build.
+
+> **Note**
 > From 2026-12-05, a preset's path may hold `*`, and an aircraft carries every variant that covers it ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-05; user, 2026-12-05), which replaces the inheritance in the note of 2026-12-04 below:
 >
 > - In [completion and hovers](#completion-and-hovers), a hover on a variant's path says what it covers, a `*` included, and one on a `location` map's variant names each more specific variant in the map whose point an aircraft that carries both takes instead.

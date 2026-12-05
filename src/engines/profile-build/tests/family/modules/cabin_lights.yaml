@@ -1,0 +1,50 @@
+# Cabin lights, which the family's cargo cabins lack.
+state:
+  cabin_light_0:
+    name: Cabin light 0
+    read: L('EX_CABIN_LIGHT_0')
+    write: |
+      (value) => {
+        write(L('EX_CABIN_LIGHT_0'), value)
+        if (state.panel_0 > 0) write(K('EX_CABIN_LIGHT_0_WITH_PANEL_0'))
+      }
+  cabin_light_1:
+    name: Cabin light 1
+    read: L('EX_CABIN_LIGHT_1')
+    write: |
+      (value) => {
+        write(L('EX_CABIN_LIGHT_1'), value)
+        if (state.panel_0 > 0) write(K('EX_CABIN_LIGHT_1_WITH_PANEL_0'))
+      }
+  cabin_light_2:
+    name: Cabin light 2
+    read: L('EX_CABIN_LIGHT_2')
+    write: |
+      (value) => {
+        write(L('EX_CABIN_LIGHT_2'), value)
+        if (state.panel_0 > 0) write(K('EX_CABIN_LIGHT_2_WITH_PANEL_0'))
+      }
+  cabin_light_3:
+    name: Cabin light 3
+    read: L('EX_CABIN_LIGHT_3')
+    write: |
+      (value) => {
+        write(L('EX_CABIN_LIGHT_3'), value)
+        if (state.panel_0 > 0) write(K('EX_CABIN_LIGHT_3_WITH_PANEL_0'))
+      }
+  cabin_light_4:
+    name: Cabin light 4
+    read: L('EX_CABIN_LIGHT_4')
+    write: |
+      (value) => {
+        write(L('EX_CABIN_LIGHT_4'), value)
+        if (state.panel_0 > 0) write(K('EX_CABIN_LIGHT_4_WITH_PANEL_0'))
+      }
+  cabin_light_5:
+    name: Cabin light 5
+    read: L('EX_CABIN_LIGHT_5')
+    write: |
+      (value) => {
+        write(L('EX_CABIN_LIGHT_5'), value)
+        if (state.panel_0 > 0) write(K('EX_CABIN_LIGHT_5_WITH_PANEL_0'))
+      }

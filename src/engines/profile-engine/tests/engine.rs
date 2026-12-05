@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use profile_engine::{
     Compiled, Fallback, Files, LEVEL, Name, Owner, Pace, Place, ProfileStatus, ProgramPlace, Read,
-    Severity, Write, check, program, read, source, write,
+    Severity, Write, check, program, program_per_set, read, source, write,
 };
 
 struct Tree(BTreeMap<String, String>);
@@ -1084,18 +1084,29 @@ fn a_bundle_has_no_import() {
     .expect_err("an error");
     assert_eq!(place_of(&report, "import"), ("bundle.yaml", 7, 1));
 }
+/// The fuel pump's function reads no entry, so one check stands for both variants, and the
+/// language service holds it in its first variant's file, which declares that variant's entries.
 #[test]
-fn each_variants_file_declares_only_its_own_entries() {
+fn a_script_that_reads_no_entry_is_checked_once_for_every_set() {
     let s = source(&baron(), "aircraft/bksq-baronpro.yaml").expect("loads");
     let p = program(&s, LEVEL);
     let names: Vec<&str> = p.files.iter().map(|f| f.name.as_str()).collect();
-    assert_eq!(names, ["base.ts", "press.ts"]);
+    assert_eq!(names, ["base.ts"]);
     assert!(!p.files[0].text.contains("mixture_1"));
-    assert!(p.files[1].text.contains("readonly mixture_1: number;"));
+    assert_eq!(p.checks.len(), 1);
+    let check = &p.checks[0].text;
     assert!(
-        p.files[1]
+        check.starts_with("export {};\ndeclare const state: {\n};\n"),
+        "{check}"
+    );
+    assert!(check.contains("const write_fuel_pump: (value: number) => void = ("));
+    let per_set = program_per_set(&s, LEVEL);
+    let names: Vec<&str> = per_set.checks.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, ["base.ts", "press.ts"]);
+    assert!(
+        per_set.checks[1]
             .text
-            .contains("const write_fuel_pump: (value: number) => void = (")
+            .contains("readonly mixture_1: number;")
     );
 }
 
@@ -1228,8 +1239,14 @@ fn a_place_in_a_write_line_is_its_place_in_the_program_and_its_wrapper_is_the_li
         }]
     );
     assert_eq!(p.to_yaml(&p.to_program(&at)[0]), Some(at));
+    let check = &p.checks[0];
+    let line = check
+        .text
+        .lines()
+        .position(|l| l.contains("write_altimeter"))
+        .expect("the line's function in its check");
     let found = [profile_engine::TypeError {
-        file: file.name.clone(),
+        file: check.name.clone(),
         line,
         column: 0,
         code: "TS2769".into(),
@@ -1286,30 +1303,35 @@ fn an_expression_outside_a_write_line_or_against_its_rules_fails_the_load() {
     }
 }
 
+/// An error in a check names the sets of variants the check stands for: both of the Baron's for
+/// the fuel pump's one check, and one when each set has a check of its own.
 #[test]
 fn a_type_error_lands_at_its_scripts_line_and_column() {
     let s = source(&baron(), "aircraft/bksq-baronpro.yaml").expect("loads");
-    let p = program(&s, LEVEL);
-    let file = &p.files[1];
-    let line = file
-        .text
-        .lines()
-        .position(|l| l.contains("write(H('FUEL'))"))
-        .expect("the script's line");
-    let found = [profile_engine::TypeError {
-        file: file.name.clone(),
-        line,
-        column: 2,
-        code: "TS2345".into(),
-        message: "a mistake".into(),
-    }];
-    let report = profile_engine::place(&p, &found);
-    let d = &report.diagnostics[0];
+    let error_in = |p: &profile_engine::Program, check: usize| {
+        let file = &p.checks[check];
+        let line = file
+            .text
+            .lines()
+            .position(|l| l.contains("write(H('FUEL'))"))
+            .expect("the script's line");
+        let found = [profile_engine::TypeError {
+            file: file.name.clone(),
+            line,
+            column: 2,
+            code: "TS2345".into(),
+            message: "a mistake".into(),
+        }];
+        profile_engine::place(p, &found).diagnostics[0].clone()
+    };
+    let d = error_in(&program(&s, LEVEL), 0);
     assert_eq!(
         (d.at.file.as_str(), d.at.line, d.at.column),
         ("aircraft/bksq-baronpro.yaml", 34, 9)
     );
     assert_eq!(d.code, "TS2345");
+    assert_eq!(d.message, "a mistake (on base, press)");
+    let d = error_in(&program_per_set(&s, LEVEL), 1);
     assert_eq!(d.message, "a mistake (on press)");
 }
 
@@ -1526,12 +1548,13 @@ fn each_key_of_state_carries_its_entrys_name_as_a_doc_comment() {
         "{text}"
     );
     assert!(text.contains("/** Ends *\\/ here */"), "{text}");
-    let line = text
+    let line = p.checks[0]
+        .text
         .lines()
         .position(|l| l.starts_with("(value) =>"))
         .expect("the script");
     let found = [profile_engine::TypeError {
-        file: "a.ts".into(),
+        file: p.checks[0].name.clone(),
         line,
         column: 0,
         code: "TS2304".into(),
@@ -1548,14 +1571,14 @@ fn a_place_in_a_script_maps_to_the_program_and_back() {
     let at = profile_engine::Place::new("aircraft/bksq-baronpro.yaml", 34, 9);
     let in_program = p.to_program(&at);
     let files: Vec<&str> = in_program.iter().map(|q| q.file.as_str()).collect();
-    assert_eq!(files, ["base.ts", "press.ts"]);
+    assert_eq!(files, ["base.ts"]);
     let line = &p.files[0]
         .text
         .lines()
         .nth(in_program[0].line)
         .expect("a line");
     assert_eq!(&line[in_program[0].column..], "write(H('FUEL'))");
-    assert_eq!(p.to_yaml(&in_program[1]), Some(at));
+    assert_eq!(p.to_yaml(&in_program[0]), Some(at));
     let outside = profile_engine::Place::new("aircraft/bksq-baronpro.yaml", 30, 5);
     assert!(p.to_program(&outside).is_empty());
     let one_line = source(
@@ -1579,7 +1602,10 @@ fn a_place_in_a_script_maps_to_the_program_and_back() {
 /// rules (record/areas/profiles/03-the-extension.md, "Checks").
 #[test]
 fn a_module_read_on_its_own_checks_as_a_module_and_declares_its_own_entries() {
-    let files = tree(&[("modules/radio.yaml", RADIO)]);
+    let radio = format!(
+        "{RADIO}  com_2:\n    name: COM 2\n    read: L('COM_2')\n    write: |\n      (value) => write(L('COM_2'), state.com_1)\n"
+    );
+    let files = tree(&[("modules/radio.yaml", &radio)]);
     let s = profile_engine::module_source(&files, "modules/radio.yaml").expect("loads");
     let report = check(&s, LEVEL);
     assert!(report.diagnostics.is_empty(), "{report}");
@@ -1587,6 +1613,12 @@ fn a_module_read_on_its_own_checks_as_a_module_and_declares_its_own_entries() {
     let names: Vec<&str> = p.files.iter().map(|f| f.name.as_str()).collect();
     assert_eq!(names, ["module.ts"]);
     assert!(p.files[0].text.contains("readonly com_1: number;"));
+    assert!(p.files[0].text.contains("readonly com_2: number;"));
+    let reads = &p.checks[0].text;
+    assert!(
+        reads.contains("readonly com_1: number;") && !reads.contains("readonly com_2"),
+        "{reads}"
+    );
     let profile_only = tree(&[("modules/m.yaml", "maker: M\n")]);
     let s = profile_engine::module_source(&profile_only, "modules/m.yaml").expect("loads");
     assert_eq!(

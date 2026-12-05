@@ -1,8 +1,13 @@
-//! The TypeScript program the builder checks a profile's write functions with: the level's
-//! declarations, and for each set of variants an aircraft can carry one file that declares
-//! `state` with the entries such an aircraft loads and wraps each write function in a constant
-//! of its type, so a function that reads a key some aircraft it runs on lacks fails
-//! (record/areas/profiles/02-units.md, "The profile engine").
+//! The TypeScript program the builder checks a profile's write functions with. Each write
+//! function runs on every aircraft whose variants it applies to, and fails on one where it reads
+//! an entry that aircraft doesn't load, so it's checked against each set of variants an aircraft
+//! can carry (record/areas/profiles/02-units.md, "The profile engine").
+//!
+//! A profile's patterns can make hundreds of those sets, and a function's check turns only on the
+//! entries it reads, which most functions find the same on every set. So each function gets a
+//! check file for each way what it reads differs across its sets, declaring only what it reads: a
+//! made-up family of 25 overlapping paths in one folder checks each of its 116 functions once,
+//! across the 334 sets an aircraft of it can carry (record/areas/profiles/log.md, 2026-12-05).
 //!
 //! profile-build's driver.js finds the scripts as the values of a file's top-level constants,
 //! the only declarations here with a value, to refuse a script that declares a name Dual Input
@@ -12,25 +17,33 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::check::Checked;
+use crate::check::{Checked, Script};
 use crate::format::{Profile, Read};
 use crate::report::{Diagnostic, Place, Report};
-use crate::variants::{Scope, witnesses};
+use crate::variants::Scope;
 
 pub struct Program {
     /// The level's declarations, the scripts' whole world, since TypeScript checks with `noLib`.
     pub declarations: ProgramFile,
-    /// One file for each set of variants an aircraft can carry, named by their IDs joined with
-    /// `+`, as `ifd+basic.ts`, or one for a module read on its own, which has none.
+    /// The files the language service holds, each declaring the whole of `state` for one set of
+    /// variants an aircraft can carry, each key with its entry's name, which completion shows,
+    /// and holding each script whose first set it is: named by the set's IDs joined with `+`, as
+    /// `ifd+basic.ts`, or `module.ts` for a module read on its own, which has none.
     pub files: Vec<ProgramFile>,
+    /// The files TypeScript checks the scripts in, each holding one script and the part of
+    /// `state` it reads on the sets the file stands for.
+    pub checks: Vec<ProgramFile>,
     /// Each write function's source, in the order `Compiled` hands them back.
     pub scripts: Vec<String>,
-    /// The constant that holds each event entry's script in a variant's file, whose script can't
-    /// name `expect`, since an event has no reading to wait for; driver.js refuses it there.
+    /// The constant that holds each event entry's script, whose script can't name `expect`,
+    /// since an event has no reading to wait for; driver.js refuses it there.
     pub events: Vec<String>,
     /// Where each script's text starts in the YAML.
     places: Vec<Place>,
+    /// Where each script sits in `files`.
     spots: Vec<Spot>,
+    /// Where each script sits in `checks`.
+    checked: Vec<Spot>,
     profile_file: String,
     many_variants: bool,
 }
@@ -42,9 +55,7 @@ impl Program {
         self.places.get(index)
     }
 
-    /// Where a place in the YAML that's inside a script sits in the program: in each file that
-    /// holds the script, which is every one for a set of variants the script applies to, in the
-    /// files' order.
+    /// Where a place in the YAML that's inside a script sits in the language service's files.
     /// A place on a script's line before its text, as on `write:`, sits in none.
     pub fn to_program(&self, at: &Place) -> Vec<ProgramPlace> {
         self.spots
@@ -73,17 +84,18 @@ impl Program {
             .collect()
     }
 
-    /// Where a place in one of the program's files sits in the YAML, if it's inside a script.
+    /// Where a place in one of the language service's files sits in the YAML, if it's inside a
+    /// script.
     pub fn to_yaml(&self, at: &ProgramPlace) -> Option<Place> {
-        self.spot(&at.file, at.line).map(|s| yaml(s, at))
+        spot(&self.spots, &at.file, at.line).map(|s| yaml(s, at))
     }
+}
 
-    /// The script that holds a line of a program file.
-    fn spot(&self, file: &str, line: usize) -> Option<&Spot> {
-        self.spots
-            .iter()
-            .find(|s| s.file == file && line >= s.first && line < s.first + s.lines)
-    }
+/// The script that holds a line of a program file, of `spots`.
+fn spot<'s>(spots: &'s [Spot], file: &str, line: usize) -> Option<&'s Spot> {
+    spots
+        .iter()
+        .find(|s| s.file == file && line >= s.first && line < s.first + s.lines)
 }
 
 /// A place in one of the program's files, as TypeScript counts it: the file's name, and its line
@@ -104,8 +116,8 @@ pub struct ProgramFile {
 /// Where one script sits in a file of the program, and where its text starts in the YAML.
 struct Spot {
     file: String,
-    /// The variants of the file's aircraft, as an error names them, as `ifd + basic`.
-    variant: String,
+    /// The sets of variants the file stands for, as an error names each, as `ifd + basic`.
+    sets: Vec<String>,
     /// Its first line in the file, from 0.
     first: usize,
     lines: usize,
@@ -135,11 +147,22 @@ pub struct Compiled {
     pub scripts: Vec<String>,
 }
 
+/// How the program lays out its check files.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Layout {
+    /// A file for each script and each way what it reads differs across its sets.
+    Reads,
+    /// A file for each set of variants, holding every script that applies there with the whole
+    /// of `state`, the layout a check by each set takes, against which tests compare `Reads`.
+    Sets,
+}
+
 pub(crate) fn program(
     checked: &Checked,
     profile_file: &str,
     declarations: String,
     level: u32,
+    layout: Layout,
 ) -> Program {
     let p = &checked.profile;
     // A module read on its own has no variants, so its one file declares every entry. A profile
@@ -150,12 +173,7 @@ pub(crate) fn program(
     // by how each variant covers them, share one file.
     let mut sets: Vec<Option<Vec<String>>> = Vec::new();
     let mut seen: Vec<Vec<String>> = Vec::new();
-    let variants = p
-        .aircraft
-        .variants
-        .iter()
-        .map(|v| (v.id.as_str(), v.paths.as_slice()));
-    for w in witnesses(variants) {
+    for w in &checked.witnesses {
         let ids: Vec<String> = w.ids().into_iter().map(String::from).collect();
         let mut sorted = ids.clone();
         sorted.sort();
@@ -167,77 +185,101 @@ pub(crate) fn program(
     if sets.is_empty() {
         sets.push(None);
     }
-    let many_variants = sets.len() > 1;
-    let mut files = Vec::new();
-    let mut spots = Vec::new();
-    for set in sets {
-        let (name, variant) = match &set {
+    let names: Vec<(String, String)> = sets
+        .iter()
+        .map(|set| match set {
             Some(ids) => (format!("{}.ts", ids.join("+")), ids.join(" + ")),
             None => ("module.ts".to_string(), String::new()),
-        };
-        let applies = |scope: &Scope| set.as_ref().is_none_or(|ids| scope.applies(ids));
-        // A file with an export is a module, so each variant's state and constants stay in
-        // its own file. Each key's doc comment is its entry's name, which TypeScript's
-        // completion and hovers show beside the key.
-        let mut text = String::from("export {};\ndeclare const state: {\n");
-        for e in p.state.iter().filter(|e| applies(&e.variants)) {
-            text.push_str(&format!("  /** {} */\n", doc(&e.name)));
-            text.push_str(&format!("  readonly {}: {};\n", e.key, value_type(&e.read)));
+        })
+        .collect();
+    let applies = |set: &Option<Vec<String>>, scope: &Scope| {
+        set.as_ref().is_none_or(|ids| scope.applies(ids))
+    };
+    // Which state entries an aircraft of each set loads.
+    let loads: Vec<Vec<bool>> = sets
+        .iter()
+        .map(|set| p.state.iter().map(|e| applies(set, &e.variants)).collect())
+        .collect();
+    let (count, loading) = (p.state.len(), &loads);
+    let on = move |set: usize| (0..count).filter(move |&i| loading[set][i]);
+    let wrapped: Vec<Wrapped> = checked.scripts.iter().map(|s| wrap(p, s)).collect();
+    let mut files = Vec::new();
+    let mut spots = Vec::new();
+    let mut checks = Vec::new();
+    let mut checked_spots = Vec::new();
+    // The language service's files: a script sits in the file of the first set it applies on,
+    // which is the one an editor's request inside it asks.
+    let first: Vec<Option<usize>> = wrapped
+        .iter()
+        .map(|w| (0..sets.len()).find(|&set| applies(&sets[set], w.scope)))
+        .collect();
+    for (set, (name, label)) in names.iter().enumerate() {
+        let mine: Vec<&Wrapped> = wrapped
+            .iter()
+            .zip(&first)
+            .filter(|(_, f)| **f == Some(set))
+            .map(|(w, _)| w)
+            .collect();
+        if mine.is_empty() && layout == Layout::Reads {
+            continue;
         }
-        text.push_str("};\n");
-        for script in &checked.scripts {
-            let (key, scope, t) = if script.event {
-                let e = &p.events[script.entry];
-                (&e.key, &e.variants, "number")
-            } else {
-                let e = &p.state[script.entry];
-                (&e.key, &e.variants, value_type(&e.read))
-            };
-            if !applies(scope) {
-                continue;
+        let mut text = state(p, on(set), true);
+        for w in &mine {
+            spots.push(w.add(&mut text, name, vec![label.clone()]));
+        }
+        files.push(ProgramFile {
+            name: name.clone(),
+            text,
+        });
+    }
+    match layout {
+        Layout::Reads => {
+            let index: BTreeMap<&str, usize> = p
+                .state
+                .iter()
+                .enumerate()
+                .map(|(i, e)| (e.key.as_str(), i))
+                .collect();
+            for (n, w) in wrapped.iter().enumerate() {
+                let reads = state_reads(&w.script.text.text);
+                // Each way what the script reads differs, with the sets it reads it on.
+                let mut views: Vec<(Vec<usize>, Vec<String>)> = Vec::new();
+                for set in (0..sets.len()).filter(|&set| applies(&sets[set], w.scope)) {
+                    let found: Option<Vec<usize>> = reads.as_ref().and_then(|keys| {
+                        keys.iter()
+                            .map(|k| index.get(k.as_str()).copied().filter(|&i| loads[set][i]))
+                            .collect()
+                    });
+                    // Where it reads `state` whole, or reads an entry the set lacks, its check
+                    // takes the whole of the set's `state`, since TypeScript's error then
+                    // prints `state`'s type and suggests a key it holds.
+                    let mut view = found.unwrap_or_else(|| on(set).collect());
+                    view.sort_unstable();
+                    match views.iter_mut().find(|(v, _)| *v == view) {
+                        Some((_, labels)) => labels.push(names[set].1.clone()),
+                        None => views.push((view, vec![names[set].1.clone()])),
+                    }
+                }
+                for (k, (view, labels)) in views.into_iter().enumerate() {
+                    let name = format!("script-{n}-{k}.ts");
+                    let mut text = state(p, view.into_iter(), false);
+                    checked_spots.push(w.add(&mut text, &name, labels));
+                    checks.push(ProgramFile { name, text });
+                }
             }
-            if script.line {
-                // A write line is the call `write()` hands the engine, on one line of the program
-                // after the function that wraps it, so a place in the line is the same place in the
-                // program, `prefix` columns along. `Script::add` in
-                // src/engines/sync-engine/src/script.rs wraps it the same way to run it, so change
-                // both together.
-                let prefix = format!("const write_{key} = (value: {t}) => write(");
-                let first = text.lines().count();
-                let body = script.text.text.trim();
-                text.push_str(&format!("{prefix}{body});\n"));
-                spots.push(Spot {
-                    file: name.clone(),
-                    variant: variant.clone(),
-                    first,
-                    lines: body.split('\n').count(),
-                    at: script.text.content.clone(),
-                    block: script.text.block,
-                    prefix: prefix.chars().count(),
+        }
+        Layout::Sets => {
+            for (set, (name, label)) in names.iter().enumerate() {
+                let mut text = state(p, on(set), true);
+                for w in wrapped.iter().filter(|w| applies(&sets[set], w.scope)) {
+                    checked_spots.push(w.add(&mut text, name, vec![label.clone()]));
+                }
+                checks.push(ProgramFile {
+                    name: name.clone(),
+                    text,
                 });
-                continue;
             }
-            let param = if script.event {
-                "(value?: number) => void".to_string()
-            } else {
-                format!("(value: {t}) => void")
-            };
-            text.push_str(&format!("const write_{key}: {param} = (\n"));
-            let first = text.lines().count();
-            let body = script.text.text.trim_end_matches('\n');
-            text.push_str(body);
-            text.push_str("\n);\n");
-            spots.push(Spot {
-                file: name.clone(),
-                variant: variant.clone(),
-                first,
-                lines: body.split('\n').count(),
-                at: script.text.content.clone(),
-                block: script.text.block,
-                prefix: 0,
-            });
         }
-        files.push(ProgramFile { name, text });
     }
     Program {
         declarations: ProgramFile {
@@ -245,6 +287,7 @@ pub(crate) fn program(
             text: declarations,
         },
         files,
+        checks,
         scripts: checked
             .scripts
             .iter()
@@ -262,9 +305,164 @@ pub(crate) fn program(
             .map(|s| s.text.content.clone())
             .collect(),
         spots,
+        checked: checked_spots,
         profile_file: profile_file.to_string(),
-        many_variants,
+        many_variants: sets.len() > 1,
     }
+}
+
+/// A script with what wraps it in the program: the constant that holds it, of its entry's type.
+struct Wrapped<'c> {
+    script: &'c Script,
+    scope: &'c Scope,
+    key: &'c str,
+    /// Its entry's value's type, as `number`.
+    t: &'static str,
+}
+
+fn wrap<'c>(p: &'c Profile, script: &'c Script) -> Wrapped<'c> {
+    let (key, scope, t) = if script.event {
+        let e = &p.events[script.entry];
+        (&e.key, &e.variants, "number")
+    } else {
+        let e = &p.state[script.entry];
+        (&e.key, &e.variants, value_type(&e.read))
+    };
+    Wrapped {
+        script,
+        scope,
+        key,
+        t,
+    }
+}
+
+impl Wrapped<'_> {
+    /// Adds the script's constant to `text`, the file `file` holds, which stands for the sets
+    /// `sets`, and gives where it sits.
+    fn add(&self, text: &mut String, file: &str, sets: Vec<String>) -> Spot {
+        let (key, t, script) = (self.key, self.t, self.script);
+        if script.line {
+            // A write line is the call `write()` hands the engine, on one line of the program
+            // after the function that wraps it, so a place in the line is the same place in the
+            // program, `prefix` columns along. `Script::add` in
+            // src/engines/sync-engine/src/script.rs wraps it the same way to run it, so change
+            // both together.
+            let prefix = format!("const write_{key} = (value: {t}) => write(");
+            let first = text.lines().count();
+            let body = script.text.text.trim();
+            text.push_str(&format!("{prefix}{body});\n"));
+            return Spot {
+                file: file.to_string(),
+                sets,
+                first,
+                lines: body.split('\n').count(),
+                at: script.text.content.clone(),
+                block: script.text.block,
+                prefix: prefix.chars().count(),
+            };
+        }
+        let param = if script.event {
+            "(value?: number) => void".to_string()
+        } else {
+            format!("(value: {t}) => void")
+        };
+        text.push_str(&format!("const write_{key}: {param} = (\n"));
+        let first = text.lines().count();
+        let body = script.text.text.trim_end_matches('\n');
+        text.push_str(body);
+        text.push_str("\n);\n");
+        Spot {
+            file: file.to_string(),
+            sets,
+            first,
+            lines: body.split('\n').count(),
+            at: script.text.content.clone(),
+            block: script.text.block,
+            prefix: 0,
+        }
+    }
+}
+
+/// A file's start, which declares `state` with the state entries `entries`, each key with its
+/// entry's name as its doc comment when `named`, which TypeScript's completion and hovers show
+/// beside the key. A file with an export is a module, so each file's `state` and constants stay
+/// its own.
+fn state(p: &Profile, entries: impl Iterator<Item = usize>, named: bool) -> String {
+    let mut text = String::from("export {};\ndeclare const state: {\n");
+    for e in entries.map(|i| &p.state[i]) {
+        if named {
+            text.push_str(&format!("  /** {} */\n", doc(&e.name)));
+        }
+        text.push_str(&format!("  readonly {}: {};\n", e.key, value_type(&e.read)));
+    }
+    text.push_str("};\n");
+    text
+}
+
+/// The keys a script reads as `state.<key>`, each once, or none where it names `state` any other
+/// way, as `state[key]` or `{ ...state }`, which only the whole of `state` checks. It reads the
+/// text as written, so a `state` in a comment or a string counts too, which costs a check but
+/// never misses a read; and a read it missed would still fail, since its check file declares only
+/// the keys found.
+fn state_reads(script: &str) -> Option<Vec<String>> {
+    let c: Vec<char> = script.chars().collect();
+    let word = |x: char| x.is_alphanumeric() || x == '_' || x == '$';
+    let state: Vec<char> = "state".chars().collect();
+    let mut keys = Vec::new();
+    let mut i = 0;
+    while i + state.len() <= c.len() {
+        let end = i + state.len();
+        if c[i..end] != state[..]
+            || (i > 0 && word(c[i - 1]))
+            || c.get(end).is_some_and(|&x| word(x))
+        {
+            i += 1;
+            continue;
+        }
+        // `x.state` and `x?.state` name another object's property, and `...state` spreads the
+        // whole of it.
+        let dots = c[..i]
+            .iter()
+            .rev()
+            .skip_while(|x| x.is_whitespace())
+            .take_while(|&&x| x == '.')
+            .count();
+        match dots {
+            0 => {}
+            1 => {
+                i = end;
+                continue;
+            }
+            _ => return None,
+        }
+        let mut j = end;
+        let skip = |j: &mut usize| {
+            while c.get(*j).is_some_and(|x| x.is_whitespace()) {
+                *j += 1;
+            }
+        };
+        skip(&mut j);
+        if c.get(j) == Some(&'?') && c.get(j + 1) == Some(&'.') {
+            j += 2;
+        } else if c.get(j) == Some(&'.') {
+            j += 1;
+        } else {
+            return None;
+        }
+        skip(&mut j);
+        let from = j;
+        while c.get(j).is_some_and(|&x| word(x)) {
+            j += 1;
+        }
+        if from == j {
+            return None;
+        }
+        keys.push(c[from..j].iter().collect::<String>());
+        i = j;
+    }
+    keys.sort();
+    keys.dedup();
+    Some(keys)
 }
 
 /// A name as a doc comment's text, with a `*/` in it written `*\/`, so it can't end the comment,
@@ -297,9 +495,10 @@ fn yaml(spot: &Spot, at: &ProgramPlace) -> Place {
     Place::new(&spot.at.file, line, column)
 }
 
-/// TypeScript's errors at the YAML's lines and columns. An error every variant shares shows
-/// once, naming the variants only when the profile has several. A reserved name is refused on
-/// every variant alike, since it turns on no variant's entries, so its error names none.
+/// TypeScript's errors on the check files at the YAML's lines and columns. An error every set
+/// of variants shares shows once, naming the sets only when the profile has several. A reserved
+/// name is refused on every set alike, since it turns on no set's entries, so its error names
+/// none.
 pub(crate) fn place(program: &Program, found: &[TypeError]) -> Report {
     let mut grouped: BTreeMap<(Place, String, String), Vec<String>> = BTreeMap::new();
     for e in found {
@@ -308,17 +507,22 @@ pub(crate) fn place(program: &Program, found: &[TypeError]) -> Report {
             line: e.line,
             column: e.column,
         };
-        let (at, variant) = match program.spot(&e.file, e.line) {
-            Some(s) => (yaml(s, &at), s.variant.clone()),
+        let (at, sets) = match spot(&program.checked, &e.file, e.line) {
+            Some(s) => (yaml(s, &at), s.sets.clone()),
+            // An error outside any script, as on the constant that wraps one, names the sets
+            // its file stands for.
             None => (
                 Place::new(&program.profile_file, 1, 1),
-                e.file.trim_end_matches(".ts").replace('+', " + "),
+                match program.checked.iter().find(|s| s.file == e.file) {
+                    Some(s) => s.sets.clone(),
+                    None => vec![e.file.trim_end_matches(".ts").replace('+', " + ")],
+                },
             ),
         };
         grouped
             .entry((at, e.code.clone(), e.message.clone()))
             .or_default()
-            .push(variant);
+            .extend(sets);
     }
     let mut report = Report::default();
     for ((at, code, message), mut variants) in grouped {

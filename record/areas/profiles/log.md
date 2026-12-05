@@ -8,6 +8,70 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-05: Each write function is checked once for each way what it reads differs, and a save checks only what changed
+
+After variant patterns, the user noticed saves taking longer.
+The checks across variants walked an aircraft at each variant's path and one where each two paths in a folder meet, and TypeScript checked every write function once in a file for each set of variants those aircraft carry.
+The user's C172 has 11 such sets, so its program held 11 files of 11,093 lines, and TypeScript took 2.96s on it, once loaded (measured on our development machine, 2026-12-05).
+The count of sets grows with the square of a folder's paths, and an aircraft family, such as Fenix's A319, A320, and A321, could have far more paths than the C172 (user, 2026-12-05).
+And a walk of each two paths misses a problem that only three overlapping variants show.
+
+The user decided (user, 2026-12-05):
+
+- Check each write function against what it can see: what it reads of `state`, on each set of variants it runs on, so most functions get one check.
+- Cover every combination of variants an aircraft can carry, with a bound we choose.
+- Keep each check's result, in `serve`'s warm runtime and wherever a build runs, so a save checks only the functions that changed.
+- Leave the checks that need no TypeScript, `watch-twice`, `variant-none`, and `location-tie`, as they are, and keep them quick on every combination.
+- Show "Building" in the status island from the moment a save's build starts until it's done.
+
+What we built:
+
+- The walk takes every set of a folder's presets and patterns that one aircraft can match together, growing each set one path at a time, and only by a path that meets each of its own (`witnesses` in `src/engines/profile-engine/src/variants.rs`).
+  It takes an aircraft wherever two patterns meet, as `*a*` and `*b*` meet in `*a*b*` and in `*b*a*`, which closes the first limit of the entry below.
+  Where one set of paths meets at several such aircraft, the walk keeps one for each different group of other paths that covers it too, since those paths decide which variants it carries.
+  On the family below, the kept aircraft give the same 334 sets of variants as every meeting does, in 21ms against 2.0s.
+- Since the editor runs these checks on every pause in typing, the walk stops at 1,000 aircraft, and a profile that needs more fails with `variant-overlap` at `aircraft.variants`.
+  The C172 takes 11 aircraft and the family 390.
+  Ten patterns that can each match anywhere in a part, as `*_cfm*` can, all match one aircraft together, so the walk needs an aircraft for each of their 1,023 sets, past the bound.
+- TypeScript checks each write function once for each different group of entries its `state.<key>` reads reach across the sets of variants it runs on (`program` in `src/engines/profile-engine/src/program.rs`).
+  Sets that give it the same entries share one file, which declares only those keys.
+  Where the function names `state` any other way, or reads an entry that a set lacks, its file declares that set's whole `state`, since TypeScript's error then prints the type and suggests a key it holds.
+  A `state` in a comment or a string counts as a use, which costs a check and misses no read; a read the scan missed would still fail, since the file declares only the keys it found.
+  An error names every set its file stands for, as `(on aerial_advertising + g1000, ifd + aerial_advertising + basic)`.
+- The language service keeps a file for each set of variants, in the walk's order, that is the first some function runs on, declaring that set's whole `state` for completion, with each function in the file of its first set.
+- A `Compiler` keeps two caches (`src/engines/profile-build/src/lib.rs`).
+  One holds each check file's diagnostics, keyed by the file's text, the declarations' hash, and whether the file holds an event's function.
+  The other holds each function's compiled output, keyed by its text.
+  Past 10,000 texts, each cache keeps only what the compiler's last call was handed.
+  `serve`'s worker holds one compiler for its checks and its builds, so when a save follows the check that runs once typing pauses, its build finds every function that check already checked.
+  driver.js keeps the level's declarations parsed and bound, which TypeScript reuses in every program after, since parsing them took 0.33s of each check.
+- CI's build keeps results only within its run, where one compiler builds every profile, and nothing between runs.
+  A cache on disk would have to know the builder's and TypeScript's versions to stay true, and CI's run is where a profile gets a check with nothing kept, while a cold build of the C172 takes under 2s.
+- The status island shows "Profile", a spinner, and "Building" while a save builds, then "Loading" in the same place, and the bundle's short hash only once the save settles, with In the sim, Not in the sim, or a failed build, as before.
+  The user asked for Loading without its hash too, so the line doesn't shift for the second or two a save takes to load (user, 2026-12-05).
+  `serve` counts each profile's builds from the job's start to its result, and the MCP server's tools read a building profile as `loading`.
+
+| Built from the command line, or saved in `serve` | Before | After |
+| --- | --- | --- |
+| The user's C172: 187 functions, 11 sets, built with `dualinput-profile-builder build` | 3.38s to 3.45s | 1.74s to 2.11s, and 2.85s on the new builder's first run |
+| The Baron, 3 variants with no overlap | 0.88s to 0.91s | 0.87s to 0.96s |
+| A made-up family, `src/engines/profile-build/tests/family/`: 25 overlapping paths in one folder, 116 functions, 334 sets | Fails after 4.3s and 4.8s with `Exception generated by quickjs: Null` | 1.67s to 1.80s |
+| The C172 saved in `serve`, the first save after it starts | 3.66s, every save | 1.38s to 1.50s |
+| The C172 saved after the check that runs once typing pauses | 3.66s | 50ms to 52ms |
+| The C172 saved with no check between the edit and the save | 3.66s | 125ms to 130ms |
+
+We measured each on our development machine on 2026-12-05, at least three runs of each but the old builder on the family, which ran twice, with MSFS 2024 running and holding the CPU at about 50%.
+The command-line builds ran the old and new builders one after the other on the same files, and each pair wrote the same bytes.
+A save's times are the builder's `build` call that `serve`'s worker makes, once TypeScript has loaded, on a copy of the C172's files with one function edited; the old builder's 3.66s is the same call on that day's earlier C172, of 186 functions.
+The C172 built in 2.3s to 2.4s when the user timed it earlier that day, before its profile grew.
+The old builder's failure on the family is likely the builder's 128 MB memory budget, past which QuickJS-ng throws (`MEMORY` in `src/engines/profile-build/src/lib.rs`), unverified: a check of every set, 334 files of about 100 functions each, fails the same way in the new builder.
+The engine's checks, the walk among them, take 5.5ms on the C172, as before, and 25ms on the family.
+
+Tests: `checks.rs` in `src/engines/profile-build/tests/` holds the C172's and the Baron's profiles in this repository, functions that read an entry some sets lack, a reserved name, and `expect` in an event, each checked by what each function reads and by each set, with the same report; a module imported for `[t1, -cabin]` and `[t1, -engine]` whose entry only the three variants together lack; the family, each function checked once; and a compiler that checks one file after one function's edit, none after an entry no function reads, and builds a second time with nothing new.
+`variants.rs` tests every way two patterns meet, a set of three patterns that meet only together, and a walk past its bound; `build-state.test.ts` and `a_save_shows_building_until_its_build_is_done` test the island's Building.
+
+This affects [01-format-and-delivery](01-format-and-delivery.md), [02-units](02-units.md), and [03-the-extension](03-the-extension.md), which gain a note of it.
+
 ## 2026-12-05: A push button's press written from outside lands after the write that follows it, so a hold needs a wait before its timeout
 
 The user synced the C172 floats' gear advisory acknowledge button through its input event, `B:LANDING_GEAR_ADVISORY_ACKNOWLEDGE`, and found that on the other machine a press landed but a hold didn't (user, 2026-12-05).

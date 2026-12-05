@@ -1854,6 +1854,19 @@ fn a_play_empties_the_sync_log_before_the_core_hears_it_unless_its_setting_is_of
     }
 }
 
+/// The status island says a save is building from when its build starts until it's done, and then
+/// shows the bundle it built.
+#[test]
+fn a_save_shows_building_until_its_build_is_done() {
+    let mut s = connected("sim-building");
+    s.slice(&slice(flying()));
+    s.view(|v| v["status"]["runs"] == true);
+    s.save(FILE, 1);
+    s.view(|v| v["build"]["building"] == true);
+    let done = s.view(|v| v["build"]["building"] == false && v["build"]["hash"].is_string());
+    assert_eq!(done["build"]["errors"], 0, "{done}");
+}
+
 #[test]
 fn a_sync_log_link_opens_its_entry_in_a_closed_file_after_the_session_ends() {
     let mut s = connected("sim-reveal");
@@ -2002,6 +2015,7 @@ fn a_save_the_sim_doesnt_run_says_why_where_dual_input_knows() {
                 hash: Some(in_folder),
                 errors: 0,
                 built_at: Some("2026-12-04T14:32:05.000Z"),
+                building: false,
                 session: true,
             }),
             mcp: &Mcp::NotSetUp,
@@ -2083,6 +2097,7 @@ fn between_two_loads_the_sim_runs_no_bundle_of_the_sessions_profile() {
             hash: Some(&saved),
             errors: 0,
             built_at: Some("2026-12-04T14:32:05Z"),
+            building: false,
             session: true,
         }),
         mcp: &Mcp::NotSetUp,
@@ -2108,10 +2123,15 @@ fn the_mcp_servers_tools_read_a_build_as_in_the_sim_loading_or_not_and_why() {
         hash: Some(hash.into()),
         errors,
         built_at: Some("2026-12-04T14:32:05Z".into()),
+        building: false,
         sim: sim.map(str::to_string),
         why: Some(NotLoaded::OtherBuild {
             version: "0.2.0".into(),
         }),
+    };
+    let building = |b: BuildView| BuildView {
+        building: true,
+        ..b
     };
     let after = |secs| built + Duration::from_secs(secs);
     let at = |b: &BuildView, now: SystemTime| {
@@ -2135,6 +2155,16 @@ fn the_mcp_servers_tools_read_a_build_as_in_the_sim_loading_or_not_and_why() {
     assert_eq!(
         at(&build("a", Some("a"), 0), after(3)),
         (json!("yes"), json!(null))
+    );
+    assert_eq!(
+        at(&building(build("a", Some("a"), 2)), after(30)),
+        (json!("loading"), json!(null)),
+        "a save that's building is on its way, whatever the bundle before it"
+    );
+    assert_eq!(
+        at(&building(build("a", None, 0)), after(30)),
+        (json!(null), json!(null)),
+        "outside the flight a build isn't on its way to the sim"
     );
     for (b, what) in [
         (
@@ -2357,6 +2387,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
             hash,
             errors,
             built_at: hash.map(|_| "2026-11-27T14:32:05.000Z"),
+            building: false,
             session: true,
         })
     }
@@ -2435,6 +2466,16 @@ fn the_views_serve_sends_are_the_extensions_types() {
             "a build in the sim",
             Inputs {
                 saved: saved(Some(PINNED), 0),
+                ..base(Some(Some(&core)), Some(&flight), true, &nothing)
+            },
+        ),
+        (
+            "a build building",
+            Inputs {
+                saved: saved(Some(PINNED), 0).map(|s| Saved {
+                    building: true,
+                    ..s
+                }),
                 ..base(Some(Some(&core)), Some(&flight), true, &nothing)
             },
         ),
@@ -2540,6 +2581,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
+            ("in-flight", "nothing"),
             ("no-session", "nothing"),
             ("in-flight", "nothing"),
             ("in-flight", "nothing"),
@@ -2557,6 +2599,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
     assert_eq!(
         sims,
         [
+            (json!(PINNED), json!(null)),
             (json!(PINNED), json!(null)),
             (json!(PINNED), json!(null)),
             (json!(PINNED), json!(null)),

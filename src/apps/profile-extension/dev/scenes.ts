@@ -50,6 +50,7 @@ export const NAVIGATOR: Block[][] = [
     ]),
     block("Build", [
       ["In the sim", "build-in-sim", "Build, in the sim"],
+      ["Building", "build-building", "Build, building"],
       ["Loading", "build-loading", "Build, loading"],
       ["Not in the sim", "build-not-in-sim", "Build, not in the sim"],
       ["Aircraft not covered", "build-not-in-sim-uncovered", "Build, not in the sim, aircraft not covered"],

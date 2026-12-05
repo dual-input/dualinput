@@ -11,9 +11,12 @@
 //! of its own beside the `Compiler`'s, so a request in a script never waits behind a check or a
 //! build (record/areas/profiles/03-the-extension.md, "TypeScript in two runtimes").
 
+use std::collections::{BTreeMap, BTreeSet};
+use std::hash::{DefaultHasher, Hash, Hasher};
+
 use profile_engine::{
-    Compiled, Diagnostic, Files, LEVEL, Program, ProgramPlace, Report, Shown, TypeError, Variant,
-    check, hash, place, program, read, source, write,
+    Compiled, Diagnostic, Files, LEVEL, Program, ProgramFile, ProgramPlace, Report, Shown,
+    TypeError, Variant, check, hash, place, program, read, source, write,
 };
 use rquickjs::{CatchResultExt, Context, Function, Module, Runtime};
 use serde::Deserialize;
@@ -85,8 +88,68 @@ impl Js {
 
 /// `typescript.js` in a QuickJS-ng runtime of its own. Make one on a thread whose stack is
 /// `STACK`, and use it on that thread alone.
+///
+/// It keeps what each check file was found to hold and what each script compiled to, by their
+/// text, so a check or a build after an edit runs TypeScript only on what the edit changed: in
+/// `serve`, a save's build finds most of its scripts checked already by the check that ran once
+/// typing paused (record/areas/profiles/03-the-extension.md, "TypeScript in two runtimes").
 pub struct Compiler {
     js: Js,
+    found: Kept<Vec<Found>>,
+    compiled: Kept<String>,
+    ran: Ran,
+}
+
+/// How many check files TypeScript has checked and how many scripts it has compiled, since the
+/// compiler loaded, which a check or a compile that found everything kept adds nothing to.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Ran {
+    pub checked: usize,
+    pub compiled: usize,
+}
+
+/// One of TypeScript's diagnostics on a check file, as `TypeError` gives it without the file's
+/// name, which another program may give the same text.
+#[derive(Clone)]
+struct Found {
+    line: usize,
+    column: usize,
+    code: String,
+    message: String,
+}
+
+/// What a compiler worked out from each text it was handed, kept for the next time it's handed
+/// the same text.
+struct Kept<T> {
+    by_text: BTreeMap<String, T>,
+}
+
+impl<T: Clone> Kept<T> {
+    /// The most texts a compiler keeps, past which it keeps only those its last call was handed,
+    /// so `serve`'s compiler doesn't grow with every edit of a long session. The C172's 187 check
+    /// files hold 64 KB, so 10,000 of that size hold about 3.4 MB.
+    const MOST: usize = 10_000;
+
+    fn new() -> Kept<T> {
+        Kept {
+            by_text: BTreeMap::new(),
+        }
+    }
+
+    fn get(&self, text: &str) -> Option<T> {
+        self.by_text.get(text).cloned()
+    }
+
+    fn keep(&mut self, text: String, value: T) {
+        self.by_text.insert(text, value);
+    }
+
+    /// Lets go of every text but `used` once it holds more than `MOST`.
+    fn trim(&mut self, used: &BTreeSet<&str>) {
+        if self.by_text.len() > Self::MOST {
+            self.by_text.retain(|text, _| used.contains(text.as_str()));
+        }
+    }
 }
 
 impl Default for Compiler {
@@ -101,6 +164,9 @@ impl Compiler {
     pub fn new() -> Compiler {
         Compiler {
             js: Js::load(&[("typescript.js", TYPESCRIPT), ("driver.js", DRIVER)]),
+            found: Kept::new(),
+            compiled: Kept::new(),
+            ran: Ran::default(),
         }
     }
 
@@ -109,45 +175,118 @@ impl Compiler {
         self.js.memory()
     }
 
+    pub fn ran(&self) -> Ran {
+        self.ran
+    }
+
     /// Calls one of driver.js's functions with a JSON argument, and returns its JSON.
     fn call(&mut self, function: &str, json: String) -> Result<String, String> {
         self.js.call("dualInputBuild", function, json)
     }
 
-    /// TypeScript's diagnostics on the program, with an error at each name a script declares
-    /// that Dual Input gives every script, or the compiler's own failure, such as running out of
-    /// memory, as one error.
+    /// TypeScript's diagnostics on the program's check files, with an error at each name a
+    /// script declares that Dual Input gives every script, or the compiler's own failure, such as
+    /// running out of memory, as one error. A check file it was handed before gives what it was
+    /// found to hold then, unchecked.
     pub fn check(&mut self, program: &Program) -> Result<Vec<TypeError>, String> {
-        let mut files = serde_json::Map::new();
-        let mut roots = Vec::new();
-        for f in std::iter::once(&program.declarations).chain(&program.files) {
-            files.insert(f.name.clone(), f.text.clone().into());
-            roots.push(f.name.clone());
+        // A check file's diagnostics turn on its text, the declarations it's checked against,
+        // and whether it holds an event's script, in which driver.js refuses `expect`.
+        let mut hasher = DefaultHasher::new();
+        program.declarations.text.hash(&mut hasher);
+        let declared = hasher.finish();
+        let keys: Vec<String> = program
+            .checks
+            .iter()
+            .map(|f| format!("{declared:016x} {}\n{}", holds_event(program, f), f.text))
+            .collect();
+        let mut found = Vec::new();
+        let mut fresh = Vec::new();
+        for (f, key) in program.checks.iter().zip(&keys) {
+            match self.found.get(key) {
+                Some(kept) => found.extend(kept.into_iter().map(|d| TypeError {
+                    file: f.name.clone(),
+                    line: d.line,
+                    column: d.column,
+                    code: d.code,
+                    message: d.message,
+                })),
+                None => fresh.push((f, key)),
+            }
         }
-        let json = serde_json::json!({ "roots": roots, "files": files, "events": program.events })
-            .to_string();
-        let found = self.call("check", json)?;
-        serde_json::from_str(&found).map_err(|e| format!("the compiler's answer didn't read: {e}"))
+        if !fresh.is_empty() {
+            let mut files = serde_json::Map::new();
+            let mut roots = Vec::new();
+            for f in std::iter::once(&program.declarations).chain(fresh.iter().map(|(f, _)| *f)) {
+                files.insert(f.name.clone(), f.text.clone().into());
+                roots.push(f.name.clone());
+            }
+            let json =
+                serde_json::json!({ "roots": roots, "files": files, "events": program.events })
+                    .to_string();
+            let out = self.call("check", json)?;
+            let checked: Vec<TypeError> = serde_json::from_str(&out)
+                .map_err(|e| format!("the compiler's answer didn't read: {e}"))?;
+            self.ran.checked += fresh.len();
+            for (f, key) in fresh {
+                let mine = checked.iter().filter(|e| e.file == f.name);
+                let mine = mine.map(|e| Found {
+                    line: e.line,
+                    column: e.column,
+                    code: e.code.clone(),
+                    message: e.message.clone(),
+                });
+                self.found.keep(key.clone(), mine.collect());
+            }
+            found.extend(checked);
+        }
+        self.found.trim(&keys.iter().map(String::as_str).collect());
+        Ok(found)
     }
 
     /// Every script compiled at ES2020, the one target for every level, so the syntax a
-    /// released core parses never changes.
+    /// released core parses never changes. A script it compiled before gives its output then.
     pub fn compile(&mut self, program: &Program) -> Result<Compiled, String> {
-        let json = serde_json::to_string(&program.scripts).expect("text should encode");
-        let out = self.call("compile", json)?;
-        let outputs: Vec<Option<String>> = serde_json::from_str(&out)
-            .map_err(|e| format!("the compiler's answer didn't read: {e}"))?;
-        let scripts = outputs
+        let mut fresh: Vec<&String> = program
+            .scripts
             .iter()
-            .enumerate()
-            .map(|(i, o)| {
-                o.as_deref()
+            .filter(|s| self.compiled.get(s).is_none())
+            .collect();
+        fresh.sort();
+        fresh.dedup();
+        if !fresh.is_empty() {
+            let json = serde_json::to_string(&fresh).expect("text should encode");
+            let out = self.call("compile", json)?;
+            let outputs: Vec<Option<String>> = serde_json::from_str(&out)
+                .map_err(|e| format!("the compiler's answer didn't read: {e}"))?;
+            self.ran.compiled += fresh.len();
+            for (i, (script, o)) in fresh.iter().zip(&outputs).enumerate() {
+                let js = o
+                    .as_deref()
                     .and_then(|o| unwrap(i, o))
-                    .ok_or_else(|| format!("compiled script {i} lost its wrapping: {o:?}"))
-            })
-            .collect::<Result<_, _>>()?;
+                    .ok_or_else(|| format!("compiled script {i} lost its wrapping: {o:?}"))?;
+                self.compiled.keep((*script).clone(), js);
+            }
+        }
+        let scripts = program
+            .scripts
+            .iter()
+            .map(|s| self.compiled.get(s).expect("each script is compiled above"))
+            .collect();
+        self.compiled
+            .trim(&program.scripts.iter().map(String::as_str).collect());
         Ok(Compiled { scripts })
     }
+}
+
+/// Whether a check file holds an event entry's script, whose constant `Program::events` names.
+fn holds_event(program: &Program, file: &ProgramFile) -> bool {
+    file.text.lines().any(|line| {
+        program.events.iter().any(|e| {
+            line.strip_prefix("const ")
+                .and_then(|rest| rest.strip_prefix(e.as_str()))
+                .is_some_and(|rest| rest.starts_with([':', ' ']))
+        })
+    })
 }
 
 /// The script the compiler's output holds as script `i`'s constant, as driver.js names it,

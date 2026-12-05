@@ -1,0 +1,65 @@
+# The ge engines' controls in the made-up family.
+state:
+  ge_engine_0:
+    name: ge engine 0
+    read: L('EX_GE_ENGINE_0')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_0'), value)
+      }
+  ge_engine_1:
+    name: ge engine 1
+    read: L('EX_GE_ENGINE_1')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_1'), value)
+        if (state.ge_engine_0 > 0) write(K('EX_GE_ENGINE_1_WITH_GE_ENGINE_0'))
+      }
+  ge_engine_2:
+    name: ge engine 2
+    read: L('EX_GE_ENGINE_2')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_2'), value)
+        if (state.ge_engine_0 > 0) write(K('EX_GE_ENGINE_2_WITH_GE_ENGINE_0'))
+      }
+  ge_engine_3:
+    name: ge engine 3
+    read: L('EX_GE_ENGINE_3')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_3'), value)
+        if (state.ge_engine_0 > 0) write(K('EX_GE_ENGINE_3_WITH_GE_ENGINE_0'))
+      }
+  ge_engine_4:
+    name: ge engine 4
+    read: L('EX_GE_ENGINE_4')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_4'), value)
+        if (state.ge_engine_0 > 0) write(K('EX_GE_ENGINE_4_WITH_GE_ENGINE_0'))
+      }
+  ge_engine_5:
+    name: ge engine 5
+    read: L('EX_GE_ENGINE_5')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_5'), value)
+        if (state.ge_engine_0 > 0) write(K('EX_GE_ENGINE_5_WITH_GE_ENGINE_0'))
+      }
+  ge_engine_6:
+    name: ge engine 6
+    read: L('EX_GE_ENGINE_6')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_6'), value)
+        if (state.ge_engine_0 > 0) write(K('EX_GE_ENGINE_6_WITH_GE_ENGINE_0'))
+      }
+  ge_engine_7:
+    name: ge engine 7
+    read: L('EX_GE_ENGINE_7')
+    write: |
+      (value) => {
+        write(L('EX_GE_ENGINE_7'), value)
+        if (state.ge_engine_0 > 0) write(K('EX_GE_ENGINE_7_WITH_GE_ENGINE_0'))
+      }

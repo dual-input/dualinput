@@ -12,15 +12,22 @@ import type { BuildView } from "../panel/src/view.ts"
 const PINNED = "1a2b3c4".padEnd(64, "0")
 const SAVED = "7c9e01f".padEnd(64, "0")
 const BUILT = Date.parse("2026-11-27T13:32:05.000Z")
-const build = (rest: Partial<BuildView>): BuildView => ({ hash: PINNED, errors: 0, builtAt: new Date(BUILT).toISOString(), sim: PINNED, why: null, ...rest })
+const build = (rest: Partial<BuildView>): BuildView => ({ hash: PINNED, errors: 0, builtAt: new Date(BUILT).toISOString(), building: false, sim: PINNED, why: null, ...rest })
 
 test("the bundle the sim runs is in the sim, by its short hash", () => {
   assert.deepEqual(buildState(build({}), BUILT), { kind: "in-sim", hash: "1a2b3c4" })
 })
 
-test("a save the sim doesn't run yet is loading for 10s from its build, then not in the sim", () => {
+test("a save's build is building until it's done, whatever the build before it left, and shows no time", () => {
+  for (const before of [build({}), build({ errors: 2 }), build({ hash: null, builtAt: null }), build({ sim: null })]) {
+    assert.deepEqual(buildState({ ...before, building: true }, BUILT + 60_000), { kind: "building" })
+    assert.equal(builtTime({ ...before, building: true }), null)
+  }
+})
+
+test("a save the sim doesn't run yet is loading for 10s from its build, with no hash as while it built, then not in the sim", () => {
   const saved = build({ hash: SAVED })
-  assert.deepEqual(buildState(saved, BUILT + 3_000), { kind: "loading", hash: "7c9e01f", until: BUILT + LOADING_MS })
+  assert.deepEqual(buildState(saved, BUILT + 3_000), { kind: "loading", until: BUILT + LOADING_MS })
   assert.deepEqual(buildState(saved, BUILT + LOADING_MS), { kind: "not-in-sim", hash: "7c9e01f", why: null })
 })
 

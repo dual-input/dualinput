@@ -957,6 +957,7 @@ impl Server {
             hash: self.written.get(p).map(String::as_str),
             errors: self.errors.get(p).copied().unwrap_or(0),
             built_at: self.built_at.get(p).map(String::as_str),
+            building: self.building.contains_key(p),
             session: flown_file.as_ref() == Some(p),
         });
         let mcp = self.mcp_view();
@@ -1989,6 +1990,8 @@ pub(crate) struct Saved<'a> {
     pub(crate) errors: usize,
     /// When its bundle in the local folder was built, as an ISO time.
     pub(crate) built_at: Option<&'a str>,
+    /// Whether a build of it is running.
+    pub(crate) building: bool,
     /// Whether it's the profile the session flies.
     pub(crate) session: bool,
 }
@@ -2094,6 +2097,7 @@ pub(crate) fn panel_view(i: &Inputs) -> ServerView {
             hash: saved.hash.map(str::to_string),
             errors: saved.errors,
             built_at: saved.built_at.map(str::to_string),
+            building: saved.building,
             sim,
             why,
         }
@@ -2159,10 +2163,14 @@ fn first_error(why: &str) -> Option<String> {
 const LOADING: Duration = Duration::from_secs(10);
 
 /// Whether the session runs a profile's bundle in the local folder, as the status island says it,
-/// for the MCP server's tools: `yes`; `loading` for `LOADING` after its build; `no`, with why where
-/// Dual Input knows; or null outside the session's flight, for a profile the session doesn't fly,
-/// and after a build that failed, whose problems say more.
+/// for the MCP server's tools: `yes`; `loading` while a save builds, which the island calls
+/// Building, and for `LOADING` after the build; `no`, with why where Dual Input knows; or null
+/// outside the session's flight, for a profile the session doesn't fly, and after a build that
+/// failed, whose problems say more.
 pub(super) fn in_sim(build: Option<&BuildView>, now: SystemTime) -> (Value, Value) {
+    if build.is_some_and(|b| b.building && b.sim.is_some()) {
+        return (json!("loading"), Value::Null);
+    }
     let Some(build) = build.filter(|b| b.errors == 0) else {
         return (Value::Null, Value::Null);
     };

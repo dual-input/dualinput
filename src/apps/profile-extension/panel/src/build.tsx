@@ -25,17 +25,22 @@ export function Build({ build, host }: { build: BuildView; host: PanelHost }) {
             <span className="ml-1 mr-2 font-mono">{state.hash}</span>
           </>
         ) : null}
+        {/* A save's spinner stays in one place from Building through Loading, with the hash only once the save settles,
+            so the line doesn't shift for the second or two it's on its way (user, 2026-12-05). */}
+        {(state.kind === "building" || state.kind === "loading") && (
+          <>
+            <span className="mr-2 text-muted-foreground">Profile</span>
+            <span className="flex items-center self-center text-muted-foreground">
+              <Spinner className="mr-1.5 size-3.5" />
+              {state.kind === "building" ? "Building" : "Loading"}
+            </span>
+          </>
+        )}
         {/* A check rather than the status line's dot, which already marks the line above. */}
         {state.kind === "in-sim" && (
           <span className="flex items-center self-center text-success">
             <Check className="mr-1 size-3.5" />
             In the sim
-          </span>
-        )}
-        {state.kind === "loading" && (
-          <span className="flex items-center self-center text-muted-foreground">
-            <Spinner className="mr-1.5 size-3.5" />
-            Loading
           </span>
         )}
         {/* Amber once Dual Input knows why, since the line under it then gives the author something to do. */}

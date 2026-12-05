@@ -9,7 +9,7 @@
 //! `basic`'s folder but the IFD's. A preset needs no rule to get its folder's entries: the folder's
 //! variant covers it, so it carries that variant too.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -60,9 +60,11 @@ pub fn covers_path(path: &str, aircraft: &str) -> Option<Covering> {
     let covered = match how {
         Covering::Folder => part_matches(path, aircraft.split('/').next().unwrap_or(aircraft)),
         _ => {
-            let (mine, theirs): (Vec<&str>, Vec<&str>) =
-                (path.split('/').collect(), aircraft.split('/').collect());
-            mine.len() == theirs.len() && mine.iter().zip(&theirs).all(|(p, t)| part_matches(p, t))
+            path.split('/').count() == aircraft.split('/').count()
+                && path
+                    .split('/')
+                    .zip(aircraft.split('/'))
+                    .all(|(p, t)| part_matches(p, t))
         }
     };
     covered.then_some(how)
@@ -74,23 +76,26 @@ pub fn paths_overlap(a: &str, b: &str) -> bool {
     match (a.contains('/'), b.contains('/')) {
         (false, _) => covers_path(a, b).is_some(),
         (_, false) => covers_path(b, a).is_some(),
-        _ => meet_paths(a, b).is_some(),
+        _ => !path_meets(a, b, &mut Parts::default()).is_empty(),
     }
 }
 
 /// Whether `text`, one part of a path, matches `pattern`, ignoring ASCII case, each `*` in
 /// `pattern` standing for any run of characters, none included.
 fn part_matches(pattern: &str, text: &str) -> bool {
-    let (p, t): (Vec<char>, Vec<char>) = (lower(pattern), lower(text));
+    // Bytes, since a walk across variants matches thousands of parts. A `*` may stop inside a
+    // character of several bytes, but a letter matches only the same bytes, so a text matches as
+    // its characters would.
+    let (p, t) = (pattern.as_bytes(), text.as_bytes());
     // The usual walk for a pattern whose only wildcard is `*`: on a mismatch, the last `*` takes
     // one more character and the match goes on from there.
     let (mut i, mut j) = (0, 0);
     let mut star: Option<(usize, usize)> = None;
     while j < t.len() {
-        if i < p.len() && p[i] == '*' {
+        if i < p.len() && p[i] == b'*' {
             star = Some((i, j));
             i += 1;
-        } else if i < p.len() && p[i] == t[j] {
+        } else if i < p.len() && p[i].eq_ignore_ascii_case(&t[j]) {
             i += 1;
             j += 1;
         } else if let Some((s, taken)) = star {
@@ -101,7 +106,7 @@ fn part_matches(pattern: &str, text: &str) -> bool {
             return false;
         }
     }
-    p[i..].iter().all(|c| *c == '*')
+    p[i..].iter().all(|c| *c == b'*')
 }
 
 fn lower(text: &str) -> Vec<char> {
@@ -228,30 +233,58 @@ impl Witness {
     }
 }
 
+/// The most aircraft a walk across variants takes, past which the profile fails with
+/// `variant-overlap`, since the editor runs the checks on every pause in typing. Patterns that
+/// each can match anywhere in a part, as `*_cfm*`, `*_pax*`, and `*_vip*`, can all match one
+/// aircraft, so every set of them meets, and ten of them make 1,023 sets, where the C172's layers
+/// take 11 aircraft and a made-up family of 25 paths in one folder takes 390
+/// (record/areas/profiles/log.md, 2026-12-05).
+pub(crate) const MOST_AIRCRAFT: usize = 1_000;
+
+/// The aircraft a check across variants walks, and whether the variants' paths meet in more ways
+/// than `MOST_AIRCRAFT`, so the walk stopped short.
+pub(crate) struct Walk {
+    pub(crate) witnesses: Vec<Witness>,
+    pub(crate) cut: bool,
+}
+
 /// The aircraft that stand for every set of variants an aircraft can carry, so a check that holds
-/// on each holds on any aircraft the profile covers: an aircraft at each of the variants' paths,
-/// its `*`s kept as text, and one where each two paths in one folder meet. A `*` kept as text
-/// matches only a pattern's `*`, never a letter another path names, so each aircraft carries
-/// only what any aircraft there would.
+/// on each holds on any aircraft the profile covers: an aircraft at each folder, and for each set
+/// of presets and patterns in one folder that one aircraft can match together, an aircraft at
+/// each way they meet, their `*`s kept as text. A `*` kept as text matches only a pattern's `*`,
+/// never a letter another path names, so each aircraft carries what every aircraft where those
+/// paths meet does, and no more.
 ///
-/// Two patterns can meet in more than one way, as `*a*` and `*b*` do in `ab` and `ba`, and this
-/// takes one, so a check misses whatever only the other way holds (record/areas/profiles/log.md,
-/// 2026-12-05).
-pub(crate) fn witnesses<'a, I>(variants: I) -> Vec<Witness>
+/// Of the ways one set meets, the walk keeps one for each set of other paths that matches it
+/// whole, which decides the variants it carries. A further path could meet a way the walk dropped
+/// and not the one it kept, and the walk would miss that set; we found no such path, since an
+/// exact preset is an aircraft the walk takes on its own, and a pattern's `*`s take any text.
+pub(crate) fn witnesses<'a, I>(variants: I) -> Walk
 where
     I: IntoIterator<Item = (&'a str, &'a [String])> + Clone,
 {
-    let paths: Vec<&str> = variants
-        .clone()
-        .into_iter()
-        .flat_map(|(_, paths)| paths.iter().map(String::as_str))
-        .collect();
-    let mut aircraft: Vec<String> = paths.iter().map(|p| p.to_ascii_lowercase()).collect();
-    for (i, a) in paths.iter().enumerate() {
-        for b in &paths[i + 1..] {
-            if let Some(both) = meet_paths(a, b) {
-                aircraft.push(both);
+    let mut folders: Vec<String> = Vec::new();
+    let mut groups: BTreeMap<(String, usize), Vec<String>> = BTreeMap::new();
+    for path in variants.clone().into_iter().flat_map(|(_, paths)| paths) {
+        let path = path.to_ascii_lowercase();
+        match path.split_once('/') {
+            None => folders.push(path),
+            Some((folder, _)) => {
+                let group = groups
+                    .entry((folder.to_string(), path.split('/').count()))
+                    .or_default();
+                if !group.contains(&path) {
+                    group.push(path);
+                }
             }
+        }
+    }
+    let mut aircraft = folders;
+    let mut cut = false;
+    for paths in groups.values() {
+        if !meetings(paths, &mut aircraft) {
+            cut = true;
+            break;
         }
     }
     // Two aircraft that carry the same variants each stand for something when a variant covers
@@ -271,49 +304,169 @@ where
             out.push(Witness { carried });
         }
     }
-    out
+    Walk {
+        witnesses: out,
+        cut,
+    }
 }
 
-/// A path both `a` and `b` cover, when they're presets or patterns in one folder with as many
-/// parts and each two parts meet.
-fn meet_paths(a: &str, b: &str) -> Option<String> {
+/// Adds to `aircraft` each way each set of `paths`, presets and patterns of one folder with as
+/// many parts, can meet, and whether it took them all, within `MOST_AIRCRAFT`. A set grows one
+/// path at a time from each smaller set that meets, and only by a path that meets each of its
+/// own, so a walk tries only sets that can meet.
+fn meetings(paths: &[String], aircraft: &mut Vec<String>) -> bool {
+    let n = paths.len();
+    let mut parts = Parts::default();
+    let mut pairs = vec![vec![false; n]; n];
+    for i in 0..n {
+        for j in i + 1..n {
+            let meet = !path_meets(&paths[i], &paths[j], &mut parts).is_empty();
+            (pairs[i][j], pairs[j][i]) = (meet, meet);
+        }
+    }
+    let mut sets: Vec<(Vec<usize>, Vec<String>)> =
+        (0..n).map(|i| (vec![i], vec![paths[i].clone()])).collect();
+    let mut taken = n;
+    let mut next = 0;
+    while let Some((members, at)) = sets.get(next).cloned() {
+        next += 1;
+        let last = *members.last().expect("a set holds a path");
+        for j in last + 1..n {
+            if !members.iter().all(|&m| pairs[m][j]) {
+                continue;
+            }
+            let both = at
+                .iter()
+                .flat_map(|a| path_meets(a, &paths[j], &mut parts))
+                .collect();
+            let both = widest(both);
+            // Patterns that can match anywhere in a part, as `*_cfm_*` and `*_iae_*`, meet in
+            // each order, and each order is covered by the same paths, so it carries the same
+            // variants: one stands for them all.
+            let mut covering: Vec<Vec<bool>> = Vec::new();
+            let both: Vec<String> = both
+                .into_iter()
+                .filter(|m| {
+                    let by: Vec<bool> = paths.iter().map(|p| covers_path(p, m).is_some()).collect();
+                    let new = !covering.contains(&by);
+                    covering.push(by);
+                    new
+                })
+                .collect();
+            if both.is_empty() {
+                continue;
+            }
+            taken += both.len();
+            if taken + aircraft.len() > MOST_AIRCRAFT {
+                return false;
+            }
+            let mut grown = members.clone();
+            grown.push(j);
+            sets.push((grown, both));
+        }
+    }
+    aircraft.extend(sets.into_iter().flat_map(|(_, at)| at));
+    true
+}
+
+/// Every way `a` and `b`, two presets or patterns in one folder with as many parts, meet, each a
+/// path both cover with `*`s kept where both leave it free; none when no aircraft matches both.
+fn path_meets(a: &str, b: &str, known: &mut Parts) -> Vec<String> {
     let (a, b): (Vec<&str>, Vec<&str>) = (a.split('/').collect(), b.split('/').collect());
     if a.len() < 2 || a.len() != b.len() {
-        return None;
+        return Vec::new();
     }
-    let parts: Option<Vec<String>> = a.iter().zip(&b).map(|(x, y)| meet(x, y)).collect();
-    parts.map(|p| p.join("/"))
+    let mut ways = vec![String::new()];
+    for (i, (x, y)) in a.iter().zip(&b).enumerate() {
+        let parts = known.meets(x, y);
+        let sep = if i == 0 { "" } else { "/" };
+        ways = ways
+            .iter()
+            .flat_map(|w| parts.iter().map(move |p| format!("{w}{sep}{p}")))
+            .collect();
+        if ways.is_empty() {
+            break;
+        }
+    }
+    widest(ways)
 }
 
-/// A text both `a` and `b` match, each one part of a path, ignoring case, with a `*` wherever
-/// both leave the text free, so it matches as little else as it can; none when nothing matches
-/// both, as `*_skis` and `*_floats`.
-fn meet(a: &str, b: &str) -> Option<String> {
+/// Each two parts' meets, worked out once in a walk, which meets one part with many others.
+#[derive(Default)]
+struct Parts(BTreeMap<(String, String), Vec<String>>);
+
+impl Parts {
+    fn meets(&mut self, a: &str, b: &str) -> Vec<String> {
+        let key = (a.to_string(), b.to_string());
+        if let Some(found) = self.0.get(&key) {
+            return found.clone();
+        }
+        let found = meets(a, b);
+        self.0.insert(key, found.clone());
+        found
+    }
+}
+
+/// `texts`, patterns with as many parts, each once and without any that another matches whole,
+/// since an aircraft where the narrower one meets is one where the wider one does.
+fn widest(mut texts: Vec<String>) -> Vec<String> {
+    if texts.len() < 2 {
+        return texts;
+    }
+    texts.sort();
+    texts.dedup();
+    let matches = |u: &String, t: &String| {
+        t.split('/')
+            .zip(u.split('/'))
+            .all(|(t, u)| part_matches(u, t))
+    };
+    // Of two that match each other, the first stays.
+    let wider = |t: &String, u: &String| t != u && matches(u, t) && (!matches(t, u) || u < t);
+    let kept: Vec<String> = texts
+        .iter()
+        .filter(|t| !texts.iter().any(|u| wider(t, u)))
+        .cloned()
+        .collect();
+    kept
+}
+
+/// Every way two parts of a path, `a` and `b`, meet: each text both match, ignoring case, with a
+/// `*` wherever both leave the text free, so it matches as little else as it can. `*a*` and
+/// `*b*` meet two ways, in `*a*b*` and `*b*a*`; `*_skis` and `*_floats` in none.
+fn meets(a: &str, b: &str) -> Vec<String> {
+    // A part without a `*`, as a folder's or a preset's, meets another only in itself.
+    for (exact, other) in [(a, b), (b, a)] {
+        if !exact.contains('*') {
+            return match part_matches(other, exact) {
+                true => vec![exact.to_ascii_lowercase()],
+                false => Vec::new(),
+            };
+        }
+    }
     let (a, b) = (lower(a), lower(b));
-    let mut failed = BTreeSet::new();
-    meet_from(&a, &b, 0, 0, &mut failed).map(|c| c.into_iter().rev().collect())
+    let mut memo = BTreeMap::new();
+    meets_from(&a, &b, 0, 0, &mut memo)
 }
 
-/// The rest of `meet`'s text from `a[i..]` and `b[j..]`, reversed, with the places that meet
-/// nothing in `failed`, so each is tried once.
-fn meet_from(
+/// `meets`' texts from `a[i..]` and `b[j..]`, each place's kept in `memo`, so each is worked out
+/// once.
+fn meets_from(
     a: &[char],
     b: &[char],
     i: usize,
     j: usize,
-    failed: &mut BTreeSet<(usize, usize)>,
-) -> Option<Vec<char>> {
+    memo: &mut BTreeMap<(usize, usize), Vec<String>>,
+) -> Vec<String> {
     if i == a.len() && j == b.len() {
-        return Some(Vec::new());
+        return vec![String::new()];
     }
-    if failed.contains(&(i, j)) {
-        return None;
+    if let Some(found) = memo.get(&(i, j)) {
+        return found.clone();
     }
     let (x, y) = (a.get(i).copied(), b.get(j).copied());
     // A `*` takes the other's letters before it closes, and where both stand on one, the text
     // takes a `*` and one of them stays open, so `c172sp_ifd_*` and `c172sp_*_aerialad` meet in
-    // `c172sp_ifd_*_aerialad` rather than in the one preset `c172sp_ifd_aerialad`, which a
-    // variant may name.
+    // `c172sp_ifd_*_aerialad` as well as in the one preset `c172sp_ifd_aerialad`.
     let tries: Vec<(Option<char>, usize, usize)> = match (x, y) {
         (Some('*'), Some('*')) => vec![
             (Some('*'), i, j + 1),
@@ -329,14 +482,21 @@ fn meet_from(
         (None, Some('*')) => vec![(None, i, j + 1)],
         _ => Vec::new(),
     };
+    let mut found = Vec::new();
     for (c, i, j) in tries {
-        if let Some(mut rest) = meet_from(a, b, i, j, failed) {
-            rest.extend(c);
-            return Some(rest);
+        for rest in meets_from(a, b, i, j, memo) {
+            // Two `*`s side by side match what one does.
+            let text = match c {
+                Some('*') if rest.starts_with('*') => rest,
+                Some(c) => format!("{c}{rest}"),
+                None => rest,
+            };
+            found.push(text);
         }
     }
-    failed.insert((i, j));
-    None
+    let found = widest(found);
+    memo.insert((i, j), found.clone());
+    found
 }
 
 #[cfg(test)]
@@ -462,13 +622,16 @@ mod tests {
     }
 
     #[test]
-    fn two_patterns_meet_where_one_aircraft_matches_both() {
-        let both = meet("c172sp_ifd_*", "c172sp_*_aerialad").expect("they meet");
-        assert_eq!(both, "c172sp_ifd_*_aerialad");
-        assert!(part_matches("c172sp_ifd_*", &both) && part_matches("c172sp_*_aerialad", &both));
-        assert_eq!(meet("*_skis", "*_floats"), None);
-        assert_eq!(meet("*a*", "*b*").map(|m| m.len() >= 2), Some(true));
-        assert_eq!(meet("X*", "x*").as_deref(), Some("x*"));
+    fn two_patterns_meet_in_every_way_one_aircraft_matches_both() {
+        let both = meets("c172sp_ifd_*", "c172sp_*_aerialad");
+        assert_eq!(both, ["c172sp_ifd_*_aerialad", "c172sp_ifd_aerialad"]);
+        for m in &both {
+            assert!(part_matches("c172sp_ifd_*", m) && part_matches("c172sp_*_aerialad", m));
+        }
+        assert!(meets("*_skis", "*_floats").is_empty());
+        assert_eq!(meets("*a*", "*b*"), ["*a*b*", "*b*a*"]);
+        assert_eq!(meets("X*", "x*"), ["x*"]);
+        assert_eq!(meets("c172sp_*", "c172sp_*"), ["c172sp_*"]);
         let ifd = "asobo_c172sp/presets/workingtitle/c172sp_ifd_*";
         assert!(paths_overlap(ifd, "ASOBO_C172SP"));
         assert!(paths_overlap(
@@ -485,28 +648,76 @@ mod tests {
     #[test]
     fn witnesses_stand_for_each_set_of_variants_an_aircraft_can_carry() {
         let v = c172();
-        let sets: Vec<Vec<String>> = witnesses(v.iter().map(|(id, p)| (*id, p.as_slice())))
-            .into_iter()
-            .map(|w| w.ids().into_iter().map(String::from).collect())
-            .collect();
-        for want in [
-            &["basic"][..],
-            &["g1000"],
-            &["ifd", "basic"],
-            &["aerial_advertising", "basic"],
-            &["aerial_advertising", "g1000"],
-            &["ifd", "aerial_advertising", "basic"],
-            &["skis", "g1000"],
-        ] {
-            assert!(
-                sets.iter().any(|s| s == want),
-                "{want:?} missing from {sets:?}"
-            );
-        }
+        let sets = sets(&v);
+        assert_eq!(
+            sets,
+            [
+                &["basic"][..],
+                &["g1000"],
+                &["basic", "ifd"],
+                &["aerial_advertising", "basic"],
+                &["aerial_advertising", "basic", "ifd"],
+                &["aerial_advertising", "g1000"],
+                &["g1000", "skis"],
+            ]
+        );
         assert!(
             !sets.iter().any(|s| s.contains(&"skis".to_string())
                 && s.contains(&"aerial_advertising".to_string())),
             "the skis preset isn't an aerial advertising one: {sets:?}"
         );
+    }
+
+    /// Each set of variants the aircraft that stand for them carry, each sorted.
+    fn sets(variants: &[(&'static str, Vec<String>)]) -> Vec<Vec<String>> {
+        let walk = witnesses(variants.iter().map(|(id, p)| (*id, p.as_slice())));
+        assert!(!walk.cut);
+        walk.witnesses
+            .into_iter()
+            .map(|w| {
+                let mut ids: Vec<String> = w.ids().into_iter().map(String::from).collect();
+                ids.sort();
+                ids
+            })
+            .collect()
+    }
+
+    /// Three patterns that each two of meet, and all three only together, as a model, an engine,
+    /// and a cabin, stand for an aircraft that carries all three, which a walk of each two paths
+    /// misses: `t1_*` and `*_cfm_*` meet in `t1_*_cfm_*`, which `*_pax` doesn't match whole.
+    #[test]
+    fn witnesses_stand_for_three_patterns_that_meet_only_together() {
+        let v = |path: &str| vec![format!("fam/presets/x/{path}")];
+        let variants = vec![
+            ("base", vec!["fam".to_string()]),
+            ("t1", v("t1_*")),
+            ("cfm", v("*_cfm_*")),
+            ("pax", v("*_pax")),
+            ("vip", v("*_vip")),
+        ];
+        let sets = sets(&variants);
+        let has = |ids: &[&str]| sets.iter().any(|s| s == ids);
+        assert!(has(&["base", "cfm", "pax", "t1"]), "{sets:?}");
+        assert!(
+            has(&["base", "cfm", "t1"]) && has(&["base", "pax", "t1"]),
+            "{sets:?}"
+        );
+        assert!(
+            !sets
+                .iter()
+                .any(|s| s.contains(&"pax".into()) && s.contains(&"vip".into())),
+            "`*_pax` and `*_vip` never meet: {sets:?}"
+        );
+    }
+
+    /// Ten patterns that each can match anywhere in a part can all match one aircraft, so every
+    /// set of them meets, 1,023 sets, more than the walk takes.
+    #[test]
+    fn a_walk_past_its_most_aircraft_stops_short() {
+        let paths: Vec<(String, Vec<String>)> = (0..10)
+            .map(|i| (format!("v{i}"), vec![format!("fam/presets/x/*_{i}*")]))
+            .collect();
+        let walk = witnesses(paths.iter().map(|(id, p)| (id.as_str(), p.as_slice())));
+        assert!(walk.cut);
     }
 }

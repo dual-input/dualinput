@@ -506,6 +506,33 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": {
+      "building": false,
+      "builtAt": "2026-11-27T14:32:05.000Z",
+      "errors": 0,
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "why": null
+    },
+    "mcp": {
+      "kind": "not-set-up"
+    },
+    "recorder": {
+      "kind": "empty"
+    },
+    "status": {
+      "aircraft": "M Test",
+      "crew": false,
+      "kind": "in-flight",
+      "runs": true
+    },
+    "unpinned": false
+  } satisfies ServerView,
+  "a build building": {
+    "body": {
+      "kind": "nothing"
+    },
+    "build": {
+      "building": true,
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 0,
       "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -531,6 +558,7 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": {
+      "building": false,
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 0,
       "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -556,6 +584,7 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": {
+      "building": false,
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 2,
       "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -581,6 +610,7 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": {
+      "building": false,
       "builtAt": null,
       "errors": 0,
       "hash": null,
@@ -605,6 +635,7 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": {
+      "building": false,
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 0,
       "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -635,6 +666,7 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": {
+      "building": false,
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 0,
       "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -665,6 +697,7 @@ export const VIEWS = {
       "kind": "nothing"
     },
     "build": {
+      "building": false,
       "builtAt": "2026-11-27T14:32:05.000Z",
       "errors": 0,
       "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",

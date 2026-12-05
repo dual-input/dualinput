@@ -14,10 +14,16 @@ export const LOADING_MS = 10_000
 
 /** The build's state, with the bundle's short hash where it shows one. */
 export type BuildState =
+  /** You saved, and the profile is building, whatever the build before it left. */
+  | { kind: "building" }
   /** The sim runs the bundle in the local folder. */
   | { kind: "in-sim"; hash: string }
-  /** You saved, and the sim hasn't switched to the bundle yet; `until` is when it stops reading as loading, in ms since the epoch. */
-  | { kind: "loading"; hash: string; until: number }
+  /**
+   * You saved, and the sim hasn't switched to the bundle yet; `until` is when it stops reading as loading, in ms since the
+   * epoch. It shows no hash, as Building doesn't, so the line holds still from the save until the hash comes with the
+   * result, a second or two later (user, 2026-12-05).
+   */
+  | { kind: "loading"; until: number }
   /** The sim runs another bundle than the one in the local folder, and why, where Dual Input knows. */
   | { kind: "not-in-sim"; hash: string; why: NotLoaded | null }
   /** A bundle in the local folder, outside the session's flight, where no sim runs it. */
@@ -28,6 +34,7 @@ export type BuildState =
 
 /** The build's state at `now`, in ms since the epoch. */
 export function buildState(build: BuildView, now: number): BuildState {
+  if (build.building) return { kind: "building" }
   if (build.errors > 0) return { kind: "failed", errors: build.errors, older: build.hash !== null && build.sim === build.hash }
   if (build.hash === null) return { kind: "not-built" }
   const hash = build.hash.slice(0, 7)
@@ -36,12 +43,12 @@ export function buildState(build: BuildView, now: number): BuildState {
   const until = (build.builtAt ? Date.parse(build.builtAt) : 0) + LOADING_MS
   // A reason waits out the load too: a Dual Input of another build may yet load the bundle, and what Dual Input said of
   // the text before the save can trail the save by a moment.
-  return now < until ? { kind: "loading", hash, until } : { kind: "not-in-sim", hash, why: build.why }
+  return now < until ? { kind: "loading", until } : { kind: "not-in-sim", hash, why: build.why }
 }
 
-/** When the bundle was built, as the author's local hours and minutes, such as `14:32`, or null with no time. */
+/** When the bundle was built, as the author's local hours and minutes, such as `14:32`, or null with no time, as while the next one builds. */
 export function builtTime(build: BuildView): string | null {
-  if (!build.builtAt || build.errors > 0) return null
+  if (!build.builtAt || build.errors > 0 || build.building) return null
   const time = new Date(build.builtAt)
   return `${String(time.getHours()).padStart(2, "0")}:${String(time.getMinutes()).padStart(2, "0")}`
 }

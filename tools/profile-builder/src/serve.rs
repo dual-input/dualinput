@@ -438,6 +438,9 @@ pub(crate) struct Server {
     written: BTreeMap<PathBuf, String>,
     /// When each profile's bundle in the local folder was built, as an ISO time.
     built_at: BTreeMap<PathBuf, String>,
+    /// Each profile with a build sent to the worker that hasn't come back, with how many, so the
+    /// status island says it's building from a save until the build is done.
+    building: BTreeMap<PathBuf, usize>,
     /// The files whose diagnostics were last published with any in them.
     published: BTreeSet<PathBuf>,
     sim: Sim,
@@ -485,6 +488,7 @@ impl Server {
             errors: BTreeMap::new(),
             written: BTreeMap::new(),
             built_at: BTreeMap::new(),
+            building: BTreeMap::new(),
             published: BTreeSet::new(),
             sim,
             tests: test_notes::TestNotes::new(),
@@ -1081,6 +1085,12 @@ impl Server {
                 let mut touched = BTreeSet::new();
                 for b in built {
                     let profile = full(&b.root, &b.rel);
+                    if let Some(count) = self.building.get_mut(&profile) {
+                        *count -= 1;
+                        if *count == 0 {
+                            self.building.remove(&profile);
+                        }
+                    }
                     let errors = b.report.errors().count();
                     self.errors.insert(profile.clone(), errors);
                     let results = self.results.entry(profile.clone()).or_default();
@@ -1172,6 +1182,7 @@ impl Server {
         let id = self.next_build;
         self.next_build += 1;
         self.builds.insert(id, request);
+        let started: Vec<PathBuf> = profiles.iter().map(|t| full(&t.root, &t.rel)).collect();
         let job = Job::Build {
             id,
             trigger: file.to_path_buf(),
@@ -1180,7 +1191,12 @@ impl Server {
         };
         self.worker
             .send(job)
-            .map_err(|_| "The server's second thread stopped, so nothing builds".to_string())
+            .map_err(|_| "The server's second thread stopped, so nothing builds".to_string())?;
+        for profile in started {
+            *self.building.entry(profile).or_default() += 1;
+        }
+        self.show_sim();
+        Ok(())
     }
 
     /// The profiles on disk whose imports reach a module, as their files were saved.

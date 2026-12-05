@@ -7,6 +7,9 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-05, in [what fails a load](#what-fails-a-load), `variant-overlap` refuses a profile whose presets and patterns in one folder would have the checks across variants walk more than 1,000 aircraft, as ten patterns that can each match anywhere in a part do ([profiles log](log.md#2026-12-05-each-write-function-is-checked-once-for-each-way-what-it-reads-differs-and-a-save-checks-only-what-changed); user, 2026-12-05).
+
+> **Note**
 > From 2026-12-05, a preset's path may hold `*`, and an aircraft carries every variant that covers it, which replaces the inheritance, the expanded lists, and the copied points of the note of 2026-12-04 below ([profiles log](log.md#2026-12-05-a-variants-path-may-be-a-pattern-and-an-aircraft-carries-every-variant-that-covers-it); user, 2026-12-05):
 >
 > - In [the aircraft and its variants](#the-aircraft-and-its-variants), a `*` after a path's folder stands for any text, none included, within one part of the path, and a folder is named exactly.

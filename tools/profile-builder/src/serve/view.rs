@@ -54,6 +54,9 @@ pub(crate) struct BuildView {
     /// When the bundle in the local folder was built, as an ISO time.
     #[serde(rename = "builtAt")]
     pub(crate) built_at: Option<String>,
+    /// Whether a build of the profile is running, from a save until its bundle is written or its
+    /// errors are found, which the island says before the bundle loads.
+    pub(crate) building: bool,
     /// The hash of the bundle the sim runs, as 64 hex digits, while the profile is the one the
     /// session flies and this pilot is in its flight, or none. It's empty between two loads, as
     /// through a save's reload, while the sim runs no bundle of the profile.

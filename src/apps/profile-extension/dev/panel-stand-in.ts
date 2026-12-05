@@ -23,7 +23,7 @@ function recorderFor(status: Status): RecorderView {
 const PINNED = "1a2b3c4".padEnd(64, "0")
 const SAVED = "7c9e01f".padEnd(64, "0")
 /** The profile's build as the sim runs it, built at 14:32 on the day the island was drawn. */
-const IN_SIM: BuildView = { hash: PINNED, errors: 0, builtAt: new Date(2026, 10, 27, 14, 32, 5).toISOString(), sim: PINNED, why: null }
+const IN_SIM: BuildView = { hash: PINNED, errors: 0, builtAt: new Date(2026, 10, 27, 14, 32, 5).toISOString(), building: false, sim: PINNED, why: null }
 /**
  * A save the sim still doesn't run once its 10s have passed, built at 14:32 the day before `CLOCK` in
  * tools/screenshots.ts, whose pictures read the time from that clock, so its 10s have passed in a picture too.
@@ -269,6 +269,8 @@ export const SCENES: Record<string, Scene> = {
   ...INSPECTING,
   ...ADDING,
   "Build, in the sim": nothing,
+  // A save's build, after which the island reads as loading.
+  "Build, building": { ...nothing, build: { ...IN_SIM, building: true } },
   // Built as the scene shows, so it reads as loading for its first 10s, then as not in the sim.
   get "Build, loading"(): Scene {
     return { ...nothing, build: { ...IN_SIM, hash: SAVED, builtAt: new Date().toISOString() } }
@@ -280,8 +282,8 @@ export const SCENES: Record<string, Scene> = {
   "Build, not in the sim, Dual Input can't read it": { ...nothing, build: { ...NOT_IN_SIM, why: { kind: "unreadable", error: "`O` isn't a name" } } },
   "Build, not in the sim, another build": { ...nothing, build: { ...NOT_IN_SIM, why: { kind: "other-build", version: "0.2.0" } } },
   "Build, failed": { ...nothing, build: { ...IN_SIM, errors: 2 } },
-  "Build, failed, nothing built": { ...nothing, build: { hash: null, errors: 1, builtAt: null, sim: PINNED, why: null } },
-  "Build, not built yet": { ...nothing, build: { hash: null, errors: 0, builtAt: null, sim: PINNED, why: null } },
+  "Build, failed, nothing built": { ...nothing, build: { hash: null, errors: 1, builtAt: null, building: false, sim: PINNED, why: null } },
+  "Build, not built yet": { ...nothing, build: { hash: null, errors: 0, builtAt: null, building: false, sim: PINNED, why: null } },
   "Build, outside a session": at({ kind: "no-session" }),
   "MCP server, not set up": at({ kind: "not-running" }),
   "MCP server, set up": { ...SWITCH, mcp: SET_UP },

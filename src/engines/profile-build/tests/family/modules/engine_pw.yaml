@@ -1,0 +1,65 @@
+# The pw engines' controls in the made-up family.
+state:
+  pw_engine_0:
+    name: pw engine 0
+    read: L('EX_PW_ENGINE_0')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_0'), value)
+      }
+  pw_engine_1:
+    name: pw engine 1
+    read: L('EX_PW_ENGINE_1')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_1'), value)
+        if (state.pw_engine_0 > 0) write(K('EX_PW_ENGINE_1_WITH_PW_ENGINE_0'))
+      }
+  pw_engine_2:
+    name: pw engine 2
+    read: L('EX_PW_ENGINE_2')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_2'), value)
+        if (state.pw_engine_0 > 0) write(K('EX_PW_ENGINE_2_WITH_PW_ENGINE_0'))
+      }
+  pw_engine_3:
+    name: pw engine 3
+    read: L('EX_PW_ENGINE_3')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_3'), value)
+        if (state.pw_engine_0 > 0) write(K('EX_PW_ENGINE_3_WITH_PW_ENGINE_0'))
+      }
+  pw_engine_4:
+    name: pw engine 4
+    read: L('EX_PW_ENGINE_4')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_4'), value)
+        if (state.pw_engine_0 > 0) write(K('EX_PW_ENGINE_4_WITH_PW_ENGINE_0'))
+      }
+  pw_engine_5:
+    name: pw engine 5
+    read: L('EX_PW_ENGINE_5')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_5'), value)
+        if (state.pw_engine_0 > 0) write(K('EX_PW_ENGINE_5_WITH_PW_ENGINE_0'))
+      }
+  pw_engine_6:
+    name: pw engine 6
+    read: L('EX_PW_ENGINE_6')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_6'), value)
+        if (state.pw_engine_0 > 0) write(K('EX_PW_ENGINE_6_WITH_PW_ENGINE_0'))
+      }
+  pw_engine_7:
+    name: pw engine 7
+    read: L('EX_PW_ENGINE_7')
+    write: |
+      (value) => {
+        write(L('EX_PW_ENGINE_7'), value)
+        if (state.pw_engine_0 > 0) write(K('EX_PW_ENGINE_7_WITH_PW_ENGINE_0'))
+      }

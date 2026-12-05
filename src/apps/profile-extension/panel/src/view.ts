@@ -35,6 +35,8 @@ export type BuildView = {
   errors: number
   /** When the bundle in the local folder was built, as an ISO time. */
   builtAt: string | null
+  /** Whether a build of the profile is running, from a save until its bundle is written or its errors are found. */
+  building: boolean
   /**
    * The hash of the bundle the sim runs, while the profile is the session's and you're in its flight, or null. It's empty
    * between two loads, as through a save's reload, while the sim runs no bundle of the profile.

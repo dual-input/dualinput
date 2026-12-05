@@ -7,6 +7,14 @@ Decides:     Which compiler builds a bundle, and where it runs; the YAML parser;
 ```
 
 > **Note**
+> From 2026-12-05 ([profiles log](log.md#2026-12-05-each-write-function-is-checked-once-for-each-way-what-it-reads-differs-and-a-save-checks-only-what-changed); user, 2026-12-05):
+>
+> - In [the profile engine](#the-profile-engine), the checks across variants walk every set of a folder's presets and patterns that one aircraft can match together, and `program` gives TypeScript a file for each write function and each different group of entries its `state.<key>` reads reach across the sets of variants it runs on.
+>   The file declares only those keys, or the set's whole `state` where the function names `state` another way or reads an entry the set lacks.
+>   The language service gets a file for each set of variants, in the walk's order, that is the first some function runs on, declaring that set's whole `state`.
+> - In [the builder](#the-builder), a `Compiler` keeps each check file's result and each function's compiled output by their text, so a check or a build runs TypeScript only on what changed since; CI's build keeps them within its one run.
+
+> **Note**
 > From stage 22c ([profiles log](log.md#2026-11-21-the-formats-audit-before-level-1-freezes-puts-maps-on-their-own-lines-types-instrument-readings-and-names-one-layout); user, 2026-11-21):
 >
 > - In [levels](#levels), each level has two schemas in `levels/<n>/`: `profile.json` for a file in `profiles/aircraft/` and `module.json` for one in `profiles/modules/`, each with its required fields, and an editor picks one by the file's folder.

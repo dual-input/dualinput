@@ -1,0 +1,60 @@
+authors: Dual Input
+
+# Not synced: the volume, which is each pilot's own, though the knob turns on both.
+state:
+  as28_com1:
+    name: AS28 COM 1
+    read: B('NAVCOM_AUDIO_COM1_RECEIVE')
+    write: B('NAVCOM_AUDIO_COM1_RECEIVE_Set')
+  as28_com2:
+    name: AS28 COM 2
+    read: B('NAVCOM_AUDIO_COM2_RECEIVE')
+    write: B('NAVCOM_AUDIO_COM2_RECEIVE_Set')
+  as28_nav1:
+    name: AS28 NAV 1
+    read: B('NAVCOM_AUDIO_NAV1_RECEIVE')
+    write: B('NAVCOM_AUDIO_NAV1_RECEIVE_Set')
+  as28_nav2:
+    name: AS28 NAV 2
+    read: B('NAVCOM_AUDIO_NAV2_RECEIVE')
+    write: B('NAVCOM_AUDIO_NAV2_RECEIVE_Set')
+  as28_dme:
+    name: AS28 DME
+    read: B('NAVCOM_AUDIO_DME1_SOUND')
+    write: B('NAVCOM_AUDIO_DME1_SOUND_Set')
+  as28_adf:
+    name: AS28 ADF
+    read: B('NAVCOM_AUDIO_ADF1_SOUND')
+    write: B('NAVCOM_AUDIO_ADF1_SOUND_Set')
+  as28_mkr:
+    name: AS28 MKR
+    read: B('NAVCOM_AUDIO_MARKER1_SOUND')
+    write: B('NAVCOM_AUDIO_MARKER1_SOUND_Set')
+  as28_marker_switch:
+    name: AS28 Marker HI/LO/TEST
+    read: B('NAVCOM_AUDIO_MARKER_SENSITIVITY_TEST')
+    write: B('NAVCOM_AUDIO_MARKER_SENSITIVITY_TEST_Set')
+  as28_speaker:
+    name: AS28 SPR
+    read: B('NAVCOM_AUDIO_SPEAKER')
+    write: B('NAVCOM_AUDIO_SPEAKER_Set')
+  as28_intercom_mode:
+    name: AS28 Intercom Mode
+    read: B('NAVCOM_AUDIO_INTERCOM')
+    write: B('NAVCOM_AUDIO_INTERCOM_Set')
+  as28_volume_knob_anim:
+    name: AS28 Volume Knob Anim
+    read: O('AUDIOPANEL_AS28:ASOBO_AUDIOPANEL_KMA28:AUDIO_KNOB_VOLUME:AUDIO_KNOB_VOLUME:_KnobAnimVar')
+    write: O('AUDIOPANEL_AS28:ASOBO_AUDIOPANEL_KMA28:AUDIO_KNOB_VOLUME:AUDIO_KNOB_VOLUME:_KnobAnimVar')
+  as28_ics:
+    name: AS28 ICS
+    read: B('NAVCOM_AUDIO_ICS')
+    write: B('NAVCOM_AUDIO_ICS_Set')
+  as28_aux:
+    name: AS28 AUX
+    read: B('NAVCOM_AUDIO_AUX')
+    write: B('NAVCOM_AUDIO_AUX_Set')
+  as28_transmit:
+    name: AS28 Transmit Selector
+    read: B('NAVCOM_AUDIO_TRANSMIT')
+    write: B('NAVCOM_AUDIO_TRANSMIT_Set')

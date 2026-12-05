@@ -1,0 +1,1541 @@
+authors: Dual Input
+
+# Controls animate through their own animation variables, so only the control a pilot actually used
+# visibly moves on the other machine.
+#
+# Not synced: NOSE UP and DN's change in pitch hold, which no variable carries. The joystick's tilt,
+# since its moves are relayed as the events it fires. The audio panel's volume, which is each
+# pilot's own. The baro setting syncs in the aircraft profile's altimeter entry.
+#
+# TODO: once a write knows the pilot's seat, the right seat's volume could follow PASS COPLT.
+state:
+  # ═══ Radios ═════════════════════════════════════════════════════════════════════════════════════
+  g1000_nav1_active:
+    name: G1000 NAV 1 Active
+    read: A('NAV ACTIVE FREQUENCY:1', 'Hz')
+    write: K('NAV1_RADIO_SET_HZ')
+  g1000_nav1_standby:
+    name: G1000 NAV 1 Standby
+    read: A('NAV STANDBY FREQUENCY:1', 'Hz')
+    write: K('NAV1_STBY_SET_HZ')
+  g1000_nav2_active:
+    name: G1000 NAV 2 Active
+    read: A('NAV ACTIVE FREQUENCY:2', 'Hz')
+    write: K('NAV2_RADIO_SET_HZ')
+  g1000_nav2_standby:
+    name: G1000 NAV 2 Standby
+    read: A('NAV STANDBY FREQUENCY:2', 'Hz')
+    write: K('NAV2_STBY_SET_HZ')
+  g1000_nav_volume:
+    name: G1000 NAV Volume
+    read: A('NAV VOLUME:1', 'Percent')
+    write: K('NAV1_VOLUME_SET_EX1')
+  g1000_nav_tuning:
+    name: G1000 NAV Tuning Box on NAV 1
+    read: instrument('AS1000_PFD', 'navComInstrument.navRadios.0.selected')
+    write:
+      toggle: H('AS1000_PFD_NAV_Push')
+  g1000_com1_active:
+    name: G1000 COM 1 Active
+    read: A('COM ACTIVE FREQUENCY:1', 'Hz')
+    write: K('COM_RADIO_SET_HZ')
+  g1000_com1_standby:
+    name: G1000 COM 1 Standby
+    read: A('COM STANDBY FREQUENCY:1', 'Hz')
+    write: K('COM_STBY_RADIO_SET_HZ')
+  g1000_com2_active:
+    name: G1000 COM 2 Active
+    read: A('COM ACTIVE FREQUENCY:2', 'Hz')
+    write: K('COM2_RADIO_SET_HZ')
+  g1000_com2_standby:
+    name: G1000 COM 2 Standby
+    read: A('COM STANDBY FREQUENCY:2', 'Hz')
+    write: K('COM2_STBY_RADIO_SET_HZ')
+  g1000_com1_volume:
+    name: G1000 COM 1 Volume
+    read: A('COM VOLUME:1', 'Percent')
+    write: K('COM1_VOLUME_SET')
+  g1000_com2_volume:
+    name: G1000 COM 2 Volume
+    read: A('COM VOLUME:2', 'Percent')
+    write: K('COM2_VOLUME_SET')
+  g1000_com_tuning:
+    name: G1000 COM Tuning Box on COM 1
+    read: instrument('AS1000_PFD', 'navComInstrument.comRadios.0.selected')
+    write:
+      toggle: H('AS1000_PFD_COM_Push')
+
+  # ═══ Course ═════════════════════════════════════════════════════════════════════════════════════
+  g1000_nav1_course:
+    name: G1000 NAV 1 Course
+    read: A('NAV OBS:1', 'Degrees')
+    write: K('VOR1_SET')
+  g1000_nav2_course:
+    name: G1000 NAV 2 Course
+    read: A('NAV OBS:2', 'Degrees')
+    write: K('VOR2_SET')
+  g1000_gps_obs_course:
+    name: G1000 GPS OBS Course
+    read: A('GPS OBS VALUE', 'Degrees')
+    write: K('GPS_OBS_SET')
+
+  # ═══ Heading & altitude ═════════════════════════════════════════════════════════════════════════
+  g1000_heading_bug:
+    name: G1000 Heading Bug
+    read: A('AUTOPILOT HEADING LOCK DIR:1', 'Degrees')
+    write: K('HEADING_BUG_SET', value, 1)
+  g1000_altitude:
+    name: G1000 Selected Altitude
+    read: A('AUTOPILOT ALTITUDE LOCK VAR:1', 'Feet')
+    write: A('AUTOPILOT ALTITUDE LOCK VAR:1', 'Feet')
+
+  # ═══ Autopilot ══════════════════════════════════════════════════════════════════════════════════
+  g1000_ap:
+    name: G1000 AP
+    read: A('AUTOPILOT MASTER', 'Bool')
+    write:
+      toggle: K('AP_MASTER')
+  g1000_fd:
+    name: G1000 FD
+    read: A('AUTOPILOT FLIGHT DIRECTOR ACTIVE:1', 'Bool')
+    write:
+      toggle: K('TOGGLE_FLIGHT_DIRECTOR', 1)
+  g1000_ap_hdg:
+    name: G1000 HDG
+    read: A('AUTOPILOT HEADING LOCK', 'Bool')
+    write:
+      toggle: K('AP_PANEL_HEADING_HOLD')
+  g1000_ap_alt:
+    name: G1000 ALT
+    read: A('AUTOPILOT ALTITUDE LOCK', 'Bool')
+    write:
+      toggle: K('AP_ALT_HOLD') # @test Test live
+  g1000_ap_nav:
+    name: G1000 NAV
+    read: A('AUTOPILOT NAV1 LOCK', 'Bool')
+    write:
+      toggle: K('AP_NAV1_HOLD') # @test Test live
+  g1000_ap_vnav:
+    name: G1000 VNV
+    read: L('XMLVAR_VNAVButtonValue')
+    write: L('XMLVAR_VNAVButtonValue') # @test Test live
+  g1000_ap_apr:
+    name: G1000 APR
+    read: A('AUTOPILOT APPROACH HOLD', 'Bool')
+    write:
+      toggle: K('AP_APR_HOLD') # @test Test live
+  g1000_ap_vs:
+    name: G1000 VS
+    read: A('AUTOPILOT VERTICAL HOLD', 'Bool')
+    write:
+      toggle: K('AP_PANEL_VS_HOLD')
+  g1000_ap_flc:
+    name: G1000 FLC
+    read: A('AUTOPILOT FLIGHT LEVEL CHANGE', 'Bool')
+    write:
+      toggle: K('FLIGHT_LEVEL_CHANGE')
+  g1000_vs_target:
+    name: G1000 Vertical Speed Target
+    read: A('AUTOPILOT VERTICAL HOLD VAR:1', 'Feet per minute')
+    write: K('AP_VS_VAR_SET_ENGLISH')
+  g1000_ias_target:
+    name: G1000 Airspeed Target
+    read: A('AUTOPILOT AIRSPEED HOLD VAR:1', 'Knots')
+    write: K('AP_SPD_VAR_SET')
+
+  # ═══ PFD bezel, left ════════════════════════════════════════════════════════════════════════════
+  g1000_nav_volume_knob_pfd_anim:
+    name: G1000 PFD NAV Volume Knob Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@PFD:XMLVAR_AS1000_NAV_VOLUME_PFD_Infinite_Anim_Var')
+    write: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@PFD:XMLVAR_AS1000_NAV_VOLUME_PFD_Infinite_Anim_Var')
+  g1000_nav_ident_pfd_anim:
+    name: G1000 PFD NAV ID Push Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@PFD:XMLVAR_AS1000_NAV_ID_Push_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@PFD:XMLVAR_AS1000_NAV_ID_Push_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@PFD:XMLVAR_AS1000_NAV_ID_Push_PFD_Value'),
+          value,
+        )
+      }
+  g1000_nav_swap_pfd_anim:
+    name: G1000 PFD NAV Swap Button Anim
+    read: O('AS1000:NAV:GRM1000_MFD_PUSH_NAV_SWAP@PFD:XMLVAR_AS1000_NAV_Switch_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_MFD_PUSH_NAV_SWAP@PFD:XMLVAR_AS1000_NAV_Switch_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:NAV:GRM1000_MFD_PUSH_NAV_SWAP@PFD:XMLVAR_AS1000_NAV_Switch_PFD_Value'),
+          value,
+        )
+      }
+  g1000_nav_outer_knob_pfd_anim:
+    name: G1000 PFD NAV Outer Knob Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_OUTER@PFD:XMLVAR_AS1000_NAV_Large_PFD_Infinite_Anim_Var')
+    write: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_OUTER@PFD:XMLVAR_AS1000_NAV_Large_PFD_Infinite_Anim_Var')
+  g1000_nav_inner_knob_pfd_anim:
+    name: G1000 PFD NAV Inner Knob Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@PFD:XMLVAR_AS1000_NAV_Small_PFD_Infinite_Anim_Var')
+    write: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@PFD:XMLVAR_AS1000_NAV_Small_PFD_Infinite_Anim_Var')
+  g1000_nav_push_pfd_anim:
+    name: G1000 PFD NAV Push Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@PFD:XMLVAR_AS1000_NAV_Push_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@PFD:XMLVAR_AS1000_NAV_Push_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@PFD:XMLVAR_AS1000_NAV_Push_PFD_Value'),
+          value,
+        )
+      }
+  g1000_heading_knob_pfd_anim:
+    name: G1000 PFD HDG Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_HDG@PFD:XMLVAR_AS1000_Heading_PFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_HDG@PFD:XMLVAR_AS1000_Heading_PFD_Infinite_Anim_Var')
+  g1000_heading_push_pfd_anim:
+    name: G1000 PFD HDG Push Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_HDG@PFD:XMLVAR_AS1000_Heading_Sync_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_MFD_KNOB_HDG@PFD:XMLVAR_AS1000_Heading_Sync_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_MFD_KNOB_HDG@PFD:XMLVAR_AS1000_Heading_Sync_PFD_Value'), value)
+      }
+  g1000_ap_button_pfd_anim:
+    name: G1000 PFD AP Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_AUTOPILOT@PFD:XMLVAR_AS1000_Autopilot_AP_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_AUTOPILOT@PFD:XMLVAR_AS1000_Autopilot_AP_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_AUTOPILOT@PFD:XMLVAR_AS1000_Autopilot_AP_PFD_Value'),
+          value,
+        )
+      }
+  g1000_fd_button_pfd_anim:
+    name: G1000 PFD FD Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTDIRECTOR@PFD:XMLVAR_AS1000_Autopilot_FD_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTDIRECTOR@PFD:XMLVAR_AS1000_Autopilot_FD_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTDIRECTOR@PFD:XMLVAR_AS1000_Autopilot_FD_PFD_Value'),
+          value,
+        )
+      }
+  g1000_hdg_button_pfd_anim:
+    name: G1000 PFD HDG Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_HEADING@PFD:XMLVAR_AS1000_Autopilot_Heading_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_HEADING@PFD:XMLVAR_AS1000_Autopilot_Heading_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_HEADING@PFD:XMLVAR_AS1000_Autopilot_Heading_PFD_Value'),
+          value,
+        )
+      }
+  g1000_alt_button_pfd_anim:
+    name: G1000 PFD ALT Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_ALTITUDE@PFD:XMLVAR_AS1000_Autopilot_Altitude_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_ALTITUDE@PFD:XMLVAR_AS1000_Autopilot_Altitude_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_ALTITUDE@PFD:XMLVAR_AS1000_Autopilot_Altitude_PFD_Value'),
+          value,
+        )
+      }
+  g1000_nav_button_pfd_anim:
+    name: G1000 PFD NAV Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_NAVIGATION@PFD:XMLVAR_AS1000_Autopilot_Navigation_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_NAVIGATION@PFD:XMLVAR_AS1000_Autopilot_Navigation_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_NAVIGATION@PFD:XMLVAR_AS1000_Autopilot_Navigation_PFD_Value'),
+          value,
+        )
+      }
+  g1000_vnv_button_pfd_anim:
+    name: G1000 PFD VNV Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALNAVIGATION@PFD:XMLVAR_AS1000_Autopilot_Vertical_Navigation_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALNAVIGATION@PFD:XMLVAR_AS1000_Autopilot_Vertical_Navigation_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALNAVIGATION@PFD:XMLVAR_AS1000_Autopilot_Vertical_Navigation_PFD_Value'),
+          value,
+        )
+      }
+  g1000_apr_button_pfd_anim:
+    name: G1000 PFD APR Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_APPROACH@PFD:XMLVAR_AS1000_Autopilot_Approach_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_APPROACH@PFD:XMLVAR_AS1000_Autopilot_Approach_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_APPROACH@PFD:XMLVAR_AS1000_Autopilot_Approach_PFD_Value'),
+          value,
+        )
+      }
+  g1000_bc_button_pfd_anim:
+    name: G1000 PFD BC Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_BACKCOURSE@PFD:XMLVAR_AS1000_Autopilot_BackCourse_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_BACKCOURSE@PFD:XMLVAR_AS1000_Autopilot_BackCourse_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_BACKCOURSE@PFD:XMLVAR_AS1000_Autopilot_BackCourse_PFD_Value'),
+          value,
+        )
+      }
+  g1000_vs_button_pfd_anim:
+    name: G1000 PFD VS Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_PFD_Value'),
+          value,
+        )
+      }
+  g1000_nose_up_pfd_anim:
+    name: G1000 PFD NOSE UP Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_UP@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Up_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_UP@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Up_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_UP@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Up_PFD_Value'),
+          value,
+        )
+      }
+  g1000_flc_button_pfd_anim:
+    name: G1000 PFD FLC Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTLEVELCHANGE@PFD:XMLVAR_AS1000_Autopilot_FlightLevelChange_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTLEVELCHANGE@PFD:XMLVAR_AS1000_Autopilot_FlightLevelChange_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTLEVELCHANGE@PFD:XMLVAR_AS1000_Autopilot_FlightLevelChange_PFD_Value'),
+          value,
+        )
+      }
+  g1000_nose_down_pfd_anim:
+    name: G1000 PFD NOSE DN Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_DN@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Down_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_DN@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Down_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_DN@PFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Down_PFD_Value'),
+          value,
+        )
+      }
+  g1000_altitude_outer_knob_pfd_anim:
+    name: G1000 PFD ALT Outer Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_OUTER@PFD:XMLVAR_AS1000_Altitude_Outer_PFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_OUTER@PFD:XMLVAR_AS1000_Altitude_Outer_PFD_Infinite_Anim_Var')
+  g1000_altitude_inner_knob_pfd_anim:
+    name: G1000 PFD ALT Inner Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_INNER@PFD:XMLVAR_AS1000_Altitude_Inner_PFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_INNER@PFD:XMLVAR_AS1000_Altitude_Inner_PFD_Infinite_Anim_Var')
+
+  # ═══ Softkeys ═══════════════════════════════════════════════════════════════════════════════════
+  g1000_softkey_1_pfd:
+    name: G1000 PFD Softkey 1
+    on: H('AS1000_PFD_SOFTKEYS_1')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_1_PFD_Set', 1))
+      }
+  g1000_softkey_2_pfd:
+    name: G1000 PFD Softkey 2
+    on: H('AS1000_PFD_SOFTKEYS_2')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_2_PFD_Set', 1))
+      }
+  g1000_softkey_3_pfd:
+    name: G1000 PFD Softkey 3
+    on: H('AS1000_PFD_SOFTKEYS_3')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_3_PFD_Set', 1))
+      }
+  g1000_softkey_4_pfd:
+    name: G1000 PFD Softkey 4
+    on: H('AS1000_PFD_SOFTKEYS_4')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_4_PFD_Set', 1))
+      }
+  g1000_softkey_5_pfd:
+    name: G1000 PFD Softkey 5
+    on: H('AS1000_PFD_SOFTKEYS_5')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_5_PFD_Set', 1))
+      }
+  g1000_softkey_6_pfd:
+    name: G1000 PFD Softkey 6
+    on: H('AS1000_PFD_SOFTKEYS_6')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_6_PFD_Set', 1))
+      }
+  g1000_softkey_7_pfd:
+    name: G1000 PFD Softkey 7
+    on: H('AS1000_PFD_SOFTKEYS_7')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_7_PFD_Set', 1))
+      }
+  g1000_softkey_8_pfd:
+    name: G1000 PFD Softkey 8
+    on: H('AS1000_PFD_SOFTKEYS_8')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_8_PFD_Set', 1))
+      }
+  g1000_softkey_9_pfd:
+    name: G1000 PFD Softkey 9
+    on: H('AS1000_PFD_SOFTKEYS_9')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_9_PFD_Set', 1))
+      }
+  g1000_softkey_10_pfd:
+    name: G1000 PFD Softkey 10
+    on: H('AS1000_PFD_SOFTKEYS_10')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_10_PFD_Set', 1))
+      }
+  g1000_softkey_11_pfd:
+    name: G1000 PFD Softkey 11
+    on: H('AS1000_PFD_SOFTKEYS_11')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_11_PFD_Set', 1))
+      }
+  g1000_softkey_12_pfd:
+    name: G1000 PFD Softkey 12
+    on: H('AS1000_PFD_SOFTKEYS_12')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_12_PFD_Set', 1))
+      }
+
+  # ═══ PFD bezel, right ═══════════════════════════════════════════════════════════════════════════
+  g1000_com_volume_knob_pfd_anim:
+    name: G1000 PFD COM Volume Knob Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@PFD:XMLVAR_AS1000_COM_VOLUME_PFD_Infinite_Anim_Var')
+    write: O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@PFD:XMLVAR_AS1000_COM_VOLUME_PFD_Infinite_Anim_Var')
+  g1000_com_squelch_pfd_anim:
+    name: G1000 PFD COM SQ Push Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@PFD:XMLVAR_AS1000_COM_SQUELCH_Push_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@PFD:XMLVAR_AS1000_COM_SQUELCH_Push_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@PFD:XMLVAR_AS1000_COM_SQUELCH_Push_PFD_Value'),
+          value,
+        )
+      }
+  g1000_com_swap_pfd_anim:
+    name: G1000 PFD COM Swap Button Anim
+    read: O('AS1000:COM:GRM1000_MFD_PUSH_COM_SWAP@PFD:XMLVAR_AS1000_COM_Switch_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_MFD_PUSH_COM_SWAP@PFD:XMLVAR_AS1000_COM_Switch_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_MFD_PUSH_COM_SWAP@PFD:XMLVAR_AS1000_COM_Switch_PFD_Value'),
+          value,
+        )
+      }
+  g1000_com_outer_knob_pfd_anim:
+    name: G1000 PFD COM Outer Knob Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_COM_OUTER@PFD:XMLVAR_AS1000_COM_Large_PFD_Infinite_Anim_Var')
+    write: O('AS1000:COM:GRM1000_MFD_KNOB_COM_OUTER@PFD:XMLVAR_AS1000_COM_Large_PFD_Infinite_Anim_Var')
+  g1000_com_inner_knob_pfd_anim:
+    name: G1000 PFD COM Inner Knob Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@PFD:XMLVAR_AS1000_COM_Small_PFD_Infinite_Anim_Var')
+    write: O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@PFD:XMLVAR_AS1000_COM_Small_PFD_Infinite_Anim_Var')
+  g1000_com_push_pfd_anim:
+    name: G1000 PFD COM Push Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@PFD:XMLVAR_AS1000_COM_Push_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@PFD:XMLVAR_AS1000_COM_Push_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@PFD:XMLVAR_AS1000_COM_Push_PFD_Value'),
+          value,
+        )
+      }
+  g1000_course_knob_pfd_anim:
+    name: G1000 PFD CRS Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_COURSE@PFD:XMLVAR_AS1000_Course_PFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_COURSE@PFD:XMLVAR_AS1000_Course_PFD_Infinite_Anim_Var')
+  g1000_course_push_pfd_anim:
+    name: G1000 PFD CRS Push Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_COURSE@PFD:XMLVAR_AS1000_Course_Push_PFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_MFD_KNOB_COURSE@PFD:XMLVAR_AS1000_Course_Push_PFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_MFD_KNOB_COURSE@PFD:XMLVAR_AS1000_Course_Push_PFD_Value'), value)
+      }
+  g1000_baro_knob_pfd_anim:
+    name: G1000 PFD BARO Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_BARO@PFD:XMLVAR_AS1000_BARO_PFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_BARO@PFD:XMLVAR_AS1000_BARO_PFD_Infinite_Anim_Var')
+  g1000_map_range_pfd:
+    name: G1000 PFD Map Range
+    read: instrument('AS1000_PFD', 'navIndicatorController.hsiRefs.hsiMap._instance.mapRangeController.rangeSetting._value')
+    write:
+      inc: B('AS1000_RANGE_ZOOM_PFD_Inc', 1)
+      dec: B('AS1000_RANGE_ZOOM_PFD_Dec', 1)
+      wrap: false
+  g1000_joystick_push_pfd:
+    name: G1000 PFD Joystick Push
+    on: H('AS1000_PFD_JOYSTICK_PUSH')
+    write: |
+      () => {
+        write(B('AS1000_RANGE_PUSH_PFD_Set', 1))
+      }
+  g1000_joystick_left_pfd:
+    name: G1000 PFD Joystick Left
+    on: H('AS1000_PFD_JOYSTICK_LEFT')
+    write: H('AS1000_PFD_JOYSTICK_LEFT')
+  g1000_joystick_up_pfd:
+    name: G1000 PFD Joystick Up
+    on: H('AS1000_PFD_JOYSTICK_UP')
+    write: H('AS1000_PFD_JOYSTICK_UP')
+  g1000_joystick_right_pfd:
+    name: G1000 PFD Joystick Right
+    on: H('AS1000_PFD_JOYSTICK_RIGHT')
+    write: H('AS1000_PFD_JOYSTICK_RIGHT')
+  g1000_joystick_down_pfd:
+    name: G1000 PFD Joystick Down
+    on: H('AS1000_PFD_JOYSTICK_DOWN')
+    write: H('AS1000_PFD_JOYSTICK_DOWN')
+  g1000_directto_pfd:
+    name: G1000 PFD Direct-To
+    on: H('AS1000_PFD_DIRECTTO')
+    write: |
+      () => {
+        write(B('AS1000_DIRECTTO_PFD_Set', 1))
+      }
+  g1000_menu_pfd:
+    name: G1000 PFD MENU
+    on: H('AS1000_PFD_MENU_Push')
+    write: |
+      () => {
+        write(B('AS1000_MENU_PUSH_PFD_Set', 1))
+      }
+  g1000_fpl_pfd:
+    name: G1000 PFD FPL
+    on: H('AS1000_PFD_FPL_Push')
+    write: |
+      () => {
+        write(B('AS1000_FPL_PUSH_PFD_Set', 1))
+      }
+  g1000_proc_pfd:
+    name: G1000 PFD PROC
+    on: H('AS1000_PFD_PROC_Push')
+    write: |
+      () => {
+        write(B('AS1000_PROC_PUSH_PFD_Set', 1))
+      }
+  g1000_clr_pfd:
+    name: G1000 PFD CLR
+    on: H('AS1000_PFD_CLR')
+    write: |
+      () => {
+        write(B('AS1000_CLR_PFD_Set', 1))
+      }
+  g1000_ent_pfd:
+    name: G1000 PFD ENT
+    on: H('AS1000_PFD_ENT_Push')
+    write: |
+      () => {
+        write(B('AS1000_ENT_PUSH_PFD_Set', 1))
+      }
+  g1000_fms_outer_inc_pfd:
+    name: G1000 PFD FMS Outer Knob Right
+    on: H('AS1000_PFD_FMS_Lower_INC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_LOWER_PFD_Inc', 1))
+      }
+  g1000_fms_outer_dec_pfd:
+    name: G1000 PFD FMS Outer Knob Left
+    on: H('AS1000_PFD_FMS_Lower_DEC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_LOWER_PFD_Dec', 1))
+      }
+  g1000_fms_inner_inc_pfd:
+    name: G1000 PFD FMS Inner Knob Right
+    on: H('AS1000_PFD_FMS_Upper_INC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_UPPER_PFD_Inc', 1))
+      }
+  g1000_fms_inner_dec_pfd:
+    name: G1000 PFD FMS Inner Knob Left
+    on: H('AS1000_PFD_FMS_Upper_DEC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_UPPER_PFD_Dec', 1))
+      }
+  g1000_fms_push_pfd:
+    name: G1000 PFD FMS Push
+    on: H('AS1000_PFD_FMS_Upper_PUSH')
+    write: |
+      () => {
+        write(B('AS1000_FMS_UPPER_PUSH_PFD_Set', 1))
+      }
+
+  # ═══ MFD bezel, left ════════════════════════════════════════════════════════════════════════════
+  g1000_nav_volume_knob_mfd_anim:
+    name: G1000 MFD NAV Volume Knob Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@MFD:XMLVAR_AS1000_NAV_VOLUME_MFD_Infinite_Anim_Var')
+    write: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@MFD:XMLVAR_AS1000_NAV_VOLUME_MFD_Infinite_Anim_Var')
+  g1000_nav_ident_mfd_anim:
+    name: G1000 MFD NAV ID Push Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@MFD:XMLVAR_AS1000_NAV_ID_Push_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@MFD:XMLVAR_AS1000_NAV_ID_Push_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@MFD:XMLVAR_AS1000_NAV_ID_Push_MFD_Value'),
+          value,
+        )
+      }
+  g1000_nav_swap_mfd_anim:
+    name: G1000 MFD NAV Swap Button Anim
+    read: O('AS1000:NAV:GRM1000_MFD_PUSH_NAV_SWAP@MFD:XMLVAR_AS1000_NAV_Switch_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_MFD_PUSH_NAV_SWAP@MFD:XMLVAR_AS1000_NAV_Switch_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:NAV:GRM1000_MFD_PUSH_NAV_SWAP@MFD:XMLVAR_AS1000_NAV_Switch_MFD_Value'),
+          value,
+        )
+      }
+  g1000_nav_outer_knob_mfd_anim:
+    name: G1000 MFD NAV Outer Knob Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_OUTER@MFD:XMLVAR_AS1000_NAV_Large_MFD_Infinite_Anim_Var')
+    write: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_OUTER@MFD:XMLVAR_AS1000_NAV_Large_MFD_Infinite_Anim_Var')
+  g1000_nav_inner_knob_mfd_anim:
+    name: G1000 MFD NAV Inner Knob Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@MFD:XMLVAR_AS1000_NAV_Small_MFD_Infinite_Anim_Var')
+    write: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@MFD:XMLVAR_AS1000_NAV_Small_MFD_Infinite_Anim_Var')
+  g1000_nav_push_mfd_anim:
+    name: G1000 MFD NAV Push Anim
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@MFD:XMLVAR_AS1000_NAV_Push_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@MFD:XMLVAR_AS1000_NAV_Push_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:NAV:GRM1000_MFD_KNOB_NAV_INNER@MFD:XMLVAR_AS1000_NAV_Push_MFD_Value'),
+          value,
+        )
+      }
+  g1000_heading_knob_mfd_anim:
+    name: G1000 MFD HDG Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_HDG@MFD:XMLVAR_AS1000_Heading_MFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_HDG@MFD:XMLVAR_AS1000_Heading_MFD_Infinite_Anim_Var')
+  g1000_heading_push_mfd_anim:
+    name: G1000 MFD HDG Push Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_HDG@MFD:XMLVAR_AS1000_Heading_Sync_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_MFD_KNOB_HDG@MFD:XMLVAR_AS1000_Heading_Sync_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_MFD_KNOB_HDG@MFD:XMLVAR_AS1000_Heading_Sync_MFD_Value'), value)
+      }
+  g1000_ap_button_mfd_anim:
+    name: G1000 MFD AP Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_AUTOPILOT@MFD:XMLVAR_AS1000_Autopilot_AP_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_AUTOPILOT@MFD:XMLVAR_AS1000_Autopilot_AP_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_AUTOPILOT@MFD:XMLVAR_AS1000_Autopilot_AP_MFD_Value'),
+          value,
+        )
+      }
+  g1000_fd_button_mfd_anim:
+    name: G1000 MFD FD Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTDIRECTOR@MFD:XMLVAR_AS1000_Autopilot_FD_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTDIRECTOR@MFD:XMLVAR_AS1000_Autopilot_FD_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTDIRECTOR@MFD:XMLVAR_AS1000_Autopilot_FD_MFD_Value'),
+          value,
+        )
+      }
+  g1000_hdg_button_mfd_anim:
+    name: G1000 MFD HDG Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_HEADING@MFD:XMLVAR_AS1000_Autopilot_Heading_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_HEADING@MFD:XMLVAR_AS1000_Autopilot_Heading_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_HEADING@MFD:XMLVAR_AS1000_Autopilot_Heading_MFD_Value'),
+          value,
+        )
+      }
+  g1000_alt_button_mfd_anim:
+    name: G1000 MFD ALT Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_ALTITUDE@MFD:XMLVAR_AS1000_Autopilot_Altitude_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_ALTITUDE@MFD:XMLVAR_AS1000_Autopilot_Altitude_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_ALTITUDE@MFD:XMLVAR_AS1000_Autopilot_Altitude_MFD_Value'),
+          value,
+        )
+      }
+  g1000_nav_button_mfd_anim:
+    name: G1000 MFD NAV Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_NAVIGATION@MFD:XMLVAR_AS1000_Autopilot_Navigation_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_NAVIGATION@MFD:XMLVAR_AS1000_Autopilot_Navigation_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_NAVIGATION@MFD:XMLVAR_AS1000_Autopilot_Navigation_MFD_Value'),
+          value,
+        )
+      }
+  g1000_vnv_button_mfd_anim:
+    name: G1000 MFD VNV Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALNAVIGATION@MFD:XMLVAR_AS1000_Autopilot_Vertical_Navigation_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALNAVIGATION@MFD:XMLVAR_AS1000_Autopilot_Vertical_Navigation_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALNAVIGATION@MFD:XMLVAR_AS1000_Autopilot_Vertical_Navigation_MFD_Value'),
+          value,
+        )
+      }
+  g1000_apr_button_mfd_anim:
+    name: G1000 MFD APR Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_APPROACH@MFD:XMLVAR_AS1000_Autopilot_Approach_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_APPROACH@MFD:XMLVAR_AS1000_Autopilot_Approach_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_APPROACH@MFD:XMLVAR_AS1000_Autopilot_Approach_MFD_Value'),
+          value,
+        )
+      }
+  g1000_bc_button_mfd_anim:
+    name: G1000 MFD BC Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_BACKCOURSE@MFD:XMLVAR_AS1000_Autopilot_BackCourse_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_BACKCOURSE@MFD:XMLVAR_AS1000_Autopilot_BackCourse_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_BACKCOURSE@MFD:XMLVAR_AS1000_Autopilot_BackCourse_MFD_Value'),
+          value,
+        )
+      }
+  g1000_vs_button_mfd_anim:
+    name: G1000 MFD VS Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_MFD_Value'),
+          value,
+        )
+      }
+  g1000_nose_up_mfd_anim:
+    name: G1000 MFD NOSE UP Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_UP@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Up_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_UP@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Up_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_UP@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Up_MFD_Value'),
+          value,
+        )
+      }
+  g1000_flc_button_mfd_anim:
+    name: G1000 MFD FLC Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTLEVELCHANGE@MFD:XMLVAR_AS1000_Autopilot_FlightLevelChange_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTLEVELCHANGE@MFD:XMLVAR_AS1000_Autopilot_FlightLevelChange_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_FLIGHTLEVELCHANGE@MFD:XMLVAR_AS1000_Autopilot_FlightLevelChange_MFD_Value'),
+          value,
+        )
+      }
+  g1000_nose_down_mfd_anim:
+    name: G1000 MFD NOSE DN Button Anim
+    read: O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_DN@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Down_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_DN@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Down_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:AP_SECTION:GRM1000_MFD_PUSH_AUTOPILOT_VERTICALSPEED_DN@MFD:XMLVAR_AS1000_Autopilot_VerticalSpeed_Down_MFD_Value'),
+          value,
+        )
+      }
+  g1000_altitude_outer_knob_mfd_anim:
+    name: G1000 MFD ALT Outer Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_OUTER@MFD:XMLVAR_AS1000_Altitude_Outer_MFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_OUTER@MFD:XMLVAR_AS1000_Altitude_Outer_MFD_Infinite_Anim_Var')
+  g1000_altitude_inner_knob_mfd_anim:
+    name: G1000 MFD ALT Inner Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_INNER@MFD:XMLVAR_AS1000_Altitude_Inner_MFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_ALTITUDE_INNER@MFD:XMLVAR_AS1000_Altitude_Inner_MFD_Infinite_Anim_Var')
+
+  # ═══ MFD bezel, softkeys ════════════════════════════════════════════════════════════════════════
+  g1000_softkey_1_mfd:
+    name: G1000 MFD Softkey 1
+    on: H('AS1000_MFD_SOFTKEYS_1')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_1_MFD_Set', 1))
+      }
+  g1000_softkey_2_mfd:
+    name: G1000 MFD Softkey 2
+    on: H('AS1000_MFD_SOFTKEYS_2')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_2_MFD_Set', 1))
+      }
+  g1000_softkey_3_mfd:
+    name: G1000 MFD Softkey 3
+    on: H('AS1000_MFD_SOFTKEYS_3')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_3_MFD_Set', 1))
+      }
+  g1000_softkey_4_mfd:
+    name: G1000 MFD Softkey 4
+    on: H('AS1000_MFD_SOFTKEYS_4')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_4_MFD_Set', 1))
+      }
+  g1000_softkey_5_mfd:
+    name: G1000 MFD Softkey 5
+    on: H('AS1000_MFD_SOFTKEYS_5')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_5_MFD_Set', 1))
+      }
+  g1000_softkey_6_mfd:
+    name: G1000 MFD Softkey 6
+    on: H('AS1000_MFD_SOFTKEYS_6')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_6_MFD_Set', 1))
+      }
+  g1000_softkey_7_mfd:
+    name: G1000 MFD Softkey 7
+    on: H('AS1000_MFD_SOFTKEYS_7')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_7_MFD_Set', 1))
+      }
+  g1000_softkey_8_mfd:
+    name: G1000 MFD Softkey 8
+    on: H('AS1000_MFD_SOFTKEYS_8')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_8_MFD_Set', 1))
+      }
+  g1000_softkey_9_mfd:
+    name: G1000 MFD Softkey 9
+    on: H('AS1000_MFD_SOFTKEYS_9')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_9_MFD_Set', 1))
+      }
+  g1000_softkey_10_mfd:
+    name: G1000 MFD Softkey 10
+    on: H('AS1000_MFD_SOFTKEYS_10')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_10_MFD_Set', 1))
+      }
+  g1000_softkey_11_mfd:
+    name: G1000 MFD Softkey 11
+    on: H('AS1000_MFD_SOFTKEYS_11')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_11_MFD_Set', 1))
+      }
+  g1000_softkey_12_mfd:
+    name: G1000 MFD Softkey 12
+    on: H('AS1000_MFD_SOFTKEYS_12')
+    write: |
+      () => {
+        write(B('AS1000_SOFTKEY_12_MFD_Set', 1))
+      }
+
+  # ═══ MFD bezel, right ═══════════════════════════════════════════════════════════════════════════
+  g1000_com_volume_knob_mfd_anim:
+    name: G1000 MFD COM Volume Knob Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@MFD:XMLVAR_AS1000_COM_VOLUME_MFD_Infinite_Anim_Var')
+    write: O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@MFD:XMLVAR_AS1000_COM_VOLUME_MFD_Infinite_Anim_Var')
+  g1000_com_squelch_mfd_anim:
+    name: G1000 MFD COM SQ Push Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@MFD:XMLVAR_AS1000_COM_SQUELCH_Push_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@MFD:XMLVAR_AS1000_COM_SQUELCH_Push_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_VOLUME_2@MFD:XMLVAR_AS1000_COM_SQUELCH_Push_MFD_Value'),
+          value,
+        )
+      }
+  g1000_com_swap_mfd_anim:
+    name: G1000 MFD COM Swap Button Anim
+    read: O('AS1000:COM:GRM1000_MFD_PUSH_COM_SWAP@MFD:XMLVAR_AS1000_COM_Switch_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_MFD_PUSH_COM_SWAP@MFD:XMLVAR_AS1000_COM_Switch_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_MFD_PUSH_COM_SWAP@MFD:XMLVAR_AS1000_COM_Switch_MFD_Value'),
+          value,
+        )
+      }
+  g1000_com_outer_knob_mfd_anim:
+    name: G1000 MFD COM Outer Knob Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_COM_OUTER@MFD:XMLVAR_AS1000_COM_Large_MFD_Infinite_Anim_Var')
+    write: O('AS1000:COM:GRM1000_MFD_KNOB_COM_OUTER@MFD:XMLVAR_AS1000_COM_Large_MFD_Infinite_Anim_Var')
+  g1000_com_inner_knob_mfd_anim:
+    name: G1000 MFD COM Inner Knob Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@MFD:XMLVAR_AS1000_COM_Small_MFD_Infinite_Anim_Var')
+    write: O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@MFD:XMLVAR_AS1000_COM_Small_MFD_Infinite_Anim_Var')
+  g1000_com_push_mfd_anim:
+    name: G1000 MFD COM Push Anim
+    read: O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@MFD:XMLVAR_AS1000_COM_Push_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@MFD:XMLVAR_AS1000_COM_Push_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_MFD_KNOB_COM_INNER@MFD:XMLVAR_AS1000_COM_Push_MFD_Value'),
+          value,
+        )
+      }
+  g1000_course_knob_mfd_anim:
+    name: G1000 MFD CRS Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_COURSE@MFD:XMLVAR_AS1000_Course_MFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_COURSE@MFD:XMLVAR_AS1000_Course_MFD_Infinite_Anim_Var')
+  g1000_course_push_mfd_anim:
+    name: G1000 MFD CRS Push Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_COURSE@MFD:XMLVAR_AS1000_Course_Push_MFD_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_MFD_KNOB_COURSE@MFD:XMLVAR_AS1000_Course_Push_MFD_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_MFD_KNOB_COURSE@MFD:XMLVAR_AS1000_Course_Push_MFD_Value'), value)
+      }
+  g1000_baro_knob_mfd_anim:
+    name: G1000 MFD BARO Knob Anim
+    read: O('AS1000:GRM1000_MFD_KNOB_BARO@MFD:XMLVAR_AS1000_BARO_MFD_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_MFD_KNOB_BARO@MFD:XMLVAR_AS1000_BARO_MFD_Infinite_Anim_Var')
+  g1000_map_range_mfd:
+    name: G1000 MFD Map Range
+    read: instrument('AS1000_MFD', 'settingSaveManager.entries.8.setting._value')
+    write:
+      inc: B('AS1000_RANGE_ZOOM_MFD_Inc', 1)
+      dec: B('AS1000_RANGE_ZOOM_MFD_Dec', 1)
+      wrap: false
+  g1000_joystick_push_mfd:
+    name: G1000 MFD Joystick Push
+    on: H('AS1000_MFD_JOYSTICK_PUSH')
+    write: |
+      () => {
+        write(B('AS1000_RANGE_PUSH_MFD_Set', 1))
+      }
+  g1000_joystick_left_mfd:
+    name: G1000 MFD Joystick Left
+    on: H('AS1000_MFD_JOYSTICK_LEFT')
+    write: H('AS1000_MFD_JOYSTICK_LEFT')
+  g1000_joystick_up_mfd:
+    name: G1000 MFD Joystick Up
+    on: H('AS1000_MFD_JOYSTICK_UP')
+    write: H('AS1000_MFD_JOYSTICK_UP')
+  g1000_joystick_right_mfd:
+    name: G1000 MFD Joystick Right
+    on: H('AS1000_MFD_JOYSTICK_RIGHT')
+    write: H('AS1000_MFD_JOYSTICK_RIGHT')
+  g1000_joystick_down_mfd:
+    name: G1000 MFD Joystick Down
+    on: H('AS1000_MFD_JOYSTICK_DOWN')
+    write: H('AS1000_MFD_JOYSTICK_DOWN')
+  g1000_directto_mfd:
+    name: G1000 MFD Direct-To
+    on: H('AS1000_MFD_DIRECTTO')
+    write: |
+      () => {
+        write(B('AS1000_DIRECTTO_MFD_Set', 1))
+      }
+  g1000_menu_mfd:
+    name: G1000 MFD MENU
+    on: H('AS1000_MFD_MENU_Push')
+    write: |
+      () => {
+        write(B('AS1000_MENU_PUSH_MFD_Set', 1))
+      }
+  g1000_fpl_mfd:
+    name: G1000 MFD FPL
+    on: H('AS1000_MFD_FPL_Push')
+    write: |
+      () => {
+        write(B('AS1000_FPL_PUSH_MFD_Set', 1))
+      }
+  g1000_proc_mfd:
+    name: G1000 MFD PROC
+    on: H('AS1000_MFD_PROC_Push')
+    write: |
+      () => {
+        write(B('AS1000_PROC_PUSH_MFD_Set', 1))
+      }
+  g1000_clr_mfd:
+    name: G1000 MFD CLR
+    on: H('AS1000_MFD_CLR')
+    write: |
+      () => {
+        write(B('AS1000_CLR_MFD_Set', 1))
+      }
+  g1000_ent_mfd:
+    name: G1000 MFD ENT
+    on: H('AS1000_MFD_ENT_Push')
+    write: |
+      () => {
+        write(B('AS1000_ENT_PUSH_MFD_Set', 1))
+      }
+  g1000_fms_outer_inc_mfd:
+    name: G1000 MFD FMS Outer Knob Right
+    on: H('AS1000_MFD_FMS_Lower_INC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_LOWER_MFD_Inc', 1))
+      }
+  g1000_fms_outer_dec_mfd:
+    name: G1000 MFD FMS Outer Knob Left
+    on: H('AS1000_MFD_FMS_Lower_DEC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_LOWER_MFD_Dec', 1))
+      }
+  g1000_fms_inner_inc_mfd:
+    name: G1000 MFD FMS Inner Knob Right
+    on: H('AS1000_MFD_FMS_Upper_INC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_UPPER_MFD_Inc', 1))
+      }
+  g1000_fms_inner_dec_mfd:
+    name: G1000 MFD FMS Inner Knob Left
+    on: H('AS1000_MFD_FMS_Upper_DEC')
+    write: |
+      () => {
+        write(B('AS1000_FMS_UPPER_MFD_Dec', 1))
+      }
+  g1000_fms_push_mfd:
+    name: G1000 MFD FMS Push
+    on: H('AS1000_MFD_FMS_Upper_PUSH')
+    write: |
+      () => {
+        write(B('AS1000_FMS_UPPER_PUSH_MFD_Set', 1))
+      }
+
+  # ═══ Audio panel ════════════════════════════════════════════════════════════════════════════════
+  g1000_audio_com1:
+    name: G1000 Audio COM 1
+    read: A('COM RECEIVE:1', 'Bool')
+    write: K('COM1_RECEIVE_SELECT')
+  g1000_audio_com2:
+    name: G1000 Audio COM 2
+    read: A('COM RECEIVE:2', 'Bool')
+    write: K('COM2_RECEIVE_SELECT')
+  g1000_audio_com3:
+    name: G1000 Audio COM 3
+    read: A('COM RECEIVE:3', 'Bool')
+    write: K('COM3_RECEIVE_SELECT')
+  g1000_audio_mic:
+    name: G1000 Audio COM MIC
+    read: A('PILOT TRANSMITTER TYPE', 'Number')
+    write: |
+      (value) => {
+        write(K('PILOT_TRANSMITTER_SET'), value)
+        write(K('COPILOT_TRANSMITTER_SET'), value)
+      }
+  g1000_audio_com_swap:
+    name: G1000 Audio COM 1/2
+    read: Z('AS1000_MidCom_COM_Swap_Active')
+    write: Z('AS1000_MidCom_COM_Swap_Active')
+  g1000_audio_tel:
+    name: G1000 Audio TEL
+    read: Z('AS1000_MidCom_COM_Tel_Active')
+    write: Z('AS1000_MidCom_COM_Tel_Active')
+  g1000_audio_pa:
+    name: G1000 Audio PA
+    read: Z('AS1000_MidCom_PA_Active')
+    write: Z('AS1000_MidCom_PA_Active')
+  g1000_audio_speaker:
+    name: G1000 Audio SPKR
+    read: A('SPEAKER ACTIVE', 'Bool')
+    write:
+      toggle: K('TOGGLE_SPEAKER')
+  g1000_audio_marker_mute:
+    name: G1000 Audio MKR/MUTE
+    read: A('MARKER BEACON TEST MUTE', 'Bool')
+    write: K('MARKER_BEACON_TEST_MUTE')
+  g1000_audio_hi_sens:
+    name: G1000 Audio HI SENS
+    read: A('MARKER BEACON SENSITIVITY HIGH', 'Bool')
+    write: K('MARKER_BEACON_SENSITIVITY_HIGH')
+  g1000_audio_dme:
+    name: G1000 Audio DME
+    read: A('DME SOUND', 'Bool')
+    write:
+      toggle: K('RADIO_DME1_IDENT_TOGGLE')
+  g1000_audio_nav1:
+    name: G1000 Audio NAV 1
+    read: A('NAV SOUND:1', 'Bool')
+    write:
+      toggle: K('RADIO_VOR1_IDENT_TOGGLE')
+  g1000_audio_adf:
+    name: G1000 Audio ADF
+    read: A('ADF SOUND:1', 'Bool')
+    write:
+      toggle: K('RADIO_ADF_IDENT_TOGGLE')
+  g1000_audio_nav2:
+    name: G1000 Audio NAV 2
+    read: A('NAV SOUND:2', 'Bool')
+    write:
+      toggle: K('RADIO_VOR2_IDENT_TOGGLE')
+  g1000_audio_aux:
+    name: G1000 Audio AUX
+    read: Z('AS1000_MidCom_AUX_Active')
+    write: Z('AS1000_MidCom_AUX_Active')
+  g1000_audio_man_sq:
+    name: G1000 Audio MAN SQ
+    read: Z('AS1000_MidCom_MAN_SQ_Active')
+    write: Z('AS1000_MidCom_MAN_SQ_Active')
+  g1000_audio_play:
+    name: G1000 Audio PLAY
+    read: Z('AS1000_MidCom_Play_Active')
+    write: Z('AS1000_MidCom_Play_Active')
+  g1000_audio_intercom:
+    name: G1000 Audio Intercom
+    read: A('INTERCOM SYSTEM ACTIVE', 'Bool')
+    write:
+      toggle: K('TOGGLE_ICS')
+  g1000_audio_intercom_mode:
+    name: G1000 Audio Intercom Mode
+    read: A('INTERCOM MODE', 'Enum')
+    write: K('INTERCOM_MODE_SET')
+  g1000_audio_copilot_volume:
+    name: G1000 Audio PASS COPLT Volume
+    read: O('AS1000:GRM1000_COM_KNOB_MIC_COPILOT:XMLVAR_VOLUME')
+    write: O('AS1000:GRM1000_COM_KNOB_MIC_COPILOT:XMLVAR_VOLUME')
+  g1000_audio_display_backup:
+    name: G1000 Audio DISPLAY BACKUP
+    read: L('AS1000_MidCom_Display_Backup_Active')
+    write: L('AS1000_MidCom_Display_Backup_Active')
+  g1000_audio_com1_mic_anim:
+    name: G1000 Audio COM 1 MIC Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_COM_1_MIC:XMLVAR_AS1000_COM_1_MIC_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_1_MIC:XMLVAR_AS1000_COM_1_MIC_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_1_MIC:XMLVAR_AS1000_COM_1_MIC_MidCom_Value'),
+          value,
+        )
+      }
+  g1000_audio_com1_anim:
+    name: G1000 Audio COM 1 Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_COM_1:XMLVAR_AS1000_COM_1_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_1:XMLVAR_AS1000_COM_1_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:COM:GRM1000_COM_PUSH_COM_1:XMLVAR_AS1000_COM_1_MidCom_Value'), value)
+      }
+  g1000_audio_com2_mic_anim:
+    name: G1000 Audio COM 2 MIC Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_COM_2_MIC:XMLVAR_AS1000_COM_2_MIC_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_2_MIC:XMLVAR_AS1000_COM_2_MIC_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_2_MIC:XMLVAR_AS1000_COM_2_MIC_MidCom_Value'),
+          value,
+        )
+      }
+  g1000_audio_com2_anim:
+    name: G1000 Audio COM 2 Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_COM_2:XMLVAR_AS1000_COM_2_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_2:XMLVAR_AS1000_COM_2_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:COM:GRM1000_COM_PUSH_COM_2:XMLVAR_AS1000_COM_2_MidCom_Value'), value)
+      }
+  g1000_audio_com3_mic_anim:
+    name: G1000 Audio COM 3 MIC Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_COM_3_MIC:XMLVAR_AS1000_COM_3_MIC_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_3_MIC:XMLVAR_AS1000_COM_3_MIC_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_3_MIC:XMLVAR_AS1000_COM_3_MIC_MidCom_Value'),
+          value,
+        )
+      }
+  g1000_audio_com3_anim:
+    name: G1000 Audio COM 3 Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_COM_3:XMLVAR_AS1000_COM_3_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_3:XMLVAR_AS1000_COM_3_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:COM:GRM1000_COM_PUSH_COM_3:XMLVAR_AS1000_COM_3_MidCom_Value'), value)
+      }
+  g1000_audio_com_swap_anim:
+    name: G1000 Audio COM 1/2 Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_COM_SWAP:XMLVAR_AS1000_COM_Swap_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_COM_SWAP:XMLVAR_AS1000_COM_Swap_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:COM:GRM1000_COM_PUSH_COM_SWAP:XMLVAR_AS1000_COM_Swap_MidCom_Value'), value)
+      }
+  g1000_audio_tel_anim:
+    name: G1000 Audio TEL Button Anim
+    read: O('AS1000:COM:GRM1000_COM_PUSH_TEL:XMLVAR_AS1000_COM_Tel_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:COM:GRM1000_COM_PUSH_TEL:XMLVAR_AS1000_COM_Tel_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:COM:GRM1000_COM_PUSH_TEL:XMLVAR_AS1000_COM_Tel_MidCom_Value'), value)
+      }
+  g1000_audio_pa_anim:
+    name: G1000 Audio PA Button Anim
+    read: O('AS1000:GRM1000_COM_PUSH_PA:XMLVAR_AS1000_PA_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_COM_PUSH_PA:XMLVAR_AS1000_PA_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_COM_PUSH_PA:XMLVAR_AS1000_PA_MidCom_Value'), value)
+      }
+  g1000_audio_speaker_anim:
+    name: G1000 Audio SPKR Button Anim
+    read: O('AS1000:GRM1000_COM_PUSH_SPEAKER:XMLVAR_AS1000_Speaker_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_COM_PUSH_SPEAKER:XMLVAR_AS1000_Speaker_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_COM_PUSH_SPEAKER:XMLVAR_AS1000_Speaker_MidCom_Value'), value)
+      }
+  g1000_audio_marker_mute_anim:
+    name: G1000 Audio MKR/MUTE Button Anim
+    read: O('AS1000:GRM1000_COM_PUSH_MARKERMUTE:XMLVAR_AS1000_MarkerMute_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_COM_PUSH_MARKERMUTE:XMLVAR_AS1000_MarkerMute_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_COM_PUSH_MARKERMUTE:XMLVAR_AS1000_MarkerMute_MidCom_Value'), value)
+      }
+  g1000_audio_hi_sens_anim:
+    name: G1000 Audio HI SENS Button Anim
+    read: O('AS1000:GRM1000_COM_PUSH_HISENS:XMLVAR_AS1000_MarkerSensitivityHigh_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_COM_PUSH_HISENS:XMLVAR_AS1000_MarkerSensitivityHigh_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:GRM1000_COM_PUSH_HISENS:XMLVAR_AS1000_MarkerSensitivityHigh_MidCom_Value'),
+          value,
+        )
+      }
+  g1000_audio_dme_anim:
+    name: G1000 Audio DME Button Anim
+    read: O('AS1000:NAV:GRM1000_COM_PUSH_DME:XMLVAR_AS1000_DME_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_COM_PUSH_DME:XMLVAR_AS1000_DME_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:NAV:GRM1000_COM_PUSH_DME:XMLVAR_AS1000_DME_MidCom_Value'), value)
+      }
+  g1000_audio_nav1_anim:
+    name: G1000 Audio NAV 1 Button Anim
+    read: O('AS1000:NAV:GRM1000_COM_PUSH_NAV1:XMLVAR_AS1000_NAV_1_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_COM_PUSH_NAV1:XMLVAR_AS1000_NAV_1_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:NAV:GRM1000_COM_PUSH_NAV1:XMLVAR_AS1000_NAV_1_MidCom_Value'), value)
+      }
+  g1000_audio_adf_anim:
+    name: G1000 Audio ADF Button Anim
+    read: O('AS1000:NAV:GRM1000_COM_PUSH_ADF:XMLVAR_AS1000_ADF_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_COM_PUSH_ADF:XMLVAR_AS1000_ADF_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:NAV:GRM1000_COM_PUSH_ADF:XMLVAR_AS1000_ADF_MidCom_Value'), value)
+      }
+  g1000_audio_nav2_anim:
+    name: G1000 Audio NAV 2 Button Anim
+    read: O('AS1000:NAV:GRM1000_COM_PUSH_NAV2:XMLVAR_AS1000_NAV_2_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_COM_PUSH_NAV2:XMLVAR_AS1000_NAV_2_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:NAV:GRM1000_COM_PUSH_NAV2:XMLVAR_AS1000_NAV_2_MidCom_Value'), value)
+      }
+  g1000_audio_aux_anim:
+    name: G1000 Audio AUX Button Anim
+    read: O('AS1000:NAV:GRM1000_COM_PUSH_AUX:XMLVAR_AS1000_AUX_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:NAV:GRM1000_COM_PUSH_AUX:XMLVAR_AS1000_AUX_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:NAV:GRM1000_COM_PUSH_AUX:XMLVAR_AS1000_AUX_MidCom_Value'), value)
+      }
+  g1000_audio_man_sq_anim:
+    name: G1000 Audio MAN SQ Button Anim
+    read: O('AS1000:GRM1000_COM_PUSH_MAN_SQ:XMLVAR_AS1000_MAN_SQ_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_COM_PUSH_MAN_SQ:XMLVAR_AS1000_MAN_SQ_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_COM_PUSH_MAN_SQ:XMLVAR_AS1000_MAN_SQ_MidCom_Value'), value)
+      }
+  g1000_audio_pilot_anim:
+    name: G1000 Audio PILOT Button Anim
+    read: O('AS1000:ISOLATE:GRM1000_COM_PUSH_PILOT:XMLVAR_AS1000_IsolatePilot_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:ISOLATE:GRM1000_COM_PUSH_PILOT:XMLVAR_AS1000_IsolatePilot_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:ISOLATE:GRM1000_COM_PUSH_PILOT:XMLVAR_AS1000_IsolatePilot_MidCom_Value'),
+          value,
+        )
+      }
+  g1000_audio_play_anim:
+    name: G1000 Audio PLAY Button Anim
+    read: O('AS1000:GRM1000_COM_PUSH_PLAY:XMLVAR_AS1000_Play_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_COM_PUSH_PLAY:XMLVAR_AS1000_Play_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(O('AS1000:GRM1000_COM_PUSH_PLAY:XMLVAR_AS1000_Play_MidCom_Value'), value)
+      }
+  g1000_audio_copilot_anim:
+    name: G1000 Audio COPLT Button Anim
+    read: O('AS1000:ISOLATE:GRM1000_COM_PUSH_COPILOT:XMLVAR_AS1000_IsolateCoPilot_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:ISOLATE:GRM1000_COM_PUSH_COPILOT:XMLVAR_AS1000_IsolateCoPilot_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:ISOLATE:GRM1000_COM_PUSH_COPILOT:XMLVAR_AS1000_IsolateCoPilot_MidCom_Value'),
+          value,
+        )
+      }
+  g1000_audio_volume_knob_anim:
+    name: G1000 Audio Volume Knob Anim
+    read: O('AS1000:GRM1000_COM_KNOB_MIC_PILOT:XMLVAR_AS1000_AudioPanelVolume_MidCom_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_COM_KNOB_MIC_PILOT:XMLVAR_AS1000_AudioPanelVolume_MidCom_Infinite_Anim_Var')
+  g1000_audio_copilot_volume_knob_anim:
+    name: G1000 Audio PASS COPLT Knob Anim
+    read: O('AS1000:GRM1000_COM_KNOB_MIC_COPILOT:XMLVAR_AS1000_AudioPanel_Pass_Copilot_MidCom_Infinite_Anim_Var')
+    write: O('AS1000:GRM1000_COM_KNOB_MIC_COPILOT:XMLVAR_AS1000_AudioPanel_Pass_Copilot_MidCom_Infinite_Anim_Var')
+  g1000_audio_display_backup_anim:
+    name: G1000 Audio DISPLAY BACKUP Button Anim
+    read: O('AS1000:GRM1000_COM_PUSH_DISPLAY_BACKUP:XMLVAR_AS1000_DisplayBackup_MidCom_Value')
+    write: |
+      (value) => {
+        write(
+          O('AS1000:GRM1000_COM_PUSH_DISPLAY_BACKUP:XMLVAR_AS1000_DisplayBackup_MidCom_Pos_Push_Hold_Timeout'),
+          value == 1 ? 1000000000 : 0,
+        )
+        write(
+          O('AS1000:GRM1000_COM_PUSH_DISPLAY_BACKUP:XMLVAR_AS1000_DisplayBackup_MidCom_Value'),
+          value,
+        )
+      }

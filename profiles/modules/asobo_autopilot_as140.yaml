@@ -1,42 +1,42 @@
-authors: xip
+authors: Dual Input
 
 state:
-  ap_master:
+  as140_ap_master:
     name: AS140 AP Master
     read: A('AUTOPILOT MASTER', 'Bool')
     write:
       toggle: B('AUTOPILOT_KAP140_AP_TOGGLE')
-  heading:
+  as140_heading:
     name: AS140 HDG
     read: A('AUTOPILOT HEADING LOCK', 'Bool')
     write:
       toggle: B('AUTOPILOT_KAP140_HDG_TOGGLE')
-  nav:
+  as140_nav:
     name: AS140 NAV
     read: A('AUTOPILOT NAV1 LOCK', 'Bool')
     write:
       toggle: B('AUTOPILOT_KAP140_NAV_TOGGLE') # @test confirm works
-  apr:
+  as140_apr:
     name: AS140 APR
     read: A('AUTOPILOT APPROACH HOLD', 'Bool')
     write:
       toggle: B('AUTOPILOT_KAP14_APR_TOGGLE') # @test confirm works
-  rev:
+  as140_rev:
     name: AS140 REV
     read: A('AUTOPILOT BACKCOURSE HOLD', 'Bool')
     write:
       toggle: B('AUTOPILOT_KAP140_REV_TOGGLE') # @test confirm works
-  alt:
+  as140_alt:
     name: AS140 ALT
     read: A('AUTOPILOT ALTITUDE LOCK', 'Bool')
     write:
       toggle: B('AUTOPILOT_KAP140_ALT_TOGGLE')
-  alt_arm:
+  as140_alt_arm:
     name: AS140 ARM
     read: A('AUTOPILOT VERTICAL HOLD', 'Bool')
     write:
       toggle: B('AUTOPILOT_KAP140_ARM_TOGGLE')
-  baro_mode:
+  as140_baro_mode:
     name: AS140 BARO Push
     on: H('KAP140_Push_BARO')
     write: |
@@ -44,16 +44,16 @@ state:
         write(B('AUTOPILOT_KAP140_BARO_PUSH'))
         write(B('AUTOPILOT_KAP140_BARO_RELEASE'))
       }
-  baro_mode_long:
+  as140_baro_mode_long:
     name: AS140 BARO Hold
     on: H('KAP140_Long_Push_BARO')
     write: |
       (value) => {
         write(B('AUTOPILOT_KAP140_BARO_PUSH'))
-        write(L('DUMMY'), 1).repeat(16).every('100ms') // @test check live
+        wait('1600ms') // @test check live
         write(B('AUTOPILOT_KAP140_BARO_RELEASE'))
       }
-  autopilot_baro:
+  as140_autopilot_baro:
     name: AS140 Altimeter
     read: A('KOHLSMAN SETTING MB:2', 'Millibars')
     write: K('KOHLSMAN_SET', Math.round(value * 16), 2)

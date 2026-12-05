@@ -1,0 +1,611 @@
+authors: Dual Input
+
+# Controls animate through their own animation variables, so only the control a pilot actually used
+# visibly moves on the other machine. A held button's animation pushes its press time ahead, so the
+# other IFD never fires its held event.
+state:
+  # ═══ Radios and transponder ═════════════════════════════════════════════════════════════════════
+  ifd550_com1_active:
+    name: IFD 550 COM 1 Active
+    read: A('COM ACTIVE FREQUENCY:1', 'Hz')
+    write: K('COM_RADIO_SET_HZ')
+  ifd550_com1_standby:
+    name: IFD 550 COM 1 Standby
+    read: A('COM STANDBY FREQUENCY:1', 'Hz')
+    write: K('COM_STBY_RADIO_SET_HZ')
+  ifd550_com1_volume:
+    name: IFD 550 COM 1 Volume
+    read: A('COM VOLUME:1', 'Percent')
+    write: K('COM1_VOLUME_SET')
+  ifd550_nav1_active:
+    name: IFD 550 NAV 1 Active
+    read: A('NAV ACTIVE FREQUENCY:1', 'Hz')
+    write: K('NAV1_RADIO_SET_HZ')
+  ifd550_nav1_standby:
+    name: IFD 550 NAV 1 Standby
+    read: A('NAV STANDBY FREQUENCY:1', 'Hz')
+    write: K('NAV1_STBY_SET_HZ')
+  ifd550_nav1_volume:
+    name: IFD 550 NAV 1 Volume
+    read: A('NAV VOLUME:1', 'Percent')
+    write: K('NAV1_VOLUME_SET_EX1')
+  ifd550_xpdr_code:
+    name: IFD 550 Transponder Code
+    read: A('TRANSPONDER CODE:1', 'Bco16')
+    write: K('XPNDR_SET')
+  ifd550_xpdr_mode:
+    name: IFD 550 Transponder Mode
+    read: A('TRANSPONDER STATE:1', 'Enum')
+    write: A('TRANSPONDER STATE:1', 'Enum')
+
+  # ═══ Pages, tuning, CDI, and power ══════════════════════════════════════════════════════════════
+  ifd550_tab:
+    name: IFD 550 Tab
+    # The FREQ and SVS pages have no tab, so the tab reads empty there.
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string').fallback('')
+    write: |
+      (value) => {
+        const tabs: any = {
+          FPL: ['FMS', 0], INFO: ['FMS', 1], WPT: ['FMS', 2], NRST: ['FMS', 3],
+          MAP: ['MAP', 0], CHART: ['MAP', 1],
+          AUDIO: ['AUX', 0], UTIL: ['AUX', 1], SETUP: ['AUX', 2], SYS: ['AUX', 3], ALERT: ['AUX', 4],
+        }
+        const to = tabs[value]
+        if (!to) {
+          return
+        }
+        const from = tabs[state.ifd550_tab]
+        let at = from && from[0] == to[0] ? from[1] : -1
+        if (to[0] == 'FMS') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_1_FMS_LEFT'))
+            write(H('WT_IFD_1_FMS_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_1_FMS_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_1_FMS_LEFT')).repeat(at - to[1])
+          }
+        } else if (to[0] == 'MAP') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_1_MAP_LEFT'))
+            write(H('WT_IFD_1_MAP_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_1_MAP_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_1_MAP_LEFT')).repeat(at - to[1])
+          }
+        } else if (to[0] == 'AUX') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_1_AUX_LEFT'))
+            write(H('WT_IFD_1_AUX_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_1_AUX_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_1_AUX_LEFT')).repeat(at - to[1])
+          }
+        }
+      }
+  ifd550_page:
+    name: IFD 550 Page
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService._activePage.value.name', 'string')
+    write: |
+      (value) => {
+        if (value == 'SVS') {
+          write(H('WT_IFD_1_SVS_LEFT'))
+        }
+        if (value == 'FREQ') {
+          write(H('WT_IFD_1_FREQ'))
+        }
+      }
+  ifd550_tuning:
+    name: IFD 550 Tuning COM/NAV/XPDR
+    read: instrument('wt-ifd_1', 'fsInstrument.tuningControlsManager.activeRadioTuning.value')
+    write: |
+      (value) => {
+        const presses = (value - state.ifd550_tuning + 3) % 3
+        if (presses > 0) {
+          write(H('WT_IFD_1_LEFT_KNOB_PUSH')).repeat(presses)
+        }
+      }
+  ifd550_cdi:
+    name: IFD 550 CDI GPS/VLOC/OBS
+    # A turned source stays pending for 5s before it's active, so this reads the pending one.
+    read: instrument('wt-ifd_1', 'fsInstrument.activeNavSourceManager.pendingOrActiveSource.value', 'string')
+    write: |
+      (value) => {
+        if (state.ifd550_cdi == 'OBS') {
+          write(H('WT_IFD_1_CDI_KNOB_PUSH'))
+        }
+        if (state.ifd550_cdi == 'VLOC' || value == 'VLOC') {
+          write(H('WT_IFD_1_CDI_KNOB_INC'))
+        }
+        // @test Test OBS with an active flight plan, which it needs
+        if (value == 'OBS') {
+          write(H('WT_IFD_1_CDI_KNOB_PUSH'))
+        }
+      }
+  ifd550_obs_course:
+    name: IFD 550 OBS Course
+    read: A('GPS OBS VALUE', 'Degrees')
+    write: K('GPS_OBS_SET')
+  ifd550_power_hold:
+    name: IFD 550 Power Hold
+    read: Z('XMLVAR_IFD_1_VOLUME_PUSH_LONG_HELD')
+    write: Z('XMLVAR_IFD_1_VOLUME_PUSH_LONG_HELD') # @test Test holding the power button
+
+  # ═══ Bezel, left ════════════════════════════════════════════════════════════════════════════════
+  ifd550_volume_knob_anim:
+    name: IFD 550 Volume Knob Anim
+    read: O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_IFD550_Infinite_Anim_Var')
+    write: O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_IFD550_Infinite_Anim_Var')
+  ifd550_volume_push_anim:
+    name: IFD 550 Volume Push Button Anim
+    read: O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD550_Value'), 1)
+        } else {
+          write(O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD550_Value'), 0)
+          write(
+            O('IFD550:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_swap_anim:
+    name: IFD 550 Frequency Swap Button Anim
+    read: O('IFD550:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD550:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_lsk1:
+    name: IFD 550 LSK 1
+    on: H('WT_IFD_1_LINE_SELECT_KEY1')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY1_IFD550_Set', 1))
+      }
+  ifd550_lsk2:
+    name: IFD 550 LSK 2
+    on: H('WT_IFD_1_LINE_SELECT_KEY2')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY2_IFD550_Set', 1))
+      }
+  ifd550_lsk3:
+    name: IFD 550 LSK 3
+    on: H('WT_IFD_1_LINE_SELECT_KEY3')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY3_IFD550_Set', 1))
+      }
+  ifd550_lsk4:
+    name: IFD 550 LSK 4
+    on: H('WT_IFD_1_LINE_SELECT_KEY4')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY4_IFD550_Set', 1))
+      }
+  ifd550_left_inner_knob_anim:
+    name: IFD 550 Left Inner Knob Anim
+    read: O('IFD550:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_INNER_IFD550_Infinite_Anim_Var')
+    write: O('IFD550:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_INNER_IFD550_Infinite_Anim_Var')
+  ifd550_left_outer_knob_anim:
+    name: IFD 550 Left Outer Knob Anim
+    read: O('IFD550:LEFT_BUTTONS:KNOBBIG_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_OUTER_IFD550_Infinite_Anim_Var')
+    write: O('IFD550:LEFT_BUTTONS:KNOBBIG_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_OUTER_IFD550_Infinite_Anim_Var')
+  ifd550_left_knob_push_anim:
+    name: IFD 550 Left Knob Push Button Anim
+    read: O('IFD550:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD550:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+
+  # ═══ Bezel, right ═══════════════════════════════════════════════════════════════════════════════
+  ifd550_cdi_knob_anim:
+    name: IFD 550 CDI Knob Anim
+    read: O('IFD550:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_IFD550_Infinite_Anim_Var')
+    write: O('IFD550:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_IFD550_Infinite_Anim_Var')
+  ifd550_cdi_push_anim:
+    name: IFD 550 CDI Push Button Anim
+    read: O('IFD550:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD550:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(O('IFD550:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD550_Value'), 1)
+        } else {
+          write(O('IFD550:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD550_Value'), 0)
+          write(
+            O('IFD550:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_direct_to:
+    name: IFD 550 Direct To
+    on: H('WT_IFD_1_DIRECT_TO')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_DIRECT_TO_IFD550_Set', 1))
+      }
+  ifd550_proc:
+    name: IFD 550 PROC
+    on: H('WT_IFD_1_PROC')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_PROC_IFD550_Set', 1))
+      }
+  ifd550_nrst:
+    name: IFD 550 NRST
+    on: H('WT_IFD_1_NRST')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_NRST_IFD550_Set', 1))
+      }
+  ifd550_freq_anim:
+    name: IFD 550 FREQ Button Anim
+    read: O('IFD550:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD550:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(O('IFD550:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD550_Value'), 1)
+        } else {
+          write(O('IFD550:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD550_Value'), 0)
+          write(
+            O('IFD550:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_entr:
+    name: IFD 550 ENTR
+    on: H('WT_IFD_1_ENTR')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_ENTR_IFD550_Set', 1))
+      }
+  ifd550_clr:
+    name: IFD 550 CLR
+    on: H('WT_IFD_1_CLR')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_CLR_IFD550_Set', 1))
+      }
+  ifd550_right_inner_inc:
+    name: IFD 550 Right Inner Knob Right
+    on: H('WT_IFD_1_RIGHT_KNOB_INNER_INC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_INNER_IFD550_Inc', 1))
+      }
+  ifd550_right_inner_dec:
+    name: IFD 550 Right Inner Knob Left
+    on: H('WT_IFD_1_RIGHT_KNOB_INNER_DEC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_INNER_IFD550_Dec', 1))
+      }
+  ifd550_right_outer_inc:
+    name: IFD 550 Right Outer Knob Right
+    on: H('WT_IFD_1_RIGHT_KNOB_OUTER_INC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_OUTER_IFD550_Inc', 1))
+      }
+  ifd550_right_outer_dec:
+    name: IFD 550 Right Outer Knob Left
+    on: H('WT_IFD_1_RIGHT_KNOB_OUTER_DEC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_OUTER_IFD550_Dec', 1))
+      }
+  ifd550_right_knob_push:
+    name: IFD 550 Right Knob Push
+    on: H('WT_IFD_1_RIGHT_KNOB_PUSH')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_PUSH_IFD550_Set', 1))
+      }
+
+  # ═══ Bezel, bottom ══════════════════════════════════════════════════════════════════════════════
+  ifd550_svs_left_anim:
+    name: IFD 550 SVS Left Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_L_HBOX_1:XMLVAR_IFD_BUTTON_SVS_LEFT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_L_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_L_HBOX_1:XMLVAR_IFD_BUTTON_SVS_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_L_HBOX_1:XMLVAR_IFD_BUTTON_SVS_LEFT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_L_HBOX_1:XMLVAR_IFD_BUTTON_SVS_LEFT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_L_HBOX_1:XMLVAR_IFD_BUTTON_SVS_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_svs_right_anim:
+    name: IFD 550 SVS Right Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_R_HBOX_1:XMLVAR_IFD_BUTTON_SVS_RIGHT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_R_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_R_HBOX_1:XMLVAR_IFD_BUTTON_SVS_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_R_HBOX_1:XMLVAR_IFD_BUTTON_SVS_RIGHT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_R_HBOX_1:XMLVAR_IFD_BUTTON_SVS_RIGHT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_SVS_R_HBOX_1:XMLVAR_IFD_BUTTON_SVS_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_fms_left_anim:
+    name: IFD 550 FMS Left Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_fms_right_anim:
+    name: IFD 550 FMS Right Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_map_left_anim:
+    name: IFD 550 MAP Left Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_map_right_anim:
+    name: IFD 550 MAP Right Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_aux_left_anim:
+    name: IFD 550 AUX Left Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_aux_right_anim:
+    name: IFD 550 AUX Right Button Anim
+    read: O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD550_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD550_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD550_Value'),
+            0,
+          )
+          write(
+            O('IFD550:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD550_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd550_svs_held_left:
+    name: IFD 550 SVS Left Held
+    on: H('WT_IFD_1_SVS_HELD_LEFT')
+    write: H('WT_IFD_1_SVS_HELD_LEFT')
+  ifd550_svs_held_right:
+    name: IFD 550 SVS Right Held
+    on: H('WT_IFD_1_SVS_HELD_RIGHT')
+    write: H('WT_IFD_1_SVS_HELD_RIGHT')
+  ifd550_fms_held_left:
+    name: IFD 550 FMS Left Held
+    on: H('WT_IFD_1_FMS_HELD_LEFT')
+    write: H('WT_IFD_1_FMS_HELD_LEFT')
+  ifd550_fms_held_right:
+    name: IFD 550 FMS Right Held
+    on: H('WT_IFD_1_FMS_HELD_RIGHT')
+    write: H('WT_IFD_1_FMS_HELD_RIGHT')
+  ifd550_map_held_left:
+    name: IFD 550 MAP Left Held
+    on: H('WT_IFD_1_MAP_HELD_LEFT')
+    write: H('WT_IFD_1_MAP_HELD_LEFT')
+  ifd550_map_held_right:
+    name: IFD 550 MAP Right Held
+    on: H('WT_IFD_1_MAP_HELD_RIGHT')
+    write: H('WT_IFD_1_MAP_HELD_RIGHT')
+  ifd550_aux_held_left:
+    name: IFD 550 AUX Left Held
+    on: H('WT_IFD_1_AUX_HELD_LEFT')
+    write: H('WT_IFD_1_AUX_HELD_LEFT')
+  ifd550_aux_held_right:
+    name: IFD 550 AUX Right Held
+    on: H('WT_IFD_1_AUX_HELD_RIGHT')
+    write: H('WT_IFD_1_AUX_HELD_RIGHT')

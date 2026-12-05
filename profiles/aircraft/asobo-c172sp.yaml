@@ -1,33 +1,60 @@
 maker: Asobo
 name: Cessna 172 Skyhawk
-status: experimental
+status: partial
 authors: xip
 
 aircraft:
   variants:
-    basic: asobo_c172sp
+    base: asobo_c172sp
     g1000: asobo_c172sp_g1000
-    g1000_skis: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis
+    ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*
+    aerial_advertising: asobo_c172sp/presets/*/c172sp_*_aerialad
+    floats: asobo_c172sp/presets/workingtitle/c172sp_*_floats
+    skis:
+      - asobo_c172sp/presets/asobo/c172sp_*_skis
+      - asobo_c172sp_g1000/presets/asobo/c172sp_*_skis
+    tow:
+      - asobo_c172sp/presets/asobo/c172sp_avionics_tow
+      - asobo_c172sp_g1000/presets/asobo/c172sp_avionics_tow
 
 import:
-  - asobo_autopilot_as140
-  - asobo_transponder_as76c
-  - asobo_adf_87
+  - fuel
+  - payload
+  - asobo_autopilot_as140:
+      variants: base
+  - asobo_adf_87:
+      variants: base
+  - asobo_audiopanel_as28:
+      variants: base
+  - asobo_transponder_as76c:
+      variants: [base, -ifd]
+  - asobo_mpa_gns530:
+      variants: [base, -ifd]
+  - workingtitle_ifd550:
+      variants: ifd
+  - workingtitle_ifd540:
+      variants: ifd
+  - asobo_mpa_g1000:
+      variants: g1000
 
 displays:
-  - AS1000_MFD
-  - AS1000_PFD
+  - wt-ifd_1:
+      variants: ifd
+  - wt-ifd_2:
+      variants: ifd
 
 state:
-  # ═══ Mixture, Throttle, Trim, Flaps ═════════════════════════════════════════════════════════════
+  # ═══ Mixture, Throttle, Trim, Flaps, Parking Brake ══════════════════════════════════════════════
   mixture:
     name: Mixture
     read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')
+    tolerance: 100
     write: K('MIXTURE1_SET')
     owner: pilot_flying
   throttle:
     name: Throttle
     read: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
+    tolerance: 100
     write: K('THROTTLE1_SET')
     owner: pilot_flying
   trim:
@@ -39,10 +66,14 @@ state:
     name: Flaps
     read: A('FLAPS HANDLE PERCENT', 'Position 16k')
     write: K('FLAPS_CONTINUOUS_SET')
+  parking_brake:
+    name: Parking Brake
+    read: A('BRAKE PARKING POSITION', 'Percent')
+    write: K('PARKING_BRAKE_SET')
 
-  # ═══ Panel ══════════════════════════════════════════════════════════════════════════════════════
+  # ═══ Instruments ════════════════════════════════════════════════════════════════════════════════
   clock_top_mode:
-    name: Clock OAT/volts
+    name: Clock OAT/Volts
     read: instrument('M803', 'topSelectorMode')
     write: |
       (value) => {
@@ -51,7 +82,7 @@ state:
           write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
         }
       }
-    only: basic
+    variants: base
   clock_bottom_mode:
     name: Clock UT/LT/FT/ET
     read: instrument('M803', 'bottomSelectorMode')
@@ -62,81 +93,83 @@ state:
           write(B('INSTRUMENT_CLOCK_SELECT_Push')).repeat(presses)
         }
       }
-    only: basic
+    variants: base
   clock_control:
-    name: Clock CONTROL button
+    name: Clock CONTROL Button
     on: H('oclock_control')
     write: |
       () => {
         write(B('INSTRUMENT_CLOCK_CONTROL_Push'))
         write(B('INSTRUMENT_CLOCK_CONTROL_Release'))
       }
-    only: basic
+    variants: base
   clock_control_long:
-    name: Clock CONTROL button held
+    name: Clock CONTROL Button Held
     on: H('oclock_control_long')
     write: H('oclock_conrol_long')
-    only: basic
+    variants: base
   egt_reference:
     name: EGT Reference
     read: A('ENG EXHAUST GAS TEMPERATURE GES:1', 'Percent')
     write: B('INSTRUMENT_EGT_Bug_Set')
-    only: basic
+    variants: base
   airspeed_calibrator:
     name: Airspeed Calibrator
     read: B('INSTRUMENT_AIRSPEED_CALIBRATOR')
     write: B('INSTRUMENT_AIRSPEED_CALIBRATOR_Set')
-    only: basic
   attitude_indicator:
     name: Attitude Indicator
     read: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS')
     write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set')
-    only: basic
   altimeter:
     name: Altimeter
     read: A('KOHLSMAN SETTING MB:0', 'Millibars')
     write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
-    only: basic
-  # compass_calibration:
-  #   name: Compass Calibration
-  #   read: A('GYRO DRIFT ERROR:0', 'Degrees')
-  #   write: |
-  #     (value) => {
-  #       const turn = Math.round(value - state.heading_indicator)
-  #       if (turn !== 0) {
-  #         write(K('GYRO_DRIFT_SET'), turn)
-  #       }
-  #       expect(state.heading_indicator + turn)
-  #     }
-  #   # tolerance: 0.1
-  #   owner: pilot_flying
-  #   only: basic
+  gyro_drift:
+    name: Gyro Drift
+    read: A('GYRO DRIFT ERROR:0', 'Degrees')
+    tolerance: 0.5
+    write: |
+      (value) => {
+        const turn = Math.round(value - state.gyro_drift)
+        if (turn !== 0) {
+          write(K('GYRO_DRIFT_SET'), turn)
+        }
+        expect(state.gyro_drift + turn)
+      }
+    owner: pilot_flying
+    variants: base
   heading_bug:
-    name: Heading bug
+    name: Heading Bug
     read: A('AUTOPILOT HEADING LOCK DIR', 'Degrees')
     write: B('INSTRUMENT_HEADING_BUG1_Set')
-    only: basic
+    variants: base
   nav_obs:
     name: OBS 1
     read: A('NAV OBS:1', 'Degrees')
     write: K('VOR1_SET')
+    variants: base
   nav_obs_2:
     name: OBS 2
     read: A('NAV OBS:2', 'Degrees')
     write: K('VOR2_SET')
+    variants: base
   adf_bearing_indicator:
     name: ADF
     read: A('ADF CARD', 'Degrees')
     write: K('ADF_CARD_SET')
+    variants: base
   annunciator_test:
-    name: Annunciator test
+    name: Annunciator Test
     read: A('ANNUNCIATOR SWITCH', 'Bool')
     write:
       toggle: K('ANNUNCIATOR_SWITCH_TOGGLE')
+    variants: base
   annunciator_dim:
-    name: Annunciator dim
+    name: Annunciator Dim
     read: L('XMLVAR_WarningsAttenuated')
     write: L('XMLVAR_WarningsAttenuated')
+    variants: base
   nav_gps_mode:
     name: NAV/GPS Mode
     read: A('GPS DRIVES NAV1', 'Bool')
@@ -146,6 +179,7 @@ state:
           write(B('NAVCOM_GPS_NAVIGATION_Set', value))
         }
       }
+    variants: base
   apr_mode:
     name: APR Mode
     read: L('XMLVAR_GPS_Approach')
@@ -155,6 +189,7 @@ state:
           write(B('NAVCOM_GPS_APPROACH_Set', value))
         }
       }
+    variants: base
 
   # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
   magnetos:
@@ -165,15 +200,25 @@ state:
     read: B('ENGINE_MAGNETO_1')
     write: B('ENGINE_MAGNETO_1_Set')
     owner: pilot_flying # @test Does the starter hold more than 2.7s
+  standby_battery:
+    name: Standby Battery
+    read: B('ELECTRICAL_BATTERY_STBY_2')
+    write: |
+      (value) => {
+        write(L('XMLVAR_STBYBattery_IsHeld'), value == 1 ? 0 : 1)
+        write(B('ELECTRICAL_BATTERY_STBY_2_Set', value))
+      }
+    variants: g1000
   alternator:
     name: Alternator
     read: A('GENERAL ENG MASTER ALTERNATOR:1', 'Bool')
     write: K('ALTERNATOR_SET')
   battery:
+    # Synced with B vars instead of A:ELECTRICAL MASTER BATTERY:1 because the A var doesn't seem to
+    # work in the G1000 variant, and I'd rather cover all variants with a single entry.
     name: Battery
-    read: A('ELECTRICAL MASTER BATTERY:1', 'Bool')
-    write:
-      toggle: K('TOGGLE_MASTER_BATTERY')
+    read: B('ELECTRICAL_BATTERY_1')
+    write: B('ELECTRICAL_BATTERY_1_Set')
   fuel_pump:
     name: Fuel Pump
     read: A('FUELSYSTEM PUMP SWITCH:1', 'Bool')
@@ -202,6 +247,11 @@ state:
     name: Pitot Heat
     read: A('PITOT HEAT SWITCH:1', 'Bool')
     write: K('PITOT_HEAT_SET')
+  cabin_pwr_12v:
+    name: Cabin Power 12V
+    read: B('ELECTRICAL_ELECTRICAL_SWITCH_POWER12V')
+    write: B('ELECTRICAL_ELECTRICAL_SWITCH_POWER12V_Set')
+    variants: g1000
   avionics_bus_1:
     name: Avionics Bus 1
     read: A("LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n", 'Bool')
@@ -243,11 +293,17 @@ state:
     name: Panel Lights
     read: L('LIGHTING_PANEL_1', 'Number')
     write: B('LIGHTING_PANEL_1_Set')
+  lights_panel_2:
+    name: Panel Lights 2
+    read: L('LIGHTING_PANEL_2', 'Number')
+    write: B('LIGHTING_PANEL_2_Set')
+    variants: g1000
   lights_radio:
     name: Radio Lights
     read: L('LIGHTING_POTENTIOMETER_7')
     write: B('LIGHTING_POTENTIOMETER_7_Set')
-  lights_pedestral:
+    variants: base
+  lights_pedestal:
     name: Pedestal Lights
     read: L('LIGHTING_PEDESTRAL_1')
     write: B('LIGHTING_PEDESTRAL_1_Set')
@@ -255,16 +311,34 @@ state:
     name: Glareshield Lights
     read: L('LIGHTING_GLARESHIELD_1')
     write: B('LIGHTING_GLARESHIELD_1_Set')
+    variants: base
+  lights_avionics:
+    name: Avionics Lights
+    read: L('LIGHTING_POTENTIOMETER_5')
+    write: B('LIGHTING_POTENTIOMETER_5_Set')
+    variants: g1000
 
   # ═══ Cabin Air & Heat ═══════════════════════════════════════════════════════════════════════════
   air_flow:
     name: Air Flow
     read: A('PNEUMATICS VALVE TARGET STATUS:2', 'Percent')
     write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_2_Set')
+    variants: base
   hot_air_entry:
     name: Hot Air Entry
     read: A('PNEUMATICS VALVE TARGET STATUS:1', 'Percent')
     write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_1_Set')
+    variants: base
+  cabin_heat_g1000:
+    name: Cabin Heat
+    read: A("PNEUMATICS VALVE TARGET STATUS:'HotAirValve'_n", 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_HOTAIRVALVE_Set')
+    variants: g1000
+  cabin_air_g1000:
+    name: Cabin Air
+    read: A("PNEUMATICS VALVE TARGET STATUS:'CockpitValve'_n", 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_COCKPITVALVE_Set')
+    variants: g1000
 
   # ═══ Interior ═══════════════════════════════════════════════════════════════════════════════════
   window_left:
@@ -317,61 +391,268 @@ state:
   # ═══ Circuit Breakers ═══════════════════════════════════════════════════════════════════════════
   cb_avionics_fan:
     name: Avionics Fan CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNFAN')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNFAN_Set')
+    read: A("LINE BREAKER PULLED:'BUS_2_To_Avn_Fan'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_Avn_Fan')
   cb_autopilot:
     name: Autopilot CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AUTOPILOT')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AUTOPILOT_Set')
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_Autopilot'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_Autopilot')
+    variants: base
   cb_gps:
     name: GPS CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_GPS')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_GPS_Set')
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_1_To_GPS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_1_To_GPS_BUS')
+    variants: base
   cb_navcom_1:
-    name: Nav/Com 1 CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM1')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM1_Set')
+    name: NAV/COM 1 CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_1_To_NAV_COM_1_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_1_To_NAV_COM_1_BUS')
+    variants: base
   cb_navcom_2:
-    name: Nav/Com 2 CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM2')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_NAVCOM2_Set')
+    name: NAV/COM 2 CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_NAV_COM_2_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_NAV_COM_2_BUS')
+    variants: base
   cb_adf:
     name: ADF CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_ADF')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_ADF_Set')
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_1_To_ADF_DME'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_1_To_ADF_DME')
+    variants: base
   cb_xpndr:
     name: Transponder CB
-    read: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR') # BNT Not a typo
-    write: B('ELECTRICAL_BREAKER_BNT_BREAKER_XPNDR_Set') # BNT Not a typo
-  cb_cabin_lts_pwr:
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_Transponder'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_Transponder')
+  cb_lights_cabin:
     name: Cabin Lights Power CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_LTS_PWR')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_LTS_PWR_Set')
+    read: A("LINE BREAKER PULLED:'BUS_1_To_CABIN_LIGHTS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_1_To_CABIN_LIGHTS_BUS')
   cb_flaps:
     name: Flaps CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_FLAP')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_FLAP_Set')
+    read: A("LINE BREAKER PULLED:'BUS_1_To_FlapsMotor'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_1_To_FlapsMotor')
   cb_inst:
     name: Instruments CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_INST')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_INST_Set')
+    read: A("LINE BREAKER PULLED:'BUS_2_To_Inst'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_Inst')
+    variants: base
   cb_avn_bus_1:
     name: Avionics Bus 1 CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS1')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS1_Set')
+    read: A("LINE BREAKER PULLED:'BUS_1_To_AVIONICS_BUS_1'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_1_To_AVIONICS_BUS_1')
   cb_avn_bus_2:
     name: Avionics Bus 2 CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS2')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_AVNBUS2_Set')
+    read: A("LINE BREAKER PULLED:'BUS_2_To_AVIONICS_BUS_2'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_AVIONICS_BUS_2')
   cb_turn_coord:
     name: Turn Coordinator CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_TURNCOORD')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_TURNCOORD_Set')
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_Directional_Gyro'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_Directional_Gyro')
+    variants: base
+  cb_lights_panels:
+    name: Panel Lights CB
+    read: A("LINE BREAKER PULLED:'BUS_2_To_PANEL_LIGHTS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_PANEL_LIGHTS_BUS')
   cb_alt_fld:
     name: Alternate Field CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_ALT_FLD')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_ALT_FLD_Set')
+    read: A("LINE BREAKER PULLED:'Main_Alternator_To_ELEC_SPLIT_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'Main_Alternator_To_ELEC_SPLIT_BUS')
   cb_warn:
     name: Warning CB
-    read: B('ELECTRICAL_BREAKER_BTN_BREAKER_WARN')
-    write: B('ELECTRICAL_BREAKER_BTN_BREAKER_WARN_Set')
+    read: A("LINE BREAKER PULLED:'CROSS_FEED_BUS_To_Warnings'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'CROSS_FEED_BUS_To_Warnings')
+  cb_fuel_pump:
+    name: Fuel Pump CB
+    read: A("LINE BREAKER PULLED:'BUS_1_To_FuelPump'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_1_To_FuelPump')
+    variants: g1000
+  cb_lights_beacon:
+    name: Beacon Light CB
+    read: A("LINE BREAKER PULLED:'BUS_1_To_LightBeacon'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_1_To_LightBeacon')
+    variants: g1000
+  cb_lights_landing:
+    name: Landing Lights CB
+    read: A("LINE BREAKER PULLED:'BUS_1_To_LightLanding'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_1_To_LightLanding')
+    variants: g1000
+  cb_pitot_heat:
+    name: Pitot Heat CB
+    read: A("LINE BREAKER PULLED:'BUS_2_To_PitotHeat'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_PitotHeat')
+    variants: g1000
+  cb_lights_nav:
+    name: Nav Lights CB
+    read: A("LINE BREAKER PULLED:'BUS_2_To_NAV_LIGHTS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_NAV_LIGHTS_BUS')
+    variants: g1000
+  cb_lights_taxi:
+    name: Taxi Lights CB
+    read: A("LINE BREAKER PULLED:'BUS_2_To_RECO_TAXI_LIGHTS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_RECO_TAXI_LIGHTS_BUS')
+    variants: g1000
+  cb_lights_strobe:
+    name: Strobe Lights CB
+    read: A("LINE BREAKER PULLED:'BUS_2_To_STROBE_LIGHTS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'BUS_2_To_STROBE_LIGHTS_BUS')
+    variants: g1000
+  cb_pfd:
+    name: PFD CB
+    read: A("LINE BREAKER PULLED:'ESSENTIAL_BUS_To_PFD_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'ESSENTIAL_BUS_To_PFD_BUS')
+    variants: g1000
+  cb_pfd_avn_1:
+    name: PFD Avionics 1 CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_1_To_PFD_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_1_To_PFD_BUS')
+    variants: g1000
+  cb_adc_ahrs:
+    name: ADC/AHRS CB
+    read: A("LINE BREAKER PULLED:'ESSENTIAL_BUS_To_ADC_AHRS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'ESSENTIAL_BUS_To_ADC_AHRS_BUS')
+    variants: g1000
+  cb_adc_ahrs_avn_1:
+    name: ADC/AHRS Avionics 1 CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_1_To_ADC_AHRS_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_1_To_ADC_AHRS_BUS')
+    variants: g1000
+  cb_nav_1_eng:
+    name: NAV 1 Eng CB
+    read: A("LINE BREAKER PULLED:'ESSENTIAL_BUS_To_NAV1_ENG_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'ESSENTIAL_BUS_To_NAV1_ENG_BUS')
+    variants: g1000
+  cb_nav_1_eng_avn_1:
+    name: NAV 1 Eng Avionics 1 CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_1_To_NAV1_ENG_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_1_To_NAV1_ENG_BUS')
+    variants: g1000
+  cb_comm_1:
+    name: COM 1 CB
+    read: A("LINE BREAKER PULLED:'ESSENTIAL_BUS_To_Com1'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'ESSENTIAL_BUS_To_Com1')
+    variants: g1000
+  cb_lights_stby_indicator:
+    name: Standby Indicator Light CB
+    read: A("LINE BREAKER PULLED:'ESSENTIAL_BUS_STBY_Indicator_Light'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'ESSENTIAL_BUS_STBY_Indicator_Light')
+    variants: g1000
+  cb_stby_battery:
+    name: Standby Battery CB
+    read: A("LINE BREAKER PULLED:'STBY_Battery_To_ESSENTIAL_BUS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'STBY_Battery_To_ESSENTIAL_BUS')
+    variants: g1000
+  cb_fis:
+    name: FIS CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_1_To_FIS'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_1_To_FIS')
+    variants: g1000
+  cb_mfd:
+    name: MFD CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_MFD'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_MFD')
+    variants: g1000
+  cb_nav_2:
+    name: NAV 2 CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_Nav2'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_Nav2')
+    variants: g1000
+  cb_comm_2:
+    name: COM 2 CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_Com2'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_Com2')
+    variants: g1000
+  cb_audio:
+    name: Audio Panel CB
+    read: A("LINE BREAKER PULLED:'AVIONICS_BUS_2_To_Audio'_n", 'Bool')
+    write:
+      toggle: K('ELECTRICAL_LINE_BREAKER_TOGGLE', 'AVIONICS_BUS_2_To_Audio')
+    variants: g1000
+
+  # ═══ Aerial Advertising & Towing ════════════════════════════════════════════════════════════════
+  grapple_hook:
+    name: Grapple Hook
+    read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value')
+    write: |
+      (value) => {
+        write(K('GRAPPLE_HOOK_SET'), value === 0 ? 16384 : 0)
+      }
+    variants: [aerial_advertising, tow]
+  winch_pole:
+    name: Winch Pole
+    read: A('LEAD POLE SET', 'Position 16k')
+    write: K('LEAD_POLE_SET')
+    variants: [aerial_advertising, tow]
+
+  # ═══ Skis & Floats ══════════════════════════════════════════════════════════════════════════════
+  landing_gear:
+    name: Landing Gear
+    read: A('GEAR HANDLE POSITION', 'Number')
+    write: K('GEAR_SET')
+    variants: [skis, floats]
+  water_rudder:
+    name: Water Rudder
+    read: A('WATER RUDDER HANDLE POSITION', 'Bool')
+    write:
+      toggle: K('TOGGLE_WATER_RUDDER')
+    variants: floats
+  emergency_hand_pump:
+    name: Emergency Hand Pump
+    read: B('HYDRAULIC_EMERGENCY_HAND_PUMP')
+    write: B('HYDRAULIC_EMERGENCY_HAND_PUMP_Set')
+    variants: floats
+  gear_advisory_acknowledge:
+    name: Gear Advisory Acknowledge
+    read: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE')
+    write: |
+      (value) => {
+        write(B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Set', value))
+        if (value == 1) {
+          // The B write above lands a frame late and resets the timeout, so wait for it.
+          wait('2 frames')
+          write(
+            O('GEAR_ADVISORY:FLOATERS_BOX_FLOATERS_GEARADVISORY:XMLVAR_LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+        }
+      }
+    variants: floats
+  gear_indicator_dim:
+    name: Gear Indicator Dim
+    read: B('LIGHTING_GEAR_INDICATOR_DIM')
+    write: B('LIGHTING_GEAR_INDICATOR_DIM_Set')
+    variants: floats

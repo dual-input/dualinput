@@ -1,0 +1,536 @@
+authors: Dual Input
+
+# Controls animate through their own animation variables, so only the control a pilot actually used
+# visibly moves on the other machine. A held button's animation pushes its press time ahead, so the
+# other IFD never fires its held event.
+state:
+  # ═══ Radios and transponder ═════════════════════════════════════════════════════════════════════
+  ifd540_com2_active:
+    name: IFD 540 COM 2 Active
+    read: A('COM ACTIVE FREQUENCY:2', 'Hz')
+    write: K('COM2_RADIO_SET_HZ')
+  ifd540_com2_standby:
+    name: IFD 540 COM 2 Standby
+    read: A('COM STANDBY FREQUENCY:2', 'Hz')
+    write: K('COM2_STBY_RADIO_SET_HZ')
+  ifd540_com2_volume:
+    name: IFD 540 COM 2 Volume
+    read: A('COM VOLUME:2', 'Percent')
+    write: K('COM2_VOLUME_SET')
+  ifd540_nav2_active:
+    name: IFD 540 NAV 2 Active
+    read: A('NAV ACTIVE FREQUENCY:2', 'Hz')
+    write: K('NAV2_RADIO_SET_HZ')
+  ifd540_nav2_standby:
+    name: IFD 540 NAV 2 Standby
+    read: A('NAV STANDBY FREQUENCY:2', 'Hz')
+    write: K('NAV2_STBY_SET_HZ')
+  ifd540_nav2_volume:
+    name: IFD 540 NAV 2 Volume
+    read: A('NAV VOLUME:2', 'Percent')
+    write: K('NAV2_VOLUME_SET_EX1')
+
+  # ═══ Pages, tuning, CDI, and power ══════════════════════════════════════════════════════════════
+  ifd540_tab:
+    name: IFD 540 Tab
+    # The FREQ and SVS pages have no tab, so the tab reads empty there.
+    read: instrument('wt-ifd_2', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string').fallback('')
+    write: |
+      (value) => {
+        const tabs: any = {
+          FPL: ['FMS', 0], INFO: ['FMS', 1], WPT: ['FMS', 2], NRST: ['FMS', 3],
+          MAP: ['MAP', 0], CHART: ['MAP', 1],
+          AUDIO: ['AUX', 0], UTIL: ['AUX', 1], SETUP: ['AUX', 2], SYS: ['AUX', 3], ALERT: ['AUX', 4],
+        }
+        const to = tabs[value]
+        if (!to) {
+          return
+        }
+        const from = tabs[state.ifd540_tab]
+        let at = from && from[0] == to[0] ? from[1] : -1
+        if (to[0] == 'FMS') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_2_FMS_LEFT'))
+            write(H('WT_IFD_2_FMS_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_2_FMS_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_2_FMS_LEFT')).repeat(at - to[1])
+          }
+        } else if (to[0] == 'MAP') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_2_MAP_LEFT'))
+            write(H('WT_IFD_2_MAP_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_2_MAP_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_2_MAP_LEFT')).repeat(at - to[1])
+          }
+        } else if (to[0] == 'AUX') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_2_AUX_LEFT'))
+            write(H('WT_IFD_2_AUX_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_2_AUX_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_2_AUX_LEFT')).repeat(at - to[1])
+          }
+        }
+      }
+  ifd540_page:
+    name: IFD 540 Page
+    read: instrument('wt-ifd_2', 'fsInstrument.viewService._activePage.value.name', 'string')
+    write: |
+      (value) => {
+        if (value == 'FREQ') {
+          write(H('WT_IFD_2_FREQ'))
+        }
+      }
+  ifd540_tuning:
+    name: IFD 540 Tuning COM/NAV
+    read: instrument('wt-ifd_2', 'fsInstrument.tuningControlsManager.activeRadioTuning.value')
+    write: |
+      (value) => {
+        const presses = (value - state.ifd540_tuning + 2) % 2
+        if (presses > 0) {
+          write(H('WT_IFD_2_LEFT_KNOB_PUSH')).repeat(presses)
+        }
+      }
+  ifd540_cdi:
+    name: IFD 540 CDI GPS/VLOC/OBS
+    # A turned source stays pending for 5s before it's active, so this reads the pending one.
+    read: instrument('wt-ifd_2', 'fsInstrument.activeNavSourceManager.pendingOrActiveSource.value', 'string')
+    write: |
+      (value) => {
+        if (state.ifd540_cdi == 'OBS') {
+          write(H('WT_IFD_2_CDI_KNOB_PUSH'))
+        }
+        if (state.ifd540_cdi == 'VLOC' || value == 'VLOC') {
+          write(H('WT_IFD_2_CDI_KNOB_INC'))
+        }
+        // @test Test OBS with an active flight plan, which it needs
+        if (value == 'OBS') {
+          write(H('WT_IFD_2_CDI_KNOB_PUSH'))
+        }
+      }
+  ifd540_power_hold:
+    name: IFD 540 Power Hold
+    read: Z('XMLVAR_IFD_2_VOLUME_PUSH_LONG_HELD')
+    write: Z('XMLVAR_IFD_2_VOLUME_PUSH_LONG_HELD') # @test Test holding the power button
+
+  # ═══ Bezel, left ════════════════════════════════════════════════════════════════════════════════
+  ifd540_volume_knob_anim:
+    name: IFD 540 Volume Knob Anim
+    read: O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_IFD540_Infinite_Anim_Var')
+    write: O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_IFD540_Infinite_Anim_Var')
+  ifd540_volume_push_anim:
+    name: IFD 540 Volume Push Button Anim
+    read: O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD540_Value'), 1)
+        } else {
+          write(O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD540_Value'), 0)
+          write(
+            O('IFD540:LEFT_BUTTONS:KNOB_VOL_1:XMLVAR_IFD_VOLUME_PUSH_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_swap_anim:
+    name: IFD 540 Frequency Swap Button Anim
+    read: O('IFD540:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD540:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:LEFT_BUTTONS:BUTTON_FREQSWAP_1:XMLVAR_IFD_BUTTON_FREQUENCY_SWAP_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_lsk1:
+    name: IFD 540 LSK 1
+    on: H('WT_IFD_2_LINE_SELECT_KEY1')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY1_IFD540_Set', 1))
+      }
+  ifd540_lsk2:
+    name: IFD 540 LSK 2
+    on: H('WT_IFD_2_LINE_SELECT_KEY2')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY2_IFD540_Set', 1))
+      }
+  ifd540_lsk3:
+    name: IFD 540 LSK 3
+    on: H('WT_IFD_2_LINE_SELECT_KEY3')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY3_IFD540_Set', 1))
+      }
+  ifd540_lsk4:
+    name: IFD 540 LSK 4
+    on: H('WT_IFD_2_LINE_SELECT_KEY4')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_LINE_SELECT_KEY4_IFD540_Set', 1))
+      }
+  ifd540_left_inner_knob_anim:
+    name: IFD 540 Left Inner Knob Anim
+    read: O('IFD540:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_INNER_IFD540_Infinite_Anim_Var')
+    write: O('IFD540:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_INNER_IFD540_Infinite_Anim_Var')
+  ifd540_left_outer_knob_anim:
+    name: IFD 540 Left Outer Knob Anim
+    read: O('IFD540:LEFT_BUTTONS:KNOBBIG_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_OUTER_IFD540_Infinite_Anim_Var')
+    write: O('IFD540:LEFT_BUTTONS:KNOBBIG_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_OUTER_IFD540_Infinite_Anim_Var')
+  ifd540_left_knob_push_anim:
+    name: IFD 540 Left Knob Push Button Anim
+    read: O('IFD540:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD540:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:LEFT_BUTTONS:KNOBSMALL_COMNAV_1:XMLVAR_IFD_LEFT_KNOB_PUSH_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+
+  # ═══ Bezel, right ═══════════════════════════════════════════════════════════════════════════════
+  ifd540_cdi_knob_anim:
+    name: IFD 540 CDI Knob Anim
+    read: O('IFD540:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_IFD540_Infinite_Anim_Var')
+    write: O('IFD540:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_IFD540_Infinite_Anim_Var')
+  ifd540_cdi_push_anim:
+    name: IFD 540 CDI Push Button Anim
+    read: O('IFD540:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD540:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(O('IFD540:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD540_Value'), 1)
+        } else {
+          write(O('IFD540:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD540_Value'), 0)
+          write(
+            O('IFD540:RIGHT_BUTTONS:KNOB_CDINAV_1:XMLVAR_IFD_CDI_KNOB_PUSH_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_direct_to:
+    name: IFD 540 Direct To
+    on: H('WT_IFD_2_DIRECT_TO')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_DIRECT_TO_IFD540_Set', 1))
+      }
+  ifd540_proc:
+    name: IFD 540 PROC
+    on: H('WT_IFD_2_PROC')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_PROC_IFD540_Set', 1))
+      }
+  ifd540_nrst:
+    name: IFD 540 NRST
+    on: H('WT_IFD_2_NRST')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_NRST_IFD540_Set', 1))
+      }
+  ifd540_freq_anim:
+    name: IFD 540 FREQ Button Anim
+    read: O('IFD540:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(
+            O('IFD540:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(O('IFD540:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD540_Value'), 1)
+        } else {
+          write(O('IFD540:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD540_Value'), 0)
+          write(
+            O('IFD540:RIGHT_BUTTONS:BUTTON_FREQ_1:XMLVAR_IFD_BUTTON_FREQ_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_entr:
+    name: IFD 540 ENTR
+    on: H('WT_IFD_2_ENTR')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_ENTR_IFD540_Set', 1))
+      }
+  ifd540_clr:
+    name: IFD 540 CLR
+    on: H('WT_IFD_2_CLR')
+    write: |
+      () => {
+        write(B('IFD_BUTTON_CLR_IFD540_Set', 1))
+      }
+  ifd540_right_inner_inc:
+    name: IFD 540 Right Inner Knob Right
+    on: H('WT_IFD_2_RIGHT_KNOB_INNER_INC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_INNER_IFD540_Inc', 1))
+      }
+  ifd540_right_inner_dec:
+    name: IFD 540 Right Inner Knob Left
+    on: H('WT_IFD_2_RIGHT_KNOB_INNER_DEC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_INNER_IFD540_Dec', 1))
+      }
+  ifd540_right_outer_inc:
+    name: IFD 540 Right Outer Knob Right
+    on: H('WT_IFD_2_RIGHT_KNOB_OUTER_INC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_OUTER_IFD540_Inc', 1))
+      }
+  ifd540_right_outer_dec:
+    name: IFD 540 Right Outer Knob Left
+    on: H('WT_IFD_2_RIGHT_KNOB_OUTER_DEC')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_OUTER_IFD540_Dec', 1))
+      }
+  ifd540_right_knob_push:
+    name: IFD 540 Right Knob Push
+    on: H('WT_IFD_2_RIGHT_KNOB_PUSH')
+    write: |
+      () => {
+        write(B('IFD_RIGHT_KNOB_PUSH_IFD540_Set', 1))
+      }
+
+  # ═══ Bezel, bottom ══════════════════════════════════════════════════════════════════════════════
+  ifd540_fms_left_anim:
+    name: IFD 540 FMS Left Button Anim
+    read: O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_L_HBOX_1:XMLVAR_IFD_BUTTON_FMS_LEFT_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_fms_right_anim:
+    name: IFD 540 FMS Right Button Anim
+    read: O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_FMS_R_HBOX_1:XMLVAR_IFD_BUTTON_FMS_RIGHT_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_map_left_anim:
+    name: IFD 540 MAP Left Button Anim
+    read: O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_L_HBOX_1:XMLVAR_IFD_BUTTON_MAP_LEFT_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_map_right_anim:
+    name: IFD 540 MAP Right Button Anim
+    read: O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_MAP_R_HBOX_1:XMLVAR_IFD_BUTTON_MAP_RIGHT_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_aux_left_anim:
+    name: IFD 540 AUX Left Button Anim
+    read: O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_L_HBOX_1:XMLVAR_IFD_BUTTON_AUX_LEFT_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_aux_right_anim:
+    name: IFD 540 AUX Right Button Anim
+    read: O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD540_Value')
+    write: |
+      (value) => {
+        if (value == 1) {
+          write(O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_Press_Time'), 1000000000)
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD540_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD540_Value'),
+            1,
+          )
+        } else {
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD540_Value'),
+            0,
+          )
+          write(
+            O('IFD540:BOTTOM_BUTTONS:ROCKERBUTTON_AUX_R_HBOX_1:XMLVAR_IFD_BUTTON_AUX_RIGHT_IFD540_Pos_Push_Hold_Timeout'),
+            0,
+          )
+        }
+      }
+  ifd540_fms_held_left:
+    name: IFD 540 FMS Left Held
+    on: H('WT_IFD_2_FMS_HELD_LEFT')
+    write: H('WT_IFD_2_FMS_HELD_LEFT')
+  ifd540_fms_held_right:
+    name: IFD 540 FMS Right Held
+    on: H('WT_IFD_2_FMS_HELD_RIGHT')
+    write: H('WT_IFD_2_FMS_HELD_RIGHT')
+  ifd540_map_held_left:
+    name: IFD 540 MAP Left Held
+    on: H('WT_IFD_2_MAP_HELD_LEFT')
+    write: H('WT_IFD_2_MAP_HELD_LEFT')
+  ifd540_map_held_right:
+    name: IFD 540 MAP Right Held
+    on: H('WT_IFD_2_MAP_HELD_RIGHT')
+    write: H('WT_IFD_2_MAP_HELD_RIGHT')
+  ifd540_aux_held_left:
+    name: IFD 540 AUX Left Held
+    on: H('WT_IFD_2_AUX_HELD_LEFT')
+    write: H('WT_IFD_2_AUX_HELD_LEFT')
+  ifd540_aux_held_right:
+    name: IFD 540 AUX Right Held
+    on: H('WT_IFD_2_AUX_HELD_RIGHT')
+    write: H('WT_IFD_2_AUX_HELD_RIGHT')

@@ -1,0 +1,115 @@
+authors: Dual Input
+
+state:
+  gns530_com1_active:
+    name: GNS 530 COM 1 Active
+    read: A('COM ACTIVE FREQUENCY:1', 'Hz')
+    write: K('COM_RADIO_SET_HZ')
+  gns530_com1_standby:
+    name: GNS 530 COM 1 Standby
+    read: A('COM STANDBY FREQUENCY:1', 'Hz')
+    write: K('COM_STBY_RADIO_SET_HZ')
+  gns530_com1_volume:
+    name: GNS 530 COM 1 Volume
+    read: A('COM VOLUME:1', 'Percent')
+    write: K('COM1_VOLUME_SET')
+  gns530_com1_squelch:
+    name: GNS 530 COM 1 Squelch Test
+    read: A('COM TEST:1', 'Bool')
+    write: B('AS530_COM1_TEST_Set')
+  gns530_nav1_active:
+    name: GNS 530 NAV 1 Active
+    read: A('NAV ACTIVE FREQUENCY:1', 'Hz')
+    write: K('NAV1_RADIO_SET_HZ')
+  gns530_nav1_standby:
+    name: GNS 530 NAV 1 Standby
+    read: A('NAV STANDBY FREQUENCY:1', 'Hz')
+    write: K('NAV1_STBY_SET_HZ')
+  gns530_nav1_volume:
+    name: GNS 530 NAV 1 Volume
+    read: A('NAV VOLUME:1', 'Percent')
+    write: K('NAV1_VOLUME_SET_EX1')
+  gns530_nav1_ident:
+    name: GNS 530 NAV 1 Ident
+    read: A('NAV SOUND:1', 'Bool')
+    write: B('AS530_NAV1_TEST_Set')
+  gns530_tuning:
+    name: GNS 530 COM/VLOC Tuning
+    read: L('AS530_SelectedSource')
+    write:
+      toggle: B('AS530_C_V_PUSH')
+  gns530_cdi:
+    name: GNS 530 CDI GPS/VLOC
+    read: L('AS530_CDI_Source_1', 'Bool')
+    write:
+      toggle: B('AS530_CDI_Push')
+  gns530_obs:
+    name: GNS 530 OBS
+    on: H('AS530_OBS_Push')
+    write: B('AS530_OBS_PUSH')
+  gns530_msg:
+    name: GNS 530 MSG
+    on: H('AS530_MSG_Push')
+    write: B('AS530_MSG_PUSH')
+  gns530_fpl:
+    name: GNS 530 FPL
+    on: H('AS530_FPL_Push')
+    write: B('AS530_FPL_PUSH')
+  gns530_vnav:
+    name: GNS 530 VNAV
+    on: H('AS530_VNAV_Push')
+    write: B('AS530_VNAV_PUSH')
+  gns530_proc:
+    name: GNS 530 PROC
+    on: H('AS530_PROC_Push')
+    write: B('AS530_PROC_PUSH')
+  gns530_ent:
+    name: GNS 530 ENT
+    on: H('AS530_ENT_Push')
+    write: B('AS530_ENT_PUSH')
+  gns530_clr:
+    name: GNS 530 CLR
+    on: H('AS530_CLR_Push')
+    write: H('AS530_CLR_Push')
+  gns530_clr_long:
+    name: GNS 530 CLR Hold
+    on: H('AS530_CLR_Push_Long')
+    write: H('AS530_CLR_Push_Long')
+  gns530_menu:
+    name: GNS 530 MENU
+    on: H('AS530_MENU_Push')
+    write: B('AS530_MENU_PUSH')
+  gns530_direct:
+    name: GNS 530 DIRECT
+    on: H('AS530_DirectTo_Push')
+    write: B('AS530_DIRECTTO_PUSH')
+  gns530_map_range:
+    name: GNS 530 Map Range
+    read: L('AS530_Default_MapZoomRange')
+    write: |
+      (value) => {
+        // The variable holds feet as nautical miles.
+        const ranges = [500, 1000, 1500, 2000, 3500].map((ft) => ft / 6076.12)
+          .concat([1, 2, 3.5, 5, 10, 15, 20, 35, 50, 100, 150, 200])
+        const at = (nm: any) => ranges.findIndex((r) => Math.abs(r - nm) < 0.001)
+        const from = at(state.gns530_map_range)
+        const to = at(value)
+        if (from < 0 || to < 0 || from === to) {
+          return
+        }
+        if (to > from) {
+          write(B('INSTRUMENT_RANGE_ZOOM_IN_GNS530_Set', 1)).repeat(to - from)
+        } else {
+          write(B('INSTRUMENT_RANGE_ZOOM_OUT_GNS530_Set', 1)).repeat(from - to)
+        }
+      }
+
+  # ═══ TEMP ═══════════════════════════════════════════════════════════════════════════════════════
+  gns530_page_group:
+    name: GNS 530 Page Group
+    read: instrument('AS530', 'mainScreen._instance.pageContainer._instance.pageStack.0.pageGroup.props.label', 'string')
+    write: none
+  gns530_pages_open:
+    name: GNS 530 Pages Open
+    read: instrument('AS530', 'mainScreen._instance.pageContainer._instance.pageStack.length')
+    write: none

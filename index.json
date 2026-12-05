@@ -5,16 +5,22 @@
       "bundles": [
         {
           "level": 1,
-          "hash": "9750451624a83b1d89cf60ff763f088ecf42d4d392df17933c992dad9b9a81a0",
-          "published": "2026-11-30T20:44:09Z",
+          "hash": "a0ed6635fe798c5dbc3f5a8d599df5afe8b1e1c2aff2585fa94a29cb74d440e1",
+          "published": "2026-12-05T15:40:29Z",
           "variants": [
             "asobo_c172sp",
             "asobo_c172sp_g1000",
-            "asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis"
+            "asobo_c172sp/presets/workingtitle/c172sp_ifd_*",
+            "asobo_c172sp/presets/*/c172sp_*_aerialad",
+            "asobo_c172sp/presets/workingtitle/c172sp_*_floats",
+            "asobo_c172sp/presets/asobo/c172sp_*_skis",
+            "asobo_c172sp_g1000/presets/asobo/c172sp_*_skis",
+            "asobo_c172sp/presets/asobo/c172sp_avionics_tow",
+            "asobo_c172sp_g1000/presets/asobo/c172sp_avionics_tow"
           ],
           "maker": "Asobo",
           "name": "Cessna 172 Skyhawk",
-          "status": "experimental"
+          "status": "partial"
         }
       ]
     },
@@ -23,14 +29,14 @@
       "bundles": [
         {
           "level": 1,
-          "hash": "a61f0dd233b3d806e8a0b50994c56af289773961d7340f73d89480dedc78733c",
-          "published": "2026-11-30T20:44:09Z",
+          "hash": "e0757cb6b95beed318b61c6387b60c2cd4d8fcca74deba0db698591deffee2f4",
+          "published": "2026-12-05T15:40:29Z",
           "variants": [
             "bksq-aircraft-baronpropress"
           ],
           "maker": "Black Square",
           "name": "Baron 58P Professional",
-          "status": "partial"
+          "status": "experimental"
         }
       ]
     }

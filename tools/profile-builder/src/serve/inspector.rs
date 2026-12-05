@@ -437,12 +437,26 @@ mod tests {
         let panels = [panel(&["KR87", "KAS297B_1|Index=1"])];
         let f = fields("KAS297B_1|Index=1");
         assert_eq!(
-            picked(&panels, "KAS297B_1|Index=1", "armedVerticalSpeed", Some(&f), None).as_deref(),
+            picked(
+                &panels,
+                "KAS297B_1|Index=1",
+                "armedVerticalSpeed",
+                Some(&f),
+                None
+            )
+            .as_deref(),
             Some("instrument('KAS297B_1', 'armedVerticalSpeed')"),
             "the identifier alone, which no other instrument carries"
         );
         assert_eq!(
-            picked(&panels, "KAS297B_1|Index=1", "settings.ident", Some(&f), None).as_deref(),
+            picked(
+                &panels,
+                "KAS297B_1|Index=1",
+                "settings.ident",
+                Some(&f),
+                None
+            )
+            .as_deref(),
             Some("instrument('KAS297B_1', 'settings.ident', 'string')")
         );
         let text = Fallback::Text(String::new());

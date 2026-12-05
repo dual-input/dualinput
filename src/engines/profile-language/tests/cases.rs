@@ -746,7 +746,10 @@ fn an_instruments_fallback_completes_after_its_dot() {
     assert_eq!(text[0].insert, "fallback('$1')");
     let number = at("read: instrument('IFD', 'tab.index').fa");
     assert_eq!(number[0].insert, "fallback(${1:-1})");
-    let column = "    read: instrument('IFD', 'tab.index').fa".chars().count() + 1;
+    let column = "    read: instrument('IFD', 'tab.index').fa"
+        .chars()
+        .count()
+        + 1;
     assert_eq!(
         number[0].replace,
         Range::new(Pos::new(7, column - 2), Pos::new(7, column))
@@ -786,7 +789,10 @@ fn an_instrument_hovers_with_what_it_reads_where_its_path_meets_nothing() {
     assert!(text.starts_with("**instrument()** reads text"), "{text}");
     assert!(text.contains("it reads `''`, its fallback"), "{text}");
     let number = at("instrument('IFD', 'tab.index')");
-    assert!(number.starts_with("**instrument()** reads a number"), "{number}");
+    assert!(
+        number.starts_with("**instrument()** reads a number"),
+        "{number}"
+    );
     assert!(number.contains("`.fallback(-1)`"), "{number}");
     assert!(at("instrument('IFD', 'tab.title', 'string')").contains("`.fallback('')`"));
 }

@@ -791,7 +791,8 @@ fn build(
         && call != "instrument"
     {
         return Err(NotAName(if method == "fallback" {
-            "`.fallback()` goes only after `instrument()`, whose path can meet null or undefined".to_string()
+            "`.fallback()` goes only after `instrument()`, whose path can meet null or undefined"
+                .to_string()
         } else {
             format!("`{call}()` takes no method after it, such as `.{method}()`")
         }));
@@ -1627,18 +1628,27 @@ mod tests {
         let plain = parse("instrument('KNS81', 'selected.index')").expect("a name");
         assert!(matches!(plain, Name::Instrument { fallback: None, .. }));
         for (written, says) in [
-            ("instrument('K', 'a', 'string').fallback(0)", "takes one text"),
+            (
+                "instrument('K', 'a', 'string').fallback(0)",
+                "takes one text",
+            ),
             ("instrument('K', 'a').fallback('')", "takes one number"),
             ("instrument('K', 'a').fallback()", "takes one number"),
             ("instrument('K', 'a').fallback(1, 2)", "takes one number"),
             ("instrument('K', 'a').fallback(value)", "takes one number"),
-            ("instrument('K', 'a', 'string').fallback('a' + 'b')", "takes one text"),
+            (
+                "instrument('K', 'a', 'string').fallback('a' + 'b')",
+                "takes one text",
+            ),
             ("instrument('K', 'a').orEmpty()", "no other method"),
             ("L('X').fallback(0)", "only after `instrument()`"),
             ("K('X').repeat(2)", "takes no method"),
             ("instrument('K', 'a').", "has more after"),
             ("instrument('K', 'a').fallback", "has more after"),
-            ("instrument('K', 'a').fallback(0).fallback(1)", "has more after"),
+            (
+                "instrument('K', 'a').fallback(0).fallback(1)",
+                "has more after",
+            ),
         ] {
             let Err(NotAName(message)) = parse(written) else {
                 panic!("{written} should fail");

@@ -396,7 +396,7 @@ fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() 
     assert_eq!(formatted(kept), kept);
     // A note typed less indented than the lines below it, which holds them until it's a comment,
     // and a note among those lines.
-    let read = "    read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')\n    write: K('MIXTURE1_SET')\n";
+    let read = "    read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')\n    tolerance: 100\n    write: K('MIXTURE1_SET')\n";
     let notes = |outer: &str, inner: &str| {
         read.replace("    read", &format!("{outer}the mixture holds\n    read"))
             .replace("    write", &format!("{inner}both levers move\n    write"))
@@ -431,7 +431,7 @@ fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() 
 /// `notes:` (03-the-extension.md's note of 2026-12-01).
 #[test]
 fn a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes() {
-    let name = "    name: Clock OAT/volts\n";
+    let name = "    name: Clock OAT/Volts\n";
     let read = "    read: instrument('M803', 'topSelectorMode')\n";
     let script = "        const presses = (value - state.clock_top_mode + 3) % 3\n";
     // A TODO on a line of its own, after a value, and in a write function.

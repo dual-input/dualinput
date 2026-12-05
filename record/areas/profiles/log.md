@@ -8,6 +8,25 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-05: A push button's press written from outside lands after the write that follows it, so a hold needs a wait before its timeout
+
+The user synced the C172 floats' gear advisory acknowledge button through its input event, `B:LANDING_GEAR_ADVISORY_ACKNOWLEDGE`, and found that on the other machine a press landed but a hold didn't (user, 2026-12-05).
+
+The button is an Asobo momentary push button (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo_EX1\Generic\Interior\Templates\ParametersFn\Variants\Interaction_XStates_ParametersFn.xml`, `UPDATE_MOMENTARY_RELEASE_TIMEOUTS` and `PROCESS_MOMENTARY_RELEASE_TARGETS`).
+Each `_Set` writes `O:XMLVAR_LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Pos_Push_Hold_Timeout` to the sim time plus 0.15s, and the update releases the button once the sim time passes it, so a clicking pilot's held mouse keeps renewing it.
+The button's own `_Set` code fires `H:Generic_Gear_Advisory_Push` on a press and holds `O:SAFETY_Push_Gear_Advisory` at 1 until the release (read in Developer Mode's behaviors debugger).
+
+So the entry writes `_Set` with the button's value, and on a press writes the timeout as 1,000,000,000, as the G1000 module's animation entries hold a button down.
+Through the MCP server's Run (measured on MSFS 2024, 2026-12-05, the C172SP IFD Passengers Floats, [results](results/2026-12-05-c172-gear-advisory-hold.txt)):
+
+- With the timeout in the action right after the press, the button went back up 216ms after the press, and the timeout read the time a press writes, not ours: the press landed after our timeout and wrote its own over it.
+- With `wait('2 frames')` between the press and the timeout, the button stayed down for the 3s watched, with the safety variable at 1.
+- `_Set` 0 released it, with the safety variable back at 0 and no second push event.
+
+The entry waits 2 frames before the timeout.
+We tried only no wait and 2 frames, so a shorter wait is untested, and `wait()` holds every other crew change behind it while it waits.
+This affects no design doc.
+
 ## 2026-12-05: A variant's path may be a pattern, and an aircraft carries every variant that covers it
 
 The C172 Classic has no folder of its own for the IFD: each IFD preset sits in `asobo_c172sp/presets/workingtitle/`, as `c172sp_ifd_passengers` and `c172sp_ifd_aerialad`.

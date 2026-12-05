@@ -1,0 +1,47 @@
+C172 floats gear advisory acknowledge: holding a pressed button from outside
+MSFS 2024, 2026-12-05, C172SP IFD Passengers Floats (asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers_floats)
+Written through the MCP server's run tool on the profile's gear_advisory_acknowledge entry; read through
+its values tool on a probe module of O: reads, after each step.
+
+Probe reads:
+  value    O('GEAR_ADVISORY:FLOATERS_BOX_FLOATERS_GEARADVISORY:XMLVAR_LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Value')
+  timeout  O('GEAR_ADVISORY:FLOATERS_BOX_FLOATERS_GEARADVISORY:XMLVAR_LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Pos_Push_Hold_Timeout')
+  safety   O('GEAR_ADVISORY:FLOATERS_BOX_FLOATERS_GEARADVISORY:SAFETY_Push_Gear_Advisory')
+  push     on: H('Generic_Gear_Advisory_Push'), firings since the probe loaded
+
+Before:
+  value 0, timeout 2337.772, safety 0, push x0
+
+1. Press, timeout written in the action after it
+
+  write: write(B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Set', value))
+         if (value == 1) write(O(<timeout>), 1000000000)
+  run value 1:
+    sent: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Set', 1) once, every 1 frame
+          O(<timeout>) = 1000000000 once, every 1 frame
+    outcome: reverted, after_ms 216, to 0
+    live: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE') 0
+  3s later:
+    value 0, timeout 2401.205, safety 0, push x1
+
+2. Press, with wait('2 frames') before the timeout
+
+  write: write(B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Set', value))
+         if (value == 1) { wait('2 frames'); write(O(<timeout>), 1000000000) }
+  run value 1:
+    sent: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Set', 1) once, every 1 frame
+          wait 2 frames
+          O(<timeout>) = 1000000000 once, every 1 frame
+    outcome: taken
+    live: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE') 1
+  3s later:
+    value 1, timeout 1000000000, safety 1, push x2
+
+3. Release
+
+  run value 0:
+    sent: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Set', 0) once, every 1 frame
+    outcome: taken
+    live: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE') 0
+  right after:
+    value 0, timeout 2452.411, safety 0, push x2

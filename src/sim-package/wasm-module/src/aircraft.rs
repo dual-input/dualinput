@@ -1,8 +1,8 @@
 //! The pilot's aircraft and the objects in the sim, as the routine host reaches them through
-//! the sim's Vars and Events APIs (record/areas/core/03-sim-seam-and-wasm-module.md, "Wants
-//! and the sim's APIs").
+//! the sim's Vars and Events APIs, and the freeze through the module's own SimConnect
+//! connection (record/areas/core/03-sim-seam-and-wasm-module.md, "Wants and the sim's APIs").
 
-use std::ffi::{CString, c_void};
+use std::ffi::{CStr, CString, c_void};
 use std::ptr;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -15,12 +15,24 @@ use crate::bindings::{
     FS_OBJECT_ID_USER_AIRCRAFT, FS_VAR_ERROR_NONE, FS_VAR_UPDATE_OP_REMOVE, FS_VAR_UPDATE_OP_RESET,
     FsAVarId, FsCameraData, FsEventId, FsObjectId, FsUnitId, FsVarParamArray,
     FsVarParamTypeInteger, FsVarParamVariant, FsVarParamVariant__bindgen_ty_1, FsVarTypeFlags,
-    FsVarUpdateOp, KEY_AXIS_AILERONS_SET, KEY_AXIS_ELEVATOR_SET, KEY_AXIS_LEFT_BRAKE_SET,
-    KEY_AXIS_RIGHT_BRAKE_SET, KEY_AXIS_RUDDER_SET, KEY_FREEZE_ALTITUDE_SET,
-    KEY_FREEZE_ATTITUDE_SET, KEY_FREEZE_LATITUDE_LONGITUDE_SET, execute_calculator_code,
+    FsVarUpdateOp, HANDLE, KEY_AXIS_AILERONS_SET, KEY_AXIS_ELEVATOR_SET, KEY_AXIS_LEFT_BRAKE_SET,
+    KEY_AXIS_RIGHT_BRAKE_SET, KEY_AXIS_RUDDER_SET, SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY,
+    SIMCONNECT_GROUP_PRIORITY_HIGHEST, SIMCONNECT_OBJECT_ID_USER_AIRCRAFT,
+    SimConnect_MapClientEventToSimEvent, SimConnect_TransmitClientEvent, execute_calculator_code,
     fsCameraGet, fsEventsTriggerKeyEvent, fsVarsAVarGet, fsVarsGetAVarId, fsVarsGetUnitId,
     fsVarsRegisterVarsStatusUpdateHandler, fsVarsUnregisterVarsStatusUpdateHandler,
 };
+
+/// The client event each flag's `_SET` event takes on the module's own connection, and the
+/// event's name. The connection maps no other client event, so one added there takes the next
+/// ID, 3.
+fn freeze_event(flag: Flag) -> (u32, &'static CStr) {
+    match flag {
+        Flag::LatitudeLongitude => (0, c"FREEZE_LATITUDE_LONGITUDE_SET"),
+        Flag::Altitude => (1, c"FREEZE_ALTITUDE_SET"),
+        Flag::Attitude => (2, c"FREEZE_ATTITUDE_SET"),
+    }
+}
 
 /// Set when the sim removes or resets variables, which fsc-editor's module heard on an
 /// aircraft change (measured on MSFS 2024, 2026-08-27, fsc-editor,
@@ -93,9 +105,10 @@ impl FreezeIds {
 
 /// The pilot's aircraft and the objects in the sim, with the IDs the sim gave the freeze's
 /// variables, looked up once and kept until the sim removes or resets its variables.
-#[derive(Default)]
 pub(crate) struct Aircraft {
     ids: Option<FreezeIds>,
+    /// The module's own SimConnect connection, which sends the freeze's events.
+    connection: HANDLE,
 }
 
 /// Whether `name` can go into calculator code as an event's name. A name that could close the
@@ -131,6 +144,20 @@ fn calculate(code: &str) {
 }
 
 impl Aircraft {
+    /// Maps the freeze's events on `connection`, the module's own, which stays open as long as
+    /// the aircraft is used.
+    pub(crate) fn new(connection: HANDLE) -> Aircraft {
+        for flag in [Flag::LatitudeLongitude, Flag::Altitude, Flag::Attitude] {
+            let (event, name) = freeze_event(flag);
+            // SAFETY: SimConnect reads the name, which outlives the call.
+            unsafe { SimConnect_MapClientEventToSimEvent(connection, event, name.as_ptr()) };
+        }
+        Aircraft {
+            ids: None,
+            connection,
+        }
+    }
+
     fn ids(&mut self) -> Option<&FreezeIds> {
         if self.ids.is_none() {
             self.ids = FreezeIds::look_up();
@@ -285,27 +312,27 @@ impl Sim for Aircraft {
         error == FS_VAR_ERROR_NONE && value != 0.0
     }
 
-    /// Sends the flag's `_SET` event with 1 to turn it on or 0 to turn it off, as an
-    /// integer, the type SimConnect sends an event's value as. It froze a Baron 58P in a
-    /// flight at the first send of each flag (measured on MSFS 2024, 2026-10-24,
-    /// record/areas/core/log.md).
+    /// Sends the flag's `_SET` event to the pilot's aircraft, with 1 to turn it on or 0 to turn
+    /// it off. A pilot on foot must stay free to walk while the aircraft holds still, and the
+    /// Events API's `fsEventsTriggerKeyEvent` names no object. From it, preflight's freeze held
+    /// the pilot's avatar still at a cold-and-dark start and left the aircraft's flags off
+    /// (measured on MSFS 2024, 2026-12-05, record/areas/avatars/log.md, "Preflight's freeze
+    /// held the pilot's avatar on foot, and with no model or seats to read, a pilot who sat down
+    /// stayed a figure on foot"). So the event goes through the module's own connection to
+    /// `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`, which `SimConnect.h` names the pilot's aircraft,
+    /// apart from the avatar's own ID. That the sim then freezes the aircraft and leaves a pilot
+    /// on foot free to walk is unverified until a walkaround under the freeze.
     fn set_frozen(&mut self, flag: Flag, on: bool) {
-        let event = match flag {
-            Flag::LatitudeLongitude => KEY_FREEZE_LATITUDE_LONGITUDE_SET,
-            Flag::Altitude => KEY_FREEZE_ALTITUDE_SET,
-            Flag::Attitude => KEY_FREEZE_ATTITUDE_SET,
+        // SAFETY: the call takes only numbers.
+        unsafe {
+            SimConnect_TransmitClientEvent(
+                self.connection,
+                SIMCONNECT_OBJECT_ID_USER_AIRCRAFT,
+                freeze_event(flag).0,
+                u32::from(on),
+                SIMCONNECT_GROUP_PRIORITY_HIGHEST,
+                SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY,
+            )
         };
-        let mut value = FsVarParamVariant {
-            type_: FsVarParamTypeInteger,
-            __bindgen_anon_1: FsVarParamVariant__bindgen_ty_1 {
-                intValue: u32::from(on),
-            },
-        };
-        let values = FsVarParamArray {
-            size: 1,
-            array: &mut value,
-        };
-        // SAFETY: the sim reads the one value, which outlives the call.
-        unsafe { fsEventsTriggerKeyEvent(event as FsEventId, values) };
     }
 }

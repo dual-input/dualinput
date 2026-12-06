@@ -97,9 +97,9 @@ pub extern "C" fn module_init() {
     };
     aircraft::listen();
     let mut module = Module {
+        aircraft: Aircraft::new(connection.handle()),
         connection,
         host,
-        aircraft: Aircraft::default(),
     };
     module.take_writes();
     with_module(|slot| *slot = Some(module));

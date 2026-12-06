@@ -111,6 +111,11 @@ impl Connection {
         Some(connection)
     }
 
+    /// The connection's handle, for calls on it outside this file.
+    pub(crate) fn handle(&self) -> HANDLE {
+        self.handle
+    }
+
     /// The first report slot's area, after the status slot's and every routine's.
     fn first_report(&self) -> u32 {
         STATUS_AREA + 1 + self.routines.len() as u32

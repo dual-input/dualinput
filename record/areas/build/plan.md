@@ -1731,14 +1731,67 @@ It changes how a profile's `K:` events reach the sim, and no bench scenario, so 
 
 Exit: on our development machine, `node tools/check.ts` passes; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's avionics bus 1 follows a Run of a `K:` event that names its line.
 
+## 25d The profiles' repository
+
+The user decided that profiles come in through the profile extension and a Discord bot, which merges into a repository of the profiles' own, with no git for authors, and that it's built and working before profile developers join the Discord, so the first of them test it ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md); user, 2026-12-06).
+This stage moves the profiles out, [25e](#25e-the-submission-bot) builds the bot, and [25f](#25f-getting-and-submitting-in-the-extension) builds the extension's side.
+
+Builds:
+
+- `dual-input/profiles`, which the user makes, with `profiles/`'s history, its MIT `LICENSE`, and its CI's check and publish with the builder from Dual Input's newest release, sources included, and the hourly check that publishes again after a release ([the profiles' repository](../profiles/09-getting-and-submitting.md#the-profiles-repository), [where the files come from](../profiles/09-getting-and-submitting.md#where-the-files-come-from))
+- in this repository's release workflow: no call to the profiles' job, which the hourly check replaces
+- its `pages` branch, taken over from this repository's with every bundle in it, and `profiles.dualinput.app` pointed at its site
+- in this repository: `profiles/` gone, the tests that read profiles reading copies of them, `profiles.yml` and the profiles' job in `ci.yml` gone, and the docs site's list of supported aircraft reading the profiles from their repository
+
+Needs: 25c, and a release whose builder builds every profile on `main`, since the profiles' CI builds with the newest release's builder; merging the release pull request makes it.
+
+Tests:
+
+- The profiles' CI, on a pull request and on `main`: a profile that builds passes, one that doesn't fails, and two that cover one aircraft fail.
+- A push to `main` publishes the bundles and the sources, `sources.json` maps each file to its newest version's hash, and a bundle published before the move still fetches by its hash.
+- The hourly check publishes again once a newer release is out, and does nothing when none is.
+
+Exit: a push to `main` in `dual-input/profiles` publishes at `profiles.dualinput.app`, a core of the newest release loads the C172's profile from there, and on our development machine `node tools/check.ts` passes with no `profiles/` here.
+
+## 25e The submission bot
+
+Builds:
+
+- `src/bot/`, a Cloudflare Worker of its own: the bot's requests, Discord's interactions, GitHub's webhooks, its D1 database and the migration for its tables, and the workflow that deploys it ([how it works](../profiles/09-getting-and-submitting.md#how-it-works))
+- the Discord server's two forums, its feed channel, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps, with a test server and a test copy of the profiles' repository for the stage's cases ([Discord](../profiles/09-getting-and-submitting.md#discord))
+
+Designs first: the card's words and layout, and the bot's other messages, settled with the user in the test server.
+
+Needs: 25d.
+
+Tests: [the bot's cases](../profiles/09-getting-and-submitting.md#cases), as its own tests against a local D1.
+
+Exit: in the test server and the test repository, a submission sent through the bot's requests, by a script standing in for the extension, goes from its card to Live, and on our development machine `node tools/check.ts` passes.
+
+## 25f Getting and submitting in the extension
+
+Builds:
+
+- in `src/apps/profile-extension`: the walkthrough, the Explorer's button, getting and updating the profiles, the Dual Input panel's list of changed files and its line, Submit, linking Discord, the `vscode://` links, and the dialogs ([getting the profiles](../profiles/09-getting-and-submitting.md#getting-the-profiles), [submitting](../profiles/09-getting-and-submitting.md#submitting))
+- in `tools/profile-builder`'s `serve`: the variant error from the folder's other profiles and from the waiting list, and the merge with its three buttons ([when a profile changed while you worked](../profiles/09-getting-and-submitting.md#when-a-profile-changed-while-you-worked))
+- in `src/engines/profile-engine`: the `conflict` error
+
+Designs first: the panel's list and line, and the dialogs' words, from a draft on the panel's dev page refined by eye with the user, as the panel's other islands were.
+
+Needs: 25e.
+
+Tests: `serve`'s and the extension's [cases](../profiles/09-getting-and-submitting.md#cases), and the case by hand, first in the test server and repository.
+
+Exit: in Dual Input's own Discord server and `dual-input/profiles`, before profile developers join, an author with no profiles folder gets the profiles, links Discord, and submits a fix, which a reviewer approves on their phone and which goes live, and a second author's changed file loads it.
+
 ## 26 The profile authors' docs
 
 Builds: the docs' work that [stage 22e](#22e-the-docs)'s close orders, as far as the preview needs it: the lessons pass, then the Profile authors section, whose outline is [the docs' decisions](../docs/decisions.md#the-profile-authors-section-teaches-the-format-to-anyone-with-a-page-for-authors-of-other-tools), with what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
-The section's page on sending a profile's pull request is how a profile developer in the preview sends us a profile, and it says what we check before we take one (user, 2026-11-29).
+The section's pages on getting the profiles, submitting one, and a profile that changes while you work are how a profile developer in the preview sends us a profile ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md); user, 2026-12-06).
 
-Designs first: how the section is arranged inside, which the docs' decisions leave out, and what we check in a profile's pull request beyond CI's build and format check.
+Designs first: how the section is arranged inside, which the docs' decisions leave out.
 
-Needs: 24, 25, 25b, and 25c, since the pages teach the editor and the format as those stages leave them, and the user's profile for the Cessna 172, which the teaching pages follow.
+Needs: 24, 25, 25b, 25c, and 25f, since the pages teach the editor, the format, and submitting as those stages leave them, and the user's profile for the Cessna 172, which the teaching pages follow.
 
 Tests: each page's [finishing steps](../../../.claude/rules/docs-writing.md#finishing-a-page), and the docs' job's cases that stage 22e left.
 
@@ -1749,7 +1802,8 @@ Exit: `docs.dualinput.app` serves the Profile authors section, each page through
 Builds: the release that goes to the profile developers who asked for Dual Input, through the release workflow ([step 10](../product/plan.md#10-after-v1)).
 Before it, a patch marks the figures as experimental in the EFB app, where a pilot turns them on or off, and leaves them on by default, since [stage 30](#30-the-figures-model-animations-and-reaches) finishes them after the release (user, 2026-11-29).
 
-Designs first: the repository's license, which says what terms a profile developer's profile comes in under, since the repository has no license file and a profile we take ships to every pilot; the user picks it, and it goes in `record/decisions/` (user, 2026-11-29).
+Designs first: the license of Dual Input's repository, which has no license file, and which the user picks and `record/decisions/` records (user, 2026-11-29).
+The profiles' MIT covers their own repository and none of Dual Input's code ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06).
 
 Needs: 26.
 

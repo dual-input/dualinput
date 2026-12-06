@@ -555,8 +555,9 @@ fn a_joiner_on_foot_beside_the_aircraft_keeps_their_spot_through_the_placements_
         "the avatar's facing"
     );
 
-    // An avatar 150m from the aircraft isn't a pilot beside it, and one at a handover was in the
-    // flight already, so neither moves.
+    // An avatar 150m from the aircraft isn't a pilot beside it, one beside an aircraft the
+    // placement moves 150m would go to the new spot at its old altitude, and one at a handover
+    // was in the flight already, so none moves.
     let far = beside(&loaded, 150.0, 0.0);
     let mut away = Following::new();
     away.world.place(&loaded, [0.0; 3]);
@@ -566,6 +567,21 @@ fn a_joiner_on_foot_beside_the_aircraft_keeps_their_spot_through_the_placements_
     assert!(
         apart(&away.world.avatar_at(), &far) < 0.001,
         "an avatar 150m off stays"
+    );
+    let elsewhere = beside(&stand, 150.0, 0.0);
+    let door = beside(&elsewhere, -1.0, 3.0);
+    let mut moved = Following::new();
+    moved.world.place(&elsewhere, [0.0; 3]);
+    moved.world.stand(&door, facing);
+    moved.start(0);
+    moved.run(0, 2_000_000, |_| Some(stand));
+    assert!(
+        apart(&moved.world.at(), &stand) < 0.01,
+        "the aircraft goes 150m"
+    );
+    assert!(
+        apart(&moved.world.avatar_at(), &door) < 0.001,
+        "the avatar of an aircraft moved 150m stays"
     );
     let mut handover = Following::new();
     handover.world.place(&loaded, [0.0; 3]);

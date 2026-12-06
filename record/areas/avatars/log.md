@@ -54,6 +54,8 @@ We had only read the avatar's place, through `SIMCONNECT_OBJECT_ID_USER_AVATAR` 
   p44 moved the avatar through SimConnect, so whether the Vars API's write moves it too is unverified until Go to's case runs again in the sim.
   If it doesn't, the fallback is to carry this one write through our module's own SimConnect connection, as the freeze goes, which leaves `Follow` as it is.
 - `Follow` moves an avatar only within 100m of the aircraft's reference point, since what the sim gives for the avatar during the Ready to fly cutscene is unmeasured, and a place read wrong would carry the pilot far off.
+- It moves the avatar only when the placement moves the aircraft 100m or less, as Join's does, so a pilot on foot whose aircraft loaded at another stand or airport stays where they stand (user, 2026-12-06).
+  A longer move would carry them at their old altitude above sea level, which at another airport is under the ground or above it, and p44 measured only a 4m move on a level apron.
 - It moves the avatar whether or not the pilot is on foot, since a seated pilot's avatar, parked in the aircraft, keeps its spot in it the same way.
   Go to's engines-running and airborne joins, both seated, will check that the write leaves a seated pilot as they were.
 - A playback of the recorder also writes its first sample at once, so an author on foot beside the aircraft goes with it to where the recording starts.

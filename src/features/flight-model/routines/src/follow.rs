@@ -9,10 +9,11 @@
 //! when this pilot entered the flight. Where it belongs can step: when a sample is old enough
 //! to draw from after a gap or at the start, and when samples that waited out a gap arrive
 //! together, so a carry goes on from a newer one. The first place after this pilot entered the
-//! flight or a playback started is written at once, at any distance, and the pilot's avatar goes
-//! along with the aircraft, so a pilot on foot keeps their spot beside it. At every other step
-//! it takes how far the aircraft is from where it belongs as a correction and eases that away
-//! over 3s, so the aircraft never jumps, unless it's over 1km off, which it writes at once.
+//! flight or a playback started is written at once, at any distance, and when that moves the
+//! aircraft 100m or less, the pilot's avatar goes along with it, so a pilot on foot keeps their
+//! spot beside it. At every other step it takes how far the aircraft is from where it belongs
+//! as a correction and eases that away over 3s, so the aircraft never jumps, unless it's over
+//! 1km off, which it writes at once.
 
 use std::collections::VecDeque;
 
@@ -36,10 +37,14 @@ const EASE: u64 = 3_000_000;
 /// the aircraft far faster than it flies.
 const AT_ONCE_M: f64 = 1_000.0;
 
-/// An avatar farther than this from the aircraft's reference point, in meters, isn't a pilot
-/// beside it, since even an A380's wingtip is only 40m out, so it stays where it is. `Follow`
-/// reads the avatar during the Ready to fly cutscene, where what the sim gives for it is
-/// unmeasured, and a place read wrong, such as a latitude of 0, would carry the pilot far off.
+/// The farthest the avatar stands from the aircraft's reference point, and the farthest the
+/// placement moves the aircraft, for `Follow` to take the avatar along, in meters; past either,
+/// the pilot stays where they stand. An avatar farther off isn't a pilot beside the aircraft,
+/// since even an A380's wingtip is only 40m out, and `Follow` reads the avatar during the Ready to
+/// fly cutscene, where what the sim gives for it is unmeasured, so a place read wrong, such as a
+/// latitude of 0, would carry the pilot far off. A longer move would carry them at their old
+/// altitude above sea level, which at another airport is under the ground or above it, while the
+/// only move measured was 4m on a level apron (user, 2026-12-06).
 const BESIDE_M: f64 = 100.0;
 
 /// The most samples `Follow` keeps. At 20 a second, the delay's 400ms holds 8, so this many
@@ -302,7 +307,8 @@ fn carry_avatar(names: &Names, to: &Snapshot, want: &mut Wants) {
     let (Some(from), Some(avatar)) = (names.read(want), names.position(AVATAR, want)) else {
         return;
     };
-    if meters_from(avatar, &from) <= BESIDE_M {
+    let moved = meters_from([to.lat, to.lon], &from);
+    if meters_from(avatar, &from) <= BESIDE_M && moved <= BESIDE_M {
         names.move_to(AVATAR, turned_with(avatar, &from, to), want);
     }
 }

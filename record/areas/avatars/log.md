@@ -13,6 +13,30 @@ The 58P's and the Comanche's models are glTF with no compression, in vertex layo
 The probes are p01 to p28 in [experiments/areas/avatars](../../../experiments/areas/avatars), and their raw output is in [experiments/areas/avatars/results](../../../experiments/areas/avatars/results).
 Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.999 between 2026-10-02 and 2026-10-05, at a gate at LQSA with the Cessna C152 Aerial Advertising unless the entry names another aircraft, on our development machine with GSX Pro 4.0.19 and ChasePlane 26.39.1 installed.
 
+## 2026-12-06: Join's turn to the pilot flying's heading stood a joiner on foot inside the wing, and SimConnect moves the avatar on foot but doesn't turn it
+
+**Asked:** in the first case of `tools/sim/go-to.ts`, can a joiner who starts on foot walk once Join has placed their aircraft?
+And can SimConnect move the avatar on foot, so it could go along with the aircraft when flight-model sync turns it?
+
+**Expected:** Join's placement as its bench case had it, with the pilot on foot where the sim stood them.
+We had only read the avatar's place, through `SIMCONNECT_OBJECT_ID_USER_AVATAR` ([2026-10-02](#2026-10-02-the-avatars-own-object-id-gives-its-position-speed-and-facing-every-sim-frame)), and never written it.
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, with the user at the sim in the Black Square Baron 58P Professional on KSFO's apron, and the pilot flying a bench core on a stand-in sim:
+
+- In each of 3 runs, Join placed the joiner's aircraft 0.00m from the pilot flying's spot and 0.00° from their heading of 300° true, on the ground with its engines off, with no slide, and the pilot started on foot beside it.
+- The pilot couldn't walk: the turn from the world map's start heading to the pilot flying's had swung the left wing and engine over the spot where the sim stood the avatar (reported by the user, 2026-12-06).
+  p44 read the avatar 3.5m forward and 5.6m left of the aircraft's reference point.
+- The joiner's core started `Follow` as the sim's stage went to `ReadyToFly`, 1.3s before it went to `Flying`, so the aircraft had turned before the pilot took control, and the sim still stood the avatar where the wing came to rest.
+  When the sim picks the avatar's spot is unmeasured, and it's no later than the turn, so turning the aircraft earlier wouldn't keep the wing off the pilot.
+- p44, run twice: a `SimConnect_SetDataOnSimObject` write of `A:PLANE LATITUDE` and `A:PLANE LONGITUDE` to the avatar moved it 4.00m onto the written point, by the first sample 210ms and 227ms after the write, and it stayed there 3s with its altitude unchanged ([first run](../../../experiments/areas/avatars/results/p44-move-avatar-2026-12-06-17-45-50.txt), [second run](../../../experiments/areas/avatars/results/p44-move-avatar-2026-12-06-17-46-23.txt)).
+  The pilot walked afterward.
+- A write of `A:PLANE HEADING DEGREES TRUE` to the avatar turned it 0.1° at most, and the sim raised no exception for either write.
+
+**Changed:** nothing yet.
+A fix could move a pilot on foot by the same turn and shift that places their aircraft, so they stay at their spot beside it, still facing where they faced.
+
+**Affects:** [01-flight-model-sync](../flight-model/01-flight-model-sync.md#its-first-frames)'s first frames, and Go to's case in the sim, whose engines-running and airborne joins haven't run.
+
 ## 2026-12-06: A figure on foot stands at its pilot's place on the earth, so a pilot who stays out while the aircraft takes off stays where they stand
 
 **Asked:** what the crew sees when one pilot walks around after landing while the other takes off (user, 2026-12-06).

@@ -1,0 +1,5 @@
+p44-move-avatar, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+move: the aircraft at heading 300.0°, the avatar 3.57m forward and -5.55m right of its reference point, -3.3ft above it, facing 61.5°
+move with latitude and longitude: at 210ms moved 4.00m, 0.00m from the target, altitude 0.00ft; at 1027ms moved 4.00m, 0.00m from the target, altitude 0.00ft; at 3017ms moved 4.00m, 0.00m from the target, altitude 0.00ft
+turn: at 220ms turned 0.1° and moved 0.00m; at 2050ms turned -0.0° and moved 0.00m
+walk: the pilot walks

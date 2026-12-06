@@ -77,11 +77,17 @@ pub(crate) fn keeps(seat: &Place, camera: V3) -> bool {
     v3::dot(v3::sub(camera, seat.hip), seat.forward()) >= -BEHIND
 }
 
-/// Whether `camera` is inside the aircraft, by the box around every seat's eye grown by 1m,
-/// for a machine with no model.
+/// Whether `camera` is inside the aircraft on a machine with no model: within the box around
+/// every seat's eye grown by 1m, or anywhere when the profile gives no seats. A pilot who sits
+/// down must stop being a figure on foot, and a camera read as outside keeps the figure the
+/// pilot had. With no seats there's no box, so every camera in the aircraft counts as inside,
+/// and the figure is a head at the camera, in an outside view too. Read as outside, a pilot
+/// back from a walkaround stayed a figure on foot in front of their own seat (measured on MSFS
+/// 2024, 2026-12-05, record/areas/avatars/log.md, "Preflight's freeze held the pilot's avatar
+/// on foot, and with no model or seats to read, a pilot who sat down stayed a figure on foot").
 pub(crate) fn inside_seats(seats: &[Place], camera: V3) -> bool {
     if seats.is_empty() {
-        return false;
+        return true;
     }
     (0..3).all(|k| {
         let lo = seats.iter().map(|s| s.eye[k]).fold(f32::MAX, f32::min) - GROW;
@@ -158,6 +164,14 @@ mod tests {
         assert!(!keeps(s, [0.31, 0.75, 0.5]));
         assert!(inside_seats(&seats(), [0.0, 0.8, 0.5]));
         assert!(!inside_seats(&seats(), [0.0, 0.8, -5.0]));
+    }
+
+    /// With no model and no seats, a pilot back from a walkaround reads as inside wherever
+    /// the camera is, so they become a head rather than staying on foot.
+    #[test]
+    fn with_no_seats_every_camera_in_the_aircraft_is_inside() {
+        assert!(inside_seats(&[], [0.23, 0.64, -1.16]));
+        assert!(inside_seats(&[], [0.0, 3.0, -15.0]));
     }
 
     #[test]

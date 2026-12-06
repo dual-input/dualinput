@@ -13,6 +13,50 @@ The 58P's and the Comanche's models are glTF with no compression, in vertex layo
 The probes are p01 to p28 in [experiments/areas/avatars](../../../experiments/areas/avatars), and their raw output is in [experiments/areas/avatars/results](../../../experiments/areas/avatars/results).
 Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.999 between 2026-10-02 and 2026-10-05, at a gate at LQSA with the Cessna C152 Aerial Advertising unless the entry names another aircraft, on our development machine with GSX Pro 4.0.19 and ChasePlane 26.39.1 installed.
 
+## 2026-12-06: Preflight's freeze held the pilot's avatar on foot, and with no model or seats to read, a pilot who sat down stayed a figure on foot
+
+**Asked:** why did three things go wrong with figures in the user's C172 flights of 2026-12-05, on Dual Input 0.3.0 built from 30804f3a, with the user and a crew member each on their own PC, each starting cold and dark at a stand, in a C172 whose profile gives no seats?
+
+- Preflight froze the pilot's walkaround.
+- Back in the seat after a walkaround, the user's own figure stood in front of their camera.
+- The crew member's figure stood off the right wing while they sat inside, and moved with the aircraft as it taxied.
+
+**Expected:** one cause behind the last two, since both are figures on foot where a pilot sat.
+
+**Found:** by replaying both PCs' recordings, made on MSFS 2024 SunRise 12.2.282174.999 in the streamed C172SP G1000 Passengers, on 30804f3a with log lines added to avatars.
+The crew member's replay matched its run at every checkpoint.
+The user's differed from its run's checkpoints from the first figure feed on, for a reason the replay doesn't show, so its sim inputs are the recording's, but what avatars did with them may not be exactly what the run did.
+
+- **Preflight's freeze landed on the avatar.**
+  Our module sent `K:FREEZE_LATITUDE_LONGITUDE_SET`, `K:FREEZE_ALTITUDE_SET`, and `K:FREEZE_ATTITUDE_SET` through `fsEventsTriggerKeyEvent`, which takes no object, and with the pilot on foot they held the avatar still:
+  - On the user's PC, `SIMCONNECT_OBJECT_ID_USER_AVATAR` reported no change through the first flight's 341s on foot under the freeze, and the last flight's 124s, and the avatar turned 30ms after the last flight's freeze lifted.
+  - On the crew member's PC, the avatar held where it spawned, beside the door of their copy of the aircraft, while `Follow` moved that copy 18m to where the user's aircraft stood, which left the avatar 16.4m off its right side.
+    `Follow` asks for the freeze too, so it stayed on past preflight, and the crew member got in through the sim's own enter-aircraft.
+    On foot in a later flight, still following, their avatar reported no change for at least 105s.
+  - The routine host turns on each flag that reads off, every frame (read in `src/platform/routine-host/src/freeze.rs`, `carry_out`), and the aircraft's flags stayed off, so the module sent the events again each frame.
+- **With no model and no seats to read, no camera was inside.**
+  Both PCs streamed the C172, so neither had model files to read, and with no seats, the box around the seats' eyes was empty, and `inside_seats` returned false for every camera.
+  Avatars keeps the figure a pilot had while their camera is outside and they hold no seat, so a pilot back from a walkaround stayed a figure on foot for the rest of the flight, and the heads the Figures tab's note promises for a profile with no seats never showed.
+  - **The user's own figure:** a pilot's own figure on foot stands wherever the sim puts the avatar, and with the pilot seated, the sim parked the avatar 0.25m left, 0.57m down, and 0.68m forward of the C172's reference point, 1.84m ahead of the eye, which sat at [0.24, 0.65, -1.16] (meters, in the aircraft's frame: x left, y up, z forward).
+    Turning the tab's "Walkaround" switch under "Your figure" on and off, five times in 4s, showed and hid it, and "Inside the aircraft" changed nothing.
+  - **The crew member's figure:** in the last flight, 570 of the 571 poses the user's PC took from the crew member put them on foot at [-16.39, -1.15, -0.99] in the same frame, where the freeze had held them, and a figure on foot stands in the aircraft's frame, so it moved with the aircraft as it taxied.
+    The crew's "Inside the aircraft" switch stayed on through the taxi, and when the user turned it off, then "Walkaround" 1s later, only the second hid the figure.
+- **A streamed aircraft never counts as one whose model can't be read.**
+  Avatars starts the model's job only once the aircraft has a package folder, and a streamed one has none, so the job never runs, and so never fails, and the Figures tab's note and the match check's item never show, where [A machine that can't read the models](01-avatars.md#a-machine-that-cant-read-the-models) says they do.
+
+**Changed:**
+
+- Our module sends the freeze's events through its own SimConnect connection to `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`, which `SimConnect.h` names the pilot's aircraft, apart from the avatar's own ID.
+  That it freezes the aircraft with the pilot on foot is unverified until a pilot walks in the sim under preflight's freeze.
+- On a PC with no model and a profile with no seats, avatars counts every camera in the aircraft as inside, so a pilot back from a walkaround is a head at their camera, in an outside view too (user, 2026-12-06).
+- `Follow`'s axis events still go through `fsEventsTriggerKeyEvent`, so whether they reach the aircraft while the following pilot is on foot is unverified.
+  The core masks the same events, so sending them through SimConnect needs a check, with two pilots in the sim, that our own mask doesn't take them.
+- Nothing changed for a streamed aircraft's note.
+
+**Affects:** [01-avatars](01-avatars.md) and [the sim seam](../core/03-sim-seam-and-wasm-module.md), each through a note at its top.
+
+**Evidence:** in [results](results), `2026-12-05-c172-figures-users-pc.txt` and `2026-12-05-c172-figures-crew-members-pc.txt`, the replays' lines, and `2026-12-05-c172-figures-probe.patch`, the log lines added for them.
+
 ## 2026-11-18: The 58P's gear follows `GEAR ANIMATION POSITION` through the sim's own templates, which `aircraft-model` doesn't read
 
 **Asked:** why does `aircraft-model` leave the 58P's nose gear stowed, as [the entry below](#2026-11-17-with-the-camera-read-in-our-module-a-pilot-following-in-flight-keeps-their-seat-and-their-click-lands-on-the-switch) found, and what would posing the gear where the sim draws it take?

@@ -41,6 +41,12 @@ Decides:     What runs on a pilot's own machine and what on every machine; what 
 > **Note**
 > On 2026-10-25, stage 17 settled five of the items [left open](#left-open) ([log](log.md#2026-10-25-stage-17-settles-five-items-01-avatars-left-open-a-run-of-its-own-the-seat-in-the-pose-an-info-item-for-a-model-a-machine-cant-read-vr-as-a-known-limit-and-an-eye-on-what-the-figure-costs)): the figure runs on foot with a gait of its own past a speed; the seat stays in the pose; a model a machine can't read becomes a match-check item at a new level, `info`, saying avatar interaction isn't supported in that pilot's copy of the aircraft; VR stays a known limit for v1; and the figure's model and `Figure` keep its frame time down now, changing and writing a joint only when it moved past what shows.
 
+> **Note**
+> In [a seat](#a-seat), on a machine with no model and a profile with no seats, every camera in the aircraft is inside, so that pilot's figure is a head at their camera, in an outside view too, a known limit (user, 2026-12-06).
+> With no model and no seats, no camera counted as inside, so a pilot back from a walkaround stayed a figure on foot for the rest of the flight, standing where the sim left their avatar and moving with the aircraft: 1.8m ahead of the user's eye, and 16.4m off the right side for the crew member, where preflight's freeze had held their avatar (measured on MSFS 2024, 2026-12-05, [log](log.md#2026-12-06-preflights-freeze-held-the-pilots-avatar-on-foot-and-with-no-model-or-seats-to-read-a-pilot-who-sat-down-stayed-a-figure-on-foot)).
+> [Cases for the bench](#cases-for-the-bench) gain this one, checked on both machines.
+> In [a machine that can't read the models](#a-machine-that-cant-read-the-models), a streamed copy never fails the model's job, which waits for a package folder a streamed copy doesn't have, so neither the tab's note nor the match check's item shows for it (same entry).
+
 A pilot's own core works out their figure: it reads the camera every frame and the mouse through the core helper, takes a seat by where the camera is, casts each click's ray into the aircraft's own models, and decides where each hand goes and when.
 It sends the whole figure to the crew as a pose, at most every 33ms.
 On every machine, the `Figure` routine in our WASM module eases each hand toward its target, holds a hand on a yoke by that machine's own yoke, works out each figure's 27 joints, and places each figure in the moving cockpit, every frame.

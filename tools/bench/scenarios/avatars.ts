@@ -59,6 +59,13 @@ function camera(p: Pilot, position: V3, { pitch = 0, yaw = 0 } = {}): void {
   p.core.act({ act: "camera", referential: 1, position, pitch, yaw, roll: 0, fov: FOV })
 }
 
+/** Stands the pilot's avatar at `feet`, in the aircraft's frame, heading 90 degrees from the nose, with their eye 1.6m up and looking at the chock. */
+function walkTo(p: Pilot, feet: V3): void {
+  const place = worldOf(feet)
+  p.core.act({ act: "set-avatar", numbers: [["A:PLANE LATITUDE", place.latitude], ["A:PLANE LONGITUDE", place.longitude], ["A:PLANE ALTITUDE", place.altitude], ["A:PLANE HEADING DEGREES TRUE", 90], ["A:IS CROUCH", 0]] })
+  p.core.act({ act: "camera", ...worldCamera([feet[0], feet[1] + 1.6, feet[2]], CHOCK) })
+}
+
 function slice(p: Pilot): SessionSlice {
   const s = p.app.slice<SessionSlice>("session")
   assert.ok(s, `${p.name} has no session slice yet`)
@@ -266,19 +273,12 @@ test("a tap on a chock on foot brings the hand on that side, and no hand goes to
   await untilBoth(a, ({ own }) => seatOf(own) === "pilot", "the pilot's seat")
   a.core.act({ act: "set", numbers: [["A:PLANE LATITUDE", PARKED.latitude], ["A:PLANE LONGITUDE", PARKED.longitude], ["A:PLANE ALTITUDE", PARKED.altitude], ["E:IS AVATAR", 1]], texts: [] })
 
-  /** Stands to the chock's left side, facing the aircraft, heading 90 degrees from the nose, and `offset` meters forward of the chock. */
-  const standAt = (offset: number): void => {
-    const feet: V3 = [3, CHOCK[1], CHOCK[2] + offset]
-    const place = worldOf(feet)
-    a.core.act({ act: "set-avatar", numbers: [["A:PLANE LATITUDE", place.latitude], ["A:PLANE LONGITUDE", place.longitude], ["A:PLANE ALTITUDE", place.altitude], ["A:PLANE HEADING DEGREES TRUE", 90], ["A:IS CROUCH", 0]] })
-    a.core.act({ act: "camera", ...worldCamera([feet[0], feet[1] + 1.6, feet[2]], CHOCK) })
-  }
-
+  // Each stand is to the chock's left side, `offset` meters forward of it.
   for (const [offset, hand, what] of [
     [-0.5, 0, "left"],
     [0.5, 1, "right"],
   ] as const) {
-    standAt(offset)
+    walkTo(a, [3, CHOCK[1], CHOCK[2] + offset])
     await untilBoth(a, ({ own }) => own.body.body === "on-foot" && close([own.body.at[2]], [CHOCK[2] + offset]), `on foot, ${offset}m along the chock`)
     const after = a.core.fed().length
     a.helper.latest!.act({ act: "click", x: 0, y: 0 })
@@ -596,6 +596,29 @@ test("a profile with no seats says so in the tab, and each figure is a head", { 
   t.after(() => watching.close())
   await watching.until(() => watching.slice<AvatarsSlice>("avatars")?.note === "seats", "the tab's note", 10_000)
   for (const p of [a, b]) await untilBoth(p, ({ own, other }) => seatOf(own) === "head" && seatOf(other) === "head", "both figures heads")
+})
+
+test("with no seats and a model the machine can't read, a pilot back in the aircraft from a walkaround is a head at the camera on both machines, in a chase view too", { timeout: 90_000 }, async (t) => {
+  const { a, b } = await flight(t, "no-seats-unreadable", { seats: false, adamsCopy: { unreadable: true } })
+  await untilBoth(b, ({ own }) => seatOf(own) === "head", "a head in the aircraft")
+
+  b.core.act({ act: "set", numbers: [["A:PLANE LATITUDE", PARKED.latitude], ["A:PLANE LONGITUDE", PARKED.longitude], ["A:PLANE ALTITUDE", PARKED.altitude], ["E:IS AVATAR", 1]], texts: [] })
+  walkTo(b, [3, CHOCK[1], CHOCK[2]])
+  await untilBoth(b, ({ own }) => seatOf(own) === "on foot", "on foot by the chock")
+  await untilBoth(a, ({ other }) => seatOf(other) === "on foot", "the walking pilot's figure on foot")
+
+  // Back in the aircraft, where neither a model nor a seat tells the camera inside.
+  const [backA, backB] = [a.core.fed().length, b.core.fed().length]
+  b.core.act({ act: "set", numbers: [["E:IS AVATAR", 0]], texts: [] })
+  camera(b, SEATS.copilot.eye)
+  const sat = await untilBoth(b, ({ own }) => seatOf(own) === "head", "a head, back in the aircraft", { after: backB })
+  const body = sat.figures[0]!.body
+  assert.ok(body.body === "head" && close(body.eye, SEATS.copilot.eye), "the head sits at the camera")
+  await untilBoth(a, ({ other }) => seatOf(other) === "head", "the other's figure a head, not on foot", { after: backA })
+
+  const chase: V3 = [0, 2, -8]
+  camera(b, chase)
+  await untilBoth(b, ({ own }) => own.body.body === "head" && close(own.body.eye, chase), "a head at the chase camera", { after: backB })
 })
 
 test("the profile loading before the aircraft's package folder is found starts the model's job once the folder arrives", { timeout: 90_000 }, async (t) => {

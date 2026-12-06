@@ -1,0 +1,183 @@
+diff --git a/src/apps/core/src/recording/replay.rs b/src/apps/core/src/recording/replay.rs
+index d4b30b2f..ed12be70 100644
+--- a/src/apps/core/src/recording/replay.rs
++++ b/src/apps/core/src/recording/replay.rs
+@@ -119,7 +119,9 @@ fn records(kernel: &mut Kernel, reader: &mut Reader<File>) -> std::io::Result<Ou
+     while let Some(record) = reader.next_record()? {
+         match record {
+             Record::Checkpoint(checkpoint) => {
+-                if kernel.hash() != checkpoint.hash {
++                if kernel.hash() != checkpoint.hash && std::env::var_os("PROBE_NO_PART").is_some() {
++                    tracing::warn!(seq = checkpoint.seq, "probe: checkpoint differs, running on");
++                } else if kernel.hash() != checkpoint.hash {
+                     // The second is the next input's, or for the checkpoint after the exit,
+                     // the last input's.
+                     let stamp = match reader.next_record()? {
+diff --git a/src/features/avatars/core/src/crew.rs b/src/features/avatars/core/src/crew.rs
+index 606668fc..5d8c3e3b 100644
+--- a/src/features/avatars/core/src/crew.rs
++++ b/src/features/avatars/core/src/crew.rs
+@@ -49,6 +49,7 @@ pub(crate) struct Crew {
+     refused: bool,
+     /// The seat whose figure hides, since this pilot's camera sits in it.
+     hidden_seat: Option<String>,
++    probe_at: BTreeMap<PilotId, u64>,
+ }
+ 
+ #[derive(Default)]
+@@ -81,6 +82,16 @@ impl Crew {
+         {
+             me.seat = None;
+         }
++        {
++            let before = me.crew.poses.get(&from.pilot).map(|p| p.body.clone());
++            let kind = |b: &Option<Body>| crate::sim::probe_kind(b).split(' ').next().unwrap_or("").to_string();
++            let now = cx.now();
++            let last = me.crew.probe_at.get(&from.pilot).copied().unwrap_or(0);
++            if kind(&before) != kind(&Some(pose.body.clone())) || now.saturating_sub(last) >= 5_000_000 {
++                me.crew.probe_at.insert(from.pilot, now);
++                tracing::info!(from = messages::hex(&from.pilot), body = crate::sim::probe_kind(&Some(pose.body.clone())), "probe: pose in");
++            }
++        }
+         me.crew.poses.insert(from.pilot, pose);
+         me.crew.figures.entry(from.pilot).or_default();
+         create_waiting(me, cx);
+@@ -178,6 +189,27 @@ impl Crew {
+                 rest,
+             });
+         }
++        let summary = drawn
++            .iter()
++            .map(|d| {
++                let b = crate::sim::probe_kind(&Some(d.pose.body.clone()));
++                format!(
++                    "[own={} body={} shows={} look={:?}]",
++                    d.own,
++                    b.split(' ').next().unwrap_or(""),
++                    d.shows,
++                    d.look
++                )
++            })
++            .collect::<Vec<_>>()
++            .join(" ");
++        thread_local! { static PROBE_FEED: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
++        PROBE_FEED.with(|last| {
++            if *last.borrow() != summary {
++                tracing::info!(figures = summary, "probe: feed");
++                *last.borrow_mut() = summary;
++            }
++        });
+         // Fed even with none, so `Figure` stops writing objects that are gone.
+         let slot = figures::slot(yokes, drawn.into_iter().take(figures::MOST));
+         cx.module().feed(wire::FIGURE, &slot);
+diff --git a/src/features/avatars/core/src/lib.rs b/src/features/avatars/core/src/lib.rs
+index aa9bb61e..37334e31 100644
+--- a/src/features/avatars/core/src/lib.rs
++++ b/src/features/avatars/core/src/lib.rs
+@@ -221,6 +221,14 @@ impl Avatars {
+         }
+         me.profile = Some(Loaded { seats, located });
+         me.settings = Settings::read(cx.read::<Clients>());
++        tracing::info!(
++            mine_inside = me.settings.mine_inside,
++            mine_walkaround = me.settings.mine_walkaround,
++            crew_inside = me.settings.crew_inside,
++            crew_walkaround = me.settings.crew_walkaround,
++            seats = me.profile.as_ref().map_or(0, |p| p.seats.len()),
++            "probe: loaded"
++        );
+         core_helper_service::mouse(cx, true);
+         sim::start(me, cx);
+         me.start_model(cx);
+diff --git a/src/features/avatars/core/src/sim.rs b/src/features/avatars/core/src/sim.rs
+index 5473a54f..b0765338 100644
+--- a/src/features/avatars/core/src/sim.rs
++++ b/src/features/avatars/core/src/sim.rs
+@@ -57,6 +57,28 @@ pub(crate) struct SimState {
+     avatar: [f64; 5],
+     aircraft_read: Option<Handle>,
+     pub(crate) aircraft: Option<AircraftPose>,
++    probe_body: String,
++    probe_at: u64,
++    probe_avatar_at: u64,
++    probe_aircraft_at: u64,
++}
++
++pub(crate) fn probe_kind(b: &Option<Body>) -> String {
++    match b {
++        None => "none".into(),
++        Some(Body::Seated { seat, eye, .. }) => format!("seated {seat} eye={eye:.2?}"),
++        Some(Body::Head { eye, .. }) => format!("head eye={eye:.2?}"),
++        Some(Body::OnFoot { at, heading, .. }) => format!("onfoot at={at:.2?} hdg={heading:.0}"),
++    }
++}
++
++fn probe_short(b: &Option<Body>) -> &'static str {
++    match b {
++        None => "none",
++        Some(Body::Seated { .. }) => "seated",
++        Some(Body::Head { .. }) => "head",
++        Some(Body::OnFoot { .. }) => "onfoot",
++    }
+ }
+ 
+ /// At the profile's load: the camera, the frames, the avatar, and a first read of the
+@@ -136,6 +158,7 @@ fn values_read(me: &mut Avatars, watch: Handle, values: &[(usize, Value)], cx: &
+         for (_, n) in numbers {
+             me.sim.on_foot = n != 0.0;
+         }
++        tracing::info!(on_foot = me.sim.on_foot, body = probe_kind(&me.body), "probe: is_avatar");
+         // The aircraft's pose was last read at the profile's load, as far off as the flight since
+         // has been long, so a first pose on foot waits for a fresh one.
+         if me.sim.on_foot {
+@@ -148,6 +171,12 @@ fn values_read(me: &mut Avatars, watch: Handle, values: &[(usize, Value)], cx: &
+                 *slot = n;
+             }
+         }
++        let now = cx.now();
++        if now.saturating_sub(me.sim.probe_avatar_at) >= 2_000_000 {
++            me.sim.probe_avatar_at = now;
++            let a = me.sim.avatar;
++            tracing::info!(on_foot = me.sim.on_foot, lat = a[0], lon = a[1], alt = a[2], hdg = a[3], "probe: avatar");
++        }
+     } else if Some(watch) == me.sim.aircraft_read {
+         me.sim.aircraft_read = None;
+         let mut pose = [0.0; 6];
+@@ -165,6 +194,11 @@ fn values_read(me: &mut Avatars, watch: Handle, values: &[(usize, Value)], cx: &
+             pitch,
+             bank,
+         });
++        let now = cx.now();
++        if now.saturating_sub(me.sim.probe_aircraft_at) >= 2_000_000 {
++            me.sim.probe_aircraft_at = now;
++            tracing::info!(lat = latitude, lon = longitude, alt = altitude, hdg = heading, "probe: aircraft read");
++        }
+         crew::create_waiting(me, cx);
+     } else if let ModelState::Ready {
+         model,
+@@ -181,6 +215,25 @@ fn values_read(me: &mut Avatars, watch: Handle, values: &[(usize, Value)], cx: &
+ 
+ /// The camera, as it came this frame: the body it puts this pilot's figure in.
+ fn camera_read(me: &mut Avatars, camera: Camera, cx: &mut Cx) {
++    camera_read_inner(me, camera, cx);
++    let kind = probe_short(&me.body).to_string();
++    let now = cx.now();
++    if kind != me.sim.probe_body || now.saturating_sub(me.sim.probe_at) >= 5_000_000 {
++        let inside = crate::camera_inside(me, &camera);
++        tracing::info!(
++            body = probe_kind(&me.body),
++            referential = camera.referential,
++            camera = format!("{:.2?}", camera.position),
++            inside,
++            on_foot = me.sim.on_foot,
++            "probe: body"
++        );
++        me.sim.probe_body = kind;
++        me.sim.probe_at = now;
++    }
++}
++
++fn camera_read_inner(me: &mut Avatars, camera: Camera, cx: &mut Cx) {
+     me.sim.camera = Some(camera);
+     if me.sim.on_foot {
+         crew::seat_held(me, None, cx);

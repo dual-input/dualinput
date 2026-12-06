@@ -33,7 +33,8 @@ export type TestNote = {
 
 /**
  * What a note's check is kept by: its text, entry, field, and order, so two notes with the same words check apart. An
- * edit above a note moves its line, and leaves these four as they were.
+ * edit above a note moves its line, and leaves these four as they were. `Check` in
+ * tools/profile-builder/src/serve/test_notes.rs holds the same four, so change both together.
  */
 export type TestKey = Pick<TestNote, "text" | "entry" | "field" | "order">
 

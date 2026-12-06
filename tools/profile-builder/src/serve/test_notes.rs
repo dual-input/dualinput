@@ -49,8 +49,9 @@ struct ChecksByText {
 
 /// A note's check: its text, the entry and field it's about, and its order among the file's notes
 /// with the same three, from 0, so two notes with the same words check apart. An edit above a note
-/// moves its line, so a check kept by line would land on another note, and leaves these four as
-/// they were.
+/// leaves these four as they were. It moves the note's line, so a check kept by line would land on
+/// another note. `TestKey` in src/apps/profile-extension/src/tests-panel.ts holds the same four, so
+/// change both together.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 struct Check {
     text: String,
@@ -79,6 +80,11 @@ impl Note {
             field: self.field.clone(),
             order: self.order,
         }
+    }
+
+    /// Whether `other` says the same about the same entry and field, so the two share orders.
+    fn says_the_same(&self, other: &Note) -> bool {
+        self.text == other.text && self.entry == other.entry && self.field == other.field
     }
 }
 
@@ -232,25 +238,33 @@ impl Server {
         Ok(self.settings.data()?.join(CHECKS))
     }
 
+    /// The checks file's last write, or `CHECKS_BY_TEXT`'s while the checks file is missing, so a
+    /// check an older `serve` makes shows here until a `serve` writes the checks file.
     fn written(&self) -> Option<SystemTime> {
-        let file = self.checks_file().ok()?;
-        std::fs::metadata(file).ok()?.modified().ok()
+        let data = self.settings.data().ok()?;
+        let modified = |name: &str| std::fs::metadata(data.join(name)).ok()?.modified().ok();
+        modified(CHECKS).or_else(|| modified(CHECKS_BY_TEXT))
     }
 
     /// Reads the checks file again, as when the settings name its folder. A missing file holds
     /// `CHECKS_BY_TEXT`'s checks, and a file that doesn't read holds none.
     pub(super) fn reload_checks(&mut self) {
         self.tests.seen = self.written();
-        let read = |name: &str| std::fs::read_to_string(self.settings.data().ok()?.join(name)).ok();
-        let checks = match read(CHECKS) {
-            Some(text) => serde_json::from_str(&text).unwrap_or_default(),
-            None => Checks {
-                by_text: read(CHECKS_BY_TEXT)
+        let Ok(data) = self.settings.data() else {
+            self.tests.checks = Checks::default();
+            return;
+        };
+        let checks = match std::fs::read_to_string(data.join(CHECKS)) {
+            Ok(text) => serde_json::from_str(&text).unwrap_or_default(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Checks {
+                by_text: std::fs::read_to_string(data.join(CHECKS_BY_TEXT))
+                    .ok()
                     .and_then(|text| serde_json::from_str::<ChecksByText>(&text).ok())
                     .map(|by_text| by_text.checked)
                     .unwrap_or_default(),
                 ..Checks::default()
             },
+            Err(_) => Checks::default(),
         };
         self.tests.checks = checks;
     }
@@ -348,10 +362,29 @@ impl Server {
             // An edit in the editor, rather than on disk, so the file shows changed until it's
             // saved, and one undo puts every note back.
             "dualInput.tests.deleteChecked" => {
+                let file_key = key(&file);
+                let checks = &self.tests.checks;
                 let notes = self.tests.notes.get(&file).map_or(&[][..], Vec::as_slice);
-                let edits: Vec<Edit> = notes
+                let deleted: Vec<&Note> = notes
                     .iter()
-                    .filter(|n| self.tests.checks.has(&key(&file), notes, n))
+                    .filter(|n| checks.has(&file_key, notes, n))
+                    .collect();
+                // A note below a deleted one that says the same about the same entry and field
+                // takes its order, and with it its check, so that check goes. Every other deleted
+                // note's check stays, so undoing the delete brings the notes back checked.
+                let passing: Vec<Check> = deleted
+                    .iter()
+                    .filter(|d| {
+                        notes.iter().any(|n| {
+                            n.says_the_same(d)
+                                && n.order > d.order
+                                && !checks.has(&file_key, notes, n)
+                        })
+                    })
+                    .map(|d| d.check())
+                    .collect();
+                let edits: Vec<Edit> = deleted
+                    .iter()
                     .map(|n| Edit {
                         range: n.remove,
                         text: String::new(),
@@ -360,6 +393,16 @@ impl Server {
                 if !edits.is_empty() {
                     let text = self.text_of(&file).unwrap_or_default();
                     self.apply_edit(&file, &text, edits, "Delete checked tests")?;
+                }
+                if !passing.is_empty() {
+                    self.write_checks(|checks| {
+                        if let Some(checked) = checks.checked.get_mut(&file_key) {
+                            for check in &passing {
+                                checked.remove(check);
+                            }
+                        }
+                    })?;
+                    self.send_tests();
                 }
                 Ok(self.tests_list(Some(&file)))
             }

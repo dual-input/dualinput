@@ -815,9 +815,9 @@ fn checked_lines(list: &Value) -> Vec<(u64, bool)> {
         .collect()
 }
 
-/// The user found that checking one of two notes with the same words checked both (user,
-/// 2026-12-05), so a note's check is kept by its text, entry, field, and order among the notes
-/// with all three the same, and an edit above it leaves it on its note.
+/// Two notes with the same words check apart, since a note's check is kept by its text, entry,
+/// field, and order among the notes with all three the same, and an edit above it leaves it on
+/// its note.
 #[test]
 fn notes_with_the_same_words_check_apart_and_an_edit_above_one_leaves_its_check() {
     let text = same_words();
@@ -902,6 +902,49 @@ fn notes_with_the_same_words_check_apart_and_an_edit_above_one_leaves_its_check(
     assert_eq!(lines, [&json!(12), &json!(17)]);
 }
 
+/// Delete checked keeps a checked note's check from passing to a note below it that says the
+/// same about the same entry and field, which takes the deleted note's order once it's gone. A
+/// note that's alone in saying it keeps its check, so undoing the delete brings it back checked.
+#[test]
+fn deleting_a_checked_note_leaves_the_note_below_with_the_same_words_unchecked() {
+    let text = same_words();
+    let mut s = Session::start(
+        "delete-same",
+        &[("aircraft/test.yaml", text.as_str())],
+        json!({}),
+    );
+    s.wait("dualInput/tests", |l| {
+        l["files"][0]["notes"]
+            .as_array()
+            .is_some_and(|n| n.len() == 3)
+    });
+    let uri = s.uri("aircraft/test.yaml");
+    let words = "confirm this works";
+    let first = json!({ "text": words, "entry": "battery_1", "field": null, "order": 0 });
+    let fuel = json!({ "text": words, "entry": "fuel_pump", "field": null, "order": 0 });
+    command(&mut s, "dualInput.tests.check", json!([uri, first, true])).expect("checks");
+    command(&mut s, "dualInput.tests.check", json!([uri, fuel, true])).expect("checks");
+    command(&mut s, "dualInput.tests.deleteChecked", json!([uri])).expect("removes");
+    s.asked_for("workspace/applyEdit");
+    assert_eq!(
+        checks_file(&s),
+        json!({ "checked": { uri.to_lowercase(): [fuel] } })
+    );
+    let deleted = text
+        .replace(
+            "  # @test confirm this works\n  fuel_pump:\n",
+            "  fuel_pump:\n",
+        )
+        .replacen("  # @test confirm this works\n", "", 1);
+    s.open("aircraft/test.yaml", &deleted);
+    let left = s.wait("dualInput/tests", |l| {
+        l["files"][0]["notes"]
+            .as_array()
+            .is_some_and(|n| n.len() == 1)
+    });
+    assert_eq!(checked_lines(&left), [(9, false)]);
+}
+
 /// A check an older release's `serve` kept by text alone carries over to the one note with its
 /// text, and goes where several notes say it. That `serve` keeps writing its own file until
 /// VS Code reloads it, which leaves the checks by note as they were.
@@ -934,7 +977,10 @@ fn checks_by_text_carry_over_to_the_one_note_that_says_them_and_an_older_serve_c
         ])),
     )
     .expect("writes");
-    let carried = command(&mut s, "dualInput.tests", json!([uri])).expect("lists");
+    // The server sees the older `serve`'s write at its next look at the checks.
+    let carried = s.wait("dualInput/tests", |l| {
+        l["files"][0]["notes"][3]["checked"] == true
+    });
     assert_eq!(
         checked_lines(&carried),
         [(9, false), (10, false), (15, false), (18, true)]

@@ -111,7 +111,12 @@ Decides:     What the extension does for an author; the profile language and its
 > `serve` keys a note's check by its text, the entry and field it's about, and its order among the file's notes with all three the same, so an edit above a note leaves its check on it.
 > It stores the checks in `test-checks-2.json` in the core's data folder, which an older release's `serve` never opens.
 > Until a `serve` writes `test-checks-2.json`, its checks start from `test-checks.json`'s, each counting for the one note in its file that says its text, and that first write drops one that several notes say.
-> In [known limits](#known-limits), a note with the same words, entry, and field written above a checked one takes its check, and once a new `serve` has written `test-checks-2.json`, a check made in a VS Code window still running an older release's `serve` shows only in such windows.
+> Delete checked drops a deleted note's check where a note below it says the same about the same entry and field, since that note takes the deleted one's order ([its review](log.md#2026-12-05-the-test-checks-review-found-delete-checked-passing-a-check-to-the-note-below-with-the-same-words)).
+> In [known limits](#known-limits):
+>
+> - A note with the same words, entry, and field written above a checked one takes its check, and one deleted by hand passes its check to the next such note below.
+> - Renaming an entry, or a blank line put between a note and its entry, unchecks the note.
+> - Once a new `serve` has written `test-checks-2.json`, a check made in a VS Code window still running an older release's `serve` shows only in such windows.
 
 > **Note**
 > From 2026-11-29, a comment starting `@test`, as `# @test the key holds START`, or `// @test …` in a write function, is a test note, which the Testing panel, a webview in the bottom panel beside the Sync log, lists for the file in the editor, for the author to check off on a test flight and then delete from the file ([profiles log](log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes); user, 2026-11-29).

@@ -8,6 +8,23 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-05: The test checks' review found Delete checked passing a check to the note below with the same words
+
+The user asked for a code review of [the test checks' patch](#2026-12-05-two-test-notes-with-the-same-words-check-separately-each-check-keyed-by-its-notes-text-entry-field-and-order), and the `code-reviewer` agent found these, each of which we confirmed in the code (user, 2026-12-05):
+
+- Delete checked passed a deleted note's check to the note below it with the same words, entry, and field, which took the deleted note's order.
+  With two `# @test confirm this works` above `battery_1` and the first checked, the second showed checked once the first was gone, the bug the patch set out to fix.
+  `deleteChecked` drops such a check, and keeps every other, so undoing the delete still brings a note alone in its words back checked.
+  A note deleted by hand still passes its check down, so the MCP server's tests tool tells the AI to uncheck a passed note before taking its comment out.
+- A `test-checks-2.json` that failed to read, as one another program held open, brought back `test-checks.json`'s checks as a missing one does, and the next write would have kept them in place of the keyed ones.
+  Only a missing file brings them back.
+- A `serve` with no `test-checks-2.json` yet never looked at `test-checks.json` again, so a check an older `serve` made showed only after a command.
+  It watches `test-checks.json`'s time until the new file exists, which the carry-over test waits on.
+- Renaming an entry, or a blank line put between a note and its entry, unchecks the note, since the entry is in its key; the design's known limits name it.
+- The key's four fields live in `Check` and in the panel's `TestKey`, and each says the other holds them.
+
+[03-the-extension](03-the-extension.md)'s note of the patch and [08-the-mcp-server](08-the-mcp-server.md)'s gain what changed.
+
 ## 2026-12-05: Two test notes with the same words check separately, each check keyed by its note's text, entry, field, and order
 
 The user found that checking one of two notes with the same words in one file, as two `# @test confirm this works`, checked both (user, 2026-12-05).

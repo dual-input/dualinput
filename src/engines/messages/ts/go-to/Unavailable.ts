@@ -3,4 +3,4 @@
 /**
  * Why Join can't run.
  */
-export type Unavailable = "no-flight" | "no-departure" | "no-aircraft" | "other-aircraft" | "no-script";
+export type Unavailable = "no-flight" | "no-aircraft" | "other-aircraft" | "no-script";

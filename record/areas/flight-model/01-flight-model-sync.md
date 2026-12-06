@@ -45,6 +45,11 @@ Decides:     Who reads the flying aircraft, and how often; what a sample carries
 > In [when each routine runs](#when-each-routine-runs), `Lead` runs only while no playback runs, and `Follow` runs while another pilot holds control or a playback runs, from Play to the playback's end or stop; flight-model sync also starts and ends them on `tape`'s `PlaybackChanged`.
 > While a recording runs, flight-model sync hands each sample it sends to the recorder's unit, `tape`, and during a playback it feeds `Follow` the recording's samples, the first at once and the rest at their recorded times, each on this core's counter with no clock offset.
 
+> **Note**
+> In [its first frames](#its-first-frames), when `Follow` starts because this pilot enters the flight, it holds the aircraft where it loaded and writes the first pose old enough to draw at once, at any distance, since the ease slid a joiner to the PF's spot in sight during the Ready to fly cutscene (user, 2026-12-06; [flight-model log](log.md#2026-12-06-a-pilot-who-enters-the-flight-goes-to-the-pilot-flyings-aircraft-at-once-since-an-ease-slid-it-there-in-sight)).
+> Only when this machine flew, followed, or played a recording before, as at a handover, does it carry the aircraft's own motion and ease, and each feed says which, as `FollowSlot`'s `eases_in`.
+> In [cases for the bench](#cases-for-the-bench), the joiner at the PF's stand 10m away is written at once too.
+
 On the flying machine, the PF's, a routine in our WASM module, `Lead`, reads the aircraft's pose, velocities, control surfaces, and toe brakes about 20 times a second, each read stamped with its frame's time, and the core sends each read to the crew as a sample.
 On each following machine, any other pilot's, `Follow` draws the aircraft 400ms behind those samples, along straight lines between them, carries it on through a gap of up to 2s, and eases it back over 3s.
 Our module keeps an estimate of the core's counter, from a stamp the core puts in every slot it writes, so every routine runs on the core's timeline and the core never estimates the module's clock.

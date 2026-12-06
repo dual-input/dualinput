@@ -1,16 +1,17 @@
 // The world map's requests, which the menu script makes in the sim's menu document, mainUi, as the
-// world map's own code makes them: the airport search's view listener events, and the store's
+// world map's own code makes them: the departure search's view listener events, and the store's
 // requests through `engine.call("requestData", path, arg)`, with its lists read through
-// `requestArrayElements` (record/areas/interface/log.md, 2026-10-05 and 2026-10-06, which p07,
-// p08, and p10 measured; record/areas/session/02-units.md, "The menu script"). Each request answers
-// once the store reads back what it set, or says why not, and decides nothing beyond which list
-// entry matches.
+// `requestArrayElements` (record/areas/interface/log.md, 2026-10-05, 2026-10-06, and 2026-12-06,
+// which p07, p08, p10, p42, and p43 measured; record/areas/session/02-units.md, "The menu script").
+// Each request answers once the store reads back what it set, or says why not, and decides nothing
+// beyond which list entry matches.
 //
 // Each awaited value goes into a const before anything else reads it. Coherent GT rejects
 // `if (!await x)` as a syntax error, which takes out the whole menu script, and esbuild drops the
 // parentheses that `!(await x)` is written with (measured on MSFS 2024, 2026-11-17, in mainUi's
 // console: "SyntaxError: Unexpected identifier 'request'. Expected ')' to end an 'if' condition.").
 
+import type { DepartureStart } from "../../engines/messages/ts/sim/DepartureStart.ts"
 import type { WorldMapOutcome } from "../../engines/messages/ts/sim/WorldMapOutcome.ts"
 import type { WorldMapRequest } from "../../engines/messages/ts/sim/WorldMapRequest.ts"
 
@@ -29,9 +30,6 @@ declare global {
 
 declare function RegisterViewListener(name: string): unknown
 
-/** A stand or runway of the departure's airport, as the store lists it. */
-export type Place = { ID: number; name: string }
-
 /** An entry of `game/aircraft/aircraftList`, by the fields the menu script reads (p08's keys). */
 export type ListedAircraft = { aircraftId: number; variationIndex: number; variation?: string; thumbnailPath?: string; isUsable?: boolean }
 
@@ -39,33 +37,45 @@ const DONE: WorldMapOutcome = { as: "done" }
 const NO_MATCH: WorldMapOutcome = { as: "no-match" }
 const failed = (why: string): WorldMapOutcome => ({ as: "failed", why })
 
-/** Under this identifier the airport search's results come back to us, rather than to the world map's own search box. */
+/** Under this identifier the departure search's results come back to us, rather than to the world map's own search box. */
 const SEARCH_UID = "DUALINPUT_MENU_SEARCH"
 
-/** How long each step waits for the store to read back what it set, in milliseconds, past p07's 553ms for an airport and p08's 1s for an aircraft. */
+/** How long the departure search waits for its results, in milliseconds, past p43's 129ms for a spot and p07's 553ms for an airport. */
 const SEARCH_MS = 4000
+/** How long each step waits for the store to read back what it set, in milliseconds, past p43's 248ms for a spot and p08's 1s for an aircraft. */
 const READ_BACK_MS = 5000
 /** How long Ready to fly waits for its button, which came 0.6s before p10 pressed it, after a load whose end the core already waited for. */
 const READY_MS = 20_000
 /** The most aircraft or liveries read from a list: p08's list held 138 aircraft, and its A220 12 liveries. */
 const MOST = 1000
 
+/** A result of the departure search, by the fields the menu script reads: a spot's comes with its coordinates in degrees and minutes. */
+export type Hit = { __Type?: string; index: number; database: number | string; DMS_lat?: string; DMS_long?: string }
+
 /**
- * The stand whose list name is the flight file's stand name and number, followed by ` --` or
- * nothing, as "PARKING 140 -- RAMP CARGO" is for `GateName=PARKING; GateNumber=140`, so PARKING 14
- * never takes PARKING 140. `standMatches` in tools/sim/go-to.ts holds the same rule, so change both
- * together.
+ * The search's text for a spot. The search answers decimal degrees written `lat,lon` with one result of type
+ * `SearchResultData_LLA`, and coordinates in degrees, minutes, and seconds with none (measured on MSFS 2024,
+ * 2026-12-06, record/areas/interface/log.md, "The world map's search takes coordinates"). Seven decimals is about a
+ * centimeter, finer than the 32-bit float the world map keeps a spot in.
  */
-export function standFor(taxis: Place[], name: string, number: number): Place | undefined {
-  // The flight file writes a gate's letter after an underscore, `GateName=GATE_N`, where the list
-  // writes a space, "GATE N 17 -- GATE MEDIUM" (measured on MSFS 2024, 2026-11-17,
-  // record/areas/session/log.md).
-  const wanted = `${name.replace(/_/g, " ")} ${number}`.toUpperCase()
-  return taxis.find((taxi) => {
-    const listed = taxi.name.toUpperCase()
-    return listed === wanted || listed.indexOf(`${wanted} --`) === 0
-  })
+export function spotText(lat: number, lon: number): string {
+  return `${lat.toFixed(7)},${lon.toFixed(7)}`
 }
+
+/** The search's result for a spot, among `results`. */
+export function spotHit(results: Hit[]): Hit | undefined {
+  return results.find((hit) => hit.__Type === "SearchResultData_LLA")
+}
+
+/**
+ * Each start's ID in a spot's list of starts, `customDepartureTypes`: 0 "Airborne - 1500 Feet", 1 "On ground - Shut
+ * down", and 2 "On ground - Ready for takeoff" (measured on MSFS 2024, 2026-12-06, record/areas/interface/log.md, "The
+ * world map's search takes coordinates"). By ID, since the names are the sim's words in the pilot's language.
+ */
+export const STARTS: Record<DepartureStart, number> = { airborne: 0, "shut-down": 1, "ready-for-takeoff": 2 }
+
+/** An entry of a spot's list of starts, by the field the menu script reads. */
+export type ListedStart = { ID: number }
 
 /** The `SimObjects\Airplanes\` folder in an aircraft's thumbnail's path, such as `inibuilds-a380` (p08's entries), or undefined. */
 export function folderOf(thumbnailPath: string | undefined): string | undefined {
@@ -165,23 +175,27 @@ async function readList<T>(path: string): Promise<T[]> {
   return list
 }
 
-type Departure = { taxiIndex?: number; runwayIndex?: number; worldLocation?: { airportInfos?: { taxis?: Place[]; runways?: Place[] } } }
+type Departure = {
+  customType?: number
+  worldLocation?: { isCustom?: boolean; dms?: string; airportInfos?: { customDepartureTypes?: ListedStart[] } }
+}
 
 function departure(): Departure | null {
   return get<Departure>("game/currentFlight/gameFlight/departure")
 }
 
-/** The departure, once it's the airport `icao` and lists its stands or runways. */
-function departureAt(icao: string): Departure | null {
-  const at = departure()
-  const infos = at?.worldLocation?.airportInfos
-  const listed = (infos?.taxis ?? []).length + (infos?.runways ?? []).length > 0
-  return at && listed && JSON.stringify(at.worldLocation).indexOf(`"${icao}"`) >= 0 ? at : null
+/**
+ * Whether the departure `at` is the spot the search result `hit` names, with its list of starts. The world map shows a
+ * spot by its coordinates, the result's `DMS_lat` and `DMS_long` joined by a comma (measured on MSFS 2024, 2026-12-06,
+ * record/areas/interface/log.md, "The world map's search takes coordinates").
+ */
+export function isSpot(at: Departure | null, hit: Hit): boolean {
+  const place = at?.worldLocation
+  if (!place?.isCustom || (place.airportInfos?.customDepartureTypes ?? []).length === 0) return false
+  return !!hit.DMS_lat && !!hit.DMS_long && place.dms === `${hit.DMS_lat}, ${hit.DMS_long}`
 }
 
-type Hit = { ICAO: string; index: number; database: number }
-
-/** The airport search's results, which come back on either of two events (p07). */
+/** The departure search's results, which come back on either of two events (p07). */
 const results: Hit[][] = []
 let listening = false
 function listen(): void {
@@ -196,56 +210,48 @@ function listen(): void {
   })
 }
 
-function search(icao: string): Promise<Hit | null> {
+function search(text: string): Promise<Hit | null> {
   results.length = 0
-  engine.trigger("EVENT_TO_VIEW_LISTENER", "JS_LISTENER_AIRPORT_SEARCH", "AIRPORT_INPUT_TEXT", SEARCH_UID, icao, "ON_DEPARTURE_AIRPORT_SELECTED")
-  return until(() => (results[results.length - 1] ?? []).find((hit) => hit.ICAO === icao), SEARCH_MS)
+  engine.trigger("EVENT_TO_VIEW_LISTENER", "JS_LISTENER_AIRPORT_SEARCH", "AIRPORT_INPUT_TEXT", SEARCH_UID, text, "ON_DEPARTURE_AIRPORT_SELECTED")
+  return until(() => spotHit(results[results.length - 1] ?? []), SEARCH_MS)
 }
 
-async function airport(icao: string): Promise<WorldMapOutcome> {
+/**
+ * Selects the spot at `lat` and `lon` as the departure, through the search the world map's own search box makes, then
+ * its start. The start goes second, since selecting a departure puts its start back to the world map's own, which
+ * started the flight airborne (measured on MSFS 2024, 2026-12-06, record/areas/interface/log.md, "The world map's
+ * search takes coordinates").
+ */
+async function spot(lat: number, lon: number, start: DepartureStart): Promise<WorldMapOutcome> {
   listen()
-  let hit = await search(icao)
+  const text = spotText(lat, lon)
+  let hit = await search(text)
   // Once in p10 the search answered nothing, for a reason we didn't find, so it tries again with
   // the search's listener registered in this document, as the world map's own is.
   if (!hit && typeof RegisterViewListener === "function") {
     RegisterViewListener("JS_LISTENER_AIRPORT_SEARCH")
-    hit = await until(() => null, 1000).then(() => search(icao))
+    hit = await until(() => null, 1000).then(() => search(text))
   }
-  if (!hit) return failed(`the airport search found no ${icao}`)
-  engine.trigger("EVENT_TO_VIEW_LISTENER", "JS_LISTENER_AIRPORT_SEARCH", "ON_DEPARTURE_AIRPORT_SELECTED", hit.index, hit.database)
-  const at = await until(() => departureAt(icao), READ_BACK_MS)
-  return at ? DONE : failed(`the departure didn't become ${icao}`)
-}
-
-/** Selects a stand or runway by its `ID`, as the world map's own list does, and reads it back. */
-async function place(path: string, read: (at: Departure) => number | undefined, wanted: Place): Promise<WorldMapOutcome> {
-  const took = await request(path, String(wanted.ID))
-  if (!took) return failed(`the store refused ${path}`)
-  const at = await until(() => {
-    const now = departure()
-    return now && read(now) === wanted.ID ? now : null
-  }, READ_BACK_MS)
-  return at ? DONE : failed(`the departure didn't take ${wanted.name}`)
-}
-
-async function stand(name: string, number: number): Promise<WorldMapOutcome> {
-  const found = standFor(departure()?.worldLocation?.airportInfos?.taxis ?? [], name, number)
-  if (!found) return NO_MATCH
-  return place("game/currentFlight/setDepartureTaxiIndex", (at) => at.taxiIndex, found)
-}
-
-/**
- * The runway takes its `ID`, as the stand does, since the world map's list passes each entry's
- * `ID` to `SetDepartureRunwayIndex` (read in fs-base-ui 0.1.10, html_ui/Global/pkg/base.bundle.js,
- * FreeflightPlanCombobox._updateDropdown), and Join selected a runway by its `ID` in the sim
- * (measured on MSFS 2024, 2026-11-17, record/areas/session/log.md, "In the sim, Join set the world
- * map and started the flight within 0.9s, and active pause followed from our EFB app's code in
- * 264ms, once the menu script parsed").
- */
-async function runway(): Promise<WorldMapOutcome> {
-  const first = (departure()?.worldLocation?.airportInfos?.runways ?? [])[0]
-  if (!first) return NO_MATCH
-  return place("game/currentFlight/setDepartureRunwayIndex", (at) => at.runwayIndex, first)
+  if (!hit) return failed(`the departure search found no spot at ${text}`)
+  const found = hit
+  // A departure that's the spot already, as after Set up only, isn't selected again: the read-back
+  // would hold before the sim took the selection, which would then put back the start set below.
+  let at = departure()
+  if (!isSpot(at, found)) {
+    engine.trigger("EVENT_TO_VIEW_LISTENER", "JS_LISTENER_AIRPORT_SEARCH", "ON_DEPARTURE_AIRPORT_SELECTED", found.index, found.database)
+    const selected = await until(() => {
+      const now = departure()
+      return isSpot(now, found) ? now : null
+    }, READ_BACK_MS)
+    at = selected
+  }
+  if (!at) return failed(`the departure didn't become the spot at ${text}`)
+  const id = STARTS[start]
+  if (!(at.worldLocation?.airportInfos?.customDepartureTypes ?? []).some((entry) => entry.ID === id)) return NO_MATCH
+  const took = await request("game/currentFlight/setCustomDepartureTypeIndex", String(id))
+  if (!took) return failed("the store refused the start")
+  const started = await until(() => (departure()?.customType === id ? true : null), READ_BACK_MS)
+  return started ? DONE : failed(`the spot didn't take the start ${start}`)
 }
 
 async function findAircraft(folder: string, title: string | null): Promise<ListedAircraft | undefined> {
@@ -313,12 +319,8 @@ async function ready(): Promise<WorldMapOutcome> {
 export async function run(asked: WorldMapRequest): Promise<WorldMapOutcome> {
   try {
     switch (asked.do) {
-      case "departure-airport":
-        return await airport(asked.icao)
-      case "departure-stand":
-        return await stand(asked.name, asked.number)
-      case "departure-runway":
-        return await runway()
+      case "departure-spot":
+        return await spot(asked.lat, asked.lon, asked.start)
       case "find-aircraft": {
         const found = await findAircraft(asked.folder, asked.title)
         return found ? DONE : NO_MATCH

@@ -143,6 +143,8 @@ struct Following {
     /// The last feed's body, and when the slot was last written, for the core's rewrites.
     body: Vec<u8>,
     written: u64,
+    /// What every feed carries for whether `Follow` eases in, as the core keeps it.
+    eases_in: u64,
 }
 
 impl Following {
@@ -154,6 +156,7 @@ impl Following {
             fed: 0,
             body: Vec::new(),
             written: 0,
+            eases_in: 0,
         }
     }
 
@@ -177,10 +180,21 @@ impl Following {
         self.written = clock;
     }
 
-    /// The feed that starts `Follow`, with no sample.
+    /// The feed that starts `Follow` as this pilot enters the flight, with no sample.
     fn start(&mut self, clock: u64) {
+        self.begin(clock, false);
+    }
+
+    /// The feed that starts `Follow` at a handover, which eases in from the aircraft's own motion.
+    fn start_at_handover(&mut self, clock: u64) {
+        self.begin(clock, true);
+    }
+
+    fn begin(&mut self, clock: u64, eases_in: bool) {
+        self.eases_in = u64::from(eases_in);
         let slot = FollowSlot {
             delay: DELAY,
+            eases_in: self.eases_in,
             ..FollowSlot::default()
         };
         self.fed = clock.saturating_sub(1);
@@ -191,6 +205,7 @@ impl Following {
         let slot = FollowSlot {
             delay: DELAY,
             has_sample: 1,
+            eases_in: self.eases_in,
             sample,
         };
         self.fed = sample.at;
@@ -401,7 +416,7 @@ fn a_pf_in_the_pause_menu_has_the_aircraft_hold_and_never_carry() {
 }
 
 #[test]
-fn a_joiner_whose_pf_is_50km_away_is_written_at_once_and_one_10m_away_eases_over_3s() {
+fn a_joiner_is_held_where_it_loaded_then_written_at_the_pf_at_once_50km_or_10m_away() {
     // On a runway 50km west of the flying aircraft, standing still.
     let mut far = Following::new();
     let runway = moved(&flying(0), [-164_042.0, 0.0, 0.0], 1.0);
@@ -431,17 +446,21 @@ fn a_joiner_whose_pf_is_50km_away_is_written_at_once_and_one_10m_away_eases_over
     near.world
         .place(&moved(&stand, [10.0 / FT, 0.0, 0.0], 1.0), [0.0; 3]);
     near.start(0);
-    let path = near.run(0, 5_000_000, |_| Some(stand));
+    let path = near.run(0, 2_000_000, |_| Some(stand));
     let off = |clock: u64| apart(&place_at(&path, clock), &stand);
     assert!((off(300_000) - 10.0).abs() < 0.01, "still where it loaded");
+    let (first, _) = *path
+        .iter()
+        .find(|(_, at)| apart(at, &stand) < 0.01)
+        .unwrap();
     assert!(
-        (off(1_950_000) - 5.0).abs() < 0.3,
-        "halfway: {}",
-        off(1_950_000)
+        (400_000..470_000).contains(&first),
+        "at the PF's stand once a sample is 400ms old: {first}"
     );
-    assert!(off(3_600_000) < 0.01, "at the PF's stand after 3s");
-    let (most, _) = steps(&path);
-    assert!(most < 0.05, "a step of {most}m");
+    assert!(path.iter().all(|(clock, at)| {
+        let off = apart(at, &stand);
+        (*clock < first && (off - 10.0).abs() < 0.01) || (*clock >= first && off < 0.01)
+    }));
 }
 
 #[test]
@@ -451,7 +470,7 @@ fn at_a_handover_the_ex_pfs_aircraft_flies_on_eases_back_and_never_stops_or_jump
     let behind = |t: u64| flying(t - DELAY);
     let mut f = Following::new();
     f.world.place(&flying(5_000_000), [SPEED, 0.0, 0.0]);
-    f.start(5_000_000);
+    f.start_at_handover(5_000_000);
     let path = f.run(5_000_000, 10_000_000, |mark| Some(behind(mark)));
     // It flies on for 0.4s at the speed it flew.
     let off = apart(&place_at(&path, 5_390_000), &flying(5_390_000));
@@ -475,7 +494,7 @@ fn at_a_simulation_rate_of_2_the_ex_pfs_aircraft_carries_on_at_the_speed_it_flew
     let mut f = Following::new();
     f.world.place(&flying(0), [SPEED, 0.0, 0.0]);
     f.world.values.insert("SIMULATION RATE".into(), 2.0);
-    f.start(0);
+    f.start_at_handover(0);
     let path = f.run(0, 300_000, |_| None);
     let (clock, at) = path.last().unwrap();
     let expected = SPEED * FT * 2.0 * *clock as f64 / 1e6;
@@ -487,7 +506,7 @@ fn at_a_simulation_rate_of_2_the_ex_pfs_aircraft_carries_on_at_the_speed_it_flew
 fn before_its_first_sample_follow_carries_its_own_motion_2s_then_holds() {
     let mut f = Following::new();
     f.world.place(&flying(0), [SPEED, 0.0, 0.0]);
-    f.start(0);
+    f.start_at_handover(0);
     let path = f.run(0, 5_000_000, |_| None);
     let end = path.last().unwrap().1;
     let carried = apart(&flying(0), &end);
@@ -495,6 +514,19 @@ fn before_its_first_sample_follow_carries_its_own_motion_2s_then_holds() {
         (carried - SPEED * FT * 2.0).abs() < 0.05,
         "carried {carried}m"
     );
+    assert!(f.world.frozen.iter().all(|&on| on));
+    assert!(f.world.keys.is_empty(), "its controls stay its pilot's");
+}
+
+/// An airborne start loads the aircraft flying, and a pilot who enters the flight that way is
+/// held where it loaded, not carried, until the pilot flying's first sample places it.
+#[test]
+fn before_its_first_sample_a_pilot_entering_the_flight_is_held_where_it_loaded() {
+    let mut f = Following::new();
+    f.world.place(&flying(0), [SPEED, 0.0, 0.0]);
+    f.start(0);
+    let path = f.run(0, 3_000_000, |_| None);
+    assert!(path.iter().all(|(_, at)| apart(at, &flying(0)) < 0.01));
     assert!(f.world.frozen.iter().all(|&on| on));
     assert!(f.world.keys.is_empty(), "its controls stay its pilot's");
 }

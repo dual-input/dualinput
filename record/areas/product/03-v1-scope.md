@@ -21,6 +21,10 @@ Decides:     The scope of every v1 feature.
 > The Go to button is also unavailable, and says why, while the joiner lacks the PF's aircraft.
 
 > **Note**
+> [Preflight](#preflight)'s Go to starts each joiner at the PF's coordinates, through the world map's departure search, rather than at the PF's stand or a runway: on the ground shut down or ready for takeoff as the PF's engines are, or in the air while the PF is (user, 2026-12-06; measured on MSFS 2024, 2026-12-06, [interface log](../interface/log.md#2026-12-06-the-world-maps-search-takes-coordinates-and-a-flight-started-from-them-on-the-ground-lands-within-021m-shut-down-or-ready-for-takeoff)).
+> Dual Input then places the joiner's aircraft at the PF's at once, heading and altitude included, so the PF's stand from the flight file no longer matters.
+
+> **Note**
 > Stage 11b's tentative decision that [traffic and ATC audio are shared apart](../interface/decisions.md#traffic-and-atc-audio-are-shared-apart-each-by-a-switch-of-its-own) changes [traffic sync](#traffic-sync) and [hearing ATC](#hearing-atc) until the apps' design confirms it (user, 2026-10-31).
 > Each has a host of its own, taken by a switch of its own, "Share my traffic" or "Share my ATC", in place of one "Share my traffic and ATC" switch, and the rule that the traffic host is also the ATC host no longer holds.
 

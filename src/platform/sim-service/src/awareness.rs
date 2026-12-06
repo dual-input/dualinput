@@ -119,8 +119,8 @@ impl SimService {
         self.make(me, ops, cx);
     }
 
-    /// Reads the flight file `FlightLoaded` named, for its `[Departure]` section, which Go to
-    /// reads (record/areas/session/02-units.md, "Go to").
+    /// Reads the flight file `FlightLoaded` named, for its `[Departure]` section, which sim
+    /// awareness keeps as the loaded flight's departure.
     pub(crate) fn read_flight_file(&self, file: String, cx: &Cx) {
         cx.job(Job::read(file), SimService::flight_file);
     }

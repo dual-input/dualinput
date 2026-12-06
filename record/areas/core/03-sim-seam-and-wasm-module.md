@@ -52,6 +52,10 @@ Decides:     The sim edge's thread and its inputs, the sim's process among them;
 > **Note**
 > From stage 22m, `sim-variables` sends a profile's `K:` events as calculator code through the routine host's `HtmlAndInputEvents`, renamed `Events`, so in [what a feature calls](#what-a-feature-calls), `key` sends only the platform's own events, each with one value or none, and takes one value, which it sends by `TransmitClientEvent`, while nothing calls `TransmitClientEvent_EX1`; and our module runs calculator code for state sync ([profiles log](../profiles/log.md#2026-11-27-the-baron-took-each-index-event-of-its-profile-through-simconnect-and-as-calculator-code-so-a-profiles-k-events-go-as-calculator-code); user, 2026-11-27).
 
+> **Note**
+> Go to no longer reads the flight file's `[Departure]` section, since it starts a joiner at the PF's coordinates ([interface log](../interface/log.md#2026-12-06-the-world-maps-search-takes-coordinates-and-a-flight-started-from-them-on-the-ground-lands-within-021m-shut-down-or-ready-for-takeoff)).
+> Sim awareness keeps the departure, which the recording's index takes after v1 ([recording and bug reports](../recording/01-recording-and-bug-reports.md)), and which the bench's sim-load scenario checks.
+
 The core reaches the sim through one thread at its edge, which holds every SimConnect connection and watches the sim's process, and everything that thread hands up is parsed on the loop.
 Sim awareness, an engine of its own, turns the sim's signals into six stages, and the sim service raises one moment, `SimChanged`, for each change, so a load is one entry into Loading however many signals the sim sends.
 A crash is a sim whose process ends with no quit message before it, and the loaded aircraft is the folder and preset in the path `AircraftLoaded` reports.

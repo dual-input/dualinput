@@ -3,4 +3,4 @@
 /**
  * A step of Join, in the order Join takes them.
  */
-export type Step = "airport" | "stand" | "runway" | "aircraft" | "livery" | "launch" | "ready";
+export type Step = "aircraft" | "livery" | "spot" | "launch" | "ready";

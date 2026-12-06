@@ -5,11 +5,13 @@
 //! Each frame it finds where the aircraft belongs at the frame's time less the delay:
 //! between the two samples around that time; past the newest one, carried on along the line
 //! through the last two for up to 2s, then held; or before any sample is old enough, moving
-//! as the aircraft itself moved when `Follow` started. Where it belongs can step: when a
-//! sample is old enough to draw from after a gap or at the start, and when samples that
-//! waited out a gap arrive together, so a carry goes on from a newer one. At each step it
-//! takes how far the aircraft is from where it belongs as a correction and eases that away
-//! over 3s, so the aircraft never jumps, unless it's over 1km off, which it writes at once.
+//! as the aircraft itself moved when `Follow` started at a handover, or held where it loaded
+//! when this pilot entered the flight. Where it belongs can step: when a sample is old enough
+//! to draw from after a gap or at the start, and when samples that waited out a gap arrive
+//! together, so a carry goes on from a newer one. The first place after this pilot entered the
+//! flight is written at once, at any distance. At every other step it takes how far the
+//! aircraft is from where it belongs as a correction and eases that away over 3s, so the
+//! aircraft never jumps, unless it's over 1km off, which it writes at once.
 
 use std::collections::VecDeque;
 
@@ -51,6 +53,9 @@ pub struct Follow {
     names: Option<Names>,
     /// How far behind the samples it draws, in µs, as each feed gives it.
     delay: u64,
+    /// Whether it carries the aircraft's own motion before its first sample and eases from
+    /// there, as each feed gives it, or holds the aircraft and places it at once.
+    eases_in: bool,
     /// The samples, oldest first, each stamped on this core's counter.
     samples: VecDeque<Sample>,
     /// The aircraft as `Follow` found it, or `None` until a frame could read it.
@@ -113,6 +118,7 @@ impl Routine for Follow {
 
     fn on_slot(&mut self, slot: &FollowSlot) {
         self.delay = slot.delay;
+        self.eases_in = slot.eases_in != 0;
         if slot.has_sample == 0 {
             return;
         }
@@ -137,7 +143,13 @@ impl Routine for Follow {
         let Some(names) = &self.names else {
             return;
         };
-        if self.own.is_none() {
+        // A pilot who enters the flight sees their aircraft go to the pilot flying's in one frame,
+        // during the Ready to fly cutscene, which shows the aircraft while `Follow` writes it, so
+        // an ease would slide it there in sight, through whatever stands between. With no own
+        // motion read, nothing is placed until a sample is old enough, and that first place has no
+        // write to ease from (record/areas/flight-model/log.md, "2026-12-06: A pilot who enters
+        // the flight goes to the pilot flying's aircraft at once").
+        if self.own.is_none() && self.eases_in {
             self.own = Own::read(names, frame.now, want);
         }
         let at = frame.now.saturating_sub(self.delay);

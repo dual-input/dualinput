@@ -305,7 +305,7 @@ test("the 2s move to the relay is carried and eased back, and a 20s gap is carri
   assert.ok(leap > 1_000, `it was written at once when samples returned: a step of ${leap.toFixed(0)}m`)
 })
 
-test("a joiner 10m from the pilot flying's stand eases there over 3s, and stays frozen as preflight's hold ends", { timeout: 120_000 }, async (t) => {
+test("a joiner 10m from the pilot flying's stand is written there at once, and stays frozen as preflight's hold ends", { timeout: 120_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("flight-model-stand", t)
@@ -320,15 +320,13 @@ test("a joiner 10m from the pilot flying's stand eases there over 3s, and stays 
   await load(b.core, BARON)
   await until(b, (s) => mine(s)?.in_flight === true, "in the flight")
   const entered = now()
-  // The link's first clock offset can take 2s, then the first sample 400ms to be drawn, then the ease 3s.
-  await sleep(7_000)
-  const eased = path(b).filter((p) => p.t > entered)
-  const pace = speeds(eased)
-  assert.ok(Math.max(...pace) < 6, `the joiner slid to the pilot flying's stand at ${Math.max(...pace).toFixed(1)} m/s at most, 10m in 3s`)
-  assert.ok(Math.abs(eased.at(-1)!.east) < 0.05, `and stands on it: ${eased.at(-1)!.east.toFixed(2)}m off`)
-  const sliding = eased.filter((p, i) => i > 0 && Math.abs(p.east - eased[i - 1]!.east) > 1e-4)
-  const took = sliding.at(-1)!.t - sliding[0]!.t
-  assert.ok(took > 2.8 && took < 3.2, `the ease took ${took.toFixed(2)}s`)
+  // The link's first clock offset can take 2s, then the first sample 400ms to be drawn.
+  await sleep(4_000)
+  const placed = path(b).filter((p) => p.t > entered)
+  assert.ok(Math.abs(placed.at(-1)!.east) < 0.05, `the joiner stands on the pilot flying's stand: ${placed.at(-1)!.east.toFixed(2)}m off`)
+  // Held where it loaded, then on the stand, with nothing between, so it never slides in sight.
+  const between = placed.filter((p) => Math.abs(p.east) > 0.05 && Math.abs(p.east - 10) > 0.05)
+  assert.equal(between.length, 0, `the joiner was drawn between where it loaded and the stand: ${between.map((p) => p.east.toFixed(2)).join(", ")}`)
 
   // Both Ready, the countdown, and preflight's end: the hold ends while Follow runs, and the aircraft never unfreezes.
   mark(b)

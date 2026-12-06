@@ -3,6 +3,41 @@
 What our experiments found about showing Dual Input to the pilot inside the sim, such as the notification banner and the EFB app, newest entry first.
 The probes and their raw output are in [experiments/areas/interface](../../../experiments/areas/interface), with the results in its `results/` folder.
 
+## 2026-12-06: The world map's search takes coordinates, and a flight started from them on the ground lands within 0.21m, shut down or ready for takeoff
+
+**Asked:** can Join start a joiner exactly where the pilot flying (PF) is, from Free flight's world map, rather than at their stand or on a runway?
+On the user's flight of 2026-12-05, in the C172 on 0.3.0, the PF sat cold and dark at a stand, and Join showed the stand as "none N", matched no stand of the world map's, and started the joiner on a runway with the engine running; flight-model sync then slid the joiner's aircraft over to the PF's through trees (reported by the user, 2026-12-06).
+Why the stand read "none N" went unexamined, since stands leave Join (user, 2026-12-06).
+The user remembered that a spot clicked on the world map offers a start on the ground or in the air.
+
+**Expected:** no request we could make with confidence.
+In the world map's code, every request that sets the departure takes an ID, a world location's or a stand's, runway's, helipad's, or custom departure type's within it, and none takes coordinates (read in fs-base-ui, `html_ui/Global/pkg/base.bundle.js`, `FreeflightPlanCombobox` and `_onDepartureIdChanged`).
+A clicked spot comes from the sim's own map code, and reaches the page only as a finished world location (read in fs-base-ui-pages, `Pages/WorldMapLocationInfos/WorldMapLocationInfos.js`).
+
+**Found:** on MSFS 2024, with the user at the sim, through the inspector in the menu's document:
+
+- **p42, a clicked spot:** the user clicked a spot on KSFO's apron and made it the departure.
+  Its world location had `isCustom` true, `uID` 2, the title "@fs-base,TT:MENU.LOCATIONTYPE_WAYPOINT_CUSTOM_DEPARTURE", and its coordinates only as text, `dms` "37° 37' 12.52" N, 122° 23' 46.07" W", with no latitude or longitude field.
+  Its `airportInfos.customDepartureTypes` listed 0 "Airborne - 1500 Feet", 1 "On ground - Shut down", and 2 "On ground - Ready for takeoff", and the user's pick of the dropdown sent `Game/CurrentFlight/SetCustomDepartureTypeIndex` with the ID; before a pick, the departure's `customType` read 3.
+- **The search:** `AIRPORT_INPUT_TEXT` to `JS_LISTENER_AIRPORT_SEARCH`, as the menu script searches for an airport, answered "37.6228394,-122.3961306" and "37.6228394 -122.3961306" each with one result of type `SearchResultData_LLA`, carrying `LLA` and the text `DMS_lat` and `DMS_long`; the spot's own `dms` text found nothing.
+- **Guesses:** 36 store requests with coordinates, 12 guessed paths such as `game/worldmap/worldLocations/fromLatLon` and `game/currentFlight/setFreeflightDeparture`, each with three forms of the coordinates, all resolved and none changed the departure, so the store answers any path.
+- **A start resets:** setting the clicked spot again by its `uID` made it the departure again with `customType` 3, and the flight started airborne.
+  The probe's first read, taken once the user was already flying, put the C172 370.2m north of the spot at 1,529ft above sea level, 1,516ft above the ground.
+  Where an airborne start places the aircraft, from a clicked spot or from coordinates, is unmeasured, and flight-model sync's placement moves a joiner to the PF either way.
+- **p43, a typed spot:** the search for "37.6201440,-122.3961310" answered in 129ms, selecting its result with `ON_DEPARTURE_AIRPORT_SELECTED` made it the departure 248ms after the search, with a `dms` equal to the result's `DMS_lat` and `DMS_long` joined by a comma, and start 1 read back 931ms after it.
+  The C172 started 0.21m from the typed coordinates, on the ground, its engine off, heading 111° true, and the user on foot beside it.
+  It stood within a millimeter of the point the store kept, -122.39613342 for -122.396131, since the store keeps the coordinates as 32-bit floats.
+- **Start 2:** the same search and selection with "On ground - Ready for takeoff" read start 2 back 383ms after the search.
+  The C172 started 0.21m from the coordinates, then held 0.16m, on the ground with its engine running at about 1,930 rpm.
+
+**Changed:** Join sets the aircraft, the livery, then the PF's spot by its coordinates, with the start their engines and the ground call for, last, since setting a departure resets its start.
+Stand matching, the airport search, and the runway request go, and the spot key carries the PF's latitude, longitude, and whether they're on the ground.
+Flight-model sync places a pilot who enters the flight at the PF's aircraft at once ([flight-model log](../flight-model/log.md#2026-12-06-a-pilot-who-enters-the-flight-goes-to-the-pilot-flyings-aircraft-at-once-since-an-ease-slid-it-there-in-sight)).
+
+**Evidence:** `experiments/areas/interface/results/p42-world-map-spot-2026-12-06-08-40-28.txt` and `p43-world-map-coordinates-2026-12-06-08-59-26.txt`.
+
+**Affects:** [Join](decisions.md#join-takes-a-joiner-from-the-world-map-into-the-pfs-flight-or-only-sets-it-up), [Go to and the menu script](../session/02-units.md#go-to), and [preflight](../product/03-v1-scope.md#preflight).
+
 ## 2026-11-25: First-time setup drops its system check, since each failure it found shows in the header or a screen of its own
 
 **Asked:** whether first-time setup's system check earns the time it holds a pilot back from the app ([issue 8](https://github.com/dual-input/dualinput/issues/8)).

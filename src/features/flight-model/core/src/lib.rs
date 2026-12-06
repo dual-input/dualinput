@@ -79,6 +79,9 @@ struct Following {
     newest: u64,
     /// The pilot flying's clock offset as this core applies it, once the network has given one.
     offset: Slewed,
+    /// Whether `Follow` eases the aircraft in from its own motion, as at a handover, rather than
+    /// placing it at once, as when this pilot enters the flight. Every feed carries it.
+    eases_in: bool,
 }
 
 impl Following {
@@ -102,10 +105,13 @@ impl Following {
         self.newest = sample.at;
         // The stamp moves from the pilot flying's counter onto this core's, the one `Follow`
         // draws on.
-        Some(fed(Sample {
-            at: sample.at.saturating_add_signed(-offset),
-            snapshot: sample.snapshot,
-        }))
+        Some(fed(
+            Sample {
+                at: sample.at.saturating_add_signed(-offset),
+                snapshot: sample.snapshot,
+            },
+            self.eases_in,
+        ))
     }
 }
 
@@ -161,6 +167,10 @@ impl FlightModel {
         if wanted == now {
             return;
         }
+        // An aircraft this machine flew, followed, or played a recording on is with the crew, and
+        // eases onto the new pilot flying's path; one that wasn't is wherever its flight loaded,
+        // and goes to the pilot flying's at once (user, 2026-12-06).
+        let eases_in = matches!(now, Wanted::Lead | Wanted::Follow(_) | Wanted::Replay);
         match std::mem::take(&mut self.running) {
             Running::Neither => {}
             Running::Lead { again, .. } => {
@@ -188,17 +198,18 @@ impl FlightModel {
                     pf = messages::hex(&pf),
                     "another pilot flies, so flight-model sync starts Follow"
                 );
-                start_follow(cx, None);
+                start_follow(cx, None, eases_in);
                 self.running = Running::Follow(Following {
                     pf,
                     newest: 0,
                     offset: Slewed::default(),
+                    eases_in,
                 });
             }
             Wanted::Replay => {
                 tracing::info!("a recording plays back, so flight-model sync starts Follow on it");
                 let first = cx.read::<Tape>().first(wire::SAMPLES);
-                start_follow(cx, first.map(|first| put_back(first, cx.now())));
+                start_follow(cx, first.map(|first| put_back(first, cx.now())), false);
                 self.running = Running::Replay;
             }
         }
@@ -287,7 +298,8 @@ impl FlightModel {
     /// A sample of the recording at its time in a playback, which `Follow` draws.
     fn played(me: &mut FlightModel, played: Played<Sample>, cx: &mut Cx) {
         if matches!(me.running, Running::Replay) {
-            cx.module().feed(wire::FOLLOW, &fed(replayed(played)));
+            cx.module()
+                .feed(wire::FOLLOW, &fed(replayed(played), false));
         }
     }
 }
@@ -308,22 +320,24 @@ fn start_lead(cx: &Cx) -> Handle {
 
 /// Feeds `Follow` the sample to start on, or none, so the aircraft freezes before the first one
 /// arrives.
-fn start_follow(cx: &Cx, sample: Option<Sample>) {
+fn start_follow(cx: &Cx, sample: Option<Sample>, eases_in: bool) {
     let slot = sample.map_or(
         FollowSlot {
             delay: DELAY,
+            eases_in: u64::from(eases_in),
             ..FollowSlot::default()
         },
-        fed,
+        |sample| fed(sample, eases_in),
     );
     cx.module().feed(wire::FOLLOW, &slot);
 }
 
 /// `Follow`'s feed of one sample.
-fn fed(sample: Sample) -> FollowSlot {
+fn fed(sample: Sample, eases_in: bool) -> FollowSlot {
     FollowSlot {
         delay: DELAY,
         has_sample: 1,
+        eases_in: u64::from(eases_in),
         sample,
     }
 }
@@ -364,6 +378,7 @@ mod tests {
             pf: PF,
             newest: 0,
             offset: Slewed::default(),
+            eases_in: false,
         }
     }
 

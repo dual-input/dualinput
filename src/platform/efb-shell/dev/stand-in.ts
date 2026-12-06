@@ -148,9 +148,12 @@ const CHECKLIST = [
 const noTraffic = { missing: 0, others: 0, packs: null }
 const PACKS = [{ name: "fsltl-traffic-base", version: "1.0.0" }]
 const noJoin = { spot: null, join: { as: "hidden" }, said: null }
-const AT_KSEA = { airport: "KSEA", stand: { name: "PARKING", number: 140 }, engines: false, livery: "N515MR" }
-/** What the stand-in reads of Go to's slice when Join is pressed. */
-type Joining = { spot: unknown; join: { as: string }; said: { n: number } | null }
+/** James parked at a stand at KSEA, cold and dark, then with his engines running, then in the air. */
+const PARKED = { lat: 47.444_871, lon: -122.301_528, on_ground: true, engines: false, livery: "N515MR" }
+const ENGINES_RUNNING = { ...PARKED, engines: true }
+const IN_THE_AIR = { ...PARKED, on_ground: false, engines: true }
+/** What the stand-in reads of Go to's slice when Join is pressed, with the step a scene has Join fail at, which no part reads. */
+type Joining = { spot: unknown; join: { as: string }; said: { n: number } | null; fails?: string }
 /** James flying from a stand, with this pilot at the menu, out of the flight, where Join shows on James's row. */
 const jamesAway = held({ pf: JAMES, members: [me(atMenu), james(inFlight)], preflight: ended, ready: null })
 /** This pilot in a flight of their own, in the A320, where Join can't run until they end it, as Go to's core says. */
@@ -255,9 +258,12 @@ export const SCENES: Record<string, Slices> = {
     session: flying(JAMES, { atc: JAMES }),
     settings: [...settings(true, true), { ...setting(ATC_VOLUME, false), kind: { type: "number", min: 0, max: 100 }, value: 0, default: 100 }],
   },
-  "join-james-at-a-stand":{ ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
-  "join-james-at-a-stand-asked": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "ready" } } },
-  "join-another-aircraft": { ...netUp, sim: { ...fenix, stage: "ready-to-fly", where: "flight" }, session: jamesElsewhere, [GO_TO]: { ...noJoin, spot: AT_KSEA, join: { as: "unavailable", why: "other-aircraft" } } },
+  "join-james-at-a-stand":{ ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: PARKED, join: { as: "ready" } } },
+  "join-james-at-a-stand-asked": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: PARKED, join: { as: "ready" } } },
+  "join-james-engines-running": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: ENGINES_RUNNING, join: { as: "ready" } } },
+  "join-james-in-the-air": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: IN_THE_AIR, join: { as: "ready" } } },
+  "join-fails-at-the-spot": { ...netUp, session: jamesAway, [GO_TO]: { ...noJoin, spot: PARKED, join: { as: "ready" }, fails: "spot" } },
+  "join-another-aircraft": { ...netUp, sim: { ...fenix, stage: "ready-to-fly", where: "flight" }, session: jamesElsewhere, [GO_TO]: { ...noJoin, spot: PARKED, join: { as: "unavailable", why: "other-aircraft" } } },
   "header-offline": { network: { members: [], internet: false, servers: null } },
   "header-firewall": { ...netUp, session: flying(ME), [DESKTOP]: { ...LOCAL, firewall: "blocks" } },
   "header-several-things":{ network: { members: [], internet: true, servers: "unreachable" }, [DESKTOP]: { ...LOCAL, firewall: "blocks", update: { state: "ready", next: "1.0.3" } } },
@@ -355,7 +361,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
   [
     {
       blocks: [
-        { situation: "In the session", entries: [state("Alone", "alone-in-a-session"), state("James joins", "james-joins"), state("Join James at a stand", "join-james-at-a-stand"), state("Join James at a stand, asked", "join-james-at-a-stand-asked"),state("Join in another aircraft", "join-another-aircraft")] },
+        { situation: "In the session", entries: [state("Alone", "alone-in-a-session"), state("James joins", "james-joins"), state("Join James at a stand", "join-james-at-a-stand"), state("Join James at a stand, asked", "join-james-at-a-stand-asked"), state("Join James, engines running", "join-james-engines-running"), state("Join James in the air", "join-james-in-the-air"), state("Join fails at the spot", "join-fails-at-the-spot"), state("Join in another aircraft", "join-another-aircraft")] },
         { situation: "Preflight", entries: [state("Ready", "preflight"), state("A checklist", "preflight-a-checklist"),state("Aircraft settling", "preflight-aircraft-settling"), state("James dropped", "preflight-james-dropped"), state("James at the menu", "preflight-james-at-the-menu"), state("Big crew", "preflight-big-crew")] },
         { situation: "You fly", entries: [state("Alone at the controls", "flying"), state("A crew of three", "flying-a-crew-of-three"),state("Together", "flying-together")] },
         { situation: "Test session", entries: [state("Loaded", "test-session"), state("Save loading", "test-session-a-save-loading")] },
@@ -499,17 +505,21 @@ export class StandInCore extends StandInBase {
     this.setSession({ roles: this.session().roles.map((role) => (role.key === key ? { ...role, holder: on ? ME : null } : role)) })
   }
 
-  /** Join runs for a moment, then says it set the flight up; the "Join now" answer also puts this pilot in the flight, which hides Join. */
+  /**
+   * Join runs for a moment, then says it set the flight up, or that the scene's step failed; the "Join now" answer that
+   * sets it up also puts this pilot in the flight, which hides Join.
+   */
   private join(now: boolean): void {
     const goTo = this.slices[GO_TO] as Joining
     if (goTo.join.as !== "ready" || !goTo.spot) return
-    const spot = goTo.spot
     this.set({ [GO_TO]: { ...goTo, join: { as: "running" } } })
     window.clearTimeout(this.answer)
     this.answer = window.setTimeout(() => {
-      const said = { n: (goTo.said?.n ?? 0) + 1, now, spot, aircraft: inFlight.title ?? "", outcome: { as: "set-up", no_stand: false } }
-      this.set({ [GO_TO]: { ...goTo, join: now ? { as: "hidden" } : { as: "ready" }, said } })
-      if (now) this.setSession({ members: this.session().members.map((one) => (one.pilot === ME ? { ...one, status: inFlight, in_flight: true } : one)) })
+      const outcome = goTo.fails ? { as: "failed", step: goTo.fails } : { as: "set-up" }
+      const said = { n: (goTo.said?.n ?? 0) + 1, now, aircraft: inFlight.title ?? "", outcome }
+      const inFlightNow = now && !goTo.fails
+      this.set({ [GO_TO]: { ...goTo, join: inFlightNow ? { as: "hidden" } : { as: "ready" }, said } })
+      if (inFlightNow) this.setSession({ members: this.session().members.map((one) => (one.pilot === ME ? { ...one, status: inFlight, in_flight: true } : one)) })
     }, AFTER.answer)
   }
 

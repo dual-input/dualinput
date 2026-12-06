@@ -1,25 +1,26 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { aircraftFor, folderOf, liveryFor, standFor } from "../world-map.ts"
+import { aircraftFor, folderOf, isSpot, liveryFor, spotHit, spotText } from "../world-map.ts"
 import type { ListedAircraft } from "../world-map.ts"
 
-test("PARKING 14 at an airport that has PARKING 140 selects PARKING 14", () => {
-  const taxis = [
-    { ID: 7, name: "PARKING 140 -- RAMP CARGO" },
-    { ID: 9, name: "PARKING 14 -- RAMP GA SMALL" },
-  ]
-  assert.equal(standFor(taxis, "PARKING", 14)?.ID, 9)
-  assert.equal(standFor(taxis, "PARKING", 140)?.ID, 7)
-  assert.equal(standFor(taxis, "PARKING", 1), undefined)
+// p43's search for the spot p42 clicked at KSFO, and the departure it selected, cut to the fields the menu script reads.
+const KSFO_HIT = { __Type: "SearchResultData_LLA", index: 0, database: "SEARCH", DMS_lat: `37° 37' 12.52" N`, DMS_long: `122° 23' 46.08" W` }
+const STARTS = [{ ID: 0 }, { ID: 1 }, { ID: 2 }]
+const KSFO_SPOT = { customType: 3, worldLocation: { isCustom: true, dms: `37° 37' 12.52" N, 122° 23' 46.08" W`, airportInfos: { customDepartureTypes: STARTS } } }
+
+test("a spot's search text is its decimal degrees, and its result is the one with coordinates", () => {
+  assert.equal(spotText(37.620144, -122.396131), "37.6201440,-122.3961310")
+  assert.equal(spotHit([{ __Type: "SearchResultData_Airport", index: 0, database: 1 }, KSFO_HIT]), KSFO_HIT)
+  assert.equal(spotHit([]), undefined)
 })
 
-test("a stand listed with no `--` after its number matches it whole", () => {
-  assert.equal(standFor([{ ID: 3, name: "GATE 12" }], "GATE", 12)?.ID, 3)
-})
-
-test("a gate the flight file writes with an underscore matches the list's space, as KSEA's GATE_N 17 did", () => {
-  assert.equal(standFor([{ ID: 4, name: "GATE N 17 -- GATE MEDIUM" }], "GATE_N", 17)?.ID, 4)
+test("the departure is the spot once it's a custom one with starts, shown by the result's coordinates", () => {
+  assert.equal(isSpot(KSFO_SPOT, KSFO_HIT), true)
+  assert.equal(isSpot({ ...KSFO_SPOT, worldLocation: { ...KSFO_SPOT.worldLocation, dms: `37° 37' 22.23" N, 122° 23' 46.08" W` } }, KSFO_HIT), false)
+  assert.equal(isSpot({ worldLocation: { isCustom: false } }, KSFO_HIT), false)
+  assert.equal(isSpot(null, KSFO_HIT), false)
+  assert.equal(isSpot(KSFO_SPOT, { ...KSFO_HIT, DMS_lat: undefined }), false, "a result without its coordinates matches no spot")
 })
 
 // p08's entries, cut to the fields the menu script reads.

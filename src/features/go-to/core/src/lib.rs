@@ -1,16 +1,19 @@
 //! Go to, which the EFB app labels Join: the pilot flying's core writes where they are, and a
 //! pilot out of the flight, at Free flight's world map, has the menu script set the world map to
-//! the pilot flying's airport, their stand or a runway, their aircraft, and their livery, and with
-//! Join now also start the flight and press Ready to fly (record/areas/session/02-units.md, "Go
-//! to"; record/areas/interface/decisions.md, "Join takes a joiner from the world map into the PF's
-//! flight, or only sets it up"). Dual Input then moves the joiner's aircraft to the pilot flying's,
-//! as flight-model sync does for every joiner.
+//! the pilot flying's aircraft, their livery, and their spot, with the start their engines and
+//! the ground call for, and with Join now also start the flight and press Ready to fly
+//! (record/areas/session/02-units.md, "Go to"; record/areas/interface/decisions.md, "Join takes
+//! a joiner from the world map into the PF's flight, or only sets it up"). Flight-model sync then
+//! puts the joiner's aircraft exactly where the pilot flying's is, heading included, as it does
+//! for every pilot who enters the flight.
 
 mod join;
 
+use std::time::Duration;
+
 use clients::{ClientJoined, ClientLeft, ClientsUnit};
-use kernel::{Cx, Handle, Registry, View};
-use messages::go_to::{GoToSlice, JOIN, JoinState, NAME, SPOT, Said, Spot, Stand, Unavailable};
+use kernel::{Cx, Handle, Registry, TimerId, View};
+use messages::go_to::{GoToSlice, JOIN, JoinState, NAME, SPOT, Said, Spot, Unavailable};
 use messages::session::STATUS;
 use messages::sim::{MenuPage, Stage, WorldMapOutcome, WorldMapRequest};
 use session::{
@@ -25,6 +28,16 @@ use sim_service::{
 /// variables. An aircraft with more has only its first four read.
 const ENGINES: usize = 4;
 
+/// How often the pilot flying's core reads where their aircraft is. A parked aircraft's spot is
+/// exact within this of stopping, which matters most, since a joiner who starts there cold and
+/// dark is on foot beside it; a moving one's is this far behind, which flight-model sync's
+/// placement covers once the joiner is in the flight.
+const READ_EVERY: Duration = Duration::from_secs(5);
+
+/// How far the aircraft moves before its spot is written again, in meters, so a parked
+/// aircraft's small movements write no key.
+const MOVED_M: f64 = 1.0;
+
 /// Go to's state.
 #[derive(Default)]
 pub struct GoTo {
@@ -33,6 +46,13 @@ pub struct GoTo {
     engines_watch: Option<Handle>,
     /// The watch's values by their place, since it hands up only the ones that changed.
     engine_values: [f64; ENGINES + 1],
+    /// Where the aircraft is, as the spot gives it, while this pilot flies and the last read has
+    /// come back.
+    position: Option<Position>,
+    /// The timer of the next read of the aircraft's position, while this pilot flies.
+    reading: Option<TimerId>,
+    /// The read of the aircraft's position on its way.
+    read: Option<Handle>,
     /// The aircraft list's answer for the pilot flying's aircraft at the world map: whether the
     /// list has it, once the menu script answers.
     found: Option<(Wanted, Option<bool>)>,
@@ -48,6 +68,51 @@ pub struct GoTo {
 pub(crate) struct Wanted {
     folder: String,
     title: String,
+}
+
+/// Where the aircraft is: latitude and longitude in degrees, and whether it's on the ground.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Position {
+    lat: f64,
+    lon: f64,
+    on_ground: bool,
+}
+
+impl Position {
+    /// The variables a read of the position takes, in the order `from_values` reads them.
+    fn vars() -> [Var; 3] {
+        [
+            Var::number("A:PLANE LATITUDE", "degrees"),
+            Var::number("A:PLANE LONGITUDE", "degrees"),
+            Var::number("A:SIM ON GROUND", "bool"),
+        ]
+    }
+
+    fn from_values(values: &[(usize, Value)]) -> Option<Position> {
+        let mut read = [None; 3];
+        for (place, value) in values {
+            if let (Some(slot), Value::Number(n)) = (read.get_mut(*place), value) {
+                *slot = Some(*n);
+            }
+        }
+        let [Some(lat), Some(lon), Some(on_ground)] = read else {
+            return None;
+        };
+        Some(Position {
+            lat,
+            lon,
+            on_ground: on_ground != 0.0,
+        })
+    }
+
+    /// Whether `self` is a spot of its own beside `before`: a change of ground, or more than
+    /// `MOVED_M` away. The distance is flat, which is close enough at a few meters.
+    fn moved_from(&self, before: &Position) -> bool {
+        const M_PER_DEG: f64 = 111_320.0;
+        let north = (self.lat - before.lat) * M_PER_DEG;
+        let east = (self.lon - before.lon) * M_PER_DEG * before.lat.to_radians().cos();
+        self.on_ground != before.on_ground || north.hypot(east) > MOVED_M
+    }
 }
 
 /// Registers Go to. Register it after the session crate and the sim service.
@@ -66,6 +131,7 @@ pub fn register(r: &mut Registry) {
         .on::<ClientLeft>(|me, _: &ClientLeft, cx| me.changed(cx))
         .on::<SessionEnded>(|me, _: &SessionEnded, cx| {
             me.stop(cx);
+            me.keep_reading(cx);
             me.found = None;
             me.said = None;
         });
@@ -91,8 +157,55 @@ impl GoTo {
 
     /// Whatever the spot, Join's state, or the aircraft check turns on may have changed.
     fn changed(&mut self, cx: &Cx) {
+        self.keep_reading(cx);
         self.write_spot(cx);
         self.check_aircraft(cx);
+    }
+
+    /// Whether this pilot flies and is in the flight, which is when their core writes the spot.
+    fn flying(cx: &Cx) -> bool {
+        let session = cx.read::<Session>();
+        session
+            .me()
+            .is_some_and(|me| session.pf() == Some(me) && session.in_flight(&me))
+    }
+
+    /// Reads the aircraft's position at once while this pilot flies and no read is due, and
+    /// forgets it once they don't, so the next flight's spot waits for its own first read.
+    fn keep_reading(&mut self, cx: &Cx) {
+        if !GoTo::flying(cx) {
+            if let Some(timer) = self.reading.take() {
+                cx.cancel_timer(timer);
+            }
+            self.read = None;
+            self.position = None;
+            return;
+        }
+        if self.reading.is_none() && self.read.is_none() {
+            self.read = Some(cx.sim().watch(&Position::vars(), Period::Once));
+        }
+    }
+
+    /// The next read of the position, while this pilot still flies.
+    fn read_due(me: &mut GoTo, _: TimerId, cx: &mut Cx) {
+        me.reading = None;
+        me.keep_reading(cx);
+    }
+
+    /// A read of the position came back: the spot moves when the aircraft has, and the next read
+    /// is due.
+    fn position_read(&mut self, read: Option<Position>, cx: &Cx) {
+        self.read = None;
+        if !GoTo::flying(cx) {
+            return;
+        }
+        if let Some(read) = read
+            && self.position.is_none_or(|before| read.moved_from(&before))
+        {
+            self.position = Some(read);
+            self.write_spot(cx);
+        }
+        self.reading = Some(cx.timer(READ_EVERY, GoTo::read_due));
     }
 
     /// Whether any engine runs, from the watch's values.
@@ -103,17 +216,13 @@ impl GoTo {
             .any(|&combustion| combustion != 0.0)
     }
 
-    /// Where this pilot is, while they're in a flight.
-    fn spot(&self, cx: &Cx) -> Spot {
-        let departure = cx.read::<SimAwareness>().departure.as_ref();
-        Spot {
-            airport: departure.map(|d| d.airport.clone()),
-            stand: departure
-                .filter(|d| !d.stand_name.is_empty())
-                .map(|d| Stand {
-                    name: d.stand_name.clone(),
-                    number: d.stand_number,
-                }),
+    /// Where this pilot is, once a read of their position has come back.
+    fn spot(&self, cx: &Cx) -> Option<Spot> {
+        let position = self.position?;
+        Some(Spot {
+            lat: position.lat,
+            lon: position.lon,
+            on_ground: position.on_ground,
             engines: self.engines(),
             livery: cx
                 .read::<SimService>()
@@ -124,17 +233,21 @@ impl GoTo {
                 // Join set the world map and started the flight within 0.9s, and active pause
                 // followed from our EFB app's code in 264ms, once the menu script parsed").
                 .filter(|livery| !livery.is_empty()),
-        }
+        })
     }
 
-    /// The pilot flying's core writes their spot while they're in the flight, and clears it when
-    /// they leave it.
+    /// The pilot flying's core writes their spot while they're in the flight, once the first read
+    /// of their position has come back, and clears it when they leave it.
     fn write_spot(&self, cx: &Cx) {
         let session = cx.read::<Session>();
-        let Some(me) = session.me().filter(|me| session.pf() == Some(*me)) else {
+        if session.me().is_none_or(|me| session.pf() != Some(me)) {
             return;
+        }
+        let spot = if GoTo::flying(cx) {
+            self.spot(cx)
+        } else {
+            None
         };
-        let spot = session.in_flight(&me).then(|| self.spot(cx));
         if session.key(SPOT).flatten() != spot {
             cx.ask(WriteKeys::one(SPOT, &spot));
         }
@@ -191,6 +304,9 @@ impl GoTo {
                 }
                 me.write_spot(cx);
             }
+            SimEvent::Values { watch, values } if Some(watch) == me.read => {
+                me.position_read(Position::from_values(&values), cx);
+            }
             SimEvent::WorldMap { call, outcome } => {
                 if me.finding.as_ref().is_some_and(|(c, _)| *c == call) {
                     let has = match outcome {
@@ -208,6 +324,8 @@ impl GoTo {
                     me.found_answer(None, cx);
                 } else if Some(call) == me.engines_watch {
                     me.engines_watch = None;
+                } else if Some(call) == me.read {
+                    me.position_read(None, cx);
                 } else {
                     join::answered(
                         me,
@@ -222,6 +340,9 @@ impl GoTo {
             SimEvent::Lost => {
                 me.engines_watch = None;
                 me.engine_values = Default::default();
+                // A read on the lost connection never comes back, so the next one goes now.
+                me.read = None;
+                me.keep_reading(cx);
             }
             _ => {}
         }
@@ -268,9 +389,9 @@ impl GoTo {
         if !in_a_flight && sim.stage != Stage::Menu {
             return JoinState::Hidden;
         }
-        let Some(spot) = session.key(SPOT).flatten() else {
+        if session.key(SPOT).flatten().is_none() {
             return unavailable(Unavailable::NoFlight);
-        };
+        }
         if in_a_flight {
             return unavailable(Unavailable::OtherAircraft);
         }
@@ -279,9 +400,6 @@ impl GoTo {
         }
         if sim.page != MenuPage::WorldMap {
             return JoinState::Hidden;
-        }
-        if spot.airport.is_none() {
-            return unavailable(Unavailable::NoDeparture);
         }
         // The aircraft list's check runs once the pilot flying's aircraft name has arrived, and a
         // Join pressed before it answers would send its requests beside it.
@@ -309,5 +427,54 @@ impl GoTo {
             ),
             said: me.said.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PARKED: Position = Position {
+        lat: 47.444_871,
+        lon: -122.301_528,
+        on_ground: true,
+    };
+
+    #[test]
+    fn a_spot_moves_past_1m_or_with_the_ground() {
+        // 0.000_005° of latitude is about 0.56m, and 0.000_01° about 1.1m.
+        let near = Position {
+            lat: PARKED.lat + 0.000_005,
+            ..PARKED
+        };
+        let far = Position {
+            lat: PARKED.lat + 0.000_01,
+            ..PARKED
+        };
+        assert!(!near.moved_from(&PARKED));
+        assert!(far.moved_from(&PARKED));
+        let lifted = Position {
+            on_ground: false,
+            ..PARKED
+        };
+        assert!(lifted.moved_from(&PARKED));
+    }
+
+    #[test]
+    fn a_read_of_the_position_needs_all_three_values() {
+        let read = Position::from_values(&[
+            (0, Value::Number(47.5)),
+            (1, Value::Number(-122.3)),
+            (2, Value::Number(1.0)),
+        ]);
+        assert_eq!(
+            read,
+            Some(Position {
+                lat: 47.5,
+                lon: -122.3,
+                on_ground: true
+            })
+        );
+        assert_eq!(Position::from_values(&[(0, Value::Number(47.5))]), None);
     }
 }

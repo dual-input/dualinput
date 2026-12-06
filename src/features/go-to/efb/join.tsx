@@ -105,6 +105,6 @@ export function useJoinRow(): (member: SliceMember, session: SessionSlice) => Cr
     const onJoin = (now: boolean) => {
       link.client.command(JOIN, { now }).catch((error: Error) => console.error(`Dual Input: Join was refused: ${error.message}`))
     }
-    return { under: whereWords(slice.spot, title), end: <JoinButton state={slice.join} pf={member.name} title={title} onJoin={onJoin} /> }
+    return { under: whereWords(slice.spot), end: <JoinButton state={slice.join} pf={member.name} title={title} onJoin={onJoin} /> }
   }
 }

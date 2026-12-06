@@ -60,5 +60,10 @@ pub struct FollowSlot {
     /// 1 when `sample` holds one. The feed that starts `Follow` holds none, so the aircraft
     /// freezes before the first sample arrives.
     pub has_sample: u64,
+    /// 1 when `Follow` carries the aircraft on its own motion until a sample is old enough, then
+    /// eases it onto the samples, as at a handover, where the aircraft was flying itself. 0 when
+    /// it holds the aircraft where it is and puts it at the first sample old enough at once, as
+    /// when this pilot enters the flight, where the aircraft is wherever it loaded.
+    pub eases_in: u64,
     pub sample: Sample,
 }

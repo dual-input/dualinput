@@ -180,25 +180,28 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
 - **Decided:** Join is a convenience: it lets a following pilot spawn in at the pilot flying with a single click (user, 2026-11-22).
   Go to, which the EFB app labels Join, sits at the end of the pilot flying's (PF's) row in a joiner's crew list, offered at Free flight's world map, and a press asks first, in the kit's confirm popover, with two answers:
-  - Set up only: the menu script sets the PF's departure airport, their stand while their engines are off or a runway there while they run, their aircraft, and their livery where the joiner has it, and the joiner starts the flight.
+  - Set up only: the menu script sets the PF's aircraft, their livery where the joiner has it, and their spot by its coordinates, with the start their engines and the ground call for, and the joiner starts the flight.
   - Join now: the same, then the script starts the flight and presses Ready to fly.
     Its button takes the sim's own flight-button yellow, `#FFDE03` with `#242934` text, the world map's Start flight button's `--colorSpecial` and `--colorSpecial_Content` (read in fs-base-ui 0.1.10, `components/shared/variables.css`).
 
   So loading a pilot's flight for them, which [03-v1-scope](../product/03-v1-scope.md#preflight) leaves out of v1, is in v1 from the world map, and Go to from any other page stays [an idea](../product/ideas.md#the-pfs-spot-on-the-world-map).
-  Join is disabled, and says why, while the PF has loaded no flight, while the PF's flight names no departure airport, while the joiner lacks the PF's aircraft, while the joiner is in a flight in another aircraft, which it says to end (user, 2026-11-01), and while Dual Input has no copy of BlurPage.
+  The spot is where the PF's aircraft is, which the world map's departure search takes as decimal coordinates, and its start is the one the spot's list names "Airborne - 1500 Feet" while the PF is in the air, "On ground - Ready for takeoff" while an engine of theirs runs on the ground, and "On ground - Shut down" otherwise, so a joiner who starts cold and dark is on foot beside the aircraft (user, 2026-12-06; [interface log][spot]).
+  Flight-model sync then places the joiner's aircraft at the PF's at once, heading and altitude included, which the world map's starts don't take ([flight-model log](../flight-model/log.md#2026-12-06-a-pilot-who-enters-the-flight-goes-to-the-pilot-flyings-aircraft-at-once-since-an-ease-slid-it-there-in-sight)).
+  Join is disabled, and says why, while the PF has loaded no flight, while the joiner lacks the PF's aircraft, while the joiner is in a flight in another aircraft, which it says to end (user, 2026-11-01), and while Dual Input has no copy of BlurPage.
   Its words name the PF and never use he or she, since Dual Input doesn't know a pilot's pronouns (user, 2026-10-29).
-  A step that fails says which one ([Go to](../session/02-units.md#go-to)), in a toast that waits until the EFB shows our app, so a pilot who presses Join and closes the EFB still sees it; Set up only says nothing when the pilot flying's flight names no stand, since the world map's own spot needs no word; and Join stays hidden while this pilot's own flight loads (user, 2026-11-17).
-  When the world map lists no stand matching the PF's, the airport stays selected with no stand ([the menu script](../session/02-units.md#the-menu-script)), and Join now goes on to the aircraft, the livery, and the flight's start, since Dual Input moves the joiner's aircraft to the PF at the same airport.
-  Settled by the user on 2026-10-29.
+  A step that fails says which one ([Go to](../session/02-units.md#go-to)), in a toast that waits until the EFB shows our app, so a pilot who presses Join and closes the EFB still sees it, and Join stays hidden while this pilot's own flight loads (user, 2026-11-17).
+  Its toasts say no more than the pilot needs: "Departure set. Start the flight when you're ready." after Set up only, and "Join couldn't set your departure." where the spot fails (user, 2026-12-06).
+  Settled by the user on 2026-10-29, and the spot by its coordinates on 2026-12-06, in place of the PF's stand or a runway at their departure airport, after a stand Join showed as "none N" matched none of the world map's and started a joiner on a runway (reported by the user, 2026-12-06).
 - **Because:**
   - v1 left it out on 2026-10-05 because Go to would have had to start from whatever page the pilot was on, which would add days to v1's build ([03-v1-scope](../product/03-v1-scope.md#preflight)).
     Since [Dual Input's one full window is its EFB app](#dual-inputs-one-full-window-is-its-efb-app), and the EFB opens at Free flight's world map, Go to is offered only there, so it starts from one page.
-  - Every request Go to makes but the runway's ran in the menu's document, `mainUi`, at the world map: the airport search, the stand, the aircraft, the livery, and `launchFlight`, after which the flight loaded at the stand it was given ([interface log][p08]).
+  - Every request Go to makes ran in the menu's document, `mainUi`, at the world map: the aircraft, the livery, and `launchFlight` ([interface log][p08]), and the spot and its start, which put a C172 0.21m from the coordinates typed, on the ground with its engine off or running as its start said ([interface log][spot]).
     Our script, brought in by our copy of BlurPage, made those requests and pressed Ready to fly from a closed sim ([interface log][p10]).
+  - The PF's spot by its coordinates holds wherever they are on the ground, at a stand or taxiing, and needs no flight file, where a stand by its name failed to match; an airborne start from coordinates hasn't run.
   - Set up only keeps a pilot's chance to set the fuel, the payload, or the weather before the flight starts (user, 2026-10-29).
 - **Leaves out:**
-  - Which entry of the joiner's `game/aircraft/aircraftList` is the PF's aircraft, which the session knows by its folder and preset, and which of `game/aircraft/configurator/liveries` is the PF's livery, which a sim session settles.
-  - The runway request, which no run has tried ([the menu script](../session/02-units.md#the-menu-script)).
+  - The PF's heading and altitude, which the world map's starts don't take, and the PF's movement while the joiner loads, which flight-model sync's placement covers.
+  - A pilot in walkaround whom the placement leaves where the aircraft stood, after it turns to the PF's heading.
 
 ## A display name runs to 20 characters
 
@@ -799,6 +802,7 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 [p02]: ../install/log.md#2026-10-25-an-egui-window-in-a-rust-tray-app-takes-96-mb-to-153-mb-while-open-and-leaves-62-mb-to-69-mb-in-the-process-once-it-closes-where-tauris-leaves-37-mb
 [p08]: log.md#2026-10-05-code-in-the-menus-document-sets-the-world-maps-departure-stand-aircraft-and-livery-and-starts-the-flight
 [p10]: log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly
+[spot]: log.md#2026-12-06-the-world-maps-search-takes-coordinates-and-a-flight-started-from-them-on-the-ground-lands-within-021m-shut-down-or-ready-for-takeoff
 [p13]: ../architecture/log.md#2026-10-25-coherent-gt-drops-layer-oklch-color-mix-and-every-gap-but-grid-gap-so-tailwind-4s-output-cant-style-a-page-there
 [p14]: ../architecture/log.md#2026-10-25-coherent-gt-keeps-304-of-the-554-css-properties-chromium-152-keeps-and-lays-out-flexbox-and-grid-as-chromium-does-but-for-gap-justify-content-end-and-subgrid
 [p17]: log.md#2026-10-25-by-p14s-measurements-coherent-gt-keeps-82-of-tailwind-3s-output-with-its-colors-written-as-rgba-and-autoprefixers--webkit--twins-and-every-common-variant-but-focus-visible-and-has

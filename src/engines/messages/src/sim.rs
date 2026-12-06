@@ -184,7 +184,7 @@ pub enum FromMenuScript {
 /// A world map request, which the sim service sends the menu script as a `unit` message, with
 /// the number of the call its answer names (record/areas/session/02-units.md, "The menu
 /// script").
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "sim/")]
 pub struct WorldMapCall {
     pub call: u64,
@@ -201,17 +201,17 @@ pub struct WorldMapAnswer {
 
 /// What the menu script does at Free flight's world map. It decides nothing beyond which list
 /// entry matches a request.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "do", rename_all = "kebab-case")]
 #[ts(export, export_to = "sim/")]
 pub enum WorldMapRequest {
-    /// Searches for the airport, and selects the result whose `ICAO` matches.
-    DepartureAirport { icao: String },
-    /// Selects the stand whose list name is `name` and `number` followed by ` --` or nothing,
-    /// as "PARKING 140 -- RAMP CARGO" is for `GateName=PARKING; GateNumber=140`.
-    DepartureStand { name: String, number: u32 },
-    /// Selects the first runway the departure lists.
-    DepartureRunway,
+    /// Searches for the spot at `lat` and `lon`, in degrees, selects it as the departure, then
+    /// selects how the flight starts there.
+    DepartureSpot {
+        lat: f64,
+        lon: f64,
+        start: DepartureStart,
+    },
     /// Answers whether the aircraft list has the aircraft whose `SimObjects\Airplanes\` folder
     /// is `folder`, preferring the variation titled `title`, without selecting it.
     FindAircraft {
@@ -232,13 +232,24 @@ pub enum WorldMapRequest {
     ReadyToFly,
 }
 
+/// How a flight starts at a spot on the world map, as the spot's list of starts names each:
+/// "Airborne - 1500 Feet", "On ground - Shut down", and "On ground - Ready for takeoff".
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+#[ts(export, export_to = "sim/")]
+pub enum DepartureStart {
+    Airborne,
+    ShutDown,
+    ReadyForTakeoff,
+}
+
 /// How a request went.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "as", rename_all = "kebab-case")]
 #[ts(export, export_to = "sim/")]
 pub enum WorldMapOutcome {
     Done,
-    /// No list entry matches, such as a stand the airport doesn't have.
+    /// No list entry matches, such as an aircraft the joiner's list lacks.
     NoMatch,
     Failed {
         why: String,

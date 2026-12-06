@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use kernel::{Cx, Handle, TimerId};
 use messages::go_to::{Join, JoinState, Outcome, Said, Spot, Step};
-use messages::sim::{Stage, WorldMapOutcome, WorldMapRequest};
+use messages::sim::{DepartureStart, Stage, WorldMapOutcome, WorldMapRequest};
 use session::Session;
 use sim_service::{SimAwareness, SimCx, SimService};
 
@@ -27,7 +27,6 @@ pub(crate) struct Run {
     steps: VecDeque<Step>,
     /// The step on its way, and its call.
     asked: Option<(Step, Handle)>,
-    no_stand: bool,
     /// Once the flight has started: the timer that gives up on its load beginning, until it does.
     launched: Option<Option<TimerId>>,
 }
@@ -49,16 +48,11 @@ pub(crate) fn start(me: &mut GoTo, Join { now }: Join, cx: &mut Cx) -> Result<()
     ) else {
         return Err("Join can't run now: the pilot flying's spot isn't known".into());
     };
-    let mut steps = VecDeque::from([Step::Airport]);
-    // A runway start runs the engines (reported by the user, 2026-10-16), which catch-up can't
-    // give a joiner's aircraft, since it writes each entry once at the pilot flying's value and an
-    // engine start takes time (record/areas/session/02-units.md, "Go to").
-    if spot.engines {
-        steps.push_back(Step::Runway);
-    } else if spot.stand.is_some() {
-        steps.push_back(Step::Stand);
-    }
-    steps.extend([Step::Aircraft, Step::Livery]);
+    // The spot and its start come after the aircraft, in case selecting an aircraft resets the
+    // departure's start as selecting the departure does (unverified): a reset start began the
+    // flight airborne (measured on MSFS 2024, 2026-12-06, record/areas/interface/log.md, "The
+    // world map's search takes coordinates").
+    let mut steps = VecDeque::from([Step::Aircraft, Step::Livery, Step::Spot]);
     if now {
         steps.extend([Step::Launch, Step::Ready]);
     }
@@ -69,7 +63,6 @@ pub(crate) fn start(me: &mut GoTo, Join { now }: Join, cx: &mut Cx) -> Result<()
         wanted,
         steps,
         asked: None,
-        no_stand: false,
         launched: None,
     });
     next(me, cx);
@@ -82,25 +75,18 @@ fn next(me: &mut GoTo, cx: &Cx) {
         return;
     };
     let Some(step) = run.steps.pop_front() else {
-        let (now, no_stand) = (run.now, run.no_stand);
-        if !now {
-            say(me, Outcome::SetUp { no_stand });
+        if !run.now {
+            say(me, Outcome::SetUp);
         }
         me.run = None;
         return;
     };
     let request = match step {
-        Step::Airport => WorldMapRequest::DepartureAirport {
-            icao: run.spot.airport.clone().unwrap_or_default(),
+        Step::Spot => WorldMapRequest::DepartureSpot {
+            lat: run.spot.lat,
+            lon: run.spot.lon,
+            start: departure_start(&run.spot),
         },
-        Step::Stand => match &run.spot.stand {
-            Some(stand) => WorldMapRequest::DepartureStand {
-                name: stand.name.clone(),
-                number: stand.number,
-            },
-            None => return next(me, cx),
-        },
-        Step::Runway => WorldMapRequest::DepartureRunway,
         Step::Aircraft => WorldMapRequest::Aircraft {
             folder: run.wanted.folder.clone(),
             title: Some(run.wanted.title.clone()),
@@ -123,6 +109,19 @@ fn next(me: &mut GoTo, cx: &Cx) {
     run.asked = Some((step, cx.sim().world_map(request)));
 }
 
+/// How the joiner's flight starts at the pilot flying's spot: in the air while they are, and on
+/// the ground ready for takeoff, engines running, or shut down, as theirs are. Flight-model sync
+/// then puts the aircraft at the pilot flying's altitude and heading, which the world map's starts
+/// don't take. A cold and dark start puts the joiner on foot beside the aircraft (measured on MSFS
+/// 2024, 2026-12-06, record/areas/interface/log.md, "The world map's search takes coordinates").
+fn departure_start(spot: &Spot) -> DepartureStart {
+    match (spot.on_ground, spot.engines) {
+        (false, _) => DepartureStart::Airborne,
+        (true, true) => DepartureStart::ReadyForTakeoff,
+        (true, false) => DepartureStart::ShutDown,
+    }
+}
+
 /// The menu script's answer to a step, or a failure for one no menu script could answer.
 pub(crate) fn answered(me: &mut GoTo, call: Handle, outcome: WorldMapOutcome, cx: &Cx) {
     let Some(run) = me.run.as_mut() else {
@@ -137,20 +136,12 @@ pub(crate) fn answered(me: &mut GoTo, call: Handle, outcome: WorldMapOutcome, cx
         (Step::Launch, WorldMapOutcome::Done) => {
             // The flight starts, so Join now says so, and presses Ready to fly once the load
             // shows it, which it may have already.
-            let no_stand = run.no_stand;
-            say(me, Outcome::SetUp { no_stand });
+            say(me, Outcome::SetUp);
             let stage = cx.read::<SimAwareness>().stage;
             stage_changed(me, stage, cx);
         }
         (Step::Ready, WorldMapOutcome::Done) => me.stop(cx),
         (_, WorldMapOutcome::Done) => next(me, cx),
-        // The world map lists no such stand, so the airport stays selected with no stand, and
-        // Join goes on (record/areas/interface/decisions.md, "Join takes a joiner from the world
-        // map into the PF's flight, or only sets it up").
-        (Step::Stand, WorldMapOutcome::NoMatch) => {
-            run.no_stand = true;
-            next(me, cx);
-        }
         // The joiner lacks the livery, and keeps the aircraft's own.
         (Step::Livery, WorldMapOutcome::NoMatch) => next(me, cx),
         (step, _) => fail(me, step, cx),
@@ -208,7 +199,6 @@ fn say(me: &mut GoTo, outcome: Outcome) {
     me.said = Some(Said {
         n,
         now: run.now,
-        spot: run.spot.clone(),
         aircraft: run.wanted.title.clone(),
         outcome,
     });
@@ -224,5 +214,33 @@ impl GoTo {
         {
             cx.cancel_timer(timer);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PARKED: Spot = Spot {
+        lat: 47.444_871,
+        lon: -122.301_528,
+        on_ground: true,
+        engines: false,
+        livery: None,
+    };
+
+    #[test]
+    fn the_start_follows_the_pilot_flyings_engines_and_the_ground() {
+        assert_eq!(departure_start(&PARKED), DepartureStart::ShutDown);
+        let running = Spot {
+            engines: true,
+            ..PARKED
+        };
+        assert_eq!(departure_start(&running), DepartureStart::ReadyForTakeoff);
+        let flying = Spot {
+            on_ground: false,
+            ..running
+        };
+        assert_eq!(departure_start(&flying), DepartureStart::Airborne);
     }
 }

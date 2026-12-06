@@ -9,6 +9,22 @@ The entries of 2026-10-03 were measured on MSFS 2024 SunRise 12.2.282174.999, wi
 Their writes came from outside the sim, once per sim frame, which is fine on the ground and stutters in a moving cockpit ([avatars log](../avatars/log.md#2026-10-03-writes-from-outside-the-sim-place-an-object-in-a-moving-cockpit-but-cant-hold-it-still)).
 Written from our WASM module, inside the frame, a following 58P stays within 0.7m of the flying aircraft's path 400ms before at 130 m/s, and banks and pitches with it, as the entries of 2026-11-11 measured on the same sim version.
 
+## 2026-12-06: A pilot who enters the flight goes to the pilot flying's aircraft at once, since an ease slid it there in sight
+
+**Asked:** what moves a joiner's aircraft to the pilot flying's (PF's) as they enter the flight?
+On 2026-12-05, a crew member who loaded at the stand next to the user's watched their aircraft ease over to the user's during the Ready to fly cutscene, and in walkaround they stayed on foot where they loaded while the aircraft moved off; a joiner Go to started on a runway slid to the PF's stand through trees (reported by the user, 2026-12-06).
+
+**Expected:** what [its first frames](01-flight-model-sync.md#its-first-frames) designed: `Follow` carries the aircraft's own motion until a sample is 400ms old, then eases the difference away over 3s when it's under 1km, as its bench case "one at the PF's stand 10m away: eased over 3s" had it.
+
+**Found:** the user's crew member watched that 3s ease play out during the Ready to fly cutscene, which shows the aircraft while `Follow` is already writing it (reported by the user, 2026-12-06).
+
+**Changed:** when `Follow` starts because this pilot enters the flight, it holds the aircraft where it loaded and writes the first pose old enough to draw at once, at any distance; at a handover and after a gap, it eases as before (user, 2026-12-06).
+`FollowSlot` gains `eases_in`, 1 only when the machine flew, followed, or played a recording before this start.
+On the bench, the joiner 10m from the PF's stand was drawn where it loaded, then on the stand, and nowhere between, and the 17 tests of `node tools/bench.ts go-to flight-model tape` passed.
+Go to starts a joiner at the PF's coordinates, so the move is a turn to the PF's heading and what the PF moved while the joiner loaded ([interface log](../interface/log.md#2026-12-06-the-world-maps-search-takes-coordinates-and-a-flight-started-from-them-on-the-ground-lands-within-021m-shut-down-or-ready-for-takeoff)).
+
+**Affects:** [01-flight-model-sync](01-flight-model-sync.md)'s first frames and its bench case.
+
 ## 2026-12-06: In a C172 flight with friends, each machine's own autopilot pushed while it followed, and quick handovers grew its kick until the aircraft rolled into the water
 
 **Asked:** why, in a flight with friends on 2026-12-05, did handovers in cruise make Asobo's C172 G1000 bank right and descend, harder each time, until it flew into the water?

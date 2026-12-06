@@ -19,6 +19,13 @@ Decides:     The session crate's members, session keys, control, session file, j
 > Go to is unavailable, and says so, while the joiner lacks the PF's aircraft.
 
 > **Note**
+> Go to starts a joiner at the PF's coordinates, which the world map's departure search takes (user, 2026-12-06; measured on MSFS 2024, 2026-12-06, [interface log](../interface/log.md#2026-12-06-the-world-maps-search-takes-coordinates-and-a-flight-started-from-them-on-the-ground-lands-within-021m-shut-down-or-ready-for-takeoff)).
+> In [Go to](#go-to), the PF's core writes their latitude and longitude, whether they're on the ground, their engines, and their livery, and no airport or stand: it reads their position every 5s, and writes it when it has moved more than 1m.
+> Go to selects the aircraft, the livery, then the spot with its start, last, since selecting a departure resets its start: airborne while the PF is in the air, ready for takeoff while an engine of theirs runs on the ground, and shut down otherwise.
+> Flight-model sync then places the joiner's aircraft at the PF's at once ([flight-model log](../flight-model/log.md#2026-12-06-a-pilot-who-enters-the-flight-goes-to-the-pilot-flyings-aircraft-at-once-since-an-ease-slid-it-there-in-sight)).
+> So [the menu script](#the-menu-script)'s `departure_airport`, `departure_stand`, and `departure_runway` become one `departure_spot { lat, lon, start }`, Go to is never unavailable for want of a departure airport, [the Go to budget](#budgets) runs to the spot selected, and the cases about stands, gates, and runways, for the bench and in the sim, go.
+
+> **Note**
 > Stage 11b's tentative decision that [a display name runs to 20 characters](../interface/decisions.md#a-display-name-runs-to-20-characters) limits the display name setting in [members](#members) to 20 characters, and the session crate refuses a longer name from any app (user, 2026-10-29).
 
 > **Note**

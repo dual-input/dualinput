@@ -1,0 +1,268 @@
+p42-world-map-spot, 2026-12-06T08:40:34.873Z
+
+mainUi: "installed already"
+atlas: "installed already"
+The departure before: id 0, ?, customType 3, taxi -1, runway -1, custom types []
+
+>>> Click an empty spot on the ground near an airport, and make it your departure. If a list offers how to start there, pick the ground one. (Page Down when done, Page Up to skip)
+  departure: id 2, custom spot 37° 37' 12.52" N, 122° 23' 46.07" W, customType 3, taxi -1, runway -1, custom types [0:Airborne - 1500 Feet, 1:On ground - Shut down, 2:On ground - Ready for takeoff]
+  departure: id 2, custom spot 37° 37' 12.52" N, 122° 23' 46.07" W, customType 1, taxi -1, runway -1, custom types [0:Airborne - 1500 Feet, 1:On ground - Shut down, 2:On ground - Ready for takeoff]
+
+mainUi's calls while you set the spot (70):
+  1796546347793 engine.trigger ["EVENT_TO_VIEW_LISTENER","JS_LISTENER_INPUT_STACK","REMOVE_INPUT_ACTION","KEY_MENU_SR_WM_FILTERS","{A3187F17-F191-ED57-3E61-F131BE407B29}"]
+  1796546347793 engine.call ["requestData","Game/Freeflight/SetCurrentFreeflightState","contextButtonActive"]
+  1796546347793 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546347793 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546347793 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546348634 engine.trigger ["EVENT_TO_VIEW_LISTENER","JS_LISTENER_INPUT_STACK","ADD_INPUT_ACTION","KEY_MENU_SR_WM_FILTERS","{C2EE8E17-32AD-E28F-5A1B-FF01CC115806}","goToFiltersButton","released","DEFAULT"]
+  1796546348634 engine.call ["requestData","Game/Freeflight/SetCurrentFreeflightState","worldmap"]
+  1796546348635 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","0"]
+  1796546350429 engine.trigger ["EVENT_TO_VIEW_LISTENER","JS_LISTENER_INPUT_STACK","REMOVE_INPUT_ACTION","KEY_MENU_SR_WM_FILTERS","{C2EE8E17-32AD-E28F-5A1B-FF01CC115806}"]
+  1796546350429 engine.call ["requestData","Game/Freeflight/SetCurrentFreeflightState","contextButtonActive"]
+  1796546350429 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546350429 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546350429 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546351641 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546351641 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546351641 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546351671 engine.trigger ["EVENT_TO_VIEW_LISTENER","JS_LISTENER_INPUT_STACK","ADD_INPUT_ACTION","KEY_MENU_SR_WM_FILTERS","{AB721F4D-F0E7-7C3B-FE49-6C5E5A77F7D5}","goToFiltersButton","released","DEFAULT"]
+  1796546351671 engine.call ["requestData","Game/Freeflight/SetCurrentFreeflightState","worldmap"]
+  1796546351672 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","0"]
+  1796546351686 engine.call ["requestData","Game/CurrentFlight/UpdateCurrentFlightInformations",""]
+  1796546352577 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546352768 engine.call ["PLAY_SOUND","UI_listbutton_VALID"]
+  1796546353058 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546353155 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546353890 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546354131 engine.call ["requestData","Context/Input/GetInputStatus","KEY_MENU_SR_EFB_TOGGLE"]
+  1796546354131 engine.call ["requestData","Context/Input/GetInputStatus","MENU_FLY"]
+  1796546356599 engine.call ["requestData","Context/Input/GetInputStatus","KEY_MENU_SR_EFB_TOGGLE"]
+  1796546356599 engine.call ["requestData","Context/Input/GetInputStatus","MENU_FLY"]
+  1796546358714 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546358745 engine.call ["PLAY_SOUND","UI_genericbutton_SELECT"]
+  1796546358765 engine.call ["PLAY_SOUND","UI_genericbutton_SELECT"]
+  1796546358797 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546358956 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546359235 engine.call ["PLAY_SOUND","UI_listbutton_VALID"]
+  1796546359800 engine.call ["requestData","Context/Input/GetInputStatus","KEY_MENU_SR_EFB_TOGGLE"]
+  1796546359800 engine.call ["requestData","Context/Input/GetInputStatus","MENU_FLY"]
+  1796546371211 engine.call ["requestData","Context/Input/GetInputStatus","KEY_MENU_SR_EFB_TOGGLE"]
+  1796546371211 engine.call ["requestData","Context/Input/GetInputStatus","MENU_FLY"]
+  1796546372494 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546372524 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546372706 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546373090 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546373463 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546377066 engine.call ["PLAY_SOUND","UI_listbutton_VALID"]
+  1796546377086 engine.call ["requestData","Game/CurrentFlight/SetCustomDepartureTypeIndex","1"]
+  1796546391436 engine.call ["PLAY_SOUND","UI_genericbutton_SELECT"]
+  1796546391672 engine.call ["PLAY_SOUND","UI_genericbutton_VALID"]
+  1796546391673 engine.call ["requestData","Game/CurrentFlight/SetFreeflightDeparture","0"]
+  1796546391677 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546391694 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","0"]
+  1796546392026 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546409310 engine.trigger ["EVENT_TO_VIEW_LISTENER","JS_LISTENER_INPUT_STACK","REMOVE_INPUT_ACTION","KEY_MENU_SR_WM_FILTERS","{AB721F4D-F0E7-7C3B-FE49-6C5E5A77F7D5}"]
+  1796546409310 engine.call ["requestData","Game/Freeflight/SetCurrentFreeflightState","contextButtonActive"]
+  1796546409311 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546409311 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546409311 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","1"]
+  1796546410358 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546410358 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546410358 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546410391 engine.trigger ["EVENT_TO_VIEW_LISTENER","JS_LISTENER_INPUT_STACK","ADD_INPUT_ACTION","KEY_MENU_SR_WM_FILTERS","{48C0093C-B288-181F-3FEA-63ADDE793B42}","goToFiltersButton","released","DEFAULT"]
+  1796546410391 engine.call ["requestData","Game/Freeflight/SetCurrentFreeflightState","worldmap"]
+  1796546410401 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","0"]
+  1796546410411 engine.call ["requestData","Game/CurrentFlight/UpdateCurrentFlightInformations",""]
+  1796546411177 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546411465 engine.call ["PLAY_SOUND","UI_listbutton_VALID"]
+  1796546411804 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546411978 engine.call ["PLAY_SOUND","UI_listbutton_SELECT"]
+  1796546412989 engine.call ["PLAY_SOUND","UI_listbutton_VALID"]
+  1796546413008 engine.call ["requestData","Game/CurrentFlight/SetCustomDepartureTypeIndex","1"]
+
+atlas's calls while you set the spot (123):
+  1796546345740 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1679"]
+  1796546345741 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_196"]
+  1796546345741 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_198"]
+  1796546345932 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_196"]
+  1796546345932 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_198"]
+  1796546346465 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1861"]
+  1796546346467 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_200"]
+  1796546346467 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_202"]
+  1796546346509 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_200"]
+  1796546346509 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_202"]
+  1796546346724 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1859"]
+  1796546346750 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_204",0,272,436,320,1]
+  1796546346750 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_206",0,0,134,67,1]
+  1796546346761 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_204",0,272,436,320,1]
+  1796546347312 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_204"]
+  1796546347321 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_206"]
+  1796546347852 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1971"]
+  1796546347871 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_208",0,0,134,67,1]
+  1796546347871 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_209",0,476,373,623,1]
+  1796546347873 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_209",0,476,373,623,1]
+  1796546347882 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_210",0,680,436,728,1]
+  1796546347882 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_211",0,272,134,339,1]
+  1796546347882 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_210",0,680,436,728,1]
+  1796546347894 engine.call ["PLAY_SOUND","UI_genericbutton_SELECT"]
+  1796546347907 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_208"]
+  1796546348639 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_211"]
+  1796546348639 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_210"]
+  1796546348640 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_209"]
+  1796546348823 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1847"]
+  1796546348858 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_212",0,272,436,320,1]
+  1796546348858 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_214",0,0,134,67,1]
+  1796546348858 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_212",0,272,436,320,1]
+  1796546348944 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1965"]
+  1796546348980 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_215",0,476,436,550,1]
+  1796546348980 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_216",0,612,134,679,1]
+  1796546348980 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_215",0,476,436,550,1]
+  1796546348981 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_212"]
+  1796546348995 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_214"]
+  1796546349043 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_164"]
+  1796546349087 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_216"]
+  1796546349087 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_215"]
+  1796546349103 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_167"]
+  1796546349501 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_166"]
+  1796546349502 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_165"]
+  1796546350501 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1973"]
+  1796546350507 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_218",0,0,134,67,1]
+  1796546350508 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_219",0,136,373,283,1]
+  1796546350510 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_219",0,136,373,283,1]
+  1796546350519 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_220",0,340,436,388,1]
+  1796546350519 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_222",0,476,134,543,1]
+  1796546350534 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_220",0,340,436,388,1]
+  1796546350535 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_222"]
+  1796546350585 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_223",0,408,134,475,1]
+  1796546350610 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_218"]
+  1796546350943 engine.call ["PLAY_SOUND","UI_genericbutton_SELECT"]
+  1796546350952 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_224",0,0,134,67,1]
+  1796546350976 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_223"]
+  1796546351597 engine.call ["PLAY_SOUND","UI_genericbutton_VALID"]
+  1796546351597 engine.trigger ["LAUNCH_FLOW_EVENT_TO_GLOBAL_FLOW_FROM_VIEW","11055652130260767201","WorldmapButtonsManipulator"]
+  1796546351655 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546351656 engine.call ["requestData","Game/Weather/GetWeatherFromMetarAtLocation","2"]
+  1796546351659 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_224"]
+  1796546351659 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_220"]
+  1796546351660 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_219"]
+  1796546351684 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1975"]
+  1796546351691 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_226",0,408,134,475,1]
+  1796546351691 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_227",0,476,498,662,1]
+  1796546351700 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_228",0,136,436,210,1]
+  1796546351702 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_229",0,0,134,67,1]
+  1796546351758 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_228",0,136,436,184,1]
+  1796546351759 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_226"]
+  1796546377113 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_227"]
+  1796546377127 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546377127 engine.call ["requestData","Game/Weather/GetWeatherFromMetarAtLocation","2"]
+  1796546377150 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_233",0,204,498,390,1]
+  1796546391698 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_233"]
+  1796546391699 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_229"]
+  1796546391699 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_228"]
+  1796546395171 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1579"]
+  1796546395179 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_234"]
+  1796546395179 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_236"]
+  1796546395194 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_234"]
+  1796546395194 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_236"]
+  1796546395220 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_234"]
+  1796546395602 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1579"]
+  1796546395631 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_238",0,136,436,184,1]
+  1796546395631 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_240",0,0,134,67,1]
+  1796546395631 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_238",0,136,436,184,1]
+  1796546395642 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_238"]
+  1796546395643 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_240"]
+  1796546409369 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1977"]
+  1796546409384 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_242",0,0,134,67,1]
+  1796546409384 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_243",0,136,373,283,1]
+  1796546409385 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_243",0,136,373,283,1]
+  1796546409394 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_244",0,340,436,388,1]
+  1796546409394 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_246",0,476,134,543,1]
+  1796546409394 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_244",0,340,436,388,1]
+  1796546409404 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_246"]
+  1796546409462 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_247",0,408,134,475,1]
+  1796546409483 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_242"]
+  1796546409833 engine.call ["PLAY_SOUND","UI_genericbutton_SELECT"]
+  1796546409840 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_248",0,0,134,67,1]
+  1796546409862 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_247"]
+  1796546410319 engine.call ["PLAY_SOUND","UI_genericbutton_VALID"]
+  1796546410320 engine.trigger ["LAUNCH_FLOW_EVENT_TO_GLOBAL_FLOW_FROM_VIEW","11055652130260767201","WorldmapButtonsManipulator"]
+  1796546410371 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546410372 engine.call ["requestData","Game/Weather/GetWeatherFromMetarAtLocation","2"]
+  1796546410375 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_248"]
+  1796546410375 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_244"]
+  1796546410377 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_243"]
+  1796546410409 engine.call ["requestData","Game/InGameUIData/GetDataNamesFromID","1979"]
+  1796546410417 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_250",0,408,134,475,1]
+  1796546410417 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_251",0,476,498,662,1]
+  1796546410428 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_252",0,136,436,210,1]
+  1796546410429 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_253",0,0,134,67,1]
+  1796546410484 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_250"]
+  1796546410490 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_252",0,136,436,184,1]
+  1796546410811 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_254"]
+  1796546410833 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_254"]
+  1796546413035 engine.trigger ["REMOVE_ATLAS_ELEMENT","COMPONENT_251"]
+  1796546413048 engine.call ["requestData","Game/Worldmap/WorldLocations/FromUnicID","2"]
+  1796546413049 engine.call ["requestData","Game/Weather/GetWeatherFromMetarAtLocation","2"]
+  1796546413102 engine.trigger ["SET_ATLAS_ELEMENT","COMPONENT_262",0,204,498,390,1]
+
+The spot:
+  departure: {"__Type":"DepartureArrivalInfos","id":2,"runwayName":"","runwayIndex":-1,"helipadIndex":-1,"taxiIndex":-1,"customType":1}
+  world location: {"__Type":"WorldLocation","uID":2,"iCAO":"","title":"@fs-base,TT:MENU.LOCATIONTYPE_WAYPOINT_CUSTOM_DEPARTURE","dms":"37° 37' 12.52\" N, 122° 23' 46.07\" W","city":"","iconSize":{"__Type":"Vec2","x":0.017984816804528236,"y":0.04399999976158142},"windInfo":{"__Type":"WindInfo","directionAngle":{"__Type":"DataValue","ID":0,"icon":"","name":"","valueStr":"","value":160,"type":"","unit":"°","quality":0,"html":"","userTag":0,"ttsText":""},"speed":{"__Type":"DataValue","ID":0,"icon":"","name":"","valueStr":"","value":4,"type":"","unit":"kt","quality":0,"html":"","userTag":0,"ttsText":""}},"isNPC":false,"isCustom":true,"isAiport":false,"nPCInfos":{"__Type":"NPCPlaneInfos","planeID":"","aircraft":"","livery":"","altitude":"","speed":"","from":"","to":"","percent":0},"airportInfos":{"__Type":"AirportInfos","runways":[],"helipads":[],"taxis":[],"frequencies":[],"departures":[],"arrivals":[],"approaches":[],"runwaySelected":-1,"helipadSelected":-1,"customDepartureTypes":[{"__Type":"DataValue","ID":0,"icon":"","name":"Airborne - 1500 Feet","valueStr":"","value":0,"type":"customDepartureType","unit":"","quality":0,"html":"","userTag":0,"ttsText":""},{"__Type":"DataValue","ID":1,"icon":"","name":"On ground - Shut down","valueStr":"","value":0,"type":"customDepartureType","unit":"","quality":0,"html":"","userTag":0,"ttsText":""},{"__Type":"DataValue","ID":2,"icon":"","name":"On ground - Ready for takeoff","valueStr":"","value":0,"type":"customDepartureType","unit":"","quality":0,"html":"","userTag":0,"ttsText":""}]}}
+  fromUnicID(2): resolved; at the path {"state":"ok","value":0}; at path/ID {"state":"ok","value":{"__Type":"WorldLocation","uID":2,"iCAO":"","title":"@fs-base,TT:MENU.LOCATIONTYPE_WAYPOINT_CUSTOM_DEPARTURE","dms":"37° 37' 12.52\" N, 122° 23' 46.07\" W","city":"","iconSize":{"__Type":"Vec2","x":0.017984816804528236,"y":0.04399999976158142},"windInfo":{"__Type":"WindInfo","directionAngle":{"__Type":"DataValue","ID":0,"icon":"","name":"","valueStr":"","value":160,"type":"","unit":"°","quality":0,"html":"","userTag":0,"ttsText":""},"speed":{"__Type":"DataValue","ID":0,"icon":"","name":"","valueStr":"","value":4,"type":"","unit":"kt","quality":0,"html":"","userTag":0,"ttsText":""}},"isNPC":false,"isCustom":true,"isAiport":false,"nPCInfos":{"__Type":"NPCPlaneInfos","planeID":"","aircraft":"","livery":"","altitude":"","speed":"","from":"","to":"","percent":0},"airportIn…
+  selectedWorldLocation: {"state":"ok","value":0}
+  its dms "37° 37' 12.52\" N, 122° 23' 46.07\" W" reads as 37.620144, -122.396131
+
+KSEA as the departure (resolved): id 9695, KSEA, customType 3, taxi -1, runway 3, custom types []
+  KSEA's custom departure types: []
+
+Making a spot 300m north:
+  your spot's ID set again (resolved): id 2, custom spot 37° 37' 12.52" N, 122° 23' 46.07" W, customType 3, taxi -1, runway -1, custom types [0:Airborne - 1500 Feet, 1:On ground - Shut down, 2:On ground - Ready for takeoff]
+  fromUnicID(3): resolved; {"__Type":"WorldLocation","uID":3,"iCAO":"","title":"@fs-base,TT:MENU.LOCATIONTYPE_WAYPOINT_CUSTOM_ARRIVAL","dms":"43° 38' 47.48\" N, 7° 19' 2.69\" E","city":"","iconSize":{"__Type":"Vec2","x":0.017984816804528236,"y":0.04399999976158142},"windInfo":{"__Type":"WindInfo","directionAngle":{"__Type":"D…
+  fromUnicID(1): resolved; {"__Type":"WorldLocation","uID":1,"iCAO":"","title":"@fs-base,TT:MENU.LOCATIONTYPE_WAYPOINT_CUSTOM","dms":"37° 37' 12.52\" N, 122° 23' 46.07\" W","city":"","iconSize":{"__Type":"Vec2","x":0.017984816804528236,"y":0.04399999976158142},"windInfo":{"__Type":"WindInfo","directionAngle":{"__Type":"DataVa…
+  the target: 37.6228394,-122.3961306, N37°37'22.22" W122°23'46.07"
+  game/worldmap/worldLocations/fromLatLon "37.6228394,-122.3961306": resolved
+  game/worldmap/worldLocations/fromLatLon "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/worldmap/worldLocations/fromLatLon "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/worldmap/worldLocations/fromLatLong "37.6228394,-122.3961306": resolved
+  game/worldmap/worldLocations/fromLatLong "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/worldmap/worldLocations/fromLatLong "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/worldmap/worldLocations/fromLLA "37.6228394,-122.3961306": resolved
+  game/worldmap/worldLocations/fromLLA "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/worldmap/worldLocations/fromLLA "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/worldmap/worldLocations/fromDMS "37.6228394,-122.3961306": resolved
+  game/worldmap/worldLocations/fromDMS "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/worldmap/worldLocations/fromDMS "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/worldmap/worldLocations/fromCoordinates "37.6228394,-122.3961306": resolved
+  game/worldmap/worldLocations/fromCoordinates "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/worldmap/worldLocations/fromCoordinates "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/worldmap/worldLocations/fromPosition "37.6228394,-122.3961306": resolved
+  game/worldmap/worldLocations/fromPosition "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/worldmap/worldLocations/fromPosition "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/worldmap/worldLocations/createCustom "37.6228394,-122.3961306": resolved
+  game/worldmap/worldLocations/createCustom "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/worldmap/worldLocations/createCustom "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/currentFlight/setFreeflightDepartureFromLLA "37.6228394,-122.3961306": resolved
+  game/currentFlight/setFreeflightDepartureFromLLA "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/currentFlight/setFreeflightDepartureFromLLA "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/currentFlight/setFreeflightDepartureLLA "37.6228394,-122.3961306": resolved
+  game/currentFlight/setFreeflightDepartureLLA "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/currentFlight/setFreeflightDepartureLLA "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/currentFlight/setCustomDeparture "37.6228394,-122.3961306": resolved
+  game/currentFlight/setCustomDeparture "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/currentFlight/setCustomDeparture "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/currentFlight/setDeparturePosition "37.6228394,-122.3961306": resolved
+  game/currentFlight/setDeparturePosition "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/currentFlight/setDeparturePosition "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  game/currentFlight/setFreeflightDeparture "37.6228394,-122.3961306": resolved
+  game/currentFlight/setFreeflightDeparture "N37°37'22.22\" W122°23'46.07\"": resolved
+  game/currentFlight/setFreeflightDeparture "{\"lat\":37.62283937796941,\"lon\":-122.39613055555556}": resolved
+  the airport search for "37.6228394,-122.3961306": 1 results, the first [{"__Type":"SearchResultData_LLA","index":0,"database":"SEARCH","wlType":8,"LLA":{"__Type":"LatLongAlt","lat":37.622840881347656,"long":-122.39613342285156,"alt":500},"valid":true,"DMS_lat":"37° 37' 22.23\" N","DMS_long":"122° 23' 46.08\" W"}]
+  the airport search for "37.6228394 -122.3961306": 1 results, the first [{"__Type":"SearchResultData_LLA","index":0,"database":"SEARCH","wlType":8,"LLA":{"__Type":"LatLongAlt","lat":37.622840881347656,"long":-122.39613342285156,"alt":500},"valid":true,"DMS_lat":"37° 37' 22.23\" N","DMS_long":"122° 23' 46.08\" W"}]
+  the airport search for "37° 37' 12.52\" N, 122° 23' 46.07\" W": 0 results, the first []
+
+Your spot back as the departure (resolved): id 2, custom spot 37° 37' 12.52" N, 122° 23' 46.07" W, customType 3, taxi -1, runway -1, custom types [0:Airborne - 1500 Feet, 1:On ground - Shut down, 2:On ground - Ready for takeoff]
+
+>>> Your spot is the departure again. Press Page Down, then Fly, then Ready to fly. Watch where you appear, whether you're walking outside, and whether the engine runs. (Page Down when done, Page Up to skip)
+
+The first read in the flight: {"lat":37.62346519679259,"lon":-122.39589506156193,"altFt":1529.2993035053844,"aglFt":1516.3024516061266,"onGround":0,"headingTrue":2.2845977183571775,"combustion1":0,"rpm1":1178.029143659568,"camera":2}, 370.2m from the spot
+15s later: {"lat":37.63201709437484,"lon":-122.39389243081241,"altFt":1258.7741091506564,"aglFt":1245.7783892055443,"onGround":0,"headingTrue":12.2641306824523,"combustion1":1,"rpm1":2510.775464498516,"camera":2}, 1336.3m from the spot

@@ -1,0 +1,301 @@
+C172 G1000 handovers in a flight with friends, MSFS 2024, 2026-12-05, Dual Input 0.3.0 (a local build of 30804f3a) on both PCs.
+
+Read from the two cores' recordings, replayed on a build of 30804f3a with
+experiments/areas/flight-model/p41-handover-replay/probe.patch applied, by that folder's scripts.
+The friend's replay matched all 4,029 checkpoints. Ours parted at second 1,674, as the session
+started, and ran on past that with PROBE_GO_ON; the units still took the recorded inputs.
+The recordings stay out of the tree (record/areas/flight-model/log.md, 2026-12-06).
+
+"This PC" is the user's, which hosted; "the friend's PC" is the other. Times are seconds on each
+core's own counter: the friend's runs about 40,413s behind ours, so ours 46,764.56 is theirs 6,351.57.
+Generations 2, 4, 6, and 8 passed control to the friend's PC, and 3, 5, 7, and 9 to this PC:
+
+  generation   this PC     friend's PC
+  2            46764.56    6351.57
+  3            46776.33    6363.51
+  4            46777.64    6364.65
+  5            46781.82    6369.00
+  6            46782.95    6369.96
+  7            46793.96    6381.14
+  8            46796.22    6383.23
+  9            46821.27    6408.45
+
+The autopilot was engaged on both PCs through all eight: AP and FD on, VS mode at 400 fpm, NAV mode.
+The friend's PC read the autopilot on from 6,082.5s, about 4.5 minutes before generation 2.
+
+Units: aileron, elevator, and rudder are A:AILERON POSITION, A:ELEVATOR POSITION, and A:RUDDER
+POSITION in Position 16k, aileron negative to the right; trim is A:ELEVATOR TRIM PCT in Position 16k;
+pitch is A:PLANE PITCH DEGREES in degrees, negative nose up; bank is A:PLANE BANK DEGREES in degrees,
+negative to the right. "lead" rows are this machine's own aircraft, "sample" rows the pilot
+flying's as received.
+
+== Each handover to this PC (kicks.mjs <log> 46700 46830)
+
+generation, followed for, old PF's last aileron -> own aileron at its first report (+0.1s, +0.5s), trim at the pass -> +0.2s -> +1s, bank at the pass, largest bank change in 3s
+3, 11.8s, 78 -> 575 (577, 565), 3243 -> 3687 -> 3420, -2.4°, 0.8°
+5, 4.2s, -323 -> 2011 (2008, 1196), 3262 -> 3896 -> 3526, -0.6°, 1.1°
+7, 11.0s, -330 -> 2272 (2261, 1700), 3157 -> 4080 -> 3669, 0.5°, 2.8°
+9, 25.0s, 16274 -> 16283 (16284, 13193), -2531 -> -5202 -> -6626, -36.5°, 116.7°
+
+== Each handover to the friend's PC (kicks.mjs <log> 6300 6420)
+
+generation, followed for, old PF's last aileron -> own aileron at its first report (+0.1s, +0.5s), trim at the pass -> +0.2s -> +1s, bank at the pass, largest bank change in 3s
+2, since the flight began, 277 -> -1525 (-1513, -896), 2762 -> 2204 -> 2584, 0.1°, 2.7°
+4, 1.1s, 399 -> -1546 (-1584, -1168), 3144 -> 2239 -> 2545, -3.1°, 2.1°
+6, 1.0s, 525 -> -3154 (-3210, -1631), 3331 -> 2055 -> 2468, -1.7°, 2.2°
+8, 2.1s, 893 -> -4858 (-4731, -1365), 3099 -> 1542 -> 2111, -2.2°, 14.4°
+
+Generation 2 on the friend's PC came after following since preflight ended at 4,595.8s, with the autopilot on for the last 269s.
+
+== The following autopilot's push on the trim, the friend's PC (trim-push.mjs <log> 4596 6351.5 60)
+
+from (s), put-backs, mean reading less put-back, smallest, largest, last value put back (Position 16k)
+6036, 869, 44, -310, 317, 424
+6096, 4229, -219, -397, 4, 1935
+6156, 4917, -186, -435, 11, 2431
+6216, 5532, -162, -395, 9, 2602
+6276, 4829, -189, -382, 11, 2926
+6336, 1269, -187, -323, 4, 2973
+
+The autopilot engaged at 6,082.5s; the bucket from 6,036s is before it.
+
+== The same on this PC, while it followed (trim-push.mjs <log> 46764 46800 4)
+
+from (s), put-backs, mean reading less put-back, smallest, largest, last value put back (Position 16k)
+46764, 244, 192, -13, 717, 3276
+46768, 314, 197, -1, 356, 2934
+46772, 292, 205, -2, 410, 3037
+46776, 204, 162, -130, 900, 2889
+46780, 219, 174, -270, 1195, 2434
+46784, 310, 198, 81, 277, 3069
+46788, 310, 193, 91, 291, 2990
+46792, 147, 200, 98, 288, 3058
+46796, 291, 177, -50, 1490, 3854
+
+== Put-backs while following, the friend's PC (put-backs.mjs <log> 4596 6351.5)
+
+entry                                    readings put-backs arrivals
+trim                                        21748     21645     4833
+fuel_center                                 10527       104      156
+fuel_tank_3                                 10526       104      156
+mixture                                       186        96        1
+throttle                                      581        43      493
+fuel_left_main                              15083        12       39
+fuel_tank_1                                 15081        12       39
+magnetos                                       57         6       19
+fuel_tank_2                                  1432         4        8
+fuel_right_main                              1432         4        8
+payload_station_1                               7         1        5
+payload_station_2                               3         1        0
+g1000_audio_volume_knob_anim                   80         0       80
+
+== Put-backs while following, this PC (put-backs.mjs <log> 46764 46821)
+
+entry                                    readings put-backs arrivals
+trim                                         7532      3765      854
+fuel_center                                  1730         4        9
+fuel_tank_3                                  1730         4        9
+throttle                                     4756         0        0
+mixture                                      4470         0        0
+fuel_right_main                              1276         0        3
+fuel_tank_2                                  1276         0        3
+
+== This PC, one row a second, through all eight handovers to the crash (around.mjs <log> 46755 46835 1000)
+
+46755.01 lead   alt  1945 pitch   -5.6 bank    0.3 hdg  186.5 ail    464 elev      0 rud      0 | trim=3103.3 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46756.02 lead   alt  1952 pitch   -5.6 bank    0.1 hdg  186.5 ail    465 elev      0 rud    -46 | trim=3068.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46757.02 lead   alt  1959 pitch   -5.7 bank   -0.1 hdg  186.5 ail    460 elev      0 rud   -116 | trim=2980.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46758.03 lead   alt  1966 pitch   -5.7 bank   -0.2 hdg  186.5 ail    438 elev      0 rud      0 | trim=2942 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46759.04 lead   alt  1973 pitch   -5.6 bank   -0.4 hdg  186.6 ail    401 elev      0 rud      0 | trim=2953.1 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46760.04 lead   alt  1980 pitch   -5.5 bank   -0.4 hdg  186.7 ail    356 elev      0 rud      0 | trim=2981.2 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46761.04 lead   alt  1986 pitch   -5.5 bank   -0.4 hdg  186.8 ail    321 elev      0 rud      0 | trim=3015.5 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46762.05 lead   alt  1993 pitch   -5.6 bank   -0.3 hdg  186.9 ail    301 elev      0 rud      0 | trim=3007.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46763.05 lead   alt  2000 pitch   -5.7 bank   -0.2 hdg  186.9 ail    284 elev      0 rud    -28 | trim=2945.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46764.05 lead   alt  2007 pitch   -5.7 bank    0.0 hdg  187.0 ail    278 elev      0 rud      0 | trim=2894.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+---- 46764.56 the other machine takes control, generation 2
+46765.06 sample alt  2010 pitch   -4.8 bank    1.0 hdg  186.9 ail   -896 elev      0 rud      0 | trim=2500.6 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46766.06 sample alt  2015 pitch   -4.5 bank    2.3 hdg  186.6 ail   -176 elev      0 rud      0 | trim=3210.5 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46767.06 sample alt  2019 pitch   -4.6 bank    2.7 hdg  186.1 ail     23 elev      0 rud      0 | trim=3288.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46768.07 sample alt  2023 pitch   -4.9 bank    2.8 hdg  185.6 ail    232 elev      0 rud      0 | trim=3529.2 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46769.08 sample alt  2028 pitch   -5.2 bank    2.4 hdg  185.1 ail    384 elev      0 rud      0 | trim=3513.6 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46770.09 sample alt  2034 pitch   -5.5 bank    1.8 hdg  184.7 ail    475 elev      0 rud      0 | trim=3354.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46771.10 sample alt  2041 pitch   -5.5 bank    0.9 hdg  184.5 ail    514 elev      0 rud      0 | trim=3179.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46772.10 sample alt  2047 pitch   -5.4 bank    0.1 hdg  184.5 ail    520 elev      0 rud      0 | trim=3144.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46773.10 sample alt  2054 pitch   -5.3 bank   -0.8 hdg  184.6 ail    494 elev      0 rud      0 | trim=3108.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46774.12 sample alt  2060 pitch   -5.3 bank   -1.6 hdg  185.0 ail    370 elev      0 rud      0 | trim=3252.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46775.13 sample alt  2066 pitch   -5.3 bank   -2.1 hdg  185.4 ail    229 elev      0 rud      0 | trim=3272.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46776.13 sample alt  2073 pitch   -5.4 bank   -2.3 hdg  185.9 ail    102 elev      0 rud      0 | trim=3252.6 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+---- 46776.33 this machine takes control, generation 3
+46777.15 lead   alt  2077 pitch   -6.2 bank   -2.9 hdg  186.4 ail    502 elev      0 rud      0 | trim=3469.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+---- 46777.64 the other machine takes control, generation 4
+46778.15 sample alt  2085 pitch   -5.2 bank   -2.4 hdg  186.9 ail  -1168 elev      0 rud      0 | trim=2549.6 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46779.15 sample alt  2092 pitch   -5.0 bank   -1.4 hdg  187.3 ail   -275 elev      0 rud      0 | trim=2860.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46780.16 sample alt  2097 pitch   -5.0 bank   -1.1 hdg  187.6 ail   -281 elev      0 rud      0 | trim=3121.1 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46781.16 sample alt  2103 pitch   -5.2 bank   -0.8 hdg  187.8 ail   -314 elev      0 rud      0 | trim=3264.5 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+---- 46781.82 this machine takes control, generation 5
+46782.17 lead   alt  2107 pitch   -5.9 bank   -1.0 hdg  188.0 ail   1626 elev      0 rud      0 | trim=3761.1 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+---- 46782.95 the other machine takes control, generation 6
+46783.17 sample alt  2114 pitch   -6.3 bank   -1.4 hdg  188.2 ail  -3179 elev      0 rud      0 | trim=3339.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46784.17 sample alt  2122 pitch   -5.0 bank    0.5 hdg  188.2 ail   -403 elev      0 rud      0 | trim=2707 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46785.17 sample alt  2127 pitch   -4.9 bank    0.5 hdg  188.1 ail   -488 elev      0 rud      0 | trim=3032.2 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46786.18 sample alt  2132 pitch   -5.1 bank    0.6 hdg  188.1 ail   -551 elev      0 rud      0 | trim=3258.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46787.18 sample alt  2138 pitch   -5.3 bank    0.7 hdg  188.0 ail   -557 elev      0 rud      0 | trim=3315.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46788.19 sample alt  2144 pitch   -5.5 bank    0.9 hdg  187.9 ail   -548 elev      0 rud      0 | trim=3182.2 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46789.19 sample alt  2151 pitch   -5.6 bank    1.1 hdg  187.7 ail   -503 elev      0 rud      0 | trim=3180.8 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46790.20 sample alt  2158 pitch   -5.5 bank    1.1 hdg  187.6 ail   -442 elev      0 rud      0 | trim=3173.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46791.21 sample alt  2164 pitch   -5.4 bank    1.1 hdg  187.4 ail   -390 elev      0 rud      0 | trim=3181 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46792.21 sample alt  2171 pitch   -5.4 bank    0.9 hdg  187.2 ail   -356 elev      0 rud      0 | trim=3215.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46793.21 sample alt  2177 pitch   -5.4 bank    0.7 hdg  187.2 ail   -336 elev      0 rud      0 | trim=3266 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+---- 46793.96 this machine takes control, generation 7
+46794.22 lead   alt  2181 pitch   -5.7 bank    0.2 hdg  187.1 ail   2128 elev      0 rud    -39 | trim=4002.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46795.23 lead   alt  2189 pitch   -6.7 bank   -1.6 hdg  187.4 ail   1046 elev      0 rud    -67 | trim=3535 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+---- 46796.22 the other machine takes control, generation 8
+46796.24 lead   alt  2198 pitch   -6.8 bank   -2.3 hdg  187.7 ail    869 elev      0 rud     -8 | trim=3102.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46797.24 sample alt  2204 pitch   -4.9 bank    0.4 hdg  187.8 ail   -654 elev      0 rud     -1 | trim=2230.8 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46798.24 sample alt  2209 pitch   -4.3 bank   -9.4 hdg  187.9 ail -10170 elev      0 rud     -1 | trim=2972.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46799.24 sample alt  2212 pitch   -4.0 bank  -16.1 hdg  191.5 ail -14396 elev      0 rud     -1 | trim=3748.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46800.24 sample alt  2214 pitch   -4.5 bank  -16.8 hdg  194.7 ail -14221 elev      0 rud     -1 | trim=4216.5 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46801.24 sample alt  2218 pitch   -5.0 bank  -19.8 hdg  198.7 ail -15843 elev      0 rud     -1 | trim=4226.2 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46802.25 sample alt  2223 pitch   -5.3 bank  -25.8 hdg  203.4 ail -16087 elev      0 rud     -1 | trim=4026.5 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46803.26 sample alt  2227 pitch   -4.7 bank  -36.3 hdg  210.0 ail -16180 elev      0 rud     -1 | trim=4459.1 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46804.27 sample alt  2228 pitch   -1.0 bank  -62.1 hdg  219.8 ail -16230 elev  -1074 rud     -1 | trim=6194.7 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46805.27 sample alt  2214 pitch    5.2 bank  -64.8 hdg  237.0 ail -13866 elev  -1074 rud     -1 | trim=10721.8 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46806.27 sample alt  2189 pitch    2.7 bank  -32.2 hdg  249.5 ail   2745 elev  -1074 rud     -1 | trim=9773.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46807.28 sample alt  2174 pitch   -2.7 bank    0.5 hdg  251.8 ail   9281 elev  -1074 rud     -1 | trim=7532.3 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46808.28 sample alt  2172 pitch   -5.7 bank   34.7 hdg  245.4 ail  15394 elev  -1074 rud     -1 | trim=6400.9 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46809.29 sample alt  2173 pitch   -3.0 bank   69.5 hdg  232.0 ail  15991 elev  -1074 rud     -1 | trim=7648.4 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46810.29 sample alt  2159 pitch    9.5 bank  102.2 hdg  206.5 ail  16139 elev  -1074 rud     -1 | trim=15578.2 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46811.30 sample alt  2101 pitch   25.4 bank  139.2 hdg  206.0 ail  16208 elev  -1074 rud     -1 | trim=550.8 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46812.30 sample alt  2008 pitch   34.5 bank  177.4 hdg  204.0 ail  16244 elev   -963 rud     -1 | trim=-634.5 ap=1 ap_vs=1 ap_nav=1 ap_alt=0
+46813.30 sample alt  1868 pitch   44.0 bank -135.2 hdg  203.9 ail -15442 elev   -801 rud     -1 | trim=-1130.1 ap=0 ap_vs=1 ap_nav=1 ap_alt=0
+46814.31 sample alt  1699 pitch   51.6 bank  -83.9 hdg  207.7 ail -15442 elev   -661 rud     -1 | trim=-1354 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46815.32 sample alt  1507 pitch   52.0 bank  -26.0 hdg  218.2 ail  11539 elev   -555 rud     -1 | trim=690.6 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46816.32 sample alt  1304 pitch   48.0 bank   26.1 hdg  217.8 ail  15738 elev   -484 rud     -1 | trim=-91 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46817.33 sample alt  1096 pitch   46.4 bank   73.2 hdg  206.2 ail  16060 elev   -429 rud     -1 | trim=750.3 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46818.33 sample alt   874 pitch   51.8 bank  102.2 hdg  169.1 ail  16167 elev   -389 rud     -1 | trim=7578.1 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46819.34 sample alt   620 pitch   44.9 bank  173.8 hdg  171.7 ail  16221 elev   -359 rud     -1 | trim=-8989 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46820.35 sample alt   378 pitch   49.5 bank -108.0 hdg  158.8 ail  16253 elev   -340 rud     -1 | trim=-3950.7 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+---- 46821.27 this machine takes control, generation 9
+46821.35 lead   alt   207 pitch   55.4 bank  -61.4 hdg  150.5 ail  16283 elev    -94 rud     -1 | trim=-3369.9 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46822.37 lead   alt    20 pitch    1.6 bank   78.4 hdg  317.8 ail   3514 elev  16384 rud     -1 | trim=-6626 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46823.37 lead   alt    71 pitch   28.6 bank  -80.2 hdg  143.0 ail -12923 elev     14 rud     -1 | trim=6346.8 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46824.38 lead   alt    77 pitch   67.9 bank   51.5 hdg  283.1 ail -15842 elev     64 rud     -1 | trim=16384 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46825.38 lead   alt    45 pitch   45.1 bank   67.2 hdg  292.8 ail  -3081 elev     68 rud     -1 | trim=16384 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46826.39 lead   alt     0 pitch   41.7 bank   31.7 hdg  243.1 ail   -577 elev     28 rud      0 | trim=16384 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46827.39 lead   alt    -0 pitch   10.3 bank   18.7 hdg  236.2 ail  -8937 elev     24 rud    -10 | trim=16384 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46828.39 lead   alt    -1 pitch   -4.3 bank   -2.4 hdg  234.2 ail -15689 elev     24 rud      0 | trim=16384 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46829.40 lead   alt    -1 pitch   -1.9 bank   -0.2 hdg  236.4 ail -14254 elev     14 rud      0 | trim=16384 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46830.40 lead   alt    -1 pitch   -1.2 bank    0.0 hdg  236.8 ail -14111 elev    160 rud      0 | trim=16384 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46831.41 lead   alt    -1 pitch   -1.1 bank    0.2 hdg  236.9 ail -14216 elev    200 rud      0 | trim=15380.8 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46832.41 lead   alt    -1 pitch   -1.1 bank    0.2 hdg  236.8 ail -14806 elev    148 rud      0 | trim=14331.3 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46833.42 lead   alt    -1 pitch   -1.0 bank    0.2 hdg  236.8 ail -15741 elev      0 rud      0 | trim=13646.6 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+46834.42 lead   alt    -1 pitch   -0.9 bank    0.2 hdg  236.8 ail -16061 elev      0 rud      0 | trim=13184.7 ap=1 ap_vs=0 ap_nav=1 ap_alt=1
+
+== The friend's PC, one row each 100ms, around its last takeover, generation 8 (around.mjs <log> 6380.9 6392 100 trim,g1000_ap)
+
+6380.90 lead   alt  2181 pitch   -5.5 bank    0.5 hdg  187.1 ail   -330 elev      0 rud      0 | trim=3056.8 ap=1
+6381.01 lead   alt  2182 pitch   -5.5 bank    0.5 hdg  187.1 ail   -329 elev      0 rud      0 | trim=3056.5 ap=1
+6381.12 lead   alt  2183 pitch   -5.5 bank    0.5 hdg  187.1 ail   -329 elev      0 rud      0 | trim=3055.9 ap=1
+---- 6381.14 the other machine takes control, generation 7
+6381.22 sample alt  2180 pitch   -5.5 bank    0.5 hdg  187.1 ail   2261 elev      0 rud    -18 | trim=3047.8 ap=1
+6381.32 sample alt  2181 pitch   -5.6 bank    0.3 hdg  187.1 ail   2191 elev      0 rud    -49 | trim=3055.2 ap=1
+6381.43 sample alt  2182 pitch   -5.9 bank    0.0 hdg  187.1 ail   2051 elev      0 rud    -11 | trim=3835 ap=1
+6381.54 sample alt  2182 pitch   -6.2 bank   -0.2 hdg  187.1 ail   1880 elev      0 rud    -59 | trim=3700.9 ap=1
+6381.65 sample alt  2183 pitch   -6.4 bank   -0.5 hdg  187.1 ail   1700 elev      0 rud    -16 | trim=3626.5 ap=1
+6381.76 sample alt  2183 pitch   -6.5 bank   -0.7 hdg  187.1 ail   1535 elev      0 rud    -45 | trim=3578 ap=1
+6381.86 sample alt  2185 pitch   -6.5 bank   -1.0 hdg  187.1 ail   1335 elev      0 rud    -23 | trim=3550.1 ap=1
+6381.96 sample alt  2185 pitch   -6.6 bank   -1.1 hdg  187.2 ail   1236 elev      0 rud    -49 | trim=3529.3 ap=1
+6382.06 sample alt  2186 pitch   -6.6 bank   -1.2 hdg  187.2 ail   1193 elev      0 rud    -31 | trim=3521.7 ap=1
+6382.17 sample alt  2187 pitch   -6.6 bank   -1.4 hdg  187.3 ail   1113 elev      0 rud    -46 | trim=3444.2 ap=1
+6382.28 sample alt  2188 pitch   -6.7 bank   -1.5 hdg  187.3 ail   1074 elev      0 rud    -23 | trim=3396.1 ap=1
+6382.39 sample alt  2189 pitch   -6.7 bank   -1.6 hdg  187.4 ail   1046 elev      0 rud    -67 | trim=3346.6 ap=1
+6382.49 sample alt  2190 pitch   -6.8 bank   -1.7 hdg  187.4 ail   1021 elev      0 rud    -13 | trim=3307.6 ap=1
+6382.60 sample alt  2191 pitch   -6.8 bank   -1.8 hdg  187.5 ail   1002 elev      0 rud    -59 | trim=3365.1 ap=1
+6382.71 sample alt  2192 pitch   -6.8 bank   -1.9 hdg  187.5 ail    977 elev      0 rud      0 | trim=3204 ap=1
+6382.82 sample alt  2193 pitch   -6.8 bank   -2.0 hdg  187.5 ail    969 elev      0 rud   -116 | trim=3142.1 ap=1
+6382.92 sample alt  2194 pitch   -6.8 bank   -2.1 hdg  187.6 ail    942 elev      0 rud      0 | trim=3077.9 ap=1
+6383.03 sample alt  2195 pitch   -6.8 bank   -2.1 hdg  187.6 ail    927 elev      0 rud   -221 | trim=3034.5 ap=1
+6383.13 sample alt  2196 pitch   -6.8 bank   -2.2 hdg  187.6 ail    910 elev      0 rud      0 | trim=2997.9 ap=1
+---- 6383.23 this machine takes control, generation 8
+6383.24 sample alt  2197 pitch   -6.8 bank   -2.2 hdg  187.6 ail    893 elev      0 rud   -121 | trim=2960.3 ap=1
+6383.36 lead   alt  2197 pitch   -6.8 bank   -2.1 hdg  187.6 ail  -4731 elev      0 rud     -1 | trim=1474.6 ap=1
+6383.47 lead   alt  2198 pitch   -6.5 bank   -1.5 hdg  187.7 ail  -3465 elev      0 rud     -1 | trim=1586.4 ap=1
+6383.57 lead   alt  2199 pitch   -5.9 bank   -1.0 hdg  187.7 ail  -2481 elev      0 rud     -1 | trim=1788.2 ap=1
+6383.68 lead   alt  2200 pitch   -5.4 bank   -0.6 hdg  187.7 ail  -1687 elev      0 rud     -1 | trim=1924.2 ap=1
+6383.79 lead   alt  2201 pitch   -5.2 bank   -0.2 hdg  187.8 ail  -1176 elev      0 rud     -1 | trim=1987.4 ap=1
+6383.89 lead   alt  2202 pitch   -5.0 bank    0.0 hdg  187.8 ail   -883 elev      0 rud     -1 | trim=2005.5 ap=1
+6384.00 lead   alt  2203 pitch   -5.0 bank    0.2 hdg  187.8 ail   -737 elev      0 rud     -1 | trim=2021.1 ap=1
+6384.12 lead   alt  2204 pitch   -5.0 bank    0.3 hdg  187.8 ail   -658 elev      0 rud     -1 | trim=2050.4 ap=1
+6384.22 lead   alt  2204 pitch   -4.9 bank    0.4 hdg  187.8 ail   -654 elev      0 rud     -1 | trim=2101.7 ap=1
+6384.32 lead   alt  2205 pitch   -4.8 bank    0.3 hdg  187.8 ail   -675 elev      0 rud     -1 | trim=2170.2 ap=1
+6384.43 lead   alt  2205 pitch   -4.7 bank    0.2 hdg  187.7 ail   -737 elev      0 rud     -1 | trim=2260.3 ap=1
+6384.53 lead   alt  2206 pitch   -4.6 bank    0.1 hdg  187.7 ail   -862 elev      0 rud     -1 | trim=2339.5 ap=1
+6384.64 lead   alt  2207 pitch   -4.6 bank   -0.2 hdg  187.7 ail  -1147 elev      0 rud     -1 | trim=2414.8 ap=1
+6384.75 lead   alt  2207 pitch   -4.5 bank   -0.8 hdg  187.7 ail  -2029 elev      0 rud     -1 | trim=2487.4 ap=1
+6384.85 lead   alt  2207 pitch   -4.5 bank   -1.9 hdg  187.7 ail  -3550 elev      0 rud     -1 | trim=2561.5 ap=1
+6384.96 lead   alt  2208 pitch   -4.5 bank   -3.6 hdg  187.7 ail  -5291 elev      0 rud     -1 | trim=2628.1 ap=1
+6385.07 lead   alt  2209 pitch   -4.4 bank   -6.7 hdg  187.8 ail  -7865 elev      0 rud     -1 | trim=2728.5 ap=1
+6385.17 lead   alt  2209 pitch   -4.4 bank   -8.6 hdg  187.9 ail  -9465 elev      0 rud     -1 | trim=2835.8 ap=1
+6385.27 lead   alt  2209 pitch   -4.3 bank  -10.4 hdg  188.0 ail -11131 elev      0 rud     -1 | trim=2917.3 ap=1
+6385.38 lead   alt  2210 pitch   -4.3 bank  -11.9 hdg  188.2 ail -12594 elev      0 rud     -1 | trim=3010.1 ap=1
+6385.48 lead   alt  2210 pitch   -4.2 bank  -13.5 hdg  188.5 ail -14070 elev      0 rud     -1 | trim=3104.3 ap=1
+6385.60 lead   alt  2210 pitch   -4.2 bank  -14.6 hdg  188.8 ail -14680 elev      0 rud     -1 | trim=3211.3 ap=1
+6385.71 lead   alt  2211 pitch   -4.1 bank  -15.6 hdg  189.1 ail -15035 elev      0 rud     -1 | trim=3302.1 ap=1
+6385.82 lead   alt  2211 pitch   -4.1 bank  -16.6 hdg  189.7 ail -15364 elev      0 rud     -1 | trim=3376.4 ap=1
+6385.92 lead   alt  2211 pitch   -4.0 bank  -16.6 hdg  190.2 ail -15418 elev      0 rud     -1 | trim=3445.6 ap=1
+6386.02 lead   alt  2211 pitch   -4.0 bank  -16.5 hdg  190.6 ail -15318 elev      0 rud     -1 | trim=3516.9 ap=1
+6386.13 lead   alt  2212 pitch   -4.0 bank  -16.3 hdg  191.0 ail -14921 elev      0 rud     -1 | trim=3573.4 ap=1
+6386.23 lead   alt  2212 pitch   -4.0 bank  -16.1 hdg  191.5 ail -14396 elev      0 rud     -1 | trim=3623.9 ap=1
+6386.33 lead   alt  2212 pitch   -4.0 bank  -15.9 hdg  191.9 ail -13976 elev      0 rud     -1 | trim=3669.4 ap=1
+6386.44 lead   alt  2212 pitch   -4.0 bank  -15.8 hdg  192.3 ail -13704 elev      0 rud     -1 | trim=3716.3 ap=1
+6386.54 lead   alt  2213 pitch   -4.1 bank  -15.8 hdg  192.6 ail -13570 elev      0 rud     -1 | trim=3751.8 ap=1
+6386.65 lead   alt  2213 pitch   -4.1 bank  -15.8 hdg  192.9 ail -13524 elev      0 rud     -1 | trim=3791.4 ap=1
+6386.76 lead   alt  2213 pitch   -4.2 bank  -15.9 hdg  193.4 ail -13521 elev      0 rud     -1 | trim=3825.2 ap=1
+6386.86 lead   alt  2213 pitch   -4.3 bank  -16.1 hdg  193.7 ail -13555 elev      0 rud     -1 | trim=3863.5 ap=1
+6386.96 lead   alt  2214 pitch   -4.4 bank  -16.2 hdg  193.9 ail -13657 elev      0 rud     -1 | trim=3896.4 ap=1
+6387.08 lead   alt  2214 pitch   -4.4 bank  -16.4 hdg  194.2 ail -13835 elev      0 rud     -1 | trim=3931.7 ap=1
+6387.19 lead   alt  2214 pitch   -4.5 bank  -16.7 hdg  194.5 ail -14071 elev      0 rud     -1 | trim=3966 ap=1
+6387.30 lead   alt  2215 pitch   -4.6 bank  -16.9 hdg  194.9 ail -14340 elev      0 rud     -1 | trim=3999.4 ap=1
+6387.42 lead   alt  2215 pitch   -4.6 bank  -17.3 hdg  195.4 ail -14790 elev      0 rud     -1 | trim=4027 ap=1
+6387.52 lead   alt  2215 pitch   -4.7 bank  -17.5 hdg  195.8 ail -15072 elev      0 rud     -1 | trim=4050.8 ap=1
+6387.62 lead   alt  2216 pitch   -4.7 bank  -17.8 hdg  196.2 ail -15295 elev      0 rud     -1 | trim=4071.3 ap=1
+6387.72 lead   alt  2216 pitch   -4.8 bank  -18.1 hdg  196.6 ail -15454 elev      0 rud     -1 | trim=4087.3 ap=1
+6387.83 lead   alt  2216 pitch   -4.9 bank  -18.4 hdg  197.0 ail -15567 elev      0 rud     -1 | trim=4105.2 ap=1
+6387.94 lead   alt  2217 pitch   -4.9 bank  -18.7 hdg  197.4 ail -15658 elev      0 rud     -1 | trim=4119.9 ap=1
+6388.05 lead   alt  2217 pitch   -4.9 bank  -19.0 hdg  197.8 ail -15730 elev      0 rud     -1 | trim=4131 ap=1
+6388.16 lead   alt  2218 pitch   -5.0 bank  -19.6 hdg  198.5 ail -15816 elev      0 rud     -1 | trim=4141.5 ap=1
+6388.27 lead   alt  2218 pitch   -5.1 bank  -20.0 hdg  198.9 ail -15861 elev      0 rud     -1 | trim=4151.1 ap=1
+6388.39 lead   alt  2219 pitch   -5.1 bank  -20.5 hdg  199.4 ail -15903 elev      0 rud     -1 | trim=4156.8 ap=1
+6388.50 lead   alt  2219 pitch   -5.1 bank  -21.0 hdg  199.8 ail -15936 elev      0 rud     -1 | trim=4162.9 ap=1
+6388.61 lead   alt  2220 pitch   -5.2 bank  -21.7 hdg  200.4 ail -15975 elev      0 rud     -1 | trim=4168.2 ap=1
+6388.71 lead   alt  2220 pitch   -5.2 bank  -22.3 hdg  200.9 ail -15999 elev      0 rud     -1 | trim=4176.1 ap=1
+6388.81 lead   alt  2221 pitch   -5.2 bank  -22.9 hdg  201.3 ail -16020 elev      0 rud     -1 | trim=4184.6 ap=1
+6388.91 lead   alt  2221 pitch   -5.2 bank  -23.6 hdg  201.8 ail -16040 elev      0 rud     -1 | trim=4192.5 ap=1
+6389.01 lead   alt  2222 pitch   -5.3 bank  -24.3 hdg  202.3 ail -16057 elev      0 rud     -1 | trim=4198 ap=1
+6389.12 lead   alt  2222 pitch   -5.3 bank  -25.1 hdg  202.9 ail -16074 elev      0 rud     -1 | trim=4208 ap=1
+6389.23 lead   alt  2223 pitch   -5.3 bank  -25.8 hdg  203.4 ail -16087 elev      0 rud     -1 | trim=4225.8 ap=1
+6389.34 lead   alt  2223 pitch   -5.3 bank  -26.6 hdg  204.0 ail -16100 elev      0 rud     -1 | trim=4246.9 ap=1
+6389.44 lead   alt  2224 pitch   -5.2 bank  -27.4 hdg  204.5 ail -16111 elev      0 rud     -1 | trim=4271.4 ap=1
+6389.55 lead   alt  2224 pitch   -5.2 bank  -28.3 hdg  205.1 ail -16122 elev      0 rud     -1 | trim=4308 ap=1
+6389.66 lead   alt  2225 pitch   -5.1 bank  -29.8 hdg  206.1 ail -16138 elev      0 rud     -1 | trim=4346.4 ap=1
+6389.76 lead   alt  2226 pitch   -5.1 bank  -30.8 hdg  206.8 ail -16147 elev      0 rud     -1 | trim=4394.8 ap=1
+6389.88 lead   alt  2226 pitch   -5.0 bank  -31.9 hdg  207.4 ail -16155 elev      0 rud     -1 | trim=4461.6 ap=1
+6389.99 lead   alt  2226 pitch   -5.0 bank  -33.0 hdg  208.1 ail -16163 elev      0 rud     -1 | trim=4520.6 ap=1
+6390.10 lead   alt  2227 pitch   -4.9 bank  -34.2 hdg  208.8 ail -16170 elev      0 rud     -1 | trim=4610.8 ap=1
+6390.21 lead   alt  2227 pitch   -4.7 bank  -36.3 hdg  210.0 ail -16180 elev      0 rud     -1 | trim=4687.4 ap=1
+6390.32 lead   alt  2228 pitch   -4.7 bank  -37.8 hdg  210.7 ail -16186 elev      0 rud     -1 | trim=4791.2 ap=1
+6390.44 lead   alt  2228 pitch   -4.5 bank  -39.8 hdg  211.6 ail -16192 elev      0 rud     -1 | trim=4895.2 ap=1
+6390.55 lead   alt  2228 pitch   -4.4 bank  -42.0 hdg  212.4 ail -16197 elev   -414 rud     -1 | trim=5028.8 ap=1
+6390.65 lead   alt  2229 pitch   -4.2 bank  -44.3 hdg  213.3 ail -16202 elev  -1074 rud     -1 | trim=5234.8 ap=1
+6390.75 lead   alt  2229 pitch   -3.7 bank  -46.9 hdg  214.1 ail -16207 elev  -1074 rud     -1 | trim=5524.3 ap=1
+6390.86 lead   alt  2229 pitch   -3.2 bank  -49.5 hdg  214.8 ail -16212 elev  -1074 rud     -1 | trim=5810.8 ap=1
+6390.96 lead   alt  2229 pitch   -2.5 bank  -53.6 hdg  216.2 ail -16219 elev  -1074 rud     -1 | trim=6050 ap=1
+6391.07 lead   alt  2229 pitch   -2.0 bank  -56.6 hdg  217.4 ail -16223 elev  -1074 rud     -1 | trim=6324 ap=1
+6391.18 lead   alt  2228 pitch   -1.5 bank  -59.4 hdg  218.6 ail -16227 elev  -1074 rud     -1 | trim=6659.8 ap=1
+6391.29 lead   alt  2228 pitch   -1.0 bank  -62.1 hdg  219.8 ail -16230 elev  -1074 rud     -1 | trim=7018.4 ap=1
+6391.40 lead   alt  2227 pitch   -0.4 bank  -64.8 hdg  221.2 ail -16234 elev  -1074 rud     -1 | trim=7471.4 ap=1
+6391.51 lead   alt  2226 pitch    0.6 bank  -68.9 hdg  223.4 ail -16239 elev  -1074 rud     -1 | trim=7951.4 ap=1
+6391.61 lead   alt  2225 pitch    1.3 bank  -70.8 hdg  224.9 ail -16242 elev  -1074 rud     -1 | trim=8611.7 ap=1
+6391.73 lead   alt  2224 pitch    2.0 bank  -72.0 hdg  226.5 ail -16245 elev  -1074 rud     -1 | trim=9316.8 ap=1
+6391.83 lead   alt  2222 pitch    2.7 bank  -72.4 hdg  228.3 ail -16248 elev  -1074 rud     -1 | trim=9899.7 ap=1
+6391.93 lead   alt  2221 pitch    3.4 bank  -72.0 hdg  230.2 ail -16251 elev  -1074 rud     -1 | trim=10402.5 ap=1

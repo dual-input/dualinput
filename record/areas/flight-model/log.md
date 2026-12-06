@@ -9,6 +9,65 @@ The entries of 2026-10-03 were measured on MSFS 2024 SunRise 12.2.282174.999, wi
 Their writes came from outside the sim, once per sim frame, which is fine on the ground and stutters in a moving cockpit ([avatars log](../avatars/log.md#2026-10-03-writes-from-outside-the-sim-place-an-object-in-a-moving-cockpit-but-cant-hold-it-still)).
 Written from our WASM module, inside the frame, a following 58P stays within 0.7m of the flying aircraft's path 400ms before at 130 m/s, and banks and pitches with it, as the entries of 2026-11-11 measured on the same sim version.
 
+## 2026-12-06: In a C172 flight with friends, each machine's own autopilot pushed while it followed, and quick handovers grew its kick until the aircraft rolled into the water
+
+**Asked:** why, in a flight with friends on 2026-12-05, did handovers in cruise make Asobo's C172 G1000 bank right and descend, harder each time, until it flew into the water?
+
+**Expected:** the known limit of [2026-11-19](#2026-11-19-after-a-handover-the-58ps-own-autopilot-rolls-the-aircraft-and-runs-its-trim-wound-up-while-follow-held-it-frozen-which-v1-keeps-as-a-known-limit): the following machine's own autopilot, wound up while `Follow` held its aircraft frozen, rolls the aircraft and runs its trim as control passes, then settles within about 9s.
+
+**Found:** on MSFS 2024 on two PCs, each on Dual Input 0.3.0 built locally from 30804f3a, from the two cores' recordings replayed with [p41's log lines](../../../experiments/areas/flight-model/p41-handover-replay/probe.patch) ([results](results/2026-12-05-c172-handovers.txt)).
+The host is the pilot on our development machine, and the joiner the pilot on the other PC.
+
+- **The autopilot was engaged on both machines through every handover**: AP and FD on, VS mode at 400 fpm, and NAV mode.
+  Control passed 8 times in 57s, with 1.1s to 25.0s between passes.
+- **Each machine took control with its own autopilot's output, not the old PF's controls, and the kick grew.**
+  At each of the joiner's four takeovers, its first aileron reading was -1,525, -1,546, -3,154, and -4,858 in Position 16k, to the right, and its trim fell 558, 905, 1,276, and 1,557 within 0.2s.
+  At each of the host's first three, its aileron was +575, +2,011, and +2,272, to the left, and its trim rose 444, 634, and 923.
+  The old PF's last sample read between -330 and +893 each time, so neither machine started from the controls it took over.
+  The first six takeovers moved the bank 0.8° to 2.8° within 3s, which the pilots felt as smooth.
+- **The joiner's fourth takeover rolled the aircraft into the water.**
+  Its aileron came back to -654 within 1s, then ran to nearly full right within about 2s and held there for about 7s, while the bank reached 72° right.
+  The aircraft then rolled back left, past inverted, and dived, and hit the water about 26s after the takeover, at about 197 kt along its axis (`A:VELOCITY BODY Z`).
+  The joiner's first pitch input of that stretch came 7s after the takeover, with the bank past 41°, so no pitch input started it.
+  With the autopilot engaged, we take the aileron reading to be the autopilot's output, so any roll input from the joiner wouldn't show in it (unverified).
+  The host's presses of the autopilot's off, ALT, and on reached the joiner's machine during the dive, and the host took control back at 207 ft MSL.
+- **While a machine followed, its autopilot pushed the trim one way at a steady rate, and state sync put it back every frame.**
+  Each trim reading on the following machine stood a steady amount from the value put back before it, whatever that value: about 190 nose-down on the joiner's machine through its 4.5 minutes of following with the autopilot on, and about 190 nose-up on the host's.
+  That came to 21,645 put-backs on the joiner's machine and 3,765 on the host's.
+  The aileron isn't a state entry, so nothing put the autopilot's aileron back, and at each takeover the first reading was the follower's own, not the last one `Follow` sent.
+  The two machines pushed in opposite directions, so their autopilots likely wanted slightly different targets, each from its own sim's flight plan and weather (unverified).
+- **The buildup likely lives in the sim's own autopilot controllers (unverified).**
+  Working Title's avionics framework, which the G1000 NXi is built on, computes a target bank and pitch in proportion to their errors, and its default output writes them to `A:AUTOPILOT BANK HOLD REF` and `A:AUTOPILOT PITCH HOLD REF` each frame and engages the sim's bank and pitch hold (read in Microsoft's msfs-avionics-mirror, `src/sdk/autopilot/AutopilotDriver.ts` and `Autopilot.ts`).
+  The directors read there hold no integrator, and whether the G1000 NXi's Garmin configuration uses that default output is unverified.
+  The sim's roll controller turns the bank error into aileron, and its pitch controller the pitch error into elevator or trim ([PID primer](https://docs.flightsimulator.com/msfs2024/retail/samples-tutorials/primers/pid-primer/)).
+  The primer says that toward an unreachable target, as a frozen aircraft's is, the integral term "will accumulate to infinity", up to each aircraft's `roll_pid_max_I_accumulation` and `pitch_pid_max_I_accumulation`.
+  A controller resets only when it runs in a frame after not running for the 10 frames before, and each aircraft's `roll_pid_reset_mode` and `pitch_pid_reset_mode` choose how: 0, the default, keeps the integral, 1 zeroes it, and 2 starts it from the aircraft's current state ([systems.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/systems.cfg/)).
+  The 58P sets 2 ([2026-11-19](#2026-11-19-after-a-handover-the-58ps-own-autopilot-rolls-the-aircraft-and-runs-its-trim-wound-up-while-follow-held-it-frozen-which-v1-keeps-as-a-known-limit)), and the C172 G1000's `systems.cfg` is in an encrypted archive.
+- **So the known limit the 58P showed on 2026-11-19 grows when control passes back and forth faster than the autopilot settles.**
+  Each takeover's kick banked the aircraft 0.8° to 2.8°.
+  The machine that had just handed over then followed that bank with its own autopilot working against it, and at its next takeover it put out that larger output: the host's aileron went +575, +2,011, and +2,272, and the joiner's -1,546, -3,154, and -4,858.
+  The joiner's longest following, 4.5 minutes of steady flight before the first handover, gave its smallest kick, so the kick likely grows with how much the aircraft moved while a machine followed, not with how long it followed (inference).
+- FS Copilot follows the same way and does nothing for the autopilot at a handover (read in the FS Copilot fork, `FsCopilot.Bridge.Wasm/wasm_module.cpp` and `FsCopilot/Simulation/MasterSwitch.cs`).
+  The user passed control there with the autopilot on a few times, spaced out, without trouble (user, 2026-12-06).
+
+**Changed:** nothing yet: the user parks it until regular use shows whether a single handover, or a handover and back after a while, sets it off (user, 2026-12-06).
+If only quick passes do, it stays a known limit, perhaps with a guard on passes in quick succession, such as holding the take-control button for a few seconds or a notification (user, 2026-12-06, thinking aloud).
+If regular use sets it off, the leads are these, each unverified until a session in the sim:
+
+- Hold the error at zero while following: our module writes the hold references to the attitude `Follow` places, each frame, so the controllers see no error and build nothing, with no mode or tone changing.
+  The SDK says the engine overwrites `A:AUTOPILOT BANK HOLD REF` the next frame ([autopilot variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/aircraft-simvars/aircraft-autopilot-and-assistant-variables/)), and the 58P's own HDG, NAV, and VS modes set their targets inside the sim.
+- Hand the old PF's state over: as control passes, our module turns off the sim's bank and pitch hold for 10 frames, leaving the master on, so the controllers reset, and under reset mode 2 they start from the controls `Follow` left, the old PF's.
+  Working Title's framework turns the holds back on the next frame, so this needs a way to keep them off for those 10 frames, and the C172's reset mode is unread.
+- FS Copilot's direct writes of `A:AILERON POSITION`, `A:ELEVATOR POSITION`, and `A:RUDDER POSITION` beside the axis events (read in the FS Copilot fork, `FsCopilot.Bridge.Wasm/wasm_module.cpp`), which change what a following pilot sees, and likely not the buildup, since the primer gives the roll controller as `aileron = PID(rollError)`.
+
+The user ruled out keeping the following machine's autopilot off, which its pilot would see, and leaves disengaging it at each handover, or turning it off and on, as a last resort, since the disengage tone would alarm a pilot who doesn't know why (user, 2026-12-06).
+
+**Affects:** [01-flight-model-sync](01-flight-model-sync.md), through a note at its top.
+
+**Evidence:** [the tables from both replays](results/2026-12-05-c172-handovers.txt), made with [p41](../../../experiments/areas/flight-model/p41-handover-replay/)'s probe patch and scripts.
+The two recordings, 43.6 MB and 27.1 MB, with the profiles in use and the desktop app's log, stay out of the tree on our development machine, since they hold a pilot's session name.
+Replaying them takes a build of 30804f3a with the probe patch applied.
+
 ## 2026-11-19: After a handover the 58P's own autopilot rolls the aircraft and runs its trim, wound up while `Follow` held it frozen, which v1 keeps as a known limit
 
 **Asked:** in [stage 16c](../build/plan.md#16c-trim-and-bank-after-a-handover), what moves the Baron 58P's elevator trim and bank in the frames after `Follow` lets it go at a handover ([sync log](../sync/log.md#2026-11-18-in-stage-14bs-session-the-58p-took-every-preset-value-and-its-heading-bug-followed-and-as-it-took-control-its-own-trim-fell-and-it-banked-after-our-trim-write-went-out)), and does it happen behind a PF whose aircraft moves?

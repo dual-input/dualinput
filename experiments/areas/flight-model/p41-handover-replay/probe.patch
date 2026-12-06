@@ -1,0 +1,119 @@
+diff --git a/src/apps/core/src/recording/replay.rs b/src/apps/core/src/recording/replay.rs
+index d4b30b2f..6c27e2da 100644
+--- a/src/apps/core/src/recording/replay.rs
++++ b/src/apps/core/src/recording/replay.rs
+@@ -119,7 +119,9 @@ fn records(kernel: &mut Kernel, reader: &mut Reader<File>) -> std::io::Result<Ou
+     while let Some(record) = reader.next_record()? {
+         match record {
+             Record::Checkpoint(checkpoint) => {
+-                if kernel.hash() != checkpoint.hash {
++                if kernel.hash() != checkpoint.hash && std::env::var_os("PROBE_GO_ON").is_some() {
++                    tracing::warn!(target: "probe", checkpoint = checkpoint.seq, "probe parted, going on");
++                } else if kernel.hash() != checkpoint.hash {
+                     // The second is the next input's, or for the checkpoint after the exit,
+                     // the last input's.
+                     let stamp = match reader.next_record()? {
+diff --git a/src/engines/sync-engine/src/state.rs b/src/engines/sync-engine/src/state.rs
+index fe552b7a..72d07968 100644
+--- a/src/engines/sync-engine/src/state.rs
++++ b/src/engines/sync-engine/src/state.rs
+@@ -320,6 +320,7 @@ impl Engine {
+         let Some(slot) = self.state.get_mut(i) else {
+             return;
+         };
++        tracing::info!(target: "probe", entry = slot.entry.key.as_str(), ?value, at = cx.at, "probe reading");
+         let Some(reading) = &slot.reading else {
+             // The first reading counts as taken at the load, and lets a write that waits for it
+             // go. It starts no row of the Sync log, since the engine only keeps it.
+@@ -705,6 +706,7 @@ impl Engine {
+         out: &mut Vec<Out>,
+     ) -> Applied {
+         let row = self.row();
++        tracing::info!(target: "probe", entry = self.state.get(i).map(|s| s.entry.key.as_str()), ?value, at = cx.at, "probe arrived");
+         self.note_state(i, row, cx.at, || Step::Arrived {
+             value: Some(value.clone()),
+         });
+diff --git a/src/features/flight-model/core/src/lib.rs b/src/features/flight-model/core/src/lib.rs
+index 7ebac15e..aa4551e5 100644
+--- a/src/features/flight-model/core/src/lib.rs
++++ b/src/features/flight-model/core/src/lib.rs
+@@ -221,6 +221,7 @@ impl FlightModel {
+             return;
+         }
+         let sample: Sample = bytemuck::pod_read_unaligned(&bytes);
++        probe("lead", "me", &sample);
+         if sample.at < *started {
+             return;
+         }
+@@ -275,6 +276,7 @@ impl FlightModel {
+     /// A sample from another core, which is dropped while this core doesn't run `Follow`, so
+     /// a pilot out of the flight never has an aircraft frozen and moved.
+     fn on_sample(me: &mut FlightModel, from: Sender, sample: Sample, cx: &mut Cx) {
++        probe("sample", &messages::hex(&from.pilot), &sample);
+         let Running::Follow(following) = &mut me.running else {
+             return;
+         };
+@@ -292,6 +294,35 @@ impl FlightModel {
+     }
+ }
+ 
++/// PROBE: one line per sample, for the C172 handover investigation's replay.
++fn probe(kind: &str, from: &str, s: &Sample) {
++    let n = &s.snapshot;
++    tracing::info!(
++        target: "probe",
++        kind,
++        from,
++        at = s.at,
++        lat = n.lat.to_degrees(),
++        lon = n.lon.to_degrees(),
++        alt = n.alt,
++        pitch = f64::from(n.pitch).to_degrees(),
++        bank = f64::from(n.bank).to_degrees(),
++        heading = f64::from(n.heading).to_degrees(),
++        vx = n.velocity[0],
++        vy = n.velocity[1],
++        vz = n.velocity[2],
++        rx = n.rotation[0],
++        ry = n.rotation[1],
++        rz = n.rotation[2],
++        aileron = n.surfaces[0],
++        elevator = n.surfaces[1],
++        rudder = n.surfaces[2],
++        brake_l = n.brakes[0],
++        brake_r = n.brakes[1],
++        "probe sample"
++    );
++}
++
+ /// Sends a sample to the crew, and hands it to the recorder, which keeps it while a recording
+ /// runs.
+ fn send(cx: &Cx, sample: &Sample) {
+diff --git a/src/features/state-sync/core/src/carry.rs b/src/features/state-sync/core/src/carry.rs
+index bf6fb7bf..6c4f1872 100644
+--- a/src/features/state-sync/core/src/carry.rs
++++ b/src/features/state-sync/core/src/carry.rs
+@@ -16,7 +16,10 @@ impl Live {
+         let mut acts = Vec::new();
+         for out in outs {
+             match out {
+-                Out::Act(action) => acts.push(action_of(action)),
++                Out::Act(action) => {
++                    tracing::info!(target: "probe", ?action, "probe act");
++                    acts.push(action_of(action))
++                }
+                 other => {
+                     if !acts.is_empty() {
+                         cx.variables().act(std::mem::take(&mut acts));
+@@ -32,7 +35,10 @@ impl Live {
+ 
+     fn apply_out(&mut self, out: Out, cx: &Cx) {
+         match out {
+-            Out::Send(change) => match (change.kind, change.value) {
++            Out::Send(change) => match (change.kind, {
++                tracing::info!(target: "probe", entry = change.entry.as_str(), kind = ?change.kind, value = ?change.value, "probe send");
++                change.value
++            }) {
+                 (ChangeKind::Shared, Some(value)) => {
+                     cx.cockpit().send(CHANGE, &change.entry, &value);
+                 }

@@ -35,6 +35,12 @@ Decides:     Who reads the flying aircraft, and how often; what a sample carries
 > v1 builds nothing for it (user, 2026-11-19).
 
 > **Note**
+> The known limit above grows when control passes back and forth faster than the autopilot settles.
+> In a C172 G1000 with the autopilot engaged on both machines, control passed 8 times in 57s, and each new flying machine took control with its own autopilot's aileron and trim rather than the old PF's, harder each time, until the 7th rolled the aircraft past inverted and into the water (measured on MSFS 2024, 2026-12-05, [flight-model log](log.md#2026-12-06-in-a-c172-flight-with-friends-each-machines-own-autopilot-pushed-while-it-followed-and-quick-handovers-grew-its-kick-until-the-aircraft-rolled-into-the-water)).
+> The buildup is likely the integral of the sim's own autopilot controllers, which grows toward a target a frozen aircraft never reaches (unverified: whether the C172's G1000 NXi flies through the sim's bank and pitch hold is unread).
+> v1 builds nothing for it while regular use shows whether handovers spaced apart set it off too (user, 2026-12-06).
+
+> **Note**
 > From stage 22h, a playback of the profile extension's recorder is a second reason to run `Follow`, so the aircraft flies a recorded path while control stays with its author ([flying the recorded path](../profiles/05-the-recorder.md#flying-the-recorded-path); user, 2026-11-24).
 > In [when each routine runs](#when-each-routine-runs), `Lead` runs only while no playback runs, and `Follow` runs while another pilot holds control or a playback runs, from Play to the playback's end or stop; flight-model sync also starts and ends them on `tape`'s `PlaybackChanged`.
 > While a recording runs, flight-model sync hands each sample it sends to the recorder's unit, `tape`, and during a playback it feeds `Follow` the recording's samples, the first at once and the rest at their recorded times, each on this core's counter with no clock offset.

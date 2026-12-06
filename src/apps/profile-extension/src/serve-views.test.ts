@@ -43,7 +43,7 @@ export const VIEWS = {
     },
     "status": {
       "dualInput": "0.0.1",
-      "extension": "0.2.0",
+      "extension": "0.3.0",
       "kind": "other-release",
       "update": "dual-input"
     },
@@ -704,7 +704,7 @@ export const VIEWS = {
       "sim": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "why": {
         "kind": "other-build",
-        "version": "0.2.0"
+        "version": "0.3.0"
       }
     },
     "mcp": {

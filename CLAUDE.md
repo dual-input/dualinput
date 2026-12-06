@@ -11,6 +11,7 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 - `src/` holds the product's code, in the folders [the workspace](record/areas/architecture/02-code-map.md#the-workspace) lays out, and `tools/` holds what builds, checks, and tests it, so a new part of Dual Input goes in a folder under `src/`, never a new one at the root.
 - `docs/` holds documentation written deliberately for people: pilots, developers of Dual Input's code, and profile authors.
   Write each page by the docs' writing guide in `.claude/rules/`, and when a change makes a page wrong, correct the page in the same change, which a search of `docs/` for the changed file's path finds, since each page lists its sources.
+  Before editing a page, show the user the edit and wait for their approval, since these are the words people read, and the user decides them (user, 2026-12-06).
 - `record/` holds the documents agents write.
   [record/index.md](record/index.md) is the map.
   Keep its top level to `index.md`, `decisions/`, `learn/`, and `areas/`, and give each part of Dual Input a folder under `areas/`, so twenty areas don't bury the rest.

@@ -13,6 +13,20 @@ The 58P's and the Comanche's models are glTF with no compression, in vertex layo
 The probes are p01 to p28 in [experiments/areas/avatars](../../../experiments/areas/avatars), and their raw output is in [experiments/areas/avatars/results](../../../experiments/areas/avatars/results).
 Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.999 between 2026-10-02 and 2026-10-05, at a gate at LQSA with the Cessna C152 Aerial Advertising unless the entry names another aircraft, on our development machine with GSX Pro 4.0.19 and ChasePlane 26.39.1 installed.
 
+## 2026-12-06: With no model and no seats to read, a pilot back in the seat after a walkaround sees no figure of their own
+
+**Asked:** does 92778d4b, which reads every camera in the aircraft as inside when avatars has no model and no seats, keep the pilot's own figure out of their view once they sit back down?
+It checks part of the entry "[Preflight's freeze held the pilot's avatar on foot, …](#2026-12-06-preflights-freeze-held-the-pilots-avatar-on-foot-and-with-no-model-or-seats-to-read-a-pilot-who-sat-down-stayed-a-figure-on-foot)".
+
+**Expected:** no figure in view, since a pilot's own figure inside the aircraft hides its head.
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, with the user alone at the sim in the C172SP Classic Passengers, which the core logged as streamed, with main's C172 profile, which gives no seats, on the dev build of 61efccbd.
+The user walked around the aircraft during preflight and sat back down, and no figure stood in front of the camera, in the cockpit view or in a chase view (reported by the user, 2026-12-06).
+
+What the same fix and 4562f4f3 change on another machine is still unchecked, and waits for a session with a crew member: a crew member back in their seat showing as a head in the aircraft, a figure at a wheel's chock showing there on both machines, and a pilot on foot staying put while the other taxis.
+
+**Changed:** nothing.
+
 ## 2026-12-06: Join's turn to the pilot flying's heading stood a joiner on foot inside the wing, and SimConnect moves the avatar on foot but doesn't turn it
 
 **Asked:** in the first case of `tools/sim/go-to.ts`, can a joiner who starts on foot walk once Join has placed their aircraft?

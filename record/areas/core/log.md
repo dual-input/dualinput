@@ -3,6 +3,31 @@
 What we found about the core's own process, its loop and its edge, newest entry first.
 The probes are in [experiments/areas/core](../../../experiments/areas/core), and their raw output is in its `results/` folder.
 
+## 2026-12-06: Preflight's freeze, sent through SimConnect, holds the aircraft and leaves a pilot on foot free to walk, and lets go when preflight ends, the pilot leaves, or the core dies
+
+**Asked:** since 26977e4e, our module sends preflight's freeze through `SimConnect_TransmitClientEvent` to `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`.
+Does that hold the aircraft while leaving a pilot on foot free to walk, and does every way out of preflight let the aircraft go?
+The first note of [03-sim-seam-and-wasm-module](03-sim-seam-and-wasm-module.md) left both unverified.
+
+**Expected:** the flags on through preflight and off after it, as the bench had them, with the walk the open question, since on 2026-12-05 the freeze sent through `fsEventsTriggerKeyEvent` held the avatar still for 341s ([avatars log](../avatars/log.md#2026-12-06-preflights-freeze-held-the-pilots-avatar-on-foot-and-with-no-model-or-seats-to-read-a-pilot-who-sat-down-stayed-a-figure-on-foot)).
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, with the user alone at the sim in the streamed C172SP Classic Passengers, on the dev build of 61efccbd.
+We read `A:IS LATITUDE LONGITUDE FREEZE ON`, `A:IS ALTITUDE FREEZE ON`, and `A:IS ATTITUDE FREEZE ON` in a cockpit panel through the sim's inspector.
+
+- Seated in preflight, all three read 1.
+- On foot in preflight, the user walked around the aircraft, and all three still read 1.
+- When the countdown after Ready ended preflight, the core logged "this core holds the aircraft for preflight on=false", all three read 0, and the user walked again.
+- In a second session's preflight, all three read 1, and when the user left the session from the EFB, all three read 0.
+- In a third session's preflight, we killed the core's process, and all three read 0 at the first read, about 2s later.
+  The desktop app started a new core at once, which logged "the core found a session file, so it comes back to the session" with `restart=1`, and held the aircraft for preflight 0.54s after it started, so the flags read 1 again from the next read on.
+  The new core started within those 2s, so the reads can't tell whether our module let go when the dead core's connection closed, or the new core did as it started.
+- The sim stayed up throughout, so the release at `module_deinit` never ran and is still unmeasured.
+
+**Changed:** nothing in the code.
+The first note of [03-sim-seam-and-wasm-module](03-sim-seam-and-wasm-module.md) gives the freeze's route as measured.
+
+**Affects:** [03-sim-seam-and-wasm-module](03-sim-seam-and-wasm-module.md)'s first note.
+
 ## 2026-11-25: A helper warning named the feature by its unit's name, so each feature registers its warning's title
 
 **Asked:** what a pilot reads when the core helper can't carry out a want (issue dual-input/dualinput#10).

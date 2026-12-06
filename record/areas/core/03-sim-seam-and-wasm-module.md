@@ -9,8 +9,8 @@ Decides:     The sim edge's thread and its inputs, the sim's process among them;
 > **Note**
 > In [wants and the sim's APIs](#wants-and-the-sims-apis), our module freezes and unfreezes the pilot's aircraft through `SimConnect_TransmitClientEvent` on its own connection, to `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`, having mapped the three `_SET` events once at `module_init`.
 > `fsEventsTriggerKeyEvent` takes no object, and with the pilot on foot, preflight's freeze held their avatar still and left the aircraft's flags off (measured on MSFS 2024, 2026-12-05, [avatars log](../avatars/log.md#2026-12-06-preflights-freeze-held-the-pilots-avatar-on-foot-and-with-no-model-or-seats-to-read-a-pilot-who-sat-down-stayed-a-figure-on-foot)).
-> That the SimConnect route freezes the aircraft with the pilot on foot is unverified until a pilot walks in the sim under preflight's freeze.
-> So is the routine host's release at `module_deinit`, whose unfreeze our module sends just before it closes the connection, though the core's unfreeze when the last routine holding the freeze ends still covers it ([the module's status](#the-modules-status)).
+> The SimConnect route holds the aircraft while a pilot on foot walks freely, and the aircraft goes free when preflight ends, when the pilot leaves the session, and when the core's process dies (measured on MSFS 2024, 2026-12-06, [log](log.md#2026-12-06-preflights-freeze-sent-through-simconnect-holds-the-aircraft-and-leaves-a-pilot-on-foot-free-to-walk-and-lets-go-when-preflight-ends-the-pilot-leaves-or-the-core-dies)).
+> The routine host's release at `module_deinit`, whose unfreeze our module sends just before it closes the connection, is unmeasured, though the core's unfreeze when the last routine holding the freeze ends still covers it ([the module's status](#the-modules-status)).
 > `Follow`'s axis events still go through `fsEventsTriggerKeyEvent`, so whether they reach the aircraft while the following pilot is on foot is unverified, and moving them to SimConnect needs a check, with two pilots in the sim, that the core's own mask on those events doesn't take them (same entry).
 
 > **Note**

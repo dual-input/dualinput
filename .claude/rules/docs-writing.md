@@ -114,7 +114,6 @@ Each comes with what to aim for instead.
   Pilots get what the code does, so write that, and tell the user the record is different.
 - **Labels** from our apps and the sim's menus are bold, and spelled the way the app shows them.
   Put a message the app shows in quotes, worded exactly as it appears.
-  Write "select" for anything the reader clicks, taps, or points at, because pilots use a mouse, a touchscreen, or a VR controller.
 - **Dual Input's parts** go by the names the apps use: the Dual Input service, the Windows helper, and the tray app.
   The code calls them the core, the core helper, and the desktop app.
   A developer's page gives the code's name once, beside the app's name, and the glossary lists both.
@@ -176,7 +175,6 @@ Each comes with what to aim for instead.
 | `e.g.`, `i.e.`, `&` | Screen readers misread them | for example, that is, and |
 | `easy`, `easily` | What's easy for one reader isn't for another | Delete |
 | `please` | A step is an instruction, not a request | Delete |
-| `click` | Pilots use a mouse, a touchscreen, or a VR controller | select |
 | `crewmate`, `crewmate's` | It sounds casual, not professional | crew member |
 | `the image below`, `the image above`, `the screenshot below`, `the screenshot above` | A reader who can't see the page's layout can't follow it | Name what the image shows |
 <!-- prose-lint: end -->

@@ -21,6 +21,7 @@ const CODES = {
   "chrome-maximize": 0xeab9,
   "chrome-minimize": 0xeaba,
   "clear-all": 0xeabf,
+  "collapse-all": 0xeac5,
   close: 0xea76,
   "debug-alt": 0xeb91,
   ellipsis: 0xea7c,
@@ -36,6 +37,8 @@ const CODES = {
   "layout-sidebar-left-off": 0xec02,
   "layout-sidebar-right": 0xebf4,
   "list-flat": 0xeb84,
+  "new-file": 0xea7f,
+  "new-folder": 0xea80,
   play: 0xeb2c,
   refresh: 0xeb37,
   remote: 0xeb3a,
@@ -46,6 +49,7 @@ const CODES = {
   "split-horizontal": 0xeb56,
   "symbol-field": 0xeb5f,
   "symbol-namespace": 0xea8b,
+  "symbol-snippet": 0xeb66,
   warning: 0xea6c,
 } as const
 

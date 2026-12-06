@@ -139,8 +139,8 @@ export const CHROME: Record<Palette, Chrome> = {
 /** The window's size, as one of the user's measured: 1,300 by 886 at 100% (user, 2026-11-28). */
 export const WINDOW = { width: 1300, height: 886 }
 
-/** The primary side bar's width with the Extensions view open, as in a screenshot of the user's VS Code (user, 2026-12-06). */
-const EXTENSIONS_BAR = 300
+/** The primary side bar's width with the Extensions view or the Explorer open, as in a screenshot of the user's VS Code (user, 2026-12-06). */
+const PRIMARY_BAR = 300
 
 /** Where the parts sit, in the user's window: the title bar's height, the cards' gaps and corners, and the status bar's height. */
 const TITLE_BAR = 36
@@ -239,6 +239,9 @@ export type StatusBar = { line: number; column: number; errors: number }
 /** The extension as VS Code's Marketplace lists it, from its manifest. */
 export type Listing = { name: string; description: string; publisher: string }
 
+/** The Explorer's tree: the open folder's name, and its folders, each open with its files or closed, one file picked. */
+export type ExplorerView = { root: string; folders: { name: string; files: string[] | null }[]; picked: string }
+
 export type WindowProps = {
   palette: Palette
   /** The window's width, the user's 1,300px unless a docs scene narrows it, so the editor's text reaches the side bar. */
@@ -249,6 +252,8 @@ export type WindowProps = {
   untitled?: boolean
   /** The Extensions view in the primary side bar, searched for the extension, or none, with that side bar closed. */
   extensions?: Listing | null
+  /** The Explorer in the primary side bar, in place of the Extensions view. */
+  explorer?: ExplorerView | null
   /**
    * Blurs a part of the panel a docs picture takes in but isn't about: the MCP server's island, the last in the panel's
    * column, or everything under the status island and the build's, the column's first two.
@@ -278,11 +283,11 @@ export type WindowProps = {
 /** A message of VS Code's own, with words from src/profiles-folder/submit-words.ts. */
 export type VsCodeMessage = { kind: "dialog"; dialog: Dialog } | { kind: "notice"; notice: Notice }
 
-export function Window({ palette, width = WINDOW.width, file, untitled = false, extensions = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer }: WindowProps) {
+export function Window({ palette, width = WINDOW.width, file, untitled = false, extensions = null, explorer = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer }: WindowProps) {
   const c = CHROME[palette]
   const body = WINDOW.height - TITLE_BAR - STATUS_BAR
   const primary = EDGE.left + ACTIVITY_BAR + GAP
-  const left = primary + (extensions ? EXTENSIONS_BAR + GAP : 0)
+  const left = primary + (extensions || explorer ? PRIMARY_BAR + GAP : 0)
   const middle = width - left - GAP - sideBar - EDGE.right
   const editorHeight = noBottomPanel ? body : body - GAP - 2 - panel
   // The layout's controls sit left of the window's, and the command center shrinks to stay clear of them in a window
@@ -333,7 +338,7 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
       <Card c={c} style={{ left: EDGE.left, top: TITLE_BAR, width: ACTIVITY_BAR, height: body, alignItems: "center", color: c.dim }}>
         <span style={{ height: 4 }} />
         {(["files", "source-control", "search", "debug-alt", "extensions", "beaker"] as const).map((name) => (
-          <span key={name} style={{ ...row, justifyContent: "center", height: 42.5, color: name === "extensions" && extensions ? c.text : undefined }}>
+          <span key={name} style={{ ...row, justifyContent: "center", height: 42.5, color: (name === "extensions" && extensions) || (name === "files" && explorer) ? c.text : undefined }}>
             <Codicon name={name} size={24} />
           </span>
         ))}
@@ -345,7 +350,8 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
         ))}
       </Card>
 
-      {extensions && <Extensions c={c} listing={extensions} style={{ left: primary, top: TITLE_BAR, width: EXTENSIONS_BAR, height: body }} />}
+      {extensions && <Extensions c={c} listing={extensions} style={{ left: primary, top: TITLE_BAR, width: PRIMARY_BAR, height: body }} />}
+      {explorer && <Explorer c={c} view={explorer} style={{ left: primary, top: TITLE_BAR, width: PRIMARY_BAR, height: body }} />}
 
       {/* The editor: the profile's tab, its breadcrumbs, and its text. */}
       <Card c={c} label="Editor" style={{ left, top: TITLE_BAR, width: middle, height: editorHeight, background: c.editor }}>
@@ -593,6 +599,45 @@ function Extensions({ c, listing, style }: { c: Chrome; listing: Listing; style:
             </span>
           </div>
         </div>
+      </div>
+    </Card>
+  )
+}
+/**
+ * The Explorer with the profiles folder open, as VS Code draws it: its title, the folder's section with its actions, and
+ * the tree, each folder with its chevron and each profile with the profile language's icon, the picked file
+ * highlighted.
+ */
+function Explorer({ c, view, style }: { c: Chrome; view: ExplorerView; style: CSSProperties }) {
+  const line = (depth: number): CSSProperties => ({ ...row, height: 22, paddingLeft: 8 + depth * 16, whiteSpace: "nowrap" })
+  return (
+    <Card c={c} label="Explorer" style={style}>
+      <div style={{ ...row, height: 35, flexShrink: 0, padding: "0 6px 0 20px", fontSize: 11 }} aria-hidden="true">
+        <span style={{ flex: 1 }}>EXPLORER</span>
+        <Action name="ellipsis" color={c.text} />
+      </div>
+      <div style={{ ...row, height: 22, flexShrink: 0, paddingLeft: 2, fontSize: 11, fontWeight: 700 }} aria-hidden="true">
+        <Codicon name="chevron-down" />
+        <span style={{ flex: 1, marginLeft: 2 }}>{view.root}</span>
+        {(["new-file", "new-folder", "refresh", "collapse-all"] as const).map((name) => (
+          <Action key={name} name={name} color={c.text} />
+        ))}
+      </div>
+      <div role="tree" aria-label="Files">
+      {view.folders.map((folder) => (
+        <div key={folder.name}>
+          <div style={line(0)}>
+            <Codicon name={folder.files ? "chevron-down" : "chevron-right"} />
+            <span style={{ marginLeft: 6 }}>{folder.name}</span>
+          </div>
+          {(folder.files ?? []).map((file) => (
+            <div key={file} style={{ ...line(1), paddingLeft: 30, background: file === view.picked ? c.lineHighlight : undefined, outline: file === view.picked ? `1px solid ${c.badge}` : undefined, outlineOffset: -1 }}>
+              <Glyph color={c.glyph} />
+              <span style={{ marginLeft: 6 }}>{file}</span>
+            </div>
+          ))}
+        </div>
+      ))}
       </div>
     </Card>
   )

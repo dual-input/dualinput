@@ -191,6 +191,7 @@ const SKIS = {
   suggested: { preset: "passengers_skis", folder: "g1000" },
 }
 const C172: Status = { kind: "in-flight", aircraft: "Asobo Cessna 172 Skyhawk", runs: true, crew: false }
+const CLASSIC: Status = { kind: "in-flight", aircraft: "C172SP Classic Passengers", runs: true, crew: false }
 const noProfile = (title: string): Status => ({ kind: "no-profile", title, crew: false })
 
 const ADDING: Record<string, Scene> = {
@@ -353,6 +354,21 @@ export const SCENES: Record<string, Scene> = {
   "MCP server, not set up": at({ kind: "not-running" }),
   "MCP server, set up": { ...SWITCH, mcp: SET_UP },
   "MCP server, failed": { ...at({ kind: "no-session" }), mcp: FAILED },
+  // The docs' Your first profile page's states, in the C172 Classic Passengers, for a profile written from nothing: its
+  // path as the core matches it (measured, record/areas/aircraft/log.md, 2026-11-26), and the variant IDs the rule for
+  // a suggestion gives.
+  "First, adding": adding(
+    {
+      title: "C172SP Classic Passengers",
+      folder: "asobo_c172sp",
+      preset: "asobo_c172sp/presets/asobo/c172sp_classic_passengers",
+      suggested: { preset: "classic_passengers", folder: "c172sp" },
+    },
+    noProfile("C172SP Classic Passengers"),
+  ),
+  "First, no session": at({ kind: "no-session" }),
+  "First, in a flight": at(CLASSIC),
+  "First, recording": { ...at(CLASSIC), recorder: { kind: "recording", elapsedMs: 12_000 } },
   // The docs' Building a profile page's states, in the C172's flight, whose profile its scenes' editor holds.
   "Building, in a flight": at(C172),
   get "Building, loading"(): Scene {

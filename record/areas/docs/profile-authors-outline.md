@@ -54,7 +54,14 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
 
 ### Your first profile
 
-- **Owns:** a new file in `profiles/aircraft/` from the new-profile snippet; loading the aircraft and filling `variants` with Add this aircraft; hosting a session alone from the EFB app, since live values and Run work only in a session's flight; and one entry, from its live value, through Run, to a save that loads it into the session.
+- **Owns:** a new file in `aircraft\` from the new profile snippet, named by our rule; filling `variants` with Add this aircraft; one entry; hosting a session alone to see its live value; and a save, then a playback with the recorder.
+- **Decisions** (user, 2026-12-06):
+  - The order is the work's: write the entry, then host a session to see its live value, then save and play it back with the recorder.
+  - The example is the beacon, an `A:` read with a `K:` write, since those names work in most aircraft.
+  - Run is left out: an author tests with the recorder, saving first, since a save takes a second or two and formats the file.
+  - The file's name follows our rule up front, so a submission isn't sent back to rename it.
+  - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers, and none shows `authors:`, which the format is to drop.
+  - Videos would show the new file and the live value best, with a play button and no autoplay, but wait until the extension's look settles, since they'd be retaken by hand.
 
 ### Test a profile
 

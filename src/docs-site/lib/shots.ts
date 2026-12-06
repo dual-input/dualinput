@@ -33,6 +33,11 @@ export interface Shot {
   margin?: number
   /** The pixels kept above and below, where a page's margin gives two numbers. */
   marginY?: number
+  /**
+   * A corner crop's width and height in the page's pixels, as `size="680 260"`, where it would otherwise run to the
+   * frame's edges, for a picture in a page's text rather than in a tile.
+   */
+  size?: { width: number; height: number }
   /** For a banner picture: sets the banner in more of the sky behind it, on its left and below, as it sits on a screen. */
   sky?: boolean
 
@@ -48,7 +53,9 @@ export function shotFromTag(attributes: string): { shot: Shot; values: Record<st
   const values = Object.fromEntries([...attributes.matchAll(value)].map(([, k, a, b]) => [k, a !== undefined ? a.replace(/\\(.)/g, "$1") : b]))
   const bare = new Set(attributes.replace(value, " ").match(/\w+/g))
   const [margin, marginY] = values.margin === undefined ? [] : values.margin.trim().split(/\s+/).map(Number)
-  return { shot: { scene: values.scene, focus: values.focus, ring: bare.has("ring"), crop: values.crop as Shot["crop"], margin, marginY, sky: bare.has("sky") }, values }
+  const [width, height] = values.size === undefined ? [] : values.size.trim().split(/\s+/).map(Number)
+  const size = width === undefined || height === undefined ? undefined : { width, height }
+  return { shot: { scene: values.scene, focus: values.focus, ring: bare.has("ring"), crop: values.crop as Shot["crop"], margin, marginY, size, sky: bare.has("sky") }, values }
 }
 
 /** A picture prepare.ts wrote for a <Shot>, at 1x and 2x, sized in the page's pixels. */
@@ -84,5 +91,5 @@ export function parseFocus(focus: string): { role: string; label: string }[] {
 
 /** The key generated/shots.json files a <Shot>'s picture under. */
 export function shotKey(shot: Shot): string {
-  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}${shot.margin === undefined ? "" : `|${shot.margin}`}${shot.marginY === undefined ? "" : ` ${shot.marginY}`}${shot.sky ? "|sky" : ""}`
+  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}${shot.margin === undefined ? "" : `|${shot.margin}`}${shot.marginY === undefined ? "" : ` ${shot.marginY}`}${shot.size ? `|${shot.size.width}x${shot.size.height}` : ""}${shot.sky ? "|sky" : ""}`
 }

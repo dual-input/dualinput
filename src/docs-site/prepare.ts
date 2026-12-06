@@ -180,7 +180,7 @@ function shotsInPages(): { file: string; shot: Shot }[] {
 
 /**
  * Crops a screenshot around the elements `focus` names, with a margin of 48px of the page around it, across the frame's
- * full width for crop="row", from its top-left corner to the frame's edges for crop="corner", or keeps the whole frame,
+ * full width for crop="row", from its top-left corner to the frame's edges, or to a size, for crop="corner", or keeps the whole frame,
  * with no focus or crop="none", and writes it at the screenshot's
  * own 2x and at half that. A ring is
  * red, Tailwind's red-500, the color every reader knows from a circle drawn on a screenshot, and apart from the
@@ -209,9 +209,10 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
       const margin = (shot.margin ?? 48) * layout.scale
       const marginY = (shot.marginY ?? shot.margin ?? 48) * layout.scale
       const left = shot.crop === "row" ? 0 : Math.max(0, element.x - margin)
-      const right = shot.crop === "row" || shot.crop === "corner" ? layout.width : Math.min(layout.width, element.x + element.width + margin)
       const top = Math.max(0, element.y - marginY)
-      const bottom = shot.crop === "corner" ? layout.height : Math.min(layout.height, element.y + element.height + marginY)
+      const size = shot.crop === "corner" ? shot.size : undefined
+      const right = size ? Math.min(layout.width, left + size.width * layout.scale) : shot.crop === "row" || shot.crop === "corner" ? layout.width : Math.min(layout.width, element.x + element.width + margin)
+      const bottom = size ? Math.min(layout.height, top + size.height * layout.scale) : shot.crop === "corner" ? layout.height : Math.min(layout.height, element.y + element.height + marginY)
       region = { left, top, width: right - left, height: bottom - top }
     }
     if (shot.ring) ring = { x: element.x - region.left, y: element.y - region.top, width: element.width, height: element.height }

@@ -9,7 +9,7 @@ import { appliedNotice, discardDialog } from "../src/profiles-folder/submit-word
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { ADF87, BARON, C172, type Profile } from "./profile.ts"
+import { ADF87, BARON, C172, C172_FIRST, C172_NEW, type Profile } from "./profile.ts"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
 import { SCENES as TESTS, type TestsScene } from "./tests-notes.ts"
@@ -34,6 +34,10 @@ export type Docs = {
   profile: Profile
   /** An empty untitled file in the editor instead, as before the extension is installed. */
   untitled?: boolean
+  /** The profile's file empty, with this typed and VS Code's suggestion list open under it, instead of its lines. */
+  suggest?: string
+  /** The Explorer in the primary side bar, with the profiles folder open. */
+  explorer?: boolean
   first: number
   cursor: number
   readings: Record<string, string>
@@ -79,6 +83,12 @@ const docsBlock = (situation: string, entries: [label: string, scene: string, pa
   for (const [, scene, panel, docs] of entries) SCENES[scene] = { panel, docs }
   return { situation, entries: entries.map(([label, scene]) => ({ label, scene })) }
 }
+
+/**
+ * The docs' Your first profile page's scenes, a profile for the C172 written from nothing: the new file with the snippet
+ * suggested, the snippet's text with the aircraft being added, and the beacon's entry before and after a session.
+ */
+const FIRST: Docs = { profile: C172_FIRST, first: 1, cursor: 12, readings: { lights_beacon: "true" } }
 
 /** The navigator's two columns, beside the window, so every block shows at once. */
 export const NAVIGATOR: Block[][] = [
@@ -180,7 +190,13 @@ export const NAVIGATOR: Block[][] = [
       ["Entries", "building-entries", "Building, in a flight", ONE_ENTRY],
       ["Loading", "building-loading", "Building, loading", { ...BESIDE, blur: "below-status" }],
       ["Recording", "building-recording", "Building, recording", { ...BESIDE, blur: "mcp" }],
-
+    ]),
+    docsBlock("Docs: Your first profile", [
+      ["New file", "first-new-file", "First, no session", { ...FIRST, profile: C172_NEW, cursor: 1, suggest: "new", explorer: true }],
+      ["Add the aircraft", "first-add", "First, adding", { ...FIRST, profile: C172_NEW, cursor: 7, width: 880, sideBar: 380, noBottomPanel: true }],
+      ["The entry", "first-entry", "First, no session", { ...FIRST, width: 880, sideBar: 380, noBottomPanel: true }],
+      ["Its live value", "first-live", "First, in a flight", { ...FIRST, width: 880, sideBar: 380, noBottomPanel: true }],
+      ["Recording", "first-recording", "First, recording", { ...FIRST, blur: "mcp" }],
     ]),
   ],
   [

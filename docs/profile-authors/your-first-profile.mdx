@@ -1,0 +1,86 @@
+---
+title: Your first profile
+description: Write a profile for your aircraft with one entry, and see it sync in your own sim.
+reader: profile-author
+level: new
+need: "Profile author: go from an empty file to one control syncing."
+sources:
+  - src/engines/profile-language/src/complete.rs
+  - src/apps/profile-extension/package.json
+  - src/apps/profile-extension/panel/src/add.tsx
+  - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/profiles/04-the-extension-in-the-sim.md
+  - record/areas/profiles/05-the-recorder.md
+  - record/areas/profiles/07-adding-an-aircraft.md
+  - record/areas/aircraft/log.md
+  - profiles/aircraft/asobo-c172sp.yaml
+---
+
+<Steps>
+<Step>
+
+### Start the file
+
+In VS Code's Explorer, right-click the `aircraft` folder and select **New File**.
+Name it for the aircraft's developer and then the aircraft, with the developer's prefix as its package carries it: Black Square's Baron Pro, in `bksq-aircraft-baronpro`, is `bksq-baronpro.yaml`.
+
+In the empty file, type `new`, and select **new profile** from the suggestions.
+Fill in the maker and the aircraft's name, pressing Tab to move to the next.
+
+<Shot scene="profile-extension/first-new-file" focus='region "Explorer"' crop="corner" margin="26 18" size="720 200" alt="VS Code's Explorer with a new asobo-c172sp.yaml in the aircraft folder, and new profile suggested in the empty file." />
+
+</Step>
+<Step>
+
+### Add your aircraft
+
+Load a flight in the aircraft.
+Above `variants:`, select **Add** and your aircraft's name, then select **Add** in the Dual Input panel.
+Dual Input will name the aircraft in place of `id: folder`, so it knows which aircraft the profile is for.
+
+<Shot scene="profile-extension/first-add" focus='region "Editor"' crop="corner" margin="26 -104" size="853 440" wide alt="A new profile with Add C172SP Classic Passengers above variants, and the Dual Input panel offering the aircraft's preset or its whole folder." />
+
+</Step>
+<Step>
+
+### Write one entry
+
+An entry tells Dual Input how to read a control, and how to write it.
+In place of the snippet's blank entry, write one for a control.
+The beacon makes a good first one, since its names work in most aircraft:
+
+```yaml
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
+```
+
+<Shot scene="profile-extension/first-entry" focus='region "Editor"' crop="corner" margin="26 -42" size="853 250" wide alt="The profile with its beacon entry, which reads A:LIGHT BEACON:1 and writes K:BEACON_LIGHTS_SET." />
+
+</Step>
+<Step>
+
+### Host a session to see its live value
+
+Live values show only in a session's flight, so host one on your own: open Dual Input in the sim's EFB, select **Host a session**, then **Ready**.
+Flip the beacon in the cockpit, and its value beside the `read:` line changes.
+If it never changes, the name is wrong.
+
+<Shot scene="profile-extension/first-live" focus='region "Editor"' crop="corner" margin="26 -42" size="853 250" wide alt="The beacon entry with its live value, true, beside its read line, and the Dual Input panel in a flight in the C172." />
+
+</Step>
+<Step>
+
+### Save, and try it with the recorder
+
+Save the file with Ctrl+S.
+VS Code tidies its layout, and Dual Input loads it into your session within seconds.
+
+Then click <Shot scene="profile-extension/recorder-nothing-recorded" focus='button "Record"' margin="0" inline alt="Record" />, flip the beacon, and click <Shot scene="profile-extension/recorder-recorded" focus='button "Play"' margin="0" inline alt="Play" />.
+Dual Input puts the cockpit back as it was, then plays your change into it the way a crew member's would arrive, so the beacon flips without you.
+
+<Shot scene="profile-extension/first-recording" focus='button "Record"' crop="corner" margin="16 16" size="360 72" alt="The recorder in the Dual Input panel, recording." />
+
+</Step>
+</Steps>

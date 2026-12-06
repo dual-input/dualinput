@@ -16,12 +16,12 @@ import { SyncLog } from "../sync-log/src/sync-log.tsx"
 import type { SyncLogHost, SyncLogOptions } from "../sync-log/src/view.ts"
 import { counts, withCheck } from "../src/tests-panel.ts"
 import { Tests, type TestsHost } from "../tests/src/tests.tsx"
-import { Editor, Untitled } from "./editor.tsx"
+import { Editor, Suggesting, Untitled } from "./editor.tsx"
 import { sceneShown, standIn } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
 import { logOf, messageOf, NAVIGATOR, panelOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
 import { BARON } from "./profile.ts"
-import { type Listing, Window } from "./window.tsx"
+import { type ExplorerView, type Listing, Window } from "./window.tsx"
 import type { VsCodeMessage } from "./window.tsx"
 
 /** The token colors the extension posts the webviews for each palette, read from the same manifest as it reads them. */
@@ -29,6 +29,19 @@ const SYNTAX = syntaxes(manifest)
 
 /** The extension as the Extensions view lists it, from its manifest, under its publisher's name on the Marketplace. */
 const LISTING: Listing = { name: manifest.displayName, description: manifest.description, publisher: "Dual Input" }
+
+/** The profiles folder as the Explorer shows it in the docs' scenes, with a new profile picked. */
+const EXPLORER: ExplorerView = {
+  root: "PROFILES",
+  folders: [
+    { name: "aircraft", files: ["asobo-c172sp.yaml", "bksq-baronpro.yaml"] },
+    { name: "modules", files: null },
+  ],
+  picked: "asobo-c172sp.yaml",
+}
+
+/** The new profile snippet as VS Code's suggestion list shows it, its detail without `authors`, which the format is to drop. */
+const NEW_PROFILE = { label: "new profile", detail: "A profile: its maker, name, status, one variant, and one state entry" }
 
 /** The secondary side bar's widths: the user's 350px (user, 2026-11-28), and narrower and wider, since an author can drag its edge. */
 const SIDE_BARS = [280, 350, 420]
@@ -203,6 +216,7 @@ function Page() {
         file={docs?.untitled ? "Untitled-1" : (docs?.profile ?? BARON).file}
         untitled={docs?.untitled}
         extensions={docs?.extensions ? LISTING : null}
+        explorer={docs?.explorer ? EXPLORER : null}
         blur={docs?.blur}
         noBottomPanel={docs?.noBottomPanel}
         sideBar={docs?.sideBar ?? sideBar}
@@ -210,7 +224,15 @@ function Page() {
         shot={shot}
         breadcrumbs={breadcrumbs}
         status={status}
-        editor={docs?.untitled ? <Untitled palette={palette} /> : <Editor palette={palette} view={editor} profile={docs?.profile ?? BARON} />}
+        editor={
+          docs?.untitled ? (
+            <Untitled palette={palette} />
+          ) : docs?.suggest !== undefined ? (
+            <Suggesting palette={palette} typed={docs.suggest} {...NEW_PROFILE} />
+          ) : (
+            <Editor palette={palette} view={editor} profile={docs?.profile ?? BARON} />
+          )
+        }
         // A new key per scene, so a scene's value field, filter, and open rows start from its own.
         view={<Panel key={scene} view={{ ...panel, palette, syntax: SYNTAX[palette] }} host={host} />}
         log={<SyncLog key={scene} rows={rows} palette={palette} syntax={SYNTAX[palette]} options={logOptions} host={logHost} filter={log.filter} open={log.open} />}

@@ -213,3 +213,34 @@ export function Untitled({ palette }: { palette: Palette }) {
     </div>
   )
 }
+/**
+ * A new, empty profile with a word typed and VS Code's suggestion list open under it, as the language server offers the
+ * new profile snippet in an empty file in `profiles/aircraft/`: the matched letters in the list's highlight color, and
+ * the picked suggestion's detail on its right.
+ */
+export function Suggesting({ palette, typed, label, detail }: { palette: Palette; typed: string; label: string; detail: string }) {
+  const c = CHROME[palette]
+  return (
+    <div style={{ position: "relative", height: "100%", overflow: "hidden", background: c.editor, color: c.editorText, font: `${SIZE}px/${LINE}px ${FONT}` }}>
+      <div style={{ position: "relative", height: LINE }}>
+        <div style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, right: 0, background: c.lineHighlight }} />
+        <LineNumber c={c} number={1} current />
+        <span style={{ position: "absolute", left: TEXT, whiteSpace: "pre" }}>
+          {typed}
+          <span style={{ borderLeft: `2px solid ${c.editorText}` }} />
+        </span>
+      </div>
+      <div role="listbox" aria-label="Suggestions" style={{ position: "absolute", top: LINE + 2, left: TEXT - 4, width: 460, boxSizing: "border-box", padding: 2, border: `1px solid ${c.border}`, borderRadius: 4, background: c.window, boxShadow: "0 4px 12px rgba(0, 0, 0, 0.35)", font: `13px ${UI_FONT}` }}>
+        <div style={{ display: "flex", alignItems: "center", height: 22, padding: "0 6px", borderRadius: 3, background: c.lineHighlight, outline: `1px solid ${c.badge}`, outlineOffset: -1 }}>
+          <Codicon name="symbol-snippet" style={{ color: c.text, marginRight: 6 }} />
+          <span style={{ whiteSpace: "pre" }}>
+            <span style={{ color: c.field, fontWeight: 600 }}>{typed}</span>
+            {label.slice(typed.length)}
+          </span>
+          <span style={{ flex: 1 }} />
+          <span style={{ marginLeft: 16, color: c.dim, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{detail}</span>
+        </div>
+      </div>
+    </div>
+  )
+}

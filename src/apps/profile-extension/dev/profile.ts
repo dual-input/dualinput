@@ -381,6 +381,43 @@ const ADF87_REGIONS: Region[] = [
     read: instrument('KR87', 'RightDisplayMode')` },
 ]
 
+/**
+ * A profile for the C172 written from nothing, as the docs' Your first profile page shows it: the new profile snippet's
+ * text with its maker, name, and status filled in, and its placeholder variant and entry still blank, without the
+ * `authors:` the snippet writes, which the format is to drop (user, 2026-12-06); then the same profile once Add has
+ * named the aircraft's preset, its first choice, and the beacon's entry has taken the blank one's place.
+ */
+const C172_NEW_REGIONS: Region[] = [
+  { from: 1, text: String.raw`maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+
+aircraft:
+  variants:
+    id: folder
+
+state:
+  key:
+    name: name
+    read: L('')
+    write: L('')` },
+]
+const C172_FIRST_REGIONS: Region[] = [
+  { from: 1, text: String.raw`maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+
+aircraft:
+  variants:
+    classic_passengers: asobo_c172sp/presets/asobo/c172sp_classic_passengers
+
+state:
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')` },
+]
+
 /** The profile's file, as the editor's tab and the breadcrumbs name it, and the folder VS Code has open. */
 export const FILE = "bksq-baronpro.yaml"
 export const FOLDER = "aircraft"
@@ -455,3 +492,10 @@ export const C172: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines:
 const ADF87_LINES = linesOf(ADF87_REGIONS)
 /** The C172 imports the module, so its flight runs the module's entries, and the editor draws their lenses and boxes. */
 export const ADF87: Profile = { ...C172, file: "asobo_adf_87.yaml", folder: "modules", lines: ADF87_LINES, facts: factsOf(ADF87_LINES) }
+
+/** The C172 Classic Passengers, which the docs' Your first profile page loads, as its `A:TITLE` names it. */
+const CLASSIC = "C172SP Classic Passengers"
+const C172_NEW_LINES = linesOf(C172_NEW_REGIONS)
+export const C172_NEW: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines: C172_NEW_LINES, facts: factsOf(C172_NEW_LINES), aircraft: CLASSIC }
+const C172_FIRST_LINES = linesOf(C172_FIRST_REGIONS)
+export const C172_FIRST: Profile = { ...C172_NEW, lines: C172_FIRST_LINES, facts: factsOf(C172_FIRST_LINES) }

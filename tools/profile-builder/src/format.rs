@@ -1,7 +1,7 @@
 //! `format`: writes each profile and module in the format's layout, as the profile extension's
-//! formatter does, or with `--check` lists each one that isn't in it and fails, as
-//! `tools/check.ts` and CI's profiles job run it on `profiles/`
-//! (record/areas/profiles/02-units.md, "The builder program").
+//! formatter does, or with `--check` lists each one that isn't in it and fails, as the CI of
+//! dual-input/profiles runs it on every profile (record/areas/profiles/02-units.md, "The builder
+//! program").
 
 use std::path::{Path, PathBuf};
 

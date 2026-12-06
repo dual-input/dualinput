@@ -11,7 +11,7 @@ use std::path::Path;
 use profile_build::{Compiler, build};
 use profile_engine::{Index, IndexBundle};
 
-use crate::{Disk, print, profiles, write_whole};
+use crate::{Disk, module_files, print, profiles, write_whole};
 
 /// Builds each profile in `profiles_folder`, then, if none has an error and no two cover one
 /// folder or preset, writes each new bundle at a level up to `released` as `bundles/<hash>.yaml`
@@ -126,18 +126,16 @@ pub(crate) fn publish(
             },
         );
     }
-    sources(&disk.0, pages)?;
+    sources(&disk.0, &paths, pages)?;
     write_whole(&index_path, &index.encode())
 }
 
-/// Writes each profile's and module's file as `sources/<hash>.yaml`, keeping every earlier
-/// version as bundles are kept, then `sources.json`, which maps each file's path, as
-/// `aircraft/bksq-baronpro.yaml`, to its newest version's hash. The map is written last, so it
-/// never names a file the site doesn't hold yet.
-fn sources(root: &Path, pages: &Path) -> Result<(), String> {
-    let mut files = Vec::new();
-    yaml_files(root, "aircraft", false, &mut files)?;
-    yaml_files(root, "modules", true, &mut files)?;
+/// Writes each profile's file, `profiles` by their paths, and each module's as
+/// `sources/<hash>.yaml`, keeping every earlier version as bundles are kept, then `sources.json`,
+/// which maps each file's path, as `aircraft/bksq-baronpro.yaml`, to its newest version's hash.
+/// The map is written last, so it never names a file the site doesn't hold yet.
+fn sources(root: &Path, profiles: &[String], pages: &Path) -> Result<(), String> {
+    let files = profiles.iter().cloned().chain(module_files(root));
     let folder = pages.join("sources");
     std::fs::create_dir_all(&folder)
         .map_err(|e| format!("couldn't make {}: {e}", folder.display()))?;
@@ -156,29 +154,6 @@ fn sources(root: &Path, pages: &Path) -> Result<(), String> {
     let mut text = serde_json::to_string_pretty(&map).expect("a map of text should encode");
     text.push('\n');
     write_whole(&pages.join("sources.json"), text.as_bytes())
-}
-
-/// Adds each `.yaml` file in `root`'s folder `rel`, and in its folders below when `deep`, to
-/// `out`, by its path from `root` with `/` between folders, as `modules/garmin/gns-430.yaml`. A
-/// folder that isn't there adds nothing, as a profiles' folder with no modules.
-fn yaml_files(root: &Path, rel: &str, deep: bool, out: &mut Vec<String>) -> Result<(), String> {
-    let folder = root.join(rel);
-    let Ok(entries) = std::fs::read_dir(&folder) else {
-        return Ok(());
-    };
-    for entry in entries {
-        let entry = entry.map_err(|e| format!("couldn't list {}: {e}", folder.display()))?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let path = format!("{rel}/{name}");
-        if entry.path().is_dir() {
-            if deep {
-                yaml_files(root, &path, true, out)?;
-            }
-        } else if name.ends_with(".yaml") {
-            out.push(path);
-        }
-    }
-    Ok(())
 }
 
 /// A profile's path in the index, as `aircraft/bksq-baronpro`, from its file's, as

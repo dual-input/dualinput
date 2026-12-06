@@ -23,7 +23,8 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
   In Dual Input's repository, write access reaches every secret the repository holds ([architecture's tentative decisions](../architecture/decisions.md#one-repository-holds-dual-inputs-code-its-folders-by-tier-with-each-features-parts-in-one-folder)) and the code every release ships to pilots' PCs, so a leaked key of the bot's could put anything in a release.
   In the profiles' repository it can change profiles, whose scripts reach neither the pilot's files nor the network ([decision 020](../../decisions/020-plugin-code-runs-only-in-core.md)), and git keeps every version to restore.
 - Its `pages` branch takes over the one in Dual Input's repository, every bundle in it, so every published hash stays fetchable at the same address ([publishing](02-units.md#publishing)).
-- The files' history moves with them, so the contributors a profile's history names come along.
+- The files' history moves with them, so every version stays there to restore.
+  A profile's contributors come from the bot's records rather than the history ([linking Discord](#linking-discord)), and the work from before the bot is entered there once, as xip's (user, 2026-12-06).
 - CI there checks each pull request and each push to `main` with the profile builder of Dual Input's newest release, taken from that release's `.vsix`, so it builds what released cores load.
   A profile that needs a field no release reads fails its check until the release that brings the field ships, where [publishing](02-units.md#publishing) lets such a profile merge and holds back only its publish, since the builder of a release that lacks the field refuses it.
   Dual Input's CI keeps its check that a released level's schemas and declarations match its tag, since that check guards the engine, not the profiles.
@@ -70,7 +71,8 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
 
 ### A checkout of a repository
 
-In a git checkout of the profiles' repository or of Dual Input's, the extension checks and builds as it does today, and shows no "Submit" and makes no update, since git does those there.
+In a git checkout of the profiles' repository, the extension checks and builds as it does today, and shows no "Submit" and makes no update, since git does those there.
+Dual Input's own checkout holds only the tests' copies, in `tools/test-profiles/`, whose path has no `profiles/aircraft/`, so the extension leaves them alone, which suits files that change only with a test.
 Outside changes to every profile, the core team submits through the extension from a profiles folder of its own, as every author does, so there's one way of working to build and document, and the core team meets what every author meets (user, 2026-12-06).
 
 ## Linking Discord
@@ -79,17 +81,22 @@ An author links their Discord account once, at their first "Submit":
 
 1. The extension opens Discord's sign-in in the browser, through the bot, asking only for the account's identity.
 2. The bot checks that the account is a member of Dual Input's server, and if it isn't, the extension says so and links the server's invite.
-3. The extension shows what linking means, and the author agrees to it:
+3. On the bot's page after Discord's sign-in, the author picks a display name, filled in with their Discord username, so most authors select "Continue" (user, 2026-12-06).
+4. The extension shows what linking means, and the author agrees to it:
 
    > Your profiles join Dual Input's profiles under the MIT license.
    > Everyone can fly them, fix them, and build on them, and that stays true even if you move on.
-   > Your Discord username stays in each profile's history.
+   > Your display name shows on each profile you contribute to.
 
    Its words are a draft the user polishes (user, 2026-12-06).
-4. The bot gives the extension a token, which VS Code's secret storage keeps.
+5. The bot gives the extension a token, which VS Code's secret storage keeps.
 
-- The Discord username is the author's name in the repository's history, as each of their commits' author, and the bot keeps the account's ID, since a username can change (user, 2026-12-06).
-  An author who doesn't want their username there links another Discord account.
+- Each person is an account in the bot, with an ID of ours that holds their linked Discord account and their display name, so a rename changes one field, and a move to another Discord account keeps their contributions (user, 2026-12-06).
+- An author changes their display name with `/profiles name` in Discord, which needs no sign-in, since Discord says who typed it, where a web page would need a sign-in of its own (user, 2026-12-06).
+- Display names are unique, ignoring case, so nobody shows as someone else (user, 2026-12-06).
+- A profile's contributors are the people whose submissions to it merged, most first, by their current display names, from the bot's records, which the docs' list of supported aircraft reads (user, 2026-12-06).
+  Git's own way of renaming a commit's author, `.mailmap`, is keyed by the commit's email, which would put the core team's addresses in a public file, and it has no notion of a linked account (user, 2026-12-06).
+  Each of the bot's commits carries the display name its submitter had at the time.
 - Nobody needs a GitHub account, since the bot opens every pull request (user, 2026-12-06).
 - The browser hands the sign-in back through a `vscode://dual-input.dualinput-profiles/` link, which VS Code passes to the extension that registered for it (documented, [`window.registerUriHandler`](https://code.visualstudio.com/api/references/vscode-api#window.registerUriHandler)).
   The link carries a one-time code, which the extension trades for the token, so the token never sits in the browser's history.
@@ -114,7 +121,7 @@ Someone who wants to change a waiting submission shares their file or their line
 4. The extension asks one thing, what they changed, as a line, and takes a link to a report in the profile's post if there is one.
    The line titles the card, the feed's line, and the commit.
 5. The extension sends the files, the hash each started from, the line, and the link to the bot.
-6. The bot pushes a branch with one commit, whose author is the submitter's Discord username, and opens the pull request.
+6. The bot pushes a branch with one commit, whose author is the submitter's display name, and opens the pull request.
    It posts a card in the profile's post, or opens the post for a new profile, adds a line to the feed channel, and mentions the submitter in the post.
    With a report's link, it replies to that message, which tells the person who reported it.
 
@@ -158,6 +165,7 @@ Someone who wants to change a waiting submission shares their file or their line
 
 1. With an approval, the card says "Approved", and the bot merges the pull request by rebasing, so `main` gets the branch's one commit, with the submitter as its author.
 2. CI publishes, and the card says "Live", with a line that pilots get it the next time they start the sim, since the core fetches the index at each start ([fetching](02-units.md#fetching)).
+   A publish that queues behind another cancels any still waiting, and publishes `main`'s newest commit, so the bot counts a merge live once any publish of a later commit succeeds.
 3. The submitter becomes one of the profile's contributors, and at their first merge the bot gives them the Profile developer role.
 
 - Rebasing keeps `main` a line, one commit for each submission; that a rebase merge keeps the commit's author is the stage's to confirm.
@@ -211,7 +219,7 @@ Without help, they'd redo their work on top of the new one.
 - A troll's waiting submission reaches nobody, so anyone may submit, first-timers included (user, 2026-12-06).
 - A change to a live profile needs an approver allowed for it, so a friend who never worked on the profile can't wave one through.
 - When someone with rights publishes damage, such as a first submitter who deletes their profiles in anger, the user restores the files with git, in a commit of their own, and `/block` stops that person submitting and approving and closes their waiting submissions (user, 2026-12-06).
-  Approval rights come from history, so removing a role doesn't take them away, and `/block` does.
+  Approval rights come from the bot's records of merged submissions, so removing a role doesn't take them away, and `/block` does.
 - A card shows the change's size, as GitHub does, such as "+12 −240", so a deletion stands out in the feed, and no rule acts on it, since one that counted lines would be beaten by commenting the lines out (user, 2026-12-06).
 
 ## How it works
@@ -223,7 +231,7 @@ Without help, they'd redo their work on top of the new one.
 | `serve` | `tools/profile-builder` | The variant error from the folder's other profiles and the waiting list, the merge, its three buttons, and `conflict` in a build |
 | The extension | `src/apps/profile-extension` | The walkthrough, the Explorer's button, getting and updating the profiles, the panel's list and line, "Submit", signing in, the `vscode://` links, and the dialogs |
 | The profile engine | `src/engines/profile-engine` | The `conflict` error |
-| Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them in `tools/test-profiles/`, CI's profiles job goes, and the docs site reads the published index |
+| Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them in `tools/test-profiles/`, CI's profiles job goes, and the docs site reads the published index, and each profile's contributors from the bot |
 
 - The bot is Dual Input's one Discord bot, in a Cloudflare Worker of its own, with its own D1 database, deploy, and address, so the backend that every core talks to holds none of its keys (user, 2026-12-06).
   It answers requests and holds no connection, as the backend does ([its framework and storage](../network/02-units.md#its-framework-and-storage)).
@@ -239,10 +247,10 @@ Without help, they'd redo their work on top of the new one.
 
 | Table | Holds |
 | --- | --- |
-| Accounts | Each linked Discord account's ID, its username at its last sign-in, its token's hash, and whether it's blocked |
+| Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, their token's hash, and whether they're blocked |
 | Posts | Each profile's and module's file, its post, and its card's message |
 | Submissions | Each submission's files, submitter, state, branch, pull request, card, and its newest version's starting hashes |
-| Contributions | Each merged submission's files and submitter, which say who may approve a change and who submitted a file first |
+| Contributions | Each merged submission's files and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |
 
 ### The bot's requests
 
@@ -255,6 +263,7 @@ Without help, they'd redo their work on top of the new one.
 | Version | The extension | A submission's newest files, for "Open in VS Code" |
 | Withdraw | The extension or the card | Withdraws the author's own submission |
 | Open | The browser | Hands back a submission's `vscode://` link |
+| Contributors | Dual Input's docs site, as it builds | Each profile's and module's contributors, by display name, most first |
 | Interactions | Discord | The card's buttons and the commands |
 | Webhooks | GitHub | CI's results, comments on a pull request, merges, and pushes to `main` |
 
@@ -276,7 +285,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - An author who knows git still submits through the extension, since the bot closes other pull requests that change profiles.
 - Someone who wants to change a waiting submission can't, and shares their change in the post instead.
 - A profile that needs a new field merges only once the release that brings the field is out, and a release that changes the format before 1.0 needs every profile changed as soon as it's out, a change the core team prepares beforehand.
-- A change in Dual Input that breaks a live profile by accident, through something the copies in `tools/test-profiles/` don't use, shows only when the profiles' CI fails to publish again after the release, and until someone fixes the profile, its old bundle stays published, which the new release's cores may refuse (user, 2026-12-06).
+- A change in Dual Input that breaks a live profile by accident, through something the copies in `tools/test-profiles/` don't use, shows only after the release, and a publish holds every profile back when one fails, so until someone fixes that profile, no profile publishes with the new builder and every submission's check fails, while the old bundles stay published, which the new release's cores may refuse (user, 2026-12-06).
 - GitHub turns off a public repository's scheduled workflow after 60 days with no activity in the repository (documented, [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)), so a release after 60 quiet days isn't published with until someone turns the hourly check back on or pushes a change.
 
 ## Cases
@@ -288,6 +297,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   - each row of the approval table, with a presser who may not approve getting the message only they see;
   - a version sent after an approval waits for approval again;
   - a merge marks the card Live after CI's publish and records the contribution, and a first merge gives the role;
+  - a display name another account holds, in any case, is refused at linking and by `/profiles name`, and a new name shows in the contributors at once;
   - "Withdraw" and "Close";
   - `/block` stops submitting and approving and closes the blocked person's submissions;
   - a pull request from outside that changes a profile is closed, and one that changes none isn't;

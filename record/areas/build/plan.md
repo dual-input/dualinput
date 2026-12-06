@@ -1759,7 +1759,8 @@ Exit: a push to `main` in `dual-input/profiles` publishes at `profiles.dualinput
 
 Builds:
 
-- `src/bot/`, a Cloudflare Worker of its own: the bot's requests, Discord's interactions, GitHub's webhooks, its D1 database and the migration for its tables, and the workflow that deploys it ([how it works](../profiles/09-getting-and-submitting.md#how-it-works))
+- `src/bot/`, a Cloudflare Worker of its own: the bot's requests, Discord's interactions, GitHub's webhooks, its D1 database and the migration for its tables, each person's account and display name, the contributions from before the bot entered as xip's, and the workflow that deploys it ([how it works](../profiles/09-getting-and-submitting.md#how-it-works), [linking Discord](../profiles/09-getting-and-submitting.md#linking-discord))
+- in `src/docs-site`: each supported aircraft's contributors, from the bot's contributors request, on the "Profile by" line the list showed before the profiles moved
 - the Discord server's two forums, its feed channel, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps, with a test server and a test copy of the profiles' repository for the stage's cases ([Discord](../profiles/09-getting-and-submitting.md#discord))
 
 Designs first: the card's words and layout, and the bot's other messages, settled with the user in the test server.

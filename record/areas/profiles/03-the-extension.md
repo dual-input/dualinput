@@ -108,13 +108,13 @@ Decides:     What the extension does for an author; the profile language and its
 
 > **Note**
 > From 2026-12-05, of two test notes with the same words in one file, checking one leaves the other unchecked ([profiles log](log.md#2026-12-05-two-test-notes-with-the-same-words-check-separately-each-check-keyed-by-its-notes-text-entry-field-and-order); user, 2026-12-05).
-> `serve` keys a note's check by its text, the entry and field it's about, and its order among the file's notes with all three the same, so an edit above a note leaves its check on it.
+> `serve` keys a note's check by its text, the entry and field it's about, its order among the file's notes with all three the same, and how many such notes there are, so an edit above a note leaves its check on it.
+> A check holds only while as many notes say the same, so deleting one of them, by hand or with Delete checked, or adding one, leaves the others unchecked rather than moving a check onto a note nobody tested, and an undo brings their checks back ([profiles log](log.md#2026-12-06-a-check-holds-only-while-as-many-notes-say-the-same-so-a-note-deleted-by-hand-checks-no-other); user, 2026-12-06).
 > It stores the checks in `test-checks-2.json` in the core's data folder, which an older release's `serve` never opens.
 > Until a `serve` writes `test-checks-2.json`, its checks start from `test-checks.json`'s, each counting for the one note in its file that says its text, and that first write drops one that several notes say.
-> Delete checked drops a deleted note's check where a note below it says the same about the same entry and field, since that note takes the deleted one's order ([its review](log.md#2026-12-05-the-test-checks-review-found-delete-checked-passing-a-check-to-the-note-below-with-the-same-words)).
 > In [known limits](#known-limits):
 >
-> - A note with the same words, entry, and field written above a checked one takes its check, and one deleted by hand passes its check to the next such note below.
+> - Adding or deleting a note with the same words, entry, and field as others unchecks them, so the author checks them again.
 > - Renaming an entry, or a blank line put between a note and its entry, unchecks the note.
 > - Once a new `serve` has written `test-checks-2.json`, a check made in a VS Code window still running an older release's `serve` shows only in such windows.
 

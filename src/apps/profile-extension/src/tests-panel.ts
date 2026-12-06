@@ -28,23 +28,25 @@ export type TestNote = {
   field: string | null
   /** Its order among the file's notes with the same text, entry, and field, from 0. */
   order: number
+  /** How many of the file's notes have the same text, entry, and field. */
+  of: number
   checked: boolean
 }
 
 /**
- * What a note's check is kept by: its text, entry, field, and order, so two notes with the same words check apart. An
- * edit above a note moves its line, and leaves these four as they were. `Check` in
- * tools/profile-builder/src/serve/test_notes.rs holds the same four, so change both together.
+ * What a note's check is kept by: its text, entry, field, order, and how many notes share the first three, so two notes
+ * with the same words check apart, and deleting a checked one never checks the one that takes its order. `Check` in
+ * tools/profile-builder/src/serve/test_notes.rs holds the same five and says why, so change both together.
  */
-export type TestKey = Pick<TestNote, "text" | "entry" | "field" | "order">
+export type TestKey = Pick<TestNote, "text" | "entry" | "field" | "order" | "of">
 
 /** A note's key, as `dualInput.tests.check` takes it, with nothing else of the note's. */
-export function keyOf({ text, entry, field, order }: TestKey): TestKey {
-  return { text, entry, field, order }
+export function keyOf({ text, entry, field, order, of }: TestKey): TestKey {
+  return { text, entry, field, order, of }
 }
 
 function sameNote(a: TestKey, b: TestKey): boolean {
-  return a.text === b.text && a.entry === b.entry && a.field === b.field && a.order === b.order
+  return a.text === b.text && a.entry === b.entry && a.field === b.field && a.order === b.order && a.of === b.of
 }
 
 /**

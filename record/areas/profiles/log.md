@@ -8,6 +8,22 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-06: A check holds only while as many notes say the same, so a note deleted by hand checks no other
+
+After [the review](#2026-12-05-the-test-checks-review-found-delete-checked-passing-a-check-to-the-note-below-with-the-same-words), a checked note deleted by hand still passed its check to the next note with the same words, entry, and field, which took its order.
+The user named how that goes wrong on a test flight: an author fixes an entry mid-flight, deletes its passed note while there, and the note below shows passed though nobody tested it, which reads as done (user, 2026-12-06).
+Two notes on one entry and field are rare, but every note about no entry shares one group in its file.
+
+Changed:
+
+- A check also names how many of the file's notes say the same about the same entry and field (`of` in `Check`, in `tools/profile-builder/src/serve/test_notes.rs`), and holds only while as many do.
+  Deleting one of them, by hand or with Delete checked, or adding one, leaves the others unchecked until they're checked again, or until an undo brings the count back and their checks with it.
+  So a check can show a tested note unchecked, and never an untested one checked.
+- This replaces the review's fix: `deleteChecked` asks the editor for the edit and leaves the checks alone, and the MCP server's tests tool gives no advice on unchecking.
+- Each note in `dualInput/tests` carries its `of`, and the panel sends it with the note's key.
+
+[03-the-extension](03-the-extension.md)'s and [08-the-mcp-server](08-the-mcp-server.md)'s notes of 2026-12-05 hold the rule.
+
 ## 2026-12-05: The test checks' review found Delete checked passing a check to the note below with the same words
 
 The user asked for a code review of [the test checks' patch](#2026-12-05-two-test-notes-with-the-same-words-check-separately-each-check-keyed-by-its-notes-text-entry-field-and-order), and the `code-reviewer` agent found these, each of which we confirmed in the code (user, 2026-12-05):

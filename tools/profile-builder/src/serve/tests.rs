@@ -713,7 +713,7 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
     let listed = vs_code.wait("dualInput/tests", |l| !first(l).is_null());
     assert_eq!(
         first(&listed),
-        json!({ "line": 9, "character": 4, "text": "both batteries follow", "entry": "battery_1", "field": null, "order": 0, "checked": false })
+        json!({ "line": 9, "character": 4, "text": "both batteries follow", "entry": "battery_1", "field": null, "order": 0, "of": 1, "checked": false })
     );
     let mut ai = Session::beside(&vs_code, "tests-b");
     let uri = ai.uri("aircraft/test.yaml");
@@ -831,24 +831,24 @@ fn notes_with_the_same_words_check_apart_and_an_edit_above_one_leaves_its_check(
             .as_array()
             .is_some_and(|n| n.len() == 3)
     });
-    let orders: Vec<(Value, Value)> = listed["files"][0]["notes"]
+    let orders: Vec<(Value, Value, Value)> = listed["files"][0]["notes"]
         .as_array()
         .expect("notes")
         .iter()
-        .map(|n| (n["entry"].clone(), n["order"].clone()))
+        .map(|n| (n["entry"].clone(), n["order"].clone(), n["of"].clone()))
         .collect();
     assert_eq!(
         orders,
         [
-            (json!("battery_1"), json!(0)),
-            (json!("battery_1"), json!(1)),
-            (json!("fuel_pump"), json!(0)),
+            (json!("battery_1"), json!(0), json!(2)),
+            (json!("battery_1"), json!(1), json!(2)),
+            (json!("fuel_pump"), json!(0), json!(1)),
         ]
     );
     let uri = s.uri("aircraft/test.yaml");
     let words = "confirm this works";
     // The panel sends the note's key, and the MCP server its text and line.
-    let second = json!({ "text": words, "entry": "battery_1", "field": null, "order": 1 });
+    let second = json!({ "text": words, "entry": "battery_1", "field": null, "order": 1, "of": 2 });
     let checked =
         command(&mut s, "dualInput.tests.check", json!([uri, second, true])).expect("checks");
     assert_eq!(
@@ -902,11 +902,12 @@ fn notes_with_the_same_words_check_apart_and_an_edit_above_one_leaves_its_check(
     assert_eq!(lines, [&json!(12), &json!(17)]);
 }
 
-/// Delete checked keeps a checked note's check from passing to a note below it that says the
-/// same about the same entry and field, which takes the deleted note's order once it's gone. A
-/// note that's alone in saying it keeps its check, so undoing the delete brings it back checked.
+/// The user found that a checked note deleted by hand passed its check to the next note with the
+/// same words, entry, and field, which took its order, and showed a note nobody tested as passed
+/// (user, 2026-12-06). So a check holds only while as many notes say the same, which deleting or
+/// adding one changes, and an undo brings back.
 #[test]
-fn deleting_a_checked_note_leaves_the_note_below_with_the_same_words_unchecked() {
+fn deleting_or_adding_a_note_with_the_same_words_checks_no_other_and_an_undo_brings_checks_back() {
     let text = same_words();
     let mut s = Session::start(
         "delete-same",
@@ -920,29 +921,48 @@ fn deleting_a_checked_note_leaves_the_note_below_with_the_same_words_unchecked()
     });
     let uri = s.uri("aircraft/test.yaml");
     let words = "confirm this works";
-    let first = json!({ "text": words, "entry": "battery_1", "field": null, "order": 0 });
-    let fuel = json!({ "text": words, "entry": "fuel_pump", "field": null, "order": 0 });
+    let first = json!({ "text": words, "entry": "battery_1", "field": null, "order": 0, "of": 2 });
+    let fuel = json!({ "text": words, "entry": "fuel_pump", "field": null, "order": 0, "of": 1 });
     command(&mut s, "dualInput.tests.check", json!([uri, first, true])).expect("checks");
     command(&mut s, "dualInput.tests.check", json!([uri, fuel, true])).expect("checks");
+    // Delete checked only asks the editor for the edit, and the checks stay for an undo.
     command(&mut s, "dualInput.tests.deleteChecked", json!([uri])).expect("removes");
     s.asked_for("workspace/applyEdit");
     assert_eq!(
         checks_file(&s),
-        json!({ "checked": { uri.to_lowercase(): [fuel] } })
+        json!({ "checked": { uri.to_lowercase(): [first, fuel] } })
     );
-    let deleted = text
-        .replace(
-            "  # @test confirm this works\n  fuel_pump:\n",
-            "  fuel_pump:\n",
-        )
-        .replacen("  # @test confirm this works\n", "", 1);
-    s.open("aircraft/test.yaml", &deleted);
+
+    // The first note deleted by hand, as an author does while fixing its entry, leaves the one
+    // below it unchecked, though it takes the first one's order.
+    let by_hand = text.replacen("  # @test confirm this works\n", "", 1);
+    s.open("aircraft/test.yaml", &by_hand);
     let left = s.wait("dualInput/tests", |l| {
         l["files"][0]["notes"]
             .as_array()
-            .is_some_and(|n| n.len() == 1)
+            .is_some_and(|n| n.len() == 2)
     });
-    assert_eq!(checked_lines(&left), [(9, false)]);
+    assert_eq!(checked_lines(&left), [(9, false), (14, true)]);
+    // An undo brings the checks back. The lists from before the delete had three notes too, so
+    // the wait names the list it wants.
+    s.change("aircraft/test.yaml", &text, 2);
+    s.wait("dualInput/tests", |l| {
+        checked_lines(l) == [(9, true), (10, false), (15, true)]
+    });
+    let added = text.replace(
+        "  battery_1:\n",
+        "  # @test confirm this works\n  battery_1:\n",
+    );
+    s.change("aircraft/test.yaml", &added, 3);
+    let three = s.wait("dualInput/tests", |l| {
+        l["files"][0]["notes"]
+            .as_array()
+            .is_some_and(|n| n.len() == 4)
+    });
+    assert_eq!(
+        checked_lines(&three),
+        [(9, false), (10, false), (11, false), (16, true)]
+    );
 }
 
 /// A check an older release's `serve` kept by text alone carries over to the one note with its
@@ -999,8 +1019,8 @@ fn checks_by_text_carry_over_to_the_one_note_that_says_them_and_an_older_serve_c
         checks_file(&s),
         json!({
             "checked": { uri.to_lowercase(): [
-                { "text": "confirm this works", "entry": "battery_1", "field": null, "order": 0 },
-                { "text": "the pump runs", "entry": "fuel_pump", "field": "read", "order": 0 },
+                { "text": "confirm this works", "entry": "battery_1", "field": null, "order": 0, "of": 2 },
+                { "text": "the pump runs", "entry": "fuel_pump", "field": "read", "order": 0, "of": 1 },
             ] },
             "by_text": { uri.to_lowercase(): ["a note since deleted"] },
         })

@@ -23,7 +23,7 @@ const BARON = "file:///c%3A/dualinput/profiles/aircraft/bksq-baronpro.yaml"
 const RADIO = "file:///c%3A/dualinput/profiles/modules/radio.yaml"
 
 function note(fields: Partial<TestNote>): TestNote {
-  return { line: 9, character: 4, text: "the key holds START", entry: "magneto", field: null, order: 0, checked: false, ...fields }
+  return { line: 9, character: 4, text: "the key holds START", entry: "magneto", field: null, order: 0, of: 1, checked: false, ...fields }
 }
 
 test("a note's place is the entry and field it touches, in the link's color, or else its line from 1, muted", () => {
@@ -90,7 +90,7 @@ test("a check goes to the server by its file and the note's key alone, and one t
   posted.length = 0
   bridge.heard({ kind: "check", uri: BARON, note: BARON_NOTES[0]!, checked: true })
   await new Promise((resolve) => setImmediate(resolve))
-  const key = { text: "both batteries come on", entry: "battery", field: null, order: 0 }
+  const key = { text: "both batteries come on", entry: "battery", field: null, order: 0, of: 1 }
   assert.deepEqual(sent, [{ command: "dualInput.tests.check", arguments: [BARON, key, true] }])
   assert.deepEqual(posted, [{ kind: "file", uri: BARON, notes: BARON_NOTES }])
 })
@@ -113,7 +113,7 @@ test("a check flips one note by its key, and the counts follow", () => {
 
 test("notes that say the same check apart, on different entries and in order on one", () => {
   const same = "confirm this works"
-  const notes = [note({ line: 3, text: same }), note({ line: 4, text: same, order: 1 }), note({ line: 20, text: same, entry: "heading_bug" })]
+  const notes = [note({ line: 3, text: same, of: 2 }), note({ line: 4, text: same, order: 1, of: 2 }), note({ line: 20, text: same, entry: "heading_bug" })]
   const checked = (list: TestNote[]) => list.map((one) => one.checked)
   assert.deepEqual(checked(withCheck(notes, keyOf(notes[1]!), true)), [false, true, false])
   assert.deepEqual(checked(withCheck(notes, keyOf(notes[2]!), true)), [false, false, true])

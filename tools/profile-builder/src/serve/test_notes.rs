@@ -47,17 +47,21 @@ struct ChecksByText {
     checked: BTreeMap<String, BTreeSet<String>>,
 }
 
-/// A note's check: its text, the entry and field it's about, and its order among the file's notes
-/// with the same three, from 0, so two notes with the same words check apart. An edit above a note
-/// leaves these four as they were. It moves the note's line, so a check kept by line would land on
-/// another note. `TestKey` in src/apps/profile-extension/src/tests-panel.ts holds the same four, so
-/// change both together.
+/// A note's check, which must never land on a note nobody tested: the note's text, the entry and
+/// field it's about, its order among the file's notes with the same three, from 0, and how many
+/// such notes there are. So two notes with the same words check apart, and an edit above a note
+/// leaves its check on it, though it moves the note's line. Deleting one of those notes moves the
+/// next one up into its order, and adding one can push it down, so a check holds only while as
+/// many notes say the same: the others show unchecked until the count is back, as an undo brings
+/// it. `TestKey` in src/apps/profile-extension/src/tests-panel.ts holds the same five, so change
+/// both together.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 struct Check {
     text: String,
     entry: Option<String>,
     field: Option<String>,
     order: u32,
+    of: u32,
 }
 
 /// One note as the list gives it, where VS Code opens it, and what removing it takes out.
@@ -69,6 +73,7 @@ struct Note {
     entry: Option<String>,
     field: Option<String>,
     order: u32,
+    of: u32,
     remove: Range,
 }
 
@@ -79,12 +84,8 @@ impl Note {
             entry: self.entry.clone(),
             field: self.field.clone(),
             order: self.order,
+            of: self.of,
         }
-    }
-
-    /// Whether `other` says the same about the same entry and field, so the two share orders.
-    fn says_the_same(&self, other: &Note) -> bool {
-        self.text == other.text && self.entry == other.entry && self.field == other.field
     }
 }
 
@@ -195,15 +196,21 @@ impl Server {
             return;
         };
         let lines = Lines::new(&text);
-        // How many notes so far say each text about each entry and field.
+        let found = test_notes(&text);
+        let group =
+            |n: &profile_language::TestNote| (n.text.clone(), n.entry.clone(), n.field.clone());
+        // How many notes say each text about each entry and field, in all and so far.
+        let mut all: BTreeMap<(String, Option<String>, Option<String>), u32> = BTreeMap::new();
+        for n in &found {
+            *all.entry(group(n)).or_default() += 1;
+        }
         let mut said: BTreeMap<(String, Option<String>, Option<String>), u32> = BTreeMap::new();
-        let notes: Vec<Note> = test_notes(&text)
+        let notes: Vec<Note> = found
             .into_iter()
             .map(|n| {
                 let at = lines.lsp(n.at);
-                let count = said
-                    .entry((n.text.clone(), n.entry.clone(), n.field.clone()))
-                    .or_default();
+                let of = all.get(&group(&n)).copied().unwrap_or(1);
+                let count = said.entry(group(&n)).or_default();
                 let order = *count;
                 *count += 1;
                 Note {
@@ -213,6 +220,7 @@ impl Server {
                     entry: n.entry,
                     field: n.field,
                     order,
+                    of,
                     remove: n.remove,
                 }
             })
@@ -289,6 +297,7 @@ impl Server {
                             "entry": n.entry,
                             "field": n.field,
                             "order": n.order,
+                            "of": n.of,
                             "checked": checks.has(&file_key, notes, n),
                         })
                     })
@@ -362,29 +371,10 @@ impl Server {
             // An edit in the editor, rather than on disk, so the file shows changed until it's
             // saved, and one undo puts every note back.
             "dualInput.tests.deleteChecked" => {
-                let file_key = key(&file);
-                let checks = &self.tests.checks;
                 let notes = self.tests.notes.get(&file).map_or(&[][..], Vec::as_slice);
-                let deleted: Vec<&Note> = notes
+                let edits: Vec<Edit> = notes
                     .iter()
-                    .filter(|n| checks.has(&file_key, notes, n))
-                    .collect();
-                // A note below a deleted one that says the same about the same entry and field
-                // takes its order, and with it its check, so that check goes. Every other deleted
-                // note's check stays, so undoing the delete brings the notes back checked.
-                let passing: Vec<Check> = deleted
-                    .iter()
-                    .filter(|d| {
-                        notes.iter().any(|n| {
-                            n.says_the_same(d)
-                                && n.order > d.order
-                                && !checks.has(&file_key, notes, n)
-                        })
-                    })
-                    .map(|d| d.check())
-                    .collect();
-                let edits: Vec<Edit> = deleted
-                    .iter()
+                    .filter(|n| self.tests.checks.has(&key(&file), notes, n))
                     .map(|n| Edit {
                         range: n.remove,
                         text: String::new(),
@@ -393,16 +383,6 @@ impl Server {
                 if !edits.is_empty() {
                     let text = self.text_of(&file).unwrap_or_default();
                     self.apply_edit(&file, &text, edits, "Delete checked tests")?;
-                }
-                if !passing.is_empty() {
-                    self.write_checks(|checks| {
-                        if let Some(checked) = checks.checked.get_mut(&file_key) {
-                            for check in &passing {
-                                checked.remove(check);
-                            }
-                        }
-                    })?;
-                    self.send_tests();
                 }
                 Ok(self.tests_list(Some(&file)))
             }
@@ -429,7 +409,7 @@ impl Server {
     }
 
     /// The note of `file` that `pick` names: the one with its `text`, and with each of its
-    /// `entry`, `field`, and `order` that `pick` gives, as the Testing panel sends a note, or its
+    /// `entry`, `field`, `order`, and `of` that `pick` gives, as the Testing panel sends a note, or its
     /// `line` from 0, as the MCP server does, since an AI tool reads the tests tool's lines.
     fn pick_note(&self, file: &Path, pick: &Map<String, Value>) -> Result<&Note, String> {
         let text = pick
@@ -449,6 +429,7 @@ impl Server {
                     && given("entry", json!(n.entry))
                     && given("field", json!(n.field))
                     && given("order", json!(n.order))
+                    && given("of", json!(n.of))
                     && given("line", json!(n.line))
             })
             .collect();

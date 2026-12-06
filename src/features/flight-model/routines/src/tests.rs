@@ -10,7 +10,7 @@ use messages::flight_model::slots::{FollowSlot, LeadSlot};
 use messages::flight_model::{FOLLOW, LEAD, PERIOD, Sample, Snapshot};
 use messages::module::RoutineId;
 use messages::module::slots::SlotHeader;
-use routine_host::{Flag, Host, Ids, Key, Named, Sim, Space, routines};
+use routine_host::{AVATAR, Flag, Host, Ids, Key, Named, Sim, Space, routines};
 
 use crate::pose::{Offset, moved};
 use crate::{Follow, Lead};
@@ -25,10 +25,12 @@ const FRAME: u64 = 11_236;
 /// What the aircraft moves in one of `run`'s frames at 150 kt, in meters.
 const FRAME_M: f64 = SPEED * FT * FRAME as f64 / 1e6;
 
-/// The sim: the pilot's aircraft's variables by name, its freezes, and the events sent.
+/// The sim: the pilot's aircraft's variables by name, their avatar's, its freezes, and the
+/// events sent.
 #[derive(Default)]
 struct World {
     values: BTreeMap<String, f64>,
+    avatar: BTreeMap<String, f64>,
     names: Vec<String>,
     frozen: [bool; 3],
     keys: Vec<(Key, i32)>,
@@ -48,12 +50,13 @@ impl Sim for World {
             unit: 0,
         })
     }
-    fn get(&mut self, _: u32, _: Space, ids: Ids) -> Option<f64> {
-        self.values.get(&self.names[ids.var as usize]).copied()
+    fn get(&mut self, object: u32, _: Space, ids: Ids) -> Option<f64> {
+        let name = self.names[ids.var as usize].clone();
+        self.of(object).get(&name).copied()
     }
-    fn set(&mut self, _: u32, _: Space, ids: Ids, value: f64) {
-        self.values
-            .insert(self.names[ids.var as usize].clone(), value);
+    fn set(&mut self, object: u32, _: Space, ids: Ids, value: f64) {
+        let name = self.names[ids.var as usize].clone();
+        self.of(object).insert(name, value);
     }
     fn reset(&mut self) -> bool {
         false
@@ -71,6 +74,34 @@ impl Sim for World {
 }
 
 impl World {
+    /// The variables of `object`: the avatar's, or the aircraft's for any other.
+    fn of(&mut self, object: u32) -> &mut BTreeMap<String, f64> {
+        if object == AVATAR {
+            &mut self.avatar
+        } else {
+            &mut self.values
+        }
+    }
+
+    /// Stands the pilot's avatar at `s`'s position, facing `heading` in radians.
+    fn stand(&mut self, s: &Snapshot, heading: f64) {
+        self.avatar.insert("PLANE LATITUDE".into(), s.lat);
+        self.avatar.insert("PLANE LONGITUDE".into(), s.lon);
+        self.avatar.insert("PLANE ALTITUDE".into(), s.alt);
+        self.avatar
+            .insert("PLANE HEADING DEGREES TRUE".into(), heading);
+    }
+
+    /// Where the avatar stands, as a snapshot's position.
+    fn avatar_at(&self) -> Snapshot {
+        Snapshot {
+            lat: self.avatar["PLANE LATITUDE"],
+            lon: self.avatar["PLANE LONGITUDE"],
+            alt: self.avatar["PLANE ALTITUDE"],
+            ..Snapshot::default()
+        }
+    }
+
     /// Puts the aircraft at `s`, moving over the ground at `velocity`, east, up, and north.
     fn place(&mut self, s: &Snapshot, velocity: [f64; 3]) {
         let values = [
@@ -461,6 +492,80 @@ fn a_joiner_is_held_where_it_loaded_then_written_at_the_pf_at_once_50km_or_10m_a
         let off = apart(at, &stand);
         (*clock < first && (off - 10.0).abs() < 0.01) || (*clock >= first && off < 0.01)
     }));
+}
+
+/// `s`'s position moved `forward` meters along its heading and `right` meters to its right.
+fn beside(s: &Snapshot, forward: f64, right: f64) -> Snapshot {
+    let (sin, cos) = f64::from(s.heading).sin_cos();
+    let east = forward * sin + right * cos;
+    let north = forward * cos - right * sin;
+    moved(s, [east / FT, 0.0, north / FT], 1.0)
+}
+
+/// Go to's first case in the sim: the world map loads the joiner's aircraft facing 111° true and
+/// stands the pilot on foot by its door, and the pilot flying is parked facing 300° true, so the
+/// placement turns the aircraft 171° (record/areas/avatars/log.md, "Join's turn to the pilot
+/// flying's heading stood a joiner on foot inside the wing").
+#[test]
+fn a_joiner_on_foot_beside_the_aircraft_keeps_their_spot_through_the_placements_turn() {
+    let stand = Snapshot {
+        heading: 300f32.to_radians(),
+        velocity: [0.0; 3],
+        ..flying(0)
+    };
+    let loaded = Snapshot {
+        heading: 111f32.to_radians(),
+        ..beside(&stand, 0.0, 6.0)
+    };
+    let facing = 200f64.to_radians();
+    let mut f = Following::new();
+    f.world.place(&loaded, [0.0; 3]);
+    f.world.stand(&beside(&loaded, -1.0, 3.0), facing);
+    f.start(0);
+    let path = f.run(0, 300_000, |_| Some(stand));
+    assert!(
+        apart(&path.last().unwrap().1, &loaded) < 0.01,
+        "held where it loaded"
+    );
+    let off = apart(&f.world.avatar_at(), &beside(&loaded, -1.0, 3.0));
+    assert!(
+        off < 0.01,
+        "the avatar stays by the door until the placement: {off}m off"
+    );
+    f.run(300_000, 2_000_000, |_| Some(stand));
+    assert!(
+        apart(&f.world.at(), &stand) < 0.01,
+        "the aircraft on the pilot flying's stand"
+    );
+    let off = apart(&f.world.avatar_at(), &beside(&stand, -1.0, 3.0));
+    assert!(
+        off < 0.01,
+        "the avatar by the door of the placed aircraft: {off}m off"
+    );
+    assert_eq!(
+        f.world.avatar["PLANE HEADING DEGREES TRUE"], facing,
+        "the avatar's facing"
+    );
+
+    // An avatar 150m from the aircraft isn't a pilot beside it, and one at a handover was in the
+    // flight already, so neither moves.
+    let far = beside(&loaded, 150.0, 0.0);
+    let mut away = Following::new();
+    away.world.place(&loaded, [0.0; 3]);
+    away.world.stand(&far, facing);
+    away.start(0);
+    away.run(0, 2_000_000, |_| Some(stand));
+    assert!(
+        apart(&away.world.avatar_at(), &far) < 0.001,
+        "an avatar 150m off stays"
+    );
+    let mut handover = Following::new();
+    handover.world.place(&loaded, [0.0; 3]);
+    handover.world.stand(&beside(&loaded, -1.0, 3.0), facing);
+    handover.start_at_handover(0);
+    handover.run(0, 5_000_000, |_| Some(stand));
+    let off = apart(&handover.world.avatar_at(), &beside(&loaded, -1.0, 3.0));
+    assert!(off < 0.001, "at a handover the avatar stays: {off}m off");
 }
 
 #[test]

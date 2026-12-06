@@ -570,6 +570,8 @@ pub enum FromCore {
         /// Each `K:` event our module fired, in order, as a profile's writes send them.
         keys: Vec<FiredKey>,
         variables: Vec<(String, String)>,
+        /// The variables of the pilot's avatar on foot.
+        avatar: Vec<(String, String)>,
         inputs: Vec<(String, f64)>,
         objects: Vec<Made>,
         module_stopped: bool,

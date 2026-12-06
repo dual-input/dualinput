@@ -79,6 +79,21 @@ impl Names {
         })
     }
 
+    /// The latitude and longitude of `object`, such as the pilot's avatar, in radians, or `None`
+    /// when the sim can't read them.
+    pub(crate) fn position(&self, object: u32, want: &mut Wants) -> Option<[f64; 2]> {
+        let [lat, lon, ..] = self.placed;
+        Some([want.read(object, lat)?, want.read(object, lon)?])
+    }
+
+    /// Writes `object`'s latitude and longitude, in radians, and nothing else of it, once every
+    /// routine's frame has run.
+    pub(crate) fn move_to(&self, object: u32, [lat, lon]: [f64; 2], want: &mut Wants) {
+        let [lat_var, lon_var, ..] = self.placed;
+        want.write(object, lat_var, lat);
+        want.write(object, lon_var, lon);
+    }
+
     /// Writes the snapshot's pose and both velocities into the pilot's aircraft, once every
     /// routine's frame has run. A frozen aircraft keeps integrating its own velocities, so
     /// the pose alone left a replayed 58P's airspeed 22 kt off within two minutes (measured on

@@ -122,6 +122,38 @@ pub(crate) fn moved(s: &Snapshot, [east, up, north]: [f64; 3], seconds: f64) -> 
     }
 }
 
+/// A place's meters north and east of `s`'s position, on a flat earth around it.
+fn north_east([lat, lon]: [f64; 2], s: &Snapshot) -> [f64; 2] {
+    let (meridian, normal) = radii(s.lat);
+    [
+        (lat - s.lat) * meridian,
+        turn(lon, s.lon) * normal * s.lat.cos(),
+    ]
+}
+
+/// How far a place, a latitude and a longitude in radians, stands from `s`'s position over the
+/// ground, in meters.
+pub(crate) fn meters_from(place: [f64; 2], s: &Snapshot) -> f64 {
+    let [north, east] = north_east(place, s);
+    north.hypot(east)
+}
+
+/// Where a place, a latitude and a longitude in radians, stands once the aircraft goes from
+/// `from` to `to`: as far ahead of the aircraft and to its side as before, so it turns about the
+/// aircraft's position by the change in heading and shifts by the change in position. It works on
+/// a flat earth around each position, which strays by millimeters within 100m (arithmetic).
+pub(crate) fn turned_with(place: [f64; 2], from: &Snapshot, to: &Snapshot) -> [f64; 2] {
+    let [north, east] = north_east(place, from);
+    // A heading runs clockwise from north, as seen from above.
+    let (sin, cos) = turn(f64::from(to.heading), f64::from(from.heading)).sin_cos();
+    let [north, east] = [north * cos - east * sin, north * sin + east * cos];
+    let (meridian, normal) = radii(to.lat);
+    [
+        to.lat + north / meridian,
+        wrapped(to.lon + east / (normal * to.lat.cos())),
+    ]
+}
+
 /// How far one pose is from another: its six numbers, each less the other's.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Offset {
@@ -210,5 +242,29 @@ mod tests {
         let meters = ((200.0f64 * FT).powi(2) + (20.0 * FT).powi(2) + (100.0 * FT).powi(2)).sqrt();
         assert!((offset.meters(0.8) - meters).abs() < 0.01);
         assert_eq!(offset.added(&s, 1.0).alt, 1_020.0);
+    }
+
+    /// A spot 2m ahead of a north-facing aircraft and 4m to its right ends up 2m ahead and 4m to
+    /// the right of it once it faces east 10m west: 2m east and 4m south of its new position.
+    #[test]
+    fn a_place_beside_the_aircraft_turns_and_shifts_with_it() {
+        let from = Snapshot {
+            lat: 0.8,
+            lon: 0.1,
+            heading: 0.0,
+            ..Snapshot::default()
+        };
+        let to = Snapshot {
+            heading: std::f32::consts::FRAC_PI_2,
+            ..moved(&from, [-10.0 / FT, 0.0, 0.0], 1.0)
+        };
+        let beside = moved(&from, [4.0 / FT, 0.0, 2.0 / FT], 1.0);
+        let place = turned_with([beside.lat, beside.lon], &from, &to);
+        let [north, east] = north_east(place, &to);
+        assert!(
+            (north + 4.0).abs() < 0.001 && (east - 2.0).abs() < 0.001,
+            "{north}m north, {east}m east"
+        );
+        assert!((meters_from([beside.lat, beside.lon], &from) - 20f64.sqrt()).abs() < 0.001);
     }
 }

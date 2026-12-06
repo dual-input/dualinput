@@ -436,6 +436,7 @@ impl Sim {
             calls: self.calls.clone(),
             keys: self.keys.clone(),
             variables: self.world.aircraft.variables(),
+            avatar: self.world.avatar.variables(),
             inputs: self
                 .world
                 .inputs

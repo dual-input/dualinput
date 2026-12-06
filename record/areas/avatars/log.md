@@ -46,10 +46,22 @@ We had only read the avatar's place, through `SIMCONNECT_OBJECT_ID_USER_AVATAR` 
   The pilot walked afterward.
 - A write of `A:PLANE HEADING DEGREES TRUE` to the avatar turned it 0.1° at most, and the sim raised no exception for either write.
 
-**Changed:** nothing yet.
-A fix could move a pilot on foot by the same turn and shift that places their aircraft, so they stay at their spot beside it, still facing where they faced.
+**Changed:** the user took the fix as a patch (user, 2026-12-06).
 
-**Affects:** [01-flight-model-sync](../flight-model/01-flight-model-sync.md#its-first-frames)'s first frames, and Go to's case in the sim, whose engines-running and airborne joins haven't run.
+- When `Follow` first places the aircraft after this pilot entered the flight, it moves the pilot's avatar by the same turn and shift, so the avatar stays as far ahead of the aircraft and to its side as it stood.
+  In the frame it writes the aircraft's pose, it writes the avatar's `A:PLANE LATITUDE` and `A:PLANE LONGITUDE`, and leaves its altitude and its facing as they were, so after Go to's 171° turn, from the world map's 111° true ([p43](../../../experiments/areas/interface/results/p43-world-map-coordinates-2026-12-06-08-59-26.txt)) to the pilot flying's 300° true, a pilot who faced the aircraft faces away from it.
+- The write goes through the routine host's write on an object, which our module carries through the Vars API's `fsVarsAVarSet` to `FS_OBJECT_ID_USER_AVATAR`, the ID SimConnect's `SIMCONNECT_OBJECT_ID_USER_AVATAR` also has.
+  p44 moved the avatar through SimConnect, so whether the Vars API's write moves it too is unverified until Go to's case runs again in the sim.
+  If it doesn't, the fallback is to carry this one write through our module's own SimConnect connection, as the freeze goes, which leaves `Follow` as it is.
+- `Follow` moves an avatar only within 100m of the aircraft's reference point, since what the sim gives for the avatar during the Ready to fly cutscene is unmeasured, and a place read wrong would carry the pilot far off.
+- It moves the avatar whether or not the pilot is on foot, since a seated pilot's avatar, parked in the aircraft, keeps its spot in it the same way.
+  Go to's engines-running and airborne joins, both seated, will check that the write leaves a seated pilot as they were.
+- A playback of the recorder also writes its first sample at once, so an author on foot beside the aircraft goes with it to where the recording starts.
+- A routine test turns the aircraft 171° with the pilot by its door, and flight-model's bench case of a joiner 10m from the pilot flying's stand loads the joiner's aircraft facing north with the joiner on foot by its door, and checks that the placement's turn to east leaves them by the door within 5cm, facing where they faced.
+  On our development machine, with MSFS taking 42% of the CPU, the case passed in 3 runs, and with the carry turned off it failed with the joiner 14.14m from the door.
+  The scenario's first test failed on its timing budgets in all 4 runs, with the carry and without, as it did under load on 2026-11-12 ([flight-model results](../flight-model/results/2026-11-12-stage-16-bench-flight-model-second-rerun.txt)).
+
+**Affects:** [01-flight-model-sync](../flight-model/01-flight-model-sync.md#its-first-frames)'s first frames, through a note at its top.
 
 ## 2026-12-06: A figure on foot stands at its pilot's place on the earth, so a pilot who stays out while the aircraft takes off stays where they stand
 

@@ -258,6 +258,8 @@ pub struct Report {
     pub keys: Vec<(String, Vec<KeyArg>)>,
     /// The aircraft's variables, each with its value as text.
     pub variables: Vec<(String, String)>,
+    /// The variables of the pilot's avatar on foot, each with its value as text.
+    pub avatar: Vec<(String, String)>,
     /// The aircraft's input events, each with its value.
     pub inputs: Vec<(String, f64)>,
     /// The objects connections created and the sim still holds, with their variables.

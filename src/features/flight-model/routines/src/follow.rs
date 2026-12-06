@@ -9,18 +9,19 @@
 //! when this pilot entered the flight. Where it belongs can step: when a sample is old enough
 //! to draw from after a gap or at the start, and when samples that waited out a gap arrive
 //! together, so a carry goes on from a newer one. The first place after this pilot entered the
-//! flight is written at once, at any distance. At every other step it takes how far the
-//! aircraft is from where it belongs as a correction and eases that away over 3s, so the
-//! aircraft never jumps, unless it's over 1km off, which it writes at once.
+//! flight is written at once, at any distance, and the pilot's avatar goes along with the
+//! aircraft, so a pilot on foot keeps their spot beside it. At every other step it takes how
+//! far the aircraft is from where it belongs as a correction and eases that away over 3s, so
+//! the aircraft never jumps, unless it's over 1km off, which it writes at once.
 
 use std::collections::VecDeque;
 
 use messages::flight_model::slots::FollowSlot;
 use messages::flight_model::{FOLLOW, Sample, Snapshot};
 use messages::module::RoutineId;
-use routine_host::{Frame, Key, Routine, USER, VarRef, Wants};
+use routine_host::{AVATAR, Frame, Key, Routine, USER, VarRef, Wants};
 
-use crate::pose::{Offset, between, carried, moved};
+use crate::pose::{Offset, between, carried, meters_from, moved, turned_with};
 use crate::vars::Names;
 
 /// How long `Follow` carries the aircraft on past its newest sample, or on its own motion
@@ -34,6 +35,12 @@ const EASE: u64 = 3_000_000;
 /// A correction over this many meters is written at once, since easing 1km in 3s would slide
 /// the aircraft far faster than it flies.
 const AT_ONCE_M: f64 = 1_000.0;
+
+/// An avatar farther than this from the aircraft's reference point, in meters, isn't a pilot
+/// beside it, so it stays where it is. `Follow` reads the avatar during the Ready to fly cutscene,
+/// where what the sim gives for it is unmeasured, and a place read wrong, such as a latitude of 0,
+/// would carry the pilot far off. An A380's wingtip is 40m out.
+const BESIDE_M: f64 = 100.0;
 
 /// The most samples `Follow` keeps. At 20 a second, the delay's 400ms holds 8, so this many
 /// only fill up when the core's counter and the samples' stamps disagree by seconds.
@@ -177,6 +184,9 @@ impl Routine for Follow {
         // A step written at once is no motion to go on from, so the frame before it is
         // forgotten, and the next step measures from this frame alone.
         let at_once = step && self.correction.is_none();
+        if at_once && !self.eases_in && self.wrote[0].is_none() {
+            carry_avatar(names, &target, want);
+        }
         self.placed = Some((placed, target));
         // What's left of the correction shrinks along a straight line, so the aircraft
         // slides back at one speed.
@@ -272,6 +282,24 @@ impl Own {
             snapshot,
             velocity: [east * rate, up * rate, north * rate],
         })
+    }
+}
+
+/// Moves the pilot's avatar along with the aircraft as `Follow` first places it at `to`, after
+/// this pilot entered the flight, so a pilot who starts on foot keeps their spot beside it. The sim
+/// stands them beside the aircraft where it loaded, and the placement's turn to the pilot flying's
+/// heading swung the 58P's left wing over a pilot, who then couldn't walk. So the avatar turns
+/// about the aircraft's position by the aircraft's turn, and shifts with it. Its facing stays,
+/// since a write of the avatar's heading didn't turn it, while one of its latitude and longitude
+/// through SimConnect moved it; that the Vars API's write moves it is unverified (measured on MSFS
+/// 2024, 2026-12-06, record/areas/avatars/log.md, "Join's turn to the pilot flying's heading stood
+/// a joiner on foot inside the wing").
+fn carry_avatar(names: &Names, to: &Snapshot, want: &mut Wants) {
+    let (Some(from), Some(avatar)) = (names.read(want), names.position(AVATAR, want)) else {
+        return;
+    };
+    if meters_from(avatar, &from) <= BESIDE_M {
+        names.move_to(AVATAR, turned_with(avatar, &from, to), want);
     }
 }
 

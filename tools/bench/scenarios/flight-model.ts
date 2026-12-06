@@ -60,19 +60,28 @@ async function together(a: Pilot, ...others: Pilot[]): Promise<void> {
   for (const p of [a, ...others]) await until(p, (s) => s.members.length === others.length + 1, "every member")
 }
 
-/** Puts `p`'s aircraft `east` meters east and `north` meters north of the start, flying east at 150 kt, or standing when `still`. */
-function place(p: Pilot, { east = 0, north = 0, still = false } = {}): void {
+/** Where an aircraft stands: meters east and north of the start, and its heading, true, in degrees. */
+type Spot = { east?: number; north?: number; heading?: number }
+
+/** Puts `p`'s aircraft at `spot`, facing east unless it says otherwise, flying ahead at 150 kt, or standing when `still`. */
+function place(p: Pilot, { east = 0, north = 0, heading = 90, still = false }: Spot & { still?: boolean } = {}): void {
   p.core.act({
     act: "set",
     numbers: [
       ["A:PLANE LATITUDE", START.lat + north / METERS_NORTH],
       ["A:PLANE LONGITUDE", START.lon + east / METERS_EAST],
       ["A:PLANE ALTITUDE", START.alt],
-      ["A:PLANE HEADING DEGREES TRUE", 90],
+      ["A:PLANE HEADING DEGREES TRUE", heading],
       ["A:VELOCITY BODY Z", still ? 0 : SPEED_FT],
     ],
     texts: [],
   })
+}
+
+/** The point `forward` meters ahead of an aircraft at `spot` and `right` meters to its right, in meters east and north of the start. */
+function beside({ east = 0, north = 0, heading = 90 }: Spot, forward: number, right: number): { east: number; north: number } {
+  const h = (heading * Math.PI) / 180
+  return { east: east + forward * Math.sin(h) + right * Math.cos(h), north: north + forward * Math.cos(h) - right * Math.sin(h) }
 }
 
 /** Loads `p` into a flight in the air, so preflight ends as its pilot flying arrives. */
@@ -305,7 +314,7 @@ test("the 2s move to the relay is carried and eased back, and a 20s gap is carri
   assert.ok(leap > 1_000, `it was written at once when samples returned: a step of ${leap.toFixed(0)}m`)
 })
 
-test("a joiner 10m from the pilot flying's stand is written there at once, and stays frozen as preflight's hold ends", { timeout: 120_000 }, async (t) => {
+test("a joiner 10m from the pilot flying's stand is written there at once, turned to the pilot flying's heading with the joiner on foot keeping their spot beside it, and stays frozen as preflight's hold ends", { timeout: 120_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("flight-model-stand", t)
@@ -315,7 +324,12 @@ test("a joiner 10m from the pilot flying's stand is written there at once, and s
   await load(a.core, BARON)
   place(a, { still: true })
   await until(a, (s) => mine(s)?.in_flight === true, "in the flight")
-  place(b, { east: 10, still: true })
+  // Adam's aircraft loads facing north, and he stands on foot by its door, 1m behind its reference point and 3m to its right, facing 200°, as Go to's case in the sim stood a joiner whose aircraft the placement turned (record/areas/avatars/log.md, "Join's turn to the pilot flying's heading stood a joiner on foot inside the wing").
+  const loaded = { east: 10, heading: 0 }
+  place(b, { ...loaded, still: true })
+  const door = beside(loaded, -1, 3)
+  b.core.act({ act: "set", numbers: [["E:IS AVATAR", 1]], texts: [] })
+  b.core.act({ act: "set-avatar", numbers: [["A:PLANE LATITUDE", START.lat + door.north / METERS_NORTH], ["A:PLANE LONGITUDE", START.lon + door.east / METERS_EAST], ["A:PLANE ALTITUDE", START.alt], ["A:PLANE HEADING DEGREES TRUE", 200]] })
   mark(a, b)
   await load(b.core, BARON)
   await until(b, (s) => mine(s)?.in_flight === true, "in the flight")
@@ -327,6 +341,15 @@ test("a joiner 10m from the pilot flying's stand is written there at once, and s
   // Held where it loaded, then on the stand, with nothing between, so it never slides in sight.
   const between = placed.filter((p) => Math.abs(p.east) > 0.05 && Math.abs(p.east - 10) > 0.05)
   assert.equal(between.length, 0, `the joiner was drawn between where it loaded and the stand: ${between.map((p) => p.east.toFixed(2)).join(", ")}`)
+  // The aircraft now faces James's east, and Adam stands by its door still, facing where he faced.
+  const avatar = new Map((await b.core.report()).avatar)
+  const v = (name: string) => Number(avatar.get(name))
+  const stood = { east: (v("PLANE LONGITUDE") - START.lon) * METERS_EAST, north: (v("PLANE LATITUDE") - START.lat) * METERS_NORTH }
+  const wanted = beside({}, -1, 3)
+  const off = Math.hypot(stood.east - wanted.east, stood.north - wanted.north)
+  assert.ok(off < 0.05, `Adam stands by the door of his aircraft on the stand: ${off.toFixed(3)}m off, at ${stood.east.toFixed(2)}m east and ${stood.north.toFixed(2)}m north`)
+  assert.equal(v("PLANE HEADING DEGREES TRUE"), 200, "Adam faces where he faced")
+  assert.equal(v("PLANE ALTITUDE"), START.alt, "Adam stands at the height he stood")
 
   // Both Ready, the countdown, and preflight's end: the hold ends while Follow runs, and the aircraft never unfreezes.
   mark(b)

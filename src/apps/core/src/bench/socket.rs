@@ -279,6 +279,7 @@ impl Bench {
                         })
                         .collect(),
                     variables: report.variables,
+                    avatar: report.avatar,
                     inputs: report.inputs,
                     objects: report
                         .objects

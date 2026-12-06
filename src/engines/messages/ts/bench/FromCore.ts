@@ -16,4 +16,8 @@ opens: Array<[number, number]>, calls: Array<Called>,
 /**
  * Each `K:` event our module fired, in order, as a profile's writes send them.
  */
-keys: Array<FiredKey>, variables: Array<[string, string]>, inputs: Array<[string, number]>, objects: Array<Made>, module_stopped: boolean, };
+keys: Array<FiredKey>, variables: Array<[string, string]>, 
+/**
+ * The variables of the pilot's avatar on foot.
+ */
+avatar: Array<[string, string]>, inputs: Array<[string, number]>, objects: Array<Made>, module_stopped: boolean, };

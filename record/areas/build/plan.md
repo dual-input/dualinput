@@ -1762,15 +1762,18 @@ Builds:
 
 - `src/bot/`, a Cloudflare Worker of its own: the bot's requests, Discord's interactions, GitHub's webhooks, its D1 database and the migration for its tables, each person's account and display name, the contributions from before the bot entered as xip's, and the workflow that deploys it ([how it works](../profiles/09-getting-and-submitting.md#how-it-works), [linking Discord](../profiles/09-getting-and-submitting.md#linking-discord))
 - in `src/docs-site`: each supported aircraft's contributors, from the bot's contributors request, on the "Profile by" line the list showed before the profiles moved
-- the Discord server's two forums, its feed channel, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps, with a test server and a test copy of the profiles' repository for the stage's cases ([Discord](../profiles/09-getting-and-submitting.md#discord))
+- the Discord server's two forums, its feed channel, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps ([Discord](../profiles/09-getting-and-submitting.md#discord))
 
-Designs first: the card's words and layout, and the bot's other messages, settled with the user in the test server.
+The stage tests in Dual Input's own Discord server and in `dual-input/profiles`, since neither has users yet: what it sets up stays, its test changes to profiles are harmless ones reverted at the end, and its test posts and cards are deleted then (user, 2026-12-06).
+Once people use the server, trying a change to the bot needs a second Discord app and a place of its own, which come when that's needed.
+
+Designs first: the card's words and layout, and the bot's other messages, settled with the user in Dual Input's server.
 
 Needs: 25d.
 
 Tests: [the bot's cases](../profiles/09-getting-and-submitting.md#cases), as its own tests against a local D1.
 
-Exit: in the test server and the test repository, a submission sent through the bot's requests, by a script standing in for the extension, goes from its card to Live, and on our development machine `node tools/check.ts` passes.
+Exit: in Dual Input's server and `dual-input/profiles`, a submission sent through the bot's requests, by a script standing in for the extension, goes from its card to Live, and on our development machine `node tools/check.ts` passes.
 
 ## 25f Getting and submitting in the extension
 
@@ -1784,7 +1787,7 @@ Designs first: the panel's list and line, and the dialogs' words, from a draft o
 
 Needs: 25e.
 
-Tests: `serve`'s and the extension's [cases](../profiles/09-getting-and-submitting.md#cases), and the case by hand, first in the test server and repository.
+Tests: `serve`'s and the extension's [cases](../profiles/09-getting-and-submitting.md#cases), and the case by hand, in Dual Input's server and `dual-input/profiles`.
 
 Exit: in Dual Input's own Discord server and `dual-input/profiles`, before profile developers join, an author with no profiles folder gets the profiles, links Discord, and submits a fix, which a reviewer approves on their phone and which goes live, and a second author's changed file loads it.
 

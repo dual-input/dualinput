@@ -310,7 +310,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   - `conflict` and the three buttons;
   - the variant error from a profile in the folder, and from the waiting list;
   - staying current: an unchanged file moves, a changed one stays and the panel's line shows, a new profile appears, and a removed one goes.
-- By hand, in a test Discord server and a test copy of the profiles' repository, and again in Dual Input's own before profile developers join: an author with no folder gets the profiles, links Discord, and submits a fix, a reviewer approves it on their phone, and it goes live; a second author's file loads it; and a clash shows both versions and the three buttons.
+- By hand, in Dual Input's own Discord server and `dual-input/profiles` before profile developers join, since neither has users yet (user, 2026-12-06): an author with no folder gets the profiles, links Discord, and submits a fix, a reviewer approves it on their phone, and it goes live; a second author's file loads it; and a clash shows both versions and the three buttons.
 
 ## What this changes elsewhere
 

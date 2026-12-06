@@ -8,6 +8,64 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-06: An import's `exclude` leaves out entries its module brings, and the profile may define its own under their keys
+
+An import item took only `variants`, and a key defined in two files failed the load, so a profile had no way to drop or replace an entry a module brought, as another aircraft taking the G1000 module without some of its buttons would need.
+The user agreed on 2026-12-05 that an import item takes `exclude`, a list of the module's entry keys, with these rules: exact keys only, since a pattern would drop an entry a module adds later; a key the module doesn't have fails the load; a profile replaces an entry by excluding it and defining its own under its key; and a read of an excluded entry fails as a read of a missing entry does.
+Excluding a module's displays, and excluding an entry from some variants alone, wait for a profile that needs them.
+The user made it a patch rather than a build stage, and chose to have the formatter write `exclude` a line to a key, as it writes `ignore`, over brackets on one line, as it writes `variants` (user, 2026-12-06).
+
+What we built:
+
+- `exclude` is a field of an import written as a key, and a module can't hold it (`IMPORT_ITEM` in `src/engines/profile-engine/src/blocks.rs`), so a module's own import that takes it fails with `module-only`, as one with `variants` does.
+- Each of the profile's imports carries its `exclude` (`Import` in `src/engines/profile-engine/src/source.rs`), and a module that another module imports comes in through each of the profile's imports of that other module, carrying that import's `exclude`, so `exclude` reaches the entries of a module's own imports, as `variants` does.
+  We chose that over a module's own entries alone, since otherwise a profile would have no way to drop an entry of a module the G1000's module imports: importing that module itself, with `exclude`, would leave the entry coming in through the G1000's import.
+- The checker leaves out an entry that every import bringing it excludes, before it reads the entry (`Brought::keeping`).
+  So `key-twice` never counts it, neither the program TypeScript checks nor the bundle holds it, and the profile's own entry under its key replaces it.
+  When two imports reach one module, an entry that one of them excludes stays wherever the other applies, as `an_entry_two_imports_bring_stays_where_one_keeps_it` shows with `gns`, which imports `adf`.
+- An excluded key that names no entry the import brings fails with `exclude-missing` at the key: "`gns` brings no entry `gns_cmo`, so there's nothing to exclude. The nearest is `gns_com`", the nearest being a key a letter or two off, as a missing module's is.
+  An import whose module didn't load adds no error for its keys beside its `module-missing`.
+- A write function that reads an excluded entry, the profile's or another of the module's own, fails TypeScript's check as a read of a key no entry has does, since its check file's `state` doesn't declare it.
+- A core needs no change: a bundle holds no `import`, and at release 0.2.0 too its writer skipped `import` and its checker refused one in a bundle (read in Dual Input 0.2.0, the release commit `db46b1d1`, `src/engines/profile-engine/src/bundle.rs` and `check.rs`), so the bundle of a profile that excludes holds the entries it keeps and nothing new.
+
+The editor's half (`src/engines/profile-language/src/navigate.rs` and `complete.rs`):
+
+- `exclude` completes under an import written as a key, and accepting it writes `exclude:` with a dash on the line below.
+  At the dash, the key of each entry the import brings completes, its own module's and its imports', with the entry's name beside it, leaving out keys the list holds on other lines.
+  In brackets the next key completes too, but a key the open list already holds isn't left out, since the outline reads a list in brackets only once it's closed.
+  The language server hands completion the folder's files for this, as it does Go to Definition.
+- Go to Definition goes from an excluded key to the entry in whichever of the module's files declares it, and a hover on the key names the entry, its kind, and that file.
+- Find All References and Rename on an entry reach each import that excludes it, so renaming a module's entry keeps the profiles that exclude it loading.
+- The formatter puts an import's fields in their table's order, `variants` then `exclude`, and Enter stays at an import's fields' indent until it has both.
+
+The checker skips an excluded entry, so an entry with a mistake that every profile importing its module excludes shows no error until a profile keeps it, which the user accepted as no issue (user, 2026-12-06).
+The check of a module's quotes still reads the whole file, so a double-quoted text in an excluded entry fails the load all the same.
+
+Navigation read an entry's key as one entry across the files of every program that holds it, which held while a key named one entry in a program.
+With a replacement, Rename on the profile's entry renamed the module's entry too, with the reads of it in every profile that imports the module, and Rename on the module's entry renamed the replacement.
+The user asked to fix that, since a rename shouldn't change what its author can't see, and picked having navigation follow each profile's exclusions over refusing such a rename (user, 2026-12-06):
+
+- A `state.<key>` reads, in each program that holds its file, the entries that program keeps under the key (`named_in` in `src/engines/profile-language/src/navigate.rs`), by the checker's rule: a profile's own, or a module's that one of the profile's imports reaching it doesn't exclude.
+  Navigation keeps the rule a second time, so `kept` there and `Brought::keeping` say to change both together.
+- Go to Definition from a read goes to those entries, Find All References from an entry lists the reads that reach it, and Rename edits the entry, those reads, and each `exclude` that names it.
+- A read in a module that reaches one entry in one profile and another in a second, as the G1000 module's script reading `map_range` does when one profile replaces it, fits no rename, so Rename refuses with "A `state.map_range` in modules/g1000.yaml reads this entry in some profiles and another `map_range` in others, so no rename fits them all".
+  Find All References still lists that read.
+  A profile that has no entry under the key doesn't count, since the read fails TypeScript's check there whatever a rename does.
+- Two profiles that import one module and each define an entry the module reads, with no `exclude`, refuse a rename the same way.
+  Before, Rename on one profile's entry renamed the module's read and left the other profile reading a key no entry had, and Rename from the read renamed both profiles' entries.
+- The language server's TypeScript help inside a module's script came from the first profile that imports the module, which holds none of an entry it excludes, so it goes to the first profile that holds the script.
+
+The code-reviewer agent's review, which the user asked for, found four faults, each fixed or noted above (user, 2026-12-06):
+
+- Rename refused wherever a profile that imports a module had no entry under the key, as `b` in the language's tests, which imports the radio module without the `battery` it reads.
+- The language server's TypeScript help went missing inside a module's entry that the first profile importing it excludes.
+- Completion left out a key one import of a module excludes from a second import of it too, since it matched the list by the module rather than the import.
+- The quote check read excluded entries, where the format's note said the checker skips them whole.
+
+`src/engines/profile-engine/tests/exclude.rs` holds the engine's tests, `a_read_of_an_excluded_entry_fails_until_the_profile_defines_its_own` in `src/engines/profile-build/tests/checks.rs` the dangling read's, `cases.rs` and `indent.rs` in `profile-language` the editor's, and `a_module_script_a_profile_excludes_gets_typescripts_hover_from_another_profile` in `tools/profile-builder/src/serve/tests.rs` the language server's.
+We haven't watched it in VS Code or the sim yet.
+This affects [01-format-and-delivery](01-format-and-delivery.md) and [03-the-extension](03-the-extension.md).
+
 ## 2026-12-06: A check holds only while as many notes say the same, so a note deleted by hand checks no other
 
 After [the review](#2026-12-05-the-test-checks-review-found-delete-checked-passing-a-check-to-the-note-below-with-the-same-words), a checked note deleted by hand still passed its check to the next note with the same words, entry, and field, which took its order.

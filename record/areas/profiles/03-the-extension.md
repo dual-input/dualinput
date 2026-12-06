@@ -7,6 +7,22 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-06, the editor reads an import's `exclude` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-06; user, 2026-12-05 and 2026-12-06):
+>
+> - In [completion and hovers](#completion-and-hovers), `exclude` completes under an import written as a key, and accepting it writes `exclude:` with a dash on the line below.
+>   At the dash, the key of each entry the import brings completes, with the entry's name beside it.
+>   The keys include the entries of the modules its module imports, and leave out keys the list holds on other lines.
+>   In brackets a key the open list holds still completes, since the outline reads a list in brackets only once it's closed.
+>   Enter stays at the import's fields' indent until it has both `variants` and `exclude`.
+>   A hover on an excluded key names its entry, its kind, and the module that declares it.
+> - In [navigation](#navigation), Go to Definition goes from an excluded key to the module's entry, and Find All References and Rename on an entry reach each import that excludes it, so renaming a module's entry keeps the profiles that exclude it loading.
+>   A profile's entry that replaces an excluded one is an entry of its own: a `state.<key>` reads, in each profile that holds its file, the entry that profile keeps, so Go to Definition, Find All References, and Rename follow each profile to its own, and renaming the replacement leaves the module's entry and its reads as they are.
+>   A read in a module that reads one entry in one profile and another in a second, as a module's entry and its replacement, or two profiles' own entries under a key the module reads, fits no rename, so Rename on either entry, or on that read, changes nothing and names the module.
+>   A profile with no entry under the key doesn't count, since the read fails TypeScript's check there whatever a rename does.
+> - In [the language server](#the-language-server), TypeScript's help inside a module's script comes from the first profile that imports the module and holds the script, since one whose import excludes the script's entry holds none of it.
+> - In [formatting](#formatting), an import's fields go in their table's order, `variants` then `exclude`, and `exclude` goes a line to a key.
+
+> **Note**
 > From 2026-12-05, TypeScript checks each write function once for each different group of entries its reads reach across the sets of variants it runs on, and keeps each check's result ([02-units](02-units.md)'s note of 2026-12-05; user, 2026-12-05):
 >
 > - In [TypeScript in two runtimes](#typescript-in-two-runtimes), the second runtime keeps each check file's diagnostics and each function's compiled output, so when a save follows the check that runs once typing pauses, its build finds every function that check already checked.

@@ -1095,6 +1095,47 @@ fn completion_and_hovers_inside_a_write_lines_expression_answer_from_typescript(
     assert!(!name.to_string().contains("typescript"), "{name}");
 }
 
+/// A module's script gets TypeScript's hover from a profile that holds it, though the first
+/// profile that imports the module excludes its entry and so holds none of the script.
+#[test]
+fn a_module_script_a_profile_excludes_gets_typescripts_hover_from_another_profile() {
+    let module = "state:\n  com_power:\n    name: COM power\n    read: L('COM_POWER')\n    write: |\n      (value) => write(L('COM_POWER'), value)\n  com_volume:\n    name: COM volume\n    read: L('COM_VOLUME')\n    write: L('COM_VOLUME')\n";
+    let excluding = PROFILE.replace(
+        "\nstate:",
+        "\nimport:\n  - radio:\n      exclude: com_power\n\nstate:",
+    );
+    let whole = importing("Whole");
+    let mut s = Session::start(
+        "excluded-script",
+        &[
+            ("aircraft/a.yaml", excluding.as_str()),
+            ("aircraft/b.yaml", whole.as_str()),
+            ("modules/radio.yaml", module),
+        ],
+        json!({}),
+    );
+    s.open("modules/radio.yaml", module);
+    let uri = s.uri("modules/radio.yaml");
+    let (line, written) = module
+        .lines()
+        .enumerate()
+        .find(|(_, l)| l.contains("(value)"))
+        .expect("the line");
+    let at = json!({ "line": line, "character": written.find("value").expect("it") + 1 });
+    let hover = s
+        .request(
+            "textDocument/hover",
+            json!({ "textDocument": { "uri": uri }, "position": at }),
+        )
+        .expect("hovers");
+    assert!(
+        hover["contents"]["value"]
+            .as_str()
+            .is_some_and(|v| v.contains("value: number")),
+        "{hover}"
+    );
+}
+
 #[test]
 fn a_typescript_error_shows_after_a_pause_and_a_check_of_text_that_changed_shows_nothing() {
     let baron = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");
@@ -1398,8 +1439,9 @@ fn an_import_completes_on_a_new_line_and_a_missing_one_hides_no_other_error() {
 }
 
 /// The import cases above, on an import written as a key, `- radio:` with `variants:` below it: its
-/// field completes where Enter puts the caret, a missing one's quick fix puts the nearest module in
-/// its key's place, its hover names its module, and the module it names twice warns.
+/// fields complete where Enter puts the caret, its `exclude` the module's keys, a missing one's
+/// quick fix puts the nearest module in its key's place, its hover names its module, and the module
+/// it names twice warns.
 #[test]
 fn an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one() {
     let garmin = MODULE
@@ -1429,13 +1471,37 @@ fn an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one() {
         .expect("answers");
     let items = found["items"].as_array().cloned().unwrap_or_default();
     let labels: Vec<&str> = items.iter().filter_map(|i| i["label"].as_str()).collect();
-    assert_eq!(labels, ["variants"]);
+    assert_eq!(labels, ["variants", "exclude"]);
+
+    // `exclude` completes the module's keys, from the folder's files.
+    let excluding = PROFILE.replace(
+        "\nstate:",
+        "\nimport:\n  - radio:\n      exclude: \n\nstate:",
+    );
+    let line = excluding
+        .lines()
+        .position(|l| l == "      exclude: ")
+        .expect("the exclude line");
+    s.change("aircraft/test.yaml", &excluding, 2);
+    let found = s
+        .request(
+            "textDocument/completion",
+            json!({ "textDocument": { "uri": uri }, "position": { "line": line, "character": 15 } }),
+        )
+        .expect("answers");
+    let items = found["items"].as_array().cloned().unwrap_or_default();
+    let labels: Vec<&str> = items.iter().filter_map(|i| i["label"].as_str()).collect();
+    assert_eq!(labels, ["com_power"], "{found}");
+    // The empty `exclude`'s error comes before the next change, so no wait below catches it.
+    s.wait("textDocument/publishDiagnostics", |p| {
+        p["uri"] == uri.as_str() && p.to_string().contains("`exclude`")
+    });
 
     let old = PROFILE.replace(
         "\nstate:",
         "\nimport:\n  - modules/radio:\n      variants: a\n  - garmin/gns-430\n  - garmin/gns-430\n\nstate:",
     );
-    s.change("aircraft/test.yaml", &old, 2);
+    s.change("aircraft/test.yaml", &old, 3);
     let shown = s.wait("textDocument/publishDiagnostics", |p| {
         p["uri"] == uri.as_str() && p.to_string().contains("module-missing")
     });
@@ -1462,7 +1528,7 @@ fn an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one() {
     );
 
     let fixed = old.replace("modules/radio", "radio");
-    s.change("aircraft/test.yaml", &fixed, 3);
+    s.change("aircraft/test.yaml", &fixed, 4);
     let shown = s.wait("textDocument/publishDiagnostics", |p| {
         p["uri"] == uri.as_str() && !p.to_string().contains("module-missing")
     });

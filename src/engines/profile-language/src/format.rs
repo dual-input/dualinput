@@ -131,6 +131,12 @@ enum Ctx {
     /// A feature's block of items, as `seats`.
     Items(String),
     Item(String),
+    /// A block that lists names, `import` or a feature's, as `displays`, whose items keep their
+    /// order.
+    Listed(String),
+    /// An item of such a block, whose fields, when it's written as a key, take their table's
+    /// order, as an import's `variants` and `exclude`.
+    ListedItem(String),
     /// A map whose keys keep their order, such as `variants`.
     Keep,
 }
@@ -143,6 +149,7 @@ impl Ctx {
                 "aircraft" => Ctx::Aircraft,
                 "state" => Ctx::Entries,
                 k if !fields(Table::Item(k)).is_empty() => Ctx::Items(k.to_string()),
+                k if !fields(Table::Listed(k)).is_empty() => Ctx::Listed(k.to_string()),
                 _ => Ctx::Keep,
             },
             Ctx::Entries => Ctx::Entry,
@@ -152,6 +159,7 @@ impl Ctx {
                 _ => Ctx::Keep,
             },
             Ctx::Items(block) => Ctx::Item(block.clone()),
+            Ctx::Listed(block) => Ctx::ListedItem(block.clone()),
             _ => Ctx::Keep,
         }
     }
@@ -172,6 +180,7 @@ impl Ctx {
             Ctx::Write => Table::Steps,
             Ctx::Read => Table::Count,
             Ctx::Item(block) => Table::Item(block.as_str()),
+            Ctx::ListedItem(block) => Table::Listed(block.as_str()),
             _ => return None,
         };
         Some(fields(table).iter().map(|f| f.key).collect())

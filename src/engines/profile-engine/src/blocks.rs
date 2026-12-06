@@ -120,11 +120,18 @@ pub(crate) const TOP: &[Field] = &[
 ];
 
 /// The fields of an import written as a key, as `- gns-430:` with `variants:` below it.
-pub(crate) const IMPORT_ITEM: &[Field] = &[profile_only(
-    "variants",
-    1,
-    "The variant IDs the module applies to, with every entry, display, and module it brings, and -<id> for one it leaves out",
-)];
+pub(crate) const IMPORT_ITEM: &[Field] = &[
+    profile_only(
+        "variants",
+        1,
+        "The variant IDs the module applies to, with every entry, display, and module it brings, and -<id> for one it leaves out",
+    ),
+    profile_only(
+        "exclude",
+        1,
+        "The keys of entries the module brings, its own or its imports', that the profile leaves out, and may define again as its own",
+    ),
+];
 
 pub(crate) const AIRCRAFT: &[Field] = &[
     field(
@@ -452,16 +459,20 @@ mod tests {
         assert!(fields(Table::Item("displays")).is_empty());
     }
 
-    /// An import or a display written as a key takes `variants`, which a module can't hold, and a
-    /// block that lists no names takes no keyed item.
+    /// An import or a display written as a key takes `variants`, and an import `exclude` too,
+    /// neither of which a module can hold, and a block that lists no names takes no keyed item.
     #[test]
-    fn an_import_or_a_display_written_as_a_key_takes_variants_in_a_profile() {
-        for block in ["import", "displays"] {
+    fn an_import_or_a_display_written_as_a_key_takes_its_fields_in_a_profile() {
+        for (block, takes) in [
+            ("import", &["variants", "exclude"][..]),
+            ("displays", &["variants"][..]),
+        ] {
             let keys: Vec<(&str, bool)> = fields(Table::Listed(block))
                 .iter()
                 .map(|f| (f.key, f.profile_only))
                 .collect();
-            assert_eq!(keys, [("variants", true)], "{block}");
+            let want: Vec<(&str, bool)> = takes.iter().map(|k| (*k, true)).collect();
+            assert_eq!(keys, want, "{block}");
         }
         assert!(fields(Table::Listed("seats")).is_empty());
     }

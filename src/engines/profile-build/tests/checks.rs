@@ -223,6 +223,46 @@ state:
     });
 }
 
+/// An entry an import excludes isn't in `state`, so a function that reads it fails, the
+/// profile's own or another of the module's, as a read of a key no entry has does; and once the
+/// profile defines its own entry under that key, both read the profile's.
+#[test]
+fn a_read_of_an_excluded_entry_fails_until_the_profile_defines_its_own() {
+    let gns = format!(
+        "{GNS}{}",
+        scripted(
+            "gns_obs",
+            "(value) => write(L('GNS_OBS'), state.gns_com)",
+            ""
+        )
+    );
+    let head = "maker: M\nname: A\nstatus: partial\naircraft:\n  variants:\n    basic: x\nimport:\n  - gns:\n      exclude: gns_com\nstate:\n";
+    let reading = format!(
+        "{head}{}",
+        scripted("light", "(value) => write(L('LIGHT'), state.gns_com)", "")
+    );
+    let replacing = format!(
+        "{reading}  gns_com:\n    name: My COM\n    read: L('MY_COM')\n    write: L('MY_COM')\n"
+    );
+    with_compiler(move |compiler| {
+        let files = tree(&[("p.yaml", &reading), ("modules/gns.yaml", &gns)]);
+        let s = source(&files, "p.yaml").expect("loads");
+        assert!(!check(&s, LEVEL).has_errors(), "{}", check(&s, LEVEL));
+        let report = same_as_by_set(compiler, &s);
+        let files: Vec<&str> = report.errors().map(|d| d.at.file.as_str()).collect();
+        assert_eq!(files, ["modules/gns.yaml", "p.yaml"], "{report}");
+        assert!(
+            report.errors().all(|d| d.message.contains("gns_com")),
+            "{report}"
+        );
+        let files = tree(&[("p.yaml", &replacing), ("modules/gns.yaml", &gns)]);
+        let s = source(&files, "p.yaml").expect("loads");
+        assert!(!check(&s, LEVEL).has_errors(), "{}", check(&s, LEVEL));
+        let report = same_as_by_set(compiler, &s);
+        assert!(!report.has_errors(), "{report}");
+    });
+}
+
 /// The made-up family of 25 overlapping paths in one folder builds, its write functions each
 /// checked once, though an aircraft can carry 334 sets of its variants, among them a model, an
 /// engine, and a cabin together.

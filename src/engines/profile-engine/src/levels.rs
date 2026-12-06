@@ -255,7 +255,7 @@ pub fn schema(level: u32, file: Schema) -> String {
     let listed = |item: &[Field]| {
         let held = object(
             fields(item, &|f| match f.key {
-                "variants" => text_or_texts.clone(),
+                "variants" | "exclude" => text_or_texts.clone(),
                 _ => json!({}),
             }),
             &[],

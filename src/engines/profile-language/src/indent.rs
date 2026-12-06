@@ -191,15 +191,17 @@ mod tests {
         assert_eq!(indent_after(&comment, 7), Some(4));
     }
 
-    /// After an import written as a key, Enter goes to its fields' indent, and after its
-    /// `variants:`, which is every field it takes, back to the list's, where completion offers the
-    /// next module.
+    /// After an import written as a key, Enter goes to its fields' indent, where it stays until the
+    /// item has every field it takes, `variants` and `exclude`, and then goes back to the list's,
+    /// where completion offers the next module.
     #[test]
     fn enter_under_an_import_written_as_a_key_goes_to_its_field_then_the_list() {
         let text = "import:\n  - radio\n  - gns:\n      variants: basic\n";
         assert_eq!(indent_after(text, 3), Some(2));
         assert_eq!(indent_after(text, 4), Some(6));
-        assert_eq!(indent_after(text, 5), Some(2));
+        assert_eq!(indent_after(text, 5), Some(6));
+        let both = format!("{text}      exclude: gns_obs\n");
+        assert_eq!(indent_after(&both, 6), Some(2));
         let listed = "import:\n  - gns:\n      variants:\n        - basic\n";
         assert_eq!(indent_after(listed, 4), Some(8));
         // Its fields go 2 past its key, wherever the key sits after the dash.

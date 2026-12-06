@@ -10,7 +10,7 @@ use profile_engine::{
 };
 
 use crate::hover::at_60_fps;
-use crate::navigate::imports;
+use crate::navigate::{Workspace, brought, excluded, imports};
 use crate::outline::{self, Head, Outline, indent_of, is_blank, is_comment};
 use crate::{Pos, Range};
 
@@ -21,6 +21,8 @@ pub struct Context<'a> {
     /// The modules a file may import, each as an import names it, its path from
     /// `profiles/modules/` without `.yaml`, as `kfc-150` or `bendix-king/kfc-150`.
     pub modules: &'a [String],
+    /// The profiles and modules beside the file, whose entries an import's `exclude` offers.
+    pub workspace: &'a Workspace<'a>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +35,9 @@ pub enum CompletionKind {
     Unit,
     Variant,
     Module,
+    /// An entry's key, as an import's `exclude` takes it.
+    StateEntry,
+    EventEntry,
     Snippet,
 }
 
@@ -128,17 +133,30 @@ pub fn complete(text: &str, at: Pos, cx: &Context) -> Vec<Completion> {
     let cx = &Context {
         module: cx.module,
         modules: &modules,
+        workspace: cx.workspace,
     };
+    // A key the `exclude` of the import the caret is in, the last that starts above it, lists on
+    // another line, or as another item of the line's own list, isn't offered again.
+    let import = imports(text)
+        .into_iter()
+        .filter(|(_, r)| r.start.line <= at.line)
+        .map(|(_, r)| r)
+        .next_back();
+    let left_out: Vec<String> = excluded(text)
+        .into_iter()
+        .filter(|x| import.as_ref() == Some(&x.import) && !x.range.contains(at))
+        .map(|x| x.key)
+        .collect();
     let mut out = if typed.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         if alone(&o, l) {
             let snippet = if cx.module { &NEW_MODULE } else { &NEW_PROFILE };
             return vec![snippet.completion(from(indent), 0)];
         }
         parents(&o, l, indent)
-            .map(|path| keys(&o, l, indent, &path, cx, from(indent)))
+            .map(|path| keys(&o, l, indent, &path, cx, &left_out, from(indent)))
             .unwrap_or_default()
     } else {
-        values(&o, l, indent, typed, cx, at).unwrap_or_default()
+        values(&o, l, indent, typed, cx, &left_out, at).unwrap_or_default()
     };
     out.extend(headings(&o, l));
     out
@@ -309,12 +327,47 @@ pub(crate) fn variant_ids(o: &Outline) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The entries the import of `module`, as an import names it, brings and its `exclude` doesn't
+/// list yet, as `left_out` gives the keys it lists, each a completion that writes `before` and the
+/// entry's key, and shows the entry's name.
+fn excludable(
+    module: &str,
+    cx: &Context,
+    left_out: &[String],
+    before: &str,
+    replace: Range,
+) -> Vec<Completion> {
+    let Some(file) = module_file(module) else {
+        return Vec::new();
+    };
+    brought(cx.workspace, &file)
+        .into_iter()
+        .filter(|(_, e)| !left_out.contains(&e.key))
+        .enumerate()
+        .map(|(n, (_, e))| Completion {
+            insert: format!("{before}{}", e.key),
+            label: e.key,
+            kind: if e.event {
+                CompletionKind::EventEntry
+            } else {
+                CompletionKind::StateEntry
+            },
+            detail: Some(e.name),
+            replace,
+            sort: format!("0{n:04}"),
+            filter: None,
+            again: false,
+        })
+        .collect()
+}
+
 fn keys(
     o: &Outline,
     l: usize,
     indent: usize,
     path: &[String],
     cx: &Context,
+    left_out: &[String],
     replace: Range,
 ) -> Vec<Completion> {
     let present: Vec<String> = siblings(o, l, indent)
@@ -348,6 +401,8 @@ fn keys(
                 });
             }
         }
+        // As under `import:`, a new line under an import's `exclude:` takes the next item.
+        ["import", module, "exclude"] => out = excludable(module, cx, left_out, "- ", replace),
         ["state"] => snippets(
             &[&STATE_ENTRY, &READ_ONLY, &COUNTED, &EVENT_ENTRY],
             &mut out,
@@ -450,12 +505,15 @@ fn field(f: &Field, n: usize, replace: Range, table: Table) -> Completion {
         "aircraft" => "aircraft:\n  variants:\n    $0".to_string(),
         "state" | "seats" => format!("{key}:\n  $0"),
         "variants" if !list => format!("{key}:\n  $0"),
+        // The formatter writes an `exclude` a line to a key, so its first key goes below it.
+        "exclude" => format!("{key}:\n  - $0"),
         "location" | "hip" => format!("{key}: [${{1:0}}, ${{2:0}}, ${{3:0}}]"),
         "knees" | "feet" | "eye" => format!("{key}: [${{1:0}}, ${{2:0}}]"),
         "range" => "range: [${1:0}, ${2:359}]".to_string(),
         _ => format!("{key}: $0"),
     };
-    let again = f.names.is_some() || !f.words.is_empty() || list || key == "import";
+    let again =
+        f.names.is_some() || !f.words.is_empty() || list || matches!(key, "import" | "exclude");
     Completion {
         label: key.to_string(),
         kind: CompletionKind::Field,
@@ -475,6 +533,7 @@ fn values(
     indent: usize,
     typed: &str,
     cx: &Context,
+    left_out: &[String],
     at: Pos,
 ) -> Option<Vec<Completion>> {
     let path = parents(o, l, indent)?;
@@ -552,6 +611,9 @@ fn values(
             );
         }
         return Some(out);
+    }
+    if let ("exclude", ["import", module]) = (key.as_str(), p.as_slice()) {
+        return Some(excludable(module, cx, left_out, space, replace));
     }
     // The key being valued decides the entry's kind where it's `read` or `on`, since the entry's
     // other lines may not say yet.

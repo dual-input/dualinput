@@ -142,7 +142,10 @@ impl<F: Files> Loader<'_, F> {
             root,
         });
         self.stack.push(path.to_string());
-        for (name, at, _) in imports {
+        for Import {
+            module: name, at, ..
+        } in imports
+        {
             let Some(module) = module_file(&name) else {
                 self.report.push(Diagnostic::error(
                     at,
@@ -173,10 +176,10 @@ impl<F: Files> Loader<'_, F> {
     }
 }
 
-/// The modules a file imports, each with its place and its `variants` as written, in the order it
-/// lists them: a name, or a list item written as a key, as `- gns-430:` with `variants:` below it.
-/// The checker reports an `import` of the wrong shape.
-fn imports(root: &Node) -> Vec<(String, Place, Vec<String>)> {
+/// The modules a file imports, each with its place, its `variants`, and its `exclude` as written,
+/// in the order it lists them: a name, or a list item written as a key, as `- gns-430:` with
+/// `variants:` below it. The checker reports an `import` of the wrong shape.
+fn imports(root: &Node) -> Vec<Import> {
     let Kind::Map(entries) = &root.kind else {
         return Vec::new();
     };
@@ -205,19 +208,27 @@ fn imports(root: &Node) -> Vec<(String, Place, Vec<String>)> {
                 let [(key, fields)] = keyed.as_slice() else {
                     return None;
                 };
-                let variants = match &fields.kind {
+                let field = |name: &str| match &fields.kind {
                     Kind::Map(f) => f
                         .iter()
-                        .find(|(k, _)| k.text == "variants")
+                        .find(|(k, _)| k.text == name)
                         .map(|(_, v)| texts(v))
                         .unwrap_or_default(),
                     _ => Vec::new(),
                 };
-                Some((key.text.trim().to_string(), key.at.clone(), variants))
+                Some(Import {
+                    module: key.text.trim().to_string(),
+                    at: key.at.clone(),
+                    variants: field("variants"),
+                    exclude: field("exclude"),
+                })
             }
-            _ => n
-                .str()
-                .map(|t| (t.text.trim().to_string(), n.at.clone(), Vec::new())),
+            _ => n.str().map(|t| Import {
+                module: t.text.trim().to_string(),
+                at: n.at.clone(),
+                variants: Vec::new(),
+                exclude: Vec::new(),
+            }),
         })
         .collect()
 }
@@ -241,9 +252,32 @@ pub(crate) struct Import {
     pub(crate) at: Place,
     /// Its `variants` as written, or none for every variant.
     pub(crate) variants: Vec<String>,
+    /// The keys of the entries it leaves out, as written, which reach the entries of the modules
+    /// its module imports too, as `variants` does.
+    pub(crate) exclude: Vec<String>,
 }
 
 impl Brought {
+    /// What brings the entry `key` of a file that `self` brings: the imports that don't exclude
+    /// it, or none where every import excludes it. `kept` in
+    /// src/engines/profile-language/src/navigate.rs follows the same rule for an editor's Rename,
+    /// so change both together.
+    pub(crate) fn keeping(&self, key: &str) -> Option<Brought> {
+        if self.every {
+            return Some(self.clone());
+        }
+        let imports: Vec<Import> = self
+            .imports
+            .iter()
+            .filter(|i| !i.exclude.iter().any(|k| k == key))
+            .cloned()
+            .collect();
+        (!imports.is_empty() || self.imports.is_empty()).then_some(Brought {
+            every: false,
+            imports,
+        })
+    }
+
     /// What brings a file that both `self` and `other` bring.
     fn join(&self, other: &Brought) -> Brought {
         let mut imports = self.imports.clone();
@@ -263,8 +297,9 @@ impl Brought {
 
 /// What brings each of a source's files, in its files' order. A module the profile imports comes
 /// through that import, and a module a module imports through whatever brings that module, since
-/// a module's import has no `variants`. A module that two imports reach comes through both, so it
-/// applies to the variants of both.
+/// a module's import has no `variants` or `exclude`. A module that two imports reach comes through
+/// both, so it applies to the variants of both, and keeps an entry one of them excludes wherever
+/// the other applies.
 pub(crate) fn brought(source: &Source) -> Vec<Brought> {
     let files = &source.files;
     let mut brought: Vec<Option<Brought>> = vec![None; files.len()];
@@ -282,20 +317,16 @@ pub(crate) fn brought(source: &Source) -> Vec<Brought> {
             let Some(from) = brought[i].clone() else {
                 continue;
             };
-            for (name, at, variants) in imports(&file.root) {
-                let Some(j) =
-                    module_file(&name).and_then(|m| files.iter().position(|f| f.path == m))
+            for import in imports(&file.root) {
+                let Some(j) = module_file(&import.module)
+                    .and_then(|m| files.iter().position(|f| f.path == m))
                 else {
                     continue;
                 };
                 let via = if i == 0 && !source.module {
                     Brought {
                         every: false,
-                        imports: vec![Import {
-                            module: name,
-                            at,
-                            variants,
-                        }],
+                        imports: vec![import],
                     }
                 } else {
                     from.clone()

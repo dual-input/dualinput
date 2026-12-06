@@ -44,6 +44,16 @@ pub(crate) struct Listed {
     pub(crate) at: Place,
     /// Its `variants`, as written, or none for every variant.
     pub(crate) variants: Vec<String>,
+    /// An import's `exclude`, each key with its place.
+    pub(crate) exclude: Vec<(String, Place)>,
+}
+
+/// A key one of the profile's imports excludes, which must be an entry the import brings.
+struct Excluded {
+    module: String,
+    import: Place,
+    key: String,
+    at: Place,
 }
 
 /// A write function, and where it sits.
@@ -145,6 +155,8 @@ pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report)
         brought: Brought::default(),
         witnesses: Vec::new(),
         variants_named: Vec::new(),
+        excluded: Vec::new(),
+        brings: BTreeMap::new(),
     };
     for file in files {
         c.top(file);
@@ -183,6 +195,11 @@ pub(crate) struct Checker {
     /// Each variant ID a `variants` list or a feature's field named, which must be one of the
     /// profile's.
     pub(crate) variants_named: Vec<(String, Place)>,
+    /// Each key the profile's imports exclude.
+    excluded: Vec<Excluded>,
+    /// The keys of the entries each of the profile's imports brings, by the import's place, with
+    /// an import whose module never loaded left out, since its `module-missing` error says enough.
+    brings: BTreeMap<Place, Vec<String>>,
 }
 
 /// A stepping write's map, read before the entry's `read` says whether it's counted.
@@ -483,6 +500,7 @@ impl Checker {
                         name: name.trim().to_string(),
                         at: item.at.clone(),
                         variants: Vec::new(),
+                        exclude: Vec::new(),
                     });
                 }
                 continue;
@@ -498,6 +516,7 @@ impl Checker {
                 continue;
             };
             let mut variants = Vec::new();
+            let mut exclude = Vec::new();
             match &value.kind {
                 // `- gns-430:` alone is the name with no fields, as an author leaves it while
                 // typing its first.
@@ -510,6 +529,13 @@ impl Checker {
                         };
                         match field.key {
                             "variants" => variants = self.variant_list(v),
+                            "exclude" => {
+                                for i in Self::items(v) {
+                                    if let Some(key) = self.text(i, "Each of `exclude`'s items") {
+                                        exclude.push((key, i.at.clone()));
+                                    }
+                                }
+                            }
                             _ => unreachable!("every field of a keyed list item is read above"),
                         }
                     }
@@ -528,6 +554,7 @@ impl Checker {
                 name: key.text.trim().to_string(),
                 at: key.at.clone(),
                 variants,
+                exclude,
             });
         }
         out
@@ -536,11 +563,10 @@ impl Checker {
     fn top(&mut self, file: &File) {
         self.module = file.module;
         self.brought = file.brought.clone();
-        self.scope = if file.brought.every {
-            Scope::every()
-        } else {
-            Scope::of(file.brought.imports.iter().map(|i| i.variants.clone()))
-        };
+        self.scope = scope_of(&file.brought);
+        for import in &file.brought.imports {
+            self.brings.entry(import.at.clone()).or_default();
+        }
         if self.mode == Mode::Source {
             self.quotes(file.root);
         }
@@ -601,6 +627,14 @@ impl Checker {
                     }
                     let mut seen: Vec<String> = Vec::new();
                     for item in self.listed(node, blocks::IMPORT_ITEM, "Each import") {
+                        for (key, at) in &item.exclude {
+                            self.excluded.push(Excluded {
+                                module: item.name.clone(),
+                                import: item.at.clone(),
+                                key: key.clone(),
+                                at: at.clone(),
+                            });
+                        }
                         if seen.contains(&item.name) {
                             // `source::brought` brings the module through both imports, so it
                             // applies to each one's variants, as one import naming them all would.
@@ -755,6 +789,17 @@ impl Checker {
             return;
         };
         for (key, value) in entries {
+            for import in &self.brought.imports {
+                if let Some(keys) = self.brings.get_mut(&import.at) {
+                    keys.push(key.text.clone());
+                }
+            }
+            // An entry every import that brings it excludes isn't in the profile at all, so the
+            // profile may define its own under the same key, and a read of it fails as a read of
+            // a key no entry has.
+            let Some(brought) = self.brought.keeping(&key.text) else {
+                continue;
+            };
             if !is_entry_key(&key.text) {
                 self.error(
                     &key.at,
@@ -770,11 +815,12 @@ impl Checker {
             if self.key_taken(key, "an entry's key", entry, Table::StateEntry) {
                 continue;
             }
-            self.entry(key, value);
+            self.entry(key, value, &brought);
         }
     }
 
-    fn entry(&mut self, key: &crate::tree::Key, node: &Node) {
+    /// The entry `key`, which `brought` brings: the file's imports, less those that exclude it.
+    fn entry(&mut self, key: &crate::tree::Key, node: &Node, brought: &Brought) {
         let Some(fields) = self.map(node, "An entry") else {
             return;
         };
@@ -950,11 +996,8 @@ impl Checker {
                 };
                 (scope, Reach::Own(written, at))
             }
-            None if self.brought.every => (self.scope.clone(), Reach::Every),
-            None => (
-                self.scope.clone(),
-                Reach::Imports(self.brought.imports.clone()),
-            ),
+            None if brought.every => (scope_of(brought), Reach::Every),
+            None => (scope_of(brought), Reach::Imports(brought.imports.clone())),
         };
         let write = write.and_then(|(w, _)| self.finish_write(w, counted));
         // An entry with neither `read` nor `on` is checked as a state entry, so its error names
@@ -1501,6 +1544,25 @@ impl Checker {
                 self.error(&at, "variant-unknown", message);
             }
         }
+        // A key that names no entry would leave nothing out, so a module that renames an entry
+        // fails every profile that excludes it, rather than bringing the renamed entry back.
+        for x in std::mem::take(&mut self.excluded) {
+            let Some(keys) = self.brings.get(&x.import) else {
+                continue;
+            };
+            if keys.contains(&x.key) {
+                continue;
+            }
+            let missing = format!(
+                "`{}` brings no entry `{}`, so there's nothing to exclude",
+                x.module, x.key
+            );
+            let message = match nearest_key(&x.key, keys) {
+                Some(near) => format!("{missing}. The nearest is `{near}`"),
+                None => missing,
+            };
+            self.error(&x.at, "exclude-missing", message);
+        }
         self.watched_twice(&placed);
         let state_watches: Vec<(char, String)> = placed
             .iter()
@@ -1806,4 +1868,24 @@ pub fn is_entry_key(key: &str) -> bool {
         && key
             .chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+}
+
+/// Where a file, or an entry in it, applies: every variant for the profile, and for a module,
+/// wherever the imports that bring it do.
+fn scope_of(brought: &Brought) -> Scope {
+    if brought.every {
+        Scope::every()
+    } else {
+        Scope::of(brought.imports.iter().map(|i| i.variants.clone()))
+    }
+}
+
+/// The key among `keys` that an `exclude` item `key` most likely meant: one a letter or two off
+/// it, as a unit's spelling is held (`units::most_edits`).
+fn nearest_key<'k>(key: &str, keys: &'k [String]) -> Option<&'k str> {
+    keys.iter()
+        .map(|k| (units::edits(key, k), k))
+        .filter(|&(d, _)| d <= units::most_edits(key))
+        .min_by_key(|&(d, _)| d)
+        .map(|(_, k)| k.as_str())
 }

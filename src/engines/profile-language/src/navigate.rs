@@ -47,15 +47,106 @@ pub fn imports(text: &str) -> Vec<(String, Range)> {
     let Some(item) = o.top("import") else {
         return Vec::new();
     };
+    list_texts(item)
+        .into_iter()
+        .filter_map(|(t, range)| Some((module_file(t.trim())?, range)))
+        .collect()
+}
+
+/// A key an import excludes.
+pub(crate) struct Excluded {
+    /// The module's file, as `imports` names it.
+    pub(crate) module: String,
+    /// The import's own range, as `imports` gives it, which tells two imports of one module
+    /// apart.
+    pub(crate) import: Range,
+    pub(crate) key: String,
+    pub(crate) range: Range,
+}
+
+/// Each key the imports of a file exclude, in the file's order.
+pub(crate) fn excluded(text: &str) -> Vec<Excluded> {
+    let o = outline::parse(text);
+    let Some(import) = o.top("import") else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for item in &import.children {
+        let (Some(module), Some(token), Some(exclude)) = (
+            item.key().and_then(|m| module_file(m.trim())),
+            item.key_token(),
+            item.child("exclude"),
+        ) else {
+            continue;
+        };
+        for (key, range) in list_texts(exclude) {
+            out.push(Excluded {
+                module: module.clone(),
+                import: token.range(item.line),
+                key,
+                range,
+            });
+        }
+    }
+    out
+}
+
+/// Whether the program whose root is `root` keeps the entry `key` that `file` declares: the root's
+/// own, or a module's that one of the root's imports reaching it doesn't exclude, as the checker
+/// keeps it (`Brought::keeping` in src/engines/profile-engine/src/source.rs, so change both
+/// together). A module checked on its own keeps every entry it reaches, since a module's import
+/// can't exclude.
+fn kept(ws: &Workspace, root: &str, file: &str, key: &str) -> bool {
+    let Some(text) = ws.files.get(root) else {
+        return false;
+    };
+    if file == root || !root.starts_with("aircraft/") {
+        return true;
+    }
+    let left_out = excluded(text);
+    imports(text).into_iter().any(|(module, import)| {
+        closure(ws, &module).iter().any(|f| f == file)
+            && !left_out.iter().any(|x| x.import == import && x.key == key)
+    })
+}
+
+/// The entries `key` names in the program whose root is `root`: each declaration among its files
+/// that it keeps.
+fn named_in(ws: &Workspace, root: &str, key: &str) -> Vec<Location> {
+    let mut found: Vec<Location> = closure(ws, root)
+        .iter()
+        .flat_map(|f| declarations(ws, f, key))
+        .filter(|l| kept(ws, root, &l.path, key))
+        .collect();
+    found.sort();
+    found
+}
+
+/// The entries a `state.<key>` in `file` reads, in each program that holds `file` and has an entry
+/// under the key, since in one that has none the read fails TypeScript's check whatever a rename
+/// does. They differ where one program excludes a module's entry and defines its own under the
+/// key and another keeps the module's, or where two profiles that import one module each define
+/// an entry the module reads.
+fn read_by_program(ws: &Workspace, file: &str, key: &str) -> Vec<Vec<Location>> {
+    programs(ws, file)
+        .iter()
+        .map(|root| named_in(ws, root, key))
+        .filter(|named| !named.is_empty())
+        .collect()
+}
+
+/// The texts a list holds, each with its range: one on its key's line, each item of `[a, b]`, or a
+/// line to an item, where an item written as a key, `- gns-430:`, takes its key's.
+fn list_texts(item: &outline::Item) -> Vec<(String, Range)> {
     let mut out = Vec::new();
     let mut push = |raw: &str, range: Range| {
-        if let Some(file) = outline::unquote(raw).and_then(|t| module_file(t.trim())) {
-            out.push((file, range));
+        if let Some(text) = outline::unquote(raw) {
+            out.push((text, range));
         }
     };
     match item.value() {
         Some(v) => match flow_items(&v.raw) {
-            // Each item of `[a, b]` takes its own text, so Go to Definition on `b` opens `b`.
+            // Each item of `[a, b]` takes its own text, so Go to Definition on `b` goes to `b`.
             Some(items) => {
                 let mut from = 0;
                 for i in items {
@@ -82,20 +173,38 @@ pub fn imports(text: &str) -> Vec<(String, Range)> {
     out
 }
 
-/// Where Go to Definition goes from `at`: from `state.<key>` in a script to its entry, from an
-/// import to its module's file, and from a variant ID to its line under `variants`.
+/// The entries an import of `module`, a module's file, brings: its own and those of the modules it
+/// imports, each with the file that declares it.
+pub(crate) fn brought(ws: &Workspace, module: &str) -> Vec<(String, EntrySymbol)> {
+    closure(ws, module)
+        .into_iter()
+        .filter_map(|f| Some((ws.files.get(f.as_str())?, f)))
+        .flat_map(|(text, f)| entries(text).into_iter().map(move |e| (f.clone(), e)))
+        .collect()
+}
+
+/// Where Go to Definition goes from `at`: from `state.<key>` in a script to its entry, from a key
+/// an import excludes to the module's entry, from an import to its module's file, and from a
+/// variant ID to its line under `variants`.
 pub fn definition(ws: &Workspace, path: &str, at: Pos) -> Vec<Location> {
     let Some(text) = ws.files.get(path) else {
         return Vec::new();
     };
     if let Some(read) = reads(text).into_iter().find(|r| r.span.contains(at)) {
-        let mut found: Vec<Location> = scope(ws, path)
-            .iter()
-            .flat_map(|f| declarations(ws, f, &read.key))
-            .collect();
+        let mut found: Vec<Location> = read_by_program(ws, path, &read.key).concat();
         found.sort();
         found.dedup();
         return found;
+    }
+    if let Some(x) = excluded(text).into_iter().find(|x| x.range.contains(at)) {
+        return brought(ws, &x.module)
+            .into_iter()
+            .filter(|(_, e)| e.key == x.key)
+            .map(|(path, e)| Location {
+                path,
+                range: e.range,
+            })
+            .collect();
     }
     if let Some((file, _)) = imports(text).into_iter().find(|(_, r)| r.contains(at)) {
         let start = Range::new(Pos::new(1, 1), Pos::new(1, 1));
@@ -121,10 +230,21 @@ pub fn definition(ws: &Workspace, path: &str, at: Pos) -> Vec<Location> {
 
 /// What a hover on an import at `at` shows, in Markdown: the module's file, how many entries of
 /// each kind it holds, and its authors, as "`profiles/modules/radio.yaml`, with 2 state entries
-/// and 1 event entry, by Ann"; none on a module the workspace doesn't hold, whose import shows the
-/// `module-missing` error.
+/// and 1 event entry, by Ann"; and on a key the import excludes, the entry's name, its kind, and
+/// its file. None on a module or a key the workspace doesn't hold, whose import shows the
+/// `module-missing` or the `exclude-missing` error.
 pub fn hover_import(ws: &Workspace, path: &str, at: Pos) -> Option<(String, Range)> {
     let text = ws.files.get(path)?;
+    if let Some(x) = excluded(text).into_iter().find(|x| x.range.contains(at)) {
+        let (file, e) = brought(ws, &x.module)
+            .into_iter()
+            .find(|(_, e)| e.key == x.key)?;
+        let kind = if e.event { "an event" } else { "a state" };
+        return Some((
+            format!("**{}**, {kind} entry in `profiles/{file}`", e.name),
+            x.range,
+        ));
+    }
     let (file, range) = imports(text).into_iter().find(|(_, r)| r.contains(at))?;
     let module = ws.files.get(file.as_str())?;
     let found = entries(module);
@@ -145,35 +265,157 @@ pub fn hover_import(ws: &Workspace, path: &str, at: Pos) -> Option<(String, Rang
     Some((value, range))
 }
 
-/// Every script's read of the entry at `at`, an entry's key or a `state.<key>`, across every
-/// program that holds the entry, with the entry's key itself when `declaration`.
+/// Every script's read of the entry at `at`, an entry's key, a `state.<key>`, or a key an import
+/// excludes, across every program that holds the entry, with each import's exclusion of it, so a
+/// rename keeps the profile that excludes it loading, and the entry's key itself when
+/// `declaration`. A read in a module whose profiles read different entries under its key is a
+/// read of each.
 pub fn references(ws: &Workspace, path: &str, at: Pos, declaration: bool) -> Vec<Location> {
-    let Some(key) = entry_at(ws, path, at) else {
+    let Some(target) = target(ws, path, at) else {
         return Vec::new();
     };
-    let mut out = Vec::new();
-    for file in reach(ws, path, &key) {
-        let Some(text) = ws.files.get(file.as_str()) else {
-            continue;
-        };
-        for read in reads(text) {
-            if read.key == key {
-                out.push(Location {
-                    path: file.clone(),
-                    range: read.range,
-                });
-            }
-        }
-        if declaration {
-            out.extend(declarations(ws, &file, &key));
-        }
+    let (mut out, split) = reaching(ws, &target);
+    out.extend(split);
+    if declaration {
+        out.extend(target.declared);
     }
     out.sort();
     out.dedup();
     out
 }
 
-/// The range Rename renames at `at`: an entry's key, or the key of a `state.<key>`.
+/// An entry, as navigation finds it at a place: its key, and its declarations, more than one
+/// where a profile declares the key twice.
+struct Target {
+    key: String,
+    declared: Vec<Location>,
+    /// Whether the place is a read that reaches different entries in different programs.
+    split: bool,
+    /// The file it was found in, whose programs a read of a key no entry has searches.
+    from: String,
+}
+
+/// The entry at `at`: on a `state.<key>`, those it reads in each program that holds its file; on
+/// an entry's key, that one with any other its programs keep under the key; and on a key an
+/// import excludes, the module's.
+fn target(ws: &Workspace, path: &str, at: Pos) -> Option<Target> {
+    let text = ws.files.get(path)?;
+    let sorted = |mut found: Vec<Location>| {
+        found.sort();
+        found.dedup();
+        found
+    };
+    if let Some(read) = reads(text).into_iter().find(|r| r.span.contains(at)) {
+        let by = read_by_program(ws, path, &read.key);
+        return Some(Target {
+            split: by.windows(2).any(|w| w[0] != w[1]),
+            declared: sorted(by.concat()),
+            key: read.key,
+            from: path.to_string(),
+        });
+    }
+    if let Some(e) = entries(text).into_iter().find(|e| e.range.contains(at)) {
+        let mut declared: Vec<Location> = programs(ws, path)
+            .iter()
+            .filter(|root| kept(ws, root, path, &e.key))
+            .flat_map(|root| named_in(ws, root, &e.key))
+            .collect();
+        declared.push(Location {
+            path: path.to_string(),
+            range: e.range,
+        });
+        return Some(Target {
+            key: e.key,
+            declared: sorted(declared),
+            split: false,
+            from: path.to_string(),
+        });
+    }
+    let x = excluded(text).into_iter().find(|x| x.range.contains(at))?;
+    let declared: Vec<Location> = closure(ws, &x.module)
+        .iter()
+        .flat_map(|f| declarations(ws, f, &x.key))
+        .collect();
+    Some(Target {
+        key: x.key,
+        declared: sorted(declared),
+        split: false,
+        from: path.to_string(),
+    })
+}
+
+/// What reaches `target`'s entry across the files of every program that holds one of its
+/// declarations: each `state.<key>` that reads it in every program holding the read's file, and
+/// each import's exclusion of it; then, apart, each read that reads it in some of those programs
+/// and another entry in others, which no rename fits. For a key no entry has, every read of it
+/// in the programs that hold the file it was found in reaches it.
+fn reaching(ws: &Workspace, target: &Target) -> (Vec<Location>, Vec<Location>) {
+    let undeclared = target.declared.is_empty();
+    let ours = |found: &[Location]| found.iter().any(|l| target.declared.contains(l));
+    let (mut found, mut split) = (Vec::new(), Vec::new());
+    for file in searched(ws, target) {
+        let Some(text) = ws.files.get(file.as_str()) else {
+            continue;
+        };
+        let read: Vec<Read> = reads(text)
+            .into_iter()
+            .filter(|r| r.key == target.key)
+            .collect();
+        if !read.is_empty() {
+            let by = read_by_program(ws, &file, &target.key);
+            let hits = by.iter().filter(|named| ours(named)).count();
+            let to = match hits {
+                _ if undeclared => Some(&mut found),
+                0 => None,
+                n if n == by.len() => Some(&mut found),
+                _ => Some(&mut split),
+            };
+            if let Some(to) = to {
+                to.extend(read.iter().map(|r| Location {
+                    path: file.clone(),
+                    range: r.range,
+                }));
+            }
+        }
+        for x in excluded(text) {
+            let module = closure(ws, &x.module);
+            if x.key == target.key && target.declared.iter().any(|d| module.contains(&d.path)) {
+                found.push(Location {
+                    path: file.clone(),
+                    range: x.range,
+                });
+            }
+        }
+    }
+    (found, split)
+}
+
+/// The files of every program that holds one of `target`'s declarations, or for a key no entry
+/// has, of the programs that hold the file it was found in.
+fn searched(ws: &Workspace, target: &Target) -> Vec<String> {
+    let mut files: Vec<String> = if target.declared.is_empty() {
+        scope(ws, &target.from)
+    } else {
+        target
+            .declared
+            .iter()
+            .flat_map(|d| scope(ws, &d.path))
+            .collect()
+    };
+    files.sort();
+    files.dedup();
+    files
+}
+
+/// Why no rename fits a read in `file` that reads different entries in different profiles.
+fn split_read(key: &str, file: &str) -> String {
+    format!(
+        "A `state.{key}` in {file} reads this entry in some profiles and another `{key}` in others, so no rename fits them all"
+    )
+}
+
+/// The range Rename renames at `at`: an entry's key, the key of a `state.<key>`, or a key an
+/// import excludes.
 pub fn prepare_rename(text: &str, at: Pos) -> Option<Range> {
     reads(text)
         .into_iter()
@@ -183,12 +425,15 @@ pub fn prepare_rename(text: &str, at: Pos) -> Option<Range> {
             entries(text)
                 .into_iter()
                 .map(|e| e.range)
+                .chain(excluded(text).into_iter().map(|x| x.range))
                 .find(|r| r.contains(at))
         })
 }
 
-/// The edits that rename the entry at `at` to `new`, its key and every `state.<key>` that reads
-/// it, by file.
+/// The edits that rename the entry at `at` to `new`, its key, every `state.<key>` that reads it,
+/// and each import's exclusion of it, by file. Where a profile excludes a module's entry and
+/// defines its own under its key, each is a different entry, so renaming one leaves the other,
+/// and a read in the module that reads each in a different profile refuses the rename.
 pub fn rename(
     ws: &Workspace,
     path: &str,
@@ -200,13 +445,25 @@ pub fn rename(
             "`{new}` isn't an entry's key, which is lowercase snake_case starting with a letter, as `battery_1`"
         ));
     }
-    let key = entry_at(ws, path, at).ok_or("There's no entry's key here to rename")?;
-    let files = reach(ws, path, &key);
-    if files.iter().any(|f| !declarations(ws, f, new).is_empty()) {
+    let target = target(ws, path, at).ok_or("There's no entry's key here to rename")?;
+    if target.split {
+        return Err(split_read(&target.key, path));
+    }
+    let (found, split) = reaching(ws, &target);
+    if let Some(read) = split.first() {
+        return Err(split_read(&target.key, &read.path));
+    }
+    let taken = searched(ws, &target)
+        .iter()
+        .any(|f| !declarations(ws, f, new).is_empty());
+    if taken {
         return Err(format!("`{new}` is already an entry's key there"));
     }
+    let mut renamed: Vec<Location> = found.into_iter().chain(target.declared).collect();
+    renamed.sort();
+    renamed.dedup();
     let mut edits: BTreeMap<String, Vec<Edit>> = BTreeMap::new();
-    for l in references(ws, path, at, true) {
+    for l in renamed {
         edits.entry(l.path).or_default().push(Edit {
             range: l.range,
             text: new.to_string(),
@@ -350,34 +607,6 @@ fn declarations(ws: &Workspace, file: &str, key: &str) -> Vec<Location> {
             range: e.range,
         })
         .collect()
-}
-
-/// The key of the entry at `at`: on an entry's key, or on a `state.<key>`.
-fn entry_at(ws: &Workspace, path: &str, at: Pos) -> Option<String> {
-    let text = ws.files.get(path)?;
-    reads(text)
-        .into_iter()
-        .map(|r| (r.key, r.span))
-        .chain(entries(text).into_iter().map(|e| (e.key, e.range)))
-        .find(|(_, r)| r.contains(at))
-        .map(|(k, _)| k)
-}
-
-/// The files whose scripts may read the entry `key` that `path` reads or declares: those of every
-/// program holding a file of `path`'s programs that declares it.
-fn reach(ws: &Workspace, path: &str, key: &str) -> Vec<String> {
-    let declaring: Vec<String> = scope(ws, path)
-        .into_iter()
-        .filter(|f| !declarations(ws, f, key).is_empty())
-        .collect();
-    let mut out: Vec<String> = if declaring.is_empty() {
-        scope(ws, path)
-    } else {
-        declaring.iter().flat_map(|d| scope(ws, d)).collect()
-    };
-    out.sort();
-    out.dedup();
-    out
 }
 
 /// A file and every module it imports, through the modules it imports too, of those the

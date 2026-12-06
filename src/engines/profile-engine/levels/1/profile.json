@@ -126,6 +126,20 @@
                     {
                       "additionalProperties": false,
                       "properties": {
+                        "exclude": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          ],
+                          "description": "The keys of entries the module brings, its own or its imports', that the profile leaves out, and may define again as its own"
+                        },
                         "variants": {
                           "anyOf": [
                             {

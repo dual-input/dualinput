@@ -577,6 +577,27 @@ fn definition_references_and_rename_reach_across_a_profile_and_its_module() {
     assert!(rename(&ws, "modules/radio.yaml", Pos::new(2, 4), "Radio").is_err());
     assert!(rename(&ws, "modules/radio.yaml", Pos::new(2, 4), "battery").is_err());
 
+    // A profile's entry that the module reads renames with the module's read, though `b`, which
+    // imports the module too, defines no `battery` for it to read.
+    let edits = rename(&ws, "aircraft/a.yaml", key, "main_battery").expect("renames");
+    let files: Vec<&str> = edits.iter().map(|(p, _)| p.as_str()).collect();
+    assert_eq!(files, ["aircraft/a.yaml", "modules/radio.yaml"]);
+    // Once `b` defines its own `battery`, the module's read reads a different entry in each
+    // profile, so no rename fits both.
+    let b = "import: radio\nstate:\n  battery:\n    name: B\n    read: L('B')\n    write: L('B')\n";
+    let both = Workspace {
+        files: BTreeMap::from([
+            ("aircraft/a.yaml", PROFILE),
+            ("aircraft/b.yaml", b),
+            ("modules/radio.yaml", MODULE),
+        ]),
+    };
+    let refused = rename(&both, "aircraft/a.yaml", key, "main_battery").expect_err("refuses");
+    assert!(
+        refused.starts_with("A `state.battery` in modules/radio.yaml"),
+        "{refused}"
+    );
+
     let variant = Pos::new(line_of(PROFILE, "press: a-press"), 6);
     let text = PROFILE.replace("    write: |", "    variants: [turbo]\n    write: |");
     let ws = Workspace {
@@ -675,6 +696,11 @@ fn labels(text: &str, line: usize, module: bool) -> Vec<String> {
 }
 
 fn offered(text: &str, line: usize, module: bool) -> Vec<Completion> {
+    offered_beside(text, line, module, &Workspace::default())
+}
+
+/// The completions at the end of line `line`, with the files of `ws` beside the file.
+fn offered_beside(text: &str, line: usize, module: bool, ws: &Workspace) -> Vec<Completion> {
     let modules = ["radio".to_string(), "garmin/gns-430".to_string()];
     let column = text.lines().nth(line - 1).unwrap_or("").chars().count() + 1;
     complete(
@@ -683,6 +709,7 @@ fn offered(text: &str, line: usize, module: bool) -> Vec<Completion> {
         &Context {
             module,
             modules: &modules,
+            workspace: ws,
         },
     )
 }
@@ -1248,22 +1275,32 @@ const VARIANTS: &str =
     "maker: M\nname: A\nstatus: complete\n\naircraft:\n  variants:\n    basic: x\n    g1000: y\n\n";
 
 /// An import or a display written as a key, `- gns-430:` with `variants:` below it, completes its
-/// field where Enter puts the caret below it, and the variants it names; after its `variants:`,
-/// Enter goes back to the list, where the next module completes, leaving out the keyed one.
+/// fields where Enter puts the caret below it, and the variants it names; once it has each field
+/// it takes, Enter goes back to the list, where the next module completes, leaving out the keyed
+/// one.
 #[test]
 fn an_import_or_a_display_written_as_a_key_completes_its_field_and_then_the_next_item() {
     let lines = |text: &str| text.split('\n').count();
     let keyed = format!("{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n");
     let below = indent_after(&keyed, lines(&keyed)).expect("an indent");
     let field = format!("{keyed}{}", " ".repeat(below));
-    assert_eq!(labels(&field, lines(&field), false), ["variants"]);
+    assert_eq!(
+        labels(&field, lines(&field), false),
+        ["variants", "exclude"]
+    );
     assert!(
         labels(&field, lines(&field), true).is_empty(),
         "a module can't scope its imports"
     );
     let only = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      variants: ");
     assert_eq!(labels(&only, lines(&only), false), ["basic", "g1000"]);
-    let done = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      variants: basic\n");
+    let scoped = format!("{VARIANTS}import:\n  - garmin/gns-430:\n      variants: basic\n");
+    let more = format!(
+        "{scoped}{}",
+        " ".repeat(indent_after(&scoped, lines(&scoped)).expect("an indent"))
+    );
+    assert_eq!(labels(&more, lines(&more), false), ["exclude"]);
+    let done = format!("{scoped}      exclude: a\n");
     let next = format!(
         "{done}{}",
         " ".repeat(indent_after(&done, lines(&done)).expect("an indent"))
@@ -1317,6 +1354,253 @@ fn the_formatter_keeps_an_items_form_and_writes_its_variants_in_brackets() {
     );
     let written = format!(
         "{VARIANTS}import:\n  - radio\n  - garmin/gns-430:\n      variants: [basic, -g1000]\n\ndisplays:\n  - AS530:\n      variants: basic\n  - AS1000_PFD\n"
+    );
+    assert_eq!(formatted(&typed), written);
+    assert_eq!(formatted(&written), written);
+}
+
+/// A G1000 module that imports another, so an import of it brings `nav_ident` too.
+const G1000: &str = "import: nav\nstate:\n  softkey_1:\n    name: Softkey 1\n    on: H('SOFTKEY_1')\n    write: H('SOFTKEY_1')\n  map_range:\n    name: Map range\n    read: L('RANGE')\n    write: L('RANGE')\n";
+const NAV: &str =
+    "state:\n  nav_ident:\n    name: NAV ident\n    read: L('IDENT')\n    write: L('IDENT')\n";
+
+/// The files beside a profile that imports the G1000 module as `text` does.
+fn beside(text: &str) -> Workspace<'_> {
+    Workspace {
+        files: BTreeMap::from([
+            ("aircraft/a.yaml", text),
+            ("modules/g1000.yaml", G1000),
+            ("modules/nav.yaml", NAV),
+        ]),
+    }
+}
+
+/// An import's `exclude` completes the keys of every entry its module brings, through the modules
+/// it imports too, each with its entry's name, on its line, in brackets, and a line to a key,
+/// where it leaves out the keys the list holds already.
+#[test]
+fn an_imports_exclude_completes_the_keys_its_module_brings() {
+    let lines = |text: &str| text.split('\n').count();
+    let at = |text: &str| offered_beside(text, lines(text), false, &beside(text));
+    let head = format!("{VARIANTS}import:\n  - g1000:\n      ");
+    let field = at(&head);
+    let exclude = field
+        .iter()
+        .find(|c| c.label == "exclude")
+        .expect("exclude");
+    assert_eq!(
+        (exclude.insert.as_str(), exclude.again),
+        ("exclude:\n  - $0", true)
+    );
+
+    let offered = at(&format!("{head}exclude: "));
+    let keys: Vec<&str> = offered.iter().map(|c| c.label.as_str()).collect();
+    assert_eq!(keys, ["softkey_1", "map_range", "nav_ident"]);
+    assert_eq!(offered[0].kind, CompletionKind::EventEntry);
+    assert_eq!(offered[1].kind, CompletionKind::StateEntry);
+    assert_eq!(offered[0].detail.as_deref(), Some("Softkey 1"));
+
+    let listed = format!("{head}exclude:\n        - map_range\n        - ");
+    assert_eq!(labels_of(&at(&listed)), ["softkey_1", "nav_ident"]);
+    let next = format!("{head}exclude:\n        - map_range\n        ");
+    let new = at(&next);
+    assert_eq!(labels_of(&new), ["softkey_1", "nav_ident"]);
+    assert_eq!(new[0].insert, "- softkey_1");
+    // A list in brackets, as an author may type one before the formatter writes it a line to a
+    // key, completes its next key too.
+    let bracketed = format!("{head}exclude: [nav_ident, ");
+    assert!(labels_of(&at(&bracketed)).contains(&"softkey_1"));
+    // A module the workspace doesn't hold offers nothing to exclude.
+    let unknown = format!("{VARIANTS}import:\n  - radio:\n      exclude: ");
+    assert!(at(&unknown).is_empty());
+    // Each import's list leaves out its own keys alone, so a second import of the module offers
+    // what the first excludes.
+    let twice = format!(
+        "{VARIANTS}import:\n  - g1000:\n      exclude: map_range\n  - g1000:\n      exclude: "
+    );
+    assert_eq!(
+        labels_of(&at(&twice)),
+        ["softkey_1", "map_range", "nav_ident"]
+    );
+}
+
+fn labels_of(completions: &[Completion]) -> Vec<&str> {
+    completions.iter().map(|c| c.label.as_str()).collect()
+}
+
+/// Go to Definition and a hover on a key an import excludes reach the module's entry, in the module
+/// that declares it, and Find All References and Rename on the entry reach the exclusion, so a
+/// rename keeps the profile loading.
+#[test]
+fn a_key_an_import_excludes_reaches_its_entry_and_follows_a_rename() {
+    let profile = format!(
+        "{VARIANTS}import:\n  - g1000:\n      exclude:\n        - map_range\n        - nav_ident\n"
+    );
+    let ws = beside(&profile);
+    let nav = Pos::new(line_of(&profile, "- nav_ident"), 12);
+    let found = definition(&ws, "aircraft/a.yaml", nav);
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        (found[0].path.as_str(), found[0].range.start),
+        ("modules/nav.yaml", Pos::new(2, 3))
+    );
+    let (shown, range) = hover_import(&ws, "aircraft/a.yaml", nav).expect("a hover");
+    assert_eq!(
+        shown,
+        "**NAV ident**, a state entry in `profiles/modules/nav.yaml`"
+    );
+    assert_eq!(range.start, Pos::new(nav.line, 11));
+
+    let refs = references(&ws, "modules/nav.yaml", Pos::new(2, 4), false);
+    assert_eq!(refs.len(), 1, "{refs:?}");
+    assert_eq!(
+        (refs[0].path.as_str(), refs[0].range.start.line),
+        ("aircraft/a.yaml", nav.line)
+    );
+    let edits = rename(&ws, "aircraft/a.yaml", nav, "nav_id").expect("renames");
+    let files: Vec<&str> = edits.iter().map(|(p, _)| p.as_str()).collect();
+    assert_eq!(files, ["aircraft/a.yaml", "modules/nav.yaml"]);
+}
+
+/// Profile `a` excludes the G1000 module's `map_range` and defines its own, and profile `b` takes
+/// the module whole, each with a script that reads `map_range`, and the module's `softkey_1`
+/// reads it too when `shared`.
+fn replacing(shared: bool) -> [(&'static str, String); 4] {
+    let a = "maker: M\nimport:\n  - g1000:\n      exclude:\n        - map_range\nstate:\n  map_range:\n    name: My range\n    read: L('MY_RANGE')\n    write: |\n      (value) => write(L('MY_RANGE'), state.map_range)\n";
+    let b = "maker: M\nimport: g1000\nstate:\n  light:\n    name: Light\n    read: L('LIGHT')\n    write: |\n      (value) => write(L('LIGHT'), state.map_range)\n";
+    let g1000 = if shared {
+        G1000.replace(
+            "    write: H('SOFTKEY_1')\n",
+            "    write: |\n      (value) => write(H('SOFTKEY_1'), state.map_range)\n",
+        )
+    } else {
+        G1000.to_string()
+    };
+    [
+        ("aircraft/a.yaml", a.to_string()),
+        ("aircraft/b.yaml", b.to_string()),
+        ("modules/g1000.yaml", g1000),
+        ("modules/nav.yaml", NAV.to_string()),
+    ]
+}
+
+fn files(found: &[profile_language::Location]) -> Vec<(&str, usize)> {
+    found
+        .iter()
+        .map(|l| (l.path.as_str(), l.range.start.line))
+        .collect()
+}
+
+/// Where a profile excludes a module's entry and defines its own under its key, the two are
+/// different entries: navigation follows each profile to the one it keeps, and renaming either
+/// leaves the other, with the reads that reach it.
+#[test]
+fn a_profiles_entry_that_replaces_an_excluded_one_is_an_entry_of_its_own() {
+    let texts = replacing(false);
+    let ws = Workspace {
+        files: texts.iter().map(|(p, t)| (*p, t.as_str())).collect(),
+    };
+    let (a, b, g1000) = (&texts[0].1, &texts[1].1, &texts[2].1);
+    let pos = |text: &str, needle: &str| {
+        let line = line_of(text, needle);
+        let column = text
+            .lines()
+            .nth(line - 1)
+            .expect("the line")
+            .find(needle)
+            .expect("it")
+            + 2;
+        Pos::new(line, column)
+    };
+    let mine = pos(a, "map_range:");
+    let theirs = pos(g1000, "map_range:");
+    let read_a = pos(a, "map_range)");
+    let read_b = pos(b, "map_range)");
+
+    assert_eq!(
+        files(&definition(&ws, "aircraft/a.yaml", read_a)),
+        [("aircraft/a.yaml", mine.line)]
+    );
+    assert_eq!(
+        files(&definition(&ws, "aircraft/b.yaml", read_b)),
+        [("modules/g1000.yaml", theirs.line)]
+    );
+    assert_eq!(
+        files(&references(&ws, "aircraft/a.yaml", mine, false)),
+        [("aircraft/a.yaml", read_a.line)]
+    );
+
+    let renamed = |path: &str, at: Pos| {
+        let edits = rename(&ws, path, at, "range_knob").expect("renames");
+        edits
+            .into_iter()
+            .map(|(p, e)| (p, e.iter().map(|e| e.range.start.line).collect::<Vec<_>>()))
+            .collect::<Vec<_>>()
+    };
+    // The profile's own entry and its read, and nothing of the module's.
+    assert_eq!(
+        renamed("aircraft/a.yaml", mine),
+        [("aircraft/a.yaml".to_string(), vec![mine.line, read_a.line])]
+    );
+    // The module's entry, the exclusion that names it, and the other profile's read, and nothing
+    // of the replacement's.
+    let exclusion = line_of(a, "- map_range");
+    assert_eq!(
+        renamed("modules/g1000.yaml", theirs),
+        [
+            ("aircraft/a.yaml".to_string(), vec![exclusion]),
+            ("aircraft/b.yaml".to_string(), vec![read_b.line]),
+            ("modules/g1000.yaml".to_string(), vec![theirs.line]),
+        ]
+    );
+    assert_eq!(
+        renamed("aircraft/a.yaml", Pos::new(exclusion, 12)),
+        renamed("modules/g1000.yaml", theirs)
+    );
+}
+
+/// A module's read of a key one profile replaces reads a different entry in each profile, so Go
+/// to Definition goes to both, and a rename of either, or from the read, changes nothing and
+/// names the module.
+#[test]
+fn a_rename_that_no_one_edit_fits_names_the_module_and_changes_nothing() {
+    let texts = replacing(true);
+    let ws = Workspace {
+        files: texts.iter().map(|(p, t)| (*p, t.as_str())).collect(),
+    };
+    let (a, g1000) = (&texts[0].1, &texts[2].1);
+    let read = Pos::new(line_of(g1000, "state.map_range"), 45);
+    assert_eq!(definition(&ws, "modules/g1000.yaml", read).len(), 2);
+    let mine = Pos::new(line_of(a, "  map_range:"), 4);
+    let theirs = Pos::new(line_of(g1000, "  map_range:"), 4);
+    for (path, at) in [
+        ("aircraft/a.yaml", mine),
+        ("modules/g1000.yaml", theirs),
+        ("modules/g1000.yaml", read),
+    ] {
+        let refused = rename(&ws, path, at, "range_knob").expect_err("refuses");
+        assert!(
+            refused.starts_with("A `state.map_range` in modules/g1000.yaml reads this entry"),
+            "{refused}"
+        );
+    }
+    // Find All References still lists the module's read, which reaches the entry in one profile.
+    let found = references(&ws, "aircraft/a.yaml", mine, false);
+    assert!(
+        found.iter().any(|l| l.path == "modules/g1000.yaml"),
+        "{found:?}"
+    );
+}
+
+/// The formatter puts an import's fields in their table's order, `variants` then `exclude`, and
+/// writes an `exclude` a line to a key, as it writes `ignore`.
+#[test]
+fn the_formatter_writes_an_imports_exclude_a_line_to_a_key_after_its_variants() {
+    let typed = format!(
+        "{VARIANTS}import:\n  - g1000:\n      exclude: [softkey_1, map_range]\n      variants: g1000\n"
+    );
+    let written = format!(
+        "{VARIANTS}import:\n  - g1000:\n      variants: g1000\n      exclude:\n        - softkey_1\n        - map_range\n"
     );
     assert_eq!(formatted(&typed), written);
     assert_eq!(formatted(&written), written);

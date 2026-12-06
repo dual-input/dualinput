@@ -111,26 +111,27 @@ impl Server {
 
     /// The place in the program TypeScript checks that a place in a script sits at, with the
     /// program held in the requests' runtime: the file's own program, or for a module, the first
-    /// program that imports it.
+    /// program that imports it and holds the script, since a profile whose import excludes the
+    /// script's entry holds none of it.
     fn script_place(&mut self, file: &Path, at: Pos) -> Result<Option<ProgramPlace>, String> {
-        let Some(root) = self.programs_of(file).into_iter().next() else {
-            return Ok(None);
-        };
-        let Some(program) = self.program_of(&root, false) else {
-            return Ok(None);
-        };
         let Some((_, rel)) = locate(file) else {
             return Ok(None);
         };
-        let Some(place) = program
-            .to_program(&Place::new(&rel, at.line, at.column))
-            .into_iter()
-            .next()
-        else {
-            return Ok(None);
-        };
-        self.service().set_program(&program)?;
-        Ok(Some(place))
+        for root in self.programs_of(file) {
+            let Some(program) = self.program_of(&root, false) else {
+                continue;
+            };
+            let Some(place) = program
+                .to_program(&Place::new(&rel, at.line, at.column))
+                .into_iter()
+                .next()
+            else {
+                continue;
+            };
+            self.service().set_program(&program)?;
+            return Ok(Some(place));
+        }
+        Ok(None)
     }
 
     fn completion(&mut self, p: CompletionParams) -> Result<Value, String> {
@@ -182,9 +183,11 @@ impl Server {
             return Ok(json!([]));
         };
         let modules = importable(&texts, &rel);
+        let ws = workspace(&texts);
         let cx = Context {
             module: rel.starts_with("modules/"),
             modules: &modules,
+            workspace: &ws,
         };
         let picked = self.inspector_item(&file, &text, p.text_document_position.position);
         let items: Vec<Value> = picked
@@ -674,6 +677,8 @@ fn kind(kind: CompletionKind) -> u32 {
         CompletionKind::Unit => 11,
         CompletionKind::Variant => 20,
         CompletionKind::Module => 9,
+        CompletionKind::StateEntry => 10,
+        CompletionKind::EventEntry => 23,
         CompletionKind::Snippet => 15,
     }
 }

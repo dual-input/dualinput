@@ -7,6 +7,35 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-06, a profile's import written as a key takes `exclude`, which lists the keys of the module's entries the profile leaves out ([profiles log](log.md#2026-12-06-an-imports-exclude-leaves-out-entries-its-module-brings-and-the-profile-may-define-its-own-under-their-keys); user, 2026-12-05 and 2026-12-06):
+>
+> - In [modules](#modules), a profile that takes the G1000 module without two of its buttons writes:
+>
+>   ```yaml
+>   import:
+>     - asobo_mpa_g1000:
+>         variants: g1000
+>         exclude:
+>           - g1000_softkey_1_mfd
+>           - g1000_map_range_mfd
+>   ```
+>
+>   Each item is an entry's exact key, with no `*`, so a module's new entry never drops out unseen.
+>   `exclude` also reaches the entries of the modules its module imports, as `variants` does.
+>   An excluded entry is in none of the profile's files, so a write function that reads it, the profile's or another of the module's, fails TypeScript's check as a read of a key no entry has.
+>   A profile replaces the module's entry by excluding it and defining its own under the same key, and those reads then reach the profile's entry.
+>   When two imports reach one module, an entry that one of them excludes stays wherever the other applies: where `gns` imports `adf`, a profile that imports `gns` for `basic`, excluding the entry `adf`, and imports `adf` for `g1000`, keeps that entry on `g1000` aircraft and not on `basic` ones.
+>   A module can't use `exclude`, as it can't use `variants`.
+>   Excluding a module's displays, and excluding an entry from some variants alone, wait for a profile that needs them.
+>   The checker skips an excluded entry, so a mistake in an entry that every importing profile excludes shows no error until a profile keeps it, though the check of a module's quotes still reads the whole file.
+> - In [layout](#layout), an import's fields run `variants`, then `exclude`, and the formatter writes `exclude` a line to a key, as it writes `ignore`.
+> - In [what fails a load](#what-fails-a-load), an excluded key that names no entry the import brings fails with `exclude-missing`, so a module that renames an entry fails every profile that excludes it.
+>   The error names the key, the module, and the nearest key the import does bring.
+>   An import of a missing module adds no error for its keys beside its `module-missing`.
+> - In [delivery](#delivery) and [levels](#levels), `exclude` joins level 1 in place, as `variants` did.
+>   A bundle holds no `import`, and the builder writes into it only the entries the profile keeps, so `exclude` puts nothing in a bundle, and a core of release 0.2.0, whose checker refuses an `import` in a bundle too, needs no change (read in Dual Input 0.2.0, `src/engines/profile-engine/src/bundle.rs` and `check.rs`).
+
+> **Note**
 > From 2026-12-05, in [what fails a load](#what-fails-a-load), `variant-overlap` refuses a profile whose presets and patterns in one folder would have the checks across variants walk more than 1,000 aircraft, as ten patterns that can each match anywhere in a part do ([profiles log](log.md#2026-12-05-each-write-function-is-checked-once-for-each-way-what-it-reads-differs-and-a-save-checks-only-what-changed); user, 2026-12-05).
 
 > **Note**

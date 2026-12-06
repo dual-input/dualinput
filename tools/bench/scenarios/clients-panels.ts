@@ -236,7 +236,7 @@ test("no cockpit panel within 10s of the profile loading raises the clients crat
   efb.client.watch("notifications", () => {})
   await efb.until(() => efb.slice("notifications") !== undefined, "the notifications")
   await host(core, "Host")
-  // The tree's Baron names a display, `H:` events, and `instrument()` entries, so pointer sync's
+  // The test profiles' Baron names a display, `H:` events, and `instrument()` entries, so pointer sync's
   // and state sync's panel modules need a panel, with no pick for the test unit's module.
   await load(core, BARON)
   const ids = () => ((efb.slice("notifications") ?? []) as { id: string }[]).map((n) => n.id)

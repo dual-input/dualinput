@@ -118,9 +118,9 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn check_passes_on_the_repositorys_profiles() {
-        let profiles = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../profiles");
-        format(&profiles, true).expect("profiles/ is in the format's layout");
+    fn check_passes_on_the_test_profiles() {
+        let profiles = Path::new(env!("CARGO_MANIFEST_DIR")).join("../test-profiles");
+        format(&profiles, true).expect("tools/test-profiles/ is in the format's layout");
     }
 
     #[test]

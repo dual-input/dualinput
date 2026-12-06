@@ -2,7 +2,7 @@
 // event's values in the SDK's order as calculator code, a negative value, and a `Z:` variable,
 // each run through Run and read back. The real core hosts a session alone in the Cessna 172
 // Classic, and the script plays the profile extension's language server, `serve`, through the
-// bench's fake (tools/bench/serve.ts), with the tree's profile of the C172 open, whose entries the
+// bench's fake (tools/bench/serve.ts), with the test profiles' C172 open, whose entries the
 // cases name. It runs each case's entry to a value and back, reads what landed in the live value
 // of the entry's `read:` name, and writes report.txt in the run's folder.
 //
@@ -27,7 +27,7 @@ import type { SimSlice } from "../../src/engines/messages/ts/sim/SimSlice.ts"
 import { BenchNetwork } from "../bench/network.ts"
 import { builtHashes, runBuilder } from "../bench/profiles.ts"
 import { FakeServe, number, openNames } from "../bench/serve.ts"
-import { ROOT } from "../lib/repo.ts"
+import { ROOT, TEST_PROFILES } from "../lib/repo.ts"
 import { Failed, main } from "../lib/run.ts"
 import { desktop, type Desktop } from "./desktop.ts"
 import { Guide } from "./guide.ts"
@@ -54,14 +54,14 @@ const PARTS: Part[] = [
   {
     aircraft: "the C172",
     words: "load a flight in the Cessna 172 Classic, the one with steam gauges, on the ground at a stand, cold and dark, and press Ready to fly.",
-    profile: path.join(ROOT, "profiles", "aircraft", "asobo-c172sp.yaml"),
+    profile: path.join(TEST_PROFILES, "aircraft", "asobo-c172sp.yaml"),
     path: /asobo_c172sp(?!_g1000)/i,
     cases: [
       // A K: event with two values, sent as calculator code from our module, which the C172's
       // covers take where they ignore one sent through SimConnect.
       { what: "the pitot cover, written K('COVER_SET', 2, value)", entry: "pitot_cover", read: "A('COVER ON:2', 'Bool')", to: flipped },
       // A write line with an expression, its values in the SDK's order, the setting then the
-      // index, in sixteenths of a millibar, as the entry in profiles/aircraft/asobo-c172sp.yaml
+      // index, in sixteenths of a millibar, as the entry in tools/test-profiles/aircraft/asobo-c172sp.yaml
       // rounds them, so change both together.
       {
         what: "the altimeter, written K('KOHLSMAN_SET', Math.round(value * 16), 0)",

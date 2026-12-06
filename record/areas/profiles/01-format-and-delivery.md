@@ -7,6 +7,12 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From stage 25d, the profiles and modules live in a public repository of their own, `dual-input/profiles`, with `aircraft/` and `modules/` at its root, under the MIT license, and an author changes one through the profile extension, which submits it, rather than through a pull request of their own ([09-getting-and-submitting](09-getting-and-submitting.md); user, 2026-12-06):
+>
+> - In [the repository](#the-repository), the submission bot opens each pull request and merges it once someone allowed to approve it does, in place of the core team's review of each one, and the extension gets the profiles, in place of a sparse clone or GitHub's editor.
+> - In [delivery](#delivery), the profiles' repository's CI builds and publishes with the profile builder of Dual Input's newest release ([02-units' note of stage 25d](02-units.md)).
+
+> **Note**
 > From 2026-12-06, a profile's import written as a key takes `exclude`, which lists the keys of the module's entries the profile leaves out ([profiles log](log.md#2026-12-06-an-imports-exclude-leaves-out-entries-its-module-brings-and-the-profile-may-define-its-own-under-their-keys); user, 2026-12-05 and 2026-12-06):
 >
 > - In [modules](#modules), a profile that takes the G1000 module without two of its buttons writes:

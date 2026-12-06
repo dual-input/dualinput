@@ -9,6 +9,8 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 ## Layout
 
 - `src/` holds the product's code, in the folders [the workspace](record/areas/architecture/02-code-map.md#the-workspace) lays out, and `tools/` holds what builds, checks, and tests it, so a new part of Dual Input goes in a folder under `src/`, never a new one at the root.
+- The live profiles are in their own repository, `dual-input/profiles`, checked out at `../profiles`, so a fix to a profile goes there, pushed only when the user says, since a push publishes it to every pilot.
+  `tools/test-profiles/` holds the copies our tests read, which change only when a test needs them, since a test that read the live profiles would fail on a community fix.
 - `docs/` holds documentation written deliberately for people: pilots, developers of Dual Input's code, and profile authors.
   Write each page by the docs' writing guide in `.claude/rules/`, and when a change makes a page wrong, correct the page in the same change, which a search of `docs/` for the changed file's path finds, since each page lists its sources.
   Before editing a page, show the user the edit and wait for their approval, since these are the words people read, and the user decides them (user, 2026-12-06).

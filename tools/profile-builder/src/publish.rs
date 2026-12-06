@@ -1,8 +1,11 @@
 //! `publish`, CI's command: builds every profile, and lays the bundles a release supports out
 //! in the Pages tree, adding to what the folder holds and never deleting a file there, since a
 //! session may pin any bundle ever published (record/areas/profiles/02-units.md,
-//! "Publishing").
+//! "Publishing"). It lays out every profile's and module's file there too, which the profile
+//! extension gets an author's files from (record/areas/profiles/09-getting-and-submitting.md,
+//! "Where the files come from").
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use profile_build::{Compiler, build};
@@ -12,9 +15,10 @@ use crate::{Disk, print, profiles, write_whole};
 
 /// Builds each profile in `profiles_folder`, then, if none has an error and no two cover one
 /// folder or preset, writes each new bundle at a level up to `released` as `bundles/<hash>.yaml`
-/// in `pages`, and the index, which lists only the profiles `profiles_folder` holds. `released`
-/// is the highest level a release supports, which CI reads from the release tags; a bundle above
-/// it waits for the release that brings its level, since a level can still change before then.
+/// in `pages`, the index, which lists only the profiles `profiles_folder` holds, and the sources.
+/// `released` is the highest level a release supports, which CI reads from the release's tag; a
+/// bundle above it waits for the release that brings its level, since a level can still change
+/// before then.
 pub(crate) fn publish(
     profiles_folder: &Path,
     pages: &Path,
@@ -81,7 +85,7 @@ pub(crate) fn publish(
         let there = paths.iter().any(|path| entry_path(path) == p.path);
         if !there {
             println!(
-                "{}: no longer in profiles/, so the index drops it, and its bundles stay for a pin",
+                "{}: no longer in the profiles' folder, so the index drops it, and its bundles stay for a pin",
                 p.path
             );
         }
@@ -122,7 +126,59 @@ pub(crate) fn publish(
             },
         );
     }
+    sources(&disk.0, pages)?;
     write_whole(&index_path, &index.encode())
+}
+
+/// Writes each profile's and module's file as `sources/<hash>.yaml`, keeping every earlier
+/// version as bundles are kept, then `sources.json`, which maps each file's path, as
+/// `aircraft/bksq-baronpro.yaml`, to its newest version's hash. The map is written last, so it
+/// never names a file the site doesn't hold yet.
+fn sources(root: &Path, pages: &Path) -> Result<(), String> {
+    let mut files = Vec::new();
+    yaml_files(root, "aircraft", false, &mut files)?;
+    yaml_files(root, "modules", true, &mut files)?;
+    let folder = pages.join("sources");
+    std::fs::create_dir_all(&folder)
+        .map_err(|e| format!("couldn't make {}: {e}", folder.display()))?;
+    let mut map = BTreeMap::new();
+    for rel in files {
+        let full = root.join(&rel);
+        let bytes =
+            std::fs::read(&full).map_err(|e| format!("couldn't read {}: {e}", full.display()))?;
+        let hash = profile_engine::hash(&bytes);
+        let file = folder.join(format!("{hash}.yaml"));
+        if !file.exists() {
+            write_whole(&file, &bytes)?;
+        }
+        map.insert(rel, hash);
+    }
+    let mut text = serde_json::to_string_pretty(&map).expect("a map of text should encode");
+    text.push('\n');
+    write_whole(&pages.join("sources.json"), text.as_bytes())
+}
+
+/// Adds each `.yaml` file in `root`'s folder `rel`, and in its folders below when `deep`, to
+/// `out`, by its path from `root` with `/` between folders, as `modules/garmin/gns-430.yaml`. A
+/// folder that isn't there adds nothing, as a profiles' folder with no modules.
+fn yaml_files(root: &Path, rel: &str, deep: bool, out: &mut Vec<String>) -> Result<(), String> {
+    let folder = root.join(rel);
+    let Ok(entries) = std::fs::read_dir(&folder) else {
+        return Ok(());
+    };
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("couldn't list {}: {e}", folder.display()))?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = format!("{rel}/{name}");
+        if entry.path().is_dir() {
+            if deep {
+                yaml_files(root, &path, true, out)?;
+            }
+        } else if name.ends_with(".yaml") {
+            out.push(path);
+        }
+    }
+    Ok(())
 }
 
 /// A profile's path in the index, as `aircraft/bksq-baronpro`, from its file's, as
@@ -257,6 +313,55 @@ mod tests {
                 compiler,
             );
             assert!(one.is_err());
+            let _ = std::fs::remove_dir_all(&dir);
+        });
+    }
+
+    #[test]
+    fn sources_keep_every_version_and_the_map_names_each_files_newest() {
+        on_stack(|compiler| {
+            let dir = scratch("sources");
+            put(&dir, "bksq-baronpro.yaml", BARON);
+            let module = "name: Radio\nauthors: Dual Input\n";
+            let garmin = dir.join("profiles").join("modules").join("garmin");
+            std::fs::create_dir_all(&garmin).expect("a modules folder");
+            std::fs::write(garmin.join("radio.yaml"), module).expect("a module");
+            let (profiles, pages) = (dir.join("profiles"), dir.join("pages"));
+            let map = || -> BTreeMap<String, String> {
+                let bytes = std::fs::read(pages.join("sources.json")).expect("a map");
+                serde_json::from_slice(&bytes).expect("reads")
+            };
+            let source = |hash: &str| {
+                std::fs::read_to_string(pages.join("sources").join(format!("{hash}.yaml")))
+                    .expect("a source")
+            };
+
+            publish(&profiles, &pages, 1, "2026-12-06T10:00:00Z", compiler).expect("publishes");
+            let first = map();
+            assert_eq!(
+                first.keys().collect::<Vec<_>>(),
+                ["aircraft/bksq-baronpro.yaml", "modules/garmin/radio.yaml"]
+            );
+            assert_eq!(
+                first["aircraft/bksq-baronpro.yaml"],
+                profile_engine::hash(BARON.as_bytes())
+            );
+            assert_eq!(source(&first["modules/garmin/radio.yaml"]), module);
+
+            let edited = BARON.replace("Dual Input", "Dual Input and a friend");
+            put(&dir, "bksq-baronpro.yaml", &edited);
+            publish(&profiles, &pages, 1, "2026-12-07T10:00:00Z", compiler).expect("publishes");
+            let second = map();
+            assert_eq!(source(&second["aircraft/bksq-baronpro.yaml"]), edited);
+            assert_eq!(
+                source(&first["aircraft/bksq-baronpro.yaml"]),
+                BARON,
+                "the first version stays"
+            );
+            assert_eq!(
+                second["modules/garmin/radio.yaml"],
+                first["modules/garmin/radio.yaml"]
+            );
             let _ = std::fs::remove_dir_all(&dir);
         });
     }

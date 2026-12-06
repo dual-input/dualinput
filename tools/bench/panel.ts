@@ -4,7 +4,7 @@
 // and another pilot's plays on its display (record/areas/build/02-testing.md, "The sim's
 // pages").
 //
-// The display is the Baron 58P's tablet, which the tree's profile names, unless a session in the
+// The display is the Baron 58P's tablet, which its test profile names, unless a session in the
 // sim names another, at 0,0, 800 by 600, with a 4 by 3 grid of buttons, each 200 by 200, whose
 // events a scenario reads.
 

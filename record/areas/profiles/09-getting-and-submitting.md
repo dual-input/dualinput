@@ -20,7 +20,7 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
 
 - The profiles live in a public repository of their own, `dual-input/profiles`, which holds `aircraft/`, `modules/`, `LICENSE`, and their CI, and serves the Pages site at `profiles.dualinput.app` (user, 2026-12-06).
 - They get a repository of their own because the bot merges, so it holds write access to the repository it merges in.
-  In Dual Input's repository, write access reaches every secret the repository holds ([architecture's tentative decisions](../architecture/decisions.md#one-repository-holds-all-of-dual-input-its-folders-by-tier-with-each-features-parts-in-one-folder)) and the code every release ships to pilots' PCs, so a leaked key of the bot's could put anything in a release.
+  In Dual Input's repository, write access reaches every secret the repository holds ([architecture's tentative decisions](../architecture/decisions.md#one-repository-holds-dual-inputs-code-its-folders-by-tier-with-each-features-parts-in-one-folder)) and the code every release ships to pilots' PCs, so a leaked key of the bot's could put anything in a release.
   In the profiles' repository it can change profiles, whose scripts reach neither the pilot's files nor the network ([decision 020](../../decisions/020-plugin-code-runs-only-in-core.md)), and git keeps every version to restore.
 - Its `pages` branch takes over the one in Dual Input's repository, every bundle in it, so every published hash stays fetchable at the same address ([publishing](02-units.md#publishing)).
 - The files' history moves with them, so the contributors a profile's history names come along.
@@ -28,13 +28,14 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
   A profile that needs a field no release reads fails its check until the release that brings the field ships, where [publishing](02-units.md#publishing) lets such a profile merge and holds back only its publish, since the builder of a release that lacks the field refuses it.
   Dual Input's CI keeps its check that a released level's schemas and declarations match its tag, since that check guards the engine, not the profiles.
 - On each push to `main` that changes a profile or a module, CI publishes as [publishing](02-units.md#publishing) has it, and publishes each source file too ([where the files come from](#where-the-files-come-from)).
-- CI also checks each hour for a Dual Input release newer than the builder it last published with, and publishes again with the new builder when there is one, so the profiles' repository needs no token from Dual Input's (user, 2026-12-06).
+- CI also checks each hour for a Dual Input release newer than the builder it last published with, which `builder.txt` on the `pages` branch names, and publishes again with the new builder when there is one, so the profiles' repository needs no token from Dual Input's (user, 2026-12-06).
   Until 1.0 a release can change how a bundle is written, and a newer core may refuse a bundle an older builder wrote, so without the check a profile nobody edits after a release would keep that bundle until the next merge.
   From 1.0, levels only add, an older bundle stays readable, and the check can go.
 - The license is MIT, "Copyright (c) the Dual Input profile authors", which lets anyone use and change what was published, us included, with no way to take it back (user, 2026-12-06).
   It also lets another app use the profiles, which the user accepts, since they work only in Dual Input's format.
 - A change to every profile at once, such as a new layout or a field the format drops, is the core team's, made in the repository with git, since a submission is one author's change to a few files.
-- Dual Input's repository keeps copies of the profiles its tests read, which change only when a test needs them, since a test that read the live C172 would fail on a community fix.
+- Dual Input's repository keeps copies of the profiles its tests, the bench, and the tools in the sim read, in `tools/test-profiles/`, which change only when a test needs them, since a test that read the live C172 would fail on a community fix (user, 2026-12-06).
+- Dual Input's docs site lists the supported aircraft from the published `index.json`, which it fetches as it builds, and it builds each day as well as on each push, so a newly published profile shows within a day (user, 2026-12-06).
 
 ## Getting the profiles
 
@@ -222,7 +223,7 @@ Without help, they'd redo their work on top of the new one.
 | `serve` | `tools/profile-builder` | The variant error from the folder's other profiles and the waiting list, the merge, its three buttons, and `conflict` in a build |
 | The extension | `src/apps/profile-extension` | The walkthrough, the Explorer's button, getting and updating the profiles, the panel's list and line, "Submit", signing in, the `vscode://` links, and the dialogs |
 | The profile engine | `src/engines/profile-engine` | The `conflict` error |
-| Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them, CI's profiles job goes, and the docs site reads the profiles from their repository |
+| Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them in `tools/test-profiles/`, CI's profiles job goes, and the docs site reads the published index |
 
 - The bot is Dual Input's one Discord bot, in a Cloudflare Worker of its own, with its own D1 database, deploy, and address, so the backend that every core talks to holds none of its keys (user, 2026-12-06).
   It answers requests and holds no connection, as the backend does ([its framework and storage](../network/02-units.md#its-framework-and-storage)).
@@ -274,6 +275,9 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - An author whose extension is older than the newest release builds with an older builder than CI does, until VS Code updates the extension, which it does as soon as a release is out ([known limits](03-the-extension.md#known-limits)).
 - An author who knows git still submits through the extension, since the bot closes other pull requests that change profiles.
 - Someone who wants to change a waiting submission can't, and shares their change in the post instead.
+- A profile that needs a new field merges only once the release that brings the field is out, and a release that changes the format before 1.0 needs every profile changed as soon as it's out, a change the core team prepares beforehand.
+- A change in Dual Input that breaks a live profile by accident, through something the copies in `tools/test-profiles/` don't use, shows only when the profiles' CI fails to publish again after the release, and until someone fixes the profile, its old bundle stays published, which the new release's cores may refuse (user, 2026-12-06).
+- GitHub turns off a public repository's scheduled workflow after 60 days with no activity in the repository (documented, [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)), so a release after 60 quiet days isn't published with until someone turns the hourly check back on or pushes a change.
 
 ## Cases
 

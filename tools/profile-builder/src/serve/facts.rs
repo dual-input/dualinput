@@ -684,7 +684,7 @@ state:
     /// The outline reads a form the formatter doesn't write, such as a map in brackets, otherwise
     /// than the tree, which would move a lens once the YAML broke elsewhere in the file.
     #[test]
-    fn the_outline_reads_every_profile_in_the_repository_as_the_tree_does() {
+    fn the_outline_reads_every_test_profile_as_the_tree_does() {
         fn yaml(folder: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
             for entry in std::fs::read_dir(folder).expect("the folder should read") {
                 let path = entry.expect("the entry should read").path();
@@ -697,7 +697,7 @@ state:
         }
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut files = Vec::new();
-        yaml(&root.join("profiles"), &mut files);
+        yaml(&root.join("tools/test-profiles"), &mut files);
         yaml(&root.join("tools/sim/profiles"), &mut files);
         assert!(files.len() >= 9, "{files:?}");
         for file in files {

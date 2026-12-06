@@ -10,7 +10,7 @@ use profile_language::{
     indent_closing, programs, references, rename, symbols, test_notes,
 };
 
-const BARON: &str = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");
+const BARON: &str = include_str!("../../../../tools/test-profiles/aircraft/bksq-baronpro.yaml");
 
 fn formatted(text: &str) -> String {
     format(text).unwrap_or_else(|e| panic!("{e:?}"))
@@ -227,7 +227,7 @@ fn a_file_that_doesnt_parse_gets_no_edits() {
     ));
 }
 
-const C172: &str = include_str!("../../../../profiles/aircraft/asobo-c172sp.yaml");
+const C172: &str = include_str!("../../../../tools/test-profiles/aircraft/asobo-c172sp.yaml");
 
 /// A profile with one stepping write, a heading indicator's.
 const STEPPING: &str = "maker: M\nname: A\nstatus: complete\n\naircraft:\n  variants:\n    a: x\n\nstate:\n  heading_compass:\n    name: Heading Compass\n    read: A('HEADING INDICATOR:0', 'Degrees')\n    write:\n      inc: K('GYRO_DRIFT_INC')\n      dec: K('GYRO_DRIFT_DEC')\n      wrap: true\n      range: [0, 359]\n";

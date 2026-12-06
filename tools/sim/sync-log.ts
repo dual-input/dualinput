@@ -30,20 +30,20 @@ import type { SimSlice } from "../../src/engines/messages/ts/sim/SimSlice.ts"
 import type { TapeSlice } from "../../src/engines/messages/ts/tape/TapeSlice.ts"
 import { HASH, VERSION } from "../../src/engines/messages/ts/stamp.ts"
 import { BenchNetwork } from "../bench/network.ts"
-import { ROOT } from "../lib/repo.ts"
+import { ROOT, TEST_PROFILES } from "../lib/repo.ts"
 import { Failed, main } from "../lib/run.ts"
 import { desktop, type Desktop } from "./desktop.ts"
 import { Guide } from "./guide.ts"
 
 const OUT = path.join(ROOT, "target", "bench", "release-with-checks")
-const PROFILE = path.join(ROOT, "profiles", "aircraft", "bksq-baronpro.yaml")
+const PROFILE = path.join(TEST_PROFILES, "aircraft", "bksq-baronpro.yaml")
 const BARON = /baronpro/i
 
 /** A step's budget to the view, at p95 (record/areas/profiles/06-the-sync-log.md, "Budgets"). */
 const STEP_WITHIN_MS = 150
 
 /**
- * The entries the recording's case moves, by their keys in the tree's 58P profile: the battery,
+ * The entries the recording's case moves, by their keys in the test profiles' 58P: the battery,
  * the heading knob's bug, and the autopilot's two vertical modes, altitude hold and vertical
  * speed mode.
  */
@@ -254,7 +254,7 @@ async function alone(real: Desktop, c: Session): Promise<void> {
   await until(() => (session()?.ready?.length === 0 ? true : undefined), 75_000, "Ready to be allowed")
   await real.command("session.ready", { on: true })
   await until(() => (session()?.preflight.phase === "ended" ? true : undefined), 15_000, "preflight's end")
-  await until(() => real.slice<ProfilesSlice>("profiles")?.loaded ?? undefined, 30_000, "a profile of the 58P's, which node tools/bench.ts sync-log publishes from the tree")
+  await until(() => real.slice<ProfilesSlice>("profiles")?.loaded ?? undefined, 30_000, "a profile of the 58P's, which node tools/bench.ts sync-log publishes from the test profiles")
   await until(() => (c.extension.tape()?.off === null ? true : undefined), 30_000, "the recorder to be able to act")
 }
 

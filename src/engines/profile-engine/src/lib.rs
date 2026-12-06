@@ -58,7 +58,8 @@ use check::{File, Mode};
 /// The highest level of the format this build reads. A release that adds a block, a field, a
 /// name call, or a method on the chain raises it by 1, and levels only add, so a core runs
 /// every bundle at its level and below (record/areas/profiles/01-format-and-delivery.md,
-/// "Levels").
+/// "Levels"). The profiles' CI, in dual-input/profiles, reads this line at each release's tag to
+/// publish with that release's builder, as tools/lib/levels.ts does, so keep its path and its form.
 pub const LEVEL: u32 = 1;
 
 /// The name a bundle's diagnostics carry as their file.

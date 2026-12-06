@@ -1,12 +1,16 @@
 # The docs deploy on every push to main: the site builds, and wrangler puts it on the Worker that
 # serves docs.dualinput.app (record/areas/build/01-the-build.md, "The docs"). Nothing else CI runs
 # reads docs/, so the deploy doesn't wait for CI, and a build that fails deploys nothing, so the
-# site keeps serving the last one that built. It can also be run by hand on main, to deploy again.
+# site keeps serving the last one that built. It also deploys each day, since the Supported
+# aircraft page lists the profiles' site, which dual-input/profiles publishes to with no push here,
+# and it can be run by hand on main, to deploy again.
 name: Docs
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "41 4 * * *"
   workflow_dispatch:
 
 # A newer push cancels a deploy still running, since the newest commit's site is the one to serve.

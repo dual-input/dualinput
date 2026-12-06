@@ -96,8 +96,8 @@ jobs:
 
   # The profile extension on VS Code's Marketplace, once the release that attaches its .vsix is
   # published (record/areas/profiles/03-the-extension.md, "Packing and publishing"). A job of its
-  # own, so a Marketplace that refuses the upload holds up neither the profiles nor a re-run of
-  # the release. Its GitHub OIDC token is what the Marketplace's Trusted Publishing takes, by the
+  # own, so a Marketplace that refuses the upload doesn't hold up a re-run of the release. Its
+  # GitHub OIDC token is what the Marketplace's Trusted Publishing takes, by the
   # publisher's policy naming this workflow's file, so the job holds no secret.
   marketplace:
     needs: publish
@@ -119,11 +119,3 @@ jobs:
           name: release
           path: target/releases
       - run: node tools/release.ts marketplace
-
-  profiles:
-    needs: publish
-    permissions:
-      contents: write
-    uses: ./.github/workflows/profiles.yml
-    with:
-      publish: true

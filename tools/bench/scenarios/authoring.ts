@@ -23,7 +23,7 @@ import type { RunResult } from "../../../src/engines/messages/ts/authoring/RunRe
 import type { Given } from "../../../src/engines/messages/ts/authoring/Given.ts"
 import type { Walks } from "../../../src/engines/messages/ts/authoring/Walks.ts"
 import type { SessionSlice } from "../../../src/engines/messages/ts/session/SessionSlice.ts"
-import { ROOT } from "../../lib/repo.ts"
+import { TEST_PROFILES } from "../../lib/repo.ts"
 import { budget } from "../budgets.ts"
 import { BenchRun, type Core, type Stub } from "../cores.ts"
 import { BARON, load, toMenu } from "../flights.ts"
@@ -750,7 +750,7 @@ test("the slice for the 58P's profile stays under a message's 64 KiB, and each r
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("authoring-58p", t)
-  // The tree's own 58P, which the bench's profiles' site publishes, flown with every one of its names open.
+  // The test profiles' 58P, which the bench's profiles' site publishes, flown with every one of its names open.
   const core = await run.core("James", net.core())
   const p: Pilot = { core, app: await app(core), name: "James", panels: onePanel(core), sim: run.stub() }
   t.after(() => p.panels.forEach((x) => x.close()))
@@ -758,7 +758,7 @@ test("the slice for the 58P's profile stays under a message's 64 KiB, and each r
   await core.hear("stage Starting aircraft none")
   core.cockpit({ act: "ready", on: true })
   await flying(p)
-  const names = openNames(path.join(ROOT, "profiles", FILE))
+  const names = openNames(path.join(TEST_PROFILES, FILE))
   assert.ok(names.length > 150, `${names.length} names`)
   // Two clients, as a VS Code window and an AI tool's MCP server, each with every name open, so
   // the core builds the slice twice a round (record/areas/profiles/08-the-mcp-server.md, "Budgets").

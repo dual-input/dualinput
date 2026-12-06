@@ -1138,7 +1138,7 @@ fn a_module_script_a_profile_excludes_gets_typescripts_hover_from_another_profil
 
 #[test]
 fn a_typescript_error_shows_after_a_pause_and_a_check_of_text_that_changed_shows_nothing() {
-    let baron = include_str!("../../../../profiles/aircraft/bksq-baronpro.yaml");
+    let baron = include_str!("../../../test-profiles/aircraft/bksq-baronpro.yaml");
     let first = baron.replace(
         "value == state.ap_altitude_hold",
         "value == state.first_missing",

@@ -14,6 +14,10 @@ Decides:     What the AI can do and when; how the server reaches the core, throu
 > `serve` works both out when asked, through `dualInput.status` with the file's URI, rather than from the panel's view, which shows the panel's file's build.
 
 > **Note**
+> From 2026-12-05, checking one of two test notes with the same words in one file leaves the other unchecked, so in [the tools](#the-tools), Check test takes a note's `line`, as Tests gives it, to pick between them ([profiles log](log.md#2026-12-05-two-test-notes-with-the-same-words-check-separately-each-check-keyed-by-its-notes-text-entry-field-and-order); user, 2026-12-05).
+> Given only text that several notes say, Check test fails and asks for the line.
+
+> **Note**
 > From 2026-11-29, [the tools](#the-tools) include Tests and Check test, the Testing panel as tools: Tests takes a file and gives its test notes, each with its line, its text, its entry, and whether it's checked, and Check test checks or unchecks one by its text ([profiles log](log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes); user, 2026-11-29).
 > They work outside a session, as Build and Format do, since a note is the files' own, and a check either makes shows in VS Code's panel within a second.
 

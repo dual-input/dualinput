@@ -713,20 +713,14 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
     let listed = vs_code.wait("dualInput/tests", |l| !first(l).is_null());
     assert_eq!(
         first(&listed),
-        json!({ "line": 9, "character": 4, "text": "both batteries follow", "entry": "battery_1", "field": null, "checked": false })
+        json!({ "line": 9, "character": 4, "text": "both batteries follow", "entry": "battery_1", "field": null, "order": 0, "checked": false })
     );
     let mut ai = Session::beside(&vs_code, "tests-b");
     let uri = ai.uri("aircraft/test.yaml");
-    let command = |s: &mut Session, name: &str, args: Value| {
-        s.request(
-            "workspace/executeCommand",
-            json!({ "command": name, "arguments": args }),
-        )
-    };
     let checked = command(
         &mut ai,
         "dualInput.tests.check",
-        json!([uri, "both batteries follow", true]),
+        json!([uri, { "text": "both batteries follow" }, true]),
     )
     .expect("checks");
     assert_eq!(first(&checked)["checked"], true);
@@ -745,7 +739,7 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
     let missing = command(
         &mut ai,
         "dualInput.tests.check",
-        json!([uri, "no such note", true]),
+        json!([uri, { "text": "no such note" }, true]),
     );
     assert!(
         missing
@@ -767,13 +761,13 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
     command(
         &mut vs_code,
         "dualInput.tests.check",
-        json!([uri, "both batteries follow the switch", true]),
+        json!([uri, { "text": "both batteries follow the switch" }, true]),
     )
     .expect("checks");
     command(
         &mut ai,
         "dualInput.tests.check",
-        json!([uri, "both batteries follow", false]),
+        json!([uri, { "text": "both batteries follow" }, false]),
     )
     .expect("unchecks");
     let held = command(&mut vs_code, "dualInput.tests", json!([uri])).expect("lists");
@@ -781,11 +775,202 @@ fn a_test_notes_check_reaches_every_server_on_the_pc_and_a_reworded_note_starts_
     let unchecked =
         command(&mut vs_code, "dualInput.tests.uncheckAll", json!([uri])).expect("unchecks");
     assert_eq!(first(&unchecked)["checked"], false);
-    let file = vs_code.scratch.0.join("data").join("test-checks.json");
-    let checks: Value =
-        serde_json::from_str(&std::fs::read_to_string(file).expect("the checks file"))
-            .expect("JSON");
-    assert_eq!(checks, json!({ "checked": {} }));
+    assert_eq!(checks_file(&vs_code), json!({ "checked": {} }));
+}
+
+/// Runs one of the server's commands, as the extension and the MCP server do.
+fn command(s: &mut Session, name: &str, args: Value) -> Result<Value, String> {
+    s.request(
+        "workspace/executeCommand",
+        json!({ "command": name, "arguments": args }),
+    )
+}
+
+/// The checks file in `s`'s data folder.
+fn checks_file(s: &Session) -> Value {
+    let file = s.scratch.0.join("data").join("test-checks-2.json");
+    serde_json::from_str(&std::fs::read_to_string(file).expect("the checks file")).expect("JSON")
+}
+
+/// Three notes that say the same: two about `battery_1`, and one about `fuel_pump`.
+fn same_words() -> String {
+    PROFILE
+        .replace(
+            "  battery_1:\n",
+            "  # @test confirm this works\n  # @test confirm this works\n  battery_1:\n",
+        )
+        .replace(
+            "  fuel_pump:\n",
+            "  # @test confirm this works\n  fuel_pump:\n",
+        )
+}
+
+/// Each note's line and whether it's checked, in the order of their lines.
+fn checked_lines(list: &Value) -> Vec<(u64, bool)> {
+    list["files"][0]["notes"]
+        .as_array()
+        .expect("notes")
+        .iter()
+        .map(|n| (n["line"].as_u64().expect("a line"), n["checked"] == true))
+        .collect()
+}
+
+/// The user found that checking one of two notes with the same words checked both (user,
+/// 2026-12-05), so a note's check is kept by its text, entry, field, and order among the notes
+/// with all three the same, and an edit above it leaves it on its note.
+#[test]
+fn notes_with_the_same_words_check_apart_and_an_edit_above_one_leaves_its_check() {
+    let text = same_words();
+    let mut s = Session::start(
+        "same-words",
+        &[("aircraft/test.yaml", text.as_str())],
+        json!({}),
+    );
+    let listed = s.wait("dualInput/tests", |l| {
+        l["files"][0]["notes"]
+            .as_array()
+            .is_some_and(|n| n.len() == 3)
+    });
+    let orders: Vec<(Value, Value)> = listed["files"][0]["notes"]
+        .as_array()
+        .expect("notes")
+        .iter()
+        .map(|n| (n["entry"].clone(), n["order"].clone()))
+        .collect();
+    assert_eq!(
+        orders,
+        [
+            (json!("battery_1"), json!(0)),
+            (json!("battery_1"), json!(1)),
+            (json!("fuel_pump"), json!(0)),
+        ]
+    );
+    let uri = s.uri("aircraft/test.yaml");
+    let words = "confirm this works";
+    // The panel sends the note's key, and the MCP server its text and line.
+    let second = json!({ "text": words, "entry": "battery_1", "field": null, "order": 1 });
+    let checked =
+        command(&mut s, "dualInput.tests.check", json!([uri, second, true])).expect("checks");
+    assert_eq!(
+        checked_lines(&checked),
+        [(9, false), (10, true), (15, false)]
+    );
+    let fuel = json!({ "text": words, "line": 15 });
+    let checked =
+        command(&mut s, "dualInput.tests.check", json!([uri, fuel, true])).expect("checks");
+    assert_eq!(
+        checked_lines(&checked),
+        [(9, false), (10, true), (15, true)]
+    );
+    let several = command(
+        &mut s,
+        "dualInput.tests.check",
+        json!([uri, { "text": words }, true]),
+    );
+    assert!(
+        several
+            .as_ref()
+            .is_err_and(|e| e.contains("3 test notes") && e.contains("give the line")),
+        "{several:?}"
+    );
+    let unchecked =
+        command(&mut s, "dualInput.tests.check", json!([uri, second, false])).expect("unchecks");
+    assert_eq!(
+        checked_lines(&unchecked),
+        [(9, false), (10, false), (15, true)]
+    );
+    command(&mut s, "dualInput.tests.check", json!([uri, second, true])).expect("checks");
+
+    // Two lines above the notes move each note's line, and each check stays on its note.
+    let above = text.replace(
+        "status: experimental\n",
+        "status: experimental\n# one\n# two\n",
+    );
+    s.open("aircraft/test.yaml", &above);
+    let moved = s.wait("dualInput/tests", |l| {
+        l["files"][0]["notes"][0]["line"] == 11
+    });
+    assert_eq!(checked_lines(&moved), [(11, false), (12, true), (17, true)]);
+    command(&mut s, "dualInput.tests.deleteChecked", json!([uri])).expect("removes");
+    let edit = s.asked_for("workspace/applyEdit");
+    let lines: Vec<&Value> = edit["edit"]["changes"][uri.as_str()]
+        .as_array()
+        .expect("edits")
+        .iter()
+        .map(|e| &e["range"]["start"]["line"])
+        .collect();
+    assert_eq!(lines, [&json!(12), &json!(17)]);
+}
+
+/// A check an older release's `serve` kept by text alone carries over to the one note with its
+/// text, and goes where several notes say it. That `serve` keeps writing its own file until
+/// VS Code reloads it, which leaves the checks by note as they were.
+#[test]
+fn checks_by_text_carry_over_to_the_one_note_that_says_them_and_an_older_serve_cant_reach_them() {
+    let text = same_words().replace(
+        "    read: L('FUEL_PUMP')\n",
+        "    read: L('FUEL_PUMP') # @test the pump runs\n",
+    );
+    let mut s = Session::start(
+        "carried",
+        &[("aircraft/test.yaml", text.as_str())],
+        json!({}),
+    );
+    s.wait("dualInput/tests", |l| {
+        l["files"][0]["notes"]
+            .as_array()
+            .is_some_and(|n| n.len() == 4)
+    });
+    let uri = s.uri("aircraft/test.yaml");
+    let data = s.scratch.0.join("data");
+    std::fs::create_dir_all(&data).expect("makes the data folder");
+    let by_text = |texts: Value| json!({ "checked": { uri.to_lowercase(): texts } }).to_string();
+    std::fs::write(
+        data.join("test-checks.json"),
+        by_text(json!([
+            "the pump runs",
+            "confirm this works",
+            "a note since deleted"
+        ])),
+    )
+    .expect("writes");
+    let carried = command(&mut s, "dualInput.tests", json!([uri])).expect("lists");
+    assert_eq!(
+        checked_lines(&carried),
+        [(9, false), (10, false), (15, false), (18, true)]
+    );
+
+    // The first write matches each check to its note, and keeps one no note says, for a
+    // `serve` whose unsaved text holds it.
+    let first = json!({ "text": "confirm this works", "line": 9 });
+    let checked =
+        command(&mut s, "dualInput.tests.check", json!([uri, first, true])).expect("checks");
+    assert_eq!(
+        checked_lines(&checked),
+        [(9, true), (10, false), (15, false), (18, true)]
+    );
+    assert_eq!(
+        checks_file(&s),
+        json!({
+            "checked": { uri.to_lowercase(): [
+                { "text": "confirm this works", "entry": "battery_1", "field": null, "order": 0 },
+                { "text": "the pump runs", "entry": "fuel_pump", "field": "read", "order": 0 },
+            ] },
+            "by_text": { uri.to_lowercase(): ["a note since deleted"] },
+        })
+    );
+
+    // An older `serve` still running writes its file whole, which the new file doesn't read.
+    std::fs::write(
+        data.join("test-checks.json"),
+        by_text(json!(["confirm this works"])),
+    )
+    .expect("writes");
+    let listed = command(&mut s, "dualInput.tests", json!([uri])).expect("lists");
+    assert_eq!(
+        checked_lines(&listed),
+        [(9, true), (10, false), (15, false), (18, true)]
+    );
 }
 
 /// An expression in a write line's call is TypeScript's, as a script is

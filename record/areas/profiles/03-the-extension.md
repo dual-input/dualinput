@@ -107,6 +107,13 @@ Decides:     What the extension does for an author; the profile language and its
 > In [highlighting](#highlighting), a note's `@test` and text take an orange of their own, with its `#` or `//` a comment's.
 
 > **Note**
+> From 2026-12-05, of two test notes with the same words in one file, checking one leaves the other unchecked ([profiles log](log.md#2026-12-05-two-test-notes-with-the-same-words-check-separately-each-check-keyed-by-its-notes-text-entry-field-and-order); user, 2026-12-05).
+> `serve` keys a note's check by its text, the entry and field it's about, and its order among the file's notes with all three the same, so an edit above a note leaves its check on it.
+> It stores the checks in `test-checks-2.json` in the core's data folder, which an older release's `serve` never opens.
+> Until a `serve` writes `test-checks-2.json`, its checks start from `test-checks.json`'s, each counting for the one note in its file that says its text, and that first write drops one that several notes say.
+> In [known limits](#known-limits), a note with the same words, entry, and field written above a checked one takes its check, and once a new `serve` has written `test-checks-2.json`, a check made in a VS Code window still running an older release's `serve` shows only in such windows.
+
+> **Note**
 > From 2026-11-29, a comment starting `@test`, as `# @test the key holds START`, or `// @test …` in a write function, is a test note, which the Testing panel, a webview in the bottom panel beside the Sync log, lists for the file in the editor, for the author to check off on a test flight and then delete from the file ([profiles log](log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes); user, 2026-11-29).
 > In [comments](#comments), a note's line keeps its line, as a heading does.
 > `serve` finds the notes and keeps their checks in `test-checks.json` in the core's data folder, which every `serve` on the PC reads, so a check made through the MCP server shows in the panel.

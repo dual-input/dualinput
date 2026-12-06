@@ -114,9 +114,9 @@ function Page() {
   const [tests, setTests] = useState(() => testsOf(START).file)
   const [hideChecked, setHideChecked] = useState(false)
   const [testsHost] = useState<TestsHost>(() => ({
-    check: (_, text, checked) => {
-      setTests((file) => ({ ...file, notes: withCheck(file.notes, text, checked) }))
-      hear(`check(${JSON.stringify(text)}, ${checked})`)
+    check: (_, note, checked) => {
+      setTests((file) => ({ ...file, notes: withCheck(file.notes, note, checked) }))
+      hear(`check(${JSON.stringify(note.text)}, ${checked})`)
     },
     uncheckAll: () => {
       setTests((file) => ({ ...file, notes: file.notes.map((note) => ({ ...note, checked: false })) }))

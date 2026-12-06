@@ -3,8 +3,8 @@
 //!
 //! An author checks a note off on a test flight, in VS Code's Testing panel or through the MCP
 //! server's `check_test` tool, and VS Code and each AI tool run a `serve` of their own. So the
-//! checks live in a file every `serve` on the PC reads, `test-checks.json` in the core's data
-//! folder, and each `serve` looks at the file once a second for another's checks.
+//! checks live in a file every `serve` on the PC reads, `CHECKS` in the core's data folder, and
+//! each `serve` looks at the file once a second for another's checks.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -12,7 +12,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use profile_language::{Edit, Range, test_notes};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use super::convert::{Lines, path_of, uri_of};
 use super::{Server, locate};
@@ -21,13 +21,42 @@ use super::{Server, locate};
 const LOOK_EVERY: Duration = Duration::from_secs(1);
 
 /// The checks file's name in the core's data folder.
-const CHECKS: &str = "test-checks.json";
+const CHECKS: &str = "test-checks-2.json";
 
-/// The checks file: each file's checked notes, by their text, under the file's URI in lowercase,
-/// since Windows reads a path alike in any case, and two clients can name one file in two.
+/// The file an older release's `serve` keeps its checks in, each by its note's text alone. VS Code
+/// runs that `serve` until it reloads, and it writes its file whole, dropping any field it doesn't
+/// know, so the checks by note live in `CHECKS` instead, where it can't reach them. Until a `serve`
+/// writes `CHECKS`, its checks start from this file's.
+const CHECKS_BY_TEXT: &str = "test-checks.json";
+
+/// The checks file, each file's checks under its URI in lowercase, since Windows reads a path alike
+/// in any case, and two clients can name one file in two.
 #[derive(Clone, Default, Serialize, Deserialize)]
 struct Checks {
+    /// Each file's checked notes.
+    checked: BTreeMap<String, BTreeSet<Check>>,
+    /// The checks carried over from `CHECKS_BY_TEXT`, by a note's text alone, until a `serve`
+    /// holding the file's notes writes the checks and matches each to its note.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    by_text: BTreeMap<String, BTreeSet<String>>,
+}
+
+/// `CHECKS_BY_TEXT`, as an older release's `serve` writes it.
+#[derive(Deserialize)]
+struct ChecksByText {
     checked: BTreeMap<String, BTreeSet<String>>,
+}
+
+/// A note's check: its text, the entry and field it's about, and its order among the file's notes
+/// with the same three, from 0, so two notes with the same words check apart. An edit above a note
+/// moves its line, so a check kept by line would land on another note, and leaves these four as
+/// they were.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+struct Check {
+    text: String,
+    entry: Option<String>,
+    field: Option<String>,
+    order: u32,
 }
 
 /// One note as the list gives it, where VS Code opens it, and what removing it takes out.
@@ -38,7 +67,66 @@ struct Note {
     text: String,
     entry: Option<String>,
     field: Option<String>,
+    order: u32,
     remove: Range,
+}
+
+impl Note {
+    fn check(&self) -> Check {
+        Check {
+            text: self.text.clone(),
+            entry: self.entry.clone(),
+            field: self.field.clone(),
+            order: self.order,
+        }
+    }
+}
+
+impl Checks {
+    /// Whether `note`, one of `notes`, the notes of the file `file` keys, is checked: by its own
+    /// check, or by one carried over by its text, where no other note in the file says the same.
+    fn has(&self, file: &str, notes: &[Note], note: &Note) -> bool {
+        self.checked
+            .get(file)
+            .is_some_and(|checked| checked.contains(&note.check()))
+            || (self
+                .by_text
+                .get(file)
+                .is_some_and(|texts| texts.contains(&note.text))
+                && notes.iter().filter(|n| n.text == note.text).count() == 1)
+    }
+
+    /// Matches each check carried over by text, in the files `notes` holds, to the one note with
+    /// its text. One that several notes say goes, since nothing tells which of them was checked,
+    /// and one that none says stays, for a `serve` that holds the note in text of its own, as
+    /// VS Code's unsaved edits.
+    fn match_by_text(&mut self, notes: &BTreeMap<PathBuf, Vec<Note>>) {
+        for (path, notes) in notes {
+            let file = key(path);
+            let Some(texts) = self.by_text.remove(&file) else {
+                continue;
+            };
+            let mut unmatched = BTreeSet::new();
+            for text in texts {
+                let saying: Vec<&Note> = notes.iter().filter(|n| n.text == text).collect();
+                match saying.as_slice() {
+                    [] => {
+                        unmatched.insert(text);
+                    }
+                    [one] => {
+                        self.checked
+                            .entry(file.clone())
+                            .or_default()
+                            .insert(one.check());
+                    }
+                    _ => {}
+                }
+            }
+            if !unmatched.is_empty() {
+                self.by_text.insert(file, unmatched);
+            }
+        }
+    }
 }
 
 pub(super) struct TestNotes {
@@ -101,16 +189,24 @@ impl Server {
             return;
         };
         let lines = Lines::new(&text);
+        // How many notes so far say each text about each entry and field.
+        let mut said: BTreeMap<(String, Option<String>, Option<String>), u32> = BTreeMap::new();
         let notes: Vec<Note> = test_notes(&text)
             .into_iter()
             .map(|n| {
                 let at = lines.lsp(n.at);
+                let count = said
+                    .entry((n.text.clone(), n.entry.clone(), n.field.clone()))
+                    .or_default();
+                let order = *count;
+                *count += 1;
                 Note {
                     line: at.line,
                     character: at.character,
                     text: n.text,
                     entry: n.entry,
                     field: n.field,
+                    order,
                     remove: n.remove,
                 }
             })
@@ -141,16 +237,22 @@ impl Server {
         std::fs::metadata(file).ok()?.modified().ok()
     }
 
-    /// Reads the checks file again, as when the settings name its folder. A file that's missing
-    /// or doesn't read holds no checks.
+    /// Reads the checks file again, as when the settings name its folder. A missing file holds
+    /// `CHECKS_BY_TEXT`'s checks, and a file that doesn't read holds none.
     pub(super) fn reload_checks(&mut self) {
         self.tests.seen = self.written();
-        self.tests.checks = self
-            .checks_file()
-            .ok()
-            .and_then(|f| std::fs::read_to_string(f).ok())
-            .and_then(|text| serde_json::from_str(&text).ok())
-            .unwrap_or_default();
+        let read = |name: &str| std::fs::read_to_string(self.settings.data().ok()?.join(name)).ok();
+        let checks = match read(CHECKS) {
+            Some(text) => serde_json::from_str(&text).unwrap_or_default(),
+            None => Checks {
+                by_text: read(CHECKS_BY_TEXT)
+                    .and_then(|text| serde_json::from_str::<ChecksByText>(&text).ok())
+                    .map(|by_text| by_text.checked)
+                    .unwrap_or_default(),
+                ..Checks::default()
+            },
+        };
+        self.tests.checks = checks;
     }
 
     /// The notes of `only`, or of every file with none, with whether each is checked.
@@ -162,8 +264,8 @@ impl Server {
             .iter()
             .filter(|(file, _)| only.is_none_or(|o| o == file.as_path()))
             .map(|(file, notes)| {
-                let checked = checks.checked.get(&key(file));
-                let notes: Vec<Value> = notes
+                let file_key = key(file);
+                let listed: Vec<Value> = notes
                     .iter()
                     .map(|n| {
                         json!({
@@ -172,11 +274,12 @@ impl Server {
                             "text": n.text,
                             "entry": n.entry,
                             "field": n.field,
-                            "checked": checked.is_some_and(|c| c.contains(&n.text)),
+                            "order": n.order,
+                            "checked": checks.has(&file_key, notes, n),
                         })
                     })
                     .collect();
-                json!({ "uri": uri_of(file), "path": file, "notes": notes })
+                json!({ "uri": uri_of(file), "path": file, "notes": listed })
             })
             .collect();
         json!({ "files": files })
@@ -211,9 +314,10 @@ impl Server {
 
     /// The Testing panel's and the MCP server's commands, each on one file, by its URI first, since
     /// the panel shows the file in the editor and every profile's notes would bury it:
-    /// `dualInput.tests` lists the file's notes; `.check` checks or unchecks one, by its text and
-    /// whether it's checked; `.uncheckAll` unchecks them all; and `.deleteChecked` asks the editor
-    /// to take the checked notes out of the file. Each answers with the file's notes.
+    /// `dualInput.tests` lists the file's notes; `.check` checks or unchecks one, by the note as
+    /// `pick_note` takes it and whether it's checked; `.uncheckAll` unchecks them all; and
+    /// `.deleteChecked` asks the editor to take the checked notes out of the file. Each answers
+    /// with the file's notes.
     pub(super) fn tests_command(&mut self, command: &str, args: &[Value]) -> Result<Value, String> {
         let file = args
             .first()
@@ -236,6 +340,7 @@ impl Server {
             "dualInput.tests.uncheckAll" => {
                 self.write_checks(|checks| {
                     checks.checked.remove(&key(&file));
+                    checks.by_text.remove(&key(&file));
                 })?;
                 self.send_tests();
                 Ok(self.tests_list(Some(&file)))
@@ -243,14 +348,10 @@ impl Server {
             // An edit in the editor, rather than on disk, so the file shows changed until it's
             // saved, and one undo puts every note back.
             "dualInput.tests.deleteChecked" => {
-                let checked = self.tests.checks.checked.get(&key(&file));
-                let edits: Vec<Edit> = self
-                    .tests
-                    .notes
-                    .get(&file)
-                    .into_iter()
-                    .flatten()
-                    .filter(|n| checked.is_some_and(|c| c.contains(&n.text)))
+                let notes = self.tests.notes.get(&file).map_or(&[][..], Vec::as_slice);
+                let edits: Vec<Edit> = notes
+                    .iter()
+                    .filter(|n| self.tests.checks.has(&key(&file), notes, n))
                     .map(|n| Edit {
                         range: n.remove,
                         text: String::new(),
@@ -263,30 +364,18 @@ impl Server {
                 Ok(self.tests_list(Some(&file)))
             }
             "dualInput.tests.check" => {
-                let text = args
+                let pick = args
                     .get(1)
-                    .and_then(Value::as_str)
-                    .ok_or("dualInput.tests.check takes a note's text after the file")?
-                    .trim()
-                    .to_string();
+                    .and_then(Value::as_object)
+                    .ok_or("dualInput.tests.check takes a note after the file, with its text")?;
                 let checked = args.get(2).and_then(Value::as_bool).unwrap_or(true);
-                let has = self
-                    .tests
-                    .notes
-                    .get(&file)
-                    .is_some_and(|notes| notes.iter().any(|n| n.text == text));
-                if !has {
-                    return Err(format!(
-                        "{} has no test note `{text}`; the tests tool lists each note's text",
-                        file.display()
-                    ));
-                }
+                let check = self.pick_note(&file, pick)?.check();
                 self.write_checks(|checks| {
                     let checked_here = checks.checked.entry(key(&file)).or_default();
                     if checked {
-                        checked_here.insert(text);
+                        checked_here.insert(check);
                     } else {
-                        checked_here.remove(&text);
+                        checked_here.remove(&check);
                     }
                 })?;
                 self.send_tests();
@@ -296,18 +385,65 @@ impl Server {
         }
     }
 
+    /// The note of `file` that `pick` names: the one with its `text`, and with each of its
+    /// `entry`, `field`, and `order` that `pick` gives, as the Testing panel sends a note, or its
+    /// `line` from 0, as the MCP server does, since an AI tool reads the tests tool's lines.
+    fn pick_note(&self, file: &Path, pick: &Map<String, Value>) -> Result<&Note, String> {
+        let text = pick
+            .get("text")
+            .and_then(Value::as_str)
+            .ok_or("a note to check takes its text")?
+            .trim();
+        let given = |field: &str, value: Value| pick.get(field).is_none_or(|v| *v == value);
+        let picked: Vec<&Note> = self
+            .tests
+            .notes
+            .get(file)
+            .into_iter()
+            .flatten()
+            .filter(|n| {
+                n.text == text
+                    && given("entry", json!(n.entry))
+                    && given("field", json!(n.field))
+                    && given("order", json!(n.order))
+                    && given("line", json!(n.line))
+            })
+            .collect();
+        match picked.as_slice() {
+            [one] => Ok(one),
+            [] => {
+                let on = pick
+                    .get("line")
+                    .and_then(Value::as_u64)
+                    .map(|line| format!(" on line {}", line + 1))
+                    .unwrap_or_default();
+                Err(format!(
+                    "{} has no test note `{text}`{on}; the tests tool lists each note",
+                    file.display()
+                ))
+            }
+            several => Err(format!(
+                "{} test notes in {} say `{text}`; give the line of the one to check, as the tests tool lists it",
+                several.len(),
+                file.display()
+            )),
+        }
+    }
+
     /// Changes the checks file, read afresh so another `serve`'s checks stay, and written whole,
-    /// so no reader sees half of it.
+    /// so no reader sees half of it. The checks carried over by text are matched to their notes
+    /// first, so a change to a note checked by its text changes that note's own check.
     ///
     /// A check stays after its note goes, since two `serve`s can hold one file's text apart, as
     /// VS Code's unsaved edits and the disk the MCP server reads: pruning to the notes the
     /// writing `serve` holds dropped a check of a note only the other held. So undoing Delete
-    /// checked brings its notes back checked, and a note written again in the same words starts
-    /// checked.
+    /// checked brings its notes back checked, and a note written again in the same words, about
+    /// the same entry and field, starts checked.
     fn write_checks(&mut self, change: impl FnOnce(&mut Checks)) -> Result<(), String> {
         let path = self.checks_file()?;
         self.reload_checks();
         let mut checks = self.tests.checks.clone();
+        checks.match_by_text(&self.tests.notes);
         change(&mut checks);
         checks.checked.retain(|_, checked| !checked.is_empty());
         let text = serde_json::to_string_pretty(&checks).map_err(|e| e.to_string())?;

@@ -109,7 +109,7 @@ fn tools() -> Vec<Tool> {
         Tool::new("build", "Builds the profile into Dual Input's local folder, as a save does in VS Code, which reloads it in the session, and gives its errors and warnings, and its bundle's hash. In the session's flight it waits while the session loads the bundle, up to 10s, and gives `inSim` and `whyNot` for the file's profile as status does.", file_schema(json!({}))),
         Tool::new("format", "Lays out a file in the profile format's layout, on disk, and says how many lines it changed; a file that doesn't parse stays as it is, and the answer gives its errors.", file_schema(json!({}))),
         Tool::new("tests", "The file's test notes, which the author checks off on a test flight in VS Code's Testing panel. A test note is a comment that starts with @test, as `# @test the key holds START`, or `// @test` in a write function, on its own line or after a value. Each gives its `line`, from 1, its `text` after @test, the `entry` and the `field` it's about, which are what it sits after or right above, each null where it touches neither, and whether it's `checked`. To leave the author a note to test, write one in the file, and once one has passed, take its comment out.", file_schema(json!({}))),
-        Tool::new("check_test", "Checks one of the file's test notes off, as the author does in VS Code's Testing panel, which shows it checked within a second, and gives the file's test notes as the tests tool does. `checked` false unchecks it.", file_schema(json!({ "text": string("The note's text after @test, as the tests tool gives it"), "checked": { "type": "boolean", "description": "False to uncheck the note", "optional": true } }))),
+        Tool::new("check_test", "Checks one of the file's test notes off, as the author does in VS Code's Testing panel, which shows it checked within a second, and gives the file's test notes as the tests tool does. `checked` false unchecks it. Each note checks apart, so where several notes say the same text, `line` picks one.", file_schema(json!({ "text": string("The note's text after @test, as the tests tool gives it"), "line": { "type": "integer", "description": "The note's line, as the tests tool gives it, needed where several notes say the same text", "optional": true }, "checked": { "type": "boolean", "description": "False to uncheck the note", "optional": true } }))),
         Tool::new("sync_log", format!("The Sync log's newest {LOG_PAGE} rows since this server started, or since the last `play`, which clears them: each synced change on this PC, with every step state sync took and its verdict, newest last. `earlier` counts the rows before them, which the same call with `before` set to the first row's `id` gives. A field that's null, false, or empty is left out. `time` is in milliseconds since 1970; a `cause` of `local-change` is a change on this PC, a Run's among them; a playback's rows have `playback: true` in their `cause`; and a verdict of `sent` means state sync sent the change to the session, whether or not anyone else is in it."), Arc::new(json!({ "type": "object", "properties": { "entry": string("Only this entry's rows"), "before": { "type": "integer", "description": "Only the rows before the row with this `id`, to page back from an answer's first row" } } }).as_object().cloned().unwrap_or_default())),
         Tool::new("panels", "The instruments in the cockpit's panels, for a profile's `displays:`. Each row's `key` is what `displays:` takes, `fullKey` the instrument's key as its panel names it, `ticked` whether `displays:` names it, and `panels` how many of the cockpit's panels hold it; a `shared` group is an identifier several instruments share, so each of its rows takes its full key.", file_schema(json!({}))),
         Tool::new("instrument_paths", "The fields an instrument's own JavaScript holds, which a read: line's `instrument(key, path)` reads, with their live values, as the instrument inspector lists them, leaving out the common fields no profile reads, such as those Asobo's base classes assign and `eventBus`. Each row has its `path`, which `instrument()` takes, and its `depth` in the tree: a `field` has a `value`, whose `kind` is `number`, `boolean`, `text`, which `instrument()` reads with 'string', `empty` for null or undefined, which can take a value later, and which `instrument()` reads as an error unless the call ends in `.fallback(value)`, as `.fallback('')` on a read of text, or `object` for an object with nothing a path reaches, as a Map, or a text longer than `instrument()` reads, given by its length; an `object` row's own rows follow it a level deeper while it's `open`. An object of more than 50 rows is `big` and comes closed, so ask again with `open` set to its path to see inside. `cut` says the list stopped at its ceiling, short of the instrument's end. A path with a number in it picks by position in a list, which an update to the aircraft can move onto another entry.", file_schema(json!({ "instrument": string("The instrument's full key, as the panels tool's `fullKey`"), "open": { "type": "string", "description": "The path of a closed object to open", "optional": true } }))),
@@ -181,12 +181,31 @@ fn notes_by_path(list: &Value) -> Value {
     json!({ "files": files })
 }
 
-/// A row's ID, as `before` gives it: a number, or the number as text. An AI tool keeps the list
-/// of tools it read from an older release's server when the launcher starts a newer one under
-/// it, and sends a parameter that list didn't type, as `before`, as text (measured,
+/// The note `check_test` names, as `serve`'s `dualInput.tests.check` takes it: its text, and its
+/// line where the AI gives one, which the tests tool numbers from 1 and `serve` from 0, as VS Code
+/// does.
+fn note_pick(text: String, line: Option<&Value>) -> Result<Value, String> {
+    let mut pick = json!({ "text": text });
+    match line {
+        None | Some(Value::Null) => {}
+        Some(v) => match whole_number(v).and_then(|line| line.checked_sub(1)) {
+            Some(line) => pick["line"] = json!(line),
+            None => {
+                return Err(format!(
+                    "line takes a line from 1, as the tests tool gives it, and got {v}"
+                ));
+            }
+        },
+    }
+    Ok(pick)
+}
+
+/// A whole number a tool takes, as `before` and `line`: a number, or the number as text. An AI tool
+/// keeps the list of tools it read from an older release's server when the launcher starts a newer
+/// one under it, and sends a parameter that list didn't type, as `before`, as text (measured,
 /// record/areas/profiles/log.md, "2026-11-29: A 16-minute Sync log came to 1.2 million
 /// characters").
-fn row_id(value: &Value) -> Option<u64> {
+fn whole_number(value: &Value) -> Option<u64> {
     value
         .as_u64()
         .or_else(|| value.as_str()?.trim().parse().ok())
@@ -289,7 +308,7 @@ impl ServerHandler for Server {
                 // back would take for the rows before it.
                 let before = match args.get("before") {
                     None | Some(Value::Null) => None,
-                    Some(v) => match row_id(v) {
+                    Some(v) => match whole_number(v) {
                         Some(id) => Some(id),
                         None => {
                             return failed(format!(
@@ -318,7 +337,10 @@ impl ServerHandler for Server {
                         None => return failed(format!("checked takes true or false, and got {v}")),
                     },
                 };
-                self.tests(&file, Some((note, checked))).await
+                match note_pick(note, args.get("line")) {
+                    Ok(pick) => self.tests(&file, Some((pick, checked))).await,
+                    Err(why) => failed(why),
+                }
             }
             (name, Some(file)) => {
                 let _panel = self.panel.lock().await;
@@ -695,12 +717,13 @@ impl Server {
         ))
     }
 
-    /// The test notes of `file`, after checking or unchecking the one `check` names by its text.
-    /// They work outside a session too, since they're the file's own.
+    /// The test notes of `file`, after checking or unchecking the one `check` names by its text,
+    /// and its line where it gives one. They work outside a session too, since they're the file's
+    /// own.
     async fn tests(
         &self,
         file: &Path,
-        check: Option<(String, bool)>,
+        check: Option<(Value, bool)>,
     ) -> Result<CallToolResponse, McpError> {
         let uri = uri_of(file);
         let answer = match check {
@@ -1069,12 +1092,28 @@ mod tests {
     }
 
     #[test]
-    fn before_takes_a_rows_id_as_a_number_or_as_text() {
-        assert_eq!(row_id(&json!(4)), Some(4));
-        assert_eq!(row_id(&json!("4")), Some(4));
-        assert_eq!(row_id(&json!(" 12 ")), Some(12));
-        assert_eq!(row_id(&json!("four")), None);
-        assert_eq!(row_id(&json!(-1)), None);
+    fn check_test_picks_a_note_by_its_text_and_its_line_from_1_as_serves_line_from_0() {
+        let pick = |line: Option<Value>| note_pick("a".into(), line.as_ref());
+        assert_eq!(pick(None), Ok(json!({ "text": "a" })));
+        assert_eq!(pick(Some(Value::Null)), Ok(json!({ "text": "a" })));
+        assert_eq!(
+            pick(Some(json!(12))),
+            Ok(json!({ "text": "a", "line": 11 }))
+        );
+        assert_eq!(
+            pick(Some(json!("12"))),
+            Ok(json!({ "text": "a", "line": 11 }))
+        );
+        assert!(pick(Some(json!(0))).is_err_and(|e| e.contains("line takes a line from 1")));
+    }
+
+    #[test]
+    fn before_and_line_take_a_whole_number_or_it_as_text() {
+        assert_eq!(whole_number(&json!(4)), Some(4));
+        assert_eq!(whole_number(&json!("4")), Some(4));
+        assert_eq!(whole_number(&json!(" 12 ")), Some(12));
+        assert_eq!(whole_number(&json!("four")), None);
+        assert_eq!(whole_number(&json!(-1)), None);
     }
 
     #[test]

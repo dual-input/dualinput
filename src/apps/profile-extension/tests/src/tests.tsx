@@ -20,7 +20,7 @@ import { counts, noteLabel, notePlace, type TestNote } from "../../src/tests-pan
  * file, opening a note's line, and hiding the checked notes.
  */
 export type TestsHost = {
-  check(uri: string, text: string, checked: boolean): void
+  check(uri: string, note: TestNote, checked: boolean): void
   uncheckAll(uri: string): void
   deleteChecked(uri: string): void
   open(uri: string, note: TestNote): void
@@ -102,7 +102,7 @@ function Progress({ checked, all }: { checked: number; all: number }) {
  * no hover and send its press to the checkbox.
  */
 function Note({ uri, note, syntax, host }: { uri: string; note: TestNote; syntax: Syntax; host: TestsHost }) {
-  const toggle = () => host.check(uri, note.text, !note.checked)
+  const toggle = () => host.check(uri, note, !note.checked)
   return (
     <div
       onClick={(event) => {

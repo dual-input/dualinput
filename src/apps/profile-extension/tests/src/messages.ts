@@ -4,7 +4,7 @@
 
 import type { Palette } from "../../panel/src/view.ts"
 import type { Syntax } from "../../src/syntax.ts"
-import type { TestNote } from "../../src/tests-panel.ts"
+import type { TestKey, TestNote } from "../../src/tests-panel.ts"
 
 /**
  * From the extension: the palette, with the token colors it gives an entry's key and a field's, or the file the panel
@@ -16,7 +16,7 @@ export type ToTests = { kind: "palette"; palette: Palette; syntax: Syntax } | { 
 /** From the webview: `ready` once its script listens, since a message posted before then is lost; or a call of `TestsHost`'s. */
 export type FromTests =
   | { kind: "ready" }
-  | { kind: "check"; uri: string; text: string; checked: boolean }
+  | { kind: "check"; uri: string; note: TestKey; checked: boolean }
   | { kind: "uncheckAll"; uri: string }
   | { kind: "deleteChecked"; uri: string }
   | { kind: "open"; uri: string; line: number; character: number }

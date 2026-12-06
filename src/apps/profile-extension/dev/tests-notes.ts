@@ -13,12 +13,12 @@ const BARON = "file:///c%3A/dualinput/profiles/aircraft/bksq-baronpro.yaml"
 /** A note on the comment line right above an entry of the Baron's, which is about the entry. */
 function above(entry: string, text: string): Omit<TestNote, "checked"> {
   const line = FACTS.entries.find((one) => one.key === entry)!.line
-  return { line: line - 2, character: 4, text, entry, field: null }
+  return { line: line - 2, character: 4, text, entry, field: null, order: 0 }
 }
 
 /** A note at `line`, counted from 1 as the editor counts, about the entry and field it touches, or about none. */
 function at(line: number, character: number, text: string, entry: string | null = null, field: string | null = null): Omit<TestNote, "checked"> {
-  return { line: line - 1, character, text, entry, field }
+  return { line: line - 1, character, text, entry, field, order: 0 }
 }
 
 const NOTES = (checked: (n: number) => boolean): TestNote[] =>

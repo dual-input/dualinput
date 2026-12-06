@@ -7,7 +7,7 @@ import { createRoot } from "react-dom/client"
 
 import type { Palette } from "../../panel/src/view.ts"
 import type { Syntax } from "../../src/syntax.ts"
-import { type TestNote, withCheck } from "../../src/tests-panel.ts"
+import { keyOf, type TestNote, withCheck } from "../../src/tests-panel.ts"
 import type { FromTests, ToTests } from "./messages.ts"
 import { Tests, type TestsHost } from "./tests.tsx"
 
@@ -25,10 +25,10 @@ let hideChecked = (vscode.getState() as { hideChecked?: unknown } | undefined)?.
 
 const host: TestsHost = {
   // A check shows at once, ahead of the notes `serve` sends back.
-  check: (file, text, checked) => {
-    notes = withCheck(notes, text, checked)
+  check: (file, note, checked) => {
+    notes = withCheck(notes, note, checked)
     draw()
-    send({ kind: "check", uri: file, text, checked })
+    send({ kind: "check", uri: file, note: keyOf(note), checked })
   },
   uncheckAll: (file) => send({ kind: "uncheckAll", uri: file }),
   deleteChecked: (file) => send({ kind: "deleteChecked", uri: file }),

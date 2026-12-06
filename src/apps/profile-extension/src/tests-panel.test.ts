@@ -10,7 +10,7 @@ import type { ToTests } from "../tests/src/messages.ts"
 import type { Command } from "./bridge.ts"
 import type { Palette } from "./palette.ts"
 import type { Syntax } from "./syntax.ts"
-import { counts, noteLabel, notePlace, type TestList, type TestNote, TestsBridge, withCheck } from "./tests-panel.ts"
+import { counts, keyOf, noteLabel, notePlace, type TestList, type TestNote, TestsBridge, withCheck } from "./tests-panel.ts"
 
 /** Token colors for each palette, an entry's key alone, to tell which palette's the bridge posted. */
 const SYNTAX: Record<Palette, Syntax> = {
@@ -23,7 +23,7 @@ const BARON = "file:///c%3A/dualinput/profiles/aircraft/bksq-baronpro.yaml"
 const RADIO = "file:///c%3A/dualinput/profiles/modules/radio.yaml"
 
 function note(fields: Partial<TestNote>): TestNote {
-  return { line: 9, character: 4, text: "the key holds START", entry: "magneto", field: null, checked: false, ...fields }
+  return { line: 9, character: 4, text: "the key holds START", entry: "magneto", field: null, order: 0, checked: false, ...fields }
 }
 
 test("a note's place is the entry and field it touches, in the link's color, or else its line from 1, muted", () => {
@@ -83,14 +83,15 @@ test("the tab counts what's left to check in the file the panel shows", () => {
   assert.deepEqual(left, [0, 1, 1, 0])
 })
 
-test("a check goes to the server by its file and its text, and one the server refuses puts the file's notes back", async () => {
+test("a check goes to the server by its file and the note's key alone, and one the server refuses puts the file's notes back", async () => {
   const { bridge, posted, sent } = bridged(false)
   bridge.show(LIST)
   bridge.focus(BARON)
   posted.length = 0
-  bridge.heard({ kind: "check", uri: BARON, text: "both batteries come on", checked: true })
+  bridge.heard({ kind: "check", uri: BARON, note: BARON_NOTES[0]!, checked: true })
   await new Promise((resolve) => setImmediate(resolve))
-  assert.deepEqual(sent, [{ command: "dualInput.tests.check", arguments: [BARON, "both batteries come on", true] }])
+  const key = { text: "both batteries come on", entry: "battery", field: null, order: 0 }
+  assert.deepEqual(sent, [{ command: "dualInput.tests.check", arguments: [BARON, key, true] }])
   assert.deepEqual(posted, [{ kind: "file", uri: BARON, notes: BARON_NOTES }])
 })
 
@@ -106,8 +107,16 @@ test("Uncheck all and Delete checked go to the server on the file, and opening a
   assert.deepEqual(opened, [[C172, 20, 4]])
 })
 
-test("a check flips one note by its text, and the counts follow", () => {
-  assert.deepEqual(counts(withCheck(C172_NOTES, "the bug follows", true)), { checked: 2, all: 2 })
+test("a check flips one note by its key, and the counts follow", () => {
+  assert.deepEqual(counts(withCheck(C172_NOTES, keyOf(C172_NOTES[1]!), true)), { checked: 2, all: 2 })
+})
+
+test("notes that say the same check apart, on different entries and in order on one", () => {
+  const same = "confirm this works"
+  const notes = [note({ line: 3, text: same }), note({ line: 4, text: same, order: 1 }), note({ line: 20, text: same, entry: "heading_bug" })]
+  const checked = (list: TestNote[]) => list.map((one) => one.checked)
+  assert.deepEqual(checked(withCheck(notes, keyOf(notes[1]!), true)), [false, true, false])
+  assert.deepEqual(checked(withCheck(notes, keyOf(notes[2]!), true)), [false, false, true])
 })
 
 test("a note that says nothing after @test still has words", () => {

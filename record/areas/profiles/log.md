@@ -8,6 +8,31 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-05: Two test notes with the same words check separately, each check keyed by its note's text, entry, field, and order
+
+The user found that checking one of two notes with the same words in one file, as two `# @test confirm this works`, checked both (user, 2026-12-05).
+The checks file held each file's checks as a set of note texts, so two notes that say the same were one check.
+Each note already knows the entry and field it's about, which the Testing panel shows, so the user agreed to key a check by those with its text, and by its order where several notes match in all three, rather than by its line, since an edit above a note would move its check onto another (user, 2026-12-05).
+
+Changed:
+
+- `serve` keys a note's check by its text, its entry, its field, and its order among the file's notes with the same three, from 0 (`Check` in `tools/profile-builder/src/serve/test_notes.rs`).
+  Two lines added above the notes leave each check on its note, which the language server's tests show.
+  A note with the same words, entry, and field written above a checked one takes its check, since order is all that tells the two apart.
+- The checks live in `test-checks-2.json` in the core's data folder.
+  An older release's `serve`, which a VS Code window runs until it reloads, reads `test-checks.json` and writes it whole, so had the keyed checks gone in that file, it would drop each one's `entry`, `field`, and `order` the next time it saved a check.
+  It never opens the new file.
+  Once a new `serve` has written `test-checks-2.json`, a check made in a window still running an older `serve` goes only into `test-checks.json`, so only such windows show it.
+- Until a `serve` writes `test-checks-2.json`, its checks start from `test-checks.json`'s, and each of those counts for the one note in its file that says its text.
+  A `serve`'s first write matches each to that note's own check, and drops one that several notes say, since nothing tells which of them was checked.
+  One that no note says waits in the new file's `by_text`, for a `serve` whose unsaved text holds the note, and goes with Uncheck all.
+- `dualInput.tests.check` takes a note in place of its text: its `text`, and its `entry`, `field`, and `order`, as the panel sends them, or its `line` from 0, as the MCP server does.
+  `serve` refuses text that names several notes, and says to give the line.
+  Each note in `dualInput/tests` carries its `order`, and the panel's own check of a row, ahead of the list `serve` sends back, flips that row alone.
+- The MCP server's `check_test` takes `line`, from 1 as the tests tool gives it, to pick one of several notes that say the same text.
+
+[03-the-extension](03-the-extension.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
+
 ## 2026-12-05: Each write function is checked once for each way what it reads differs, and a save checks only what changed
 
 After variant patterns, the user noticed saves taking longer.

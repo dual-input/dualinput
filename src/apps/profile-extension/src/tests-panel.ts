@@ -26,7 +26,24 @@ export type TestNote = {
   entry: string | null
   /** The entry's field it's about, by its keys from the entry, as `read` or `write.inc`, or null for the entry itself. */
   field: string | null
+  /** Its order among the file's notes with the same text, entry, and field, from 0. */
+  order: number
   checked: boolean
+}
+
+/**
+ * What a note's check is kept by: its text, entry, field, and order, so two notes with the same words check apart. An
+ * edit above a note moves its line, and leaves these four as they were.
+ */
+export type TestKey = Pick<TestNote, "text" | "entry" | "field" | "order">
+
+/** A note's key, as `dualInput.tests.check` takes it, with nothing else of the note's. */
+export function keyOf({ text, entry, field, order }: TestKey): TestKey {
+  return { text, entry, field, order }
+}
+
+function sameNote(a: TestKey, b: TestKey): boolean {
+  return a.text === b.text && a.entry === b.entry && a.field === b.field && a.order === b.order
 }
 
 /**
@@ -51,9 +68,9 @@ export function noteLabel(note: TestNote): string {
   return note.text || "@test"
 }
 
-/** The notes with one checked or unchecked, by its text, as the server's next list will have them. */
-export function withCheck(notes: TestNote[], text: string, checked: boolean): TestNote[] {
-  return notes.map((note) => (note.text === text ? { ...note, checked } : note))
+/** The notes with one checked or unchecked, by its key, as the server's next list will have them. */
+export function withCheck(notes: TestNote[], key: TestKey, checked: boolean): TestNote[] {
+  return notes.map((note) => (sameNote(note, key) ? { ...note, checked } : note))
 }
 
 /**
@@ -121,7 +138,7 @@ export class TestsBridge {
         this.post?.(this.shown())
         return
       case "check":
-        return this.send({ command: TESTS_COMMANDS.check, arguments: [message.uri, message.text, message.checked] }, `${message.checked ? "check" : "uncheck"} the test`)
+        return this.send({ command: TESTS_COMMANDS.check, arguments: [message.uri, keyOf(message.note), message.checked] }, `${message.checked ? "check" : "uncheck"} the test`)
       case "uncheckAll":
         return this.send({ command: TESTS_COMMANDS.uncheckAll, arguments: [message.uri] }, "uncheck the tests")
       case "deleteChecked":

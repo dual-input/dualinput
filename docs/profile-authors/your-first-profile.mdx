@@ -13,21 +13,27 @@ sources:
   - record/areas/profiles/05-the-recorder.md
   - record/areas/profiles/07-adding-an-aircraft.md
   - record/areas/aircraft/log.md
+  - record/areas/interface/decisions.md
   - profiles/aircraft/asobo-c172sp.yaml
 ---
 
 <Steps>
 <Step>
 
-### Start the file
+### Create the file
 
 In VS Code's Explorer, right-click the `aircraft` folder and select **New File**.
 Name it for the aircraft's developer and then the aircraft, with the developer's prefix as its package carries it: Black Square's Baron Pro, in `bksq-aircraft-baronpro`, becomes `bksq-baronpro.yaml`.
 
 In the empty file, type `new`, and select **new profile** from the suggestions.
-Fill in the maker and the aircraft's name, pressing Tab to move to the next.
+Then fill in its first fields, pressing Tab to move to the next:
 
-<Shot scene="profile-extension/first-new-file" focus='region "Explorer"' crop="corner" margin="26 18" size="720 200" alt="VS Code's Explorer with a new asobo-c172sp.yaml in the aircraft folder, and new profile suggested in the empty file." />
+- `maker`: the aircraft's developer, as pilots know it, such as `Black Square`.
+- `name`: the aircraft itself, without its developer, such as `Baron 58P Professional`.
+  Dual Input's EFB app shows the two this way, one above the other.
+- `status`: leave it at `partial` until the profile syncs everything the aircraft lets it.
+
+<Shot scene="profile-extension/first-new-file" focus='region "Explorer"' crop="corner" margin="26 18" size="853 200" wide alt="VS Code's Explorer with a new asobo-c172sp.yaml in the aircraft folder, and new profile suggested in the empty file." />
 
 </Step>
 <Step>

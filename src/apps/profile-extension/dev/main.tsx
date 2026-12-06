@@ -180,6 +180,13 @@ function Page() {
 
   const log = logOf(scene)
   const docs = SCENES[scene]!.docs
+  // A docs scene of adding an aircraft can show a choice other than the island's first picked, by the click an author
+  // would make, since the island keeps its pick in a state of its own.
+  useEffect(() => {
+    if (!docs?.pick) return
+    const timer = window.setTimeout(() => shot.current?.querySelector<HTMLElement>(`[data-choice="${docs.pick}"]`)?.click(), 0)
+    return () => window.clearTimeout(timer)
+  }, [scene])
   const { editor, breadcrumbs, status } = windowOf(panel, docs)
   return (
     <div style={{ display: "flex", alignItems: "flex-start", padding: 16, minHeight: "100vh", boxSizing: "border-box", background: "#0a0a0a" }}>

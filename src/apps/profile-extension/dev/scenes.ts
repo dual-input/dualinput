@@ -38,6 +38,8 @@ export type Docs = {
   suggest?: string
   /** The Explorer in the primary side bar, with the profiles folder open. */
   explorer?: boolean
+  /** In adding an aircraft, the choice to show picked, as an author's click picks it, where the island picks the first. */
+  pick?: "folder"
   first: number
   cursor: number
   readings: Record<string, string>
@@ -193,7 +195,7 @@ export const NAVIGATOR: Block[][] = [
     ]),
     docsBlock("Docs: Your first profile", [
       ["New file", "first-new-file", "First, no session", { ...FIRST, profile: C172_NEW, cursor: 1, suggest: "new", explorer: true }],
-      ["Add the aircraft", "first-add", "First, adding", { ...FIRST, profile: C172_NEW, cursor: 7, width: 880, sideBar: 380, noBottomPanel: true }],
+      ["Add the aircraft", "first-add", "First, adding", { ...FIRST, profile: C172_NEW, cursor: 7, width: 880, sideBar: 380, noBottomPanel: true, pick: "folder" }],
       ["The entry", "first-entry", "First, no session", { ...FIRST, width: 880, sideBar: 380, noBottomPanel: true }],
       ["Its live value", "first-live", "First, in a flight", { ...FIRST, width: 880, sideBar: 380, noBottomPanel: true }],
       ["Recording", "first-recording", "First, recording", { ...FIRST, blur: "mcp" }],

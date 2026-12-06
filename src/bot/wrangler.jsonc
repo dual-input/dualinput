@@ -1,0 +1,19 @@
+// The submission bot's Worker (record/areas/profiles/09-getting-and-submitting.md, "How it
+// works"), at an address of its own, so the backend that every core talks to holds none of the
+// bot's keys.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "dualinput-bot",
+  "main": "src/index.ts",
+  // The newest date the workerd that wrangler 4.152.0 runs locally knows, as in
+  // src/backend/wrangler.jsonc.
+  "compatibility_date": "2026-10-19",
+  // The app's Interactions Endpoint URL in Discord's Developer Portal names this host, with
+  // /discord/interactions after it, so change both together.
+  "routes": [{ "pattern": "bot.dualinput.app", "custom_domain": true }],
+  "vars": {
+    // The app's public key, from its Developer Portal page; it isn't a secret.
+    "DISCORD_PUBLIC_KEY": ""
+  },
+  "observability": { "enabled": true }
+}

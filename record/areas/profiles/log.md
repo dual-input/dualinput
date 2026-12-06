@@ -8,6 +8,27 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-06: The profiles moved to dual-input/profiles, whose CI publishes with release 0.3.0's builder, and profiles.dualinput.app serves from it
+
+**Asked:** whether the profiles could leave Dual Input's repository for one of their own, which checks and publishes them with the builder from the newest release's `.vsix`, with every bundle still fetchable at its old address ([09-getting-and-submitting](09-getting-and-submitting.md#the-profiles-repository), stage 25d).
+
+**Expected:** release 0.3.0's builder to build every profile on `main`, since the release came out after the newest change to the format.
+
+**Found:**
+
+- Release 0.3.0's `dualinput-profile-builder.exe`, from `extension/bin/` in its `.vsix`, built, formatted, and published every profile on local `main`, and its bundles had the same hashes as those Dual Input's CI had published from `main`'s builder.
+- `git subtree split --prefix=profiles` took the folder's 30 commits, with `aircraft/` and `modules/` at the root, in 132s on our development machine.
+- Each GitHub runner and our development machine checked the files out with CRLF line ends, `core.autocrlf` being true on both, and the builder then found all 12 files out of the format's layout; the profiles' repository's `.gitattributes`, `* text=auto eol=lf`, checks them out as stored.
+- GitHub made `pages` the new repository's default branch, since it was pushed first, and a scheduled workflow runs from the default branch, so `main` was made the default by hand.
+- Removing the custom domain from Dual Input's Pages settings through the API committed "Delete CNAME" to its `pages` branch, as the account that called it.
+- In the profiles' repository's CI: a push published, and added only `builder.txt` where the bundles were unchanged; a pull request whose profile named a `status` the format doesn't take failed with ``error status: `status` is `flawless`, `complete`, `partial`, or `experimental` ``; one that added a copy of the Baron failed with "Two profiles can't cover one folder or preset, so nothing is published"; and a run of the hourly check published nothing while `builder.txt` named 0.3.0, and published again once it named 0.2.0.
+- Once the domain moved, `profiles.dualinput.app` served `builder.txt`, which only the new repository holds, the index, the C172's and Baron's bundles, and the oldest of the 16 bundles, each matching the hash it's named by.
+
+**Changed:** stage 25d's code and the profiles' repository, and the notes of stage 25d in [01-format-and-delivery](01-format-and-delivery.md), [02-units](02-units.md), the code map, and the build's design.
+Dual Input's own `pages` branch and its Pages site are gone (user, 2026-12-06).
+
+**Affects:** [09-getting-and-submitting](09-getting-and-submitting.md), whose known limits gained the gap a release that breaks one live profile leaves.
+
 ## 2026-12-06: An import's `exclude` leaves out entries its module brings, and the profile may define its own under their keys
 
 An import item took only `variants`, and a key defined in two files failed the load, so a profile had no way to drop or replace an entry a module brought, as another aircraft taking the G1000 module without some of its buttons would need.

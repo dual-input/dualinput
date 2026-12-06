@@ -30,7 +30,7 @@ import sharp from "sharp"
 import { colors, lightColors, lightWashes, washes } from "../packages/ui/palette/palette.ts"
 import { GLYPH, ICON, placeGlyph } from "../packages/ui/src/glyph.ts"
 import { writeSupportedAircraft } from "./lib/aircraft.ts"
-import { APP_ICON, DOCS, GENERATED, PUBLIC_OUT, SCREENSHOTS, SHOTS_OUT } from "./lib/paths.ts"
+import { APP_ICON, DOCS, GENERATED, PHOTOS, PHOTOS_OUT, PUBLIC_OUT, SCREENSHOTS, SHOTS_OUT } from "./lib/paths.ts"
 import { layoutOf, parseFocus, shotFromTag, shotKey, type Shot, type ShotPicture } from "./lib/shots.ts"
 import { altOf, pictureOf, tabIcons, uiEntries, type UiPlace } from "./lib/ui.ts"
 
@@ -38,6 +38,7 @@ fs.mkdirSync(GENERATED, { recursive: true })
 writePalette()
 await writeSiteImages()
 await writeSupportedAircraft()
+await writePhotos()
 const dev = process.argv.indexOf("--dev")
 if (dev < 0) {
   await writeShots()
@@ -73,6 +74,21 @@ async function writeSiteImages(): Promise<void> {
   <path d="${GLYPH}" transform="translate(${offset} ${offset}) scale(${scale})" fill="none" stroke="${colors.primary}" stroke-width="${ICON.stroke}" stroke-linecap="round"/>
 </svg>`
   await sharp(Buffer.from(icon)).resize(512, 512).png().toFile(path.join(PUBLIC_OUT, "icon.png"))
+}
+
+/**
+ * Copies each picture from the sim in docs/photos/ to the site, and writes generated/photos.json with the size each
+ * shows at, half its own, since each is stored at twice that size for a screen that has twice the pixels.
+ */
+async function writePhotos(): Promise<void> {
+  fs.mkdirSync(PHOTOS_OUT, { recursive: true })
+  const sizes: Record<string, { width: number; height: number }> = {}
+  for (const name of fs.existsSync(PHOTOS) ? fs.readdirSync(PHOTOS) : []) {
+    const { width, height } = await sharp(path.join(PHOTOS, name)).metadata()
+    sizes[name] = { width: Math.round(width! / 2), height: Math.round(height! / 2) }
+    fs.copyFileSync(path.join(PHOTOS, name), path.join(PHOTOS_OUT, name))
+  }
+  fs.writeFileSync(path.join(GENERATED, "photos.json"), `${JSON.stringify(sizes, null, 2)}\n`)
 }
 
 function writePalette(): void {
@@ -152,8 +168,10 @@ function shotsInPages(): { file: string; shot: Shot }[] {
       const { shot } = shotFromTag(attributes)
       if (!shot.scene) throw new Error(`${name}: a <Shot> has no scene`)
       if (shot.crop && !shot.focus) throw new Error(`${name}: a <Shot> of ${shot.scene} has crop="${shot.crop}" but no focus`)
-      if (shot.crop && shot.crop !== "row" && shot.crop !== "none") throw new Error(`${name}: a <Shot> of ${shot.scene} has crop="${shot.crop}", which isn't "row" or "none"`)
-      if (shot.margin !== undefined && !(shot.margin >= 0)) throw new Error(`${name}: a <Shot> of ${shot.scene} has a margin that isn't a number of pixels`)
+      if (shot.crop && shot.crop !== "row" && shot.crop !== "corner" && shot.crop !== "none") throw new Error(`${name}: a <Shot> of ${shot.scene} has crop="${shot.crop}", which isn't "row", "corner", or "none"`)
+      // A corner crop can start inside its element, as a negative margin, to cut through what surrounds a tile's subject.
+      const least = shot.crop === "corner" ? -Infinity : 0
+      if ([shot.margin, shot.marginY].some((one) => one !== undefined && !(one >= least))) throw new Error(`${name}: a <Shot> of ${shot.scene} has a margin that isn't one or two numbers of pixels`)
       found.push({ file, shot })
     }
   }
@@ -162,7 +180,8 @@ function shotsInPages(): { file: string; shot: Shot }[] {
 
 /**
  * Crops a screenshot around the elements `focus` names, with a margin of 48px of the page around it, across the frame's
- * full width for crop="row", or keeps the whole frame, with no focus or crop="none", and writes it at the screenshot's
+ * full width for crop="row", from its top-left corner to the frame's edges for crop="corner", or keeps the whole frame,
+ * with no focus or crop="none", and writes it at the screenshot's
  * own 2x and at half that. A ring is
  * red, Tailwind's red-500, the color every reader knows from a circle drawn on a screenshot, and apart from the
  * palette's own sky, which would vanish around a primary button.
@@ -188,10 +207,12 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
     const element = { x, y, width: Math.max(...boxes.map((b) => b.x + b.width)) - x, height: Math.max(...boxes.map((b) => b.y + b.height)) - y }
     if (shot.crop !== "none") {
       const margin = (shot.margin ?? 48) * layout.scale
+      const marginY = (shot.marginY ?? shot.margin ?? 48) * layout.scale
       const left = shot.crop === "row" ? 0 : Math.max(0, element.x - margin)
-      const right = shot.crop === "row" ? layout.width : Math.min(layout.width, element.x + element.width + margin)
-      const top = Math.max(0, element.y - margin)
-      region = { left, top, width: right - left, height: Math.min(layout.height, element.y + element.height + margin) - top }
+      const right = shot.crop === "row" || shot.crop === "corner" ? layout.width : Math.min(layout.width, element.x + element.width + margin)
+      const top = Math.max(0, element.y - marginY)
+      const bottom = shot.crop === "corner" ? layout.height : Math.min(layout.height, element.y + element.height + marginY)
+      region = { left, top, width: right - left, height: bottom - top }
     }
     if (shot.ring) ring = { x: element.x - region.left, y: element.y - region.top, width: element.width, height: element.height }
   }
@@ -215,8 +236,9 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
     image = sharp(await image.png().toBuffer()).composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
   }
   if (skyLeft) image = sharp(await image.png().toBuffer()).extend({ left: skyLeft, extendWith: "copy" })
-  const width = region.width + skyLeft
   const full = await image.png().toBuffer()
+  const width = region.width + skyLeft
+  const height = region.height
   const name = `${shot.scene.replace(/[^a-z0-9]+/gi, "-")}-${crypto.createHash("sha256").update(shotKey(shot)).digest("hex").slice(0, 8)}`
   fs.writeFileSync(path.join(SHOTS_OUT, `${name}@2x.png`), full)
   await sharp(full).resize(Math.round(width / layout.scale)).png().toFile(path.join(SHOTS_OUT, `${name}.png`))
@@ -224,6 +246,6 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
     src: `/generated/shots/${name}.png`,
     src2x: `/generated/shots/${name}@2x.png`,
     width: Math.round(width / layout.scale),
-    height: Math.round(region.height / layout.scale),
+    height: Math.round(height / layout.scale),
   }
 }

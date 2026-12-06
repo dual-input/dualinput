@@ -16,15 +16,19 @@ import { SyncLog } from "../sync-log/src/sync-log.tsx"
 import type { SyncLogHost, SyncLogOptions } from "../sync-log/src/view.ts"
 import { counts, withCheck } from "../src/tests-panel.ts"
 import { Tests, type TestsHost } from "../tests/src/tests.tsx"
-import { Editor } from "./editor.tsx"
+import { Editor, Untitled } from "./editor.tsx"
 import { sceneShown, standIn } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
 import { logOf, messageOf, NAVIGATOR, panelOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
-import { Window } from "./window.tsx"
+import { BARON } from "./profile.ts"
+import { type Listing, Window } from "./window.tsx"
 import type { VsCodeMessage } from "./window.tsx"
 
 /** The token colors the extension posts the webviews for each palette, read from the same manifest as it reads them. */
 const SYNTAX = syntaxes(manifest)
+
+/** The extension as the Extensions view lists it, from its manifest, under its publisher's name on the Marketplace. */
+const LISTING: Listing = { name: manifest.displayName, description: manifest.description, publisher: "Dual Input" }
 
 /** The secondary side bar's widths: the user's 350px (user, 2026-11-28), and narrower and wider, since an author can drag its edge. */
 const SIDE_BARS = [280, 350, 420]
@@ -162,7 +166,8 @@ function Page() {
   })
 
   const log = logOf(scene)
-  const { editor, breadcrumbs, status } = windowOf(panel)
+  const docs = SCENES[scene]!.docs
+  const { editor, breadcrumbs, status } = windowOf(panel, docs)
   return (
     <div style={{ display: "flex", alignItems: "flex-start", padding: 16, minHeight: "100vh", boxSizing: "border-box", background: "#0a0a0a" }}>
       <Root>
@@ -194,12 +199,18 @@ function Page() {
       </Root>
       <Window
         palette={palette}
-        sideBar={sideBar}
+        width={docs?.width}
+        file={docs?.untitled ? "Untitled-1" : (docs?.profile ?? BARON).file}
+        untitled={docs?.untitled}
+        extensions={docs?.extensions ? LISTING : null}
+        blur={docs?.blur}
+        noBottomPanel={docs?.noBottomPanel}
+        sideBar={docs?.sideBar ?? sideBar}
         panel={panelHeight}
         shot={shot}
         breadcrumbs={breadcrumbs}
         status={status}
-        editor={<Editor palette={palette} view={editor} />}
+        editor={docs?.untitled ? <Untitled palette={palette} /> : <Editor palette={palette} view={editor} profile={docs?.profile ?? BARON} />}
         // A new key per scene, so a scene's value field, filter, and open rows start from its own.
         view={<Panel key={scene} view={{ ...panel, palette, syntax: SYNTAX[palette] }} host={host} />}
         log={<SyncLog key={scene} rows={rows} palette={palette} syntax={SYNTAX[palette]} options={logOptions} host={logHost} filter={log.filter} open={log.open} />}

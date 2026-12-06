@@ -9,7 +9,7 @@ import { appliedNotice, discardDialog } from "../src/profiles-folder/submit-word
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { FACTS, FILE, FOLDER, LINES } from "./profile.ts"
+import { ADF87, BARON, C172, type Profile } from "./profile.ts"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
 import { SCENES as TESTS, type TestsScene } from "./tests-notes.ts"
@@ -18,9 +18,32 @@ import type { StatusBar, VsCodeMessage } from "./window.tsx"
 /**
  * A scene: the panel's state, the Sync log's rows, and the Testing panel's notes, each by its name in its own file. A scene
  * with notes opens the Testing panel in the bottom panel, where the others show the Sync log. `message` names a dialog or
- * a notification of VS Code's in `MESSAGES` that the scene opens on.
+ * a notification of VS Code's in `MESSAGES` that the scene opens on. A docs page's own scene also says how the window
+ * frames the part its picture shows.
  */
-type Scene = { panel: string; log?: string; tests?: string; message?: string }
+type Scene = { panel: string; log?: string; tests?: string; message?: string; docs?: Docs }
+
+/**
+ * How a docs page's scene frames its picture, rather than following the panel's state as the bench's other scenes do:
+ * the profile the editor holds, from which line and with the cursor on which, and its readings; a window narrower than
+ * the user's, with its own side bar's width and the bottom panel closed, so the editor's text runs beside the side bar
+ * from top to bottom in a picture of both; the Extensions view; and a part of the panel blurred, which the picture
+ * takes in but isn't about.
+ */
+export type Docs = {
+  profile: Profile
+  /** An empty untitled file in the editor instead, as before the extension is installed. */
+  untitled?: boolean
+  first: number
+  cursor: number
+  readings: Record<string, string>
+  width?: number
+  sideBar?: number
+  noBottomPanel?: boolean
+  extensions?: boolean
+  /** A part of the panel to blur: the MCP server's island, or everything under the status island and the build's. */
+  blur?: "mcp" | "below-status"
+}
 
 /** A situation's scenes, under its label, each with the label the navigator gives it. */
 type Block = { situation: string; entries: { label: string; scene: string }[] }
@@ -41,6 +64,21 @@ export const MESSAGES: Record<string, VsCodeMessage> = {
 
 /** Each scene by its ID. */
 export const SCENES: Record<string, Scene> = {}
+
+/**
+ * The docs' Building a profile page's scenes, each a tile's picture, cropped from a corner of the part it shows: the C172's
+ * parking brake and the clock's mode in the editor, made up readings beside them, and for a picture of the panel, a
+ * window 820px wide with the bottom panel closed, so a crop from the panel's corner takes in the end of the editor's
+ * lines beside it (user, 2026-12-06).
+ */
+const C172_ENTRIES: Docs = { profile: C172, first: 71, cursor: 77, readings: { parking_brake: "100", clock_top_mode: "1", clock_bottom_mode: "0" } }
+const BESIDE: Docs = { ...C172_ENTRIES, width: 820, sideBar: 380, noBottomPanel: true }
+/** The ADF's module from its `state:`, with the cursor on its first `instrument()` read. */
+const ONE_ENTRY: Docs = { profile: ADF87, first: 46, cursor: 49, readings: { adf87_ant_mode: "1", adf87_bfo: "0", adf87_right_display_mode: "0" } }
+const docsBlock = (situation: string, entries: [label: string, scene: string, panel: string, docs: Docs][]): Block => {
+  for (const [, scene, panel, docs] of entries) SCENES[scene] = { panel, docs }
+  return { situation, entries: entries.map(([label, scene]) => ({ label, scene })) }
+}
 
 /** The navigator's two columns, beside the window, so every block shows at once. */
 export const NAVIGATOR: Block[][] = [
@@ -137,6 +175,13 @@ export const NAVIGATOR: Block[][] = [
       ["Before Ready", "recorder-before-ready", "Recorder, before Ready"],
       ["Waiting for the profile", "recorder-waiting-for-profile", "Recorder, waiting for the profile"],
     ]),
+    docsBlock("Docs: Building a profile", [
+      ["Install", "building-install", "Building, in a flight", { ...C172_ENTRIES, extensions: true, untitled: true }],
+      ["Entries", "building-entries", "Building, in a flight", ONE_ENTRY],
+      ["Loading", "building-loading", "Building, loading", { ...BESIDE, blur: "below-status" }],
+      ["Recording", "building-recording", "Building, recording", { ...BESIDE, blur: "mcp" }],
+
+    ]),
   ],
   [
     block("Changes: the tile", [
@@ -204,8 +249,6 @@ export function testsOf(scene: string): { file: TestsScene; open: boolean } {
   return { file: TESTS[tests ?? "None in the file"]!, open: tests !== undefined }
 }
 
-/** The aircraft whose profile the editor holds, as its status names it. */
-const AIRCRAFT = "Black Square Baron 58P Professional"
 
 /** Each value the editor's boxes show for an entry in view, all made up; an entry not here reads 0, and an event shows none. */
 const READINGS: Record<string, string> = {
@@ -226,11 +269,12 @@ const READINGS: Record<string, string> = {
 }
 
 /** The line the editor opens on with no entry to show, the doors, as the user's VS Code showed them (user, 2026-11-28). */
-const DOORS = FACTS.entries.find((entry) => entry.key === "pilot_door")!.line
+const DOORS = BARON.facts.entries.find((entry) => entry.key === "pilot_door")!.line
 /** Each `read:` line that reads an `instrument()`, which `serve` gives the inspector's lens. */
-const INSTRUMENT_READS = FACTS.entries.filter((one) => one.watch !== null && /^\s*read:\s*instrument\(/.test(LINES.find((line) => line.number === one.watch)!.text)).map((one) => one.watch!)
+const instrumentReads = ({ facts, lines }: Profile) =>
+  facts.entries.filter((one) => one.watch !== null && /^\s*read:\s*instrument\(/.test(lines.find((line) => line.number === one.watch)!.text)).map((one) => one.watch!)
 /** The line the inspector's scenes opened on, the armed vertical speed's `read:`. */
-const INSPECTED = FACTS.entries.find((entry) => entry.key === "kas_armed_vs")!.watch!
+const INSPECTED = BARON.facts.entries.find((entry) => entry.key === "kas_armed_vs")!.watch!
 
 /** How many lines the editor scrolls above the cursor's, which puts the doors where the user's VS Code had them. */
 const ABOVE = 10
@@ -241,13 +285,13 @@ const indentOf = (text: string) => text.length - text.trimStart().length
  * The scopes line `number` sits in, by their first lines: its block's key, as `state:`, its section's heading, and its
  * entry's key, the ranges `serve`'s symbols give sticky scroll.
  */
-function scopesOf(number: number): number[] {
-  const until = LINES.slice(0, LINES.findIndex((line) => line.number === number) + 1)
+function scopesOf({ facts, lines }: Profile, number: number): number[] {
+  const until = lines.slice(0, lines.findIndex((line) => line.number === number) + 1)
   const block = until.findLast((line) => /^[a-z_]+:/.test(line.text))
   if (!block) return []
   const inBlock = until.filter((line) => line.number >= block.number)
   const section = inBlock.findLast((line) => /^ {2}# ═══ /.test(line.text))
-  const entry = FACTS.entries.findLast((one) => one.line <= number && one.line >= block.number)
+  const entry = facts.entries.findLast((one) => one.line <= number && one.line >= block.number)
   // An entry holds the lines under its key until one sits at its own indentation or less.
   const open = entry && inBlock.filter((line) => line.number > entry.line && line.text.trim() && indentOf(line.text) <= 2).length === 0
   return [block.number, ...(section ? [section.number] : []), ...(open ? [entry.line] : [])]
@@ -257,24 +301,31 @@ function scopesOf(number: number): number[] {
  * The lines sticky scroll holds above `first`, VS Code's way: the scopes the first line under them sits in, that start
  * above it, until that set holds still.
  */
-function stickyFor(first: number): number[] {
-  const at = LINES.findIndex((line) => line.number === first)
+function stickyFor(profile: Profile, first: number): number[] {
+  const { lines } = profile
+  const at = lines.findIndex((line) => line.number === first)
   let held: number[] = []
   for (let tries = 0; tries < 5; tries++) {
-    const top = LINES[Math.min(at + held.length, LINES.length - 1)]!.number
-    const next = scopesOf(top).filter((line) => line < top)
+    const top = lines[Math.min(at + held.length, lines.length - 1)]!.number
+    const next = scopesOf(profile, top).filter((line) => line < top)
     if (next.join() === held.join()) break
     held = next
   }
   return held
 }
 
-/** The editor, its breadcrumbs, and the status bar for the panel's state as it stands. */
-export function windowOf(panel: PanelScene): { editor: EditorView; breadcrumbs: string[]; status: StatusBar } {
+/**
+ * The editor, its breadcrumbs, and the status bar for the panel's state as it stands, or as a docs page's scene frames
+ * them, from its own line, with no sticky scroll, which would take lines a tile's picture has no room for.
+ */
+export function windowOf(panel: PanelScene, docs?: Docs): { editor: EditorView; breadcrumbs: string[]; status: StatusBar } {
   const { status, body } = panel
+  const profile = docs?.profile ?? BARON
+  const { facts, lines, file, folder } = profile
+  const readings = docs?.readings ?? READINGS
   // `serve` draws Run and Pick displays, and each box, only in the session's profile while its flight runs it, and the
   // lens that adds the loaded aircraft in any profile.
-  const here = status.kind === "in-flight" && status.runs && status.aircraft === AIRCRAFT
+  const here = status.kind === "in-flight" && status.runs && status.aircraft === profile.aircraft
   // The crew's scenes have James flying.
   const flying = !(status.kind === "in-flight" && status.crew)
   const run = body.kind === "run" ? body.run : null
@@ -282,30 +333,30 @@ export function windowOf(panel: PanelScene): { editor: EditorView; breadcrumbs: 
   const lenses: Record<number, Lens[]> = {}
   const boxes: Record<number, { text: string; kind: BoxKind }> = {}
   const lens = (line: number, one: Lens) => (lenses[line] ??= []).push(one)
-  if (body.kind === "add" && FACTS.variants !== null) lens(FACTS.variants, { icon: "add", title: `Add ${body.add.title}` })
+  if (body.kind === "add" && facts.variants !== null) lens(facts.variants, { icon: "add", title: `Add ${body.add.title}` })
   if (here) {
-    for (const entry of FACTS.entries) {
+    for (const entry of facts.entries) {
       if (entry.writes) lens(entry.line, { icon: "play", title: entry.pilotFlying && !flying ? "Run · pilot flying only" : "Run" })
       if (entry.watch === null) continue
-      const live = run?.key === entry.key ? run.live[0]?.value : READINGS[entry.key]
+      const live = run?.key === entry.key ? run.live[0]?.value : readings[entry.key]
       const kind: BoxKind = entry.event ? "firing" : "value"
       if (live !== undefined || kind === "value") boxes[entry.watch] = { text: live ?? "0", kind }
     }
-    if (FACTS.displays !== null) lens(FACTS.displays, { icon: "inspect", title: "Pick displays" })
-    for (const line of INSTRUMENT_READS) lens(line, { icon: "inspect", title: "Pick from the cockpit" })
+    if (facts.displays !== null) lens(facts.displays, { icon: "inspect", title: "Pick displays" })
+    for (const line of instrumentReads(profile)) lens(line, { icon: "inspect", title: "Pick from the cockpit" })
   }
 
-  const entry = run && FACTS.entries.find((one) => one.key === run.key)
-  const cursor = entry ? entry.line : body.kind === "picker" ? FACTS.displays! : body.kind === "inspector" ? INSPECTED : body.kind === "add" ? FACTS.variants! : DOORS
-  const region = LINES.findIndex((line) => line.number === cursor)
-  let first = region
-  while (first > 0 && region - first < ABOVE && LINES[first - 1]!.number === LINES[first]!.number - 1) first--
+  const entry = run && facts.entries.find((one) => one.key === run.key)
+  const cursor = docs ? docs.cursor : entry ? entry.line : body.kind === "picker" ? facts.displays! : body.kind === "inspector" ? INSPECTED : body.kind === "add" ? facts.variants! : DOORS
+  const region = lines.findIndex((line) => line.number === cursor)
+  let first = docs ? lines.findIndex((line) => line.number === docs.first) : region
+  while (!docs && first > 0 && region - first < ABOVE && lines[first - 1]!.number === lines[first]!.number - 1) first--
 
-  const at = FACTS.entries.find((one) => one.line === cursor || one.watch === cursor)
-  const breadcrumbs = at ? [FOLDER, FILE, at.block, ...(at.section ? [at.section] : []), at.name ?? at.key] : cursor === FACTS.displays ? [FOLDER, FILE, "displays"] : [FOLDER, FILE, "aircraft", "variants"]
-  const text = LINES[region]!.text
+  const at = facts.entries.find((one) => one.line === cursor || one.watch === cursor)
+  const breadcrumbs = at ? [folder, file, at.block, ...(at.section ? [at.section] : []), at.name ?? at.key] : cursor === facts.displays ? [folder, file, "displays"] : [folder, file, "aircraft", "variants"]
+  const text = lines[region]!.text
   return {
-    editor: { first: LINES[first]!.number, cursor, sticky: stickyFor(LINES[first]!.number), lenses, boxes },
+    editor: { first: lines[first]!.number, cursor, sticky: docs ? [] : stickyFor(profile, lines[first]!.number), lenses, boxes },
     breadcrumbs,
     status: { line: cursor, column: text.length - text.trimStart().length + 1, errors: panel.build?.errors ?? 0 },
   }

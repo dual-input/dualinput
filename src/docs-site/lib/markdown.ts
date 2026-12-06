@@ -1,14 +1,14 @@
 // A page's Markdown copy, which llms.txt lists for assistants and the page's copy button offers, keeps each component
 // as the JSX the page wrote, so this writes our components as plain Markdown: a term as a link to its glossary entry,
-// the glossary as a list, a screenshot as an image with its alt text, and a place in our apps as its words, with the
-// app's label in bold (record/areas/docs/decisions.md, "A term's definition opens from the term").
+// the glossary as a list, a screenshot or a picture from the sim as an image with its alt text, a button set in a
+// sentence as its name in bold, and a place in our apps as its words, with the app's label in bold
+// (record/areas/docs/decisions.md, "A term's definition opens from the term").
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
-// level, a check mark as "Yes", a caution sign as "Caution:", a hint's note in parentheses, and a table written as
-// HTML as plain HTML, its merged
-// cells as <td>s with their spans. It leaves out a picture still to come and the seats' drawing, since the text around
-// each says what it shows.
+// level, a check mark as "Yes", a caution sign as "Caution:", a hint's note in parentheses, a table written as HTML as
+// plain HTML, its merged cells as <td>s with their spans, and tiles as a numbered list. It leaves out a picture still
+// to come and the seats' drawing, since the text around each says what it shows.
 import fs from "node:fs"
 import path from "node:path"
 
@@ -23,7 +23,11 @@ export function forAssistants(text: string): string {
     .replace(/<Term(?:\s+of="([^"]*)")?\s*>([\s\S]*?)<\/Term>/g, (_, of: string | undefined, words: string) => `[${words}](/glossary#${lookUp(of ?? words).id})`)
     .replace(/<Ui(?:\s+of="([^"]*)")?\s*>([\s\S]*?)<\/Ui>/g, (_, of: string | undefined, words: string) => withLabel(words, lookUpUi(of ?? words).label))
     .replace(/<GlossaryList\s*\/>/g, () => glossary().map((e) => `- **${e.term}**: ${e.definition}`).join("\n"))
+    .replace(/^[ \t]*<\/?Tiles>[ \t]*\n?/gm, "")
+    .replace(/[ \t]*<Tile\b([^>]*)>([\s\S]*?)<\/Tile>/g, (_, attributes: string, body: string) => tileAsStep(attributes, body))
+    .replace(/<Shot\b([^>]*?\binline\b[^>]*?)\/>/g, (_, attributes: string) => `**${shotFromTag(attributes).values.alt}**`)
     .replace(/<Shot\b([^>]*?)\/>/g, (_, attributes: string) => shotAsImage(attributes))
+    .replace(/<Photo\s+src="([^"]*)"\s+alt="([^"]*)"\s*\/>/g, (_, src: string, alt: string) => `![${alt}](/generated/photos/${src})`)
     .replace(/^[ \t]*<\/?Steps?>[ \t]*\n?/gm, "")
     .replace(/^[ \t]*<\/?Cards\b[^>]*>[ \t]*\n?/gm, "")
     .replace(/[ \t]*<Card\b([^>]*?)(?:\/>|>([\s\S]*?)<\/Card>)/g, (_, attributes: string, body?: string) => cardAsItem(attributes, body))
@@ -71,6 +75,22 @@ function cardAsItem(attributes: string, body?: string): string {
   const title = values.href ? `[**${values.title}**](${values.href})` : `**${values.title}**`
   const text = [values.description, body].filter(Boolean).join(" ").replace(/\s+/g, " ").trim()
   return text ? `- ${title}: ${text}` : `- ${title}`
+}
+
+/**
+ * A tile as a numbered step, its title in bold, linked where the tile links, without the pictures on lines of their
+ * own, since its words say what the step is; a button set in a sentence stays, for the rule after to write as its name.
+ */
+function tileAsStep(attributes: string, body: string): string {
+  const values = Object.fromEntries([...attributes.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]))
+  const title = values.href ? `[**${values.title}**](${values.href})` : `**${values.title}**`
+  const words = body
+    .replace(/^[ \t]*<(Shot|Photo)\b[^>]*?\/>[ \t]*$/gm, "")
+    .replace(/<Placeholder>[\s\S]*?<\/Placeholder>/g, "")
+    .replace(/<Chat>[\s\S]*?<\/Chat>/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  return words ? `1. ${title}: ${words}` : `1. ${title}`
 }
 
 function withLabel(words: string, label: string): string {

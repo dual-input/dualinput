@@ -11,14 +11,20 @@ interface Props {
   focus?: string
   /** Draws a ring around the focused element. */
   ring?: boolean
-  /** "row" crops the frame's full width around the focused element, and "none" keeps the whole frame for its ring. */
-  crop?: "row" | "none"
-  /** The page's pixels kept around the focused elements, as `margin="12"`, 48 by default. */
+  /**
+   * "row" crops the frame's full width around the focused element, "corner" from its top-left corner to the frame's
+   * edges, for a tile, and "none" keeps the whole frame for its ring.
+   */
+  crop?: "row" | "corner" | "none"
+  /** The page's pixels kept around the focused elements, as `margin="12"`, 48 by default, or across and down, as `margin="110 0"`. */
   margin?: string
   /** Fills the page's width, for a picture that opens a page, rather than showing at its own size. */
   wide?: boolean
   /** Sets a banner picture in more of the sky behind it, on its left and below. */
   sky?: boolean
+  /** Sets a button's picture in a sentence, at the height of a line, where its alt text is the button's name. */
+  inline?: boolean
+
   /** What the picture shows, in under 155 characters, for a reader who can't see it. */
   alt: string
   /** What to look at in it, under the picture. */
@@ -26,10 +32,15 @@ interface Props {
 }
 
 /** A screenshot of our apps, which prepare.ts cropped and sized before the build. */
-export function Shot({ scene, focus, ring, crop, margin, wide, sky, alt, caption }: Props) {
+export function Shot({ scene, focus, ring, crop, margin, wide, sky, inline, alt, caption }: Props) {
   const manifest = JSON.parse(fs.readFileSync(path.join(GENERATED, "shots.json"), "utf8")) as Record<string, ShotPicture>
-  const picture = manifest[shotKey({ scene, focus, ring, crop, margin: margin === undefined ? undefined : Number(margin), sky })]
+  const [across, down] = margin === undefined ? [] : margin.trim().split(/\s+/).map(Number)
+  const picture = manifest[shotKey({ scene, focus, ring, crop, margin: across, marginY: down, sky })]
   if (!picture) throw new Error(`<Shot scene="${scene}"> has no picture: run \`npm run prepare-site\` in src/docs-site`)
+
+  if (inline) {
+    return <img src={picture.src} srcSet={`${picture.src} 1x, ${picture.src2x} 2x`} alt={alt} className="mx-0.5 inline-block h-[1.7em] w-auto rounded-md align-middle" />
+  }
   return (
     <figure className="my-6">
       <img

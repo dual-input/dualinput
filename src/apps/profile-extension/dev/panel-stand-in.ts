@@ -353,6 +353,13 @@ export const SCENES: Record<string, Scene> = {
   "MCP server, not set up": at({ kind: "not-running" }),
   "MCP server, set up": { ...SWITCH, mcp: SET_UP },
   "MCP server, failed": { ...at({ kind: "no-session" }), mcp: FAILED },
+  // The docs' Building a profile page's states, in the C172's flight, whose profile its scenes' editor holds.
+  "Building, in a flight": at(C172),
+  get "Building, loading"(): Scene {
+    return { ...at(C172), build: { ...IN_SIM, hash: SAVED, builtAt: new Date().toISOString() } }
+  },
+  "Building, recording": { ...at(C172), recorder: { kind: "recording", elapsedMs: 12_000 } },
+
 }
 
 /** How long the 58P's stand-in takes to put a variable back after a Run of the scene that shows it. */

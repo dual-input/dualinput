@@ -4,6 +4,7 @@
   "icon": "FileCode",
   "root": true,
   "pages": [
+    "---Getting started---",
     "index",
     "---Names---",
     "component-variables",

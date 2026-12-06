@@ -6,16 +6,19 @@ import type { MDXComponents } from "mdx/types"
 import { type ComponentProps, createElement } from "react"
 
 import { Caution } from "@/components/caution"
+import { Chat, Did, Said } from "@/components/chat"
 import { Check } from "@/components/check"
 import { Difference, Differences } from "@/components/differences"
 import { Hint } from "@/components/hint"
 import { Merged } from "@/components/merged"
+import { Photo } from "@/components/photo"
 import { Placeholder } from "@/components/placeholder"
 import { Question } from "@/components/question"
 import { SeatBubbles } from "@/components/seat-bubbles"
 import { Shot } from "@/components/shot"
 import { SupportedAircraft } from "@/components/supported-aircraft"
 import { GlossaryList, Term } from "@/components/term"
+import { Tile, Tiles } from "@/components/tiles"
 import { Ui } from "@/components/ui"
 import { iconOf } from "@/lib/icons"
 
@@ -70,20 +73,26 @@ export function mdxComponents(overrides?: MDXComponents) {
     Card,
     Cards,
     Caution,
+    Chat,
     Check,
+    Did,
     Difference,
     Differences,
     Hint,
     Merged,
+    Photo,
     Placeholder,
     SeatBubbles,
     Steps,
     Step,
     Shot,
     Term,
+    Tile,
+    Tiles,
     Ui,
     GlossaryList,
     Question,
+    Said,
     SupportedAircraft,
     // A table a page writes as HTML, such as one with merged cells, gets the frame a Markdown table gets, since MDX
     // gives a page's own <table> no component.

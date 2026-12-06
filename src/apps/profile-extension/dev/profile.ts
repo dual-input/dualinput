@@ -1,6 +1,7 @@
 // The lines of the Black Square Baron 58P's profile that the bench's editor shows, copied from
 // tools/test-profiles/aircraft/bksq-baronpro.yaml with their line numbers there, so an edit to the profile moves no picture, and with
-// two `@test` notes after the doors' values, which the Testing panel's scenes in tests-notes.ts list. VS Code
+// two `@test` notes after the doors' values, which the Testing panel's scenes in tests-notes.ts list, and a few lines of
+// the Cessna 172's, which only the docs' own scenes show. VS Code
 // tokenizes a file from its first line, and the grammar reads an entry by the block it sits in, so the regions run in the
 // file's order, and each starts at an entry's key or a comment, between two entries. A region that starts below its
 // section's heading has the heading before it, as a region of one line, so the breadcrumbs name its section.
@@ -287,6 +288,99 @@ state:
     write: K('COM2_VOLUME_INC')` },
 ]
 
+/**
+ * The lines of the Cessna 172's profile that the docs' Building a profile page shows, copied from
+ * profiles/aircraft/asobo-c172sp.yaml with their line numbers there, as the Baron's are: a lever and a brake read and
+ * set by the sim's own names, and the clock's mode, read from the clock's gauge code and set by a write function.
+ */
+const C172_REGIONS: Region[] = [
+  { from: 46, text: String.raw`state:
+  # ═══ Mixture, Throttle, Trim, Flaps, Parking Brake ══════════════════════════════════════════════
+  mixture:
+    name: Mixture
+    read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')
+    tolerance: 100
+    write: K('MIXTURE1_SET')
+    owner: pilot_flying
+  throttle:
+    name: Throttle
+    read: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
+    tolerance: 100
+    write: K('THROTTLE1_SET')
+    owner: pilot_flying
+  trim:
+    name: Trim
+    read: A('ELEVATOR TRIM PCT', 'Position 16k')
+    write: K('ELEVATOR_TRIM_SET')
+    owner: pilot_flying
+  flaps:
+    name: Flaps
+    read: A('FLAPS HANDLE PERCENT', 'Position 16k')
+    write: K('FLAPS_CONTINUOUS_SET')
+  parking_brake:
+    name: Parking Brake
+    read: A('BRAKE PARKING POSITION', 'Percent')
+    write: K('PARKING_BRAKE_SET')
+
+  # ═══ Instruments ════════════════════════════════════════════════════════════════════════════════
+  clock_top_mode:
+    name: Clock OAT/Volts
+    read: instrument('M803', 'topSelectorMode')
+    write: |
+      (value) => {
+        const presses = (value - state.clock_top_mode + 3) % 3
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+        }
+      }
+    variants: base
+  clock_bottom_mode:
+    name: Clock UT/LT/FT/ET
+    read: instrument('M803', 'bottomSelectorMode')
+    write: |
+      (value) => {
+        const presses = (value - state.clock_bottom_mode + 4) % 4
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_SELECT_Push')).repeat(presses)
+        }
+      }
+    variants: base
+  clock_control:
+    name: Clock CONTROL Button
+    on: H('oclock_control')
+    write: |
+      () => {
+        write(B('INSTRUMENT_CLOCK_CONTROL_Push'))
+        write(B('INSTRUMENT_CLOCK_CONTROL_Release'))
+      }
+    variants: base
+  clock_control_long:
+    name: Clock CONTROL Button Held` },
+]
+
+/**
+ * The KR87 ADF's module, which the C172 imports, copied from profiles/modules/asobo_adf_87.yaml from its `state:`: two
+ * modes read from the radio's gauge code and set by a toggle, which the docs' Building a profile page shows as simple
+ * entries. The module is short, so its lines are numbered as if further down a file, and the picture reads as part of
+ * one rather than all of it (user, 2026-12-06).
+ */
+const ADF87_REGIONS: Region[] = [
+  { from: 46, text: String.raw`state:
+  adf87_ant_mode:
+    name: ADF 87 ANT/ADF
+    read: instrument('KR87', 'AntMode')
+    write:
+      toggle: H('adf_AntAdf')
+  adf87_bfo:
+    name: ADF 87 BFO
+    read: instrument('KR87', 'BfoMode')
+    write:
+      toggle: H('adf_bfo')
+  adf87_right_display_mode:
+    name: ADF 87 FRQ/FLT/ET Window
+    read: instrument('KR87', 'RightDisplayMode')` },
+]
+
 /** The profile's file, as the editor's tab and the breadcrumbs name it, and the folder VS Code has open. */
 export const FILE = "bksq-baronpro.yaml"
 export const FOLDER = "aircraft"
@@ -295,8 +389,10 @@ export const WORKSPACE = "profiles"
 /** One line of the profile, by its number in the file. */
 export type Line = { number: number; text: string }
 
+const linesOf = (regions: Region[]): Line[] => regions.flatMap(({ from, text }) => text.split("\n").map((one, at) => ({ number: from + at, text: one })))
+
 /** Every line the regions hold, in the file's order. */
-export const LINES: Line[] = REGIONS.flatMap(({ from, text }) => text.split("\n").map((one, at) => ({ number: from + at, text: one })))
+export const LINES: Line[] = linesOf(REGIONS)
 
 /**
  * An entry, as `serve` reads one: its key's line, its `name:`, the line of its `read:` or `on:`, whether it's an event
@@ -346,3 +442,16 @@ export function factsOf(lines: Line[]): Facts {
 }
 
 export const FACTS = factsOf(LINES)
+
+/**
+ * A profile the editor can hold: its file's name and folder, its lines, what `serve` reads of them, and the aircraft
+ * whose flight runs it, as the panel's status names it. Every scene holds the Baron's but the docs' own, which hold the C172's.
+ */
+export type Profile = { file: string; folder: string; lines: Line[]; facts: Facts; aircraft: string }
+
+export const BARON: Profile = { file: FILE, folder: FOLDER, lines: LINES, facts: FACTS, aircraft: "Black Square Baron 58P Professional" }
+const C172_LINES = linesOf(C172_REGIONS)
+export const C172: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines: C172_LINES, facts: factsOf(C172_LINES), aircraft: "Asobo Cessna 172 Skyhawk" }
+const ADF87_LINES = linesOf(ADF87_REGIONS)
+/** The C172 imports the module, so its flight runs the module's entries, and the editor draws their lenses and boxes. */
+export const ADF87: Profile = { ...C172, file: "asobo_adf_87.yaml", folder: "modules", lines: ADF87_LINES, facts: factsOf(ADF87_LINES) }

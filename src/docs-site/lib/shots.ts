@@ -18,17 +18,24 @@ export interface Shot {
   /**
    * How to crop around the focused element: by default, close around it; `row`, across the frame's full width, to show
    * the row it sits in, since a layout file lists only elements with a role and a name, such as the Join button at the
-   * end of a crew member's row, and not the row's other text; or `none`, keeping the whole frame, for a ring on a screen
-   * the reader hasn't seen.
+   * end of a crew member's row, and not the row's other text; `corner`, from the focused element's top-left corner to
+   * the frame's right and bottom edges, for a tile's picture, which shows from that corner and runs off the tile's edges;
+   * or `none`, keeping the whole frame, for a ring on a screen the reader hasn't seen.
    */
-  crop?: "row" | "none"
+  crop?: "row" | "corner" | "none"
   /**
    * The page's pixels kept around the focused element, 48 by default; <Ui> keeps fewer around a tab bar, and a page sets
-   * fewer, as `margin="12"`, where 48 would take in half of the next line.
+   * fewer, as `margin="12"`, where 48 would take in half of the next line. Two numbers keep different pixels across
+   * and down, as `margin="110 0"`, for a corner crop that takes in more beside an element than above it, and a corner
+   * crop's can be negative, as `margin="26 -42"`, to start inside the element, so the picture cuts through what
+   * surrounds its subject rather than along an edge, which frames the subject and keeps the eye off the edge.
    */
   margin?: number
+  /** The pixels kept above and below, where a page's margin gives two numbers. */
+  marginY?: number
   /** For a banner picture: sets the banner in more of the sky behind it, on its left and below, as it sits on a screen. */
   sky?: boolean
+
 }
 
 /**
@@ -40,8 +47,8 @@ export function shotFromTag(attributes: string): { shot: Shot; values: Record<st
   const value = /(\w+)=(?:"((?:[^"\\]|\\.)*)"|'([^']*)')/g
   const values = Object.fromEntries([...attributes.matchAll(value)].map(([, k, a, b]) => [k, a !== undefined ? a.replace(/\\(.)/g, "$1") : b]))
   const bare = new Set(attributes.replace(value, " ").match(/\w+/g))
-  const margin = values.margin === undefined ? undefined : Number(values.margin)
-  return { shot: { scene: values.scene, focus: values.focus, ring: bare.has("ring"), crop: values.crop as Shot["crop"], margin, sky: bare.has("sky") }, values }
+  const [margin, marginY] = values.margin === undefined ? [] : values.margin.trim().split(/\s+/).map(Number)
+  return { shot: { scene: values.scene, focus: values.focus, ring: bare.has("ring"), crop: values.crop as Shot["crop"], margin, marginY, sky: bare.has("sky") }, values }
 }
 
 /** A picture prepare.ts wrote for a <Shot>, at 1x and 2x, sized in the page's pixels. */
@@ -50,6 +57,7 @@ export interface ShotPicture {
   src2x: string
   width: number
   height: number
+
 }
 
 interface Layout {
@@ -76,5 +84,5 @@ export function parseFocus(focus: string): { role: string; label: string }[] {
 
 /** The key generated/shots.json files a <Shot>'s picture under. */
 export function shotKey(shot: Shot): string {
-  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}${shot.margin === undefined ? "" : `|${shot.margin}`}${shot.sky ? "|sky" : ""}`
+  return `${shot.scene}|${shot.focus ?? ""}|${shot.ring ? "ring" : ""}|${shot.crop ?? ""}${shot.margin === undefined ? "" : `|${shot.margin}`}${shot.marginY === undefined ? "" : ` ${shot.marginY}`}${shot.sky ? "|sky" : ""}`
 }

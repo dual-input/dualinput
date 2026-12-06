@@ -110,11 +110,11 @@ const reach = { internet: true, servers: "reachable" as const }
 const healthy = { network: { members: [], ...reach }, sim: atWorldMap, profiles: { loaded: { status: "Partial" }, supported: SUPPORTED, pick_failed: 0, test: null }, session: noSession, settings: settings(true, true) }
 
 /** A test session's profiles' slice: James's save, with what each PC runs. */
-const testSession = (yours: Runs, james: Runs): ProfilesSlice => ({
+const testSession = (yours: Runs, james: Runs, from = JAMES): ProfilesSlice => ({
   loaded: { status: "Partial" },
   supported: SUPPORTED,
   pick_failed: 0,
-  test: { hash: "3f9c2a1", from: JAMES, members: [{ pilot: ME, runs: yours }, { pilot: JAMES, runs: james }] },
+  test: { hash: "3f9c2a1", from, members: [{ pilot: ME, runs: yours }, { pilot: JAMES, runs: james }] },
 })
 
 /**
@@ -248,6 +248,14 @@ export const SCENES: Record<string, Slices> = {
     notifications: [{ id: "profile-loader.edit", level: "information", text: "James's profile edit is loaded on both PCs", detail: "Profile 3f9c2a1", pilot: JAMES, once: true, landing: "session" }],
   },
   "test-session-a-save-loading": { ...netUp, session: flying(JAMES), [TAKE_CONTROL]: control({}), profiles: testSession({ t: "loading" }, { t: "loaded", hash: "3f9c2a1" }) },
+  // A save of your own reaching James, with nothing different between the crew's setups, which the docs' Building a
+  // profile page pictures.
+  "test-session-your-save-loading": {
+    ...netUp,
+    session: { ...flying(JAMES), differences: [] },
+    [TAKE_CONTROL]: control({}),
+    profiles: testSession({ t: "loaded", hash: "3f9c2a1" }, { t: "loading" }, ME),
+  },
   "james-link-lost": { network: { members: [{ pilot: JAMES, up: false, path: null, round_trip_ms: null }], ...reach }, ...boundTo("F9"), session: flying(JAMES), [TAKE_CONTROL]: control({ warning: "If you take control, your session might desync." }) },
   "traffic-james-shares-some-missing": { ...netUp, session: flying(JAMES, { traffic: JAMES }), [TRAFFIC]: { ...noTraffic, missing: 3, others: 12 } },
   "traffic-you-share": { ...netUp, session: flying(ME, { traffic: ME }) },
@@ -364,7 +372,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
         { situation: "In the session", entries: [state("Alone", "alone-in-a-session"), state("James joins", "james-joins"), state("Join James at a stand", "join-james-at-a-stand"), state("Join James at a stand, asked", "join-james-at-a-stand-asked"), state("Join James, engines running", "join-james-engines-running"), state("Join James in the air", "join-james-in-the-air"), state("Join fails at the spot", "join-fails-at-the-spot"), state("Join in another aircraft", "join-another-aircraft")] },
         { situation: "Preflight", entries: [state("Ready", "preflight"), state("A checklist", "preflight-a-checklist"),state("Aircraft settling", "preflight-aircraft-settling"), state("James dropped", "preflight-james-dropped"), state("James at the menu", "preflight-james-at-the-menu"), state("Big crew", "preflight-big-crew")] },
         { situation: "You fly", entries: [state("Alone at the controls", "flying"), state("A crew of three", "flying-a-crew-of-three"),state("Together", "flying-together")] },
-        { situation: "Test session", entries: [state("Loaded", "test-session"), state("Save loading", "test-session-a-save-loading")] },
+        { situation: "Test session", entries: [state("Loaded", "test-session"), state("Save loading", "test-session-a-save-loading"), state("Your save loading", "test-session-your-save-loading")] },
       ],
     },
   ],

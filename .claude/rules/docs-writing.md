@@ -137,8 +137,12 @@ Each comes with what to aim for instead.
   `focus='button "Host a session"'` crops around one element, by its role and name in the layout file beside the picture, and keeps 48 CSS pixels on each side.
   `focus='button "Ready", button "Go without"'` crops around several together, and `margin="12"` keeps 12 CSS pixels instead of 48.
   `crop="row"` widens the crop to the frame's full width, and `crop="none"` keeps the whole frame.
+  `crop="corner"` crops from the element's top-left corner to the frame's edges, for a tile's picture, and its margin can give two numbers, across and down, each negative to start inside the element: `margin="26 -42"`.
+  Crop through what surrounds the subject, such as the middle of a row of icons or a line of text, rather than along an element's edge, so the picture frames its subject and the eye doesn't rest on the edge.
   `ring` draws a red ring around the element.
   `wide` fills the page's width, for a picture that opens a page, and `sky` gives a banner's picture the sky around it, as a pilot sees it.
+  `inline` sets a button's picture in a sentence, at the height of a line, with its name as the alt text, as in Building a profile's "Click [Record]".
+  A scene made for one page, such as the profile extension's `building-*` scenes, can narrow the window, close a panel, or blur a part the picture takes in but isn't about.
   Give each one `alt` text under 155 characters, and a `caption` when it says what the text around it doesn't, such as which state the picture shows.
   Also say in the text what the picture shows, because a screen reader and the page's Markdown copy for assistants only get the alt text.
 - **Our components** each hold one shape of content, and most of a page is prose: two boxes back to back read as clutter.
@@ -148,7 +152,12 @@ Each comes with what to aim for instead.
     It has no anchor, so something another page links to is a section with a heading.
   - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.
   - `<SupportedAircraft>` draws the list of supported aircraft, and `<SeatBubbles />` the Figures tab's drawing of how seats work.
-  - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet, such as one from inside the sim.
+  - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet.
+  - `<Photo src="c172-panel.webp" alt="…" />` shows a picture from inside the sim, which the screenshot tool can't draw, from `docs/photos/`, cropped from a screenshot to show nothing personal and stored at twice the size it shows at.
+  - `<Tiles>` around `<Tile title="…">` shows a whole process at a glance, a numbered tile to a step, each with a few words on its left and a picture on its right, anchored at its top-left and running off the tile's edges: Building a profile's steps.
+    `<Tile badge="ai" href="…">` sets one apart from the steps, with a robot in place of its number, and links the whole tile.
+  - `<Chat>` draws a conversation with an AI tool in the look of Claude's desktop app: `<Said by="you">` for the author's message, `<Said by="claude">` for the agent's, and `<Did>` for the tools it used, with the part to notice in `**…**`, as in "Ran a command, **used dualinput 2 times**".
+    Its text is a real conversation's, trimmed and lightly edited, with nothing personal in it, and `offset` moves it off center in a tile.
   - `<Caution />` at the start of a sentence draws an amber warning sign, for one thing a reader should watch out for, without a box.
   - `<Check />` draws a green check mark in a table cell whose answer is yes, and a screen reader reads it as "Yes".
   - `<Hint>the note</Hint>` after a few words draws a question mark whose note opens on hover or a tap, for the why behind a short cell or line.

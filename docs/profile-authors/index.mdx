@@ -1,12 +1,82 @@
 ---
-title: Profile authors
-description: Writing the profiles that tell Dual Input what to sync.
+title: Building a profile
+description: What a profile is, and how you build and test one in your own sim.
 reader: profile-author
-level: any
-need: "Profile author: find where the docs on writing a profile start."
+level: new
+need: "Profile author: find out what writing a profile involves, and where to start."
 sources:
-  - record/areas/docs/decisions.md
+  - docs/pilots/what-syncs.mdx
+  - profiles/aircraft/asobo-c172sp.yaml
+  - profiles/aircraft/bksq-baronpro.yaml
+  - src/apps/profile-extension/panel/src/status-line.tsx
+  - src/platform/profile-loader/src/test_sessions.rs
+  - record/areas/profiles/03-the-extension.md
+  - record/areas/profiles/04-the-extension-in-the-sim.md
+  - record/areas/profiles/05-the-recorder.md
+  - record/areas/profiles/08-the-mcp-server.md
 ---
 
-We're still writing this section.
-Until it's ready, ask us anything about writing a profile on [our Discord](https://discord.gg/Z8MqaSFczT).
+A profile is a file that tells Dual Input how to sync one aircraft.
+It lists what syncs in the aircraft, such as its levers, switches, knobs, displays, fuel, and payload, and how Dual Input reads and writes each one.
+It also specifies how Dual Input's own features, such as <Term>figures</Term>, work in the aircraft.
+
+## How it works
+
+<Tiles>
+  <Tile title="Install VS Code and our extension">
+    Dual Input Profiles, from VS Code's Marketplace.
+
+    <Shot scene="profile-extension/building-install" focus='region "Extensions"' crop="corner" margin="26 18" alt="VS Code's Extensions view, searched for Dual Input, with Dual Input Profiles and its Install button." />
+  </Tile>
+  <Tile title="Load a flight in the sim">
+    The extension shows live values from your cockpit, and helps you test each entry as you write it.
+
+    <Photo src="c172-panel.webp" alt="The C172's lower panel in the sim: its breakers, master switch, magnetos, and light switches, outlined by Developer Mode." />
+  </Tile>
+  <Tile title="Write sync entries">
+    Each entry tells Dual Input how to read a control, and how to write it.
+
+    <Shot scene="profile-extension/building-entries" focus='region "Editor"' crop="corner" margin="-28 -53" alt="The ADF's ANT/ADF entry in VS Code, with its live value beside its instrument() read, and the toggle that writes it." />
+  </Tile>
+  <Tile title="Save the file">
+    Dual Input loads it into your sim within seconds.
+
+    <Shot scene="profile-extension/building-loading" focus='region "Dual Input"' crop="corner" margin="110 6" alt="The extension's Dual Input panel loading the profile just saved." />
+  </Tile>
+  <Tile title="Test with the recorder">
+    Click <Shot scene="profile-extension/recorder-nothing-recorded" focus='button "Record"' margin="0" inline alt="Record" />, flip a switch, and click <Shot scene="profile-extension/recorder-recorded" focus='button "Play"' margin="0" inline alt="Play" />.
+    Your changes arrive in your cockpit the way a crew member's would.
+
+    <Shot scene="profile-extension/building-recording" focus='button "Record"' crop="corner" margin="127 60" alt="The recorder in the extension's Dual Input panel, recording." />
+  </Tile>
+  <Tile title="Fly with a crew member">
+    Invite a crew member to test together.
+    Every time you save, your changes reach them automatically.
+
+    <Shot scene="efb/test-session-your-save-loading" focus='list "Crew"' crop="corner" margin="20 76" alt="The EFB app's session card, with James loading a profile you saved." />
+  </Tile>
+  <Tile title="Publish your profile">
+    Submit it from the VS Code extension.
+    Dual Input takes care of getting it to every pilot.
+
+    <Placeholder>The extension's publishing flow</Placeholder>
+  </Tile>
+</Tiles>
+
+## Let an AI tool help
+
+<Tiles>
+  <Tile badge="ai" title="Set up the MCP server" href="/profile-authors/use-an-ai-tool">
+    AI tools such as Claude Code can use Dual Input's developer tools to speed up your work, and to help you solve difficult problems.
+
+    <Chat offset="5">
+      <Said by="you">can you look into why the hold failed?</Said>
+      <Did>Ran a command, **used dualinput 2 times**</Did>
+      <Said by="claude">
+        **Why the hold failed.** The `B:` press lands a frame after the `O:` write, and its `Set` code resets the hold timeout, undoing the entry's write. The button sprang back after 216ms, and Dual Input reported the write as reverted.
+
+        **The fix.** In your `gear_advisory_acknowledge` entry, the press now waits 2 frames before pushing the timeout far ahead.
+      </Said>
+    </Chat>
+  </Tile>
+</Tiles>

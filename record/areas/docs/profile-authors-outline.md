@@ -27,6 +27,22 @@ The section has six parts, each for a different moment in an author's work (user
 
 ## Getting started
 
+### Building a profile
+
+The section's landing page, `docs/profile-authors/index.mdx`, written with the user on 2026-12-06.
+
+- **Owns:** what a profile is, in three sentences, and how you build one, at a glance.
+- **Decisions** (user, 2026-12-06):
+  - It's an overview of the work, not a list of requirements, since an author's setup has nothing that can block them.
+    Developer Mode belongs to Finding names, and what to install to Install the tools.
+  - Each step is a tile with a picture and one plain sentence, with no links, so a newcomer doesn't open every page at once.
+    Hosting a session and the Sync log are left to the pages that teach them.
+  - The pictures come from scenes the screenshot tool draws for this page, so nobody updates them by hand, cropped through what surrounds each subject, at the same height.
+    Write sync entries shows one simple entry, an `instrument()` read with a toggle write, since a write function looks harder than it is to a newcomer.
+  - Publishing is the last tile, a placeholder until the extension's publishing flow exists.
+  - "Let an AI tool help" is a tile of its own after the steps, with a robot badge, linking to Use an AI tool.
+    Its picture is a real conversation from building the C172's profile, drawn as a chat, trimmed and dimmed so it shows what an agent can do without pulling the eye.
+
 ### Install the tools
 
 - **Owns:** installing Dual Input, VS Code, and the Dual Input Profiles extension, from VS Code's Marketplace or a release's `.vsix`; and getting the files of `profiles/` onto the PC.
@@ -44,7 +60,8 @@ The section has six parts, each for a different moment in an author's work (user
 ### Use an AI tool
 
 - **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
-- **Open:** whether it belongs here, or waits with the pages for each tool.
+- **Decisions:** it's a page of its own, last in Getting started, since it assumes the tools are installed, and the landing page's AI tile links to it (user, 2026-12-06).
+  It shows the whole gear advisory conversation the landing page's tile opens with.
 
 ### Your tools
 
@@ -134,6 +151,8 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 ## Deferred
 
+- A page on the sim's variables and events, for an author who has never used them, until the release to the broader public (user, 2026-12-06).
+  Until then the pages are for the authors we bring in before v1, and assume an author knows them.
 - Coming from FS Copilot or YourControls, until the rest of the section is written (user, 2026-12-06).
 - Sending a profile, updating one, and our review, until the design of how profiles are sent settles them (user, 2026-12-06).
 - A page for each of the extension's tools, such as Run, the Sync log, and the recorder, beyond Getting started's lines on them (user, 2026-12-06).

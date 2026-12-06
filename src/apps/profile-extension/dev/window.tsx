@@ -139,6 +139,9 @@ export const CHROME: Record<Palette, Chrome> = {
 /** The window's size, as one of the user's measured: 1,300 by 886 at 100% (user, 2026-11-28). */
 export const WINDOW = { width: 1300, height: 886 }
 
+/** The primary side bar's width with the Extensions view open, as in a screenshot of the user's VS Code (user, 2026-12-06). */
+const EXTENSIONS_BAR = 300
+
 /** Where the parts sit, in the user's window: the title bar's height, the cards' gaps and corners, and the status bar's height. */
 const TITLE_BAR = 36
 const STATUS_BAR = 34
@@ -233,8 +236,26 @@ function Item({ icon, children }: { icon?: CodiconName; children?: ReactNode }) 
 
 export type StatusBar = { line: number; column: number; errors: number }
 
+/** The extension as VS Code's Marketplace lists it, from its manifest. */
+export type Listing = { name: string; description: string; publisher: string }
+
 export type WindowProps = {
   palette: Palette
+  /** The window's width, the user's 1,300px unless a docs scene narrows it, so the editor's text reaches the side bar. */
+  width?: number
+  /** The open profile's file, as its tab names it. */
+  file: string
+  /** The editor holds an untitled file rather than a profile: its tab has no language icon, and it has no breadcrumbs. */
+  untitled?: boolean
+  /** The Extensions view in the primary side bar, searched for the extension, or none, with that side bar closed. */
+  extensions?: Listing | null
+  /**
+   * Blurs a part of the panel a docs picture takes in but isn't about: the MCP server's island, the last in the panel's
+   * column, or everything under the status island and the build's, the column's first two.
+   */
+  blur?: "mcp" | "below-status"
+  /** Closes the bottom panel, so the editor runs the window's height beside the side bar. */
+  noBottomPanel?: boolean
   sideBar: number
   panel: number
   shot: Ref<HTMLDivElement>
@@ -257,14 +278,19 @@ export type WindowProps = {
 /** A message of VS Code's own, with words from src/profiles-folder/submit-words.ts. */
 export type VsCodeMessage = { kind: "dialog"; dialog: Dialog } | { kind: "notice"; notice: Notice }
 
-export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer }: WindowProps) {
+export function Window({ palette, width = WINDOW.width, file, untitled = false, extensions = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer }: WindowProps) {
   const c = CHROME[palette]
   const body = WINDOW.height - TITLE_BAR - STATUS_BAR
-  const middle = WINDOW.width - EDGE.left - ACTIVITY_BAR - GAP - GAP - sideBar - EDGE.right
-  const left = EDGE.left + ACTIVITY_BAR + GAP
-  const editorHeight = body - GAP - 2 - panel
+  const primary = EDGE.left + ACTIVITY_BAR + GAP
+  const left = primary + (extensions ? EXTENSIONS_BAR + GAP : 0)
+  const middle = width - left - GAP - sideBar - EDGE.right
+  const editorHeight = noBottomPanel ? body : body - GAP - 2 - panel
+  // The layout's controls sit left of the window's, and the command center shrinks to stay clear of them in a window
+  // narrower than the user's.
+  const layoutRight = 142
+  const commandCenter = Math.min(492, width - layoutRight - 4 * 26 - 8 - 430)
   return (
-    <div ref={shot} style={{ position: "relative", width: WINDOW.width, height: WINDOW.height, flexShrink: 0, boxSizing: "border-box", background: c.window, color: c.text, font: `13px ${UI_FONT}`, borderRadius: RADIUS, boxShadow: `0 0 0 1px ${c.border}`, overflow: "hidden" }}>
+    <div ref={shot} style={{ position: "relative", width, height: WINDOW.height, flexShrink: 0, boxSizing: "border-box", background: c.window, color: c.text, font: `13px ${UI_FONT}`, borderRadius: RADIUS, boxShadow: `0 0 0 1px ${c.border}`, overflow: "hidden" }}>
       {/* The title bar: VS Code's logo, the app's menus, the command center with the folder's name, and the layout's and window's controls. */}
       <div style={{ ...row, position: "absolute", left: 0, right: 0, top: 0, height: TITLE_BAR, color: c.text }} aria-hidden="true">
         {/* VS Code's own logo, its media/code-icon.svg, drawn 16px wide in the middle of its slot, as VS Code draws it. */}
@@ -283,13 +309,13 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
           <Action name="arrow-left" color={c.dim} />
           <Action name="arrow-right" color={c.separator} />
         </span>
-        <div style={{ position: "absolute", left: 430, top: 7, width: 492, height: 22, boxSizing: "border-box", ...row, borderRadius: 6, background: c.commandCenter, border: `1px solid ${c.commandCenterBorder}`, color: c.text }}>
+        <div style={{ position: "absolute", left: 430, top: 7, width: commandCenter, height: 22, boxSizing: "border-box", ...row, borderRadius: 6, background: c.commandCenter, border: `1px solid ${c.commandCenterBorder}`, color: c.text }}>
           <span style={{ flex: 1, paddingLeft: 10 }}>profiles</span>
           <span style={{ alignSelf: "stretch", width: 1, margin: "3px 0", background: c.commandCenterBorder }} />
           <Codicon name="chat-sparkle" style={{ margin: "0 4px 0 8px" }} />
           <Codicon name="chevron-down" size={12} style={{ margin: "0 8px 0 2px" }} />
         </div>
-        <span style={{ position: "absolute", left: 1054, ...row }}>
+        <span style={{ position: "absolute", right: layoutRight, ...row }}>
           {(["layout", "layout-sidebar-left-off", "layout-panel", "layout-sidebar-right"] as const).map((name) => (
             <Action key={name} name={name} color={c.text} />
           ))}
@@ -307,7 +333,7 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
       <Card c={c} style={{ left: EDGE.left, top: TITLE_BAR, width: ACTIVITY_BAR, height: body, alignItems: "center", color: c.dim }}>
         <span style={{ height: 4 }} />
         {(["files", "source-control", "search", "debug-alt", "extensions", "beaker"] as const).map((name) => (
-          <span key={name} style={{ ...row, justifyContent: "center", height: 42.5 }}>
+          <span key={name} style={{ ...row, justifyContent: "center", height: 42.5, color: name === "extensions" && extensions ? c.text : undefined }}>
             <Codicon name={name} size={24} />
           </span>
         ))}
@@ -318,6 +344,8 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
           </span>
         ))}
       </Card>
+
+      {extensions && <Extensions c={c} listing={extensions} style={{ left: primary, top: TITLE_BAR, width: EXTENSIONS_BAR, height: body }} />}
 
       {/* The editor: the profile's tab, its breadcrumbs, and its text. */}
       <Card c={c} label="Editor" style={{ left, top: TITLE_BAR, width: middle, height: editorHeight, background: c.editor }}>
@@ -332,14 +360,14 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
         >
           <JoinedTab body={c.editor} color={c.text}>
             <span style={{ ...row, padding: "0 8px 0 10px" }}>
-              <Glyph color={c.glyph} />
-              <span style={{ margin: "0 8px 0 6px" }}>bksq-baronpro.yaml</span>
+              {untitled ? <Codicon name="list-flat" /> : <Glyph color={c.glyph} />}
+              <span style={{ margin: "0 8px 0 6px" }}>{file}</span>
               <Codicon name="close" />
             </span>
           </JoinedTab>
         </Strip>
-        <div style={{ ...row, height: 22, flexShrink: 0, padding: "0 0 0 16px", color: c.dim }} aria-hidden="true">
-          {breadcrumbs.map((crumb, at) => (
+        <div style={{ ...row, height: untitled ? 4 : 22, flexShrink: 0, padding: "0 0 0 16px", color: c.dim, whiteSpace: "nowrap", overflow: "hidden" }} aria-hidden="true">
+          {!untitled && breadcrumbs.map((crumb, at) => (
             <span key={at} style={row}>
               {at > 0 && <Codicon name="chevron-right" style={{ margin: "0 2px" }} />}
               {at === 1 && <Glyph color={c.glyph} />}
@@ -353,6 +381,7 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
       </Card>
 
       {/* The bottom panel, with the Sync log's tab or the Testing panel's open. */}
+      {!noBottomPanel && (
       <Card c={c} label={bottom === "tests" ? "Testing" : "Sync log"} style={{ left, top: TITLE_BAR + editorHeight + GAP + 2, width: middle, height: panel }}>
         <Strip
           c={c}
@@ -393,6 +422,7 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
         {/* The webview, which fills the card's body, and the view within it, which sets itself in from its edges. */}
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{bottom === "tests" ? tests : log}</div>
       </Card>
+      )}
 
       {/* The secondary side bar, with the Dual Input view open. */}
       <Card c={c} label="Dual Input" style={{ left: left + middle + GAP, top: TITLE_BAR, width: sideBar, height: body }}>
@@ -412,8 +442,13 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
             <span style={{ padding: "0 16px" }}>Dual Input</span>
           </JoinedTab>
         </Strip>
-        {/* The webview, which fills the card's body, and the panel within it, which sets itself in from its edges. */}
-        <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{view}</div>
+        {/* The webview, which fills the card's body, and the panel within it, which sets itself in from its edges. The
+            panel's islands are the column's children, under the Root and the column's own box. The window sits outside
+            the kit's Root, so the blur is a rule of its own rather than one of the kit's classes. */}
+        {blur && <style>{'[data-blur="mcp"] > * > * > :last-child, [data-blur="below-status"] > * > * > :nth-child(n+3) { filter: blur(3px); }'}</style>}
+        <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }} data-blur={blur}>
+          {view}
+        </div>
       </Card>
 
       {/* The status bar, VS Code's own items, with the problems a failed build gives. */}
@@ -523,5 +558,42 @@ function NoticeToast({ c, notice, answer }: { c: Chrome; notice: Notice; answer:
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * The Extensions view, searched for the extension, as VS Code's Marketplace lists it, drawn from a screenshot of the
+ * user's VS Code (user, 2026-12-06), with the other extensions that search finds left out: its header, the search box,
+ * with the focus, as after typing the search, and the extension's row, with its icon, the kit's glyph on black as `icon.png` draws it, and Install.
+ */
+function Extensions({ c, listing, style }: { c: Chrome; listing: Listing; style: CSSProperties }) {
+  return (
+    <Card c={c} label="Extensions" style={style}>
+      <div style={{ ...row, height: 35, flexShrink: 0, padding: "0 6px 0 12px", fontWeight: 600 }} aria-hidden="true">
+        <span style={{ flex: 1 }}>Extensions: Marketplace</span>
+        <Action name="refresh" color={c.text} />
+        <Action name="ellipsis" color={c.text} />
+      </div>
+      <div style={{ ...row, height: 26, flexShrink: 0, margin: "0 12px", padding: "0 4px 0 8px", boxSizing: "border-box", borderRadius: 4, border: `1px solid ${c.badge}`, background: c.editor }}>
+        <span style={{ flex: 1 }}>dual input</span>
+        <Action name="clear-all" color={c.text} />
+        <Action name="filter" color={c.text} />
+      </div>
+      <div style={{ ...row, alignItems: "flex-start", margin: "8px 4px 0", padding: "10px 12px 10px 14px" }}>
+        <span style={{ ...row, justifyContent: "center", width: 42, height: 42, flexShrink: 0, marginTop: 4, borderRadius: 8, background: "#0a0a0a" }}>
+          <Glyph color={CHROME.dark.glyph} size={34} />
+        </span>
+        <div style={{ minWidth: 0, flex: 1, marginLeft: 14 }}>
+          <div style={{ fontWeight: 600, fontSize: 14 }}>{listing.name}</div>
+          <div style={{ color: c.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>{listing.description}</div>
+          <div style={{ ...row, marginTop: 6 }}>
+            <span style={{ flex: 1, fontWeight: 600, fontSize: 12 }}>{listing.publisher}</span>
+            <span role="button" aria-label="Install" style={{ padding: "1px 8px", borderRadius: 3, background: c.badge, color: c.badgeText, fontSize: 12 }}>
+              Install
+            </span>
+          </div>
+        </div>
+      </div>
+    </Card>
   )
 }

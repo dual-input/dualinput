@@ -11,7 +11,7 @@ import { type BoxKind, boxColumn, boxStyle, type BoxStyle } from "../src/boxes.t
 import type { Palette } from "../src/palette.ts"
 import { Codicon } from "./codicon.tsx"
 import { highlight, type Token } from "./highlight.ts"
-import { type Line, LINES } from "./profile.ts"
+import type { Line, Profile } from "./profile.ts"
 import { type Chrome, CHROME, UI_FONT } from "./window.tsx"
 
 /** A lens's icon, as its title names VS Code's: `$(play)`, `$(inspect)`, or `$(add)`. */
@@ -39,8 +39,12 @@ const TAB = 2
 
 const LENS_ICONS = { play: "play", inspect: "inspect", add: "add" } as const
 
-const tokens: Partial<Record<Palette, Promise<Token[][]>>> = {}
-const tokensIn = (palette: Palette) => (tokens[palette] ??= highlight(LINES.map((line) => line.text), palette))
+/** Each profile's tokens in each palette, highlighted once. */
+const tokens = new Map<Profile, Partial<Record<Palette, Promise<Token[][]>>>>()
+function tokensIn(profile: Profile, palette: Palette): Promise<Token[][]> {
+  const byPalette = tokens.get(profile) ?? tokens.set(profile, {}).get(profile)!
+  return (byPalette[palette] ??= highlight(profile.lines.map((line) => line.text), palette))
+}
 
 /**
  * A box's CSS as VS Code writes it from an `after`'s fields: its `textDecoration` goes in as it's given, so the corners
@@ -60,46 +64,52 @@ function guideIndents(lines: Line[]): number[] {
     return Math.min(before, after)
   })
 }
-const GUIDES = guideIndents(LINES)
+const guides = new Map<Profile, number[]>()
+const guidesOf = (profile: Profile) => guides.get(profile) ?? guides.set(profile, guideIndents(profile.lines)).get(profile)!
 
 /** The lines under the cursor's line that sit deeper than it, whose guide at its indentation VS Code draws brighter. */
-function activeGuide(cursor: number): { from: number; to: number; column: number } {
-  const at = LINES.findIndex((line) => line.number === cursor)
-  const column = indentOf(LINES[at]!.text)
+function activeGuide(profile: Profile, cursor: number): { from: number; to: number; column: number } {
+  const lines = profile.lines
+  const indents = guidesOf(profile)
+  const at = lines.findIndex((line) => line.number === cursor)
+  const column = indentOf(lines[at]!.text)
   let to = at
-  while (to + 1 < LINES.length && LINES[to + 1]!.number === LINES[to]!.number + 1 && GUIDES[to + 1]! > column) to++
-  return { from: LINES[at]!.number + 1, to: LINES[to]!.number, column }
+  while (to + 1 < lines.length && lines[to + 1]!.number === lines[to]!.number + 1 && indents[to + 1]! > column) to++
+  return { from: lines[at]!.number + 1, to: lines[to]!.number, column }
 }
 
 function LineNumber({ c, number, current }: { c: Chrome; number: number; current: boolean }) {
   return <span style={{ position: "absolute", left: 0, width: NUMBERS, textAlign: "right", color: current ? c.activeLineNumber : c.lineNumber }}>{number}</span>
 }
 
-export function Editor({ palette, view }: { palette: Palette; view: EditorView }) {
+export function Editor({ palette, view, profile }: { palette: Palette; view: EditorView; profile: Profile }) {
   const [painted, setPainted] = useState<Token[][] | null>(null)
   useEffect(() => {
     let current = true
-    void tokensIn(palette).then((found) => current && setPainted(found))
+    setPainted(null)
+    void tokensIn(profile, palette).then((found) => current && setPainted(found))
     return () => {
       current = false
     }
-  }, [palette])
+  }, [profile, palette])
   const c = CHROME[palette]
-  const active = activeGuide(view.cursor)
+  const lines = profile.lines
+  const indents = guidesOf(profile)
+  const active = activeGuide(profile, view.cursor)
 
   // The region the first line is in, to its end, since the next region's lines aren't the next in the file.
-  const start = Math.max(0, LINES.findIndex((line) => line.number === view.first))
+  const start = Math.max(0, lines.findIndex((line) => line.number === view.first))
   const shown: number[] = []
-  for (let at = start; at < LINES.length && (at === start || LINES[at]!.number === LINES[at - 1]!.number + 1); at++) shown.push(at)
+  for (let at = start; at < lines.length && (at === start || lines[at]!.number === lines[at - 1]!.number + 1); at++) shown.push(at)
 
   // The rows scroll up so the first one sticky scroll doesn't hold starts at its edge, lens and all, as VS Code scrolls
   // them under it.
   const held = view.sticky.length
-  const above = shown.slice(0, held).reduce((sum, at) => sum + LINE + (view.lenses[LINES[at]!.number] ? LENS_LINE : 0), 0)
+  const above = shown.slice(0, held).reduce((sum, at) => sum + LINE + (view.lenses[lines[at]!.number] ? LENS_LINE : 0), 0)
   const scrolled = held > 0 ? above - (held * LINE + 1) : 0
 
   const text = (at: number, withBoxes: boolean) => {
-    const line = LINES[at]!
+    const line = lines[at]!
     const box = withBoxes ? view.boxes[line.number] : undefined
     return painted ? withBox(painted[at]!, box && { at: boxColumn(line.text), ...box }, palette) : line.text
   }
@@ -110,15 +120,15 @@ export function Editor({ palette, view }: { palette: Palette; view: EditorView }
       <div aria-hidden="true" style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, marginLeft: "100ch", borderLeft: `1px solid ${c.ruler}` }} />
       <div style={{ marginTop: -scrolled }}>
         {shown.map((at) => {
-          const { number } = LINES[at]!
+          const { number } = lines[at]!
           const lenses = view.lenses[number]
           const current = number === view.cursor
-          const levels = Math.ceil(GUIDES[at]! / TAB)
+          const levels = Math.ceil(indents[at]! / TAB)
           return (
             <Fragment key={number}>
               {lenses && (
                 <div style={{ display: "flex", alignItems: "center", height: LENS_LINE, paddingLeft: TEXT, color: c.lens }}>
-                  <span style={{ width: `${indentOf(LINES[at]!.text)}ch`, flexShrink: 0 }} />
+                  <span style={{ width: `${indentOf(lines[at]!.text)}ch`, flexShrink: 0 }} />
                   <span style={{ display: "flex", alignItems: "center", font: `${LENS_SIZE}px ${UI_FONT}`, whiteSpace: "pre" }}>
                     {lenses.map((lens, index) => (
                       <Fragment key={index}>
@@ -147,7 +157,7 @@ export function Editor({ palette, view }: { palette: Palette; view: EditorView }
       {view.sticky.length > 0 && (
         <div style={{ position: "absolute", top: 0, left: 0, right: RULER, background: c.editor, borderBottom: `1px solid ${c.border}` }}>
           {view.sticky.map((number) => {
-            const at = LINES.findIndex((line) => line.number === number)
+            const at = lines.findIndex((line) => line.number === number)
             return (
               <div key={number} style={{ position: "relative", height: LINE }}>
                 <LineNumber c={c} number={number} current={false} />
@@ -183,4 +193,23 @@ function withBox(line: Token[], box: { at: number; text: string; kind: BoxKind }
   }
   if (!boxed) drawBox()
   return drawn
+}
+
+/**
+ * An empty untitled file, as VS Code opens one with nothing installed to edit a profile: line 1 and the hint VS Code
+ * writes in an empty file, whose start a screenshot of the user's VS Code shows (user, 2026-12-06).
+ */
+export function Untitled({ palette }: { palette: Palette }) {
+  const c = CHROME[palette]
+  return (
+    <div style={{ position: "relative", height: "100%", overflow: "hidden", background: c.editor, color: c.editorText, font: `${SIZE}px/${LINE}px ${FONT}` }}>
+      <div style={{ position: "relative", height: LINE }}>
+        <div style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, right: 0, background: c.lineHighlight }} />
+        <LineNumber c={c} number={1} current />
+        <span style={{ position: "absolute", left: TEXT, whiteSpace: "pre", fontStyle: "italic", color: c.field }}>
+          Generate code (Ctrl+I), or select a language (Ctrl+K M). Start typing to dismiss or don't show this again.
+        </span>
+      </div>
+    </div>
+  )
 }

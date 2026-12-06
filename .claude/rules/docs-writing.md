@@ -138,6 +138,7 @@ Each comes with what to aim for instead.
   `focus='button "Ready", button "Go without"'` crops around several together, and `margin="12"` keeps 12 CSS pixels instead of 48.
   `crop="row"` widens the crop to the frame's full width, and `crop="none"` keeps the whole frame.
   `crop="corner"` crops from the element's top-left corner to the frame's edges, for a tile's picture, and its margin can give two numbers, across and down, each negative to start inside the element: `margin="26 -42"`.
+  `size="853 250"` stops a corner crop at that width and height, for a picture in a page's text rather than a tile's, such as Your first profile's steps.
   Crop through what surrounds the subject, such as the middle of a row of icons or a line of text, rather than along an element's edge, so the picture frames its subject and the eye doesn't rest on the edge.
   `ring` draws a red ring around the element.
   `wide` fills the page's width, for a picture that opens a page, and `sky` gives a banner's picture the sky around it, as a pilot sees it.

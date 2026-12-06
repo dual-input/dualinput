@@ -112,6 +112,7 @@ fn state(f: &Drawn) -> FigureState {
         knees,
         feet,
         facing,
+        pad: 0,
         pose,
     }
 }
@@ -130,13 +131,14 @@ fn pose_slot(pose: &Pose) -> PoseSlot {
             slot.look = *look;
         }
         Body::OnFoot {
-            at,
+            latitude,
+            longitude,
+            altitude,
             heading,
             crouch,
         } => {
             slot.body = BODY_ON_FOOT;
-            slot.at = *at;
-            slot.heading = *heading;
+            slot.place = [*latitude, *longitude, *altitude, f64::from(*heading)];
             slot.crouch = u32::from(*crouch);
         }
     }

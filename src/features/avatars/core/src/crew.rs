@@ -381,7 +381,9 @@ mod tests {
             look: [0.0, 0.0, 1.0],
         };
         let on_foot = Body::OnFoot {
-            at: [0.0; 3],
+            latitude: 0.0,
+            longitude: 0.0,
+            altitude: 0.0,
             heading: 0.0,
             crouch: false,
         };

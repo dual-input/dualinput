@@ -278,8 +278,10 @@ test("a tap on a chock on foot brings the hand on that side, and no hand goes to
     [-0.5, 0, "left"],
     [0.5, 1, "right"],
   ] as const) {
-    walkTo(a, [3, CHOCK[1], CHOCK[2] + offset])
-    await untilBoth(a, ({ own }) => own.body.body === "on-foot" && close([own.body.at[2]], [CHOCK[2] + offset]), `on foot, ${offset}m along the chock`)
+    const feet: V3 = [3, CHOCK[1], CHOCK[2] + offset]
+    walkTo(a, feet)
+    const place = worldOf(feet)
+    await untilBoth(a, ({ own }) => own.body.body === "on-foot" && close([own.body.latitude, own.body.longitude], [place.latitude, place.longitude], 1e-8), `on foot, ${offset}m along the chock`)
     const after = a.core.fed().length
     a.helper.latest!.act({ act: "click", x: 0, y: 0 })
     const reached = await untilBoth(a, ({ own }) => isPoint(own.hands[hand]), `the ${what} hand reaching`, { after })
@@ -734,6 +736,45 @@ test("a pilot following in flight keeps their seat, their figure's eye at the se
       assert.ok(other && seatOf(other) === "copilot", `at ${speed} m/s the following pilot is seated on the other machine: ${JSON.stringify(other?.body)}`)
       assert.ok(other.body.body === "seated" && close(other.body.eye, SEATS.copilot.eye, 0.05), `at ${speed} m/s the following pilot's eye stays at the seat's: ${JSON.stringify(other.body)}`)
     }
+  }
+})
+
+test("a pilot on foot stays upright where they stand on the other machine while the pilot flying takes off, since a figure on foot stands on the earth", { timeout: 120_000 }, async (t) => {
+  const { a, b } = await flight(t, "on-foot-takeoff")
+  await untilBoth(a, ({ own, other }) => seatOf(own) === "pilot" && seatOf(other) === "copilot", "both seated")
+  await pastPreflight(a, b)
+  a.core.act({ act: "set", numbers: [["A:PLANE LATITUDE", PARKED.latitude], ["A:PLANE LONGITUDE", PARKED.longitude], ["A:PLANE ALTITUDE", PARKED.altitude]], texts: [] })
+
+  // Adam gets out and stands 6m off the left side, facing east, on the machine that follows James's aircraft.
+  const feet: V3 = [6, CHOCK[1], 0]
+  const place = worldOf(feet)
+  b.core.act({ act: "set", numbers: [["E:IS AVATAR", 1]], texts: [] })
+  walkTo(b, feet)
+  const onA = await untilBoth(a, ({ other }) => other.body.body === "on-foot" && close([other.body.latitude, other.body.longitude], [place.latitude, place.longitude], 1e-8), "Adam's figure on foot at his place")
+  const object = both(onA)!.other.object
+
+  /** How far `Figure` put Adam's figure on James's machine from where Adam stands, in meters across the ground, and its heading, pitch, and bank. */
+  const drawn = async (): Promise<{ off: number; heading: number; pitch: number; bank: number }> => {
+    const variables = new Map((await a.core.report()).objects.find((o) => o.id === object)?.variables)
+    const v = (name: string): number => Number(variables.get(name))
+    const north = ((v("PLANE LATITUDE") - place.latitude) * Math.PI * 6_371_000) / 180
+    const east = ((v("PLANE LONGITUDE") - place.longitude) * Math.PI * 6_371_000 * Math.cos((PARKED.latitude * Math.PI) / 180)) / 180
+    return { off: Math.hypot(north, east), heading: v("PLANE HEADING DEGREES TRUE"), pitch: v("PLANE PITCH DEGREES"), bank: v("PLANE BANK DEGREES") }
+  }
+  // The figure eases out of the copilot's seat to where Adam stands.
+  let parked = await drawn()
+  for (const started = Date.now(); parked.off >= 0.05 && Date.now() - started < 3_000; await sleep(50)) parked = await drawn()
+  assert.ok(parked.off < 0.05, `parked, Adam's figure stands where he does: ${parked.off.toFixed(3)}m off`)
+
+  // James takes off at 40 m/s, nose 8 degrees up. Adam's machine draws the aircraft 400ms behind, 16m, so a figure in the aircraft's frame would slide along with it by that much and more.
+  a.core.act({ act: "set", numbers: [["A:PLANE PITCH DEGREES", -8], ["A:VELOCITY BODY Z", 40 / 0.3048]], texts: [] })
+  await sleep(4_000)
+  const moved = await groundSpeed(a)
+  assert.ok(moved > 30, `James's aircraft flies at ${moved.toFixed(1)} m/s`)
+  for (const started = Date.now(); Date.now() - started < 2_000; await sleep(100)) {
+    const now = await drawn()
+    assert.ok(now.off < 0.05, `Adam's figure stays where he stands: ${now.off.toFixed(3)}m off`)
+    assert.ok(Math.abs(now.heading - 90) < 0.5 && Math.abs(now.pitch) < 0.01 && Math.abs(now.bank) < 0.01, `Adam's figure stands upright, facing east: ${JSON.stringify(now)}`)
   }
 })
 

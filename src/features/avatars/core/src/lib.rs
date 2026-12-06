@@ -381,8 +381,30 @@ impl Avatars {
     fn eye(&self) -> Option<[f32; 3]> {
         match self.body.as_ref()? {
             Body::Seated { eye, .. } | Body::Head { eye, .. } => Some(*eye),
-            Body::OnFoot { at, .. } => Some(v3::add(*at, [0.0, 1.6, 0.0])),
+            Body::OnFoot { .. } => Some(v3::add(self.on_foot()?.0, [0.0, 1.6, 0.0])),
         }
+    }
+
+    /// On foot, where this pilot's feet stand in the aircraft's frame and which way they face
+    /// in degrees from its nose, which the pose carries on the earth, or `None` before the
+    /// aircraft's pose is read.
+    fn on_foot(&self) -> Option<([f32; 3], f32)> {
+        let Some(Body::OnFoot {
+            latitude,
+            longitude,
+            altitude,
+            heading,
+            ..
+        }) = self.body
+        else {
+            return None;
+        };
+        let aircraft = self.sim.aircraft?;
+        let at = ray::world_to_frame(&aircraft, latitude, longitude, altitude);
+        Some((
+            at,
+            (f64::from(heading) - aircraft.heading).rem_euclid(360.0) as f32,
+        ))
     }
 
     /// The hand rules for this pilot's figure as it sits.
@@ -423,7 +445,10 @@ impl Avatars {
             return point[0] - center;
         }
         let (at, forward) = match &self.body {
-            Some(Body::OnFoot { at, heading, .. }) => (*at, v3::facing(*heading)),
+            Some(Body::OnFoot { .. }) => match self.on_foot() {
+                Some((at, heading)) => (at, v3::facing(heading)),
+                None => return 0.0,
+            },
             Some(Body::Head { eye, look }) => (*eye, *look),
             _ => return 0.0,
         };

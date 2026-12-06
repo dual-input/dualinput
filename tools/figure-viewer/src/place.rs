@@ -44,9 +44,33 @@ pub fn in_aircraft(
     }
 }
 
+/// The place on the earth of the point `at` of the aircraft's frame, the aircraft held as above,
+/// as a pose on foot carries it: latitude and longitude in degrees, altitude in feet, and
+/// `heading`, which is degrees true as well as right of the nose for an aircraft heading north.
+pub fn on_earth(at: [f32; 3], heading: f32) -> [f64; 4] {
+    let e2 = FLATTENING * (2.0 - FLATTENING);
+    let [x, y, z] = at.map(f64::from);
+    [
+        (z / (EQUATOR_M * (1.0 - e2))).to_degrees(),
+        (-x / EQUATOR_M).to_degrees(),
+        y / FT,
+        f64::from(heading),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_point_on_the_earth_comes_back_to_where_it_was_in_the_frame() {
+        let [lat, lon, alt, heading] = on_earth([7.0, -1.2, -3.0], 30.0);
+        let p = in_aircraft(lat, lon, alt, heading, 0.0, 0.0);
+        for (got, want) in p.at.iter().zip([7.0, -1.2, -3.0]) {
+            assert!((got - want).abs() < 1e-5, "{p:?}");
+        }
+        assert!((p.facing - 30.0).abs() < 1e-5);
+    }
 
     #[test]
     fn a_meter_north_east_and_up_is_a_meter_forward_right_and_up() {

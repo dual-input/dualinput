@@ -78,6 +78,7 @@ pub fn slot(yokes: &[YokeSlot; 2], seat: &Seat, fed: &Fed) -> FigureSlot {
         knees: seat.knees,
         feet: seat.feet,
         facing: seat.facing,
+        pad: 0,
         pose: fed.pose,
     };
     slot.count = 1;

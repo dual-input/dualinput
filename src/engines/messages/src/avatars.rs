@@ -61,10 +61,13 @@ pub const FIGURE: RoutineId = RoutineId {
     freezes: false,
 };
 
-/// Everything one pilot's figure shows. Every point is in the aircraft's frame, in meters
-/// from its reference point, x left, y up, and z forward, the frame a profile's `location`
-/// uses, so one aircraft drawn a little apart on two machines still has the figure in the
-/// same place on it.
+/// Everything one pilot's figure shows. Every point in the aircraft is in its frame, in
+/// meters from its reference point, x left, y up, and z forward, the frame a profile's
+/// `location` uses, so one aircraft drawn a little apart on two machines still has the figure
+/// in the same place on it. A figure on foot stands on the earth instead, since a following
+/// machine draws a moving aircraft 400ms behind, and in its frame a pilot standing still
+/// would slide along with it (record/areas/avatars/log.md, "A figure on foot stands at its
+/// pilot's place on the earth").
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Pose {
     /// When the sender made it, in µs on its counter, which orders one sender's poses.
@@ -92,10 +95,13 @@ pub enum Body {
     },
     /// Inside the aircraft in no seat, a head at the camera.
     Head { eye: [f32; 3], look: [f32; 3] },
-    /// Walking: where the feet stand, which way the figure faces in degrees from the
-    /// aircraft's nose, positive to the right, and whether it crouches.
+    /// Walking: where the feet stand, as the avatar's `A:PLANE LATITUDE` and
+    /// `A:PLANE LONGITUDE` in degrees and `A:PLANE ALTITUDE` in feet MSL, which way the figure
+    /// faces in degrees true, and whether it crouches.
     OnFoot {
-        at: [f32; 3],
+        latitude: f64,
+        longitude: f64,
+        altitude: f64,
         heading: f32,
         crouch: bool,
     },

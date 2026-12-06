@@ -5,10 +5,12 @@
 //! Each frame it eases each hand and the head, holds a hand on a yoke from this machine's own
 //! yoke variables, solves the 27 joints, walks or runs a figure on foot, and places each
 //! figure through the aircraft's pose: led by 1 frame where the sim flies the aircraft, and
-//! as `Follow` says it writes it on a following machine. It writes a joint only when it moved
-//! past what shows, and the figure's place only when it moved, since drawing and animating
-//! changed joints is what a figure costs a frame (user, 2026-10-25;
-//! record/areas/avatars/log.md, "Each figure poses from its own object's variables").
+//! as `Follow` says it writes it on a following machine. A figure on foot stands upright at
+//! its pilot's place on the earth, which this machine's aircraft's pose turns into the frame
+//! each frame. It writes a joint only when it moved past what shows, and the figure's place
+//! only when it moved, since drawing and animating changed joints is what a figure costs a
+//! frame (user, 2026-10-25; record/areas/avatars/log.md, "Each figure poses from its own
+//! object's variables").
 
 // A panic in our module puts it in the sim's `DIRTY` state, and the sim stops running it, so
 // one routine's bug would stop every routine (record/areas/architecture/02-code-map.md, "When
@@ -79,6 +81,16 @@ pub struct Figure {
     figures: Vec<Drawn>,
     /// The time and the aircraft's pose at the last frame.
     last: Option<(u64, earth::Pose)>,
+    /// The level frame the figures on foot were last placed through.
+    stood: Option<earth::Pose>,
+}
+
+/// Where a figure on foot stands this frame: its feet in the level frame, and which way it
+/// faces in degrees from the aircraft's nose.
+#[derive(Clone, Copy)]
+struct Stand {
+    feet: [f32; 3],
+    facing: f32,
 }
 
 /// The host's places for the variables `Figure` reads and writes, named at its first frame.
@@ -111,7 +123,8 @@ impl Names {
 /// One figure as it's drawn: its parts' eased places, and what was last written.
 struct Drawn {
     object: u32,
-    /// Its hips' center, in the aircraft's frame, and how fast it moved.
+    /// Its hips' center, in the aircraft's frame, or on foot in the level frame, and how fast
+    /// it moved.
     root: [f32; 3],
     velocity: [f32; 3],
     facing: f32,
@@ -200,6 +213,15 @@ impl Routine for Figure {
             None => (0.0, aircraft),
         };
         self.last = Some((frame.now, aircraft));
+        // A pilot on foot stands upright on the earth whatever the aircraft's attitude, so
+        // their figure is placed through the aircraft's pose with its pitch and bank taken
+        // out, the level frame.
+        let level = earth::Pose {
+            pitch: 0.0,
+            bank: 0.0,
+            ..lead
+        };
+        let stood = self.stood.replace(level);
         let mut yokes = [None, None];
         for ((out, y), refs) in yokes.iter_mut().zip(&slot.yokes).zip(self.stages) {
             if y.present != 0 {
@@ -213,29 +235,54 @@ impl Routine for Figure {
             .iter()
             .any(on_own_feet)
             .then(|| avatar_place(names, want))
-            .flatten()
-            .map(|now| {
-                let facing = (now.heading - lead.heading).rem_euclid(360.0) as f32;
-                (earth::in_frame(&lead, &now), facing)
-            });
+            .flatten();
         self.figures
             .retain(|d| states.iter().any(|s| s.object == d.object));
         for state in states {
             let mut state = *state;
-            if let Some((at, heading)) = avatar.filter(|_| on_own_feet(&state)) {
-                state.pose.at = at;
-                state.pose.heading = heading;
+            let stand = (state.pose.body == BODY_ON_FOOT).then(|| {
+                let [latitude, longitude, altitude, heading] = state.pose.place;
+                let feet = avatar
+                    .filter(|_| on_own_feet(&state))
+                    .unwrap_or(earth::Pose {
+                        latitude,
+                        longitude,
+                        altitude,
+                        heading,
+                        ..earth::Pose::default()
+                    });
+                Stand {
+                    feet: earth::in_frame(&level, &feet),
+                    facing: (feet.heading - level.heading).rem_euclid(360.0) as f32,
+                }
+            });
+            // A hand's spot comes in the aircraft's frame, and a figure on foot reaches for it
+            // from the level frame.
+            if stand.is_some() {
+                for hand in &mut state.pose.hands {
+                    if hand.kind == HAND_POINT {
+                        hand.point = earth::in_frame(&level, &earth::place(&lead, hand.point, 0.0));
+                    }
+                }
             }
             let at = match self.figures.iter().position(|d| d.object == state.object) {
-                Some(at) => at,
+                Some(at) => {
+                    if let (Some(drawn), Some(_), Some(last)) =
+                        (self.figures.get_mut(at), stand, stood)
+                    {
+                        drawn.carry(&last, &level);
+                    }
+                    at
+                }
                 None => {
-                    self.figures.push(Drawn::new(&state, &yokes, slot));
+                    self.figures.push(Drawn::new(&state, stand, &yokes, slot));
                     self.figures.len() - 1
                 }
             };
             if let Some(drawn) = self.figures.get_mut(at) {
-                drawn.step(&state, &yokes, slot, dt);
-                drawn.write(&state, names, &lead, want);
+                drawn.step(&state, stand, &yokes, slot, dt);
+                let through = if stand.is_some() { &level } else { &lead };
+                drawn.write(&state, names, through, want);
             }
         }
     }
@@ -265,26 +312,27 @@ fn avatar_place(names: &Names, want: &mut Wants) -> Option<earth::Pose> {
     })
 }
 
-/// Where a figure's hips sit and which way it faces, in the aircraft's frame, from its pose.
-fn root_of(s: &FigureState) -> ([f32; 3], f32) {
+/// Where a figure's hips sit and which way it faces, in the aircraft's frame, or on foot in
+/// the level frame, from its pose and where it stands.
+fn root_of(s: &FigureState, stand: Option<Stand>) -> ([f32; 3], f32) {
     let p = &s.pose;
-    match p.body {
-        BODY_ON_FOOT => {
+    match (p.body, stand) {
+        (BODY_ON_FOOT, Some(stand)) => {
             let hips = if p.crouch != 0 {
                 spec::STAND_CROUCH
             } else {
                 spec::STAND_HIPS
             };
-            (add(p.at, [0.0, hips, 0.0]), p.heading)
+            (add(stand.feet, [0.0, hips, 0.0]), stand.facing)
         }
-        BODY_HEAD => {
+        (BODY_HEAD, _) => {
             let facing = (-p.look[0]).atan2(p.look[2]).to_degrees();
             (
                 sub(p.eye, [0.0, spec::STAND_HEAD - spec::STAND_HIPS, 0.0]),
                 facing,
             )
         }
-        _ => (s.hip, s.facing),
+        (_, _) => (s.hip, s.facing),
     }
 }
 
@@ -311,8 +359,13 @@ fn look_of(dir: [f32; 3], facing: f32) -> [f32; 2] {
 }
 
 impl Drawn {
-    fn new(s: &FigureState, yokes: &[Option<yoke::Frame3>; 2], slot: &FigureSlot) -> Drawn {
-        let (root, facing) = root_of(s);
+    fn new(
+        s: &FigureState,
+        stand: Option<Stand>,
+        yokes: &[Option<yoke::Frame3>; 2],
+        slot: &FigureSlot,
+    ) -> Drawn {
+        let (root, facing) = root_of(s, stand);
         let mut d = Drawn {
             object: s.object,
             root,
@@ -336,16 +389,28 @@ impl Drawn {
         d
     }
 
+    /// Carries the figure's eased place and facing from the level frame `last` to `now`,
+    /// through the aircraft's motion between them, so a figure on foot stays where it stood
+    /// on the earth and its spring chases only its pilot's own steps. Left in the frame, the
+    /// spring would trail a pilot standing still beside an aircraft taking off at 62 m/s by
+    /// its steady lag, 2 × 62 / 20, 6.2m (arithmetic).
+    fn carry(&mut self, last: &earth::Pose, now: &earth::Pose) {
+        self.root = earth::in_frame(now, &earth::place(last, self.root, 0.0));
+        let turned = (now.heading - last.heading + 540.0).rem_euclid(360.0) - 180.0;
+        self.facing -= turned as f32;
+    }
+
     /// One frame of `dt` seconds: the root, the head, and the hands eased toward their
     /// targets, and the gait on foot.
     fn step(
         &mut self,
         s: &FigureState,
+        stand: Option<Stand>,
         yokes: &[Option<yoke::Frame3>; 2],
         slot: &FigureSlot,
         dt: f32,
     ) {
-        let (root, facing) = root_of(s);
+        let (root, facing) = root_of(s, stand);
         if s.pose.body == BODY_ON_FOOT {
             // On foot another pilot's hips follow their avatar on a spring, this pilot's own
             // stand on theirs, and the distance they cover steps the legs.

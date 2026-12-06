@@ -509,9 +509,13 @@ pub enum FedBody {
         eye: [f32; 3],
         look: [f32; 3],
     },
+    /// Where the feet stand, in degrees and feet MSL, and which way the figure faces, in
+    /// degrees true.
     OnFoot {
-        at: [f32; 3],
-        heading: f32,
+        latitude: f64,
+        longitude: f64,
+        altitude: f64,
+        heading: f64,
         crouch: bool,
     },
 }

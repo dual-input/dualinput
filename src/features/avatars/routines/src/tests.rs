@@ -74,6 +74,38 @@ fn seated() -> FigureSlot {
     slot
 }
 
+/// The aircraft the tests on foot hold: at latitude 47, longitude 0, and altitude 0, heading
+/// north, and level.
+const PARKED: earth::Pose = earth::Pose {
+    latitude: 47.0,
+    longitude: 0.0,
+    altitude: 0.0,
+    heading: 0.0,
+    pitch: 0.0,
+    bank: 0.0,
+};
+
+/// A place on the earth as a pose on foot carries it: the point `at` of the parked aircraft's
+/// frame, facing `heading` degrees true.
+fn ground(at: [f32; 3], heading: f64) -> [f64; 4] {
+    let p = earth::place(&PARKED, at, 0.0);
+    [p.latitude, p.longitude, p.altitude, heading]
+}
+
+/// Sets the aircraft's pose, which `Figure` reads on the pilot's own aircraft.
+fn aircraft(world: &mut World, pose: &earth::Pose) {
+    for (name, value) in [
+        ("PLANE LATITUDE", pose.latitude),
+        ("PLANE LONGITUDE", pose.longitude),
+        ("PLANE ALTITUDE", pose.altitude),
+        ("PLANE HEADING DEGREES TRUE", pose.heading),
+        ("PLANE PITCH DEGREES", pose.pitch),
+        ("PLANE BANK DEGREES", pose.bank),
+    ] {
+        world.values.insert((USER, name.into()), value);
+    }
+}
+
 fn feed(host: &mut Host, feeds: u32, slot: &FigureSlot, clock: u64) {
     let header = SlotHeader {
         feeds,
@@ -160,10 +192,11 @@ fn a_pilots_own_figure_on_foot_stands_on_their_avatar_and_another_trails_on_its_
     slot.figures[1].object = OBJECT + 1;
     for f in &mut slot.figures[..2] {
         f.pose.body = BODY_ON_FOOT;
+        f.pose.place = ground([0.0; 3], 0.0);
     }
     slot.figures[0].own = 1;
     let lat = |w: &World, o| w.values[&(o, "PLANE LATITUDE".to_string())];
-    world.values.insert((0, "PLANE LATITUDE".into()), 47.0);
+    aircraft(&mut world, &PARKED);
     world.values.insert((AVATAR, "PLANE LATITUDE".into()), 47.0);
     feed(&mut host, 1, &slot, 0);
     frame(&mut host, &mut world, 1_000);
@@ -171,8 +204,7 @@ fn a_pilots_own_figure_on_foot_stands_on_their_avatar_and_another_trails_on_its_
     world
         .values
         .insert((AVATAR, "PLANE LATITUDE".into()), 47.00001);
-    let moved = [0.0, 0.0, 1.1];
-    slot.figures[1].pose.at = moved;
+    slot.figures[1].pose.place = ground([0.0, 0.0, 1.1], 0.0);
     feed(&mut host, 2, &slot, 2_000);
     frame(&mut host, &mut world, 34_333);
     let own = lat(&world, OBJECT) - 47.00001;
@@ -190,13 +222,15 @@ fn a_figure_on_foot_steps_as_it_moves_and_runs_past_a_speed() {
     let mut world = World::default();
     let mut slot = seated();
     slot.figures[0].pose.body = BODY_ON_FOOT;
-    slot.figures[0].pose.at = [3.0, 0.0, 0.0];
+    aircraft(&mut world, &PARKED);
+    let mut at = [3.0, 0.0, 0.0];
     let mut legs = Vec::new();
     // Walk at 1.4 m/s, then run at 4 m/s, fed each 33ms.
     for t in 0..120u32 {
         let speed = if t < 60 { 1.4 } else { 4.0 };
         let clock = u64::from(t) * 33_333;
-        slot.figures[0].pose.at[2] += speed * 0.033_333;
+        at[2] += speed * 0.033_333;
+        slot.figures[0].pose.place = ground(at, 0.0);
         feed(&mut host, t + 1, &slot, clock);
         frame(&mut host, &mut world, clock + 1);
         legs.push(
@@ -214,5 +248,52 @@ fn a_figure_on_foot_steps_as_it_moves_and_runs_past_a_speed() {
     assert!(
         running > walking * 1.5,
         "a run's stride swings it farther: {running}° against {walking}°"
+    );
+}
+
+#[test]
+fn a_figure_on_foot_stays_upright_where_it_stands_on_the_earth_while_the_aircraft_takes_off() {
+    let mut host = Host::new(routine_host::routines![Figure], HASH, "0.1.0");
+    let mut world = World::default();
+    let mut slot = seated();
+    slot.figures[0].pose.body = BODY_ON_FOOT;
+    let stands = ground([3.0, 0.0, 0.0], 90.0);
+    slot.figures[0].pose.place = stands;
+    aircraft(&mut world, &PARKED);
+    feed(&mut host, 1, &slot, 0);
+    // The aircraft rolls north at 62 m/s, 120 kt, and lifts off, turning, pitching up, and
+    // banking as it goes, in 60 fps frames, while the pilot on foot stands still.
+    let mut still = Vec::new();
+    for f in 1..=180u32 {
+        let t = f as f32 / 60.0;
+        let mut pose = earth::place(&PARKED, [0.0, 3.0 * t, 62.0 * t], 0.0);
+        pose.heading = f64::from(10.0 * t);
+        pose.pitch = f64::from(-4.0 * t);
+        pose.bank = f64::from(-8.0 * t);
+        aircraft(&mut world, &pose);
+        let writes = frame(&mut host, &mut world, u64::from(f) * 16_667);
+        if f > 1 {
+            still.extend(writes);
+        }
+    }
+    assert!(still.is_empty(), "nothing of the figure moved: {still:?}");
+    let value = |name: &str| world.values[&(OBJECT, name.to_string())];
+    let north = (value("PLANE LATITUDE") - stands[0]).to_radians() * 6_371_000.0;
+    let east = (value("PLANE LONGITUDE") - stands[1]).to_radians()
+        * 6_371_000.0
+        * 47f64.to_radians().cos();
+    assert!(
+        north.hypot(east) < 0.01,
+        "the figure stands where its pilot stands: {north:.3}m north, {east:.3}m east"
+    );
+    let hips = stands[2] + f64::from(spec::STAND_HIPS) / 0.3048;
+    assert!(
+        (value("PLANE ALTITUDE") - hips).abs() * 0.3048 < 0.01,
+        "its hips straight above its feet"
+    );
+    assert!((value("PLANE HEADING DEGREES TRUE") - 90.0).abs() < 0.1);
+    assert!(
+        value("PLANE PITCH DEGREES").abs() < 1e-6 && value("PLANE BANK DEGREES").abs() < 1e-6,
+        "upright"
     );
 }

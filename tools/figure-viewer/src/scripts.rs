@@ -10,6 +10,7 @@ use messages::avatars::slots::{
 };
 
 use crate::cockpit::Spot;
+use crate::place;
 use crate::seat::Seat;
 use crate::slot::Fed;
 
@@ -159,12 +160,12 @@ fn seated(seat: &Seat, yaw: f32, pitch: f32, lean: f32, hands: [HandSlot; 2]) ->
     pose
 }
 
-/// A pose on foot, its feet at `at`, facing `heading` right of the nose.
+/// A pose on foot, its feet at `at`, facing `heading` right of the nose, which the pose
+/// carries as a place on the earth.
 fn on_foot(at: Vec3, heading: f32, crouch: bool, hands: [HandSlot; 2]) -> PoseSlot {
     let mut pose: PoseSlot = bytemuck::Zeroable::zeroed();
     pose.body = BODY_ON_FOOT;
-    pose.at = at;
-    pose.heading = heading;
+    pose.place = place::on_earth(at, heading);
     pose.crouch = u32::from(crouch);
     pose.hands = hands;
     pose
@@ -447,13 +448,22 @@ mod tests {
     #[test]
     fn a_walk_moves_at_its_speed_and_faces_its_way() {
         let s = walk(stage());
-        let at = |t| (s.at)(t).fed.pose;
-        assert_eq!(at(0.5).at, [7.0, -1.2, -3.0], "standing at the start");
+        let at = |t| {
+            let [lat, lon, alt, heading] = (s.at)(t).fed.pose.place;
+            place::in_aircraft(lat, lon, alt, heading, 0.0, 0.0)
+        };
+        let start = at(0.5).at;
+        for (got, want) in start.iter().zip([7.0, -1.2, -3.0]) {
+            assert!(
+                (got - want).abs() < 1e-4,
+                "standing at the start: {start:?}"
+            );
+        }
         let (p, q) = (at(2.0), at(3.0));
         assert!(((q.at[2] - p.at[2]) - WALK).abs() < 1e-4);
-        assert_eq!(p.heading, 0.0, "forward");
+        assert_eq!(p.facing, 0.0, "forward");
         assert!(
-            (at(s.seconds - 2.0).heading.abs() - 180.0).abs() < 1e-3,
+            (at(s.seconds - 2.0).facing.abs() - 180.0).abs() < 1e-3,
             "back"
         );
     }

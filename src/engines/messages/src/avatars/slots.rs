@@ -24,6 +24,9 @@ pub struct FigureSlot {
     pub yokes: [YokeSlot; 2],
     pub figures: [FigureState; FIGURES],
     pub count: u32,
+    /// Fills the struct to a multiple of its alignment, since a slot's struct can have no
+    /// padding.
+    pub pad: u32,
 }
 
 /// One yoke, from this machine's own copy of the aircraft's model, or none when it has no
@@ -87,6 +90,9 @@ pub struct FigureState {
     pub knees: [f32; 2],
     pub feet: [f32; 2],
     pub facing: f32,
+    /// Fills the struct to a multiple of its alignment, since a slot's struct can have no
+    /// padding.
+    pub pad: u32,
     pub pose: PoseSlot,
 }
 
@@ -108,14 +114,15 @@ pub const SHOWS_FADED: u32 = 1 << 3;
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
 #[repr(C)]
 pub struct PoseSlot {
+    /// On foot: where the feet stand and which way the figure faces, as the avatar's
+    /// `A:PLANE LATITUDE` and `A:PLANE LONGITUDE` in degrees, `A:PLANE ALTITUDE` in feet MSL,
+    /// and `A:PLANE HEADING DEGREES TRUE`.
+    pub place: [f64; 4],
     /// `BODY_SEATED`, `BODY_HEAD`, or `BODY_ON_FOOT`.
     pub body: u32,
     pub eye: [f32; 3],
     pub look: [f32; 3],
-    /// On foot: where the feet stand, the heading in degrees from the nose, and 1 while it
-    /// crouches.
-    pub at: [f32; 3],
-    pub heading: f32,
+    /// On foot, 1 while the figure crouches.
     pub crouch: u32,
     /// The left hand, then the right.
     pub hands: [HandSlot; 2],

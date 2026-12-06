@@ -18,7 +18,7 @@ const SIMOBJECT: u32 = SIMCONNECT_POSITION_REFERENTIAL_SIMOBJECT as u32;
 const WORLD: u32 = SIMCONNECT_POSITION_REFERENTIAL_WORLD as u32;
 
 /// The aircraft's pose, which turns the avatar's place and the `WORLD` camera into the
-/// aircraft's frame on foot, and gives a new figure its first place.
+/// aircraft's frame on foot, for a click and its hand, and gives a new figure its first place.
 fn pose_vars() -> [Var; 6] {
     [
         Var::number("A:PLANE LATITUDE", "degrees"),
@@ -137,7 +137,7 @@ fn values_read(me: &mut Avatars, watch: Handle, values: &[(usize, Value)], cx: &
             me.sim.on_foot = n != 0.0;
         }
         // The aircraft's pose was last read at the profile's load, as far off as the flight since
-        // has been long, so a first pose on foot waits for a fresh one.
+        // has been long, so a click on foot, and its hand, wait for a fresh one.
         if me.sim.on_foot {
             me.seat = None;
             me.sim.aircraft = None;
@@ -184,15 +184,13 @@ fn camera_read(me: &mut Avatars, camera: Camera, cx: &mut Cx) {
     me.sim.camera = Some(camera);
     if me.sim.on_foot {
         crew::seat_held(me, None, cx);
-        if camera.referential == WORLD
-            && let Some(aircraft) = me.sim.aircraft
-        {
-            let [lat, lon, alt, heading, crouch] = me.sim.avatar;
-            let at = ray::world_to_frame(&aircraft, lat, lon, alt);
-            let heading = (heading - aircraft.heading).rem_euclid(360.0) as f32;
+        if camera.referential == WORLD {
+            let [latitude, longitude, altitude, heading, crouch] = me.sim.avatar;
             me.body = Some(Body::OnFoot {
-                at,
-                heading,
+                latitude,
+                longitude,
+                altitude,
+                heading: heading as f32,
                 crouch: crouch != 0.0,
             });
         }

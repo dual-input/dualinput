@@ -13,6 +13,32 @@ The 58P's and the Comanche's models are glTF with no compression, in vertex layo
 The probes are p01 to p28 in [experiments/areas/avatars](../../../experiments/areas/avatars), and their raw output is in [experiments/areas/avatars/results](../../../experiments/areas/avatars/results).
 Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.999 between 2026-10-02 and 2026-10-05, at a gate at LQSA with the Cessna C152 Aerial Advertising unless the entry names another aircraft, on our development machine with GSX Pro 4.0.19 and ChasePlane 26.39.1 installed.
 
+## 2026-12-06: A figure on foot stands at its pilot's place on the earth, so a pilot who stays out while the aircraft takes off stays where they stand
+
+**Asked:** what the crew sees when one pilot walks around after landing while the other takes off (user, 2026-12-06).
+
+**Expected:** what [01-avatars](01-avatars.md#known-limits) gave as a known limit: on the other machine, the walker's figure stands off by up to 400ms of the aircraft's travel.
+
+**Found:** from the code and arithmetic, with nothing run in the sim.
+
+- The walker's core put their avatar's place in the frame of the aircraft its own machine draws, which `Follow` draws 400ms behind the flying machine ([drawing](../flight-model/01-flight-model-sync.md#drawing)).
+  The flying machine then placed the figure on its own aircraft, 400ms further along, so a pilot standing still slid along with the aircraft there: about 6m from where they stood at 30 kt, and 25m at 120 kt, rising as it climbed.
+- `Figure` turned a figure on foot by the aircraft's pitch and bank, so the figure leaned as the aircraft did, in a climb and beside a parked aircraft that sits nose-high.
+- The frame kept a figure on the same spot of an aircraft the two machines draw a little apart, and they draw it apart only while it moves: `Follow` writes the flying machine's pose 400ms late, and a parked aircraft's pose doesn't change in 400ms.
+  Two PCs with the same scenery agreed on the ground's elevation ([flight-model log](../flight-model/log.md#2026-11-12-two-pilots-on-two-pcs-flew-one-58p-smoothly-through-13-handovers-over-a-relayed-link-and-after-a-handover-with-the-autopilot-engaged-the-aircraft-drifted)).
+  So while the aircraft is parked, the frame and the earth put a figure on the same spot, at the chock too.
+- The sim doesn't let a pilot get out while the aircraft moves (user, 2026-12-06), so a pilot is on foot beside a moving aircraft only when their crew member moves it while they're out.
+
+**Changed:** the user agreed the change (user, 2026-12-06).
+
+- The pose's `Body::OnFoot` carries the avatar's latitude, longitude, altitude, and true heading as the sim reads them, and so does `Figure`'s slot.
+  The core turns them into the aircraft's frame only for a click on foot and its hand.
+- Each frame, `Figure` turns a figure on foot's place into the frame through the aircraft's pose with its pitch and bank taken out, so the figure stands upright, its hips straight above its feet.
+- `Figure` carries each figure on foot's eased place and facing through the aircraft's motion since the last frame, since the spring that smooths another pilot's steps would otherwise trail a pilot standing still by its steady lag: 6.2m beside an aircraft at 62 m/s (arithmetic).
+- A routine test has the aircraft take off past a figure on foot, and a bench case has James take off at 40 m/s while Adam stands 6m off the left side; on James's machine Adam's figure stays within 5cm of where he stands, upright.
+
+**Affects:** [01-avatars](01-avatars.md), whose first known limit becomes a pilot walking alongside a moving aircraft, who shows on another machine 400ms of its travel behind, about 1m at 5 kt.
+
 ## 2026-12-06: Preflight's freeze held the pilot's avatar on foot, and with no model or seats to read, a pilot who sat down stayed a figure on foot
 
 **Asked:** why did three things go wrong with figures in the user's C172 flights of 2026-12-05, on Dual Input 0.3.0 built from 30804f3a, with the user and a crew member each on their own PC, each starting cold and dark at a stand, in a C172 whose profile gives no seats?

@@ -125,11 +125,16 @@ fn fed_figure(state: &FigureState) -> FedFigure {
                 eye: pose.eye,
                 look: pose.look,
             },
-            BODY_ON_FOOT => FedBody::OnFoot {
-                at: pose.at,
-                heading: pose.heading,
-                crouch: pose.crouch != 0,
-            },
+            BODY_ON_FOOT => {
+                let [latitude, longitude, altitude, heading] = pose.place;
+                FedBody::OnFoot {
+                    latitude,
+                    longitude,
+                    altitude,
+                    heading,
+                    crouch: pose.crouch != 0,
+                }
+            }
             _ => FedBody::Seated {
                 eye: pose.eye,
                 look: pose.look,

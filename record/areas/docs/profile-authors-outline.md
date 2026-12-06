@@ -1,0 +1,145 @@
+# Docs: the profile authors' outline
+
+What each page in the profile authors' section is for, and what the user has decided for it.
+We write these pages with the user, one at a time ([the docs' decisions](decisions.md#the-profile-authors-pages-are-written-with-the-user-one-at-a-time)), so no writer works from this outline alone.
+Each entry says what the page owns, so a neighboring page says a line and links rather than explaining it.
+An entry also collects the user's calls for its page as we write it.
+The section's scope is in [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference).
+
+The section has six parts, each for a different moment in an author's work (user, 2026-12-06):
+
+| Part | The author | Its shape |
+| --- | --- | --- |
+| Getting started | is setting up, once | read in order |
+| How syncing works | needs the idea every entry rests on | one page |
+| Finding names | is looking up a control in their aircraft | two pages: the sim's Developer Mode, and our instrument inspector |
+| The format | wants to learn what the format can do | a guided tour, read through |
+| Advanced techniques | is stuck on a hard control | a catalog of problems and their solutions |
+| Reference | is checking one thing mid-work | complete, and built from the code where it can be |
+
+## For every page
+
+- A page covers writing a profile for any aircraft.
+  Most authors start from an empty profile for the aircraft they want to fly, so no page tours an existing profile (user, 2026-12-06).
+- Examples come from the Cessna 172's profile and the modules it imports, `profiles/aircraft/asobo-c172sp.yaml` and `profiles/modules/`, and from the Baron's only where the C172 has no case (user, 2026-12-06).
+- An author's AI tool reads these pages too: the MCP server points it to them and carries no copy of the format ([08-the-mcp-server](../profiles/08-the-mcp-server.md#what-the-ai-is-told)).
+  So the tour and the reference are complete and exact, as well as quick to scan.
+
+## Getting started
+
+### Install the tools
+
+- **Owns:** installing Dual Input, VS Code, and the Dual Input Profiles extension, from VS Code's Marketplace or a release's `.vsix`; and getting the files of `profiles/` onto the PC.
+- **Open:** how an author gets `profiles/`, a checkout of the repository today, waits for the design of how profiles are sent and reviewed (user, 2026-12-06).
+
+### Your first profile
+
+- **Owns:** a new file in `profiles/aircraft/` from the new-profile snippet; loading the aircraft and filling `variants` with Add this aircraft; hosting a session alone from the EFB app, since live values and Run work only in a session's flight; and one entry, from its live value, through Run, to a save that loads it into the session.
+
+### Test a profile
+
+- **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; and `@test` notes in the Testing panel.
+- **Open:** whether testing gets a group of its own instead.
+
+### Use an AI tool
+
+- **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
+- **Open:** whether it belongs here, or waits with the pages for each tool.
+
+### Your tools
+
+- **Owns:** a line for each tool, saying the question it answers: Run, whether a write does the right thing; the Sync log, why a change landed or didn't; and so on.
+- **Open:** whether the section needs it (user, 2026-12-06).
+
+## How syncing works
+
+### How syncing works
+
+- **Owns:** the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
+- **Decisions:** the page turns on "make sure X is Y" against "change X to Y" (user, 2026-12-06).
+  FS Copilot and YourControls forward each change and apply it once.
+  Dual Input keeps the session's value for every entry, makes every cockpit match it, and tells the pilots when one doesn't.
+  Events are the exception, sent once and never caught up, so a profile uses a state entry wherever something readable moves.
+- **Settled:**
+  - Both tools send a variable's new value, as well as events, and YourControls sends a joiner every value after a fixed 3s wait, where FS Copilot sends none (`record/learn/foundations/10-01-fs-copilot.md` and `10-02-yourcontrols.md`).
+    So the page says they apply each change once, not that they keep no state.
+  - Dual Input makes one attempt at each write and checks what the sim reads back, and a write that doesn't read back within 1.5s ([live sync](../sync/02-live-sync.md#checking-that-a-write-landed)) shows the pilots "Couldn't sync".
+    It doesn't retry, since every write that landed in our tests landed the first time, and the one that didn't, the A220's heading, didn't land after 3 retries either ([checking a write](../profiles/01-format-and-delivery.md#checking-a-write)).
+
+## Finding names
+
+### Find a control's names
+
+- **Owns:** Developer Mode's Behaviors window, for a control's input events, its component's path for `O()`, and the `Z:` and `L:` variables it uses; the aircraft's own plain files; and live values to confirm a name, where a box that never moves means a misspelled `L:` or the wrong variable.
+
+### Find a value in a gauge's code
+
+- **Owns:** the instrument inspector, and the path it writes into an `instrument()` read.
+
+## The format
+
+A guided tour an author reads through to learn what the format can do and how, where the reference is for looking up one thing mid-work (user, 2026-12-06).
+
+### The profile
+
+- **A profile file:** `maker`, `name`, `status`, and `authors`; the layout, headings, and the formatter; and `notes`.
+- **Variants:** folders and presets, patterns with `*`, a preset inheriting its folder's variant, and `-` to leave a variant out.
+- **Modules:** `import` with `variants` and `exclude`; the modules we ship; and fuel and payload, after checking that the aircraft doesn't run its own fuel model.
+
+### Syncing controls
+
+- **Entries:** state and event entries, keys and `name`, `owner: pilot_flying`, `variants` on an entry, and `ignore`.
+- **Variables:** `A()`, `L()`, `Z()`, `O()`, and `instrument()`: what each reaches, units, indexes, and component names.
+  It takes the account of `O()` from the Component variables page, `docs/profile-authors/component-variables.mdx`, whose button press moves to Advanced techniques.
+- **Events:** `K()`, `H()`, and `B()`; where `value` goes; and a `B()` preset that takes a value of its own.
+- **The four kinds of write:** Set, Toggle, Steps, and Shadow values, a page each (user, 2026-12-06).
+  Steps are a convenience FS Copilot doesn't have, and a shadow value is the last resort, for a control whose state nothing readable holds (user, 2026-12-06).
+- **Write functions:** `write()`, `state`, `.repeat()`, `.every()`, an expression on the write line, as the altimeter's `Math.round()`, and the JavaScript a function can use.
+  The ELT's event for each position is an example here.
+- **`expect()` and `wait()`:** a page each, with what it's for and its pitfalls (user, 2026-12-06).
+- **Values that change by themselves:** `tolerance`, as on the gyro's drift and a burning tank.
+
+### Beyond controls
+
+- **Displays:** pointer sync, the display picker, and HTML displays against WASM ones.
+- **Figures:** `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+
+## Advanced techniques
+
+A catalog of hard problems authors meet, each from a real entry (user, 2026-12-06).
+A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into the tour rather than repeating it.
+A technique can belong to one family of aircraft, as long as the problem is real, since an author opens the catalog to solve their problem or to find a way to their own solution.
+Each page's title comes last, from its content.
+
+| Problem | Entries it comes from |
+| --- | --- |
+| State that only a gauge's code holds, read through `instrument()`, with `.fallback()` where the path finds nothing | the clock's and ADF's modes; the IFD's CDI |
+| A mode a button cycles through, with the presses worked out from `state` | `clock_top_mode`; `ifd540_tuning` |
+| A list of steps, found and stepped between | `gns530_map_range`; `ifd540_tab` |
+| A control whose only route doesn't animate it, with its animation synced through `O()` | the G1000's and IFD's bezels; the Component variables page's button press |
+| A push button's hold timeout, written as `1000000000` | the G1000's and IFD's bezels; `gear_advisory_acknowledge` |
+| Electrical lines and breakers, by component name | `avionics_bus_1`; the `cb_` entries |
+| A spring-loaded switch, synced through what it sets while held | `annunciator_test` and `annunciator_dim` ([profiles log](../profiles/log.md#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets)) |
+
+The magneto key's START stays out, since it didn't sync as the profile writes it (user, 2026-12-06).
+
+## Reference
+
+- **Profile fields:** built from the profile engine's description of each field, the one the editor's hovers show, which needs work of its own first (user, 2026-12-06).
+- **Names and functions:** built from the comments in `src/engines/profile-engine/levels/1/declarations.d.ts`, the TypeScript declarations a write function is checked against.
+- **Sync log words:** built from the extension's list, `src/apps/profile-extension/src/words.ts`, which its comment says the docs take their glossary from.
+- **Errors:** an entry for each code the checker and TypeScript report, since the editor shows the codes.
+
+It leaves out the sim's own variables and events, which the SDK documents; what an author never writes, such as the bundle CI builds from a profile, the bundle's level, and the builder's commands; how Dual Input works inside, which How things work holds; and what isn't built.
+
+## Deferred
+
+- Coming from FS Copilot or YourControls, until the rest of the section is written (user, 2026-12-06).
+- Sending a profile, updating one, and our review, until the design of how profiles are sent settles them (user, 2026-12-06).
+- A page for each of the extension's tools, such as Run, the Sync log, and the recorder, beyond Getting started's lines on them (user, 2026-12-06).
+
+## Open points
+
+- **The group name Syncing controls:** "Entries" is the other candidate, if the name reads weakly once its pages exist.
+- **The errors reference:** the checker's messages live in the code, so an entry's message could be built from it as the fields are, but its cause and fix need writing.
+- **A profile file and Entries** may merge into one page once we see how short each is.

@@ -94,24 +94,36 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - A page called The EFB app owned nothing once each tab had its page.
 - **Leaves out:** the pages' open questions, which the outline lists until the user answers them.
 
-## The profile authors' section teaches the format to anyone, with a page for authors of other tools
+## The profile authors' section goes from getting started to a reference
 
-- **Decided:** the profile authors' section covers:
-  - Writing a profile, for an author who knows no other tool's format, each page saying why the format works as it does where it's unusual.
-  - Coming from FS Copilot or YourControls: their concepts mapped to ours, each with its reason, such as a setter their format implies from its getter where ours writes every `write` out, their RPN where ours has JavaScript functions, a name on every entry, and `inc`, `dec`, `wrap`, and `range`.
-    It says what differs and why we chose it, and never that their format is worse.
-  - The sim itself: its variables and events, and how to find a control's with the sim's developer mode and the panels' debugger.
-  - Testing a profile, as test sessions work today, with a crewmate; the pilots' section gives the crewmate a line and a link here.
-  - One entry for each code a profile's check reports, with its messages, their cause, and the fix, for [stage 22d](../build/plan.md#22d-the-profile-extension)'s extension to show or link by the code the report prints.
-  - Sending a profile's pull request, which Contributing links to.
+- **Decided:** the profile authors' section has six parts:
+  - **Getting started:** installing the tools, a first profile for the author's own aircraft, testing it, and an AI tool.
+  - **How syncing works:** the state Dual Input keeps, against the forwarding of changes that FS Copilot and YourControls do.
+  - **Finding names:** a control's names, with the sim's Developer Mode and our instrument inspector.
+  - **The format:** a guided tour of what the format can do, read through rather than looked up.
+  - **Advanced techniques:** a catalog of hard problems, each from a real entry, with its solution.
+  - **Reference:** the profile's fields, the names and functions, and the Sync log's words, built from the profile engine's descriptions, level 1's declarations, and the extension's word list, so each changes with its source; and an entry for each code a profile's check reports, since the editor shows the codes.
 
-  The teaching pages follow a profile for the Cessna 172, which comes with the sim, so every author can follow along; the user writes it to test-drive stage 22d's extension, and the pages wait for it.
-  Every page here waits for stage 22d, since the pilots' pages come first and 22d will likely have landed by then, and whether a page may show the 58P's entries for forms the 172 lacks waits for the 172's profile (user, 2026-11-22).
-  Settled by the user on 2026-11-21 and 2026-11-22.
+  [The profile authors' outline](profile-authors-outline.md) gives each page, what it owns, and the user's calls for it.
+  Examples come from the profile for the Cessna 172, which comes with the sim, and its modules, and from the Baron's only where the C172 has no case, but no page tours the C172's profile.
+  Coming from FS Copilot or YourControls waits until the rest of the section is written, and sending a profile waits for the design of how profiles are sent and reviewed, since a pull request on GitHub may not be smooth enough for authors.
+  Settled by the user on 2026-11-21 and 2026-11-22, and arranged by the user on 2026-12-06.
 - **Because:**
-  - Most of the first authors will come from FS Copilot or YourControls, and a page for them keeps the other pages for anyone, newcomers most (user, 2026-11-21).
+  - Each part serves a different moment in an author's work: setting up once, the one idea every entry rests on, looking up a control, learning the format, a control that won't sync, and checking one thing mid-work (user, 2026-12-06).
+  - Most authors start from an empty profile for the aircraft they want to fly, and only the few who learn everything first would read the C172's whole (user, 2026-12-06).
+  - An author's AI tool reads these pages as the one copy of the format ([08-the-mcp-server](../profiles/08-the-mcp-server.md#what-the-ai-is-told)), so the reference has to be complete and exact, and one built from the code can't drift from it.
   - A sample page written for new authors read as a catalog of the format, and the Baron 58P it followed is payware (user, 2026-11-21).
-- **Leaves out:** testing alone, which Dual Input can't do yet, and how the section is arranged inside.
+- **Leaves out:** a page for each of the extension's tools, such as Run, the Sync log, and the recorder, until the rest of the section is written.
+
+## The profile authors' pages are written with the user, one at a time
+
+- **Decided:** we write the profile authors' pages with the user, one at a time.
+  We agree a page's shape in chat first, its reader's question, what it owns, its headings, and its examples, then write it from the reader's question, its description last, and fix each of the user's notes as it comes.
+  No writer, cutter, or checker agents draft its pages, and no brief goes out for a batch.
+  Settled by the user on 2026-12-06.
+- **Because:** judging a page an agent drafted cost the user the page's whole length, and the draft's shape anchored them while they weighed other ways to arrange it (user, 2026-12-06).
+  Faults in a page's structure were the slowest to see in the first samples ([the docs log on the samples][samples]), and twice our trims of Catching up's draft kept its wrong shape ([Flying together's fixes](results/2026-11-23-flying-together-fixes.md#across-pages)).
+- **Leaves out:** whether the pilots' pages off the site, How things work, and Contributing are written the same way.
 
 ## How things work goes from the parts, to the cockpit inward, to the architecture
 

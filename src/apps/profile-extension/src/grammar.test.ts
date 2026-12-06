@@ -1,7 +1,7 @@
 // Tests that the grammar gives each look in the highlighting table its scope, and that the
 // manifest's palettes color every token it gives one, whatever the theme, through vscode-textmate
 // and vscode-oniguruma, the libraries VS Code highlights with (record/areas/profiles/03-the-extension.md,
-// "Highlighting"). The fixture's lines come from profiles/aircraft/bksq-baronpro.yaml, copied so a
+// "Highlighting"). The fixture's lines come from tools/test-profiles/aircraft/bksq-baronpro.yaml, copied so a
 // change to the profile can't move them, and a few forms the 58P lacks are added below them.
 //
 // VS Code's own JavaScript grammar ships with VS Code rather than in npm, so a stand-in for

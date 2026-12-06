@@ -1,6 +1,6 @@
 // The panel's scenes, each state an author looks at, and a stand-in for the extension that answers the panel's calls as
 // `serve` and `authoring` would: a value typed gets its preview, a Run moves the live value, and the picker's rows move
-// and tick. The entries are the Black Square Baron 58P's, from profiles/aircraft/bksq-baronpro.yaml, except the counting
+// and tick. The entries are the Black Square Baron 58P's, from tools/test-profiles/aircraft/bksq-baronpro.yaml, except the counting
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
 import type { Action, AddView, BuildView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../panel/src/view.ts"

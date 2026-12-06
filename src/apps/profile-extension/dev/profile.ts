@@ -1,5 +1,5 @@
 // The lines of the Black Square Baron 58P's profile that the bench's editor shows, copied from
-// profiles/aircraft/bksq-baronpro.yaml with their line numbers there, so an edit to the profile moves no picture, and with
+// tools/test-profiles/aircraft/bksq-baronpro.yaml with their line numbers there, so an edit to the profile moves no picture, and with
 // two `@test` notes after the doors' values, which the Testing panel's scenes in tests-notes.ts list. VS Code
 // tokenizes a file from its first line, and the grammar reads an entry by the block it sits in, so the regions run in the
 // file's order, and each starts at an entry's key or a comment, between two entries. A region that starts below its

@@ -1,6 +1,6 @@
 // The Sync log's states an author looks at, each as `serve` would send its rows, which the bench's scenes in scenes.ts
 // take the log's from. The entries and their writes are the Black Square Baron 58P's, from
-// profiles/aircraft/bksq-baronpro.yaml, and every value and time is made up, the first rows after the sketch in
+// tools/test-profiles/aircraft/bksq-baronpro.yaml, and every value and time is made up, the first rows after the sketch in
 // record/areas/profiles/06-the-sync-log.md, "What an author sees". Each row's steps are
 // ones the engine logs in that order, as its tests in src/engines/sync-engine/tests/engine.rs show them, so change a
 // row here when the engine's sequence changes. Each value is a number or text, the two `serve` writes, so a switch

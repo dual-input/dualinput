@@ -15,7 +15,10 @@ import { Failed, output } from "./run.ts"
 
 const ENGINE = "src/engines/profile-engine"
 
-/** The profile engine's `LEVEL` at each release tag, by tag. */
+/**
+ * The profile engine's `LEVEL` at each release tag, by tag. The CI of dual-input/profiles reads the
+ * same line at the newest release's tag, so change both together.
+ */
 function releasedLevels(): Map<string, number> {
   const tags = output("git", ["tag", "--list"]).split("\n").map((t) => t.trim()).filter(Boolean)
   return new Map(

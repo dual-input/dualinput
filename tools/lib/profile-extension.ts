@@ -69,7 +69,8 @@ export async function packProfileExtension(programs: { builder: string; server: 
   // The builder is a Windows program, so the Marketplace offers the extension to Windows alone
   // (record/areas/profiles/03-the-extension.md, "Known limits"). The extension starts it from
   // bin/dualinput-profile-builder.exe, which src/apps/profile-extension/src/extension.ts names
-  // too, so change both together.
+  // too, and the CI of dual-input/profiles takes the builder from that path in each release's
+  // .vsix, so change all three together.
   writeVsix(
     file,
     manifest,

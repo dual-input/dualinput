@@ -3,7 +3,7 @@
 //!
 //!   dualinput-profile-builder build <profile or folder> [--out <folder>]
 //!   dualinput-profile-builder watch <profile or folder> --out <folder>
-//!   dualinput-profile-builder publish --released <level> --pages <folder> [--profiles <folder>]
+//!   dualinput-profile-builder publish --released <level> --profiles <folder> --pages <folder>
 //!   dualinput-profile-builder format <profile, module, or folder> [--check]
 //!   dualinput-profile-builder serve
 //!   dualinput-profile-builder levels
@@ -61,7 +61,7 @@ fn run(args: &[String]) -> Result<(), String> {
                 .to_string_lossy()
                 .parse()
                 .map_err(|_| "--released takes a level, a whole number".to_string())?;
-            let profiles = flags.get("--profiles").unwrap_or(Path::new("profiles"));
+            let profiles = flags.need("--profiles")?;
             let pages = flags.need("--pages")?;
             publish::publish(profiles, pages, released, &utc_now(), &mut Compiler::new())
         }
@@ -76,7 +76,7 @@ fn usage() -> String {
     "Usage:
   dualinput-profile-builder build <profile or folder> [--out <folder>]
   dualinput-profile-builder watch <profile or folder> --out <folder>
-  dualinput-profile-builder publish --released <level> --pages <folder> [--profiles <folder>]
+  dualinput-profile-builder publish --released <level> --profiles <folder> --pages <folder>
   dualinput-profile-builder format <profile, module, or folder> [--check]
   dualinput-profile-builder serve
   dualinput-profile-builder levels"
@@ -143,6 +143,15 @@ impl Files for Disk {
 /// Each module's import in a profiles' folder, from the files under its `modules/`, as
 /// `gns-430` for `modules/gns-430.yaml`, so a missing module's error names the nearest.
 pub(crate) fn modules_in(root: &Path) -> Vec<String> {
+    module_files(root)
+        .iter()
+        .filter_map(|path| profile_engine::module_import(path).map(str::to_string))
+        .collect()
+}
+
+/// Each module's file in a profiles' folder, by its path from the folder with `/` between
+/// folders, as `modules/garmin/gns-430.yaml`, in order.
+pub(crate) fn module_files(root: &Path) -> Vec<String> {
     stamps(&root.join("modules"))
         .into_keys()
         .filter_map(|path| {
@@ -152,7 +161,7 @@ pub(crate) fn modules_in(root: &Path) -> Vec<String> {
                 .components()
                 .map(|c| c.as_os_str().to_string_lossy().into_owned())
                 .collect();
-            profile_engine::module_import(&rel.join("/")).map(str::to_string)
+            Some(rel.join("/"))
         })
         .collect()
 }

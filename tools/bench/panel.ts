@@ -18,7 +18,7 @@ import { instrumentReads, NAME as INSTRUMENT_READS } from "../../src/platform/si
 import type { Core } from "./cores.ts"
 import { FakePage } from "./pages.ts"
 
-/** The Baron 58P's tablet, as `displays` in profiles/aircraft/bksq-baronpro.yaml names it, so change both together. */
+/** The Baron 58P's tablet, as `displays` in tools/test-profiles/aircraft/bksq-baronpro.yaml names it, so change both together. */
 export const TABLET = "BlackSquareTablet"
 
 const WIDTH = 800

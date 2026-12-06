@@ -45,8 +45,12 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
 
 ### Install the tools
 
-- **Owns:** installing Dual Input, VS Code, and the Dual Input Profiles extension, from VS Code's Marketplace or a release's `.vsix`; and getting the files of `profiles/` onto the PC.
-- **Open:** how an author gets `profiles/`, a checkout of the repository today, waits for the design of how profiles are sent and reviewed (user, 2026-12-06).
+- **Owns:** installing VS Code and the Dual Input Profiles extension, and getting the profiles onto the PC.
+- **Decisions** (user, 2026-12-06):
+  - It starts at VS Code, since a profile author already has Dual Input, and says to get VS Code's latest without naming the version the extension needs.
+  - The extension's step links its Marketplace page, whose Install opens VS Code.
+  - The profiles come from the extension's "Get Dual Input's profiles", as the submission design has it, with no git.
+- **Open:** a draft is written, `docs/profile-authors/install-the-tools.mdx`, and waits until the extension can get and submit profiles, to check its labels and take its picture (user, 2026-12-06).
 
 ### Your first profile
 

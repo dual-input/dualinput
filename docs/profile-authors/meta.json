@@ -6,6 +6,7 @@
   "pages": [
     "---Getting started---",
     "index",
+    "install-the-tools",
     "---Names---",
     "component-variables",
     "---When something's wrong---",

@@ -403,9 +403,17 @@ fn the_2s_move_to_the_relay_is_carried_then_eased_back_without_a_jump() {
 fn a_20s_gap_is_carried_2s_then_held_frozen_and_written_at_once_when_samples_return() {
     let mut f = Following::new();
     f.start(0);
-    let path = f.run(0, 25_000_000, |mark| {
-        (!(2_000_000..22_000_000).contains(&mark)).then(|| flying(mark))
-    });
+    let gap = |mark: u64| (!(2_000_000..22_000_000).contains(&mark)).then(|| flying(mark));
+    let mut path = f.run(0, 10_000_000, gap);
+    // An avatar beside the held aircraft stays where it is through the write at once, since
+    // only the first place after this pilot entered the flight takes it along.
+    let held = beside(&f.world.at(), 0.0, 5.0);
+    f.world.stand(&held, 0.0);
+    path.extend(f.run(10_000_000, 25_000_000, gap));
+    assert!(
+        apart(&f.world.avatar_at(), &held) < 0.001,
+        "the avatar moved"
+    );
     assert!(f.world.frozen.iter().all(|&on| on));
     // The newest sample before the gap is 1.95s's, drawn at 2.35s, so the carry ends at 4.35s.
     let carried = apart(&flying(1_950_000), &place_at(&path, 4_400_000));

@@ -21,23 +21,26 @@ Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.99
 
 **Found:** from the code and arithmetic, with nothing run in the sim.
 
-- The walker's core put their avatar's place in the frame of the aircraft its own machine draws, which `Follow` draws 400ms behind the flying machine ([drawing](../flight-model/01-flight-model-sync.md#drawing)).
-  The flying machine then placed the figure on its own aircraft, 400ms further along, so a pilot standing still slid along with the aircraft there: about 6m from where they stood at 30 kt, and 25m at 120 kt, rising as it climbed.
+- The walker's machine follows the aircraft, so `Follow` draws it there 400ms behind where the flying machine draws it ([drawing](../flight-model/01-flight-model-sync.md#drawing)).
+  The walker's core put their place in the frame of that aircraft, and the flying machine placed the figure at the same spot in the frame of its own aircraft, 400ms further along.
+  So on the flying machine a pilot standing still slid along with the aircraft: about 6m from where they stood at 30 kt GS, and 25m at 120 kt GS, and rose with it once it climbed.
 - `Figure` turned a figure on foot by the aircraft's pitch and bank, so the figure leaned as the aircraft did, in a climb and beside a parked aircraft that sits nose-high.
-- The frame kept a figure on the same spot of an aircraft the two machines draw a little apart, and they draw it apart only while it moves: `Follow` writes the flying machine's pose 400ms late, and a parked aircraft's pose doesn't change in 400ms.
-  Two PCs with the same scenery agreed on the ground's elevation ([flight-model log](../flight-model/log.md#2026-11-12-two-pilots-on-two-pcs-flew-one-58p-smoothly-through-13-handovers-over-a-relayed-link-and-after-a-handover-with-the-autopilot-engaged-the-aircraft-drifted)).
-  So while the aircraft is parked, the frame and the earth put a figure on the same spot, at the chock too.
+- In the aircraft's frame, a figure kept its spot on the aircraft even where the two machines draw the aircraft a little apart.
+  They draw it apart only while it moves, since `Follow` writes the flying machine's pose 400ms late, and a parked aircraft's pose doesn't change in 400ms.
+  Two PCs with the same scenery also agreed on the ground's elevation (seen on MSFS 2024, 2026-11-12, [flight-model log](../flight-model/log.md#2026-11-12-two-pilots-on-two-pcs-flew-one-58p-smoothly-through-13-handovers-over-a-relayed-link-and-after-a-handover-with-the-autopilot-engaged-the-aircraft-drifted)).
+  So while the aircraft is parked, a figure placed on the earth lands where the aircraft's frame put it: a pilot standing at a wheel's chock shows at that chock on both machines.
 - The sim doesn't let a pilot get out while the aircraft moves (user, 2026-12-06), so a pilot is on foot beside a moving aircraft only when their crew member moves it while they're out.
 
 **Changed:** the user agreed the change (user, 2026-12-06).
 
-- The pose's `Body::OnFoot` carries the avatar's latitude, longitude, altitude, and true heading as the sim reads them, and so does `Figure`'s slot.
+- The pose's `Body::OnFoot` carries the avatar's `A:PLANE LATITUDE` and `A:PLANE LONGITUDE` in degrees, `A:PLANE ALTITUDE` in feet MSL, and `A:PLANE HEADING DEGREES TRUE`, and so does `Figure`'s slot.
   The core turns them into the aircraft's frame only for a click on foot and its hand.
 - Each frame, `Figure` turns a figure on foot's place into the frame through the aircraft's pose with its pitch and bank taken out, so the figure stands upright, its hips straight above its feet.
-- `Figure` carries each figure on foot's eased place and facing through the aircraft's motion since the last frame, since the spring that smooths another pilot's steps would otherwise trail a pilot standing still by its steady lag: 6.2m beside an aircraft at 62 m/s (arithmetic).
-- A routine test has the aircraft take off past a figure on foot, and a bench case has James take off at 40 m/s while Adam stands 6m off the left side; on James's machine Adam's figure stays within 5cm of where he stands, upright.
+- `Figure` carries each figure on foot's eased place and facing through the aircraft's motion since the last frame, since the spring that smooths another pilot's steps would otherwise trail a pilot standing still by its steady lag: 6.2m beside an aircraft at 62 m/s GS, the 120 kt above (arithmetic).
+- A routine test has the aircraft take off past a figure on foot.
+  A bench case has the bench's pilot flying, James, take off at 40 m/s GS while the other pilot, Adam, stands 6m off the left side, and checks that on James's machine Adam's figure stays within 5cm of where he stands, upright.
 
-**Affects:** [01-avatars](01-avatars.md), whose first known limit becomes a pilot walking alongside a moving aircraft, who shows on another machine 400ms of its travel behind, about 1m at 5 kt.
+**Affects:** [01-avatars](01-avatars.md), whose first known limit becomes a pilot walking alongside a moving aircraft, who shows on another machine 400ms of its travel behind, about 1m at 5 kt GS.
 
 ## 2026-12-06: Preflight's freeze held the pilot's avatar on foot, and with no model or seats to read, a pilot who sat down stayed a figure on foot
 

@@ -36,10 +36,11 @@ Decides:     What runs on a pilot's own machine and what on every machine; what 
 
 > **Note**
 > Since 2026-12-06, a figure on foot stands upright at its pilot's place on the earth rather than in the aircraft's frame, so a pilot who stays out while their crew member takes off stays where they stand on every machine ([log](log.md#2026-12-06-a-figure-on-foot-stands-at-its-pilots-place-on-the-earth-so-a-pilot-who-stays-out-while-the-aircraft-takes-off-stays-where-they-stand)).
-> In [the pose](#the-pose), `Body::OnFoot` carries the avatar's latitude, longitude, altitude, and true heading, and in [a seat](#a-seat), the core turns them into the frame only for a click on foot and its hand.
-> In [`Figure`, each frame](#figure-each-frame), a figure on foot is placed through the aircraft's pose with its pitch and bank taken out, and its eased place is carried through the aircraft's motion each frame.
-> While the aircraft is parked, both machines draw it in one place, so the figure stands where the frame put it, at the chock too.
-> The first of the [known limits](#known-limits) becomes a pilot walking alongside a moving aircraft, who shows on another machine 400ms of its travel behind, about 1m at 5 kt.
+> In [the pose](#the-pose), `Body::OnFoot` carries the avatar's `A:PLANE LATITUDE` and `A:PLANE LONGITUDE` in degrees, `A:PLANE ALTITUDE` in feet MSL, and `A:PLANE HEADING DEGREES TRUE`, and in [a seat](#a-seat), the core turns them into the frame only for a click on foot and its hand.
+> In [`Figure`, each frame](#figure-each-frame), `Figure` places a figure on foot through the aircraft's pose with its pitch and bank taken out, so it stands upright.
+> Each frame it carries the figure's eased place through the aircraft's motion since the last frame, so the spring chases only the pilot's own steps and doesn't trail a pilot standing still beside a moving aircraft.
+> While the aircraft is parked, both machines draw it in one place, so a figure on the earth keeps its spot on the aircraft as the aircraft's frame did: a pilot at a wheel's chock shows at that chock on both machines.
+> The first of the [known limits](#known-limits) becomes a pilot walking alongside a moving aircraft, who shows on another machine 400ms of its travel behind, about 1m at 5 kt GS.
 
 > **Note**
 > Since 2026-11-05, [the budgets](#budgets) for `Figure` and the sim's frame stand at what stage 17 measured, which the user accepted: about 140µs at p99 with two figures, and each figure in view 35µs to 64µs still, 63µs to 105µs moving ([log](log.md#2026-11-05-a-click-that-took-the-focus-from-the-sim-left-a-figures-hand-out-and-the-rest-of-the-session-passed)).

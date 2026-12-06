@@ -55,7 +55,8 @@ fn padded<const N: usize>(text: &str) -> [u8; N] {
     out
 }
 
-/// What a script feeds for its one figure, in the frame avatars works in.
+/// What a script feeds for its one figure, in the aircraft's frame, or on foot as a place on
+/// the earth.
 #[derive(Clone, Copy, Debug)]
 pub struct Fed {
     pub pose: PoseSlot,

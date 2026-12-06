@@ -75,8 +75,9 @@ fn radii(latitude: f64) -> (f64, f64) {
 }
 
 /// Where `p` lies in the aircraft's frame, x left, y up, z forward, the way back from `place`.
-/// `world_to_frame` in aircraft-model's frame.rs does the same for the core, so change both
-/// together.
+/// `world_to_frame` in aircraft-model's frame.rs does the same for the core, and
+/// tools/figure-viewer's place.rs does both ways for an aircraft at latitude 0, so change all
+/// three together.
 pub(crate) fn in_frame(a: &Pose, p: &Pose) -> [f32; 3] {
     let (meridian, normal) = radii(a.latitude);
     let turn = (p.longitude - a.longitude + 540.0).rem_euclid(360.0) - 180.0;
@@ -94,7 +95,8 @@ pub(crate) fn in_frame(a: &Pose, p: &Pose) -> [f32; 3] {
 /// The pose of an object at `at` in the aircraft's frame, x left, y up, z forward, turned
 /// `facing` degrees right of the aircraft's nose, by WGS 84's radii at the aircraft's
 /// latitude. `in_frame` here and `world_to_frame` in aircraft-model's frame.rs turn a point
-/// the other way, so change all three together.
+/// the other way, and tools/figure-viewer's place.rs does both ways for an aircraft at
+/// latitude 0, so change all four together.
 pub(crate) fn place(a: &Pose, at: [f32; 3], facing: f32) -> Pose {
     let r = body_to_ned(a);
     let body = [f64::from(at[2]), -f64::from(at[0]), -f64::from(at[1])];

@@ -90,8 +90,8 @@ pub struct FigureState {
     pub knees: [f32; 2],
     pub feet: [f32; 2],
     pub facing: f32,
-    /// Fills the struct to a multiple of its alignment, since a slot's struct can have no
-    /// padding.
+    /// Puts `pose`, whose `place` holds `f64`s, on an 8-byte boundary, since a slot's struct
+    /// can have no padding.
     pub pad: u32,
     pub pose: PoseSlot,
 }

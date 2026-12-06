@@ -54,7 +54,9 @@ pub(crate) struct SimState {
     /// swapped with `E:IS AIRCRAFT` when the pilot sat down (same entry).
     pub(crate) on_foot: bool,
     avatar_watch: Option<Handle>,
-    avatar: [f64; 5],
+    /// The avatar's `avatar_vars`, once its watch first answers, so a pose on foot never goes
+    /// out at latitude 0 and longitude 0 when the profile loads with the pilot on foot.
+    avatar: Option<[f64; 5]>,
     aircraft_read: Option<Handle>,
     pub(crate) aircraft: Option<AircraftPose>,
 }
@@ -143,8 +145,9 @@ fn values_read(me: &mut Avatars, watch: Handle, values: &[(usize, Value)], cx: &
             me.sim.aircraft = None;
         }
     } else if Some(watch) == me.sim.avatar_watch {
+        let avatar = me.sim.avatar.get_or_insert([0.0; 5]);
         for (i, n) in numbers {
-            if let Some(slot) = me.sim.avatar.get_mut(i) {
+            if let Some(slot) = avatar.get_mut(i) {
                 *slot = n;
             }
         }
@@ -184,8 +187,9 @@ fn camera_read(me: &mut Avatars, camera: Camera, cx: &mut Cx) {
     me.sim.camera = Some(camera);
     if me.sim.on_foot {
         crew::seat_held(me, None, cx);
-        if camera.referential == WORLD {
-            let [latitude, longitude, altitude, heading, crouch] = me.sim.avatar;
+        if camera.referential == WORLD
+            && let Some([latitude, longitude, altitude, heading, crouch]) = me.sim.avatar
+        {
             me.body = Some(Body::OnFoot {
                 latitude,
                 longitude,

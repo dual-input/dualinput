@@ -297,3 +297,46 @@ fn a_figure_on_foot_stays_upright_where_it_stands_on_the_earth_while_the_aircraf
         "upright"
     );
 }
+
+#[test]
+fn a_figure_getting_up_in_an_aircraft_parked_nose_high_rises_from_where_it_sat() {
+    let mut host = Host::new(routine_host::routines![Figure], HASH, "0.1.0");
+    let mut world = World::default();
+    let mut slot = seated();
+    let nose_high = earth::Pose {
+        pitch: -12.0,
+        ..PARKED
+    };
+    aircraft(&mut world, &nose_high);
+    feed(&mut host, 1, &slot, 0);
+    frame(&mut host, &mut world, 1_000);
+    let value = |w: &World, name: &str| w.values[&(OBJECT, name.to_string())];
+    let sat = [
+        value(&world, "PLANE LATITUDE"),
+        value(&world, "PLANE LONGITUDE"),
+        value(&world, "PLANE ALTITUDE"),
+    ];
+    // The pilot gets up, their feet straight below where their hips sat.
+    slot.figures[0].pose.body = BODY_ON_FOOT;
+    slot.figures[0].pose.place = [
+        sat[0],
+        sat[1],
+        sat[2] - f64::from(spec::STAND_HIPS) / 0.3048,
+        0.0,
+    ];
+    feed(&mut host, 2, &slot, 2_000);
+    frame(&mut host, &mut world, 17_667);
+    let north = (value(&world, "PLANE LATITUDE") - sat[0]).to_radians() * 6_371_000.0;
+    let east = (value(&world, "PLANE LONGITUDE") - sat[1]).to_radians()
+        * 6_371_000.0
+        * 47f64.to_radians().cos();
+    let up = (value(&world, "PLANE ALTITUDE") - sat[2]) * 0.3048;
+    assert!(
+        north.hypot(east).hypot(up) < 0.002,
+        "the hips stay where they sat: {north:.3}m north, {east:.3}m east, {up:.3}m up"
+    );
+    assert!(
+        value(&world, "PLANE PITCH DEGREES").abs() < 1e-6,
+        "and stand upright"
+    );
+}

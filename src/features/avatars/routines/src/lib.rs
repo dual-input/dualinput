@@ -6,8 +6,9 @@
 //! yoke variables, solves the 27 joints, walks or runs a figure on foot, and places each
 //! figure through the aircraft's pose: led by 1 frame where the sim flies the aircraft, and
 //! as `Follow` says it writes it on a following machine. A figure on foot stands upright at
-//! its pilot's place on the earth, which this machine's aircraft's pose turns into the frame
-//! each frame. It writes a joint only when it moved past what shows, and the figure's place
+//! its pilot's place on the earth, which it turns each frame into the level frame: the
+//! aircraft's frame, from the aircraft's pose with its pitch and bank taken out, so its up is
+//! the earth's. It writes a joint only when it moved past what shows, and the figure's place
 //! only when it moved, since drawing and animating changed joints is what a figure costs a
 //! frame (user, 2026-10-25; record/areas/avatars/log.md, "Each figure poses from its own
 //! object's variables").
@@ -81,8 +82,6 @@ pub struct Figure {
     figures: Vec<Drawn>,
     /// The time and the aircraft's pose at the last frame.
     last: Option<(u64, earth::Pose)>,
-    /// The level frame the figures on foot were last placed through.
-    stood: Option<earth::Pose>,
 }
 
 /// Where a figure on foot stands this frame: its feet in the level frame, and which way it
@@ -138,6 +137,9 @@ struct Drawn {
     run: f32,
     written: [Option<f32>; 29],
     placed: Option<earth::Pose>,
+    /// The aircraft's pose its root was last placed through: the aircraft's frame's, or on
+    /// foot the level frame's.
+    through: Option<earth::Pose>,
 }
 
 impl Routine for Figure {
@@ -214,14 +216,12 @@ impl Routine for Figure {
         };
         self.last = Some((frame.now, aircraft));
         // A pilot on foot stands upright on the earth whatever the aircraft's attitude, so
-        // their figure is placed through the aircraft's pose with its pitch and bank taken
-        // out, the level frame.
+        // their figure is placed through the level frame.
         let level = earth::Pose {
             pitch: 0.0,
             bank: 0.0,
             ..lead
         };
-        let stood = self.stood.replace(level);
         let mut yokes = [None, None];
         for ((out, y), refs) in yokes.iter_mut().zip(&slot.yokes).zip(self.stages) {
             if y.present != 0 {
@@ -267,10 +267,8 @@ impl Routine for Figure {
             }
             let at = match self.figures.iter().position(|d| d.object == state.object) {
                 Some(at) => {
-                    if let (Some(drawn), Some(_), Some(last)) =
-                        (self.figures.get_mut(at), stand, stood)
-                    {
-                        drawn.carry(&last, &level);
+                    if let (Some(drawn), Some(_)) = (self.figures.get_mut(at), stand) {
+                        drawn.carry(&level);
                     }
                     at
                 }
@@ -336,20 +334,21 @@ fn root_of(s: &FigureState, stand: Option<Stand>) -> ([f32; 3], f32) {
     }
 }
 
-/// The figure's frame's forward and right, in the aircraft's frame, for its facing.
+/// The figure's frame's forward and right, in the frame its root is in, for its facing.
 fn axes(facing: f32) -> ([f32; 3], [f32; 3]) {
     let r = facing.to_radians();
     ([-r.sin(), 0.0, r.cos()], [-r.cos(), 0.0, -r.sin()])
 }
 
-/// A point of the aircraft's frame in the figure's: forward, right, and up from `root`.
+/// A point of the frame `root` is in, in the figure's: forward, right, and up from `root`.
 fn local(p: [f32; 3], root: [f32; 3], facing: f32) -> L3 {
     let (f, r) = axes(facing);
     let d = sub(p, root);
     [solve::dot(d, f), solve::dot(d, r), d[1]]
 }
 
-/// A direction of the aircraft's frame as yaw and pitch in the figure's, in degrees.
+/// A direction of the frame the figure's root is in, as yaw and pitch in the figure's, in
+/// degrees.
 fn look_of(dir: [f32; 3], facing: f32) -> [f32; 2] {
     let l = local(dir, [0.0; 3], facing);
     [
@@ -379,6 +378,7 @@ impl Drawn {
             run: 0.0,
             written: [None; 29],
             placed: None,
+            through: None,
         };
         // A new figure starts where its pose puts it, with nothing easing in from elsewhere.
         let targets = d.targets(s, yokes, slot);
@@ -389,13 +389,17 @@ impl Drawn {
         d
     }
 
-    /// Carries the figure's eased place and facing from the level frame `last` to `now`,
-    /// through the aircraft's motion between them, so a figure on foot stays where it stood
-    /// on the earth and its spring chases only its pilot's own steps. Left in the frame, the
-    /// spring would trail a pilot standing still beside an aircraft taking off at 62 m/s by
-    /// its steady lag, 2 × 62 / 20, 6.2m (arithmetic).
-    fn carry(&mut self, last: &earth::Pose, now: &earth::Pose) {
-        self.root = earth::in_frame(now, &earth::place(last, self.root, 0.0));
+    /// Carries the figure's eased place and facing into the level frame `now`, through the
+    /// aircraft's motion since the pose it was last placed through, so a figure on foot stays
+    /// where it stood on the earth and its spring chases only its pilot's own steps. Left in
+    /// the frame, the spring would trail a pilot standing still beside an aircraft taking off
+    /// at 62 m/s by its steady lag, 2 × 62 / 20, 6.2m (arithmetic). A pilot just up from a
+    /// seat was last placed through the aircraft's frame, which this turns level too.
+    fn carry(&mut self, now: &earth::Pose) {
+        let Some(last) = self.through else {
+            return;
+        };
+        self.root = earth::in_frame(now, &earth::place(&last, self.root, 0.0));
         let turned = (now.heading - last.heading + 540.0).rem_euclid(360.0) - 180.0;
         self.facing -= turned as f32;
     }
@@ -639,6 +643,7 @@ impl Drawn {
                 want.write(s.object, r, f64::from(value));
             }
         }
+        self.through = Some(*lead);
         let place = earth::place(lead, self.root, self.facing);
         let moved = self.placed.is_none_or(|p| {
             let m = |deg: f64| deg.to_radians() * 6_371_000.0;

@@ -7,6 +7,10 @@ Decides:     The tiers, the tests that keep each unit apart, every unit with its
 ```
 
 > **Note**
+> From stage 25d, the profiles and modules live in a public repository of their own, `dual-input/profiles`, which checks and publishes them, and [profiles in this repository](#profiles-in-this-repository) holds only the copies the tests read, in `tools/test-profiles/`, which change only when a test needs them ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06).
+> In [CI](#ci), Dual Input's repository runs no profiles' job, and keeps the check of released levels against their tags; a change that is only to `tools/test-profiles/` counts as code, since the tests read it.
+
+> **Note**
 > From stage 22o, [apps, the sim package, and tools](#apps-the-sim-package-and-tools) gains `src/apps/mcp-launcher`, the program an AI tool runs, which runs the MCP server of the core's release, and `src/apps/mcp-server`, the MCP server, which runs the builder's `serve` and speaks LSP to it ([08-the-mcp-server](../profiles/08-the-mcp-server.md#how-it-works); user, 2026-11-27).
 > In [the workspace](#the-workspace), `src/apps/mcp-server` is a Cargo workspace of its own, as `src/apps/desktop` is, since in the root's workspace `rmcp` gave the loop's crates `getrandom` ([profiles log](../profiles/log.md#2026-11-27-rmcp-in-the-root-workspace-gives-the-loops-crates-getrandom-so-the-mcp-server-is-a-cargo-workspace-of-its-own)).
 
@@ -717,7 +721,7 @@ A unit that needs a name of a new kind adds the kind to this table.
 ## The workspace
 
 One repository holds all of Dual Input: its programs, our WASM module, our code in the sim, the backend, and the profiles (user, 2026-10-15).
-Its code sits in `src/`, in folders that follow the [tiers](#tiers), and each feature keeps every part it has in one folder; what builds and checks the code sits beside `src/` in `tools/` (user, 2026-10-23; [decisions](decisions.md#one-repository-holds-all-of-dual-input-its-folders-by-tier-with-each-features-parts-in-one-folder)).
+Its code sits in `src/`, in folders that follow the [tiers](#tiers), and each feature keeps every part it has in one folder; what builds and checks the code sits beside `src/` in `tools/` (user, 2026-10-23; [decisions](decisions.md#one-repository-holds-dual-inputs-code-its-folders-by-tier-with-each-features-parts-in-one-folder)).
 One Cargo workspace builds every Rust crate, the module's among them, and one npm lockfile covers every TypeScript folder; `tools/build.ts`, run by Node, builds every target but the backend, the profiles, and the docs' site, and every build that reads the SDK reads the one copy `tools/setup.ts` installs.
 CI runs on Windows, and one script checks both the crates and the TypeScript imports against this map.
 

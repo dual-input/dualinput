@@ -110,7 +110,7 @@ async function run(program: string, planes: Plane[]): Promise<void> {
     else guide.fail()
   }
 
-  // Both cores load the session's small profiles as local bundles, and the Baron from the bench's published copy of the tree's.
+  // Both cores load the session's small profiles as local bundles, and the Baron from the bench's published copy of the test profiles.
   const local = path.join(folder, "local-bundles")
   for (const file of fs.readdirSync(path.join(PROFILES, "aircraft"))) {
     const built = builtHashes(runBuilder(["build", path.join(PROFILES, "aircraft", file), "--out", local]))

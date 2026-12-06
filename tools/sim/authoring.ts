@@ -1,7 +1,7 @@
 // Authoring's cases in the sim, for one session with someone at the sim, in the Black Square
 // Baron 58P (record/areas/profiles/04-the-extension-in-the-sim.md, "Cases"). The real core flies
 // the 58P and hosts, and the script plays the profile extension's language server, `serve`,
-// through the bench's fake (tools/bench/serve.ts), with the tree's 58P profile open: every name on
+// through the bench's fake (tools/bench/serve.ts), with the test profiles' 58P open: every name on
 // its `read:` and `on:` lines, and the bundle the tree's builder makes of it. State sync acts only with a
 // crew, so a bench core on a stand-in joins as the second pilot, as in tools/sim/state-sync.ts,
 // for the cases on state sync's routes, and stays for every case. A sampler in the ADF
@@ -46,14 +46,14 @@ import { builtHashes, runBuilder } from "../bench/profiles.ts"
 import { FakeServe, MESSAGE_BUDGET, number, openNames, value } from "../bench/serve.ts"
 import { shoot } from "../lib/dev-window.ts"
 import { SIM_PROCESS } from "../lib/install.ts"
-import { ROOT } from "../lib/repo.ts"
+import { ROOT, TEST_PROFILES } from "../lib/repo.ts"
 import { Failed, main, output } from "../lib/run.ts"
 import { desktop, type Desktop } from "./desktop.ts"
 import { Guide } from "./guide.ts"
 import { evaluate, listPages, type Page } from "./inspector.ts"
 
 const OUT = path.join(ROOT, "target", "bench", "release-with-checks")
-const PROFILE = path.join(ROOT, "profiles", "aircraft", "bksq-baronpro.yaml")
+const PROFILE = path.join(TEST_PROFILES, "aircraft", "bksq-baronpro.yaml")
 const BARON = /baronpro/i
 
 /** The budgets (record/areas/profiles/04-the-extension-in-the-sim.md, "Budgets"). */

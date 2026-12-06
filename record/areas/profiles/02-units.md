@@ -7,6 +7,18 @@ Decides:     Which compiler builds a bundle, and where it runs; the YAML parser;
 ```
 
 > **Note**
+> From stage 25d, the profiles live in a repository of their own, `dual-input/profiles`, which publishes them ([09-getting-and-submitting](09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06):
+>
+> - In [publishing](#publishing), the profiles' repository's CI publishes on each push to its `main`, and again each hour once a Dual Input release other than the one it last published with is out, with the profile builder from the newest release's `.vsix`, and `--released` set to the `LEVEL` at that release's tag.
+>   So a profile that needs a field no release reads fails its check, rather than merging and waiting for the release that brings the field.
+>   `builder.txt` on the `pages` branch names the release CI last published with.
+>   Dual Input's repository publishes nothing, and its CI keeps the check of released levels against their tags.
+> - The `pages` branch moved to the profiles' repository with every bundle in it, and `profiles.dualinput.app` points at that repository's Pages site, so [where the core fetches from](#where-the-core-fetches-from) is unchanged.
+> - `publish` also writes each profile's and module's file as `sources/<hash>.yaml`, kept for good as bundles are, and `sources.json`, which maps each file's path, as `aircraft/bksq-baronpro.yaml`, to its newest version's hash ([where the files come from](09-getting-and-submitting.md#where-the-files-come-from)).
+>   The site gets them from the first release whose builder writes them, when the hourly check publishes again.
+> - Dual Input's tests, the bench, and the tools in the sim read copies of the Baron, the C172, and its modules in `tools/test-profiles/`, laid out as the profiles' repository is, which change only when a test needs them.
+
+> **Note**
 > From 2026-12-05 ([profiles log](log.md#2026-12-05-each-write-function-is-checked-once-for-each-way-what-it-reads-differs-and-a-save-checks-only-what-changed); user, 2026-12-05):
 >
 > - In [the profile engine](#the-profile-engine), the checks across variants walk every set of a folder's presets and patterns that one aircraft can match together, and `program` gives TypeScript a file for each write function and each different group of entries its `state.<key>` reads reach across the sets of variants it runs on.

@@ -1,12 +1,11 @@
 // A released level of the profile format never changes: a bundle published at it stays
 // published for good, and every core of a release at or above it reads the bundle by the
 // level's schema and declarations as that release's tag holds them
-// (record/areas/architecture/02-code-map.md, "Profiles in this repository"). So CI fails, and
-// publishes nothing from, a tree whose levels/<n>/ differs from a release tag that holds level n.
-// A release before 1.0.0 freezes no level, since nobody flies one: its core may refuse a bundle
-// published after its level changed, until it updates. Publishing still counts those releases'
-// levels, so they get the tree's profiles (user, 2026-11-21). Every tag on this repository is a
-// release's bare version (record/areas/build/01-the-build.md, "A release").
+// (record/areas/architecture/02-code-map.md, "Profiles in this repository"). So CI fails on a
+// tree whose levels/<n>/ differs from a release tag that holds level n. A release before 1.0.0
+// freezes no level, since nobody flies one: its core may refuse a bundle published after its level
+// changed, until it updates. Every tag on this repository is a release's bare version
+// (record/areas/build/01-the-build.md, "A release").
 
 import { spawnSync } from "node:child_process"
 
@@ -17,7 +16,7 @@ import { Failed, output } from "./run.ts"
 const ENGINE = "src/engines/profile-engine"
 
 /** The profile engine's `LEVEL` at each release tag, by tag. */
-export function releasedLevels(): Map<string, number> {
+function releasedLevels(): Map<string, number> {
   const tags = output("git", ["tag", "--list"]).split("\n").map((t) => t.trim()).filter(Boolean)
   return new Map(
     tags.map((tag) => {

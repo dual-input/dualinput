@@ -7,6 +7,14 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 ```
 
 > **Note**
+> From stage 25d, the profiles live in `dual-input/profiles`, whose own CI checks and publishes them with the profile builder from the newest release's `.vsix` ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06):
+>
+> - In [CI](#ci), `profiles.yml` and `ci.yml`'s profiles job are gone, and a change to `tools/test-profiles/`, the copies the tests read, counts as code.
+>   `docs.yml` also deploys each day, since the Supported aircraft page lists the published index, which changes with no push here.
+> - In [a release](#a-release), the release workflow calls no profiles' job; the profiles' CI finds the release within the hour and publishes with its builder.
+> - In [authoring tools](#authoring-tools), `tools/check.ts` builds and formats no profiles, which the tests that read the copies cover.
+
+> **Note**
 > Stage 15 packs with `node tools/release.ts pack`, the build job's step 6 below, which installs `vpk` into `target/vpk`.
 > It also passes `--runtime win-x64`, since `vpk` 1.2.161 packs for x86 when no runtime is named, and `--splashImage` and `--splashProgressColor` for Setup.exe's splash, which `node tools/splash.ts` draws ([installing log](../install/log.md#2026-11-10-the-desktop-app-starts-the-core-18s-after-the-sim-and-20s-to-24s-after-a-crash-and-holds-its-02-of-a-core-only-with-a-walk-cheaper-than-toolhelps)).
 

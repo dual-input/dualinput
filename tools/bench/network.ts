@@ -119,7 +119,7 @@ export class BenchNetwork {
     this.profiles = profiles
   }
 
-  /** Starts the network, with a profiles' site that serves the tree's profiles, or none when emptySite. */
+  /** Starts the network, with a profiles' site that serves the test profiles, or none when emptySite. */
   static async start(relays = 1, { emptySite = false } = {}): Promise<BenchNetwork> {
     const started = await Promise.all(Array.from({ length: relays }, () => BenchRelay.start()))
     return new BenchNetwork(started, await startBackend(), await ProfilesSite.start({ empty: emptySite }))

@@ -11,7 +11,7 @@ import http from "node:http"
 import type net from "node:net"
 import path from "node:path"
 
-import { ROOT } from "../lib/repo.ts"
+import { ROOT, TEST_PROFILES } from "../lib/repo.ts"
 
 /** The profile builder tools/bench.ts built, by the path Cargo reported. */
 export function builder(): string {
@@ -60,8 +60,8 @@ export class ProfilesSite {
   }
 
   /**
-   * Starts a site in a folder of its own that holds the profiles tools/bench.ts published
-   * from the tree, or none when `empty`.
+   * Starts a site in a folder of its own that holds the test profiles tools/bench.ts
+   * published, or none when `empty`.
    */
   static async start({ empty = false } = {}): Promise<ProfilesSite> {
     const sites = path.join(ROOT, "target", "bench", "sites")
@@ -133,8 +133,8 @@ export class ProfilesSite {
   }
 
   /**
-   * Publishes the profiles in `profiles`, a folder laid out as the tree's `profiles/` is, into
-   * the site, as CI does on a merge, and returns each profile's bundle by its path.
+   * Publishes the profiles in `profiles`, a folder laid out as tools/test-profiles/ is, into
+   * the site, as the profiles' CI does on a merge, and returns each profile's bundle by its path.
    */
   publish(profiles: string): Map<string, string> {
     return builtHashes(runBuilder(["publish", "--released", String(level()), "--profiles", profiles, "--pages", this.folder]))
@@ -147,9 +147,9 @@ export class ProfilesSite {
   }
 }
 
-/** A copy of the tree's `profiles/` in `folder`, for a scenario to change before it publishes. */
+/** A copy of the test profiles in `folder`, for a scenario to change before it publishes. */
 export function copyProfiles(folder: string): string {
   const copy = path.join(folder, "profiles")
-  fs.cpSync(path.join(ROOT, "profiles"), copy, { recursive: true })
+  fs.cpSync(TEST_PROFILES, copy, { recursive: true })
   return copy
 }

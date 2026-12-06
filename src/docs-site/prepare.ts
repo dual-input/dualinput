@@ -10,7 +10,9 @@
 // - generated/site.json, the theme color link previews draw, and the site's favicon, the app's icon as a square
 //   picture for link previews, and the home page's share picture, in
 //   public/generated/, copied or drawn from what tools/icons.ts and tools/screenshots.ts keep, so the site keeps no
-//   copy of its own.
+//   copy of its own;
+// - generated/aircraft.json, each published profile's aircraft, from the profiles' site, which <SupportedAircraft>
+//   lists.
 //
 //   node prepare.ts                 before a build
 //   node prepare.ts --dev [args]    then runs `next dev` with args, writing the pictures again as pages change
@@ -27,6 +29,7 @@ import sharp from "sharp"
 
 import { colors, lightColors, lightWashes, washes } from "../packages/ui/palette/palette.ts"
 import { GLYPH, ICON, placeGlyph } from "../packages/ui/src/glyph.ts"
+import { writeSupportedAircraft } from "./lib/aircraft.ts"
 import { APP_ICON, DOCS, GENERATED, PUBLIC_OUT, SCREENSHOTS, SHOTS_OUT } from "./lib/paths.ts"
 import { layoutOf, parseFocus, shotFromTag, shotKey, type Shot, type ShotPicture } from "./lib/shots.ts"
 import { altOf, pictureOf, tabIcons, uiEntries, type UiPlace } from "./lib/ui.ts"
@@ -34,6 +37,7 @@ import { altOf, pictureOf, tabIcons, uiEntries, type UiPlace } from "./lib/ui.ts
 fs.mkdirSync(GENERATED, { recursive: true })
 writePalette()
 await writeSiteImages()
+await writeSupportedAircraft()
 const dev = process.argv.indexOf("--dev")
 if (dev < 0) {
   await writeShots()

@@ -1741,14 +1741,16 @@ Builds:
 - `dual-input/profiles`, which the user makes, with `profiles/`'s history, its MIT `LICENSE`, and its CI's check and publish with the builder from Dual Input's newest release, sources included, and the hourly check that publishes again after a release ([the profiles' repository](../profiles/09-getting-and-submitting.md#the-profiles-repository), [where the files come from](../profiles/09-getting-and-submitting.md#where-the-files-come-from))
 - in this repository's release workflow: no call to the profiles' job, which the hourly check replaces
 - its `pages` branch, taken over from this repository's with every bundle in it, and `profiles.dualinput.app` pointed at its site
-- in this repository: `profiles/` gone, the tests that read profiles reading copies of them, `profiles.yml` and the profiles' job in `ci.yml` gone, and the docs site's list of supported aircraft reading the profiles from their repository
+- in `tools/profile-builder`'s `publish`: each profile's and module's file as `sources/<hash>.yaml`, and `sources.json` ([where the files come from](../profiles/09-getting-and-submitting.md#where-the-files-come-from))
+- in this repository: `profiles/` gone, the tests, the bench, and the tools in the sim reading copies of the Baron, the C172, and its modules in `tools/test-profiles/`, `profiles.yml` and the profiles' job in `ci.yml` gone, and the docs site's list of supported aircraft reading the published `index.json`, with `docs.yml` deploying each day too (user, 2026-12-06)
 
 Needs: 25c, and a release whose builder builds every profile on `main`, since the profiles' CI builds with the newest release's builder; merging the release pull request makes it.
 
 Tests:
 
 - The profiles' CI, on a pull request and on `main`: a profile that builds passes, one that doesn't fails, and two that cover one aircraft fail.
-- A push to `main` publishes the bundles and the sources, `sources.json` maps each file to its newest version's hash, and a bundle published before the move still fetches by its hash.
+- A push to `main` publishes the bundles, and a bundle published before the move still fetches by its hash.
+- As the builder's own tests: `publish` writes each profile's and module's source, and `sources.json` maps each file to its newest version's hash, keeping every earlier version; the site gets them with the first release whose builder writes them.
 - The hourly check publishes again once a newer release is out, and does nothing when none is.
 
 Exit: a push to `main` in `dual-input/profiles` publishes at `profiles.dualinput.app`, a core of the newest release loads the C172's profile from there, and on our development machine `node tools/check.ts` passes with no `profiles/` here.

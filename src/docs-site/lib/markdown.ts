@@ -60,7 +60,7 @@ function calloutAsQuote(attributes: string, body: string): string {
 function aircraftAsList(href?: string, body?: string): string {
   const list = byMaker(supportedAircraft())
     .flatMap(([, aircraft]) => aircraft)
-    .map((a) => `- ${a.maker} ${a.name} (${statusLabel(a.status)})${a.authors ? `, profile by ${a.authors}` : ""}`)
+    .map((a) => `- ${a.maker} ${a.name} (${statusLabel(a.status)})`)
     .join("\n")
   const words = body?.replace(/\s+/g, " ").trim()
   return words ? `${list}\n\n${href ? `[${words}](${href})` : words}` : list

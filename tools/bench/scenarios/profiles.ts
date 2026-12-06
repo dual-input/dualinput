@@ -75,15 +75,15 @@ async function cached(core: Core, hash: string, ms = 15_000): Promise<void> {
   throw new Error(`the cache of ${core.data} never held ${hash}`)
 }
 
-/** The hash of the tree's Baron 58P bundle, as tools/bench.ts published it. */
-function treeBaron(): string {
+/** The hash of the test profiles' Baron 58P bundle, as tools/bench.ts published it. */
+function testBaron(): string {
   const index = JSON.parse(fs.readFileSync(path.join(process.env.DUALINPUT_BENCH_PROFILES!, "index.json"), "utf8")) as {
     profiles: { path: string; bundles: { hash: string }[] }[]
   }
   return index.profiles.find((p) => p.path === "aircraft/bksq-baronpro")!.bundles.at(-1)!.hash
 }
 
-/** A copy of the tree's profiles with the Baron's authors changed, which builds to another bundle. */
+/** A copy of the test profiles with the Baron's authors changed, which builds to another bundle. */
 function edited(run: BenchRun, note: string): string {
   const copy = copyProfiles(path.join(run.folder, note))
   const file = path.join(copy, "aircraft", "bksq-baronpro.yaml")
@@ -109,7 +109,7 @@ test("the pilot flying's fetch finishing after the session's aircraft is set tak
   assert.equal(none?.words, "No profile for this aircraft")
 
   net.profiles.hold(false)
-  const hash = treeBaron()
+  const hash = testBaron()
   for (const p of [a, b]) await logged(p.core, loadedLine(hash))
   await logged(a.core, new RegExp(`the pilot flying pinned the session's profile hash="${hash}"`))
   await until(a, (s) => bundleDifference(s) === undefined, "the match check showing the bundle loaded")
@@ -127,7 +127,7 @@ test("a member whose cache holds an older bundle fetches the pinned one by its h
   t.after(() => net.stop())
   const run = new BenchRun("profiles-older-cache", t)
   const b = await pilot(run, net, "Adam")
-  const older = treeBaron()
+  const older = testBaron()
   await cached(b.core, older)
   const newer = net.profiles.publish(edited(run, "newer")).get(BARON_FILE)!
   const a = await pilot(run, net, "James")
@@ -152,7 +152,7 @@ test("a member offline whose cache lacks the pin shows the error, loads nothing,
   t.after(() => net.stop())
   const run = new BenchRun("profiles-offline", t)
   const b = await pilot(run, net, "Adam")
-  await cached(b.core, treeBaron())
+  await cached(b.core, testBaron())
   const newer = net.profiles.publish(edited(run, "newer")).get(BARON_FILE)!
   const a = await pilot(run, net, "James")
   await cached(a.core, newer)
@@ -234,7 +234,7 @@ test("a member leaves the flight and comes back: the profile unloads, and the sa
   await crew(a, b)
   await load(a.core, BARON)
   await load(b.core, BARON)
-  const hash = treeBaron()
+  const hash = testBaron()
   await logged(b.core, loadedLine(hash))
   await toMenu(b.core)
   await logged(b.core, /the profile unloaded/)
@@ -255,7 +255,7 @@ test("a session that starts airborne with the pilot flying's cache empty pins th
   await until(a, (s) => s.preflight.phase === "ended", "preflight's end at once")
   await logged(a.core, /the pilot flying pinned no profile/)
   net.profiles.hold(false)
-  const hash = treeBaron()
+  const hash = testBaron()
   await logged(a.core, new RegExp(`the pilot flying pinned the session's profile hash="${hash}"`))
   await logged(a.core, loadedLine(hash))
 })
@@ -270,7 +270,7 @@ test("a bundle whose fetch failed at start is fetched again when the pilot hosts
   net.profiles.refuseBundles(false)
   await load(a.core, BARON)
   await host(a.core, a.name)
-  const hash = treeBaron()
+  const hash = testBaron()
   await logged(a.core, /the profiles' fetch failed at start, so a new session tries it again/)
   await logged(a.core, new RegExp(`the pilot flying pinned the session's profile hash="${hash}"`))
   await logged(a.core, loadedLine(hash))
@@ -280,7 +280,7 @@ test("a cached bundle whose bytes don't match its name is deleted and fetched ag
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("profiles-bad-cache", t)
-  const hash = treeBaron()
+  const hash = testBaron()
   const bundles = path.join(run.folder, "James", "profiles", "bundles")
   fs.mkdirSync(bundles, { recursive: true })
   fs.writeFileSync(path.join(bundles, `${hash}.yaml`), "not the bundle\n")
@@ -298,7 +298,7 @@ test("a fetch's result that arrives after this member left the flight loads noth
   t.after(() => net.stop())
   const run = new BenchRun("profiles-late-result", t)
   const b = await pilot(run, net, "Adam")
-  await cached(b.core, treeBaron())
+  await cached(b.core, testBaron())
   const newer = net.profiles.publish(edited(run, "newer")).get(BARON_FILE)!
   const a = await pilot(run, net, "James")
   await cached(a.core, newer)
@@ -370,7 +370,7 @@ test("the apps see where the pilot is, the aircraft the sim last loaded by name,
   const { supported, ...rest } = profiles()!
   assert.deepEqual(rest, { loaded: null, pick_failed: 0, test: null })
   assert.deepEqual(baron(), { maker: "Black Square", model: "Baron 58P Professional", status: "Experimental", installed: true, folders: [BARON.path] })
-  // The packages folder holds no other aircraft the tree's profiles cover.
+  // The packages folder holds no other aircraft the test profiles cover.
   assert.ok(supported.filter((p) => p.maker !== "Black Square").every((p) => !p.installed))
   assert.equal(sim()?.where, "main-menu")
   assert.equal(sim()?.aircraft, null)
@@ -434,7 +434,7 @@ test("a start with nothing new published costs one answer of headers", { timeout
   t.after(() => net.stop())
   const run = new BenchRun("profiles-unchanged", t)
   const first = await run.core("James", net.core())
-  await cached(first, treeBaron())
+  await cached(first, testBaron())
   first.send({ kind: "exit" })
   assert.equal(await first.exited, 0)
   const before = net.profiles.requests.length

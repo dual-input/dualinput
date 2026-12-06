@@ -40,8 +40,10 @@ use sim_service::{PackageFound, SimAwareness, SimCx, SimEvent, SimService, SimUn
 
 /// The development setting that names the profiles' site, which the bench points at its own.
 pub const SITE: &str = "profiles.site";
-/// The site every release fetches from, a subdomain of ours pointed at the repository's Pages
-/// site (record/areas/profiles/02-units.md, "Where the core fetches from").
+/// The site every release fetches from, a subdomain of ours pointed at the Pages site of the
+/// profiles' repository, dual-input/profiles (record/areas/profiles/02-units.md, "Where the core
+/// fetches from"). `PROFILES_SITE` in src/docs-site/lib/paths.ts names the same site, so change
+/// both together.
 const SITE_URL: &str = "https://profiles.dualinput.app";
 /// The development setting that names the local folder: bundles an author built, which a
 /// session takes over a published one for the aircraft they cover. Empty, the default, means

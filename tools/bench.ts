@@ -32,7 +32,7 @@ import { level } from "./bench/profiles.ts"
 import { buildPrograms, MCP_SERVER } from "./lib/cargo.ts"
 import { buildDesktopPages, DESKTOP } from "./lib/desktop-pages.ts"
 import { writeMessageTypes } from "./lib/messages.ts"
-import { fromRoot, ROOT } from "./lib/repo.ts"
+import { fromRoot, ROOT, TEST_PROFILES } from "./lib/repo.ts"
 import { Failed, main, run } from "./lib/run.ts"
 import { requireSdk } from "./lib/sdk.ts"
 
@@ -180,7 +180,7 @@ function found(folder: string, file: string): string {
   return program
 }
 
-/** The scenarios' environment: where each program is, and the tree's profiles published for them. */
+/** The scenarios' environment: where each program is, and the test profiles published for them. */
 function environment(built: Programs): NodeJS.ProcessEnv {
   return {
     ...process.env,
@@ -227,13 +227,13 @@ async function buildDesktop(): Promise<string> {
 }
 
 /**
- * Publishes the tree's profiles into target/bench/profiles, from nothing, as CI would publish
- * them for a release of this tree, at every level the tree has, and returns the folder, which
- * each scenario's profiles' site serves a copy of.
+ * Publishes the test profiles into target/bench/profiles, from nothing, as the profiles' CI would
+ * publish them with a release of this tree's builder, at every level the tree has, and returns the
+ * folder, which each scenario's profiles' site serves a copy of.
  */
 function publishProfiles(builder: string): string {
   const pages = path.join(ROOT, "target", "bench", "profiles")
   fs.rmSync(pages, { recursive: true, force: true })
-  run(builder, ["publish", "--released", String(level()), "--profiles", "profiles", "--pages", pages])
+  run(builder, ["publish", "--released", String(level()), "--profiles", TEST_PROFILES, "--pages", pages])
   return pages
 }

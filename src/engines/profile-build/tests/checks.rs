@@ -130,9 +130,9 @@ fn a_reserved_name_and_expect_in_an_event_fail_as_in_a_check_by_set() {
 }
 
 #[test]
-fn the_profiles_in_the_repository_check_as_a_check_of_every_set_does() {
+fn the_test_profiles_check_as_a_check_of_every_set_does() {
     with_compiler(|compiler| {
-        let profiles = folder("profiles");
+        let profiles = folder("tools/test-profiles");
         for rel in ["aircraft/bksq-baronpro.yaml", "aircraft/asobo-c172sp.yaml"] {
             let s = source(&profiles, rel).expect("loads");
             let report = same_as_by_set(compiler, &s);
@@ -333,7 +333,7 @@ fn a_compiler_checks_and_compiles_only_what_changed() {
         assert!(ran > 0 && found.contains("gns_com"), "{found}");
         assert_eq!(check(compiler, &failing), (0, found));
 
-        let baron = folder("profiles");
+        let baron = folder("tools/test-profiles");
         let rel = "aircraft/bksq-baronpro.yaml";
         let before = compiler.ran();
         let built = build(&baron, rel, compiler);

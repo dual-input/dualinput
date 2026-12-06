@@ -30,7 +30,6 @@ jobs:
     runs-on: windows-latest
     outputs:
       code: ${{ steps.changes.outputs.code }}
-      profiles: ${{ steps.changes.outputs.profiles }}
       scenarios: ${{ steps.changes.outputs.scenarios }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,23 +133,11 @@ jobs:
           path: target/bench/runs
           retention-days: 7
 
-  profiles:
-    needs: changes
-    # A pull request checks the profiles here only when it changes nothing else, since the
-    # checks build them too; every push to main publishes, which adds nothing when nothing
-    # changed, so a run a newer push canceled publishes with that push's run.
-    if: github.event_name == 'push' || (needs.changes.outputs.profiles == 'true' && needs.changes.outputs.code == 'false')
-    permissions:
-      contents: write
-    uses: ./.github/workflows/profiles.yml
-    with:
-      publish: ${{ github.event_name == 'push' }}
-
   # What branch protection requires: a job skipped by its condition counts as passed, and a
   # skipped matrix job reports under no shard's name, so the protection names this job alone.
   ci:
     name: All checks passed
-    needs: [changes, checks, bench-build, bench, profiles]
+    needs: [changes, checks, bench-build, bench]
     if: always()
     runs-on: windows-latest
     steps:

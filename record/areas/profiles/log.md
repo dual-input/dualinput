@@ -8,6 +8,17 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-06: Discord saved the bot's address once its Worker answered a signed ping and refused a bad signature
+
+**Asked:** whether Discord sends a bot's commands and button presses to an address over HTTPS, signed with Ed25519, so the submission bot can run in a Worker that holds no connection to Discord ([how it works](09-getting-and-submitting.md#how-it-works)).
+
+**Expected:** yes, as Discord's documentation describes an interactions endpoint ([Setting up an endpoint](https://discord.com/developers/docs/interactions/overview#setting-up-an-endpoint)).
+
+**Found:** the bot's Worker, deployed at `bot.dualinput.app`, answers a ping whose Ed25519 signature over the timestamp header and the body verifies against the app's public key, and gives a 401 to anything else.
+With it deployed, the user set the app's Interactions Endpoint URL to `https://bot.dualinput.app/discord/interactions` in Discord's Developer Portal, and Discord saved it, which it does only once the address passes its checks.
+
+**Changed:** [09-getting-and-submitting](09-getting-and-submitting.md)'s two claims on how Discord delivers interactions are measured.
+
 ## 2026-12-06: The profiles moved to dual-input/profiles, whose CI publishes with release 0.3.0's builder, and profiles.dualinput.app serves from it
 
 **Asked:** whether the profiles could leave Dual Input's repository for one of their own, which checks and publishes them with the builder from the newest release's `.vsix`, with every bundle still fetchable at its old address ([09-getting-and-submitting](09-getting-and-submitting.md#the-profiles-repository), stage 25d).

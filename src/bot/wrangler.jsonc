@@ -11,9 +11,10 @@
   // The app's Interactions Endpoint URL in Discord's Developer Portal names this host, with
   // /discord/interactions after it, so change both together.
   "routes": [{ "pattern": "bot.dualinput.app", "custom_domain": true }],
+  // The Discord app's ID and public key, from its Developer Portal page, neither of them a secret.
   "vars": {
-    // The app's public key, from its Developer Portal page; it isn't a secret.
-    "DISCORD_PUBLIC_KEY": ""
+    "DISCORD_APPLICATION_ID": "1579220925445054536",
+    "DISCORD_PUBLIC_KEY": "06939d1f373198d8df212cb8441dcd3bf816956454bdc99d41f49f69af90761a"
   },
   "observability": { "enabled": true }
 }

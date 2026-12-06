@@ -241,8 +241,8 @@ Without help, they'd redo their work on top of the new one.
 - A later feature of the bot's, such as links to the docs or managing the server, gets a folder in `src/bot/` and a command group of its own, as submissions get `/profiles`, and on the server it's still one member with one set of permissions (user, 2026-12-06).
   A feature that has to watch every message as it's posted needs a connection to Discord that stays open, which a Worker doesn't keep (unverified), so that feature would run somewhere else.
 - Discord sends it the card's buttons and the commands over HTTPS to an address of ours, GitHub sends its webhooks there, and the bot calls both services' APIs.
-  That Discord delivers interactions to an address over HTTPS, with no connection held open, is unverified until the stage reads Discord's documentation and runs it.
-- It checks Discord's signature on each interaction with Ed25519 through `crypto.subtle`, as the backend checks a member's requests ([its requests](../network/02-units.md#its-requests)); that Discord signs interactions with Ed25519 is unverified until the stage confirms it.
+  Discord delivers interactions to an address over HTTPS, with no connection held open, and signs each with the app's Ed25519 key: it saved `https://bot.dualinput.app/discord/interactions` as the app's address once the Worker answered its ping and refused a badly signed request (measured, 2026-12-06, [profiles log](log.md#2026-12-06-discord-saved-the-bots-address-once-its-worker-answered-a-signed-ping-and-refused-a-bad-signature)).
+- It checks Discord's signature on each interaction with Ed25519 through `crypto.subtle`, as the backend checks a member's requests ([its requests](../network/02-units.md#its-requests)).
 - Its GitHub App is installed on the profiles' repository alone.
 - Discord's bot token, the Discord app's public key and secret, and the GitHub App's key are the Worker's secrets, set by hand.
 

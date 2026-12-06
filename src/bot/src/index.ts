@@ -9,8 +9,11 @@ import { pong, verified } from "./discord.ts"
 /** The address that Discord sends interactions to, which the app's Developer Portal names. */
 const INTERACTIONS = "/discord/interactions"
 
+/** What src/bot/wrangler.jsonc gives the Worker. */
 export interface Env {
-  /** The app's public key, in hex, from its Developer Portal page, which isn't a secret. */
+  /** The Discord app's ID, which registering the bot's commands names. */
+  DISCORD_APPLICATION_ID: string
+  /** The app's public key, in hex, which Discord signs each interaction with the private half of. */
   DISCORD_PUBLIC_KEY: string
 }
 

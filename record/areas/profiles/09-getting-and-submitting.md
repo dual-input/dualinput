@@ -235,6 +235,9 @@ Without help, they'd redo their work on top of the new one.
 
 - The bot is Dual Input's one Discord bot, in a Cloudflare Worker of its own, with its own D1 database, deploy, and address, so the backend that every core talks to holds none of its keys (user, 2026-12-06).
   It answers requests and holds no connection, as the backend does ([its framework and storage](../network/02-units.md#its-framework-and-storage)).
+- It builds its messages with discord.js's `@discordjs/builders` and takes Discord's types from `discord-api-types`, and its own code checks each request's signature, routes each command, button, and modal to its handler, answers within Discord's time, and registers the commands (user, 2026-12-06).
+  discord.js is the most used Discord library, kept up by a large team, while the frameworks built for a bot that only answers requests are small projects, and discord.js's own client needs a connection to Discord that stays open, which a Worker doesn't keep.
+  The user chose this over a research pass, since the bot is small and rebuilding it on another base would be small too.
 - A later feature of the bot's, such as links to the docs or managing the server, gets a folder in `src/bot/` and a command group of its own, as submissions get `/profiles`, and on the server it's still one member with one set of permissions (user, 2026-12-06).
   A feature that has to watch every message as it's posted needs a connection to Discord that stays open, which a Worker doesn't keep (unverified), so that feature would run somewhere else.
 - Discord sends it the card's buttons and the commands over HTTPS to an address of ours, GitHub sends its webhooks there, and the bot calls both services' APIs.

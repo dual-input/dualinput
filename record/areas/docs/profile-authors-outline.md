@@ -202,6 +202,8 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 ## Open points
 
+- **Who sets `flawless`:** an author sets every status themselves, and whether `flawless` should take more than the author's word waits for a later design, so What's in a profile says nothing of it (user, 2026-12-07).
+
 - **The landing page's AI tile:** whether "Let an AI tool help" stays on What to expect, since the section otherwise offers an AI tool only after Reference.
 - **Component variables:** the page stays under Names in the sidebar until Reading and writing takes its account of `O()` and Advanced techniques its button press.
 - **The errors reference:** the checker's messages live in the code, so an entry's message could be built from it as the fields are, but its cause and fix need writing.

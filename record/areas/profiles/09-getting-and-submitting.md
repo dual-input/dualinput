@@ -366,7 +366,7 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, and whether they're blocked |
 | Tokens | The hash of each token an extension holds, and its account, so an author who links a second PC stays signed in on the first |
 | Linkings | Each linking under way, from Discord's sign-in to the extension's token: its Discord account, and the hash of the one-time code |
-| Posts | Each profile's and module's file, its post, its card's message, its followers' role, and the members who hold that role |
+| Posts | Each profile's and module's file, its post, its followers' role, the members who hold that role, and whether the post ended |
 | Submissions | Each submission's file, submitter, state, branch, pull request, card, and its newest version's starting hash |
 | Contributions | Each merged submission's file and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |
 
@@ -384,7 +384,7 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | Contributors | Dual Input's docs site, as it builds | Each profile's and module's contributors, by display name, most first |
 | Interactions | Discord | The card's buttons and the commands |
 | Webhooks | GitHub | CI's results, comments on a pull request, merges, and pushes to `main` |
-| The daily check | Cloudflare's cron | Reopens each live or waiting profile's post that Discord closed |
+| The daily check | Cloudflare's cron | Makes the post of each live profile and module that has none, those from before the bot credited to the user, and reopens each live or waiting profile's post that Discord closed |
 
 - A request from the extension carries its token, and the paths carry the bot's version, as the backend's requests do ([its requests](../network/02-units.md#its-requests)).
 - The bot closes a pull request that changes `aircraft/` or `modules/` and comes from neither the bot nor the core team, with a comment that points to the extension, and leaves any other open, such as a fix to the README (user, 2026-12-06).

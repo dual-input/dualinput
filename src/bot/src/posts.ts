@@ -3,17 +3,72 @@
 // submission, opened again when a profile that ended is submitted again, and ended, with the
 // Closed tag, when nothing of it is live and nothing waits.
 
-import { webPage } from "./github.ts"
+import { accountByDiscord } from "./accounts.ts"
+import { contributorsOf } from "./contributors.ts"
+import { fileAt, github, repo, webPage } from "./github.ts"
 import type { Env } from "./index.ts"
-import type { ReadFile } from "./profile-file.ts"
+import { isSubmittable, type ReadFile, readFile } from "./profile-file.ts"
 import { BELL, postTitle, summaryMessage, type SummaryView } from "./profiles/summary.ts"
 import { discord } from "./rest.ts"
 
 /** A file's post: its thread, whose first message, the summary card, shares its ID, and its followers' role. */
-export type PostRow = { file: string; thread: string; role: string | null; followers: string; changed: number | null }
+export type PostRow = { file: string; thread: string; role: string | null; followers: string; changed: number | null; ended: number }
 
 export async function postOf(env: Env, file: string): Promise<PostRow | null> {
-  return env.DB.prepare("SELECT file, thread, role, followers, changed FROM posts WHERE file = ?").bind(file).first<PostRow>()
+  return env.DB.prepare("SELECT file, thread, role, followers, changed, ended FROM posts WHERE file = ?").bind(file).first<PostRow>()
+}
+
+/** A live file's summary: its name, maker, and status as `main` has them, its contributors, and for a module, the posts of the profiles that use it. */
+export async function liveView(env: Env, file: string): Promise<SummaryView | null> {
+  const found = await fileAt(env, file, "main")
+  const read = found && readFile(file, new TextDecoder().decode(found.bytes))
+  if (!read || "error" in read) return null
+  const contributors = (await contributorsOf(env, file)).map((c) => `<@${c.discord}>`)
+  const source = webPage(env, `blob/main/${file}`)
+  if (read.kind === "profile") return { name: read.name, maker: read.maker, status: read.status, contributors, file: source }
+  const name = (file.split("/").pop() ?? "").replace(/\.yaml$/, "")
+  const users = await env.DB.prepare(
+    "SELECT DISTINCT p.thread FROM submissions s, json_each(s.imports) i JOIN posts p ON p.file = s.file WHERE s.state = 'live' AND i.value = ? AND s.file LIKE 'aircraft/%'",
+  )
+    .bind(name)
+    .all<{ thread: string }>()
+  return { name: read.name, usedBy: users.results.map((u) => `<#${u.thread}>`), contributors, file: source }
+}
+
+/**
+ * A live file's post, made now if the file went live before the bot came and has none yet: its
+ * summary and the bell, as a first submission's post gets. A file from before the bot is credited
+ * to the user's account, once they've linked one, as its contributions from before
+ * (record/areas/build/plan.md, "25e The submission bot").
+ */
+export async function livePost(env: Env, file: string): Promise<PostRow | null> {
+  const existing = await postOf(env, file)
+  if (existing) return existing
+  const owner = await accountByDiscord(env, env.DISCORD_OWNER)
+  if (owner) await env.DB.prepare("INSERT INTO contributions (submission, file, account, merged) SELECT ?, ?, ?, 0 WHERE NOT EXISTS (SELECT 1 FROM contributions WHERE file = ?)").bind(`before-the-bot:${file}`, file, owner.id, file).run()
+  const view = await liveView(env, file)
+  if (!view) return null
+  const thread = (await discord<{ id: string }>(env, "POST", `/channels/${env.DISCORD_PROFILES_FORUM}/threads`, { name: postTitle(view), message: summaryMessage(view) })).id
+  await env.DB.prepare("INSERT INTO posts (file, thread) VALUES (?, ?)").bind(file, thread).run()
+  await discord(env, "PUT", `/channels/${thread}/messages/${thread}/reactions/${encodeURIComponent(BELL)}/@me`)
+  return postOf(env, file)
+}
+
+/**
+ * The daily check: each profile and module on `main` gets its post if it has none, and each post
+ * that hasn't ended opens again if Discord closed it for want of messages, which Discord does after
+ * a week at most, so the open posts are the profiles pilots can fly or that wait
+ * (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"). One post that fails
+ * leaves the rest to go on.
+ */
+export async function dailyPosts(env: Env): Promise<void> {
+  const tree = await github<{ tree: { path: string; type: string }[] }>(env, "GET", `${repo(env)}/git/trees/main?recursive=1`)
+  for (const entry of tree.tree) {
+    if (entry.type !== "blob" || !isSubmittable(entry.path)) continue
+    await livePost(env, entry.path).catch((error) => console.error(`no post for ${entry.path}:`, error))
+  }
+  const open = await env.DB.prepare("SELECT thread FROM posts WHERE ended = 0").all<{ thread: string }>()
+  for (const post of open.results) await reopen(env, post.thread).catch((error) => console.error(`couldn't open ${post.thread}:`, error))
 }
 
 /** A link to a post, or to one of its messages, as Discord's own `discord.com/channels` address. */
@@ -39,6 +94,7 @@ export async function openFirstPost(env: Env, file: string, read: ReadFile, bran
     thread = existing.thread
     await discord(env, "PATCH", `/channels/${thread}`, { name: postTitle(view), archived: false, applied_tags: [] })
     await discord(env, "PATCH", `/channels/${thread}/messages/${thread}`, summaryMessage(view))
+    await env.DB.prepare("UPDATE posts SET ended = 0 WHERE thread = ?").bind(thread).run()
   } else {
     thread = (await discord<{ id: string }>(env, "POST", `/channels/${env.DISCORD_PROFILES_FORUM}/threads`, { name: postTitle(view), message: summaryMessage(view) })).id
     await env.DB.prepare("INSERT INTO posts (file, thread) VALUES (?, ?)").bind(file, thread).run()
@@ -63,6 +119,12 @@ export async function reopen(env: Env, thread: string): Promise<void> {
  */
 export async function endPost(env: Env, thread: string, read: ReadFile, how: "withdrawn" | "closed"): Promise<void> {
   await discord(env, "PATCH", `/channels/${thread}/messages/${thread}`, summaryMessage(notLiveView(read, "", how)))
+  await closeEnded(env, thread)
+}
+
+/** Closes an ended post with the Closed tag, its bell taken off, since nothing of it will go live to ping anyone about. */
+export async function closeEnded(env: Env, thread: string): Promise<void> {
+  await env.DB.prepare("UPDATE posts SET ended = 1 WHERE thread = ?").bind(thread).run()
   await discord(env, "DELETE", `/channels/${thread}/messages/${thread}/reactions/${encodeURIComponent(BELL)}/@me`)
   await discord(env, "PATCH", `/channels/${thread}`, { applied_tags: [env.DISCORD_CLOSED_TAG], archived: true })
 }

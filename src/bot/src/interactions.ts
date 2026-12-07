@@ -24,7 +24,8 @@ import type { Env } from "./index.ts"
 import { displayName, nameKey } from "./names.ts"
 import { type CannotApprove, REPLIES } from "./profiles/replies.ts"
 import { discord } from "./rest.ts"
-import { CHANGEABLE, cardViewOf, contributorsOf, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
+import { contributorsOf } from "./contributors.ts"
+import { CHANGEABLE, cardViewOf, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
 
 /** Who pressed or typed: their Discord account and the server's roles they hold. */
 type Presser = { id: string; roles: string[] }

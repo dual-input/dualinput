@@ -26,6 +26,7 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
     const content = commits.get(head(call.query.get("ref") ?? "main"))?.files.get(path ?? "")
     return content === undefined ? { status: 404, body: { message: "Not Found" } } : { body: { content: Buffer.from(content).toString("base64"), encoding: "base64" } }
   })
+  standIn.on(`GET ${repo}/git/trees/:ref`, (_call, { ref }) => ({ body: { tree: [...(commits.get(head(ref ?? ""))?.files.keys() ?? [])].map((path) => ({ path, type: "blob" })) } }))
   standIn.on(`GET ${repo}/git/commits/:sha`, (_call, { sha: id }) => {
     const commit = commits.get(id ?? "")
     if (!commit) return { status: 404, body: { message: "Not Found" } }

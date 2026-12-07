@@ -36,13 +36,15 @@ CREATE TABLE linkings (
 -- Each profile's and module's post, by its file's path in the profiles' repository, as
 -- `aircraft/asobo-c172sp.yaml`: the post, whose first message, the profile's card, shares its ID;
 -- its followers' role; the members who held that role when the bot last gave it, as a JSON list;
--- and when a change to it last went live.
+-- when a change to it last went live; and whether it ended, with nothing of it live and nothing
+-- waiting, which the daily check leaves closed.
 CREATE TABLE posts (
   file TEXT PRIMARY KEY,
   thread TEXT NOT NULL UNIQUE,
   role TEXT,
   followers TEXT NOT NULL DEFAULT '[]',
-  changed INTEGER
+  changed INTEGER,
+  ended INTEGER NOT NULL DEFAULT 0
 ) STRICT;
 
 -- Each submission: its file; its submitter's account; where it stands, as its card shows it, and

@@ -1,0 +1,73 @@
+// The daily check and the contributors request, against the Worker on a local D1 and stand-ins for
+// Discord and GitHub (record/areas/profiles/09-getting-and-submitting.md, "A profile's post", "The
+// bot's requests", and its cases).
+
+import assert from "node:assert/strict"
+import { createHash } from "node:crypto"
+import { after, before, test } from "node:test"
+
+import { textOf } from "./fakes.ts"
+import { type Bot, CLOSED_TAG, OWNER, REVIEWER, startBot } from "./harness.ts"
+
+let bot: Bot
+
+before(async () => {
+  bot = await startBot()
+  bot.github.commit({ "aircraft/older.yaml": profile("Older"), "modules/fuel.yaml": "name: Fuel\n", "README.md": "The profiles.\n" }, "the profiles before the bot")
+})
+
+after(async () => {
+  await bot?.stop()
+})
+
+function profile(name: string) {
+  return `maker: Maker\nname: ${name}\nstatus: complete\naircraft:\n  variants:\n    base: ${name.toLowerCase()}\n`
+}
+
+const postNamed = (name: string) => [...bot.discord.threads.entries()].find(([, t]) => t.name === name)
+
+test("the daily check makes each live file's post, credited to the user, and opens each post Discord closed but no ended one", async () => {
+  await bot.link(OWNER, "xip")
+  const ava = await bot.link("4001", "Ava")
+  const ended = await bot.send("POST", "/v1/submissions", { file: "aircraft/ended.yaml", content: profile("Ended"), base: null, description: "Brief." }, ava.token)
+  await bot.send("POST", `/v1/submissions/${ended.body.submission}/withdraw`, {}, ava.token)
+
+  await bot.worker.scheduled()
+  const older = postNamed("Older · Maker")
+  assert.ok(older, "no post for the profile from before the bot")
+  assert.match(textOf(older[1].messages.get(older[0])), /Contributors: <@70>/)
+  assert.ok(older[1].reactions.has("🔔"))
+  assert.ok(postNamed("Fuel"), "no post for the module from before the bot")
+  assert.equal(postNamed("README.md"), undefined)
+
+  // Discord closes a quiet post after a week; the next daily check opens it, and leaves an ended one closed.
+  older[1].archived = true
+  await bot.worker.scheduled()
+  assert.equal(older[1].archived, false)
+  const endedPost = postNamed("Ended · Maker")?.[1]
+  assert.deepEqual([endedPost?.archived, endedPost?.tags], [true, [CLOSED_TAG]])
+  assert.equal([...bot.discord.threads.values()].filter((t) => t.name === "Older · Maker").length, 1)
+})
+
+test("a change to a profile from before the bot makes its post first, and its approvers include the user as its first submitter", async () => {
+  bot.github.commit({ "aircraft/untouched.yaml": profile("Untouched") })
+  const kai = await bot.link("4002", "Kai")
+  const live = bot.github.file("main", "aircraft/untouched.yaml") ?? ""
+  const sent = await bot.send("POST", "/v1/submissions", { file: "aircraft/untouched.yaml", content: `${live}# a fix\n`, base: createHash("sha256").update(live).digest("hex"), description: "A fix." }, kai.token)
+  assert.equal(sent.status, 200, JSON.stringify(sent.body))
+  const post = postNamed("Untouched · Maker")
+  assert.ok(post)
+  const card = textOf([...post[1].messages.values()].at(-1))
+  assert.match(card, new RegExp(`<@&${REVIEWER}> or <@${OWNER}> can approve it`))
+})
+
+test("the contributors request lists each file's contributors by display name, most first", async () => {
+  bot.worker.execute(
+    "INSERT INTO contributions (submission, file, account, merged) SELECT 'c-1', 'aircraft/counted.yaml', id, 10 FROM accounts WHERE discord = '4001'; " +
+      "INSERT INTO contributions (submission, file, account, merged) SELECT 'c-2', 'aircraft/counted.yaml', id, 20 FROM accounts WHERE discord = '4002'; " +
+      "INSERT INTO contributions (submission, file, account, merged) SELECT 'c-3', 'aircraft/counted.yaml', id, 30 FROM accounts WHERE discord = '4002'",
+  )
+  const answer = await bot.send("GET", "/v1/contributors")
+  assert.deepEqual((answer.body.files as Record<string, string[]>)["aircraft/counted.yaml"], ["Kai", "Ava"])
+  assert.deepEqual((answer.body.files as Record<string, string[]>)["aircraft/older.yaml"], ["xip"])
+})

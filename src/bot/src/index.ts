@@ -7,7 +7,9 @@
 import { verified } from "./discord.ts"
 import { handle } from "./interactions.ts"
 import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
+import { contributorsRequest } from "./contributors.ts"
 import { openPage } from "./open.ts"
+import { dailyPosts } from "./posts.ts"
 import { refusalAnswer, submit, version, waiting, withdrawRequest } from "./submissions.ts"
 import { webhook } from "./webhooks.ts"
 
@@ -65,9 +67,14 @@ export default {
     }
   },
 
-  /** The daily check: linkings left unfinished go, since their codes can't be traded once they're over. */
+  /**
+   * The daily check: linkings left unfinished go, since their codes can't be traded once they're
+   * over, each live profile gets its post, and each post that hasn't ended opens again.
+   */
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
     await env.DB.prepare("DELETE FROM linkings WHERE created <= ?").bind(Date.now() - LINKING_LASTS_MS).run()
+    // A GitHub or Discord that's down leaves the posts for tomorrow's check.
+    await dailyPosts(env).catch((error) => console.error("the daily check of the posts failed:", error))
   },
 }
 
@@ -93,6 +100,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return submit(env, request)
     case "GET /v1/waiting":
       return waiting(env)
+    case "GET /v1/contributors":
+      return contributorsRequest(env)
     case "POST /github/webhooks":
       return webhook(env, request, ctx)
   }

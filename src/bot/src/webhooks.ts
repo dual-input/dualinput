@@ -7,13 +7,13 @@
 import { followersRole } from "./followers.ts"
 import { commitFile, fileAt, github, repo, setBranch, webPage } from "./github.ts"
 import type { Env } from "./index.ts"
-import { postOf, reopen } from "./posts.ts"
+import { closeEnded, liveView, postOf, reopen } from "./posts.ts"
 import { readFile } from "./profile-file.ts"
 import { postTitle, summaryMessage, type SummaryView } from "./profiles/summary.ts"
 import { commentMessage, liveMessage, removedMessage } from "./profiles/updates.ts"
-import { BELL } from "./profiles/summary.ts"
 import { discord } from "./rest.ts"
-import { contributorsOf, editCard, type SubmissionRow, submissionOf } from "./submissions.ts"
+import { contributorsOf } from "./contributors.ts"
+import { editCard, type SubmissionRow, submissionOf } from "./submissions.ts"
 
 /**
  * The jobs of the profiles' CI that the bot follows, by the names their workflow gives them: the
@@ -90,6 +90,7 @@ async function goLive(env: Env, row: SubmissionRow): Promise<void> {
   const post = await postOf(env, row.file)
   const view = await liveView(env, row.file)
   if (post && view) {
+    await env.DB.prepare("UPDATE posts SET ended = 0 WHERE thread = ?").bind(post.thread).run()
     await discord(env, "PATCH", `/channels/${post.thread}`, { name: postTitle(view), applied_tags: [], archived: false })
     await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
     const followers = await followersRole(env, post, postTitle(view))
@@ -100,23 +101,6 @@ async function goLive(env: Env, row: SubmissionRow): Promise<void> {
     const waiting = await env.DB.prepare("SELECT s.id FROM submissions s, json_each(s.imports) i WHERE s.state = 'waiting' AND i.value = ?").bind(name).all<{ id: string }>()
     for (const dependent of waiting.results) await editCard(env, dependent.id)
   }
-}
-
-/** A live file's summary: its name, maker, and status as `main` has them, its contributors, and for a module, the posts of the profiles that use it. */
-async function liveView(env: Env, file: string): Promise<SummaryView | null> {
-  const found = await fileAt(env, file, "main")
-  const read = found && readFile(file, new TextDecoder().decode(found.bytes))
-  if (!read || "error" in read) return null
-  const contributors = (await contributorsOf(env, file)).map((c) => `<@${c.discord}>`)
-  const source = webPage(env, `blob/main/${file}`)
-  if (read.kind === "profile") return { name: read.name, maker: read.maker, status: read.status, contributors, file: source }
-  const name = (file.split("/").pop() ?? "").replace(/\.yaml$/, "")
-  const users = await env.DB.prepare(
-    "SELECT DISTINCT p.thread FROM submissions s, json_each(s.imports) i JOIN posts p ON p.file = s.file WHERE s.state = 'live' AND i.value = ? AND s.file LIKE 'aircraft/%'",
-  )
-    .bind(name)
-    .all<{ thread: string }>()
-  return { name: read.name, usedBy: users.results.map((u) => `<#${u.thread}>`), contributors, file: source }
 }
 
 /** Whether `commit` holds `merge`, as `main`'s newest commit holds each merge before it. */
@@ -199,8 +183,7 @@ async function takenOut(env: Env, file: string, before: string): Promise<void> {
   await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
   const followers = await followersRole(env, post, postTitle(view))
   await discord(env, "POST", `/channels/${post.thread}/messages`, removedMessage({ followers }))
-  await discord(env, "DELETE", `/channels/${post.thread}/messages/${post.thread}/reactions/${encodeURIComponent(BELL)}/@me`)
-  await discord(env, "PATCH", `/channels/${post.thread}`, { applied_tags: [env.DISCORD_CLOSED_TAG], archived: true })
+  await closeEnded(env, post.thread)
 }
 
 /** A comment on a submission's pull request, brought into its post, with the lines it's on for a comment on lines. */

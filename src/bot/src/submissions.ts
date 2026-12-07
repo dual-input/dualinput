@@ -7,10 +7,11 @@
 import { MessageFlags } from "discord-api-types/v10"
 
 import { type Account, accountOf } from "./accounts.ts"
+import { contributorsOf } from "./contributors.ts"
 import { commitFile, deleteBranch, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"
 import { randomId } from "./ids.ts"
 import type { Env } from "./index.ts"
-import { endPost, openFirstPost, postLink, postOf, reopen } from "./posts.ts"
+import { endPost, livePost, openFirstPost, postLink, postOf, reopen } from "./posts.ts"
 import { isSubmittable, moduleFile, type ReadFile, readFile } from "./profile-file.ts"
 import { type CardState, type CardView, cardMessage, type CheckState } from "./profiles/card.ts"
 import { changesMessage } from "./profiles/updates.ts"
@@ -132,9 +133,10 @@ async function newSubmission(env: Env, account: Account, change: Change): Promis
       thread = opened.thread
       if (opened.made) made = thread
     } else {
-      // A live file has had a post since its first submission, or since the bot came, which made one for each.
-      if (!existing) throw new Error(`no post holds the live file ${change.file}`)
-      thread = existing.thread
+      // A file that went live before the bot came gets its post now, if the daily check hasn't made it yet.
+      const post = existing ?? (await livePost(env, change.file))
+      if (!post) throw new Error(`the live file ${change.file} doesn't read, so it has no post`)
+      thread = post.thread
       await reopen(env, thread)
     }
     await env.DB.prepare("UPDATE submissions SET pull = ?, head = ? WHERE id = ?").bind(pull, commit, id).run()
@@ -287,16 +289,6 @@ export async function approversOf(env: Env, row: SubmissionRow): Promise<string[
   const contributors = await contributorsOf(env, row.file)
   const first = contributors[0]?.first
   return [reviewers, ...contributors.filter((c) => c.account !== row.submitter || c.account === first).map((c) => `<@${c.discord}>`)]
-}
-
-/** A file's contributors, most merged changes first, and who submitted it first. */
-export async function contributorsOf(env: Env, file: string): Promise<{ account: string; discord: string; name: string; first: string }[]> {
-  const rows = await env.DB.prepare(
-    "SELECT c.account, a.discord, a.name, COUNT(*) AS changes, MIN(c.merged) AS since, (SELECT account FROM contributions WHERE file = ?1 ORDER BY merged LIMIT 1) AS first FROM contributions c JOIN accounts a ON a.id = c.account WHERE c.file = ?1 GROUP BY c.account ORDER BY changes DESC, since",
-  )
-    .bind(file)
-    .all<{ account: string; discord: string; name: string; first: string }>()
-  return rows.results
 }
 
 /** A card's first posting: silent, so the approvers it mentions see the mention without a sound or a push, as edits never ping. */

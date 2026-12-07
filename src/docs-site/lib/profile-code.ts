@@ -51,6 +51,8 @@ const ROLES = {
   name: "string.other.name.dualinput-profile",
   // A variant's ID, such as `base`.
   variant: "constant.other.variant.dualinput-profile",
+  // One of the words a field takes, such as `partial` for `status` or `pilot_flying` for `owner`.
+  word: "keyword.other.word.dualinput-profile",
 }
 type Role = keyof typeof ROLES
 

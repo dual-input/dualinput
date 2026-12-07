@@ -66,7 +66,7 @@ function Pick({ step, pick }: { step: Extract<NameStep, { at: "pick" }>; pick: (
   return (
     <>
       <p className="mb-3 text-xs text-muted-foreground">Signed in to Discord as {step.discord}</p>
-      <Heading title="Pick a contributor name">Each profile you contribute to credits you by this name, on Dual Input's website and in its history on GitHub.</Heading>
+      <Heading title="Pick a contributor name">Each profile you contribute to will credit you by this name, on Dual Input's website and in its history on GitHub.</Heading>
       <form
         className="mt-4 flex"
         onSubmit={(event) => {

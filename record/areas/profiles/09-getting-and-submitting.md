@@ -360,7 +360,9 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 
 | Table | Holds |
 | --- | --- |
-| Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, their token's hash, and whether they're blocked |
+| Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, and whether they're blocked |
+| Tokens | The hash of each token an extension holds, and its account, so an author who links a second PC stays signed in on the first |
+| Linkings | Each linking under way, from Discord's sign-in to the extension's token: its Discord account, and the hash of the one-time code |
 | Posts | Each profile's and module's file, its post, its card's message, its followers' role, and the members who hold that role |
 | Submissions | Each submission's file, submitter, state, branch, pull request, card, and its newest version's starting hash |
 | Contributions | Each merged submission's file and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |

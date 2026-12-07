@@ -9,20 +9,8 @@ import { Button, Input, Spinner } from "@dualinput/ui"
 import { CircleX, TriangleAlert } from "lucide-react"
 
 import { displayName, NAME_LENGTH, nameKey } from "../../src/names.ts"
+import type { NameStep } from "../../src/page-data.ts"
 import { Heading, Outcome } from "./frame.tsx"
-
-/**
- * Where the sign-in stands. `pick` holds the Discord username the author signed in with, the name the field holds, the
- * one the bot last refused as someone else's, and one that broke the rules. `join` is for an account that isn't in Dual
- * Input's server, since only members can submit. `done` has handed the browser the `vscode://` link, which VS Code
- * finishes the linking from.
- */
-export type NameStep =
-  | { at: "pick"; discord: string; name: string; taken?: string; broken?: string; saving?: boolean }
-  | { at: "join" }
-  | { at: "done" }
-  | { at: "canceled" }
-  | { at: "error" }
 
 /** What the page's buttons do, which the page's entry wires to the bot and the bench to its stand-ins. */
 export type NameActions = { pick: (name: string) => void; join: () => void; recheck: () => void; open: () => void }

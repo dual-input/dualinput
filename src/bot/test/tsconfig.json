@@ -1,5 +1,6 @@
-// The tests run on Node's test runner, so they see Node's types, and call the Worker's handler
-// directly, since Node has the web APIs it uses.
+// The tests run on Node's test runner, so they see Node's types. Some call the Worker's handler
+// directly, since Node has the web APIs it uses, and some reach it over HTTP, run through
+// tools/lib/backend.ts on a local D1, so they see the runtime's types the Worker's code names too.
 {
   "compilerOptions": {
     "target": "es2024",
@@ -14,5 +15,5 @@
     "noUncheckedIndexedAccess": true,
     "types": ["node"]
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "../src/workers.d.ts"]
 }

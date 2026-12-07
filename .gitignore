@@ -14,6 +14,9 @@ src/docs-site/*.tsbuildinfo
 src/docs-site/generated/
 src/docs-site/public/generated/
 
+# The submission bot's two pages, which tools/lib/bot-pages.ts builds before each deploy
+src/bot/public/pages/
+
 # Scripts read out of the sim and aircraft by probes: Asobo's and aircraft developers' code
 experiments/sim-sources/
 

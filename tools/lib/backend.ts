@@ -1,6 +1,7 @@
-// The backend run on this PC: the Worker under `wrangler dev --local`, on a local D1 in a
-// folder of its own with src/backend/migrations applied, for the backend's tests and the bench
-// (record/areas/network/02-units.md, "Cases for the bench").
+// A Worker of ours run on this PC, under `wrangler dev --local`, on a local D1 in a folder of
+// its own with the Worker's migrations applied: the backend, for its tests and the bench
+// (record/areas/network/02-units.md, "Cases for the bench"), and the submission bot, for its
+// tests (record/areas/profiles/09-getting-and-submitting.md, "Cases").
 
 import { spawn, spawnSync } from "node:child_process"
 import fs from "node:fs"
@@ -25,22 +26,31 @@ export type LocalBackend = {
   printed(): string
   /** Runs SQL on the local D1, as the tests do to age a row. */
   execute(sql: string): void
-  /** Runs the hourly Cron Trigger now. wrangler's `/__scheduled` runs it at the real time, so a
+  /** Runs the Worker's Cron Trigger now. wrangler's `/__scheduled` runs it at the real time, so a
    * test ages rows with `execute` first. */
   scheduled(): Promise<void>
   stop(): Promise<void>
 }
 
-export async function startBackend(): Promise<LocalBackend> {
+export function startBackend(): Promise<LocalBackend> {
+  return startWorker({ config: CONFIG, cron: "0 * * * *" })
+}
+
+/**
+ * The Worker that `config` names, with its D1 bound as `DB`, its Cron Trigger `cron`, and `vars`
+ * given in place of the config's, as a test points the Worker at stand-ins for the services it calls.
+ */
+export async function startWorker({ config, cron, vars = {} }: { config: string; cron: string; vars?: Record<string, string> }): Promise<LocalBackend> {
   // In target/, the build's output, so a folder that stays behind is gone with the next
   // `cargo clean`.
   fs.mkdirSync(path.join(ROOT, "target", "backend"), { recursive: true })
   const persist = fs.mkdtempSync(path.join(ROOT, "target", "backend", "d1-"))
-  wrangler(["d1", "migrations", "apply", "DB", "--local", "--persist-to", persist, "--config", CONFIG])
+  wrangler(["d1", "migrations", "apply", "DB", "--local", "--persist-to", persist, "--config", config])
   const port = await freePort()
+  const given = Object.entries(vars).flatMap(([name, value]) => ["--var", `${name}:${value}`])
   const child = spawn(
     process.execPath,
-    [WRANGLER, "dev", "--local", "--persist-to", persist, "--config", CONFIG, "--ip", "127.0.0.1", "--port", String(port), "--test-scheduled"],
+    [WRANGLER, "dev", "--local", "--persist-to", persist, "--config", config, "--ip", "127.0.0.1", "--port", String(port), "--test-scheduled", ...given],
     { cwd: ROOT, env: QUIET, stdio: ["ignore", "pipe", "pipe"] },
   )
   let printed = ""
@@ -64,9 +74,9 @@ export async function startBackend(): Promise<LocalBackend> {
   return {
     url,
     printed: () => printed,
-    execute: (sql) => wrangler(["d1", "execute", "DB", "--local", "--persist-to", persist, "--config", CONFIG, "--command", sql]),
+    execute: (sql) => wrangler(["d1", "execute", "DB", "--local", "--persist-to", persist, "--config", config, "--command", sql]),
     async scheduled() {
-      const answer = await fetch(`${url}/__scheduled?cron=${encodeURIComponent("0 * * * *")}`)
+      const answer = await fetch(`${url}/__scheduled?cron=${encodeURIComponent(cron)}`)
       if (!answer.ok) throw new Failed(`the Cron Trigger answered ${answer.status}`)
     },
     async stop() {

@@ -6,16 +6,19 @@ import assert from "node:assert/strict"
 import { generateKeyPairSync, sign } from "node:crypto"
 import { test } from "node:test"
 
-import worker from "../src/index.ts"
+import worker, { type Env } from "../src/index.ts"
 
 const ADDRESS = "https://bot.example/discord/interactions"
 
-/** A fresh app key, the Worker's environment holding its public half, and a way to sign with it. */
+/**
+ * A fresh app key, the Worker's environment holding its public half, and a way to sign with it. A
+ * ping needs none of the environment's other parts, the database among them, so they're left out.
+ */
 function app() {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519")
   const hex = Buffer.from(publicKey.export({ format: "jwk" }).x ?? "", "base64url").toString("hex")
   return {
-    env: { DISCORD_APPLICATION_ID: "2", DISCORD_PUBLIC_KEY: hex, DISCORD_SERVER_ID: "3" },
+    env: { DISCORD_APPLICATION_ID: "2", DISCORD_PUBLIC_KEY: hex, DISCORD_SERVER_ID: "3" } as Partial<Env> as Env,
     request(body: string, { timestamp = "1765052400", signedBody = body } = {}) {
       const signature = sign(null, Buffer.from(timestamp + signedBody), privateKey).toString("hex")
       return new Request(ADDRESS, {

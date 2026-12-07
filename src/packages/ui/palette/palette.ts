@@ -14,7 +14,7 @@ import { ROOT_CLASS } from "../src/lib/root-class.ts"
 export { ROOT_CLASS }
 
 export const colors = {
-  // `background_color` in src/apps/desktop/src/screens.rs and the page in tools/lib/desktop-pages.ts name the same color, for the moment before this stylesheet draws, so change all three together.
+  // `background_color` in src/apps/desktop/src/screens.rs, the page in tools/lib/desktop-pages.ts, and `page` in src/bot/src/pages.ts name the same color, for the moment before this stylesheet draws, so change all four together.
   // `UNDER_KEY` in src/features/authoring/panel/src/outline.ts copies it at 80%, so change it there too.
   background: "#0a0a0a",
   foreground: "#fafafa",
@@ -72,6 +72,7 @@ export const washes = {
  * color, since sky-300 is too pale for text on white, and the status colors at the steps that read as text on white.
  */
 export const lightColors: Record<ColorName, string> = {
+  // `page` in src/bot/src/pages.ts names the same color, for the moment before the bot's pages draw, so change both together.
   background: "#ffffff",
   foreground: "#0a0a0a",
   card: "#ffffff",

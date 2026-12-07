@@ -5,20 +5,11 @@
 import { Button, Link } from "@dualinput/ui"
 import { Check, CircleX, Plane, Puzzle, TriangleAlert } from "lucide-react"
 
+import type { OpenStep, Submission } from "../../src/page-data.ts"
 import { Heading, Outcome } from "./frame.tsx"
 
 /** The docs' pages for profile authors, which say how to set up VS Code with Dual Input's profile extension. */
 const SET_UP = "https://docs.dualinput.app/profile-authors"
-
-/** What the page shows of a submission, as its post and card name it: a profile's name and maker, or a module's name. */
-export type Submission = { name: string; maker?: string; submitter: string; adds?: boolean; description: string }
-
-/**
- * Where the opening stands. `opening` has handed the browser the submission's link. A card shows "Open in VS Code" only
- * while its submission waits, so `live`, `withdrawn`, and `closed` are for a page opened from an older tab or a copied
- * link, after the submission moved on.
- */
-export type OpenStep = { at: "opening"; submission: Submission } | { at: "live" } | { at: "withdrawn" } | { at: "closed" } | { at: "error" }
 
 /** What the page's buttons do, which the page's entry wires to the browser and the bench to its stand-ins. */
 export type OpenActions = { open: () => void; post: () => void }

@@ -1,0 +1,138 @@
+// Linking Discord: an author's first Submit opens Discord's sign-in through the bot, the bot checks
+// that the account is in Dual Input's server, the author picks a display name on the bot's page, and
+// the browser hands VS Code a one-time code, which the extension trades for a token
+// (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord"). The code travels in a
+// `vscode://` link, so the token itself never sits in the browser's history.
+
+import { hashOf, randomId, secret } from "./ids.ts"
+import type { Env } from "./index.ts"
+import { displayName, nameKey } from "./names.ts"
+import type { NameAnswer, NameStep } from "./page-data.ts"
+import { page } from "./pages.ts"
+import { accessToken, asPerson, discord, DiscordError, UNKNOWN_MEMBER } from "./rest.ts"
+
+/** How long a linking lasts from Discord's sign-in to the extension's token, after which it's over and the author starts again. */
+export const LINKING_LASTS_MS = 30 * 60_000
+
+/** Discord's sign-in page, which the browser opens; the bot calls none of it, so tests need no stand-in for it. */
+const DISCORD_SIGN_IN = "https://discord.com/oauth2/authorize"
+
+/**
+ * The address VS Code passes to the extension that registered for it, the profile extension, by
+ * its ID (https://code.visualstudio.com/api/references/vscode-api#window.registerUriHandler).
+ */
+const VS_CODE_LINK = "vscode://dual-input.dualinput-profiles/link"
+
+type Linking = { id: string; created: number; discord: string | null; username: string | null; account: string | null }
+
+/** The extension's start: a linking of its own, and Discord's sign-in, asking only for the account's identity. */
+export async function startLinking(env: Env): Promise<Response> {
+  const id = randomId()
+  await env.DB.prepare("INSERT INTO linkings (id, created) VALUES (?, ?)").bind(id, Date.now()).run()
+  const signIn = new URL(DISCORD_SIGN_IN)
+  signIn.search = new URLSearchParams({ client_id: env.DISCORD_APPLICATION_ID, response_type: "code", scope: "identify", redirect_uri: returnAddress(env), state: id }).toString()
+  return Response.redirect(signIn.toString(), 302)
+}
+
+/** Discord's sign-in, back with a code for the account, or with an error when the author canceled. */
+export async function discordReturned(env: Env, url: URL): Promise<Response> {
+  const linking = await linkingOf(env, url.searchParams.get("state") ?? "")
+  const invite = env.DISCORD_INVITE
+  if (!linking) return page({ page: "name", linking: "", step: { at: "error" }, invite })
+  const code = url.searchParams.get("code")
+  if (url.searchParams.has("error") || !code) return page({ page: "name", linking: linking.id, step: { at: "canceled" }, invite })
+  try {
+    const me = await asPerson<{ id: string; username: string }>(env, await accessToken(env, code, returnAddress(env)), "/users/@me")
+    await env.DB.prepare("UPDATE linkings SET discord = ?, username = ? WHERE id = ?").bind(me.id, me.username, linking.id).run()
+    const answer = await next(env, { ...linking, discord: me.id, username: me.username })
+    return page({ page: "name", linking: linking.id, invite, ...answer })
+  } catch {
+    return page({ page: "name", linking: linking.id, step: { at: "error" }, invite })
+  }
+}
+
+/** The name page's Continue: the name the author picked, taken for a new account unless someone holds it or it breaks the rules. */
+export async function pickName(env: Env, request: Request): Promise<Response> {
+  const sent = await read<{ linking?: unknown; name?: unknown }>(request)
+  const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "")
+  if (!linking?.discord || !linking.username || typeof sent?.name !== "string") return answer({ step: { at: "error" } })
+  if (linking.account) return answer(await next(env, linking))
+  const typed = sent.name
+  const discordName = linking.username
+  const name = displayName(typed)
+  if (name === null) return answer({ step: { at: "pick", discord: discordName, name: typed, broken: typed } })
+  try {
+    await env.DB.prepare("INSERT INTO accounts (id, discord, name, name_key, created) VALUES (?, ?, ?, ?, ?)").bind(randomId(), linking.discord, name, nameKey(name), Date.now()).run()
+  } catch (error) {
+    // The table's unique keys settle two links at once: one name, or one Discord account, held twice.
+    const message = String(error)
+    if (message.includes("accounts.name_key")) return answer({ step: { at: "pick", discord: discordName, name, taken: name } })
+    if (!message.includes("accounts.discord")) throw error
+  }
+  return answer(await next(env, linking))
+}
+
+/** The join page's Continue: the server's check again, once the author says they joined. */
+export async function recheckMember(env: Env, request: Request): Promise<Response> {
+  const sent = await read<{ linking?: unknown }>(request)
+  const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "")
+  if (!linking?.discord) return answer({ step: { at: "error" } })
+  return answer(await next(env, linking))
+}
+
+/** The extension's trade of the one-time code for a token, which works once. */
+export async function tradeCode(env: Env, request: Request): Promise<Response> {
+  const sent = await read<{ code?: unknown }>(request)
+  if (typeof sent?.code !== "string") return Response.json({ error: "the request didn't read" }, { status: 400 })
+  const linking = await env.DB.prepare("SELECT id, account FROM linkings WHERE code = ? AND created > ?").bind(await hashOf(sent.code), Date.now() - LINKING_LASTS_MS).first<{ id: string; account: string }>()
+  if (!linking?.account) return Response.json({ error: "the code isn't one the bot gave, or it's over" }, { status: 403 })
+  const token = secret()
+  // The linking goes with the trade, so its code can't be traded twice.
+  const [taken] = await env.DB.batch([
+    env.DB.prepare("DELETE FROM linkings WHERE id = ?").bind(linking.id),
+    env.DB.prepare("INSERT INTO tokens (hash, account, created) VALUES (?, ?, ?)").bind(await hashOf(token), linking.account, Date.now()),
+  ])
+  if (!taken?.meta.changes) return Response.json({ error: "the code isn't one the bot gave, or it's over" }, { status: 403 })
+  return Response.json({ token })
+}
+
+/**
+ * Where a signed-in linking goes next: joining the server first, for an account that isn't in it;
+ * the hand-back to VS Code, for one with an account; or the name page, for one without.
+ */
+async function next(env: Env, linking: Linking): Promise<NameAnswer> {
+  const discordId = linking.discord ?? ""
+  try {
+    await discord(env, "GET", `/guilds/${env.DISCORD_SERVER_ID}/members/${discordId}`)
+  } catch (error) {
+    if (error instanceof DiscordError && error.status === 404 && error.body.includes(String(UNKNOWN_MEMBER))) return { step: { at: "join" } }
+    throw error
+  }
+  const account = await env.DB.prepare("SELECT id FROM accounts WHERE discord = ?").bind(discordId).first<{ id: string }>()
+  if (!account) return { step: { at: "pick", discord: linking.username ?? "", name: linking.username ?? "" } satisfies NameStep }
+  const code = secret()
+  await env.DB.prepare("UPDATE linkings SET account = ?, code = ? WHERE id = ?").bind(account.id, await hashOf(code), linking.id).run()
+  return { step: { at: "done" }, link: `${VS_CODE_LINK}?code=${code}` }
+}
+
+async function linkingOf(env: Env, id: string): Promise<Linking | null> {
+  if (!id) return null
+  return env.DB.prepare("SELECT id, created, discord, username, account FROM linkings WHERE id = ? AND created > ?").bind(id, Date.now() - LINKING_LASTS_MS).first<Linking>()
+}
+
+/** The address Discord's sign-in sends the browser back to, which the app's Developer Portal lists among its redirects. */
+function returnAddress(env: Env): string {
+  return `${env.BOT_ADDRESS}/v1/link/discord`
+}
+
+function answer(body: NameAnswer): Response {
+  return Response.json(body)
+}
+
+async function read<T>(request: Request): Promise<T | null> {
+  try {
+    return (await request.json()) as T
+  } catch {
+    return null
+  }
+}

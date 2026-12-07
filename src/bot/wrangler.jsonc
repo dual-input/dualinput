@@ -14,12 +14,30 @@
   // The pictures the bot's messages show, such as each profile status's chip, which Discord
   // fetches from here and keeps; Cloudflare serves a file here before the Worker runs.
   "assets": { "directory": "./public" },
-  // The Discord app's ID and public key, from its Developer Portal page, and Dual Input's
-  // server's ID, none of them a secret.
+  // The Discord app's ID and public key, from its Developer Portal page, Dual Input's server's ID
+  // and invite, Discord's API, and the bot's own address, none of them a secret. The bot's tests
+  // give their own in place of these, pointing the bot at stand-ins for Discord.
   "vars": {
     "DISCORD_APPLICATION_ID": "1579220925445054536",
     "DISCORD_PUBLIC_KEY": "06939d1f373198d8df212cb8441dcd3bf816956454bdc99d41f49f69af90761a",
-    "DISCORD_SERVER_ID": "1566763350883303454"
+    "DISCORD_SERVER_ID": "1566763350883303454",
+    // TODO: the server's invite, once the server's setup makes one that never expires.
+    "DISCORD_INVITE": "",
+    "DISCORD_API": "https://discord.com/api/v10",
+    "BOT_ADDRESS": "https://bot.dualinput.app"
   },
+  // The daily check, at 06:00 UTC, one of the 5 Cron Triggers the Workers Free plan allows an
+  // account, of which the backend's hourly sweep is another.
+  "triggers": { "crons": ["0 6 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dualinput-bot",
+      // TODO: the ID `wrangler d1 create dualinput-bot` prints, once the database is made in
+      // Cloudflare, by hand, since a deploy makes none; local runs key their own by this one.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": { "enabled": true }
 }

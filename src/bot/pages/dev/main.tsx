@@ -10,9 +10,10 @@ import { createRoot } from "react-dom/client"
 
 import { Button, Root } from "@dualinput/ui"
 
+import type { NameStep, OpenStep, Submission } from "../../src/page-data.ts"
 import { Frame, type Palette } from "../src/frame.tsx"
-import { NamePage, type NameActions, type NameStep } from "../src/name.tsx"
-import { OpenPage, type OpenActions, type OpenStep, type Submission } from "../src/open.tsx"
+import { NamePage, type NameActions } from "../src/name.tsx"
+import { OpenPage, type OpenActions } from "../src/open.tsx"
 
 const REMEMBERED = "dualinput-bot-pages-bench"
 

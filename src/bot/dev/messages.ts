@@ -5,10 +5,11 @@
 // reply only its presser sees is posted here as a plain message, labeled, since the bot can only
 // send one as the answer to a press.
 
-import { ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder } from "@discordjs/builders"
-import { ButtonStyle, MessageFlags, type RESTPostAPIChannelMessageJSONBody } from "discord-api-types/v10"
+import { TextDisplayBuilder } from "@discordjs/builders"
+import { type APIContainerComponent, MessageFlags, type RESTPostAPIChannelMessageJSONBody } from "discord-api-types/v10"
 
 import { type CardView, cardMessage } from "../src/profiles/card.ts"
+import { REPLIES } from "../src/profiles/replies.ts"
 import { BELL, type ModuleView, type ProfileView, postTitle, summaryMessage } from "../src/profiles/summary.ts"
 import { type ChangesView, changesMessage, commentMessage, liveMessage, removedMessage } from "../src/profiles/updates.ts"
 
@@ -33,13 +34,10 @@ const CHANGES: ChangesView = { submitter: BOT, description: "The KAP 140's knob 
 const CLOSED_BECAUSE = "It copies the KAP 140 module's entries. Import the module instead, then send it again."
 
 /** A reply only its presser sees, posted here as a plain message with a label above it. */
-function presserOnly(content: string, buttons: ButtonBuilder[] = []): RESTPostAPIChannelMessageJSONBody {
-  const container = new ContainerBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(content))
-  if (buttons.length) container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(buttons))
+function presserOnly(card: APIContainerComponent): RESTPostAPIChannelMessageJSONBody {
   const label = new TextDisplayBuilder().setContent("-# Preview of a reply only the presser sees")
-  return { flags: MessageFlags.IsComponentsV2, components: [label.toJSON(), container.toJSON()], allowed_mentions: { parse: [] } }
+  return { flags: MessageFlags.IsComponentsV2, components: [label.toJSON(), card], allowed_mentions: { parse: [] } }
 }
-const button = (label: string, style: ButtonStyle) => new ButtonBuilder().setStyle(style).setLabel(label).setCustomId(`sample:${label}`)
 
 const C172: ProfileView = {
   name: "Cessna 172 Skyhawk",
@@ -145,21 +143,21 @@ export const messages = (role: string): Sample[] => [
   { name: "update, live", message: liveMessage({ followers: `<@&${role}>` }) },
   { name: "card, withdrawn", message: cardMessage({ ...BASE, state: "withdrawn" }) },
   { name: "card, closed", message: cardMessage({ ...BASE, state: "closed", by: BOT, reason: CLOSED_BECAUSE }) },
-  {
-    name: "reply, approve",
-    message: presserOnly("Publish this submission to every pilot?", [button("Publish", ButtonStyle.Success), button("Cancel", ButtonStyle.Secondary)]),
-  },
-  { name: "reply, can't approve", message: presserOnly("Only a reviewer or one of this profile's contributors can approve it.") },
-  { name: "reply, can't approve a new profile", message: presserOnly("Only a reviewer can approve a new profile.") },
-  { name: "reply, can't approve your own", message: presserOnly("Only a reviewer or another of this profile's contributors can approve your own change.") },
-  { name: "reply, more, to its submitter", message: presserOnly("**Other options**", [button("Withdraw", ButtonStyle.Danger)]) },
-  { name: "reply, more, to a reviewer", message: presserOnly("**Other options**", [button("Close", ButtonStyle.Danger)]) },
-  { name: "reply, more, to anyone else", message: presserOnly("No other options available.") },
-  { name: "reply, withdrawn", message: presserOnly("Withdrawn. To send it again, select Submit in VS Code.") },
-  { name: "reply, name", message: presserOnly("Your name on profiles is now **mia**.") },
-  { name: "reply, name taken", message: presserOnly("Someone already uses **mia**. Pick another with `/profiles name`.") },
-  { name: "reply, name before linking", message: presserOnly("You pick a name the first time you submit a profile from VS Code.") },
-  { name: "reply, block", message: presserOnly(`Blocked ${BOT}. They can't submit or approve, and their 2 waiting submissions are closed.`) },
-  { name: "reply, unblock", message: presserOnly(`Unblocked ${BOT}. They can submit and approve again.`) },
-  { name: "reply, something went wrong", message: presserOnly("Something went wrong on our side. Try again in a minute.") },
+  { name: "reply, approve", message: presserOnly(REPLIES.confirmApprove("sample", 1)) },
+  { name: "reply, can't approve", message: presserOnly(REPLIES.cannotApprove("other")) },
+  { name: "reply, can't approve a new profile", message: presserOnly(REPLIES.cannotApprove("new")) },
+  { name: "reply, can't approve your own", message: presserOnly(REPLIES.cannotApprove("own")) },
+  { name: "reply, more, to its submitter", message: presserOnly(REPLIES.otherOptions("sample", { withdraw: true, close: false })) },
+  { name: "reply, more, to a reviewer", message: presserOnly(REPLIES.otherOptions("sample", { withdraw: false, close: true })) },
+  { name: "reply, more, to anyone else", message: presserOnly(REPLIES.otherOptions("sample", { withdraw: false, close: false })) },
+  { name: "reply, withdrawn", message: presserOnly(REPLIES.withdrawn()) },
+  { name: "reply, name", message: presserOnly(REPLIES.nameSet("mia")) },
+  { name: "reply, name taken", message: presserOnly(REPLIES.nameTaken("mia")) },
+  { name: "reply, name before linking", message: presserOnly(REPLIES.nameBeforeLinking()) },
+  { name: "reply, block", message: presserOnly(REPLIES.blocked(BOT, 2)) },
+  { name: "reply, unblock", message: presserOnly(REPLIES.unblocked(BOT)) },
+  { name: "reply, something went wrong", message: presserOnly(REPLIES.wentWrong()) },
+  { name: "reply, name breaks the rules", message: presserOnly(REPLIES.nameBroken()) },
+  { name: "reply, changed since", message: presserOnly(REPLIES.changed()) },
+  { name: "reply, owner only", message: presserOnly(REPLIES.ownerOnly()) },
 ]

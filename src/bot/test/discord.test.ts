@@ -32,9 +32,12 @@ function app() {
 
 const PING = JSON.stringify({ type: 1, id: "1", application_id: "2", token: "t", version: 1 })
 
+/** A ping leaves no work to run after its answer, so the runtime's hook for that does nothing here. */
+const CTX = { waitUntil: () => undefined }
+
 test("a signed ping gets a pong", async () => {
   const a = app()
-  const answer = await worker.fetch(a.request(PING), a.env)
+  const answer = await worker.fetch(a.request(PING), a.env, CTX)
   assert.equal(answer.status, 200)
   assert.deepEqual(await answer.json(), { type: 1 })
 })
@@ -43,14 +46,14 @@ test("a request signed over other bytes, signed by another key, or unsigned gets
   const a = app()
   const other = app()
   const tampered = a.request(PING, { signedBody: PING.replace('"t"', '"u"') })
-  assert.equal((await worker.fetch(tampered, a.env)).status, 401)
-  assert.equal((await worker.fetch(other.request(PING), a.env)).status, 401)
+  assert.equal((await worker.fetch(tampered, a.env, CTX)).status, 401)
+  assert.equal((await worker.fetch(other.request(PING), a.env, CTX)).status, 401)
   const unsigned = new Request(ADDRESS, { method: "POST", body: PING })
-  assert.equal((await worker.fetch(unsigned, a.env)).status, 401)
+  assert.equal((await worker.fetch(unsigned, a.env, CTX)).status, 401)
 })
 
 test("anything but a POST to the interactions address gets a 404", async () => {
   const a = app()
-  assert.equal((await worker.fetch(new Request(ADDRESS), a.env)).status, 404)
-  assert.equal((await worker.fetch(new Request("https://bot.example/", { method: "POST", body: PING }), a.env)).status, 404)
+  assert.equal((await worker.fetch(new Request(ADDRESS), a.env, CTX)).status, 404)
+  assert.equal((await worker.fetch(new Request("https://bot.example/", { method: "POST", body: PING }), a.env, CTX)).status, 404)
 })

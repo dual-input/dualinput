@@ -4,7 +4,8 @@
 // approve it does (record/areas/profiles/09-getting-and-submitting.md, "How it works"). It
 // answers requests and holds no connection to Discord.
 
-import { pong, verified } from "./discord.ts"
+import { verified } from "./discord.ts"
+import { handle } from "./interactions.ts"
 import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
 import { openPage } from "./open.ts"
 import { refusalAnswer, submit, version, waiting, withdrawRequest } from "./submissions.ts"
@@ -32,6 +33,8 @@ export interface Env {
   DISCORD_PROFILES_FORUM: string
   /** The Reviewer role, which the user gives, and which a card mentions first among who can approve. */
   DISCORD_REVIEWER_ROLE: string
+  /** The user's own Discord account, the one that may `/block`, `/unblock`, and close any submission. */
+  DISCORD_OWNER: string
   /** The Profiles forum's Closed tag, which marks an ended post. */
   DISCORD_CLOSED_TAG: string
   /** GitHub's REST API, as `https://api.github.com`, or a test's stand-in. */
@@ -47,9 +50,9 @@ export interface Env {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
-      return await route(request, env)
+      return await route(request, env, ctx)
     } catch (error) {
       const refusal = refusalAnswer(error)
       if (refusal) return refusal
@@ -64,11 +67,13 @@ export default {
 }
 
 /** Each request by its method and path; a path that names a submission carries its ID. */
-async function route(request: Request, env: Env): Promise<Response> {
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url)
   switch (`${request.method} ${url.pathname}`) {
-    case "POST /discord/interactions":
-      return interaction(request, env)
+    case "POST /discord/interactions": {
+      const interaction = await verified(request, env.DISCORD_PUBLIC_KEY)
+      return interaction instanceof Response ? interaction : handle(env, interaction, ctx)
+    }
     case "GET /v1/link":
       return startLinking(env)
     case "GET /v1/link/discord":
@@ -90,10 +95,4 @@ async function route(request: Request, env: Env): Promise<Response> {
   const [, opened] = /^\/open\/(\w+)$/.exec(url.pathname) ?? []
   if (opened && request.method === "GET") return openPage(env, opened)
   return new Response("no such request", { status: 404 })
-}
-
-async function interaction(request: Request, env: Env): Promise<Response> {
-  const interaction = await verified(request, env.DISCORD_PUBLIC_KEY)
-  if (interaction instanceof Response) return interaction
-  return pong(interaction) ?? new Response("no such interaction", { status: 400 })
 }

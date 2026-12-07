@@ -4,7 +4,7 @@
 // good, so a request that doesn't verify gets a 401 and nothing else
 // (https://discord.com/developers/docs/interactions/overview#setting-up-an-endpoint).
 
-import { type APIInteraction, InteractionResponseType, InteractionType } from "discord-api-types/v10"
+import type { APIInteraction } from "discord-api-types/v10"
 
 const SIGNATURE_HEADER = "X-Signature-Ed25519"
 const TIMESTAMP_HEADER = "X-Signature-Timestamp"
@@ -34,11 +34,6 @@ export async function verified(request: Request, publicKey: string): Promise<API
   } catch {
     return new Response("the body isn't JSON", { status: 400 })
   }
-}
-
-/** Discord's ping, which it sends to check the address, answered with a pong. */
-export function pong(interaction: APIInteraction): Response | null {
-  return interaction.type === InteractionType.Ping ? Response.json({ type: InteractionResponseType.Pong }) : null
 }
 
 function refuse(): Response {

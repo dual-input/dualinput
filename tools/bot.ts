@@ -3,9 +3,13 @@
 //
 //   node tools/bot.ts preview <channel ID>
 //   node tools/bot.ts chips
+//   node tools/bot.ts commands
 //
 // `chips` draws each profile status's badge as the EFB app draws it, deploys the bot's Worker,
 // which serves the pictures, and then writes their addresses into src/bot/src/chips.ts.
+//
+// `commands` registers src/bot/src/commands.ts's commands in Dual Input's server, in place of
+// the ones it had, which Discord shows at once, as it does a server's own commands.
 //
 // `preview` posts each of src/bot/dev/messages.ts's messages in the channel, as the bot, and
 // edits them in place each time a file in src/bot/ or this tool changes, until it's stopped
@@ -58,8 +62,9 @@ const SQUARE_PX = 85
 main(async () => {
   const [step, channel, ...rest] = process.argv.slice(2)
   if (step === "chips" && !channel) return chips()
+  if (step === "commands" && !channel) return commands()
   if ((step !== "preview" && step !== "round") || !channel || !/^\d+$/.test(channel) || rest.length) {
-    throw new Failed("usage: node tools/bot.ts preview <channel ID> | node tools/bot.ts chips")
+    throw new Failed("usage: node tools/bot.ts preview <channel ID> | node tools/bot.ts chips | node tools/bot.ts commands")
   }
   if (step === "round") return round(channel)
   let token = process.env.DISCORD_BOT_TOKEN || savedToken()
@@ -154,6 +159,17 @@ async function round(channel: string): Promise<void> {
 }
 
 /** Dual Input's Discord server, as the Worker's settings name it. */
+/** Registers the bot's commands in Dual Input's server, as the bot, with the token `preview` keeps. */
+async function commands(): Promise<void> {
+  const token = process.env.DISCORD_BOT_TOKEN || savedToken()
+  if (!token) throw new Failed("no bot token: run `node tools/bot.ts preview <channel ID>` once to keep one, or set DISCORD_BOT_TOKEN")
+  const discord = rest_(token)
+  const me = (await discord("GET", "/users/@me")) as { id: string }
+  const { COMMANDS } = (await import(pathToFileURL(path.join(BOT, "src", "commands.ts")).href)) as typeof import("../src/bot/src/commands.ts")
+  const registered = (await discord("PUT", `/applications/${me.id}/guilds/${serverId()}/commands`, COMMANDS)) as { name: string }[]
+  console.log(`registered ${registered.map((c) => `/${c.name}`).join(", ")}`)
+}
+
 function serverId(): string {
   const config = fs.readFileSync(path.join(BOT, "wrangler.jsonc"), "utf8")
   const server = /"DISCORD_SERVER_ID":\s*"(\d+)"/.exec(config)?.[1]

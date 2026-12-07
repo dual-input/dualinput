@@ -48,7 +48,8 @@ CREATE TABLE posts (
 -- Each submission: its file; its submitter's account; where it stands, as its card shows it, and
 -- where its checks stand; its submitter's words; the hash of the version it started from, none for
 -- a new file; its branch, pull request, commit, and card; its version, counted from 1, so an
--- approval holds for the version it was given; who approved, withdrew, or closed it, and why; and
+-- approval holds for the version it was given; who approved, withdrew, or closed it, by their
+-- Discord account, since a reviewer needn't have linked one, and why; and
 -- what its newest version's file says: its name and a profile's maker, the paths its variants
 -- cover, and the modules it imports, as JSON lists.
 CREATE TABLE submissions (

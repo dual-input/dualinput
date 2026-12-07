@@ -2,8 +2,9 @@
 // stand-ins for Discord and GitHub that hold a small Discord server and the profiles' repository,
 // with a way to link an account as an author would.
 
-import { generateKeyPairSync } from "node:crypto"
+import { generateKeyPairSync, sign } from "node:crypto"
 import path from "node:path"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import { type LocalBackend, startWorker } from "../../../tools/lib/backend.ts"
 import { ROOT } from "../../../tools/lib/repo.ts"
@@ -15,7 +16,11 @@ export const SERVER = "3"
 export const FORUM = "40"
 export const REVIEWER = "50"
 export const CLOSED_TAG = "60"
+export const OWNER = "70"
 export const REPOSITORY = "dual-input/profiles"
+
+/** Who presses or types: their Discord account, and the roles they hold, Reviewer among them or not. */
+export type Presser = { id: string; roles?: string[] }
 
 export type Bot = {
   url: string
@@ -28,7 +33,22 @@ export type Bot = {
   link(id: string, name: string): Promise<{ token: string; mention: string }>
   /** A request to the bot, its body sent as JSON, with `token` as the author's. */
   send(method: string, route: string, body?: unknown, token?: string): Promise<{ status: number; body: Record<string, unknown> }>
+  /** A press of the button `customId` by `presser`, signed as Discord signs it, with `token` the interaction's. */
+  press(customId: string, presser: Presser, token?: string): Promise<Record<string, unknown>>
+  /** Close's form, sent with `reason`. */
+  closeForm(submission: string, reason: string, presser: Presser, token?: string): Promise<Record<string, unknown>>
+  /** A command, as `/profiles name` is `command("profiles", [{ name: "name", type: 1, options: [...] }])`. */
+  command(name: string, options: unknown[], presser: Presser, token?: string): Promise<Record<string, unknown>>
   stop(): Promise<void>
+}
+
+/** Waits for `check` to hold, as for work the bot runs after its answer, up to 10s. */
+export async function eventually(check: () => boolean | Promise<boolean>, what: string): Promise<void> {
+  for (let waited = 0; waited < 10_000; waited += 50) {
+    if (await check()) return
+    await sleep(50)
+  }
+  throw new Error(`${what} didn't happen within 10s`)
 }
 
 export async function startBot(): Promise<Bot> {
@@ -45,6 +65,9 @@ export async function startBot(): Promise<Bot> {
   discordApi.on("GET /guilds/:server/members/:user", (_call, { user }) => ({ body: { user: { id: user } } }))
   // GitHub hands an app's key out as PKCS#1, which the bot wraps for Web Crypto, so the tests sign with one too.
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs1", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } })
+  // The Discord app's key, whose public half the bot checks each interaction against.
+  const app = generateKeyPairSync("ed25519")
+  const appPublicKey = Buffer.from(app.publicKey.export({ format: "jwk" }).x ?? "", "base64url").toString("hex")
   const worker = await startWorker({
     config: path.join(ROOT, "src", "bot", "wrangler.jsonc"),
     cron: "0 6 * * *",
@@ -57,6 +80,8 @@ export async function startBot(): Promise<Bot> {
       DISCORD_CLIENT_SECRET: "client-secret",
       DISCORD_PROFILES_FORUM: FORUM,
       DISCORD_REVIEWER_ROLE: REVIEWER,
+      DISCORD_OWNER: OWNER,
+      DISCORD_PUBLIC_KEY: appPublicKey,
       DISCORD_CLOSED_TAG: CLOSED_TAG,
       GITHUB_API: githubApi.url,
       GITHUB_REPOSITORY: REPOSITORY,
@@ -75,6 +100,14 @@ export async function startBot(): Promise<Bot> {
     const text = await answer.text()
     return { status: answer.status, body: text.startsWith("{") ? (JSON.parse(text) as Record<string, unknown>) : { text } }
   }
+  let tokens = 0
+  const interact = async (body: Record<string, unknown>, presser: Presser, token = `interaction-${++tokens}`) => {
+    const text = JSON.stringify({ id: "1", application_id: "2", version: 1, token, member: { user: { id: presser.id }, roles: presser.roles ?? [] }, ...body })
+    const timestamp = String(Math.floor(Date.now() / 1000))
+    const signature = sign(null, Buffer.from(timestamp + text), app.privateKey).toString("hex")
+    const answer = await fetch(`${url}/discord/interactions`, { method: "POST", headers: { "Content-Type": "application/json", "X-Signature-Ed25519": signature, "X-Signature-Timestamp": timestamp }, body: text })
+    return (await answer.json()) as Record<string, unknown>
+  }
   return {
     url,
     worker,
@@ -83,6 +116,10 @@ export async function startBot(): Promise<Bot> {
     discordApi,
     githubApi,
     send,
+    press: (customId, presser, token) => interact({ type: 3, data: { custom_id: customId, component_type: 2 } }, presser, token),
+    closeForm: (submission, reason, presser, token) =>
+      interact({ type: 5, data: { custom_id: `closing:${submission}`, components: [{ type: 18, id: 1, component: { type: 4, id: 2, custom_id: "reason", value: reason } }] } }, presser, token),
+    command: (name, options, presser, token) => interact({ type: 2, data: { id: "1", name, type: 1, options } }, presser, token),
     async link(id, name) {
       people.set(id, name.toLowerCase())
       const started = await fetch(`${url}/v1/link`, { redirect: "manual" })

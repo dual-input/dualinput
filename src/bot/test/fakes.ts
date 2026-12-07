@@ -68,6 +68,21 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
     Object.assign(pull, call.body)
     return { body: {} }
   })
+  // A rebase merge puts the branch's one change on main's newest commit, keeping its author.
+  standIn.on(`PUT ${repo}/pulls/:number/merge`, (call, { number }) => {
+    const pull = pulls.get(Number(number))
+    const tip = commits.get(head(pull?.head ?? ""))
+    if (!pull || pull.state !== "open" || !tip) return { status: 405, body: { message: "Pull Request is not mergeable" } }
+    if ((call.body as { sha?: string }).sha !== head(pull.head)) return { status: 409, body: { message: "Head branch was modified" } }
+    const before = commits.get(tip.parent ?? "")?.files ?? new Map<string, string>()
+    const files = new Map(commits.get(head("main"))?.files)
+    for (const [path, content] of tip.files) if (before.get(path) !== content) files.set(path, content)
+    const id = sha()
+    commits.set(id, { files, parent: head("main"), message: tip.message, author: tip.author })
+    refs.set("heads/main", id)
+    pull.state = "merged"
+    return { body: { sha: id, merged: true } }
+  })
 
   return {
     refs,
@@ -97,7 +112,17 @@ export type FakeDiscord = ReturnType<typeof fakeDiscord>
 
 export function fakeDiscord(standIn: StandIn) {
   const threads = new Map<string, Thread>()
+  /** Each interaction's reply as the bot last changed it afterward, by the interaction's token, or `"deleted"`. */
+  const replies = new Map<string, unknown>()
   let next = 9_000
+  standIn.on("PATCH /webhooks/:app/:token/messages/@original", (call, { token }) => {
+    replies.set(token ?? "", call.body)
+    return { body: {} }
+  })
+  standIn.on("DELETE /webhooks/:app/:token/messages/@original", (_call, { token }) => {
+    replies.set(token ?? "", "deleted")
+    return {}
+  })
   const thread = (id: string | undefined) => threads.get(id ?? "")
   const missing = { status: 404, body: { message: "Unknown Channel", code: 10003 } }
 
@@ -144,6 +169,7 @@ export function fakeDiscord(standIn: StandIn) {
 
   return {
     threads,
+    replies,
     /** A post the bot made before a test, such as a live profile's, with a summary as its first message. */
     add(forum: string, name: string): string {
       const id = String(next++)

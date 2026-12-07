@@ -26,8 +26,10 @@
     "DISCORD_API": "https://discord.com/api/v10",
     "BOT_ADDRESS": "https://bot.dualinput.app",
     "DISCORD_PROFILES_FORUM": "1579120445829939320",
-    // TODO: the Reviewer role's and the Closed tag's IDs, once the server's setup makes them.
+    // TODO: the Reviewer role's and the Closed tag's IDs, once the server's setup makes them, and
+    // the user's own Discord account's.
     "DISCORD_REVIEWER_ROLE": "",
+    "DISCORD_OWNER": "",
     "DISCORD_CLOSED_TAG": "",
     "GITHUB_API": "https://api.github.com",
     "GITHUB_REPOSITORY": "dual-input/profiles",

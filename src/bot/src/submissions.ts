@@ -46,7 +46,7 @@ export type SubmissionRow = {
 export const OPEN = ["waiting", "stale", "approved", "unpublished"] as const
 
 /** The states in which its submitter can still send a new version, before an approval merged it. */
-const CHANGEABLE: readonly CardState[] = ["waiting", "stale"]
+export const CHANGEABLE: readonly CardState[] = ["waiting", "stale"]
 
 /** The most an author's words may hold, well within what a card's text and a commit's message take. */
 const DESCRIPTION_MAX = 2000
@@ -185,12 +185,13 @@ export async function withdrawRequest(env: Env, request: Request, id: string): P
   const row = await submissionOf(env, id)
   if (!row || row.submitter !== account.id) return refuse(403, "not-yours", "Only its submitter can withdraw a submission.")
   if (!CHANGEABLE.includes(row.state)) return refuse(409, "ended", "This submission isn't waiting.")
-  await end(env, row, "withdrawn", account.id)
+  await end(env, row, "withdrawn", account.discord)
   return Response.json({})
 }
 
 /**
- * Ends a waiting submission, withdrawn by its submitter or closed by a reviewer with their reason:
+ * Ends a waiting submission, withdrawn by its submitter or closed by a reviewer with their reason,
+ * `by` naming who did it by their Discord account:
  * its pull request closes, its branch goes, its card says so, and a first submission's post ends,
  * since nothing of its profile is live and nothing waits.
  */
@@ -256,7 +257,7 @@ export async function cardViewOf(env: Env, row: SubmissionRow): Promise<CardView
     approvers: await approversOf(env, row),
     check: row.checks,
     modules: waitingModules.length ? waitingModules : undefined,
-    by: await mention(row.by),
+    by: row.by ? `<@${row.by}>` : undefined,
     reason: row.reason ?? undefined,
     changes: webPage(env, `pull/${row.pull}/files`),
     checks: webPage(env, `pull/${row.pull}/checks`),

@@ -6,16 +6,17 @@ Each entry says what the page owns, so a neighboring page says a line and links 
 An entry also collects the user's calls for its page as we write it.
 The section's scope is in [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference).
 
-The section has six parts, each for a different moment in an author's work (user, 2026-12-06):
+The section has five parts, each for a different moment in an author's work, and one page apart at its end (user, 2026-12-06 and 2026-12-07):
 
 | Part | The author | Its shape |
 | --- | --- | --- |
 | Getting started | is setting up, once | read in order |
-| How syncing works | needs the idea every entry rests on | one page |
-| Finding names | is looking up a control in their aircraft | two pages: the sim's Developer Mode, and our instrument inspector |
-| The format | wants to learn what the format can do | a guided tour, read through |
+| Writing the profile | is writing a profile for their aircraft | read in order the first time, from the file to every way an entry reads and writes |
 | Advanced techniques | is stuck on a hard control | a catalog of problems and their solutions |
+| Testing | wants to know the profile holds up, and why a change didn't land | read when needed |
 | Reference | is checking one thing mid-work | complete, and built from the code where it can be |
+
+Use an AI tool sits apart after Reference, and Writing the profile explains what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
 
 ## For every page
 
@@ -23,9 +24,14 @@ The section has six parts, each for a different moment in an author's work (user
   Most authors start from an empty profile for the aircraft they want to fly, so no page tours an existing profile (user, 2026-12-06).
 - Examples come from the Cessna 172's profile and the modules it imports, `profiles/aircraft/asobo-c172sp.yaml` and `profiles/modules/`, and from the Baron's only where the C172 has no case (user, 2026-12-06).
 - An author's AI tool reads these pages too: the MCP server points it to them and carries no copy of the format ([08-the-mcp-server](../profiles/08-the-mcp-server.md#what-the-ai-is-told)).
-  So the tour and the reference are complete and exact, as well as quick to scan.
+  So Writing the profile and the reference are complete and exact, as well as quick to scan.
+- A page calls what an entry reads and writes the sim's variables and events, as simmers and the SDK's docs do, and never "names", which is our own word for them (user, 2026-12-07).
+- A page calls a JavaScript instrument an instrument, never a gauge, as the sim's own code does in `html_ui/Pages/VCockpit/Instruments/`, `BaseInstrument.js`, and `registerInstrument`, and as our `instrument()` does (user, 2026-12-07).
+  The glossary's entry for instrument, added when a page first uses the word, gives gauge as another word for it, since `panel.cfg` lists each as an `htmlgauge`, and C++ modules are gauges.
 
 ## Getting started
+
+Getting started ends at Your first entry, since by then an author has set up, written an entry, and seen it sync (user, 2026-12-07).
 
 ### Building a profile
 
@@ -34,7 +40,7 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
 - **Owns:** what a profile is, in three sentences, and how you build one, at a glance.
 - **Decisions** (user, 2026-12-06):
   - It's an overview of the work, not a list of requirements, since an author's setup has nothing that can block them.
-    Developer Mode belongs to Finding names, and what to install to Install the tools.
+    Developer Mode belongs to Find a control's variables and events, and what to install to Install the tools.
   - Each step is a tile with a picture and one plain sentence, with no links, so a newcomer doesn't open every page at once.
     Hosting a session and the Sync log are left to the pages that teach them.
   - The pictures come from scenes the screenshot tool draws for this page, so nobody updates them by hand, cropped through what surrounds each subject, at the same height.
@@ -55,7 +61,7 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
 ### Your first entry
 
 - **Owns:** a new file in `aircraft\` from the new profile snippet, named by our rule; filling `variants` with Add this aircraft; one entry; hosting a session alone to see its live value; and a save, then a playback with the recorder.
-- **Decisions** (user, 2026-12-06, and the title and the `base` variant, 2026-12-07):
+- **Decisions** (user, 2026-12-06, and the title, the `base` variant, and the ending, 2026-12-07):
   - It's called Your first entry, since the entry is what the page builds toward.
   - The folder's variant is `base`, the ID the extension is to suggest for a profile's first variant when it's a whole folder.
   - The steps say what to do and what follows on the main path, with no sentence for a value that doesn't change, since many causes can stop it.
@@ -65,28 +71,24 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - The file's name follows our rule up front, so a submission isn't sent back to rename it.
   - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers, and none shows `authors:`, which the format is to drop.
   - Videos would show the new file and the live value best, with a play button and no autoplay, but wait until the extension's look settles, since they'd be retaken by hand.
+  - It ends at the recorder, with no list of where to go next, since Writing the profile, the next part in the sidebar, teaches the rest in order.
 
-### Test a profile
+## Writing the profile
 
-- **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; and `@test` notes in the Testing panel.
-- **Open:** whether testing gets a group of its own instead.
+The part reads in the order an author works: the file, the aircraft it covers, the idea every entry rests on, the variables and events an entry reads and writes and where to find a control's, and then each way an entry reads and writes (user, 2026-12-07).
+Each page's title comes from its content once it's written.
 
-### Use an AI tool
+### The profile
 
-- **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
-- **Decisions:** it's a page of its own, last in Getting started, since it assumes the tools are installed, and the landing page's AI tile links to it (user, 2026-12-06).
-  It shows the whole gear advisory conversation the landing page's tile opens with.
+- **Owns:** a profile file at a glance: `maker`, `name`, and `status`; the layout, headings, and the formatter; `notes`; variants, in a few sentences; and modules, with `import`, `variants`, and `exclude`, the modules we ship, and fuel and payload, after checking that the aircraft doesn't run its own fuel model (user, 2026-12-07).
 
-### Your tools
+### Variants
 
-- **Owns:** a line for each tool, saying the question it answers: Run, whether a write does the right thing; the Sync log, why a change landed or didn't; and so on.
-- **Open:** whether the section needs it (user, 2026-12-06).
-
-## How syncing works
+- **Owns:** how a profile applies to aircraft, in full: folders and presets, patterns with `*`, an aircraft carrying every variant that covers it, so a preset gets its folder variant's entries as well as its own, and `-` to leave a variant out (user, 2026-12-07).
 
 ### How syncing works
 
-- **Owns:** the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
+- **Owns:** what an entry's `read` and `write` are for, and `on` for an event entry, on the beacon's entry from Your first entry, so the pages on variables and events can say what each is for (user, 2026-12-07); the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
 - **Decisions:** the page turns on "make sure X is Y" against "change X to Y" (user, 2026-12-06).
   FS Copilot and YourControls forward each change and apply it once.
   Dual Input keeps the session's value for every entry, makes every cockpit match it, and tells the pilots when one doesn't.
@@ -96,31 +98,30 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
     So the page says they apply each change once, not that they keep no state.
   - Dual Input makes one attempt at each write and checks what the sim reads back, and a write that doesn't read back within 1.5s ([live sync](../sync/02-live-sync.md#checking-that-a-write-landed)) shows the pilots "Couldn't sync".
     It doesn't retry, since every write that landed in our tests landed the first time, and the one that didn't, the A220's heading, didn't land after 3 retries either ([checking a write](../profiles/01-format-and-delivery.md#checking-a-write)).
+- **Open:** the page's framing, to settle with the user.
+  A draft, `docs/profile-authors/how-syncing-works.mdx`, follows the section as it was arranged on 2026-12-06.
 
-## Finding names
+### Variables and events
 
-### Find a control's names
+- **Owns:** the sim's variables and events, for an author who has never used them: each prefix, what it reaches, and which half of an entry it can go in, a read or a write.
+- **Decisions:** it's written before the release to the broader public, since the authors we bring in first already know the sim's variables and events (user, 2026-12-06 and 2026-12-07).
 
-- **Owns:** Developer Mode's Behaviors window, for a control's input events, its component's path for `O()`, and the `Z:` and `L:` variables it uses; the aircraft's own plain files; and live values to confirm a name, where a box that never moves means a misspelled `L:` or the wrong variable.
+### Find a control's variables and events
 
-### Find a value in a gauge's code
+- **Owns:** Developer Mode's Behaviors window, for a control's input events, its component's path for `O()`, and the `Z:` and `L:` variables it uses; the aircraft's own plain files; and live values to confirm one, where a box that never moves means a misspelled `L:` or the wrong variable.
+
+### Find a value inside an instrument
 
 - **Owns:** the instrument inspector, and the path it writes into an `instrument()` read.
 
-## The format
+### Reading and writing
 
-A guided tour an author reads through to learn what the format can do and how, where the reference is for looking up one thing mid-work (user, 2026-12-06).
-
-### The profile
-
-- **A profile file:** `maker`, `name`, `status`, and `authors`; the layout, headings, and the formatter; and `notes`.
-- **Variants:** folders and presets, patterns with `*`, a preset inheriting its folder's variant, and `-` to leave a variant out.
-- **Modules:** `import` with `variants` and `exclude`; the modules we ship; and fuel and payload, after checking that the aircraft doesn't run its own fuel model.
-
-### Syncing controls
+The four kinds of write, and `expect()` and `wait()`, are a page each (user, 2026-12-06).
+How many pages the rest take, and the order of all of them, is decided when we get to them (user, 2026-12-07).
+Between them they own:
 
 - **Entries:** state and event entries, keys and `name`, `owner: pilot_flying`, `variants` on an entry, and `ignore`.
-- **Variables:** `A()`, `L()`, `Z()`, `O()`, and `instrument()`: what each reaches, units, indexes, and component names.
+- **Variables:** `A()`, `L()`, `Z()`, `O()`, and `instrument()`: what each reaches, units, indexes, and component paths.
   It takes the account of `O()` from the Component variables page, `docs/profile-authors/component-variables.mdx`, whose button press moves to Advanced techniques.
 - **Events:** `K()`, `H()`, and `B()`; where `value` goes; and a `B()` preset that takes a value of its own.
 - **The four kinds of write:** Set, Toggle, Steps, and Shadow values, a page each (user, 2026-12-06).
@@ -130,21 +131,22 @@ A guided tour an author reads through to learn what the format can do and how, w
 - **`expect()` and `wait()`:** a page each, with what it's for and its pitfalls (user, 2026-12-06).
 - **Values that change by themselves:** `tolerance`, as on the gyro's drift and a burning tank.
 
-### Beyond controls
+### Displays and figures
 
-- **Displays:** pointer sync, the display picker, and HTML displays against WASM ones.
-- **Figures:** `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+- **Owns:** displays: pointer sync, the display picker, and HTML displays against WASM ones; and figures: `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+- **Open:** where it sits.
+  It's last in Writing the profile because the tour it came from ended with it, and the user hasn't placed it yet.
 
 ## Advanced techniques
 
 A catalog of hard problems authors meet, each from a real entry (user, 2026-12-06).
-A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into the tour rather than repeating it.
+A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Writing the profile rather than repeating it.
 A technique can belong to one family of aircraft, as long as the problem is real, since an author opens the catalog to solve their problem or to find a way to their own solution.
 Each page's title comes last, from its content.
 
 | Problem | Entries it comes from |
 | --- | --- |
-| State that only a gauge's code holds, read through `instrument()`, with `.fallback()` where the path finds nothing | the clock's and ADF's modes; the IFD's CDI |
+| State that only an instrument's code holds, read through `instrument()`, with `.fallback()` where the path finds nothing | the clock's and ADF's modes; the IFD's CDI |
 | A mode a button cycles through, with the presses worked out from `state` | `clock_top_mode`; `ifd540_tuning` |
 | A list of steps, found and stepped between | `gns530_map_range`; `ifd540_tab` |
 | A control whose only route doesn't animate it, with its animation synced through `O()` | the G1000's and IFD's bezels; the Component variables page's button press |
@@ -154,25 +156,39 @@ Each page's title comes last, from its content.
 
 The magneto key's START stays out, since it didn't sync as the profile writes it (user, 2026-12-06).
 
+## Testing
+
+A part of its own, after Advanced techniques, since an author tests what they've written, and testing is no part of setting up (user, 2026-12-07).
+
+### Test a profile
+
+- **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; and `@test` notes in the Testing panel.
+- **Open:** its shape, and whether it splits into pages once written.
+
 ## Reference
 
 - **Profile fields:** built from the profile engine's description of each field, the one the editor's hovers show, which needs work of its own first (user, 2026-12-06).
-- **Names and functions:** built from the comments in `src/engines/profile-engine/levels/1/declarations.d.ts`, the TypeScript declarations a write function is checked against.
+- **Variables, events, and functions:** built from the comments in `src/engines/profile-engine/levels/1/declarations.d.ts`, the TypeScript declarations a write function is checked against.
 - **Sync log words:** built from the extension's list, `src/apps/profile-extension/src/words.ts`, which its comment says the docs take their glossary from.
 - **Errors:** an entry for each code the checker and TypeScript report, since the editor shows the codes.
 
 It leaves out the sim's own variables and events, which the SDK documents; what an author never writes, such as the bundle CI builds from a profile, the bundle's level, and the builder's commands; how Dual Input works inside, which How things work holds; and what isn't built.
 
+## Use an AI tool
+
+- **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
+- **Decisions:** it's a page apart after Reference, not part of Getting started, for the reason the docs' decisions give (user, 2026-12-07).
+  It shows the whole gear advisory conversation the landing page's tile opens with.
+  Whether the landing page keeps that tile is an open point.
+
 ## Deferred
 
-- A page on the sim's variables and events, for an author who has never used them, until the release to the broader public (user, 2026-12-06).
-  Until then the pages are for the authors we bring in before v1, and assume an author knows them.
 - Coming from FS Copilot or YourControls, until the rest of the section is written (user, 2026-12-06).
 - Sending a profile, updating one, and our review, until the design of how profiles are sent settles them (user, 2026-12-06).
-- A page for each of the extension's tools, such as Run, the Sync log, and the recorder, beyond Getting started's lines on them (user, 2026-12-06).
+- A page for each of the extension's tools, such as Run, the Sync log, and the recorder, beyond what Testing says of them (user, 2026-12-06).
 
 ## Open points
 
-- **The group name Syncing controls:** "Entries" is the other candidate, if the name reads weakly once its pages exist.
+- **The landing page's AI tile:** whether "Let an AI tool help" stays on Building a profile, since the section otherwise offers an AI tool only after Reference.
+- **Component variables:** the page stays under Names in the sidebar until Reading and writing takes its account of `O()` and Advanced techniques its button press.
 - **The errors reference:** the checker's messages live in the code, so an entry's message could be built from it as the fields are, but its cause and fix need writing.
-- **A profile file and Entries** may merge into one page once we see how short each is.

@@ -96,20 +96,24 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
 ## The profile authors' section goes from getting started to a reference
 
-- **Decided:** the profile authors' section has six parts:
-  - **Getting started:** installing the tools, a first profile for the author's own aircraft, testing it, and an AI tool.
-  - **How syncing works:** the state Dual Input keeps, against the forwarding of changes that FS Copilot and YourControls do.
-  - **Finding names:** a control's names, with the sim's Developer Mode and our instrument inspector.
-  - **The format:** a guided tour of what the format can do, read through rather than looked up.
+- **Decided:** the profile authors' section has five parts, and one page apart at its end:
+  - **Getting started:** installing the tools, and a first entry for the author's own aircraft, seen to sync.
+  - **Writing the profile:** the profile file and the aircraft it covers; how syncing works, the state Dual Input keeps against the forwarding of changes that FS Copilot and YourControls do; the sim's variables and events, and where to find a control's, with the sim's Developer Mode and our instrument inspector; and each way an entry reads and writes.
   - **Advanced techniques:** a catalog of hard problems, each from a real entry, with its solution.
-  - **Reference:** the profile's fields, the names and functions, and the Sync log's words, built from the profile engine's descriptions, level 1's declarations, and the extension's word list, so each changes with its source; and an entry for each code a profile's check reports, since the editor shows the codes.
+  - **Testing:** testing alone with the recorder and with a crew, the Sync log, and `@test` notes.
+  - **Reference:** the profile's fields, the variables, events, and functions, and the Sync log's words, built from the profile engine's descriptions, level 1's declarations, and the extension's word list, so each changes with its source; and an entry for each code a profile's check reports, since the editor shows the codes.
+  - **Use an AI tool**, a page apart after Reference.
 
   [The profile authors' outline](profile-authors-outline.md) gives each page, what it owns, and the user's calls for it.
   Examples come from the profile for the Cessna 172, which comes with the sim, and its modules, and from the Baron's only where the C172 has no case, but no page tours the C172's profile.
   Coming from FS Copilot or YourControls waits until the rest of the section is written, and sending a profile waits for the design of how profiles are sent and reviewed, since a pull request on GitHub may not be smooth enough for authors.
-  Settled by the user on 2026-11-21 and 2026-11-22, and arranged by the user on 2026-12-06.
+  Settled by the user on 2026-11-21 and 2026-11-22, arranged by the user on 2026-12-06, and rearranged on 2026-12-07.
 - **Because:**
-  - Each part serves a different moment in an author's work: setting up once, the one idea every entry rests on, looking up a control, learning the format, a control that won't sync, and checking one thing mid-work (user, 2026-12-06).
+  - Each part serves a different moment in an author's work: setting up once, writing the profile, a control that won't sync, testing what's written, and checking one thing mid-work (user, 2026-12-06 and 2026-12-07).
+  - Getting started ends at a first entry, since by then an author has set up and seen an entry sync, and testing is part of the work after it (user, 2026-12-07).
+  - Writing the profile explains what the format can do in the order an author needs it, and the reference lists it, so a guided tour between the two would say it a third time (user, 2026-12-07).
+  - Use an AI tool sits apart, so a newcomer working through the section isn't offered an AI tool before they know what they're doing (user, 2026-12-07).
+    Whether the landing page keeps its AI tile is open in the outline.
   - Most authors start from an empty profile for the aircraft they want to fly, and only the few who learn everything first would read the C172's whole (user, 2026-12-06).
   - An author's AI tool reads these pages as the one copy of the format ([08-the-mcp-server](../profiles/08-the-mcp-server.md#what-the-ai-is-told)), so the reference has to be complete and exact, and one built from the code can't drift from it.
   - A sample page written for new authors read as a catalog of the format, and the Baron 58P it followed is payware (user, 2026-11-21).

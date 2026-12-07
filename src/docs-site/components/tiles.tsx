@@ -9,7 +9,7 @@ import { Shot } from "@/components/shot"
 
 /**
  * A process as numbered tiles, one step to a tile, for a page that shows a whole process before any page teaches it,
- * such as the profile authors' Building a profile. Each `<Tile title="…">` takes the step's words, and the `<Shot>`s,
+ * such as the profile authors' What to expect. Each `<Tile title="…">` takes the step's words, and the `<Shot>`s,
  * `<Photo>`s, `<Chat>`s, and `<Placeholder>`s among them go to the tile's right, stacked, reaching its right and bottom edges, so each
  * picture's `<Shot>` takes crop="corner". `<Tile badge="ai" href="…">` sets a tile apart from the steps, as the
  * other way through them, with a robot, the icon the extension's MCP server island shows, in Claude's orange in place

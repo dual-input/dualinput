@@ -72,7 +72,7 @@ export const MESSAGES: Record<string, VsCodeMessage> = {
 export const SCENES: Record<string, Scene> = {}
 
 /**
- * The docs' Building a profile page's scenes, each a tile's picture, cropped from a corner of the part it shows: the C172's
+ * The docs' What to expect page's scenes, each a tile's picture, cropped from a corner of the part it shows: the C172's
  * parking brake and the clock's mode in the editor, made up readings beside them, and for a picture of the panel, a
  * window 820px wide with the bottom panel closed, so a crop from the panel's corner takes in the end of the editor's
  * lines beside it (user, 2026-12-06).
@@ -187,7 +187,7 @@ export const NAVIGATOR: Block[][] = [
       ["Before Ready", "recorder-before-ready", "Recorder, before Ready"],
       ["Waiting for the profile", "recorder-waiting-for-profile", "Recorder, waiting for the profile"],
     ]),
-    docsBlock("Docs: Building a profile", [
+    docsBlock("Docs: What to expect", [
       ["Install", "building-install", "Building, in a flight", { ...C172_ENTRIES, extensions: true, untitled: true }],
       ["Entries", "building-entries", "Building, in a flight", ONE_ENTRY],
       ["Loading", "building-loading", "Building, loading", { ...BESIDE, blur: "below-status" }],

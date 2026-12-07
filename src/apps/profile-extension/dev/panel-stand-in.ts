@@ -370,7 +370,7 @@ export const SCENES: Record<string, Scene> = {
   "First, no session": at({ kind: "no-session" }),
   "First, in a flight": at(CLASSIC),
   "First, recording": { ...at(CLASSIC), recorder: { kind: "recording", elapsedMs: 12_000 } },
-  // The docs' Building a profile page's states, in the C172's flight, whose profile its scenes' editor holds.
+  // The docs' What to expect page's states, in the C172's flight, whose profile its scenes' editor holds.
   "Building, in a flight": at(C172),
   get "Building, loading"(): Scene {
     return { ...at(C172), build: { ...IN_SIM, hash: SAVED, builtAt: new Date().toISOString() } }

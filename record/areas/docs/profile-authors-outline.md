@@ -33,12 +33,13 @@ Use an AI tool sits apart after Reference, and Writing a profile explains what t
 
 Getting started ends at Your first entry, since by then an author has set up, written an entry, and seen it sync (user, 2026-12-07).
 
-### Building a profile
+### What to expect
 
 The section's landing page, `docs/profile-authors/index.mdx`, written with the user on 2026-12-06.
 
 - **Owns:** what a profile is, in three sentences, and how you build one, at a glance.
-- **Decisions** (user, 2026-12-06):
+- **Decisions** (user, 2026-12-06, and the title, 2026-12-07):
+  - It's called What to expect, since its first title, Building a profile, read as a second name for Writing a profile, the part after Getting started.
   - It's an overview of the work, not a list of requirements, since an author's setup has nothing that can block them.
     Developer Mode belongs to Find a control's variables and events, and what to install to Install the tools.
   - Each step is a tile with a picture and one plain sentence, with no links, so a newcomer doesn't open every page at once.
@@ -199,6 +200,6 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 ## Open points
 
-- **The landing page's AI tile:** whether "Let an AI tool help" stays on Building a profile, since the section otherwise offers an AI tool only after Reference.
+- **The landing page's AI tile:** whether "Let an AI tool help" stays on What to expect, since the section otherwise offers an AI tool only after Reference.
 - **Component variables:** the page stays under Names in the sidebar until Reading and writing takes its account of `O()` and Advanced techniques its button press.
 - **The errors reference:** the checker's messages live in the code, so an entry's message could be built from it as the fields are, but its cause and fix need writing.

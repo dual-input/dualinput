@@ -141,7 +141,7 @@ Each comes with what to aim for instead.
   Crop through what surrounds the subject, such as the middle of a row of icons or a line of text, rather than along an element's edge, so the picture frames its subject and the eye doesn't rest on the edge.
   `ring` draws a red ring around the element.
   `wide` fills the page's width, for a picture that opens a page, and `sky` gives a banner's picture the sky around it, as a pilot sees it.
-  `inline` sets a button's picture in a sentence, at the height of a line, with its name as the alt text, as in Building a profile's "Click [Record]".
+  `inline` sets a button's picture in a sentence, at the height of a line, with its name as the alt text, as in "Click [Record]" on What to expect, the profile authors' first page.
   A scene made for one page, such as the profile extension's `building-*` scenes, can narrow the window, close a panel, or blur a part the picture takes in but isn't about.
   Give each one `alt` text under 155 characters, and a `caption` when it says what the text around it doesn't, such as which state the picture shows.
   Also say in the text what the picture shows, because a screen reader and the page's Markdown copy for assistants only get the alt text.
@@ -154,7 +154,7 @@ Each comes with what to aim for instead.
   - `<SupportedAircraft>` draws the list of supported aircraft, and `<SeatBubbles />` the Figures tab's drawing of how seats work.
   - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet.
   - `<Photo src="c172-panel.webp" alt="…" />` shows a picture from inside the sim, which the screenshot tool can't draw, from `docs/photos/`, cropped from a screenshot to show nothing personal and stored at twice the size it shows at.
-  - `<Tiles>` around `<Tile title="…">` shows a whole process at a glance, a numbered tile to a step, each with a few words on its left and a picture on its right, anchored at its top-left and running off the tile's edges: Building a profile's steps.
+  - `<Tiles>` around `<Tile title="…">` shows a whole process at a glance, a numbered tile to a step, each with a few words on its left and a picture on its right, anchored at its top-left and running off the tile's edges, as the steps on What to expect, the profile authors' first page, are.
     `<Tile badge="ai" href="…">` sets one apart from the steps, with a robot in place of its number, and links the whole tile.
   - `<Chat>` draws a conversation with an AI tool in the look of Claude's desktop app: `<Said by="you">` for the author's message, `<Said by="claude">` for the agent's, and `<Did>` for the tools it used, with the part to notice in `**…**`, as in "Ran a command, **used dualinput 2 times**".
     Its text is a real conversation's, trimmed and lightly edited, with nothing personal in it, and `offset` moves it off center in a tile.

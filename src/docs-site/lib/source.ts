@@ -38,7 +38,8 @@ const docs = defineDocs({
     schema: page,
     postprocess: { includeProcessedMarkdown: true },
     // Fumadocs' own options, as a collection without options of its own gets, with profile text's colors in code blocks
-    // and in sentences. The roles go first, so a heading's ID is made from its words without them.
+    // and in sentences. The roles go first, so a heading's ID is made from its words without them. The dev server reads
+    // these options once, so a change to them or to lib/profile-code.ts shows only after it restarts (seen 2026-12-07).
     mdxOptions: async (environment) =>
       applyMdxPreset({ rehypeCodeOptions: await profileCode(), remarkPlugins: (plugins) => [remarkProfileRoles, ...plugins] })(environment),
   },

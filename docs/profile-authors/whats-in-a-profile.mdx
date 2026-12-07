@@ -16,8 +16,8 @@ sources:
 ---
 
 The profiles folder you open in VS Code holds two folders: `aircraft`, with a file for each aircraft's profile, and `modules`, with the files profiles share.
-A profile's file is named for the aircraft's developer, as its packages spell it, and then the aircraft, so the Cessna 172's is `asobo-c172sp.yaml`.
-Here's the start of it, cut down to a few lines of each part:
+A profile's file is named for the aircraft's developer, as its packages spell it, and then the aircraft, so the Cessna 172 becomes `asobo-c172sp.yaml`.
+Its profile starts like this:
 
 ```profile title="asobo-c172sp.yaml"
 maker: Asobo
@@ -43,15 +43,15 @@ state:
     write: K('BEACON_LIGHTS_SET')
 ```
 
-The parts always come in this order:
+A profile has these parts:
 
 | Part | What it holds |
 | --- | --- |
 | `maker{:.top}` | The aircraft's developer |
 | `name{:.top}` | The aircraft, without its developer |
 | `status{:.top}` | How well a crew can fly with it |
-| `aircraft{:.top}` | The aircraft the profile covers |
-| `import{:.top}` | The modules it uses |
+| `aircraft{:.top}` | The aircraft variants the profile covers |
+| `import{:.top}` | The <Term>modules</Term> it uses |
 | `displays{:.top}` | The screens whose presses sync |
 | `state{:.top}` | An entry for each control it syncs |
 | `seats{:.top}` | Where each pilot's figure sits |

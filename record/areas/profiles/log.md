@@ -8,6 +8,18 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-07: The bot's daily check ran past the Worker's limit of calls in one run
+
+**Asked:** whether the daily check makes, reopens, and redraws every post in one run.
+
+**Expected:** yes, at a dozen posts.
+
+**Found:** the run at 23:46 local time made the 10 module posts, then failed to redraw 8 of their summaries with `Error: Too many subrequests by single Worker invocation`, from `wrangler tail`.
+The Workers Free plan allows a Worker 50 subrequests in one invocation (unverified, from memory of Cloudflare's Workers limits), and each post takes several: GitHub's file, Discord's post, its reaction, its reopening, and its redraw.
+The same limit reaches any run that does a step for each of many things: rebasing every waiting submission after a push, and giving the followers' role to each new follower.
+
+**Changed:** nothing yet; the bot needs its work split across runs, or fewer calls, before the profiles grow, which the stage's next session designs.
+
 ## 2026-12-07: A new Cron Trigger first ran 7 to 9 minutes after its deploy
 
 **Asked:** how soon a schedule added to the bot's Worker runs, to run the daily check outside its 06:00 UTC schedule ([the bot's setup](bot-setup.md#cloudflare)).

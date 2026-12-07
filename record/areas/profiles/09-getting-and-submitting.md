@@ -147,7 +147,7 @@ Someone who wants to change a waiting submission shares their file or their line
   The same error names a waiting submission that covers the path, with a link to its card, from the list of their paths the bot gives the extension, so an author doesn't build a whole profile before learning one waits.
 - Two files may cover different aircraft of one package, such as a profile for each Baron, since variants that differ enough may want files of their own (user, 2026-12-06).
 - The bot opens the profile's post at its first submission, whose first message is the profile's card, which the bot keeps current, and the submission's card follows it ([a profile's post](#a-profiles-post)).
-  A post in Profile requests that led to the profile gets a link to the new post from whoever posts one, and people move over (user, 2026-12-06).
+  A post in Requests that led to the profile gets a link to the new post from whoever posts one, and people move over (user, 2026-12-06).
 
 ## Approving
 
@@ -209,15 +209,20 @@ Without help, they'd redo their work on top of the new one.
 
 ## Discord
 
-| Place | What it holds | Who writes |
-| --- | --- | --- |
-| Profile requests, a forum | A post for each aircraft someone asks for, where research starts | Everyone |
-| Profiles, a forum | A post for each profile and module, which the bot opens at its first submission, holding its card, reports, talk, and each submission's card | Everyone |
+The three forums sit in a Profiles category (user, 2026-12-07):
 
+| Forum | What it holds | Who opens a post |
+| --- | --- | --- |
+| Requests | A post for each aircraft someone asks for, where research starts | Everyone |
+| Aircraft | A post for each profile, which the bot opens at its first submission, holding its card, reports, talk, and each submission's card | The bot |
+| Modules | A post for each module, as Aircraft holds each profile's | The bot |
+
+- Modules have a forum of their own, so Aircraft lists aircraft alone when it opens, where a tag on one forum would only filter the list once someone thought to click it ([profiles log](log.md#2026-12-07-modules-get-a-forum-of-their-own-so-the-aircraft-list-holds-only-aircraft)) (user, 2026-12-07).
+- In Aircraft and Modules, everyone writes in a post and only the bot opens one, since a post opened by hand would sit outside the bot's records: Create Posts is off for everyone and on for the bot's role (user, 2026-12-07).
 - A post belongs to a profile, not an aircraft, and every submission to a profile is a card in its one post, so its reports and its fixes meet in one place (user, 2026-12-06).
 - Everyone can write in a profile's post, and a role gates only approving (user, 2026-12-06).
 - Roles: "Reviewer", which the user gives, "Profile developer", which the bot gives at a first merge, with a color of its own, and one for each profile's and module's followers, which the bot makes ([following a profile](#following-a-profile)) (user, 2026-12-07).
-- One forum tag, "Closed", which the user made, marks an ended post ([a profile's post](#a-profiles-post)) (user, 2026-12-07).
+- Aircraft and Modules each have a forum tag, "Closed", which the user made, and which marks an ended post ([a profile's post](#a-profiles-post)) (user, 2026-12-07).
 - The bot shows people as mentions, which ping nobody, except a new card's, which reach its approvers silently, and the updates that ping a profile's followers' role.
   The display name a person picks at linking shows only on the docs site and in commits.
 - The bot's commands for everyone go under `/profiles`, so another bot's commands never share their names, and the user's own, `/block` and `/unblock`, are top-level commands Discord shows to the user alone (user, 2026-12-06).
@@ -236,7 +241,7 @@ Without help, they'd redo their work on top of the new one.
 4. Submissions' cards, the bot's updates, and people's messages follow.
 
 - The badge is a square drawing of the EFB app's chip for the profile's status, its icon over its label, at the size Discord crops a card's picture to.
-  A module's badge says "Module" with a puzzle piece, since a module has no status, and that badge tells its post from a profile's in the forum's list with no tag.
+  A module's badge says "Module" with a puzzle piece, since a module has no status.
   Its card lists the posts of the profiles that import it, under "Used by", as Discord's own links to them (user, 2026-12-07).
 - While nothing of it is live, a faint badge stands in for the status, so the list shows no status for a profile pilots can't fly:
   - while its first submission waits: an hourglass, with "Not live yet. Its first submission is waiting for approval.";

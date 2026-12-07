@@ -1764,7 +1764,7 @@ Builds:
 - in `src/docs-site`: each supported aircraft's contributors, from the bot's contributors request, on the "Profile by" line the list showed before the profiles moved
 - in `src/engines/profile-engine`: a module's `name`, which its post's title shows ([a profile's post](../profiles/09-getting-and-submitting.md#a-profiles-post)); a release carries it before the modules in `dual-input/profiles` gain names, since their CI builds with the newest release's builder
 - `tools/bot.ts`, the preview that posts every message the bot shows in Dual Input's server, draws the cards' badges, and uploads the bot's own emoji
-- the Discord server's two forums, its Closed tag, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps ([Discord](../profiles/09-getting-and-submitting.md#discord))
+- the Discord server's Profiles category with its three forums, each forum's Closed tag, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps ([Discord](../profiles/09-getting-and-submitting.md#discord))
 
 The stage tests in Dual Input's own Discord server and in `dual-input/profiles`, since neither has users yet: what it sets up stays, its test changes to profiles are harmless ones reverted at the end, and its test posts and cards are deleted then (user, 2026-12-06).
 Once people use the server, trying a change to the bot needs a second Discord app and a place of its own, which come when that's needed.

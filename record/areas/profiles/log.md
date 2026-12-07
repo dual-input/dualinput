@@ -8,6 +8,18 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-07: Modules get a forum of their own, so the Aircraft list holds only aircraft
+
+**Asked:** whether one Profiles forum can hold both profiles and modules, once the bot's first daily check made a post for each file in `dual-input/profiles`.
+
+**Expected:** a module's badge to tell its post from a profile's well enough.
+
+**Found:** the check made 12 posts, 2 profiles and 10 modules, so the list a pilot opens to find an aircraft was mostly modules, and each new aircraft's own modules add to them.
+Tags for aircraft and modules would only filter the list once someone clicked one, since a forum opens on all its posts, and a tag's icon has to be one of the server's own emoji, which takes one of its slots (documented, [Forum Tag object](https://discord.com/developers/docs/resources/channel#forum-tag-object)).
+
+**Changed:** the user made a Profiles category holding Requests, the old Profile requests forum; Aircraft, the old Profiles forum renamed, which keeps its ID; and a new Modules forum, each of the two with a Closed tag, and with Create Posts off for everyone but the bot's role (user, 2026-12-07).
+The bot puts each file's post in its kind's forum and closes an ended one with its forum's tag, and [09](09-getting-and-submitting.md#discord)'s Discord section describes the layout.
+
 ## 2026-12-07: The bot leaves the check that two profiles cover one aircraft to the extension and CI
 
 **Asked:** how the bot refuses a new profile whose variants cover an aircraft a waiting submission's do, which [09's cases](09-getting-and-submitting.md#cases) give the bot.

@@ -1,4 +1,4 @@
-// A profile's summary: the first message of its post in the Profiles forum, which the bot keeps
+// A profile's summary: the first message of its post in the Aircraft or Modules forum, which the bot keeps
 // current, and which Discord shows as the post's preview in the forum's list, so the forum reads
 // as a catalog of every profile. Submissions' cards and updates follow it inside the post. Its
 // words and layout are a draft the user settles by eye in Discord, through

@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { after, before, test } from "node:test"
 
-import { type Bot, CLOSED_TAG, FORUM, startBot } from "./harness.ts"
+import { AIRCRAFT_CLOSED_TAG, AIRCRAFT_FORUM, type Bot, MODULES_FORUM, startBot } from "./harness.ts"
 import { textOf } from "./fakes.ts"
 
 let bot: Bot
@@ -50,7 +50,7 @@ test("a new profile's submission opens a post with its summary and card, on a br
   assert.equal(pull?.title, "New Plane · Maker: A first profile for the New Plane.")
 
   const { id: thread, thread: found, messages } = post("New Plane · Maker")
-  assert.equal(found.forum, FORUM)
+  assert.equal(found.forum, AIRCRAFT_FORUM)
   assert.ok(found.reactions.has("🔔"))
   assert.match(textOf(messages[0]), /Not live yet/)
   assert.match(textOf(messages[1]), /New profile by <@1001>/)
@@ -87,7 +87,7 @@ test("someone else's Submit of a waiting file is refused with its card, and its 
 test("a starting version that isn't the newest is refused, with the newest's hash", async () => {
   const lee = await bot.link("1004", "Lee")
   // The live profile's post, as the bot made it before.
-  const thread = bot.discord.add(FORUM, "Live Plane · Maker")
+  const thread = bot.discord.add(AIRCRAFT_FORUM, "Live Plane · Maker")
   bot.worker.execute(`INSERT INTO posts (file, thread) VALUES ('aircraft/live-plane.yaml', '${thread}')`)
   const newest = hash(profile("Live Plane", ["fuel"]))
   const stale = await bot.send("POST", "/v1/submissions", { file: "aircraft/live-plane.yaml", content: profile("Live Plane"), base: hash("an older version"), description: "Drop fuel." }, lee.token)
@@ -105,7 +105,7 @@ test("withdrawing a first submission ends its post with the Closed tag, and subm
   const withdrawn = await bot.send("POST", `/v1/submissions/${sent.body.submission}/withdraw`, {}, ava.token)
   assert.equal(withdrawn.status, 200, JSON.stringify(withdrawn.body))
   const ended = post("Brief · Maker")
-  assert.deepEqual(ended.thread.tags, [CLOSED_TAG])
+  assert.deepEqual(ended.thread.tags, [AIRCRAFT_CLOSED_TAG])
   assert.equal(ended.thread.archived, true)
   assert.ok(!ended.thread.reactions.has("🔔"))
   assert.match(textOf(ended.messages[0]), /Never went live\. Its first submission was withdrawn\./)
@@ -127,7 +127,8 @@ test("a profile that imports a waiting module waits for it, and its card links t
   const ivy = await bot.link("1006", "Ivy")
   const module = await bot.send("POST", "/v1/submissions", { file: "modules/new_radio.yaml", content: "name: New Radio\n", base: null, description: "A radio." }, ivy.token)
   assert.equal(module.status, 200)
-  const radio = post("New Radio").id
+  const { id: radio, thread: radioPost } = post("New Radio")
+  assert.equal(radioPost.forum, MODULES_FORUM)
   const plane = await bot.send("POST", "/v1/submissions", { file: "aircraft/radio-plane.yaml", content: profile("Radio Plane", ["new_radio"]), base: null, description: "Uses the radio." }, ivy.token)
   assert.equal(plane.status, 200)
   const card = textOf(post("Radio Plane · Maker").messages[1])

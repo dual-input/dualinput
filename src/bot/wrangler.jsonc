@@ -25,13 +25,17 @@
     "DISCORD_INVITE": "https://discord.gg/Z8MqaSFczT",
     "DISCORD_API": "https://discord.com/api/v10",
     "BOT_ADDRESS": "https://bot.dualinput.app",
-    "DISCORD_PROFILES_FORUM": "1579120445829939320",
+    // The Profiles category's two forums the bot posts in, a profile's post in Aircraft and a
+    // module's in Modules.
+    "DISCORD_AIRCRAFT_FORUM": "1579120445829939320",
+    "DISCORD_MODULES_FORUM": "1579625318459645973",
     // The Reviewer and Profile developer roles, the server owner's account, which is the user's,
-    // and the Profiles forum's Closed tag.
+    // and each forum's Closed tag.
     "DISCORD_REVIEWER_ROLE": "1579604464942186596",
     "DISCORD_DEVELOPER_ROLE": "1579604466590552164",
     "DISCORD_OWNER": "222839244618596352",
-    "DISCORD_CLOSED_TAG": "1579458515905286154",
+    "DISCORD_AIRCRAFT_CLOSED_TAG": "1579458515905286154",
+    "DISCORD_MODULES_CLOSED_TAG": "1579626762323890206",
     "GITHUB_API": "https://api.github.com",
     "GITHUB_REPOSITORY": "dual-input/profiles",
     // The bot's GitHub App and its installation on dual-input/profiles.

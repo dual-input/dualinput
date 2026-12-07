@@ -32,8 +32,10 @@ export interface Env {
   DISCORD_BOT_TOKEN: string
   /** The app's OAuth2 secret, which trading a sign-in's code for its access token needs. */
   DISCORD_CLIENT_SECRET: string
-  /** The Profiles forum, where each profile's and module's post goes. */
-  DISCORD_PROFILES_FORUM: string
+  /** The Aircraft forum, where each profile's post goes. */
+  DISCORD_AIRCRAFT_FORUM: string
+  /** The Modules forum, where each module's post goes. */
+  DISCORD_MODULES_FORUM: string
   /** The Reviewer role, which the user gives, and which a card mentions first among who can approve. */
   DISCORD_REVIEWER_ROLE: string
   /** The user's own Discord account, the one that may `/block`, `/unblock`, and close any submission. */
@@ -42,8 +44,9 @@ export interface Env {
   DISCORD_DEVELOPER_ROLE: string
   /** The secret the GitHub App signs each webhook with, a secret of the Worker's. */
   GITHUB_WEBHOOK_SECRET: string
-  /** The Profiles forum's Closed tag, which marks an ended post. */
-  DISCORD_CLOSED_TAG: string
+  /** Each forum's Closed tag, which marks an ended post, one for each since a tag belongs to one forum. */
+  DISCORD_AIRCRAFT_CLOSED_TAG: string
+  DISCORD_MODULES_CLOSED_TAG: string
   /** GitHub's REST API, as `https://api.github.com`, or a test's stand-in. */
   GITHUB_API: string
   /** The profiles' repository, as `dual-input/profiles`. */

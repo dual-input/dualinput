@@ -7,7 +7,7 @@ import { createHash } from "node:crypto"
 import { after, before, test } from "node:test"
 
 import { textOf } from "./fakes.ts"
-import { type Bot, CLOSED_TAG, OWNER, REVIEWER, startBot } from "./harness.ts"
+import { AIRCRAFT_CLOSED_TAG, type Bot, OWNER, REVIEWER, startBot } from "./harness.ts"
 
 let bot: Bot
 
@@ -48,7 +48,7 @@ test("the daily check makes each live file's post, credited to the user, and ope
   assert.equal(older[1].archived, false)
   assert.match(textOf(older[1].messages.get(older[0])), /Contributors: <@70>/)
   const endedPost = postNamed("Ended · Maker")?.[1]
-  assert.deepEqual([endedPost?.archived, endedPost?.tags], [true, [CLOSED_TAG]])
+  assert.deepEqual([endedPost?.archived, endedPost?.tags], [true, [AIRCRAFT_CLOSED_TAG]])
   assert.equal([...bot.discord.threads.values()].filter((t) => t.name === "Older · Maker").length, 1)
 })
 

@@ -6,7 +6,7 @@ import { createHash } from "node:crypto"
 import { after, before, test } from "node:test"
 
 import { textOf } from "./fakes.ts"
-import { type Bot, CLOSED_TAG, DEVELOPER, eventually, FORUM, REVIEWER, startBot } from "./harness.ts"
+import { AIRCRAFT_CLOSED_TAG, AIRCRAFT_FORUM, type Bot, DEVELOPER, eventually, REVIEWER, startBot } from "./harness.ts"
 
 let bot: Bot
 
@@ -144,7 +144,7 @@ test("a comment on GitHub comes into the post with the lines it's on", async () 
 })
 
 test("a live profile taken out of main says so, pings its followers, and ends its post", async () => {
-  const thread = bot.discord.add(FORUM, "Gone · Maker")
+  const thread = bot.discord.add(AIRCRAFT_FORUM, "Gone · Maker")
   bot.worker.execute(`INSERT INTO posts (file, thread) VALUES ('aircraft/gone.yaml', '${thread}')`)
   bot.discord.threads.get(thread)?.reactions.add("🔔")
   const before = bot.github.refs.get("heads/main") ?? ""
@@ -152,7 +152,7 @@ test("a live profile taken out of main says so, pings its followers, and ends it
   await bot.hook("push", { ref: "refs/heads/main", before, after, commits: [{ added: [], removed: ["aircraft/gone.yaml"], modified: [] }] })
   await eventually(() => bot.discord.threads.get(thread)?.archived === true, "the post's end")
   const post = bot.discord.threads.get(thread)
-  assert.deepEqual(post?.tags, [CLOSED_TAG])
+  assert.deepEqual(post?.tags, [AIRCRAFT_CLOSED_TAG])
   assert.ok(!post?.reactions.has("🔔"))
   const messages = [...(post?.messages.values() ?? [])]
   assert.match(textOf(messages[0]), /No longer live\. It was taken out of the profiles\./)

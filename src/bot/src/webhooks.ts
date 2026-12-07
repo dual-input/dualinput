@@ -183,7 +183,7 @@ async function takenOut(env: Env, file: string, before: string): Promise<void> {
   await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
   const followers = await followersRole(env, post, postTitle(view))
   await discord(env, "POST", `/channels/${post.thread}/messages`, removedMessage({ followers }))
-  await closeEnded(env, post.thread)
+  await closeEnded(env, file, post.thread)
 }
 
 /** A comment on a submission's pull request, brought into its post, with the lines it's on for a comment on lines. */

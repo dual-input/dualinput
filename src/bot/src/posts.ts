@@ -1,4 +1,4 @@
-// Each profile's and module's post in the Profiles forum, whose first message is its summary card
+// Each profile's post in the Aircraft forum and each module's in the Modules forum, whose first message is its summary card
 // (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"): opened at its first
 // submission, opened again when a profile that ended is submitted again, and ended, with the
 // Closed tag, when nothing of it is live and nothing waits.
@@ -13,6 +13,11 @@ import { discord } from "./rest.ts"
 
 /** A file's post: its thread, whose first message, the summary card, shares its ID, and its followers' role. */
 export type PostRow = { file: string; thread: string; role: string | null; followers: string; changed: number | null; ended: number }
+
+/** The forum a file's post goes in, by its kind, and that forum's Closed tag. */
+function forumOf(env: Env, file: string): { forum: string; closed: string } {
+  return file.startsWith("modules/") ? { forum: env.DISCORD_MODULES_FORUM, closed: env.DISCORD_MODULES_CLOSED_TAG } : { forum: env.DISCORD_AIRCRAFT_FORUM, closed: env.DISCORD_AIRCRAFT_CLOSED_TAG }
+}
 
 export async function postOf(env: Env, file: string): Promise<PostRow | null> {
   return env.DB.prepare("SELECT file, thread, role, followers, changed, ended FROM posts WHERE file = ?").bind(file).first<PostRow>()
@@ -48,7 +53,7 @@ export async function livePost(env: Env, file: string): Promise<PostRow | null> 
   if (owner) await env.DB.prepare("INSERT INTO contributions (submission, file, account, merged) SELECT ?, ?, ?, 0 WHERE NOT EXISTS (SELECT 1 FROM contributions WHERE file = ?)").bind(`before-the-bot:${file}`, file, owner.id, file).run()
   const view = await liveView(env, file)
   if (!view) return null
-  const thread = (await discord<{ id: string }>(env, "POST", `/channels/${env.DISCORD_PROFILES_FORUM}/threads`, { name: postTitle(view), message: summaryMessage(view) })).id
+  const thread = (await discord<{ id: string }>(env, "POST", `/channels/${forumOf(env, file).forum}/threads`, { name: postTitle(view), message: summaryMessage(view) })).id
   await env.DB.prepare("INSERT INTO posts (file, thread) VALUES (?, ?)").bind(file, thread).run()
   await discord(env, "PUT", `/channels/${thread}/messages/${thread}/reactions/${encodeURIComponent(BELL)}/@me`)
   return postOf(env, file)
@@ -103,7 +108,7 @@ export async function openFirstPost(env: Env, file: string, read: ReadFile, bran
     await discord(env, "PATCH", `/channels/${thread}/messages/${thread}`, summaryMessage(view))
     await env.DB.prepare("UPDATE posts SET ended = 0 WHERE thread = ?").bind(thread).run()
   } else {
-    thread = (await discord<{ id: string }>(env, "POST", `/channels/${env.DISCORD_PROFILES_FORUM}/threads`, { name: postTitle(view), message: summaryMessage(view) })).id
+    thread = (await discord<{ id: string }>(env, "POST", `/channels/${forumOf(env, file).forum}/threads`, { name: postTitle(view), message: summaryMessage(view) })).id
     await env.DB.prepare("INSERT INTO posts (file, thread) VALUES (?, ?)").bind(file, thread).run()
   }
   await discord(env, "PUT", `/channels/${thread}/messages/${thread}/reactions/${encodeURIComponent(BELL)}/@me`)
@@ -124,14 +129,14 @@ export async function reopen(env: Env, thread: string): Promise<void> {
  * says it never went live, the bot takes its own bell off, since nothing will go live to ping
  * anyone about, and the post closes with the Closed tag, which lists it under "Older Posts".
  */
-export async function endPost(env: Env, thread: string, read: ReadFile, how: "withdrawn" | "closed"): Promise<void> {
+export async function endPost(env: Env, file: string, thread: string, read: ReadFile, how: "withdrawn" | "closed"): Promise<void> {
   await discord(env, "PATCH", `/channels/${thread}/messages/${thread}`, summaryMessage(notLiveView(read, "", how)))
-  await closeEnded(env, thread)
+  await closeEnded(env, file, thread)
 }
 
-/** Closes an ended post with the Closed tag, its bell taken off, since nothing of it will go live to ping anyone about. */
-export async function closeEnded(env: Env, thread: string): Promise<void> {
+/** Closes `file`'s ended post with its forum's Closed tag, its bell taken off, since nothing of it will go live to ping anyone about. */
+export async function closeEnded(env: Env, file: string, thread: string): Promise<void> {
   await env.DB.prepare("UPDATE posts SET ended = 1 WHERE thread = ?").bind(thread).run()
   await discord(env, "DELETE", `/channels/${thread}/messages/${thread}/reactions/${encodeURIComponent(BELL)}/@me`)
-  await discord(env, "PATCH", `/channels/${thread}`, { applied_tags: [env.DISCORD_CLOSED_TAG], archived: true })
+  await discord(env, "PATCH", `/channels/${thread}`, { applied_tags: [forumOf(env, file).closed], archived: true })
 }

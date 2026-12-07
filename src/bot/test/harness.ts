@@ -13,9 +13,11 @@ import { type FakeDiscord, fakeDiscord, type FakeGitHub, fakeGitHub } from "./fa
 import { type StandIn, startStandIn } from "./stand-ins.ts"
 
 export const SERVER = "3"
-export const FORUM = "40"
+export const AIRCRAFT_FORUM = "40"
+export const MODULES_FORUM = "41"
 export const REVIEWER = "50"
-export const CLOSED_TAG = "60"
+export const AIRCRAFT_CLOSED_TAG = "60"
+export const MODULES_CLOSED_TAG = "61"
 export const OWNER = "70"
 export const DEVELOPER = "80"
 export const REPOSITORY = "dual-input/profiles"
@@ -82,13 +84,15 @@ export async function startBot(): Promise<Bot> {
       BOT_ADDRESS: "https://bot.example",
       DISCORD_BOT_TOKEN: "bot-token",
       DISCORD_CLIENT_SECRET: "client-secret",
-      DISCORD_PROFILES_FORUM: FORUM,
+      DISCORD_AIRCRAFT_FORUM: AIRCRAFT_FORUM,
+      DISCORD_MODULES_FORUM: MODULES_FORUM,
       DISCORD_REVIEWER_ROLE: REVIEWER,
       DISCORD_OWNER: OWNER,
       DISCORD_DEVELOPER_ROLE: DEVELOPER,
       GITHUB_WEBHOOK_SECRET: WEBHOOK_SECRET,
       DISCORD_PUBLIC_KEY: appPublicKey,
-      DISCORD_CLOSED_TAG: CLOSED_TAG,
+      DISCORD_AIRCRAFT_CLOSED_TAG: AIRCRAFT_CLOSED_TAG,
+      DISCORD_MODULES_CLOSED_TAG: MODULES_CLOSED_TAG,
       GITHUB_API: githubApi.url,
       GITHUB_REPOSITORY: REPOSITORY,
       GITHUB_APP_ID: "7",

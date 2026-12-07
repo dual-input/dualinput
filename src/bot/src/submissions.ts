@@ -207,7 +207,7 @@ export async function end(env: Env, row: SubmissionRow, how: "withdrawn" | "clos
   if (!post) return
   await reopen(env, post.thread)
   if (row.card) await discord(env, "PATCH", `/channels/${post.thread}/messages/${row.card}`, cardMessage(await cardViewOf(env, ended)))
-  if (row.adds && !(await fileAt(env, row.file, "main"))) await endPost(env, post.thread, readOf(row), how)
+  if (row.adds && !(await fileAt(env, row.file, "main"))) await endPost(env, row.file, post.thread, readOf(row), how)
 }
 
 /** The Waiting request: each open submission's file, the paths its variants cover, its submitter, and its card, for the extension's checks as an author types. */

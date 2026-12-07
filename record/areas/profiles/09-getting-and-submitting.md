@@ -134,7 +134,7 @@ Someone who wants to change a waiting submission shares their file or their line
 - The card's ⋯ holds "Withdraw" for its submitter and "Close" for reviewers and the user ([a submission's card](#a-submissions-card)).
 - The card's "Open in VS Code" downloads the submission's newest version into the author's folder, for a submitter on another PC and for a reviewer who wants to fly it before approving.
   Anyone else may edit what it downloads, and "Submit" then tells them that only its submitter can change it, and to share their file in the post.
-  Discord showed a `dualinput://` link as plain text, even written as a Markdown link (tested in Discord, 2026-10-02, [ideas](../product/ideas.md#one-click-invite)), and we expect the same of `vscode://` (unverified, the stage confirms), so the button opens a page at the bot's address that hands the browser the `vscode://` link.
+  Discord shows a `vscode://` link in the bot's message as plain text, even written as a Markdown link, and refuses one on a link button, which takes only `http`, `https`, and `discord` links (measured in Discord, 2026-12-07, [profiles log](log.md#2026-12-07-discord-shows-a-bots-vscode-link-as-plain-text-and-refuses-one-on-a-link-button)), so the button opens a page at the bot's address that hands the browser the `vscode://` link.
 
 ### A new profile
 

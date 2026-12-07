@@ -8,6 +8,19 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-07: Discord shows a bot's `vscode://` link as plain text, and refuses one on a link button
+
+**Asked:** whether a bot's card can link `vscode://` itself, so "Open in VS Code" needs no page at the bot's address ([what Submit does](09-getting-and-submitting.md#what-submit-does)), since our earlier test was of a link a person wrote, and an app's message might be allowed more (user, 2026-12-07).
+
+**Expected:** what that test found of a `dualinput://` link: Discord showed it as plain text, even written as a Markdown link (tested in Discord, 2026-10-02, [ideas](../product/ideas.md#one-click-invite)).
+
+**Found**, posting as the bot in Dual Input's server and reading the messages in Discord's web client:
+
+- Discord refused a link button to `vscode://dual-input.dualinput-profiles/open?submission=test` with a 400: `Scheme "vscode" is not supported. Scheme must be one of ('http', 'https', 'discord').`
+- It took a card whose text held that link as a Markdown link, bare, and in angle brackets, and a plain message with it as a Markdown link, and showed all four as plain text, with no link on the page.
+
+**Changed:** [09-getting-and-submitting](09-getting-and-submitting.md#what-submit-does)'s reason for the page at the bot's address is measured.
+
 ## 2026-12-07: What Discord's cards, forums, and emoji allow the bot, as its preview found
 
 **Asked:** what Discord lets a bot's messages look like and do, so the submission bot's posts, cards, and replies could be designed by eye ([09's Discord section](09-getting-and-submitting.md#discord), stage 25e).

@@ -12,7 +12,7 @@ import { z } from "zod"
 import { icons } from "./icons.ts"
 import { forAssistants } from "./markdown.ts"
 import { ROOT } from "./paths.ts"
-import { profileCode } from "./profile-code.ts"
+import { profileCode, remarkProfileRoles } from "./profile-code.ts"
 
 /**
  * A page lists the record's documents, the code, and the vendor pages it restates, so a change to one of them finds
@@ -37,8 +37,10 @@ const docs = defineDocs({
     files: ["**/*.mdx"],
     schema: page,
     postprocess: { includeProcessedMarkdown: true },
-    // Fumadocs' own options, as a collection without options of its own gets, with profile text's code blocks.
-    mdxOptions: async (environment) => applyMdxPreset({ rehypeCodeOptions: await profileCode() })(environment),
+    // Fumadocs' own options, as a collection without options of its own gets, with profile text's colors in code blocks
+    // and in sentences. The roles go first, so a heading's ID is made from its words without them.
+    mdxOptions: async (environment) =>
+      applyMdxPreset({ rehypeCodeOptions: await profileCode(), remarkPlugins: (plugins) => [remarkProfileRoles, ...plugins] })(environment),
   },
   meta: {
     files: ["**/meta.json"],

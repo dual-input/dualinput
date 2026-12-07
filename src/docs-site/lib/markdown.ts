@@ -8,8 +8,8 @@
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
 // level, a check mark as "Yes", a caution sign as "Caution:", a hint's note in parentheses, a table written as HTML as
-// plain HTML, its merged cells as <td>s with their spans, tiles as a numbered list, and a code block of profile text as
-// YAML, the language an assistant knows it by. It leaves out a picture still
+// plain HTML, its merged cells as <td>s with their spans, tiles as a numbered list, a code block of profile text as
+// YAML, the language an assistant knows it by, and a piece of profile text in a sentence without its role. It leaves out a picture still
 // to come and the seats' drawing, since the text around each says what it shows.
 import fs from "node:fs"
 import path from "node:path"
@@ -17,11 +17,12 @@ import path from "node:path"
 import { byMaker, credit, statusLabel, supportedAircraft } from "./aircraft.ts"
 import { glossary, lookUp } from "./glossary.ts"
 import { GENERATED } from "./paths.ts"
+import { withoutRoles } from "./profile-code.ts"
 import { shotFromTag, shotKey, type ShotPicture } from "./shots.ts"
 import { lookUpUi, splitAtLabel } from "./ui.ts"
 
 export function forAssistants(text: string): string {
-  return text
+  return withoutRoles(text)
     .replace(/<Term(?:\s+of="([^"]*)")?\s*>([\s\S]*?)<\/Term>/g, (_, of: string | undefined, words: string) => `[${words}](/glossary#${lookUp(of ?? words).id})`)
     .replace(/<Ui(?:\s+of="([^"]*)")?\s*>([\s\S]*?)<\/Ui>/g, (_, of: string | undefined, words: string) => withLabel(words, lookUpUi(of ?? words).label))
     .replace(/<GlossaryList\s*\/>/g, () => glossary().map((e) => `- **${e.term}**: ${e.definition}`).join("\n"))

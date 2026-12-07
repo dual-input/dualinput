@@ -34,9 +34,9 @@
     "DISCORD_CLOSED_TAG": "1579458515905286154",
     "GITHUB_API": "https://api.github.com",
     "GITHUB_REPOSITORY": "dual-input/profiles",
-    // TODO: the GitHub App's ID and its installation on dual-input/profiles, once the setup makes it.
-    "GITHUB_APP_ID": "",
-    "GITHUB_INSTALLATION_ID": ""
+    // The bot's GitHub App and its installation on dual-input/profiles.
+    "GITHUB_APP_ID": "6106220",
+    "GITHUB_INSTALLATION_ID": "190220598"
   },
   // The daily check, at 06:00 UTC, one of the 5 Cron Triggers the Workers Free plan allows an
   // account, of which the backend's hourly sweep is another.

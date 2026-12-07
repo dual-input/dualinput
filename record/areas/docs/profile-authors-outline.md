@@ -179,6 +179,11 @@ A part of its own, after Advanced techniques, since an author tests what they've
 
 - **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; and `@test` notes in the Testing panel.
 - **Open:** its shape, and whether it splits into pages once written.
+  A shape was proposed on 2026-12-07, before the section was rearranged, and not yet discussed:
+  - Test alone with the recorder: record a whole sequence, such as a startup; fix an entry, save, and play the same recording again, since a save keeps it; your controls move nothing while it plays; it works alone only.
+  - See why a change didn't land: the Sync log in VS Code's bottom panel, a row for each cause, opening to its steps, its last word the verdict, and a hover on any word for its meaning; Play clears it first.
+  - Test with a crew member: what only two PCs show (control passing, the pilot flying's controls put back, a change crossing the network); they need only Dual Input, since your save reaches them; the Session tab shows the save each PC runs; don't move a control while a save loads; and `@test` notes as the flight's checklist, in the Testing panel, with **Delete checked** for the ones that passed.
+  - Left out: Run, an AI tool checking notes, and the crew's figures going and coming back at each reload.
 
 ## Reference
 

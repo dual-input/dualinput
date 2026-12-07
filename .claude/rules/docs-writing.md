@@ -189,6 +189,7 @@ Each comes with what to aim for instead.
 
 - **Tense:** writing.md puts how things work in the present, and a page does too for a general rule: "when everyone has selected **Ready**, a 3s countdown runs".
   What the reader's own action will lead to goes in the future, as a person would say it: "load a flight, and Dual Input will move you to your crewmate", not "Dual Input moves you".
+  A result that holds only when many parts the reader can't see all work takes "should": "its value beside the `read:` line should change", since a wrong name, a missing session, or a fault in Dual Input can each stop it (user, 2026-12-07).
 - **Evidence markers:** a page carries none.
   Its reader acts on it rather than auditing it, and its `sources` say where each claim comes from.
 - **Bold:** every label from our apps and the sim's menus is bold, wherever it appears.

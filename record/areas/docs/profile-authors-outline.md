@@ -83,6 +83,8 @@ Each page's title comes from its content once it's written.
 
 ### What's in a profile
 
+`docs/profile-authors/whats-in-a-profile.mdx`, written with the user on 2026-12-07.
+
 - **Owns:** a profile file at a glance: where it lives and how it's named, said again for a reader who skimmed Your first entry; `maker`, `name`, and `status`, with what each status means; variants, in a few sentences; `import`, in a sentence that links to Modules; `displays` and `state`, a sentence each; `seats`, as a feature still being built, with no page yet; and the layout the formatter writes on save, with headings (user, 2026-12-07).
 - **Decisions** (user, 2026-12-07):
   - It's called What's in a profile, since The profile format would promise the whole format, which the pages after it and Reference hold.

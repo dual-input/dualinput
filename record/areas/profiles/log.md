@@ -8,6 +8,19 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-07: The bot leaves the check that two profiles cover one aircraft to the extension and CI
+
+**Asked:** how the bot refuses a new profile whose variants cover an aircraft a waiting submission's do, which [09's cases](09-getting-and-submitting.md#cases) give the bot.
+
+**Expected:** a check the bot could make from the paths it reads in each submitted file.
+
+**Found:** whether two variants' paths cover one aircraft is `paths_overlap` in `src/engines/profile-engine/src/variants.rs`, with the walk behind it, about 300 lines that meet two patterns part by part, `*`s included.
+The extension already runs that code through its language server, and [09](09-getting-and-submitting.md#a-new-profile) has it show the error on the variant's line as the author types, from the waiting paths the bot gives it, and the profiles' CI fails two profiles that cover one aircraft.
+Two authors who submit at once both reach the bot; the first goes live, the bot rebases the second onto it, and the second's checks fail on its card.
+
+**Changed:** the bot refuses only a second submission for a file that has one waiting, and the extension and CI refuse a profile whose aircraft another covers, since a copy of `paths_overlap` in the bot would have to agree with the engine's for good, and compiling the engine for the Worker would put WebAssembly in it for one check (user, 2026-12-07).
+[09](09-getting-and-submitting.md) gains a note naming this entry.
+
 ## 2026-12-07: Discord's light theme lost the bot's icons drawn for its dark one, and mid-tones read in both
 
 **Asked:** whether the bot's emoji and badges, drawn for Discord's dark theme, read in its light one, since an emoji or a picture keeps its colors in both ([a submission's card](09-getting-and-submitting.md#a-submissions-card)).

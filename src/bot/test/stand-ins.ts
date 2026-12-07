@@ -11,7 +11,10 @@ export type Call = { method: string; path: string; query: URLSearchParams; heade
 /** What a route answers: a status and a body, sent as JSON, or none for a 204. */
 export type Reply = { status?: number; body?: unknown }
 
-/** A route's answer to a call, from its `:name` parts, as `/guilds/:server/members/:user` names two. */
+/**
+ * A route's answer to a call, from its `:name` parts, as `/guilds/:server/members/:user` names two,
+ * and a last `*name` part, which takes the rest of the path, slashes and all, as a file's path.
+ */
 export type Route = (call: Call, params: Record<string, string>) => Reply | Promise<Reply>
 
 export type StandIn = {
@@ -58,9 +61,15 @@ function match(routes: Map<string, Route>, call: Call): { route: Route; params: 
     if (method !== call.method || !path) continue
     const want = path.split("/")
     const got = call.path.split("/")
-    if (want.length !== got.length) continue
+    const rest = want.at(-1)?.startsWith("*")
+    if (rest ? got.length < want.length : want.length !== got.length) continue
     const params: Record<string, string> = {}
-    if (want.every((part, i) => (part.startsWith(":") ? ((params[part.slice(1)] = decodeURIComponent(got[i] ?? "")), true) : part === got[i]))) return { route, params }
+    const matched = want.every((part, i) => {
+      if (part.startsWith("*")) return (params[part.slice(1)] = got.slice(i).map(decodeURIComponent).join("/")), true
+      if (part.startsWith(":")) return (params[part.slice(1)] = decodeURIComponent(got[i] ?? "")), true
+      return part === got[i]
+    })
+    if (matched) return { route, params }
   }
   return null
 }

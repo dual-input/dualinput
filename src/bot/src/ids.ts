@@ -16,7 +16,16 @@ export function secret(): string {
 
 /** The SHA-256 of `text`, as hex, which the bot keeps of a secret so its tables hold no secret itself. */
 export async function hashOf(text: string): Promise<string> {
-  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))))
+  return hashBytes(new TextEncoder().encode(text))
+}
+
+/**
+ * The SHA-256 of `bytes`, as lowercase hex, which is how the profiles' CI names each version of a
+ * file in `sources.json` (`hash` in src/engines/profile-engine/src/bundle.rs), so an author's
+ * starting hash compares with one the bot works out.
+ */
+export async function hashBytes(bytes: Uint8Array): Promise<string> {
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>)))
 }
 
 function hex(bytes: Uint8Array): string {

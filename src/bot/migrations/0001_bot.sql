@@ -49,10 +49,13 @@ CREATE TABLE posts (
 -- where its checks stand; its submitter's words; the hash of the version it started from, none for
 -- a new file; its branch, pull request, commit, and card; its version, counted from 1, so an
 -- approval holds for the version it was given; who approved, withdrew, or closed it, and why; and
--- the paths its variants cover and the modules it imports, as JSON lists, read from its file.
+-- what its newest version's file says: its name and a profile's maker, the paths its variants
+-- cover, and the modules it imports, as JSON lists.
 CREATE TABLE submissions (
   id TEXT PRIMARY KEY,
   file TEXT NOT NULL,
+  name TEXT NOT NULL,
+  maker TEXT,
   submitter TEXT NOT NULL,
   state TEXT NOT NULL CHECK (state IN ('waiting', 'stale', 'approved', 'unpublished', 'live', 'withdrawn', 'closed')),
   checks TEXT NOT NULL CHECK (checks IN ('running', 'passed', 'failed')),

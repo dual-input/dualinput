@@ -6,6 +6,8 @@
 
 import { pong, verified } from "./discord.ts"
 import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
+import { openPage } from "./open.ts"
+import { refusalAnswer, submit, version, waiting, withdrawRequest } from "./submissions.ts"
 
 /** What src/bot/wrangler.jsonc gives the Worker, and the secrets set on it by hand. */
 export interface Env {
@@ -26,32 +28,68 @@ export interface Env {
   DISCORD_BOT_TOKEN: string
   /** The app's OAuth2 secret, which trading a sign-in's code for its access token needs. */
   DISCORD_CLIENT_SECRET: string
+  /** The Profiles forum, where each profile's and module's post goes. */
+  DISCORD_PROFILES_FORUM: string
+  /** The Reviewer role, which the user gives, and which a card mentions first among who can approve. */
+  DISCORD_REVIEWER_ROLE: string
+  /** The Profiles forum's Closed tag, which marks an ended post. */
+  DISCORD_CLOSED_TAG: string
+  /** GitHub's REST API, as `https://api.github.com`, or a test's stand-in. */
+  GITHUB_API: string
+  /** The profiles' repository, as `dual-input/profiles`. */
+  GITHUB_REPOSITORY: string
+  /** The bot's GitHub App's ID, which its JWT names. */
+  GITHUB_APP_ID: string
+  /** The app's installation on the profiles' repository. */
+  GITHUB_INSTALLATION_ID: string
+  /** The app's private key, a secret, as the PEM GitHub hands out. */
+  GITHUB_APP_KEY: string
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url)
-    switch (`${request.method} ${url.pathname}`) {
-      case "POST /discord/interactions":
-        return interaction(request, env)
-      case "GET /v1/link":
-        return startLinking(env)
-      case "GET /v1/link/discord":
-        return discordReturned(env, url)
-      case "POST /v1/link/name":
-        return pickName(env, request)
-      case "POST /v1/link/member":
-        return recheckMember(env, request)
-      case "POST /v1/token":
-        return tradeCode(env, request)
+    try {
+      return await route(request, env)
+    } catch (error) {
+      const refusal = refusalAnswer(error)
+      if (refusal) return refusal
+      throw error
     }
-    return new Response("no such request", { status: 404 })
   },
 
   /** The daily check: linkings left unfinished go, since their codes can't be traded once they're over. */
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
     await env.DB.prepare("DELETE FROM linkings WHERE created <= ?").bind(Date.now() - LINKING_LASTS_MS).run()
   },
+}
+
+/** Each request by its method and path; a path that names a submission carries its ID. */
+async function route(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url)
+  switch (`${request.method} ${url.pathname}`) {
+    case "POST /discord/interactions":
+      return interaction(request, env)
+    case "GET /v1/link":
+      return startLinking(env)
+    case "GET /v1/link/discord":
+      return discordReturned(env, url)
+    case "POST /v1/link/name":
+      return pickName(env, request)
+    case "POST /v1/link/member":
+      return recheckMember(env, request)
+    case "POST /v1/token":
+      return tradeCode(env, request)
+    case "POST /v1/submissions":
+      return submit(env, request)
+    case "GET /v1/waiting":
+      return waiting(env)
+  }
+  const [, id, withdraw] = /^\/v1\/submissions\/(\w+)(\/withdraw)?$/.exec(url.pathname) ?? []
+  if (id && request.method === "GET" && !withdraw) return version(env, id)
+  if (id && request.method === "POST" && withdraw) return withdrawRequest(env, request, id)
+  const [, opened] = /^\/open\/(\w+)$/.exec(url.pathname) ?? []
+  if (opened && request.method === "GET") return openPage(env, opened)
+  return new Response("no such request", { status: 404 })
 }
 
 async function interaction(request: Request, env: Env): Promise<Response> {

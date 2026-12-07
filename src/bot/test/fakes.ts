@@ -1,0 +1,168 @@
+// Small stand-ins for the two services the bot works on, kept on stand-in servers, so the bot's
+// tests check what it leaves behind rather than each call it made: the profiles' repository on
+// GitHub, as commits of whole files, refs, and pull requests, and Discord's posts, as each one's
+// messages and the reactions the bot added.
+
+import type { StandIn } from "./stand-ins.ts"
+
+/** A commit: every file of the repository as it stands at it, the commit before it, and what the bot gave it. */
+type Commit = { files: Map<string, string>; parent?: string; message?: string; author?: { name: string; email: string } }
+
+export type FakeGitHub = ReturnType<typeof fakeGitHub>
+
+export function fakeGitHub(standIn: StandIn, repository: string) {
+  const commits = new Map<string, Commit>()
+  const trees = new Map<string, Map<string, string>>()
+  const refs = new Map<string, string>()
+  const pulls = new Map<number, { title: string; head: string; base: string; body: string; state: string }>()
+  let made = 0
+  const sha = () => (++made).toString(16).padStart(40, "0")
+  const repo = `/repos/${repository}`
+  const head = (ref: string) => refs.get(`heads/${ref}`) ?? ref
+
+  standIn.on("POST /app/installations/:id/access_tokens", () => ({ status: 201, body: { token: "installation-token", expires_at: new Date(Date.now() + 3_600_000).toISOString() } }))
+  standIn.on(`GET ${repo}/git/ref/heads/main`, () => ({ body: { object: { sha: head("main") } } }))
+  standIn.on(`GET ${repo}/contents/*path`, (call, { path }) => {
+    const content = commits.get(head(call.query.get("ref") ?? "main"))?.files.get(path ?? "")
+    return content === undefined ? { status: 404, body: { message: "Not Found" } } : { body: { content: Buffer.from(content).toString("base64"), encoding: "base64" } }
+  })
+  standIn.on(`GET ${repo}/git/commits/:sha`, (_call, { sha: id }) => {
+    const commit = commits.get(id ?? "")
+    if (!commit) return { status: 404, body: { message: "Not Found" } }
+    trees.set(`tree-${id}`, commit.files)
+    return { body: { tree: { sha: `tree-${id}` } } }
+  })
+  standIn.on(`POST ${repo}/git/trees`, (call) => {
+    const { base_tree, tree } = call.body as { base_tree: string; tree: { path: string; content: string }[] }
+    const files = new Map(trees.get(base_tree))
+    for (const entry of tree) files.set(entry.path, entry.content)
+    const id = `tree-${sha()}`
+    trees.set(id, files)
+    return { status: 201, body: { sha: id } }
+  })
+  standIn.on(`POST ${repo}/git/commits`, (call) => {
+    const { tree, parents, message, author } = call.body as { tree: string; parents: string[]; message: string; author: Commit["author"] }
+    const id = sha()
+    commits.set(id, { files: new Map(trees.get(tree)), parent: parents[0], message, author })
+    return { status: 201, body: { sha: id } }
+  })
+  standIn.on(`POST ${repo}/git/refs`, (call) => {
+    const { ref, sha: id } = call.body as { ref: string; sha: string }
+    if (refs.has(ref.replace("refs/", ""))) return { status: 422, body: { message: "Reference already exists" } }
+    refs.set(ref.replace("refs/", ""), id)
+    return { status: 201, body: {} }
+  })
+  standIn.on(`PATCH ${repo}/git/refs/heads/*branch`, (call, { branch }) => {
+    refs.set(`heads/${branch}`, (call.body as { sha: string }).sha)
+    return { body: {} }
+  })
+  standIn.on(`DELETE ${repo}/git/refs/heads/*branch`, (_call, { branch }) => (refs.delete(`heads/${branch}`) ? {} : { status: 422, body: { message: "Reference does not exist" } }))
+  standIn.on(`POST ${repo}/pulls`, (call) => {
+    const number = pulls.size + 1
+    pulls.set(number, { ...(call.body as { title: string; head: string; base: string; body: string }), state: "open" })
+    return { status: 201, body: { number } }
+  })
+  standIn.on(`PATCH ${repo}/pulls/:number`, (call, { number }) => {
+    const pull = pulls.get(Number(number))
+    if (!pull) return { status: 404, body: { message: "Not Found" } }
+    Object.assign(pull, call.body)
+    return { body: {} }
+  })
+
+  return {
+    refs,
+    commits,
+    pulls,
+    /** Makes `main` a commit holding `files`, after whatever it held. */
+    commit(files: Record<string, string>, message = "a change from outside the submissions") {
+      const parent = refs.get("heads/main")
+      const all = new Map(parent ? commits.get(parent)?.files : undefined)
+      for (const [path, content] of Object.entries(files)) all.set(path, content)
+      const id = sha()
+      commits.set(id, { files: all, parent, message })
+      refs.set("heads/main", id)
+      return id
+    },
+    /** The file at `path` on `ref`, a branch or a commit, or none. */
+    file(ref: string, path: string) {
+      return commits.get(head(ref))?.files.get(path)
+    },
+  }
+}
+
+/** A post as the fake Discord holds it: its forum, name, tags, whether it's closed, its messages by ID, and the bot's reactions on its first. */
+export type Thread = { forum: string; name: string; tags: string[]; archived: boolean; messages: Map<string, unknown>; reactions: Set<string> }
+
+export type FakeDiscord = ReturnType<typeof fakeDiscord>
+
+export function fakeDiscord(standIn: StandIn) {
+  const threads = new Map<string, Thread>()
+  let next = 9_000
+  const thread = (id: string | undefined) => threads.get(id ?? "")
+  const missing = { status: 404, body: { message: "Unknown Channel", code: 10003 } }
+
+  standIn.on("POST /channels/:forum/threads", (call, { forum }) => {
+    const { name, message, applied_tags } = call.body as { name: string; message: unknown; applied_tags?: string[] }
+    const id = String(next++)
+    threads.set(id, { forum: forum ?? "", name, tags: applied_tags ?? [], archived: false, messages: new Map([[id, message]]), reactions: new Set() })
+    return { status: 201, body: { id } }
+  })
+  standIn.on("PATCH /channels/:channel", (call, { channel }) => {
+    const found = thread(channel)
+    if (!found) return missing
+    const { name, applied_tags, archived } = call.body as { name?: string; applied_tags?: string[]; archived?: boolean }
+    if (name !== undefined) found.name = name
+    if (applied_tags !== undefined) found.tags = applied_tags
+    if (archived !== undefined) found.archived = archived
+    return { body: { id: channel } }
+  })
+  standIn.on("DELETE /channels/:channel", (_call, { channel }) => (threads.delete(channel ?? "") ? { body: { id: channel } } : missing))
+  standIn.on("POST /channels/:channel/messages", (call, { channel }) => {
+    const found = thread(channel)
+    if (!found) return missing
+    // Discord refuses a message in a closed post, which the bot opens first.
+    if (found.archived) return { status: 400, body: { message: "Thread is archived", code: 50083 } }
+    const id = String(next++)
+    found.messages.set(id, call.body)
+    return { body: { id } }
+  })
+  standIn.on("PATCH /channels/:channel/messages/:message", (call, { channel, message }) => {
+    const found = thread(channel)
+    if (!found?.messages.has(message ?? "")) return missing
+    if (found.archived) return { status: 400, body: { message: "Thread is archived", code: 50083 } }
+    found.messages.set(message ?? "", call.body)
+    return { body: { id: message } }
+  })
+  standIn.on("PUT /channels/:channel/messages/:message/reactions/:emoji/@me", (_call, { channel, emoji }) => {
+    thread(channel)?.reactions.add(emoji ?? "")
+    return {}
+  })
+  standIn.on("DELETE /channels/:channel/messages/:message/reactions/:emoji/@me", (_call, { channel, emoji }) => {
+    thread(channel)?.reactions.delete(emoji ?? "")
+    return {}
+  })
+
+  return {
+    threads,
+    /** A post the bot made before a test, such as a live profile's, with a summary as its first message. */
+    add(forum: string, name: string): string {
+      const id = String(next++)
+      threads.set(id, { forum, name, tags: [], archived: false, messages: new Map([[id, { components: [] }]]), reactions: new Set() })
+      return id
+    },
+  }
+}
+
+/** A message's text: every text in its components, one after another, as a test reads what it says. */
+export function textOf(message: unknown): string {
+  const texts: string[] = []
+  const walk = (part: unknown) => {
+    if (!part || typeof part !== "object") return
+    const { content, components, accessory } = part as { content?: unknown; components?: unknown[]; accessory?: unknown }
+    if (typeof content === "string") texts.push(content)
+    for (const child of components ?? []) walk(child)
+    walk(accessory)
+  }
+  walk(message)
+  return texts.join("\n")
+}

@@ -6,6 +6,9 @@ Depends on:  01-format-and-delivery.md, 02-units.md, 03-the-extension.md, 04-the
 Decides:     Where the profiles live and under what license; how an author gets them and keeps them current; how a submission is made, talked over, approved, and published, and who may approve one; what happens to an author's file when its profile changes while they work; the Discord server's layout, and the bot's posts, cards, updates, and replies there; the submission bot's parts and its two pages; and the known limits and cases.
 ```
 
+> **Note**
+> The bot refuses only a second submission for a file with one waiting, and the extension and CI refuse a new profile whose aircraft a waiting one covers, which the cases below give the bot ([profiles log](log.md#2026-12-07-the-bot-leaves-the-check-that-two-profiles-cover-one-aircraft-to-the-extension-and-ci)).
+
 An author gets every profile with one button in the profile extension, edits them in VS Code, and selects "Submit", and never touches git.
 The submission bot, Dual Input's Discord bot, opens the pull request in the profiles' own repository, posts a card for it in the profile's post on our Discord server, and merges it once someone allowed to approve it does, and CI then publishes the profile as it does today.
 A profile has at most one submission waiting at a time, and only its submitter changes it.

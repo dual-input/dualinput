@@ -166,6 +166,8 @@ Each comes with what to aim for instead.
   - Markdown can't merge a table's cells, so a table that needs to is written as HTML inside `<Table>`, which frames it as the site frames a Markdown table, and `<Merged rows={2} cols={2}>` is a cell spanning two rows and two columns, as What syncs' "Depends on the profile" is.
 - Fumadocs' own components are available, such as `Steps`, `Tabs`, and `TypeTable`.
   A code block takes a `title`, and Shiki's line annotations, such as `# [!code highlight]` at the end of a YAML line.
+- A code block of profile text is fenced as `profile`, which colors it as the profile extension colors it in VS Code.
+  Start it at the block its lines sit in, such as `state:`, since an entry's key takes its color from the block above it.
 - Link to another page by its path on the site, as in `/pilots/who-flies`.
 - Never include anything from a private study or from decompiled code.
   Never take a position on another developer's license.

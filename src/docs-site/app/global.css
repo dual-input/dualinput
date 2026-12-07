@@ -45,6 +45,19 @@ html {
 }
 
 /*
+ * Profile text bolds in a code block what the profile extension bolds in VS Code, such as an entry's key and a name's
+ * kind (lib/profile-code.ts). Shiki gives each theme's weight as a variable, and Fumadocs' code styles read each
+ * theme's color and font style but not its weight.
+ */
+.shiki span {
+  font-weight: var(--shiki-light-font-weight);
+}
+
+.dark .shiki span {
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+/*
  * The plus on the supported aircraft list's last row (components/supported-aircraft.tsx) sends out a faint ring every
  * few seconds, so the eye finds the way to add a missing aircraft without the row itself standing out. A reader who
  * asks their system for less motion gets the plus alone.

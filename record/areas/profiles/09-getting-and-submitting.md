@@ -3,7 +3,7 @@
 ```text
 Purpose:     How an author gets Dual Input's profiles, and how a new profile or a change to one reaches every pilot, with no git.
 Depends on:  01-format-and-delivery.md, 02-units.md, 03-the-extension.md, 04-the-extension-in-the-sim.md, ../network/02-units.md, ../architecture/decisions.md, ../../decisions/020-plugin-code-runs-only-in-core.md, ../../decisions/021-profiles-and-plugins-apart-from-releases.md
-Decides:     Where the profiles live and under what license; how an author gets them and keeps them current; how a submission is made, talked over, approved, and published, and who may approve one; what happens to an author's file when its profile changes while they work; the Discord server's layout, and the bot's posts, cards, updates, and replies there; the submission bot's parts; and the known limits and cases.
+Decides:     Where the profiles live and under what license; how an author gets them and keeps them current; how a submission is made, talked over, approved, and published, and who may approve one; what happens to an author's file when its profile changes while they work; the Discord server's layout, and the bot's posts, cards, updates, and replies there; the submission bot's parts and its two pages; and the known limits and cases.
 ```
 
 An author gets every profile with one button in the profile extension, edits them in VS Code, and selects "Submit", and never touches git.
@@ -80,8 +80,9 @@ Outside changes to every profile, the core team submits through the extension fr
 An author links their Discord account once, at their first "Submit":
 
 1. The extension opens Discord's sign-in in the browser, through the bot, asking only for the account's identity.
-2. The bot checks that the account is a member of Dual Input's server, and if it isn't, the extension says so and links the server's invite.
+2. The bot checks that the account is a member of Dual Input's server, and if it isn't, the bot's page says so, links the server's invite, and checks again when the author selects "Continue" (user, 2026-12-07).
 3. On the bot's page after Discord's sign-in, the author picks a display name, filled in with their Discord username, so most authors select "Continue" (user, 2026-12-06).
+   The page calls it a contributor name (user, 2026-12-07).
 4. The extension shows what linking means, and the author agrees to it:
 
    > Your profiles join Dual Input's profiles under the MIT license.
@@ -312,6 +313,7 @@ The post already names the profile, and "Changes" shows what changed, so the car
 | The profile engine | `src/engines/profile-engine` | The `conflict` error |
 | Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them in `tools/test-profiles/`, CI's profiles job goes, and the docs site reads the published index, and each profile's contributors from the bot |
 | The preview | `tools/bot.ts` | Posts every message the bot shows in Dual Input's server and edits it as its code changes, draws the cards' badges, and uploads the bot's own emoji |
+| The pages' bench | `src/bot/pages/dev/`, served by `node tools/dev.ts bot` | Shows each state of [the bot's pages](#the-bots-pages), in either palette |
 
 - The bot is Dual Input's one Discord bot, named "Dual Input", since Discord tags a bot as an app beside its name and the bot speaks for the project, in a Cloudflare Worker of its own, with its own D1 database, deploy, and address, so the backend that every core talks to holds none of its keys (user, 2026-12-06).
   It answers requests and holds no connection, as the backend does ([its framework and storage](../network/02-units.md#its-framework-and-storage)).
@@ -326,6 +328,32 @@ The post already names the profile, and "Changes" shows what changed, so the car
 - Its GitHub App is installed on the profiles' repository alone.
 - Discord's bot token, the Discord app's public key and secret, and the GitHub App's key are the Worker's secrets, set by hand.
 
+### The bot's pages
+
+The bot serves two pages, drawn with React and the kit, as the desktop app's and the extension's pages are, in `src/bot/pages/`, and settled with the user on their bench (user, 2026-12-07).
+Each takes the kit's dark or light palette, as the author's system asks.
+
+Picking a name, after Discord's sign-in, shows:
+
+- the Discord account signed in, the name filled in with its username, and where the name shows;
+- a name someone else holds;
+- joining the server first;
+- the hand-back to VS Code;
+- a sign-in that was canceled, or that failed on Dual Input's side.
+
+"Open in VS Code" shows:
+
+- the submission it opens, as its post and card name it, with a button for a browser whose prompt was dismissed, and a link to setting up the extension;
+- for a page opened after its submission moved on, that it's live, withdrawn, or closed, with "Open on Discord";
+- a failure on Dual Input's side.
+
+An outcome shows an icon over its heading: a check for a live submission, and a crossed circle for a withdrawn or closed one or a canceled sign-in, as the bot's cards do, and a warning triangle for a failure on Dual Input's side.
+A hand-off to VS Code shows none, since on the bench an icon there pulled the eye from the button to press (user, 2026-12-07).
+
+- Whether the Worker sends each page as built files with its data written into the HTML, or draws it on the server, is open, and the pages' components are the same either way; building the bot's requests settles it.
+- What a name may hold, its length and its characters, is open, and building the accounts table settles it.
+  Until then the page takes any name that isn't blank once trimmed.
+
 ### The bot's tables
 
 | Table | Holds |
@@ -339,13 +367,13 @@ The post already names the profile, and "Changes" shows what changed, so the car
 
 | Request | From | Does |
 | --- | --- | --- |
-| Sign-in and Discord's return | The browser | Discord's sign-in, the check that the account is in the server, and the one-time code for the extension |
+| Sign-in and Discord's return | The browser | Discord's sign-in, the check that the account is in the server, the page that picks a display name, and the one-time code for the extension |
 | Token | The extension | Trades the one-time code for a token |
 | Waiting | The extension | Each waiting submission's file, the paths its variants cover, its submitter, and its card |
 | Submit | The extension | Opens a submission, or sends a new version of the author's own |
 | Version | The extension | A submission's newest file, for "Open in VS Code" |
 | Withdraw | The extension or the card | Withdraws the author's own submission |
-| Open | The browser | Hands back a submission's `vscode://` link |
+| Open | The browser | The "Open in VS Code" page: the submission, as its post and card name it, and its `vscode://` link, or that it's live, withdrawn, or closed |
 | Contributors | Dual Input's docs site, as it builds | Each profile's and module's contributors, by display name, most first |
 | Interactions | Discord | The card's buttons and the commands |
 | Webhooks | GitHub | CI's results, comments on a pull request, merges, and pushes to `main` |

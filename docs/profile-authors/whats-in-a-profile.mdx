@@ -37,6 +37,15 @@ import:
 
 state:
   # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
+  standby_battery:
+    name: Standby Battery
+    read: B('ELECTRICAL_BATTERY_STBY_2')
+    write: |
+      (value) => {
+        write(L('XMLVAR_STBYBattery_IsHeld'), value == 1 ? 0 : 1)
+        write(B('ELECTRICAL_BATTERY_STBY_2_Set', value))
+      }
+    variants: g1000
   alternator:
     name: Alternator
     read: A('GENERAL ENG MASTER ALTERNATOR:1', 'Bool')
@@ -45,14 +54,6 @@ state:
     name: Battery
     read: B('ELECTRICAL_BATTERY_1')
     write: B('ELECTRICAL_BATTERY_1_Set')
-  lights_beacon:
-    name: Beacon Lights
-    read: A('LIGHT BEACON:1', 'Bool')
-    write: K('BEACON_LIGHTS_SET')
-  lights_landing:
-    name: Landing Lights
-    read: A('LIGHT LANDING:1', 'Bool')
-    write: K('LANDING_LIGHTS_SET')
 ```
 
 A profile has these parts:

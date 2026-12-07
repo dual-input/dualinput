@@ -133,11 +133,8 @@ export function Editor({ palette, view, profile }: { palette: Palette; view: Edi
                     {lenses.map((lens, index) => (
                       <Fragment key={index}>
                         {index > 0 && " | "}
-                        {/* A link named for its title, as VS Code's lens is one, so a docs picture can crop to it. */}
-                        <span role="link" aria-label={lens.title} style={{ display: "flex", alignItems: "center", whiteSpace: "pre" }}>
-                          <Codicon name={LENS_ICONS[lens.icon]} size={12} />
-                          {` ${lens.title}`}
-                        </span>
+                        <Codicon name={LENS_ICONS[lens.icon]} size={12} />
+                        {` ${lens.title}`}
                       </Fragment>
                     ))}
                   </span>

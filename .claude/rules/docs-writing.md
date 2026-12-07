@@ -158,6 +158,8 @@ Each comes with what to aim for instead.
     `<Tile badge="ai" href="…">` sets one apart from the steps, with a robot in place of its number, and links the whole tile.
   - `<Chat>` draws a conversation with an AI tool in the look of Claude's desktop app: `<Said by="you">` for the author's message, `<Said by="claude">` for the agent's, and `<Did>` for the tools it used, with the part to notice in `**…**`, as in "Ran a command, **used dualinput 2 times**".
     Its text is a real conversation's, trimmed and lightly edited, with nothing personal in it, and `offset` moves it off center in a tile.
+  - `<Lens icon="add">Add &lt;your aircraft&gt;</Lens>` sets one of the profile extension's lenses in a sentence, in the gray VS Code draws them in, with its icon, `add`, `play`, or `inspect`.
+    It's text, since a picture of a lens's small words blurs at a sentence's height.
   - `<Caution />` at the start of a sentence draws an amber warning sign, for one thing a reader should watch out for, without a box.
   - `<Check />` draws a green check mark in a table cell whose answer is yes, and a screen reader reads it as "Yes".
   - `<Hint>the note</Hint>` after a few words draws a question mark whose note opens on hover or a tap, for the why behind a short cell or line.

@@ -2,7 +2,6 @@
   {"role":"region","label":"Editor","x":106,"y":72,"width":874,"height":1632},
   {"role":"region","label":"Dual Input","x":988,"y":72,"width":760,"height":1632},
   {"role":"region","label":"Status bar","x":0,"y":1704,"width":1760,"height":68},
-  {"role":"link","label":"Add C172SP Classic Passengers","x":283,"y":349,"width":340,"height":30},
   {"role":"button","label":"Close","x":1662,"y":414,"width":64,"height":64},
   {"role":"button","label":"Record","x":1022,"y":1462,"width":64,"height":64},
   {"role":"button","label":"Stop","x":1098,"y":1462,"width":64,"height":64},

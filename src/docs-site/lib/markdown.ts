@@ -1,7 +1,8 @@
 // A page's Markdown copy, which llms.txt lists for assistants and the page's copy button offers, keeps each component
 // as the JSX the page wrote, so this writes our components as plain Markdown: a term as a link to its glossary entry,
 // the glossary as a list, a screenshot or a picture from the sim as an image with its alt text, a button set in a
-// sentence as its name in bold, and a place in our apps as its words, with the app's label in bold
+// sentence as its name in bold, an extension's lens as its words in bold, and a place in our apps as its words, with
+// the app's label in bold
 // (record/areas/docs/decisions.md, "A term's definition opens from the term").
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
@@ -26,6 +27,7 @@ export function forAssistants(text: string): string {
     .replace(/^[ \t]*<\/?Tiles>[ \t]*\n?/gm, "")
     .replace(/[ \t]*<Tile\b([^>]*)>([\s\S]*?)<\/Tile>/g, (_, attributes: string, body: string) => tileAsStep(attributes, body))
     .replace(/<Shot\b([^>]*?\binline\b[^>]*?)\/>/g, (_, attributes: string) => `**${shotFromTag(attributes).values.alt}**`)
+    .replace(/<Lens\b[^>]*>([\s\S]*?)<\/Lens>/g, (_, words: string) => `**${words.trim().replace(/&lt;/g, "<").replace(/&gt;/g, ">")}**`)
     .replace(/<Shot\b([^>]*?)\/>/g, (_, attributes: string) => shotAsImage(attributes))
     .replace(/<Photo\s+src="([^"]*)"\s+alt="([^"]*)"\s*\/>/g, (_, src: string, alt: string) => `![${alt}](/generated/photos/${src})`)
     .replace(/^[ \t]*<\/?Steps?>[ \t]*\n?/gm, "")

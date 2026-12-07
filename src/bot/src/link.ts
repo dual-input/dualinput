@@ -46,7 +46,9 @@ export async function discordReturned(env: Env, url: URL): Promise<Response> {
     await env.DB.prepare("UPDATE linkings SET discord = ?, username = ? WHERE id = ?").bind(me.id, me.username, linking.id).run()
     const answer = await next(env, { ...linking, discord: me.id, username: me.username })
     return page({ page: "name", linking: linking.id, invite, ...answer })
-  } catch {
+  } catch (error) {
+    // The author sees only that it failed, so the reason goes to the Worker's log.
+    console.error("linking failed after Discord's sign-in:", error)
     return page({ page: "name", linking: linking.id, step: { at: "error" }, invite })
   }
 }

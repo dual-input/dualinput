@@ -182,7 +182,7 @@ async function deploy(): Promise<void> {
  * Sets one of the Worker's secrets, so its value never shows on screen or sits in the terminal's
  * history: the bot's token from the copy `preview` keeps, the GitHub App's key from the file GitHub
  * downloads, the webhook's secret drawn here and copied to the clipboard for GitHub's form, and
- * the client secret as input that isn't shown.
+ * the client secret from the clipboard, which is cleared after.
  */
 async function secret(name: string, file?: string): Promise<void> {
   // The list lives in here, since `main` above runs before the file's later lines define anything.
@@ -198,7 +198,13 @@ async function secret(name: string, file?: string): Promise<void> {
   } else if (name === "GITHUB_WEBHOOK_SECRET") {
     value = crypto.randomBytes(32).toString("hex")
     spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Set-Clipboard -Value $env:DUALINPUT_SECRET"], { env: { ...process.env, DUALINPUT_SECRET: value } })
-  } else value = (await askHidden(`${name}: `)).trim()
+  } else {
+    // Copied from the Developer Portal and read from the clipboard, since a paste into a hidden prompt can
+    // arrive wrapped in the terminal's own markers, which Discord then refused as `invalid_client`.
+    value = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Get-Clipboard -Raw"], { encoding: "utf8" }).stdout.trim()
+    if (!/^[\w-]{20,}$/.test(value)) throw new Failed("copy the client secret from the Developer Portal's OAuth2 page first; the clipboard doesn't hold one")
+    spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Set-Clipboard -Value ' '"])
+  }
   const result = spawnSync(process.execPath, [WRANGLER, "secret", "put", name, "--config", path.join(BOT, "wrangler.jsonc")], { cwd: ROOT, env: QUIET, input: value, encoding: "utf8" })
   if (result.status !== 0) throw new Failed(`wrangler secret put ${name} exited with ${result.status}:\n${result.stdout}${result.stderr}`)
   console.log(`set ${name}${name === "GITHUB_WEBHOOK_SECRET" ? ", and copied it to the clipboard for the GitHub App's Webhook secret" : ""}`)
@@ -468,7 +474,8 @@ function askHidden(question: string): Promise<string> {
           input.setRawMode(false)
           input.pause()
           process.stdout.write("\n")
-          resolve(text.trim())
+          // A terminal can wrap a paste in bracketed-paste markers, which aren't part of what was pasted.
+          resolve(text.replace(/\u001b\[20[01]~/g, "").replace(/[\u0000-\u001f\u007f]/g, "").trim())
           return
         }
         if (character === "\u0003") process.exit(130)

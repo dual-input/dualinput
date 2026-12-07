@@ -3,7 +3,7 @@
 ```text
 Purpose:     How an author gets Dual Input's profiles, and how a new profile or a change to one reaches every pilot, with no git.
 Depends on:  01-format-and-delivery.md, 02-units.md, 03-the-extension.md, 04-the-extension-in-the-sim.md, ../network/02-units.md, ../architecture/decisions.md, ../../decisions/020-plugin-code-runs-only-in-core.md, ../../decisions/021-profiles-and-plugins-apart-from-releases.md
-Decides:     Where the profiles live and under what license; how an author gets them and keeps them current; how a submission is made, talked over, approved, and published, and who may approve one; what happens to an author's file when its profile changes while they work; the Discord server's layout; the submission bot's parts; and the known limits and cases.
+Decides:     Where the profiles live and under what license; how an author gets them and keeps them current; how a submission is made, talked over, approved, and published, and who may approve one; what happens to an author's file when its profile changes while they work; the Discord server's layout, and the bot's posts, cards, updates, and replies there; the submission bot's parts; and the known limits and cases.
 ```
 
 An author gets every profile with one button in the profile extension, edits them in VS Code, and selects "Submit", and never touches git.
@@ -115,20 +115,23 @@ Someone who wants to change a waiting submission shares their file or their line
 
 ### What Submit does
 
-1. In the Dual Input panel's list, the author selects "Submit" on a changed file, or on several, such as a profile and a module it imports.
-2. If a profile among them changed while they worked, the extension offers "Load the changes" first ([when a profile changed while you worked](#when-a-profile-changed-while-you-worked)).
-3. If a file among them already has a submission waiting, the extension says whose, with a link to its card, and sends nothing.
-4. The extension asks one thing, what they changed, as a line, and takes a link to a report in the profile's post if there is one.
-   The line titles the card, the feed's line, and the commit.
-5. The extension sends the files, the hash each started from, the line, and the link to the bot.
-6. The bot pushes a branch with one commit, whose author is the submitter's display name, and opens the pull request.
-   It posts a card in the profile's post, or opens the post for a new profile, adds a line to the feed channel, and mentions the submitter in the post.
-   With a report's link, it replies to that message, which tells the person who reported it.
+1. In the Dual Input panel's list, the author selects "Submit" on a changed file.
+2. If the profile changed while they worked, the extension offers "Load the changes" first ([when a profile changed while you worked](#when-a-profile-changed-while-you-worked)).
+3. If the file already has a submission waiting, the extension says whose, with a link to its card, and sends nothing.
+4. The extension asks one thing, what they changed, in a line or a few, which becomes the card's body and the commit's message.
+5. The extension sends the file, the hash it started from, and their words to the bot.
+6. The bot pushes a branch with one commit, whose author is the submitter's display name, and opens the pull request, whose description links the profile's post and says the talk happens there, so someone who finds the pull request on GitHub talks in the post (user, 2026-12-07).
+   It posts a card in the profile's post, or opens the post for a new profile ([a profile's post](#a-profiles-post)).
 
+- A submission changes one file, a profile or a module, so each module gets its own post, card, and approvers, as something built to be shared across aircraft (user, 2026-12-07).
+  An author building a profile and the modules it needs sends each as a submission of its own, all at once.
+- A profile that imports a module waiting as a submission of its own waits for it: its card says "Waiting for modules" and links their posts, and its checks run once they're live, since until then the builder fails the import (read in `src/engines/profile-engine/src/source.rs`: "There's no module `{name}`, since profiles/{path} doesn't exist") (user, 2026-12-07).
+  So whenever a change goes live, the bot rebases each waiting submission onto `main`'s newest commit and runs its checks again.
+  No two waiting submissions change one file, so a rebase clashes only after a change from outside the submissions, and that submission goes outdated ([when a profile changed while you worked](#when-a-profile-changed-while-you-worked)).
+  A profile can't go live before a module it imports.
 - The bot refuses a file whose starting hash isn't its newest version, so a submission never goes in on top of a version its author didn't see, whatever the extension checked.
-- A submission that changes several files waits on all of them, and an approver has to be allowed for each.
-- Changing a submission is "Submit" again, by its submitter: the bot replaces the branch's one commit with the new version, and the card says what changed.
-- The card has "Withdraw" for its submitter, and "Close" for reviewers, for one that waits too long, so no profile stays blocked behind a submission.
+- Changing a submission is "Submit" again, by its submitter: the bot replaces the branch's one commit with the new version, edits the card in place, and posts an update with their words in the post ([the bot's updates](#the-bots-updates)).
+- The card's ⋯ holds "Withdraw" for its submitter and "Close" for reviewers and the user ([a submission's card](#a-submissions-card)).
 - The card's "Open in VS Code" downloads the submission's newest version into the author's folder, for a submitter on another PC and for a reviewer who wants to fly it before approving.
   Anyone else may edit what it downloads, and "Submit" then tells them that only its submitter can change it, and to share their file in the post.
   Discord showed a `dualinput://` link as plain text, even written as a Markdown link (tested in Discord, 2026-10-02, [ideas](../product/ideas.md#one-click-invite)), and we expect the same of `vscode://` (unverified, the stage confirms), so the button opens a page at the bot's address that hands the browser the `vscode://` link.
@@ -139,7 +142,7 @@ Someone who wants to change a waiting submission shares their file or their line
 - A variant whose path another profile covers is an error on its line as the author types, which names that profile and links it, by the rule `publish` applies to the whole folder ([publishing](02-units.md#publishing)).
   The same error names a waiting submission that covers the path, with a link to its card, from the list of their paths the bot gives the extension, so an author doesn't build a whole profile before learning one waits.
 - Two files may cover different aircraft of one package, such as a profile for each Baron, since variants that differ enough may want files of their own (user, 2026-12-06).
-- The bot opens the profile's post at its first submission, and its card is the post's first message, which the bot keeps current.
+- The bot opens the profile's post at its first submission, whose first message is the profile's card, which the bot keeps current, and the submission's card follows it ([a profile's post](#a-profiles-post)).
   A post in Profile requests that led to the profile gets a link to the new post from whoever posts one, and people move over (user, 2026-12-06).
 
 ## Approving
@@ -157,19 +160,19 @@ Someone who wants to change a waiting submission shares their file or their line
 - Only the card's "Approve" counts, and an approval on GitHub counts for nothing, so approving needs no GitHub account (user, 2026-12-06).
   The user, as the repository's admin, can still merge on GitHub, and the bot follows a merge however it came.
 - "Approve" shows to everyone, since a message's buttons look the same to everyone who sees it.
-  Pressing it answers with a message only the presser sees: for someone who may approve, a confirmation, such as "Publish Mia's changes to every pilot?", and for anyone else, who may approve it.
+  Pressing it answers with a message only the presser sees: for someone who may approve, "Publish this submission to every pilot?", and for anyone else, who may, such as "Only a reviewer or one of this profile's contributors can approve it." (user, 2026-12-07).
   The card says who may, so few press it for nothing.
 - An approval is for one version, so a version the submitter sends after it waits for approval again.
 
 ## Going live
 
 1. With an approval, the card says "Approved", and the bot merges the pull request by rebasing, so `main` gets the branch's one commit, with the submitter as its author.
-2. CI publishes, and the card says "Live", with a line that pilots get it the next time they start the sim, since the core fetches the index at each start ([fetching](02-units.md#fetching)).
-   A publish that queues behind another cancels any still waiting, and publishes `main`'s newest commit, so the bot counts a merge live once any publish of a later commit succeeds.
-3. The submitter becomes one of the profile's contributors, and at their first merge the bot gives them the Profile developer role.
+2. CI publishes, and the card says "Live", with a line that pilots get it the next time they start the sim, since the core fetches the index at each start ([fetching](02-units.md#fetching)), and an update in the post pings the profile's followers ([following a profile](#following-a-profile)).
+   A publish that queues behind another cancels any still waiting, and publishes `main`'s newest commit, so the bot counts a merge live once a publish of its commit or a later one succeeds.
+   A publish that fails leaves the card at "Publishing failed" until one succeeds (user, 2026-12-07).
+3. The submitter becomes one of the profile's contributors, and at their first merge the bot gives them the Profile developer role, with no message about it (user, 2026-12-07).
 
 - Rebasing keeps `main` a line, one commit for each submission; that a rebase merge keeps the commit's author is the stage's to confirm.
-- The card names its submitter and not its approver, and its words and layout are the stage's, settled with the user (user, 2026-12-06).
 
 ## When a profile changed while you worked
 
@@ -196,7 +199,8 @@ Without help, they'd redo their work on top of the new one.
   VS Code has such buttons of its own, which say "Current" and "Incoming", so the extension's say what each means instead.
 - A file with a conflict marker fails the build with the error `conflict`, "Two versions of these lines: pick one", rather than YAML's error at the marker, so "Submit" stays off until each clash is picked.
 - A waiting submission goes stale only when a change comes from outside the submissions, such as the core team's change to every profile, since its file can have no other submission.
-  Its card and its submitter's panel line say so, and their next "Submit" loads the changes as above.
+  Its card says "Outdated" and turns "Approve" off, its submitter's panel line says so, and their next "Submit" loads the changes as above.
+  The bot pings nobody about it, so the post doesn't get a message that matters to one person (user, 2026-12-07).
 - The docs page "When a profile changes while you work on it" shows both cases, and the dialog and the error link it (user, 2026-12-06).
 
 ## Discord
@@ -204,15 +208,90 @@ Without help, they'd redo their work on top of the new one.
 | Place | What it holds | Who writes |
 | --- | --- | --- |
 | Profile requests, a forum | A post for each aircraft someone asks for, where research starts | Everyone |
-| Profiles, a forum | A post for each profile and module, which the bot opens at its first submission and tags Module for a module, holding reports, talk, and each submission's card | Everyone |
-| A feed channel | A line for each submission, linking its card, for reviewers and anyone following every change | The bot |
+| Profiles, a forum | A post for each profile and module, which the bot opens at its first submission, holding its card, reports, talk, and each submission's card | Everyone |
 
 - A post belongs to a profile, not an aircraft, and every submission to a profile is a card in its one post, so its reports and its fixes meet in one place (user, 2026-12-06).
 - Everyone can write in a profile's post, and a role gates only approving (user, 2026-12-06).
-- A comment on the pull request on GitHub comes into the post with the lines it's on, and a reply in Discord stays in Discord (user, 2026-12-06).
-- Roles: "Reviewer", which the user gives, and "Profile developer", which the bot gives at a first merge, with a color of its own (user, 2026-12-06).
+- Roles: "Reviewer", which the user gives, "Profile developer", which the bot gives at a first merge, with a color of its own, and one for each profile's and module's followers, which the bot makes ([following a profile](#following-a-profile)) (user, 2026-12-07).
+- One forum tag, "Closed", which the user made, marks an ended post ([a profile's post](#a-profiles-post)) (user, 2026-12-07).
+- The bot shows people as mentions, which ping nobody, except a new card's, which reach its approvers silently, and the updates that ping a profile's followers' role.
+  The display name a person picks at linking shows only on the docs site and in commits.
 - The bot's commands for everyone go under `/profiles`, so another bot's commands never share their names, and the user's own, `/block` and `/unblock`, are top-level commands Discord shows to the user alone (user, 2026-12-06).
   Discord sets who sees a command for the command as a whole and not for each of its subcommands (unverified, the stage confirms), so the user's commands can't sit under `/profiles`, and the bot checks that it's the user too.
+- The user settled every message's words and layout by eye in Dual Input's server, through `node tools/bot.ts preview`, which posts each one with made-up data and edits it as its code changes (user, 2026-12-07).
+  The words below are the ones that decided something, and the code holds the rest: `src/bot/src/profiles/` for the cards and updates, and `src/bot/dev/messages.ts` for every message, the replies included.
+  They're designed around what Discord allows, as the preview found it ([profiles log](log.md#2026-12-07-what-discords-cards-forums-and-emoji-allow-the-bot-as-its-preview-found)).
+
+### A profile's post
+
+1. The post's title is the profile's name and maker, "Cessna 172 Skyhawk · Asobo", since the forum's list shows only the title and the badge, and two makers' aircraft can share a name.
+   A module's title is its name, such as "GNS 530", from a `name` field modules gain (user, 2026-12-06).
+2. Its first message is the profile's card, which the bot keeps current, so the forum's list reads as a catalog: Discord shows a post's first picture there as its thumbnail, beside its title and its reaction counts.
+   The card holds the name, the maker under it, the contributors, a badge beside them, and "View source", which links the live file on GitHub.
+3. Under the card, a line says "React with 🔔 to get pinged when a change goes live." ([following a profile](#following-a-profile)).
+4. Submissions' cards, the bot's updates, and people's messages follow.
+
+- The badge is a square drawing of the EFB app's chip for the profile's status, its icon over its label, at the size Discord crops a card's picture to.
+  A module's badge says "Module" with a puzzle piece, since a module has no status, and that badge tells its post from a profile's in the forum's list with no tag.
+  Its card lists the posts of the profiles that import it, under "Used by", as Discord's own links to them (user, 2026-12-07).
+- While nothing of it is live, a faint badge stands in for the status, so the list shows no status for a profile pilots can't fly:
+  - while its first submission waits: an hourglass, with "Not live yet. Its first submission is waiting for approval.";
+  - once that submission is withdrawn or closed: a crossed circle, with "Never went live. Its first submission was withdrawn." or "…was closed.", and no "View source" or bell, since the submission's branch went with it and nothing will go live;
+  - once the core team takes the profile out of the repository, in a commit: the same circle, with "No longer live. It was taken out of the profiles.", its contributors, and "View last version", which links the file as it was before that commit (user, 2026-12-07).
+- A post is ended when nothing of it is live and nothing waits: its first submission was withdrawn or closed, or the core team took it out.
+  An ended post gets the Closed tag, and the bot closes it, which lists it under "Older Posts" at the end of the forum's list, with its title dimmed (user, 2026-12-07).
+  It isn't locked, so a submitter can object to a reviewer's Close in the post itself, since writing in a closed post that isn't locked reopens it (documented, [Threads](https://discord.com/developers/docs/topics/threads)), and Discord closes it again once it's quiet.
+  Submitting the profile again reopens the same post, takes the tag off, and puts the card back to "Not live yet", and the new submission's card follows the old one.
+- Discord also closes a post after a time with no messages, at most a week (documented, [Thread metadata](https://discord.com/developers/docs/resources/channel#thread-metadata-object)), so each day the bot reopens every live or waiting profile's post that Discord closed, and the open posts are the profiles pilots can fly or that wait (user, 2026-12-07).
+
+### Following a profile
+
+- Anyone follows a profile by reacting to its card with Discord's bell emoji, which the bot adds first, so following is a tap, and which shows each person whether they follow, as a button can't (user, 2026-12-06).
+  Discord's own "Follow" would ping them for every message in the post (user, 2026-12-06).
+- Each profile and module has a role of its followers, so the update that a change went live mentions one role, not a list of people (user, 2026-12-07).
+  The bot hears no reaction as it's made, since it holds no connection to Discord, so when a change goes live, it reads who reacted, gives the role to anyone new, takes it from anyone who took their reaction back, and only then mentions the role.
+- A server holds at most 250 roles (unverified, the stage confirms), enough for a long time, and near that limit, the bot deletes the roles of the profiles that have gone longest without a change, which stops their followers' pings (user, 2026-12-07).
+- A module going live pings its own followers, not those of the profiles that import it, since pilots follow profiles and needn't know what a module is (user, 2026-12-07).
+- The bot takes its own bell off an ended post, and people's bells stay, so they're pinged if it goes live later.
+
+### A submission's card
+
+The card is titled "New submission by @mia", or "New profile by @mia" for the first of a profile or module, and its body is what the submitter wrote.
+Under it, a line says where the submission stands, then the buttons: "Approve", "Changes", which opens the pull request's changes, "Open in VS Code", and ⋯.
+The post already names the profile, and "Changes" shows what changed, so the card shows neither, nor any time (user, 2026-12-07).
+
+| Where it stands | What the line under it says |
+| --- | --- |
+| Waiting for modules | Which modules, linked, and who can approve it once they're live |
+| Running automated checks | Who can approve it once they pass |
+| Automated checks failed | A link to what failed |
+| Waiting for approval | Who can approve it, the Reviewer role first |
+| Outdated | That its submitter needs to send it again |
+| Approved by @reviewer | Publishing… |
+| Publishing failed | Who approved it, and that it goes live as soon as a publish succeeds |
+| Live | That pilots get it the next time they start the sim |
+| Withdrawn by @mia | |
+| Closed by @reviewer | Their reason |
+
+- "Approve" stays off until the checks pass, and on a card that's outdated or waiting for modules.
+- The bot posts a card with Discord's flag for a silent message, so the approvers it mentions see the mention without a sound or a push (documented, [message flags](https://discord.com/developers/docs/resources/message#message-object-message-flags)).
+- A card that's finished keeps only "Changes".
+- ⋯ answers with a message only the presser sees, "Other options": "Withdraw" for the submitter, with no confirmation, since "Submit" again undoes it, and "Close" for reviewers and the user, which opens one of Discord's forms asking why, and the card shows the reason (user, 2026-12-07).
+  Anyone else gets "No other options available."
+  Discord's own ⋯ menu would hold these on the card, but it refused a bot's message as of 2026-12-07.
+
+### The bot's updates
+
+| When | The update | Pings |
+| --- | --- | --- |
+| A new version | "@mia added changes", with their words | Nobody |
+| A submission goes live | "Submission is live. Restart the sim to get it." | The profile's followers' role |
+| The profile is taken out | "Profile taken out. Pilots lose it the next time they start the sim." | The profile's followers' role |
+| A comment on GitHub | Its author's GitHub name, the lines it's on as a colored diff, the comment, and its file and lines | Nobody |
+
+- Each update is a small card of its own, so it stands apart from what people write in the post (user, 2026-12-07).
+- The post gets one only for news everyone following it wants, so a submission going outdated, being closed, or failing to publish shows on its card alone (user, 2026-12-07).
+- A comment's update has no link back to GitHub, since the talk happens in the post, and GitHub only adds the lines a comment is on (user, 2026-12-07).
 
 ## When someone acts in bad faith
 
@@ -220,7 +299,7 @@ Without help, they'd redo their work on top of the new one.
 - A change to a live profile needs an approver allowed for it, so a friend who never worked on the profile can't wave one through.
 - When someone with rights publishes damage, such as a first submitter who deletes their profiles in anger, the user restores the files with git, in a commit of their own, and `/block` stops that person submitting and approving and closes their waiting submissions (user, 2026-12-06).
   Approval rights come from the bot's records of merged submissions, so removing a role doesn't take them away, and `/block` does.
-- A card shows the change's size, as GitHub does, such as "+12 −240", so a deletion stands out in the feed, and no rule acts on it, since one that counted lines would be beaten by commenting the lines out (user, 2026-12-06).
+- No rule acts on a change's size, since one that counted lines would be beaten by commenting the lines out, and the card doesn't show it either, so a deletion shows only in "Changes" (user, 2026-12-07).
 
 ## How it works
 
@@ -232,6 +311,7 @@ Without help, they'd redo their work on top of the new one.
 | The extension | `src/apps/profile-extension` | The walkthrough, the Explorer's button, getting and updating the profiles, the panel's list and line, "Submit", signing in, the `vscode://` links, and the dialogs |
 | The profile engine | `src/engines/profile-engine` | The `conflict` error |
 | Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them in `tools/test-profiles/`, CI's profiles job goes, and the docs site reads the published index, and each profile's contributors from the bot |
+| The preview | `tools/bot.ts` | Posts every message the bot shows in Dual Input's server and edits it as its code changes, draws the cards' badges, and uploads the bot's own emoji |
 
 - The bot is Dual Input's one Discord bot, named "Dual Input", since Discord tags a bot as an app beside its name and the bot speaks for the project, in a Cloudflare Worker of its own, with its own D1 database, deploy, and address, so the backend that every core talks to holds none of its keys (user, 2026-12-06).
   It answers requests and holds no connection, as the backend does ([its framework and storage](../network/02-units.md#its-framework-and-storage)).
@@ -251,9 +331,9 @@ Without help, they'd redo their work on top of the new one.
 | Table | Holds |
 | --- | --- |
 | Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, their token's hash, and whether they're blocked |
-| Posts | Each profile's and module's file, its post, and its card's message |
-| Submissions | Each submission's files, submitter, state, branch, pull request, card, and its newest version's starting hashes |
-| Contributions | Each merged submission's files and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |
+| Posts | Each profile's and module's file, its post, its card's message, its followers' role, and the members who hold that role |
+| Submissions | Each submission's file, submitter, state, branch, pull request, card, and its newest version's starting hash |
+| Contributions | Each merged submission's file and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |
 
 ### The bot's requests
 
@@ -261,14 +341,15 @@ Without help, they'd redo their work on top of the new one.
 | --- | --- | --- |
 | Sign-in and Discord's return | The browser | Discord's sign-in, the check that the account is in the server, and the one-time code for the extension |
 | Token | The extension | Trades the one-time code for a token |
-| Waiting | The extension | Each waiting submission's files, the paths its variants cover, its submitter, and its card |
+| Waiting | The extension | Each waiting submission's file, the paths its variants cover, its submitter, and its card |
 | Submit | The extension | Opens a submission, or sends a new version of the author's own |
-| Version | The extension | A submission's newest files, for "Open in VS Code" |
+| Version | The extension | A submission's newest file, for "Open in VS Code" |
 | Withdraw | The extension or the card | Withdraws the author's own submission |
 | Open | The browser | Hands back a submission's `vscode://` link |
 | Contributors | Dual Input's docs site, as it builds | Each profile's and module's contributors, by display name, most first |
 | Interactions | Discord | The card's buttons and the commands |
 | Webhooks | GitHub | CI's results, comments on a pull request, merges, and pushes to `main` |
+| The daily check | Cloudflare's cron | Reopens each live or waiting profile's post that Discord closed |
 
 - A request from the extension carries its token, and the paths carry the bot's version, as the backend's requests do ([its requests](../network/02-units.md#its-requests)).
 - The bot closes a pull request that changes `aircraft/` or `modules/` and comes from neither the bot nor the core team, with a comment that points to the extension, and leaves any other open, such as a fix to the README (user, 2026-12-06).
@@ -289,19 +370,30 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - Someone who wants to change a waiting submission can't, and shares their change in the post instead.
 - A profile that needs a new field merges only once the release that brings the field is out, and a release that changes the format before 1.0 needs every profile changed as soon as it's out, a change the core team prepares beforehand.
 - A change in Dual Input that breaks a live profile by accident, through something the copies in `tools/test-profiles/` don't use, shows only after the release, and a publish holds every profile back when one fails, so until someone fixes that profile, no profile publishes with the new builder and every submission's check fails, while the old bundles stay published, which the new release's cores may refuse (user, 2026-12-06).
+- A submitter learns that their submission went outdated or was closed only from its card and from the Dual Input panel, since the bot pings nobody about either (user, 2026-12-07).
+- A publish that fails shows only on its card, since GitHub tells only whoever started a run, which is the bot (unverified, from GitHub's notification settings), and the user accepts that until a failure goes unnoticed (user, 2026-12-07).
+- A profile's followers hear nothing when a module it imports changes, since the module's update pings the module's followers alone (user, 2026-12-07).
+- An author who builds a profile with new modules waits for each module's approval before the profile can be approved.
+- Discord's link to a post cuts its title at about 30 characters, so a module's "Used by" can show a long profile's title cut.
+- The bot's icons are drawn for Discord's dark theme, and how they read in the light theme is unchecked.
 - GitHub turns off a public repository's scheduled workflow after 60 days with no activity in the repository (documented, [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)), so a release after 60 quiet days isn't published with until someone turns the hourly check back on or pushes a change.
 
 ## Cases
 
 - The bot's own tests, against a local D1 and stand-ins for Discord's and GitHub's APIs:
-  - a new profile's submission opens a post, a card, a feed line, a branch, and a pull request;
+  - a new profile's submission opens a post with the profile's card, the submission's card, a branch, and a pull request;
   - a second submission for a waiting file, and a new profile whose paths a waiting one covers, are refused;
   - a version whose starting hash isn't the newest is refused;
-  - each row of the approval table, with a presser who may not approve getting the message only they see;
+  - a profile that imports a waiting module waits for it, and its checks run once the module is live;
+  - a change going live moves the other waiting submissions onto it, and one the core team's change touched goes outdated;
+  - each row of the approval table holds, and a presser who may not approve gets the message only they see;
   - a version sent after an approval waits for approval again;
-  - a merge marks the card Live after CI's publish and records the contribution, and a first merge gives the role;
+  - a merge marks the card Live after CI's publish and records the contribution, a failed publish marks it so until one succeeds, and a first merge gives the role;
+  - going live gives the profile's role to those who reacted with the bell, takes it from those who took theirs back, and mentions it;
+  - a first submission withdrawn or closed closes its post with the Closed tag, and submitting again reopens it;
+  - the daily check reopens a live profile's post that Discord closed;
   - a display name another account holds, in any case, is refused at linking and by `/profiles name`, and a new name shows in the contributors at once;
-  - "Withdraw" and "Close";
+  - "Withdraw" ends a submission, and "Close" ends one with its reason on its card;
   - `/block` stops submitting and approving and closes the blocked person's submissions;
   - a pull request from outside that changes a profile is closed, and one that changes none isn't;
   - a GitHub comment comes into the post with its lines.

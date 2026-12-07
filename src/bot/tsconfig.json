@@ -1,8 +1,11 @@
 // The Worker runs in workerd, which implements the web's APIs, so this checks it against the
 // "webworker" lib, as src/backend/tsconfig.json does. wrangler bundles it with esbuild, and Node
 // runs its tests by stripping the types, so `erasableSyntaxOnly` flags what Node can't strip.
+// `skipLibCheck` leaves the packages' own declarations unchecked, since @discordjs/formatters'
+// and @sapphire/shapeshift's name Node's `node:url` and `util` in types the bot never uses.
 {
   "compilerOptions": {
+    "skipLibCheck": true,
     "target": "es2024",
     "lib": ["es2024", "webworker"],
     "module": "esnext",
@@ -15,5 +18,5 @@
     "noUncheckedIndexedAccess": true,
     "types": []
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "dev/**/*.ts"]
 }

@@ -15,6 +15,8 @@ export interface Env {
   DISCORD_APPLICATION_ID: string
   /** The app's public key, in hex, which Discord signs each interaction with the private half of. */
   DISCORD_PUBLIC_KEY: string
+  /** Dual Input's Discord server, the one server the bot serves. */
+  DISCORD_SERVER_ID: string
 }
 
 export default {

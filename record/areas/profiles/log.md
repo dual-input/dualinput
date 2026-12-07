@@ -8,6 +8,30 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-07: What Discord's cards, forums, and emoji allow the bot, as its preview found
+
+**Asked:** what Discord lets a bot's messages look like and do, so the submission bot's posts, cards, and replies could be designed by eye ([09's Discord section](09-getting-and-submitting.md#discord), stage 25e).
+
+**Expected:** what Discord's documentation of its newer message components describes, with the rest to find.
+
+**Found**, in Dual Input's own server, by posting every message through `node tools/bot.ts preview` on 2026-12-06 and 2026-12-07, in Discord's web client:
+
+- A card, Discord's container, is as wide as its widest part, at most 600px, and keeps 8px between its parts.
+  A blank separator adds 8px more, or 16px at its larger size, and no size between.
+- A picture in a media gallery shows at its own pixel size, so a transparent picture wider than any card widens a card to 600px.
+- A section's picture shows cropped to an 85px square with 8px corners.
+- The forum's list shows a post's first picture as its thumbnail beside its title, with its reaction counts, and none of a card's text.
+- Renaming a post leaves a system message in it, and closing it and opening it again leave none.
+- A closed post shows under "Older Posts" at the end of the forum's list, with its title dimmed, once the list is scrolled to its end.
+- A link to a post, `<#id>`, shows its title cut at about 30 characters: "Baron 58P Professional · Black…".
+- A button shows an emoji at 19.25px, where Discord draws its own buttons' icons at 16px with lines 1.33px wide.
+- The bot uploads its own emoji to its app, and an animated WebP is taken as animated: Discord serves all 25 frames of the card's spinner icon, with see-through edges, and played it while the pointer was over its message.
+- Discord refused an overflow menu, its ⋯ menu that's listed as in preview, in a bot's message: `Value of field "type" must be one of (2, 3, 5, 6, 7, 8).`, so a button row takes only buttons and dropdowns.
+- Discord keeps a picture it failed to fetch by its address, so a picture is deployed before a message names it, and a redrawn one gets a new name.
+- The bot reads a message's reactions over REST, with no connection to Discord held open.
+
+**Changed:** [09-getting-and-submitting](09-getting-and-submitting.md#discord)'s posts, cards, updates, and replies are designed around these, and the cards' code is in `src/bot/src/profiles/`.
+
 ## 2026-12-06: Discord saved the bot's address once its Worker answered a signed ping and refused a bad signature
 
 **Asked:** whether Discord sends a bot's commands and button presses to an address over HTTPS, signed with Ed25519, so the submission bot can run in a Worker that holds no connection to Discord ([how it works](09-getting-and-submitting.md#how-it-works)).

@@ -1762,12 +1762,15 @@ Builds:
 
 - `src/bot/`, a Cloudflare Worker of its own: the bot's requests, Discord's interactions, GitHub's webhooks, its D1 database and the migration for its tables, each person's account and display name, the contributions from before the bot entered as xip's, and the workflow that deploys it ([how it works](../profiles/09-getting-and-submitting.md#how-it-works), [linking Discord](../profiles/09-getting-and-submitting.md#linking-discord))
 - in `src/docs-site`: each supported aircraft's contributors, from the bot's contributors request, on the "Profile by" line the list showed before the profiles moved
-- the Discord server's two forums, its feed channel, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps ([Discord](../profiles/09-getting-and-submitting.md#discord))
+- in `src/engines/profile-engine`: a module's `name`, which its post's title shows ([a profile's post](../profiles/09-getting-and-submitting.md#a-profiles-post)); a release carries it before the modules in `dual-input/profiles` gain names, since their CI builds with the newest release's builder
+- `tools/bot.ts`, the preview that posts every message the bot shows in Dual Input's server, draws the cards' badges, and uploads the bot's own emoji
+- the Discord server's two forums, its Closed tag, and its two roles, and the Discord app and the GitHub App, which the user makes by hand from the stage's steps ([Discord](../profiles/09-getting-and-submitting.md#discord))
 
 The stage tests in Dual Input's own Discord server and in `dual-input/profiles`, since neither has users yet: what it sets up stays, its test changes to profiles are harmless ones reverted at the end, and its test posts and cards are deleted then (user, 2026-12-06).
 Once people use the server, trying a change to the bot needs a second Discord app and a place of its own, which come when that's needed.
 
-Designs first: the card's words and layout, and the bot's other messages, settled with the user in Dual Input's server.
+Designs first: the card's words and layout, and the bot's other messages, settled with the user in Dual Input's server, and the bot's two pages, for picking a display name and for "Open in VS Code".
+The messages were settled on 2026-12-07 ([Discord](../profiles/09-getting-and-submitting.md#discord)), and the pages wait.
 
 Needs: 25d.
 

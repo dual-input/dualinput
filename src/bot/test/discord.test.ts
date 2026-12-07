@@ -15,7 +15,7 @@ function app() {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519")
   const hex = Buffer.from(publicKey.export({ format: "jwk" }).x ?? "", "base64url").toString("hex")
   return {
-    env: { DISCORD_APPLICATION_ID: "2", DISCORD_PUBLIC_KEY: hex },
+    env: { DISCORD_APPLICATION_ID: "2", DISCORD_PUBLIC_KEY: hex, DISCORD_SERVER_ID: "3" },
     request(body: string, { timestamp = "1765052400", signedBody = body } = {}) {
       const signature = sign(null, Buffer.from(timestamp + signedBody), privateKey).toString("hex")
       return new Request(ADDRESS, {

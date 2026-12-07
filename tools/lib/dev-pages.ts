@@ -32,6 +32,8 @@ export const DEV_PAGES: Record<string, DevPage> = {
     content: ["src/apps/profile-extension/panel/src/**/*.{ts,tsx}", "src/apps/profile-extension/sync-log/src/**/*.{ts,tsx}", "src/apps/profile-extension/tests/src/**/*.{ts,tsx}", "src/apps/profile-extension/dev/**/*.{ts,tsx}"],
     simRules: null,
   },
+  // The submission bot's two pages run in the author's own browser, so the sim sets no rules around them either.
+  bot: { entry: "src/bot/pages/dev/main.tsx", content: ["src/bot/pages/src/**/*.{ts,tsx}", "src/bot/pages/dev/**/*.{ts,tsx}"], simRules: null },
 }
 
 /** esbuild's options for a page's script, which tools/dev.ts adds its watch and its hook after each build to. */

@@ -1,0 +1,20 @@
+// The bot's two pages run in the author's own browser, which we take to be a current one, so this checks them against
+// what one has. They still draw with the kit, which keeps to what Coherent GT runs, and esbuild bundles them apart from
+// the Worker's own code in ../src, which runs in workerd.
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "types": []
+  },
+  "include": ["src", "dev"]
+}

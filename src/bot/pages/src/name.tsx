@@ -34,7 +34,7 @@ export function NamePage({ step, actions }: { step: NameStep; actions: NameActio
     case "done":
       return (
         <>
-          <Heading title="Finish in VS Code">If your browser asks, let it open VS Code. Then you can close this tab.</Heading>
+          <Heading title="Finish in VS Code">If your browser asks, let it open VS Code, then click Open when VS Code asks too. Then you can close this tab.</Heading>
           <Button variant="outline" className="mt-4" onClick={actions.open}>
             Open VS Code
           </Button>

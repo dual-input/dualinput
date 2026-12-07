@@ -24,7 +24,7 @@ export function OpenPage({ step, actions }: { step: OpenStep; actions: OpenActio
     case "opening":
       return (
         <>
-          <Heading title="Opening VS Code…">If your browser asks, let it open VS Code.</Heading>
+          <Heading title="Opening VS Code…">If your browser asks, let it open VS Code, then click Open when VS Code asks too.</Heading>
           <Shown submission={step.submission} />
           <Button className="mt-4" onClick={actions.open}>
             Open in VS Code

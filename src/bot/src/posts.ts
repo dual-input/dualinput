@@ -55,20 +55,27 @@ export async function livePost(env: Env, file: string): Promise<PostRow | null> 
 }
 
 /**
- * The daily check: each profile and module on `main` gets its post if it has none, and each post
- * that hasn't ended opens again if Discord closed it for want of messages, which Discord does after
- * a week at most, so the open posts are the profiles pilots can fly or that wait
- * (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"). One post that fails
- * leaves the rest to go on.
+ * The daily check: each profile and module on `main` gets its post if it has none; each post that
+ * hasn't ended opens again if Discord closed it for want of messages, which Discord does after a
+ * week at most, so the open posts are the profiles pilots can fly or that wait
+ * (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"); and each live post's
+ * summary is drawn again, so a redrawn badge or a contributor's new name reaches every post. One
+ * post that fails leaves the rest to go on.
  */
 export async function dailyPosts(env: Env): Promise<void> {
   const tree = await github<{ tree: { path: string; type: string }[] }>(env, "GET", `${repo(env)}/git/trees/main?recursive=1`)
-  for (const entry of tree.tree) {
-    if (entry.type !== "blob" || !isSubmittable(entry.path)) continue
-    await livePost(env, entry.path).catch((error) => console.error(`no post for ${entry.path}:`, error))
-  }
+  const live = tree.tree.filter((entry) => entry.type === "blob" && isSubmittable(entry.path)).map((entry) => entry.path)
+  for (const file of live) await livePost(env, file).catch((error) => console.error(`no post for ${file}:`, error))
   const open = await env.DB.prepare("SELECT thread FROM posts WHERE ended = 0").all<{ thread: string }>()
   for (const post of open.results) await reopen(env, post.thread).catch((error) => console.error(`couldn't open ${post.thread}:`, error))
+  for (const file of live) await redrawSummary(env, file).catch((error) => console.error(`couldn't redraw ${file}'s summary:`, error))
+}
+
+/** Draws a live file's summary again, as `main` and the bot's records have it now. */
+async function redrawSummary(env: Env, file: string): Promise<void> {
+  const post = await postOf(env, file)
+  const view = post && !post.ended ? await liveView(env, file) : null
+  if (post && view) await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
 }
 
 /** A link to a post, or to one of its messages, as Discord's own `discord.com/channels` address. */

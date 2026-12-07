@@ -40,10 +40,13 @@ test("the daily check makes each live file's post, credited to the user, and ope
   assert.ok(postNamed("Fuel"), "no post for the module from before the bot")
   assert.equal(postNamed("README.md"), undefined)
 
-  // Discord closes a quiet post after a week; the next daily check opens it, and leaves an ended one closed.
+  // Discord closes a quiet post after a week; the next daily check opens it, leaves an ended one
+  // closed, and draws each live summary again, as after its badges are redrawn.
   older[1].archived = true
+  older[1].messages.set(older[0], { components: [] })
   await bot.worker.scheduled()
   assert.equal(older[1].archived, false)
+  assert.match(textOf(older[1].messages.get(older[0])), /Contributors: <@70>/)
   const endedPost = postNamed("Ended · Maker")?.[1]
   assert.deepEqual([endedPost?.archived, endedPost?.tags], [true, [CLOSED_TAG]])
   assert.equal([...bot.discord.threads.values()].filter((t) => t.name === "Older · Maker").length, 1)

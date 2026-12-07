@@ -37,6 +37,7 @@ Two authors who submit at once both reach the bot; the first goes live, the bot 
 **Changed:** the user picked the mid-tones for every icon (user, 2026-12-07), in `src/bot/dev/icons.ts`, so the dark theme's More, plus, and comment icons are gray where they were the text's color.
 For the badges, mid-tones made Complete and Module look like Partial and Flawless look purple, so the user picked opaque tiles drawn on their own: dark grays with a hairline edge, Complete a step lighter than Partial, Flawless a gray only tinted violet to sky, and Experimental a dark amber (user, 2026-12-07).
 On the light theme's forum list they read as dark chips, every one.
+The edge, drawn 1px wide on the 2x tile, looked thin and uneven at the corners on a screen of ordinary density once Discord drew the tile at 85px, so the user dropped it, and the tiles are flat (user, 2026-12-07).
 
 ## 2026-12-07: Discord shows a bot's `vscode://` link as plain text, and refuses one on a link button
 

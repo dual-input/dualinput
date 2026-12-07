@@ -333,17 +333,17 @@ async function chips(): Promise<void> {
   const svg = (name: keyof typeof icons, size: number) => renderToStaticMarkup(createElement(icons[name], { size, strokeWidth: 2, "aria-hidden": true }))
   // A picture keeps its colors in both of Discord's themes, and see-through fills all but
   // vanished on the light theme's white (record/areas/profiles/log.md, 2026-12-07). So each tile is
-  // opaque, a dark chip on the light theme, with a hairline edge that keeps its shape on any of
-  // the dark themes' grays. Complete stands a step lighter than Partial, and Flawless a step
-  // lighter again, with the violet-to-sky of the apps' Flawless badge only tinting its gray, so it
-  // reads as the best status without turning colorful (user, 2026-12-07).
-  const EDGE = "box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08)"
-  const NEUTRAL = `background: #2e2f34; ${EDGE}`
+  // opaque, a dark chip on the light theme, and flat: a hairline edge drawn at 2x landed between
+  // pixels once Discord drew the tile at 85px, and looked thin and uneven at the corners on a
+  // screen of ordinary density (user, 2026-12-07). Complete stands a step lighter than Partial, and
+  // Flawless a step lighter again, with the violet-to-sky of the apps' Flawless badge only tinting
+  // its gray, so it reads as the best status without turning colorful.
+  const NEUTRAL = "background: #2e2f34"
   const STATUSES = {
-    flawless: ["Flawless", "Gem", `background: linear-gradient(90deg, #4e4d5c, #44515c); color: #ece9fb; ${EDGE}`],
-    complete: ["Complete", "CircleCheck", `background: #3b3c42; color: #f4f4f5; ${EDGE}`],
+    flawless: ["Flawless", "Gem", "background: linear-gradient(90deg, #4e4d5c, #44515c); color: #ece9fb"],
+    complete: ["Complete", "CircleCheck", "background: #3b3c42; color: #f4f4f5"],
     partial: ["Partial", "Contrast", `${NEUTRAL}; color: #a1a1aa`],
-    experimental: ["Experimental", "FlaskConical", "background: #3a301c; color: #f5c451; box-shadow: inset 0 0 0 1px rgba(245,196,81,0.22)"],
+    experimental: ["Experimental", "FlaskConical", "background: #3a301c; color: #f5c451"],
   } as const
   // The badges of a profile with nothing live, a faint icon alone in the neutral fill of no
   // status, which reads as "not yet" or "not at all" with no word to name it: a new profile's
@@ -362,7 +362,7 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
 </style>${Object.entries({ ...STATUSES, ...KINDS })
     .map(([key, [label, iconName, style]]) => `<span class="tile" id="${key}-tile" style="${style}"><span class="icon">${svg(iconName, 20)}</span><span class="label">${label}</span></span>`)
     .join("")}${Object.entries(FAINT)
-    .map(([key, iconName]) => `<span class="tile" id="${key}-tile" style="background: #2a2b30; ${EDGE}; color: #a1a1aa"><span class="icon" style="opacity: 0.5">${svg(iconName, 20)}</span></span>`)
+    .map(([key, iconName]) => `<span class="tile" id="${key}-tile" style="background: #2a2b30; color: #a1a1aa"><span class="icon" style="opacity: 0.5">${svg(iconName, 20)}</span></span>`)
     .join("")}`
   const browser = await chromium.launch({ channel: "msedge", args: ["--disable-gpu", "--disable-lcd-text"] })
   const folder = path.join(BOT, "public", "chips")
@@ -409,6 +409,8 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
 export const CHIPS: Record<string, string> = ${JSON.stringify(written, null, 2)}
 `,
   )
+  // The Worker deployed above still names the pictures before these, so it goes out again with their addresses.
+  await deploy()
   console.log(`drew ${Object.keys(written).length} badges into src/bot/public/chips/`)
 }
 type Discord = (method: string, route: string, body?: unknown) => Promise<unknown>

@@ -72,6 +72,7 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers, and none shows `authors:`, which the format is to drop.
   - Videos would show the new file and the live value best, with a play button and no autoplay, but wait until the extension's look settles, since they'd be retaken by hand.
   - It ends at the recorder, with no list of where to go next, since Writing the profile, the next part in the sidebar, teaches the rest in order.
+  - A new profile's `status` stays `experimental` until a crew can fly with it, by [the statuses' meanings](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes).
 
 ## Writing the profile
 
@@ -80,11 +81,19 @@ Each page's title comes from its content once it's written.
 
 ### The profile
 
-- **Owns:** a profile file at a glance: `maker`, `name`, and `status`; the layout, headings, and the formatter; `notes`; variants, in a few sentences; and modules, with `import`, `variants`, and `exclude`, the modules we ship, and fuel and payload, after checking that the aircraft doesn't run its own fuel model (user, 2026-12-07).
+- **Owns:** a profile file at a glance: where it lives and how it's named, said again for a reader who skimmed Your first entry; `maker`, `name`, and `status`, with what each status means; variants, in a few sentences; `import`, in a sentence that links to Modules; `displays` and `state`, a sentence each; `seats`, as a feature still being built, with no page yet; and the layout the formatter writes on save, with headings (user, 2026-12-07).
+- **Decisions** (user, 2026-12-07):
+  - It opens with a trimmed C172 profile in one block, and a table of the top-level keys in the file's order, each linking to its page.
+  - `authors` stays out, since the format is to drop it, and an entry's `notes` go with an entry's other fields in Reading and writing.
+  - A heading's case is the author's: the examples take the C172's headings as written.
 
 ### Variants
 
 - **Owns:** how a profile applies to aircraft, in full: folders and presets, patterns with `*`, an aircraft carrying every variant that covers it, so a preset gets its folder variant's entries as well as its own, and `-` to leave a variant out (user, 2026-12-07).
+
+### Modules
+
+- **Owns:** what a module is, a profile with no `aircraft` for an instrument or system several aircraft share; importing one; limiting an import to some variants with `variants`; leaving out or replacing its entries with `exclude`; the modules we ship, so an author doesn't write a G1000 that has a module; leaving out the fuel module when the aircraft runs its own fuel model; and writing a module of your own (user, 2026-12-07).
 
 ### How syncing works
 
@@ -120,7 +129,7 @@ The four kinds of write, and `expect()` and `wait()`, are a page each (user, 202
 How many pages the rest take, and the order of all of them, is decided when we get to them (user, 2026-12-07).
 Between them they own:
 
-- **Entries:** state and event entries, keys and `name`, `owner: pilot_flying`, `variants` on an entry, and `ignore`.
+- **Entries:** state and event entries, keys and `name`, `notes`, which the EFB app's checklist shows under the entry's name, `owner: pilot_flying`, `variants` on an entry, and `ignore`.
 - **Variables:** `A()`, `L()`, `Z()`, `O()`, and `instrument()`: what each reaches, units, indexes, and component paths.
   It takes the account of `O()` from the Component variables page, `docs/profile-authors/component-variables.mdx`, whose button press moves to Advanced techniques.
 - **Events:** `K()`, `H()`, and `B()`; where `value` goes; and a `B()` preset that takes a value of its own.
@@ -134,6 +143,7 @@ Between them they own:
 ### Displays and figures
 
 - **Owns:** displays: pointer sync, the display picker, and HTML displays against WASM ones; and figures: `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+- **Decisions:** figures get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07).
 - **Open:** where it sits.
   It's last in Writing the profile because the tour it came from ended with it, and the user hasn't placed it yet.
 

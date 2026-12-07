@@ -1,0 +1,109 @@
+---
+title: The profile
+description: What goes in a profile file, from the aircraft it covers to the controls it syncs.
+reader: profile-author
+level: new
+need: "Profile author: know what each part of a profile file is for."
+sources:
+  - src/engines/profile-engine/src/blocks.rs
+  - src/engines/profile-language/src/complete.rs
+  - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/profiles/03-the-extension.md
+  - record/areas/interface/decisions.md
+  - record/areas/pointer-sync/01-pointer-sync.md
+  - profiles/aircraft/asobo-c172sp.yaml
+---
+
+A profile is one file in the `aircraft` folder, named for the aircraft's developer and then the aircraft: Black Square's Baron Pro, in `bksq-aircraft-baronpro`, becomes `bksq-baronpro.yaml`.
+Here's the start of the Cessna 172's, cut down to a few lines of each part:
+
+```profile title="asobo-c172sp.yaml"
+maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+
+aircraft:
+  variants:
+    base: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+
+import:
+  - fuel
+  - payload
+  - asobo_mpa_g1000:
+      variants: g1000
+
+state:
+  # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
+```
+
+The parts always come in this order:
+
+| Part | What it holds |
+| --- | --- |
+| `maker{:.top}` | The aircraft's developer |
+| `name{:.top}` | The aircraft, without its developer |
+| `status{:.top}` | How well a crew can fly with it |
+| `aircraft{:.top}` | The aircraft the profile covers |
+| `import{:.top}` | The modules it uses |
+| `displays{:.top}` | The screens whose presses sync |
+| `state{:.top}` | An entry for each control it syncs |
+| `seats{:.top}` | Where each pilot's figure sits |
+
+## Maker, name, and status
+
+The EFB app's list of supported aircraft shows a profile's `maker{:.top}` and `name{:.top}`, and tags the aircraft with its `status{:.top}`, so a pilot knows what to expect before they fly.
+
+- `maker{:.top}`: the aircraft's developer, as pilots know it, such as `Black Square`.
+- `name{:.top}`: the aircraft itself, without its developer, such as `Baron 58P Professional`.
+- `status{:.top}`: one of four, from best to least ready:
+
+| Status | Means |
+| --- | --- |
+| `flawless` | Everything a crew uses syncs, with no known issue |
+| `complete` | Everything the aircraft lets sync does, and only its limits or rough edges remain |
+| `partial` | A working profile, though incomplete |
+| `experimental` | Not ready for a crew to fly yet, because the profile is still early or the aircraft works against a shared cockpit |
+
+A new profile starts at `experimental`, and moves to `partial` once a crew can fly with it.
+
+## Aircraft
+
+`aircraft{:.top}` lists the aircraft the profile covers, as variants.
+Each variant has an ID you choose, such as `base{:.variant}`, and covers an aircraft's folder or one of its presets.
+Most profiles start with one, which <Lens icon="add">Add &lt;your aircraft&gt;</Lens> from Your first entry writes for you.
+An entry can apply to some variants alone, for a control one aircraft has and another lacks, such as the G1000's buttons.
+The Variants page explains them in full.
+
+## Imports
+
+`import{:.top}` lists the modules the profile uses.
+A module holds the entries for an instrument or a system that many aircraft share, such as the G1000 or the fuel tanks, so they're written once, and each profile that imports it syncs them.
+The Modules page explains them, and lists the ones Dual Input comes with.
+
+## Displays, state, and seats
+
+- `displays{:.top}` lists the screens where a press on one PC plays on the others, such as the IFD's touchscreens.
+- `state{:.top}` holds the profile's entries, one for each control it syncs, and is most of the file.
+  The pages after this one explain how to write them.
+- `seats{:.top}` says where each pilot's figure sits.
+  The feature is still being built, so it has no page yet.
+
+## The layout
+
+Saving a profile formats it, so you never arrange one by hand.
+The formatter puts the parts in the order above and each entry's fields in a set order, indents each level 2 spaces, and quotes a value only where YAML needs it.
+It keeps your entries in the order you wrote them, and a comment above an entry stays with the entry.
+
+A heading groups the entries below it into a section, `# ═══` for a section and `# ──` for a part of one, and the formatter runs its line on to the editor's ruler:
+
+```profile
+state:
+  # ═══ Circuit Breakers ═══════════════════════════════════════════════════════════════════════════
+```
+
+VS Code shows a profile's headings in its Outline view and in the breadcrumbs above the editor, and keeps the current one at the top as you scroll, so a long profile reads like the cockpit's panels.

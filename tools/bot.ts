@@ -4,6 +4,11 @@
 //   node tools/bot.ts preview <channel ID>
 //   node tools/bot.ts chips
 //   node tools/bot.ts commands
+//   node tools/bot.ts deploy
+//   node tools/bot.ts secret <name> [file]
+//
+// `deploy` builds the bot's pages, applies D1's migrations, and deploys the Worker. `secret` sets
+// one of the Worker's secrets without its value showing anywhere.
 //
 // `chips` draws each profile status's badge as the EFB app draws it, deploys the bot's Worker,
 // which serves the pictures, and then writes their addresses into src/bot/src/chips.ts.
@@ -37,6 +42,7 @@ import sharp from "sharp"
 import type { Icon } from "../src/bot/dev/icons.ts"
 import type { Sample } from "../src/bot/dev/messages.ts"
 import { QUIET, WRANGLER } from "./lib/backend.ts"
+import { buildBotPages } from "./lib/bot-pages.ts"
 import { ROOT } from "./lib/repo.ts"
 import { Failed, main, run } from "./lib/run.ts"
 
@@ -63,8 +69,10 @@ main(async () => {
   const [step, channel, ...rest] = process.argv.slice(2)
   if (step === "chips" && !channel) return chips()
   if (step === "commands" && !channel) return commands()
+  if (step === "deploy" && !channel) return deploy()
+  if (step === "secret" && channel) return secret(channel, rest[0])
   if ((step !== "preview" && step !== "round") || !channel || !/^\d+$/.test(channel) || rest.length) {
-    throw new Failed("usage: node tools/bot.ts preview <channel ID> | node tools/bot.ts chips | node tools/bot.ts commands")
+    throw new Failed("usage: node tools/bot.ts preview <channel ID> | chips | commands | deploy | secret <name> [file]")
   }
   if (step === "round") return round(channel)
   let token = process.env.DISCORD_BOT_TOKEN || savedToken()
@@ -159,6 +167,44 @@ async function round(channel: string): Promise<void> {
 }
 
 /** Dual Input's Discord server, as the Worker's settings name it. */
+/**
+ * Deploys the bot: its two pages built into public/pages/, which isn't committed, then D1's
+ * migrations, then the Worker, so the Worker never runs against tables it doesn't know.
+ */
+async function deploy(): Promise<void> {
+  await buildBotPages()
+  const config = path.join(BOT, "wrangler.jsonc")
+  run(process.execPath, [WRANGLER, "d1", "migrations", "apply", "DB", "--remote", "--config", config], { env: QUIET })
+  run(process.execPath, [WRANGLER, "deploy", "--config", config], { env: QUIET })
+}
+
+/** The secrets the bot's Worker holds, each set with `node tools/bot.ts secret <name>`. */
+const SECRETS = ["DISCORD_BOT_TOKEN", "DISCORD_CLIENT_SECRET", "GITHUB_APP_KEY", "GITHUB_WEBHOOK_SECRET"]
+
+/**
+ * Sets one of the Worker's secrets, so its value never shows on screen or sits in the terminal's
+ * history: the bot's token from the copy `preview` keeps, the GitHub App's key from the file GitHub
+ * downloads, the webhook's secret drawn here and copied to the clipboard for GitHub's form, and
+ * the client secret as input that isn't shown.
+ */
+async function secret(name: string, file?: string): Promise<void> {
+  if (!SECRETS.includes(name)) throw new Failed(`the bot's secrets are ${SECRETS.join(", ")}`)
+  let value: string
+  if (name === "DISCORD_BOT_TOKEN") {
+    value = savedToken() ?? ""
+    if (!value) throw new Failed("no bot token kept: run `node tools/bot.ts preview <channel ID>` once, which asks for it")
+  } else if (name === "GITHUB_APP_KEY") {
+    if (!file || !fs.existsSync(file)) throw new Failed("usage: node tools/bot.ts secret GITHUB_APP_KEY <the .pem file GitHub downloaded>")
+    value = fs.readFileSync(file, "utf8").trim()
+  } else if (name === "GITHUB_WEBHOOK_SECRET") {
+    value = crypto.randomBytes(32).toString("hex")
+    spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Set-Clipboard -Value $env:DUALINPUT_SECRET"], { env: { ...process.env, DUALINPUT_SECRET: value } })
+  } else value = (await askHidden(`${name}: `)).trim()
+  const result = spawnSync(process.execPath, [WRANGLER, "secret", "put", name, "--config", path.join(BOT, "wrangler.jsonc")], { cwd: ROOT, env: QUIET, input: value, encoding: "utf8" })
+  if (result.status !== 0) throw new Failed(`wrangler secret put ${name} exited with ${result.status}:\n${result.stdout}${result.stderr}`)
+  console.log(`set ${name}${name === "GITHUB_WEBHOOK_SECRET" ? ", and copied it to the clipboard for the GitHub App's Webhook secret" : ""}`)
+}
+
 /** Registers the bot's commands in Dual Input's server, as the bot, with the token `preview` keeps. */
 async function commands(): Promise<void> {
   const token = process.env.DISCORD_BOT_TOKEN || savedToken()
@@ -340,7 +386,7 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
   }
   // The pictures go live before their addresses are written, since a preview round starts when
   // src/bot/src/chips.ts changes, and Discord remembers a picture it failed to fetch.
-  run(process.execPath, [WRANGLER, "deploy", "--config", path.join(BOT, "wrangler.jsonc")], { env: QUIET })
+  await deploy()
   // A deployed file takes some seconds to reach every Cloudflare server, so each address waits
   // until it answers.
   for (const address of Object.values(written)) {

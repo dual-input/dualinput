@@ -21,17 +21,17 @@
     "DISCORD_APPLICATION_ID": "1579220925445054536",
     "DISCORD_PUBLIC_KEY": "06939d1f373198d8df212cb8441dcd3bf816956454bdc99d41f49f69af90761a",
     "DISCORD_SERVER_ID": "1566763350883303454",
-    // TODO: the server's invite, once the server's setup makes one that never expires.
-    "DISCORD_INVITE": "",
+    // The server's invite that never expires, which the docs link too.
+    "DISCORD_INVITE": "https://discord.gg/Z8MqaSFczT",
     "DISCORD_API": "https://discord.com/api/v10",
     "BOT_ADDRESS": "https://bot.dualinput.app",
     "DISCORD_PROFILES_FORUM": "1579120445829939320",
-    // TODO: the Reviewer role's and the Closed tag's IDs, once the server's setup makes them, and
-    // the user's own Discord account's.
-    "DISCORD_REVIEWER_ROLE": "",
-    "DISCORD_DEVELOPER_ROLE": "",
-    "DISCORD_OWNER": "",
-    "DISCORD_CLOSED_TAG": "",
+    // The Reviewer and Profile developer roles, the server owner's account, which is the user's,
+    // and the Profiles forum's Closed tag.
+    "DISCORD_REVIEWER_ROLE": "1579604464942186596",
+    "DISCORD_DEVELOPER_ROLE": "1579604466590552164",
+    "DISCORD_OWNER": "222839244618596352",
+    "DISCORD_CLOSED_TAG": "1579458515905286154",
     "GITHUB_API": "https://api.github.com",
     "GITHUB_REPOSITORY": "dual-input/profiles",
     // TODO: the GitHub App's ID and its installation on dual-input/profiles, once the setup makes it.
@@ -45,9 +45,9 @@
     {
       "binding": "DB",
       "database_name": "dualinput-bot",
-      // TODO: the ID `wrangler d1 create dualinput-bot` prints, once the database is made in
-      // Cloudflare, by hand, since a deploy makes none; local runs key their own by this one.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The database `wrangler d1 create dualinput-bot` made in Cloudflare, once, by hand, since a
+      // deploy makes none; local runs key their own database by the same ID.
+      "database_id": "826b0725-16c5-431f-9de7-028610dabe7b",
       "migrations_dir": "migrations"
     }
   ],

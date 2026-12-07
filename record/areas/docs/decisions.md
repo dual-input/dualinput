@@ -98,7 +98,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
 - **Decided:** the profile authors' section has five parts, and one page apart at its end:
   - **Getting started:** installing the tools, and a first entry for the author's own aircraft, seen to sync.
-  - **Writing the profile:** the profile file, the aircraft it covers, and the modules it imports; how syncing works, the state Dual Input keeps against the forwarding of changes that FS Copilot and YourControls do; the sim's variables and events, and where to find a control's, with the sim's Developer Mode and our instrument inspector; and each way an entry reads and writes.
+  - **Writing a profile:** the profile file, the aircraft it covers, and the modules it imports; how syncing works, the state Dual Input keeps against the forwarding of changes that FS Copilot and YourControls do; the sim's variables and events, and where to find a control's, with the sim's Developer Mode and our instrument inspector; and each way an entry reads and writes.
   - **Advanced techniques:** a catalog of hard problems, each from a real entry, with its solution.
   - **Testing:** testing alone with the recorder and with a crew, the Sync log, and `@test` notes.
   - **Reference:** the profile's fields, the variables, events, and functions, and the Sync log's words, built from the profile engine's descriptions, level 1's declarations, and the extension's word list, so each changes with its source; and an entry for each code a profile's check reports, since the editor shows the codes.
@@ -111,7 +111,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 - **Because:**
   - Each part serves a different moment in an author's work: setting up once, writing the profile, a control that won't sync, testing what's written, and checking one thing mid-work (user, 2026-12-06 and 2026-12-07).
   - Getting started ends at a first entry, since by then an author has set up and seen an entry sync, and testing is part of the work after it (user, 2026-12-07).
-  - Writing the profile explains what the format can do in the order an author needs it, and the reference lists it, so a guided tour between the two would say it a third time (user, 2026-12-07).
+  - Writing a profile explains what the format can do in the order an author needs it, and the reference lists it, so a guided tour between the two would say it a third time (user, 2026-12-07).
   - Use an AI tool sits apart, so a newcomer working through the section isn't offered an AI tool before they know what they're doing (user, 2026-12-07).
     Whether the landing page keeps its AI tile is open in the outline.
   - Most authors start from an empty profile for the aircraft they want to fly, and only the few who learn everything first would read the C172's whole (user, 2026-12-06).

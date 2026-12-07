@@ -11,12 +11,12 @@ The section has five parts, each for a different moment in an author's work, and
 | Part | The author | Its shape |
 | --- | --- | --- |
 | Getting started | is setting up, once | read in order |
-| Writing the profile | is writing a profile for their aircraft | read in order the first time, from the file to every way an entry reads and writes |
+| Writing a profile | is writing a profile for their aircraft | read in order the first time, from the file to every way an entry reads and writes |
 | Advanced techniques | is stuck on a hard control | a catalog of problems and their solutions |
 | Testing | wants to know the profile holds up, and why a change didn't land | read when needed |
 | Reference | is checking one thing mid-work | complete, and built from the code where it can be |
 
-Use an AI tool sits apart after Reference, and Writing the profile explains what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
+Use an AI tool sits apart after Reference, and Writing a profile explains what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
 
 ## For every page
 
@@ -24,7 +24,7 @@ Use an AI tool sits apart after Reference, and Writing the profile explains what
   Most authors start from an empty profile for the aircraft they want to fly, so no page tours an existing profile (user, 2026-12-06).
 - Examples come from the Cessna 172's profile and the modules it imports, `profiles/aircraft/asobo-c172sp.yaml` and `profiles/modules/`, and from the Baron's only where the C172 has no case (user, 2026-12-06).
 - An author's AI tool reads these pages too: the MCP server points it to them and carries no copy of the format ([08-the-mcp-server](../profiles/08-the-mcp-server.md#what-the-ai-is-told)).
-  So Writing the profile and the reference are complete and exact, as well as quick to scan.
+  So Writing a profile and the reference are complete and exact, as well as quick to scan.
 - A page calls what an entry reads and writes the sim's variables and events, as simmers and the SDK's docs do, and never "names", which is our own word for them (user, 2026-12-07).
 - A page calls a JavaScript instrument an instrument, never a gauge, as the sim's own code does in `html_ui/Pages/VCockpit/Instruments/`, `BaseInstrument.js`, and `registerInstrument`, and as our `instrument()` does (user, 2026-12-07).
   The glossary's entry for instrument, added when a page first uses the word, gives gauge as another word for it, since `panel.cfg` lists each as an `htmlgauge`, and C++ modules are gauges.
@@ -71,10 +71,10 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - The file's name follows our rule up front, so a submission isn't sent back to rename it.
   - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers, and none shows `authors:`, which the format is to drop.
   - Videos would show the new file and the live value best, with a play button and no autoplay, but wait until the extension's look settles, since they'd be retaken by hand.
-  - It ends at the recorder, with no list of where to go next, since Writing the profile, the next part in the sidebar, teaches the rest in order.
+  - It ends at the recorder, with no list of where to go next, since Writing a profile, the next part in the sidebar, teaches the rest in order.
   - A new profile's `status` stays `experimental` until a crew can fly with it, by [the statuses' meanings](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes).
 
-## Writing the profile
+## Writing a profile
 
 The part reads in the order an author works: the file, the aircraft it covers, the idea every entry rests on, the variables and events an entry reads and writes and where to find a control's, and then each way an entry reads and writes (user, 2026-12-07).
 Each page's title comes from its content once it's written.
@@ -145,12 +145,12 @@ Between them they own:
 - **Owns:** displays: pointer sync, the display picker, and HTML displays against WASM ones; and figures: `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
 - **Decisions:** figures get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07).
 - **Open:** where it sits.
-  It's last in Writing the profile because the tour it came from ended with it, and the user hasn't placed it yet.
+  It's last in Writing a profile because the tour it came from ended with it, and the user hasn't placed it yet.
 
 ## Advanced techniques
 
 A catalog of hard problems authors meet, each from a real entry (user, 2026-12-06).
-A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Writing the profile rather than repeating it.
+A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Writing a profile rather than repeating it.
 A technique can belong to one family of aircraft, as long as the problem is real, since an author opens the catalog to solve their problem or to find a way to their own solution.
 Each page's title comes last, from its content.
 

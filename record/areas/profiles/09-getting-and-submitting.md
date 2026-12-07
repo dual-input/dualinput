@@ -404,7 +404,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - An author who builds a profile with new modules waits for each module's approval before the profile can be approved.
 - Discord's link to a post cuts its title at about 30 characters, so a module's "Used by" can show a long profile's title cut.
 - An emoji or a picture keeps its colors in both of Discord's themes, so the bot's icons are mid-tones that read on both, and are dimmer in the dark theme than its text (measured in Discord, 2026-12-07, [profiles log](log.md#2026-12-07-discords-light-theme-lost-the-bots-icons-drawn-for-its-dark-one-and-mid-tones-read-in-both)).
-  The badge tiles are drawn for the dark theme, and in the light one Complete and Module about vanish, until they get a design that reads in both.
+  The badge tiles are opaque, with a hairline edge, so they show as dark chips in the light theme and keep their shape on the dark themes' grays (user, 2026-12-07).
 - GitHub turns off a public repository's scheduled workflow after 60 days with no activity in the repository (documented, [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)), so a release after 60 quiet days isn't published with until someone turns the hourly check back on or pushes a change.
 
 ## Cases

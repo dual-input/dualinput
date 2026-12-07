@@ -264,11 +264,19 @@ async function chips(): Promise<void> {
   const { chromium } = await import("playwright-core")
   const font = fs.readFileSync(path.join(ROOT, "src", "packages", "ui", "fonts", "Geist-Medium.ttf")).toString("base64")
   const svg = (name: keyof typeof icons, size: number) => renderToStaticMarkup(createElement(icons[name], { size, strokeWidth: 2, "aria-hidden": true }))
+  // A picture keeps its colors in both of Discord's themes, and see-through fills all but
+  // vanished on the light theme's white (record/areas/profiles/log.md, 2026-12-07). So each tile is
+  // opaque, a dark chip on the light theme, with a hairline edge that keeps its shape on any of
+  // the dark themes' grays. Complete stands a step lighter than Partial, and Flawless a step
+  // lighter again, with the violet-to-sky of the apps' Flawless badge only tinting its gray, so it
+  // reads as the best status without turning colorful (user, 2026-12-07).
+  const EDGE = "box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08)"
+  const NEUTRAL = `background: #2e2f34; ${EDGE}`
   const STATUSES = {
-    flawless: ["Flawless", "Gem", "background: linear-gradient(90deg, rgba(196,181,253,0.2), rgba(125,211,252,0.2)); color: #e9e5ff"],
-    complete: ["Complete", "CircleCheck", "background: rgba(250,250,250,0.1); color: #fafafa"],
-    partial: ["Partial", "Contrast", "background: rgba(250,250,250,0.05); color: #a1a1a1"],
-    experimental: ["Experimental", "FlaskConical", "background: rgba(241,190,77,0.15); color: #f1be4d"],
+    flawless: ["Flawless", "Gem", `background: linear-gradient(90deg, #4e4d5c, #44515c); color: #ece9fb; ${EDGE}`],
+    complete: ["Complete", "CircleCheck", `background: #3b3c42; color: #f4f4f5; ${EDGE}`],
+    partial: ["Partial", "Contrast", `${NEUTRAL}; color: #a1a1aa`],
+    experimental: ["Experimental", "FlaskConical", "background: #3a301c; color: #f5c451; box-shadow: inset 0 0 0 1px rgba(245,196,81,0.22)"],
   } as const
   // The badges of a profile with nothing live, a faint icon alone in the neutral fill of no
   // status, which reads as "not yet" or "not at all" with no word to name it: a new profile's
@@ -278,7 +286,7 @@ async function chips(): Promise<void> {
   const FAINT = { new: "Hourglass", ended: "CircleX" } as const
   // A module's badge, in place of a status, which a module doesn't have: a tile like a status's,
   // in the neutral fill of no status, with a puzzle piece for something profiles fit into theirs.
-  const KINDS = { module: ["Module", "Puzzle", "background: rgba(250,250,250,0.05); color: #fafafa"] } as const
+  const KINDS = { module: ["Module", "Puzzle", `${NEUTRAL}; color: #e4e4e7`] } as const
   const html = `<style>
 @font-face { font-family: "DualInput Geist"; font-weight: 500; src: url(data:font/ttf;base64,${font}) format("truetype"); }
 body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
@@ -287,7 +295,7 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
 </style>${Object.entries({ ...STATUSES, ...KINDS })
     .map(([key, [label, iconName, style]]) => `<span class="tile" id="${key}-tile" style="${style}"><span class="icon">${svg(iconName, 20)}</span><span class="label">${label}</span></span>`)
     .join("")}${Object.entries(FAINT)
-    .map(([key, iconName]) => `<span class="tile" id="${key}-tile" style="background: rgba(250,250,250,0.05); color: #a1a1a1"><span class="icon" style="opacity: 0.4">${svg(iconName, 20)}</span></span>`)
+    .map(([key, iconName]) => `<span class="tile" id="${key}-tile" style="background: #2a2b30; ${EDGE}; color: #a1a1aa"><span class="icon" style="opacity: 0.5">${svg(iconName, 20)}</span></span>`)
     .join("")}`
   const browser = await chromium.launch({ channel: "msedge", args: ["--disable-gpu", "--disable-lcd-text"] })
   const folder = path.join(BOT, "public", "chips")
@@ -328,8 +336,8 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
   }
   fs.writeFileSync(
     path.join(BOT, "src", "chips.ts"),
-    `// Written by \`node tools/bot.ts chips\`: each profile status's badge, as a chip and as a square tile,
-// at the address the bot's Worker serves it from src/bot/public/chips/.
+    `// Written by \`node tools/bot.ts chips\`: each profile status's badge as a square tile, at the
+// address the bot's Worker serves it from src/bot/public/chips/.
 
 export const CHIPS: Record<string, string> = ${JSON.stringify(written, null, 2)}
 `,

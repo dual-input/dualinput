@@ -21,7 +21,9 @@ None needs the sim.
 - In the forum's list and on a post's card, the badge tiles, white at 5% to 20% over the dark theme, left Complete and Module about invisible, and Partial, Flawless, and the new post's hourglass faint; Experimental's amber read.
 - Mid-tones keep about 3:1 or more against both the white card and the dark theme's `#393a41`: gray `#8b8b93` at 3.38:1 and 3.35:1, green `#28a05a` at 3.35:1 and 3.38:1, red `#e5534b` at 3.70:1 and 3.06:1, and amber `#c98a12` at 2.95:1 and 3.84:1, computed from their colors and checked by eye on a mock of both cards.
 
-**Changed:** the user picked the mid-tones for every icon (user, 2026-12-07), in `src/bot/dev/icons.ts`, so the dark theme's More, plus, and comment icons are gray where they were the text's color. The badges wait for a design of their own.
+**Changed:** the user picked the mid-tones for every icon (user, 2026-12-07), in `src/bot/dev/icons.ts`, so the dark theme's More, plus, and comment icons are gray where they were the text's color.
+For the badges, mid-tones made Complete and Module look like Partial and Flawless look purple, so the user picked opaque tiles drawn on their own: dark grays with a hairline edge, Complete a step lighter than Partial, Flawless a gray only tinted violet to sky, and Experimental a dark amber (user, 2026-12-07).
+On the light theme's forum list they read as dark chips, every one.
 
 ## 2026-12-07: Discord shows a bot's `vscode://` link as plain text, and refuses one on a link button
 

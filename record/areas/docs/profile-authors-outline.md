@@ -70,6 +70,7 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - The example is the beacon, an `A:` read with a `K:` write, since those names work in most aircraft.
   - Run is left out: an author tests with the recorder, saving first, since a save takes a second or two and formats the file.
   - The file's name follows our rule up front, so a submission isn't sent back to rename it.
+    Its example is the C172's, `asobo-c172sp.yaml`, as on What's in a profile, so both pages show one aircraft, though the C172's two packages, which start `fs24-`, show the rule less plainly than the Baron's one; an early profile named wrongly gets a fix suggested in review, until enough profiles show the pattern (user, 2026-12-07).
   - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers, and none shows `authors:`, which the format is to drop.
   - Videos would show the new file and the live value best, with a play button and no autoplay, but wait until the extension's look settles, since they'd be retaken by hand.
   - It ends at the recorder, with no list of where to go next, since Writing a profile, the next part in the sidebar, teaches the rest in order.

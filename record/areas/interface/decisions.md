@@ -758,11 +758,11 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 ## The profile format gains a name, a status, and an entry's notes
 
 - **Decided:** level 1 of the profile format gains `maker` and `name`, the aircraft's maker and model, apart, as the EFB app's list shows them, and `status`, how well a shared cockpit works in the aircraft, which the profile's authors set and that list tags the aircraft with, and [stage 11b](../build/plan.md#11b-the-apps) adds them.
-  `status` takes one of four values, best first:
-  - `flawless`: everything a crew uses syncs, with no known issue.
-  - `complete`: everything the aircraft lets sync does, and what's left is its limits or rough edges.
-  - `partial`: a working profile, though incomplete: a crew can fly with it, and it doesn't yet sync everything the aircraft would let it.
+  `status` takes one of four values, which every list of them, for authors and in the record, gives in the order a profile moves through them, from where a new one starts to the best (user, 2026-12-07):
   - `experimental`: not yet ready for a crew to fly, because the profile is still early, or because the aircraft is built in a way that works against a shared cockpit, as a custom flight model can.
+  - `partial`: a working profile, though incomplete: a crew can fly with it, and it doesn't yet sync everything the aircraft would let it.
+  - `complete`: everything possible syncs, and what's left is the aircraft's limits or minor issues.
+  - `flawless`: everything a crew uses syncs, with no known issue.
 
   A maintainer reviewing a profile's change checks a `flawless` claim against what crews report, and the profile authors' documentation, [stage 22e](../build/plan.md#22e-the-docs)'s, says `flawless` needs no known issue.
   Every entry, of either kind, gains optional `notes` for pilots, which the checklist shows under the name of each entry it holds ([profile entries](../sync/01-profile-entries.md)).

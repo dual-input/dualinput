@@ -618,7 +618,7 @@ impl Checker {
                     _ => self.error(
                         &node.at,
                         "status",
-                        "`status` is `flawless`, `complete`, `partial`, or `experimental`",
+                        "`status` is `experimental`, `partial`, `complete`, or `flawless`",
                     ),
                 },
                 "authors" => {

@@ -56,22 +56,17 @@ A profile has these parts:
 | `state{:.top}` | An entry for each control it syncs |
 | `seats{:.top}` | Where each pilot's figure sits |
 
-## Maker, name, and status
+## Status
 
-The EFB app's list of supported aircraft shows a profile's `maker{:.top}` and `name{:.top}`, and tags the aircraft with its `status{:.top}`, so a pilot knows what to expect before they fly.
-
-- `maker{:.top}`: the aircraft's developer, as pilots know it, such as `Asobo`.
-- `name{:.top}`: the aircraft itself, without its developer, such as `Cessna 172 Skyhawk`.
-- `status{:.top}`: one of four, from best to least ready:
+`status{:.top}` says how well a crew can fly with the profile.
+A new profile starts at `experimental`, and moves down this list as it grows:
 
 | Status | Means |
 | --- | --- |
-| `flawless` | Everything a crew uses syncs, with no known issue |
-| `complete` | Everything the aircraft lets sync does, and only its limits or rough edges remain |
-| `partial` | A working profile, though incomplete |
 | `experimental` | Not ready for a crew to fly yet, because the profile is still early or the aircraft works against a shared cockpit |
-
-A new profile starts at `experimental`, and moves to `partial` once a crew can fly with it.
+| `partial` | A working profile, though incomplete |
+| `complete` | Everything possible syncs, though minor issues may remain |
+| `flawless` | Everything syncs, with no known issue |
 
 ## Aircraft
 

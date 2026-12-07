@@ -93,10 +93,10 @@ pub(crate) const TOP: &[Field] = &[
     profile_only(
         "status",
         1,
-        "How well a shared cockpit works in the aircraft, which the EFB app's list of supported aircraft tags it with: flawless, with no known issue; complete, syncing all the aircraft allows, though its limits or rough edges remain; partial, a working profile, though incomplete; or experimental, not yet ready for a crew to fly, because the profile is still early or the aircraft is built in a way that works against a shared cockpit",
+        "How well a crew can fly with the profile, which the EFB app's list of supported aircraft tags the aircraft with, from where a new profile starts to the best: experimental, not yet ready for a crew to fly, because the profile is still early or the aircraft works against a shared cockpit; partial, a working profile, though incomplete; complete, with everything possible syncing, though minor issues may remain; or flawless, with everything syncing and no known issue",
     )
     .with_required()
-    .with_words(&["flawless", "complete", "partial", "experimental"]),
+    .with_words(&["experimental", "partial", "complete", "flawless"]),
     field(
         "authors",
         1,

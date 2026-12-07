@@ -648,12 +648,12 @@
       "type": "object"
     },
     "status": {
-      "description": "How well a shared cockpit works in the aircraft, which the EFB app's list of supported aircraft tags it with: flawless, with no known issue; complete, syncing all the aircraft allows, though its limits or rough edges remain; partial, a working profile, though incomplete; or experimental, not yet ready for a crew to fly, because the profile is still early or the aircraft is built in a way that works against a shared cockpit",
+      "description": "How well a crew can fly with the profile, which the EFB app's list of supported aircraft tags the aircraft with, from where a new profile starts to the best: experimental, not yet ready for a crew to fly, because the profile is still early or the aircraft works against a shared cockpit; partial, a working profile, though incomplete; complete, with everything possible syncing, though minor issues may remain; or flawless, with everything syncing and no known issue",
       "enum": [
-        "flawless",
-        "complete",
+        "experimental",
         "partial",
-        "experimental"
+        "complete",
+        "flawless"
       ]
     }
   },

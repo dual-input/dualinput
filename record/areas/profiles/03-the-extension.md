@@ -309,7 +309,7 @@ Every list comes from the profile engine's own blocks and levels, so the editor 
 | Where | What it offers |
 | --- | --- |
 | A file's top level, or an entry | The keys and fields that aren't there yet, in [Layout](01-format-and-delivery.md#layout)'s order, each with its one-line description; a module offers only what a module takes |
-| `owner:`, `status:`, `wrap:` | `pilot_flying` and `shared`; `flawless`, `complete`, `partial`, and `experimental`; `true` and `false` |
+| `owner:`, `status:`, `wrap:` | `pilot_flying` and `shared`; `experimental`, `partial`, `complete`, and `flawless`; `true` and `false` |
 | `write:` | `none` and the name calls, then the [snippets](#snippets) for a toggle, a stepping write, and a write function; in an event entry, the write function is the only snippet, since an event entry's write takes no map |
 | `only:`, and a `location:` map's keys | The profile's variant IDs |
 | `import:` | The modules in `profiles/modules/`, by their paths without `.yaml` |

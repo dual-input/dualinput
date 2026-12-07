@@ -856,7 +856,7 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     assert_eq!(words("owner: "), ["pilot_flying", "shared"]);
     assert_eq!(
         labels("maker: M\nstatus: ", 2, false),
-        ["flawless", "complete", "partial", "experimental"]
+        ["experimental", "partial", "complete", "flawless"]
     );
     assert_eq!(words("variants: "), ["press", "turbo"]);
     assert_eq!(words("variants: [press, "), ["press", "turbo"]);

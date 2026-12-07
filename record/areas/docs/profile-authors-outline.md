@@ -80,10 +80,11 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
 The part reads in the order an author works: the file, the aircraft it covers, the idea every entry rests on, the variables and events an entry reads and writes and where to find a control's, and then each way an entry reads and writes (user, 2026-12-07).
 Each page's title comes from its content once it's written.
 
-### The profile
+### What's in a profile
 
 - **Owns:** a profile file at a glance: where it lives and how it's named, said again for a reader who skimmed Your first entry; `maker`, `name`, and `status`, with what each status means; variants, in a few sentences; `import`, in a sentence that links to Modules; `displays` and `state`, a sentence each; `seats`, as a feature still being built, with no page yet; and the layout the formatter writes on save, with headings (user, 2026-12-07).
 - **Decisions** (user, 2026-12-07):
+  - It's called What's in a profile, since The profile format would promise the whole format, which the pages after it and Reference hold.
   - It opens with a trimmed C172 profile in one block, and a table of the top-level keys in the file's order, each linking to its page.
   - `authors` stays out, since the format is to drop it, and an entry's `notes` go with an entry's other fields in Reading and writing.
   - A heading's case is the author's: the examples take the C172's headings as written.

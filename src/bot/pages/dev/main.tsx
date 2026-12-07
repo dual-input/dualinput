@@ -44,6 +44,7 @@ const SCENES: { scene: string; page: string; label: string; draw: () => ReactNod
   { scene: "Name", page: "Pick a name", label: "Live (mia is taken)", draw: () => <LiveName /> },
   { scene: "Name, pick", page: "Pick a name", label: "Pick", draw: () => name({ at: "pick", discord: "mia_flies", name: "mia_flies" }) },
   { scene: "Name, taken", page: "Pick a name", label: "Taken", draw: () => name({ at: "pick", discord: "mia", name: "mia", taken: "mia" }) },
+  { scene: "Name, breaks the rules", page: "Pick a name", label: "Breaks the rules", draw: () => name({ at: "pick", discord: "mia_flies", name: "mia 💀", broken: "mia 💀" }) },
   { scene: "Name, saving", page: "Pick a name", label: "Saving", draw: () => name({ at: "pick", discord: "mia_flies", name: "mia_flies", saving: true }) },
   { scene: "Name, join", page: "Pick a name", label: "Not in the server", draw: () => name({ at: "join" }) },
   { scene: "Name, done", page: "Pick a name", label: "Back to VS Code", draw: () => name({ at: "done" }) },

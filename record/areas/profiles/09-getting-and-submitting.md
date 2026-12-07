@@ -336,7 +336,7 @@ Each takes the kit's dark or light palette, as the author's system asks.
 Picking a name, after Discord's sign-in, shows:
 
 - the Discord account signed in, the name filled in with its username, and where the name shows;
-- a name someone else holds;
+- a name someone else holds, and a name that breaks the rules below;
 - joining the server first;
 - the hand-back to VS Code;
 - a sign-in that was canceled, or that failed on Dual Input's side.
@@ -350,9 +350,11 @@ Picking a name, after Discord's sign-in, shows:
 An outcome shows an icon over its heading: a check for a live submission, and a crossed circle for a withdrawn or closed one or a canceled sign-in, as the bot's cards do, and a warning triangle for a failure on Dual Input's side.
 A hand-off to VS Code shows none, since on the bench an icon there pulled the eye from the button to press (user, 2026-12-07).
 
-- Whether the Worker sends each page as built files with its data written into the HTML, or draws it on the server, is open, and the pages' components are the same either way; building the bot's requests settles it.
-- What a name may hold, its length and its characters, is open, and building the accounts table settles it.
-  Until then the page takes any name that isn't blank once trimmed.
+- A build bundles the pages into a script and a stylesheet before each deploy, as the desktop app's window is built, and the Worker serves them as static files; it answers a page's address with a few lines of HTML that load them and carry that page's data, such as the Discord username to suggest, and React draws the page in the browser (user, 2026-12-07).
+  Next.js would draw each page on the server and route it by its file, which pays for a site of many pages that search engines read, and here it would bring an adapter to run on Cloudflare, a build of its own beside the kit's stylesheet, and the bot's API into its routing, for two pages that already have their data when the Worker answers.
+- The pages keep React, whose 187 KB is most of the pages' 208 KB script, 65 KB gzipped (measured with esbuild, 2026-12-07), since Preact would put a second renderer under a kit that runs only on React 19, and plain HTML would copy the kit's markup by hand, to save under a tenth of a second on pages an author sees at linking and when opening a submission (user, 2026-12-07).
+- A display name is 2 to 32 characters once trimmed, of letters and digits in any language, spaces between words, and `. - _ '`, since it's plain text in a credit line and a commit's author, where an emoji or a `<` has no place (user, 2026-12-07).
+  The bot compares names in Unicode's NFKC form, ignoring case, so one name typed two ways is taken once.
 
 ### The bot's tables
 
@@ -392,6 +394,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - Approving doesn't test a profile, so a change that reads well and doesn't sync goes live, until someone flies it and reports it.
 - Two people with merged changes to one profile can approve each other's damage, until the user restores it and blocks them.
 - A blocked person can come back with another Discord account.
+- Letters of two scripts that look alike, such as Cyrillic "а" for Latin "a", let someone pick a display name that looks like a held one, until someone does it and the bot gains a check for mixed scripts (user, 2026-12-07).
 - While Discord or GitHub is down, nobody can submit, and while Cloudflare is, the bot is down too, though published profiles still reach pilots from Pages.
 - An author whose extension is older than the newest release builds with an older builder than CI does, until VS Code updates the extension, which it does as soon as a release is out ([known limits](03-the-extension.md#known-limits)).
 - An author who knows git still submits through the extension, since the bot closes other pull requests that change profiles.

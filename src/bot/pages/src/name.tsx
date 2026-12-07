@@ -8,15 +8,17 @@ import { useState } from "react"
 import { Button, Input, Spinner } from "@dualinput/ui"
 import { CircleX, TriangleAlert } from "lucide-react"
 
+import { displayName, NAME_LENGTH, nameKey } from "../../src/names.ts"
 import { Heading, Outcome } from "./frame.tsx"
 
 /**
- * Where the sign-in stands. `pick` holds the Discord username the author signed in with, the name the field holds, and
- * the one the bot last refused. `join` is for an account that isn't in Dual Input's server, since only members can
- * submit. `done` has handed the browser the `vscode://` link, which VS Code finishes the linking from.
+ * Where the sign-in stands. `pick` holds the Discord username the author signed in with, the name the field holds, the
+ * one the bot last refused as someone else's, and one that broke the rules. `join` is for an account that isn't in Dual
+ * Input's server, since only members can submit. `done` has handed the browser the `vscode://` link, which VS Code
+ * finishes the linking from.
  */
 export type NameStep =
-  | { at: "pick"; discord: string; name: string; taken?: string; saving?: boolean }
+  | { at: "pick"; discord: string; name: string; taken?: string; broken?: string; saving?: boolean }
   | { at: "join" }
   | { at: "done" }
   | { at: "canceled" }
@@ -67,9 +69,12 @@ export function NamePage({ step, actions }: { step: NameStep; actions: NameActio
 
 function Pick({ step, pick }: { step: Extract<NameStep, { at: "pick" }>; pick: (name: string) => void }) {
   const [name, setName] = useState(step.name)
+  // The name that broke the rules at the last Continue, so the rules show once the author tries, not at their first letter.
+  const [tried, setTried] = useState(step.broken)
   const trimmed = name.trim()
-  // The refusal holds only while the field still says the refused name, so it goes as soon as the author types another.
-  const refused = step.taken !== undefined && trimmed.toLowerCase() === step.taken.toLowerCase()
+  // Each refusal holds only while the field still says the refused name, so it goes as soon as the author types another.
+  const refused = step.taken !== undefined && nameKey(trimmed) === nameKey(step.taken)
+  const broken = tried !== undefined && tried === name
   return (
     <>
       <p className="mb-3 text-xs text-muted-foreground">Signed in to Discord as {step.discord}</p>
@@ -78,16 +83,24 @@ function Pick({ step, pick }: { step: Extract<NameStep, { at: "pick" }>; pick: (
         className="mt-4 flex"
         onSubmit={(event) => {
           event.preventDefault()
-          if (trimmed && !refused && !step.saving) pick(trimmed)
+          if (!trimmed || refused || step.saving) return
+          const shaped = displayName(name)
+          if (shaped === null) setTried(name)
+          else pick(shaped)
         }}
       >
-        <Input className="mr-2" aria-label="Contributor name" value={name} invalid={refused} spellCheck={false} autoFocus onChange={(event) => setName(event.target.value)} />
+        <Input className="mr-2" aria-label="Contributor name" value={name} invalid={refused || broken} spellCheck={false} autoFocus onChange={(event) => setName(event.target.value)} />
         <Button type="submit" disabled={!trimmed || refused || step.saving}>
           {step.saving && <Spinner />}
           Continue
         </Button>
       </form>
       {refused && <p className="mt-2 px-3 text-xs text-destructive">Someone already uses {step.taken}. Pick another.</p>}
+      {broken && (
+        <p className="mt-2 px-3 text-xs text-destructive">
+          Use {NAME_LENGTH.min} to {NAME_LENGTH.max} letters, digits, spaces, or . - _ '
+        </p>
+      )}
       <p className="mt-4 text-xs text-muted-foreground">
         You can change it later with <span className="font-mono">/profiles name</span> in Discord.
       </p>

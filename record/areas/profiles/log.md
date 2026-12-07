@@ -8,6 +8,16 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-07: A new Cron Trigger first ran 7 to 9 minutes after its deploy
+
+**Asked:** how soon a schedule added to the bot's Worker runs, to run the daily check outside its 06:00 UTC schedule ([the bot's setup](bot-setup.md#cloudflare)).
+
+**Expected:** within its first two minutes, as `*/2 * * * *` reads.
+
+**Found:** twice, a deploy that added `*/2 * * * *` saw its first run in `wrangler tail` or the posts it made 7 to 9 minutes later, and every 2 minutes after: deployed about 22:36 local time, first run 22:44:54; deployed about 23:39, first posts 23:46.
+
+**Changed:** [the bot's setup](bot-setup.md#cloudflare) gives the steps and the wait.
+
 ## 2026-12-07: Modules get a forum of their own, so the Aircraft list holds only aircraft
 
 **Asked:** whether one Profiles forum can hold both profiles and modules, once the bot's first daily check made a post for each file in `dual-input/profiles`.

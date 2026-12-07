@@ -229,20 +229,20 @@ function serverId(): string {
 }
 
 /**
- * The server's forum named "profiles", which a sample with `post` opens a post in, as the bot opens
- * a profile's, and its tags' IDs by their names, which a sample names them by.
+ * The Aircraft forum, which a sample with `post` opens a post in, as the bot opens a profile's, by
+ * the ID src/bot/wrangler.jsonc gives the bot, so a renamed forum still takes the samples, and its
+ * tags' IDs by their names, which a sample names them by.
  */
 async function profilesForum(discord: Discord): Promise<{ id: string; tags: (names: string[]) => string[] }> {
-  type Forum = { id: string; name: string; type: number; available_tags?: { id: string; name: string }[] }
-  const channels = (await discord("GET", `/guilds/${serverId()}/channels`)) as Forum[]
-  // 15 is a forum's channel type.
-  const forum = channels.find((c) => c.type === 15 && c.name === "profiles")
-  if (!forum) throw new Failed("the server has no forum named profiles, which a post's sample goes in")
+  const config = fs.readFileSync(path.join(BOT, "wrangler.jsonc"), "utf8")
+  const id = /"DISCORD_AIRCRAFT_FORUM":\s*"(\d+)"/.exec(config)?.[1]
+  if (!id) throw new Failed("src/bot/wrangler.jsonc names no DISCORD_AIRCRAFT_FORUM, which a post's sample goes in")
+  const forum = (await discord("GET", `/channels/${id}`)) as { id: string; available_tags?: { id: string; name: string }[] }
   // A tag the forum lacks is left off, with a warning, so a sample still shows until someone adds it.
   const tags = (names: string[]) =>
     names.flatMap((name) => {
       const tag = forum.available_tags?.find((t) => t.name === name)
-      if (!tag) console.warn(`the profiles forum has no tag named ${name}, so it's left off`)
+      if (!tag) console.warn(`the Aircraft forum has no tag named ${name}, so it's left off`)
       return tag ? [tag.id] : []
     })
   return { id: forum.id, tags }

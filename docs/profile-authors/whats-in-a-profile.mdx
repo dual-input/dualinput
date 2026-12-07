@@ -115,7 +115,16 @@ A heading groups the entries below it into a section, `# ═══` for a sectio
 
 ```profile
 state:
-  # ═══ Circuit Breakers ═══════════════════════════════════════════════════════════════════════════
+  # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
+  battery:
+    name: Battery
+    read: B('ELECTRICAL_BATTERY_1')
+    write: B('ELECTRICAL_BATTERY_1_Set')
+  # ── Lights ──────────────────────────────────────────────────────────────────────────────────────
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
 ```
 
 VS Code shows a profile's headings in its Outline view and in the breadcrumbs above the editor.

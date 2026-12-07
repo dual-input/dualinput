@@ -71,8 +71,8 @@ Choose `experimental` for a new one, and move down the list as it grows:
 ## Aircraft
 
 `aircraft{:.top}` lists the aircraft the profile covers, as variants.
-So one profile serves every version of an aircraft, such as the C172's classic and G1000 cockpits, and an entry can apply to only the versions that have its control.
-The Variants page explains how.
+So one profile serves every version of an aircraft, without duplicating entries across files.
+The Variants page explains more.
 
 ## Imports
 
@@ -82,23 +82,23 @@ The Modules page goes into the details, and lists the ones available.
 
 ## Displays, state, and seats
 
-- `displays{:.top}` lists the screens where a press on one PC plays on the others, such as the IFD's touchscreens.
-- `state{:.top}` holds the profile's entries, one for each control it syncs, and is most of the file.
-  The pages after this one explain how to write them.
+- `displays{:.top}` registers the screens where a press on one PC plays on the others.
+- `state{:.top}` holds an entry for each control the profile syncs, and is usually the bulk of the file.
+  The pages after this one expand on how to write them.
 - `seats{:.top}` says where each pilot's figure sits.
   The feature is still being built, so it has no page yet.
 
 ## The layout
 
-Saving a profile formats it, so you never arrange one by hand.
-The formatter puts the parts in the order above and each entry's fields in a set order, indents each level 2 spaces, and quotes a value only where YAML needs it.
+Saving a profile formats it automatically, so you never have to tidy it by hand.
+The formatter puts the parts in the order above and each entry's fields in order, indents each level, and fixes quotes where needed.
 It keeps your entries in the order you wrote them, and a comment above an entry stays with the entry.
 
-A heading groups the entries below it into a section, `# ═══` for a section and `# ──` for a part of one, and the formatter runs its line on to the editor's ruler:
+A heading groups the entries below it into a section, `# ═══` for a section and `# ──` for a subsection:
 
 ```profile
 state:
   # ═══ Circuit Breakers ═══════════════════════════════════════════════════════════════════════════
 ```
 
-VS Code shows a profile's headings in its Outline view and in the breadcrumbs above the editor, and keeps the current one at the top as you scroll, so a long profile reads like the cockpit's panels.
+VS Code shows a profile's headings in its Outline view and in the breadcrumbs above the editor.

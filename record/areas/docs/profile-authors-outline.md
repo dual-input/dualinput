@@ -207,7 +207,7 @@ A page names a page that isn't written yet without linking it, since the link wo
 | Page | Where | Links to |
 | --- | --- | --- |
 | What's in a profile | The parts table's `aircraft`, `import`, `displays`, and `state` rows | Variants, Modules, Displays and figures, and the first page of Reading and writing |
-| What's in a profile | Aircraft: "The Variants page explains how." | Variants |
+| What's in a profile | Aircraft: "The Variants page explains more." | Variants |
 | What's in a profile | Imports: "The Modules page goes into the details" | Modules |
 | What's in a profile | Displays, state, and seats: the `displays` line | Displays and figures |
 | Your first entry | Write one entry, for a reader whose aircraft the beacon's names don't fit | Find a control's variables and events |

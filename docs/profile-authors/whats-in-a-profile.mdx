@@ -11,11 +11,13 @@ sources:
   - record/areas/profiles/03-the-extension.md
   - record/areas/interface/decisions.md
   - record/areas/pointer-sync/01-pointer-sync.md
+  - record/areas/aircraft/log.md
   - profiles/aircraft/asobo-c172sp.yaml
 ---
 
-A profile is one file in the `aircraft` folder, named for the aircraft's developer and then the aircraft: Black Square's Baron Pro, in `bksq-aircraft-baronpro`, becomes `bksq-baronpro.yaml`.
-Here's the start of the Cessna 172's, cut down to a few lines of each part:
+The profiles folder you open in VS Code holds two folders: `aircraft`, with a file for each aircraft's profile, and `modules`, with the files profiles share.
+A profile's file is named for the aircraft's developer, as its packages spell it, and then the aircraft, so the Cessna 172's is `asobo-c172sp.yaml`.
+Here's the start of it, cut down to a few lines of each part:
 
 ```profile title="asobo-c172sp.yaml"
 maker: Asobo
@@ -58,8 +60,8 @@ The parts always come in this order:
 
 The EFB app's list of supported aircraft shows a profile's `maker{:.top}` and `name{:.top}`, and tags the aircraft with its `status{:.top}`, so a pilot knows what to expect before they fly.
 
-- `maker{:.top}`: the aircraft's developer, as pilots know it, such as `Black Square`.
-- `name{:.top}`: the aircraft itself, without its developer, such as `Baron 58P Professional`.
+- `maker{:.top}`: the aircraft's developer, as pilots know it, such as `Asobo`.
+- `name{:.top}`: the aircraft itself, without its developer, such as `Cessna 172 Skyhawk`.
 - `status{:.top}`: one of four, from best to least ready:
 
 | Status | Means |

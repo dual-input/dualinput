@@ -37,15 +37,6 @@ import:
 
 state:
   # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
-  standby_battery:
-    name: Standby Battery
-    read: B('ELECTRICAL_BATTERY_STBY_2')
-    write: |
-      (value) => {
-        write(L('XMLVAR_STBYBattery_IsHeld'), value == 1 ? 0 : 1)
-        write(B('ELECTRICAL_BATTERY_STBY_2_Set', value))
-      }
-    variants: g1000
   alternator:
     name: Alternator
     read: A('GENERAL ENG MASTER ALTERNATOR:1', 'Bool')
@@ -54,6 +45,19 @@ state:
     name: Battery
     read: B('ELECTRICAL_BATTERY_1')
     write: B('ELECTRICAL_BATTERY_1_Set')
+
+  # ═══ Instruments ════════════════════════════════════════════════════════════════════════════════
+  clock_top_mode:
+    name: Clock OAT/Volts
+    read: instrument('M803', 'topSelectorMode')
+    write: |
+      (value) => {
+        const presses = (value - state.clock_top_mode + 3) % 3
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+        }
+      }
+    variants: base
 ```
 
 A profile has these parts:

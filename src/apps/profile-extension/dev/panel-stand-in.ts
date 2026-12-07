@@ -354,15 +354,16 @@ export const SCENES: Record<string, Scene> = {
   "MCP server, not set up": at({ kind: "not-running" }),
   "MCP server, set up": { ...SWITCH, mcp: SET_UP },
   "MCP server, failed": { ...at({ kind: "no-session" }), mcp: FAILED },
-  // The docs' Your first profile page's states, in the C172 Classic Passengers, for a profile written from nothing: its
-  // path as the core matches it (measured, record/areas/aircraft/log.md, 2026-11-26), and the variant IDs the rule for
-  // a suggestion gives.
+  // The docs' Your first entry page's states, in the C172 Classic Passengers, for a profile written from nothing: its
+  // path as the core matches it (measured, record/areas/aircraft/log.md, 2026-11-26), the preset's variant ID the rule
+  // for a suggestion gives, and `base` for the folder, the ID a profile's first variant takes when it's a whole folder
+  // (user, 2026-12-07).
   "First, adding": adding(
     {
       title: "C172SP Classic Passengers",
       folder: "asobo_c172sp",
       preset: "asobo_c172sp/presets/asobo/c172sp_classic_passengers",
-      suggested: { preset: "classic_passengers", folder: "c172sp" },
+      suggested: { preset: "classic_passengers", folder: "base" },
     },
     noProfile("C172SP Classic Passengers"),
   ),

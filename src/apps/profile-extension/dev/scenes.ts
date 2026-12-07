@@ -87,7 +87,7 @@ const docsBlock = (situation: string, entries: [label: string, scene: string, pa
 }
 
 /**
- * The docs' Your first profile page's scenes, a profile for the C172 written from nothing: the new file with the snippet
+ * The docs' Your first entry page's scenes, a profile for the C172 written from nothing: the new file with the snippet
  * suggested, the snippet's text with the aircraft being added, and the beacon's entry before and after a session.
  */
 const FIRST: Docs = { profile: C172_FIRST, first: 1, cursor: 12, readings: { lights_beacon: "true" } }
@@ -193,7 +193,7 @@ export const NAVIGATOR: Block[][] = [
       ["Loading", "building-loading", "Building, loading", { ...BESIDE, blur: "below-status" }],
       ["Recording", "building-recording", "Building, recording", { ...BESIDE, blur: "mcp" }],
     ]),
-    docsBlock("Docs: Your first profile", [
+    docsBlock("Docs: Your first entry", [
       ["New file", "first-new-file", "First, no session", { ...FIRST, profile: C172_NEW, cursor: 1, suggest: "new", explorer: true }],
       ["Add the aircraft", "first-add", "First, adding", { ...FIRST, profile: C172_NEW, cursor: 7, width: 880, sideBar: 380, noBottomPanel: true, pick: "folder" }],
       ["The entry", "first-entry", "First, no session", { ...FIRST, width: 880, sideBar: 380, noBottomPanel: true }],

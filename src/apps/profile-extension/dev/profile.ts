@@ -382,7 +382,7 @@ const ADF87_REGIONS: Region[] = [
 ]
 
 /**
- * A profile for the C172 written from nothing, as the docs' Your first profile page shows it: the new profile snippet's
+ * A profile for the C172 written from nothing, as the docs' Your first entry page shows it: the new profile snippet's
  * text with its maker, name, and status filled in, and its placeholder variant and entry still blank, without the
  * `authors:` the snippet writes, which the format is to drop (user, 2026-12-06); then the same profile once Add has
  * named the aircraft's whole folder, which the page recommends, and the beacon's entry has taken the blank one's place.
@@ -409,7 +409,7 @@ status: partial
 
 aircraft:
   variants:
-    c172sp: asobo_c172sp
+    base: asobo_c172sp
 
 state:
   lights_beacon:
@@ -493,7 +493,7 @@ const ADF87_LINES = linesOf(ADF87_REGIONS)
 /** The C172 imports the module, so its flight runs the module's entries, and the editor draws their lenses and boxes. */
 export const ADF87: Profile = { ...C172, file: "asobo_adf_87.yaml", folder: "modules", lines: ADF87_LINES, facts: factsOf(ADF87_LINES) }
 
-/** The C172 Classic Passengers, which the docs' Your first profile page loads, as its `A:TITLE` names it. */
+/** The C172 Classic Passengers, which the docs' Your first entry page loads, as its `A:TITLE` names it. */
 const CLASSIC = "C172SP Classic Passengers"
 const C172_NEW_LINES = linesOf(C172_NEW_REGIONS)
 export const C172_NEW: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines: C172_NEW_LINES, facts: factsOf(C172_NEW_LINES), aircraft: CLASSIC }

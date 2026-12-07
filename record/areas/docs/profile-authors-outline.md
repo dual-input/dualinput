@@ -52,10 +52,13 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - The profiles come from the extension's "Get Dual Input's profiles", as the submission design has it, with no git.
 - **Open:** a draft is written, `docs/profile-authors/install-the-tools.mdx`, and waits until the extension can get and submit profiles, to check its labels and take its picture (user, 2026-12-06).
 
-### Your first profile
+### Your first entry
 
 - **Owns:** a new file in `aircraft\` from the new profile snippet, named by our rule; filling `variants` with Add this aircraft; one entry; hosting a session alone to see its live value; and a save, then a playback with the recorder.
-- **Decisions** (user, 2026-12-06):
+- **Decisions** (user, 2026-12-06, and the title and the `base` variant, 2026-12-07):
+  - It's called Your first entry, since the entry is what the page builds toward.
+  - The folder's variant is `base`, the ID the extension is to suggest for a profile's first variant when it's a whole folder.
+  - The steps say what to do and what follows on the main path, with no sentence for a value that doesn't change, since many causes can stop it.
   - The order is the work's: write the entry, then host a session to see its live value, then save and play it back with the recorder.
   - The example is the beacon, an `A:` read with a `K:` write, since those names work in most aircraft.
   - Run is left out: an author tests with the recorder, saving first, since a save takes a second or two and formats the file.

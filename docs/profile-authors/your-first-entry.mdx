@@ -1,5 +1,5 @@
 ---
-title: Your first profile
+title: Your first entry
 description: Write a profile for your aircraft with one entry, and see it sync in your own sim.
 reader: profile-author
 level: new
@@ -30,7 +30,6 @@ Then fill in its first fields, pressing Tab to move to the next:
 
 - `maker`: the aircraft's developer, as pilots know it, such as `Black Square`.
 - `name`: the aircraft itself, without its developer, such as `Baron 58P Professional`.
-  Dual Input's EFB app shows the two this way, one above the other.
 - `status`: leave it at `partial` until the profile syncs everything the aircraft lets it.
 
 <Shot scene="profile-extension/first-new-file" focus='region "Explorer"' crop="corner" margin="26 18" size="853 200" wide alt="VS Code's Explorer with a new asobo-c172sp.yaml in the aircraft folder, and new profile suggested in the empty file." />
@@ -41,7 +40,7 @@ Then fill in its first fields, pressing Tab to move to the next:
 ### Add your aircraft
 
 In the sim, load a flight in the aircraft.
-In VS Code, select **Add** and your aircraft's name, above `variants:`.
+In VS Code, select <Shot scene="profile-extension/first-add" focus='link "Add C172SP Classic Passengers"' margin="6 2" inline alt="Add C172SP Classic Passengers" /> above `variants:`.
 In the Dual Input panel, select **Its whole folder**, so the profile covers every variation of the aircraft in that folder, then select **Add**.
 
 <Shot scene="profile-extension/first-add" focus='region "Editor"' crop="corner" margin="26 -104" size="853 440" wide alt="A new profile with Add C172SP Classic Passengers above variants, and the Dual Input panel with Its whole folder picked." />
@@ -52,8 +51,7 @@ In the Dual Input panel, select **Its whole folder**, so the profile covers ever
 ### Write one entry
 
 An entry tells Dual Input how to read a control, and how to write it.
-In place of the snippet's blank entry, write one for a control.
-The beacon makes a good first one, since its names work in most aircraft:
+Replace the placeholder lines with the ones below, for the beacon light:
 
 ```yaml
   lights_beacon:
@@ -62,6 +60,8 @@ The beacon makes a good first one, since its names work in most aircraft:
     write: K('BEACON_LIGHTS_SET')
 ```
 
+This entry works in most aircraft, so it may work in yours too.
+
 <Shot scene="profile-extension/first-entry" focus='region "Editor"' crop="corner" margin="26 -42" size="853 250" wide alt="The profile with its beacon entry, which reads A:LIGHT BEACON:1 and writes K:BEACON_LIGHTS_SET." />
 
 </Step>
@@ -69,9 +69,8 @@ The beacon makes a good first one, since its names work in most aircraft:
 
 ### Host a session to see its live value
 
-Live values show only in a session's flight, so host one on your own: open Dual Input in the sim's EFB, select **Host a session**, then **Ready**.
-Flip the beacon in the cockpit, and its value beside the `read:` line changes.
-If it never changes, the name is wrong.
+Open Dual Input in the sim's EFB, select **Host a session**, then **Ready**.
+Flip the beacon switch in the cockpit, and its value beside the `read:` line will change.
 
 <Shot scene="profile-extension/first-live" focus='region "Editor"' crop="corner" margin="26 -42" size="853 250" wide alt="The beacon entry with its live value, true, beside its read line, and the Dual Input panel in a flight in the C172." />
 
@@ -83,8 +82,8 @@ If it never changes, the name is wrong.
 Save the file with Ctrl+S.
 VS Code tidies its layout, and Dual Input loads it into your session within seconds.
 
-Then click <Shot scene="profile-extension/recorder-nothing-recorded" focus='button "Record"' margin="0" inline alt="Record" />, flip the beacon, and click <Shot scene="profile-extension/recorder-recorded" focus='button "Play"' margin="0" inline alt="Play" />.
-Dual Input puts the cockpit back as it was, then plays your change into it the way a crew member's would arrive, so the beacon flips without you.
+Then click <Shot scene="profile-extension/recorder-nothing-recorded" focus='button "Record"' margin="0" inline alt="Record" />, flip the beacon switch, and click <Shot scene="profile-extension/recorder-recorded" focus='button "Play"' margin="0" inline alt="Play" />.
+Dual Input resets your cockpit to the beginning of the recording, then plays back your changes.
 
 <Shot scene="profile-extension/first-recording" focus='button "Record"' crop="corner" margin="16 16" size="360 72" alt="The recorder in the Dual Input panel, recording." />
 

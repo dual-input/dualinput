@@ -178,9 +178,6 @@ async function deploy(): Promise<void> {
   run(process.execPath, [WRANGLER, "deploy", "--config", config], { env: QUIET })
 }
 
-/** The secrets the bot's Worker holds, each set with `node tools/bot.ts secret <name>`. */
-const SECRETS = ["DISCORD_BOT_TOKEN", "DISCORD_CLIENT_SECRET", "GITHUB_APP_KEY", "GITHUB_WEBHOOK_SECRET"]
-
 /**
  * Sets one of the Worker's secrets, so its value never shows on screen or sits in the terminal's
  * history: the bot's token from the copy `preview` keeps, the GitHub App's key from the file GitHub
@@ -188,7 +185,9 @@ const SECRETS = ["DISCORD_BOT_TOKEN", "DISCORD_CLIENT_SECRET", "GITHUB_APP_KEY",
  * the client secret as input that isn't shown.
  */
 async function secret(name: string, file?: string): Promise<void> {
-  if (!SECRETS.includes(name)) throw new Failed(`the bot's secrets are ${SECRETS.join(", ")}`)
+  // The list lives in here, since `main` above runs before the file's later lines define anything.
+  const secrets = ["DISCORD_BOT_TOKEN", "DISCORD_CLIENT_SECRET", "GITHUB_APP_KEY", "GITHUB_WEBHOOK_SECRET"]
+  if (!secrets.includes(name)) throw new Failed(`the bot's secrets are ${secrets.join(", ")}`)
   let value: string
   if (name === "DISCORD_BOT_TOKEN") {
     value = savedToken() ?? ""

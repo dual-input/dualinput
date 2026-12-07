@@ -2,13 +2,13 @@
 // as Discord's message text writes it, the app's emoji by name and ID.
 
 export const EMOJIS: Record<string, string> = {
-  more: "<:more_f6d2f9d9:1579274628516290701>",
-  added: "<:added_89dc92ba:1579270472913391726>",
-  comment: "<:comment_e8ca3ffe:1579490462971068548>",
-  working: "<a:working_60396fac:1579265023916769371>",
-  waiting: "<:waiting_4e10112a:1579263985071693865>",
-  stale: "<:stale_dda453ef:1579480930828157008>",
-  failed: "<:failed_62ec5848:1579263987487477881>",
-  live: "<:live_3d0eefa9:1579263989118935070>",
-  ended: "<:ended_62216b17:1579263990624952416>"
+  more: "<:more_eb5ab0a5:1579572205484769370>",
+  added: "<:added_97edda81:1579572207540240435>",
+  comment: "<:comment_3e90c9dd:1579572209515761775>",
+  working: "<a:working_13d5f604:1579572211457593404>",
+  waiting: "<:waiting_86e0e400:1579572213110284340>",
+  stale: "<:stale_7115cabc:1579572214729277554>",
+  failed: "<:failed_4fa05b83:1579572216377385021>",
+  live: "<:live_d810dc2b:1579572224451420255>",
+  ended: "<:ended_428a02da:1579572226712141956>"
 }

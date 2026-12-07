@@ -8,6 +8,21 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-07: Discord's light theme lost the bot's icons drawn for its dark one, and mid-tones read in both
+
+**Asked:** whether the bot's emoji and badges, drawn for Discord's dark theme, read in its light one, since an emoji or a picture keeps its colors in both ([a submission's card](09-getting-and-submitting.md#a-submissions-card)).
+
+**Expected:** the colored icons to read, and the gray and text-colored ones to go faint.
+
+**Found**, with the user's Discord switched to its light theme and read in its web client, where a card is white and a button's fill is about `#efeff0`:
+
+- The icons in the dark theme's text color, `#dbdee1`, the More button's dots, the added-changes plus, and the comment bubble, couldn't be seen: 1.35:1 against the card, and the More button looked empty.
+- The gray icons, `#a1a1a1`, measured 2.58:1, and the status colors from the apps' dark palette 1.72:1 for the amber, 1.81:1 for the green, and 2.80:1 for the red.
+- In the forum's list and on a post's card, the badge tiles, white at 5% to 20% over the dark theme, left Complete and Module about invisible, and Partial, Flawless, and the new post's hourglass faint; Experimental's amber read.
+- Mid-tones keep about 3:1 or more against both the white card and the dark theme's `#393a41`: gray `#8b8b93` at 3.38:1 and 3.35:1, green `#28a05a` at 3.35:1 and 3.38:1, red `#e5534b` at 3.70:1 and 3.06:1, and amber `#c98a12` at 2.95:1 and 3.84:1, computed from their colors and checked by eye on a mock of both cards.
+
+**Changed:** the user picked the mid-tones for every icon (user, 2026-12-07), in `src/bot/dev/icons.ts`, so the dark theme's More, plus, and comment icons are gray where they were the text's color. The badges wait for a design of their own.
+
 ## 2026-12-07: Discord shows a bot's `vscode://` link as plain text, and refuses one on a link button
 
 **Asked:** whether a bot's card can link `vscode://` itself, so "Open in VS Code" needs no page at the bot's address ([what Submit does](09-getting-and-submitting.md#what-submit-does)), since our earlier test was of a link a person wrote, and an app's message might be allowed more (user, 2026-12-07).

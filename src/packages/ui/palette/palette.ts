@@ -28,7 +28,7 @@ export const colors = {
   secondary: "#262626",
   "secondary-foreground": "#fafafa",
   muted: "#262626",
-  // `COLORS` in src/apps/profile-extension/src/boxes.ts and `MUTED` in src/bot/dev/icons.ts copy it, so change all three together.
+  // `COLORS` in src/apps/profile-extension/src/boxes.ts copies it, so change both together.
   "muted-foreground": "#a1a1a1",
   accent: "#262626",
   "accent-foreground": "#fafafa",
@@ -36,13 +36,11 @@ export const colors = {
   // Information, a notification's lowest level; then the warning, trouble, and success colors.
   info: "#bdd7f5",
   "info-foreground": "#0a0a0a",
-  // `COLORS` in src/apps/profile-extension/src/boxes.ts and `ICONS` in src/bot/dev/icons.ts copy it, so change all three together.
+  // `COLORS` in src/apps/profile-extension/src/boxes.ts copies it, so change both together.
   warning: "#f1be4d",
   "warning-foreground": "#461901",
-  // `ICONS` in src/bot/dev/icons.ts copies it, so change both together.
   destructive: "#ea7977",
   "destructive-foreground": "#460809",
-  // `ICONS` in src/bot/dev/icons.ts copies it, so change both together.
   success: "#6fd58d",
   "success-foreground": "#052e16",
   // A value read from the sim right now, as a box after a `read:` or `on:` line shows one;

@@ -200,6 +200,18 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 - Sending a profile, updating one, and our review, until the design of how profiles are sent settles them (user, 2026-12-06).
 - A page for each of the extension's tools, such as Run, the Sync log, and the recorder, beyond what Testing says of them (user, 2026-12-06).
 
+## Links to add once their pages exist
+
+A page names a page that isn't written yet without linking it, since the link would lead to a missing page, so each of these gets its link when its target is written:
+
+| Page | Where | Links to |
+| --- | --- | --- |
+| What's in a profile | The parts table's `aircraft`, `import`, `displays`, and `state` rows | Variants, Modules, Displays and figures, and the first page of Reading and writing |
+| What's in a profile | Aircraft: "The Variants page explains how." | Variants |
+| What's in a profile | Imports: "The Modules page goes into the details" | Modules |
+| What's in a profile | Displays, state, and seats: the `displays` line | Displays and figures |
+| Your first entry | Write one entry, for a reader whose aircraft the beacon's names don't fit | Find a control's variables and events |
+
 ## Open points
 
 - **Who sets `flawless`:** an author sets every status themselves, and whether `flawless` should take more than the author's word waits for a later design, so What's in a profile says nothing of it (user, 2026-12-07).

@@ -390,7 +390,7 @@ const ADF87_REGIONS: Region[] = [
 const C172_NEW_REGIONS: Region[] = [
   { from: 1, text: String.raw`maker: Asobo
 name: Cessna 172 Skyhawk
-status: partial
+status: experimental
 
 aircraft:
   variants:
@@ -405,7 +405,7 @@ state:
 const C172_FIRST_REGIONS: Region[] = [
   { from: 1, text: String.raw`maker: Asobo
 name: Cessna 172 Skyhawk
-status: partial
+status: experimental
 
 aircraft:
   variants:

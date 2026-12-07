@@ -761,17 +761,19 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
   `status` takes one of four values, best first:
   - `flawless`: everything a crew uses syncs, with no known issue.
   - `complete`: everything the aircraft lets sync does, and what's left is its limits or rough edges.
-  - `partial`: the profile doesn't yet sync everything the aircraft would let it.
-  - `experimental`: the aircraft is built in a way that works against a shared cockpit, as a custom flight model can.
+  - `partial`: a working profile, though incomplete: a crew can fly with it, and it doesn't yet sync everything the aircraft would let it.
+  - `experimental`: not yet ready for a crew to fly, because the profile is still early, or because the aircraft is built in a way that works against a shared cockpit, as a custom flight model can.
 
   A maintainer reviewing a profile's change checks a `flawless` claim against what crews report, and the profile authors' documentation, [stage 22e](../build/plan.md#22e-the-docs)'s, says `flawless` needs no known issue.
   Every entry, of either kind, gains optional `notes` for pilots, which the checklist shows under the name of each entry it holds ([profile entries](../sync/01-profile-entries.md)).
   Where pilots read the notes of any other entry is a later call, so nothing shows them yet, and the profile engine keeps them in the profile it resolves for that call's design.
   The `checklist:` block and the authors' notes, the slip for the whole profile that home shows signed from `authors`, come after v1, and the design has made room for both; an entry's `notes` are apart from that slip.
-  Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, and 2026-12-02.
+  Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, 2026-12-02, and 2026-12-07.
 - **Because:** a profile is usually as complete as its aircraft lets it be, so what differs between aircraft is how well a shared cockpit works in each, not how far along its profile is (user, 2026-11-25).
   The key was `maturity` until then, `stable` or `experimental`, and nearly every profile that works with rough edges would have claimed `stable` ([issue 5](https://github.com/dual-input/dualinput/issues/5)).
-  `complete` measures a profile against what its aircraft allows, since a value measured against the whole cockpit would put a finished profile on a limited aircraft in `partial`, beside one barely started (user, 2026-11-25).
+  `complete` measures a profile against what its aircraft allows, since a value measured against the whole cockpit would put a finished profile on a limited aircraft in `partial`, beside unfinished ones (user, 2026-11-25).
+  A pilot picking from the EFB app's list reads `partial` as a profile a crew can fly, so a profile too early to fly is `experimental`, as one for an aircraft that works against a shared cockpit is: either way a crew can't fly with it yet (user, 2026-12-07).
+  A new profile's snippet offers `experimental` first for that reason.
   Authors' standards differ, so `complete` is a claim most can make honestly, and `flawless` admits no issue at all, for a pilot who wants a crew's best experience.
   The key isn't `rating`, which stays free for a rating pilots may give profiles later.
 

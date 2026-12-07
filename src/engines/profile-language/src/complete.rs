@@ -991,7 +991,7 @@ impl Snippet {
 pub(crate) const NEW_PROFILE: Snippet = Snippet {
     label: "new profile",
     detail: "A profile: its maker, name, status, authors, one variant, and one state entry",
-    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|partial,complete,flawless,experimental|}\nauthors: ${4:authors}\n\naircraft:\n  variants:\n    ${5:id}: ${6:folder}\n\nstate:\n  ${7:key}:\n    name: ${8:name}\n    read: L('${9}')\n    write: L('${9}')\n",
+    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|experimental,partial,complete,flawless|}\nauthors: ${4:authors}\n\naircraft:\n  variants:\n    ${5:id}: ${6:folder}\n\nstate:\n  ${7:key}:\n    name: ${8:name}\n    read: L('${9}')\n    write: L('${9}')\n",
 };
 
 pub(crate) const NEW_MODULE: Snippet = Snippet {

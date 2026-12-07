@@ -2,7 +2,7 @@
 // stand-ins for Discord and GitHub that hold a small Discord server and the profiles' repository,
 // with a way to link an account as an author would.
 
-import { generateKeyPairSync, sign } from "node:crypto"
+import { createHmac, generateKeyPairSync, sign } from "node:crypto"
 import path from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 
@@ -17,7 +17,9 @@ export const FORUM = "40"
 export const REVIEWER = "50"
 export const CLOSED_TAG = "60"
 export const OWNER = "70"
+export const DEVELOPER = "80"
 export const REPOSITORY = "dual-input/profiles"
+const WEBHOOK_SECRET = "webhook-secret"
 
 /** Who presses or types: their Discord account, and the roles they hold, Reviewer among them or not. */
 export type Presser = { id: string; roles?: string[] }
@@ -39,6 +41,8 @@ export type Bot = {
   closeForm(submission: string, reason: string, presser: Presser, token?: string): Promise<Record<string, unknown>>
   /** A command, as `/profiles name` is `command("profiles", [{ name: "name", type: 1, options: [...] }])`. */
   command(name: string, options: unknown[], presser: Presser, token?: string): Promise<Record<string, unknown>>
+  /** GitHub's webhook for `event`, signed with the app's webhook secret unless `secret` says another; its status. */
+  hook(event: string, payload: unknown, secret?: string): Promise<number>
   stop(): Promise<void>
 }
 
@@ -81,6 +85,8 @@ export async function startBot(): Promise<Bot> {
       DISCORD_PROFILES_FORUM: FORUM,
       DISCORD_REVIEWER_ROLE: REVIEWER,
       DISCORD_OWNER: OWNER,
+      DISCORD_DEVELOPER_ROLE: DEVELOPER,
+      GITHUB_WEBHOOK_SECRET: WEBHOOK_SECRET,
       DISCORD_PUBLIC_KEY: appPublicKey,
       DISCORD_CLOSED_TAG: CLOSED_TAG,
       GITHUB_API: githubApi.url,
@@ -120,6 +126,12 @@ export async function startBot(): Promise<Bot> {
     closeForm: (submission, reason, presser, token) =>
       interact({ type: 5, data: { custom_id: `closing:${submission}`, components: [{ type: 18, id: 1, component: { type: 4, id: 2, custom_id: "reason", value: reason } }] } }, presser, token),
     command: (name, options, presser, token) => interact({ type: 2, data: { id: "1", name, type: 1, options } }, presser, token),
+    async hook(event, payload, secret = WEBHOOK_SECRET) {
+      const text = JSON.stringify(payload)
+      const signature = `sha256=${createHmac("sha256", secret).update(text).digest("hex")}`
+      const answer = await fetch(`${url}/github/webhooks`, { method: "POST", headers: { "Content-Type": "application/json", "X-GitHub-Event": event, "X-Hub-Signature-256": signature }, body: text })
+      return answer.status
+    },
     async link(id, name) {
       people.set(id, name.toLowerCase())
       const started = await fetch(`${url}/v1/link`, { redirect: "manual" })

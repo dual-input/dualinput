@@ -32,6 +32,7 @@ export type SubmissionRow = {
   branch: string
   pull: number | null
   head: string | null
+  merge: string | null
   card: string | null
   version: number
   approved_version: number | null
@@ -231,6 +232,15 @@ export async function version(env: Env, id: string): Promise<Response> {
   const found = await fileAt(env, row.file, row.branch)
   if (!found) return refuse(404, "unknown", "The submission's file isn't on its branch.")
   return Response.json({ submission: row.id, file: row.file, content: new TextDecoder().decode(found.bytes), base: row.base })
+}
+
+/** Draws a submission's card again from its row, opening its post first if Discord closed it. */
+export async function editCard(env: Env, id: string): Promise<void> {
+  const row = (await submissionOf(env, id)) as SubmissionRow
+  const post = await postOf(env, row.file)
+  if (!post || !row.card) return
+  await reopen(env, post.thread)
+  await discord(env, "PATCH", `/channels/${post.thread}/messages/${row.card}`, cardMessage(await cardViewOf(env, row)))
 }
 
 /** What a submission's card shows, from its row and the tables it names. */

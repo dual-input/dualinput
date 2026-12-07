@@ -22,11 +22,9 @@ import { github, repo } from "./github.ts"
 import { randomId } from "./ids.ts"
 import type { Env } from "./index.ts"
 import { displayName, nameKey } from "./names.ts"
-import { cardMessage } from "./profiles/card.ts"
 import { type CannotApprove, REPLIES } from "./profiles/replies.ts"
-import { postOf } from "./posts.ts"
 import { discord } from "./rest.ts"
-import { CHANGEABLE, cardViewOf, contributorsOf, end, type SubmissionRow, submissionOf } from "./submissions.ts"
+import { CHANGEABLE, cardViewOf, contributorsOf, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
 
 /** Who pressed or typed: their Discord account and the server's roles they hold. */
 type Presser = { id: string; roles: string[] }
@@ -173,7 +171,8 @@ async function approve(env: Env, row: SubmissionRow, by: string, token: string):
   if (!taken.meta.changes) return deleteReply(env, token)
   await editCard(env, row.id)
   try {
-    await github(env, "PUT", `${repo(env)}/pulls/${row.pull}/merge`, { merge_method: "rebase", sha: row.head })
+    const merged = await github<{ sha: string }>(env, "PUT", `${repo(env)}/pulls/${row.pull}/merge`, { merge_method: "rebase", sha: row.head })
+    await env.DB.prepare("UPDATE submissions SET merge = ? WHERE id = ?").bind(merged.sha, row.id).run()
   } catch {
     await env.DB.prepare("UPDATE submissions SET state = 'waiting', approved_version = NULL, by = NULL WHERE id = ?").bind(row.id).run()
     await editCard(env, row.id)
@@ -211,13 +210,6 @@ async function cannotApprove(env: Env, row: SubmissionRow, presser: Presser): Pr
 /** Reviewers and the user may close a waiting submission. */
 function mayClose(env: Env, presser: Presser): boolean {
   return presser.roles.includes(env.DISCORD_REVIEWER_ROLE) || presser.id === env.DISCORD_OWNER
-}
-
-/** Draws a submission's card again from its row. */
-async function editCard(env: Env, id: string): Promise<void> {
-  const row = (await submissionOf(env, id)) as SubmissionRow
-  const post = await postOf(env, row.file)
-  if (post && row.card) await discord(env, "PATCH", `/channels/${post.thread}/messages/${row.card}`, cardMessage(await cardViewOf(env, row)))
 }
 
 /** A form's answer to its text input `id`, wherever in the form's parts it sits. */

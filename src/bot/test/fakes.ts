@@ -68,6 +68,19 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
     Object.assign(pull, call.body)
     return { body: {} }
   })
+  const files = new Map<number, string[]>()
+  const comments = new Map<number, string[]>()
+  standIn.on(`GET ${repo}/pulls/:number/files`, (_call, { number }) => ({ body: (files.get(Number(number)) ?? []).map((filename) => ({ filename })) }))
+  standIn.on(`POST ${repo}/issues/:number/comments`, (call, { number }) => {
+    comments.set(Number(number), [...(comments.get(Number(number)) ?? []), (call.body as { body: string }).body])
+    return { status: 201, body: {} }
+  })
+  // Whether the second commit holds the first, by walking its parents.
+  standIn.on(`GET ${repo}/compare/:range`, (_call, { range }) => {
+    const [base, tip] = (range ?? "").split("...")
+    for (let at: string | undefined = tip; at; at = commits.get(at)?.parent) if (at === base) return { body: { status: at === tip ? "identical" : "ahead" } }
+    return { body: { status: "diverged" } }
+  })
   // A rebase merge puts the branch's one change on main's newest commit, keeping its author.
   standIn.on(`PUT ${repo}/pulls/:number/merge`, (call, { number }) => {
     const pull = pulls.get(Number(number))
@@ -88,11 +101,23 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
     refs,
     commits,
     pulls,
-    /** Makes `main` a commit holding `files`, after whatever it held. */
-    commit(files: Record<string, string>, message = "a change from outside the submissions") {
+    /** The files each pull request changes, as a test sets them for one opened from outside. */
+    files,
+    /** The comments the bot left on each pull request. */
+    comments,
+    /** A pull request opened outside the bot, as GitHub's webhook names it. */
+    outside(number: number, changed: string[]) {
+      pulls.set(number, { title: "outside", head: `someone:${number}`, base: "main", body: "", state: "open" })
+      files.set(number, changed)
+    },
+    /** Makes `main` a commit holding `files` after whatever it held, a file given as null taken out. */
+    commit(files: Record<string, string | null>, message = "a change from outside the submissions") {
       const parent = refs.get("heads/main")
       const all = new Map(parent ? commits.get(parent)?.files : undefined)
-      for (const [path, content] of Object.entries(files)) all.set(path, content)
+      for (const [path, content] of Object.entries(files)) {
+        if (content === null) all.delete(path)
+        else all.set(path, content)
+      }
       const id = sha()
       commits.set(id, { files: all, parent, message })
       refs.set("heads/main", id)
@@ -112,6 +137,30 @@ export type FakeDiscord = ReturnType<typeof fakeDiscord>
 
 export function fakeDiscord(standIn: StandIn) {
   const threads = new Map<string, Thread>()
+  /** Who reacted to each post's summary with the bell, by the post, as a test sets them. */
+  const bells = new Map<string, string[]>()
+  /** The server's roles by ID, with their names, and the roles each member holds. */
+  const roles = new Map<string, string>()
+  const held = new Map<string, Set<string>>()
+  standIn.on("GET /channels/:channel/messages/:message/reactions/:emoji", (call, { channel }) => {
+    const people = (bells.get(channel ?? "") ?? []).map((id) => ({ id }))
+    const bot = thread(channel)?.reactions.has("🔔") ? [{ id: "bot", bot: true }] : []
+    return { body: call.query.get("after") ? [] : [...bot, ...people] }
+  })
+  standIn.on("POST /guilds/:server/roles", (call) => {
+    const id = `role-${next++}`
+    roles.set(id, (call.body as { name: string }).name)
+    return { body: { id } }
+  })
+  standIn.on("DELETE /guilds/:server/roles/:role", (_call, { role }) => (roles.delete(role ?? "") ? {} : { status: 404, body: { message: "Unknown Role", code: 10011 } }))
+  standIn.on("PUT /guilds/:server/members/:user/roles/:role", (_call, { user, role }) => {
+    held.set(user ?? "", new Set([...(held.get(user ?? "") ?? []), role ?? ""]))
+    return {}
+  })
+  standIn.on("DELETE /guilds/:server/members/:user/roles/:role", (_call, { user, role }) => {
+    held.get(user ?? "")?.delete(role ?? "")
+    return {}
+  })
   /** Each interaction's reply as the bot last changed it afterward, by the interaction's token, or `"deleted"`. */
   const replies = new Map<string, unknown>()
   let next = 9_000
@@ -170,6 +219,9 @@ export function fakeDiscord(standIn: StandIn) {
   return {
     threads,
     replies,
+    bells,
+    roles,
+    held,
     /** A post the bot made before a test, such as a live profile's, with a summary as its first message. */
     add(forum: string, name: string): string {
       const id = String(next++)

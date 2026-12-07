@@ -29,6 +29,7 @@
     // TODO: the Reviewer role's and the Closed tag's IDs, once the server's setup makes them, and
     // the user's own Discord account's.
     "DISCORD_REVIEWER_ROLE": "",
+    "DISCORD_DEVELOPER_ROLE": "",
     "DISCORD_OWNER": "",
     "DISCORD_CLOSED_TAG": "",
     "GITHUB_API": "https://api.github.com",

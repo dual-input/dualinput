@@ -9,6 +9,7 @@ import { handle } from "./interactions.ts"
 import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
 import { openPage } from "./open.ts"
 import { refusalAnswer, submit, version, waiting, withdrawRequest } from "./submissions.ts"
+import { webhook } from "./webhooks.ts"
 
 /** What src/bot/wrangler.jsonc gives the Worker, and the secrets set on it by hand. */
 export interface Env {
@@ -35,6 +36,10 @@ export interface Env {
   DISCORD_REVIEWER_ROLE: string
   /** The user's own Discord account, the one that may `/block`, `/unblock`, and close any submission. */
   DISCORD_OWNER: string
+  /** The Profile developer role, which the bot gives each submitter at their first merge. */
+  DISCORD_DEVELOPER_ROLE: string
+  /** The secret the GitHub App signs each webhook with, a secret of the Worker's. */
+  GITHUB_WEBHOOK_SECRET: string
   /** The Profiles forum's Closed tag, which marks an ended post. */
   DISCORD_CLOSED_TAG: string
   /** GitHub's REST API, as `https://api.github.com`, or a test's stand-in. */
@@ -88,6 +93,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return submit(env, request)
     case "GET /v1/waiting":
       return waiting(env)
+    case "POST /github/webhooks":
+      return webhook(env, request, ctx)
   }
   const [, id, withdraw] = /^\/v1\/submissions\/(\w+)(\/withdraw)?$/.exec(url.pathname) ?? []
   if (id && request.method === "GET" && !withdraw) return version(env, id)

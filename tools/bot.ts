@@ -4,11 +4,12 @@
 //   node tools/bot.ts preview <channel ID>
 //   node tools/bot.ts chips
 //   node tools/bot.ts commands
-//   node tools/bot.ts deploy
+//   node tools/bot.ts deploy [commit]
 //   node tools/bot.ts secret <name> [file]
 //
-// `deploy` builds the bot's pages, applies D1's migrations, and deploys the Worker. `secret` sets
-// one of the Worker's secrets without its value showing anywhere.
+// `deploy` builds the bot's pages, applies D1's migrations, and deploys the Worker, and
+// .github/workflows/bot.yml runs it with the commit whenever CI passes on main. `secret` sets one
+// of the Worker's secrets without its value showing anywhere.
 //
 // `chips` draws each profile status's badge as the EFB app draws it, deploys the bot's Worker,
 // which serves the pictures, and then writes their addresses into src/bot/src/chips.ts.
@@ -44,7 +45,7 @@ import type { Sample } from "../src/bot/dev/messages.ts"
 import { QUIET, WRANGLER } from "./lib/backend.ts"
 import { buildBotPages } from "./lib/bot-pages.ts"
 import { ROOT } from "./lib/repo.ts"
-import { Failed, main, run } from "./lib/run.ts"
+import { Failed, main, output, run } from "./lib/run.ts"
 
 const API = "https://discord.com/api/v10"
 const EMOJIS = path.join(ROOT, "src", "bot", "src", "emojis.ts")
@@ -69,10 +70,10 @@ main(async () => {
   const [step, channel, ...rest] = process.argv.slice(2)
   if (step === "chips" && !channel) return chips()
   if (step === "commands" && !channel) return commands()
-  if (step === "deploy" && !channel) return deploy()
+  if (step === "deploy" && (!channel || /^[0-9a-f]{40}$/.test(channel)) && !rest.length) return deploy(channel)
   if (step === "secret" && channel) return secret(channel, rest[0])
   if ((step !== "preview" && step !== "round") || !channel || !/^\d+$/.test(channel) || rest.length) {
-    throw new Failed("usage: node tools/bot.ts preview <channel ID> | chips | commands | deploy | secret <name> [file]")
+    throw new Failed("usage: node tools/bot.ts preview <channel ID> | chips | commands | deploy [commit] | secret <name> [file]")
   }
   if (step === "round") return round(channel)
   let token = process.env.DISCORD_BOT_TOKEN || savedToken()
@@ -166,12 +167,19 @@ async function round(channel: string): Promise<void> {
   console.log(`${new Date().toLocaleTimeString()}: ${MESSAGES.length} messages up to date`)
 }
 
-/** Dual Input's Discord server, as the Worker's settings name it. */
 /**
  * Deploys the bot: its two pages built into public/pages/, which isn't committed, then D1's
- * migrations, then the Worker, so the Worker never runs against tables it doesn't know.
+ * migrations, then the Worker, so the Worker never runs against tables it doesn't know. Given the
+ * commit CI passed on, it deploys nothing once main has moved past that commit, since a run of CI
+ * that passes late, such as one run again, would otherwise put an older Worker over main's, on a
+ * D1 holding main's newer migrations, as tools/backend.ts does for the backend.
  */
-async function deploy(): Promise<void> {
+async function deploy(commit?: string): Promise<void> {
+  if (commit) {
+    // `git ls-remote` prints "<commit>\trefs/heads/main".
+    const tip = output("git", ["ls-remote", "origin", "refs/heads/main"]).split("\t")[0]
+    if (tip !== commit) return console.log(`main has moved past ${commit} to ${tip}, whose own CI run deploys the bot`)
+  }
   await buildBotPages()
   const config = path.join(BOT, "wrangler.jsonc")
   run(process.execPath, [WRANGLER, "d1", "migrations", "apply", "DB", "--remote", "--config", config], { env: QUIET })

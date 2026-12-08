@@ -1,0 +1,41 @@
+# The submission bot deploys whenever CI passes on main: its pages, D1's migrations, then the
+# Worker (record/areas/profiles/bot-setup.md, "Cloudflare"). CI runs the bot's tests, so the bot
+# running is main's. It can also be run by hand on main, to deploy again.
+name: Bot
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Deploys run one at a time, and none is canceled midway. A deploy whose commit main has moved
+# past deploys nothing, since a run of CI passing late, such as one run again, would otherwise
+# put an older Worker over main's.
+concurrency:
+  group: bot
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tools/bot.ts deploy $env:COMMIT
+        env:
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

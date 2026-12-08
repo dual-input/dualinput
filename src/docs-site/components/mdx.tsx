@@ -8,7 +8,6 @@ import { type ComponentProps, createElement } from "react"
 import { Caution } from "@/components/caution"
 import { Chat, Did, Said } from "@/components/chat"
 import { Check } from "@/components/check"
-import { Cockpits } from "@/components/cockpits"
 import { Difference, Differences } from "@/components/differences"
 import { Hint } from "@/components/hint"
 import { Lens } from "@/components/lens"
@@ -77,7 +76,6 @@ export function mdxComponents(overrides?: MDXComponents) {
     Caution,
     Chat,
     Check,
-    Cockpits,
     Did,
     Difference,
     Differences,

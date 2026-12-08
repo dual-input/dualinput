@@ -78,19 +78,6 @@ function styleOf(scope: string): string {
     .join(";")
 }
 const STYLES = Object.fromEntries([...Object.values(ROLES), COLON].map((scope) => [scope, styleOf(scope)]))
-
-/**
- * A role's color in each palette, as the variables `.profile-fill` in app/global.css reads, for a drawing that colors
- * profile text itself, as How syncing works' cockpits do (components/cockpits.tsx).
- */
-export function roleFill(role: Role): Record<string, string> {
-  return Object.fromEntries(
-    STYLES[ROLES[role]]!.split(";")
-      .filter((one) => !one.includes("font-weight"))
-      .map((one) => one.split(":") as [string, string]),
-  )
-}
-
 type Node = { type: string; value?: string; children?: Node[]; data?: Record<string, unknown> }
 
 const ROLE = /\{:\.([\w-]+)\}$/

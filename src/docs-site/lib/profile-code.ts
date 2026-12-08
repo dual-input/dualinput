@@ -7,8 +7,9 @@
 //
 // A piece of profile text in a sentence, such as `variants:`, takes its colors too, from a role the page names after
 // it: `variants:{:.field}`. The grammar can't color the piece alone, since a key's color comes from the line's indent
-// and the block above it, which a sentence leaves out.
-import type { LanguageRegistration, ThemeRegistrationRaw } from "shiki"
+// and the block above it, which a sentence leaves out. A whole line of an entry, as `variants: [skis, floats]{:.line}`,
+// is the exception: the grammar colors it once it's given an entry's indent.
+import { createHighlighter, type HighlighterGeneric, type LanguageRegistration, type ThemeRegistrationRaw } from "shiki"
 import { bundledThemes } from "shiki/themes"
 
 import manifest from "../../apps/profile-extension/package.json"
@@ -92,13 +93,51 @@ export const withoutRoles = (markdown: string) => markdown.replace(/`([^`\n]*?)\
  * the build.
  */
 export function remarkProfileRoles() {
-  return (tree: Node, file: { path?: string }) => {
+  return async (tree: Node, file: { path?: string }) => {
+    const lines: Node[] = []
     const visit = (node: Node) => {
-      if (node.type === "inlineCode" && node.value) withRole(node, node.value, file.path)
+      if (node.type === "inlineCode" && node.value) {
+        if (ROLE.exec(node.value)?.[1] === "line") lines.push(node)
+        else withRole(node, node.value, file.path)
+      }
       node.children?.forEach(visit)
     }
     visit(tree)
+    if (lines.length > 0) {
+      const highlighter = await lineHighlighter()
+      for (const node of lines) asLine(node, highlighter)
+    }
   }
+}
+
+/** An entry's indent, which a line of it needs before the grammar colors its key as a field's and its value by the key. */
+const INDENT = "    "
+
+/** A highlighter typed for any language's name, since the profile's isn't one of Shiki's bundled ones. */
+type Highlighter = HighlighterGeneric<string, string>
+
+let highlighter: Promise<Highlighter> | undefined
+/** One highlighter, with the code blocks' language and themes, for every page's lines, made for the first. */
+function lineHighlighter(): Promise<Highlighter> {
+  return (highlighter ??= profileCode().then(({ langs, themes }) => createHighlighter({ langs, themes: [themes.light, themes.dark] }) as Promise<Highlighter>))
+}
+
+/** Colors a line of an entry given the role `line` token by token, as a code block colors it. */
+function asLine(node: Node, highlighter: Highlighter) {
+  const text = node.value!.replace(ROLE, "")
+  const [tokens = []] = highlighter.codeToTokens(INDENT + text, { lang: "dualinput-profile", themes: { light: "github-light-dualinput", dark: "github-dark-dualinput" }, defaultColor: false }).tokens
+  let skip = INDENT.length
+  const children = tokens.flatMap((token) => {
+    const value = token.content.slice(skip)
+    skip = Math.max(0, skip - token.content.length)
+    if (!value) return []
+    const style = Object.entries(token.htmlStyle ?? {})
+      .map(([name, color]) => `${name}:${color}`)
+      .join(";")
+    return [{ type: "element", tagName: "span", properties: { style }, children: [{ type: "text", value }] }]
+  })
+  node.value = text
+  node.data = { ...node.data, hProperties: { className: ["shiki"] }, hChildren: children }
 }
 
 function withRole(node: Node, value: string, page: string | undefined) {

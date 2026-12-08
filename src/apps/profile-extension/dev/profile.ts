@@ -419,6 +419,38 @@ state:
 ]
 
 /**
+ * A C172 profile in progress, as the docs' Variants page opens with it: its two folders as `base` and `g1000`, and an
+ * entry for every variant, one for `base`, and one for `g1000`, each as the C172's profile writes it.
+ */
+const C172_ADD_REGIONS: Region[] = [
+  { from: 1, text: String.raw`maker: Asobo
+name: Cessna 172 Skyhawk
+status: experimental
+
+aircraft:
+  variants:
+    base: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+
+state:
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
+  lights_radio:
+    name: Radio Lights
+    read: L('LIGHTING_POTENTIOMETER_7')
+    write: B('LIGHTING_POTENTIOMETER_7_Set')
+    variants: base
+  lights_avionics:
+    name: Avionics Lights
+    read: L('LIGHTING_POTENTIOMETER_5')
+    write: B('LIGHTING_POTENTIOMETER_5_Set')
+    variants: g1000
+` },
+]
+
+/**
  * The C172's panel lights and cabin air, as the docs' Variants page shows the filter folding them: entries for every
  * variant, for `base`, and for `g1000`, mixed, copied from profiles/aircraft/asobo-c172sp.yaml with their line numbers
  * there, after its `state:`, which the grammar reads them under.
@@ -511,14 +543,14 @@ export type Entry = {
   last: number
 }
 
-/** What the editor's lenses, boxes, and breadcrumbs need of the profile. */
-export type Facts = { entries: Entry[]; displays: number | null; variants: number | null }
+/** What the editor's lenses, boxes, and breadcrumbs need of the profile, with the IDs `aircraft:`'s `variants` gives. */
+export type Facts = { entries: Entry[]; displays: number | null; variants: number | null; ids: string[] }
 
 const indentOf = (text: string) => text.length - text.trimStart().length
 
 /** Reads the facts from the lines, as the profile's own layout gives them: a block's entries two spaces in, their fields four. */
 export function factsOf(lines: Line[]): Facts {
-  const facts: Facts = { entries: [], displays: null, variants: null }
+  const facts: Facts = { entries: [], displays: null, variants: null, ids: [] }
   let block = ""
   let section: string | null = null
   let entry: Entry | null = null
@@ -532,6 +564,8 @@ export function factsOf(lines: Line[]): Facts {
       continue
     }
     if (block === "aircraft" && /^ {2}variants:/.test(text)) facts.variants = number
+    const id = block === "aircraft" && facts.variants !== null ? /^ {4}([A-Za-z_][\w-]*):/.exec(text) : null
+    if (id) facts.ids.push(id[1]!)
     if (block !== "state") continue
     const heading = /^ {2}# ═══ (.+?) ═*$/.exec(text)
     if (heading) section = heading[1]!
@@ -578,5 +612,11 @@ const C172_NEW_LINES = linesOf(C172_NEW_REGIONS)
 export const C172_NEW: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines: C172_NEW_LINES, facts: factsOf(C172_NEW_LINES), aircraft: CLASSIC }
 const C172_FIRST_LINES = linesOf(C172_FIRST_REGIONS)
 export const C172_FIRST: Profile = { ...C172_NEW, lines: C172_FIRST_LINES, facts: factsOf(C172_FIRST_LINES) }
+const C172_ADD_LINES = linesOf(C172_ADD_REGIONS)
+/**
+ * The Variants page's profile isn't the one the flight runs, so the editor draws no Run lens or value beside its entries,
+ * which the picture isn't about.
+ */
+export const C172_ADD: Profile = { ...C172, lines: C172_ADD_LINES, facts: factsOf(C172_ADD_LINES), aircraft: "C172SP G1000 Passengers Skis" }
 const C172_FILTER_LINES = linesOf(C172_FILTER_REGIONS)
 export const C172_FILTER: Profile = { ...C172, lines: C172_FILTER_LINES, facts: factsOf(C172_FILTER_LINES) }

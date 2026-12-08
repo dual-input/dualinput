@@ -10,7 +10,7 @@ import { PICK_PLACEHOLDER, PICK_TITLE, pickItems } from "../src/variant-filter.t
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { ADF87, BARON, C172, C172_FILTER, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
+import { ADF87, BARON, C172, C172_ADD, C172_FILTER, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
 import type { Pick } from "./quick-pick.tsx"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
@@ -103,7 +103,7 @@ const FIRST: Docs = { profile: C172_FIRST, first: 1, cursor: 12, readings: { lig
  * ifd, and aerial_advertising ticked as an author in the IFD aerial advertising preset would tick them, and with the
  * filter showing g1000, which folds the entries for base.
  */
-const FILTER: Docs = { profile: C172_FILTER, first: 291, cursor: 292, readings: {}, noBottomPanel: true }
+const FILTER: Docs = { profile: C172_FILTER, first: 291, cursor: 292, readings: {}, width: 880, sideBar: 380, noBottomPanel: true }
 const C172_VARIANTS = ["base", "g1000", "ifd", "aerial_advertising", "floats", "skis", "tow"]
 
 /** The navigator's two columns, beside the window, so every block shows at once. */
@@ -215,8 +215,10 @@ export const NAVIGATOR: Block[][] = [
       ["Recording", "first-recording", "First, recording", { ...FIRST, blur: "mcp" }],
     ]),
     docsBlock("Docs: Variants", [
+      ["Add a preset", "variants-add", "Variants, adding", { profile: C172_ADD, first: 1, cursor: 7, readings: {}, width: 880, sideBar: 380, noBottomPanel: true }],
       ["The filter's list", "variants-filter-list", "First, no session", { ...FILTER, picking: { ids: C172_VARIANTS, ticked: ["base", "ifd", "aerial_advertising"], loaded: ["base", "ifd", "aerial_advertising"] } }],
-      ["Filtered", "variants-filtered", "First, no session", { ...FILTER, width: 880, sideBar: 380, filter: ["g1000"] }],
+      // The user's own window, so the editor alone fills a picture as wide as the page's.
+      ["Filtered", "variants-filtered", "First, no session", { ...FILTER, width: 1300, sideBar: 350, filter: ["g1000"] }],
     ]),
   ],
   [
@@ -394,6 +396,11 @@ export function windowOf(panel: PanelScene, docs?: Docs): { editor: EditorView; 
   const boxes: Record<number, { text: string; kind: BoxKind }> = {}
   const lens = (line: number, one: Lens) => (lenses[line] ??= []).push(one)
   if (body.kind === "add" && facts.variants !== null) lens(facts.variants, { icon: "add", title: `Add ${body.add.title}` })
+  // A profile of more than one variant gets the filter's lens after Add's, as `serve` sends them, saying what it shows.
+  if (facts.variants !== null && facts.ids.length > 1) {
+    const shown = docs?.filter ?? []
+    lens(facts.variants, { icon: "filter", title: shown.length > 0 ? `Showing entries for ${shown.join(", ")}` : "Showing all entries" })
+  }
   if (here) {
     for (const entry of facts.entries) {
       if (entry.writes) lens(entry.line, { icon: "play", title: entry.pilotFlying && !flying ? "Run · pilot flying only" : "Run" })

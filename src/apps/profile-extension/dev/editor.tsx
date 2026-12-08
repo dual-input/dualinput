@@ -14,8 +14,8 @@ import { highlight, type Token } from "./highlight.ts"
 import type { Line, Profile } from "./profile.ts"
 import { type Chrome, CHROME, UI_FONT } from "./window.tsx"
 
-/** A lens's icon, as its title names VS Code's: `$(play)`, `$(inspect)`, or `$(add)`. */
-export type Lens = { icon: "play" | "inspect" | "add"; title: string }
+/** A lens's icon, as its title names VS Code's: `$(play)`, `$(inspect)`, `$(add)`, or `$(filter)`. */
+export type Lens = { icon: "play" | "inspect" | "add" | "filter"; title: string }
 
 /**
  * What the editor shows: its first line and the cursor's, by number, the lines sticky scroll holds at the top, the
@@ -55,7 +55,7 @@ const RULER = 14
 /** How many spaces an indentation level takes, the profile language's `editor.tabSize`. */
 const TAB = 2
 
-const LENS_ICONS = { play: "play", inspect: "inspect", add: "add" } as const
+const LENS_ICONS = { play: "play", inspect: "inspect", add: "add", filter: "filter" } as const
 
 /** Each profile's tokens in each palette, highlighted once. */
 const tokens = new Map<Profile, Partial<Record<Palette, Promise<Token[][]>>>>()

@@ -367,6 +367,8 @@ export const SCENES: Record<string, Scene> = {
     },
     noProfile("C172SP Classic Passengers"),
   ),
+  // The docs' Variants page's adding, in the G1000 on skis, to a profile whose `g1000` already covers it by its folder.
+  "Variants, adding": adding({ ...SKIS, cover: { variant: "g1000", by: "folder", path: "asobo_c172sp_g1000" }, named: { preset: null, folder: "g1000" }, variants: ["base", "g1000"] }, C172),
   "First, no session": at({ kind: "no-session" }),
   "First, in a flight": at(CLASSIC),
   "First, recording": { ...at(CLASSIC), recorder: { kind: "recording", elapsedMs: 12_000 } },

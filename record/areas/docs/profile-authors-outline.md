@@ -100,7 +100,11 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-08):
   - Each form an aircraft comes in is a configuration, never a version, which reads as an update's number, as 1.0.3.
   - It opens on the idea in general words, analog gauges or a glass cockpit, wheels, skis, or floats, before any C172 name, and says one profile file can cover them all, since an author may give configurations that differ a lot files of their own.
-  - It runs from simple to complex on the C172: variants as names for configurations, with the C172's two folders; entries tagged with one, the other, or none; adding a configuration with Add; folders and presets; a `*` for many presets; several paths; how variants apply; exceptions; the filter.
+  - It runs from simple to complex on the C172: variants as names for configurations, with the C172's two folders; entries tagged with one, the other, or none; adding a variant with Add, pictured with the editor beside the panel; folders vs. presets, from the folder in to the preset; one variant for many presets with a `*`; several paths; how variants apply; other things you can tag, imports and displays, where seats and `location` go once they have pages; exceptions; the filter.
+  - "Load the aircraft" and "click" where nothing needs telling apart, and no tour of the Add panel's choices.
+  - A `*` "doesn't cross a `/`", and nothing more of the folder rule: the extension explains it to an author who runs into it, and why it exists is our concern (user, 2026-12-08).
+  - Preset is the SDK's word for a configuration in an aircraft's `presets` folder ([Modular SimObject Project Structure](https://docs.flightsimulator.com/msfs2024/html/5_Content_Configuration/Modular_SimObjects/Modular_SimObject_Project_Structure.htm)), so the glossary defines it.
+  - The pictures fill the page's width, with the window around them.
   - A variant is a tag put on entries; the page speaks of variants applying, never of a configuration doing something.
   - A `*` is introduced by the problem it solves, the IFD's six presets listed one by one, shown as a diff that collapses them into one line; "pattern" is named once, since the panel uses it.
   - Exceptions lead with the GNS 530's case.

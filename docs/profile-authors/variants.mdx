@@ -12,7 +12,6 @@ sources:
   - src/apps/profile-extension/panel/src/add.tsx
   - src/apps/profile-extension/src/extension.ts
   - src/apps/profile-extension/src/variant-filter.ts
-  - src/engines/profile-language/src/hover.rs
   - tools/profile-builder/src/serve/sim.rs
   - profiles/aircraft/asobo-c172sp.yaml
 ---
@@ -50,30 +49,27 @@ state:
     variants: g1000   # ← only with the G1000
 ```
 
-An entry can list several variants, as the gear handle's `variants: [skis, floats]` does, and loads in each of them.
-Imports and displays take `variants{:.field}` too, as the C172 imports the G1000's <Term>module</Term> only for `g1000{:.variant}`.
-The Modules page explains more.
+An entry can list several variants, as the gear handle's `variants: [skis, floats]{:.line}` does.
 
-## Adding a configuration
+## Adding a variant
 
 You rarely type a configuration's folder yourself.
-Load the configuration in the sim, then select <Lens icon="add">Add &lt;your aircraft&gt;</Lens> above `variants:{:.field}`.
-The Dual Input panel offers **This preset only** or **Its whole folder**, and suggests a name, which you can change.
-**Add** writes the line, and a name the profile already has gets the path added to its variant.
+Load the aircraft in the sim, then click <Lens icon="add">Add &lt;your aircraft&gt;</Lens> above `variants:{:.field}`, and Dual Input will show a panel that adds its folder or its preset for you.
 
-<Shot scene="profile-extension/add-nothing-covers-it" focus='heading "C172SP Classic Skydive", button "Add"' margin="20 64" alt="The Dual Input panel adding the C172SP Classic Skydive, with This preset only picked over Its whole folder, and classic_skydive suggested as the name." />
+<Shot scene="profile-extension/variants-add" focus='region "Editor"' crop="corner" margin="26 -42" size="853 440" wide alt="A C172 profile with Add C172SP G1000 Passengers Skis above variants, and the Dual Input panel offering the preset's path or its folder." />
 
-## Folders and presets
+## Folders vs. presets
 
-An aircraft built the MSFS 2024 way keeps its configurations as <Term>presets</Term> inside its folder, such as the Classic Skydive's `asobo_c172sp/presets/asobo/c172sp_classic_skydive`.
-A path to a folder covers every preset in it, and a path to a preset covers that preset alone.
-So `base{:.variant}` covers every C172 with analog gauges, and a variant for the Classic Skydive alone would name its preset.
-An aircraft built the MSFS 2020 way has no presets, so its paths are all folders.
+A variant that names an aircraft's folder covers every configuration inside it, as `base{:.variant}` covers every C172 with analog gauges.
+Inside the folder, each configuration is a <Term>preset</Term>, such as `asobo_c172sp/presets/asobo/c172sp_classic_skydive` for the Classic Skydive.
+A variant that names a preset covers that configuration alone.
+An aircraft built the MSFS 2020 way has no presets, so its variants name folders only.
 
-## One path for many presets
+## One variant for many presets
 
-Several presets often share one feature, such as an avionics suite or floats, and a variant for that feature has to cover each of them.
-The C172's six IFD presets all start `c172sp_ifd_`, so a `*` in place of the rest covers them in one path:
+Sometimes multiple presets share one feature, such as an avionics suite or floats.
+You could list each preset's path under one variant, but that would quickly get messy.
+Instead, you can use an asterisk to cover multiple presets in one path:
 
 ```profile
 aircraft:
@@ -88,10 +84,8 @@ aircraft:
     ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_* # [!code ++]
 ```
 
-A `*` stands for any text within one part of a path, and never crosses a `/`.
-A path with a `*` is called a pattern.
-Its folder, the path's first part, is always written in full, so a pattern can't reach another aircraft.
-You write a pattern yourself, often from a preset's path that Add wrote, and hovering over it shows what it covers.
+An asterisk stands for any text within one part of the path, and doesn't cross a `/`.
+In the example above, the green line covers the same presets as the red lines.
 
 ## Several paths for one variant
 
@@ -107,8 +101,8 @@ aircraft:
 
 ## How variants apply
 
-Several variants can apply to one configuration.
-Three apply to the C172's IFD aerial advertising preset, `asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad`:
+Several variants can apply to one aircraft configuration.
+In the case of the C172's IFD aerial advertising configuration (`asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad`) these apply:
 
 ```profile
 aircraft:
@@ -120,14 +114,28 @@ aircraft:
     # ...
 ```
 
-1. `base{:.variant}`, since the preset sits in its folder.
-2. `ifd{:.variant}`, since the preset's name starts with `c172sp_ifd_`.
-3. `aerial_advertising{:.variant}`, since the preset's name ends with `_aerialad`.
+1. `base{:.variant}` covers this preset because it covers its parent folder, `asobo_c172sp`.
+2. `ifd{:.variant}` covers it because `c172sp_ifd_aerialad` matches `c172sp_ifd_*`.
+3. `aerial_advertising{:.variant}` covers it because `workingtitle/c172sp_ifd_aerialad` matches `*/c172sp_*_aerialad`.
 
 Entries tagged with any of the three load in that configuration.
 Entries with no `variants{:.field}` load in it too, as they do in every configuration.
 
-Each variant adds only what's its own: `aerial_advertising{:.variant}` adds the grapple hook and the winch pole, `ifd{:.variant}` the two IFDs, and `floats{:.variant}` the water rudder, the hand pump, and the gear's controls.
+## Other things you can tag
+
+Imports and displays take `variants{:.field}` too, as the C172 imports the G1000's <Term>module</Term> only for `g1000{:.variant}`, and lists the IFD's screen as a display only for `ifd{:.variant}`:
+
+```profile
+import:
+  - asobo_mpa_g1000:
+      variants: g1000
+
+displays:
+  - wt-ifd_1:
+      variants: ifd
+```
+
+The Modules page explains more about imports.
 
 ## Exceptions
 
@@ -152,9 +160,9 @@ Once a profile has two or more variants, <Lens icon="filter">Showing all entries
 Click it and tick the variants you're working on, and the editor folds and dims every entry tagged with none of them.
 It changes what you see, not what loads.
 
-<Shot scene="profile-extension/variants-filtered" focus='region "Editor"' crop="corner" margin="26 -42" size="480 630" alt="The C172's panel lights and cabin air with only g1000 ticked: the entries tagged base folded and dimmed, the rest open." />
+<Shot scene="profile-extension/variants-filtered" focus='region "Editor"' crop="corner" margin="26 -42" size="853 520" wide alt="The C172's panel lights and cabin air with only g1000 ticked: the entries tagged base folded and dimmed, the rest open." />
 
 To see what loads in the aircraft you have loaded, tick every variant the list marks **current aircraft**.
 An entry that leaves one of them out stays in sight, dimmed.
 
-<Shot scene="profile-extension/variants-filter-list" focus='dialog "Filter entries by variant"' margin="16 6" alt="The list of the C172's variants, with base, ifd, and aerial_advertising ticked, each marked current aircraft." />
+<Shot scene="profile-extension/variants-filter-list" focus='dialog "Filter entries by variant"' crop="row" margin="0 36" size="880 340" wide alt="The list of the C172's variants over the editor, with base, ifd, and aerial_advertising ticked, each marked current aircraft." />

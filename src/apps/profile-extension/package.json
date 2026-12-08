@@ -14,7 +14,7 @@
     "url": "https://github.com/dual-input/dualinput"
   },
   "main": "./dist/extension.js",
-  "activationEvents": ["onLanguage:dualinput-profile", "workspaceContains:**/profiles/aircraft/*.yaml"],
+  "activationEvents": ["onLanguage:dualinput-profile", "workspaceContains:**/profiles/aircraft/*.yaml", "workspaceContains:.dualinput/state.json", "onUri"],
   "contributes": {
     "languages": [
       {
@@ -66,7 +66,32 @@
       { "command": "dualInput.runEntry", "title": "Run entry", "category": "Dual Input" },
       { "command": "dualInput.pickDisplays", "title": "Pick displays", "category": "Dual Input" },
       { "command": "dualInput.addAircraft", "title": "Add this aircraft", "category": "Dual Input" },
-      { "command": "dualInput.showSyncLog", "title": "Show Sync log", "category": "Dual Input", "icon": "$(list-flat)" }
+      { "command": "dualInput.showSyncLog", "title": "Show Sync log", "category": "Dual Input", "icon": "$(list-flat)" },
+      { "command": "dualInput.getProfiles", "title": "Get Dual Input's profiles", "category": "Dual Input" },
+      { "command": "dualInput.openProfiles", "title": "Open the profiles", "category": "Dual Input" }
+    ],
+    "walkthroughs": [
+      {
+        "id": "getStarted",
+        "title": "Get started with Dual Input's profiles",
+        "description": "Get every profile and module, then edit them, test them in the sim, and submit your changes.",
+        "steps": [
+          {
+            "id": "getProfiles",
+            "title": "Get Dual Input's profiles",
+            "description": "Download every profile and module into a folder of your own, and open it.\n[Get Dual Input's profiles](command:dualInput.getProfiles)",
+            "media": { "image": "icon.png", "altText": "Dual Input's icon" },
+            "completionEvents": ["onSettingChanged:dualInput.profilesFolder"]
+          }
+        ]
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "explorer",
+        "contents": "[Get Dual Input's profiles](command:dualInput.getProfiles)",
+        "when": "workbenchState == empty && !config.dualInput.profilesFolder"
+      }
     ],
     "menus": {
       "view/title": [
@@ -101,6 +126,12 @@
           "default": true,
           "markdownDescription": "Hide a playback's catch-up in the Sync log: the row for each entry the playback puts back where the recording began. The Sync log's Filters menu sets this too."
         },
+        "dualInput.profilesFolder": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "The folder that holds Dual Input's profiles, which **Get Dual Input's profiles** makes and names here, and **Open the profiles** opens."
+        },
         "dualInput.localFolder": {
           "type": "string",
           "default": "",
@@ -132,6 +163,7 @@
       }
     },
     "configurationDefaults": {
+      "files.exclude": { "**/.dualinput": true },
       "[dualinput-profile]": {
         "editor.defaultFormatter": "dual-input.dualinput-profiles",
         "editor.formatOnSave": true,

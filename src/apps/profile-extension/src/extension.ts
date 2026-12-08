@@ -6,7 +6,9 @@
 // in the author's settings, the Testing panel, and in a session's flight, the boxes after `read:`
 // and `on:` lines, the Dual Input panel, and the Sync log
 // (record/areas/profiles/03-the-extension.md, "How it works", 04-the-extension-in-the-sim.md,
-// "The connection", and 06-the-sync-log.md, "The Sync log view").
+// "The connection", and 06-the-sync-log.md, "The Sync log view"). The author's profiles folder,
+// getting it, keeping it current, and submitting from it, is in profiles-folder/
+// (09-getting-and-submitting.md).
 
 import { spawn } from "node:child_process"
 import { randomBytes } from "node:crypto"
@@ -25,6 +27,8 @@ import { Follow } from "./follow.ts"
 import { webviewPage } from "./page.ts"
 import { isForced, type Palette, paletteFor, type Rule, palettes, uiThemeOf, withPalette } from "./palette.ts"
 import { type Build, Builds, kindOf, PATTERNS, profileName } from "./builds.ts"
+import { Author } from "./profiles-folder/author.ts"
+import type { Waiting } from "./profiles-folder/bot.ts"
 import { SyncLogMirror } from "./sync-log.ts"
 import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
@@ -129,6 +133,26 @@ export function activate(context: vscode.ExtensionContext): void {
     tell(command, args)
   }
 
+  /**
+   * Hands the language server the submissions waiting, for its variant error that names one covering a path. A server
+   * that starts again gets the last list at once, since it keeps none of its own.
+   */
+  const sendWaiting = (list: Waiting[]): void => {
+    if (!server.isRunning()) return
+    const waiting = list.map(({ submission, file, paths, submitter, card }) => ({ submission, file, paths, submitter, card: card ?? "" }))
+    server.sendNotification("dualInput/waiting", { waiting }).catch((error: unknown) => output.error(`Dual Input's language server didn't take the submissions waiting: ${error instanceof Error ? error.message : String(error)}`))
+  }
+  const author = new Author({
+    output,
+    secrets: context.secrets,
+    show: (changes) => bridge.showChanges(changes),
+    waiting: sendWaiting,
+    merge: async (versions) => {
+      const merged = (await server.sendRequest("dualInput/merge", versions)) as { text?: unknown; clashes?: unknown } | null
+      if (typeof merged?.text !== "string" || typeof merged.clashes !== "number") throw new Error("the language server's merge gave no text")
+      return { text: merged.text, clashes: merged.clashes }
+    },
+  })
   const syntax = syntaxes(context.extension.packageJSON)
   const bridge = new PanelBridge(
     currentPalette(),
@@ -137,6 +161,7 @@ export function activate(context: vscode.ExtensionContext): void {
       reveal: (where) => void reveal(where),
       problems: () => void vscode.commands.executeCommand("workbench.actions.view.problems"),
       copy: (text) => void vscode.env.clipboard.writeText(text),
+      changes: (call) => author.heard(call),
     },
     syntax,
   )
@@ -219,11 +244,14 @@ export function activate(context: vscode.ExtensionContext): void {
   // and keeps it out of the repository and the profile.
   const savedFilters = (): Filters => context.workspaceState.get<Filters>(FILTERS) ?? {}
   // A new server starts with no filter, so it gets each saved one back, as the picker gives it, and keeps the filter of
-  // a profile that isn't open until it opens. A stopped server sends nothing more, so the panel and the boxes would
+  // a profile that isn't open until it opens, and it gets the submissions waiting too. A stopped server sends nothing more, so the panel and the boxes would
   // show the last state they heard as the sim's, and the Sync log's rows go with it, since a new server numbers its rows
   // afresh. The folds it made go too, and a new server sends the Testing panel's list once it has the settings.
   server.onDidChangeState(({ newState }) => {
-    if (newState === State.Running) for (const [uri, shown] of Object.entries(savedFilters())) tell("dualInput.showVariants", [uri, shown])
+    if (newState === State.Running) {
+      for (const [uri, shown] of Object.entries(savedFilters())) tell("dualInput.showVariants", [uri, shown])
+      sendWaiting(author.lastWaiting())
+    }
     if (newState !== State.Stopped) return
     bridge.reset()
     syncLog.reset()
@@ -337,6 +365,14 @@ export function activate(context: vscode.ExtensionContext): void {
       await execute("dualInput.removeLocalBundle", vscode.Uri.parse(profile), `Dual Input didn't remove ${profileName(profile)}'s bundle`)
     }),
     vscode.commands.registerCommand("dualInput.openLocalFolder", () => openLocalFolder(server, output)),
+    author,
+    vscode.window.registerUriHandler({ handleUri: (uri) => author.handleUri(uri) }),
+    vscode.commands.registerCommand("dualInput.getProfiles", () =>
+      author.getProfiles().catch((error: unknown) => void vscode.window.showErrorMessage(`Dual Input couldn't get the profiles: ${error instanceof Error ? error.message : String(error)}`)),
+    ),
+    vscode.commands.registerCommand("dualInput.openProfiles", () =>
+      author.openProfiles().catch((error: unknown) => void vscode.window.showErrorMessage(`Dual Input couldn't open the profiles: ${error instanceof Error ? error.message : String(error)}`)),
+    ),
     vscode.commands.registerCommand("dualInput.restartServer", async () => {
       try {
         if (server.needsStop()) await server.stop()
@@ -350,6 +386,8 @@ export function activate(context: vscode.ExtensionContext): void {
   // it starts. A server that fails to start leaves the commands working, and the client shows the
   // failure and logs it to the Output panel.
   void refreshOptions(output).then(() => server.start().catch(() => undefined))
+  // In the author's profiles folder, VS Code starting there brings the folder up to the profiles' site.
+  void author.start()
 }
 
 /**

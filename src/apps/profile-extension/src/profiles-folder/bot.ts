@@ -1,0 +1,141 @@
+// The submission bot's requests, as the extension makes them (record/areas/profiles/09-getting-and-submitting.md, "The
+// bot's requests"): Waiting, which every submission still open; Changes, whose submissions to a file went live since the
+// author started; Submit, Withdraw, and Version; and Token, which trades linking's one-time code for the token each
+// other request carries. A refusal comes back as the bot's kind and sentence, since the extension acts on its kind. It
+// imports nothing of VS Code's, so Node's test runner tests it against a fake bot.
+
+import type { Stage } from "../../panel/src/view.ts"
+import type { Fetch } from "./site.ts"
+
+/**
+ * The submission bot. `BOT_ADDRESS` in src/bot/wrangler.jsonc and `BOT` in src/docs-site/lib/paths.ts name the same
+ * address, so change all three together.
+ */
+export const BOT = "https://bot.dualinput.app"
+
+/**
+ * A submission that hasn't ended, as the Waiting request lists it: its file, the paths its variants cover, its submitter's
+ * display name, its card on Discord, which is null for the moment before the bot posts it, its stage, its pull request,
+ * and whether it's the author's own, which the bot says from the token the request carries.
+ */
+export type Waiting = { submission: string; file: string; paths: string[]; submitter: string; card: string | null; stage: Stage; pullRequest: string | null; mine: boolean }
+
+/** A submission's newest file, as the Version request gives it for "Open in VS Code", with the hash it started from. */
+export type Version = { submission: string; file: string; content: string; base: string | null }
+
+/** The bot's refusal: its kind, such as `outdated`, and its sentence for the author. */
+export type Refusal = { kind: string; message: string }
+
+export type Answer<T> = { ok: true; value: T } | { ok: false; refusal: Refusal }
+
+const STAGES: readonly Stage[] = ["modules", "checking", "checks-failed", "waiting", "outdated", "approved", "publish-failed"]
+
+/** The bot's requests, each with the author's token when they've linked, from `token`. */
+export class Bot {
+  private readonly fetch: Fetch
+  private readonly token: () => Promise<string | undefined>
+  readonly address: string
+
+  constructor(fetch: Fetch, token: () => Promise<string | undefined>, address = BOT) {
+    this.fetch = fetch
+    this.token = token
+    this.address = address
+  }
+
+  /** The page that starts linking Discord in the browser, which hands the code back through a `vscode://` link. */
+  linkPage(): string {
+    return `${this.address}/v1/link`
+  }
+
+  async waiting(): Promise<Waiting[]> {
+    const answer = await this.ask<{ waiting?: unknown }>("GET", "/v1/waiting")
+    if (!answer.ok) throw new Error(answer.refusal.message)
+    const list = Array.isArray(answer.value.waiting) ? (answer.value.waiting as Partial<Waiting>[]) : []
+    return list.flatMap((one) =>
+      typeof one.submission === "string" && typeof one.file === "string"
+        ? [
+            {
+              submission: one.submission,
+              file: one.file,
+              paths: Array.isArray(one.paths) ? one.paths.filter((path) => typeof path === "string") : [],
+              submitter: typeof one.submitter === "string" ? one.submitter : "someone",
+              card: typeof one.card === "string" ? one.card : null,
+              stage: STAGES.includes(one.stage as Stage) ? (one.stage as Stage) : "waiting",
+              pullRequest: typeof one.pullRequest === "string" ? one.pullRequest : null,
+              mine: one.mine === true,
+            },
+          ]
+        : [],
+    )
+  }
+
+  /** The display names of whose submissions to `file` went live since the version whose hash is `since`, or since nothing, oldest first. */
+  async changes(file: string, since: string | null): Promise<string[]> {
+    const query = new URLSearchParams({ file, ...(since ? { since } : {}) })
+    const answer = await this.ask<{ by?: unknown }>("GET", `/v1/changes?${query}`)
+    if (!answer.ok) throw new Error(answer.refusal.message)
+    return Array.isArray(answer.value.by) ? answer.value.by.filter((name): name is string => typeof name === "string") : []
+  }
+
+  /** Opens a submission of `file`, or sends a new version of the author's own, from the version whose hash is `base`. */
+  submit(sent: { file: string; content: string; base: string | null; description: string }): Promise<Answer<{ submission: string; card: string | null }>> {
+    return this.ask("POST", "/v1/submissions", sent)
+  }
+
+  withdraw(submission: string): Promise<Answer<unknown>> {
+    return this.ask("POST", `/v1/submissions/${encodeURIComponent(submission)}/withdraw`, {})
+  }
+
+  version(submission: string): Promise<Answer<Version>> {
+    return this.ask("GET", `/v1/submissions/${encodeURIComponent(submission)}`)
+  }
+
+  /** Trades linking's one-time code for the author's token. */
+  async trade(code: string): Promise<string> {
+    const answer = await this.ask<{ token?: unknown }>("POST", "/v1/token", { code })
+    if (!answer.ok) throw new Error(answer.refusal.message)
+    if (typeof answer.value.token !== "string") throw new Error("the bot gave no token")
+    return answer.value.token
+  }
+
+  /**
+   * One request, with the token when there is one. An answer of 400 or more is a refusal, in the bot's words, and one
+   * that isn't the bot's, as from a proxy, says its status; a failure to reach the bot throws.
+   */
+  private async ask<T>(method: string, route: string, body?: unknown): Promise<Answer<T>> {
+    const token = await this.token()
+    const answer = await this.fetch(`${this.address}${route}`, {
+      method,
+      headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    const read = (await answer.json().catch(() => null)) as Record<string, unknown> | null
+    if (answer.ok) return { ok: true, value: (read ?? {}) as T }
+    const kind = typeof read?.error === "string" ? read.error : `status-${answer.status}`
+    const message = typeof read?.message === "string" ? read.message : typeof read?.error === "string" ? read.error : `The bot answered ${answer.status}.`
+    return { ok: false, refusal: { kind, message } }
+  }
+}
+
+/**
+ * What the extension does after a refusal, so the panel shows what stands in the way: `relink` forgets a token the bot
+ * doesn't know, so the file's page asks to link Discord; `sources` checks the profiles' site, after the bot found a
+ * newer live version than the one the author started from; `waiting` asks for the Waiting list, after the bot found the
+ * file held by someone else's submission, or the author's own moved on; and `say` shows the bot's sentence, for what the
+ * panel can't show.
+ */
+export function afterRefusal(refusal: Refusal): "relink" | "sources" | "waiting" | "say" {
+  switch (refusal.kind) {
+    case "unlinked":
+      return "relink"
+    case "outdated":
+      return "sources"
+    case "waiting":
+    case "approved":
+    case "ended":
+    case "not-yours":
+      return "waiting"
+    default:
+      return "say"
+  }
+}

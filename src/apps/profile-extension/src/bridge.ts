@@ -1,12 +1,13 @@
-// The bridge between the Dual Input panel's webview and the language server, `serve`, which owns everything the panel
+// The bridge between the Dual Input panel's webview and the language server, `serve`, which owns most of what the panel
 // shows. The server sends the panel's view whole, in its `dualInput/panel` notification, and the bridge hands it to the
-// webview with the palette the extension picked; each of the panel's calls goes back to the server as one of its
-// commands, but a reveal, which opens a file, and a copy, which writes the clipboard, since only VS Code does those
+// webview with the palette the extension picked and the author's changes, which the extension finds itself; each of the
+// panel's calls goes back to the server as one of its commands, but a reveal, which opens a file, a copy, which writes
+// the clipboard, and the calls on the author's changes, since only VS Code does those
 // (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection"). It imports nothing of VS Code's, so Node's
 // test runner tests it alone.
 
 import type { FromPanel, ToPanel } from "../panel/src/messages.ts"
-import type { PanelView } from "../panel/src/view.ts"
+import type { ChangesView, PanelView } from "../panel/src/view.ts"
 import type { Palette } from "./palette.ts"
 import type { Syntax } from "./syntax.ts"
 
@@ -45,11 +46,16 @@ export const PANEL_COMMANDS = {
 /** A command for the server, as LSP's `workspace/executeCommand` carries it. */
 export type Command = { command: string; arguments: unknown[] }
 
+/** The panel's calls on the author's changes, which the extension answers itself, from their profiles folder and the submission bot. */
+export type ChangesCall = Extract<FromPanel, { kind: (typeof CHANGES_CALLS)[number] }>
+
+const CHANGES_CALLS = ["go", "open", "diff", "describe", "update", "link", "submit", "withdraw", "discard", "card"] as const
+
 /**
  * What the bridge asks of the extension: sending the server a command, opening a file at a build error's place,
- * opening the Problems panel, and writing the clipboard.
+ * opening the Problems panel, writing the clipboard, and answering a call on the author's changes.
  */
-export type Ends = { execute(command: Command): void; reveal(where: string): void; problems(): void; copy(text: string): void }
+export type Ends = { execute(command: Command): void; reveal(where: string): void; problems(): void; copy(text: string): void; changes(call: ChangesCall): void }
 
 /** The server's command for one of the panel's calls, or null for those that stay in the extension. */
 export function commandFor(message: FromPanel): Command | null {
@@ -82,7 +88,6 @@ export function commandFor(message: FromPanel): Command | null {
     case "reveal":
     case "problems":
     case "copy":
-    // TODO: the changes island's calls go to the extension's own submitting, once it has one.
     case "go":
     case "open":
     case "diff":
@@ -100,6 +105,8 @@ export function commandFor(message: FromPanel): Command | null {
 /** The panel's view and palette, and the webview it posts them to while one is open. */
 export class PanelBridge {
   private view: ServerView = NOT_RUNNING
+  /** The author's changes, null outside a profiles folder, which the extension sends, so a server that stops leaves them be. */
+  private changes: ChangesView | null = null
   private post: ((message: ToPanel) => void) | null = null
   private palette: Palette
   private readonly ends: Ends
@@ -140,6 +147,12 @@ export class PanelBridge {
     this.show(NOT_RUNNING)
   }
 
+  /** The author's changes as the extension last found them. */
+  showChanges(changes: ChangesView | null): void {
+    this.changes = changes
+    this.send()
+  }
+
   /** The extension picked another palette, as the theme or `dualInput.colors` changed. */
   repaint(palette: Palette): void {
     if (palette === this.palette) return
@@ -153,14 +166,18 @@ export class PanelBridge {
     if (message.kind === "reveal") return this.ends.reveal(message.where)
     if (message.kind === "problems") return this.ends.problems()
     if (message.kind === "copy") return this.ends.copy(message.text)
+    if (isChangesCall(message)) return this.ends.changes(message)
     const command = commandFor(message)
     if (command) this.ends.execute(command)
   }
 
   private send(): void {
-    // TODO: the author's changed files, once the extension finds them.
-    this.post?.({ kind: "view", view: { ...this.view, palette: this.palette, syntax: this.syntax[this.palette], changes: null } })
+    this.post?.({ kind: "view", view: { ...this.view, palette: this.palette, syntax: this.syntax[this.palette], changes: this.changes } })
   }
+}
+
+function isChangesCall(message: FromPanel): message is ChangesCall {
+  return (CHANGES_CALLS as readonly string[]).includes(message.kind)
 }
 
 /** A place in a file, with its line and character counted from 0, as VS Code counts them. */

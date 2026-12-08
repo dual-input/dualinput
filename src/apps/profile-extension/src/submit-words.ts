@@ -33,3 +33,12 @@ export function appliedNotice(by: string[], clashes: number): Notice {
 export function discardDialog(title: string): Dialog {
   return { icon: "warning", message: `Discard your changes to the ${title}?`, detail: "You can't undo this.", button: "Discard changes" }
 }
+
+/**
+ * At a card's "Open in VS Code", for a file the author changed, since the submission's version takes the place of their
+ * changes, which can't be recovered afterward. `submitter` is whose submission it is, or null for the author's own.
+ */
+export function openDialog(title: string, submitter: string | null): Dialog {
+  const which = submitter === null ? "your submission" : `${submitter}'s submission`
+  return { icon: "warning", message: `Replace your changes to the ${title} with ${which}?`, detail: "You can't undo this.", button: "Replace" }
+}

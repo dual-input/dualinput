@@ -1,7 +1,7 @@
 // Tests the bridge between the Dual Input panel's webview and the language server: the server's `dualInput/panel` reaches
-// the webview with the extension's palette, and each of the panel's calls becomes the server's command, but a reveal and
-// opening the Problems panel and a copy, which stay in the extension (record/areas/profiles/04-the-extension-in-the-sim.md,
-// "The connection").
+// the webview with the extension's palette and the author's changes, and each of the panel's calls becomes the server's
+// command, but a reveal, opening the Problems panel, a copy, and the calls on the author's changes, which stay in the
+// extension (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
 //
 //   node --test src/apps/profile-extension/src/bridge.test.ts
 
@@ -9,7 +9,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { FromPanel, ToPanel } from "../panel/src/messages.ts"
-import { type Command, commandFor, NOT_RUNNING, PanelBridge, placeOf, type ServerView } from "./bridge.ts"
+import type { ChangesView } from "../panel/src/view.ts"
+import { type ChangesCall, type Command, commandFor, NOT_RUNNING, PanelBridge, placeOf, type ServerView } from "./bridge.ts"
 import type { Palette } from "./palette.ts"
 import type { Syntax } from "./syntax.ts"
 
@@ -21,16 +22,24 @@ const SYNTAX: Record<Palette, Syntax> = {
   light: { variant: { color: "#006666", bold: false, italic: false } },
 }
 
-/** A bridge in the dark palette with a webview attached, and what it posted, sent, revealed, and copied, and how often it opened the Problems panel. */
+/**
+ * A bridge in the dark palette with a webview attached, and what it posted, sent, revealed, copied, and passed on of the
+ * calls on the author's changes, and how often it opened the Problems panel.
+ */
 function bridged() {
   const posted: ToPanel[] = []
   const sent: Command[] = []
   const revealed: string[] = []
   let problems = 0
   const copied: string[] = []
-  const bridge = new PanelBridge("dark", { execute: (command) => sent.push(command), reveal: (where) => revealed.push(where), problems: () => problems++, copy: (text) => copied.push(text) }, SYNTAX)
+  const changes: ChangesCall[] = []
+  const bridge = new PanelBridge(
+    "dark",
+    { execute: (command) => sent.push(command), reveal: (where) => revealed.push(where), problems: () => problems++, copy: (text) => copied.push(text), changes: (call) => changes.push(call) },
+    SYNTAX,
+  )
   const detach = bridge.attach((message) => posted.push(message))
-  return { bridge, detach, posted, sent, revealed, copied, problems: () => problems }
+  return { bridge, detach, posted, sent, revealed, copied, changes, problems: () => problems }
 }
 
 test("until the server sends a view, the panel shows that Dual Input isn't running", () => {
@@ -148,6 +157,37 @@ test("a reveal, opening the Problems panel, and a copy stay in the extension, an
   assert.equal(problems(), 1)
   assert.deepEqual(copied, [command])
   assert.deepEqual(sent, [])
+})
+
+test("the calls on the author's changes go to the extension, and the changes it finds post with every view, through a stopped server", () => {
+  const { bridge, sent, posted, changes } = bridged()
+  const calls: ChangesCall[] = [
+    { kind: "go", to: { kind: "overview" } },
+    { kind: "open", path: "aircraft/bksq-baronpro.yaml" },
+    { kind: "diff", path: "aircraft/bksq-baronpro.yaml" },
+    { kind: "describe", words: "Fixed the fuel selector." },
+    { kind: "update", path: "aircraft/bksq-baronpro.yaml" },
+    { kind: "link", start: true },
+    { kind: "submit", path: "aircraft/bksq-baronpro.yaml", words: "Fixed the fuel selector." },
+    { kind: "withdraw", path: "aircraft/bksq-baronpro.yaml" },
+    { kind: "discard", path: "aircraft/bksq-baronpro.yaml" },
+    { kind: "card", url: "https://discord.com/channels/0/0/0" },
+  ]
+  for (const call of calls) {
+    assert.equal(commandFor(call), null)
+    bridge.heard(call)
+  }
+  assert.deepEqual(changes, calls)
+  assert.deepEqual(sent, [])
+
+  const mine: ChangesView = { files: [], account: "linked", page: { kind: "overview" } }
+  bridge.showChanges(mine)
+  bridge.show(FLYING)
+  bridge.reset()
+  assert.deepEqual(
+    posted.map((message) => message.view.changes),
+    [mine, mine, mine],
+  )
 })
 
 test("a build error's place reads as its file, and its line and column counted from 0", () => {

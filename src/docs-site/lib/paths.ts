@@ -19,7 +19,8 @@ export const UI = path.join(DOCS, "ui.yaml")
 export const PROFILES_SITE = "https://profiles.dualinput.app"
 /**
  * The submission bot, whose contributors request credits each profile on the Supported aircraft page. `BOT_ADDRESS` in
- * src/bot/wrangler.jsonc names the same address, so change both together.
+ * src/bot/wrangler.jsonc and `BOT` in src/apps/profile-extension/src/profiles-folder/bot.ts name the same address, so
+ * change all three together.
  */
 export const BOT = "https://bot.dualinput.app"
 /** The source the EFB app's tabs are listed in, whose icons <Ui> shows. */

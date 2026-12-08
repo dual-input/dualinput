@@ -92,7 +92,11 @@ export type Standing =
    */
   | { kind: "submitted"; card: string; pullRequest: string; stage: Stage; since: boolean }
 
-/** Where a submission stands, as its card says, but for Live and its ends, which take the file out of the list or put it back to changed. */
+/**
+ * Where a submission stands, as its card says, but for Live and its ends, which take the file out of the list or put it
+ * back to changed. The bot's Waiting request gives it, and `Stage` in src/bot/src/profiles/card.ts names the same stages,
+ * so change both together.
+ */
 export type Stage = "checking" | "checks-failed" | "modules" | "waiting" | "outdated" | "approved" | "publish-failed"
 
 /**

@@ -31,26 +31,22 @@ state:
 <Steps>
 <Step>
 
-**You switch the beacon on.**
-Its `read{:.field}` goes from `0{:.number}` to `1{:.number}`.
+You switch the beacon on, and Dual Input reads `1{:.number}` through the entry's `read{:.field}`.
 
 </Step>
 <Step>
 
-**Dual Input sends the change.**
-The new value, `1{:.number}`, goes to your crew member's PC.
+Dual Input sends that `1{:.number}` to your crew member's PC.
 
 </Step>
 <Step>
 
-**Their Dual Input compares.**
-Their beacon reads `0{:.number}`, not `1{:.number}`.
+There, Dual Input finds their beacon at `0{:.number}`, not `1{:.number}`.
 
 </Step>
 <Step>
 
-**It writes to match.**
-It runs the entry's `write{:.field}` with `1{:.number}`, and their beacon comes on, so the two cockpits match.
+So it runs the entry's `write{:.field}` with `1{:.number}`, and their beacon comes on.
 
 </Step>
 </Steps>

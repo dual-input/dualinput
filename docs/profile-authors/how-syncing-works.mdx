@@ -171,10 +171,9 @@ It only makes sure every cockpit repeats the same event, so it can't tell whethe
 
 Alternatively, you can use a shadow value: a value Dual Input keeps in its own memory.
 You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.
-Dual Input then shares the shadow value as it shares any other state, and steps every cockpit to it with the control's events.
-This works only while every cockpit's aircraft starts at the value you gave.
+This gives the control a state, so Dual Input can sync it like any value it reads.
 
-If nothing could read the Baron's decision height, its entry could count the two events that move it:
+If nothing could read the Baron's decision height from the stepping example, its entry could count its two events instead, starting at 200 ft:
 
 ```profile
 state:
@@ -192,3 +191,10 @@ state:
       step: 10
     default: 200
 ```
+
+Say your crew member joins late, when the decision height is at 350 ft.
+Their aircraft loads at 200 ft.
+An event entry would leave it there, since the presses that raised it happened before they joined.
+With the shadow value, Dual Input knows the shared value is 350 ft, and steps their decision height up 15 times to match.
+
+A shadow value stays right only while every cockpit's aircraft starts at the value you gave.

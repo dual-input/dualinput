@@ -10,7 +10,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 import { type Fetch, fetchSources, fetchVersion, hashOf, PROFILES_SITE, type Sources } from "./site.ts"
-import { EMPTY, type FileRecord, fullPath, keepVersion, pruneVersions, readState, readVersion, type State, writeState } from "./state.ts"
+import { EMPTY, type FileRecord, fullPath, keepVersion, pruneVersions, readState, readVersion, restarted, type State, writeState } from "./state.ts"
 
 /** What staying current does to one file. */
 export type Move =
@@ -66,24 +66,38 @@ export async function stayCurrent(folder: string, fetch: Fetch, held: ReadonlySe
   const state = readState(folder) ?? structuredClone(EMPTY)
   const fetched = await fetchSources(fetch, state.etag, site)
   const live = fetched?.sources ?? state.live
+  const failed: Checked["failed"] = []
   const current: Record<string, string | null> = {}
-  for (const file of new Set([...Object.keys(live), ...Object.keys(state.files)])) current[file] = hashOfFile(folder, file)
-  const moves = plan(live, state.files, current, held)
+  // A file that's there but doesn't read is left alone, as one with edits not yet saved is, since the plan would take it
+  // for one the author deleted and write over it.
+  const left = new Set(held)
+  for (const file of new Set([...Object.keys(live), ...Object.keys(state.files)])) {
+    try {
+      current[file] = hashOfFile(folder, file)
+    } catch (error) {
+      left.add(file)
+      failed.push({ path: file, why: reason(error) })
+    }
+  }
+  const moves = plan(live, state.files, current, left)
   const downloads = moves.filter((move) => move.kind === "write" || (move.kind === "adopt" && current[move.path] !== move.hash)).length
   let done = 0
-  const failed: Checked["failed"] = []
   const files = { ...state.files }
   const versionOf = async (hash: string) => {
     const text = readVersion(folder, hash) ?? (await fetchVersion(fetch, hash, site))
     progress?.(++done, downloads)
     return text
   }
+  // The author can save a file while the downloads run, so a move that writes or removes one first checks that it still
+  // holds what the plan read, and leaves it, record and all, when it doesn't, for the next check to plan again.
+  const unchanged = (move: Move) => hashOfFile(folder, move.path) === (current[move.path] ?? null)
   await inTurns(moves, AT_ONCE, async (move) => {
     const file = fullPath(folder, move.path)
     try {
       switch (move.kind) {
         case "write": {
           const text = await versionOf(move.hash)
+          if (!unchanged(move)) break
           fs.mkdirSync(path.dirname(file), { recursive: true })
           fs.writeFileSync(file, text)
           keepVersion(folder, move.hash, text)
@@ -91,13 +105,14 @@ export async function stayCurrent(folder: string, fetch: Fetch, held: ReadonlySe
           break
         }
         case "adopt": {
-          // A file that holds the version already is its copy; one that grew from it takes the site's.
-          const text = current[move.path] === move.hash ? fs.readFileSync(file, "utf8") : await versionOf(move.hash)
+          // A file that holds the version already is its copy, while it still does; one that grew from it takes the site's.
+          const text = holding(file, move.hash) ?? (await versionOf(move.hash))
           keepVersion(folder, move.hash, text)
-          files[move.path] = { ...files[move.path], start: move.hash }
+          files[move.path] = restarted(files[move.path], move.hash)
           break
         }
         case "remove":
+          if (!unchanged(move)) break
           fs.rmSync(file, { force: true })
           delete files[move.path]
           break
@@ -106,7 +121,7 @@ export async function stayCurrent(folder: string, fetch: Fetch, held: ReadonlySe
           break
       }
     } catch (error) {
-      failed.push({ path: move.path, why: error instanceof Error ? error.message : String(error) })
+      failed.push({ path: move.path, why: reason(error) })
     }
   })
   const next: State = { etag: fetched ? fetched.etag : state.etag, live, files }
@@ -115,13 +130,33 @@ export async function stayCurrent(folder: string, fetch: Fetch, held: ReadonlySe
   return { state: next, failed }
 }
 
-/** The hash of a file's bytes in the folder, or null when it isn't there. */
+/**
+ * The hash of a file's bytes in the folder, or null when there's no such file. Any other failure to read it throws,
+ * since a file that's there but doesn't read, as one another program holds open, isn't one to write over.
+ */
 export function hashOfFile(folder: string, file: string): string | null {
   try {
     return hashOf(fs.readFileSync(fullPath(folder, file)))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null
+    throw error
+  }
+}
+
+/** A file's text, while its bytes are still the version whose hash is `hash`, or null. */
+function holding(file: string, hash: string): string | null {
+  let bytes: Buffer
+  try {
+    bytes = fs.readFileSync(file)
   } catch {
     return null
   }
+  // A byte-order mark stays in the text, as fetchVersion keeps it, so the copy hashes as the version does.
+  return hashOf(bytes) === hash ? new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes) : null
+}
+
+function reason(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 /** Runs `work` on each of `items`, `width` at a time. */

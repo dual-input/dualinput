@@ -15,15 +15,21 @@ import * as vscode from "vscode"
 import type { ChangedFile, ChangesPage, ChangesView, Going } from "../../panel/src/view.ts"
 import type { ChangesCall } from "../bridge.ts"
 import { appliedNotice, type Dialog, discardDialog, type Notice, openDialog, whose } from "../submit-words.ts"
-import { afterRefusal, Bot, type Refusal, type Waiting } from "./bot.ts"
-import { changedFile, clashesIn, nameAndMaker } from "./changes.ts"
+import { afterRefusal, Bot, lastingLinking, newLinking, type Refusal, type Waiting } from "./bot.ts"
+import { changedFile, clashesIn, nameAndMaker, ownSubmission } from "./changes.ts"
 import { stayCurrent } from "./current.ts"
 import { lineChanges } from "./lines.ts"
 import { fetchVersion, hashOf, isFilePath } from "./site.ts"
-import { folderFiles, fullPath, keepVersion, pruneVersions, readState, readVersion, type State, writeState } from "./state.ts"
+import { folderFiles, fullPath, keepVersion, pruneVersions, readState, readVersion, restarted, startOf, type State, writeState } from "./state.ts"
 
 /** The author's token for the submission bot, in VS Code's secret storage, which keeps it out of their settings. */
 const TOKEN = "dualInput.botToken"
+
+/**
+ * The linking under way, as `Linking` in ./bot.ts, in secret storage, which every VS Code window shares, since VS Code
+ * hands the browser's `vscode://` link to one window, which may not be the one that started the linking.
+ */
+const LINKING = "dualInput.linking"
 
 /**
  * The setting that names the profiles folder, which getting the profiles writes. package.json's `configuration` declares
@@ -37,6 +43,12 @@ const START_SCHEME = "dualinput-start"
 /** How long the panel's changes wait for typing to pause before they're found again, so a keystroke doesn't read the folder. */
 const SETTLE_MS = 250
 
+/**
+ * What the language server gets for its variant error that names a waiting submission covering a path: the submissions
+ * waiting, and the files live on the profiles' site, as the folder's record last read them, which get no such error.
+ */
+export type WaitingList = { waiting: Waiting[]; live: string[] }
+
 /** What the extension gives the profiles folder: the panel, and the language server's waiting list and merge. */
 export type AuthorEnds = {
   output: vscode.LogOutputChannel
@@ -44,7 +56,7 @@ export type AuthorEnds = {
   /** Posts the author's changes to the Dual Input panel, or null outside a profiles folder. */
   show(changes: ChangesView | null): void
   /** Hands the language server the submissions waiting, for the variant error that names one covering a path. */
-  waiting(list: Waiting[]): void
+  waiting(listed: WaitingList): void
   /** The language server's three-way merge of a file, which formats the three versions first, and the clashes it left. */
   merge(versions: { base: string; live: string; mine: string; liveLabel: string }): Promise<{ text: string; clashes: number }>
 }
@@ -154,18 +166,19 @@ export class Author implements vscode.Disposable {
     this.post()
   }
 
+  /** Asks the bot for the submissions waiting, and hands the language server them, with the live files, which a check may have changed. */
   private async fetchWaiting(): Promise<void> {
     try {
       this.waiting = await this.bot.waiting()
-      this.ends.waiting(this.waiting)
     } catch (error) {
       this.ends.output.warn(`Dual Input couldn't get the submissions waiting from its submission bot: ${reason(error)}`)
     }
+    this.ends.waiting(this.lastWaiting())
   }
 
   /** The waiting list as the bot last gave it, which a language server that starts again gets at once. */
-  lastWaiting(): Waiting[] {
-    return this.waiting
+  lastWaiting(): WaitingList {
+    return { waiting: this.waiting, live: Object.keys(this.state?.live ?? {}) }
   }
 
   private async tokenChanged(): Promise<void> {
@@ -201,8 +214,9 @@ export class Author implements vscode.Disposable {
       const read = this.textOf(folder, file)
       if (!read) continue
       const record = state.files[file]
-      const startHash = record?.start ?? null
-      if (startHash === read.hash) continue
+      const startHash = startOf(record, read.hash)
+      // `changedFile` leaves out the same files, and skipping them here spares reading each one's diagnostics.
+      if (startHash === read.hash && !ownSubmission(file, this.waiting)) continue
       const live = state.live[file] ?? null
       const facts = { path: file, text: read.text, hash: read.hash, start: startHash === null ? null : { hash: startHash, text: this.startText(startHash) }, live, errors: this.errorsIn(fullPath(folder, file)), record }
       const changed = changedFile(facts, this.waiting, this.byFor(file, startHash, live), this.count)
@@ -372,66 +386,86 @@ export class Author implements vscode.Disposable {
   /** VS Code's diff of the version a file started from, a new file's being empty, and the file. */
   private async diff(file: string): Promise<void> {
     const { folder, state } = this.ready()
-    const start = vscode.Uri.from({ scheme: START_SCHEME, path: `/${file}`, query: state.files[file]?.start ?? "" })
+    const start = vscode.Uri.from({ scheme: START_SCHEME, path: `/${file}`, query: startOf(state.files[file], this.textOf(folder, file)?.hash ?? "") ?? "" })
     await vscode.commands.executeCommand("vscode.diff", start, vscode.Uri.file(fullPath(folder, file)), `${path.posix.basename(file)} (Started from ↔ Yours)`)
   }
 
   /**
    * "Bring in Mia's changes": the language server merges the version the file started from, its live version, and the
    * author's, the file takes the merge as an edit they can undo, and the live version becomes its start. A clash stays in
-   * the file between conflict markers, which the notice's button goes to.
+   * the file between conflict markers, which the notice's button goes to. The record keeps the author's text from before,
+   * and the start it had, which an undo of the merge goes back to.
    */
   private async bringIn(file: string): Promise<void> {
     const { folder, state } = this.ready()
+    const uri = vscode.Uri.file(fullPath(folder, file))
+    const document = await vscode.workspace.openTextDocument(uri)
+    const mine = document.getText()
     const record = state.files[file]
-    const start = record?.start ?? null
+    const start = startOf(record, hashOf(mine))
     const live = state.live[file] ?? null
     // A page drawn before the last check offered what that check settled, so the check shows where the file stands.
     if (live === null || live === start) return this.checkNow(folder)
-    const uri = vscode.Uri.file(fullPath(folder, file))
-    const document = await vscode.workspace.openTextDocument(uri)
     const by = await this.byOf(file, start, live)
     const liveText = readVersion(folder, live) ?? (await fetchVersion(fetch, live))
     // Serve labels a clash's live side `Live version (Mia's changes)`, or `Live version` alone for an empty label.
-    const merged = await this.ends.merge({ base: start === null ? "" : this.startText(start), live: liveText, mine: document.getText(), liveLabel: whose(by) ?? "" })
+    const merged = await this.ends.merge({ base: start === null ? "" : this.startText(start), live: liveText, mine, liveLabel: whose(by) ?? "" })
     await replaceText(document, merged.text)
     keepVersion(folder, live, liveText)
-    state.files[file] = { ...record, start: live }
+    state.files[file] = { ...restarted(record, live), merged: { from: hashOf(mine), start } }
     writeState(folder, state)
     pruneVersions(folder, state)
     this.post()
-    if ((await notify(appliedNotice(by, merged.clashes))) !== null) await this.open(file)
+    // VS Code settles a notification's promise only as it closes, which may be never, and every later call on the folder
+    // waits for this turn, so the turn doesn't wait for it.
+    void notify(appliedNotice(by, merged.clashes))
+      .then((pressed) => (pressed === null ? undefined : this.open(file)))
+      .catch((error: unknown) => void vscode.window.showErrorMessage(`Dual Input couldn't open the file: ${reason(error)}`))
   }
 
   /**
    * Linking Discord: the bot's page in the browser starts Discord's sign-in, and the browser hands the code back through
-   * the `vscode://` link, which `handleUri` trades for the token. Stopping only stops the panel waiting, so a linking
-   * finished in the browser afterward still links.
+   * the `vscode://` link, which `handleUri` trades for the token, with the nonce kept as the linking started. Stopping
+   * only stops the panel waiting, so a linking finished in the browser afterward still links.
    */
   private async link(start: boolean): Promise<void> {
     if (!start) {
       if (this.account === "linking") this.account = "unlinked"
       return this.post()
     }
+    const linking = newLinking(Date.now())
+    await this.ends.secrets.store(LINKING, JSON.stringify(linking))
     this.account = "linking"
     this.post()
-    if (!(await vscode.env.openExternal(vscode.Uri.parse(this.bot.linkPage())))) {
+    if (!(await vscode.env.openExternal(vscode.Uri.parse(this.bot.linkPage(linking.nonce))))) {
       this.account = "unlinked"
       this.post()
     }
   }
 
-  /** Sends a file, saved first, with the version it started from and the author's words, and keeps what was sent. */
+  /**
+   * Sends a file, saved first, with the version it started from and the author's words, and keeps what was sent. The
+   * profiles' CI checks that a file is as the formatter writes it, with LF line endings. package.json's `files.eol`
+   * gives a new profile LF ones, but one made outside VS Code, or before the extension set that, can have Windows' CRLF
+   * ones, so a file with CRLF ones goes to LF first, and the file holds what was sent.
+   */
   private async submit(file: string, words: string): Promise<void> {
     const { folder, state } = this.ready()
-    const document = await vscode.workspace.openTextDocument(vscode.Uri.file(fullPath(folder, file)))
+    const uri = vscode.Uri.file(fullPath(folder, file))
+    const document = await vscode.workspace.openTextDocument(uri)
+    if (document.eol === vscode.EndOfLine.CRLF) {
+      const edit = new vscode.WorkspaceEdit()
+      edit.set(uri, [vscode.TextEdit.setEndOfLine(vscode.EndOfLine.LF)])
+      if (!(await vscode.workspace.applyEdit(edit))) throw new Error("VS Code didn't take its LF line endings")
+    }
     if (document.isDirty && !(await document.save())) throw new Error("VS Code didn't save it")
     const read = this.textOf(folder, file)
     if (!read) throw new Error(`${file} isn't in the profiles folder`)
-    const base = state.files[file]?.start ?? null
-    const answer = await this.bot.submit({ file, content: read.text, base, description: words })
+    const content = read.text.replaceAll("\r\n", "\n")
+    const base = startOf(state.files[file], read.hash)
+    const answer = await this.bot.submit({ file, content, base, description: words })
     if (!answer.ok) return this.refused(file, answer.refusal, "submit")
-    state.files[file] = { ...state.files[file], start: base, sent: read.hash }
+    state.files[file] = { start: base, sent: hashOf(content), sentFrom: base }
     writeState(folder, state)
     this.words.delete(file)
     await this.fetchWaiting()
@@ -470,7 +504,7 @@ export class Author implements vscode.Disposable {
   /** Asks, then puts a file back to the version it started from. A new file has nothing to go back to, so the panel offers none. */
   private async discard(file: string): Promise<void> {
     const { folder, state } = this.ready()
-    const start = state.files[file]?.start
+    const start = startOf(state.files[file], this.textOf(folder, file)?.hash ?? "")
     if (!start || !(await ask(discardDialog(this.titleOf(file))))) return
     const text = readVersion(folder, start) ?? (await fetchVersion(fetch, start))
     await writeText(folder, file, text)
@@ -497,9 +531,14 @@ export class Author implements vscode.Disposable {
     const query = new URLSearchParams(uri.query)
     if (uri.path === "/link") {
       try {
-        await this.ends.secrets.store(TOKEN, await this.bot.trade(query.get("code") ?? ""))
+        // Only a linking this PC started trades a code, so a link someone else made links nobody here to their account.
+        const linking = lastingLinking(await this.ends.secrets.get(LINKING), Date.now())
+        if (!linking) throw new Error("no linking started in VS Code is waiting for this link")
+        await this.ends.secrets.store(TOKEN, await this.bot.trade(query.get("code") ?? "", linking.nonce))
+        await this.ends.secrets.delete(LINKING)
       } catch (error) {
-        this.account = "unlinked"
+        // A failed trade leaves the token there was, if any.
+        this.account = (await this.ends.secrets.get(TOKEN)) ? "linked" : "unlinked"
         this.post()
         void vscode.window.showErrorMessage(`Dual Input couldn't link Discord: ${reason(error)}`)
         return
@@ -524,7 +563,10 @@ export class Author implements vscode.Disposable {
     const folder = this.folder ?? savedFolder()
     if (!folder) {
       const get = "Get Dual Input's profiles"
-      if ((await vscode.window.showInformationMessage("Get Dual Input's profiles first, then open the submission again.", get)) === get) await this.getProfiles()
+      // As with the notice after "Bring in", the turn doesn't wait for this one to close.
+      void Promise.resolve(vscode.window.showInformationMessage("Get Dual Input's profiles first, then open the submission again.", get))
+        .then((pressed) => (pressed === get ? this.getProfiles() : undefined))
+        .catch((error: unknown) => void vscode.window.showErrorMessage(`Dual Input couldn't get the profiles: ${reason(error)}`))
       return
     }
     const answer = await this.bot.version(id)
@@ -542,18 +584,18 @@ export class Author implements vscode.Disposable {
     const hash = hashOf(content)
     const record = state.files[file]
     const now = currentText(folder, file)
-    if (now !== null && hashOf(now) !== hash && hashOf(now) !== (record?.start ?? null)) {
+    if (now !== null && hashOf(now) !== hash && hashOf(now) !== startOf(record, hashOf(now))) {
       if (!(await ask(openDialog(nameAndMaker(now).name ?? path.posix.basename(file), mine ? null : (submission?.submitter ?? "someone"))))) return
     }
     if (base !== null) keepVersion(folder, base, readVersion(folder, base) ?? (await fetchVersion(fetch, base)))
     await writeText(folder, file, content)
-    state.files[file] = { start: base, ...(mine ? { sent: hash } : { opened: { submission: id, hash } }) }
+    state.files[file] = { start: base, ...(mine ? { sent: hash, sentFrom: base } : { opened: { submission: id, hash } }) }
     writeState(folder, state)
     pruneVersions(folder, state)
     if (folder !== this.folder) return openFolder(folder)
     this.state = state
     this.waiting = waiting
-    this.ends.waiting(waiting)
+    this.ends.waiting(this.lastWaiting())
     this.page = { kind: "file", path: file }
     this.post()
     await vscode.window.showTextDocument(vscode.Uri.file(fullPath(folder, file)))
@@ -586,14 +628,21 @@ export class Author implements vscode.Disposable {
     } else if (picked !== here) return
     const folder = path.join(parent, "Profiles")
     fs.mkdirSync(folder, { recursive: true })
-    const { failed } = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Getting Dual Input's profiles" }, (progress) => {
-      let percent = 0
-      return stayCurrent(folder, fetch, new Set(), (done, total) => {
-        const next = Math.floor((done / total) * 100)
-        progress.report({ message: `${done} of ${total}`, increment: next - percent })
-        percent = next
-      })
-    })
+    // The folder can be this window's, as when the author gets the profiles again into the same place, so the download
+    // takes a turn of the folder's record, as a check does.
+    const mine = this.folder !== null && samePath(this.folder, folder)
+    const { failed } = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Getting Dual Input's profiles" }, (progress) =>
+      this.inTurn(async () => {
+        let percent = 0
+        const checked = await stayCurrent(folder, fetch, mine ? this.held() : new Set(), (done, total) => {
+          const next = Math.floor((done / total) * 100)
+          progress.report({ message: `${done} of ${total}`, increment: next - percent })
+          percent = next
+        })
+        if (mine) this.state = checked.state
+        return checked
+      }),
+    )
     for (const { path: file, why } of failed) this.ends.output.warn(`Dual Input couldn't get ${file}: ${why}`)
     if (failed.length > 0) void vscode.window.showWarningMessage(`Dual Input couldn't get ${failed.length === 1 ? "1 file" : `${failed.length} files`}. It tries again each time you open the profiles.`)
     await vscode.workspace.getConfiguration("dualInput").update(FOLDER_SETTING, folder, vscode.ConfigurationTarget.Global)
@@ -647,11 +696,22 @@ function currentText(folder: string, file: string): string | null {
   }
 }
 
-/** Writes a file's text: through its editor, saved, when one holds it, so the editor doesn't keep an older text, and to the folder otherwise. */
+/**
+ * Writes a file's text to the folder, so the file holds exactly the text its record names by hash. A save through an
+ * editor would format it, since package.json turns `editor.formatOnSave` on for profiles, and VS Code formats an
+ * extension's save as it does the author's, skipping only an automatic one, so the file could end up other than the
+ * text (read in VS Code 1.148.0, workbench.desktop.main.js, `$trySaveDocument` and the save participants' `reason`).
+ * An editor that holds edits not yet saved is reverted first, and one without any reads the file again as it changes.
+ */
 async function writeText(folder: string, file: string, text: string): Promise<void> {
   const full = fullPath(folder, file)
-  const open = vscode.workspace.textDocuments.find((document) => samePath(document.uri.fsPath, full))
-  if (open) return replaceText(open, text)
+  const editing = vscode.workspace.textDocuments.find((document) => document.isDirty && samePath(document.uri.fsPath, full))
+  if (editing) {
+    // VS Code reverts only the active editor's file, so the file's editor becomes the active one first.
+    await vscode.window.showTextDocument(editing)
+    await vscode.commands.executeCommand("workbench.action.files.revert")
+    if (editing.isDirty) throw new Error("VS Code didn't put the open file back to its saved text")
+  }
   fs.mkdirSync(path.dirname(full), { recursive: true })
   fs.writeFileSync(full, text)
 }
@@ -671,7 +731,7 @@ async function ask(dialog: Dialog): Promise<boolean> {
   return pressed === dialog.button
 }
 
-/** Shows a notification of submit-words.ts, and returns its button once pressed, or null. */
+/** Shows a notification of submit-words.ts, and returns its button once pressed, or null once it closes without one. */
 async function notify(notice: Notice): Promise<string | null> {
   const buttons = notice.button ? [notice.button] : []
   const pressed = notice.icon === "warning" ? await vscode.window.showWarningMessage(notice.message, ...buttons) : await vscode.window.showInformationMessage(notice.message, ...buttons)

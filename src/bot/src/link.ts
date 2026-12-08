@@ -11,7 +11,11 @@ import type { NameAnswer, NameStep } from "./page-data.ts"
 import { page } from "./pages.ts"
 import { accessToken, asPerson, discord, DiscordError, UNKNOWN_MEMBER } from "./rest.ts"
 
-/** How long a linking lasts from Discord's sign-in to the extension's token, after which it's over and the author starts again. */
+/**
+ * How long a linking lasts from Discord's sign-in to the extension's token, after which it's over and the author starts
+ * again. `LINKING_LASTS_MS` in src/apps/profile-extension/src/profiles-folder/bot.ts holds the extension's side of a
+ * linking as long, so change both together.
+ */
 export const LINKING_LASTS_MS = 30 * 60_000
 
 /** Discord's sign-in page, which the browser opens; the bot calls none of it, so tests need no stand-in for it. */
@@ -33,11 +37,24 @@ type Linking = { id: string; created: number; discord: string | null; username: 
  */
 const COOKIE = "linking"
 
-/** The extension's start: a linking of its own, tied to this browser, and Discord's sign-in, asking only for the account's identity. */
-export async function startLinking(env: Env): Promise<Response> {
+/**
+ * The secret the extension that starts a linking makes, as `nonce` in the page's address, and sends again with the
+ * code. VS Code hands any `vscode://` link to the extension, so without it someone could make a link that carries a
+ * code for their own account, and the extension of an author who opened it would submit under that account. The bot
+ * keeps the nonce's hash with the linking, and a code trades only with the nonce it was given with.
+ */
+const NONCE = /^[\w-]{22,128}$/
+
+/**
+ * The extension's start: a linking of its own, tied to this browser and to the extension's nonce, and Discord's
+ * sign-in, asking only for the account's identity.
+ */
+export async function startLinking(env: Env, url: URL): Promise<Response> {
+  const nonce = url.searchParams.get("nonce") ?? ""
+  if (!NONCE.test(nonce)) return page({ page: "name", linking: "", step: { at: "error" }, invite: env.DISCORD_INVITE })
   const id = randomId()
   const browser = secret()
-  await env.DB.prepare("INSERT INTO linkings (id, created, browser) VALUES (?, ?, ?)").bind(id, Date.now(), await hashOf(browser)).run()
+  await env.DB.prepare("INSERT INTO linkings (id, created, browser, nonce) VALUES (?, ?, ?, ?)").bind(id, Date.now(), await hashOf(browser), await hashOf(nonce)).run()
   const signIn = new URL(DISCORD_SIGN_IN)
   signIn.search = new URLSearchParams({ client_id: env.DISCORD_APPLICATION_ID, response_type: "code", scope: "identify", redirect_uri: returnAddress(env), state: id }).toString()
   const cookie = `${COOKIE}=${browser}; Path=/v1/link; Max-Age=${LINKING_LASTS_MS / 1000}; HttpOnly; Secure; SameSite=Lax`
@@ -93,11 +110,13 @@ export async function recheckMember(env: Env, request: Request): Promise<Respons
   return answer(await next(env, linking))
 }
 
-/** The extension's trade of the one-time code for a token, which works once. */
+/** The extension's trade of the one-time code, with the nonce it started the linking with, for a token, which works once. */
 export async function tradeCode(env: Env, request: Request): Promise<Response> {
-  const sent = await read<{ code?: unknown }>(request)
-  if (typeof sent?.code !== "string") return Response.json({ error: "the request didn't read" }, { status: 400 })
-  const linking = await env.DB.prepare("SELECT id, account FROM linkings WHERE code = ? AND created > ?").bind(await hashOf(sent.code), Date.now() - LINKING_LASTS_MS).first<{ id: string; account: string }>()
+  const sent = await read<{ code?: unknown; nonce?: unknown }>(request)
+  if (typeof sent?.code !== "string" || typeof sent.nonce !== "string") return Response.json({ error: "the request didn't read" }, { status: 400 })
+  const linking = await env.DB.prepare("SELECT id, account FROM linkings WHERE code = ? AND nonce = ? AND created > ?")
+    .bind(await hashOf(sent.code), await hashOf(sent.nonce), Date.now() - LINKING_LASTS_MS)
+    .first<{ id: string; account: string }>()
   if (!linking?.account) return Response.json({ error: "the code isn't one the bot gave, or it's over" }, { status: 403 })
   const token = secret()
   // The linking goes with the trade, so its code can't be traded twice.

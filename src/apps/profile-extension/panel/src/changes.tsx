@@ -44,6 +44,13 @@ const STAGES: Record<Stage, Status> = {
   "publish-failed": { words: "Publishing failed", tone: "trouble", icon: X },
 }
 
+/**
+ * The stages at which a submission's author can add changes to it. They're the stages of the states `CHANGEABLE` in
+ * src/bot/src/submissions.ts names, so change both together, but for an outdated one, whose author brings in the live
+ * version's changes first, after which it reads as an edit ready to send.
+ */
+const CHANGEABLE: readonly Stage[] = ["modules", "checking", "checks-failed", "waiting"]
+
 /** Where an edit not yet sent stands, or null for one that's ready. An edit whose live version moved on is outdated, as a submission is. */
 function editStatus(file: ChangedFile): Status | null {
   const { stands } = file
@@ -431,8 +438,9 @@ function StepIcon({ step, person }: { step: Step; person: boolean }) {
 function FilePage({ file, words, account, host }: { file: ChangedFile; words: string; account: ChangesView["account"]; host: PanelHost }) {
   const submission = sent(file)
   const { stands } = file
-  // Submit is open to an edit that's ready, and to a submission its author edited since, which sends a new version.
-  const composer = stands.kind === "changed" || (submission !== null && submission.since && submission.stage !== "outdated")
+  // Submit is open to an edit that's ready, and to a submission its author edited since, without errors, at a stage the
+  // bot takes a new version at.
+  const composer = stands.kind === "changed" || (submission !== null && submission.since && submission.errors === 0 && CHANGEABLE.includes(submission.stage))
   return (
     <>
       {/*
@@ -552,7 +560,7 @@ function Obstacle({ file, host }: { file: ChangedFile; host: PanelHost }) {
         </Note>
       )
     case "errors":
-      return <Note tone="trouble" icon={X} title={`Fix ${plural(stands.count, "error", "errors")} to submit`} action={<Act tone="trouble" onClick={host.problems}>Show problems</Act>} />
+      return <ErrorsNote count={stands.count} host={host} />
     case "taken":
       return (
         <Note tone="quiet" icon={Lock} title={stands.opened ? `This is ${stands.submitter}'s submission` : `${stands.submitter}'s submission is in review`} action={<DiscordButton className="" onClick={() => host.card(stands.card)} />}>
@@ -566,6 +574,8 @@ function Obstacle({ file, host }: { file: ChangedFile; host: PanelHost }) {
             This {file.kind} changed after you submitted. Bring the changes into your copy, then submit again.
           </Note>
         )
+      // Errors in the edits since it was sent keep the field away, and show above its progress, which stays.
+      if (stands.errors > 0) return <ErrorsNote count={stands.errors} host={host} />
       // A submission edited since needs no note: the field under it asks what changed and adds it.
       if (stands.stage === "checks-failed" && !stands.since)
         return (
@@ -577,6 +587,10 @@ function Obstacle({ file, host }: { file: ChangedFile; host: PanelHost }) {
     case "changed":
       return null
   }
+}
+
+function ErrorsNote({ count, host }: { count: number; host: PanelHost }) {
+  return <Note tone="trouble" icon={X} title={`Fix ${plural(count, "error", "errors")} to submit`} action={<Act tone="trouble" onClick={host.problems}>Show problems</Act>} />
 }
 
 const BOX: Record<Tone, string> = { quiet: "bg-foreground/[0.06]", warning: "bg-warning/10", trouble: "bg-destructive/10" }

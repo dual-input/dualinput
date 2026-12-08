@@ -7,7 +7,11 @@
 //! index that covers its aircraft, so two profiles whose paths can cover one aircraft would leave
 //! one unused there, and `publish` refuses them. The extension hands on the bot's list of waiting
 //! submissions, with the paths each one's variants cover, as `dualInput/waiting`, each time it
-//! fetches it.
+//! fetches it, with the files live on the profiles' site.
+//!
+//! A waiting submission's error lands only on a profile that isn't live: it's for an author
+//! building a new profile, and a fix to a live one goes ahead, since a waiting new profile that
+//! covers its aircraft is the one `publish` refuses.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -25,10 +29,14 @@ use super::{Root, Server, full, locate};
 /// path.
 const CODE: &str = "variant-covered";
 
-/// `dualInput/waiting`'s parameters: every submission waiting for approval.
-#[derive(Deserialize)]
+/// `dualInput/waiting`'s parameters: every submission waiting for approval, and each file live on
+/// the profiles' site, as `aircraft/asobo-c172sp.yaml`. `sendWaiting` in
+/// src/apps/profile-extension/src/extension.ts sends them, so change both together.
+#[derive(Debug, Default, Deserialize, PartialEq)]
 pub(super) struct Listed {
     waiting: Vec<Waiting>,
+    #[serde(default)]
+    live: Vec<String>,
 }
 
 /// A submission waiting for approval: its file, as `aircraft/asobo-c172sp.yaml`, the paths its
@@ -139,20 +147,21 @@ impl Server {
         others
     }
 
-    /// `dualInput/waiting`: the submissions waiting for approval, which every checked profile's
-    /// errors read.
+    /// `dualInput/waiting`: the submissions waiting for approval, and the live files, which every
+    /// checked profile's errors read.
     pub(super) fn waiting_changed(&mut self, listed: Listed) {
-        if listed.waiting == self.waiting {
+        if listed == self.waiting {
             return;
         }
-        self.waiting = listed.waiting;
+        self.waiting = listed;
         let profiles = self.checked_profiles(None);
         self.publish(profiles);
     }
 
     /// An error at each path of a checked profile's variants that another profile in its folder
-    /// covers, which links that profile's path, and at each a submission of another file covers,
-    /// which links its card. Each comes with the diagnostic's fields that carry its link.
+    /// covers, which links that profile's path, and, for a profile that isn't live, at each a
+    /// submission of another file covers, which links its card. Each comes with the diagnostic's
+    /// fields that carry its link.
     pub(super) fn cover_errors(&mut self, root: &Root) -> Vec<(Diagnostic, Value)> {
         let own = self.covers_of(&root.file);
         if own.is_empty() {
@@ -186,7 +195,12 @@ impl Server {
                 }
             }
         }
-        for w in &self.waiting {
+        let live = self
+            .waiting
+            .live
+            .iter()
+            .any(|f| f.eq_ignore_ascii_case(&root.rel));
+        for w in self.waiting.waiting.iter().filter(|_| !live) {
             if w.file.eq_ignore_ascii_case(&root.rel) {
                 continue;
             }
@@ -198,9 +212,13 @@ impl Server {
                     "{}'s submission covers this aircraft and is waiting",
                     w.submitter
                 );
+                // A card the bot hasn't posted yet has no address, and an empty one would make
+                // the error's code a link that goes nowhere.
                 let links = match &w.card {
-                    Some(card) => json!({ "codeDescription": { "href": card } }),
-                    None => Value::Null,
+                    Some(card) if !card.is_empty() => {
+                        json!({ "codeDescription": { "href": card } })
+                    }
+                    _ => Value::Null,
                 };
                 out.push((error(root, p, message), links));
             }

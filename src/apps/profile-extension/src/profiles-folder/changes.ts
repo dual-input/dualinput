@@ -17,7 +17,7 @@ export type Facts = {
   text: string
   /** The hash of `text`. */
   hash: string
-  /** The version it started from, or null for a file the author started from nothing. */
+  /** The version it started from, as `startOf` in ./state.ts gives it, or null for a file the author started from nothing. */
   start: { hash: string; text: string } | null
   /** The hash of its newest live version, or null for a file that isn't live. */
   live: string | null
@@ -27,13 +27,15 @@ export type Facts = {
 }
 
 /**
- * The file as the panel shows it, or null for one the author hasn't changed. `by` is whose submissions moved its live
- * version on since its start, which the bot's Changes request names, for "Bring in Mia's changes". `count` counts the
- * lines: the extension passes one that keeps each file's counts, since it builds the view again as the author types,
- * and only the file they type in changes.
+ * The file as the panel shows it, or null for one the author hasn't changed and hasn't a submission of. Their own
+ * submission is listed whatever the file holds, since on another PC than the one they sent it from, the file still
+ * holds the version it started from, and the bot's Waiting request promises its progress on any PC they linked. `by`
+ * is whose submissions moved its live version on since its start, which the bot's Changes request names, for "Bring in
+ * Mia's changes". `count` counts the lines: the extension passes one that keeps each file's counts, since it builds the
+ * view again as the author types, and only the file they type in changes.
  */
 export function changedFile(facts: Facts, waiting: readonly Waiting[], by: string[], count = lineChanges): ChangedFile | null {
-  if (facts.start?.hash === facts.hash) return null
+  if (facts.start?.hash === facts.hash && !ownSubmission(facts.path, waiting)) return null
   const { name, maker } = nameAndMaker(facts.text)
   return {
     path: facts.path,
@@ -48,22 +50,37 @@ export function changedFile(facts: Facts, waiting: readonly Waiting[], by: strin
 
 /**
  * Where a changed file stands, the first of these that holds: clashes left by bringing in the live version's changes,
- * errors, someone else's submission, the author's own submission, a live version that moved on, or ready to submit. An
- * outdated submission whose changes the author brought in is ready to send again, so it reads as a file ready to submit,
- * whose Submit sends the bot a new version of it.
+ * someone else's submission, the author's own submission, a live version that moved on, errors, or ready to submit.
+ * Errors come late, since a file mid-edit often has one, and it would hide a newer live version, or a submission's
+ * progress, which the panel shows its errors beside.
+ *
+ * An outdated submission whose changes the author brought in is ready to send again, so it reads as a file ready to
+ * submit, whose Submit sends the bot a new version of it. The bot can mark a submission outdated before the profiles'
+ * site publishes the version that outdated it, so it's brought in once the file's start moved off the one it was sent
+ * from, and by the live version moving on only for a submission this PC didn't send.
  */
 export function standing(facts: Facts, waiting: readonly Waiting[], by: string[]): Standing {
   const clashes = clashesIn(facts.text)
   if (clashes.count > 0) return { kind: "clashes", count: clashes.count }
-  if (facts.errors > 0) return { kind: "errors", count: facts.errors }
   const submission = waiting.find((one) => one.file === facts.path)
-  const movedOn = facts.live !== (facts.start?.hash ?? null)
+  const start = facts.start?.hash ?? null
+  const movedOn = facts.live !== start
   if (submission && !submission.mine) return { kind: "taken", submitter: submission.submitter, card: submission.card ?? "", opened: facts.record?.opened?.submission === submission.submission }
-  if (submission && (submission.stage !== "outdated" || movedOn)) {
-    return { kind: "submitted", card: submission.card ?? "", pullRequest: submission.pullRequest ?? "", stage: submission.stage, since: facts.hash !== facts.record?.sent }
+  const sentFrom = facts.record?.sentFrom
+  const broughtIn = sentFrom === undefined ? !movedOn : start !== sentFrom
+  // A file that holds its start is listed for its submission alone, so it's never ready to send in its place.
+  if (submission && (facts.hash === start || submission.stage !== "outdated" || !broughtIn)) {
+    const since = facts.hash !== start && facts.hash !== facts.record?.sent
+    return { kind: "submitted", card: submission.card ?? "", pullRequest: submission.pullRequest ?? "", stage: submission.stage, since, errors: facts.errors }
   }
   if (movedOn) return { kind: "moved-on", by }
+  if (facts.errors > 0) return { kind: "errors", count: facts.errors }
   return { kind: "changed" }
+}
+
+/** Whether the author has a submission of the file waiting. */
+export function ownSubmission(file: string, waiting: readonly Waiting[]): boolean {
+  return waiting.some((one) => one.file === file && one.mine)
 }
 
 /**

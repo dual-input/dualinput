@@ -1897,3 +1897,36 @@ fn a_path_a_waiting_submission_covers_is_an_error_that_links_its_card() {
         p["uri"] == uri.as_str() && p["diagnostics"] == json!([])
     });
 }
+
+/// A waiting submission's error lands only on a profile that isn't live, so a fix to a live
+/// profile goes ahead, and one whose card isn't posted yet links nothing.
+#[test]
+fn a_waiting_submission_leaves_a_live_profile_alone_and_a_card_not_posted_links_nothing() {
+    let mut s = Session::start(
+        "waiting-live",
+        &[("aircraft/test.yaml", PROFILE)],
+        json!({}),
+    );
+    s.open("aircraft/test.yaml", PROFILE);
+    let uri = s.uri("aircraft/test.yaml");
+    let mia = json!({ "submission": "new", "file": "aircraft/c172.yaml", "paths": ["test-aircraft"], "submitter": "Mia", "card": null });
+    s.notify(
+        "dualInput/waiting",
+        json!({ "waiting": [mia.clone()], "live": ["aircraft/other.yaml"] }),
+    );
+    let shown = s.wait("textDocument/publishDiagnostics", |p| {
+        shows(p, &uri, "variant-covered")
+    });
+    let errors = of_code(&shown, "variant-covered");
+    assert_eq!(errors.len(), 1, "{shown}");
+    assert!(errors[0].get("codeDescription").is_none(), "{shown}");
+
+    // The same list, once the profile is live, takes the error away.
+    s.notify(
+        "dualInput/waiting",
+        json!({ "waiting": [mia], "live": ["Aircraft/Test.yaml"] }),
+    );
+    s.wait("textDocument/publishDiagnostics", |p| {
+        p["uri"] == uri.as_str() && p["diagnostics"] == json!([])
+    });
+}

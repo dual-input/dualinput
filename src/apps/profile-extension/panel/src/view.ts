@@ -88,9 +88,9 @@ export type Standing =
   | { kind: "moved-on"; by: string[] }
   /**
    * The author's own submission, on its card at `card`, with its pull request at `pullRequest`. `since` is whether they
-   * changed the file after sending it.
+   * changed the file after sending it, and `errors` counts the file's errors, which keep them from sending it again.
    */
-  | { kind: "submitted"; card: string; pullRequest: string; stage: Stage; since: boolean }
+  | { kind: "submitted"; card: string; pullRequest: string; stage: Stage; since: boolean; errors: number }
 
 /**
  * Where a submission stands, as its card says, but for Live and its ends, which take the file out of the list or put it

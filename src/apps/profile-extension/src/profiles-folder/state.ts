@@ -25,14 +25,39 @@ export type FileRecord = {
   start: string | null
   /** The hash of what the author last submitted of it, which says whether they changed it since. */
   sent?: string
+  /**
+   * The start the author last submitted it from. The bot can mark a submission outdated before the profiles' site
+   * publishes the version that outdated it, so a start that still equals this one says the author hasn't brought that
+   * version's changes in yet.
+   */
+  sentFrom?: string | null
   /** The submission "Open in VS Code" downloaded into it, and that text's hash. */
   opened?: { submission: string; hash: string }
+  /**
+   * The hash of the author's text before "Bring in" merged the live version into it, and the start it had then. The
+   * merge is an edit the author can undo, and an undo puts back a text that didn't start from the live version, so
+   * while the file holds that text it starts from this start again (`startOf`), and Submit never sends it on top of
+   * the live version.
+   */
+  merged?: { from: string; start: string | null }
 }
 
 /** The folder's record: sources.json as the site last answered, with its ETag, and each file the extension keeps a record of. */
 export type State = { etag: string | null; live: Sources; files: Record<string, FileRecord> }
 
 export const EMPTY: State = { etag: null, live: {}, files: {} }
+
+/** The version a file whose text hashes to `hash` started from: the one before its "Bring in" while it holds the text from before it, and its start otherwise. */
+export function startOf(record: FileRecord | undefined, hash: string): string | null {
+  return record?.merged?.from === hash ? record.merged.start : (record?.start ?? null)
+}
+
+/** A file's record with a new start, which ends what its note of the text before a "Bring in" says. */
+export function restarted(record: FileRecord | undefined, start: string | null): FileRecord {
+  const next: FileRecord = { ...record, start }
+  delete next.merged
+  return next
+}
 
 /** A file's full path, from its path in the folder, whose parts a slash parts. */
 export function fullPath(folder: string, file: string): string {
@@ -79,9 +104,12 @@ export function readVersion(folder: string, hash: string): string | null {
   }
 }
 
-/** Removes the copies no file starts from, so versions/ holds one copy for each starting version and no more. */
+/**
+ * Removes the copies no file starts from, so versions/ holds one copy for each starting version and no more. The start
+ * before a file's "Bring in" stays too, since an undo of the merge starts the file from it again.
+ */
 export function pruneVersions(folder: string, state: State): void {
-  const kept = new Set(Object.values(state.files).flatMap((record) => (record.start ? [`${record.start}.yaml`] : [])))
+  const kept = new Set(Object.values(state.files).flatMap((record) => [record.start, record.merged?.start ?? null].flatMap((start) => (start ? [`${start}.yaml`] : []))))
   const versions = fullPath(folder, VERSIONS)
   if (!fs.existsSync(versions)) return
   for (const name of fs.readdirSync(versions)) if (!kept.has(name)) fs.rmSync(path.join(versions, name), { force: true })

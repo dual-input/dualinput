@@ -8,7 +8,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { afterRefusal, Bot } from "./bot.ts"
+import { afterRefusal, Bot, lastingLinking, newLinking } from "./bot.ts"
 import type { Fetch } from "./site.ts"
 
 type Call = { method: string; url: string; authorization: string | null; body: unknown }
@@ -72,15 +72,25 @@ test("each refusal leads to what the panel shows: linking again, a newer live ve
   for (const kind of ["blocked", "unreadable", "unreadable-file", "unknown", "status-502"]) assert.equal(after(kind), "say")
 })
 
-test("linking's code trades for a token, and Withdraw and Version name the submission", async () => {
+test("linking's code trades for a token with the linking's nonce, and Withdraw and Version name the submission", async () => {
   const { bot, calls } = fakeBot(({ url }) => (url.endsWith("/v1/token") ? { status: 200, body: { token: "the-token" } } : url.endsWith("/withdraw") ? { status: 200, body: {} } : { status: 410, body: { error: "withdrawn", message: "This submission isn't waiting." } }))
-  assert.equal(await bot.trade("the-code"), "the-token")
-  assert.deepEqual(calls[0]?.body, { code: "the-code" })
+  assert.equal(await bot.trade("the-code", "the-nonce"), "the-token")
+  assert.deepEqual(calls[0]?.body, { code: "the-code", nonce: "the-nonce" })
   assert.deepEqual(await bot.withdraw("s1"), { ok: true, value: {} })
   assert.deepEqual(await bot.version("s1"), { ok: false, refusal: { kind: "withdrawn", message: "This submission isn't waiting." } })
   assert.deepEqual(
     calls.map(({ method, url }) => `${method} ${url}`),
     ["POST https://bot.example/v1/token", "POST https://bot.example/v1/submissions/s1/withdraw", "GET https://bot.example/v1/submissions/s1"],
   )
-  assert.equal(bot.linkPage(), "https://bot.example/v1/link")
+  assert.equal(bot.linkPage("the-nonce"), "https://bot.example/v1/link?nonce=the-nonce")
+})
+
+test("a linking this PC started lasts 30 minutes, and anything else kept reads as none, so a link nobody here asked for trades nothing", () => {
+  const started = newLinking(1_000_000)
+  assert.match(started.nonce, /^[\w-]{43}$/)
+  assert.notEqual(newLinking(1_000_000).nonce, started.nonce)
+  const kept = JSON.stringify(started)
+  assert.deepEqual(lastingLinking(kept, 1_000_000 + 30 * 60_000), started)
+  assert.equal(lastingLinking(kept, 1_000_000 + 30 * 60_000 + 1), null)
+  for (const other of [undefined, "", "not JSON", JSON.stringify({ nonce: 7, at: 1_000_000 }), JSON.stringify({ nonce: "n" })]) assert.equal(lastingLinking(other, 1_000_000), null)
 })

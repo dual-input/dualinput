@@ -109,7 +109,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return interaction instanceof Response ? interaction : handle(env, interaction, ctx)
     }
     case "GET /v1/link":
-      return startLinking(env)
+      return startLinking(env, url)
     case "GET /v1/link/discord":
       return discordReturned(env, request)
     case "POST /v1/link/name":

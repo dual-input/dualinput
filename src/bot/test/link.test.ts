@@ -54,16 +54,20 @@ function person(id: string, username: string, { member = true } = {}) {
   return `code-${id}`
 }
 
+let nonces = 0
+
 /**
- * The extension's start of a linking: the bot's redirect to Discord's sign-in, the linking's ID it
- * carries as its state, and the cookie the browser keeps, as `name=value`.
+ * The extension's start of a linking, with a nonce of its own: the bot's redirect to Discord's
+ * sign-in, the linking's ID it carries as its state, the cookie the browser keeps, as `name=value`,
+ * and the nonce, which the extension trades the code with.
  */
-async function start(): Promise<{ state: string; signIn: URL; browser: string }> {
-  const answer = await fetch(`${bot.url}/v1/link`, { redirect: "manual" })
+async function start(): Promise<{ state: string; signIn: URL; browser: string; nonce: string }> {
+  const nonce = `extension-nonce-${++nonces}-${"n".repeat(32)}`
+  const answer = await fetch(`${bot.url}/v1/link?nonce=${nonce}`, { redirect: "manual" })
   assert.equal(answer.status, 302)
   const signIn = new URL(answer.headers.get("Location") ?? "")
   const browser = answer.headers.getSetCookie()[0]?.split(";")[0] ?? ""
-  return { state: signIn.searchParams.get("state") ?? "", signIn, browser }
+  return { state: signIn.searchParams.get("state") ?? "", signIn, browser, nonce }
 }
 
 /** Discord's sign-in, back at the bot with `query` in the browser holding `browser`, and the data of the page the bot answers with. */
@@ -88,7 +92,7 @@ function codeIn(link: string | undefined): string {
 
 test("a member with no account picks a name, and the browser's code trades once for a token", async () => {
   const code = person("101", "mia_flies")
-  const { state, signIn, browser } = await start()
+  const { state, signIn, browser, nonce } = await start()
   assert.equal(signIn.origin + signIn.pathname, "https://discord.com/oauth2/authorize")
   assert.equal(signIn.searchParams.get("scope"), "identify")
   assert.equal(signIn.searchParams.get("redirect_uri"), `${ADDRESS}/v1/link/discord`)
@@ -100,11 +104,34 @@ test("a member with no account picks a name, and the browser's code trades once 
   assert.deepEqual(picked.body.step, { at: "done" })
   assert.match(picked.body.link ?? "", /^vscode:\/\/dual-input\.dualinput-profiles\/link\?code=[\w-]{43}$/)
 
-  const traded = await post<{ token?: string }>("/v1/token", { code: codeIn(picked.body.link) })
+  const traded = await post<{ token?: string }>("/v1/token", { code: codeIn(picked.body.link), nonce })
   assert.equal(traded.status, 200)
   assert.match(traded.body.token ?? "", /^[\w-]{43}$/)
-  const again = await post<{ error?: string }>("/v1/token", { code: codeIn(picked.body.link) })
+  const again = await post<{ error?: string }>("/v1/token", { code: codeIn(picked.body.link), nonce })
   assert.equal(again.status, 403)
+})
+
+test("a code trades only with the nonce its linking started with, so a link someone made with a code for their own account links nobody else", async () => {
+  // Someone links their own account, and sends the hand-back link to an author, whose extension trades it with its own
+  // nonce, or with none.
+  const theirs = await start()
+  await back({ code: person("701", "forger"), state: theirs.state }, theirs.browser)
+  const picked = await post<NameAnswer>("/v1/link/name", { linking: theirs.state, name: "Forger" }, theirs.browser)
+  const code = codeIn(picked.body.link)
+  const authors = await start()
+  assert.equal((await post("/v1/token", { code, nonce: authors.nonce })).status, 403)
+  assert.equal((await post("/v1/token", { code })).status, 400)
+  // The refusals leave the code to the extension that started its linking.
+  assert.equal((await post("/v1/token", { code, nonce: theirs.nonce })).status, 200)
+})
+
+test("a start without the extension's nonce starts no linking", async () => {
+  for (const query of ["", "?nonce=short"]) {
+    const answer = await fetch(`${bot.url}/v1/link${query}`, { redirect: "manual" })
+    assert.equal(answer.status, 200, query)
+    assert.equal(answer.headers.getSetCookie().length, 0, query)
+    assert.match(await answer.text(), /"step":\{"at":"error"\}/, query)
+  }
 })
 
 test("a name someone holds, in another case or form, is refused, and so is one that breaks the rules", async () => {
@@ -138,12 +165,12 @@ test("an author who linked before skips the name, and a second PC's token leaves
   const first = await start()
   await back({ code, state: first.state }, first.browser)
   const picked = await post<NameAnswer>("/v1/link/name", { linking: first.state, name: "Returning" }, first.browser)
-  assert.equal((await post("/v1/token", { code: codeIn(picked.body.link) })).status, 200)
+  assert.equal((await post("/v1/token", { code: codeIn(picked.body.link), nonce: first.nonce })).status, 200)
 
   const second = await start()
   const shown = await back({ code, state: second.state }, second.browser)
   assert.deepEqual(shown.step, { at: "done" })
-  assert.equal((await post("/v1/token", { code: codeIn(shown.link) })).status, 200)
+  assert.equal((await post("/v1/token", { code: codeIn(shown.link), nonce: second.nonce })).status, 200)
 })
 
 test("a linking carried on from another browser than the one that started it shows the error and gives no code", async () => {
@@ -167,10 +194,10 @@ test("a canceled sign-in shows so, and an unknown or finished linking shows the 
 })
 
 test("the daily check removes a linking left unfinished, whose code then trades for nothing", async () => {
-  const { state, browser } = await start()
+  const { state, browser, nonce } = await start()
   await back({ code: person("501", "slow"), state }, browser)
   const picked = await post<NameAnswer>("/v1/link/name", { linking: state, name: "Slow" }, browser)
   bot.execute(`UPDATE linkings SET created = created - ${31 * 60_000} WHERE id = '${state}'`)
   await bot.scheduled()
-  assert.equal((await post("/v1/token", { code: codeIn(picked.body.link) })).status, 403)
+  assert.equal((await post("/v1/token", { code: codeIn(picked.body.link), nonce })).status, 403)
 })

@@ -47,7 +47,11 @@ export type SubmissionRow = {
 /** The states in which a submission hasn't ended, and holds its file against any other. */
 export const OPEN = ["waiting", "stale", "approved", "unpublished"] as const
 
-/** The states in which its submitter can still send a new version, before an approval merged it. */
+/**
+ * The states in which its submitter can still send a new version, before an approval merged it. The profile
+ * extension's panel offers "Add changes" at these states' stages, `CHANGEABLE` in
+ * src/apps/profile-extension/panel/src/changes.tsx, so change both together.
+ */
 export const CHANGEABLE: readonly CardState[] = ["waiting", "stale"]
 
 /** The most an author's words may hold, well within what a card's text and a commit's message take. */
@@ -250,7 +254,8 @@ export async function version(env: Env, id: string): Promise<Response> {
   if (!CHANGEABLE.includes(row.state)) return refuse(410, row.state, "This submission isn't waiting.")
   const found = await fileAt(env, row.file, row.branch)
   if (!found) return refuse(404, "unknown", "The submission's file isn't on its branch.")
-  return Response.json({ submission: row.id, file: row.file, content: new TextDecoder().decode(found.bytes), base: row.base })
+  // A byte-order mark stays in the text, so the file the extension writes from it hashes as the one on the branch.
+  return Response.json({ submission: row.id, file: row.file, content: new TextDecoder("utf-8", { ignoreBOM: true }).decode(found.bytes), base: row.base })
 }
 
 /** Draws a submission's card again from its row, opening its post first if Discord closed it. */

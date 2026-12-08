@@ -178,7 +178,9 @@ export async function rebase(env: Env, id: string): Promise<void> {
     const file = await fileAt(env, row.file, row.head ?? row.branch)
     if (!file) return
     const author = await env.DB.prepare("SELECT name FROM accounts WHERE id = ?").bind(row.submitter).first<{ name: string }>()
-    const commit = await commitFile(env, { parent: main, path: row.file, content: new TextDecoder().decode(file.bytes), message: row.description, author: author?.name ?? "someone" })
+    // A byte-order mark stays in the text, so the rebase commits the file its submitter sent.
+    const content = new TextDecoder("utf-8", { ignoreBOM: true }).decode(file.bytes)
+    const commit = await commitFile(env, { parent: main, path: row.file, content, message: row.description, author: author?.name ?? "someone" })
     await setBranch(env, row.branch, commit, false)
     const taken = await env.DB.prepare("UPDATE submissions SET head = ?, checks = 'running' WHERE id = ? AND version = ?").bind(commit, row.id, row.version).run()
     // A new version that came while this step ran had its commit replaced by this one, the old

@@ -38,6 +38,9 @@ export function hashOf(content: string | Uint8Array): string {
 /**
  * The newest sources.json, or null when it hasn't changed since the answer `etag` came with. An entry the site shouldn't
  * name is left out, since the extension writes each file at its path, and `../` would write outside the folder.
+ *
+ * An answer with no entry left throws, since staying current removes each file the answer leaves out: a sources.json of
+ * a shape this extension doesn't read, such as a list, would otherwise empty every author's folder.
  */
 export async function fetchSources(fetch: Fetch, etag: string | null, site = PROFILES_SITE): Promise<Fetched | null> {
   const answer = await fetch(`${site}/sources.json`, { headers: etag ? { "If-None-Match": etag } : {} })
@@ -45,7 +48,8 @@ export async function fetchSources(fetch: Fetch, etag: string | null, site = PRO
   if (!answer.ok) throw new Error(`${site} answered ${answer.status} for sources.json`)
   const read: unknown = await answer.json()
   const sources: Sources = {}
-  if (read && typeof read === "object") for (const [path, hash] of Object.entries(read)) if (isFilePath(path) && typeof hash === "string" && HASH.test(hash)) sources[path] = hash
+  if (read && typeof read === "object" && !Array.isArray(read)) for (const [path, hash] of Object.entries(read)) if (isFilePath(path) && typeof hash === "string" && HASH.test(hash)) sources[path] = hash
+  if (Object.keys(sources).length === 0) throw new Error(`${site}'s sources.json names no file this extension can read`)
   return { sources, etag: answer.headers.get("ETag") }
 }
 

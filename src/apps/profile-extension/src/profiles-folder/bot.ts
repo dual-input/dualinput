@@ -4,6 +4,8 @@
 // other request carries. A refusal comes back as the bot's kind and sentence, since the extension acts on its kind. It
 // imports nothing of VS Code's, so Node's test runner tests it against a fake bot.
 
+import { randomBytes } from "node:crypto"
+
 import type { Stage } from "../../panel/src/view.ts"
 import type { Fetch } from "./site.ts"
 
@@ -42,9 +44,12 @@ export class Bot {
     this.address = address
   }
 
-  /** The page that starts linking Discord in the browser, which hands the code back through a `vscode://` link. */
-  linkPage(): string {
-    return `${this.address}/v1/link`
+  /**
+   * The page that starts linking Discord in the browser, which hands the code back through a `vscode://` link, for the
+   * linking whose nonce is `nonce`.
+   */
+  linkPage(nonce: string): string {
+    return `${this.address}/v1/link?${new URLSearchParams({ nonce })}`
   }
 
   async waiting(): Promise<Waiting[]> {
@@ -90,9 +95,9 @@ export class Bot {
     return this.ask("GET", `/v1/submissions/${encodeURIComponent(submission)}`)
   }
 
-  /** Trades linking's one-time code for the author's token. */
-  async trade(code: string): Promise<string> {
-    const answer = await this.ask<{ token?: unknown }>("POST", "/v1/token", { code })
+  /** Trades linking's one-time code, with the nonce the linking started with, for the author's token. */
+  async trade(code: string, nonce: string): Promise<string> {
+    const answer = await this.ask<{ token?: unknown }>("POST", "/v1/token", { code, nonce })
     if (!answer.ok) throw new Error(answer.refusal.message)
     if (typeof answer.value.token !== "string") throw new Error("the bot gave no token")
     return answer.value.token
@@ -115,6 +120,37 @@ export class Bot {
     const message = typeof read?.message === "string" ? read.message : typeof read?.error === "string" ? read.error : `The bot answered ${answer.status}.`
     return { ok: false, refusal: { kind, message } }
   }
+}
+
+/**
+ * How long a linking lasts, from the bot's page to the trade of its code. `LINKING_LASTS_MS` in src/bot/src/link.ts
+ * holds the bot's own linkings as long, so change both together.
+ */
+const LINKING_LASTS_MS = 30 * 60_000
+
+/**
+ * A linking this PC started: the nonce the extension sent the bot's page, which it sends again with the code, and when.
+ * VS Code hands the extension any `vscode://` link, so someone could make one that carries a code for their own
+ * account, and an author who opened it would submit under that account. The bot trades a code only with the nonce
+ * its linking started with, and the extension trades only while a linking it started lasts.
+ */
+export type Linking = { nonce: string; at: number }
+
+/** A new linking, at `now`, with a nonce of 32 random bytes as base64url, as the bot's own secrets are. */
+export function newLinking(now: number): Linking {
+  return { nonce: randomBytes(32).toString("base64url"), at: now }
+}
+
+/** The linking `kept` holds, as `JSON.stringify` wrote it, while it lasts at `now`, or null. */
+export function lastingLinking(kept: string | undefined, now: number): Linking | null {
+  let read: Partial<Linking>
+  try {
+    read = JSON.parse(kept ?? "") as Partial<Linking>
+  } catch {
+    return null
+  }
+  if (typeof read.nonce !== "string" || typeof read.at !== "number" || now - read.at > LINKING_LASTS_MS || now < read.at) return null
+  return { nonce: read.nonce, at: read.at }
 }
 
 /**

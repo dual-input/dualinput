@@ -249,7 +249,7 @@ const IFD550_FILE = changed("modules/workingtitle_ifd550.yaml", "module", "IFD 5
 const PC6 = changed("aircraft/microsoft-pilatus-pc6.yaml", "profile", "PC-6 Porter", "Microsoft", 184, 0)
 const PC6_FILE = PC6(undefined, true)
 const PULL_REQUEST = "https://github.com/dual-input/profiles/pull/0"
-const submitted = (stage: Stage, since = false): Standing => ({ kind: "submitted", card: CARD, pullRequest: PULL_REQUEST, stage, since })
+const submitted = (stage: Stage, since = false, errors = 0): Standing => ({ kind: "submitted", card: CARD, pullRequest: PULL_REQUEST, stage, since, errors })
 const MOVED_ON: Standing = { kind: "moved-on", by: ["Mia"] }
 
 /** What the author wrote on the Baron's page, in the scenes that show it written. */
@@ -278,6 +278,7 @@ const CHANGING: Record<string, Scene> = {
   "Changes, a file, checks running": onPage([C172_FILE(submitted("checking"))]),
   "Changes, a file, checks failed": onPage([GNS530_FILE(submitted("checks-failed"))]),
   "Changes, a file, edited since": onPage([BARON_FILE(submitted("waiting", true))]),
+  "Changes, a file, edited since, errors": onPage([BARON_FILE(submitted("waiting", true, 2))]),
   "Changes, a file, out of date": onPage([C172_FILE(submitted("outdated"))]),
   "Changes, a file, publishing": onPage([IFD550_FILE(submitted("approved"))]),
   "Changes, a file, errors": onPage([IFD550_FILE({ kind: "errors", count: 2 })]),

@@ -27,8 +27,7 @@ import { Follow } from "./follow.ts"
 import { webviewPage } from "./page.ts"
 import { isForced, type Palette, paletteFor, type Rule, palettes, uiThemeOf, withPalette } from "./palette.ts"
 import { type Build, Builds, kindOf, PATTERNS, profileName } from "./builds.ts"
-import { Author } from "./profiles-folder/author.ts"
-import type { Waiting } from "./profiles-folder/bot.ts"
+import { Author, type WaitingList } from "./profiles-folder/author.ts"
 import { SyncLogMirror } from "./sync-log.ts"
 import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
@@ -134,13 +133,15 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   /**
-   * Hands the language server the submissions waiting, for its variant error that names one covering a path. A server
-   * that starts again gets the last list at once, since it keeps none of its own.
+   * Hands the language server the submissions waiting and the live files, for its variant error that names a waiting
+   * submission covering a path of a profile that isn't live. A server that starts again gets the last list at once,
+   * since it keeps none of its own. `Listed` in tools/profile-builder/src/serve/covers.rs reads it, so change both
+   * together.
    */
-  const sendWaiting = (list: Waiting[]): void => {
+  const sendWaiting = ({ waiting, live }: WaitingList): void => {
     if (!server.isRunning()) return
-    const waiting = list.map(({ submission, file, paths, submitter, card }) => ({ submission, file, paths, submitter, card: card ?? "" }))
-    server.sendNotification("dualInput/waiting", { waiting }).catch((error: unknown) => output.error(`Dual Input's language server didn't take the submissions waiting: ${error instanceof Error ? error.message : String(error)}`))
+    const listed = { waiting: waiting.map(({ submission, file, paths, submitter, card }) => ({ submission, file, paths, submitter, card })), live }
+    server.sendNotification("dualInput/waiting", listed).catch((error: unknown) => output.error(`Dual Input's language server didn't take the submissions waiting: ${error instanceof Error ? error.message : String(error)}`))
   }
   const author = new Author({
     output,

@@ -448,8 +448,8 @@ pub(crate) struct Server {
     published: BTreeSet<PathBuf>,
     /// The paths each profile's variants name, for the error where another profile covers one.
     covers: covers::Covers,
-    /// The submissions waiting for approval, as the extension last handed them on.
-    waiting: Vec<covers::Waiting>,
+    /// The submissions waiting for approval, and the live files, as the extension last handed them on.
+    waiting: covers::Listed,
     sim: Sim,
     tests: test_notes::TestNotes,
 }
@@ -498,7 +498,7 @@ impl Server {
             building: BTreeMap::new(),
             published: BTreeSet::new(),
             covers: covers::Covers::new(),
-            waiting: Vec::new(),
+            waiting: covers::Listed::default(),
             sim,
             tests: test_notes::TestNotes::new(),
         }

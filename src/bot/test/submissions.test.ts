@@ -167,6 +167,14 @@ test("Waiting lists each open submission with its paths, stage, and pull request
   assert.match(await fetch(`${bot.url}/open/${sent.body.submission}`).then((a) => a.text()), /"step":\{"at":"withdrawn"\}/)
 })
 
+test("Version gives a file that starts with a byte-order mark with its mark, so it hashes as the file on its branch", async () => {
+  const una = await bot.link("1012", "Una")
+  const content = `﻿${profile("Marked")}`
+  const sent = await bot.send("POST", "/v1/submissions", { file: "aircraft/marked.yaml", content, base: null, description: "Marked." }, una.token)
+  assert.equal(sent.status, 200, JSON.stringify(sent.body))
+  assert.equal((await bot.send("GET", `/v1/submissions/${sent.body.submission}`)).body.content, content)
+})
+
 test("Changes names whose submissions to a file went live from the version an author started from, oldest first", async () => {
   await bot.link("1010", "Nia")
   await bot.link("1011", "Rex")

@@ -165,6 +165,7 @@ export const NAVIGATOR: Block[][] = [
       ["Checks failed", "changes-file-checks-failed", "Changes, a file, checks failed"],
       ["Waiting for approval", "changes-file-submitted", "Changes, a file, submitted"],
       ["Edited since", "changes-file-edited-since", "Changes, a file, edited since"],
+      ["Edited since, with errors", "changes-file-edited-since-errors", "Changes, a file, edited since, errors"],
       ["Out of date", "changes-file-out-of-date", "Changes, a file, out of date"],
       ["Publishing", "changes-file-publishing", "Changes, a file, publishing"],
     ]),

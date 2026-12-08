@@ -10,16 +10,14 @@ sources:
   - src/engines/profile-engine/src/source.rs
   - src/engines/profile-language/src/complete.rs
   - profiles/aircraft/asobo-c172sp.yaml
-  - profiles/modules/fuel.yaml
-  - profiles/modules/payload.yaml
   - profiles/modules/asobo_mpa_g1000.yaml
 ---
 
 Instruments and systems are sometimes shared across different aircraft.
-Instead of rewriting their entries in every profile for these aircraft, we write them only once as a module.
+Instead of rewriting their entries in every profile for these aircraft, you can write them once as a module.
 Any profile can then import the module, and its entries load as if they were the profile's own.
 
-## Modules we ship
+## Available modules
 
 Each module is a file in `profiles/modules/`:
 
@@ -36,11 +34,10 @@ Each module is a file in `profiles/modules/`:
 | `asobo_audiopanel_as28` | The C172's audio panel |
 | `asobo_transponder_as76c` | The C172's transponder |
 
-We wrote all but `fuel` and `payload` for the C172, so once you import one, Run a few of its entries in your aircraft to check that they work there.
-
 ## Importing a module
 
-List the modules a profile uses under `import{:.top}`, each by its file's name without `.yaml`:
+Use the `import{:.top}` block to use a module.
+VS Code suggests the modules as you type:
 
 ```profile
 import:
@@ -50,28 +47,27 @@ import:
       variants: g1000
 ```
 
-An import takes `variants{:.field}` as an entry does, so the C172 imports the G1000's module only for `g1000{:.variant}`.
-[Variants](/profile-authors/variants) explains more.
+You can specify which variants an import applies to.
+In this example, the C172 imports the G1000's module only for the `g1000{:.variant}` variant.
+See [Variants](/profile-authors/variants) for more.
 
-## Adjusting a module
+## Overriding a module
 
-A module may have an entry your aircraft lacks, or one it handles differently.
+A module may have an entry that behaves differently in your aircraft.
+To fix it, leave that entry out of the import and sync it yourself.
 
-To leave entries out, list their keys under `exclude{:.field}`:
+List the keys to leave out under `exclude{:.field}`.
+VS Code will suggest keys from the module as you type:
 
 ```profile
 import:
   - asobo_mpa_g1000:
       variants: g1000
       exclude:
-        - g1000_softkey_1_mfd
         - g1000_map_range_mfd
 ```
 
-VS Code suggests the keys the module brings as you type.
-
-To replace an entry, exclude it and write your own under the same key.
-Anything that reads the key then reads your entry:
+Then write your own entry in its place:
 
 ```profile
 state:
@@ -80,18 +76,13 @@ state:
     # ...
 ```
 
-Some aircraft don't fit a whole module.
-An aircraft that runs its own fuel model writes the sim's tanks back from it, so `fuel`'s writes don't hold there.
-Import `fuel`, Run a tank's entry, and check that its level stays.
-If it doesn't, leave `fuel` out, and sync fuel the aircraft's own way or start both pilots with the same fuel.
-`payload` takes the same check, for an aircraft whose EFB or loadsheet sets the stations itself.
-
 ## Writing a module
 
-A module is a file in `profiles/modules/` that holds entries under `state{:.top}`, with no `maker{:.top}`, `name{:.top}`, `status{:.top}`, or `aircraft{:.top}`, since it belongs to no aircraft.
-Its name, without `.yaml`, is the name profiles import it by.
+A module is a file in `profiles/modules/` that holds its own `state{:.top}` entries.
 
-- Start each key with the instrument's name, as `adf87_` and `g1000_` do, since no two entries a profile loads can share a key.
-- Leave `variants{:.field}` off its entries.
-  Each profile names its own variants, so a profile tags the whole import instead.
-- Test it through a profile that imports it, where Run and the recorder work on its entries as on the profile's own.
+Consider writing a module when the entries you sync are shared across different aircraft, such as an instrument a developer uses in several of their aircraft.
+
+We recommend these conventions:
+
+- Start each key with the instrument's name, as `adf87_` or `g1000_`.
+- Name the file after the instrument's file, such as `asobo_mpa_g1000`.

@@ -65,7 +65,7 @@ In the Developer Portal, the app `DISCORD_APPLICATION_ID`:
 
 - Turning off Create Posts for @everyone turns it off for the bot too, unless the forum allows it for the bot's role.
 - "Mention @everyone, @here, and All Roles" is off for @everyone, Reviewer, and Profile developer, so @everyone and @here are the user's alone, as the server's owner (user, 2026-12-08); Discord turns it on for @everyone in a new server.
-  The bot's role, "Dual Input", keeps it, since a post's followers' role isn't mentionable, and only someone holding it pings a role that isn't; every message the bot sends allows mentions of roles at most, never @everyone or @here, and the bot makes each followers' role with no permissions of its own.
+  The bot's role, "Dual Input", keeps it, since a post's followers' role isn't mentionable, and only someone holding it pings a role that isn't; every message the bot sends allows mentions of people and roles at most, never @everyone or @here, and the bot makes each followers' role with no permissions of its own.
 - The bot's role must sit above every role it gives, since a role manages only the roles below it.
 - Before the daily check first runs, link `DISCORD_OWNER`'s account: the check credits a file from before the bot to that account only when it makes the file's post, so a post made before the link stays uncredited.
 

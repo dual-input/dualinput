@@ -178,7 +178,7 @@ Someone who wants to change a waiting submission shares their file or their line
    A publish that fails leaves the card at "Publishing failed" until one succeeds (user, 2026-12-07).
 3. The submitter becomes one of the profile's contributors, and at their first merge the bot gives them the Profile developer role, with no message about it (user, 2026-12-07).
 
-- Rebasing keeps `main` a line, one commit for each submission; that a rebase merge keeps the commit's author is the stage's to confirm.
+- Rebasing keeps `main` a line, one commit for each submission, and the rebase merge keeps the commit's author, the submitter's display name, with the bot as its committer (measured, 2026-12-08, `c75cd98e` in `dual-input/profiles`, [profiles log](log.md#2026-12-08-a-submission-went-from-its-card-to-live-through-the-live-bot-once-the-bots-webhook-secret-matched-the-github-apps)).
 
 ## When a profile changed while you worked
 

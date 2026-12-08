@@ -75,6 +75,7 @@ The GitHub App, owned by the dual-input organization, `GITHUB_APP_ID`, installed
 
 | Setting | Value |
 | --- | --- |
+| GitHub App name | Dual Input, so its account on GitHub is `dual-input[bot]`; renaming the App renamed that account too (2026-12-08) |
 | Homepage URL | `https://dualinput.app` |
 | Webhook | Active, to `https://bot.dualinput.app/github/webhooks`, with `GITHUB_WEBHOOK_SECRET` |
 | Repository permissions | Actions: Read-only; Contents: Read and write; Issues: Read and write; Pull requests: Read and write; Metadata: Read-only |

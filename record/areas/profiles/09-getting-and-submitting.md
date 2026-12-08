@@ -116,6 +116,8 @@ An author links their Discord account once, at their first "Submit":
   The link carries a one-time code, which the extension trades for the token, so the token never sits in the browser's history.
 - The browser that starts a linking keeps a cookie that ties the linking to it, and every later step of the linking needs that cookie.
   A linking's ID travels in Discord's sign-in address, so without the cookie, someone could start a linking, send its sign-in to someone else, and once they signed in, take the code for their account from the bot's requests (found in the stage's code review, 2026-12-08).
+- The extension that starts a linking keeps a nonce, sends it with the one-time code, and trades a code only within the 30 minutes of a linking it started, and the bot trades a code only for the nonce whose hash its linking holds.
+  Without it, someone could link their own account, keep the code, and send an author a `vscode://` link that swaps the author's token for theirs, so the author's next Submit would be theirs (found in stage 25f's code review, 2026-12-08).
 
 ## Submitting
 
@@ -382,7 +384,7 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | --- | --- |
 | Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, and whether they're blocked |
 | Tokens | The hash of each token an extension holds, and its account, so an author who links a second PC stays signed in on the first |
-| Linkings | Each linking under way, from Discord's sign-in to the extension's token: its Discord account, the hash of its browser's cookie, and the hash of the one-time code |
+| Linkings | Each linking under way, from Discord's sign-in to the extension's token: its Discord account, the hash of its browser's cookie, the hash of the extension's nonce, and the hash of the one-time code |
 | Posts | Each profile's and module's file, its post, its followers' role, the members who hold that role, whether the post ended, and the modules a live profile imports, as `main` names them, which its modules' "Used by" lists |
 | Submissions | Each submission's file, submitter, state, branch, pull request, card, and its newest version's starting hash |
 | Contributions | Each merged submission's file and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |
@@ -393,7 +395,8 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | --- | --- | --- |
 | Sign-in and Discord's return | The browser | Discord's sign-in, the check that the account is in the server, the page that picks a display name, and the one-time code for the extension |
 | Token | The extension | Trades the one-time code for a token |
-| Waiting | The extension | Each waiting submission's file, the paths its variants cover, its submitter, and its card |
+| Waiting | The extension | Each waiting submission's file, the paths its variants cover, its submitter, its card, its stage as the card says it, its pull request, and, for a request with an author's token, whether it's theirs |
+| Changes | The extension | Whose submissions went live on a file after the version an author started from, for "Bring in Mia's changes", found from that version's hash, since each submission keeps the newest version it started from |
 | Submit | The extension | Opens a submission, or sends a new version of the author's own |
 | Version | The extension | A submission's newest file, for "Open in VS Code" |
 | Withdraw | The extension or the card | Withdraws the author's own submission |
@@ -454,6 +457,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   The user tried it and unclicked the bell for want of a role, and kept the bell over a Follow button, which would answer at once but show no count in the forum's list (user, 2026-12-08).
 - A ping step reads everyone who reacted, 100 to a call, each time it runs, out of the 20 calls it plans for reading and changing roles (`PING_CALLS` in `src/bot/src/followers.ts`), so past about 2,000 followers each step changes one person's role, and near 5,000 its reads alone pass the run's 50 calls and the ping never finishes.
   The 20 leave room for Discord answering that a call came too soon, each of which takes another call, and how soon it answers so for role changes is unmeasured.
+- "Bring in" clashes changes to two neighboring entries, the last line of one and the first of the next, since the merge counts changes on neighboring lines as one clash, as git's does, and the format puts no blank line between entries ([profiles log](log.md#2026-12-08-the-merge-clashes-changes-on-neighboring-lines-as-gits-does-so-two-entries-next-to-each-other-can-clash)).
 - GitHub turns off a public repository's scheduled workflow after 60 days with no activity in the repository (documented, [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)), so a release after 60 quiet days isn't published with until someone turns the hourly check back on or pushes a change.
 
 ## Cases

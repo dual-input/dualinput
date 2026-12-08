@@ -8,6 +8,18 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-08: The merge clashes changes on neighboring lines, as git's does, so two entries next to each other can clash
+
+**Asked:** whether the three-way merge behind "Bring in" counts changes on neighboring lines as one clash, which [the merge](09-getting-and-submitting.md#the-merge) left to the crate stage 25f picks.
+
+**Expected:** yes, if the crate merges as git does.
+
+**Found:** diffy 0.5.2, the crate `serve` merges with, makes changes on lines next to each other, with no unchanged line between, one clash, and merges cleanly changes one unchanged line apart, from `serve`'s tests in `tools/profile-builder/src/serve/tests.rs`.
+The formatter puts no blank line between entries, so an author who changes an entry's last line, while the live version changes the next entry's first, gets a clash, and "Keep both" there puts the entry's old last line, the other side's lines, then its new last line, which the author fixes by hand.
+Formatting the three versions first holds: a test merging them raw clashed after a layout change, and formatted first, didn't.
+
+**Changed:** nothing in the merge; [09](09-getting-and-submitting.md#known-limits) names the limit.
+
 ## 2026-12-08: The panel's changed files became a tile that opens pages, where "Bring in" replaces the dialog at Submit, on the panel's bench
 
 **Asked:** stage 25f's designs first: how the Dual Input panel shows the files an author changed, their submissions, and the dialogs around submitting.

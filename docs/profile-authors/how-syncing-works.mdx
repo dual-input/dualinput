@@ -11,7 +11,6 @@ sources:
   - record/areas/profiles/01-format-and-delivery.md
   - profiles/aircraft/asobo-c172sp.yaml
   - profiles/aircraft/bksq-baronpro.yaml
-  - profiles/modules/asobo_mpa_g1000.yaml
   - profiles/modules/asobo_transponder_as76c.yaml
 ---
 
@@ -115,12 +114,13 @@ When writing such an entry, Dual Input compares the value in the aircraft with t
 
 ```profile
 state:
-  g1000_map_range_mfd:
-    name: G1000 MFD Map Range
-    read: instrument('AS1000_MFD', 'settingSaveManager.entries.8.setting._value')
+  decision_height:
+    name: Decision height
+    read: A('DECISION HEIGHT', 'Feet')
     write:
-      inc: B('AS1000_RANGE_ZOOM_MFD_Inc', 1)
-      dec: B('AS1000_RANGE_ZOOM_MFD_Dec', 1)
+      inc: K('INCREASE_DECISION_HEIGHT')
+      dec: K('DECREASE_DECISION_HEIGHT')
+      step: 10
       wrap: false
 ```
 

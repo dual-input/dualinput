@@ -1777,6 +1777,7 @@ Needs: 25d.
 Tests: [the bot's cases](../profiles/09-getting-and-submitting.md#cases), as its own tests against a local D1.
 
 Exit: in Dual Input's server and `dual-input/profiles`, a submission sent through the bot's requests, by a script standing in for the extension, goes from its card to Live, and on our development machine `node tools/check.ts` passes.
+Done on 2026-12-08, by the user's call: a submission that p46 sent through the live bot's requests went from its card to Live as `c75cd98e` in `dual-input/profiles`, once the bot's webhook secret was set again to match the GitHub App's, and a commit after took its change back out ([profiles log](../profiles/log.md#2026-12-08-a-submission-went-from-its-card-to-live-through-the-live-bot-once-the-bots-webhook-secret-matched-the-github-apps)); `node tools/check.ts` passed; the stage's code review's findings were fixed, but for an error partway through a piece of work, which 09's known limits name; and the modules in `dual-input/profiles` gain their `maker` and `name` once a release carries the builder that takes them (user, 2026-12-08).
 
 ## 25f Getting and submitting in the extension
 

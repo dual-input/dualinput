@@ -153,7 +153,7 @@ Someone who wants to change a waiting submission shares their file or their line
   A profile can't go live before a module it imports.
 - The bot refuses a file whose starting hash isn't its newest version, so a submission never goes in on top of a version its author didn't see, whatever the extension checked.
 - Changing a submission is "Submit" again, by its submitter: the bot replaces the branch's one commit with the new version, edits the card in place, posts an update with their words in the post ([the bot's updates](#the-bots-updates)), and quotes the new words in the pull request's description.
-- A Submit takes the bot seconds, so from the press until the bot answers, the button shows a spinner and "Submitting…" and stays off, as does the field, and the extension sends no second Submit of the file (user, 2026-12-08).
+- A Submit takes the bot seconds, so from the press until the bot answers, the button shows a spinner and "Submitting…" and stays off, as do the field and "Switch account", and the extension sends no second Submit of the file (user, 2026-12-08).
   With nothing on screen, the user pressed again, and the second press sent the bot a second version.
   "Bring in" shows "Bringing in…" in the same way while it downloads and merges the live version.
 - The card's ⋯ holds "Withdraw" for its submitter and "Close" for reviewers and the user ([a submission's card](#a-submissions-card)).

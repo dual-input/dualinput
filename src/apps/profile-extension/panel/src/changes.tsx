@@ -644,9 +644,10 @@ function Act({ tone, pending = null, onClick, children }: { tone: Tone; pending?
 /**
  * What the author changed, in a line or a few, which becomes their card's body and the commit's message, and Submit,
  * which they press each time, since sending is deliberate. It types into its own state and tells the extension each
- * change, so a keystroke never waits on the extension's view. While the Submit is `submitting`, which can take seconds,
- * the field and the button stay off and the button says so, and under it, the account it goes under, as `contributor`
- * names it, with the way to link another.
+ * change, so a keystroke never waits on the extension's view. Under it is the account it goes under, as `contributor`
+ * names it, with the way to link another. While the Submit is `submitting`, which can take seconds, the field and the
+ * button stay off and the button says so, and so does "Switch account", since a linking puts its own step in place of
+ * the field, which read as being signed out while the Submit went on under the old account.
  */
 function Composer({ file, start, again, submitting, contributor, host }: { file: ChangedFile; start: string; again: boolean; submitting: boolean; contributor: string | null; host: PanelHost }) {
   const [words, setWords] = useState(start)
@@ -680,7 +681,7 @@ function Composer({ file, start, again, submitting, contributor, host }: { file:
         <span>{submitting ? (again ? "Adding changes…" : "Submitting…") : again ? "Add changes" : "Submit"}</span>
       </Button>
       <p className="mt-3 text-[11px] leading-4 text-muted-foreground">
-        {contributor ? `Submitting as ${contributor}` : "Submitting with your linked Discord account"} · <Link onClick={() => host.link(true)}>Switch account</Link>
+        {contributor ? `Submitting as ${contributor}` : "Submitting with your linked Discord account"} · <Link disabled={submitting} onClick={() => host.link(true)}>Switch account</Link>
       </p>
     </Piece>
   )

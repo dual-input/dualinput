@@ -17,6 +17,11 @@ export const UI = path.join(DOCS, "ui.yaml")
  * names the same site, so change both together.
  */
 export const PROFILES_SITE = "https://profiles.dualinput.app"
+/**
+ * The submission bot, whose contributors request credits each profile on the Supported aircraft page. `BOT_ADDRESS` in
+ * src/bot/wrangler.jsonc names the same address, so change both together.
+ */
+export const BOT = "https://bot.dualinput.app"
 /** The source the EFB app's tabs are listed in, whose icons <Ui> shows. */
 export const EFB_TABS = [path.join(ROOT, "src", "platform", "efb-shell", "src"), path.join(ROOT, "src", "features")]
 /** What prepare.ts writes for the build to read, which git ignores. */

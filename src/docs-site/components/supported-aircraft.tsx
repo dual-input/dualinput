@@ -2,7 +2,7 @@ import { ChevronRight, CircleCheck, Contrast, FlaskConical, Gem, Plus, type Luci
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { byMaker, statusLabel, supportedAircraft, type SupportedAircraft as Aircraft } from "@/lib/aircraft"
+import { byMaker, credit, statusLabel, supportedAircraft, type SupportedAircraft as Aircraft } from "@/lib/aircraft"
 
 /**
  * The supported aircraft, as a page writes it: `<SupportedAircraft href="/profile-authors">Missing an
@@ -19,7 +19,10 @@ export function SupportedAircraft({ href, children }: { href?: string; children?
           <ul>
             {aircraft.map((entry) => (
               <li key={entry.name} className="flex items-center justify-between gap-4 border-t px-4 py-2.5">
-                <p className="min-w-0 text-sm font-medium">{entry.name}</p>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{entry.name}</p>
+                  {entry.contributors.length > 0 && <p className="text-xs text-fd-muted-foreground">Profile by {credit(entry.contributors)}</p>}
+                </div>
                 <Status status={entry.status} />
               </li>
             ))}

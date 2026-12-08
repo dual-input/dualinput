@@ -12,7 +12,7 @@
 import fs from "node:fs"
 import path from "node:path"
 
-import { byMaker, statusLabel, supportedAircraft } from "./aircraft.ts"
+import { byMaker, credit, statusLabel, supportedAircraft } from "./aircraft.ts"
 import { glossary, lookUp } from "./glossary.ts"
 import { GENERATED } from "./paths.ts"
 import { shotFromTag, shotKey, type ShotPicture } from "./shots.ts"
@@ -60,7 +60,7 @@ function calloutAsQuote(attributes: string, body: string): string {
 function aircraftAsList(href?: string, body?: string): string {
   const list = byMaker(supportedAircraft())
     .flatMap(([, aircraft]) => aircraft)
-    .map((a) => `- ${a.maker} ${a.name} (${statusLabel(a.status)})`)
+    .map((a) => `- ${a.maker} ${a.name} (${statusLabel(a.status)})${a.contributors.length ? `, profile by ${credit(a.contributors)}` : ""}`)
     .join("\n")
   const words = body?.replace(/\s+/g, " ").trim()
   return words ? `${list}\n\n${href ? `[${words}](${href})` : words}` : list

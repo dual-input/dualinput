@@ -1,13 +1,14 @@
-// The aircraft the Supported aircraft page lists, from the index the profiles' site publishes, which prepare.ts fetches
-// as the site builds, so the list is the profiles pilots download (record/areas/docs/decisions.md, "The pilots' section
-// covers Dual Input from installing it to sending a bug report"). docs.yml builds the site each day as well as on each
-// push, since the profiles publish from a repository of their own.
+// The aircraft the Supported aircraft page lists, from the index the profiles' site publishes, with each profile's
+// contributors from the submission bot, both of which prepare.ts fetches as the site builds, so the list is the profiles
+// pilots download (record/areas/docs/decisions.md, "The pilots' section covers Dual Input from installing it to sending
+// a bug report"). docs.yml builds the site each day as well as on each push, since the profiles publish from a
+// repository of their own.
 import fs from "node:fs"
 import path from "node:path"
 
 import { z } from "zod"
 
-import { GENERATED, PROFILES_SITE } from "./paths.ts"
+import { BOT, GENERATED, PROFILES_SITE } from "./paths.ts"
 
 const aircraft = z.object({
   /** Who makes the aircraft, such as "Black Square". */
@@ -18,7 +19,12 @@ const aircraft = z.object({
   status: z.enum(["flawless", "complete", "partial", "experimental"]),
 })
 
-export type SupportedAircraft = z.infer<typeof aircraft>
+const listed = aircraft.extend({
+  /** Who changed its profile, by display name, most changes first, as the bot credits them. */
+  contributors: z.array(z.string()),
+})
+
+export type SupportedAircraft = z.infer<typeof listed>
 
 /**
  * The index as src/engines/profile-engine/src/index.rs writes it, each profile's bundles oldest first, each bundle
@@ -26,26 +32,39 @@ export type SupportedAircraft = z.infer<typeof aircraft>
  */
 const index = z.object({ profiles: z.array(z.object({ path: z.string(), bundles: z.array(aircraft).min(1) })) })
 
+/** The bot's contributors request (src/bot/src/contributors.ts): each profile's and module's file and its contributors. */
+const credits = z.object({ files: z.record(z.string(), z.array(z.string())) })
+
 /** What prepare.ts writes, which git ignores. */
 const FILE = path.join(GENERATED, "aircraft.json")
 
-/** Fetches the profiles' index and writes each profile's aircraft, as its newest bundle gives it, for the build. */
-export async function writeSupportedAircraft(): Promise<void> {
-  const url = `${PROFILES_SITE}/index.json`
+async function fetched<T>(url: string, schema: z.ZodType<T>): Promise<T> {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`${url} answered ${response.status}`)
-  const read = index.safeParse(await response.json())
+  const read = schema.safeParse(await response.json())
   if (!read.success) throw new Error(`${url}: ${read.error.message}`)
-  const list = read.data.profiles.map(({ bundles }) => {
+  return read.data
+}
+
+/** Fetches the profiles' index and their contributors, and writes each profile's aircraft, as its newest bundle gives it, for the build. */
+export async function writeSupportedAircraft(): Promise<void> {
+  const [published, credited] = await Promise.all([fetched(`${PROFILES_SITE}/index.json`, index), fetched(`${BOT}/v1/contributors`, credits)])
+  const list = published.profiles.map(({ path: profile, bundles }) => {
     const { maker, name, status } = bundles.at(-1)!
-    return { maker, name, status }
+    // The index names a profile as an import names a module, `aircraft/asobo-c172sp`, and the bot by its file.
+    return { maker, name, status, contributors: credited.files[`${profile}.yaml`] ?? [] }
   })
   fs.writeFileSync(FILE, `${JSON.stringify(list, null, 2)}\n`)
 }
 
 /** Every published profile's aircraft, as prepare.ts wrote them. */
 export function supportedAircraft(): SupportedAircraft[] {
-  return z.array(aircraft).parse(JSON.parse(fs.readFileSync(FILE, "utf8")))
+  return z.array(listed).parse(JSON.parse(fs.readFileSync(FILE, "utf8")))
+}
+
+/** A profile's contributors as a line names them, "xip, Kai, and Ava". */
+export function credit(contributors: string[]): string {
+  return new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(contributors)
 }
 
 /** The status as the EFB app's badge spells it. */

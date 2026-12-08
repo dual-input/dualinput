@@ -451,8 +451,8 @@ state:
 ]
 
 /**
- * The top of the C172's profile, as the docs' Variants page shows the filter folding it: its variants as the profile
- * gives them, where the filter's lens sits, and a few entries for every variant, for `base`, and for `g1000`, each as
+ * The top of the C172's profile, as the docs' Variants page shows the filter's lens and list over it: its variants as
+ * the profile gives them, where the lens sits, and a few entries for every variant, for `base`, and for `g1000`, each as
  * the profile writes it. The lines run from 1 without `authors:`, which the format is to drop (user, 2026-12-06).
  */
 const C172_FILTERING_REGIONS: Region[] = [
@@ -508,7 +508,7 @@ state:
 ]
 
 /**
- * The C172's panel lights and cabin air, as the docs' Variants page shows the filter's list over them: entries for every
+ * The C172's panel lights and cabin air, as the docs' Variants page shows the filter folding them: entries for every
  * variant, for `base`, and for `g1000`, mixed, copied from profiles/aircraft/asobo-c172sp.yaml with their line numbers
  * there, after its `state:`, which the grammar reads them under.
  */

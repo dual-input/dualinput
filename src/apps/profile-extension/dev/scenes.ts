@@ -99,11 +99,13 @@ const docsBlock = (situation: string, entries: [label: string, scene: string, pa
 const FIRST: Docs = { profile: C172_FIRST, first: 1, cursor: 12, readings: { lights_beacon: "true" } }
 
 /**
- * The docs' Variants page's filter scenes: the C172's panel lights and cabin air with the filter's list open over them,
- * base, ifd, and aerial_advertising ticked as an author in the IFD aerial advertising preset would tick them, and the
- * top of its profile with the filter showing g1000, which folds the entries for base.
+ * The docs' Variants page's filter scenes, in the order an author meets them: the top of the C172's profile with the
+ * filter's lens over its variants; the filter's list open over it with g1000 ticked, in the IFD aerial advertising
+ * preset, whose variants it marks; and the C172's panel lights and cabin air once the filter shows g1000, which folds
+ * the entries for base. The user's own window lets the editor alone fill a picture as wide as the page's.
  */
-const FILTER: Docs = { profile: C172_FILTER, first: 291, cursor: 292, readings: {}, width: 880, sideBar: 380, noBottomPanel: true }
+const LENS: Docs = { profile: C172_FILTERING, first: 1, cursor: 6, readings: {}, width: 1300, sideBar: 350, noBottomPanel: true }
+const FILTER: Docs = { profile: C172_FILTER, first: 291, cursor: 292, readings: {}, width: 1300, sideBar: 350, noBottomPanel: true }
 const C172_VARIANTS = ["base", "g1000", "ifd", "aerial_advertising", "floats", "skis", "tow"]
 
 /** The navigator's two columns, beside the window, so every block shows at once. */
@@ -216,10 +218,9 @@ export const NAVIGATOR: Block[][] = [
     ]),
     docsBlock("Docs: Variants", [
       ["Add a preset", "variants-add", "Variants, adding", { profile: C172_ADD, first: 1, cursor: 7, readings: {}, width: 880, sideBar: 380, noBottomPanel: true }],
-      ["The filter's list", "variants-filter-list", "First, no session", { ...FILTER, picking: { ids: C172_VARIANTS, ticked: ["base", "ifd", "aerial_advertising"], loaded: ["base", "ifd", "aerial_advertising"] } }],
-      // The top of the profile, with the filter's lens over its variants, in the user's own window, so the editor alone
-      // fills a picture as wide as the page's.
-      ["Filtered", "variants-filtered", "First, no session", { ...FILTER, profile: C172_FILTERING, first: 1, cursor: 6, width: 1300, sideBar: 350, filter: ["g1000"] }],
+      ["The filter's lens", "variants-filter-lens", "First, no session", LENS],
+      ["The filter's list", "variants-filter-list", "First, no session", { ...LENS, width: 880, sideBar: 380, picking: { ids: C172_VARIANTS, ticked: ["g1000"], loaded: ["base", "ifd", "aerial_advertising"] } }],
+      ["Filtered", "variants-filtered", "First, no session", { ...FILTER, first: 296, cursor: 296, filter: ["g1000"] }],
     ]),
   ],
   [

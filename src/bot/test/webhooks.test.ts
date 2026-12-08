@@ -150,8 +150,8 @@ test("a comment on GitHub comes into the post with the lines it's on", async () 
     pull_request: { number },
     comment: { body: "This should step by 100.", user: { login: "octo", type: "User" }, path: "aircraft/commented.yaml", line: 42, start_line: 41, diff_hunk: "@@ -40,3 +40,3 @@\n context\n-    step: 10\n+    step: 100" },
   })
-  await eventually(() => /octo\*\* commented on GitHub/.test(textOf(postOf("Commented").messages.at(-1))), "the comment's update")
-  assert.match(textOf(postOf("Commented").messages.at(-1)), /```diff\n-    step: 10\n\+    step: 100\n```\nThis should step by 100\.\n-# aircraft\/commented\.yaml, lines 41–42/)
+  await eventually(() => /octo\*\* on aircraft\/commented\.yaml, lines 41–42/.test(textOf(postOf("Commented").messages.at(-1))), "the comment's update")
+  assert.match(textOf(postOf("Commented").messages.at(-1)), /octo\*\* on aircraft\/commented\.yaml, lines 41–42\n```diff\n-    step: 10\n\+    step: 100\n```\n>>> This should step by 100\./)
 })
 
 test("a live profile taken out of main says so, pings its followers, and ends its post", async () => {

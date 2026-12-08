@@ -1660,3 +1660,240 @@ fn enter_after_a_todo_writes_its_word_in_capitals() {
     let read = line_of("read: L('BATTERY_1')");
     assert_eq!(enter(read + 1), json!([]));
 }
+
+/// The diagnostics of `code` in a `publishDiagnostics`.
+fn of_code<'a>(p: &'a Value, code: &str) -> Vec<&'a Value> {
+    p["diagnostics"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|d| d["code"] == code)
+        .collect()
+}
+
+/// The merge the extension asks for when a profile changed while its author worked
+/// (record/areas/profiles/09-getting-and-submitting.md, "When a profile changed while you
+/// worked"), where `merge`'s own cases hold its parts one at a time.
+#[test]
+fn the_merge_answers_with_the_merged_text_and_its_count_of_clashes() {
+    let mut s = Session::start("merge", &[("aircraft/test.yaml", PROFILE)], json!({}));
+    let mine = PROFILE.replace("name: Battery 1", "name: Main battery");
+    let live = PROFILE
+        .replace("name: Battery 1", "name: Battery one")
+        .replace("name: Fuel pump", "name: Electric fuel pump");
+    let merged = s
+        .request(
+            "dualInput/merge",
+            json!({ "base": PROFILE, "live": live, "mine": mine, "liveLabel": "Mia's fix" }),
+        )
+        .expect("merges");
+    assert_eq!(merged["clashes"], 1, "{merged}");
+    let text = merged["text"].as_str().expect("a text");
+    assert!(
+        text.contains("<<<<<<< Yours\n    name: Main battery\n=======\n    name: Battery one\n>>>>>>> Live version (Mia's fix)\n")
+            && text.contains("name: Electric fuel pump"),
+        "{text}"
+    );
+}
+
+/// A clash fails the file's check with `conflict`, in YAML's place, and its three buttons each ask
+/// the editor to put the version they keep in the clash's place.
+#[test]
+fn a_clash_fails_the_check_and_its_buttons_keep_yours_the_live_version_or_both() {
+    let clashed = PROFILE.replace(
+        "    name: Battery 1\n",
+        "<<<<<<< Yours\n    name: Main battery\n=======\n    name: Battery 1\n>>>>>>> Live version (Mia's fix)\n",
+    );
+    let start = clashed
+        .lines()
+        .position(|l| l.starts_with("<<<<<<<"))
+        .expect("the clash");
+    let mut s = Session::start(
+        "clash",
+        &[("aircraft/test.yaml", clashed.as_str())],
+        json!({}),
+    );
+    let commands = &s.capabilities["executeCommandProvider"]["commands"];
+    assert!(
+        commands
+            .as_array()
+            .is_some_and(|c| c.iter().any(|c| c == "dualInput.keepClash")),
+        "{commands}"
+    );
+    s.open("aircraft/test.yaml", &clashed);
+    let uri = s.uri("aircraft/test.yaml");
+    let shown = s.wait("textDocument/publishDiagnostics", |p| {
+        shows(p, &uri, "conflict")
+    });
+    let errors = of_code(&shown, "conflict");
+    assert_eq!(errors.len(), 1, "{shown}");
+    assert_eq!(
+        errors[0]["message"],
+        "Two versions of these lines: pick one"
+    );
+    assert_eq!(errors[0]["range"]["start"]["line"], start);
+    assert!(of_code(&shown, "yaml").is_empty(), "{shown}");
+
+    let lenses = s
+        .request(
+            "textDocument/codeLens",
+            json!({ "textDocument": { "uri": uri } }),
+        )
+        .expect("answers");
+    let buttons: Vec<(Value, Value, Value)> = lenses
+        .as_array()
+        .expect("lenses")
+        .iter()
+        .map(|l| {
+            (
+                l["range"]["start"]["line"].clone(),
+                l["command"]["title"].clone(),
+                l["command"]["arguments"].clone(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        buttons,
+        [
+            (
+                json!(start),
+                json!("Keep yours"),
+                json!([uri, start, "yours"])
+            ),
+            (
+                json!(start),
+                json!("Keep the live version"),
+                json!([uri, start, "live"])
+            ),
+            (
+                json!(start),
+                json!("Keep both"),
+                json!([uri, start, "both"])
+            ),
+        ]
+    );
+    for (keeps, label, kept) in [
+        ("yours", "Keep yours", "    name: Main battery\n"),
+        ("live", "Keep the live version", "    name: Battery 1\n"),
+        (
+            "both",
+            "Keep both",
+            "    name: Main battery\n    name: Battery 1\n",
+        ),
+    ] {
+        command(&mut s, "dualInput.keepClash", json!([uri, start, keeps])).expect("keeps");
+        let edit = s.asked_for("workspace/applyEdit");
+        assert_eq!(edit["label"], label);
+        // The edit covers the clash from its `<<<<<<<` to the line after its `>>>>>>>`.
+        assert_eq!(
+            edit["edit"]["changes"][uri.as_str()],
+            json!([{
+                "range": { "start": { "line": start, "character": 0 }, "end": { "line": start + 5, "character": 0 } },
+                "newText": kept,
+            }]),
+            "{keeps}"
+        );
+    }
+    let missed = command(&mut s, "dualInput.keepClash", json!([uri, 0, "yours"]));
+    assert!(
+        missed
+            .as_ref()
+            .is_err_and(|e| e.contains("starts no clash")),
+        "{missed:?}"
+    );
+}
+
+/// A variant whose path another profile in the folder covers is an error at the path, which links
+/// the other profile's path, and goes once the other profile covers another aircraft, by the rule
+/// `publish` applies to the whole folder.
+#[test]
+fn a_path_another_profile_covers_is_an_error_that_links_it() {
+    let other = PROFILE.replace("a: test-aircraft", "b: TEST-aircraft/presets/test/one");
+    let mut s = Session::start(
+        "covered",
+        &[
+            ("aircraft/test.yaml", PROFILE),
+            ("aircraft/other.yaml", other.as_str()),
+        ],
+        json!({}),
+    );
+    s.open("aircraft/test.yaml", PROFILE);
+    let uri = s.uri("aircraft/test.yaml");
+    let shown = s.wait("textDocument/publishDiagnostics", |p| {
+        shows(p, &uri, "variant-covered")
+    });
+    let errors = of_code(&shown, "variant-covered");
+    assert_eq!(errors.len(), 1, "{shown}");
+    assert_eq!(
+        errors[0]["message"],
+        "aircraft/other.yaml covers this aircraft too, with `TEST-aircraft/presets/test/one`, and two profiles can't cover one aircraft"
+    );
+    let path = |text: &str, line: usize, path: &str| {
+        let character = text
+            .lines()
+            .nth(line)
+            .expect("the line")
+            .find(path)
+            .expect("the path");
+        json!({ "line": line, "character": character })
+    };
+    let line = PROFILE
+        .lines()
+        .position(|l| l.contains("test-aircraft"))
+        .expect("the variant");
+    assert_eq!(
+        errors[0]["range"]["start"],
+        path(PROFILE, line, "test-aircraft")
+    );
+    let related = &errors[0]["relatedInformation"][0]["location"];
+    assert_eq!(related["uri"], s.uri("aircraft/other.yaml"));
+    assert_eq!(related["range"]["start"], path(&other, line, "TEST"));
+
+    // The other profile, changed on disk to cover another aircraft, takes the error away.
+    std::fs::write(
+        full(&s.profiles(), "aircraft/other.yaml"),
+        other.replace("TEST-aircraft/presets/test/one", "another-aircraft"),
+    )
+    .expect("writes");
+    s.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({ "changes": [{ "uri": s.uri("aircraft/other.yaml"), "type": 2 }] }),
+    );
+    s.wait("textDocument/publishDiagnostics", |p| {
+        p["uri"] == uri.as_str() && p["diagnostics"] == json!([])
+    });
+}
+
+/// A variant whose path a waiting submission of another file covers is an error that names its
+/// submitter and links its card, from the list the extension hands on, and a submission of the
+/// file itself is none.
+#[test]
+fn a_path_a_waiting_submission_covers_is_an_error_that_links_its_card() {
+    let mut s = Session::start("waiting", &[("aircraft/test.yaml", PROFILE)], json!({}));
+    s.open("aircraft/test.yaml", PROFILE);
+    let uri = s.uri("aircraft/test.yaml");
+    let card = "https://discord.com/channels/1/2/3";
+    s.notify(
+        "dualInput/waiting",
+        json!({ "waiting": [
+            { "submission": "own", "file": "aircraft/test.yaml", "paths": ["test-aircraft"], "submitter": "Ana", "card": null },
+            { "submission": "new", "file": "aircraft/c172.yaml", "paths": ["test-aircraft/presets/*/one"], "submitter": "Mia", "card": card },
+        ] }),
+    );
+    let shown = s.wait("textDocument/publishDiagnostics", |p| {
+        shows(p, &uri, "variant-covered")
+    });
+    let errors = of_code(&shown, "variant-covered");
+    assert_eq!(errors.len(), 1, "{shown}");
+    assert_eq!(
+        errors[0]["message"],
+        "Mia's submission covers this aircraft and is waiting"
+    );
+    assert_eq!(errors[0]["codeDescription"]["href"], card);
+
+    // A list without it takes the error away.
+    s.notify("dualInput/waiting", json!({ "waiting": [] }));
+    s.wait("textDocument/publishDiagnostics", |p| {
+        p["uri"] == uri.as_str() && p["diagnostics"] == json!([])
+    });
+}

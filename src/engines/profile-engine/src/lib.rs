@@ -16,6 +16,7 @@
 mod blocks;
 mod bundle;
 mod check;
+mod conflict;
 pub mod features;
 mod format;
 mod index;
@@ -31,6 +32,7 @@ mod variants;
 pub use blocks::{Field, LAYOUT, Table, Taken, fields, taken, taken_keys};
 pub use bundle::{hash, plain, single_quoted};
 pub use check::{is_entry_key, is_variant_id};
+pub use conflict::{Clash, clashes};
 pub use format::{
     Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Read, Resolved, StateEntry,
     Steps, Variant, Write,

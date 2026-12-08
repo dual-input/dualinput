@@ -3,6 +3,7 @@
 
 use saphyr::{LoadableYamlNode, MarkedYaml, Scalar, YamlData};
 
+use crate::conflict::clashes;
 use crate::report::{Diagnostic, Place};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -98,6 +99,9 @@ impl Node {
 ///
 /// A bracketed map, which a file that parses can hold anywhere, fails the file too, and every one
 /// in it is reported at once, so an author converting a profile sees them all in one build.
+///
+/// Each clash a merge left fails the file with `conflict` at its `<<<<<<<` line, found before YAML
+/// reads the file, since YAML's own error at the first marker says nothing of a clash.
 pub fn parse(file: &str, text: &str) -> Result<Node, Vec<Diagnostic>> {
     let (root, bracketed) = parse_keeping_brackets(file, text)?;
     if bracketed.is_empty() {
@@ -116,6 +120,19 @@ pub fn parse_keeping_brackets(
     text: &str,
 ) -> Result<(Node, Vec<Diagnostic>), Vec<Diagnostic>> {
     let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
+    let clashed: Vec<Diagnostic> = clashes(text)
+        .iter()
+        .map(|c| {
+            Diagnostic::error(
+                Place::new(file, c.start, 1),
+                "conflict",
+                "Two versions of these lines: pick one",
+            )
+        })
+        .collect();
+    if !clashed.is_empty() {
+        return Err(clashed);
+    }
     let docs = MarkedYaml::load_from_str(text).map_err(|e| {
         let (line, column) = (e.marker().line(), e.marker().col());
         let message = if stopped_at_note(text, line, column) {
@@ -499,6 +516,23 @@ mod tests {
             "{}",
             error.message
         );
+    }
+
+    #[test]
+    fn each_clash_a_merge_left_is_a_conflict_at_its_first_marker_in_yamls_place() {
+        let yaml = "maker: M\nstate:\n<<<<<<< Yours\n  a:\n    name: A\n=======\n  a:\n    name: B\n>>>>>>> Live version (Mia's fix)\n  b:\n<<<<<<< Yours\n    name: C\n=======\n    name: D\n>>>>>>> Live version\n";
+        let errors = parse("a.yaml", yaml).expect_err("two clashes");
+        let found: Vec<(&str, usize, usize, &str)> = errors
+            .iter()
+            .map(|e| (e.code.as_str(), e.at.line, e.at.column, e.message.as_str()))
+            .collect();
+        let message = "Two versions of these lines: pick one";
+        assert_eq!(
+            found,
+            [("conflict", 3, 1, message), ("conflict", 11, 1, message)]
+        );
+        let windows = yaml.replace('\n', "\r\n");
+        assert_eq!(parse("a.yaml", &windows).expect_err("two clashes").len(), 2);
     }
 
     #[test]

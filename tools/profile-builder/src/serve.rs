@@ -17,10 +17,12 @@
 
 mod connection;
 mod convert;
+mod covers;
 mod displays;
 mod facts;
 mod inspector;
 mod mcp;
+mod merge;
 mod requests;
 mod sim;
 mod sync_log;
@@ -73,8 +75,8 @@ const PAUSE: Duration = Duration::from_millis(300);
 /// `SYNC_LOG_COMMANDS` in src/apps/profile-extension/src/sync-log.ts the Sync log's, and
 /// `TESTS_COMMANDS` in src/apps/profile-extension/src/tests-panel.ts the Testing panel's, so change
 /// all six together. The MCP server's tools, in src/apps/mcp-server/src/tools.rs, send the
-/// panel's, the Testing panel's, and the last two by name too.
-const COMMANDS: [&str; 34] = [
+/// panel's, the Testing panel's, and `dualInput.lastRun` and `dualInput.status` by name too.
+const COMMANDS: [&str; 35] = [
     "dualInput.build",
     "dualInput.removeLocalBundle",
     "dualInput.importers",
@@ -109,6 +111,7 @@ const COMMANDS: [&str; 34] = [
     "dualInput.mcp.setUp",
     "dualInput.lastRun",
     "dualInput.status",
+    merge::KEEP,
 ];
 
 pub(crate) fn serve() -> Result<(), String> {
@@ -443,6 +446,10 @@ pub(crate) struct Server {
     building: BTreeMap<PathBuf, usize>,
     /// The files whose diagnostics were last published with any in them.
     published: BTreeSet<PathBuf>,
+    /// The paths each profile's variants name, for the error where another profile covers one.
+    covers: covers::Covers,
+    /// The submissions waiting for approval, as the extension last handed them on.
+    waiting: Vec<covers::Waiting>,
     sim: Sim,
     tests: test_notes::TestNotes,
 }
@@ -490,6 +497,8 @@ impl Server {
             built_at: BTreeMap::new(),
             building: BTreeMap::new(),
             published: BTreeSet::new(),
+            covers: covers::Covers::new(),
+            waiting: Vec::new(),
             sim,
             tests: test_notes::TestNotes::new(),
         }
@@ -639,6 +648,10 @@ impl Server {
                     self.folders_changed(&p);
                 }
             }
+            "dualInput/waiting" => match serde_json::from_value(n.params) {
+                Ok(listed) => self.waiting_changed(listed),
+                Err(e) => eprintln!("The waiting submissions didn't read: {e}"),
+            },
             _ => {}
         }
     }
@@ -945,6 +958,7 @@ impl Server {
                 self.due.remove(&root.file);
             }
         }
+        touched.extend(self.covers_changed(file));
         self.publish(touched);
         self.notes_changed(file);
     }
@@ -1214,26 +1228,34 @@ impl Server {
     /// Publishes each file's diagnostics, every check's merged, so one fault shows once.
     fn publish(&mut self, files: BTreeSet<PathBuf>) {
         for file in files {
-            let mut found: Vec<Diagnostic> = Vec::new();
+            // Each diagnostic, with the protocol's fields that carry its links, if it has any.
+            let mut found: Vec<(Diagnostic, Value)> = Vec::new();
+            let mut profile = None;
             for results in self.results.values() {
                 let all = results
                     .engine
                     .iter()
                     .chain(&results.typed)
                     .chain(&results.built);
-                found.extend(all.filter(|(f, _)| *f == file).map(|(_, d)| d.clone()));
+                let own = all.filter(|(f, _)| *f == file).map(|(_, d)| d.clone());
+                found.extend(own.map(|d| (d, Value::Null)));
                 if let Some(root) = &results.root
                     && root.file == file
                     && !root.module
                 {
-                    found.extend(self.import_errors(results, root));
+                    let broken = self.import_errors(results, root).into_iter();
+                    found.extend(broken.map(|d| (d, Value::Null)));
+                    profile = Some(root.clone());
                 }
             }
+            if let Some(root) = profile {
+                found.extend(self.cover_errors(&root));
+            }
             let mut seen = BTreeSet::new();
-            found.retain(|d| {
+            found.retain(|(d, _)| {
                 seen.insert((d.at.line, d.at.column, d.code.clone(), d.message.clone()))
             });
-            found.sort_by_key(|d| (d.at.line, d.at.column));
+            found.sort_by_key(|(d, _)| (d.at.line, d.at.column));
             if found.is_empty() && !self.published.contains(&file) {
                 continue;
             }
@@ -1241,14 +1263,18 @@ impl Server {
             let lines = Lines::new(&text);
             let diagnostics: Vec<Value> = found
                 .iter()
-                .map(|d| {
-                    json!({
+                .map(|(d, links)| {
+                    let mut shown = json!({
                         "range": lines.token(Pos::new(d.at.line, d.at.column)),
                         "severity": if d.severity == Severity::Error { 1 } else { 2 },
                         "code": d.code,
                         "source": "Dual Input",
                         "message": d.message,
-                    })
+                    });
+                    if let (Value::Object(shown), Value::Object(links)) = (&mut shown, links) {
+                        shown.extend(links.clone());
+                    }
+                    shown
                 })
                 .collect();
             if found.is_empty() {

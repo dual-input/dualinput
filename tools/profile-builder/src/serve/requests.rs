@@ -22,7 +22,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 
 use super::convert::{Lines, path_of, uri_of};
-use super::{Server, full, locate};
+use super::{Server, full, locate, merge};
 
 /// A profiles' folder, a file's path in it, and every profile's and module's text in it, by path.
 struct Folder {
@@ -66,8 +66,15 @@ impl Server {
             "textDocument/formatting" => parse(params).and_then(|p| self.formatting(p)),
             "textDocument/onTypeFormatting" => parse(params).and_then(|p| self.on_type(p)),
             "textDocument/codeAction" => parse(params).and_then(|p| self.code_actions(p)),
-            "textDocument/codeLens" => parse::<CodeLensParams>(params)
-                .map(|p| self.code_lenses(p.text_document.uri.as_str())),
+            "textDocument/codeLens" => parse::<CodeLensParams>(params).map(|p| {
+                let uri = p.text_document.uri.as_str();
+                let mut lenses = self.clash_lenses(uri);
+                if let Value::Array(rest) = self.code_lenses(uri) {
+                    lenses.extend(rest);
+                }
+                Value::Array(lenses)
+            }),
+            "dualInput/merge" => parse(params).map(|p| merge::answer(&p)),
             "workspace/executeCommand" => {
                 return match parse(params) {
                     Ok(p) => self.execute(id, p),
@@ -535,6 +542,12 @@ impl Server {
         }
         if p.command == "dualInput.showVariants" {
             return match self.show_variants(&p.arguments) {
+                Ok(()) => Some(Response::new_ok(id, Value::Null)),
+                Err(e) => failed(id, e),
+            };
+        }
+        if p.command == merge::KEEP {
+            return match self.keep_clash(&p.arguments) {
                 Ok(()) => Some(Response::new_ok(id, Value::Null)),
                 Err(e) => failed(id, e),
             };

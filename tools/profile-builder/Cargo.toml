@@ -18,8 +18,14 @@ description = "Checks each profile and builds its bundle, for authors and CI, an
 # 04-the-extension-in-the-sim.md, "The connection"). Its `client` feature needs a SHA-1 and a
 # random source, and sha1_smol and getrandom are the ones the lockfile already builds it with, so
 # the client adds no package. futures-util gives the socket's `send` and `next`, as in the core.
+#
+# An author's file merges with a profile's live version through diffy's three-way merge, which
+# writes git's conflict markers itself and adds no package the lockfile lacks, where similar
+# diffs two texts and merges none, and gix-merge, gitoxide's, brings much of gitoxide with it
+# (record/areas/profiles/09-getting-and-submitting.md, "The merge").
 [dependencies]
 crossbeam-channel = "0.5.15"
+diffy = "0.5.2"
 futures-util = { version = "0.3.34", default-features = false, features = ["sink"] }
 lsp-server = "0.10.0"
 lsp-types = "0.97.0"

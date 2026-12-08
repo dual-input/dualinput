@@ -15,7 +15,6 @@ import { bundledThemes } from "shiki/themes"
 import manifest from "../../apps/profile-extension/package.json"
 import { type Palette, palettes } from "../../apps/profile-extension/src/palette.ts"
 import grammar from "../../apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json"
-import { styleOf } from "./profile-colors.ts"
 
 /**
  * The grammar as Shiki takes a language. Its scripts embed `source.js`, JavaScript's grammar, which Shiki has, so it's
@@ -55,6 +54,8 @@ const ROLES = {
   variant: "constant.other.variant.dualinput-profile",
   // One of the words a field takes, such as `partial` for `status` or `pilot_flying` for `owner`.
   word: "keyword.other.word.dualinput-profile",
+  // A value, such as the beacon's 1.
+  number: "constant.numeric.dualinput-profile",
 }
 type Role = keyof typeof ROLES
 
@@ -62,6 +63,20 @@ type Role = keyof typeof ROLES
 const COLON = "punctuation.separator.key-value.mapping.dualinput-profile"
 const KEYS = new Set<Role>(["top", "entry", "field"])
 
+/**
+ * A scope's look in both palettes, as the variables Shiki gives a token and Fumadocs' styles read. A palette without a
+ * rule for one of the roles' scopes stops the build here, so a renamed scope can't leave pieces uncolored.
+ */
+function styleOf(scope: string): string {
+  return (["light", "dark"] as const)
+    .flatMap((palette) => {
+      const rule = palettes(manifest)[palette].find((one) => (Array.isArray(one.scope) ? one.scope : [one.scope]).includes(scope))
+      const settings = rule?.settings as { foreground?: string; fontStyle?: string } | undefined
+      if (!settings?.foreground) throw new Error(`the profile extension's ${palette} palette has no color for ${scope}`)
+      return [`--shiki-${palette}:${settings.foreground}`, ...(settings.fontStyle?.includes("bold") ? [`--shiki-${palette}-font-weight:bold`] : [])]
+    })
+    .join(";")
+}
 const STYLES = Object.fromEntries([...Object.values(ROLES), COLON].map((scope) => [scope, styleOf(scope)]))
 
 type Node = { type: string; value?: string; children?: Node[]; data?: Record<string, unknown> }

@@ -170,7 +170,7 @@ Each comes with what to aim for instead.
   `# [!code --]` and `# [!code ++]` show lines removed and added, and `# [!code ++] [!code word:-ifd:1]` marks one line added with the word that changed boxed in it, as Variants' exception does.
 - A code block of profile text is fenced as `profile`, which colors it as the profile extension colors it in VS Code.
   Start it at the block its lines sit in, such as `state:`, since an entry's key takes its color from the block above it.
-- A piece of profile text in a sentence takes the same colors from a role written after it, as `` `variants:{:.field}` ``: `top` for a key at a line's start, such as `maker`, `entry` for an entry's ID, `field` for a key inside a block or an entry, such as `read:`, `kind` for a name's kind, such as `A`, `name` for a name inside its quotes, `variant` for a variant's ID, and `word` for one of the words a field takes, such as `partial` for `status`.
+- A piece of profile text in a sentence takes the same colors from a role written after it, as `` `variants:{:.field}` ``: `top` for a key at a line's start, such as `maker`, `entry` for an entry's ID, `field` for a key inside a block or an entry, such as `read:`, `kind` for a name's kind, such as `A`, `name` for a name inside its quotes, `variant` for a variant's ID, `word` for one of the words a field takes, such as `partial` for `status`, and `number` for a value, such as the beacon's `1`.
   A whole line of an entry takes `line`, as `` `variants: [skis, floats]{:.line}` ``, which colors it as a code block does.
   Give a role to profile keys and names only, not to paths, file names, or what the reader types, so a paragraph doesn't fill with colors.
 - Link to another page by its path on the site, as in `/pilots/who-flies`.

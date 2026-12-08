@@ -55,7 +55,9 @@ fn importing(name: &str) -> String {
         .replace("\nstate:", "\nimport: radio\n\nstate:")
 }
 
-const MODULE: &str = "state:
+const MODULE: &str = "maker: M
+name: Radio
+state:
   com_power:
     name: COM power
     read: L('COM_POWER')
@@ -1099,7 +1101,7 @@ fn completion_and_hovers_inside_a_write_lines_expression_answer_from_typescript(
 /// profile that imports the module excludes its entry and so holds none of the script.
 #[test]
 fn a_module_script_a_profile_excludes_gets_typescripts_hover_from_another_profile() {
-    let module = "state:\n  com_power:\n    name: COM power\n    read: L('COM_POWER')\n    write: |\n      (value) => write(L('COM_POWER'), value)\n  com_volume:\n    name: COM volume\n    read: L('COM_VOLUME')\n    write: L('COM_VOLUME')\n";
+    let module = "maker: M\nname: Radio\nstate:\n  com_power:\n    name: COM power\n    read: L('COM_POWER')\n    write: |\n      (value) => write(L('COM_POWER'), value)\n  com_volume:\n    name: COM volume\n    read: L('COM_VOLUME')\n    write: L('COM_VOLUME')\n";
     let excluding = PROFILE.replace(
         "\nstate:",
         "\nimport:\n  - radio:\n      exclude: com_power\n\nstate:",

@@ -36,7 +36,7 @@ displays:
   - CTP|side=left
 ";
 
-const MODULE: &str = "displays: [PMS50_GTN750, BlackSquareTablet]\n";
+const MODULE: &str = "maker: M\nname: GTN\ndisplays: [PMS50_GTN750, BlackSquareTablet]\n";
 
 #[test]
 fn a_modules_displays_join_its_profiles_and_come_back_from_a_bundle() {

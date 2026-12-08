@@ -13,7 +13,16 @@ let bot: Bot
 
 before(async () => {
   bot = await startBot()
-  bot.github.commit({ "aircraft/older.yaml": profile("Older"), "modules/fuel.yaml": "name: Fuel\n", "README.md": "The profiles.\n" }, "the profiles before the bot")
+  bot.github.commit(
+    {
+      "aircraft/older.yaml": profile("Older"),
+      "modules/asobo_mpa_gns530.yaml": "maker: Asobo\nname: GNS 530\n",
+      "modules/fuel.yaml": "maker: none\nname: Fuel\n",
+      "modules/unnamed.yaml": "authors: Someone\n",
+      "README.md": "The profiles.\n",
+    },
+    "the profiles before the bot",
+  )
 })
 
 after(async () => {
@@ -26,7 +35,7 @@ function profile(name: string) {
 
 const postNamed = (name: string) => [...bot.discord.threads.entries()].find(([, t]) => t.name === name)
 
-test("the daily check makes each live file's post, credited to the user, and opens each post Discord closed but no ended one", async () => {
+test("the daily check makes each live file's post, titled by its name and maker, credited to the user, and opens each post Discord closed but no ended one", async () => {
   await bot.link(OWNER, "xip")
   const ava = await bot.link("4001", "Ava")
   const ended = await bot.send("POST", "/v1/submissions", { file: "aircraft/ended.yaml", content: profile("Ended"), base: null, description: "Brief." }, ava.token)
@@ -37,14 +46,25 @@ test("the daily check makes each live file's post, credited to the user, and ope
   const older = postNamed("Older · Maker")
   assert.ok(older)
   assert.match(textOf(older[1].messages.get(older[0])), /Contributors: <@70>/)
+  // A module's title names its maker as a profile's does, `maker: none` names none, and a module
+  // that names neither, as a live one before the field did, goes by its file's name.
+  await eventually(() => postNamed("GNS 530 · Asobo") !== undefined && postNamed("unnamed") !== undefined, "the modules' posts")
+  const gns = postNamed("GNS 530 · Asobo")
+  assert.match(textOf(gns?.[1].messages.get(gns[0])), /^## GNS 530\n### Asobo\n/)
+  const fuel = postNamed("Fuel")
+  assert.match(textOf(fuel?.[1].messages.get(fuel[0])), /^## Fuel\nNot used by any profile yet\./)
   assert.equal(postNamed("README.md"), undefined)
 
   // Discord closes a quiet post after a week; the next daily check opens it, leaves an ended one
-  // closed, and draws each live summary again, as after its badges are redrawn.
+  // closed, and draws each live summary again, as after its badges are redrawn, and each title,
+  // as after a module gains its name and maker.
   older[1].archived = true
   older[1].messages.set(older[0], { components: [] })
+  bot.github.commit({ "modules/unnamed.yaml": "maker: Maker\nname: Named\nauthors: Someone\n" })
   await bot.worker.scheduled()
   await eventually(() => !older[1].archived && /Contributors: <@70>/.test(textOf(older[1].messages.get(older[0]))), "the post's opening and its summary")
+  await eventually(() => postNamed("Named · Maker") !== undefined, "the module's new title")
+  assert.equal(postNamed("unnamed"), undefined)
   const endedPost = postNamed("Ended · Maker")?.[1]
   assert.deepEqual([endedPost?.archived, endedPost?.tags], [true, [AIRCRAFT_CLOSED_TAG]])
   assert.equal([...bot.discord.threads.values()].filter((t) => t.name === "Older · Maker").length, 1)

@@ -1,3 +1,5 @@
+maker: none
+name: Payload
 authors: Dual Input
 
 # Syncs each payload station's weight. The pilot flying owns them, so the other pilot's changes are

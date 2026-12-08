@@ -1,3 +1,5 @@
+maker: Asobo
+name: AS28 audio panel
 authors: Dual Input
 
 # Not synced: the volume, which is each pilot's own, though the knob turns on both.

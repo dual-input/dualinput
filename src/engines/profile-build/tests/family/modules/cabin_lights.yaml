@@ -1,4 +1,6 @@
 # Cabin lights, which the family's cargo cabins lack.
+maker: Example
+name: Cabin lights
 state:
   cabin_light_0:
     name: Cabin light 0

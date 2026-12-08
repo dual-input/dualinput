@@ -195,7 +195,7 @@ export async function takenOut(env: Env, file: string, before: string): Promise<
   const contributors = (await contributorsOf(env, file)).map((c) => `<@${c.discord}>`)
   const source = webPage(env, `blob/${before}/${file}`)
   const view: SummaryView =
-    read.kind === "profile" ? { name: read.name, maker: read.maker, status: read.status, contributors, file: source, notLive: "removed" } : { name: read.name, usedBy: [], contributors, file: source, notLive: "removed" }
+    read.kind === "profile" ? { name: read.name, maker: read.maker, status: read.status, contributors, file: source, notLive: "removed" } : { name: read.name, maker: read.maker, usedBy: [], contributors, file: source, notLive: "removed" }
   await reopen(env, post.thread)
   await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
   await send(env, [{ kind: "ping", file, title: postTitle(view), update: "removed" }])

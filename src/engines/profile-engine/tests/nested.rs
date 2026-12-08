@@ -56,6 +56,9 @@ aircraft:
       - asobo_c172sp_g1000/presets/asobo/c172sp_*_skis
 ";
 
+/// A module's `maker` and `name`, which every module needs.
+const MODULE_HEAD: &str = "maker: M\nname: N\n";
+
 /// An entry keyed `key` that watches `L:<watched>`, with `more` among its fields.
 fn entry(key: &str, watched: &str, more: &str) -> String {
     format!("  {key}:\n    name: N\n    read: L('{watched}')\n    write: L('{watched}')\n{more}")
@@ -159,8 +162,8 @@ fn layers_load_together_and_a_minus_leaves_a_layer_out() {
         entry("ski_lever", "SKIS", "    variants: skis\n"),
         entry("battery", "BATTERY", ""),
     );
-    let gns = format!("state:\n{}", entry("gns_com", "GNS_COM", ""));
-    let ifd = format!("state:\n{}", entry("ifd_com", "IFD_COM", ""));
+    let gns = format!("{MODULE_HEAD}state:\n{}", entry("gns_com", "GNS_COM", ""));
+    let ifd = format!("{MODULE_HEAD}state:\n{}", entry("ifd_com", "IFD_COM", ""));
     let (p, _) = built(&[
         ("p.yaml", &profile),
         ("modules/asobo_mpa_gns530.yaml", &gns),
@@ -194,8 +197,8 @@ fn an_import_a_seat_and_a_display_apply_as_an_entry_does() {
     let profile = format!(
         "{HEAD}import:\n  - radio:\n      variants: basic\n  - gns:\n      variants: [basic, -ifd_passengers]\ndisplays:\n  - AS530:\n      variants: basic\n  - AS1000_PFD:\n      variants: -basic\nseats:\n  pilot:\n    name: Pilot\n    hip: [0, 0, 0]\n    knees: [0, 0]\n    feet: [0, 0]\n    eye: [0, 0]\n    variants: [basic, -ifd_passengers]\n"
     );
-    let radio = format!("state:\n{}", entry("radio_com", "RADIO", ""));
-    let gns = format!("state:\n{}", entry("gns_com", "GNS", ""));
+    let radio = format!("{MODULE_HEAD}state:\n{}", entry("radio_com", "RADIO", ""));
+    let gns = format!("{MODULE_HEAD}state:\n{}", entry("gns_com", "GNS", ""));
     let (p, _) = built(&[
         ("p.yaml", &profile),
         ("modules/radio.yaml", &radio),
@@ -314,11 +317,12 @@ fn a_name_watched_twice_by_a_module_two_imports_bring_gets_no_advice_that_undoes
             "    variants: aerial_advertising\n"
         ),
     );
-    let lights = format!("state:\n{}", entry("light", "LIGHT", ""));
+    let lights = format!("{MODULE_HEAD}state:\n{}", entry("light", "LIGHT", ""));
+    let importing = format!("{MODULE_HEAD}import: lights\n");
     let report = checked(&[
         ("p.yaml", &profile),
-        ("modules/radio.yaml", "import: lights\n"),
-        ("modules/banner.yaml", "import: lights\n"),
+        ("modules/radio.yaml", &importing),
+        ("modules/banner.yaml", &importing),
         ("modules/lights.yaml", &lights),
     ]);
     assert_eq!(codes(&report), ["watch-twice"], "{report}");
@@ -340,9 +344,9 @@ fn a_name_watched_twice_through_a_folder_fails_on_the_import_that_names_it() {
             "{LAYERS}import:\n  - asobo_mpa_gns530:\n      variants: {gns}\n  - ifd:\n      variants: ifd\n"
         )
     };
-    let gns = format!("state:\n{}", entry("gns_com", "COM_FREQ", ""));
+    let gns = format!("{MODULE_HEAD}state:\n{}", entry("gns_com", "COM_FREQ", ""));
     let ifd = format!(
-        "state:\n{}{}",
+        "{MODULE_HEAD}state:\n{}{}",
         entry("ifd_com", "COM_FREQ", ""),
         entry("ifd_nav", "NAV_FREQ", "")
     );
@@ -372,8 +376,11 @@ fn a_name_watched_twice_where_two_patterns_overlap_names_both() {
     let profile = format!(
         "{LAYERS}import:\n  - ifd:\n      variants: ifd\n  - banner:\n      variants: aerial_advertising\n"
     );
-    let ifd = format!("state:\n{}", entry("ifd_com", "COM_FREQ", ""));
-    let banner = format!("state:\n{}", entry("banner_com", "COM_FREQ", ""));
+    let ifd = format!("{MODULE_HEAD}state:\n{}", entry("ifd_com", "COM_FREQ", ""));
+    let banner = format!(
+        "{MODULE_HEAD}state:\n{}",
+        entry("banner_com", "COM_FREQ", "")
+    );
     let report = checked(&[
         ("p.yaml", &profile),
         ("modules/ifd.yaml", &ifd),
@@ -480,7 +487,7 @@ fn a_script_has_a_check_for_each_way_what_it_reads_differs() {
     let profile = format!(
         "{LAYERS}import:\n  - gns:\n      variants: [basic, -ifd]\nstate:\n  banner:\n    name: N\n    read: L('BANNER')\n    write: |\n      (value) => write(L('BANNER'), state.gns_com)\n{banner}",
     );
-    let gns = format!("state:\n{}", entry("gns_com", "GNS_COM", ""));
+    let gns = format!("{MODULE_HEAD}state:\n{}", entry("gns_com", "GNS_COM", ""));
     let s = source(
         &tree(&[("p.yaml", &profile), ("modules/gns.yaml", &gns)]),
         "p.yaml",

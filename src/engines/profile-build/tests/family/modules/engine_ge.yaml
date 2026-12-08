@@ -1,4 +1,6 @@
 # The ge engines' controls in the made-up family.
+maker: Example
+name: GE engines
 state:
   ge_engine_0:
     name: ge engine 0

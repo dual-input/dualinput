@@ -1,4 +1,6 @@
 # The cfm engines' controls in the made-up family.
+maker: Example
+name: CFM engines
 state:
   cfm_engine_0:
     name: cfm engine 0

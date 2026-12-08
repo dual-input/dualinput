@@ -95,7 +95,9 @@ import:
       variants: [basic, -ifd]
 ";
 
-const GNS: &str = "state:
+const GNS: &str = "maker: M
+name: GNS
+state:
   gns_com:
     name: GNS COM
     read: L('GNS_COM')
@@ -208,8 +210,7 @@ state:
             "    variants: t1\n"
         )
     );
-    let gear =
-        "state:\n  gear_light:\n    name: Gear light\n    read: L('GEAR')\n    write: L('GEAR')\n";
+    let gear = "maker: M\nname: Gear\nstate:\n  gear_light:\n    name: Gear light\n    read: L('GEAR')\n    write: L('GEAR')\n";
     with_compiler(move |compiler| {
         let files = tree(&[("p.yaml", &profile), ("modules/gear.yaml", gear)]);
         let s = source(&files, "p.yaml").expect("loads");

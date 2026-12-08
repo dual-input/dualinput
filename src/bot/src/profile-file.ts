@@ -10,7 +10,7 @@ import type { ProfileStatus } from "./profiles/summary.ts"
 /** A profile's or a module's file, as the bot reads it. */
 export type ReadFile =
   | { kind: "profile"; name: string; maker: string; status: ProfileStatus; imports: string[]; paths: string[] }
-  | { kind: "module"; name: string; imports: string[]; paths: string[] }
+  | { kind: "module"; name: string; maker?: string; imports: string[]; paths: string[] }
 
 const STATUSES: readonly string[] = ["flawless", "complete", "partial", "experimental"]
 
@@ -40,10 +40,12 @@ export function readFile(path: string, text: string): ReadFile | { error: string
   const imports = importsOf(fields.import)
   const paths = pathsOf(fields.aircraft)
   if (path.startsWith("modules/")) {
-    // A module's file names it with `name`, which modules gain before the bot goes live; until a
-    // module has one, its file's name stands in.
+    // A module names itself and its maker with `name` and `maker`, and `maker: none` says it has
+    // none, as fuel's does. The checker refuses a module without either, so until the live modules
+    // gain them, and in a submission whose checks fail, its file's name stands in, with no maker.
     const name = typeof fields.name === "string" && fields.name.trim() ? fields.name.trim() : (path.split("/").pop() ?? path).replace(/\.yaml$/, "")
-    return { kind: "module", name, imports, paths }
+    const maker = typeof fields.maker === "string" && fields.maker.trim() && fields.maker.trim() !== "none" ? fields.maker.trim() : undefined
+    return { kind: "module", name, maker, imports, paths }
   }
   const { name, maker, status } = fields
   if (typeof name !== "string" || !name.trim()) return { error: "the profile has no `name`" }

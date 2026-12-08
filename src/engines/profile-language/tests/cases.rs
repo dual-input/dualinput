@@ -834,9 +834,10 @@ fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     assert!(
         !module
             .iter()
-            .any(|k| matches!(k.as_str(), "maker" | "aircraft" | "seats")),
+            .any(|k| matches!(k.as_str(), "status" | "aircraft" | "seats")),
         "{module:?}"
     );
+    assert_eq!(module[..2], ["maker", "name"], "{module:?}");
     assert!(module.contains(&"state".to_string()));
 
     let entry =

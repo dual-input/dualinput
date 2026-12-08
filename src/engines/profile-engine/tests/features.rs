@@ -245,7 +245,7 @@ fn a_module_holds_no_seats_or_locations() {
         ),
         (
             "modules/m.yaml",
-            "state:\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    location: [0, 0, 0]\n    deadband: 1\nseats:\n  pilot:\n    name: Pilot\n",
+            "maker: M\nname: M\nstate:\n  y:\n    name: Y\n    read: L('Y')\n    write: L('Y')\n    location: [0, 0, 0]\n    deadband: 1\nseats:\n  pilot:\n    name: Pilot\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);
@@ -253,7 +253,7 @@ fn a_module_holds_no_seats_or_locations() {
         .errors()
         .map(|d| (d.code.as_str(), d.at.line))
         .collect();
-    assert_eq!(codes, [("module-only", 6), ("module-only", 8)], "{report}");
+    assert_eq!(codes, [("module-only", 8), ("module-only", 10)], "{report}");
 }
 
 #[test]

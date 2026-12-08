@@ -28,9 +28,14 @@ fn tree(files: &[(&str, &str)]) -> Tree {
 
 const HEAD: &str = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    basic: x\n    g1000: y\n    skis: z\n";
 
+/// A module's `maker` and `name`, which every module needs.
+const MODULE_HEAD: &str = "maker: M\nname: N\n";
+
 /// A module of one entry, keyed `key`, that watches `L:<key>`, with `more` after it.
 fn module(key: &str, more: &str) -> String {
-    format!("{more}state:\n  {key}:\n    name: N\n    read: L('{key}')\n    write: L('{key}')\n")
+    format!(
+        "{MODULE_HEAD}{more}state:\n  {key}:\n    name: N\n    read: L('{key}')\n    write: L('{key}')\n"
+    )
 }
 
 fn checked(files: &[(&str, &str)]) -> Report {
@@ -143,7 +148,7 @@ fn a_module_two_imports_reach_applies_wherever_either_brings_it() {
 }
 
 fn adf_text() -> &'static str {
-    "state:\n  adf:\n    name: N\n    read: L('adf')\n    write: L('adf')\n"
+    "maker: M\nname: N\nstate:\n  adf:\n    name: N\n    read: L('adf')\n    write: L('adf')\n"
 }
 
 /// Two modules each brought to other variants may watch the same name, as two radios do.
@@ -152,19 +157,23 @@ fn two_scoped_modules_may_watch_one_name_on_different_variants() {
     let profile = format!(
         "{HEAD}import:\n  - a:\n      variants: basic\n  - b:\n      variants: [g1000, skis]\n"
     );
-    let a = "state:\n  a_com:\n    name: N\n    read: L('COM')\n    write: L('COM')\n";
-    let b = "state:\n  b_com:\n    name: N\n    read: L('COM')\n    write: L('COM')\n";
+    let a = format!(
+        "{MODULE_HEAD}state:\n  a_com:\n    name: N\n    read: L('COM')\n    write: L('COM')\n"
+    );
+    let b = format!(
+        "{MODULE_HEAD}state:\n  b_com:\n    name: N\n    read: L('COM')\n    write: L('COM')\n"
+    );
     let report = checked(&[
         ("p.yaml", &profile),
-        ("modules/a.yaml", a),
-        ("modules/b.yaml", b),
+        ("modules/a.yaml", &a),
+        ("modules/b.yaml", &b),
     ]);
     assert!(report.diagnostics.is_empty(), "{report}");
     let overlapping = profile.replace("[g1000, skis]", "[g1000, basic]");
     let report = checked(&[
         ("p.yaml", &overlapping),
-        ("modules/a.yaml", a),
-        ("modules/b.yaml", b),
+        ("modules/a.yaml", &a),
+        ("modules/b.yaml", &b),
     ]);
     assert_eq!(codes(&report), ["watch-twice"], "{report}");
 }
@@ -188,11 +197,14 @@ fn an_unknown_variant_in_an_import_or_a_display_fails_as_on_an_entry() {
 #[test]
 fn a_module_cant_scope_its_imports_or_its_displays() {
     let profile = format!("{HEAD}import: gns\n");
-    let gns = "import:\n  - nav:\n      variants: basic\ndisplays:\n  - AS530:\n      variants: basic\n  - AS430:\n";
+    let gns = format!(
+        "{MODULE_HEAD}import:\n  - nav:\n      variants: basic\ndisplays:\n  - AS530:\n      variants: basic\n  - AS430:\n"
+    );
+    let nav = format!("{MODULE_HEAD}authors: X\n");
     let report = checked(&[
         ("p.yaml", &profile),
-        ("modules/gns.yaml", gns),
-        ("modules/nav.yaml", "authors: X\n"),
+        ("modules/gns.yaml", &gns),
+        ("modules/nav.yaml", &nav),
     ]);
     assert_eq!(codes(&report), ["module-only", "module-only"], "{report}");
 }

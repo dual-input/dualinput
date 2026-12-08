@@ -19,8 +19,9 @@ pub struct Field {
     /// A module, which has no variants, can't hold it.
     pub profile_only: bool,
     /// Wherever its table applies, the checker refuses a file without it, and the level's schema
-    /// requires it; a top-level block is required in a profile. The checker requires some
-    /// fields only beside others, such as `range` with `wrap: true`, which this leaves out.
+    /// requires it; a top-level block is required in a profile, and in a module too unless it's
+    /// `profile_only`. The checker requires some fields only beside others, such as `range` with
+    /// `wrap: true`, which this leaves out.
     pub required: bool,
     /// The kinds of name it takes, where it takes a name.
     pub names: Option<Allowed>,
@@ -77,16 +78,16 @@ pub const LAYOUT: &[&str] = &[
 ];
 
 pub(crate) const TOP: &[Field] = &[
-    profile_only(
+    field(
         "maker",
         1,
-        "Who makes the aircraft, as the EFB app's list of supported aircraft shows it",
+        "Who makes the aircraft, as the EFB app's list of supported aircraft shows it, or who made what a module syncs, as its post on Dual Input's Discord server shows it, with `none` for a module of the sim's own systems, such as fuel",
     )
     .with_required(),
-    profile_only(
+    field(
         "name",
         1,
-        "The aircraft's model, as the EFB app's list of supported aircraft shows it",
+        "The aircraft's model, as the EFB app's list of supported aircraft shows it, or what a module syncs, as its post on Dual Input's Discord server shows it",
     )
     .with_required(),
     profile_only(

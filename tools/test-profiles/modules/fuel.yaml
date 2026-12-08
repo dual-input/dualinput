@@ -1,3 +1,5 @@
+maker: none
+name: Fuel
 authors: Dual Input
 
 # Syncs the fuel in the sim's own tanks, which is where most simpler aircraft keep it. The pilot

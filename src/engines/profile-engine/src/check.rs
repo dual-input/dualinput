@@ -585,14 +585,28 @@ impl Checker {
             else {
                 continue;
             };
+            // A module's `maker` and `name` title its post on Discord and stay out of the profile
+            // that imports it, which keeps its own.
             match field.key {
                 "maker" => {
-                    if let Some(maker) = self.text(node, "`maker`") {
+                    // A module with no maker says so with the word `none`, which reads to an
+                    // author as YAML's `null` doesn't, so `null` points them to it.
+                    if file.module && matches!(node.kind, Kind::Null) {
+                        self.error(
+                            &node.at,
+                            "type",
+                            "`maker` is text, or `none` for a module of the sim's own systems, such as fuel",
+                        );
+                    } else if let Some(maker) = self.text(node, "`maker`")
+                        && !file.module
+                    {
                         self.profile.maker = maker;
                     }
                 }
                 "name" => {
-                    if let Some(name) = self.text(node, "`name`") {
+                    if let Some(name) = self.text(node, "`name`")
+                        && !file.module
+                    {
                         self.profile.name = name;
                     }
                 }
@@ -666,17 +680,28 @@ impl Checker {
             );
         }
         // The EFB app's list of supported aircraft shows every profile by these three, so a
-        // profile without them would have no row to show.
-        if !file.module {
-            for key in ["maker", "name", "status"] {
-                if !entries.iter().any(|(k, _)| k.text == key) {
-                    self.error(
-                        &file.root.at,
-                        "required",
-                        format!("A profile needs `{key}`, which the EFB app's list of supported aircraft shows"),
-                    );
-                }
+        // profile without them would have no row to show. A module's post on Discord is titled by
+        // its name and maker, and a module of the sim's own systems, such as fuel, says it has no
+        // maker with `maker: none`, so leaving `maker` out is never taken to mean that.
+        let needed: &[&str] = if file.module {
+            &["maker", "name"]
+        } else {
+            &["maker", "name", "status"]
+        };
+        for key in needed {
+            if entries.iter().any(|(k, _)| k.text == *key) {
+                continue;
             }
+            let message = match (file.module, *key) {
+                (false, _) => format!(
+                    "A profile needs `{key}`, which the EFB app's list of supported aircraft shows"
+                ),
+                (true, "maker") => "A module needs `maker`, which its post on Dual Input's Discord server shows, or `maker: none` for a module of the sim's own systems, such as fuel".into(),
+                (true, _) => format!(
+                    "A module needs `{key}`, which its post on Dual Input's Discord server shows"
+                ),
+            };
+            self.error(&file.root.at, "required", message);
         }
     }
 

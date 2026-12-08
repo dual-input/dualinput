@@ -82,6 +82,8 @@ state:
 ";
 
 const RADIO: &str = "\
+maker: Radio Maker
+name: Radio
 authors: Someone else
 state:
   com_1:
@@ -808,7 +810,7 @@ state:
 }
 
 #[test]
-fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_holds_none() {
+fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_a_maker_or_null_and_a_name() {
     let codes = |files: &[(&str, &str)]| -> Vec<String> {
         let report = check(&source(&tree(files), "p.yaml").expect("loads"), LEVEL);
         report.errors().map(|d| d.code.clone()).collect()
@@ -829,15 +831,29 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_holds_none() {
         )]),
         ["status"]
     );
-    assert_eq!(
+    let importing = |module: &str| {
         codes(&[
             (
                 "p.yaml",
-                &format!("maker: M\nname: A\nstatus: complete\nimport: m\n{head}")
+                &format!("maker: M\nname: A\nstatus: complete\nimport: m\n{head}"),
             ),
-            ("modules/m.yaml", "maker: M\nname: M\nstatus: complete\n"),
-        ]),
-        ["module-only", "module-only", "module-only"]
+            ("modules/m.yaml", module),
+        ])
+    };
+    assert_eq!(importing("authors: X\n"), ["required", "required"]);
+    assert_eq!(
+        importing("maker: N\nname: M\nstatus: complete\n"),
+        ["module-only"]
+    );
+    // A module with no maker says so with the word `none`, never YAML's null.
+    assert!(importing("maker: none\nname: Fuel\n").is_empty());
+    assert_eq!(importing("maker: null\nname: Fuel\n"), ["type"]);
+    assert_eq!(
+        codes(&[(
+            "p.yaml",
+            &format!("maker: null\nname: A\nstatus: complete\n{head}")
+        )]),
+        ["type"]
     );
 }
 
@@ -876,14 +892,14 @@ fn a_key_defined_in_a_profile_and_its_module_and_a_module_with_variants_fail_in_
         ),
         (
             "modules/m.yaml",
-            "state:\n  x:\n    name: X\n    read: L('Y')\n    write: L('Y')\n    variants: a\n",
+            "maker: M\nname: M\nstate:\n  x:\n    name: X\n    read: L('Y')\n    write: L('Y')\n    variants: a\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);
     let codes: Vec<&str> = report.errors().map(|d| d.code.as_str()).collect();
     assert_eq!(codes, ["key-twice", "module-only"], "{report}");
-    assert_eq!(place_of(&report, "key-twice"), ("modules/m.yaml", 2, 3));
-    assert_eq!(place_of(&report, "module-only"), ("modules/m.yaml", 6, 5));
+    assert_eq!(place_of(&report, "key-twice"), ("modules/m.yaml", 4, 3));
+    assert_eq!(place_of(&report, "module-only"), ("modules/m.yaml", 8, 5));
 }
 
 #[test]
@@ -1007,7 +1023,7 @@ fn a_module_imported_twice_in_one_file_is_a_warning() {
         ),
         (
             "modules/m.yaml",
-            "state:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
+            "maker: M\nname: M\nstate:\n  x:\n    name: X\n    read: L('X')\n    write: L('X')\n",
         ),
     ]);
     let report = check(&source(&files, "p.yaml").expect("loads"), LEVEL);
@@ -1352,7 +1368,7 @@ fn a_checked_profile_survives_postcard() {
 }
 
 #[test]
-fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_no_aircraft() {
+fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_a_maker_and_a_name() {
     let parse = |file| -> serde_json::Value {
         serde_json::from_str(&profile_engine::schema(LEVEL, file)).expect("a schema is JSON")
     };
@@ -1362,8 +1378,8 @@ fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_no_aircraf
         profile["required"],
         serde_json::json!(["maker", "name", "status", "aircraft"])
     );
-    assert!(module.get("required").is_none());
-    for key in ["maker", "name", "status", "aircraft", "seats"] {
+    assert_eq!(module["required"], serde_json::json!(["maker", "name"]));
+    for key in ["status", "aircraft", "seats"] {
         assert!(profile["properties"].get(key).is_some(), "{key}");
         assert!(module["properties"].get(key).is_none(), "{key}");
     }
@@ -1619,11 +1635,11 @@ fn a_module_read_on_its_own_checks_as_a_module_and_declares_its_own_entries() {
         reads.contains("readonly com_1: number;") && !reads.contains("readonly com_2"),
         "{reads}"
     );
-    let profile_only = tree(&[("modules/m.yaml", "maker: M\n")]);
+    let profile_only = tree(&[("modules/m.yaml", "maker: M\nname: M\nstatus: complete\n")]);
     let s = profile_engine::module_source(&profile_only, "modules/m.yaml").expect("loads");
     assert_eq!(
         place_of(&check(&s, LEVEL), "module-only"),
-        ("modules/m.yaml", 1, 1)
+        ("modules/m.yaml", 3, 1)
     );
 }
 

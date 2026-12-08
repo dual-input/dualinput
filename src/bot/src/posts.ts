@@ -38,7 +38,7 @@ export async function liveView(env: Env, file: string): Promise<SummaryView | nu
   )
     .bind(name)
     .all<{ thread: string }>()
-  return { name: read.name, usedBy: users.results.map((u) => `<#${u.thread}>`), contributors, file: source }
+  return { name: read.name, maker: read.maker, usedBy: users.results.map((u) => `<#${u.thread}>`), contributors, file: source }
 }
 
 /**
@@ -77,13 +77,14 @@ export async function dailyPosts(env: Env): Promise<void> {
  * hasn't ended opens again if Discord closed it for want of messages, which Discord does after a
  * week at most, so the open posts are the profiles pilots can fly or that wait
  * (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"); and a live file's
- * summary is drawn again, so a redrawn badge or a contributor's new name reaches every post.
+ * title and summary are drawn again, so a redrawn badge, a contributor's new name, or a name or
+ * maker changed on `main` reaches every post. Opening the post and titling it are one call.
  */
 export async function postStep(env: Env, file: string, live: boolean): Promise<void> {
   const post = live ? await livePost(env, file) : await postOf(env, file)
   if (!post || post.ended) return
-  await reopen(env, post.thread)
   const view = live ? await liveView(env, file) : null
+  await discord(env, "PATCH", `/channels/${post.thread}`, view ? { archived: false, name: postTitle(view) } : { archived: false })
   if (view) await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
 }
 
@@ -94,7 +95,7 @@ export function postLink(env: Env, thread: string, message?: string): string {
 
 /** The summary of a profile or module that nothing of is live, from its file as `read`, which `file` shows on GitHub. */
 export function notLiveView(read: ReadFile, file: string, notLive: "waiting" | "withdrawn" | "closed"): SummaryView {
-  return read.kind === "profile" ? { name: read.name, maker: read.maker, status: read.status, contributors: [], file, notLive } : { name: read.name, usedBy: [], contributors: [], file, notLive }
+  return read.kind === "profile" ? { name: read.name, maker: read.maker, status: read.status, contributors: [], file, notLive } : { name: read.name, maker: read.maker, usedBy: [], contributors: [], file, notLive }
 }
 
 /**

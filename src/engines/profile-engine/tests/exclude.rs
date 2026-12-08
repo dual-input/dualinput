@@ -33,10 +33,13 @@ fn entry(key: &str, value: &str) -> String {
     format!("  {key}:\n    name: N\n    read: L('{value}')\n    write: L('{value}')\n")
 }
 
+/// A module's `maker` and `name`, which every module needs.
+const MODULE_HEAD: &str = "maker: M\nname: N\n";
+
 /// A module whose entries are `keys`, each watching `L:<key>`, with `more` before them.
 fn module(keys: &[&str], more: &str) -> String {
     let entries: String = keys.iter().map(|k| entry(k, k)).collect();
-    format!("{more}state:\n{entries}")
+    format!("{MODULE_HEAD}{more}state:\n{entries}")
 }
 
 fn checked(files: &[(&str, &str)]) -> Report {
@@ -175,11 +178,11 @@ fn an_entry_two_imports_bring_stays_where_one_keeps_it() {
 #[test]
 fn a_module_cant_exclude() {
     let profile = format!("{HEAD}import: gns\n");
-    let gns = "import:\n  - nav:\n      exclude: nav_freq\n";
+    let gns = format!("{MODULE_HEAD}import:\n  - nav:\n      exclude: nav_freq\n");
     let nav = module(&["nav_freq"], "");
     let report = checked(&[
         ("p.yaml", &profile),
-        ("modules/gns.yaml", gns),
+        ("modules/gns.yaml", &gns),
         ("modules/nav.yaml", &nav),
     ]);
     assert_eq!(codes(&report), ["module-only"], "{report}");

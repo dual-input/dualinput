@@ -234,7 +234,7 @@ The three forums sit in a Profiles category (user, 2026-12-07):
 ### A profile's post
 
 1. The post's title is the profile's name and maker, "Cessna 172 Skyhawk · Asobo", since the forum's list shows only the title and the badge, and two makers' aircraft can share a name.
-   A module's title is its name, such as "GNS 530", from a `name` field modules gain (user, 2026-12-06).
+   A module's title is its name and maker too, "GNS 530 · Asobo", since two makers can build the same instrument, and a module of the sim's own systems, such as fuel, whose `maker` is `none`, goes by its name alone ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-08; user, 2026-12-06 and 2026-12-08).
 2. Its first message is the profile's card, which the bot keeps current, so the forum's list reads as a catalog: Discord shows a post's first picture there as its thumbnail, beside its title and its reaction counts.
    The card holds the name, the maker under it, the contributors, a badge beside them, and "View source", which links the live file on GitHub.
 3. Under the card, a line says "React with 🔔 to get pinged when a change goes live." ([following a profile](#following-a-profile)).
@@ -469,6 +469,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 ## What this changes elsewhere
 
 - [01-format-and-delivery](01-format-and-delivery.md#the-repository) gains a note on its repository: the profiles' own repository, the bot's merges in place of the core team's review of every pull request, and the extension in place of a sparse clone or GitHub's editor.
+  It gains one on modules too: each holds `maker` and `name`, which title its post.
 - [02-units](02-units.md#publishing) gains a note on publishing: CI in the profiles' repository with the newest release's builder, so a profile that needs a field no release reads no longer merges and waits, the `pages` branch it takes over, and the sources.
 - [03-the-extension](03-the-extension.md#installing-it) gains a note: installing it ends with getting the profiles, not opening a checkout, and its new parts.
 - The code map's [profiles in this repository](../architecture/02-code-map.md#profiles-in-this-repository) and the architecture's tentative decision that one repository holds the profiles change, since the profiles leave, and the code map gains `src/bot/`, beside `src/backend/`.

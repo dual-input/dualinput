@@ -56,6 +56,7 @@ const postOf = (sample: string) => `<#post:${sample}>`
 /** A module, which two of the sample profiles import. */
 const GNS_530: ModuleView = {
   name: "GNS 530",
+  maker: "Asobo",
   usedBy: [postOf("post, partial"), postOf("post, flawless")],
   contributors: [BOT, BOT],
   file: "https://github.com/dual-input/profiles/blob/main/modules/asobo_mpa_gns530.yaml",

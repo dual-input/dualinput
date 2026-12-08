@@ -22,7 +22,7 @@ export interface ProfileView extends Shown {
   status: ProfileStatus
 }
 
-/** What a summary shows of a module, which has neither a maker nor a status, and lists who uses it. */
+/** What a summary shows of a module, which has no status, and lists who uses it. */
 export interface ModuleView extends Shown {
   /** The posts of the profiles that import it, each as a mention: `<#id>`. */
   usedBy: string[]
@@ -32,6 +32,8 @@ export interface ModuleView extends Shown {
 interface Shown {
   /** Its name, as its file gives it. */
   name: string
+  /** Its maker, as its file gives it, which a module of the sim's own systems, such as fuel, has none of. */
+  maker?: string
   /** Each contributor, as a mention, most changes first. */
   contributors: string[]
   /**
@@ -61,17 +63,17 @@ const STATUS: Record<ProfileStatus, string> = { flawless: "Flawless", complete: 
 const isModule = (view: SummaryView): view is ModuleView => "usedBy" in view
 
 /**
- * The post's title, which the forum's list shows beside the badge alone, so a profile's names
- * its maker too, since two makers' aircraft can share a name.
+ * The post's title, which the forum's list shows beside the badge alone, so it names the maker
+ * too, since two makers' aircraft, or two makers' GNS 530s, can share a name.
  */
 export function postTitle(view: SummaryView): string {
-  return isModule(view) ? view.name : `${view.name} · ${view.maker}`
+  return view.maker ? `${view.name} · ${view.maker}` : view.name
 }
 
 /**
- * The name, and a profile's maker, beside its badge, a square tile of the EFB app's chip for a
- * profile's status, then the contributors, since they're the people who can approve a change. A
- * module's lists the profiles that import it, which a change to it reaches too.
+ * The name and maker beside the badge, a square tile of the EFB app's chip for a profile's
+ * status, then the contributors, since they're the people who can approve a change. A module's
+ * lists the profiles that import it, which a change to it reaches too.
  */
 export function summaryMessage(view: SummaryView): RESTPostAPIChannelMessageJSONBody {
   const text = (content: string) => new TextDisplayBuilder().setContent(content)
@@ -90,7 +92,7 @@ export function summaryMessage(view: SummaryView): RESTPostAPIChannelMessageJSON
     closed: "Never went live. Its first submission was closed.",
     removed: `No longer live. It was taken out of the profiles.\n\n${contributors}`,
   }[notLive ?? "live"]
-  const heading = module ? `## ${view.name}` : `## ${view.name}\n### ${view.maker}`
+  const heading = view.maker ? `## ${view.name}\n### ${view.maker}` : `## ${view.name}`
   const description = notLive !== undefined ? "Not live" : module ? "Module" : STATUS[view.status]
   const container = new ContainerBuilder()
     .addSectionComponents(

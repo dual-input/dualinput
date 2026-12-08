@@ -7,6 +7,13 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-08, in [modules](#modules), a module holds `maker` and `name` as a profile does, and needs both, since they title its post on Dual Input's Discord server, "GNS 530 · Asobo", and two makers can build the same instrument ([09-getting-and-submitting](09-getting-and-submitting.md#a-profiles-post); user, 2026-12-08):
+>
+> - A module of the sim's own systems, such as fuel, has `maker: none`, a word an author reads as YAML's `null` isn't, and its post goes by its name alone.
+> - In [what fails a load](#what-fails-a-load), a module without `maker` or `name`, or with `maker: null`, fails the load.
+> - In [levels](#levels), both stay at level 1: a release's builder from before 2026-12-08 refuses either in a module, so the profiles' modules gain them once the next release is out, whose builder the profiles' CI runs, and a bundle holds neither, so a core of any release reads it.
+
+> **Note**
 > From stage 25d, the profiles and modules live in a public repository of their own, `dual-input/profiles`, with `aircraft/` and `modules/` at its root, under the MIT license, and an author changes one through the profile extension, which submits it, rather than through a pull request of their own ([09-getting-and-submitting](09-getting-and-submitting.md); user, 2026-12-06):
 >
 > - In [the repository](#the-repository), the submission bot opens each pull request and merges it once someone allowed to approve it does, in place of the core team's review of each one, and the extension gets the profiles, in place of a sparse clone or GitHub's editor.

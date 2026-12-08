@@ -325,7 +325,7 @@ pub fn schema(level: u32, file: Schema) -> String {
         }),
         &required(blocks::AIRCRAFT),
     );
-    // A module holds no top-level block that's required, since each is a profile's alone.
+    // A module requires `maker` and `name`, as a profile does.
     let top = object(
         with_features(
             fields(blocks::TOP, &|f| match f.key {

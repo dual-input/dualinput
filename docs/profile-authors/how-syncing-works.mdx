@@ -10,6 +10,7 @@ sources:
   - record/areas/sync/03-catch-up.md
   - record/areas/profiles/01-format-and-delivery.md
   - profiles/aircraft/asobo-c172sp.yaml
+  - profiles/aircraft/bksq-baronpro.yaml
   - profiles/modules/asobo_mpa_g1000.yaml
   - profiles/modules/asobo_transponder_as76c.yaml
 ---
@@ -83,20 +84,20 @@ For anything complex, where you'd have written calculator code, a write function
 
 ## Writing
 
-An entry's `write{:.field}` takes the shared value and puts the control there.
-Which kind you use depends on what the aircraft lets you send.
+An entry's `write{:.field}` takes the shared state and applies it to your aircraft.
 
-#### Setting the value
+#### Writing directly
 
-When the aircraft takes the value as it is, the `write{:.field}` names where it goes:
+When the aircraft takes the value as it is, this is typically the best way to apply it:
 
-- `write: K('BEACON_LIGHTS_SET'){:.line}` sends an event with the value
-- `write: B('LIGHTING_POTENTIOMETER_7_Set'){:.line}` sends an input event with the value
+- `write: K('BEACON_LIGHTS_SET'){:.line}` uses a key event to set the value
+- `write: B('LIGHTING_POTENTIOMETER_7_Set'){:.line}` uses an input event to set the value
 - `write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100'){:.line}` sets a variable to the value
 
 #### Toggling
 
-When the only way to move a control is an event that flips it, `toggle{:.field}` names that event, as for the C172's water rudder:
+When the only way to move a control is an event that flips it, use `toggle{:.field}`.
+Dual Input ensures that a toggle applies only when the values differ.
 
 ```profile
 state:
@@ -107,11 +108,10 @@ state:
       toggle: K('TOGGLE_WATER_RUDDER')
 ```
 
-Dual Input compares the cockpit's value with the shared one, and sends the toggle only when they differ.
-
 #### Stepping
 
-When a control moves one notch at a time, `inc{:.field}` and `dec{:.field}` name its two events, as for the G1000's map range:
+When a numeric control moves one notch at a time and there's no way to set it directly, you can use `inc{:.field}` and `dec{:.field}`.
+When writing such an entry, Dual Input compares the value in the aircraft with the target value, and repeats the `inc{:.field}` or `dec{:.field}` event until they're equal.
 
 ```profile
 state:
@@ -124,13 +124,10 @@ state:
       wrap: false
 ```
 
-Dual Input turns the difference between the cockpit's value and the shared one into that many presses of `inc{:.field}` or `dec{:.field}`.
-On a control that goes round, such as a heading, it takes the shorter way.
-
 #### Writing with a function
 
-For anything else, a write function runs JavaScript of your own.
-The C172's clock cycles its top display with one button, so its write works out how many presses reach the shared mode:
+For more complex operations, you can use a write function and implement your logic in JavaScript.
+The C172's clock cycles its top display with one button, so its write works out how many presses are needed to reach the target mode:
 
 ```profile
 state:
@@ -151,7 +148,9 @@ A later page covers write functions in full.
 ## When nothing can be read
 
 Some controls have no value anything can read, such as a key that's only ever pressed.
-An <Term>event entry</Term> listens for the press with `on{:.field}` instead of reading a value, and every cockpit repeats it, as with the C172 transponder's 0 key:
+In these cases, you can use `on{:.field}` to listen for an event.
+Whenever the event fires, Dual Input replays it in every other cockpit.
+In the example below, when the transponder's 0 button is pressed, it's pressed in every other cockpit as well:
 
 ```profile
 state:
@@ -161,9 +160,30 @@ state:
     write: B('NAVCOM_TRANSPONDER_0_PUSH')
 ```
 
-Dual Input keeps no state for an event entry.
+Whenever possible, prefer reading a value to listening for an event.
+Dual Input keeps no state for an <Term>event entry</Term>.
 It only makes sure every cockpit repeats the same event, so it can't tell whether the cockpits match, or bring back one that missed a press.
-Read a control's state wherever the aircraft exposes it, and keep event entries for controls with nothing to read.
 
-You can also count a control's events into a value of its own, a shadow value, which Dual Input then keeps as it keeps any other state.
-A shadow value starts from a value you give it, so it's right only while the aircraft starts there and nothing moves the control past the events it counts.
+Alternatively, you can use a shadow value: a value Dual Input keeps in its own memory.
+You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.
+Dual Input then shares the shadow value as it shares any other state, and steps every cockpit to it with the control's events.
+This works only while every cockpit's aircraft starts at the value you gave.
+
+If nothing could read the Baron's decision height, its entry could count the two events that move it:
+
+```profile
+state:
+  decision_height:
+    name: Decision height
+    read:
+      inc: K('INCREASE_DECISION_HEIGHT')
+      dec: K('DECREASE_DECISION_HEIGHT')
+      step: 10
+      wrap: false
+      range: [0, 2500]
+    write:
+      inc: K('INCREASE_DECISION_HEIGHT')
+      dec: K('DECREASE_DECISION_HEIGHT')
+      step: 10
+    default: 200
+```

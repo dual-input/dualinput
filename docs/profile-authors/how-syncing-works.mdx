@@ -148,6 +148,9 @@ A later page covers write functions in full.
 ## When nothing can be read
 
 Some controls have no value anything can read, such as a key that's only ever pressed.
+
+#### Event entries
+
 In these cases, you can use `on{:.field}` to listen for an event.
 Whenever the event fires, Dual Input replays it in every other cockpit.
 In the example below, when the transponder's 0 button is pressed, it's pressed in every other cockpit as well:
@@ -163,6 +166,8 @@ state:
 Whenever possible, prefer reading a value to listening for an event.
 Dual Input keeps no state for an event entry.
 It only makes sure every cockpit repeats the same event, so it can't tell whether the cockpits match, or bring back one that missed a press.
+
+#### Shadow values
 
 Alternatively, you can use a shadow value: a value Dual Input keeps in its own memory.
 You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.

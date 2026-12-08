@@ -319,7 +319,7 @@ The post already names the profile, and "Changes" shows what changed, so the car
 | A new version | "@mia added changes", with their words | Nobody |
 | A submission goes live | "Submission is live. Restart the sim to get it." | The profile's followers' role |
 | The profile is taken out | "Profile taken out. Pilots lose it the next time they start the sim." | The profile's followers' role |
-| A comment on GitHub | "💬 **octocat** on aircraft/baron.yaml, lines 12–14", the lines as a colored diff, then the comment as a quote, or "💬 **octocat** commented on GitHub" for a comment on no lines | Nobody |
+| A comment on GitHub | "💬 **octocat** on aircraft/baron.yaml, lines 12–14", the lines as a colored diff, then the comment, or "💬 **octocat** commented on GitHub" for a comment on no lines | Nobody |
 
 - Each update is a small card of its own, so it stands apart from what people write in the post (user, 2026-12-07).
 - The post gets one only for news everyone following it wants, so a submission going outdated, being closed, or failing to publish shows on its card alone (user, 2026-12-07).

@@ -70,15 +70,13 @@ const DIFF_MAX = 1000
  * A comment on GitHub, brought into the post, where the talk about a submission happens, with
  * the lines it's on colored as a diff, which is what GitHub adds that a message here can't. It reads
  * in GitHub's order for a comment on lines: who and where in one line, so the file and lines sit
- * over the code they name, then the lines, then the comment as a quote, so it reads as the
- * commenter's words rather than the bot's (user, 2026-12-08).
+ * over the code they name, then the lines, then the comment as plain text, which the line naming
+ * its commenter at the top makes theirs (user, 2026-12-08).
  */
 export function commentMessage(view: CommentView): RESTPostAPIChannelMessageJSONBody {
   const head = view.on ? `${icon("comment")} **${view.author}** on ${view.on.path}, ${view.on.lines}\n` : `${icon("comment")} **${view.author}** commented on GitHub\n`
   const lines = view.on ? `\`\`\`diff\n${cut(view.on.diff, DIFF_MAX)}\n\`\`\`\n` : ""
-  // Discord's `>>> ` quotes everything after it to the message's end, a comment of many lines included.
-  const quote = ">>> "
-  return update(`${head}${lines}${quote}${cut(view.body, TEXT_MAX - head.length - lines.length - quote.length)}`)
+  return update(`${head}${lines}${cut(view.body, TEXT_MAX - head.length - lines.length)}`)
 }
 
 function update(content: string): RESTPostAPIChannelMessageJSONBody {

@@ -1800,6 +1800,7 @@ Exit: in Dual Input's own Discord server and `dual-input/profiles`, before profi
 
 Builds: the docs' work that [stage 22e](#22e-the-docs)'s close orders, as far as the preview needs it: the lessons pass, then the Profile authors section, whose outline is [the docs' decisions](../docs/decisions.md#the-profile-authors-section-teaches-the-format-to-anyone-with-a-page-for-authors-of-other-tools), with what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
 The section's pages on getting the profiles, submitting one, and a profile that changes while you work are how a profile developer in the preview sends us a profile ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md); user, 2026-12-06).
+Once the page on a profile that changes while you work has its address, the extension's notification after "Bring in" and `serve`'s `conflict` error link it ([when a profile changed while you worked](../profiles/09-getting-and-submitting.md#when-a-profile-changed-while-you-worked); user, 2026-12-08).
 
 Designs first: how the section is arranged inside, which the docs' decisions leave out.
 

@@ -18,6 +18,7 @@ Decides:     Where the profiles live and under what license; how an author gets 
 > - A file with someone else's submission waiting says so on its page, in place of the field and Submit.
 > - Linking stands on a file's page in place of the field, until it's done, and its line on the MIT license is the agreement, so no dialog follows Discord's sign-in.
 > - The words of VS Code's own messages are in `src/apps/profile-extension/src/profiles-folder/submit-words.ts`, in place of the dialogs' words below.
+> - The notification after "Bring in" and the `conflict` error link the docs page on a profile that changes while you work only from [stage 26](../build/plan.md#26-the-profile-authors-docs), which gives the page its address (user, 2026-12-08).
 
 An author gets every profile with one button in the profile extension, edits them in VS Code, and selects "Submit", and never touches git.
 The submission bot, Dual Input's Discord bot, opens the pull request in the profiles' own repository, posts a card for it in the profile's post on our Discord server, and merges it once someone allowed to approve it does, and CI then publishes the profile as it does today.

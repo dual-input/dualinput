@@ -151,7 +151,7 @@ Each comes with what to aim for instead.
   - `<Question title="…">` answers a side question a reader may have, in a few sentences, beside what it's about.
     It has no anchor, so something another page links to is a section with a heading.
   - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.
-  - `<SupportedAircraft>` draws the list of supported aircraft, and `<SeatBubbles />` the Figures tab's drawing of how seats work.
+  - `<SupportedAircraft>` draws the list of supported aircraft, `<SeatBubbles />` the Figures tab's drawing of how seats work, and `<SyncDiagram />` How syncing works' beacon going from one cockpit to another, across the page on a wide screen and stacked on a phone.
   - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet.
   - `<Photo src="c172-panel.webp" alt="…" />` shows a picture from inside the sim, which the screenshot tool can't draw, from `docs/photos/`, cropped from a screenshot to show nothing personal and stored at twice the size it shows at.
   - `<Tiles>` around `<Tile title="…">` shows a whole process at a glance, a numbered tile to a step, each with a few words on its left and a picture on its right, anchored at its top-left and running off the tile's edges, as the steps on What to expect, the profile authors' first page, are.

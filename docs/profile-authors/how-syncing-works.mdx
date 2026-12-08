@@ -18,9 +18,7 @@ Dual Input maintains awareness of the aircraft's current state, using each entry
 When the state changes in one pilot's cockpit, Dual Input sends that change to the other cockpits.
 Each of them compares the incoming state with its own, and uses the entry's `write{:.field}` to set its aircraft to match the shared state.
 
-## One change, from cockpit to cockpit
-
-The C172's beacon reads the beacon switch, and sets it with an event:
+Take this example from the C172:
 
 ```profile
 state:
@@ -30,13 +28,11 @@ state:
     write: K('BEACON_LIGHTS_SET')
 ```
 
-When you switch the beacon on:
+<SyncDiagram />
 
-1. Its `read{:.field}`, `A:LIGHT BEACON:1`, changes from 0 to 1.
-2. Dual Input sends the new value, 1, to the other cockpits.
-3. Each compares it with its own beacon.
-   One that reads 0 sends `K:BEACON_LIGHTS_SET` with 1, and one that already reads 1 does nothing.
-4. The beacon then reads 1 in every cockpit.
+When you switch the beacon on, its `read{:.field}` goes from 0 to 1, and Dual Input sends the new value to your crew member's PC.
+There, Dual Input compares it with their beacon, which reads 0, so it sends `K:BEACON_LIGHTS_SET` with 1, and their beacon comes on.
+A cockpit that already reads 1 gets no write.
 
 ## Values, not actions
 

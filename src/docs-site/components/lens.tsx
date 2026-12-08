@@ -1,8 +1,8 @@
-import { Play, Plus, SquareMousePointer } from "lucide-react"
+import { Funnel, Play, Plus, SquareMousePointer } from "lucide-react"
 import type { ReactNode } from "react"
 
-/** The icons the profile extension's lenses show, as VS Code's `$(add)`, `$(play)`, and `$(inspect)`. */
-const ICONS = { add: Plus, play: Play, inspect: SquareMousePointer }
+/** The icons the profile extension's lenses show, as VS Code's `$(add)`, `$(play)`, `$(inspect)`, and `$(filter)`. */
+const ICONS = { add: Plus, play: Play, inspect: SquareMousePointer, filter: Funnel }
 
 /**
  * A lens of the profile extension's, the gray line VS Code draws above a line of the profile, set in a sentence as

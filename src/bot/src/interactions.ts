@@ -24,6 +24,7 @@ import type { Env } from "./index.ts"
 import { displayName, nameKey } from "./names.ts"
 import { type CannotApprove, REPLIES } from "./profiles/replies.ts"
 import { discord } from "./rest.ts"
+import { send } from "./steps.ts"
 import { contributorsOf } from "./contributors.ts"
 import { CHANGEABLE, cardViewOf, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
 
@@ -148,9 +149,9 @@ async function rename(env: Env, discordId: string, typed: string): Promise<APICo
 }
 
 /**
- * `/block`: the person can't submit or approve, and each of their waiting submissions closes. A
- * person who never linked gets an account that's blocked from the start, so linking later doesn't
- * let them in; its name is one no display name can be, since display names hold no colon.
+ * `/block`: the person can't submit or approve, and a closing step closes each of their waiting
+ * submissions. A person who never linked gets an account that's blocked from the start, so linking
+ * later doesn't let them in; its name is one no display name can be, since display names hold no colon.
  */
 async function block(env: Env, person: string, by: string): Promise<number> {
   const existing = await accountByDiscord(env, person)
@@ -158,7 +159,10 @@ async function block(env: Env, person: string, by: string): Promise<number> {
   else await env.DB.prepare("INSERT INTO accounts (id, discord, name, name_key, blocked, created) VALUES (?, ?, ?, ?, 1, ?)").bind(randomId(), person, "Blocked", `blocked:${person}`, Date.now()).run()
   const account = existing ?? (await accountByDiscord(env, person))
   const open = await env.DB.prepare(`SELECT * FROM submissions WHERE submitter = ? AND state IN (${CHANGEABLE.map((s) => `'${s}'`).join(", ")})`).bind(account?.id ?? "").all<SubmissionRow>()
-  for (const row of open.results) await end(env, row, "closed", by, "Its submitter was blocked.")
+  await send(
+    env,
+    open.results.map((row) => ({ kind: "closing", submission: row.id, by, reason: "Its submitter was blocked." })),
+  )
   return open.results.length
 }
 

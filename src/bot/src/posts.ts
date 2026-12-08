@@ -10,6 +10,7 @@ import type { Env } from "./index.ts"
 import { isSubmittable, type ReadFile, readFile } from "./profile-file.ts"
 import { BELL, postTitle, summaryMessage, type SummaryView } from "./profiles/summary.ts"
 import { discord } from "./rest.ts"
+import { send } from "./steps.ts"
 
 /** A file's post: its thread, whose first message, the summary card, shares its ID, and its followers' role. */
 export type PostRow = { file: string; thread: string; role: string | null; followers: string; changed: number | null; ended: number }
@@ -60,27 +61,30 @@ export async function livePost(env: Env, file: string): Promise<PostRow | null> 
 }
 
 /**
- * The daily check: each profile and module on `main` gets its post if it has none; each post that
- * hasn't ended opens again if Discord closed it for want of messages, which Discord does after a
- * week at most, so the open posts are the profiles pilots can fly or that wait
- * (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"); and each live post's
- * summary is drawn again, so a redrawn badge or a contributor's new name reaches every post. One
- * post that fails leaves the rest to go on.
+ * The daily check: a step for each profile and module on `main`, and for each post of one not live
+ * that hasn't ended, such as a first submission's that waits.
  */
 export async function dailyPosts(env: Env): Promise<void> {
   const tree = await github<{ tree: { path: string; type: string }[] }>(env, "GET", `${repo(env)}/git/trees/main?recursive=1`)
-  const live = tree.tree.filter((entry) => entry.type === "blob" && isSubmittable(entry.path)).map((entry) => entry.path)
-  for (const file of live) await livePost(env, file).catch((error) => console.error(`no post for ${file}:`, error))
-  const open = await env.DB.prepare("SELECT thread FROM posts WHERE ended = 0").all<{ thread: string }>()
-  for (const post of open.results) await reopen(env, post.thread).catch((error) => console.error(`couldn't open ${post.thread}:`, error))
-  for (const file of live) await redrawSummary(env, file).catch((error) => console.error(`couldn't redraw ${file}'s summary:`, error))
+  const live = new Set(tree.tree.filter((entry) => entry.type === "blob" && isSubmittable(entry.path)).map((entry) => entry.path))
+  const open = await env.DB.prepare("SELECT file FROM posts WHERE ended = 0").all<{ file: string }>()
+  const waiting = open.results.map((post) => post.file).filter((file) => !live.has(file))
+  await send(env, [...[...live].map((file) => ({ kind: "post", file, live: true }) as const), ...waiting.map((file) => ({ kind: "post", file, live: false }) as const)])
 }
 
-/** Draws a live file's summary again, as `main` and the bot's records have it now. */
-async function redrawSummary(env: Env, file: string): Promise<void> {
-  const post = await postOf(env, file)
-  const view = post && !post.ended ? await liveView(env, file) : null
-  if (post && view) await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
+/**
+ * A file's post, as the daily check keeps it: a live file gets its post if it has none; a post that
+ * hasn't ended opens again if Discord closed it for want of messages, which Discord does after a
+ * week at most, so the open posts are the profiles pilots can fly or that wait
+ * (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"); and a live file's
+ * summary is drawn again, so a redrawn badge or a contributor's new name reaches every post.
+ */
+export async function postStep(env: Env, file: string, live: boolean): Promise<void> {
+  const post = live ? await livePost(env, file) : await postOf(env, file)
+  if (!post || post.ended) return
+  await reopen(env, post.thread)
+  const view = live ? await liveView(env, file) : null
+  if (view) await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
 }
 
 /** A link to a post, or to one of its messages, as Discord's own `discord.com/channels` address. */

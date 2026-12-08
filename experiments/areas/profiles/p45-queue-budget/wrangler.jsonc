@@ -1,0 +1,11 @@
+// p45's Worker, on its workers.dev address, with a queue whose consumer takes one step a run.
+{
+  "name": "dualinput-p45-queue-budget",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-19",
+  "workers_dev": true,
+  "queues": {
+    "producers": [{ "queue": "dualinput-p45-steps", "binding": "STEPS" }],
+    "consumers": [{ "queue": "dualinput-p45-steps", "max_batch_size": 1, "max_retries": 0 }]
+  }
+}

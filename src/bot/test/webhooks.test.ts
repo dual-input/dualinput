@@ -74,7 +74,9 @@ test("a merge goes live once a publish of a commit that holds it succeeds, after
   const mia = await bot.link("3002", "Mia")
   const { id, file } = await submitted(mia.token, "Published")
   const { id: thread } = postOf("Published")
-  bot.discord.bells.set(thread, ["3101", "3102"])
+  // More followers than one ping step gives the role to, so the ping sends itself again before it pings.
+  const followers = Array.from({ length: 45 }, (_, i) => String(3101 + i))
+  bot.discord.bells.set(thread, followers)
   await merged(id, file)
 
   await job(PUBLISH, "failure", bot.github.refs.get("heads/main") ?? "", "main")
@@ -84,11 +86,16 @@ test("a merge goes live once a publish of a commit that holds it succeeds, after
   const later = bot.github.commit({ "aircraft/later.yaml": profile("Later") })
   await job(PUBLISH, "success", later, "main")
   await eventually(() => /\*\*Live\*\*/.test(card(id)), "the card's Live")
+  await eventually(() => /Submission is live\./.test(textOf(postOf("Published").messages.at(-1))), "the ping")
   const post = postOf("Published")
   assert.match(textOf(post.messages[0]), /Contributors: <@3002>/)
   const role = [...bot.discord.roles.entries()].find(([, name]) => name === "Published · Maker")?.[0] ?? ""
   assert.match(textOf(post.messages.at(-1)), new RegExp(`Submission is live\\..*\\n-# <@&${role}>`))
-  assert.ok(bot.discord.held.get("3101")?.has(role) && bot.discord.held.get("3102")?.has(role))
+  assert.equal(post.messages.filter((message) => /Submission is live\./.test(textOf(message))).length, 1)
+  assert.deepEqual(
+    followers.filter((person) => !bot.discord.held.get(person)?.has(role)),
+    [],
+  )
   assert.ok(bot.discord.held.get("3002")?.has(DEVELOPER))
 
   // Its submitter is a contributor now, so a change by someone else names them among who can approve.
@@ -108,7 +115,7 @@ test("a change on main moves each waiting submission onto it, and one whose file
   await eventually(() => bot.github.commits.get(bot.github.refs.get(`heads/${moved.branch}`) ?? "")?.parent === after, "the rebase")
   assert.equal(bot.github.file(moved.branch, moved.file), profile("Moved"))
   await eventually(() => /Outdated/.test(card(touched.id)), "the card's Outdated")
-  assert.match(card(moved.id), /Running automated checks/)
+  await eventually(() => /Running automated checks/.test(card(moved.id)), "the moved card's checks")
 })
 
 test("a pull request merged on GitHub counts as approved", async () => {

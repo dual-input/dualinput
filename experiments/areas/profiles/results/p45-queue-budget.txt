@@ -1,0 +1,11 @@
+﻿# p45-queue-budget, 2026-12-08, Workers Free plan, wrangler tail of one GET /run
+
+Connected to dualinput-p45-queue-budget, waiting for logs...
+GET https://dualinput-p45-queue-budget.<account>.workers.dev/run - Ok @ 12/8/2026, 9:07:50 AM
+  (log) {"p45":"producer","tried":45,"made":45}
+Queue dualinput-p45-steps (1 message) - Ok @ 12/8/2026, 9:07:53 AM
+  (log) {"p45":"step","id":"a","tried":45,"made":45}
+Queue dualinput-p45-steps (1 message) - Ok @ 12/8/2026, 9:07:53 AM
+  (log) {"p45":"step","id":"b","tried":45,"made":45}
+Queue dualinput-p45-steps (1 message) - Ok @ 12/8/2026, 9:07:54 AM
+  (log) {"p45":"step","id":"c","tried":55,"made":50,"error":"Error: Too many subrequests by single Worker invocation. To configure this limit, refer to https://developers.cloudflare.com/workers/wrangler/configuration/#limits"}

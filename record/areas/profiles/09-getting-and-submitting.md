@@ -389,10 +389,28 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | Contributors | Dual Input's docs site, as it builds | Each profile's and module's contributors, by display name, most first |
 | Interactions | Discord | The card's buttons and the commands |
 | Webhooks | GitHub | CI's results, comments on a pull request, merges, and pushes to `main` |
-| The daily check | Cloudflare's cron | Makes the post of each live profile and module that has none, those from before the bot credited to the user, and reopens each live or waiting profile's post that Discord closed |
+| The daily check | Cloudflare's cron | Sends a post step for each live profile and module, and for each post that hasn't ended ([the bot's steps](#the-bots-steps)) |
 
 - A request from the extension carries its token, and the paths carry the bot's version, as the backend's requests do ([its requests](../network/02-units.md#its-requests)).
 - The bot closes a pull request that changes `aircraft/` or `modules/` and comes from neither the bot nor the core team, with a comment that points to the extension, and leaves any other open, such as a fix to the README (user, 2026-12-06).
+
+### The bot's steps
+
+Cloudflare's Workers Free plan lets one run of a Worker make 50 calls to other sites, GitHub and Discord among them, and the 51st fails (measured, 2026-12-08, [profiles log](log.md#2026-12-08-each-run-of-a-queues-consumer-gets-50-calls-of-its-own)).
+So a run that would act on each of many posts, submissions, or people sends each one to a Cloudflare Queue as a step, and the bot takes the steps back one a run, each with 50 calls of its own, on the Free plan rather than Workers Paid (user, 2026-12-08).
+
+| Step | Sent by, one for each | Does |
+| --- | --- | --- |
+| A post | The daily check: live profile or module, and post that hasn't ended | Makes a live file's post if it has none, crediting a file from before the bot to the user, opens the post if Discord closed it, and draws a live file's summary again |
+| A rebase | A push to `main`: waiting submission | Marks the submission outdated if `main` changed its file, and otherwise moves it onto the new `main`, which runs its checks again |
+| A publish | CI's publish: merged submission not live yet | Takes the submission live if the published commit holds its merge, or marks it unpublished if the publish failed |
+| A card | A module going live: submission waiting for it | Draws the card again |
+| A removal | A push to `main`: profile or module it took out | Says so in the post's summary |
+| A ping | A change going live, and a removal | Gives the post's role to up to about 40 people who reacted and takes it from those who took their reaction back, sends itself again while any are left, then mentions the role in the update, and after a removal ends the post ([following a profile](#following-a-profile)) |
+| A closing | `/block`: the person's waiting submission | Closes the submission |
+
+- Steps run in no set order, so each reads the submission or post it acts on when it runs, and does nothing if that has moved on, such as a rebase of a submission withdrawn since.
+- A step that fails runs again a minute later, up to 3 more times, and then the queue drops it; each failure's error is in the Worker's logs in Cloudflare's dashboard, which `observability` in `src/bot/wrangler.jsonc` keeps.
 
 ### The merge
 
@@ -418,6 +436,8 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - Discord's link to a post cuts its title at about 30 characters, so a module's "Used by" can show a long profile's title cut.
 - An emoji or a picture keeps its colors in both of Discord's themes, so the bot's icons are mid-tones that read on both, and are dimmer in the dark theme than its text (measured in Discord, 2026-12-07, [profiles log](log.md#2026-12-07-discords-light-theme-lost-the-bots-icons-drawn-for-its-dark-one-and-mid-tones-read-in-both)).
   The badge tiles are opaque and flat, so they show as dark chips in the light theme, and on a dark theme's gray their fill alone tells them from the post around them (user, 2026-12-07).
+- The Free plan's queues take 10,000 operations a day, and a step takes 3 (documented, [Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/) and [Queues on the Free plan](https://developers.cloudflare.com/changelog/post/2026-02-04-queues-free-plan/)), so past about 3,000 profiles and modules the daily check's steps alone run out a day's operations, and the rest wait for the next day.
+- A ping step reads everyone who reacted, 100 to a call, each time it runs, out of the 40 calls it keeps for reading and changing roles (`PING_CALLS` in `src/bot/src/followers.ts`), so past about 4,000 followers each step changes one person's role, and near 5,000 its reads alone pass the run's 50 calls and the ping never finishes.
 - GitHub turns off a public repository's scheduled workflow after 60 days with no activity in the repository (documented, [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)), so a release after 60 quiet days isn't published with until someone turns the hourly check back on or pushes a change.
 
 ## Cases
@@ -431,7 +451,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   - each row of the approval table holds, and a presser who may not approve gets the message only they see;
   - a version sent after an approval waits for approval again;
   - a merge marks the card Live after CI's publish and records the contribution, a failed publish marks it so until one succeeds, and a first merge gives the role;
-  - going live gives the profile's role to those who reacted with the bell, takes it from those who took theirs back, and mentions it;
+  - going live, with more people reacting with the bell than one ping step can give the role to, gives it to each of them, takes it from those who took theirs back, and mentions the role once;
   - a first submission withdrawn or closed closes its post with the Closed tag, and submitting again reopens it;
   - the daily check reopens a live profile's post that Discord closed;
   - a display name another account holds, in any case, is refused at linking and by `/profiles name`, and a new name shows in the contributors at once;

@@ -45,6 +45,14 @@
   // The daily check, at 06:00 UTC, one of the 5 Cron Triggers the Workers Free plan allows an
   // account, of which the backend's hourly sweep is another.
   "triggers": { "crons": ["0 6 * * *"] },
+  // The bot's steps (record/areas/profiles/09-getting-and-submitting.md, "The bot's steps"): the
+  // Worker sends them and its consumer takes them back one a run, so each has its own 50 calls. A
+  // step that fails runs again a minute later, up to 3 more times. `wrangler queues create
+  // dualinput-bot-steps` made the queue in Cloudflare, once, by hand, since a deploy makes none.
+  "queues": {
+    "producers": [{ "queue": "dualinput-bot-steps", "binding": "STEPS" }],
+    "consumers": [{ "queue": "dualinput-bot-steps", "max_batch_size": 1, "max_retries": 3, "retry_delay": 60 }]
+  },
   "d1_databases": [
     {
       "binding": "DB",

@@ -10,6 +10,7 @@ import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinkin
 import { contributorsRequest } from "./contributors.ts"
 import { openPage } from "./open.ts"
 import { dailyPosts } from "./posts.ts"
+import { runStep, type Step } from "./steps.ts"
 import { refusalAnswer, submit, version, waiting, withdrawRequest } from "./submissions.ts"
 import { webhook } from "./webhooks.ts"
 
@@ -57,6 +58,8 @@ export interface Env {
   GITHUB_INSTALLATION_ID: string
   /** The app's private key, a secret, as the PEM GitHub hands out. */
   GITHUB_APP_KEY: string
+  /** The queue of the bot's steps, which the Worker sends and takes back one a run. */
+  STEPS: Queue<Step>
 }
 
 export default {
@@ -72,12 +75,28 @@ export default {
 
   /**
    * The daily check: linkings left unfinished go, since their codes can't be traded once they're
-   * over, each live profile gets its post, and each post that hasn't ended opens again.
+   * over, and each profile's post gets a step, which makes it, opens it, and draws its summary again.
    */
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
     await env.DB.prepare("DELETE FROM linkings WHERE created <= ?").bind(Date.now() - LINKING_LASTS_MS).run()
-    // A GitHub or Discord that's down leaves the posts for tomorrow's check.
+    // A GitHub that's down leaves the posts for tomorrow's check.
     await dailyPosts(env).catch((error) => console.error("the daily check of the posts failed:", error))
+  },
+
+  /**
+   * One of the bot's steps: src/bot/wrangler.jsonc gives the queue's consumer one a run, so each
+   * has its own 50 calls. A step that throws runs again later, as many times as the config says.
+   */
+  async queue(batch: MessageBatch<Step>, env: Env): Promise<void> {
+    for (const message of batch.messages) {
+      try {
+        await runStep(env, message.body)
+        message.ack()
+      } catch (error) {
+        console.error(`the ${message.body.kind} step ${JSON.stringify(message.body)} failed, try ${message.attempts}:`, error)
+        message.retry()
+      }
+    }
   },
 }
 

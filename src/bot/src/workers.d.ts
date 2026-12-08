@@ -31,3 +31,21 @@ interface ScheduledController {
 interface ExecutionContext {
   waitUntil(promise: Promise<unknown>): void
 }
+
+/** A Cloudflare Queue, as its producer sends to it (https://developers.cloudflare.com/queues/configuration/javascript-apis/). */
+interface Queue<Body> {
+  sendBatch(messages: { body: Body }[]): Promise<void>
+}
+
+/** What a queue's consumer takes in one run. */
+interface MessageBatch<Body> {
+  readonly messages: readonly Message<Body>[]
+}
+
+interface Message<Body> {
+  readonly body: Body
+  /** How many times the queue has handed this message to the consumer, counting this one. */
+  readonly attempts: number
+  ack(): void
+  retry(): void
+}

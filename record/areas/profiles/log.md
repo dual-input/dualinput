@@ -8,6 +8,21 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-08: Each run of a queue's consumer gets 50 calls of its own
+
+**Asked:** whether a Worker on the Workers Free plan that sends work to a Cloudflare Queue gets a fresh limit of 50 calls in each run of the queue's consumer, which Cloudflare's [limits](https://developers.cloudflare.com/workers/platform/limits/) count "per invocation" without saying what a consumer's run is.
+
+**Expected:** yes, since each run of the consumer is an invocation of its own.
+
+**Found:** yes.
+[p45-queue-budget](../../../experiments/areas/profiles/p45-queue-budget/worker.js), a Worker of its own on the Free plan, made 45 calls to `https://example.com/` in its request, then queued three steps that its consumer took one a run.
+Two steps made 45 calls each, and the third made 50 and failed its 51st with `Error: Too many subrequests by single Worker invocation`, the error the bot's daily check hit on 2026-12-07 ([results](../../../experiments/areas/profiles/results/p45-queue-budget.txt)).
+The consumer took each step within 4s of the request.
+So the limit is 50 exactly, as [the 2026-12-07 entry](#2026-12-07-the-bots-daily-check-ran-past-the-workers-limit-of-calls-in-one-run) guessed.
+
+**Changed:** the bot sends the work a run would do for each of many posts, submissions, or people to a queue, each item a step of its own, on the Free plan ([the bot's steps](09-getting-and-submitting.md#the-bots-steps)).
+Deployed that way, its daily check at 09:20 local time sent 12 post steps, which ran one a run and all finished, within 20s, from `wrangler tail`.
+
 ## 2026-12-07: The bot's daily check ran past the Worker's limit of calls in one run
 
 **Asked:** whether the daily check makes, reopens, and redraws every post in one run.

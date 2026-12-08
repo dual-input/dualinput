@@ -7,7 +7,7 @@ import { createHash } from "node:crypto"
 import { after, before, test } from "node:test"
 
 import { textOf } from "./fakes.ts"
-import { AIRCRAFT_CLOSED_TAG, type Bot, OWNER, REVIEWER, startBot } from "./harness.ts"
+import { AIRCRAFT_CLOSED_TAG, type Bot, eventually, OWNER, REVIEWER, startBot } from "./harness.ts"
 
 let bot: Bot
 
@@ -33,11 +33,10 @@ test("the daily check makes each live file's post, credited to the user, and ope
   await bot.send("POST", `/v1/submissions/${ended.body.submission}/withdraw`, {}, ava.token)
 
   await bot.worker.scheduled()
+  await eventually(() => postNamed("Older · Maker")?.[1].reactions.has("🔔") === true && postNamed("Fuel") !== undefined, "the posts from before the bot")
   const older = postNamed("Older · Maker")
-  assert.ok(older, "no post for the profile from before the bot")
+  assert.ok(older)
   assert.match(textOf(older[1].messages.get(older[0])), /Contributors: <@70>/)
-  assert.ok(older[1].reactions.has("🔔"))
-  assert.ok(postNamed("Fuel"), "no post for the module from before the bot")
   assert.equal(postNamed("README.md"), undefined)
 
   // Discord closes a quiet post after a week; the next daily check opens it, leaves an ended one
@@ -45,8 +44,7 @@ test("the daily check makes each live file's post, credited to the user, and ope
   older[1].archived = true
   older[1].messages.set(older[0], { components: [] })
   await bot.worker.scheduled()
-  assert.equal(older[1].archived, false)
-  assert.match(textOf(older[1].messages.get(older[0])), /Contributors: <@70>/)
+  await eventually(() => !older[1].archived && /Contributors: <@70>/.test(textOf(older[1].messages.get(older[0]))), "the post's opening and its summary")
   const endedPost = postNamed("Ended · Maker")?.[1]
   assert.deepEqual([endedPost?.archived, endedPost?.tags], [true, [AIRCRAFT_CLOSED_TAG]])
   assert.equal([...bot.discord.threads.values()].filter((t) => t.name === "Older · Maker").length, 1)

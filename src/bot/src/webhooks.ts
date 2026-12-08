@@ -4,15 +4,15 @@
 // removed profile out, comments, and pull requests from outside the bot
 // (record/areas/profiles/09-getting-and-submitting.md, "Going live", "The bot's requests").
 
-import { followersRole } from "./followers.ts"
 import { commitFile, fileAt, github, repo, setBranch, webPage } from "./github.ts"
 import type { Env } from "./index.ts"
-import { closeEnded, liveView, postOf, reopen } from "./posts.ts"
+import { liveView, postOf, reopen } from "./posts.ts"
 import { readFile } from "./profile-file.ts"
 import { postTitle, summaryMessage, type SummaryView } from "./profiles/summary.ts"
-import { commentMessage, liveMessage, removedMessage } from "./profiles/updates.ts"
+import { commentMessage } from "./profiles/updates.ts"
 import { discord } from "./rest.ts"
 import { contributorsOf } from "./contributors.ts"
+import { send } from "./steps.ts"
 import { editCard, type SubmissionRow, submissionOf } from "./submissions.ts"
 
 /**
@@ -28,8 +28,8 @@ const CORE_TEAM = ["OWNER", "MEMBER", "COLLABORATOR"]
 
 /**
  * A webhook, once its signature checks out against the secret the GitHub App was given. The work
- * runs after the answer, since GitHub waits 10s for one and a rebase of every waiting submission
- * can take longer.
+ * runs after the answer, since GitHub waits 10s for one, and a call to GitHub or Discord that waits
+ * out a rate limit can take longer.
  */
 export async function webhook(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
   const body = await request.text()
@@ -63,22 +63,32 @@ async function job(env: Env, { action, workflow_job: run }: Job): Promise<void> 
     return editCard(env, row.id)
   }
   if (run.name !== PUBLISH_JOB) return
-  // A publish builds `main`'s newest commit, so it publishes each merge that commit holds.
-  const merged = await env.DB.prepare("SELECT * FROM submissions WHERE state IN ('approved', 'unpublished') AND merge IS NOT NULL ORDER BY created").all<SubmissionRow>()
-  for (const row of merged.results) {
-    if (!(await holds(env, run.head_sha, row.merge ?? ""))) continue
-    if (passed) await goLive(env, row)
-    else if (row.state === "approved") {
-      await env.DB.prepare("UPDATE submissions SET state = 'unpublished' WHERE id = ?").bind(row.id).run()
-      await editCard(env, row.id)
-    }
-  }
+  const merged = await env.DB.prepare("SELECT id FROM submissions WHERE state IN ('approved', 'unpublished') AND merge IS NOT NULL").all<{ id: string }>()
+  await send(
+    env,
+    merged.results.map((row) => ({ kind: "publish", submission: row.id, commit: run.head_sha, passed })),
+  )
+}
+
+/**
+ * A publish step: a publish builds `main`'s newest commit, `commit`, so it publishes the
+ * submission's merge if that commit holds it, which takes the submission live, or, when the
+ * publish failed, marks it unpublished until one succeeds.
+ */
+export async function published(env: Env, id: string, commit: string, passed: boolean): Promise<void> {
+  const row = await submissionOf(env, id)
+  if (!row?.merge || (row.state !== "approved" && row.state !== "unpublished")) return
+  if (!(await holds(env, commit, row.merge))) return
+  if (passed) return goLive(env, row)
+  if (row.state !== "approved") return
+  await env.DB.prepare("UPDATE submissions SET state = 'unpublished' WHERE id = ?").bind(row.id).run()
+  await editCard(env, row.id)
 }
 
 /**
  * A submission gone live: its card says so, its submitter becomes a contributor, given the Profile
- * developer role at their first, its post's summary shows the live file, the post pings its
- * followers, and a profile waiting for this module stops waiting.
+ * developer role at their first, its post's summary shows the live file, a ping step pings its
+ * followers, and a card step redraws each profile that waited for this module.
  */
 async function goLive(env: Env, row: SubmissionRow): Promise<void> {
   const taken = await env.DB.prepare("UPDATE submissions SET state = 'live' WHERE id = ? AND state IN ('approved', 'unpublished')").bind(row.id).run()
@@ -93,13 +103,15 @@ async function goLive(env: Env, row: SubmissionRow): Promise<void> {
     await env.DB.prepare("UPDATE posts SET ended = 0 WHERE thread = ?").bind(post.thread).run()
     await discord(env, "PATCH", `/channels/${post.thread}`, { name: postTitle(view), applied_tags: [], archived: false })
     await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
-    const followers = await followersRole(env, post, postTitle(view))
-    await discord(env, "POST", `/channels/${post.thread}/messages`, liveMessage({ followers }))
+    await send(env, [{ kind: "ping", file: row.file, title: postTitle(view), update: "live" }])
   }
   if (row.file.startsWith("modules/")) {
     const name = (row.file.split("/").pop() ?? "").replace(/\.yaml$/, "")
     const waiting = await env.DB.prepare("SELECT s.id FROM submissions s, json_each(s.imports) i WHERE s.state = 'waiting' AND i.value = ?").bind(name).all<{ id: string }>()
-    for (const dependent of waiting.results) await editCard(env, dependent.id)
+    await send(
+      env,
+      waiting.results.map((dependent) => ({ kind: "card", submission: dependent.id })),
+    )
   }
 }
 
@@ -135,42 +147,47 @@ async function pull(env: Env, { action, number, pull_request: pr }: Pull): Promi
   await github(env, "PATCH", `${repo(env)}/pulls/${number}`, { state: "closed" })
 }
 
-/**
- * `main` moved: each waiting submission whose file `main` changed goes outdated, since only a
- * change from outside the submissions can touch a file one holds, and each other waiting
- * submission moves onto the new `main`, so its checks run against what's there now. A profile or
- * module removed from `main` is taken out.
- */
+/** `main` moved: a rebase step for each waiting submission, and a removal step for each profile or module taken out of `main`. */
 async function pushed(env: Env, push: Push): Promise<void> {
   if (push.ref !== "refs/heads/main") return
-  const waiting = await env.DB.prepare("SELECT * FROM submissions WHERE state IN ('waiting', 'stale')").all<SubmissionRow>()
-  for (const row of waiting.results) {
-    const live = await fileAt(env, row.file, push.after)
-    if ((live?.hash ?? null) !== row.base) {
-      if (row.state === "stale") continue
-      await env.DB.prepare("UPDATE submissions SET state = 'stale' WHERE id = ?").bind(row.id).run()
-    } else {
-      if (row.state !== "waiting") continue
-      const file = await fileAt(env, row.file, row.branch)
-      if (!file) continue
-      const author = await env.DB.prepare("SELECT name FROM accounts WHERE id = ?").bind(row.submitter).first<{ name: string }>()
-      const commit = await commitFile(env, { parent: push.after, path: row.file, content: new TextDecoder().decode(file.bytes), message: row.description, author: author?.name ?? "someone" })
-      await setBranch(env, row.branch, commit, false)
-      await env.DB.prepare("UPDATE submissions SET head = ?, checks = 'running' WHERE id = ?").bind(commit, row.id).run()
-    }
-    await editCard(env, row.id)
-  }
+  const waiting = await env.DB.prepare("SELECT id FROM submissions WHERE state = 'waiting'").all<{ id: string }>()
   const removed = new Set(push.commits.flatMap((c) => c.removed))
   for (const c of push.commits) for (const file of [...c.added, ...c.modified]) removed.delete(file)
-  for (const file of removed) if (file.startsWith("aircraft/") || file.startsWith("modules/")) await takenOut(env, file, push.before)
+  const profiles = [...removed].filter((file) => file.startsWith("aircraft/") || file.startsWith("modules/"))
+  await send(env, [
+    ...waiting.results.map((row) => ({ kind: "rebase", submission: row.id, main: push.after }) as const),
+    ...profiles.map((file) => ({ kind: "removal", file, before: push.before }) as const),
+  ])
 }
 
 /**
- * A live profile or module taken out of the repository: its summary says so, with its contributors
- * and its last version, its followers are pinged, since pilots who fly it lose it, and its post
- * ends with the Closed tag, the bot's own bell taken off.
+ * A rebase step, after `main` moved to `main`: a waiting submission whose file `main` changed goes
+ * outdated, since only a change from outside the submissions can touch a file one holds, and
+ * otherwise it moves onto the new `main`, so its checks run against what's there now.
  */
-async function takenOut(env: Env, file: string, before: string): Promise<void> {
+export async function rebase(env: Env, id: string, main: string): Promise<void> {
+  const row = await submissionOf(env, id)
+  if (row?.state !== "waiting") return
+  const live = await fileAt(env, row.file, main)
+  if ((live?.hash ?? null) !== row.base) {
+    await env.DB.prepare("UPDATE submissions SET state = 'stale' WHERE id = ?").bind(row.id).run()
+  } else {
+    const file = await fileAt(env, row.file, row.branch)
+    if (!file) return
+    const author = await env.DB.prepare("SELECT name FROM accounts WHERE id = ?").bind(row.submitter).first<{ name: string }>()
+    const commit = await commitFile(env, { parent: main, path: row.file, content: new TextDecoder().decode(file.bytes), message: row.description, author: author?.name ?? "someone" })
+    await setBranch(env, row.branch, commit, false)
+    await env.DB.prepare("UPDATE submissions SET head = ?, checks = 'running' WHERE id = ?").bind(commit, row.id).run()
+  }
+  await editCard(env, row.id)
+}
+
+/**
+ * A removal step, for a live profile or module taken out of the repository: its summary says so,
+ * with its contributors and its last version, and a ping step pings its followers, since pilots
+ * who fly it lose it, then ends its post with the Closed tag, the bot's own bell taken off.
+ */
+export async function takenOut(env: Env, file: string, before: string): Promise<void> {
   const post = await postOf(env, file)
   const last = await fileAt(env, file, before)
   const read = last && readFile(file, new TextDecoder().decode(last.bytes))
@@ -181,9 +198,7 @@ async function takenOut(env: Env, file: string, before: string): Promise<void> {
     read.kind === "profile" ? { name: read.name, maker: read.maker, status: read.status, contributors, file: source, notLive: "removed" } : { name: read.name, usedBy: [], contributors, file: source, notLive: "removed" }
   await reopen(env, post.thread)
   await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
-  const followers = await followersRole(env, post, postTitle(view))
-  await discord(env, "POST", `/channels/${post.thread}/messages`, removedMessage({ followers }))
-  await closeEnded(env, file, post.thread)
+  await send(env, [{ kind: "ping", file, title: postTitle(view), update: "removed" }])
 }
 
 /** A comment on a submission's pull request, brought into its post, with the lines it's on for a comment on lines. */

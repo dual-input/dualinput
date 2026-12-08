@@ -147,7 +147,7 @@ test("/block stops submitting and approving and closes the person's submissions,
   assert.equal(blocked.type, 5)
   await eventually(() => textOf(bot.discord.replies.get("block-token")) !== "", "the block's reply")
   assert.equal(textOf(bot.discord.replies.get("block-token")), "Blocked <@2701>. They can't submit or approve, and their waiting submission is closed.")
-  assert.match(card(id), /Closed by <@70>\*\*\n-# Its submitter was blocked\./)
+  await eventually(() => /Closed by <@70>\*\*\n-# Its submitter was blocked\./.test(card(id)), "the card's Closed")
   assert.equal((await bot.send("POST", "/v1/submissions", { file: "aircraft/again.yaml", content: profile("Again"), base: null, description: "Again." }, max.token)).status, 403)
 
   assert.equal(said(await bot.command("unblock", user("2701"), { id: OWNER })), "Unblocked <@2701>. They can submit and approve again.")

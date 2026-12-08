@@ -11,7 +11,8 @@ Every ID the bot reads is a key in [src/bot/wrangler.jsonc](../../../src/bot/wra
 | The Worker | `dualinput-bot`, at the custom domain `bot.dualinput.app` | `node tools/bot.ts deploy`, which builds the bot's pages, applies D1's migrations, then deploys the Worker |
 | The database | D1's `dualinput-bot`, bound as `DB` (`database_id`) | `node node_modules/wrangler/bin/wrangler.js d1 create dualinput-bot`, then its printed ID into `database_id`, then `node tools/bot.ts deploy`, which applies the migrations; a deploy alone makes no database |
 | The daily check | A Cron Trigger at 06:00 UTC (`triggers`) | Deployed with the Worker; the Workers Free plan allows an account 5 Cron Triggers ([Cloudflare's Workers limits](https://developers.cloudflare.com/workers/platform/limits/)), and the backend's hourly sweep uses another |
-| The log | The Worker's live log | `node node_modules/wrangler/bin/wrangler.js tail dualinput-bot` |
+| The steps' queue | The Queue `dualinput-bot-steps`, bound as `STEPS`, whose consumer is the same Worker (`queues`) | `node node_modules/wrangler/bin/wrangler.js queues create dualinput-bot-steps`, then `node tools/bot.ts deploy`; a deploy alone makes no queue |
+| The log | The Worker's live log, which shows each step as a run of its own | `node node_modules/wrangler/bin/wrangler.js tail dualinput-bot` |
 
 A migration in `src/bot/migrations/` that has been applied can't change: a change to the tables takes a new file.
 

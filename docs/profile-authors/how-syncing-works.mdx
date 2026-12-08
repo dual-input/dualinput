@@ -86,7 +86,7 @@ For anything complex, where you'd have written calculator code, a write function
 An entry's `write{:.field}` takes the shared value and puts the control there.
 Which kind you use depends on what the aircraft lets you send.
 
-### Setting the value
+#### Setting the value
 
 When the aircraft takes the value as it is, the `write{:.field}` names where it goes:
 
@@ -94,7 +94,7 @@ When the aircraft takes the value as it is, the `write{:.field}` names where it 
 - `write: B('LIGHTING_POTENTIOMETER_7_Set'){:.line}` sends an input event with the value
 - `write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100'){:.line}` sets a variable to the value
 
-### Toggling
+#### Toggling
 
 When the only way to move a control is an event that flips it, `toggle{:.field}` names that event, as for the C172's water rudder:
 
@@ -109,7 +109,7 @@ state:
 
 Dual Input compares the cockpit's value with the shared one, and sends the toggle only when they differ.
 
-### Stepping
+#### Stepping
 
 When a control moves one notch at a time, `inc{:.field}` and `dec{:.field}` name its two events, as for the G1000's map range:
 
@@ -127,7 +127,7 @@ state:
 Dual Input turns the difference between the cockpit's value and the shared one into that many presses of `inc{:.field}` or `dec{:.field}`.
 On a control that goes round, such as a heading, it takes the shorter way.
 
-### Writing with a function
+#### Writing with a function
 
 For anything else, a write function runs JavaScript of your own.
 The C172's clock cycles its top display with one button, so its write works out how many presses reach the shared mode:

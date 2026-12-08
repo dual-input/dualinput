@@ -114,6 +114,9 @@ Each page's title comes from its content once it's written.
 
 ### Modules
 
+`docs/profile-authors/modules.mdx`, drafted on 2026-12-08 from a framing the user agreed before its outline.
+
+- **Framing** (user, 2026-12-08): the reader is about to write entries for an instrument or a system many aircraft have; a module is entries you don't have to write, which you import, adjust where your aircraft differs, or write for others. It follows the author's questions: is there one, how do I use it, it doesn't quite fit, there's none. Fuel is the example of a module an aircraft leaves out, so it gets no section of its own.
 - **Owns:** what a module is, a profile with no `aircraft` for an instrument or system several aircraft share; importing one; limiting an import to some variants with `variants`; leaving out or replacing its entries with `exclude`; the modules we ship, so an author doesn't write a G1000 that has a module; leaving out the fuel module when the aircraft runs its own fuel model; and writing a module of your own (user, 2026-12-07).
 
 ### How syncing works

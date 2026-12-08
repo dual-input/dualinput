@@ -1,0 +1,97 @@
+---
+title: Modules
+description: Share common entries across profiles.
+reader: profile-author
+level: new
+need: "Profile author: use the entries someone already wrote for my aircraft's instruments, and share my own."
+sources:
+  - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/profiles/log.md
+  - src/engines/profile-engine/src/source.rs
+  - src/engines/profile-language/src/complete.rs
+  - profiles/aircraft/asobo-c172sp.yaml
+  - profiles/modules/fuel.yaml
+  - profiles/modules/payload.yaml
+  - profiles/modules/asobo_mpa_g1000.yaml
+---
+
+Instruments and systems are sometimes shared across different aircraft.
+Instead of rewriting their entries in every profile for these aircraft, we write them only once as a module.
+Any profile can then import the module, and its entries load as if they were the profile's own.
+
+## Modules we ship
+
+Each module is a file in `profiles/modules/`:
+
+| Module | Syncs |
+| --- | --- |
+| `fuel` | Every fuel tank's level |
+| `payload` | Every payload station's weight |
+| `asobo_mpa_g1000` | The G1000: its radios, autopilot, bezels, and audio panel |
+| `asobo_mpa_gns530` | The GNS 530 |
+| `workingtitle_ifd550` | The IFD 550 |
+| `workingtitle_ifd540` | The IFD 540 |
+| `asobo_autopilot_as140` | The C172's autopilot |
+| `asobo_adf_87` | The C172's ADF |
+| `asobo_audiopanel_as28` | The C172's audio panel |
+| `asobo_transponder_as76c` | The C172's transponder |
+
+We wrote all but `fuel` and `payload` for the C172, so once you import one, Run a few of its entries in your aircraft to check that they work there.
+
+## Importing a module
+
+List the modules a profile uses under `import{:.top}`, each by its file's name without `.yaml`:
+
+```profile
+import:
+  - fuel
+  - payload
+  - asobo_mpa_g1000:
+      variants: g1000
+```
+
+An import takes `variants{:.field}` as an entry does, so the C172 imports the G1000's module only for `g1000{:.variant}`.
+[Variants](/profile-authors/variants) explains more.
+
+## Adjusting a module
+
+A module may have an entry your aircraft lacks, or one it handles differently.
+
+To leave entries out, list their keys under `exclude{:.field}`:
+
+```profile
+import:
+  - asobo_mpa_g1000:
+      variants: g1000
+      exclude:
+        - g1000_softkey_1_mfd
+        - g1000_map_range_mfd
+```
+
+VS Code suggests the keys the module brings as you type.
+
+To replace an entry, exclude it and write your own under the same key.
+Anything that reads the key then reads your entry:
+
+```profile
+state:
+  g1000_map_range_mfd:
+    name: G1000 MFD Map Range
+    # ...
+```
+
+Some aircraft don't fit a whole module.
+An aircraft that runs its own fuel model writes the sim's tanks back from it, so `fuel`'s writes don't hold there.
+Import `fuel`, Run a tank's entry, and check that its level stays.
+If it doesn't, leave `fuel` out, and sync fuel the aircraft's own way or start both pilots with the same fuel.
+`payload` takes the same check, for an aircraft whose EFB or loadsheet sets the stations itself.
+
+## Writing a module
+
+A module is a file in `profiles/modules/` that holds entries under `state{:.top}`, with no `maker{:.top}`, `name{:.top}`, `status{:.top}`, or `aircraft{:.top}`, since it belongs to no aircraft.
+Its name, without `.yaml`, is the name profiles import it by.
+
+- Start each key with the instrument's name, as `adf87_` and `g1000_` do, since no two entries a profile loads can share a key.
+- Leave `variants{:.field}` off its entries.
+  Each profile names its own variants, so a profile tags the whole import instead.
+- Test it through a profile that imports it, where Run and the recorder work on its entries as on the profile's own.

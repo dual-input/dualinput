@@ -74,9 +74,11 @@ test("a merge goes live once a publish of a commit that holds it succeeds, after
   const mia = await bot.link("3002", "Mia")
   const { id, file } = await submitted(mia.token, "Published")
   const { id: thread } = postOf("Published")
-  // More followers than one ping step gives the role to, so the ping sends itself again before it pings.
+  // More followers than one ping step gives the role to, so the ping sends itself again before it
+  // pings, and one who left the server since they reacted, whom Discord gives no role.
   const followers = Array.from({ length: 45 }, (_, i) => String(3101 + i))
-  bot.discord.bells.set(thread, followers)
+  bot.discord.bells.set(thread, [...followers, "3199"])
+  bot.discord.left.add("3199")
   await merged(id, file)
 
   await job(PUBLISH, "failure", bot.github.refs.get("heads/main") ?? "", "main")

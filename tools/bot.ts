@@ -230,10 +230,15 @@ async function commands(): Promise<void> {
 }
 
 function serverId(): string {
+  return configured("DISCORD_SERVER_ID")
+}
+
+/** A value src/bot/wrangler.jsonc gives the bot, as `DISCORD_SERVER_ID`, so this tool writes none of them a second time. */
+function configured(name: string): string {
   const config = fs.readFileSync(path.join(BOT, "wrangler.jsonc"), "utf8")
-  const server = /"DISCORD_SERVER_ID":\s*"(\d+)"/.exec(config)?.[1]
-  if (!server) throw new Failed("src/bot/wrangler.jsonc names no DISCORD_SERVER_ID")
-  return server
+  const value = new RegExp(`"${name}":\\s*"([^"]+)"`).exec(config)?.[1]
+  if (!value) throw new Failed(`src/bot/wrangler.jsonc names no ${name}`)
+  return value
 }
 
 /**
@@ -242,9 +247,7 @@ function serverId(): string {
  * tags' IDs by their names, which a sample names them by.
  */
 async function profilesForum(discord: Discord): Promise<{ id: string; tags: (names: string[]) => string[] }> {
-  const config = fs.readFileSync(path.join(BOT, "wrangler.jsonc"), "utf8")
-  const id = /"DISCORD_AIRCRAFT_FORUM":\s*"(\d+)"/.exec(config)?.[1]
-  if (!id) throw new Failed("src/bot/wrangler.jsonc names no DISCORD_AIRCRAFT_FORUM, which a post's sample goes in")
+  const id = configured("DISCORD_AIRCRAFT_FORUM")
   const forum = (await discord("GET", `/channels/${id}`)) as { id: string; available_tags?: { id: string; name: string }[] }
   // A tag the forum lacks is left off, with a warning, so a sample still shows until someone adds it.
   const tags = (names: string[]) =>
@@ -377,6 +380,7 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
   fs.rmSync(folder, { recursive: true, force: true })
   fs.mkdirSync(folder, { recursive: true })
   const written: Record<string, string> = {}
+  const chipsAt = `${configured("BOT_ADDRESS")}/chips`
   try {
     const page = await (await browser.newContext({ deviceScaleFactor: 2 })).newPage()
     await page.setContent(html)
@@ -385,7 +389,7 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
       const png = await page.locator(`#${key}-tile`).screenshot({ omitBackground: true })
       const name = `${key}-badge-${crypto.createHash("sha256").update(png).digest("hex").slice(0, 8)}.png`
       fs.writeFileSync(path.join(folder, name), png)
-      written[`${key}-tile`] = `https://bot.dualinput.app/chips/${name}`
+      written[`${key}-tile`] = `${chipsAt}/${name}`
     }
     // The gap between a card's parts: a picture wider than the widest card and 1px tall, all of it
     // transparent, which Discord shows in a media gallery shrunk to the card's width, with its
@@ -393,7 +397,7 @@ body { margin: 0; background: transparent; font-family: "DualInput Geist"; }
     const gap = await sharp({ create: { width: 1200, height: 1, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer()
     const gapName = `widen-${crypto.createHash("sha256").update(gap).digest("hex").slice(0, 8)}.png`
     fs.writeFileSync(path.join(folder, gapName), gap)
-    written.gap = `https://bot.dualinput.app/chips/${gapName}`
+    written.gap = `${chipsAt}/${gapName}`
   } finally {
     await browser.close()
   }

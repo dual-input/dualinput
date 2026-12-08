@@ -16,6 +16,7 @@ before(async () => {
   bot.github.commit(
     {
       "aircraft/older.yaml": profile("Older"),
+      "aircraft/importer.yaml": `${profile("Importer")}import:\n  - asobo_mpa_gns530\n`,
       "modules/asobo_mpa_gns530.yaml": "maker: Asobo\nname: GNS 530\n",
       "modules/fuel.yaml": "maker: none\nname: Fuel\n",
       "modules/unnamed.yaml": "authors: Someone\n",
@@ -65,6 +66,10 @@ test("the daily check makes each live file's post, titled by its name and maker,
   await eventually(() => !older[1].archived && /Contributors: <@70>/.test(textOf(older[1].messages.get(older[0]))), "the post's opening and its summary")
   await eventually(() => postNamed("Named · Maker") !== undefined, "the module's new title")
   assert.equal(postNamed("unnamed"), undefined)
+  // A profile from before the bot, which no submission names, is listed under the modules it
+  // imports, once a daily check has read its file.
+  const importer = postNamed("Importer · Maker")?.[0]
+  await eventually(() => textOf(gns?.[1].messages.get(gns[0])).includes(`Used by <#${importer}>`), "the module's Used by")
   const endedPost = postNamed("Ended · Maker")?.[1]
   assert.deepEqual([endedPost?.archived, endedPost?.tags], [true, [AIRCRAFT_CLOSED_TAG]])
   assert.equal([...bot.discord.threads.values()].filter((t) => t.name === "Older · Maker").length, 1)

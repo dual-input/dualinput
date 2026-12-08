@@ -19,6 +19,11 @@ export function gap(): MediaGalleryBuilder {
 /** One of the bot's own emoji, from src/bot/dev/icons.ts, or nothing before it's uploaded. */
 export const icon = (name: string) => EMOJIS[name] ?? ""
 
+/** `text` cut to `max` characters, ending in "…" where it's cut, for a field Discord refuses past a length. */
+export function cut(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1))}…`
+}
+
 /** The same emoji as a button takes it, by its name and ID. */
 export function buttonEmoji(name: string): APIMessageComponentEmoji | undefined {
   const [, animated, emojiName, id] = /^<(a?):(\w+):(\d+)>$/.exec(EMOJIS[name] ?? "") ?? []

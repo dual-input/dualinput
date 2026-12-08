@@ -4,7 +4,8 @@
 // removed profile out, comments, and pull requests from outside the bot
 // (record/areas/profiles/09-getting-and-submitting.md, "Going live", "The bot's requests").
 
-import { commitFile, fileAt, github, repo, setBranch, webPage } from "./github.ts"
+import { memberRole } from "./followers.ts"
+import { commitFile, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"
 import type { Env } from "./index.ts"
 import { liveView, postOf, reopen } from "./posts.ts"
 import { readFile } from "./profile-file.ts"
@@ -23,7 +24,7 @@ import { editCard, type SubmissionRow, submissionOf } from "./submissions.ts"
 const CHECK_JOB = "Build and check every profile"
 const PUBLISH_JOB = "Publish to profiles.dualinput.app"
 
-/** Who may open a pull request that changes a profile besides the bot: the repository's owner and its members. */
+/** Who may open a pull request that changes a profile besides the bot: the repository's owner, its organization's members, and its collaborators. */
 const CORE_TEAM = ["OWNER", "MEMBER", "COLLABORATOR"]
 
 /**
@@ -95,7 +96,7 @@ async function goLive(env: Env, row: SubmissionRow): Promise<void> {
   if (!taken.meta.changes) return
   await env.DB.prepare("INSERT OR IGNORE INTO contributions (submission, file, account, merged) VALUES (?, ?, ?, ?)").bind(row.id, row.file, row.submitter, Date.now()).run()
   const submitter = await env.DB.prepare("SELECT discord, (SELECT COUNT(*) FROM contributions WHERE account = ?1) AS merges FROM accounts WHERE id = ?1").bind(row.submitter).first<{ discord: string; merges: number }>()
-  if (submitter?.merges === 1) await discord(env, "PUT", `/guilds/${env.DISCORD_SERVER_ID}/members/${submitter.discord}/roles/${env.DISCORD_DEVELOPER_ROLE}`)
+  if (submitter?.merges === 1) await memberRole(env, "PUT", submitter.discord, env.DISCORD_DEVELOPER_ROLE)
   await editCard(env, row.id)
   const post = await postOf(env, row.file)
   const view = await liveView(env, row.file)
@@ -155,29 +156,38 @@ async function pushed(env: Env, push: Push): Promise<void> {
   for (const c of push.commits) for (const file of [...c.added, ...c.modified]) removed.delete(file)
   const profiles = [...removed].filter((file) => file.startsWith("aircraft/") || file.startsWith("modules/"))
   await send(env, [
-    ...waiting.results.map((row) => ({ kind: "rebase", submission: row.id, main: push.after }) as const),
+    ...waiting.results.map((row) => ({ kind: "rebase", submission: row.id }) as const),
     ...profiles.map((file) => ({ kind: "removal", file, before: push.before }) as const),
   ])
 }
 
 /**
- * A rebase step, after `main` moved to `main`: a waiting submission whose file `main` changed goes
- * outdated, since only a change from outside the submissions can touch a file one holds, and
- * otherwise it moves onto the new `main`, so its checks run against what's there now.
+ * A rebase step, after `main` moved: a waiting submission whose file `main` changed goes outdated,
+ * since only a change from outside the submissions can touch a file one holds, and otherwise it
+ * moves onto `main`'s newest commit, so its checks run against what's there now. A step can run
+ * after a later push's, so it reads `main` as it is when it runs, not as its push left it.
  */
-export async function rebase(env: Env, id: string, main: string): Promise<void> {
+export async function rebase(env: Env, id: string): Promise<void> {
   const row = await submissionOf(env, id)
   if (row?.state !== "waiting") return
+  const main = await mainHead(env)
   const live = await fileAt(env, row.file, main)
   if ((live?.hash ?? null) !== row.base) {
-    await env.DB.prepare("UPDATE submissions SET state = 'stale' WHERE id = ?").bind(row.id).run()
+    await env.DB.prepare("UPDATE submissions SET state = 'stale' WHERE id = ? AND version = ?").bind(row.id, row.version).run()
   } else {
-    const file = await fileAt(env, row.file, row.branch)
+    const file = await fileAt(env, row.file, row.head ?? row.branch)
     if (!file) return
     const author = await env.DB.prepare("SELECT name FROM accounts WHERE id = ?").bind(row.submitter).first<{ name: string }>()
     const commit = await commitFile(env, { parent: main, path: row.file, content: new TextDecoder().decode(file.bytes), message: row.description, author: author?.name ?? "someone" })
     await setBranch(env, row.branch, commit, false)
-    await env.DB.prepare("UPDATE submissions SET head = ?, checks = 'running' WHERE id = ?").bind(commit, row.id).run()
+    const taken = await env.DB.prepare("UPDATE submissions SET head = ?, checks = 'running' WHERE id = ? AND version = ?").bind(commit, row.id, row.version).run()
+    // A new version that came while this step ran had its commit replaced by this one, the old
+    // version's, so the branch goes back to the new version's.
+    if (!taken.meta.changes) {
+      const newer = await submissionOf(env, id)
+      if (newer?.head) await setBranch(env, row.branch, newer.head, false)
+      return
+    }
   }
   await editCard(env, row.id)
 }

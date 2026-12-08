@@ -17,7 +17,7 @@ import { webhook } from "./webhooks.ts"
 /** What src/bot/wrangler.jsonc gives the Worker, and the secrets set on it by hand. */
 export interface Env {
   DB: D1Database
-  /** The Discord app's ID, which registering the bot's commands and its sign-in name. */
+  /** The Discord app's ID, which registering the bot's commands and its sign-in need. */
   DISCORD_APPLICATION_ID: string
   /** The app's public key, in hex, which Discord signs each interaction with the private half of. */
   DISCORD_PUBLIC_KEY: string
@@ -111,7 +111,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     case "GET /v1/link":
       return startLinking(env)
     case "GET /v1/link/discord":
-      return discordReturned(env, url)
+      return discordReturned(env, request)
     case "POST /v1/link/name":
       return pickName(env, request)
     case "POST /v1/link/member":

@@ -154,7 +154,10 @@ export function fakeDiscord(standIn: StandIn) {
     return { body: { id } }
   })
   standIn.on("DELETE /guilds/:server/roles/:role", (_call, { role }) => (roles.delete(role ?? "") ? {} : { status: 404, body: { message: "Unknown Role", code: 10011 } }))
+  /** Who left the server, whose role Discord neither gives nor takes. */
+  const left = new Set<string>()
   standIn.on("PUT /guilds/:server/members/:user/roles/:role", (_call, { user, role }) => {
+    if (left.has(user ?? "")) return { status: 404, body: { message: "Unknown Member", code: 10007 } }
     held.set(user ?? "", new Set([...(held.get(user ?? "") ?? []), role ?? ""]))
     return {}
   })
@@ -223,6 +226,7 @@ export function fakeDiscord(standIn: StandIn) {
     bells,
     roles,
     held,
+    left,
     /** A post the bot made before a test, such as a live profile's, with a summary as its first message. */
     add(forum: string, name: string): string {
       const id = String(next++)

@@ -7,7 +7,7 @@
 import { MessageFlags } from "discord-api-types/v10"
 
 import { type Account, accountOf } from "./accounts.ts"
-import { contributorsOf } from "./contributors.ts"
+import { type Contributor, contributorsOf } from "./contributors.ts"
 import { commitFile, deleteBranch, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"
 import { randomId } from "./ids.ts"
 import type { Env } from "./index.ts"
@@ -58,6 +58,9 @@ const FILE_MAX = 512 * 1024
 
 const SQL_OPEN = `state IN (${OPEN.map((s) => `'${s}'`).join(", ")})`
 
+/** Why the submitter's new version of an approved submission is refused. */
+const APPROVED = "This submission was approved and is going live. Send your changes once it's live."
+
 /** The open submission for `file`, if one holds it. */
 export async function openFor(env: Env, file: string): Promise<SubmissionRow | null> {
   return env.DB.prepare(`SELECT * FROM submissions WHERE file = ? AND ${SQL_OPEN}`).bind(file).first<SubmissionRow>()
@@ -89,7 +92,7 @@ export async function submit(env: Env, request: Request): Promise<Response> {
 
   const open = await openFor(env, file)
   if (open && open.submitter !== account.id) return refuse(409, "waiting", "Someone else's submission of this file is waiting.", { card: await cardLink(env, open) })
-  if (open && !CHANGEABLE.includes(open.state)) return refuse(409, "approved", "This submission was approved and is going live. Send your changes once it's live.")
+  if (open && !CHANGEABLE.includes(open.state)) return refuse(409, "approved", APPROVED)
   const main = await mainHead(env)
   const live = await fileAt(env, file, main)
   if ((live?.hash ?? null) !== base) return refuse(409, "outdated", "The file changed since you started working on it.", { newest: live?.hash ?? null })
@@ -104,7 +107,7 @@ type Change = { file: string; content: string; base: string | null; description:
 /**
  * A file's first open submission: its row first, which holds the file against a second Submit that
  * arrives meanwhile, then its branch, pull request, post, and card. When a step fails, what the
- * steps before it made goes again, so a failed Submit leaves nothing behind but a post it found.
+ * steps before it made is undone, so a failed Submit leaves nothing behind but a post it found.
  */
 async function newSubmission(env: Env, account: Account, change: Change): Promise<SubmissionRow> {
   const id = randomId()
@@ -160,17 +163,20 @@ async function newSubmission(env: Env, account: Account, change: Change): Promis
 /**
  * A new version from the submitter: the branch's one commit replaced by one on `main`'s newest,
  * the card edited in place, and an update with their words in the post. An approval holds for the
- * version it was given, so this one waits for its own.
+ * version it was given, so this one waits for its own. An approval that came between the Submit's
+ * read and this version's row takes it: the merge GitHub was asked for names the old commit, so it
+ * refuses a branch this version moved, and this version is refused, as a Submit after it would be.
  */
 async function newVersion(env: Env, account: Account, open: SubmissionRow, change: Change): Promise<SubmissionRow> {
   const { read } = change
   const commit = await commitFile(env, { parent: change.main, path: change.file, content: change.content, message: change.description, author: account.name })
   await setBranch(env, open.branch, commit, false)
-  await env.DB.prepare(
-    "UPDATE submissions SET state = 'waiting', checks = 'running', version = version + 1, description = ?, base = ?, head = ?, name = ?, maker = ?, paths = ?, imports = ? WHERE id = ?",
+  const taken = await env.DB.prepare(
+    "UPDATE submissions SET state = 'waiting', checks = 'running', version = version + 1, description = ?, base = ?, head = ?, name = ?, maker = ?, paths = ?, imports = ? WHERE id = ? AND version = ? AND state IN ('waiting', 'stale')",
   )
-    .bind(change.description, change.base, commit, read.name, read.kind === "profile" ? read.maker : null, JSON.stringify(read.paths), JSON.stringify(read.imports), open.id)
+    .bind(change.description, change.base, commit, read.name, read.kind === "profile" ? read.maker : null, JSON.stringify(read.paths), JSON.stringify(read.imports), open.id, open.version)
     .run()
+  if (!taken.meta.changes) throw new Refusal(409, "approved", APPROVED)
   const row = (await submissionOf(env, open.id)) as SubmissionRow
   const post = await postOf(env, row.file)
   if (post && row.card) {
@@ -278,17 +284,23 @@ export async function cardViewOf(env: Env, row: SubmissionRow): Promise<CardView
 }
 
 /**
- * Who can approve a submission, each as a mention, the Reviewer role first: for a new profile or
- * module, reviewers alone; for a change, reviewers and everyone with a change merged into the
- * file, but its submitter only when they submitted the file first
- * (record/areas/profiles/09-getting-and-submitting.md, "Approving").
+ * The contributors who may approve a change to a submission's file, besides reviewers, who approve
+ * anything: everyone with a change merged into the file, its submitter only when they submitted
+ * the file first, and nobody blocked (record/areas/profiles/09-getting-and-submitting.md,
+ * "Approving"). A new profile or module needs a reviewer, so this holds for a change alone. The
+ * card's list and Approve's check both read it.
  */
+export async function approvingContributors(env: Env, row: SubmissionRow): Promise<Contributor[]> {
+  const contributors = await contributorsOf(env, row.file)
+  const first = contributors[0]?.first
+  return contributors.filter((c) => !c.blocked && (c.account !== row.submitter || c.account === first))
+}
+
+/** Who can approve a submission, each as a mention, the Reviewer role first. */
 export async function approversOf(env: Env, row: SubmissionRow): Promise<string[]> {
   const reviewers = `<@&${env.DISCORD_REVIEWER_ROLE}>`
   if (row.adds) return [reviewers]
-  const contributors = await contributorsOf(env, row.file)
-  const first = contributors[0]?.first
-  return [reviewers, ...contributors.filter((c) => c.account !== row.submitter || c.account === first).map((c) => `<@${c.discord}>`)]
+  return [reviewers, ...(await approvingContributors(env, row)).map((c) => `<@${c.discord}>`)]
 }
 
 /** A card's first posting: silent, so the approvers it mentions see the mention without a sound or a push, as edits never ping. */

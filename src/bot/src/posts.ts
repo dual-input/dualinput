@@ -24,18 +24,24 @@ export async function postOf(env: Env, file: string): Promise<PostRow | null> {
   return env.DB.prepare("SELECT file, thread, role, followers, changed, ended FROM posts WHERE file = ?").bind(file).first<PostRow>()
 }
 
-/** A live file's summary: its name, maker, and status as `main` has them, its contributors, and for a module, the posts of the profiles that use it. */
+/**
+ * A live file's summary: its name, maker, and status as `main` has them, its contributors, and for
+ * a module, the posts of the live profiles that import it. Reading a profile keeps its imports on
+ * its post, as `main` names them, which is where its modules' summaries find it, so a profile from
+ * before the bot, which no submission names, is listed too.
+ */
 export async function liveView(env: Env, file: string): Promise<SummaryView | null> {
   const found = await fileAt(env, file, "main")
   const read = found && readFile(file, new TextDecoder().decode(found.bytes))
   if (!read || "error" in read) return null
   const contributors = (await contributorsOf(env, file)).map((c) => `<@${c.discord}>`)
   const source = webPage(env, `blob/main/${file}`)
-  if (read.kind === "profile") return { name: read.name, maker: read.maker, status: read.status, contributors, file: source }
+  if (read.kind === "profile") {
+    await env.DB.prepare("UPDATE posts SET imports = ? WHERE file = ?").bind(JSON.stringify(read.imports), file).run()
+    return { name: read.name, maker: read.maker, status: read.status, contributors, file: source }
+  }
   const name = (file.split("/").pop() ?? "").replace(/\.yaml$/, "")
-  const users = await env.DB.prepare(
-    "SELECT DISTINCT p.thread FROM submissions s, json_each(s.imports) i JOIN posts p ON p.file = s.file WHERE s.state = 'live' AND i.value = ? AND s.file LIKE 'aircraft/%'",
-  )
+  const users = await env.DB.prepare("SELECT DISTINCT p.thread FROM posts p, json_each(p.imports) i WHERE p.ended = 0 AND p.file LIKE 'aircraft/%' AND i.value = ?")
     .bind(name)
     .all<{ thread: string }>()
   return { name: read.name, maker: read.maker, usedBy: users.results.map((u) => `<#${u.thread}>`), contributors, file: source }
@@ -44,7 +50,7 @@ export async function liveView(env: Env, file: string): Promise<SummaryView | nu
 /**
  * A live file's post, made now if the file went live before the bot came and has none yet: its
  * summary and the bell, as a first submission's post gets. A file from before the bot is credited
- * to the user's account, once they've linked one, as its contributions from before
+ * to the user's account, if they've linked one by then, as its contributions from before
  * (record/areas/build/plan.md, "25e The submission bot").
  */
 export async function livePost(env: Env, file: string): Promise<PostRow | null> {

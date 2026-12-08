@@ -104,6 +104,8 @@ An author links their Discord account once, at their first "Submit":
 - Nobody needs a GitHub account, since the bot opens every pull request (user, 2026-12-06).
 - The browser hands the sign-in back through a `vscode://dual-input.dualinput-profiles/` link, which VS Code passes to the extension that registered for it (documented, [`window.registerUriHandler`](https://code.visualstudio.com/api/references/vscode-api#window.registerUriHandler)).
   The link carries a one-time code, which the extension trades for the token, so the token never sits in the browser's history.
+- The browser that starts a linking keeps a cookie that ties the linking to it, and every later step of the linking needs that cookie.
+  A linking's ID travels in Discord's sign-in address, so without the cookie, someone could start a linking, send its sign-in to someone else, and once they signed in, take the code for their account from the bot's requests (found in the stage's code review, 2026-12-08).
 
 ## Submitting
 
@@ -370,8 +372,8 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | --- | --- |
 | Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, and whether they're blocked |
 | Tokens | The hash of each token an extension holds, and its account, so an author who links a second PC stays signed in on the first |
-| Linkings | Each linking under way, from Discord's sign-in to the extension's token: its Discord account, and the hash of the one-time code |
-| Posts | Each profile's and module's file, its post, its followers' role, the members who hold that role, and whether the post ended |
+| Linkings | Each linking under way, from Discord's sign-in to the extension's token: its Discord account, the hash of its browser's cookie, and the hash of the one-time code |
+| Posts | Each profile's and module's file, its post, its followers' role, the members who hold that role, whether the post ended, and the modules a live profile imports, as `main` names them, which its modules' "Used by" lists |
 | Submissions | Each submission's file, submitter, state, branch, pull request, card, and its newest version's starting hash |
 | Contributions | Each merged submission's file and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |
 
@@ -406,7 +408,7 @@ So a run that would act on each of many posts, submissions, or people sends each
 | A publish | CI's publish: merged submission not live yet | Takes the submission live if the published commit holds its merge, or marks it unpublished if the publish failed |
 | A card | A module going live: submission waiting for it | Draws the card again |
 | A removal | A push to `main`: profile or module it took out | Says so in the post's summary |
-| A ping | A change going live, and a removal | Gives the post's role to up to about 40 people who reacted and takes it from those who took their reaction back, sends itself again while any are left, then mentions the role in the update, and after a removal ends the post ([following a profile](#following-a-profile)) |
+| A ping | A change going live, and a removal | Gives the post's role to up to about 20 people who reacted and takes it from those who took their reaction back, sends itself again while any are left, then mentions the role in the update, and after a removal ends the post ([following a profile](#following-a-profile)) |
 | A closing | `/block`: the person's waiting submission | Closes the submission |
 
 - Steps run in no set order, so each reads the submission or post it acts on when it runs, and does nothing if that has moved on, such as a rebase of a submission withdrawn since.
@@ -437,7 +439,8 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - An emoji or a picture keeps its colors in both of Discord's themes, so the bot's icons are mid-tones that read on both, and are dimmer in the dark theme than its text (measured in Discord, 2026-12-07, [profiles log](log.md#2026-12-07-discords-light-theme-lost-the-bots-icons-drawn-for-its-dark-one-and-mid-tones-read-in-both)).
   The badge tiles are opaque and flat, so they show as dark chips in the light theme, and on a dark theme's gray their fill alone tells them from the post around them (user, 2026-12-07).
 - The Free plan's queues take 10,000 operations a day, and a step takes 3 (documented, [Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/) and [Queues on the Free plan](https://developers.cloudflare.com/changelog/post/2026-02-04-queues-free-plan/)), so past about 3,000 profiles and modules the daily check's steps alone run out a day's operations, and the rest wait for the next day.
-- A ping step reads everyone who reacted, 100 to a call, each time it runs, out of the 40 calls it keeps for reading and changing roles (`PING_CALLS` in `src/bot/src/followers.ts`), so past about 4,000 followers each step changes one person's role, and near 5,000 its reads alone pass the run's 50 calls and the ping never finishes.
+- A ping step reads everyone who reacted, 100 to a call, each time it runs, out of the 20 calls it plans for reading and changing roles (`PING_CALLS` in `src/bot/src/followers.ts`), so past about 2,000 followers each step changes one person's role, and near 5,000 its reads alone pass the run's 50 calls and the ping never finishes.
+  The 20 leave room for Discord answering that a call came too soon, each of which takes another call, and how soon it answers so for role changes is unmeasured.
 - GitHub turns off a public repository's scheduled workflow after 60 days with no activity in the repository (documented, [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)), so a release after 60 quiet days isn't published with until someone turns the hourly check back on or pushes a change.
 
 ## Cases
@@ -451,7 +454,9 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   - each row of the approval table holds, and a presser who may not approve gets the message only they see;
   - a version sent after an approval waits for approval again;
   - a merge marks the card Live after CI's publish and records the contribution, a failed publish marks it so until one succeeds, and a first merge gives the role;
-  - going live, with more people reacting with the bell than one ping step can give the role to, gives it to each of them, takes it from those who took theirs back, and mentions the role once;
+  - going live, with more people reacting with the bell than one ping step can give the role to, one of whom left the server, gives it to each of the rest, takes it from those who took theirs back, and mentions the role once;
+  - a linking carried on from another browser than the one that started it shows the error and gives no code;
+  - a module's "Used by" lists a profile from before the bot that imports it;
   - a first submission withdrawn or closed closes its post with the Closed tag, and submitting again reopens it;
   - the daily check reopens a live profile's post that Discord closed;
   - a display name another account holds, in any case, is refused at linking and by `/profiles name`, and a new name shows in the contributors at once;

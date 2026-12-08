@@ -16,7 +16,9 @@
   "assets": { "directory": "./public" },
   // The Discord app's ID and public key, from its Developer Portal page, Dual Input's server's ID
   // and invite, Discord's API, and the bot's own address, none of them a secret. The bot's tests
-  // give their own in place of these, pointing the bot at stand-ins for Discord.
+  // give their own in place of these, pointing the bot at stand-ins for Discord. `BOT` in
+  // src/docs-site/lib/paths.ts names the same address as BOT_ADDRESS, so change both together, and
+  // tools/bot.ts reads BOT_ADDRESS from here.
   "vars": {
     "DISCORD_APPLICATION_ID": "1579220925445054536",
     "DISCORD_PUBLIC_KEY": "06939d1f373198d8df212cb8441dcd3bf816956454bdc99d41f49f69af90761a",

@@ -8,7 +8,7 @@ import { ActionRowBuilder, ButtonBuilder, ContainerBuilder, SectionBuilder, Text
 import { ButtonStyle, MessageFlags, type RESTPostAPIChannelMessageJSONBody } from "discord-api-types/v10"
 
 import { CHIPS } from "../chips.ts"
-import { gap as wideGap } from "../layout.ts"
+import { cut, gap as wideGap } from "../layout.ts"
 
 /** How well a shared cockpit works in the aircraft, as the profile's `status` gives it. */
 export type ProfileStatus = "flawless" | "complete" | "partial" | "experimental"
@@ -64,10 +64,11 @@ const isModule = (view: SummaryView): view is ModuleView => "usedBy" in view
 
 /**
  * The post's title, which the forum's list shows beside the badge alone, so it names the maker
- * too, since two makers' aircraft, or two makers' GNS 530s, can share a name.
+ * too, since two makers' aircraft, or two makers' GNS 530s, can share a name. Discord takes a
+ * post's title up to 100 characters (https://discord.com/developers/docs/resources/channel#channel-object).
  */
 export function postTitle(view: SummaryView): string {
-  return view.maker ? `${view.name} · ${view.maker}` : view.name
+  return cut(view.maker ? `${view.name} · ${view.maker}` : view.name, 100)
 }
 
 /**

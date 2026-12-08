@@ -18,10 +18,12 @@ const TOO_MANY_ROLES = 30005
 const PAGE = 100
 
 /**
- * The most calls a ping step spends reading who reacted and changing who holds the role, which
- * leaves its 50 room for making the role, the update, and ending the post.
+ * The most calls a ping step plans for reading who reacted and changing who holds the role. It
+ * leaves its 50 room for making the role, the update, and ending the post, and for Discord's
+ * answers that a call came too soon, each of which takes another call when it's tried again; how
+ * soon Discord answers so for role changes is unmeasured.
  */
-const PING_CALLS = 40
+const PING_CALLS = 20
 
 /**
  * A ping step: gives the post's role to those who reacted with the bell and takes it from those
@@ -41,13 +43,11 @@ export async function ping(env: Env, step: PingStep): Promise<void> {
   const now = changes.slice(0, Math.max(1, PING_CALLS - pages))
   try {
     for (const { person, gives } of now) {
-      if (gives) {
-        await discord(env, "PUT", `/guilds/${env.DISCORD_SERVER_ID}/members/${person}/roles/${role}`)
-        holders.add(person)
-      } else {
-        await memberRoleGone(env, person, role)
-        holders.delete(person)
-      }
+      await memberRole(env, gives ? "PUT" : "DELETE", person, role)
+      // Someone who left the server since they reacted counts as holding the role, since their
+      // reaction stays, so the next step doesn't try them again.
+      if (gives) holders.add(person)
+      else holders.delete(person)
     }
   } finally {
     await env.DB.prepare("UPDATE posts SET role = ?, followers = ?, changed = ? WHERE file = ?").bind(role, JSON.stringify([...holders]), Date.now(), post.file).run()
@@ -91,10 +91,10 @@ async function reactorsOf(env: Env, thread: string): Promise<{ people: string[];
   }
 }
 
-/** Takes the role from someone, who may have left the server since. */
-async function memberRoleGone(env: Env, person: string, role: string): Promise<void> {
+/** Gives someone a role, or takes it, unless they've left the server, which Discord answers with a 404. */
+export async function memberRole(env: Env, method: "PUT" | "DELETE", person: string, role: string): Promise<void> {
   try {
-    await discord(env, "DELETE", `/guilds/${env.DISCORD_SERVER_ID}/members/${person}/roles/${role}`)
+    await discord(env, method, `/guilds/${env.DISCORD_SERVER_ID}/members/${person}/roles/${role}`)
   } catch (error) {
     if (!(error instanceof DiscordError && error.status === 404)) throw error
   }

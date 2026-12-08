@@ -8,7 +8,7 @@
 import { ContainerBuilder, TextDisplayBuilder } from "@discordjs/builders"
 import { AllowedMentionsTypes, MessageFlags, type RESTPostAPIChannelMessageJSONBody } from "discord-api-types/v10"
 
-import { icon } from "../layout.ts"
+import { cut, icon } from "../layout.ts"
 
 /** What the update shows when a submitter sends a new version of their submission. */
 export interface ChangesView {
@@ -57,13 +57,24 @@ export interface CommentView {
 }
 
 /**
+ * The most text one message's components hold together
+ * (https://discord.com/developers/docs/components/reference), while GitHub takes a comment 16
+ * times as long, so a long comment's update is cut.
+ */
+const TEXT_MAX = 4000
+
+/** The most of a comment's lines its update shows, which leaves the comment itself most of the room. */
+const DIFF_MAX = 1000
+
+/**
  * A comment on GitHub, brought into the post, where the talk about a submission happens, with
  * the lines it's on colored as a diff, which is what GitHub adds that a message here can't.
  */
 export function commentMessage(view: CommentView): RESTPostAPIChannelMessageJSONBody {
-  const lines = view.on ? `\`\`\`diff\n${view.on.diff}\n\`\`\`\n` : ""
+  const lines = view.on ? `\`\`\`diff\n${cut(view.on.diff, DIFF_MAX)}\n\`\`\`\n` : ""
   const where = view.on ? `\n-# ${view.on.path}, ${view.on.lines}` : ""
-  return update(`${icon("comment")} **${view.author}** commented on GitHub\n${lines}${view.body}${where}`)
+  const head = `${icon("comment")} **${view.author}** commented on GitHub\n${lines}`
+  return update(`${head}${cut(view.body, TEXT_MAX - head.length - where.length)}${where}`)
 }
 
 function update(content: string): RESTPostAPIChannelMessageJSONBody {

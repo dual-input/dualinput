@@ -25,8 +25,7 @@ import { displayName, nameKey } from "./names.ts"
 import { type CannotApprove, REPLIES } from "./profiles/replies.ts"
 import { discord } from "./rest.ts"
 import { send } from "./steps.ts"
-import { contributorsOf } from "./contributors.ts"
-import { CHANGEABLE, cardViewOf, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
+import { approvingContributors, CHANGEABLE, cardViewOf, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
 
 /** Who pressed or typed: their Discord account and the server's roles they hold. */
 type Presser = { id: string; roles: string[] }
@@ -174,7 +173,9 @@ async function block(env: Env, person: string, by: string): Promise<number> {
 async function approve(env: Env, row: SubmissionRow, by: string, token: string): Promise<void> {
   const taken = await env.DB.prepare("UPDATE submissions SET state = 'approved', approved_version = version, by = ? WHERE id = ? AND state = 'waiting' AND version = ?").bind(by, row.id, row.version).run()
   if (!taken.meta.changes) return deleteReply(env, token)
-  await editCard(env, row.id)
+  // The row says approved, which holds the file against everyone, so a card that fails to redraw
+  // mustn't stop the merge; the merge's webhook draws the card again.
+  await editCard(env, row.id).catch((error) => console.error(`couldn't draw ${row.id}'s card as approved:`, error))
   try {
     const merged = await github<{ sha: string }>(env, "PUT", `${repo(env)}/pulls/${row.pull}/merge`, { merge_method: "rebase", sha: row.head })
     await env.DB.prepare("UPDATE submissions SET merge = ? WHERE id = ?").bind(merged.sha, row.id).run()
@@ -196,20 +197,16 @@ async function approvable(env: Env, row: SubmissionRow): Promise<boolean> {
 
 /**
  * Why the presser may not approve the submission, or none when they may: reviewers approve
- * anything, a new profile or module needs a reviewer, and a change needs someone with a change
- * merged into the file, its submitter only when they submitted the file first
- * (record/areas/profiles/09-getting-and-submitting.md, "Approving"). A blocked person approves nothing.
+ * anything, a new profile or module needs a reviewer, and a change needs one of
+ * `approvingContributors`. A blocked person approves nothing.
  */
 async function cannotApprove(env: Env, row: SubmissionRow, presser: Presser): Promise<CannotApprove | null> {
   const account = await accountByDiscord(env, presser.id)
   if (account?.blocked) return row.adds ? "new" : "other"
   if (presser.roles.includes(env.DISCORD_REVIEWER_ROLE)) return null
   if (row.adds) return "new"
-  const own = account?.id === row.submitter
-  const contributors = await contributorsOf(env, row.file)
-  if (!account || !contributors.some((c) => c.account === account.id)) return own ? "own" : "other"
-  if (own && contributors[0]?.first !== account.id) return "own"
-  return null
+  if (account && (await approvingContributors(env, row)).some((c) => c.account === account.id)) return null
+  return account?.id === row.submitter ? "own" : "other"
 }
 
 /** Reviewers and the user may close a waiting submission. */

@@ -25,18 +25,29 @@ const VS_CODE_LINK = "vscode://dual-input.dualinput-profiles/link"
 
 type Linking = { id: string; created: number; discord: string | null; username: string | null; account: string | null }
 
-/** The extension's start: a linking of its own, and Discord's sign-in, asking only for the account's identity. */
+/**
+ * The cookie that ties a linking to the browser that started it. A linking's ID travels in
+ * Discord's sign-in address, so without it, someone who started a linking could send its sign-in
+ * to someone else and, once they signed in, take the code for their account from the bot's
+ * requests. Discord's return is a top-level navigation, which takes a SameSite=Lax cookie along.
+ */
+const COOKIE = "linking"
+
+/** The extension's start: a linking of its own, tied to this browser, and Discord's sign-in, asking only for the account's identity. */
 export async function startLinking(env: Env): Promise<Response> {
   const id = randomId()
-  await env.DB.prepare("INSERT INTO linkings (id, created) VALUES (?, ?)").bind(id, Date.now()).run()
+  const browser = secret()
+  await env.DB.prepare("INSERT INTO linkings (id, created, browser) VALUES (?, ?, ?)").bind(id, Date.now(), await hashOf(browser)).run()
   const signIn = new URL(DISCORD_SIGN_IN)
   signIn.search = new URLSearchParams({ client_id: env.DISCORD_APPLICATION_ID, response_type: "code", scope: "identify", redirect_uri: returnAddress(env), state: id }).toString()
-  return Response.redirect(signIn.toString(), 302)
+  const cookie = `${COOKIE}=${browser}; Path=/v1/link; Max-Age=${LINKING_LASTS_MS / 1000}; HttpOnly; Secure; SameSite=Lax`
+  return new Response(null, { status: 302, headers: { Location: signIn.toString(), "Set-Cookie": cookie } })
 }
 
 /** Discord's sign-in, back with a code for the account, or with an error when the author canceled. */
-export async function discordReturned(env: Env, url: URL): Promise<Response> {
-  const linking = await linkingOf(env, url.searchParams.get("state") ?? "")
+export async function discordReturned(env: Env, request: Request): Promise<Response> {
+  const url = new URL(request.url)
+  const linking = await linkingOf(env, url.searchParams.get("state") ?? "", request)
   const invite = env.DISCORD_INVITE
   if (!linking) return page({ page: "name", linking: "", step: { at: "error" }, invite })
   const code = url.searchParams.get("code")
@@ -56,7 +67,7 @@ export async function discordReturned(env: Env, url: URL): Promise<Response> {
 /** The name page's Continue: the name the author picked, taken for a new account unless someone holds it or it breaks the rules. */
 export async function pickName(env: Env, request: Request): Promise<Response> {
   const sent = await read<{ linking?: unknown; name?: unknown }>(request)
-  const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "")
+  const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "", request)
   if (!linking?.discord || !linking.username || typeof sent?.name !== "string") return answer({ step: { at: "error" } })
   if (linking.account) return answer(await next(env, linking))
   const typed = sent.name
@@ -77,7 +88,7 @@ export async function pickName(env: Env, request: Request): Promise<Response> {
 /** The join page's Continue: the server's check again, once the author says they joined. */
 export async function recheckMember(env: Env, request: Request): Promise<Response> {
   const sent = await read<{ linking?: unknown }>(request)
-  const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "")
+  const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "", request)
   if (!linking?.discord) return answer({ step: { at: "error" } })
   return answer(await next(env, linking))
 }
@@ -117,9 +128,13 @@ async function next(env: Env, linking: Linking): Promise<NameAnswer> {
   return { step: { at: "done" }, link: `${VS_CODE_LINK}?code=${code}` }
 }
 
-async function linkingOf(env: Env, id: string): Promise<Linking | null> {
-  if (!id) return null
-  return env.DB.prepare("SELECT id, created, discord, username, account FROM linkings WHERE id = ? AND created > ?").bind(id, Date.now() - LINKING_LASTS_MS).first<Linking>()
+/** The linking `id` names, if it isn't over and `request` comes from the browser that started it. */
+async function linkingOf(env: Env, id: string, request: Request): Promise<Linking | null> {
+  const browser = new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]+)`).exec(request.headers.get("Cookie") ?? "")?.[1]
+  if (!id || !browser) return null
+  return env.DB.prepare("SELECT id, created, discord, username, account FROM linkings WHERE id = ? AND browser = ? AND created > ?")
+    .bind(id, await hashOf(browser), Date.now() - LINKING_LASTS_MS)
+    .first<Linking>()
 }
 
 /** The address Discord's sign-in sends the browser back to, which the app's Developer Portal lists among its redirects. */

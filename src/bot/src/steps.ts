@@ -13,7 +13,7 @@ import { published, rebase, takenOut } from "./webhooks.ts"
 
 export type Step =
   | { kind: "post"; file: string; live: boolean }
-  | { kind: "rebase"; submission: string; main: string }
+  | { kind: "rebase"; submission: string }
   | { kind: "publish"; submission: string; commit: string; passed: boolean }
   | { kind: "card"; submission: string }
   | { kind: "removal"; file: string; before: string }
@@ -35,7 +35,7 @@ export async function runStep(env: Env, step: Step): Promise<void> {
     case "post":
       return postStep(env, step.file, step.live)
     case "rebase":
-      return rebase(env, step.submission, step.main)
+      return rebase(env, step.submission)
     case "publish":
       return published(env, step.submission, step.commit, step.passed)
     case "card":

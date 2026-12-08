@@ -14,6 +14,16 @@ export async function accountOf(env: Env, request: Request): Promise<Account | n
   return env.DB.prepare("SELECT a.id, a.discord, a.name, a.blocked FROM tokens t JOIN accounts a ON a.id = t.account WHERE t.hash = ?").bind(await hashOf(token)).first<Account>()
 }
 
+/**
+ * The extension's Me request: the contributor name of the account its token was given to, which the extension shows
+ * under Submit and asks for at each check, so a rename with `/profiles name` shows there.
+ */
+export async function meRequest(env: Env, request: Request): Promise<Response> {
+  const account = await accountOf(env, request)
+  if (!account) return Response.json({ error: "unlinked", message: "Link Discord first." }, { status: 401 })
+  return Response.json({ name: account.name })
+}
+
 /** The account whose Discord account is `discord`, as an interaction names its presser, or none. */
 export async function accountByDiscord(env: Env, discord: string): Promise<Account | null> {
   return env.DB.prepare("SELECT id, discord, name, blocked FROM accounts WHERE discord = ?").bind(discord).first<Account>()

@@ -3,7 +3,7 @@
 // and tick. The entries are the Black Square Baron 58P's, from tools/test-profiles/aircraft/bksq-baronpro.yaml, except the counting
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
-import type { Action, AddView, BuildView, ChangedFile, ChangesPage, ChangesView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Stage, Standing, Status } from "../panel/src/view.ts"
+import type { Action, AddView, BuildView, ChangedFile, ChangesPage, ChangesView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, Pending, PickerGroup, PickerView, Preview, RecorderView, RunView, Stage, Standing, Status } from "../panel/src/view.ts"
 import { appliedNotice, discardDialog } from "../src/submit-words.ts"
 import type { VsCodeMessage } from "./window.tsx"
 import { AS530, KAS297B, KR87A, KR87A_WITH_COMMON, rows } from "./inspector-fields.ts"
@@ -255,10 +255,20 @@ const MOVED_ON: Standing = { kind: "moved-on", by: ["Mia"] }
 /** What the author wrote on the Baron's page, in the scenes that show it written. */
 const BARON_WORDS = "The left fuel selector skipped OFF. It now stops at each position, as the cockpit's does."
 
-/** The changes' scenes, in a flight in the Baron, since the tile shows with or without the sim, with Discord linked unless a scene says not. */
-const withChanges = (files: ChangedFile[], page: ChangesPage | null = null, account: ChangesView["account"] = "linked"): Scene => ({ ...nothing, changes: { files, page, account } })
+/** The author's contributor name, the hypothetical Sam's, as the MCP server's scenes name them. */
+const AUTHOR = "Sam"
+
+/**
+ * The changes' scenes, in a flight in the Baron, since the tile shows with or without the sim, with Discord linked
+ * unless a scene says not, and nothing on its way.
+ */
+const withChanges = (files: ChangedFile[], page: ChangesPage | null = null, account: ChangesView["account"] = "linked", pending: ChangesView["pending"] = {}): Scene => ({
+  ...nothing,
+  changes: { files, page, account, contributor: account === "linked" ? AUTHOR : null, pending },
+})
 const overview = (files: ChangedFile[]) => withChanges(files, { kind: "overview" })
-const onPage = (files: ChangedFile[], words = "") => withChanges(files, { kind: "file", path: files[0]!.path, words })
+/** The first file's page, with `pending` on its way for it, if anything. */
+const onPage = (files: ChangedFile[], words = "", pending?: Pending) => withChanges(files, { kind: "file", path: files[0]!.path, words }, "linked", pending ? { [files[0]!.path]: pending } : {})
 const MIXED = [BARON_FILE(), PC6_FILE, GNS530_FILE(MOVED_ON), IFD550_FILE({ kind: "errors", count: 2 }), C172_FILE(submitted("waiting"))]
 const CHANGING: Record<string, Scene> = {
   "Changes, tile, to submit": withChanges([BARON_FILE(), PC6_FILE]),
@@ -271,7 +281,9 @@ const CHANGING: Record<string, Scene> = {
   "Changes, overview, submitted": overview([BARON_FILE(submitted("waiting", true)), C172_FILE(submitted("outdated")), GNS530_FILE(submitted("checks-failed")), IFD550_FILE(submitted("approved")), PC6(submitted("modules"), true)]),
   "Changes, a file": onPage([BARON_FILE(), PC6_FILE]),
   "Changes, a file, written": onPage([BARON_FILE(), PC6_FILE], BARON_WORDS),
+  "Changes, a file, submitting": onPage([BARON_FILE(), PC6_FILE], BARON_WORDS, "submitting"),
   "Changes, a file, moved on": onPage([GNS530_FILE(MOVED_ON), BARON_FILE()]),
+  "Changes, a file, bringing in": onPage([GNS530_FILE(MOVED_ON), BARON_FILE()], "", "bringing-in"),
   "Changes, a file, clashes": onPage([GNS530_FILE({ kind: "clashes", count: 2 })]),
   "Changes, a file, someone else's": onPage([BARON_FILE({ kind: "taken", submitter: "Mia", card: CARD, opened: false })]),
   "Changes, a file, submitted": onPage([BARON_FILE(submitted("waiting"))]),
@@ -349,6 +361,9 @@ const PUTS_BACK_MS = 120
 /** How long the stand-in takes to put the cockpit back before a Play plays. */
 const PUTTING_BACK_MS = 1_200
 
+/** How long the stand-in's bot takes to answer a Submit, and its merge to bring in a file's live version. */
+const PENDING_MS = 1_500
+
 /** When the recorder's state last changed, by the stand-in or by the page showing a scene, which a recording's time counts on from. */
 let recorderSince = Date.now()
 /** The stand-in's timers for a Play's steps, which a new scene or another press cancels. */
@@ -366,10 +381,26 @@ export function sceneShown(): void {
  * call, and `ask` shows a dialog or a notification of VS Code's, whose answer comes back as the button pressed.
  */
 export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (call: string) => void, ask: (message: VsCodeMessage, answer: (button: string | null) => void) => void): PanelHost {
-  const changes = (): ChangesView => view().changes ?? { files: [], page: null, account: "linked" }
+  const changes = (): ChangesView => view().changes ?? { files: [], page: null, account: "linked", contributor: AUTHOR, pending: {} }
   const fileAt = (path: string) => changes().files.find((one) => one.path === path)
   const withFiles = (files: ChangedFile[], page = changes().page) => show({ ...view(), changes: { ...changes(), files, page } })
   const stand = (path: string, stands: Standing, page = changes().page) => withFiles(changes().files.map((one) => (one.path === path ? { ...one, stands } : one)), page)
+  /** Puts `pending` on its way for a file, or ends what was, with null. */
+  const withPending = (path: string, pending: Pending | null) => {
+    const all = { ...changes().pending }
+    if (pending) all[path] = pending
+    else delete all[path]
+    show({ ...view(), changes: { ...changes(), pending: all } })
+  }
+  /** Puts `pending` on its way for a file, then after `PENDING_MS` ends it and runs `done`, unless it ended meanwhile, as when another scene shows. */
+  const after = (path: string, pending: Pending, done: () => void) => {
+    withPending(path, pending)
+    window.setTimeout(() => {
+      if (changes().pending[path] !== pending) return
+      withPending(path, null)
+      done()
+    }, PENDING_MS)
+  }
   const withRun = (change: (run: RunView) => Partial<RunView>) => {
     const { body } = view()
     if (body.kind === "run") show({ ...view(), body: { kind: "run", run: { ...body.run, ...change(body.run) } } })
@@ -514,21 +545,25 @@ export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (
     update(path) {
       heard(`update(${JSON.stringify(path)})`)
       const file = fileAt(path)
-      if (!file) return
+      if (!file || changes().pending[path]) return
       const by = file.stands.kind === "moved-on" ? file.stands.by : []
-      stand(path, { kind: "changed" })
-      ask({ kind: "notice", notice: appliedNotice(by, 0) }, () => {})
+      after(path, "bringing-in", () => {
+        stand(path, { kind: "changed" })
+        ask({ kind: "notice", notice: appliedNotice(by, 0) }, () => {})
+      })
     },
-    // Linking waits on the browser for 2s here, then finishes.
+    // Linking waits on the browser for 2s here, then finishes, and stopping goes back to the account there was, which
+    // "Switch account" leaves linked.
     link(start) {
       heard(`link(${start})`)
-      show({ ...view(), changes: { ...changes(), account: start ? "linking" : "unlinked" } })
-      if (start) window.setTimeout(() => view().changes?.account === "linking" && show({ ...view(), changes: { ...changes(), account: "linked" } }), 2_000)
+      show({ ...view(), changes: { ...changes(), account: start ? "linking" : changes().contributor ? "linked" : "unlinked" } })
+      if (start) window.setTimeout(() => view().changes?.account === "linking" && show({ ...view(), changes: { ...changes(), account: "linked", contributor: AUTHOR } }), 2_000)
     },
     submit(path, words) {
       heard(`submit(${JSON.stringify(path)}, ${JSON.stringify(words)})`)
+      if (changes().pending[path]) return
       // A sent file's page stays open, on its new stage, with its words gone.
-      stand(path, submitted("checking"), { kind: "file", path, words: "" })
+      after(path, "submitting", () => stand(path, submitted("checking"), { kind: "file", path, words: "" }))
     },
     withdraw(path) {
       heard(`withdraw(${JSON.stringify(path)})`)

@@ -6,7 +6,7 @@
 // pieces rather than split into islands, and each status takes the icon and color the submission's card on Discord
 // gives it, so the two read as one thing.
 
-import { Badge, Button, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, fadeMask, NO_SCROLLBAR, Popover, PopoverContent, PopoverTrigger, Spinner, useScroller } from "@dualinput/ui"
+import { Badge, Button, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, fadeMask, Link, NO_SCROLLBAR, Popover, PopoverContent, PopoverTrigger, Spinner, useScroller } from "@dualinput/ui"
 import type { BadgeVariant } from "@dualinput/ui"
 import { ChevronLeft, ChevronRight, Circle, CircleAlert, CircleCheck, CircleX, Ellipsis, ExternalLink, FilePen, FilePlus2, FileText, GitCompareArrows, GitPullRequest, Hourglass, Lock, MessagesSquare, Plus, Send, Trash2, Undo2, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -15,7 +15,7 @@ import type { ReactNode } from "react"
 
 import { whose } from "../../src/submit-words.ts"
 import { CUT, HEAD, HEAD_LINE, ISLAND, PIECE } from "./island.ts"
-import type { ChangedFile, ChangesPage, ChangesView, PanelHost, Stage, Standing } from "./view.ts"
+import type { ChangedFile, ChangesPage, ChangesView, PanelHost, Pending, Stage, Standing } from "./view.ts"
 
 type Submitted = Extract<Standing, { kind: "submitted" }>
 
@@ -152,7 +152,7 @@ export function ChangesPages({ changes, page, host }: { changes: ChangesView; pa
         className={cx("flex min-h-0 flex-1 flex-col overflow-y-auto rounded-b-[8px]", CUT, NO_SCROLLBAR, scroller.cursor)}
       >
         {file && page.kind === "file" ? (
-          <FilePage key={file.path} file={file} words={page.words} account={changes.account} host={host} />
+          <FilePage key={file.path} file={file} words={page.words} changes={changes} host={host} />
         ) : changes.files.length === 0 ? (
           <Centered>
             <EmptyHeader>
@@ -435,9 +435,11 @@ function StepIcon({ step, person }: { step: Step; person: boolean }) {
  * One file's page: its name and what changed, then the one thing in its way, what you write to send it, and how far its
  * submission is, each a piece of the page's island.
  */
-function FilePage({ file, words, account, host }: { file: ChangedFile; words: string; account: ChangesView["account"]; host: PanelHost }) {
+function FilePage({ file, words, changes, host }: { file: ChangedFile; words: string; changes: ChangesView; host: PanelHost }) {
   const submission = sent(file)
   const { stands } = file
+  const { account } = changes
+  const pending = changes.pending[file.path] ?? null
   // Submit is open to an edit that's ready, and to a submission its author edited since, without errors, at a stage the
   // bot takes a new version at.
   const composer = stands.kind === "changed" || (submission !== null && submission.since && submission.errors === 0 && CHANGEABLE.includes(submission.stage))
@@ -482,13 +484,18 @@ function FilePage({ file, words, account, host }: { file: ChangedFile; words: st
           </Button>
         </div>
       </Piece>
-      <Obstacle file={file} host={host} />
+      <Obstacle file={file} pending={pending} host={host} />
       {/*
         The field comes before the progress, so what a note asks for is right under it. Until Discord is linked, linking
         stands in its place: the author sees their changes first, and meets the requirement when it's time to submit,
         before writing a word.
       */}
-      {composer && (account === "linked" ? <Composer key={file.path} file={file} start={words} again={submission !== null} host={host} /> : <LinkStep linking={account === "linking"} host={host} />)}
+      {composer &&
+        (account === "linked" ? (
+          <Composer key={file.path} file={file} start={words} again={submission !== null} submitting={pending === "submitting"} contributor={changes.contributor} host={host} />
+        ) : (
+          <LinkStep linking={account === "linking"} host={host} />
+        ))}
       {submission && (
         <Piece className="px-4 pb-4 pt-3">
           <p className="mb-3 text-xs font-medium text-muted-foreground">Progress</p>
@@ -541,14 +548,18 @@ function DiscordButton({ onClick, className = "mt-4" }: { onClick: () => void; c
   )
 }
 
-/** The one thing between a file and its next step, as a box in its color with the one button that deals with it, or nothing. */
-function Obstacle({ file, host }: { file: ChangedFile; host: PanelHost }) {
+/**
+ * The one thing between a file and its next step, as a box in its color with the one button that deals with it, or
+ * nothing. `pending` is what's on its way for the file, which a Bring in's button shows.
+ */
+function Obstacle({ file, pending, host }: { file: ChangedFile; pending: Pending | null; host: PanelHost }) {
   const { stands } = file
+  const bringing = pending === "bringing-in" ? "Bringing in…" : null
   switch (stands.kind) {
     case "moved-on": {
       const who = whose(stands.by)
       return (
-        <Note tone="warning" icon={CircleAlert} title="A newer version is live" action={<Act tone="warning" onClick={() => host.update(file.path)}>{who ? `Bring in ${who}` : "Bring in the changes"}</Act>}>
+        <Note tone="warning" icon={CircleAlert} title="A newer version is live" action={<Act tone="warning" pending={bringing} onClick={() => host.update(file.path)}>{who ? `Bring in ${who}` : "Bring in the changes"}</Act>}>
           {who ?? "Changes"} to this {file.kind} went live after you started editing. Bring them into your copy so you can submit your edits.
         </Note>
       )
@@ -570,7 +581,7 @@ function Obstacle({ file, host }: { file: ChangedFile; host: PanelHost }) {
     case "submitted":
       if (stands.stage === "outdated")
         return (
-          <Note tone="warning" icon={CircleAlert} title="A newer version is live" action={<Act tone="warning" onClick={() => host.update(file.path)}>Bring in the changes</Act>}>
+          <Note tone="warning" icon={CircleAlert} title="A newer version is live" action={<Act tone="warning" pending={bringing} onClick={() => host.update(file.path)}>Bring in the changes</Act>}>
             This {file.kind} changed after you submitted. Bring the changes into your copy, then submit again.
           </Note>
         )
@@ -614,11 +625,18 @@ function Note({ tone, icon: Icon, title, action, children }: { tone: Tone; icon:
   )
 }
 
-/** A box's button, filled in the box's color. */
-function Act({ tone, onClick, children }: { tone: Tone; onClick: () => void; children: string }) {
+/** A box's button, filled in the box's color, which shows `pending`'s words with a spinner, and stays off, while its work is on its way. */
+function Act({ tone, pending = null, onClick, children }: { tone: Tone; pending?: string | null; onClick: () => void; children: string }) {
   return (
-    <Button size="sm" variant={tone === "warning" ? "warning" : tone === "trouble" ? "danger" : "secondary"} onClick={onClick}>
-      {children}
+    <Button size="sm" variant={tone === "warning" ? "warning" : tone === "trouble" ? "danger" : "secondary"} disabled={pending !== null} onClick={onClick}>
+      {pending === null ? (
+        children
+      ) : (
+        <>
+          <Spinner />
+          <span>{pending}</span>
+        </>
+      )}
     </Button>
   )
 }
@@ -626,9 +644,11 @@ function Act({ tone, onClick, children }: { tone: Tone; onClick: () => void; chi
 /**
  * What the author changed, in a line or a few, which becomes their card's body and the commit's message, and Submit,
  * which they press each time, since sending is deliberate. It types into its own state and tells the extension each
- * change, so a keystroke never waits on the extension's view.
+ * change, so a keystroke never waits on the extension's view. While the Submit is `submitting`, which can take seconds,
+ * the field and the button stay off and the button says so, and under it, the account it goes under, as `contributor`
+ * names it, with the way to link another.
  */
-function Composer({ file, start, again, host }: { file: ChangedFile; start: string; again: boolean; host: PanelHost }) {
+function Composer({ file, start, again, submitting, contributor, host }: { file: ChangedFile; start: string; again: boolean; submitting: boolean; contributor: string | null; host: PanelHost }) {
   const [words, setWords] = useState(start)
   return (
     <Piece className="px-4 pb-4 pt-3.5">
@@ -639,12 +659,13 @@ function Composer({ file, start, again, host }: { file: ChangedFile; start: stri
         id="changes-words"
         rows={4}
         value={words}
+        disabled={submitting}
         placeholder={again ? "Fixed the right tank too." : file.fresh ? "Covers the default variants. Lights, fuel, and the avionics sync." : "Fixed the fuel selector, which skipped OFF."}
         onChange={(event) => {
           setWords(event.target.value)
           host.describe(event.target.value)
         }}
-        className="mt-2 block w-full resize-none rounded-2xl border border-transparent bg-field px-3 py-2.5 text-[13px] leading-5 outline-none placeholder:text-muted-foreground/60 focus:border-ring focus:ring-3 focus:ring-ring/30"
+        className="mt-2 block w-full resize-none rounded-2xl border border-transparent bg-field px-3 py-2.5 text-[13px] leading-5 outline-none placeholder:text-muted-foreground/60 focus:border-ring focus:ring-3 focus:ring-ring/30 disabled:pointer-events-none disabled:opacity-50"
       />
       <p className="mt-2 text-xs leading-[18px] text-muted-foreground">
         {again
@@ -654,10 +675,13 @@ function Composer({ file, start, again, host }: { file: ChangedFile; start: stri
             : `This goes with your submission in the ${file.kind}'s post on Dual Input's Discord.`}
       </p>
       {/* A new version is added to the submission, as the post's update says "added changes". */}
-      <Button className="mt-4 w-full" disabled={!words.trim()} onClick={() => host.submit(file.path, words.trim())}>
-        {again ? <Plus /> : <Send />}
-        <span>{again ? "Add changes" : "Submit"}</span>
+      <Button className="mt-4 w-full" disabled={!words.trim() || submitting} onClick={() => host.submit(file.path, words.trim())}>
+        {submitting ? <Spinner /> : again ? <Plus /> : <Send />}
+        <span>{submitting ? (again ? "Adding changes…" : "Submitting…") : again ? "Add changes" : "Submit"}</span>
       </Button>
+      <p className="mt-3 text-[11px] leading-4 text-muted-foreground">
+        {contributor ? `Submitting as ${contributor}` : "Submitting with your linked Discord account"} · <Link onClick={() => host.link(true)}>Switch account</Link>
+      </p>
     </Piece>
   )
 }

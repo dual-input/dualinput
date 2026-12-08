@@ -140,13 +140,15 @@ test("Close asks why, and the card shows the closer and their reason", async () 
   await eventually(() => bot.discord.replies.get("close-token") === "deleted", "the options' removal")
 })
 
-test("/profiles name changes the name, refuses one someone holds or that breaks the rules, and asks an unlinked person to link", async () => {
+test("/profiles name changes the name, which the extension's Me request then answers, refuses one someone holds or that breaks the rules, and asks an unlinked person to link", async () => {
   await bot.link("2601", "Holder")
-  await bot.link("2602", "Renamer")
+  const renamer = await bot.link("2602", "Renamer")
   const rename = (name: string, presser = { id: "2602" }) => bot.command("profiles", [{ name: "name", type: 1, options: [{ name: "name", type: 3, value: name }] }], presser)
   assert.equal(said(await rename("holder")), "Someone already uses **holder**. Pick another with `/profiles name`.")
   assert.equal(said(await rename("x")), "Use 2 to 32 letters, digits, spaces, or . - _ '")
+  assert.deepEqual((await bot.send("GET", "/v1/me", undefined, renamer.token)).body, { name: "Renamer" })
   assert.equal(said(await rename("Renamed")), "Your name on profiles is now **Renamed**.")
+  assert.deepEqual((await bot.send("GET", "/v1/me", undefined, renamer.token)).body, { name: "Renamed" })
   assert.equal(said(await rename("Anyone", { id: "2699" })), "You pick a name the first time you submit a profile from VS Code.")
 })
 

@@ -4,6 +4,7 @@
 // approve it does (record/areas/profiles/09-getting-and-submitting.md, "How it works"). It
 // answers requests and holds no connection to Discord.
 
+import { meRequest } from "./accounts.ts"
 import { verified } from "./discord.ts"
 import { handle } from "./interactions.ts"
 import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
@@ -118,6 +119,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return recheckMember(env, request)
     case "POST /v1/token":
       return tradeCode(env, request)
+    case "GET /v1/me":
+      return meRequest(env, request)
     case "POST /v1/submissions":
       return submit(env, request)
     case "GET /v1/waiting":

@@ -110,14 +110,17 @@ export async function recheckMember(env: Env, request: Request): Promise<Respons
   return answer(await next(env, linking))
 }
 
-/** The extension's trade of the one-time code, with the nonce it started the linking with, for a token, which works once. */
+/**
+ * The extension's trade of the one-time code, with the nonce it started the linking with, for a token, which works once,
+ * and the account's contributor name, which the extension shows under Submit.
+ */
 export async function tradeCode(env: Env, request: Request): Promise<Response> {
   const sent = await read<{ code?: unknown; nonce?: unknown }>(request)
   if (typeof sent?.code !== "string" || typeof sent.nonce !== "string") return Response.json({ error: "the request didn't read" }, { status: 400 })
-  const linking = await env.DB.prepare("SELECT id, account FROM linkings WHERE code = ? AND nonce = ? AND created > ?")
+  const linking = await env.DB.prepare("SELECT l.id, l.account, a.name FROM linkings l JOIN accounts a ON a.id = l.account WHERE l.code = ? AND l.nonce = ? AND l.created > ?")
     .bind(await hashOf(sent.code), await hashOf(sent.nonce), Date.now() - LINKING_LASTS_MS)
-    .first<{ id: string; account: string }>()
-  if (!linking?.account) return Response.json({ error: "the code isn't one the bot gave, or it's over" }, { status: 403 })
+    .first<{ id: string; account: string; name: string }>()
+  if (!linking) return Response.json({ error: "the code isn't one the bot gave, or it's over" }, { status: 403 })
   const token = secret()
   // The linking goes with the trade, so its code can't be traded twice.
   const [taken] = await env.DB.batch([
@@ -125,7 +128,7 @@ export async function tradeCode(env: Env, request: Request): Promise<Response> {
     env.DB.prepare("INSERT INTO tokens (hash, account, created) VALUES (?, ?, ?)").bind(await hashOf(token), linking.account, Date.now()),
   ])
   if (!taken?.meta.changes) return Response.json({ error: "the code isn't one the bot gave, or it's over" }, { status: 403 })
-  return Response.json({ token })
+  return Response.json({ token, name: linking.name })
 }
 
 /**

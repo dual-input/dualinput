@@ -104,11 +104,27 @@ test("a member with no account picks a name, and the browser's code trades once 
   assert.deepEqual(picked.body.step, { at: "done" })
   assert.match(picked.body.link ?? "", /^vscode:\/\/dual-input\.dualinput-profiles\/link\?code=[\w-]{43}$/)
 
-  const traded = await post<{ token?: string }>("/v1/token", { code: codeIn(picked.body.link), nonce })
+  const traded = await post<{ token?: string; name?: string }>("/v1/token", { code: codeIn(picked.body.link), nonce })
   assert.equal(traded.status, 200)
   assert.match(traded.body.token ?? "", /^[\w-]{43}$/)
+  assert.equal(traded.body.name, "Mia Flies")
   const again = await post<{ error?: string }>("/v1/token", { code: codeIn(picked.body.link), nonce })
   assert.equal(again.status, 403)
+})
+
+test("Me answers a token's contributor name, and refuses an unknown token, or none, as unlinked", async () => {
+  const { state, browser, nonce } = await start()
+  await back({ code: person("111", "kai_flies"), state }, browser)
+  const picked = await post<NameAnswer>("/v1/link/name", { linking: state, name: "Kai" }, browser)
+  const { token } = (await post<{ token: string }>("/v1/token", { code: codeIn(picked.body.link), nonce })).body
+  const me = async (authorization?: string) => {
+    const answer = await fetch(`${bot.url}/v1/me`, { headers: authorization ? { Authorization: authorization } : {} })
+    return { status: answer.status, body: (await answer.json()) as unknown }
+  }
+  assert.deepEqual(await me(`Bearer ${token}`), { status: 200, body: { name: "Kai" } })
+  for (const authorization of [`Bearer ${"t".repeat(43)}`, undefined]) {
+    assert.deepEqual(await me(authorization), { status: 401, body: { error: "unlinked", message: "Link Discord first." } }, authorization)
+  }
 })
 
 test("a code trades only with the nonce its linking started with, so a link someone made with a code for their own account links nobody else", async () => {

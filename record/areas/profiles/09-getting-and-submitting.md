@@ -118,6 +118,8 @@ An author links their Discord account once, at their first "Submit":
   A linking's ID travels in Discord's sign-in address, so without the cookie, someone could start a linking, send its sign-in to someone else, and once they signed in, take the code for their account from the bot's requests (found in the stage's code review, 2026-12-08).
 - The extension that starts a linking keeps a nonce, sends it with the one-time code, and trades a code only within the 30 minutes of a linking it started, and the bot trades a code only for the nonce whose hash its linking holds.
   Without it, someone could link their own account, keep the code, and send an author a `vscode://` link that swaps the author's token for theirs, so the author's next Submit would be theirs (found in stage 25f's code review, 2026-12-08).
+- A file's page says under Submit which account it sends under, as "Submitting as Mia", with "Switch account", which starts a linking again (user, 2026-12-08).
+  The bot gives the display name with the token, and again at each of the extension's checks, so a rename with `/profiles name` shows there.
 
 ## Submitting
 
@@ -149,6 +151,9 @@ Someone who wants to change a waiting submission shares their file or their line
   A profile can't go live before a module it imports.
 - The bot refuses a file whose starting hash isn't its newest version, so a submission never goes in on top of a version its author didn't see, whatever the extension checked.
 - Changing a submission is "Submit" again, by its submitter: the bot replaces the branch's one commit with the new version, edits the card in place, and posts an update with their words in the post ([the bot's updates](#the-bots-updates)).
+- A Submit takes the bot seconds, so from the press until the bot answers, the button shows a spinner and "Submitting…" and stays off, as does the field, and the extension sends no second Submit of the file (user, 2026-12-08).
+  With nothing on screen, the user pressed again, and the second press sent the bot a second version.
+  "Bring in" shows "Bringing in…" in the same way while it downloads and merges the live version.
 - The card's ⋯ holds "Withdraw" for its submitter and "Close" for reviewers and the user ([a submission's card](#a-submissions-card)).
 - The card's "Open in VS Code" downloads the submission's newest version into the author's folder, for a submitter on another PC and for a reviewer who wants to fly it before approving.
   Anyone else may edit what it downloads, and "Submit" then tells them that only its submitter can change it, and to share their file in the post.
@@ -244,6 +249,8 @@ The three forums sit in a Profiles category (user, 2026-12-07):
 - The user settled every message's words and layout by eye in Dual Input's server, through `node tools/bot.ts preview`, which posts each one with made-up data and edits it as its code changes (user, 2026-12-07).
   The words below are the ones that decided something, and the code holds the rest: `src/bot/src/profiles/` for the cards and updates, and `src/bot/dev/messages.ts` for every message, the replies included.
   They're designed around what Discord allows, as the preview found it ([profiles log](log.md#2026-12-07-what-discords-cards-forums-and-emoji-allow-the-bot-as-its-preview-found)).
+- The Dual Input panel opens a card in Discord's app where Windows registers the app for `discord://` links, as `discord://-/channels/<server>/<channel>/<message>`, and in the browser otherwise (user, 2026-12-08).
+  That the app opens this form at the message is unverified, and opening a card from the panel with Discord installed settles it.
 
 ### A profile's post
 
@@ -394,7 +401,8 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | Request | From | Does |
 | --- | --- | --- |
 | Sign-in and Discord's return | The browser | Discord's sign-in, the check that the account is in the server, the page that picks a display name, and the one-time code for the extension |
-| Token | The extension | Trades the one-time code for a token |
+| Token | The extension | Trades the one-time code for a token, and gives the account's display name |
+| Me | The extension | The display name of the account a token belongs to, at each check, so a rename shows under Submit |
 | Waiting | The extension | Each waiting submission's file, the paths its variants cover, its submitter, its card, its stage as the card says it, its pull request, and, for a request with an author's token, whether it's theirs |
 | Changes | The extension | Whose submissions went live on a file after the version an author started from, for "Bring in Mia's changes", found from that version's hash, since each submission keeps the newest version it started from |
 | Submit | The extension | Opens a submission, or sends a new version of the author's own |

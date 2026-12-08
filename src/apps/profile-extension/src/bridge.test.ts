@@ -180,7 +180,7 @@ test("the calls on the author's changes go to the extension, and the changes it 
   assert.deepEqual(changes, calls)
   assert.deepEqual(sent, [])
 
-  const mine: ChangesView = { files: [], account: "linked", page: { kind: "overview" } }
+  const mine: ChangesView = { files: [], account: "linked", contributor: "Sam", pending: {}, page: { kind: "overview" } }
   bridge.showChanges(mine)
   bridge.show(FLYING)
   bridge.reset()

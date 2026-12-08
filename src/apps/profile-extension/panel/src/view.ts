@@ -43,11 +43,25 @@ export type ChangesView = {
    */
   account: "unlinked" | "linking" | "linked"
   /**
-   * The page the panel shows in place of its islands, or null for the islands. The extension keeps it, and the words
-   * typed on a file's page, so both survive VS Code hiding the panel, which ends its webview.
+   * The contributor name of the account this PC linked, as `Kai`, which the composer shows under Submit, or null for no
+   * account, or one the bot hasn't named yet. The bot gives it at linking and again at each check, so a rename with
+   * `/profiles name` shows.
+   */
+  contributor: string | null
+  /**
+   * What's on its way for each file, by its path, from the press until it's done. The file's page shows it on the button
+   * that started it, which stays off meanwhile, so a second press doesn't send the bot a second version.
+   */
+  pending: Record<string, Pending>
+  /**
+   * The page the panel shows in place of its islands, or null for the islands. The extension keeps it, the words typed
+   * on a file's page, and what's on its way, so all three survive VS Code hiding the panel, which ends its webview.
    */
   page: ChangesPage | null
 }
+
+/** A Submit, or "Add changes", on its way to the bot, or a "Bring in" downloading the live version and merging it. */
+export type Pending = "submitting" | "bringing-in"
 
 /** The overview of every changed file, or one file's page, where the author writes what they changed and submits it. */
 export type ChangesPage = { kind: "overview" } | { kind: "file"; path: string; words: string }

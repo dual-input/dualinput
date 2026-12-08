@@ -72,9 +72,9 @@ test("each refusal leads to what the panel shows: linking again, a newer live ve
   for (const kind of ["blocked", "unreadable", "unreadable-file", "unknown", "status-502"]) assert.equal(after(kind), "say")
 })
 
-test("linking's code trades for a token with the linking's nonce, and Withdraw and Version name the submission", async () => {
-  const { bot, calls } = fakeBot(({ url }) => (url.endsWith("/v1/token") ? { status: 200, body: { token: "the-token" } } : url.endsWith("/withdraw") ? { status: 200, body: {} } : { status: 410, body: { error: "withdrawn", message: "This submission isn't waiting." } }))
-  assert.equal(await bot.trade("the-code", "the-nonce"), "the-token")
+test("linking's code trades for a token and the contributor name with the linking's nonce, and Withdraw and Version name the submission", async () => {
+  const { bot, calls } = fakeBot(({ url }) => (url.endsWith("/v1/token") ? { status: 200, body: { token: "the-token", name: "Kai" } } : url.endsWith("/withdraw") ? { status: 200, body: {} } : { status: 410, body: { error: "withdrawn", message: "This submission isn't waiting." } }))
+  assert.deepEqual(await bot.trade("the-code", "the-nonce"), { token: "the-token", name: "Kai" })
   assert.deepEqual(calls[0]?.body, { code: "the-code", nonce: "the-nonce" })
   assert.deepEqual(await bot.withdraw("s1"), { ok: true, value: {} })
   assert.deepEqual(await bot.version("s1"), { ok: false, refusal: { kind: "withdrawn", message: "This submission isn't waiting." } })
@@ -83,6 +83,18 @@ test("linking's code trades for a token with the linking's nonce, and Withdraw a
     ["POST https://bot.example/v1/token", "POST https://bot.example/v1/submissions/s1/withdraw", "GET https://bot.example/v1/submissions/s1"],
   )
   assert.equal(bot.linkPage("the-nonce"), "https://bot.example/v1/link?nonce=the-nonce")
+
+  // A bot from before Token gave the name gives none.
+  const older = fakeBot(() => ({ status: 200, body: { token: "the-token" } }))
+  assert.deepEqual(await older.bot.trade("the-code", "the-nonce"), { token: "the-token", name: null })
+})
+
+test("Me asks with the token for its contributor name, and a token the bot doesn't know comes back as unlinked", async () => {
+  const linked = fakeBot(() => ({ status: 200, body: { name: "Kai" } }), "the-token")
+  assert.deepEqual(await linked.bot.me(), { ok: true, value: "Kai" })
+  assert.deepEqual(linked.calls[0], { method: "GET", url: "https://bot.example/v1/me", authorization: "Bearer the-token", body: undefined })
+  const forgotten = fakeBot(() => ({ status: 401, body: { error: "unlinked", message: "Link Discord first." } }), "an-old-token")
+  assert.deepEqual(await forgotten.bot.me(), { ok: false, refusal: { kind: "unlinked", message: "Link Discord first." } })
 })
 
 test("a linking this PC started lasts 30 minutes, and anything else kept reads as none, so a link nobody here asked for trades nothing", () => {

@@ -12,18 +12,25 @@ import { promisify } from "node:util"
 
 import * as vscode from "vscode"
 
-import type { ChangedFile, ChangesPage, ChangesView, Going } from "../../panel/src/view.ts"
+import type { ChangedFile, ChangesPage, ChangesView, Going, Pending } from "../../panel/src/view.ts"
 import type { ChangesCall } from "../bridge.ts"
 import { appliedNotice, type Dialog, discardDialog, type Notice, openDialog, whose } from "../submit-words.ts"
 import { afterRefusal, Bot, lastingLinking, newLinking, type Refusal, type Waiting } from "./bot.ts"
 import { changedFile, clashesIn, nameAndMaker, ownSubmission } from "./changes.ts"
 import { stayCurrent } from "./current.ts"
+import { discordAppInstalled, linkToOpen } from "./discord.ts"
 import { lineChanges } from "./lines.ts"
 import { fetchVersion, hashOf, isFilePath } from "./site.ts"
 import { folderFiles, fullPath, keepVersion, pruneVersions, readState, readVersion, restarted, startOf, type State, writeState } from "./state.ts"
 
 /** The author's token for the submission bot, in VS Code's secret storage, which keeps it out of their settings. */
 const TOKEN = "dualInput.botToken"
+
+/**
+ * The token's account's contributor name, beside the token in secret storage, which every VS Code window shares, so a
+ * window shows it from its start, before the bot answers, and while the bot can't be reached.
+ */
+const CONTRIBUTOR = "dualInput.contributorName"
 
 /**
  * The linking under way, as `Linking` in ./bot.ts, in secret storage, which every VS Code window shares, since VS Code
@@ -69,9 +76,16 @@ export class Author implements vscode.Disposable {
   private state: State | null = null
   private waiting: Waiting[] = []
   private account: ChangesView["account"] = "unlinked"
-  /** Where the panel is in the author's changes, and the words typed on each file's page, which outlive the panel's webview. */
+  private contributor: string | null = null
+  /**
+   * Where the panel is in the author's changes, the words typed on each file's page, and what's on its way for each file,
+   * which outlive the panel's webview.
+   */
   private page: Going = null
   private readonly words = new Map<string, string>()
+  private readonly pending = new Map<string, Pending>()
+  /** Whether Discord's app is installed, read once a session, as the first card opens. */
+  private discordApp: Promise<boolean> | undefined
   /** Whose submissions moved each file's live version on, by its path and the two hashes, as the bot's Changes request names them. */
   private readonly by = new Map<string, string[]>()
   private readonly asked = new Set<string>()
@@ -108,7 +122,9 @@ export class Author implements vscode.Disposable {
 
   /** Finds the window's profiles folder and brings it up to date, as VS Code starts in it or its folders change. */
   async start(): Promise<void> {
-    this.account = (await this.ends.secrets.get(TOKEN)) ? "linked" : "unlinked"
+    const linked = Boolean(await this.ends.secrets.get(TOKEN))
+    this.account = linked ? "linked" : "unlinked"
+    this.contributor = linked ? ((await this.ends.secrets.get(CONTRIBUTOR)) ?? null) : null
     const folder = (vscode.workspace.workspaceFolders ?? []).map(({ uri }) => uri).find((uri) => uri.scheme === "file" && readState(uri.fsPath) !== null)?.fsPath ?? null
     if (folder !== this.folder) {
       this.watcher?.dispose()
@@ -152,6 +168,8 @@ export class Author implements vscode.Disposable {
   }
 
   private async checkNow(folder: string): Promise<void> {
+    // The contributor name is the bot's, not the folder's, so its request runs beside the folder's check.
+    const named = this.fetchContributor()
     try {
       const { state, failed } = await stayCurrent(folder, fetch, this.held())
       this.state = state
@@ -163,7 +181,39 @@ export class Author implements vscode.Disposable {
     // A Changes request that failed is asked again once per check, not at every view.
     this.asked.clear()
     await this.fetchWaiting()
+    await named
     this.post()
+  }
+
+  /**
+   * Asks the bot for the linked account's contributor name, so a rename with `/profiles name` shows at the next check,
+   * and keeps it beside the token. A token the bot doesn't know is forgotten, so a file's page asks to link Discord.
+   */
+  private async fetchContributor(): Promise<void> {
+    const failed = (why: string) => this.ends.output.warn(`Dual Input couldn't get your contributor name from its submission bot: ${why}`)
+    try {
+      const token = await this.ends.secrets.get(TOKEN)
+      if (!token) return
+      const answer = await this.bot.me()
+      // A linking that finished meanwhile, as one that switched accounts, holds another account's token and name.
+      if ((await this.ends.secrets.get(TOKEN)) !== token) return
+      if (answer.ok) {
+        if (answer.value === this.contributor) return
+        await this.ends.secrets.store(CONTRIBUTOR, answer.value)
+        this.contributor = answer.value
+      } else if (afterRefusal(answer.refusal) === "relink") await this.forget()
+      else failed(answer.refusal.message)
+    } catch (error) {
+      failed(reason(error))
+    }
+  }
+
+  /** Forgets a token the bot doesn't know, and its name, so a file's page asks to link Discord. */
+  private async forget(): Promise<void> {
+    await this.ends.secrets.delete(CONTRIBUTOR)
+    await this.ends.secrets.delete(TOKEN)
+    this.account = "unlinked"
+    this.contributor = null
   }
 
   /** Asks the bot for the submissions waiting, and hands the language server them, with the live files, which a check may have changed. */
@@ -184,6 +234,7 @@ export class Author implements vscode.Disposable {
   private async tokenChanged(): Promise<void> {
     const linked = Boolean(await this.ends.secrets.get(TOKEN))
     this.account = linked ? "linked" : this.account === "linking" ? "linking" : "unlinked"
+    this.contributor = linked ? ((await this.ends.secrets.get(CONTRIBUTOR)) ?? null) : null
     this.post()
     // The bot marks the author's own submissions from the token, so another token changes which they are.
     await this.fetchWaiting()
@@ -227,7 +278,7 @@ export class Author implements vscode.Disposable {
     const shown = this.page?.kind === "file" ? this.page.path : null
     if (shown !== null && !files.some(({ path: file }) => file === shown)) this.page = files.length > 0 ? { kind: "overview" } : null
     const page: ChangesPage | null = this.page === null || this.page.kind === "overview" ? this.page : { kind: "file", path: this.page.path, words: this.words.get(this.page.path) ?? "" }
-    return { files, account: this.account, page }
+    return { files, account: this.account, contributor: this.contributor, pending: Object.fromEntries(this.pending), page }
   }
 
   /** A file's text and hash: an editor's while it holds edits not yet saved, and otherwise the folder's. */
@@ -355,18 +406,35 @@ export class Author implements vscode.Disposable {
       case "diff":
         return this.diff(call.path)
       case "update":
-        return this.inTurn(() => this.bringIn(call.path))
+        return this.whilePending(call.path, "bringing-in", () => this.bringIn(call.path))
       case "link":
         return this.link(call.start)
       case "submit":
-        return this.inTurn(() => this.submit(call.path, call.words))
+        return this.whilePending(call.path, "submitting", () => this.submit(call.path, call.words))
       case "withdraw":
         return this.inTurn(() => this.withdraw(call.path))
       case "discard":
         return this.inTurn(() => this.discard(call.path))
       case "card":
-        if (call.url) await vscode.env.openExternal(vscode.Uri.parse(call.url))
+        if (call.url) await vscode.env.openExternal(vscode.Uri.parse(linkToOpen(call.url, await (this.discordApp ??= discordAppInstalled()))))
         return
+    }
+  }
+
+  /**
+   * Runs a Submit or a Bring in of a file in a turn of the folder's record, with the file's page showing it on its button
+   * from the press until it's done. A Submit can take seconds, and a second press meanwhile would send the bot a second
+   * version of the submission, so a press on a file with either on its way does nothing.
+   */
+  private async whilePending(file: string, pending: Pending, work: () => Promise<void>): Promise<void> {
+    if (this.pending.has(file)) return
+    this.pending.set(file, pending)
+    this.post()
+    try {
+      await this.inTurn(work)
+    } finally {
+      this.pending.delete(file)
+      this.post()
     }
   }
 
@@ -426,11 +494,13 @@ export class Author implements vscode.Disposable {
   /**
    * Linking Discord: the bot's page in the browser starts Discord's sign-in, and the browser hands the code back through
    * the `vscode://` link, which `handleUri` trades for the token, with the nonce kept as the linking started. Stopping
-   * only stops the panel waiting, so a linking finished in the browser afterward still links.
+   * only stops the panel waiting, so a linking finished in the browser afterward still links. "Switch account" starts a
+   * linking with an account linked, which keeps submitting until the new account's token replaces it.
    */
   private async link(start: boolean): Promise<void> {
+    const before = async () => ((await this.ends.secrets.get(TOKEN)) ? "linked" : "unlinked")
     if (!start) {
-      if (this.account === "linking") this.account = "unlinked"
+      if (this.account === "linking") this.account = await before()
       return this.post()
     }
     const linking = newLinking(Date.now())
@@ -438,7 +508,7 @@ export class Author implements vscode.Disposable {
     this.account = "linking"
     this.post()
     if (!(await vscode.env.openExternal(vscode.Uri.parse(this.bot.linkPage(linking.nonce))))) {
-      this.account = "unlinked"
+      this.account = await before()
       this.post()
     }
   }
@@ -491,10 +561,7 @@ export class Author implements vscode.Disposable {
     const shown = () => JSON.stringify([this.last?.files.find(({ path: one }) => one === file)?.stands, this.last?.account])
     const before = shown()
     const after = afterRefusal(refusal)
-    if (after === "relink") {
-      await this.ends.secrets.delete(TOKEN)
-      this.account = "unlinked"
-    }
+    if (after === "relink") await this.forget()
     if (after === "sources" && this.folder) await this.checkNow(this.folder)
     if (after === "waiting") await this.fetchWaiting()
     this.post()
@@ -534,7 +601,11 @@ export class Author implements vscode.Disposable {
         // Only a linking this PC started trades a code, so a link someone else made links nobody here to their account.
         const linking = lastingLinking(await this.ends.secrets.get(LINKING), Date.now())
         if (!linking) throw new Error("no linking started in VS Code is waiting for this link")
-        await this.ends.secrets.store(TOKEN, await this.bot.trade(query.get("code") ?? "", linking.nonce))
+        const { token, name } = await this.bot.trade(query.get("code") ?? "", linking.nonce)
+        // The name goes in first, since every window reads it as it hears of the token.
+        if (name) await this.ends.secrets.store(CONTRIBUTOR, name)
+        else await this.ends.secrets.delete(CONTRIBUTOR)
+        await this.ends.secrets.store(TOKEN, token)
         await this.ends.secrets.delete(LINKING)
       } catch (error) {
         // A failed trade leaves the token there was, if any.

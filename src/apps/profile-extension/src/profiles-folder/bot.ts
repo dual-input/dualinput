@@ -1,8 +1,9 @@
 // The submission bot's requests, as the extension makes them (record/areas/profiles/09-getting-and-submitting.md, "The
 // bot's requests"): Waiting, which every submission still open; Changes, whose submissions to a file went live since the
-// author started; Submit, Withdraw, and Version; and Token, which trades linking's one-time code for the token each
-// other request carries. A refusal comes back as the bot's kind and sentence, since the extension acts on its kind. It
-// imports nothing of VS Code's, so Node's test runner tests it against a fake bot.
+// author started; Submit, Withdraw, and Version; Token, which trades linking's one-time code for the token each other
+// request carries and the account's contributor name; and Me, which gives that name again, after a rename. A refusal
+// comes back as the bot's kind and sentence, since the extension acts on its kind. It imports nothing of VS Code's, so
+// Node's test runner tests it against a fake bot.
 
 import { randomBytes } from "node:crypto"
 
@@ -95,12 +96,23 @@ export class Bot {
     return this.ask("GET", `/v1/submissions/${encodeURIComponent(submission)}`)
   }
 
-  /** Trades linking's one-time code, with the nonce the linking started with, for the author's token. */
-  async trade(code: string, nonce: string): Promise<string> {
-    const answer = await this.ask<{ token?: unknown }>("POST", "/v1/token", { code, nonce })
+  /**
+   * Trades linking's one-time code, with the nonce the linking started with, for the author's token and their contributor
+   * name, or null for a bot that gave none.
+   */
+  async trade(code: string, nonce: string): Promise<{ token: string; name: string | null }> {
+    const answer = await this.ask<{ token?: unknown; name?: unknown }>("POST", "/v1/token", { code, nonce })
     if (!answer.ok) throw new Error(answer.refusal.message)
     if (typeof answer.value.token !== "string") throw new Error("the bot gave no token")
-    return answer.value.token
+    return { token: answer.value.token, name: typeof answer.value.name === "string" ? answer.value.name : null }
+  }
+
+  /** The contributor name of the account the author's token belongs to, which `/profiles name` changes. */
+  async me(): Promise<Answer<string>> {
+    const answer = await this.ask<{ name?: unknown }>("GET", "/v1/me")
+    if (!answer.ok) return answer
+    if (typeof answer.value.name !== "string") throw new Error("the bot gave no name")
+    return { ok: true, value: answer.value.name }
   }
 
   /**

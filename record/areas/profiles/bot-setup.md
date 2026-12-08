@@ -67,6 +67,7 @@ In the Developer Portal, the app `DISCORD_APPLICATION_ID`:
 - "Mention @everyone, @here, and All Roles" is off for @everyone, Reviewer, and Profile developer, so @everyone and @here are the user's alone, as the server's owner (user, 2026-12-08); Discord turns it on for @everyone in a new server.
   The bot's role, "Dual Input", keeps it, since a post's followers' role isn't mentionable, and only someone holding it pings a role that isn't; every message the bot sends allows mentions of people and roles at most, never @everyone or @here, and the bot makes each followers' role with no permissions of its own.
 - The bot's role must sit above every role it gives, since a role manages only the roles below it.
+- No role but the bot's holds Manage Threads or Manage Messages, in the server or in either forum, so only the server's owner can delete a post or a card (read from Discord's roles and the forums' overrides, 2026-12-08), and the bot doesn't remake either, so [a deleted post or card](#a-deleted-post-or-card) is put right by hand.
 - Before the daily check first runs, link `DISCORD_OWNER`'s account: the check credits a file from before the bot to that account only when it makes the file's post, so a post made before the link stays uncredited.
 
 ## GitHub
@@ -79,14 +80,40 @@ The GitHub App, owned by the dual-input organization, `GITHUB_APP_ID`, installed
 | Homepage URL | `https://dualinput.app` |
 | Webhook | Active, to `https://bot.dualinput.app/github/webhooks`, with `GITHUB_WEBHOOK_SECRET` |
 | Repository permissions | Actions: Read-only; Contents: Read and write; Issues: Read and write; Pull requests: Read and write; Metadata: Read-only |
-| Events | Issue comment, Pull request, Pull request review comment, Push, and Workflow job |
+| Events | Issue comment, Pull request, Pull request review, Pull request review comment, Push, and Workflow job |
 | Where it installs | Only on the dual-input organization, and installed on `dual-input/profiles` alone |
 | Logo | `target/icons/avatar.png`, which `node tools/icons.ts` draws, on the badge background `#0a0a0a` |
 
 In `dual-input/profiles`:
 
 - Settings, General, Pull Requests: Allow rebase merging stays on, since the bot merges by rebasing.
+- Settings, Rules, Rulesets: "Submission branches, the bot's alone", active, targets the branches `submission/*`, restricts their creation and updates, and lets the Dual Input App bypass it always.
 - The bot follows two jobs of its CI by their names, "Build and check every profile" and "Publish to profiles.dualinput.app", which `src/bot/src/webhooks.ts` names too, so a rename changes both.
+
+## A deleted post or card
+
+A deleted card leaves its submission with no Approve button, and a deleted post stops every submission of its file, and fails the daily check every day, until its record goes.
+
+If a submission's card is gone:
+
+1. Close its pull request on GitHub, or have its submitter withdraw it.
+   The submission ends, the bot's log shows the card's edit failing, and if it was the file's first submission, its post stays open until the file's next submission takes it over.
+2. Ask the submitter to submit again, which posts a new card.
+
+If a post is gone:
+
+1. Remove the bot's record of it, with the file's path, such as `aircraft/asobo-c172sp.yaml`, in place of `<file>`:
+
+   ```powershell
+   node node_modules/wrangler/bin/wrangler.js d1 execute DB --remote --config src/bot/wrangler.jsonc --command "DELETE FROM posts WHERE file = '<file>'"
+   ```
+
+   The answer shows `"changes": 1`.
+2. If a submission of the file was waiting, close its pull request on GitHub, since its card went with the post, and ask its submitter to submit again.
+3. Delete the post's followers' role, which has the post's title as its name, in the server's Roles.
+
+The next daily check makes a live file's post again, with its contributors, and a file that isn't live gets one at its next submission.
+Its followers follow again with the new post's bell.
 
 ## Known traps
 

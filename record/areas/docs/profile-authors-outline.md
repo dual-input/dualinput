@@ -240,7 +240,7 @@ A page names a page that isn't written yet without linking it, since the link wo
 | Your first entry | Write one entry, for a reader whose aircraft the beacon's names don't fit | Find a control's variables and events |
 | How syncing works | Reading: "Find a control's variables and events shows how to find one." | Find a control's variables and events |
 | How syncing works | Reading's box, "Why functions like A() and L(), and not calculator code?", which gets a closing link to the reasons in full (user, 2026-12-08) | The format's section on names, in Variables and events or Reference, wherever it lands |
-| How syncing works | Writing: "a write function runs code of your own" | Write functions, in Reading and writing |
+| How syncing works | Writing with a function: "A later page covers write functions in full." | Write functions, in Reading and writing |
 | How syncing works | When nothing can be read: event entries and shadow values | Their pages in Reading and writing |
 
 ## Open points

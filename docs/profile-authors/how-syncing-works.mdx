@@ -83,12 +83,20 @@ For anything complex, where you'd have written calculator code, a write function
 
 ## Writing
 
-The simplest `write{:.field}` sets the value directly, as the beacon's does, by sending an event with the value or setting a variable.
+An entry's `write{:.field}` takes the shared value and puts the control there.
+Which kind you use depends on what the aircraft lets you send.
 
-Many controls can't be set to a value, only flipped or stepped.
-For these, Dual Input turns the shared state into the presses that reach it.
+### Setting the value
 
-A `toggle{:.field}` flips a control that has two positions, such as the C172's water rudder:
+When the aircraft takes the value as it is, the `write{:.field}` names where it goes:
+
+- `write: K('BEACON_LIGHTS_SET'){:.line}` sends an event with the value
+- `write: B('LIGHTING_POTENTIOMETER_7_Set'){:.line}` sends an input event with the value
+- `write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100'){:.line}` sets a variable to the value
+
+### Toggling
+
+When the only way to move a control is an event that flips it, `toggle{:.field}` names that event, as for the C172's water rudder:
 
 ```profile
 state:
@@ -101,7 +109,9 @@ state:
 
 Dual Input compares the cockpit's value with the shared one, and sends the toggle only when they differ.
 
-`inc{:.field}` and `dec{:.field}` step a control that moves one notch at a time, such as the G1000's map range:
+### Stepping
+
+When a control moves one notch at a time, `inc{:.field}` and `dec{:.field}` name its two events, as for the G1000's map range:
 
 ```profile
 state:
@@ -117,7 +127,26 @@ state:
 Dual Input turns the difference between the cockpit's value and the shared one into that many presses of `inc{:.field}` or `dec{:.field}`.
 On a control that goes round, such as a heading, it takes the shorter way.
 
-For anything these can't do, a write function runs code of your own.
+### Writing with a function
+
+For anything else, a write function runs JavaScript of your own.
+The C172's clock cycles its top display with one button, so its write works out how many presses reach the shared mode:
+
+```profile
+state:
+  clock_top_mode:
+    name: Clock OAT/Volts
+    read: instrument('M803', 'topSelectorMode')
+    write: |
+      (value) => {
+        const presses = (value - state.clock_top_mode + 3) % 3
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+        }
+      }
+```
+
+A later page covers write functions in full.
 
 ## When nothing can be read
 

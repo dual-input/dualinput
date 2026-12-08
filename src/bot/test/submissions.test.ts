@@ -134,13 +134,26 @@ test("a profile that imports a waiting module waits for it, and its card links t
   const card = textOf(post("Radio Plane · Maker").messages[1])
   assert.match(card, /Waiting for modules/)
   assert.match(card, new RegExp(`Checks run once <#${radio}> is live`))
+  const listed = ((await bot.send("GET", "/v1/waiting")).body.waiting as Listed[]).find((w) => w.submission === plane.body.submission)
+  assert.equal(listed?.stage, "modules")
 })
 
-test("Waiting lists each open submission with its paths, and Version gives its newest file until it ends", async () => {
+/** A submission as the Waiting request lists it. */
+type Listed = { submission: string; paths: string[]; submitter: string; stage: string; pullRequest: string | null; mine: boolean }
+
+test("Waiting lists each open submission with its paths, stage, and pull request, marks the asker's own, and Version gives its newest file until it ends", async () => {
   const zoe = await bot.link("1007", "Zoe")
   const sent = await bot.send("POST", "/v1/submissions", { file: "aircraft/listed.yaml", content: profile("Listed"), base: null, description: "Listed." }, zoe.token)
-  const listed = ((await bot.send("GET", "/v1/waiting")).body.waiting as { submission: string; paths: string[]; submitter: string }[]).find((w) => w.submission === sent.body.submission)
-  assert.deepEqual([listed?.paths, listed?.submitter], [["listed"], "Zoe"])
+  const listed = async (token?: string) => ((await bot.send("GET", "/v1/waiting", undefined, token)).body.waiting as Listed[]).find((w) => w.submission === sent.body.submission)
+  const own = await listed(zoe.token)
+  assert.deepEqual([own?.paths, own?.submitter, own?.stage, own?.mine], [["listed"], "Zoe", "checking", true])
+  const pull = [...bot.github.pulls.entries()].find(([, p]) => p.head === `submission/${sent.body.submission}`)?.[0]
+  assert.equal(own?.pullRequest, `https://github.com/dual-input/profiles/pull/${pull}`)
+  assert.equal((await listed())?.mine, false)
+  bot.worker.execute(`UPDATE submissions SET checks = 'failed' WHERE id = '${sent.body.submission}'`)
+  assert.equal((await listed())?.stage, "checks-failed")
+  bot.worker.execute(`UPDATE submissions SET state = 'stale' WHERE id = '${sent.body.submission}'`)
+  assert.equal((await listed())?.stage, "outdated")
   const got = await bot.send("GET", `/v1/submissions/${sent.body.submission}`)
   assert.deepEqual([got.status, got.body.content, got.body.file], [200, profile("Listed"), "aircraft/listed.yaml"])
 
@@ -152,6 +165,25 @@ test("Waiting lists each open submission with its paths, and Version gives its n
   assert.equal(((await bot.send("GET", "/v1/waiting")).body.waiting as { submission: string }[]).some((w) => w.submission === sent.body.submission), false)
   assert.equal((await bot.send("GET", `/v1/submissions/${sent.body.submission}`)).status, 410)
   assert.match(await fetch(`${bot.url}/open/${sent.body.submission}`).then((a) => a.text()), /"step":\{"at":"withdrawn"\}/)
+})
+
+test("Changes names whose submissions to a file went live from the version an author started from, oldest first", async () => {
+  await bot.link("1010", "Nia")
+  await bot.link("1011", "Rex")
+  const file = "aircraft/changed.yaml"
+  // Three live submissions to one file, as the bot's records hold them: Nia's first, from nothing, then Rex's from the
+  // version hers made, then Nia's again from the one his made.
+  const live = (id: string, discord: string, base: string | null, merged: number) =>
+    `INSERT INTO submissions (id, file, name, submitter, state, checks, description, base, adds, branch, version, created) SELECT '${id}', '${file}', 'Changed', id, 'live', 'passed', 'A change.', ${base ? `'${base}'` : "NULL"}, ${base ? 0 : 1}, 'submission/${id}', 1, ${merged} FROM accounts WHERE discord = '${discord}';` +
+    `INSERT INTO contributions (submission, file, account, merged) SELECT '${id}', '${file}', id, ${merged} FROM accounts WHERE discord = '${discord}';`
+  bot.worker.execute(live("changed1", "1010", null, 1000) + live("changed2", "1011", hash("one"), 2000) + live("changed3", "1010", hash("two"), 3000))
+  const by = async (since?: string) => (await bot.send("GET", `/v1/changes?file=${file}${since ? `&since=${since}` : ""}`)).body.by
+  assert.deepEqual(await by(), ["Nia", "Rex"])
+  assert.deepEqual(await by(hash("one")), ["Rex", "Nia"])
+  assert.deepEqual(await by(hash("two")), ["Nia"])
+  // A version no submission started from, as one an outside change made, names nobody.
+  assert.deepEqual(await by(hash("an outside change")), [])
+  assert.equal((await bot.send("GET", "/v1/changes?file=README.md")).status, 400)
 })
 
 test("an unlinked, blocked, or other author is refused, and so is a file outside the profiles", async () => {

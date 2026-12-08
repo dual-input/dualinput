@@ -7,7 +7,7 @@
 import { verified } from "./discord.ts"
 import { handle } from "./interactions.ts"
 import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
-import { contributorsRequest } from "./contributors.ts"
+import { changesRequest, contributorsRequest } from "./contributors.ts"
 import { openPage } from "./open.ts"
 import { dailyPosts } from "./posts.ts"
 import { runStep, type Step } from "./steps.ts"
@@ -121,7 +121,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     case "POST /v1/submissions":
       return submit(env, request)
     case "GET /v1/waiting":
-      return waiting(env)
+      return waiting(env, request)
+    case "GET /v1/changes":
+      return changesRequest(env, url)
     case "GET /v1/contributors":
       return contributorsRequest(env)
     case "POST /github/webhooks":

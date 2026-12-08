@@ -20,6 +20,34 @@ export type CardState = "waiting" | "stale" | "approved" | "unpublished" | "live
 /** Where CI's automated checks of the submission's pull request stand. */
 export type CheckState = "running" | "passed" | "failed"
 
+/**
+ * Where a submission that hasn't ended stands, as its card's line says it, which the Waiting request gives the profile
+ * extension's panel too. `Stage` in src/apps/profile-extension/panel/src/view.ts names the same stages, so change both
+ * together.
+ */
+export type Stage = "modules" | "checking" | "checks-failed" | "waiting" | "outdated" | "approved" | "publish-failed"
+
+/**
+ * A submission's stage, from its state, its checks, and whether a module it imports waits as a submission of its own, or
+ * its state once it went live or ended. A waiting submission stands where its checks do, since no one can approve it
+ * before they pass, and its checks wait for its modules.
+ */
+export function stageOf(state: CardState, check: CheckState, modules: boolean): Stage | Extract<CardState, "live" | "withdrawn" | "closed"> {
+  switch (state) {
+    case "waiting":
+      if (modules) return "modules"
+      return check === "running" ? "checking" : check === "failed" ? "checks-failed" : "waiting"
+    case "stale":
+      return "outdated"
+    case "approved":
+      return "approved"
+    case "unpublished":
+      return "publish-failed"
+    default:
+      return state
+  }
+}
+
 /** What a card shows of a submission. */
 export interface CardView {
   /** The submission's ID, which its buttons carry. */
@@ -79,20 +107,24 @@ export function card(view: CardView): APIMessageTopLevelComponent[] {
   return [container.toJSON()]
 }
 
-/** Where it stands. A waiting submission stands where its checks do, since no one can approve it before they pass. */
+/** Where it stands, by its stage. */
 function status(view: CardView): string {
   const approvers = either(view.approvers)
-  switch (view.state) {
+  const modules = view.modules ?? []
+  switch (stageOf(view.state, view.check, modules.length > 0)) {
+    case "modules":
+      return line("waiting", "Waiting for modules", `Checks run once ${both(modules)} ${modules.length > 1 ? "are" : "is"} live. Then ${approvers} can approve it.`)
+    case "checking":
+      return line("working", "Running automated checks", `Once they pass, ${approvers} can approve it.`)
+    case "checks-failed":
+      return line("failed", "Automated checks failed", `[See what failed](${view.checks}). A new version runs them again.`)
     case "waiting":
-      if (view.modules?.length) return line("waiting", "Waiting for modules", `Checks run once ${both(view.modules)} ${view.modules.length > 1 ? "are" : "is"} live. Then ${approvers} can approve it.`)
-      if (view.check === "running") return line("working", "Running automated checks", `Once they pass, ${approvers} can approve it.`)
-      if (view.check === "failed") return line("failed", "Automated checks failed", `[See what failed](${view.checks}). A new version runs them again.`)
       return line("waiting", "Waiting for approval", `Checks passed. ${approvers} can approve it.`)
-    case "stale":
+    case "outdated":
       return line("stale", "Outdated", `The profile changed after it was sent, so ${view.submitter} needs to send it again.`)
     case "approved":
       return line("working", `Approved by ${view.by ?? "a reviewer"}`, "Publishing…")
-    case "unpublished":
+    case "publish-failed":
       return line("failed", "Publishing failed", `Approved by ${view.by ?? "a reviewer"}. It goes live as soon as a publish succeeds.`)
     case "live":
       return line("live", "Live", "Pilots get it the next time they start the sim.")

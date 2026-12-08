@@ -13,7 +13,7 @@ import { randomId } from "./ids.ts"
 import type { Env } from "./index.ts"
 import { endPost, livePost, openFirstPost, postLink, postOf, reopen } from "./posts.ts"
 import { isSubmittable, moduleFile, type ReadFile, readFile } from "./profile-file.ts"
-import { type CardState, type CardView, cardMessage, type CheckState } from "./profiles/card.ts"
+import { type CardState, type CardView, cardMessage, type CheckState, stageOf } from "./profiles/card.ts"
 import { changesMessage } from "./profiles/updates.ts"
 import type { ProfileStatus } from "./profiles/summary.ts"
 import { discord } from "./rest.ts"
@@ -216,11 +216,19 @@ export async function end(env: Env, row: SubmissionRow, how: "withdrawn" | "clos
   if (row.adds && !(await fileAt(env, row.file, "main"))) await endPost(env, row.file, post.thread, readOf(row), how)
 }
 
-/** The Waiting request: each open submission's file, the paths its variants cover, its submitter, and its card, for the extension's checks as an author types. */
-export async function waiting(env: Env): Promise<Response> {
+/**
+ * The Waiting request: each open submission's file, the paths its variants cover, its submitter, its card, its stage as
+ * the card says it, and its pull request, for the extension's checks as an author types and for its panel. A request
+ * that carries an author's token marks their own submissions `mine`, so their panel shows each one's progress on any PC
+ * they linked, where the rest are someone else's, which the panel keeps them from submitting over.
+ */
+export async function waiting(env: Env, request: Request): Promise<Response> {
+  const account = await accountOf(env, request)
   const rows = await env.DB.prepare(
     `SELECT s.*, a.name AS submitter_name, p.thread FROM submissions s JOIN accounts a ON a.id = s.submitter LEFT JOIN posts p ON p.file = s.file WHERE s.${SQL_OPEN} ORDER BY s.created`,
   ).all<SubmissionRow & { submitter_name: string; thread: string | null }>()
+  // A module whose own submission is open holds back the profiles that import it, as the card's "Waiting for modules" says.
+  const open = new Set(rows.results.map((row) => row.file))
   return Response.json({
     waiting: rows.results.map((row) => ({
       submission: row.id,
@@ -228,6 +236,9 @@ export async function waiting(env: Env): Promise<Response> {
       paths: JSON.parse(row.paths) as string[],
       submitter: row.submitter_name,
       card: row.thread && row.card ? postLink(env, row.thread, row.card) : null,
+      stage: stageOf(row.state, row.checks, (JSON.parse(row.imports) as string[]).some((name) => open.has(moduleFile(name)))),
+      pullRequest: row.pull === null ? null : webPage(env, `pull/${row.pull}`),
+      mine: row.submitter === account?.id,
     })),
   })
 }

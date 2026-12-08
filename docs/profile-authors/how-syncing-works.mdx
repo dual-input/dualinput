@@ -59,6 +59,8 @@ Once you find a variable that holds the state of the control you want to sync, y
 
 - `read: A('LIGHT BEACON:1', 'Bool'){:.line}` for a sim variable
 - `read: L('LIGHTING_POTENTIOMETER_7'){:.line}` for an aircraft's own variable
+- `read: Z('Anim_CARGO_LEFT_Position'){:.line}` for an aircraft's own variable that each copy of the aircraft keeps apart
+- `read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value'){:.line}` for a cockpit component's own variable
 - `read: B('ELECTRICAL_BATTERY_1'){:.line}` for an input event
 - `read: instrument('M803', 'topSelectorMode'){:.line}` for a value inside an instrument
 

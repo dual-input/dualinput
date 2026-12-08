@@ -55,8 +55,20 @@ A cockpit that already reads `1{:.number}` gets no write.
 
 ## Reading
 
-An entry's `read{:.field}` names where its control's value lives, such as a sim variable, a local variable, an input event, a component's variable, or a value inside an instrument.
-Later pages explain each.
+Once you find a variable that holds the state of the control you want to sync, you write it with the function for its kind:
+
+- `read: A('LIGHT BEACON:1', 'Bool'){:.line}` for a sim variable
+- `read: L('LIGHTING_POTENTIOMETER_7'){:.line}` for an aircraft's own variable
+- `read: instrument('M803', 'topSelectorMode'){:.line}` for a value inside an instrument
+
+Find a control's variables and events shows how to find one.
+
+<Question title="Why functions like A() and L(), and not calculator code?">
+Dual Input has to know exactly what each name is, since it reads the value, compares it, checks that a write reads back, and skips a write the cockpit already matches.
+A call such as `A('LIGHT BEACON:1', 'Bool')` gives the kind, the name, and the unit, so the checker catches a missing unit or an event where a state belongs, and VS Code completes names and shows their live values.
+Calls also spare you calculator code's pitfalls, such as a `K:` event's values going in reverse order, and the quoting it needs inside a profile.
+The same calls work on a `read:` line and in a write function, and they leave room for helpers such as `.fallback()`.
+</Question>
 
 ## Writing
 
@@ -110,7 +122,8 @@ state:
 ```
 
 Dual Input keeps no state for an event entry.
-It only makes sure every cockpit repeats the same event, so a pilot whose sim crashes doesn't get the presses from before.
+It only makes sure every cockpit repeats the same event, so it can't tell whether the cockpits match, or bring back one that missed a press.
+Read a control's state wherever the aircraft exposes it, and keep event entries for controls with nothing to read.
 
 You can also count a control's events into a value of its own, a shadow value, which Dual Input then keeps as it keeps any other state.
 A shadow value starts from a value you give it, so it's right only while the aircraft starts there and nothing moves the control past the events it counts.

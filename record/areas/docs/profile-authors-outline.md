@@ -135,6 +135,7 @@ Each page's title comes from its content once it's written.
 - **Framing** (user, 2026-12-08), which replaces the draft of 2026-12-06: Dual Input maintains awareness of the aircraft's state through each entry's `read`, sends a change to the other cockpits, and each compares it with its own and uses the `write` to match, in the user's own words as the page's opening.
   Then the beacon followed through those steps; values, not actions, shown by a pilot whose sim crashes, since a link cut of up to 30 minutes replays every change, events included ([catch-up](../sync/03-catch-up.md#which-catch-up-runs-when)); reading in a line; writing, where the space goes, with toggle and steps as the writes that turn the shared state into presses, and write functions in a line; and when nothing can be read, event entries first, then shadow values, each with its caveat.
   Best practices, "Couldn't sync", who may move a control, and what to leave out stay off the page; recommended ways to write an entry get a page of their own later.
+- **Decisions** (user, 2026-12-08): the beacon's walk-through is four one-sentence Steps under its entry, with values in teal; drawings of it were tried and dropped. Values, not actions is cut. Reading is short: find a variable, write it with the function for its kind, a few examples, a pointer to finding variables, and a box on why names are functions, not calculator code. The preference for reading state over events goes where event entries come in, with why they're second best.
 
 ### Variables and events
 
@@ -237,6 +238,10 @@ A page names a page that isn't written yet without linking it, since the link wo
 | What's in a profile | The parts table's `displays` and `state` rows, linked from the part's name as `aircraft` and `import` are | Displays and figures, and the first page of Reading and writing |
 | What's in a profile | Displays, state, and seats: the `displays` line | Displays and figures |
 | Your first entry | Write one entry, for a reader whose aircraft the beacon's names don't fit | Find a control's variables and events |
+| How syncing works | Reading: "Find a control's variables and events shows how to find one." | Find a control's variables and events |
+| How syncing works | Reading's box, "Why functions like A() and L(), and not calculator code?", which gets a closing link to the reasons in full (user, 2026-12-08) | The format's section on names, in Variables and events or Reference, wherever it lands |
+| How syncing works | Writing: "a write function runs code of your own" | Write functions, in Reading and writing |
+| How syncing works | When nothing can be read: event entries and shadow values | Their pages in Reading and writing |
 
 ## Open points
 

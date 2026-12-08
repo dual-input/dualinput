@@ -69,6 +69,18 @@ test("a reviewer's Approve asks to publish, and Publish merges the pull request 
   assert.match(card(id), /Approved by <@2001>\*\*\n-# Publishing…/)
 })
 
+test("Publish removes Approve's question at once, and a merge GitHub refuses puts the card back to waiting and says so in a message of its own", async () => {
+  const rae = await bot.link("2102", "Rae")
+  const id = await submitted(rae.token, "aircraft/refused.yaml", profile("Refused"))
+  // `main` moved under the branch's commit, so GitHub refuses the merge Publish asks for.
+  bot.github.refs.set(`heads/submission/${id}`, bot.github.commit({ "README.md": "Moved.\n" }))
+  await bot.press(`approve:${id}`, reviewer)
+  await bot.press(`publish:${id}:1`, reviewer, "refused-token")
+  await eventually(() => bot.discord.replies.get("refused-token") === "deleted", "the question's removal")
+  await eventually(() => textOf(bot.discord.followUps.get("refused-token")) === "Something went wrong on our side. Try again in a minute.", "the message that it failed")
+  assert.doesNotMatch(card(id), /Approved by/)
+})
+
 test("each row of the approval table holds, and a presser who may not approve hears who may", async () => {
   const first = await bot.link("2201", "First")
   const later = await bot.link("2202", "Later")

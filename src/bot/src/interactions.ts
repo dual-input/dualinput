@@ -166,13 +166,16 @@ async function block(env: Env, person: string, by: string): Promise<number> {
 }
 
 /**
- * An approval: the card says "Approved", and the bot merges the pull request by rebasing, so
- * `main` gets the branch's one commit with its submitter as its author. A merge GitHub refuses,
- * such as one that `main` moved under, puts the submission back to waiting, and the presser hears so.
+ * An approval: Approve's question goes at once, the card says "Approved", and the bot merges the
+ * pull request by rebasing, so `main` gets the branch's one commit with its submitter as its
+ * author. The question goes before the merge, which takes GitHub some seconds, so it doesn't
+ * linger. A merge GitHub refuses, such as one that `main` moved under, puts the submission back to
+ * waiting, and the presser hears so in a message of its own, since the question is gone.
  */
 async function approve(env: Env, row: SubmissionRow, by: string, token: string): Promise<void> {
   const taken = await env.DB.prepare("UPDATE submissions SET state = 'approved', approved_version = version, by = ? WHERE id = ? AND state = 'waiting' AND version = ?").bind(by, row.id, row.version).run()
-  if (!taken.meta.changes) return deleteReply(env, token)
+  await deleteReply(env, token)
+  if (!taken.meta.changes) return
   // The row says approved, which holds the file against everyone, so a card that fails to redraw
   // mustn't stop the merge; the merge's webhook draws the card again.
   await editCard(env, row.id).catch((error) => console.error(`couldn't draw ${row.id}'s card as approved:`, error))
@@ -182,9 +185,8 @@ async function approve(env: Env, row: SubmissionRow, by: string, token: string):
   } catch {
     await env.DB.prepare("UPDATE submissions SET state = 'waiting', approved_version = NULL, by = NULL WHERE id = ?").bind(row.id).run()
     await editCard(env, row.id)
-    return editReply(env, token, REPLIES.wentWrong())
+    await followUp(env, token, REPLIES.wentWrong())
   }
-  await deleteReply(env, token)
 }
 
 /**
@@ -250,4 +252,9 @@ async function editReply(env: Env, token: string, card: APIContainerComponent): 
 /** Removes the reply an interaction answered, such as Approve's question once Publish or Cancel ends it. */
 async function deleteReply(env: Env, token: string): Promise<void> {
   await discord(env, "DELETE", `/webhooks/${env.DISCORD_APPLICATION_ID}/${token}/messages/@original`)
+}
+
+/** A new reply only the presser sees, after the interaction's answer, through the interaction's own address. */
+async function followUp(env: Env, token: string, card: APIContainerComponent): Promise<void> {
+  await discord(env, "POST", `/webhooks/${env.DISCORD_APPLICATION_ID}/${token}`, { flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2, components: [card], allowed_mentions: { parse: [] } })
 }

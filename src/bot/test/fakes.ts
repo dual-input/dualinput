@@ -176,6 +176,12 @@ export function fakeDiscord(standIn: StandIn) {
     replies.set(token ?? "", "deleted")
     return {}
   })
+  /** Each message the bot sent after an interaction's answer, by the interaction's token. */
+  const followUps = new Map<string, unknown>()
+  standIn.on("POST /webhooks/:app/:token", (call, { token }) => {
+    followUps.set(token ?? "", call.body)
+    return { body: { id: String(next++) } }
+  })
   const thread = (id: string | undefined) => threads.get(id ?? "")
   const missing = { status: 404, body: { message: "Unknown Channel", code: 10003 } }
 
@@ -223,6 +229,7 @@ export function fakeDiscord(standIn: StandIn) {
   return {
     threads,
     replies,
+    followUps,
     bells,
     roles,
     held,

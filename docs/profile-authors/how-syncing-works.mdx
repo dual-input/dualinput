@@ -1,0 +1,109 @@
+---
+title: How syncing works
+description: Dual Input reads the aircraft's state, shares it, and writes it into every cockpit.
+reader: profile-author
+level: new
+need: "Profile author: know what Dual Input does with an entry's read and write, so I can write entries that sync."
+sources:
+  - record/areas/sync/01-profile-entries.md
+  - record/areas/sync/02-live-sync.md
+  - record/areas/sync/03-catch-up.md
+  - record/areas/profiles/01-format-and-delivery.md
+  - profiles/aircraft/asobo-c172sp.yaml
+  - profiles/modules/asobo_mpa_g1000.yaml
+  - profiles/modules/asobo_transponder_as76c.yaml
+---
+
+Dual Input maintains awareness of the aircraft's current state, using each entry's `read{:.field}`.
+When the state changes in one pilot's cockpit, Dual Input sends that change to the other cockpits.
+Each of them compares the incoming state with its own, and uses the entry's `write{:.field}` to set its aircraft to match the shared state.
+
+## One change, from cockpit to cockpit
+
+The C172's beacon reads the beacon switch, and sets it with an event:
+
+```profile
+state:
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
+```
+
+When you switch the beacon on:
+
+1. Its `read{:.field}`, `A:LIGHT BEACON:1`, changes from 0 to 1.
+2. Dual Input sends the new value, 1, to the other cockpits.
+3. Each compares it with its own beacon.
+   One that reads 0 sends `K:BEACON_LIGHTS_SET` with 1, and one that already reads 1 does nothing.
+4. The beacon then reads 1 in every cockpit.
+
+## Values, not actions
+
+Dual Input syncs the beacon's value, not what you did to it.
+So one entry covers the switch however it moves: a click in the cockpit, a key binding, or a hardware switch.
+
+It also brings back a pilot whose sim crashes.
+Once their aircraft loads again, Dual Input sets each of its entries to the shared state, wherever the controls have moved since.
+
+## Reading
+
+An entry's `read{:.field}` names where its control's value lives, such as a sim variable, a local variable, an input event, a component's variable, or a value inside an instrument.
+Later pages explain each.
+
+## Writing
+
+The simplest `write{:.field}` sets the value directly, as the beacon's does, by sending an event with the value or setting a variable.
+
+Many controls can't be set to a value, only flipped or stepped.
+For these, Dual Input turns the shared state into the presses that reach it.
+
+A `toggle{:.field}` flips a control that has two positions, such as the C172's water rudder:
+
+```profile
+state:
+  water_rudder:
+    name: Water Rudder
+    read: A('WATER RUDDER HANDLE POSITION', 'Bool')
+    write:
+      toggle: K('TOGGLE_WATER_RUDDER')
+```
+
+Dual Input compares the cockpit's value with the shared one, and sends the toggle only when they differ.
+
+`inc{:.field}` and `dec{:.field}` step a control that moves one notch at a time, such as the G1000's map range:
+
+```profile
+state:
+  g1000_map_range_mfd:
+    name: G1000 MFD Map Range
+    read: instrument('AS1000_MFD', 'settingSaveManager.entries.8.setting._value')
+    write:
+      inc: B('AS1000_RANGE_ZOOM_MFD_Inc', 1)
+      dec: B('AS1000_RANGE_ZOOM_MFD_Dec', 1)
+      wrap: false
+```
+
+Dual Input turns the difference between the cockpit's value and the shared one into that many presses of `inc{:.field}` or `dec{:.field}`.
+On a control that goes round, such as a heading, it takes the shorter way.
+
+For anything these can't do, a write function runs code of your own.
+
+## When nothing can be read
+
+Some controls have no value anything can read, such as a key that's only ever pressed.
+An <Term>event entry</Term> listens for the press with `on{:.field}` instead of reading a value, and every cockpit repeats it, as with the C172 transponder's 0 key:
+
+```profile
+state:
+  as76c_zero:
+    name: AS76C 0
+    on: H('Transponder0')
+    write: B('NAVCOM_TRANSPONDER_0_PUSH')
+```
+
+Dual Input keeps no state for an event entry.
+It only makes sure every cockpit repeats the same event, so a pilot whose sim crashes doesn't get the presses from before.
+
+You can also count a control's events into a value of its own, a shadow value, which Dual Input then keeps as it keeps any other state.
+A shadow value starts from a value you give it, so it's right only while the aircraft starts there and nothing moves the control past the events it counts.

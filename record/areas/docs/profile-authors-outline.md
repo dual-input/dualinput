@@ -132,8 +132,9 @@ Each page's title comes from its content once it's written.
     So the page says they apply each change once, not that they keep no state.
   - Dual Input makes one attempt at each write and checks what the sim reads back, and a write that doesn't read back within 1.5s ([live sync](../sync/02-live-sync.md#checking-that-a-write-landed)) shows the pilots "Couldn't sync".
     It doesn't retry, since every write that landed in our tests landed the first time, and the one that didn't, the A220's heading, didn't land after 3 retries either ([checking a write](../profiles/01-format-and-delivery.md#checking-a-write)).
-- **Open:** the page's framing, to settle with the user.
-  A draft, `docs/profile-authors/how-syncing-works.mdx`, follows the section as it was arranged on 2026-12-06.
+- **Framing** (user, 2026-12-08), which replaces the draft of 2026-12-06: Dual Input maintains awareness of the aircraft's state through each entry's `read`, sends a change to the other cockpits, and each compares it with its own and uses the `write` to match, in the user's own words as the page's opening.
+  Then the beacon followed through those steps; values, not actions, shown by a pilot whose sim crashes, since a link cut of up to 30 minutes replays every change, events included ([catch-up](../sync/03-catch-up.md#which-catch-up-runs-when)); reading in a line; writing, where the space goes, with toggle and steps as the writes that turn the shared state into presses, and write functions in a line; and when nothing can be read, event entries first, then shadow values, each with its caveat.
+  Best practices, "Couldn't sync", who may move a control, and what to leave out stay off the page; recommended ways to write an entry get a page of their own later.
 
 ### Variables and events
 

@@ -111,6 +111,7 @@ An author links their Discord account once, at their first "Submit":
 - A profile's contributors are the people whose submissions to it merged, most first, by their current display names, from the bot's records, which the docs' list of supported aircraft reads (user, 2026-12-06).
   Git's own way of renaming a commit's author, `.mailmap`, is keyed by the commit's email, which would put the core team's addresses in a public file, and it has no notion of a linked account (user, 2026-12-06).
   Each of the bot's commits carries the display name its submitter had at the time.
+  The commits show no avatar, since GitHub draws one only for an email a GitHub account holds, and an account of the bot's own would show its login in place of the submitter's name (user, 2026-12-08).
 - Nobody needs a GitHub account, since the bot opens every pull request (user, 2026-12-06).
 - The browser hands the sign-in back through a `vscode://dual-input.dualinput-profiles/` link, which VS Code passes to the extension that registered for it (documented, [`window.registerUriHandler`](https://code.visualstudio.com/api/references/vscode-api#window.registerUriHandler)).
   The link carries a one-time code, which the extension trades for the token, so the token never sits in the browser's history.
@@ -140,7 +141,8 @@ Someone who wants to change a waiting submission shares their file or their line
 3. If the file already has a submission waiting, the extension says whose, with a link to its card, and sends nothing.
 4. The extension asks one thing, what they changed, in a line or a few, which becomes the card's body and the commit's message.
 5. The extension sends the file, the hash it started from, and their words to the bot.
-6. The bot pushes a branch with one commit, whose author is the submitter's display name, and opens the pull request, whose description links the profile's post and says the talk happens there, so someone who finds the pull request on GitHub talks in the post (user, 2026-12-07).
+6. The bot pushes a branch with one commit, whose author is the submitter's display name, and opens the pull request, whose description reads "Submitted by **Mia** on Dual Input's Discord, where it's talked over and approved:" with a link to the card, then quotes their words, so someone who finds the pull request on GitHub sees whose change it is and talks in the post (user, 2026-12-07; the credit, user, 2026-12-08).
+   GitHub notifies the account an "@name" in a description names, so the bot puts a zero-width space after each "@" in their words, and a submitter's thanks to "@Kai" on Discord pings no stranger on GitHub.
    It posts a card in the profile's post, or opens the post for a new profile ([a profile's post](#a-profiles-post)).
 
 - A submission changes one file, a profile or a module, so each module gets its own post, card, and approvers, as something built to be shared across aircraft (user, 2026-12-07).
@@ -150,7 +152,7 @@ Someone who wants to change a waiting submission shares their file or their line
   No two waiting submissions change one file, so a rebase clashes only after a change from outside the submissions, and that submission goes outdated ([when a profile changed while you worked](#when-a-profile-changed-while-you-worked)).
   A profile can't go live before a module it imports.
 - The bot refuses a file whose starting hash isn't its newest version, so a submission never goes in on top of a version its author didn't see, whatever the extension checked.
-- Changing a submission is "Submit" again, by its submitter: the bot replaces the branch's one commit with the new version, edits the card in place, and posts an update with their words in the post ([the bot's updates](#the-bots-updates)).
+- Changing a submission is "Submit" again, by its submitter: the bot replaces the branch's one commit with the new version, edits the card in place, posts an update with their words in the post ([the bot's updates](#the-bots-updates)), and quotes the new words in the pull request's description.
 - A Submit takes the bot seconds, so from the press until the bot answers, the button shows a spinner and "Submitting…" and stays off, as does the field, and the extension sends no second Submit of the file (user, 2026-12-08).
   With nothing on screen, the user pressed again, and the second press sent the bot a second version.
   "Bring in" shows "Bringing in…" in the same way while it downloads and merges the live version.
@@ -243,7 +245,7 @@ The three forums sit in a Profiles category (user, 2026-12-07):
 - Roles: "Reviewer", which the user gives, "Profile developer", which the bot gives at a first merge, with a color of its own, and one for each profile's and module's followers, which the bot makes ([following a profile](#following-a-profile)) (user, 2026-12-07).
 - Aircraft and Modules each have a forum tag, "Closed", which the user made, and which marks an ended post ([a profile's post](#a-profiles-post)) (user, 2026-12-07).
 - The bot shows people as mentions, which ping nobody, except a new card's, which reach its approvers silently, and the updates that ping a profile's followers' role.
-  The display name a person picks at linking shows only on the docs site and in commits.
+  The display name a person picks at linking shows only on the docs site, in commits, and in a pull request's description.
 - The bot's commands for everyone go under `/profiles`, so another bot's commands never share their names, and the user's own, `/block` and `/unblock`, are top-level commands Discord shows to the user alone (user, 2026-12-06).
   Discord sets who sees a command for the command as a whole and not for each of its subcommands (unverified, the stage confirms), so the user's commands can't sit under `/profiles`, and the bot checks that it's the user too.
 - The user settled every message's words and layout by eye in Dual Input's server, through `node tools/bot.ts preview`, which posts each one with made-up data and edits it as its code changes (user, 2026-12-07).
@@ -317,7 +319,7 @@ The post already names the profile, and "Changes" shows what changed, so the car
 | A new version | "@mia added changes", with their words | Nobody |
 | A submission goes live | "Submission is live. Restart the sim to get it." | The profile's followers' role |
 | The profile is taken out | "Profile taken out. Pilots lose it the next time they start the sim." | The profile's followers' role |
-| A comment on GitHub | Its author's GitHub name, the lines it's on as a colored diff, the comment, and its file and lines | Nobody |
+| A comment on GitHub | "💬 **octocat** on aircraft/baron.yaml, lines 12–14", the lines as a colored diff, then the comment as a quote, or "💬 **octocat** commented on GitHub" for a comment on no lines | Nobody |
 
 - Each update is a small card of its own, so it stands apart from what people write in the post (user, 2026-12-07).
 - The post gets one only for news everyone following it wants, so a submission going outdated, being closed, or failing to publish shows on its card alone (user, 2026-12-07).

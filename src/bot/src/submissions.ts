@@ -150,7 +150,7 @@ async function newSubmission(env: Env, account: Account, change: Change): Promis
     const row = (await submissionOf(env, id)) as SubmissionRow
     const card = await discord<{ id: string }>(env, "POST", `/channels/${thread}/messages`, firstCard(await cardViewOf(env, row)))
     await env.DB.prepare("UPDATE submissions SET card = ? WHERE id = ?").bind(card.id, id).run()
-    await github(env, "PATCH", `${repo(env)}/pulls/${pull}`, { body: pullBody(postLink(env, thread, card.id)) })
+    await github(env, "PATCH", `${repo(env)}/pulls/${pull}`, { body: pullBody(account.name, change.description, postLink(env, thread, card.id)) })
     return { ...row, card: card.id }
   } catch (error) {
     await env.DB.prepare("DELETE FROM submissions WHERE id = ?").bind(id).run()
@@ -187,6 +187,7 @@ async function newVersion(env: Env, account: Account, open: SubmissionRow, chang
     await reopen(env, post.thread)
     await discord(env, "PATCH", `/channels/${post.thread}/messages/${row.card}`, cardMessage(await cardViewOf(env, row)))
     await discord(env, "POST", `/channels/${post.thread}/messages`, changesMessage({ submitter: `<@${account.discord}>`, description: change.description }))
+    if (row.pull !== null) await github(env, "PATCH", `${repo(env)}/pulls/${row.pull}`, { body: pullBody(account.name, change.description, postLink(env, post.thread, row.card)) })
   }
   return row
 }
@@ -345,9 +346,18 @@ function pullTitle(read: ReadFile, description: string): string {
   return `${what}: ${line.length > 72 ? `${line.slice(0, 71)}…` : line}`
 }
 
-/** The pull request's description, which sends anyone who finds it on GitHub to the post, where the talk happens. */
-function pullBody(card: string): string {
-  return `Sent through Dual Input's submission bot. The talk about it happens in its post on Dual Input's Discord server: ${card}`
+/**
+ * The pull request's description: who submitted it, since the bot's account opens it, a link to its card, where the talk
+ * happens, and their words for the newest version, quoted. GitHub notifies the account an "@name" in a description names,
+ * so a zero-width space follows each "@", and a submitter's thanks to "@Mia" on Discord doesn't ping a stranger on GitHub.
+ */
+function pullBody(submitter: string, description: string, card: string): string {
+  const words = description
+    .replaceAll("@", "@​")
+    .split("\n")
+    .map((line) => `> ${line}`.trimEnd())
+    .join("\n")
+  return `Submitted by **${submitter}** on Dual Input's Discord, where it's talked over and approved: ${card}.\n\n${words}`
 }
 
 /** A refusal the extension shows its author: its kind, which the extension acts on, and a sentence for the author. */

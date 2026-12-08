@@ -58,7 +58,7 @@ test("a new profile's submission opens a post with its summary and card, on a br
   // The card's first posting is silent: Discord's flag for it is 1 << 12.
   assert.ok(((messages[1] as { flags: number }).flags & (1 << 12)) !== 0)
   assert.equal(sent.body.card, `https://discord.com/channels/3/${thread}/${[...found.messages.keys()][1]}`)
-  assert.match(pull?.body ?? "", new RegExp(String(sent.body.card)))
+  assert.equal(pull?.body, `Submitted by **Mia** on Dual Input's Discord, where it's talked over and approved: ${String(sent.body.card)}.\n\n> A first profile for the New Plane.`)
 })
 
 test("someone else's Submit of a waiting file is refused with its card, and its submitter's own sends a new version", async () => {
@@ -73,7 +73,7 @@ test("someone else's Submit of a waiting file is refused with its card, and its 
 
   const branch = `submission/${first.body.submission}`
   const before = bot.github.refs.get(`heads/${branch}`)
-  const again = await bot.send("POST", "/v1/submissions", { file: "aircraft/shared.yaml", content: profile("Shared", ["fuel"]), base: null, description: "Now with fuel." }, sam.token)
+  const again = await bot.send("POST", "/v1/submissions", { file: "aircraft/shared.yaml", content: profile("Shared", ["fuel"]), base: null, description: "Now with fuel.\n\nThanks @Kai." }, sam.token)
   assert.equal(again.status, 200, JSON.stringify(again.body))
   assert.equal(again.body.submission, first.body.submission)
   const after = bot.github.refs.get(`heads/${branch}`) ?? ""
@@ -82,6 +82,10 @@ test("someone else's Submit of a waiting file is refused with its card, and its 
   const { messages } = post("Shared · Maker")
   assert.match(textOf(messages[1]), /Now with fuel\./)
   assert.match(textOf(messages.at(-1)), /<@1002> added changes\*\*\n-# Now with fuel\./)
+  // The pull request's description quotes the newest words, with an "@" GitHub won't read as a mention.
+  const pull = [...bot.github.pulls.values()].find((p) => p.head === branch)
+  assert.match(pull?.body ?? "", /^Submitted by \*\*Sam\*\* on Dual Input's Discord/)
+  assert.ok(pull?.body.endsWith("\n\n> Now with fuel.\n>\n> Thanks @​Kai."), pull?.body)
 })
 
 test("a starting version that isn't the newest is refused, with the newest's hash", async () => {

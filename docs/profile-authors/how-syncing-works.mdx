@@ -59,15 +59,22 @@ Once you find a variable that holds the state of the control you want to sync, y
 
 - `read: A('LIGHT BEACON:1', 'Bool'){:.line}` for a sim variable
 - `read: L('LIGHTING_POTENTIOMETER_7'){:.line}` for an aircraft's own variable
+- `read: B('ELECTRICAL_BATTERY_1'){:.line}` for an input event
 - `read: instrument('M803', 'topSelectorMode'){:.line}` for a value inside an instrument
 
 Find a control's variables and events shows how to find one.
 
-<Question title="Why functions like A() and L(), and not calculator code?">
-Dual Input has to know exactly what each name is, since it reads the value, compares it, checks that a write reads back, and skips a write the cockpit already matches.
-A call such as `A('LIGHT BEACON:1', 'Bool')` gives the kind, the name, and the unit, so the checker catches a missing unit or an event where a state belongs, and VS Code completes names and shows their live values.
-Calls also spare you calculator code's pitfalls, such as a `K:` event's values going in reverse order, and the quoting it needs inside a profile.
-The same calls work on a `read:` line and in a write function, and they leave room for helpers such as `.fallback()`.
+<Question>
+**Why functions like `A(){:.kind}` and `L(){:.kind}`, and not calculator code?**
+
+Dual Input needs to know exactly what is being read and what is being written, so it can run its safeguards and checks.
+Calculator code written as strings would have to be parsed, which is fragile.
+The functions also:
+
+- let VS Code complete names as you type
+- spare you calculator code's pitfalls, such as a `K:` event's values going in reverse order
+- work the same on a `read:{:.field}` line and in a write function
+- leave room for chained functions, such as a hypothetical `.inverted()` for a switch whose variable reads 1 when it's off
 </Question>
 
 ## Writing

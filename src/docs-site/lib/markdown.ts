@@ -40,6 +40,7 @@ export function forAssistants(text: string): string {
     .replace(/^[ \t]*<\/?Differences>[ \t]*\n?/gm, "")
     .replace(/<Difference\s+level="(\w+)"\s+title="([^"]*)"\s*>([\s\S]*?)<\/Difference>/g, (_, level: string, title: string, body: string) => `- **${title}** (${level}): ${body.replace(/\s+/g, " ").trim()}`)
     .replace(/<Question\b[^>]*?\btitle="([^"]*)"[^>]*>([\s\S]*?)<\/Question>/g, (_, title: string, body: string) => `**${title}**\n\n${body.trim()}`)
+    .replace(/<Question>([\s\S]*?)<\/Question>/g, (_, body: string) => body.trim())
     .replace(/<SupportedAircraft\b([^>]*?)(?:\/>|>([\s\S]*?)<\/SupportedAircraft>)/g, (_, attributes: string, body?: string) =>
       aircraftAsList(/href="([^"]*)"/.exec(attributes)?.[1], body),
     )

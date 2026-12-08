@@ -62,6 +62,8 @@ type Role = keyof typeof ROLES
 /** The colon after a key, which the grammar colors apart from the key, as a key's piece in a sentence ends with one. */
 const COLON = "punctuation.separator.key-value.mapping.dualinput-profile"
 const KEYS = new Set<Role>(["top", "entry", "field"])
+/** Plain profile text, the color a code block gives a call's parentheses, as a kind's piece written as `A()` ends with them. */
+const PLAIN = "source.dualinput-profile"
 
 /**
  * A scope's look in both palettes, as the variables Shiki gives a token and Fumadocs' styles read. A palette without a
@@ -77,7 +79,7 @@ function styleOf(scope: string): string {
     })
     .join(";")
 }
-const STYLES = Object.fromEntries([...Object.values(ROLES), COLON].map((scope) => [scope, styleOf(scope)]))
+const STYLES = Object.fromEntries([...Object.values(ROLES), COLON, PLAIN].map((scope) => [scope, styleOf(scope)]))
 type Node = { type: string; value?: string; children?: Node[]; data?: Record<string, unknown> }
 
 const ROLE = /\{:\.([\w-]+)\}$/
@@ -150,7 +152,9 @@ function withRole(node: Node, value: string, page: string | undefined) {
   const scope = ROLES[role as Role]
   const span = (on: string, value: string) => ({ type: "element", tagName: "span", properties: { style: STYLES[on] }, children: [{ type: "text", value }] })
   const colon = KEYS.has(role as Role) && text.endsWith(":")
+  const call = role === "kind" && text.endsWith("()")
+  const pieces = colon ? [span(scope, text.slice(0, -1)), span(COLON, ":")] : call ? [span(scope, text.slice(0, -2)), span(PLAIN, "()")] : [span(scope, text)]
   node.value = text
   // Fumadocs colors a span in inline code marked `shiki` from the variables its style gives.
-  node.data = { ...node.data, hProperties: { className: ["shiki"] }, hChildren: colon ? [span(scope, text.slice(0, -1)), span(COLON, ":")] : [span(scope, text)] }
+  node.data = { ...node.data, hProperties: { className: ["shiki"] }, hChildren: pieces }
 }

@@ -149,6 +149,7 @@ Each comes with what to aim for instead.
   - `<Cards>` holds a few parallel items, a line each, such as Requirements' requirements.
     Each `<Card icon="Plane" title="…">` names an icon from `src/docs-site/lib/icons.ts`, `<Card wide>` spans the row, and `<Cards optional>` draws its cards dashed, to set what's recommended apart from what's required.
   - `<Question title="…">` answers a side question a reader may have, in a few sentences, beside what it's about.
+    A title holding profile text in its colors goes in as the answer's first line in bold instead, with no `title`.
     It has no anchor, so something another page links to is a section with a heading.
   - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.
   - `<SupportedAircraft>` draws the list of supported aircraft, and `<SeatBubbles />` the Figures tab's drawing of how seats work.
@@ -170,7 +171,7 @@ Each comes with what to aim for instead.
   `# [!code --]` and `# [!code ++]` show lines removed and added, and `# [!code ++] [!code word:-ifd:1]` marks one line added with the word that changed boxed in it, as Variants' exception does.
 - A code block of profile text is fenced as `profile`, which colors it as the profile extension colors it in VS Code.
   Start it at the block its lines sit in, such as `state:`, since an entry's key takes its color from the block above it.
-- A piece of profile text in a sentence takes the same colors from a role written after it, as `` `variants:{:.field}` ``: `top` for a key at a line's start, such as `maker`, `entry` for an entry's ID, `field` for a key inside a block or an entry, such as `read:`, `kind` for a name's kind, such as `A`, `name` for a name inside its quotes, `variant` for a variant's ID, `word` for one of the words a field takes, such as `partial` for `status`, and `number` for a value, such as the beacon's `1`.
+- A piece of profile text in a sentence takes the same colors from a role written after it, as `` `variants:{:.field}` ``: `top` for a key at a line's start, such as `maker`, `entry` for an entry's ID, `field` for a key inside a block or an entry, such as `read:`, `kind` for a name's kind, such as `A`, or `A()` with its parentheses in the plain color, `name` for a name inside its quotes, `variant` for a variant's ID, `word` for one of the words a field takes, such as `partial` for `status`, and `number` for a value, such as the beacon's `1`.
   A whole line of an entry takes `line`, as `` `variants: [skis, floats]{:.line}` ``, which colors it as a code block does.
   Give a role to profile keys and names only, not to paths, file names, or what the reader types, so a paragraph doesn't fill with colors.
 - Link to another page by its path on the site, as in `/pilots/who-flies`.

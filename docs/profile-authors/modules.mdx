@@ -14,7 +14,7 @@ sources:
 ---
 
 Instruments and systems are sometimes shared across different aircraft.
-Instead of rewriting their entries in every profile for these aircraft, you can write them once as a module.
+Instead of rewriting their entries in every profile for these aircraft, write them once as a module.
 Any profile can then import the module, and its entries load as if they were the profile's own.
 
 ## Available modules
@@ -37,7 +37,7 @@ Each module is a file in `profiles/modules/`:
 ## Importing a module
 
 Use the `import{:.top}` block to use a module.
-VS Code suggests the modules as you type:
+VS Code will suggest the modules as you type:
 
 ```profile
 import:

@@ -8,6 +8,24 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-08: A submission went from its card to Live through the live bot, once the bot's webhook secret matched the GitHub App's
+
+**Asked:** stage 25e's exit: whether a submission sent through the live bot's requests, by a script standing in for the extension, goes from its card to Live in Dual Input's server and `dual-input/profiles`.
+
+**Expected:** yes, as the bot's own tests have it against stand-ins.
+
+**Found:** yes, on the second try ([p46-bot-exit](../../../experiments/areas/profiles/p46-bot-exit.mjs), [results](../../../experiments/areas/profiles/results/p46-bot-exit.txt)).
+- The first try's change, a comment at the end of the C172's profile, failed the profiles' check with `profiles\aircraft\asobo-c172sp.yaml: not in the format's layout`, since the layout puts a blank line before a comment at the file's end.
+- The card never showed that failure: the bot answered each of GitHub's webhooks with 401, from `wrangler tail --format json` while the check ran again, so the secret the Worker held didn't match the one the GitHub App signs with.
+  This was the first webhook to reach the live bot, and the bot's tests sign with the secret they give it, so nothing caught it before.
+  The user set a new one with `node tools/bot.ts secret GITHUB_WEBHOOK_SECRET` and pasted it into the App's settings.
+- The second try sent the change with its blank line as a new version of the same submission: its checks passed and reached the card 48s later, the user pressed Approve and Publish, and it went live at 12:50 UTC as `c75cd98e`, with the post's "Submission is live." update mentioning its followers' role.
+  The script's 60-minute window had closed before the user pressed, so the live state comes from the bot's D1 and the post.
+- Approve's question stayed several seconds after Publish, since the bot removed it after the merge, which takes GitHub some seconds (user, 2026-12-08).
+
+**Changed:** the bot removes the question as soon as Publish is pressed, and a merge GitHub refuses says so in a message of its own.
+A commit that takes the comment back out waits in the profiles' checkout for the user's push.
+
 ## 2026-12-08: Each run of a queue's consumer gets 50 calls of its own
 
 **Asked:** whether a Worker on the Workers Free plan that sends work to a Cloudflare Queue gets a fresh limit of 50 calls in each run of the queue's consumer, which Cloudflare's [limits](https://developers.cloudflare.com/workers/platform/limits/) count "per invocation" without saying what a consumer's run is.

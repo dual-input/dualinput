@@ -1,0 +1,25 @@
+# p46-bot-exit, 2026-12-08, against the live bot, dual-input/profiles, and Dual Input's Discord server; times are UTC
+
+## The first run
+
+10:15:41 gave xip's account a token for this run
+10:15:51 submitted f7ec9a4d9758fffd5de1516b09988db8; its card: https://discord.com/channels/1566763350883303454/1579614714487373874/1579803691257696278
+10:15:51 waiting for the checks, then Approve and Publish on the card
+10:15:52 state waiting, checks running, pull request 3, merge none
+11:16:04 FAIL: the submission wasn't live within 60 minutes
+11:16:05 took the token away
+
+## The second run, after the webhook secret was set again and the script's change took the layout's blank line
+
+11:29:17 gave xip's account a token for this run
+11:29:22 submitted f7ec9a4d9758fffd5de1516b09988db8; its card: https://discord.com/channels/1566763350883303454/1579614714487373874/1579803691257696278
+11:29:22 waiting for the checks, then Approve and Publish on the card
+11:29:23 state waiting, checks running, pull request 3, merge none
+11:30:11 state waiting, checks passed, pull request 3, merge none
+12:29:38 FAIL: the submission wasn't live within 60 minutes
+12:29:39 took the token away
+
+## After the second run's window, read from the bot's D1 and the C172's post at about 12:55
+
+submission f7ec9a4d9758fffd5de1516b09988db8: state live, checks passed, merge c75cd98e11f5d6594841bb9516e30d7d224ed92e
+the C172's post: "Submission is live." from Dual Input at 12:50:00, mentioning the post's followers' role, which the bot made then and gave to nobody

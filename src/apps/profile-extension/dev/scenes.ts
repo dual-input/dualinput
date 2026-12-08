@@ -6,10 +6,12 @@
 
 import type { BoxKind } from "../src/boxes.ts"
 import { appliedNotice, discardDialog } from "../src/profiles-folder/submit-words.ts"
+import { PICK_PLACEHOLDER, PICK_TITLE, pickItems } from "../src/variant-filter.ts"
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { ADF87, BARON, C172, C172_FIRST, C172_NEW, type Profile } from "./profile.ts"
+import { ADF87, BARON, C172, C172_FILTER, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
+import type { Pick } from "./quick-pick.tsx"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
 import { SCENES as TESTS, type TestsScene } from "./tests-notes.ts"
@@ -49,6 +51,10 @@ export type Docs = {
   extensions?: boolean
   /** A part of the panel to blur: the MCP server's island, or everything under the status island and the build's. */
   blur?: "mcp" | "below-status"
+  /** The variants the filter shows, whose entries stay open while it folds the rest. */
+  filter?: string[]
+  /** The filter's list open over the window: the profile's variants, those ticked, and those the loaded aircraft carries. */
+  picking?: { ids: string[]; ticked: string[]; loaded: string[] }
 }
 
 /** A situation's scenes, under its label, each with the label the navigator gives it. */
@@ -91,6 +97,14 @@ const docsBlock = (situation: string, entries: [label: string, scene: string, pa
  * suggested, the snippet's text with the aircraft being added, and the beacon's entry before and after a session.
  */
 const FIRST: Docs = { profile: C172_FIRST, first: 1, cursor: 12, readings: { lights_beacon: "true" } }
+
+/**
+ * The docs' Variants page's scenes, the C172's panel lights and cabin air, with the filter's list open over them, base,
+ * ifd, and aerial_advertising ticked as an author in the IFD aerial advertising preset would tick them, and with the
+ * filter showing g1000, which folds the entries for base.
+ */
+const FILTER: Docs = { profile: C172_FILTER, first: 291, cursor: 292, readings: {}, noBottomPanel: true }
+const C172_VARIANTS = ["base", "g1000", "ifd", "aerial_advertising", "floats", "skis", "tow"]
 
 /** The navigator's two columns, beside the window, so every block shows at once. */
 export const NAVIGATOR: Block[][] = [
@@ -199,6 +213,10 @@ export const NAVIGATOR: Block[][] = [
       ["The entry", "first-entry", "First, no session", { ...FIRST, width: 880, sideBar: 380, noBottomPanel: true }],
       ["Its live value", "first-live", "First, in a flight", { ...FIRST, width: 880, sideBar: 380, noBottomPanel: true }],
       ["Recording", "first-recording", "First, recording", { ...FIRST, blur: "mcp" }],
+    ]),
+    docsBlock("Docs: Variants", [
+      ["The filter's list", "variants-filter-list", "First, no session", { ...FILTER, picking: { ids: C172_VARIANTS, ticked: ["base", "ifd", "aerial_advertising"], loaded: ["base", "ifd", "aerial_advertising"] } }],
+      ["Filtered", "variants-filtered", "First, no session", { ...FILTER, width: 880, sideBar: 380, filter: ["g1000"] }],
     ]),
   ],
   [
@@ -333,6 +351,30 @@ function stickyFor(profile: Profile, first: number): number[] {
 }
 
 /**
+ * What a filter showing the variants `shown` does to the entries, by each one's `variants` as written, as `folded` in
+ * tools/profile-builder/src/serve/sim.rs decides it, so change both together: it folds each that names none of them and
+ * leaves none of them out, and dims each whose `-<id>` names one. One with no `variants` is every variant's.
+ */
+function filtered(entries: Entry[], shown: string[]): { folded: { line: number; last: number }[]; dimmed: { line: number; last: number }[] } {
+  const folded: { line: number; last: number }[] = []
+  const dimmed: { line: number; last: number }[] = []
+  for (const { variants, line, last } of entries) {
+    const named = variants.filter((id) => !id.startsWith("-"))
+    const out = variants.filter((id) => id.startsWith("-")).map((id) => id.slice(1))
+    if (out.some((id) => shown.includes(id))) dimmed.push({ line, last })
+    else if (named.length > 0 && !named.some((id) => shown.includes(id))) folded.push({ line, last })
+  }
+  return { folded, dimmed }
+}
+
+/** The filter's list, with the items, title, and placeholder the extension gives it. */
+export function pickOf(docs: Docs | undefined): Pick | null {
+  if (!docs?.picking) return null
+  const { ids, ticked, loaded } = docs.picking
+  return { title: PICK_TITLE, placeholder: PICK_PLACEHOLDER, items: pickItems(ids, ticked, loaded) }
+}
+
+/**
  * The editor, its breadcrumbs, and the status bar for the panel's state as it stands, or as a docs page's scene frames
  * them, from its own line, with no sticky scroll, which would take lines a tile's picture has no room for.
  */
@@ -374,7 +416,7 @@ export function windowOf(panel: PanelScene, docs?: Docs): { editor: EditorView; 
   const breadcrumbs = at ? [folder, file, at.block, ...(at.section ? [at.section] : []), at.name ?? at.key] : cursor === facts.displays ? [folder, file, "displays"] : [folder, file, "aircraft", "variants"]
   const text = lines[region]!.text
   return {
-    editor: { first: lines[first]!.number, cursor, sticky: docs ? [] : stickyFor(profile, lines[first]!.number), lenses, boxes },
+    editor: { first: lines[first]!.number, cursor, sticky: docs ? [] : stickyFor(profile, lines[first]!.number), lenses, boxes, ...(docs?.filter ? filtered(facts.entries, docs.filter) : {}) },
     breadcrumbs,
     status: { line: cursor, column: text.length - text.trimStart().length + 1, errors: panel.build?.errors ?? 0 },
   }

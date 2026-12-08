@@ -29,6 +29,11 @@ export type Chrome = {
   lineNumber: string
   activeLineNumber: string
   lineHighlight: string
+  /**
+   * A folded line's background, `editor.foldBackground`, which the themes leave to VS Code's default, the selection's
+   * color at 30% of its alpha (read in VS Code 1.148.0, workbench.desktop.main.js).
+   */
+  fold: string
   lens: string
   guide: string
   activeGuide: string
@@ -74,6 +79,7 @@ export const CHROME: Record<Palette, Chrome> = {
     lineNumber: "#858889",
     activeLineNumber: "#bbbebf",
     lineHighlight: "#242526",
+    fold: "#27678242",
     lens: "#8c8c8c",
     guide: "#8384854d",
     activeGuide: "#838485",
@@ -110,6 +116,7 @@ export const CHROME: Record<Palette, Chrome> = {
     lineNumber: "#606060",
     activeLineNumber: "#202020",
     lineHighlight: "#eaeaea40",
+    fold: "#0069cc13",
     lens: "#606060",
     guide: "#d3d3d3",
     activeGuide: "#939393",
@@ -278,12 +285,14 @@ export type WindowProps = {
   message: VsCodeMessage | null
   /** Its answer: the button pressed, or null for Cancel or its close button. */
   answer: (button: string | null) => void
+  /** What VS Code draws over the window, as a quick pick at its top. */
+  overlay?: ReactNode
 }
 
 /** A message of VS Code's own, with words from src/profiles-folder/submit-words.ts. */
 export type VsCodeMessage = { kind: "dialog"; dialog: Dialog } | { kind: "notice"; notice: Notice }
 
-export function Window({ palette, width = WINDOW.width, file, untitled = false, extensions = null, explorer = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer }: WindowProps) {
+export function Window({ palette, width = WINDOW.width, file, untitled = false, extensions = null, explorer = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer, overlay }: WindowProps) {
   const c = CHROME[palette]
   const body = WINDOW.height - TITLE_BAR - STATUS_BAR
   const primary = EDGE.left + ACTIVITY_BAR + GAP
@@ -478,6 +487,7 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
 
       {message?.kind === "dialog" && <DialogBox c={c} dialog={message.dialog} answer={answer} />}
       {message?.kind === "notice" && <NoticeToast c={c} notice={message.notice} answer={answer} />}
+      {overlay}
     </div>
   )
 }

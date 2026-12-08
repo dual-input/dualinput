@@ -19,6 +19,10 @@ export type Folds = { uri: string; folds: Fold[]; out: Fold[] }
 /** One variant in the picker, ticked while the filter shows it. */
 export type Item = { label: string; description?: string; picked: boolean }
 
+/** The picker's title, and the placeholder in its empty input, which the extension's dev page draws as well. */
+export const PICK_TITLE = "Filter entries by variant"
+export const PICK_PLACEHOLDER = "Selecting none or all shows every entry"
+
 /**
  * The picker's variants, in the profile's order, those the filter shows ticked, and each that the aircraft loaded in
  * the sim carries marked as the current aircraft's, since it's usually the one an author tests.

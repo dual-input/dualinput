@@ -33,7 +33,7 @@ import { logFileName } from "./sync-log-text.ts"
 import { syntaxes } from "./syntax.ts"
 import type { FromTests, ToTests } from "../tests/src/messages.ts"
 import { type TestList, TestsBridge } from "./tests-panel.ts"
-import { type Filters, type Fold, type Folds, foldChanges, holding, pickItems, type Selected, shifted, shiftedFolds, withPick } from "./variant-filter.ts"
+import { type Filters, type Fold, type Folds, foldChanges, holding, PICK_PLACEHOLDER, PICK_TITLE, pickItems, type Selected, shifted, shiftedFolds, withPick } from "./variant-filter.ts"
 
 /** The language's ID, which package.json's `contributes.languages` names too. */
 const LANGUAGE = "dualinput-profile"
@@ -331,8 +331,8 @@ export function activate(context: vscode.ExtensionContext): void {
       if (typeof uri !== "string" || !isTexts(ids) || !isTexts(shown)) return
       const picked = await vscode.window.showQuickPick(pickItems(ids, shown, isTexts(loaded) ? loaded : []), {
         canPickMany: true,
-        title: "Filter entries by variant",
-        placeHolder: "Selecting none or all shows every entry",
+        title: PICK_TITLE,
+        placeHolder: PICK_PLACEHOLDER,
       })
       if (!picked) return
       const labels = picked.map((item) => item.label)

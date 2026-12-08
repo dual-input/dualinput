@@ -15,6 +15,7 @@ const CODES = {
   beaker: 0xea79,
   bell: 0xeaa2,
   "chat-sparkle": 0xec4f,
+  check: 0xeab2,
   "chevron-down": 0xeab4,
   "chevron-right": 0xeab6,
   "chrome-close": 0xeab8,

@@ -19,8 +19,9 @@ import { Tests, type TestsHost } from "../tests/src/tests.tsx"
 import { Editor, Suggesting, Untitled } from "./editor.tsx"
 import { sceneShown, standIn } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { logOf, messageOf, NAVIGATOR, panelOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
+import { logOf, messageOf, NAVIGATOR, panelOf, pickOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
 import { BARON } from "./profile.ts"
+import { QuickPick } from "./quick-pick.tsx"
 import { type ExplorerView, type Listing, Window } from "./window.tsx"
 import type { VsCodeMessage } from "./window.tsx"
 
@@ -188,6 +189,7 @@ function Page() {
     return () => window.clearTimeout(timer)
   }, [scene])
   const { editor, breadcrumbs, status } = windowOf(panel, docs)
+  const pick = pickOf(docs)
   return (
     <div style={{ display: "flex", alignItems: "flex-start", padding: 16, minHeight: "100vh", boxSizing: "border-box", background: "#0a0a0a" }}>
       <Root>
@@ -253,6 +255,7 @@ function Page() {
           if (button !== null) hear(`pressed ${JSON.stringify(button)}`)
           then?.(button)
         }}
+        overlay={pick && <QuickPick palette={palette} pick={pick} />}
       />
     </div>
   )

@@ -1,8 +1,8 @@
 // The editor's text as VS Code 1.148 draws a profile, at the user's 12.5px on 17px lines (user, 2026-11-28) in Consolas,
 // VS Code's own font on Windows: the profile's lines from the scene's first to the end of its region, colored by
 // highlight.ts, under the scopes sticky scroll holds at the top, with indentation guides, the current line's highlight,
-// each lens `serve` sends above its line, and each box after its line's value, where `boxColumn` in src/boxes.ts puts it,
-// in the look `boxStyle` gives.
+// each lens `serve` sends above its line, each box after its line's value, where `boxColumn` in src/boxes.ts puts it,
+// in the look `boxStyle` gives, and the entries the variant filter folds and dims.
 
 import { Fragment, useEffect, useState } from "react"
 import type { ReactNode } from "react"
@@ -18,10 +18,28 @@ import { type Chrome, CHROME, UI_FONT } from "./window.tsx"
 export type Lens = { icon: "play" | "inspect" | "add"; title: string }
 
 /**
- * What the editor shows: its first line and the cursor's, by number, the lines sticky scroll holds at the top, and the
- * lenses and boxes on lines by number.
+ * What the editor shows: its first line and the cursor's, by number, the lines sticky scroll holds at the top, the
+ * lenses and boxes on lines by number, and what the variant filter does: each entry it folds, from its key's line to its
+ * last, and each it leaves open but dims.
  */
-export type EditorView = { first: number; cursor: number; sticky: number[]; lenses: Record<number, Lens[]>; boxes: Record<number, { text: string; kind: BoxKind }> }
+export type EditorView = {
+  first: number
+  cursor: number
+  sticky: number[]
+  lenses: Record<number, Lens[]>
+  boxes: Record<number, { text: string; kind: BoxKind }>
+  folded?: { line: number; last: number }[]
+  dimmed?: { line: number; last: number }[]
+}
+
+/**
+ * How VS Code draws a folded entry, the filter's as any other: its key's line on the fold's background, a chevron in the
+ * gutter at 140% of the editor's size, and `⋯` after the line's text, in `editor.foldPlaceholderForeground`, #808080 in
+ * both themes; and how the extension dims one, at the opacity its decoration gives (read in VS Code 1.148.0,
+ * workbench.desktop.main.css and .js, and in src/extension.ts, `Filtered`).
+ */
+const FOLD_PLACEHOLDER = "#808080"
+const DIM = 0.45
 
 const FONT = "Consolas, 'Courier New', monospace"
 const SIZE = 12.5
@@ -97,10 +115,14 @@ export function Editor({ palette, view, profile }: { palette: Palette; view: Edi
   const indents = guidesOf(profile)
   const active = activeGuide(profile, view.cursor)
 
-  // The region the first line is in, to its end, since the next region's lines aren't the next in the file.
+  // The region the first line is in, to its end, since the next region's lines aren't the next in the file, without the
+  // lines a fold hides under its key's.
+  const folded = view.folded ?? []
+  const dimmed = [...folded, ...(view.dimmed ?? [])]
+  const hidden = (number: number) => folded.some(({ line, last }) => number > line && number <= last)
   const start = Math.max(0, lines.findIndex((line) => line.number === view.first))
   const shown: number[] = []
-  for (let at = start; at < lines.length && (at === start || lines[at]!.number === lines[at - 1]!.number + 1); at++) shown.push(at)
+  for (let at = start; at < lines.length && (at === start || lines[at]!.number === lines[at - 1]!.number + 1); at++) if (!hidden(lines[at]!.number)) shown.push(at)
 
   // The rows scroll up so the first one sticky scroll doesn't hold starts at its edge, lens and all, as VS Code scrolls
   // them under it.
@@ -124,6 +146,8 @@ export function Editor({ palette, view, profile }: { palette: Palette; view: Edi
           const lenses = view.lenses[number]
           const current = number === view.cursor
           const levels = Math.ceil(indents[at]! / TAB)
+          const fold = folded.some(({ line }) => line === number)
+          const dim = dimmed.some(({ line, last }) => number >= line && number <= last)
           return (
             <Fragment key={number}>
               {lenses && (
@@ -142,12 +166,21 @@ export function Editor({ palette, view, profile }: { palette: Palette; view: Edi
               )}
               <div style={{ position: "relative", height: LINE }}>
                 {current && <div style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, right: 0, background: c.lineHighlight }} />}
+                {fold && <div style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, right: 0, background: c.fold }} />}
                 {Array.from({ length: levels }, (_, level) => {
                   const lit = level * TAB === active.column && number >= active.from && number <= active.to
                   return <span key={level} style={{ position: "absolute", top: 0, bottom: 0, left: TEXT, marginLeft: `${level * TAB}ch`, borderLeft: `1px solid ${lit ? c.activeGuide : c.guide}` }} />
                 })}
                 <LineNumber c={c} number={number} current={current} />
-                <span style={{ position: "absolute", left: TEXT, whiteSpace: "pre" }}>{text(at, true)}</span>
+                {fold && (
+                  <span style={{ position: "absolute", top: 0, bottom: 0, left: NUMBERS + 2, width: TEXT - NUMBERS - 4, display: "flex", alignItems: "center", justifyContent: "center", color: c.dim }}>
+                    <Codicon name="chevron-right" size={SIZE * 1.4} />
+                  </span>
+                )}
+                <span style={{ position: "absolute", left: TEXT, whiteSpace: "pre" }}>
+                  <span style={{ opacity: dim ? DIM : undefined }}>{text(at, true)}</span>
+                  {fold && <span style={{ color: FOLD_PLACEHOLDER, margin: "0.1em 0.2em 0" }}>{"⋯"}</span>}
+                </span>
               </div>
             </Fragment>
           )

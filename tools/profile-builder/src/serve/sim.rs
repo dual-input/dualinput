@@ -115,6 +115,9 @@ pub(super) struct Filtered {
 /// An entry whose `variants` names a variant the profile lacks stays shown, so text typed into
 /// `variants`, which reads as such a variant until it's done, as `g1000 @tes` does, folds nothing
 /// under the cursor, and a list left misspelled stays in sight beside the checker's error.
+///
+/// The extension's dev page draws the docs' pictures of the filter by the same rule, `filtered` in
+/// src/apps/profile-extension/dev/scenes.ts, so change both together.
 pub(super) fn folded(facts: &Facts, shown: &BTreeSet<String>) -> Filtered {
     let ids = variant_ids(facts);
     let entries = facts

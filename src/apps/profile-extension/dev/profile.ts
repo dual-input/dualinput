@@ -6,9 +6,9 @@
 // file's order, and each starts at an entry's key or a comment, between two entries. A region that starts below its
 // section's heading has the heading before it, as a region of one line, so the breadcrumbs name its section.
 //
-// What `serve` reads of a profile to place its lenses and boxes, this reads of these lines alone: each entry's key, name,
-// `read:` or `on:` line, whether it writes, and whether the pilot flying owns it, and the lines of `displays:` and
-// `variants:`.
+// What `serve` reads of a profile to place its lenses, boxes, and the variant filter's folds, this reads of these lines
+// alone: each entry's key, name, `read:` or `on:` line, whether it writes, whether the pilot flying owns it, its
+// `variants`, and its last line, and the lines of `displays:` and `variants:`.
 
 /** A run of the profile's lines, from line `from`, counted from 1 as the editor counts them. */
 export type Region = { from: number; text: string }
@@ -418,6 +418,67 @@ state:
     write: K('BEACON_LIGHTS_SET')` },
 ]
 
+/**
+ * The C172's panel lights and cabin air, as the docs' Variants page shows the filter folding them: entries for every
+ * variant, for `base`, and for `g1000`, mixed, copied from profiles/aircraft/asobo-c172sp.yaml with their line numbers
+ * there, after its `state:`, which the grammar reads them under.
+ */
+const C172_FILTER_REGIONS: Region[] = [
+  { from: 46, text: "state:" },
+  { from: 291, text: String.raw`  # ═══ Panel Lights ═══════════════════════════════════════════════════════════════════════════════
+  lights_panel:
+    name: Panel Lights
+    read: L('LIGHTING_PANEL_1', 'Number')
+    write: B('LIGHTING_PANEL_1_Set')
+  lights_panel_2:
+    name: Panel Lights 2
+    read: L('LIGHTING_PANEL_2', 'Number')
+    write: B('LIGHTING_PANEL_2_Set')
+    variants: g1000
+  lights_radio:
+    name: Radio Lights
+    read: L('LIGHTING_POTENTIOMETER_7')
+    write: B('LIGHTING_POTENTIOMETER_7_Set')
+    variants: base
+  lights_pedestal:
+    name: Pedestal Lights
+    read: L('LIGHTING_PEDESTRAL_1')
+    write: B('LIGHTING_PEDESTRAL_1_Set')
+  lights_grareshield:
+    name: Glareshield Lights
+    read: L('LIGHTING_GLARESHIELD_1')
+    write: B('LIGHTING_GLARESHIELD_1_Set')
+    variants: base
+  lights_avionics:
+    name: Avionics Lights
+    read: L('LIGHTING_POTENTIOMETER_5')
+    write: B('LIGHTING_POTENTIOMETER_5_Set')
+    variants: g1000
+
+  # ═══ Cabin Air & Heat ═══════════════════════════════════════════════════════════════════════════
+  air_flow:
+    name: Air Flow
+    read: A('PNEUMATICS VALVE TARGET STATUS:2', 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_2_Set')
+    variants: base
+  hot_air_entry:
+    name: Hot Air Entry
+    read: A('PNEUMATICS VALVE TARGET STATUS:1', 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_1_Set')
+    variants: base
+  cabin_heat_g1000:
+    name: Cabin Heat
+    read: A("PNEUMATICS VALVE TARGET STATUS:'HotAirValve'_n", 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_HOTAIRVALVE_Set')
+    variants: g1000
+  cabin_air_g1000:
+    name: Cabin Air
+    read: A("PNEUMATICS VALVE TARGET STATUS:'CockpitValve'_n", 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_COCKPITVALVE_Set')
+    variants: g1000
+` },
+]
+
 /** The profile's file, as the editor's tab and the breadcrumbs name it, and the folder VS Code has open. */
 export const FILE = "bksq-baronpro.yaml"
 export const FOLDER = "aircraft"
@@ -433,12 +494,27 @@ export const LINES: Line[] = linesOf(REGIONS)
 
 /**
  * An entry, as `serve` reads one: its key's line, its `name:`, the line of its `read:` or `on:`, whether it's an event
- * entry, which has `on:`, and the section it's under.
+ * entry, which has `on:`, the section it's under, its `variants` as written, as `-ifd`, and its last line, where a fold
+ * of it ends.
  */
-export type Entry = { key: string; line: number; name: string | null; watch: number | null; event: boolean; writes: boolean; pilotFlying: boolean; section: string | null; block: string }
+export type Entry = {
+  key: string
+  line: number
+  name: string | null
+  watch: number | null
+  event: boolean
+  writes: boolean
+  pilotFlying: boolean
+  section: string | null
+  block: string
+  variants: string[]
+  last: number
+}
 
 /** What the editor's lenses, boxes, and breadcrumbs need of the profile. */
 export type Facts = { entries: Entry[]; displays: number | null; variants: number | null }
+
+const indentOf = (text: string) => text.length - text.trimStart().length
 
 /** Reads the facts from the lines, as the profile's own layout gives them: a block's entries two spaces in, their fields four. */
 export function factsOf(lines: Line[]): Facts {
@@ -461,15 +537,18 @@ export function factsOf(lines: Line[]): Facts {
     if (heading) section = heading[1]!
     const key = /^ {2}([a-z0-9_]+):\s*$/.exec(text)
     if (key) {
-      entry = { key: key[1]!, line: number, name: null, watch: null, event: false, writes: false, pilotFlying: false, section, block }
+      entry = { key: key[1]!, line: number, name: null, watch: null, event: false, writes: false, pilotFlying: false, section, block, variants: [], last: number }
       facts.entries.push(entry)
       continue
     }
     if (!entry) continue
+    // A line further in than the entry's key is the entry's, and a blank line or a comment between entries isn't.
+    if (text.trim() && indentOf(text) > 2) entry.last = number
     const field = /^ {4}([a-z_]+):\s*(.*)$/.exec(text)
     if (!field) continue
     const [, name, value] = field
     if (name === "name") entry.name = value!
+    if (name === "variants") entry.variants = value!.replace(/^\[|\]$/g, "").split(",").map((one) => one.trim()).filter(Boolean)
     if (name === "read" || name === "on") entry.watch = number
     if (name === "on") entry.event = true
     if (name === "write") entry.writes = value !== "none"
@@ -499,3 +578,5 @@ const C172_NEW_LINES = linesOf(C172_NEW_REGIONS)
 export const C172_NEW: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines: C172_NEW_LINES, facts: factsOf(C172_NEW_LINES), aircraft: CLASSIC }
 const C172_FIRST_LINES = linesOf(C172_FIRST_REGIONS)
 export const C172_FIRST: Profile = { ...C172_NEW, lines: C172_FIRST_LINES, facts: factsOf(C172_FIRST_LINES) }
+const C172_FILTER_LINES = linesOf(C172_FILTER_REGIONS)
+export const C172_FILTER: Profile = { ...C172, lines: C172_FILTER_LINES, facts: factsOf(C172_FILTER_LINES) }

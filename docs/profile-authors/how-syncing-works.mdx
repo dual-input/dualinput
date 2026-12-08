@@ -53,14 +53,6 @@ So it runs the entry's `write{:.field}` with `1{:.number}`, and their beacon com
 
 A cockpit that already reads `1{:.number}` gets no write.
 
-## Values, not actions
-
-Dual Input syncs the beacon's value, not what you did to it.
-So one entry covers the switch however it moves: a click in the cockpit, a key binding, or a hardware switch.
-
-It also brings back a pilot whose sim crashes.
-Once their aircraft loads again, Dual Input sets each of its entries to the shared state, wherever the controls have moved since.
-
 ## Reading
 
 An entry's `read{:.field}` names where its control's value lives, such as a sim variable, a local variable, an input event, a component's variable, or a value inside an instrument.

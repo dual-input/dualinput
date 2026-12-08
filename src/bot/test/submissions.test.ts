@@ -88,6 +88,14 @@ test("someone else's Submit of a waiting file is refused with its card, and its 
   assert.ok(pull?.body.endsWith("\n\n> Now with fuel.\n>\n> Thanks @​Kai."), pull?.body)
 })
 
+test("someone no longer in the server can't submit with the token they hold", async () => {
+  const gil = await bot.link("1090", "Gil")
+  bot.discord.left.add("1090")
+  const sent = await bot.send("POST", "/v1/submissions", { file: "aircraft/after-ban.yaml", content: profile("After Ban"), base: null, description: "Sent after a ban." }, gil.token)
+  assert.equal(sent.status, 403)
+  assert.deepEqual([sent.body.error, sent.body.message], ["left", "Rejoin Dual Input's Discord to submit."])
+})
+
 test("a starting version that isn't the newest is refused, with the newest's hash", async () => {
   const lee = await bot.link("1004", "Lee")
   // The live profile's post, as the bot made it before.

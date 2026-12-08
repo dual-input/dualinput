@@ -48,6 +48,12 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
 - The license is MIT, "Copyright (c) the Dual Input profile authors", which lets anyone use and change what was published, us included, with no way to take it back (user, 2026-12-06).
   It also lets another app use the profiles, which the user accepts, since they work only in Dual Input's format.
 - A change to every profile at once, such as a new layout or a field the format drops, is the core team's, made in the repository with git, since a submission is one author's change to a few files.
+- A ruleset, "Submission branches, the bot's alone", lets only the Dual Input App create or push `submission/*` branches (user, 2026-12-08).
+  A push from anyone else, such as GitHub's "Commit suggestion" or "Update branch", left the card showing its checks running, since CI's result named a commit the bot didn't know, failed "Approve", whose merge names the bot's commit, and was dropped when `main` next moved and the bot rebuilt the branch.
+  So a fix to a waiting submission goes in its post, for its submitter to send, and the core team pushes a fix to `main` once it's live.
+- A rename of a live profile's or module's file in `main` keeps what the bot holds for it: its post, its followers' role, its contributors, and its submissions move to the new path, and its summary links the file there (user, 2026-12-08).
+  A push's event lists a rename as one file removed and one added, so the bot asks GitHub to compare the push's two commits, which marks renames, and without that its followers would hear the profile was taken out, and the new path's post would start with no contributors.
+  A submission waiting on the old path closes, saying where the file went, since its branch changes a file `main` no longer has.
 - Dual Input's repository keeps copies of the profiles its tests, the bench, and the tools in the sim read, in `tools/test-profiles/`, which change only when a test needs them, since a test that read the live C172 would fail on a community fix (user, 2026-12-06).
 - Dual Input's docs site lists the supported aircraft from the published `index.json`, which it fetches as it builds, and it builds each day as well as on each push, so a newly published profile shows within a day (user, 2026-12-06).
 
@@ -113,6 +119,7 @@ An author links their Discord account once, at their first "Submit":
   Each of the bot's commits carries the display name its submitter had at the time.
   The commits show no avatar, since GitHub draws one only for an email a GitHub account holds, and an account of the bot's own would show its login in place of the submitter's name (user, 2026-12-08).
 - Nobody needs a GitHub account, since the bot opens every pull request (user, 2026-12-06).
+- Each Submit asks Discord whether its author is still in the server, as linking does, and refuses with "Rejoin Dual Input's Discord to submit." when they aren't, so a ban or a kick stops someone submitting with the token they hold, with no `/block` besides (user, 2026-12-08).
 - The browser hands the sign-in back through a `vscode://dual-input.dualinput-profiles/` link, which VS Code passes to the extension that registered for it (documented, [`window.registerUriHandler`](https://code.visualstudio.com/api/references/vscode-api#window.registerUriHandler)).
   The link carries a one-time code, which the extension trades for the token, so the token never sits in the browser's history.
 - The browser that starts a linking keeps a cookie that ties the linking to it, and every later step of the linking needs that cookie.
@@ -321,6 +328,7 @@ The post already names the profile, and "Changes" shows what changed, so the car
 | A submission goes live | "Submission is live. Restart the sim to get it." | The profile's followers' role |
 | The profile is taken out | "Profile taken out. Pilots lose it the next time they start the sim." | The profile's followers' role |
 | A comment on GitHub | "💬 **octocat** on aircraft/baron.yaml, lines 12–14", the lines as a colored diff, then the comment, or "💬 **octocat** commented on GitHub" for a comment on no lines | Nobody |
+| A review on GitHub with words of its own | "💬 **octocat** asked for changes on GitHub", or "commented on GitHub" for any other review, then its words, while its comments on lines come as comments of their own | Nobody |
 
 - Each update is a small card of its own, so it stands apart from what people write in the post (user, 2026-12-07).
 - The post gets one only for news everyone following it wants, so a submission going outdated, being closed, or failing to publish shows on its card alone (user, 2026-12-07).
@@ -414,7 +422,7 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | Open | The browser | The "Open in VS Code" page: the submission, as its post and card name it, and its `vscode://` link, or that it's live, withdrawn, or closed |
 | Contributors | Dual Input's docs site, as it builds | Each profile's and module's contributors, by display name, most first |
 | Interactions | Discord | The card's buttons and the commands |
-| Webhooks | GitHub | CI's results, comments on a pull request, merges, and pushes to `main` |
+| Webhooks | GitHub | CI's results, comments and reviews on a pull request, merges and closes, and pushes to `main` |
 | The daily check | Cloudflare's cron | Sends a post step for each live profile and module, and for each post that hasn't ended ([the bot's steps](#the-bots-steps)) |
 
 - A request from the extension carries its token, and the paths carry the bot's version, as the backend's requests do ([its requests](../network/02-units.md#its-requests)).
@@ -432,6 +440,7 @@ So a run that would act on each of many posts, submissions, or people sends each
 | A publish | CI's publish: merged submission not live yet | Takes the submission live if the published commit holds its merge, or marks it unpublished if the publish failed |
 | A card | A module going live: submission waiting for it | Draws the card again |
 | A removal | A push to `main`: profile or module it took out | Says so in the post's summary |
+| A rename | A push to `main`: profile or module whose file it renamed | Closes a submission waiting on the old path, moves the post, its followers' role, contributions, and submissions to the new path, and draws the summary from it |
 | A ping | A change going live, and a removal | Gives the post's role to up to about 20 people who reacted and takes it from those who took their reaction back, sends itself again while any are left, then mentions the role in the update, and after a removal ends the post ([following a profile](#following-a-profile)) |
 | A closing | `/block`: the person's waiting submission | Closes the submission |
 
@@ -452,7 +461,9 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - While Discord or GitHub is down, nobody can submit, and while Cloudflare is, the bot is down too, though published profiles still reach pilots from Pages.
 - An author whose extension is older than the newest release builds with an older builder than CI does, until VS Code updates the extension, which it does as soon as a release is out ([known limits](03-the-extension.md#known-limits)).
 - An author who knows git still submits through the extension, since the bot closes other pull requests that change profiles.
-- Someone who wants to change a waiting submission can't, and shares their change in the post instead.
+- Someone who wants to change a waiting submission can't, and shares their change in the post instead, the core team included, since only the bot may push its branch.
+- An author with unsent edits to a file the core team renames keeps them at the old path, and moves them to the new file by hand.
+- A GitHub comment edited or deleted after it came into the post stays in the post as it first read.
 - A profile that needs a new field merges only once the release that brings the field is out, and a release that changes the format before 1.0 needs every profile changed as soon as it's out, a change the core team prepares beforehand.
 - A change in Dual Input that breaks a live profile by accident, through something the copies in `tools/test-profiles/` don't use, shows only after the release, and a publish holds every profile back when one fails, so until someone fixes that profile, no profile publishes with the new builder and every submission's check fails, while the old bundles stay published, which the new release's cores may refuse (user, 2026-12-06).
 - A submitter learns that their submission went outdated or was closed only from its card and from the Dual Input panel, since the bot pings nobody about either (user, 2026-12-07).
@@ -492,7 +503,9 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   - a pull request merged on GitHub counts as approved, and one closed there ends its submission as "Close" does;
   - `/block` stops submitting and approving and closes the blocked person's submissions;
   - a pull request from outside that changes a profile is closed, and one that changes none isn't;
-  - a GitHub comment comes into the post with its lines.
+  - a GitHub comment comes into the post with its lines, and a review's own words come in, while a review with none brings nothing;
+  - a live profile renamed on GitHub keeps its post, followers, and contributors, and a submission waiting on its old path closes saying where it went;
+  - someone no longer in the server can't submit with the token they hold.
 - `serve`'s and the extension's own tests:
   - the merge's three cases, with the versions formatted first;
   - `conflict` and the three buttons;

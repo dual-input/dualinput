@@ -3,6 +3,7 @@
 
 import { hashOf } from "./ids.ts"
 import type { Env } from "./index.ts"
+import { discord, DiscordError, UNKNOWN_MEMBER } from "./rest.ts"
 
 /** A linked person: our ID for them, their Discord account, their display name, and whether `/block` stopped them. */
 export type Account = { id: string; discord: string; name: string; blocked: number }
@@ -22,6 +23,20 @@ export async function meRequest(env: Env, request: Request): Promise<Response> {
   const account = await accountOf(env, request)
   if (!account) return Response.json({ error: "unlinked", message: "Link Discord first." }, { status: 401 })
   return Response.json({ name: account.name })
+}
+
+/**
+ * Whether the Discord account `discord` is in Dual Input's server: linking asks it before it gives a token, and Submit
+ * asks it each time, so someone banned from the server or kicked out of it stops submitting with the token they hold.
+ */
+export async function inServer(env: Env, discordId: string): Promise<boolean> {
+  try {
+    await discord(env, "GET", `/guilds/${env.DISCORD_SERVER_ID}/members/${discordId}`)
+    return true
+  } catch (error) {
+    if (error instanceof DiscordError && error.status === 404 && error.body.includes(String(UNKNOWN_MEMBER))) return false
+    throw error
+  }
 }
 
 /** The account whose Discord account is `discord`, as an interaction names its presser, or none. */

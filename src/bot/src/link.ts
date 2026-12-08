@@ -4,12 +4,13 @@
 // (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord"). The code travels in a
 // `vscode://` link, so the token itself never sits in the browser's history.
 
+import { inServer } from "./accounts.ts"
 import { hashOf, randomId, secret } from "./ids.ts"
 import type { Env } from "./index.ts"
 import { displayName, nameKey } from "./names.ts"
 import type { NameAnswer, NameStep } from "./page-data.ts"
 import { page } from "./pages.ts"
-import { accessToken, asPerson, discord, DiscordError, UNKNOWN_MEMBER } from "./rest.ts"
+import { accessToken, asPerson } from "./rest.ts"
 
 /**
  * How long a linking lasts from Discord's sign-in to the extension's token, after which it's over and the author starts
@@ -137,12 +138,7 @@ export async function tradeCode(env: Env, request: Request): Promise<Response> {
  */
 async function next(env: Env, linking: Linking): Promise<NameAnswer> {
   const discordId = linking.discord ?? ""
-  try {
-    await discord(env, "GET", `/guilds/${env.DISCORD_SERVER_ID}/members/${discordId}`)
-  } catch (error) {
-    if (error instanceof DiscordError && error.status === 404 && error.body.includes(String(UNKNOWN_MEMBER))) return { step: { at: "join" } }
-    throw error
-  }
+  if (!(await inServer(env, discordId))) return { step: { at: "join" } }
   const account = await env.DB.prepare("SELECT id FROM accounts WHERE discord = ?").bind(discordId).first<{ id: string }>()
   if (!account) return { step: { at: "pick", discord: linking.username ?? "", name: linking.username ?? "" } satisfies NameStep }
   const code = secret()

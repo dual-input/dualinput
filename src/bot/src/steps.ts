@@ -9,7 +9,7 @@ import { ping } from "./followers.ts"
 import type { Env } from "./index.ts"
 import { postStep } from "./posts.ts"
 import { CHANGEABLE, editCard, end, submissionOf } from "./submissions.ts"
-import { published, rebase, takenOut } from "./webhooks.ts"
+import { published, rebase, renamed, takenOut } from "./webhooks.ts"
 
 export type Step =
   | { kind: "post"; file: string; live: boolean }
@@ -17,6 +17,7 @@ export type Step =
   | { kind: "publish"; submission: string; commit: string; passed: boolean }
   | { kind: "card"; submission: string }
   | { kind: "removal"; file: string; before: string }
+  | { kind: "rename"; from: string; to: string }
   | { kind: "ping"; file: string; title: string; update: "live" | "removed" }
   | { kind: "closing"; submission: string; by: string; reason: string }
 
@@ -42,6 +43,8 @@ export async function runStep(env: Env, step: Step): Promise<void> {
       return editCard(env, step.submission)
     case "removal":
       return takenOut(env, step.file, step.before)
+    case "rename":
+      return renamed(env, step.from, step.to)
     case "ping":
       return ping(env, step)
     case "closing": {

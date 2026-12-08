@@ -68,7 +68,6 @@ export async function startBot(): Promise<Bot> {
     const id = String(call.headers.authorization).replace("Bearer person-", "")
     return { body: { id, username: people.get(id) ?? id } }
   })
-  discordApi.on("GET /guilds/:server/members/:user", (_call, { user }) => ({ body: { user: { id: user } } }))
   // GitHub hands an app's key out as PKCS#1, which the bot wraps for Web Crypto, so the tests sign with one too.
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs1", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } })
   // The Discord app's key, whose public half the bot checks each interaction against.

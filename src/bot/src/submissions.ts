@@ -6,7 +6,7 @@
 
 import { MessageFlags } from "discord-api-types/v10"
 
-import { type Account, accountOf } from "./accounts.ts"
+import { type Account, accountOf, inServer } from "./accounts.ts"
 import { type Contributor, contributorsOf } from "./contributors.ts"
 import { commitFile, deleteBranch, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"
 import { randomId } from "./ids.ts"
@@ -83,6 +83,7 @@ export async function submit(env: Env, request: Request): Promise<Response> {
   const account = await accountOf(env, request)
   if (!account) return refuse(401, "unlinked", "Link Discord first.")
   if (account.blocked) return refuse(403, "blocked", "This account can't submit.")
+  if (!(await inServer(env, account.discord))) return refuse(403, "left", "Rejoin Dual Input's Discord to submit.")
   const sent = (await request.json().catch(() => null)) as { file?: unknown; content?: unknown; base?: unknown; description?: unknown } | null
   const file = sent?.file
   const content = sent?.content

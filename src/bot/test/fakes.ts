@@ -76,11 +76,23 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
     comments.set(Number(number), [...(comments.get(Number(number)) ?? []), (call.body as { body: string }).body])
     return { status: 201, body: {} }
   })
-  // Whether the second commit holds the first, by walking its parents.
+  // Whether the second commit holds the first, by walking its parents, and the files between them, where a file gone
+  // from one path with its content at a new one is a rename, as GitHub marks one whose content is mostly the same.
   standIn.on(`GET ${repo}/compare/:range`, (_call, { range }) => {
-    const [base, tip] = (range ?? "").split("...")
-    for (let at: string | undefined = tip; at; at = commits.get(at)?.parent) if (at === base) return { body: { status: at === tip ? "identical" : "ahead" } }
-    return { body: { status: "diverged" } }
+    const [base = "", tip = ""] = (range ?? "").split("...")
+    const before = commits.get(base)?.files ?? new Map<string, string>()
+    const now = commits.get(tip)?.files ?? new Map<string, string>()
+    const gone = [...before.keys()].filter((path) => !now.has(path))
+    const files: { filename: string; status: string; previous_filename?: string }[] = []
+    for (const [path, content] of now) {
+      if (before.get(path) === content) continue
+      const from = before.has(path) ? undefined : gone.find((old) => before.get(old) === content)
+      if (from) gone.splice(gone.indexOf(from), 1)
+      files.push(from ? { filename: path, status: "renamed", previous_filename: from } : { filename: path, status: before.has(path) ? "modified" : "added" })
+    }
+    for (const path of gone) files.push({ filename: path, status: "removed" })
+    for (let at: string | undefined = tip; at; at = commits.get(at)?.parent) if (at === base) return { body: { status: at === tip ? "identical" : "ahead", files } }
+    return { body: { status: "diverged", files } }
   })
   // A rebase merge puts the branch's one change on main's newest commit, keeping its author.
   standIn.on(`PUT ${repo}/pulls/:number/merge`, (call, { number }) => {
@@ -157,8 +169,9 @@ export function fakeDiscord(standIn: StandIn) {
     return { body: { id } }
   })
   standIn.on("DELETE /guilds/:server/roles/:role", (_call, { role }) => (roles.delete(role ?? "") ? {} : { status: 404, body: { message: "Unknown Role", code: 10011 } }))
-  /** Who left the server, whose role Discord neither gives nor takes. */
+  /** Who left the server, whom Discord answers as no member, and whose role it neither gives nor takes. */
   const left = new Set<string>()
+  standIn.on("GET /guilds/:server/members/:user", (_call, { user }) => (left.has(user ?? "") ? { status: 404, body: { message: "Unknown Member", code: 10007 } } : { body: { user: { id: user } } }))
   standIn.on("PUT /guilds/:server/members/:user/roles/:role", (_call, { user, role }) => {
     if (left.has(user ?? "")) return { status: 404, body: { message: "Unknown Member", code: 10007 } }
     held.set(user ?? "", new Set([...(held.get(user ?? "") ?? []), role ?? ""]))

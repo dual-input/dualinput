@@ -131,7 +131,7 @@ test("a pull request merged on GitHub counts as approved", async () => {
 })
 
 test("a pull request closed on GitHub ends its submission as a reviewer's Close does, and the bot's own close of an ended one changes nothing", async () => {
-  const kim = await bot.link("3006", "Kim")
+  const kim = await bot.link("3007", "Kim")
   const { id, branch } = await submitted(kim.token, "Closed There")
   const number = [...bot.github.pulls.entries()].find(([, p]) => p.head === branch)?.[0]
   const closed = { action: "closed", number, pull_request: { merged: false, merge_commit_sha: null, head: { ref: branch }, user: { type: "Bot" }, author_association: "NONE" }, sender: { login: "octo" } }
@@ -167,6 +167,46 @@ test("a comment on GitHub comes into the post with the lines it's on", async () 
   })
   await eventually(() => /octo\*\* on aircraft\/commented\.yaml, lines 41–42/.test(textOf(postOf("Commented").messages.at(-1))), "the comment's update")
   assert.match(textOf(postOf("Commented").messages.at(-1)), /octo\*\* on aircraft\/commented\.yaml, lines 41–42\n```diff\n-    step: 10\n\+    step: 100\n```\nThis should step by 100\./)
+})
+
+test("a review's own words on GitHub come into the post, and a review with none brings nothing", async () => {
+  const ada = await bot.link("3008", "Ada")
+  const { branch } = await submitted(ada.token, "Reviewed")
+  const number = [...bot.github.pulls.entries()].find(([, p]) => p.head === branch)?.[0]
+  const before = postOf("Reviewed").messages.length
+  await bot.hook("pull_request_review", { action: "submitted", pull_request: { number }, review: { body: null, state: "approved", user: { login: "octo", type: "User" } } })
+  await bot.hook("pull_request_review", { action: "submitted", pull_request: { number }, review: { body: "Rename the variant first.", state: "changes_requested", user: { login: "octo", type: "User" } } })
+  await eventually(() => postOf("Reviewed").messages.length > before, "the review's update")
+  assert.equal(postOf("Reviewed").messages.length, before + 1)
+  assert.match(textOf(postOf("Reviewed").messages.at(-1)), /octo\*\* asked for changes on GitHub\nRename the variant first\./)
+})
+
+test("a live profile renamed on GitHub keeps its post, followers, and contributors, and a submission waiting on its old path closes saying where it went", async () => {
+  bot.github.commit({ "aircraft/old-name.yaml": profile("Renamed") }, "Renamed goes live")
+  const thread = bot.discord.add(AIRCRAFT_FORUM, "Renamed · Maker")
+  bot.worker.execute(`INSERT INTO posts (file, thread) VALUES ('aircraft/old-name.yaml', '${thread}')`)
+  bot.discord.threads.get(thread)?.reactions.add("🔔")
+  await bot.link("3009", "Ren")
+  bot.worker.execute("INSERT INTO contributions (submission, file, account, merged) SELECT 'renamed-first', 'aircraft/old-name.yaml', id, 1 FROM accounts WHERE discord = '3009'")
+  const bo = await bot.link("3010", "Bo")
+  const sent = await bot.send("POST", "/v1/submissions", { file: "aircraft/old-name.yaml", content: `${profile("Renamed")}# a change\n`, base: hashOf(profile("Renamed")), description: "A change." }, bo.token)
+  assert.equal(sent.status, 200, JSON.stringify(sent.body))
+  const id = String(sent.body.submission)
+  cards.set(id, String(sent.body.card).split("/").at(-1) ?? "")
+
+  const before = bot.github.refs.get("heads/main") ?? ""
+  const after = bot.github.commit({ "aircraft/old-name.yaml": null, "aircraft/new-name.yaml": profile("Renamed") }, "rename Renamed's file")
+  await bot.hook("push", { ref: "refs/heads/main", before, after, commits: [{ added: ["aircraft/new-name.yaml"], removed: ["aircraft/old-name.yaml"], modified: [] }] })
+  await eventually(() => /Its file was renamed to aircraft\/new-name\.yaml, so send the changes again from there\./.test(card(id)), "the waiting submission's close")
+  await eventually(async () => {
+    const files = (await bot.send("GET", "/v1/contributors")).body.files as Record<string, string[]>
+    return files["aircraft/new-name.yaml"]?.includes("Ren") === true && !files["aircraft/old-name.yaml"]
+  }, "the contributors' move")
+  await eventually(() => JSON.stringify(bot.discord.threads.get(thread)?.messages.get(thread) ?? "").includes("blob/main/aircraft/new-name.yaml"), "the summary's new file")
+  const post = bot.discord.threads.get(thread)
+  assert.deepEqual(post?.tags ?? [], [])
+  assert.ok(post?.reactions.has("🔔"))
+  assert.ok(![...(post?.messages.values() ?? [])].some((m) => /taken out/i.test(textOf(m))))
 })
 
 test("a live profile taken out of main says so, pings its followers, and ends its post", async () => {

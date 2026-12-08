@@ -1,8 +1,8 @@
 // GitHub's webhooks from the profiles' repository, which move a submission on after its card's
-// buttons: CI's checks of its pull request, a merge however it came, a publish of `main` that takes
-// merged submissions live, `main` moving, which rebases or outdates the waiting ones and takes a
-// removed profile out, comments, and pull requests from outside the bot
-// (record/areas/profiles/09-getting-and-submitting.md, "Going live", "The bot's requests").
+// buttons: CI's checks of its pull request, a merge or a close however it came, a publish of `main`
+// that takes merged submissions live, `main` moving, which rebases or outdates the waiting ones and
+// takes a removed profile out or follows a renamed one, comments and reviews, and pull requests
+// from outside the bot (record/areas/profiles/09-getting-and-submitting.md, "Going live", "The bot's requests").
 
 import { memberRole } from "./followers.ts"
 import { commitFile, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"
@@ -14,7 +14,7 @@ import { commentMessage } from "./profiles/updates.ts"
 import { discord } from "./rest.ts"
 import { contributorsOf } from "./contributors.ts"
 import { send } from "./steps.ts"
-import { CHANGEABLE, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
+import { CHANGEABLE, editCard, end, openFor, type SubmissionRow, submissionOf } from "./submissions.ts"
 
 /**
  * The jobs of the profiles' CI that the bot follows, by the names their workflow gives them: the
@@ -45,12 +45,14 @@ type Job = { action: string; workflow_job: { name: string; conclusion: string | 
 type Pull = { action: string; number: number; pull_request: { merged: boolean; merge_commit_sha: string | null; head: { ref: string }; user: { type: string }; author_association: string }; sender: { login: string } }
 type Push = { ref: string; before: string; after: string; commits: { added: string[]; removed: string[]; modified: string[] }[] }
 type Comment = { action: string; issue?: { number: number; pull_request?: unknown }; pull_request?: { number: number }; comment: { body: string; user: { login: string; type: string }; path?: string; line?: number | null; start_line?: number | null; diff_hunk?: string } }
+type Review = { action: string; pull_request: { number: number }; review: { body: string | null; state: string; user: { login: string; type: string } } }
 
 async function handle(env: Env, event: string, payload: unknown): Promise<void> {
   if (event === "workflow_job") return job(env, payload as Job)
   if (event === "pull_request") return pull(env, payload as Pull)
   if (event === "push") return pushed(env, payload as Push)
   if (event === "issue_comment" || event === "pull_request_review_comment") return comment(env, payload as Comment)
+  if (event === "pull_request_review") return review(env, payload as Review)
 }
 
 /** A job of the profiles' CI, done: a check marks its submission's card, if it's of the submission's newest commit, and a publish takes merges live. */
@@ -155,17 +157,53 @@ async function pull(env: Env, { action, number, pull_request: pr, sender }: Pull
   await github(env, "PATCH", `${repo(env)}/pulls/${number}`, { state: "closed" })
 }
 
-/** `main` moved: a rebase step for each waiting submission, and a removal step for each profile or module taken out of `main`. */
+/**
+ * `main` moved: a rebase step for each waiting submission, a rename step for each profile or module whose file was
+ * renamed, and a removal step for each one taken out. A push's event lists a renamed file as one removed and one added,
+ * so the comparison of the push's two commits, where GitHub marks renames, tells the two apart.
+ */
 async function pushed(env: Env, push: Push): Promise<void> {
   if (push.ref !== "refs/heads/main") return
   const waiting = await env.DB.prepare("SELECT id FROM submissions WHERE state = 'waiting'").all<{ id: string }>()
   const removed = new Set(push.commits.flatMap((c) => c.removed))
   for (const c of push.commits) for (const file of [...c.added, ...c.modified]) removed.delete(file)
   const profiles = [...removed].filter((file) => file.startsWith("aircraft/") || file.startsWith("modules/"))
+  const renames = new Map<string, string>()
+  if (profiles.length) {
+    const compared = await github<{ files?: { filename: string; status: string; previous_filename?: string }[] }>(env, "GET", `${repo(env)}/compare/${push.before}...${push.after}`)
+    // A file moved between aircraft/ and modules/ changes kind, and with it its forum, so it counts as taken out and new.
+    const folder = (file: string) => file.slice(0, file.indexOf("/"))
+    for (const f of compared.files ?? []) if (f.status === "renamed" && f.previous_filename && profiles.includes(f.previous_filename) && folder(f.filename) === folder(f.previous_filename)) renames.set(f.previous_filename, f.filename)
+  }
   await send(env, [
     ...waiting.results.map((row) => ({ kind: "rebase", submission: row.id }) as const),
-    ...profiles.map((file) => ({ kind: "removal", file, before: push.before }) as const),
+    ...[...renames].map(([from, to]) => ({ kind: "rename", from, to }) as const),
+    ...profiles.filter((file) => !renames.has(file)).map((file) => ({ kind: "removal", file, before: push.before }) as const),
   ])
+}
+
+/**
+ * A rename step, for a live profile or module whose file the core team renamed: its post, followers' role, contributions,
+ * and submissions move to the new path, and its summary is drawn from the file there, so its followers aren't told
+ * pilots lose a profile they keep, and its contributors keep their credit and their right to approve. A submission
+ * waiting on the old path has no file left to change, so it closes first, saying where the file went. An ended post
+ * already at the new path, from a first submission there that never went live, gives way to the renamed file's.
+ */
+export async function renamed(env: Env, from: string, to: string): Promise<void> {
+  const open = await openFor(env, from)
+  if (open && CHANGEABLE.includes(open.state)) await end(env, open, "closed", null, `Its file was renamed to ${to}, so send the changes again from there.`)
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM posts WHERE file = ? AND ended = 1").bind(to),
+    env.DB.prepare("UPDATE OR IGNORE posts SET file = ? WHERE file = ?").bind(to, from),
+    env.DB.prepare("UPDATE contributions SET file = ? WHERE file = ?").bind(to, from),
+    env.DB.prepare("UPDATE OR IGNORE submissions SET file = ? WHERE file = ?").bind(to, from),
+  ])
+  const post = await postOf(env, to)
+  const view = await liveView(env, to)
+  if (!post || !view) return
+  await reopen(env, post.thread)
+  await discord(env, "PATCH", `/channels/${post.thread}`, { name: postTitle(view) })
+  await discord(env, "PATCH", `/channels/${post.thread}/messages/${post.thread}`, summaryMessage(view))
 }
 
 /**
@@ -224,18 +262,32 @@ export async function takenOut(env: Env, file: string, before: string): Promise<
 async function comment(env: Env, { action, issue, pull_request, comment: said }: Comment): Promise<void> {
   const number = pull_request?.number ?? (issue?.pull_request ? issue.number : undefined)
   if (action !== "created" || number === undefined || said.user.type === "Bot") return
-  const row = await env.DB.prepare("SELECT id FROM submissions WHERE pull = ?").bind(number).first<{ id: string }>()
-  const submission = row && (await submissionOf(env, row.id))
-  const post = submission && (await postOf(env, submission.file))
-  if (!post) return
   let on: { path: string; lines: string; diff: string } | undefined
   if (said.path && said.line && said.diff_hunk) {
     const first = said.start_line ?? said.line
     const count = said.line - first + 1
     on = { path: said.path, lines: count > 1 ? `lines ${first}–${said.line}` : `line ${said.line}`, diff: said.diff_hunk.split("\n").slice(-count).join("\n") }
   }
+  await intoPost(env, number, commentMessage({ author: said.user.login, body: said.body, on }))
+}
+
+/**
+ * A review's own words on a submission's pull request, brought into its post as a comment's are. A review's comments on
+ * lines come as comments of their own, and a review with no words of its own, as an approval often is, brings nothing.
+ */
+async function review(env: Env, { action, pull_request: { number }, review: said }: Review): Promise<void> {
+  if (action !== "submitted" || !said.body?.trim() || said.user.type === "Bot") return
+  await intoPost(env, number, commentMessage({ author: said.user.login, body: said.body, asksForChanges: said.state === "changes_requested" }))
+}
+
+/** Posts `message` in the post of the submission whose pull request is `number`, if it's one of the bot's. */
+async function intoPost(env: Env, number: number, message: ReturnType<typeof commentMessage>): Promise<void> {
+  const row = await env.DB.prepare("SELECT id FROM submissions WHERE pull = ?").bind(number).first<{ id: string }>()
+  const submission = row && (await submissionOf(env, row.id))
+  const post = submission && (await postOf(env, submission.file))
+  if (!post) return
   await reopen(env, post.thread)
-  await discord(env, "POST", `/channels/${post.thread}/messages`, commentMessage({ author: said.user.login, body: said.body, on }))
+  await discord(env, "POST", `/channels/${post.thread}/messages`, message)
 }
 
 /** Whether `signature`, GitHub's `sha256=` header, is the HMAC-SHA256 of `body` with the webhook's secret. */

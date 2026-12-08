@@ -54,6 +54,8 @@ export interface CommentView {
   body: string
   /** For a comment on lines: the file, the lines, as "line 42" or "lines 41–42", and those lines as the diff shows them. */
   on?: { path: string; lines: string; diff: string }
+  /** For a review's own words: whether the review asks for changes, which its update says. */
+  asksForChanges?: boolean
 }
 
 /**
@@ -74,7 +76,9 @@ const DIFF_MAX = 1000
  * its commenter at the top makes theirs (user, 2026-12-08).
  */
 export function commentMessage(view: CommentView): RESTPostAPIChannelMessageJSONBody {
-  const head = view.on ? `${icon("comment")} **${view.author}** on ${view.on.path}, ${view.on.lines}\n` : `${icon("comment")} **${view.author}** commented on GitHub\n`
+  const head = view.on
+    ? `${icon("comment")} **${view.author}** on ${view.on.path}, ${view.on.lines}\n`
+    : `${icon("comment")} **${view.author}** ${view.asksForChanges ? "asked for changes" : "commented"} on GitHub\n`
   const lines = view.on ? `\`\`\`diff\n${cut(view.on.diff, DIFF_MAX)}\n\`\`\`\n` : ""
   return update(`${head}${lines}${cut(view.body, TEXT_MAX - head.length - lines.length)}`)
 }

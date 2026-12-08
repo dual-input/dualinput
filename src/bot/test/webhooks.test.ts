@@ -130,6 +130,21 @@ test("a pull request merged on GitHub counts as approved", async () => {
   await eventually(() => /Approved by a reviewer/.test(card(id)), "the card's Approved")
 })
 
+test("a pull request closed on GitHub ends its submission as a reviewer's Close does, and the bot's own close of an ended one changes nothing", async () => {
+  const kim = await bot.link("3006", "Kim")
+  const { id, branch } = await submitted(kim.token, "Closed There")
+  const number = [...bot.github.pulls.entries()].find(([, p]) => p.head === branch)?.[0]
+  const closed = { action: "closed", number, pull_request: { merged: false, merge_commit_sha: null, head: { ref: branch }, user: { type: "Bot" }, author_association: "NONE" }, sender: { login: "octo" } }
+  await bot.hook("pull_request", closed)
+  await eventually(() => /Closed by a reviewer\*\*\n-# Closed on GitHub by octo\./.test(card(id)), "the card's Closed")
+  assert.equal(bot.github.refs.has(`heads/${branch}`), false)
+  const ended = postOf("Closed There")
+  await eventually(() => ended.thread.tags.includes(AIRCRAFT_CLOSED_TAG), "the post's Closed tag")
+  // GitHub sends the same event for the bot's own closes, which come after the submission ended.
+  await bot.hook("pull_request", { ...closed, sender: { login: "dual-input[bot]" } })
+  assert.match(card(id), /Closed on GitHub by octo\./)
+})
+
 test("a pull request from outside that changes a profile is closed with a comment, and one that changes none isn't", async () => {
   const opened = (number: number) => ({ action: "opened", number, pull_request: { merged: false, merge_commit_sha: null, head: { ref: `someone:${number}` }, user: { type: "User" }, author_association: "NONE" } })
   bot.github.outside(901, ["aircraft/sneaky.yaml"])

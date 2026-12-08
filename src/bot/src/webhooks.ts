@@ -14,7 +14,7 @@ import { commentMessage } from "./profiles/updates.ts"
 import { discord } from "./rest.ts"
 import { contributorsOf } from "./contributors.ts"
 import { send } from "./steps.ts"
-import { editCard, type SubmissionRow, submissionOf } from "./submissions.ts"
+import { CHANGEABLE, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
 
 /**
  * The jobs of the profiles' CI that the bot follows, by the names their workflow gives them: the
@@ -42,7 +42,7 @@ export async function webhook(env: Env, request: Request, ctx: ExecutionContext)
 
 // The payloads' parts the bot reads, as GitHub sends them (https://docs.github.com/en/webhooks/webhook-events-and-payloads).
 type Job = { action: string; workflow_job: { name: string; conclusion: string | null; head_sha: string; head_branch: string | null } }
-type Pull = { action: string; number: number; pull_request: { merged: boolean; merge_commit_sha: string | null; head: { ref: string }; user: { type: string }; author_association: string } }
+type Pull = { action: string; number: number; pull_request: { merged: boolean; merge_commit_sha: string | null; head: { ref: string }; user: { type: string }; author_association: string }; sender: { login: string } }
 type Push = { ref: string; before: string; after: string; commits: { added: string[]; removed: string[]; modified: string[] }[] }
 type Comment = { action: string; issue?: { number: number; pull_request?: unknown }; pull_request?: { number: number }; comment: { body: string; user: { login: string; type: string }; path?: string; line?: number | null; start_line?: number | null; diff_hunk?: string } }
 
@@ -125,10 +125,17 @@ async function holds(env: Env, commit: string, merge: string): Promise<boolean> 
 
 /**
  * A pull request: one merged however it came counts as approved, so the user, as the
- * repository's admin, can merge on GitHub; one opened from outside the bot and the core team that
- * changes a profile or module is closed with a comment that points to the extension.
+ * repository's admin, can merge on GitHub; a waiting submission's closed on GitHub ends it as a
+ * reviewer's Close does; one opened from outside the bot and the core team that changes a profile
+ * or module is closed with a comment that points to the extension.
  */
-async function pull(env: Env, { action, number, pull_request: pr }: Pull): Promise<void> {
+async function pull(env: Env, { action, number, pull_request: pr, sender }: Pull): Promise<void> {
+  // The bot's own Withdraw and Close end a submission before they close its pull request, so their close finds none waiting.
+  if (action === "closed" && !pr.merged) {
+    const row = await env.DB.prepare(`SELECT * FROM submissions WHERE branch = ? AND state IN (${CHANGEABLE.map((s) => `'${s}'`).join(", ")})`).bind(pr.head.ref).first<SubmissionRow>()
+    if (row) await end(env, row, "closed", null, `Closed on GitHub by ${sender.login}.`)
+    return
+  }
   if (action === "closed" && pr.merged) {
     const row = await env.DB.prepare("SELECT id, state FROM submissions WHERE branch = ?").bind(pr.head.ref).first<{ id: string; state: string }>()
     if (!row) return

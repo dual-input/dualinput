@@ -184,6 +184,7 @@ Someone who wants to change a waiting submission shares their file or their line
   Anyone else with a merged change waits for another's approval, so a person who once fixed a typo can't delete half a profile and approve it themselves.
 - Only the card's "Approve" counts, and an approval on GitHub counts for nothing, so approving needs no GitHub account (user, 2026-12-06).
   The user, as the repository's admin, can still merge on GitHub, and the bot follows a merge however it came.
+  A close on GitHub ends a waiting submission as a reviewer's "Close" does, with "Closed on GitHub by octocat." as its reason, since its closer has no Discord account the card can name (user, 2026-12-08).
 - "Approve" shows to everyone, since a message's buttons look the same to everyone who sees it.
   Pressing it answers with a message only the presser sees: for someone who may approve, "Publish this submission to every pilot?", and for anyone else, who may, such as "Only a reviewer or one of this profile's contributors can approve it." (user, 2026-12-07).
   The card says who may, so few press it for nothing.
@@ -488,6 +489,7 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   - the daily check reopens a live profile's post that Discord closed;
   - a display name another account holds, in any case, is refused at linking and by `/profiles name`, and a new name shows in the contributors at once;
   - "Withdraw" ends a submission, and "Close" ends one with its reason on its card;
+  - a pull request merged on GitHub counts as approved, and one closed there ends its submission as "Close" does;
   - `/block` stops submitting and approving and closes the blocked person's submissions;
   - a pull request from outside that changes a profile is closed, and one that changes none isn't;
   - a GitHub comment comes into the post with its lines.

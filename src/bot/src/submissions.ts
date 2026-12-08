@@ -205,11 +205,11 @@ export async function withdrawRequest(env: Env, request: Request, id: string): P
 
 /**
  * Ends a waiting submission, withdrawn by its submitter or closed by a reviewer with their reason,
- * `by` naming who did it by their Discord account:
+ * `by` naming who did it by their Discord account, or none for a close on GitHub, whose closer has none:
  * its pull request closes, its branch goes, its card says so, and a first submission's post ends,
  * since nothing of its profile is live and nothing waits.
  */
-export async function end(env: Env, row: SubmissionRow, how: "withdrawn" | "closed", by: string, reason?: string): Promise<void> {
+export async function end(env: Env, row: SubmissionRow, how: "withdrawn" | "closed", by: string | null, reason?: string): Promise<void> {
   await env.DB.prepare("UPDATE submissions SET state = ?, by = ?, reason = ? WHERE id = ?").bind(how, by, reason ?? null, row.id).run()
   if (row.pull !== null) await github(env, "PATCH", `${repo(env)}/pulls/${row.pull}`, { state: "closed" })
   await deleteBranch(env, row.branch)

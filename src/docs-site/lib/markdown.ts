@@ -47,7 +47,7 @@ export function forAssistants(text: string): string {
     .replace(/<Caution\s*\/>\s*/g, "Caution: ")
     .replace(/\s*<Hint>([\s\S]*?)<\/Hint>/g, (_, note: string) => ` (${note.replace(/\s+/g, " ").trim()})`)
     .replace(/^[ \t]*<Placeholder>[\s\S]*?<\/Placeholder>[ \t]*\n?/gm, "")
-    .replace(/^[ \t]*<(SeatBubbles|SyncDiagram)\s*\/>[ \t]*\n?/gm, "")
+    .replace(/^[ \t]*<SeatBubbles\s*\/>[ \t]*\n?/gm, "")
     .replace(/<(\/?)Table>/g, "<$1table>")
     .replace(/\sstyle=\{\{\s*textAlign:\s*"(\w+)"\s*\}\}/g, ' align="$1"')
     .replace(/<Merged\b([^>]*)>([\s\S]*?)<\/Merged>/g, (_, attributes: string, body: string) => mergedAsCell(attributes, body))

@@ -28,11 +28,33 @@ state:
     write: K('BEACON_LIGHTS_SET')
 ```
 
-<SyncDiagram />
+<Steps>
+<Step>
 
-When you switch the beacon on, its `read{:.field}` goes from 0 to 1, and Dual Input sends the new value to your crew member's PC.
-There, Dual Input compares it with their beacon, which reads 0, so it sends `K:BEACON_LIGHTS_SET` with 1, and their beacon comes on.
-Their beacon then reads 1 too, so the two cockpits match.
+**You switch the beacon on.**
+Its `read{:.field}` goes from 0 to 1.
+
+</Step>
+<Step>
+
+**Dual Input sends the change.**
+The new value, 1, goes to your crew member's PC.
+
+</Step>
+<Step>
+
+**Their Dual Input compares.**
+Their beacon reads 0, not 1.
+
+</Step>
+<Step>
+
+**It writes to match.**
+It runs the entry's `write{:.field}` with 1, and their beacon comes on, so the two cockpits match.
+
+</Step>
+</Steps>
+
 A cockpit that already reads 1 gets no write.
 
 ## Values, not actions

@@ -56,21 +56,6 @@ html {
 .dark .shiki span {
   font-weight: var(--shiki-dark-font-weight);
 }
-
-/*
- * Profile text in a drawing, such as How syncing works' timeline (components/sync-diagram.tsx), takes each theme's color
- * and weight from the variables a code block's text does, as an SVG fill.
- */
-.profile-token {
-  fill: var(--shiki-light);
-  font-weight: var(--shiki-light-font-weight);
-}
-
-.dark .profile-token {
-  fill: var(--shiki-dark);
-  font-weight: var(--shiki-dark-font-weight);
-}
-
 /*
  * The plus on the supported aircraft list's last row (components/supported-aircraft.tsx) sends out a faint ring every
  * few seconds, so the eye finds the way to add a missing aircraft without the row itself standing out. A reader who

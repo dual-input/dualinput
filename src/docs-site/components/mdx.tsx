@@ -18,7 +18,6 @@ import { Question } from "@/components/question"
 import { SeatBubbles } from "@/components/seat-bubbles"
 import { Shot } from "@/components/shot"
 import { SupportedAircraft } from "@/components/supported-aircraft"
-import { SyncDiagram } from "@/components/sync-diagram"
 import { GlossaryList, Term } from "@/components/term"
 import { Tile, Tiles } from "@/components/tiles"
 import { Ui } from "@/components/ui"
@@ -86,7 +85,6 @@ export function mdxComponents(overrides?: MDXComponents) {
     Photo,
     Placeholder,
     SeatBubbles,
-    SyncDiagram,
     Steps,
     Step,
     Shot,

@@ -9,6 +9,16 @@ Decides:     Where the profiles live and under what license; how an author gets 
 > **Note**
 > The bot refuses only a second submission for a file with one waiting, and the extension and CI refuse a new profile whose aircraft a waiting one covers, which the cases below give the bot ([profiles log](log.md#2026-12-07-the-bot-leaves-the-check-that-two-profiles-cover-one-aircraft-to-the-extension-and-ci)).
 
+> **Note**
+> From stage 25f's designs, settled on the panel's bench ([profiles log](log.md#2026-12-08-the-panels-changed-files-became-a-tile-that-opens-pages-where-bring-in-replaces-the-dialog-at-submit-on-the-panels-bench); user, 2026-12-08):
+> - The Dual Input panel's list is a one-line tile above its islands, saying "Your changes" and the one thing most worth knowing, such as "1 needs you".
+>   The tile opens pages in the islands' place: an overview that lists submissions before edits not yet sent, and a page for each file with its status, the one thing in its way (such as a newer live version, a clash, or failed checks), the field where the author writes what they changed, with Submit under it, and its submission's steps.
+> - A file whose live version moved on shows "A newer version is live" on its page in place of the field and Submit, with "Bring in Mia's changes", which merges as [when a profile changed while you worked](#when-a-profile-changed-while-you-worked) has it.
+>   A notification then says the changes are applied, with any clashes to resolve, and the field and Submit show once the file is ready, so Submit never asks.
+> - A file with someone else's submission waiting says so on its page, in place of the field and Submit.
+> - Linking stands on a file's page in place of the field, until it's done, and its line on the MIT license is the agreement, so no dialog follows Discord's sign-in.
+> - The words of VS Code's own messages are in `src/apps/profile-extension/src/submit-words.ts`, in place of the dialogs' words below.
+
 An author gets every profile with one button in the profile extension, edits them in VS Code, and selects "Submit", and never touches git.
 The submission bot, Dual Input's Discord bot, opens the pull request in the profiles' own repository, posts a card for it in the profile's post on our Discord server, and merges it once someone allowed to approve it does, and CI then publishes the profile as it does today.
 A profile has at most one submission waiting at a time, and only its submitter changes it.

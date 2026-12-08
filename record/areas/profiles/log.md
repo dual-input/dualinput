@@ -8,6 +8,24 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-08: The panel's changed files became a tile that opens pages, where "Bring in" replaces the dialog at Submit, on the panel's bench
+
+**Asked:** stage 25f's designs first: how the Dual Input panel shows the files an author changed, their submissions, and the dialogs around submitting.
+
+**Expected:** an island of the changed files, each with Submit and a line on where it stands, and VS Code's dialogs for loading the changes at Submit and for linking, as [09](09-getting-and-submitting.md#submitting) sketches.
+
+**Found:** in rounds on the panel's bench with the user, from a first draft the user rated 4 out of 10 (user, 2026-12-08):
+- A fifth island always open, with every file's line, button, and menu in full sentences, made the panel hard to read, since each of the panel's islands holds one thing in a line or two.
+- An author needs one thing at a time: a one-line tile that says "Your changes" and the one thing most worth knowing, as "1 needs you" or "1 in review", then pages in the islands' place, the overview and a file's page, each one island cut into pieces as the status island is.
+- An edit on this PC and a submission are two kinds of thing, so they're two kinds of row, the submissions first since they're the newest news and soon gone; a submission shows a pull request's icon and a track of its checks, approval, and going live.
+- Each status reads best in the icon and color its card on Discord gives it (`src/bot/dev/icons.ts`): an hourglass for a wait, a spinner for a run, amber for Outdated, red for a failure, and gray for every other status the panel shows.
+- "Mia's change went live" and a button named Update didn't say what they meant, and 09's dialog at Submit asked about something the page could show before it: the page says "A newer version is live", why it matters, and offers "Bring in Mia's changes".
+- Linking asked first held the author back from seeing their changes, and asked at the end sprang the requirement after the work, so it stands where the field goes on a file they can submit, before they write a word.
+- Rows whose hover faded in a background and slid a chevron flickered as the pointer swept over them, under the mask that fades the page's scrolling edges, so a row's hover changes color at once, as the picker's and the inspector's rows do.
+
+**Changed:** the draft, in `src/apps/profile-extension/panel/src/changes.tsx` and the words of VS Code's own messages in `src/apps/profile-extension/src/submit-words.ts`, with the bench's scenes of each state.
+[09](09-getting-and-submitting.md) gains a note naming this entry.
+
 ## 2026-12-08: A submission went from its card to Live through the live bot, once the bot's webhook secret matched the GitHub App's
 
 **Asked:** stage 25e's exit: whether a submission sent through the live bot's requests, by a script standing in for the extension, goes from its card to Live in Dual Input's server and `dual-input/profiles`.

@@ -1788,6 +1788,7 @@ Builds:
 - in `src/engines/profile-engine`: the `conflict` error
 
 Designs first: the panel's list and line, and the dialogs' words, from a draft on the panel's dev page refined by eye with the user, as the panel's other islands were.
+The panel's tile and pages and the messages' words were settled on 2026-12-08 ([09's note](../profiles/09-getting-and-submitting.md); [profiles log](../profiles/log.md#2026-12-08-the-panels-changed-files-became-a-tile-that-opens-pages-where-bring-in-replaces-the-dialog-at-submit-on-the-panels-bench)).
 
 Needs: 25e.
 

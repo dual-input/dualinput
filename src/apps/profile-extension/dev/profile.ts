@@ -451,7 +451,64 @@ state:
 ]
 
 /**
- * The C172's panel lights and cabin air, as the docs' Variants page shows the filter folding them: entries for every
+ * The top of the C172's profile, as the docs' Variants page shows the filter folding it: its variants as the profile
+ * gives them, where the filter's lens sits, and a few entries for every variant, for `base`, and for `g1000`, each as
+ * the profile writes it. The lines run from 1 without `authors:`, which the format is to drop (user, 2026-12-06).
+ */
+const C172_FILTERING_REGIONS: Region[] = [
+  { from: 1, text: String.raw`maker: Asobo
+name: Cessna 172 Skyhawk
+status: partial
+
+aircraft:
+  variants:
+    base: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+    ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*
+    aerial_advertising: asobo_c172sp/presets/*/c172sp_*_aerialad
+    floats:
+      - asobo_c172sp/presets/*/c172sp_*_floats
+      - asobo_c172sp_g1000/presets/asobo/c172sp_*_floats
+    skis:
+      - asobo_c172sp/presets/*/c172sp_*_skis
+      - asobo_c172sp_g1000/presets/asobo/c172sp_*_skis
+    tow: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_tow
+
+state:
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
+  lights_radio:
+    name: Radio Lights
+    read: L('LIGHTING_POTENTIOMETER_7')
+    write: B('LIGHTING_POTENTIOMETER_7_Set')
+    variants: base
+  lights_avionics:
+    name: Avionics Lights
+    read: L('LIGHTING_POTENTIOMETER_5')
+    write: B('LIGHTING_POTENTIOMETER_5_Set')
+    variants: g1000
+  lights_grareshield:
+    name: Glareshield Lights
+    read: L('LIGHTING_GLARESHIELD_1')
+    write: B('LIGHTING_GLARESHIELD_1_Set')
+    variants: base
+  air_flow:
+    name: Air Flow
+    read: A('PNEUMATICS VALVE TARGET STATUS:2', 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_2_Set')
+    variants: base
+  cabin_heat_g1000:
+    name: Cabin Heat
+    read: A("PNEUMATICS VALVE TARGET STATUS:'HotAirValve'_n", 'Percent')
+    write: B('PNEUMATICS_IE_PNEUMATICS_LEVER_VALVE_HOTAIRVALVE_Set')
+    variants: g1000
+` },
+]
+
+/**
+ * The C172's panel lights and cabin air, as the docs' Variants page shows the filter's list over them: entries for every
  * variant, for `base`, and for `g1000`, mixed, copied from profiles/aircraft/asobo-c172sp.yaml with their line numbers
  * there, after its `state:`, which the grammar reads them under.
  */
@@ -618,5 +675,7 @@ const C172_ADD_LINES = linesOf(C172_ADD_REGIONS)
  * which the picture isn't about.
  */
 export const C172_ADD: Profile = { ...C172, lines: C172_ADD_LINES, facts: factsOf(C172_ADD_LINES), aircraft: "C172SP G1000 Passengers Skis" }
+const C172_FILTERING_LINES = linesOf(C172_FILTERING_REGIONS)
+export const C172_FILTERING: Profile = { ...C172, lines: C172_FILTERING_LINES, facts: factsOf(C172_FILTERING_LINES) }
 const C172_FILTER_LINES = linesOf(C172_FILTER_REGIONS)
 export const C172_FILTER: Profile = { ...C172, lines: C172_FILTER_LINES, facts: factsOf(C172_FILTER_LINES) }

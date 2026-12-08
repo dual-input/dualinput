@@ -10,7 +10,7 @@ import { PICK_PLACEHOLDER, PICK_TITLE, pickItems } from "../src/variant-filter.t
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { ADF87, BARON, C172, C172_ADD, C172_FILTER, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
+import { ADF87, BARON, C172, C172_ADD, C172_FILTER, C172_FILTERING, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
 import type { Pick } from "./quick-pick.tsx"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
@@ -99,9 +99,9 @@ const docsBlock = (situation: string, entries: [label: string, scene: string, pa
 const FIRST: Docs = { profile: C172_FIRST, first: 1, cursor: 12, readings: { lights_beacon: "true" } }
 
 /**
- * The docs' Variants page's scenes, the C172's panel lights and cabin air, with the filter's list open over them, base,
- * ifd, and aerial_advertising ticked as an author in the IFD aerial advertising preset would tick them, and with the
- * filter showing g1000, which folds the entries for base.
+ * The docs' Variants page's filter scenes: the C172's panel lights and cabin air with the filter's list open over them,
+ * base, ifd, and aerial_advertising ticked as an author in the IFD aerial advertising preset would tick them, and the
+ * top of its profile with the filter showing g1000, which folds the entries for base.
  */
 const FILTER: Docs = { profile: C172_FILTER, first: 291, cursor: 292, readings: {}, width: 880, sideBar: 380, noBottomPanel: true }
 const C172_VARIANTS = ["base", "g1000", "ifd", "aerial_advertising", "floats", "skis", "tow"]
@@ -217,8 +217,9 @@ export const NAVIGATOR: Block[][] = [
     docsBlock("Docs: Variants", [
       ["Add a preset", "variants-add", "Variants, adding", { profile: C172_ADD, first: 1, cursor: 7, readings: {}, width: 880, sideBar: 380, noBottomPanel: true }],
       ["The filter's list", "variants-filter-list", "First, no session", { ...FILTER, picking: { ids: C172_VARIANTS, ticked: ["base", "ifd", "aerial_advertising"], loaded: ["base", "ifd", "aerial_advertising"] } }],
-      // The user's own window, so the editor alone fills a picture as wide as the page's.
-      ["Filtered", "variants-filtered", "First, no session", { ...FILTER, width: 1300, sideBar: 350, filter: ["g1000"] }],
+      // The top of the profile, with the filter's lens over its variants, in the user's own window, so the editor alone
+      // fills a picture as wide as the page's.
+      ["Filtered", "variants-filtered", "First, no session", { ...FILTER, profile: C172_FILTERING, first: 1, cursor: 6, width: 1300, sideBar: 350, filter: ["g1000"] }],
     ]),
   ],
   [

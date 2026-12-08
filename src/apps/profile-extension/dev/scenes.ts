@@ -5,6 +5,7 @@
 // label changes, and the navigator lists every one, in blocks of a situation's scenes.
 
 import type { BoxKind } from "../src/boxes.ts"
+import { appliedNotice, discardDialog } from "../src/submit-words.ts"
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
@@ -12,20 +13,30 @@ import { FACTS, FILE, FOLDER, LINES } from "./profile.ts"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
 import { SCENES as TESTS, type TestsScene } from "./tests-notes.ts"
-import type { StatusBar } from "./window.tsx"
+import type { StatusBar, VsCodeMessage } from "./window.tsx"
 
 /**
  * A scene: the panel's state, the Sync log's rows, and the Testing panel's notes, each by its name in its own file. A scene
- * with notes opens the Testing panel in the bottom panel, where the others show the Sync log.
+ * with notes opens the Testing panel in the bottom panel, where the others show the Sync log. `message` names a dialog or
+ * a notification of VS Code's in `MESSAGES` that the scene opens on.
  */
-type Scene = { panel: string; log?: string; tests?: string }
+type Scene = { panel: string; log?: string; tests?: string; message?: string }
 
 /** A situation's scenes, under its label, each with the label the navigator gives it. */
 type Block = { situation: string; entries: { label: string; scene: string }[] }
 
-const block = (situation: string, entries: [label: string, scene: string, panel: string, log?: string, tests?: string][]): Block => {
-  for (const [, scene, panel, log, tests] of entries) SCENES[scene] = { panel, log, tests }
+type Extra = { message?: string }
+
+const block = (situation: string, entries: [label: string, scene: string, panel: string, log?: string, tests?: string, extra?: Extra][]): Block => {
+  for (const [, scene, panel, log, tests, extra] of entries) SCENES[scene] = { panel, log, tests, ...extra }
   return { situation, entries: entries.map(([label, scene]) => ({ label, scene })) }
+}
+
+/** The dialogs and notifications of VS Code's that the changes' scenes open on, with the files those scenes show. */
+export const MESSAGES: Record<string, VsCodeMessage> = {
+  Applied: { kind: "notice", notice: appliedNotice(["Mia"], 0) },
+  "Applied, with clashes": { kind: "notice", notice: appliedNotice(["Mia"], 2) },
+  "Discard changes": { kind: "dialog", dialog: discardDialog("Baron 58P Professional") },
 }
 
 /** Each scene by its ID. */
@@ -127,8 +138,49 @@ export const NAVIGATOR: Block[][] = [
       ["Waiting for the profile", "recorder-waiting-for-profile", "Recorder, waiting for the profile"],
     ]),
   ],
+  [
+    block("Changes: the tile", [
+      ["To submit", "changes-tile-to-submit", "Changes, tile, to submit"],
+      ["Needs you", "changes-tile-needs-you", "Changes, tile, needs you"],
+      ["A submission", "changes-tile-a-submission", "Changes, tile, a submission"],
+      ["A submission and changes", "changes-tile-a-submission-and-changes", "Changes, tile, a submission and changes"],
+    ]),
+    block("Changes: the overview", [
+      ["Changed files", "changes-overview", "Changes, overview"],
+      ["Submitted", "changes-overview-submitted", "Changes, overview, submitted"],
+    ]),
+    block("Changes: an edit", [
+      ["Discord not linked", "changes-not-linked", "Changes, not linked"],
+      ["Linking", "changes-linking", "Changes, linking"],
+      ["Ready", "changes-file", "Changes, a file"],
+      ["Written", "changes-file-written", "Changes, a file, written"],
+      ["New profile", "changes-file-new", "Changes, a file, new"],
+      ["Out of date", "changes-file-moved-on", "Changes, a file, moved on"],
+      ["Clashes", "changes-file-clashes", "Changes, a file, clashes"],
+      ["Errors", "changes-file-errors", "Changes, a file, errors"],
+      ["Someone else's", "changes-file-someone-elses", "Changes, a file, someone else's"],
+    ]),
+    block("Changes: a submission", [
+      ["Running checks", "changes-file-checks-running", "Changes, a file, checks running"],
+      ["Checks failed", "changes-file-checks-failed", "Changes, a file, checks failed"],
+      ["Waiting for approval", "changes-file-submitted", "Changes, a file, submitted"],
+      ["Edited since", "changes-file-edited-since", "Changes, a file, edited since"],
+      ["Out of date", "changes-file-out-of-date", "Changes, a file, out of date"],
+      ["Publishing", "changes-file-publishing", "Changes, a file, publishing"],
+    ]),
+    block("VS Code's messages", [
+      ["Changes applied", "message-applied", "Changes, a file, updated", undefined, undefined, { message: "Applied" }],
+      ["Applied, with clashes", "message-applied-with-clashes", "Changes, a file, clashes", undefined, undefined, { message: "Applied, with clashes" }],
+      ["Discard changes", "message-discard-changes", "Changes, a file", undefined, undefined, { message: "Discard changes" }],
+    ]),
+  ],
 ]
 
+/** The message a scene opens on, or null. */
+export const messageOf = (scene: string): VsCodeMessage | null => {
+  const name = SCENES[scene]!.message
+  return name ? MESSAGES[name]! : null
+}
 /** Each scene's ID with the name a person reads, as "Run: A switch", in the navigator's order. */
 export const SCENE_NAMES: [scene: string, name: string][] = NAVIGATOR.flat().flatMap(({ situation, entries }) => entries.map(({ label, scene }): [string, string] => [scene, `${situation}: ${label}`]))
 

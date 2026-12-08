@@ -3,7 +3,9 @@
 // and tick. The entries are the Black Square Baron 58P's, from tools/test-profiles/aircraft/bksq-baronpro.yaml, except the counting
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
-import type { Action, AddView, BuildView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Status } from "../panel/src/view.ts"
+import type { Action, AddView, BuildView, ChangedFile, ChangesPage, ChangesView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, PickerGroup, PickerView, Preview, RecorderView, RunView, Stage, Standing, Status } from "../panel/src/view.ts"
+import { appliedNotice, discardDialog } from "../src/submit-words.ts"
+import type { VsCodeMessage } from "./window.tsx"
 import { AS530, KAS297B, KR87A, KR87A_WITH_COMMON, rows } from "./inspector-fields.ts"
 import type { Node } from "./inspector-fields.ts"
 
@@ -42,7 +44,7 @@ const SET_UP: McpView = { kind: "set-up", launcher: LAUNCHER }
 /** The reason `serve` gives when it can't write the folder, with the words Windows gives for error 5. */
 const FAILED: McpView = { kind: "failed", why: "C:\\Users\\Sam\\AppData\\Roaming\\DualInput\\mcp: Access is denied. (os error 5)" }
 
-const nothing: Scene = { status: flying, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" }, build: IN_SIM, mcp: NOT_SET_UP }
+const nothing: Scene = { status: flying, unpinned: false, body: { kind: "nothing" }, recorder: { kind: "empty" }, build: IN_SIM, mcp: NOT_SET_UP, changes: null }
 const at = (status: Status): Scene => ({ ...nothing, status, recorder: recorderFor(status), build: buildFor(status) })
 
 /** A recording of 42s, the length the recorder's scenes show. */
@@ -90,7 +92,7 @@ const PLANS: Record<string, (text: string) => Preview> = {
 
 /** A scene of Run on one entry, in a flight alone unless `status` says otherwise. */
 function entry({ status = flying, ...run }: Omit<RunView, "preview" | "refused" | "revert"> & Partial<RunView> & { status?: Status }): Scene {
-  return { status, unpinned: false, body: { kind: "run", run: { preview: PLANS[run.key]!(run.field), refused: null, revert: null, ...run } }, recorder: recorderFor(status), build: buildFor(status), mcp: NOT_SET_UP }
+  return { status, unpinned: false, body: { kind: "run", run: { preview: PLANS[run.key]!(run.field), refused: null, revert: null, ...run } }, recorder: recorderFor(status), build: buildFor(status), mcp: NOT_SET_UP, changes: null }
 }
 
 const SWITCH = entry({ name: "Prop sync", key: "prop_sync", takes: "value", live: [{ of: null, value: "0" }], field: "", seen: ["0", "1"] })
@@ -179,7 +181,7 @@ const INSPECTING: Record<string, Scene> = {
  * gives: a preset's title words that its folder's name doesn't hold, separators aside, and a folder's last part.
  */
 function adding(view: Omit<AddView, "cover" | "named" | "variants"> & Partial<AddView>, status: Status): Scene {
-  return { status, unpinned: false, body: { kind: "add", add: { cover: null, named: { preset: null, folder: null }, variants: [], ...view } }, recorder: recorderFor(status), build: buildFor(status), mcp: NOT_SET_UP }
+  return { status, unpinned: false, body: { kind: "add", add: { cover: null, named: { preset: null, folder: null }, variants: [], ...view } }, recorder: recorderFor(status), build: buildFor(status), mcp: NOT_SET_UP, changes: null }
 }
 
 const SKIS = {
@@ -234,8 +236,58 @@ const ADDING: Record<string, Scene> = {
   ),
 }
 
+/**
+ * The changed files the changes island's scenes show, among the copies in tools/test-profiles/, with a new profile for
+ * the PC-6, which is hypothetical, as are the people, Mia and Kai, and every card's address.
+ */
+const CARD = "https://discord.com/channels/0/0/0"
+const changed = (path: string, kind: ChangedFile["kind"], name: string | null, maker: string | null, added: number, removed: number) => (stands: Standing = { kind: "changed" }, fresh = false): ChangedFile => ({ path, kind, name, maker, fresh, added, removed, stands })
+const BARON_FILE = changed("aircraft/bksq-baronpro.yaml", "profile", "Baron 58P Professional", "Black Square", 12, 3)
+const C172_FILE = changed("aircraft/asobo-c172sp.yaml", "profile", "Cessna 172 Skyhawk", "Asobo", 4, 4)
+const GNS530_FILE = changed("modules/asobo_mpa_gns530.yaml", "module", "GNS 530", "Asobo", 7, 1)
+const IFD550_FILE = changed("modules/workingtitle_ifd550.yaml", "module", "IFD 550", "Working Title", 20, 0)
+const PC6 = changed("aircraft/microsoft-pilatus-pc6.yaml", "profile", "PC-6 Porter", "Microsoft", 184, 0)
+const PC6_FILE = PC6(undefined, true)
+const PULL_REQUEST = "https://github.com/dual-input/profiles/pull/0"
+const submitted = (stage: Stage, since = false): Standing => ({ kind: "submitted", card: CARD, pullRequest: PULL_REQUEST, stage, since })
+const MOVED_ON: Standing = { kind: "moved-on", by: ["Mia"] }
+
+/** What the author wrote on the Baron's page, in the scenes that show it written. */
+const BARON_WORDS = "The left fuel selector skipped OFF. It now stops at each position, as the cockpit's does."
+
+/** The changes' scenes, in a flight in the Baron, since the tile shows with or without the sim, with Discord linked unless a scene says not. */
+const withChanges = (files: ChangedFile[], page: ChangesPage | null = null, account: ChangesView["account"] = "linked"): Scene => ({ ...nothing, changes: { files, page, account } })
+const overview = (files: ChangedFile[]) => withChanges(files, { kind: "overview" })
+const onPage = (files: ChangedFile[], words = "") => withChanges(files, { kind: "file", path: files[0]!.path, words })
+const MIXED = [BARON_FILE(), PC6_FILE, GNS530_FILE(MOVED_ON), IFD550_FILE({ kind: "errors", count: 2 }), C172_FILE(submitted("waiting"))]
+const CHANGING: Record<string, Scene> = {
+  "Changes, tile, to submit": withChanges([BARON_FILE(), PC6_FILE]),
+  "Changes, tile, needs you": withChanges([BARON_FILE(), GNS530_FILE(MOVED_ON)]),
+  "Changes, tile, a submission": withChanges([BARON_FILE(submitted("waiting"))]),
+  "Changes, tile, a submission and changes": withChanges([C172_FILE(submitted("checking")), BARON_FILE(), PC6_FILE]),
+  "Changes, overview": overview(MIXED),
+  "Changes, not linked": withChanges([BARON_FILE(), PC6_FILE], { kind: "file", path: "aircraft/bksq-baronpro.yaml", words: "" }, "unlinked"),
+  "Changes, linking": withChanges([BARON_FILE(), PC6_FILE], { kind: "file", path: "aircraft/bksq-baronpro.yaml", words: "" }, "linking"),
+  "Changes, overview, submitted": overview([BARON_FILE(submitted("waiting", true)), C172_FILE(submitted("outdated")), GNS530_FILE(submitted("checks-failed")), IFD550_FILE(submitted("approved")), PC6(submitted("modules"), true)]),
+  "Changes, a file": onPage([BARON_FILE(), PC6_FILE]),
+  "Changes, a file, written": onPage([BARON_FILE(), PC6_FILE], BARON_WORDS),
+  "Changes, a file, moved on": onPage([GNS530_FILE(MOVED_ON), BARON_FILE()]),
+  "Changes, a file, clashes": onPage([GNS530_FILE({ kind: "clashes", count: 2 })]),
+  "Changes, a file, someone else's": onPage([BARON_FILE({ kind: "taken", submitter: "Mia", card: CARD, opened: false })]),
+  "Changes, a file, submitted": onPage([BARON_FILE(submitted("waiting"))]),
+  "Changes, a file, checks running": onPage([C172_FILE(submitted("checking"))]),
+  "Changes, a file, checks failed": onPage([GNS530_FILE(submitted("checks-failed"))]),
+  "Changes, a file, edited since": onPage([BARON_FILE(submitted("waiting", true))]),
+  "Changes, a file, out of date": onPage([C172_FILE(submitted("outdated"))]),
+  "Changes, a file, publishing": onPage([IFD550_FILE(submitted("approved"))]),
+  "Changes, a file, errors": onPage([IFD550_FILE({ kind: "errors", count: 2 })]),
+  "Changes, a file, new": onPage([PC6_FILE]),
+  "Changes, a file, updated": onPage([GNS530_FILE(), BARON_FILE()]),
+}
+
 /** Each state an author looks at, by name, which the bench's scenes in scenes.ts take the panel's from. */
 export const SCENES: Record<string, Scene> = {
+  ...CHANGING,
   "Not running": at({ kind: "not-running" }),
   "No session": at({ kind: "no-session" }),
   "In a session, not in its flight": at({ kind: "not-in-flight" }),
@@ -308,8 +360,15 @@ export function sceneShown(): void {
   recorderSince = Date.now()
 }
 
-/** The stand-in for the extension: `view` reads the panel's view as it stands, `show` replaces it, and `heard` names each call. */
-export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (call: string) => void): PanelHost {
+/**
+ * The stand-in for the extension: `view` reads the panel's view as it stands, `show` replaces it, `heard` names each
+ * call, and `ask` shows a dialog or a notification of VS Code's, whose answer comes back as the button pressed.
+ */
+export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (call: string) => void, ask: (message: VsCodeMessage, answer: (button: string | null) => void) => void): PanelHost {
+  const changes = (): ChangesView => view().changes ?? { files: [], page: null, account: "linked" }
+  const fileAt = (path: string) => changes().files.find((one) => one.path === path)
+  const withFiles = (files: ChangedFile[], page = changes().page) => show({ ...view(), changes: { ...changes(), files, page } })
+  const stand = (path: string, stands: Standing, page = changes().page) => withFiles(changes().files.map((one) => (one.path === path ? { ...one, stands } : one)), page)
   const withRun = (change: (run: RunView) => Partial<RunView>) => {
     const { body } = view()
     if (body.kind === "run") show({ ...view(), body: { kind: "run", run: { ...body.run, ...change(body.run) } } })
@@ -432,6 +491,61 @@ export function standIn(view: () => Scene, show: (next: Scene) => void, heard: (
       heard(`copy(${JSON.stringify(text)})`)
       // The page's own clipboard, which a page at localhost may write; the extension writes VS Code's.
       void navigator.clipboard?.writeText(text).catch(() => {})
+    },
+    go(to) {
+      heard(`go(${JSON.stringify(to)})`)
+      // A file's page opens with its words field empty here, where the extension keeps what the author left in it.
+      const page: ChangesPage | null = to === null || to.kind === "overview" ? to : { kind: "file", path: to.path, words: "" }
+      withFiles(changes().files, page)
+    },
+    open(path) {
+      heard(`open(${JSON.stringify(path)})`)
+    },
+    diff(path) {
+      heard(`diff(${JSON.stringify(path)})`)
+    },
+    describe(words) {
+      // The words stay on the page, and no keystroke shows in the list of calls.
+      const { page } = changes()
+      if (page?.kind === "file") withFiles(changes().files, { ...page, words })
+    },
+    // Updating merges cleanly here, and the scenes of clashes show the other outcome.
+    update(path) {
+      heard(`update(${JSON.stringify(path)})`)
+      const file = fileAt(path)
+      if (!file) return
+      const by = file.stands.kind === "moved-on" ? file.stands.by : []
+      stand(path, { kind: "changed" })
+      ask({ kind: "notice", notice: appliedNotice(by, 0) }, () => {})
+    },
+    // Linking waits on the browser for 2s here, then finishes.
+    link(start) {
+      heard(`link(${start})`)
+      show({ ...view(), changes: { ...changes(), account: start ? "linking" : "unlinked" } })
+      if (start) window.setTimeout(() => view().changes?.account === "linking" && show({ ...view(), changes: { ...changes(), account: "linked" } }), 2_000)
+    },
+    submit(path, words) {
+      heard(`submit(${JSON.stringify(path)}, ${JSON.stringify(words)})`)
+      // A sent file's page stays open, on its new stage, with its words gone.
+      stand(path, submitted("checking"), { kind: "file", path, words: "" })
+    },
+    withdraw(path) {
+      heard(`withdraw(${JSON.stringify(path)})`)
+      stand(path, { kind: "changed" })
+    },
+    discard(path) {
+      heard(`discard(${JSON.stringify(path)})`)
+      const file = fileAt(path)
+      if (!file) return
+      // A discarded file's page goes, and the overview shows the rest, or the islands once nothing's left.
+      ask({ kind: "dialog", dialog: discardDialog(file.name ?? path) }, (button) => {
+        if (button === null) return
+        const rest = changes().files.filter((one) => one.path !== path)
+        withFiles(rest, rest.length ? { kind: "overview" } : null)
+      })
+    },
+    card(url) {
+      heard(`card(${JSON.stringify(url)})`)
     },
   }
 

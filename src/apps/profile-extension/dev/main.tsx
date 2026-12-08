@@ -19,8 +19,9 @@ import { Tests, type TestsHost } from "../tests/src/tests.tsx"
 import { Editor } from "./editor.tsx"
 import { sceneShown, standIn } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { logOf, NAVIGATOR, panelOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
+import { logOf, messageOf, NAVIGATOR, panelOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
 import { Window } from "./window.tsx"
+import type { VsCodeMessage } from "./window.tsx"
 
 /** The token colors the extension posts the webviews for each palette, read from the same manifest as it reads them. */
 const SYNTAX = syntaxes(manifest)
@@ -78,6 +79,12 @@ function Page() {
   const [heard, setHeard] = useState<string[]>([])
   const hear = (call: string) => setHeard((calls) => [call, ...calls].slice(0, 6))
   const shot = useRef<HTMLDivElement>(null)
+  // VS Code's dialog or notification over the window, and what its answer does, which closes it first.
+  const [message, setMessage] = useState<{ message: VsCodeMessage; answer: (button: string | null) => void } | null>(() => {
+    sceneShown()
+    const first = messageOf(START)
+    return first && { message: first, answer: () => {} }
+  })
 
   // The stand-in's calls land after a render, so it reads the panel's state as it stands, not as it was when it was made.
   const latest = useRef(panel)
@@ -90,6 +97,7 @@ function Page() {
         setPanel(next)
       },
       hear,
+      (shown, answer) => setMessage({ message: shown, answer }),
     ),
   )
   // The log's options stand in for the author's settings, so they hold from scene to scene as settings do.
@@ -135,6 +143,8 @@ function Page() {
 
   const show = (next: string) => {
     sceneShown()
+    const shown = messageOf(next)
+    setMessage(shown && { message: shown, answer: () => {} })
     setScene(next)
     setPanel(panelOf(next))
     setRows(logOf(next).rows)
@@ -196,6 +206,13 @@ function Page() {
         tests={<Tests uri={tests.uri} notes={tests.notes} palette={palette} syntax={SYNTAX[palette]} hideChecked={hideChecked} host={testsHost} />}
         bottom={testsOf(scene).open ? "tests" : "sync-log"}
         testsLeft={counts(tests.notes).all - counts(tests.notes).checked}
+        message={message?.message ?? null}
+        answer={(button) => {
+          const then = message?.answer
+          setMessage(null)
+          if (button !== null) hear(`pressed ${JSON.stringify(button)}`)
+          then?.(button)
+        }}
       />
     </div>
   )

@@ -33,6 +33,16 @@ const host: PanelHost = {
   play: () => send({ kind: "play" }),
   setUpMcp: () => send({ kind: "setUpMcp" }),
   copy: (text) => send({ kind: "copy", text }),
+  go: (to) => send({ kind: "go", to }),
+  open: (path) => send({ kind: "open", path }),
+  diff: (path) => send({ kind: "diff", path }),
+  describe: (words) => send({ kind: "describe", words }),
+  update: (path) => send({ kind: "update", path }),
+  link: (start) => send({ kind: "link", start }),
+  submit: (path, words) => send({ kind: "submit", path, words }),
+  withdraw: (path) => send({ kind: "withdraw", path }),
+  discard: (path) => send({ kind: "discard", path }),
+  card: (url) => send({ kind: "card", url }),
 }
 
 const root = createRoot(document.getElementById("root") as HTMLElement)

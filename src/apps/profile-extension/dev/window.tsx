@@ -10,6 +10,7 @@ import type { CSSProperties, ReactNode, Ref } from "react"
 
 import { ALONE, GLYPH } from "@dualinput/ui"
 import type { Palette } from "../src/palette.ts"
+import type { Dialog, Notice } from "../src/submit-words.ts"
 import CODE_ICON from "./code-icon.svg"
 import { Codicon, type CodiconName } from "./codicon.tsx"
 
@@ -43,6 +44,22 @@ export type Chrome = {
   /** A count's badge on a panel's tab, `badge.background` and `badge.foreground`. */
   badge: string
   badgeText: string
+  /** A dialog's box and a notification's, `editorWidget.background` and `notifications.background`, and their edges. */
+  widget: string
+  widgetBorder: string
+  notice: string
+  noticeBorder: string
+  /** A dialog's detail, `descriptionForeground`. */
+  description: string
+  /** A button, `button.background` and `button.foreground`, and a secondary one, with its edge. */
+  button: string
+  buttonText: string
+  secondary: string
+  secondaryText: string
+  secondaryBorder: string
+  /** A message's icon, `notificationsInfoIcon.foreground` and `notificationsWarningIcon.foreground`. */
+  info: string
+  warning: string
 }
 
 export const CHROME: Record<Palette, Chrome> = {
@@ -68,6 +85,19 @@ export const CHROME: Record<Palette, Chrome> = {
     glyph: "#74d4ff",
     badge: "#307e9f",
     badgeText: "#ffffff",
+    widget: "#202122",
+    widgetBorder: "#2a2b2c",
+    notice: "#202122",
+    noticeBorder: "#2a2b2c",
+    description: "#8c8c8c",
+    button: "#297aa0",
+    buttonText: "#ffffff",
+    // Dark Modern's, which Dark 2026 includes, with Dark 2026's edge.
+    secondary: "transparent",
+    secondaryText: "#cccccc",
+    secondaryBorder: "#333536",
+    info: "#3a94bc",
+    warning: "#cca700",
   },
   light: {
     window: "#fafafd",
@@ -91,6 +121,18 @@ export const CHROME: Record<Palette, Chrome> = {
     glyph: "#0369a1",
     badge: "#0069cc",
     badgeText: "#ffffff",
+    widget: "#fafafd",
+    widgetBorder: "#e2e2e5",
+    notice: "#fafafd",
+    noticeBorder: "#f0f1f2",
+    description: "#606060",
+    button: "#0069cc",
+    buttonText: "#ffffff",
+    secondary: "#eaeaea",
+    secondaryText: "#202020",
+    secondaryBorder: "#eaeaea",
+    info: "#0069cc",
+    warning: "#b69500",
   },
 }
 
@@ -206,9 +248,16 @@ export type WindowProps = {
   bottom: "sync-log" | "tests"
   /** The Tests tab's badge, the notes left to check, or none when there are none. */
   testsLeft: number
+  /** A dialog or a notification of VS Code's own that the extension shows, or null. */
+  message: VsCodeMessage | null
+  /** Its answer: the button pressed, or null for Cancel or its close button. */
+  answer: (button: string | null) => void
 }
 
-export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft }: WindowProps) {
+/** A message of VS Code's own, with words from src/submit-words.ts. */
+export type VsCodeMessage = { kind: "dialog"; dialog: Dialog } | { kind: "notice"; notice: Notice }
+
+export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer }: WindowProps) {
   const c = CHROME[palette]
   const body = WINDOW.height - TITLE_BAR - STATUS_BAR
   const middle = WINDOW.width - EDGE.left - ACTIVITY_BAR - GAP - GAP - sideBar - EDGE.right
@@ -385,6 +434,94 @@ export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, edi
         <Item icon="symbol-namespace">Dual Input Profile</Item>
         <Item icon="bell" />
       </section>
+
+      {message?.kind === "dialog" && <DialogBox c={c} dialog={message.dialog} answer={answer} />}
+      {message?.kind === "notice" && <NoticeToast c={c} notice={message.notice} answer={answer} />}
+    </div>
+  )
+}
+
+/** A button in a dialog or a notification, VS Code's primary or secondary. */
+function VsButton({ c, primary, onClick, children }: { c: Chrome; primary: boolean; onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        margin: 4,
+        height: 26,
+        padding: "0 12px",
+        borderRadius: 4,
+        border: `1px solid ${primary ? c.button : c.secondaryBorder}`,
+        background: primary ? c.button : c.secondary,
+        color: primary ? c.buttonText : c.secondaryText,
+        font: `13px ${UI_FONT}`,
+        cursor: "pointer",
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
+/**
+ * VS Code's modal dialog, as an extension's `{ modal: true }` message shows it with VS Code's custom dialogs: the window
+ * dimmed, a box in its middle with the message's icon, its message, its detail, and its buttons at the bottom right, Cancel
+ * last, at the sizes in VS Code 1.148's workbench stylesheet (read in VS Code 1.148.0,
+ * out/vs/workbench/workbench.desktop.main.css, `.monaco-dialog-box`). Its shadow is a guess.
+ */
+function DialogBox({ c, dialog, answer }: { c: Chrome; dialog: Dialog; answer: (button: string | null) => void }) {
+  return (
+    <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "#00000080" }}>
+      <div style={{ position: "relative", minWidth: 440, maxWidth: 560, padding: 4, boxSizing: "border-box", borderRadius: RADIUS, border: `1px solid ${c.widgetBorder}`, background: c.widget, color: c.text, boxShadow: "0 8px 24px #00000059" }}>
+        <span style={{ position: "absolute", top: 8, right: 8, color: c.text, cursor: "pointer" }} onClick={() => answer(null)}>
+          <Codicon name="close" />
+        </span>
+        <div style={{ display: "flex", padding: "16px 8px 0" }}>
+          <Codicon name={dialog.icon} size={24} style={{ color: dialog.icon === "info" ? c.info : c.warning }} />
+          <div style={{ padding: "0 20px 0 8px" }}>
+            <p style={{ margin: "2px 0 12px", font: `600 14px/22px ${UI_FONT}` }}>{dialog.message}</p>
+            <p style={{ margin: 0, color: c.description, lineHeight: "20px", whiteSpace: "pre-wrap" }}>{dialog.detail}</p>
+          </div>
+        </div>
+        <div style={{ display: "flex", justifyContent: "flex-end", padding: "16px 0 0", marginLeft: 67 }}>
+          <VsButton c={c} primary onClick={() => answer(dialog.button)}>
+            {dialog.button}
+          </VsButton>
+          <VsButton c={c} primary={false} onClick={() => answer(null)}>
+            Cancel
+          </VsButton>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A notification's toast, in the window's bottom right corner above the status bar: its icon and message, its close
+ * button, and under them the extension that sent it and its button. Its place and sizes are a guess from VS Code's look.
+ */
+function NoticeToast({ c, notice, answer }: { c: Chrome; notice: Notice; answer: (button: string | null) => void }) {
+  return (
+    <div style={{ position: "absolute", right: 12, bottom: STATUS_BAR + 8, width: 450, boxSizing: "border-box", padding: "10px 8px 8px 12px", borderRadius: RADIUS, border: `1px solid ${c.noticeBorder}`, background: c.notice, color: c.text, boxShadow: "0 4px 16px #00000047" }}>
+      <div style={{ display: "flex", alignItems: "flex-start" }}>
+        <Codicon name={notice.icon} style={{ marginTop: 2, color: notice.icon === "info" ? c.info : c.warning }} />
+        <p style={{ flex: 1, margin: "0 8px", lineHeight: "20px" }}>{notice.message}</p>
+        <span style={{ ...row, color: c.dim }}>
+          <Codicon name="gear" style={{ marginRight: 6 }} />
+          <span style={{ cursor: "pointer" }} onClick={() => answer(null)}>
+            <Codicon name="close" />
+          </span>
+        </span>
+      </div>
+      <div style={{ ...row, marginTop: 6 }}>
+        <span style={{ flex: 1, paddingLeft: 24, color: c.dim, fontSize: 12 }}>Source: Dual Input Profiles</span>
+        {notice.button && (
+          <VsButton c={c} primary onClick={() => answer(notice.button)}>
+            {notice.button}
+          </VsButton>
+        )}
+      </div>
     </div>
   )
 }

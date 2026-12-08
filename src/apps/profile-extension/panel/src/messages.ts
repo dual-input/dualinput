@@ -3,7 +3,7 @@
 // its dev page, with the extension standing where the dev page's stand-in stands
 // (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
 
-import type { Adding, PanelView } from "./view.ts"
+import type { Adding, Going, PanelView } from "./view.ts"
 
 /** From the extension: the view to draw, whole. */
 export type ToPanel = { kind: "view"; view: PanelView }
@@ -33,3 +33,13 @@ export type FromPanel =
   | { kind: "play" }
   | { kind: "setUpMcp" }
   | { kind: "copy"; text: string }
+  | { kind: "go"; to: Going }
+  | { kind: "open"; path: string }
+  | { kind: "diff"; path: string }
+  | { kind: "describe"; words: string }
+  | { kind: "update"; path: string }
+  | { kind: "link"; start: boolean }
+  | { kind: "submit"; path: string; words: string }
+  | { kind: "withdraw"; path: string }
+  | { kind: "discard"; path: string }
+  | { kind: "card"; url: string }

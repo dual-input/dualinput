@@ -36,7 +36,7 @@ function bridged() {
 test("until the server sends a view, the panel shows that Dual Input isn't running", () => {
   const { bridge, posted } = bridged()
   bridge.heard({ kind: "ready" })
-  assert.deepEqual(posted, [{ kind: "view", view: { ...NOT_RUNNING, palette: "dark", syntax: SYNTAX.dark } }])
+  assert.deepEqual(posted, [{ kind: "view", view: { ...NOT_RUNNING, palette: "dark", syntax: SYNTAX.dark, changes: null } }])
   assert.deepEqual(NOT_RUNNING.status, { kind: "not-running" })
 })
 
@@ -45,8 +45,8 @@ test("the server's view reaches the webview whole, with the extension's palette 
   bridge.show(FLYING)
   bridge.show({ ...FLYING, palette: "light" } as ServerView)
   assert.deepEqual(posted, [
-    { kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark } },
-    { kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark } },
+    { kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark, changes: null } },
+    { kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark, changes: null } },
   ])
 })
 
@@ -58,7 +58,7 @@ test("a webview that loads again after the server's view asks for it and gets it
   const again: ToPanel[] = []
   bridge.attach((message) => again.push(message))
   bridge.heard({ kind: "ready" })
-  assert.deepEqual(again, [{ kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark } }])
+  assert.deepEqual(again, [{ kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark, changes: null } }])
 })
 
 test("detaching an older webview leaves the newer one attached", () => {
@@ -76,8 +76,8 @@ test("another palette posts the view again in it, and the same palette posts not
   bridge.repaint("dark")
   bridge.repaint("light")
   assert.deepEqual(posted, [
-    { kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark } },
-    { kind: "view", view: { ...FLYING, palette: "light", syntax: SYNTAX.light } },
+    { kind: "view", view: { ...FLYING, palette: "dark", syntax: SYNTAX.dark, changes: null } },
+    { kind: "view", view: { ...FLYING, palette: "light", syntax: SYNTAX.light, changes: null } },
   ])
 })
 
@@ -85,7 +85,7 @@ test("a stopped server puts the panel back to Dual Input not running", () => {
   const { bridge, posted } = bridged()
   bridge.show(FLYING)
   bridge.reset()
-  assert.deepEqual(posted.at(-1), { kind: "view", view: { ...NOT_RUNNING, palette: "dark", syntax: SYNTAX.dark } })
+  assert.deepEqual(posted.at(-1), { kind: "view", view: { ...NOT_RUNNING, palette: "dark", syntax: SYNTAX.dark, changes: null } })
 })
 
 test("the bridge knows whether the panel shows Run, which the cursor moves only while it does", () => {

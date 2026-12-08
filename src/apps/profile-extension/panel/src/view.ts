@@ -22,7 +22,78 @@ export type PanelView = {
   build: BuildView | null
   /** The MCP server's island, under the recorder's. */
   mcp: McpView
+  /**
+   * The files the author changed in their profiles folder, which the extension finds itself, not `serve`, or null
+   * outside a profiles folder and in a checkout of a repository, where git submits.
+   */
+  changes: ChangesView | null
 }
+
+/**
+ * The author's changes: each file that differs from the version it started from, which the extension keeps in
+ * `.dualinput\` (record/areas/profiles/09-getting-and-submitting.md, "Staying current"), and where it stands. The panel
+ * shows them as a tile over its islands while there are any, and as pages in the islands' place once the author opens
+ * the tile.
+ */
+export type ChangesView = {
+  files: ChangedFile[]
+  /**
+   * The author's Discord account on this PC, which submitting needs, so a file's page asks for it where they'd write what
+   * they changed: not linked, linking in the browser, or linked.
+   */
+  account: "unlinked" | "linking" | "linked"
+  /**
+   * The page the panel shows in place of its islands, or null for the islands. The extension keeps it, and the words
+   * typed on a file's page, so both survive VS Code hiding the panel, which ends its webview.
+   */
+  page: ChangesPage | null
+}
+
+/** The overview of every changed file, or one file's page, where the author writes what they changed and submits it. */
+export type ChangesPage = { kind: "overview" } | { kind: "file"; path: string; words: string }
+
+/** Where a call takes the panel: the islands, the overview, or a file's page. */
+export type Going = null | { kind: "overview" } | { kind: "file"; path: string }
+
+export type ChangedFile = {
+  /** Its path in the profiles folder, as `aircraft/asobo-c172sp.yaml`, which the extension opens it by. */
+  path: string
+  kind: "profile" | "module"
+  /** Its `name:`, as `Cessna 172 Skyhawk`, or null for a new file with none yet. */
+  name: string | null
+  /** Its `maker:`, as `Asobo`, which its post's title shows after its name, or null for `none` or none yet. */
+  maker: string | null
+  /** Whether nothing of it is live yet, as a new profile or module. */
+  fresh: boolean
+  /** The lines it adds and takes out, against the version it started from. */
+  added: number
+  removed: number
+  stands: Standing
+}
+
+/** Where a changed file stands, the first of these that holds. */
+export type Standing =
+  /** Ready to submit. */
+  | { kind: "changed" }
+  /** Clashes left by updating it with the live version's changes, each between conflict markers, so Submit is off. */
+  | { kind: "clashes"; count: number }
+  /** It doesn't build, so Submit is off. */
+  | { kind: "errors"; count: number }
+  /**
+   * Another person's submission waits for the file, so Submit is off. `opened` is whether the file is that submission's
+   * version, which "Open in VS Code" downloaded, rather than the author's own edits.
+   */
+  | { kind: "taken"; submitter: string; card: string; opened: boolean }
+  /** Its live version changed since the author started, through the submissions of `by`, or from outside them when it's empty, so it needs an update before Submit. */
+  | { kind: "moved-on"; by: string[] }
+  /**
+   * The author's own submission, on its card at `card`, with its pull request at `pullRequest`. `since` is whether they
+   * changed the file after sending it.
+   */
+  | { kind: "submitted"; card: string; pullRequest: string; stage: Stage; since: boolean }
+
+/** Where a submission stands, as its card says, but for Live and its ends, which take the file out of the list or put it back to changed. */
+export type Stage = "checking" | "checks-failed" | "modules" | "waiting" | "outdated" | "approved" | "publish-failed"
 
 /**
  * The profile's build, as the status island shows it: its bundle in the local folder, its last build's errors, and
@@ -309,4 +380,24 @@ export type PanelHost = {
   setUpMcp(): void
   /** Puts `text` on the clipboard, through VS Code's own, which only the extension holds. */
   copy(text: string): void
+  /** Takes the panel to the islands, the overview of the author's changes, or a file's page. */
+  go(to: Going): void
+  /** Opens a changed file in the editor, at its first clash when it has any. */
+  open(path: string): void
+  /** Opens VS Code's diff of a changed file against the version it started from. */
+  diff(path: string): void
+  /** Keeps the words typed on a file's page as the author types them. */
+  describe(words: string): void
+  /** Merges the live version's changes into a file, for a file that moved on or a submission gone outdated. */
+  update(path: string): void
+  /** Starts linking the author's Discord account in the browser, or stops one under way, with false. */
+  link(start: boolean): void
+  /** Sends a file with the author's words. */
+  submit(path: string, words: string): void
+  /** Withdraws the author's own submission for a file. */
+  withdraw(path: string): void
+  /** Asks, then puts a file back to its live version. */
+  discard(path: string): void
+  /** Opens a submission's card on Discord. */
+  card(url: string): void
 }

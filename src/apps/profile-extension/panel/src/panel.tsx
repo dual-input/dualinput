@@ -6,10 +6,12 @@
 
 import { Button, Card, cx, Root } from "@dualinput/ui"
 import { Info, Plane, Play, SquareMousePointer, X } from "lucide-react"
+import { useEffect, useRef } from "react"
 import type { ReactNode } from "react"
 
 import { Add } from "./add.tsx"
 import { Build } from "./build.tsx"
+import { ChangesPages, ChangesTile, Slide } from "./changes.tsx"
 import { Inspector } from "./inspector.tsx"
 import { CUT, GAP, HEAD, HEAD_LINE, INSET, ISLAND, PIECE } from "./island.ts"
 import { Mcp } from "./mcp.tsx"
@@ -61,6 +63,27 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
       </p>
     ) : null
   const notice = runs && status.crew && view.unpinned && <Unpinned />
+  // How deep the author is in their changes: the islands, the overview, or a file's page, which says which way a page
+  // slides in.
+  const page = view.changes?.page ?? null
+  const depth = page === null ? 0 : page.kind === "overview" ? 1 : 2
+  const was = useRef(depth)
+  const from = depth >= was.current ? "right" : "left"
+  useEffect(() => {
+    was.current = depth
+  }, [depth])
+  if (view.changes && page) {
+    return (
+      <Root palette={view.palette} style={{ height: "100%" }}>
+        <div className={cx("flex h-full flex-col pb-0", INSET)}>
+          <Slide key={page.kind === "file" ? page.path : "overview"} from={from}>
+            <ChangesPages changes={view.changes} page={page} host={host} />
+          </Slide>
+        </div>
+      </Root>
+    )
+  }
+  const tile = view.changes !== null && view.changes.files.length > 0
   return (
     // Each island keeps our own background, so our colors read the same in any theme, with rounded corners rather than
     // edge to edge, so the panel reads as windows onto our app instead of a block of another theme's color. Between them
@@ -73,42 +96,47 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
           makes the bottom's gap (measured in a screenshot of VS Code 1.148.0, 2026-11-26: 4px at the sides, 9px below
           with our inset; the rule behind it is unverified). */}
       <div className={cx("flex h-full flex-col pb-0", INSET)}>
-        {/* The status island, with the profile's build as its lower part, under a cut, whenever there's a build to show. */}
-        <div className={cx("shrink-0", view.build ? HEAD : ISLAND)}>
-          <StatusLine status={status} />
-        </div>
-        {view.build && <Build build={view.build} host={host} />}
-        {/* The room between the status island and the recorder's. A tool's island is as tall as its content, so its
-            buttons sit under what they act on, up to the room's height, where the picker's list and adding an
-            aircraft's choices scroll, and an empty island fills the rest, so the panel keeps its shape (user,
-            2026-11-27). With no tool open, as outside a flight, the empty island fills it all. A tool's title is the
-            island's head, and under its cut the tool paints its own pieces, the last taking the island's bottom
-            corners. */}
-        <div className="flex min-h-0 flex-1 flex-col">
-          {title ? (
-            <>
-              <div className={cx("shrink-0", GAP, HEAD)}>{title}</div>
-              <div className={cx("flex min-h-0 flex-col", CUT)}>
-                {notice}
-                {tool}
-              </div>
-            </>
-          ) : (
-            (notice || tool) && (
-              <div className={cx("flex min-h-0 flex-col overflow-hidden", GAP, ISLAND)}>
-                {notice}
-                {tool}
-              </div>
-            )
-          )}
-          {/* The gap above the empty island is inside its box, so a tool that takes the whole room leaves it no
-              height and no gap, rather than the gap alone, which would double the one above the recorder. */}
-          <div className="relative min-h-0 flex-1">
-            <div className={cx("absolute inset-x-0 bottom-0 top-1", ISLAND)} />
+        {/* The islands slide back in from the left when the author comes back from their changes. */}
+        <Slide from={was.current > 0 ? "left" : null}>
+          {/* The tile of the author's changes, over everything, while there are any; it isn't there otherwise. */}
+          {tile && <ChangesTile changes={view.changes!} host={host} />}
+          {/* The status island, with the profile's build as its lower part, under a cut, whenever there's a build to show. */}
+          <div className={cx("shrink-0", tile && GAP, view.build ? HEAD : ISLAND)}>
+            <StatusLine status={status} />
           </div>
-        </div>
-        <Recorder recorder={view.recorder} host={host} />
-        <Mcp mcp={view.mcp} host={host} />
+          {view.build && <Build build={view.build} host={host} />}
+          {/* The room between the status island and the recorder's. A tool's island is as tall as its content, so its
+              buttons sit under what they act on, up to the room's height, where the picker's list and adding an
+              aircraft's choices scroll, and an empty island fills the rest, so the panel keeps its shape (user,
+              2026-11-27). With no tool open, as outside a flight, the empty island fills it all. A tool's title is the
+              island's head, and under its cut the tool paints its own pieces, the last taking the island's bottom
+              corners. */}
+          <div className="flex min-h-0 flex-1 flex-col">
+            {title ? (
+              <>
+                <div className={cx("shrink-0", GAP, HEAD)}>{title}</div>
+                <div className={cx("flex min-h-0 flex-col", CUT)}>
+                  {notice}
+                  {tool}
+                </div>
+              </>
+            ) : (
+              (notice || tool) && (
+                <div className={cx("flex min-h-0 flex-col overflow-hidden", GAP, ISLAND)}>
+                  {notice}
+                  {tool}
+                </div>
+              )
+            )}
+            {/* The gap above the empty island is inside its box, so a tool that takes the whole room leaves it no
+                height and no gap, rather than the gap alone, which would double the one above the recorder. */}
+            <div className="relative min-h-0 flex-1">
+              <div className={cx("absolute inset-x-0 bottom-0 top-1", ISLAND)} />
+            </div>
+          </div>
+          <Recorder recorder={view.recorder} host={host} />
+          <Mcp mcp={view.mcp} host={host} />
+        </Slide>
       </div>
     </Root>
   )

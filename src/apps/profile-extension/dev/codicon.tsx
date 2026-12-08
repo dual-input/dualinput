@@ -26,6 +26,8 @@ const CODES = {
   error: 0xea87,
   extensions: 0xeae6,
   files: 0xeaf0,
+  gear: 0xeaf8,
+  info: 0xea74,
   inspect: 0xebd1,
   layout: 0xebeb,
   "layout-panel": 0xebf2,

@@ -10,8 +10,8 @@ export function Question({ title, children }: { title?: string; children: ReactN
   return (
     <div className="my-6 rounded-xl border bg-fd-card p-4 text-fd-card-foreground">
       {title && <p className="not-prose mb-1 text-sm font-medium">{title}</p>}
-      {/* A list after a paragraph sits as close under it as the answer does under the title, so the card's gaps match. */}
-      <div className={`prose-no-margin text-sm text-fd-muted-foreground [&>p:has(+ul)]:mb-1! [&>p+ul]:mt-1! [&>p+ul>li:first-child]:mt-0! ${title ? "" : "[&>p:first-child]:mb-1! [&>p:first-child]:font-medium [&>p:first-child]:text-fd-card-foreground [&>p:first-child+*]:mt-0!"}`}>{children}</div>
+      {/* A list after a paragraph sits as far under it as the answer does under a bold-line title, so the card's gaps match. */}
+      <div className={`prose-no-margin text-sm text-fd-muted-foreground [&>p:has(+ul)]:mb-3! [&>p+ul]:mt-0! [&>p+ul>li:first-child]:mt-0! ${title ? "" : "[&>p:first-child]:mb-3! [&>p:first-child]:font-medium [&>p:first-child]:text-fd-card-foreground [&>p:first-child+*]:mt-0!"}`}>{children}</div>
     </div>
   )
 }

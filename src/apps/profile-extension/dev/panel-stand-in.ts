@@ -4,7 +4,7 @@
 // entry, which is hypothetical since that profile has none, and every reading is made up.
 
 import type { Action, AddView, BuildView, ChangedFile, ChangesPage, ChangesView, DisplayRow, FieldItem, InspectorView, McpView, PanelHost, PanelView, Pending, PickerGroup, PickerView, Preview, RecorderView, RunView, Stage, Standing, Status } from "../panel/src/view.ts"
-import { appliedNotice, discardDialog } from "../src/submit-words.ts"
+import { appliedNotice, discardDialog } from "../src/profiles-folder/submit-words.ts"
 import type { VsCodeMessage } from "./window.tsx"
 import { AS530, KAS297B, KR87A, KR87A_WITH_COMMON, rows } from "./inspector-fields.ts"
 import type { Node } from "./inspector-fields.ts"

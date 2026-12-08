@@ -10,7 +10,7 @@ import type { CSSProperties, ReactNode, Ref } from "react"
 
 import { ALONE, GLYPH } from "@dualinput/ui"
 import type { Palette } from "../src/palette.ts"
-import type { Dialog, Notice } from "../src/submit-words.ts"
+import type { Dialog, Notice } from "../src/profiles-folder/submit-words.ts"
 import CODE_ICON from "./code-icon.svg"
 import { Codicon, type CodiconName } from "./codicon.tsx"
 
@@ -254,7 +254,7 @@ export type WindowProps = {
   answer: (button: string | null) => void
 }
 
-/** A message of VS Code's own, with words from src/submit-words.ts. */
+/** A message of VS Code's own, with words from src/profiles-folder/submit-words.ts. */
 export type VsCodeMessage = { kind: "dialog"; dialog: Dialog } | { kind: "notice"; notice: Notice }
 
 export function Window({ palette, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer }: WindowProps) {

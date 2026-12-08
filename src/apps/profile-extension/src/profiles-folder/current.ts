@@ -9,7 +9,7 @@
 import fs from "node:fs"
 import path from "node:path"
 
-import { type Fetch, fetchSources, fetchVersion, hashOf, PROFILES_SITE, type Sources } from "./site.ts"
+import { decode, type Fetch, fetchSources, fetchVersion, hashOf, PROFILES_SITE, type Sources } from "./site.ts"
 import { EMPTY, type FileRecord, fullPath, keepVersion, pruneVersions, readState, readVersion, restarted, type State, writeState } from "./state.ts"
 
 /** What staying current does to one file. */
@@ -151,8 +151,7 @@ function holding(file: string, hash: string): string | null {
   } catch {
     return null
   }
-  // A byte-order mark stays in the text, as fetchVersion keeps it, so the copy hashes as the version does.
-  return hashOf(bytes) === hash ? new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes) : null
+  return hashOf(bytes) === hash ? decode(bytes) : null
 }
 
 function reason(error: unknown): string {

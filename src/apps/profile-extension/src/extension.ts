@@ -123,11 +123,13 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   /**
-   * Shows and focuses the Dual Input panel, then tells the server what to open in it. A panel that wasn't open loads as
-   * it's shown and asks for the view the server sends next, and with the focus there, Enter in Run's value field runs.
+   * Shows and focuses the Dual Input panel, on its islands rather than the changes' pages, then tells the server what to
+   * open in it. A panel that wasn't open loads as it's shown and asks for the view the server sends next, and with the
+   * focus there, Enter in Run's value field runs.
    */
   const openPanel = async (command: string, args: unknown[]): Promise<void> => {
     follow.stop()
+    author.leavePages()
     await vscode.commands.executeCommand(`${VIEW}.focus`)
     tell(command, args)
   }
@@ -245,9 +247,10 @@ export function activate(context: vscode.ExtensionContext): void {
   // and keeps it out of the repository and the profile.
   const savedFilters = (): Filters => context.workspaceState.get<Filters>(FILTERS) ?? {}
   // A new server starts with no filter, so it gets each saved one back, as the picker gives it, and keeps the filter of
-  // a profile that isn't open until it opens, and it gets the submissions waiting too. A stopped server sends nothing more, so the panel and the boxes would
-  // show the last state they heard as the sim's, and the Sync log's rows go with it, since a new server numbers its rows
-  // afresh. The folds it made go too, and a new server sends the Testing panel's list once it has the settings.
+  // a profile that isn't open until it opens. It keeps no list of the submissions waiting either, so it gets the last
+  // one the bot gave. A stopped server sends nothing more, so the panel and the boxes would show the last state they
+  // heard as the sim's, and the Sync log's rows go with it, since a new server numbers its rows afresh. The folds it
+  // made go too, and a new server sends the Testing panel's list once it has the settings.
   server.onDidChangeState(({ newState }) => {
     if (newState === State.Running) {
       for (const [uri, shown] of Object.entries(savedFilters())) tell("dualInput.showVariants", [uri, shown])

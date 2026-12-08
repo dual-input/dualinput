@@ -132,14 +132,16 @@ async function holds(env: Env, commit: string, merge: string): Promise<boolean> 
  * or module is closed with a comment that points to the extension.
  */
 async function pull(env: Env, { action, number, pull_request: pr, sender }: Pull): Promise<void> {
+  // A submission is found by its pull request's number, never by its branch's name, since anyone can open a pull request
+  // from a fork whose branch has a submission's name, and the bot closes such a pull request itself when it changes a profile.
   // The bot's own Withdraw and Close end a submission before they close its pull request, so their close finds none waiting.
   if (action === "closed" && !pr.merged) {
-    const row = await env.DB.prepare(`SELECT * FROM submissions WHERE branch = ? AND state IN (${CHANGEABLE.map((s) => `'${s}'`).join(", ")})`).bind(pr.head.ref).first<SubmissionRow>()
+    const row = await env.DB.prepare(`SELECT * FROM submissions WHERE pull = ? AND state IN (${CHANGEABLE.map((s) => `'${s}'`).join(", ")})`).bind(number).first<SubmissionRow>()
     if (row) await end(env, row, "closed", null, `Closed on GitHub by ${sender.login}.`)
     return
   }
   if (action === "closed" && pr.merged) {
-    const row = await env.DB.prepare("SELECT id, state FROM submissions WHERE branch = ?").bind(pr.head.ref).first<{ id: string; state: string }>()
+    const row = await env.DB.prepare("SELECT id, state FROM submissions WHERE pull = ?").bind(number).first<{ id: string; state: string }>()
     if (!row) return
     await env.DB.prepare("UPDATE submissions SET merge = COALESCE(merge, ?) WHERE id = ?").bind(pr.merge_commit_sha, row.id).run()
     if (row.state === "waiting" || row.state === "stale") {

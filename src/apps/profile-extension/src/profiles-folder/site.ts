@@ -35,6 +35,11 @@ export function hashOf(content: string | Uint8Array): string {
   return createHash("sha256").update(content).digest("hex")
 }
 
+/** A file's or a version's text, with any byte-order mark kept, so the text written back out hashes as its bytes did. */
+export function decode(bytes: Uint8Array): string {
+  return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes)
+}
+
 /**
  * The newest sources.json, or null when it hasn't changed since the answer `etag` came with. An entry the site shouldn't
  * name is left out, since the extension writes each file at its path, and `../` would write outside the folder.
@@ -59,6 +64,5 @@ export async function fetchVersion(fetch: Fetch, hash: string, site = PROFILES_S
   if (!answer.ok) throw new Error(`${site} answered ${answer.status} for the version ${hash.slice(0, 7)}`)
   const bytes = new Uint8Array(await answer.arrayBuffer())
   if (hashOf(bytes) !== hash) throw new Error(`the version ${hash.slice(0, 7)} from ${site} didn't match its hash`)
-  // A byte-order mark stays in the text, so the file written from it hashes as the version does.
-  return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes)
+  return decode(bytes)
 }

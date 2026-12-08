@@ -145,6 +145,18 @@ test("a pull request closed on GitHub ends its submission as a reviewer's Close 
   assert.match(card(id), /Closed on GitHub by octo\./)
 })
 
+test("a pull request from a fork whose branch has a submission's name ends nothing as it closes", async () => {
+  const wren = await bot.link("3011", "Wren")
+  const { id, branch } = await submitted(wren.token, "Not Theirs")
+  bot.github.outside(903, ["aircraft/not-theirs.yaml"])
+  const fork = { number: 903, pull_request: { merged: false, merge_commit_sha: null, head: { ref: branch }, user: { type: "User" }, author_association: "NONE" }, sender: { login: "mallory" } }
+  await bot.hook("pull_request", { ...fork, action: "opened" })
+  await eventually(() => bot.github.pulls.get(903)?.state === "closed", "the fork's close")
+  await bot.hook("pull_request", { ...fork, action: "closed" })
+  assert.equal(bot.github.refs.has(`heads/${branch}`), true)
+  assert.doesNotMatch(card(id), /Closed/)
+})
+
 test("a pull request from outside that changes a profile is closed with a comment, and one that changes none isn't", async () => {
   const opened = (number: number) => ({ action: "opened", number, pull_request: { merged: false, merge_commit_sha: null, head: { ref: `someone:${number}` }, user: { type: "User" }, author_association: "NONE" } })
   bot.github.outside(901, ["aircraft/sneaky.yaml"])

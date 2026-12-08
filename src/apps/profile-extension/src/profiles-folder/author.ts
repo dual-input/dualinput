@@ -14,13 +14,13 @@ import * as vscode from "vscode"
 
 import type { ChangedFile, ChangesPage, ChangesView, Going, Pending } from "../../panel/src/view.ts"
 import type { ChangesCall } from "../bridge.ts"
-import { appliedNotice, type Dialog, discardDialog, type Notice, openDialog, whose } from "../submit-words.ts"
+import { appliedNotice, type Dialog, discardDialog, type Notice, openDialog, whose } from "./submit-words.ts"
 import { afterRefusal, Bot, lastingLinking, newLinking, type Refusal, type Waiting } from "./bot.ts"
 import { changedFile, clashesIn, nameAndMaker, ownSubmission } from "./changes.ts"
 import { stayCurrent } from "./current.ts"
 import { discordAppInstalled, linkToOpen } from "./discord.ts"
 import { lineChanges } from "./lines.ts"
-import { fetchVersion, hashOf, isFilePath } from "./site.ts"
+import { decode, fetchVersion, hashOf, isFilePath } from "./site.ts"
 import { folderFiles, fullPath, keepVersion, pruneVersions, readState, readVersion, restarted, startOf, type State, writeState } from "./state.ts"
 
 /** The author's token for the submission bot, in VS Code's secret storage, which keeps it out of their settings. */
@@ -243,6 +243,16 @@ export class Author implements vscode.Disposable {
 
   // The panel's view -------------------------------------------------------------------------------------------------
 
+  /**
+   * Takes the panel from the changes' pages back to its islands, since a tool the author opens from the editor, such as
+   * Run, shows in an island, and the pages stand in the islands' place.
+   */
+  leavePages(): void {
+    if (this.page === null) return
+    this.page = null
+    this.post()
+  }
+
   /** Finds the author's changes again once typing pauses. */
   private schedule(): void {
     if (this.timer) return
@@ -299,7 +309,7 @@ export class Author implements vscode.Disposable {
     const kept = this.texts.get(full)
     if (kept?.stamp === stamp) return kept
     const bytes = fs.readFileSync(full)
-    const read = { stamp, text: new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes), hash: hashOf(bytes) }
+    const read = { stamp, text: decode(bytes), hash: hashOf(bytes) }
     this.texts.set(full, read)
     return read
   }
@@ -568,15 +578,22 @@ export class Author implements vscode.Disposable {
     if (shown() === before) void vscode.window.showWarningMessage(`Dual Input couldn't ${doing} ${this.titleOf(file)}: ${refusal.message}`)
   }
 
-  /** Asks, then puts a file back to the version it started from. A new file has nothing to go back to, so the panel offers none. */
+  /**
+   * Asks, then puts a file back to its live version, so a file whose live version moved on while the author worked comes
+   * back current rather than to the old version it started from. A file taken out of the profiles has no live version,
+   * so it goes back to its start, and a new file has nothing to go back to, so the panel offers none.
+   */
   private async discard(file: string): Promise<void> {
     const { folder, state } = this.ready()
     const start = startOf(state.files[file], this.textOf(folder, file)?.hash ?? "")
     if (!start || !(await ask(discardDialog(this.titleOf(file))))) return
-    const text = readVersion(folder, start) ?? (await fetchVersion(fetch, start))
+    const back = state.live[file] ?? start
+    const text = readVersion(folder, back) ?? (await fetchVersion(fetch, back))
     await writeText(folder, file, text)
-    state.files[file] = { start }
+    keepVersion(folder, back, text)
+    state.files[file] = { start: back }
     writeState(folder, state)
+    pruneVersions(folder, state)
     this.words.delete(file)
     this.post()
   }

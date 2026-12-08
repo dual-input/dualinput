@@ -25,6 +25,7 @@ const DISCORD_SIGN_IN = "https://discord.com/oauth2/authorize"
 /**
  * The address VS Code passes to the extension that registered for it, the profile extension, by
  * its ID (https://code.visualstudio.com/api/references/vscode-api#window.registerUriHandler).
+ * `handleUri` in src/apps/profile-extension/src/profiles-folder/author.ts reads it, so change both together.
  */
 const VS_CODE_LINK = "vscode://dual-input.dualinput-profiles/link"
 

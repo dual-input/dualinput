@@ -5,7 +5,7 @@
 // label changes, and the navigator lists every one, in blocks of a situation's scenes.
 
 import type { BoxKind } from "../src/boxes.ts"
-import { appliedNotice, discardDialog } from "../src/submit-words.ts"
+import { appliedNotice, discardDialog } from "../src/profiles-folder/submit-words.ts"
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"

@@ -13,7 +13,7 @@ import type { LucideIcon } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 
-import { whose } from "../../src/submit-words.ts"
+import { whose } from "../../src/profiles-folder/submit-words.ts"
 import { CUT, HEAD, HEAD_LINE, ISLAND, PIECE } from "./island.ts"
 import type { ChangedFile, ChangesPage, ChangesView, PanelHost, Pending, Stage, Standing } from "./view.ts"
 
@@ -690,6 +690,9 @@ function Composer({ file, start, again, submitting, contributor, host }: { file:
 /** The page's rarer actions, out of the way in its head: the pull request, withdrawing, and discarding. */
 function More({ file, host }: { file: ChangedFile; host: PanelHost }) {
   const submission = sent(file)
+  // The bot withdraws a submission at the stages its states `CHANGEABLE` covers, an outdated one's among them, and refuses
+  // one already approved, which is on its way live.
+  const withdrawable = submission !== null && (CHANGEABLE.includes(submission.stage) || submission.stage === "outdated")
   return (
     <Popover>
       <PopoverTrigger>
@@ -699,7 +702,7 @@ function More({ file, host }: { file: ChangedFile; host: PanelHost }) {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-56 p-1.5">
         {submission && <MenuLine icon={ExternalLink} onPick={() => host.card(submission.pullRequest)}>View the pull request</MenuLine>}
-        {submission && <MenuLine icon={Undo2} onPick={() => host.withdraw(file.path)}>Withdraw submission</MenuLine>}
+        {withdrawable && <MenuLine icon={Undo2} onPick={() => host.withdraw(file.path)}>Withdraw submission</MenuLine>}
         {!file.fresh && (
           <MenuLine icon={Trash2} danger onPick={() => host.discard(file.path)}>
             Discard changes

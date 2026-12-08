@@ -8,7 +8,10 @@ import { page } from "./pages.ts"
 import { postLink, postOf } from "./posts.ts"
 import { submissionOf } from "./submissions.ts"
 
-/** The address VS Code passes to the profile extension, which downloads the submission's newest version. */
+/**
+ * The address VS Code passes to the profile extension, which downloads the submission's newest version. `handleUri` in
+ * src/apps/profile-extension/src/profiles-folder/author.ts reads it, so change both together.
+ */
 const VS_CODE_OPEN = "vscode://dual-input.dualinput-profiles/open"
 
 export async function openPage(env: Env, id: string): Promise<Response> {

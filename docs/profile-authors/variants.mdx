@@ -142,7 +142,8 @@ The Modules page explains more about imports.
 Since several variants can apply to one configuration, an entry can sometimes load where it shouldn't.
 In the C172, the `base{:.variant}` (analog) configuration carries the GNS 530.
 The IFD configuration is the same `base{:.variant}` (analog) configuration with IFDs instead of the GNS 530, and it sits in the same folder, so `base{:.variant}` applies to it too.
-Because the GNS 530's module is tagged `base{:.variant}`, it loads in the IFD configuration as well.
+Because the GNS 530's module is tagged `base{:.variant}`, it loads in the IFD configuration as well, where its entries conflict with the IFD's.
+
 To fix this, we add `-ifd{:.variant}` to the GNS 530's variants:
 
 ```profile

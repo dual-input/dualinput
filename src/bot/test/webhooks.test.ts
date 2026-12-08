@@ -92,6 +92,8 @@ test("a merge goes live once a publish of a commit that holds it succeeds, after
   const post = postOf("Published")
   assert.match(textOf(post.messages[0]), /Contributors: <@3002>/)
   const role = [...bot.discord.roles.entries()].find(([, name]) => name === "Published · Maker")?.[0] ?? ""
+  // Anyone who reacts gets the role, so it carries no permissions, and only the bot pings it.
+  assert.deepEqual(bot.discord.rolesMade.get(role), { name: "Published · Maker", permissions: "0", mentionable: false })
   assert.match(textOf(post.messages.at(-1)), new RegExp(`Submission is live\\..*\\n-# <@&${role}>`))
   assert.equal(post.messages.filter((message) => /Submission is live\./.test(textOf(message))).length, 1)
   assert.deepEqual(

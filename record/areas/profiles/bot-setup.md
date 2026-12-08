@@ -64,6 +64,7 @@ In the Developer Portal, the app `DISCORD_APPLICATION_ID`:
 | The user | The server's owner, who alone may `/block` and `/unblock`, and who may close a waiting submission without the Reviewer role, as a reviewer may | `DISCORD_OWNER` |
 
 - Turning off Create Posts for @everyone turns it off for the bot too, unless the forum allows it for the bot's role.
+- @everyone and the Profile developer role have "Mention @everyone, @here, and All Roles" off, which Discord turns on for @everyone in a new server, so only the bot and the roles that keep it can ping a post's followers, whose roles aren't mentionable; the bot keeps it, and makes each followers' role with no permissions of its own.
 - The bot's role must sit above every role it gives, since a role manages only the roles below it.
 - Before the daily check first runs, link `DISCORD_OWNER`'s account: the check credits a file from before the bot to that account only when it makes the file's post, so a post made before the link stays uncredited.
 

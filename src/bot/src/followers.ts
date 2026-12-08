@@ -60,11 +60,14 @@ export async function ping(env: Env, step: PingStep): Promise<void> {
 
 /**
  * Makes the post's role and keeps it at once, so a step that fails after this one makes no second.
+ * The role carries no permissions, since anyone who reacts gets it, and Discord gives a role it
+ * makes the server's defaults, among them mentioning every role, unless it's told otherwise; and it
+ * isn't mentionable, so only the bot and those the server lets mention every role ping it.
  * A server holds a limited number of roles, so when it's full the bot deletes the role of the post
  * that has gone longest without a change, whose followers stop getting pings, and tries once more.
  */
 async function makeRole(env: Env, post: PostRow, title: string): Promise<string> {
-  const make = () => discord<{ id: string }>(env, "POST", `/guilds/${env.DISCORD_SERVER_ID}/roles`, { name: title.slice(0, 100), mentionable: false })
+  const make = () => discord<{ id: string }>(env, "POST", `/guilds/${env.DISCORD_SERVER_ID}/roles`, { name: title.slice(0, 100), permissions: "0", mentionable: false })
   let role: string
   try {
     role = (await make()).id

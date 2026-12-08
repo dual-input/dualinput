@@ -148,9 +148,12 @@ export function fakeDiscord(standIn: StandIn) {
     const bot = thread(channel)?.reactions.has("🔔") ? [{ id: "bot", bot: true }] : []
     return { body: call.query.get("after") ? [] : [...bot, ...people] }
   })
+  /** What the bot made each role with, by the role's ID. */
+  const rolesMade = new Map<string, unknown>()
   standIn.on("POST /guilds/:server/roles", (call) => {
     const id = `role-${next++}`
     roles.set(id, (call.body as { name: string }).name)
+    rolesMade.set(id, call.body)
     return { body: { id } }
   })
   standIn.on("DELETE /guilds/:server/roles/:role", (_call, { role }) => (roles.delete(role ?? "") ? {} : { status: 404, body: { message: "Unknown Role", code: 10011 } }))
@@ -232,6 +235,7 @@ export function fakeDiscord(standIn: StandIn) {
     followUps,
     bells,
     roles,
+    rolesMade,
     held,
     left,
     /** A post the bot made before a test, such as a live profile's, with a summary as its first message. */

@@ -1,0 +1,160 @@
+---
+title: Variants
+description: Cover all of an aircraft's configurations with one profile file.
+reader: profile-author
+level: new
+need: "Profile author: cover each configuration of my aircraft, and give an entry only to the ones that have its control."
+sources:
+  - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/profiles/log.md
+  - record/areas/profiles/07-adding-an-aircraft.md
+  - record/areas/aircraft/log.md
+  - src/apps/profile-extension/panel/src/add.tsx
+  - src/apps/profile-extension/src/extension.ts
+  - src/apps/profile-extension/src/variant-filter.ts
+  - src/engines/profile-language/src/hover.rs
+  - tools/profile-builder/src/serve/sim.rs
+  - profiles/aircraft/asobo-c172sp.yaml
+---
+
+Many aircraft come in more than one configuration, such as with analog gauges or a glass cockpit, or on wheels, skis, or floats.
+With variants, one profile file can cover them all, where most of the entries are shared and some apply only to certain configurations.
+
+Think of variants as names you give an aircraft's configurations, as the C172's profile does:
+
+```profile
+aircraft:
+  variants:
+    base: asobo_c172sp
+    g1000: asobo_c172sp_g1000
+```
+
+Here `base{:.variant}` is the name chosen for the C172 with analog gauges, and `g1000{:.variant}` for the C172 with the G1000, each followed by its folder in the sim.
+Tag an entry with a variant, and it loads only in that configuration:
+
+```profile
+state:
+  lights_beacon:      # ← no variants: every configuration
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')
+  lights_radio:
+    name: Radio Lights
+    read: L('LIGHTING_POTENTIOMETER_7')
+    write: B('LIGHTING_POTENTIOMETER_7_Set')
+    variants: base    # ← only with analog gauges
+  lights_avionics:
+    name: Avionics Lights
+    read: L('LIGHTING_POTENTIOMETER_5')
+    write: B('LIGHTING_POTENTIOMETER_5_Set')
+    variants: g1000   # ← only with the G1000
+```
+
+An entry can list several variants, as the gear handle's `variants: [skis, floats]` does, and loads in each of them.
+Imports and displays take `variants{:.field}` too, as the C172 imports the G1000's <Term>module</Term> only for `g1000{:.variant}`.
+The Modules page explains more.
+
+## Adding a configuration
+
+You rarely type a configuration's folder yourself.
+Load the configuration in the sim, then select <Lens icon="add">Add &lt;your aircraft&gt;</Lens> above `variants:{:.field}`.
+The Dual Input panel offers **This preset only** or **Its whole folder**, and suggests a name, which you can change.
+**Add** writes the line, and a name the profile already has gets the path added to its variant.
+
+<Shot scene="profile-extension/add-nothing-covers-it" focus='heading "C172SP Classic Skydive", button "Add"' margin="20 64" alt="The Dual Input panel adding the C172SP Classic Skydive, with This preset only picked over Its whole folder, and classic_skydive suggested as the name." />
+
+## Folders and presets
+
+An aircraft built the MSFS 2024 way keeps its configurations as <Term>presets</Term> inside its folder, such as the Classic Skydive's `asobo_c172sp/presets/asobo/c172sp_classic_skydive`.
+A path to a folder covers every preset in it, and a path to a preset covers that preset alone.
+So `base{:.variant}` covers every C172 with analog gauges, and a variant for the Classic Skydive alone would name its preset.
+An aircraft built the MSFS 2020 way has no presets, so its paths are all folders.
+
+## One path for many presets
+
+Several presets often share one feature, such as an avionics suite or floats, and a variant for that feature has to cover each of them.
+The C172's six IFD presets all start `c172sp_ifd_`, so a `*` in place of the rest covers them in one path:
+
+```profile
+aircraft:
+  variants:
+    ifd: # [!code --]
+      - asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad # [!code --]
+      - asobo_c172sp/presets/workingtitle/c172sp_ifd_cargo # [!code --]
+      - asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers # [!code --]
+      - asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers_floats # [!code --]
+      - asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers_skis # [!code --]
+      - asobo_c172sp/presets/workingtitle/c172sp_ifd_skydive # [!code --]
+    ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_* # [!code ++]
+```
+
+A `*` stands for any text within one part of a path, and never crosses a `/`.
+A path with a `*` is called a pattern.
+Its folder, the path's first part, is always written in full, so a pattern can't reach another aircraft.
+You write a pattern yourself, often from a preset's path that Add wrote, and hovering over it shows what it covers.
+
+## Several paths for one variant
+
+A variant can list several paths, as `skis{:.variant}` does to cover the presets on skis in both of the C172's folders:
+
+```profile
+aircraft:
+  variants:
+    skis:
+      - asobo_c172sp/presets/*/c172sp_*_skis
+      - asobo_c172sp_g1000/presets/asobo/c172sp_*_skis
+```
+
+## How variants apply
+
+Several variants can apply to one configuration.
+Three apply to the C172's IFD aerial advertising preset, `asobo_c172sp/presets/workingtitle/c172sp_ifd_aerialad`:
+
+```profile
+aircraft:
+  variants:
+    base: asobo_c172sp # [!code highlight]
+    g1000: asobo_c172sp_g1000
+    ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_* # [!code highlight]
+    aerial_advertising: asobo_c172sp/presets/*/c172sp_*_aerialad # [!code highlight]
+    # ...
+```
+
+1. `base{:.variant}`, since the preset sits in its folder.
+2. `ifd{:.variant}`, since the preset's name starts with `c172sp_ifd_`.
+3. `aerial_advertising{:.variant}`, since the preset's name ends with `_aerialad`.
+
+Entries tagged with any of the three load in that configuration.
+Entries with no `variants{:.field}` load in it too, as they do in every configuration.
+
+Each variant adds only what's its own: `aerial_advertising{:.variant}` adds the grapple hook and the winch pole, `ifd{:.variant}` the two IFDs, and `floats{:.variant}` the water rudder, the hand pump, and the gear's controls.
+
+## Exceptions
+
+Since several variants can apply to one configuration, an entry can sometimes load where it shouldn't.
+In the C172, the GNS 530's module is tagged `base{:.variant}`.
+An IFD configuration is a `base{:.variant}` one with IFDs in place of the GNS 530, so `base{:.variant}` applies to it, and would bring the GNS 530 along.
+To leave the GNS 530 out of the IFD configurations, its module is tagged `ifd{:.variant}` too, with a `-` in front:
+
+```profile
+import:
+  - asobo_mpa_gns530:
+      variants: [base, -ifd]
+  - workingtitle_ifd550:
+      variants: ifd
+```
+
+The GNS 530 loads wherever `base{:.variant}` applies, unless `ifd{:.variant}` applies too.
+
+## Filtering entries by variant
+
+Once a profile has two or more variants, <Lens icon="filter">Showing all entries</Lens> appears above `variants:{:.field}`.
+Click it and tick the variants you're working on, and the editor folds and dims every entry tagged with none of them.
+It changes what you see, not what loads.
+
+<Shot scene="profile-extension/variants-filtered" focus='region "Editor"' crop="corner" margin="26 -42" size="480 630" alt="The C172's panel lights and cabin air with only g1000 ticked: the entries tagged base folded and dimmed, the rest open." />
+
+To see what loads in the aircraft you have loaded, tick every variant the list marks **current aircraft**.
+An entry that leaves one of them out stays in sight, dimmed.
+
+<Shot scene="profile-extension/variants-filter-list" focus='dialog "Filter entries by variant"' margin="16 6" alt="The list of the C172's variants, with base, ifd, and aerial_advertising ticked, each marked current aircraft." />

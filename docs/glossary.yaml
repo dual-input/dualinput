@@ -80,6 +80,11 @@
   also: [modules]
   definition: A file of entries for an instrument or a system that several aircraft share, such as the G1000 or the fuel tanks, which each profile imports, so the entries are written once.
 
+# record/areas/profiles/01-format-and-delivery.md, "The aircraft and its variants"
+- term: preset
+  also: [presets]
+  definition: One configuration of an aircraft built the MSFS 2024 way, such as the C172 on skis, kept in a folder of its own inside the aircraft's folder.
+
 # record/areas/sync/01-profile-entries.md, "State entries" and "Event entries"
 - term: state entry
   also: [state entries]

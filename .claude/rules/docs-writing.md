@@ -160,6 +160,7 @@ Each comes with what to aim for instead.
     Its text is a real conversation's, trimmed and lightly edited, with nothing personal in it, and `offset` moves it off center in a tile.
   - `<Lens icon="add">Add &lt;your aircraft&gt;</Lens>` sets one of the profile extension's lenses in a sentence, in the gray VS Code draws them in, with its icon, `add`, `play`, `inspect`, or `filter`.
     It's text, since a picture of a lens's small words blurs at a sentence's height.
+    A page names it by its words, as in "**Showing all entries** appears above `variants:`", never as a lens, a word few readers know (user, 2026-12-08).
   - `<Caution />` at the start of a sentence draws an amber warning sign, for one thing a reader should watch out for, without a box.
   - `<Check />` draws a green check mark in a table cell whose answer is yes, and a screen reader reads it as "Yes".
   - `<Hint>the note</Hint>` after a few words draws a question mark whose note opens on hover or a tap, for the why behind a short cell or line.

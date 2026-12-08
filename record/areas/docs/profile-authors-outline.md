@@ -94,7 +94,19 @@ Each page's title comes from its content once it's written.
 
 ### Variants
 
-- **Owns:** how a profile applies to aircraft, in full: folders and presets, patterns with `*`, an aircraft carrying every variant that covers it, so a preset gets its folder variant's entries as well as its own, and `-` to leave a variant out (user, 2026-12-07).
+`docs/profile-authors/variants.mdx`, drafted with the user on 2026-12-08.
+
+- **Owns:** how a profile applies to aircraft, in full: folders and presets, patterns with `*`, an aircraft carrying every variant that covers it, so a preset gets its folder variant's entries as well as its own, and `-` to leave a variant out (user, 2026-12-07); and the filter's lens.
+- **Decisions** (user, 2026-12-08):
+  - Each form an aircraft comes in is a configuration, never a version, which reads as an update's number, as 1.0.3.
+  - It opens on the idea in general words, analog gauges or a glass cockpit, wheels, skis, or floats, before any C172 name, and says one profile file can cover them all, since an author may give configurations that differ a lot files of their own.
+  - It runs from simple to complex on the C172: variants as names for configurations, with the C172's two folders; entries tagged with one, the other, or none; adding a configuration with Add; folders and presets; a `*` for many presets; several paths; how variants apply; exceptions; the filter.
+  - A variant is a tag put on entries; the page speaks of variants applying, never of a configuration doing something.
+  - A `*` is introduced by the problem it solves, the IFD's six presets listed one by one, shown as a diff that collapses them into one line; "pattern" is named once, since the panel uses it.
+  - Exceptions lead with the GNS 530's case.
+  - The filter's section is about what the editor shows, not what loads; ticking every variant marked **current aircraft** shows what loads in the loaded one.
+  - It takes two pictures of the filter, its list and the folded editor, which wait for the extension's dev page to draw VS Code's quick pick and folds.
+  - `<Lens icon="filter">` draws the filter's lens, and no page calls it a lens.
 
 ### Modules
 

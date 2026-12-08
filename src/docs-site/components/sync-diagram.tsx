@@ -1,24 +1,27 @@
+import type { ReactNode } from "react"
+
 import { variablesOf } from "@/lib/profile-colors"
 
 /**
- * How syncing works' timeline of one change, the C172's beacon, told as the page's opening tells it: your cockpit on the
- * left, your crew member's on the right, and time running down between them, a row to a step. Each cockpit's beacon
- * shows in every row, so a reader sees it go on in yours first and in theirs at the last step. Profile text takes the
- * extension's colors (lib/profile-colors.ts). A narrow screen keeps the rows and narrows the cockpits to their switches,
- * so the words stay readable on a phone. The page's text after it says the same, which the Markdown copy keeps
- * (lib/markdown.ts).
+ * How syncing works' timeline of one change, the C172's beacon, told as the page's opening tells it. Each cockpit is a
+ * bar of its beacon over time, gray while it's off and colored once it's on, and the change crosses from your bar to
+ * your crew member's as one slanted arrow, since it takes a moment to get there. Each event sits on the bar where it
+ * happens: the read where yours turns on, the comparison where the arrow lands, and the write where theirs turns on.
+ * A wide screen runs time to the right, and a narrow one runs it down, so the words stay readable on a phone. Profile
+ * text takes the extension's colors (lib/profile-colors.ts). The page's text after it says the same, which the
+ * Markdown copy keeps (lib/markdown.ts).
  */
 export function SyncDiagram() {
   return (
     <div className="my-6 rounded-xl border bg-fd-card p-4 text-fd-card-foreground">
-      <Timeline layout={WIDE} className="hidden w-full sm:block" />
-      <Timeline layout={NARROW} className="mx-auto block w-full max-w-sm sm:hidden" />
+      <Across className="hidden w-full sm:block" />
+      <Down className="mx-auto block w-full max-w-sm sm:hidden" />
     </div>
   )
 }
 
 const LABEL =
-  "1. You switch the beacon on, and A('LIGHT BEACON:1') reads 1. 2. Dual Input sends lights_beacon: 1 to your crew member's PC. 3. Their Dual Input compares: their beacon reads 0, not 1. 4. It writes K('BEACON_LIGHTS_SET') with 1, and their beacon comes on."
+  "Your cockpit's beacon goes on, and A('LIGHT BEACON:1') reads 1. Dual Input sends lights_beacon: 1 to your crew member's PC. There it finds their beacon reads 0, not 1, and writes K('BEACON_LIGHTS_SET') with 1, and their beacon goes on."
 
 /** A piece of profile text: its words, and the kind of profile text whose color it takes, or none for plain words. */
 type Piece = [text: string, kind?: keyof typeof KINDS]
@@ -33,74 +36,133 @@ const KINDS = {
 
 const call = (kind: string, name: string, after: Piece[]): Piece[] => [[kind, "kind"], ["("], ["'", "quote"], [name, "name"], ["'", "quote"], [")"], ...after]
 
-/** Each step: what happens, the profile text it turns on, and which cockpit's beacon is on after it. */
-const STEPS: { title: string; code: Piece[]; yours: boolean; theirs: boolean; arrow?: "across" | "in" }[] = [
-  { title: "You switch the beacon on", code: call("A", "LIGHT BEACON:1", [[" reads "], ["1", "number"]]), yours: true, theirs: false },
-  { title: "Dual Input sends the change", code: [["lights_beacon", "entry"], [": "], ["1", "number"]], yours: true, theirs: false, arrow: "across" },
-  { title: "Their Dual Input compares", code: [["their beacon reads "], ["0", "number"], [", not "], ["1", "number"]], yours: true, theirs: false },
-  { title: "It writes to match", code: call("K", "BEACON_LIGHTS_SET", [[" with "], ["1", "number"]]), yours: true, theirs: true, arrow: "in" },
-]
+const READ = call("A", "LIGHT BEACON:1", [[" reads "], ["1", "number"]])
+const SENT: Piece[] = [["lights_beacon", "entry"], [": "], ["1", "number"]]
+const COMPARED: Piece[] = [["reads "], ["0", "number"], [", not "], ["1", "number"]]
+const WRITTEN = call("K", "BEACON_LIGHTS_SET", [[" with "], ["1", "number"]])
 
-/** A layout's sizes: each cockpit's lane, the steps' column between them, a row's height, and the text's sizes. */
-type Layout = { lane: number; middle: number; row: number; heads: [string, string]; headSize: number; titleSize: number; codeSize: number; switchSize: number; arrowIn: boolean }
-
-const WIDE: Layout = { lane: 180, middle: 400, row: 78, heads: ["Your cockpit", "Your crew member's cockpit"], headSize: 12, titleSize: 13.5, codeSize: 12, switchSize: 1, arrowIn: true }
-/** The write's arrow into their cockpit is left out, since the narrow middle's text runs up to the lane. */
-const NARROW: Layout = { lane: 58, middle: 224, row: 84, heads: ["You", "Crew member"], headSize: 11, titleSize: 12.5, codeSize: 10.5, switchSize: 0.8, arrowIn: false }
-
-const TOP = 40
 const PRIMARY = "var(--color-fd-primary)"
 const MONO = { fontFamily: "var(--font-mono)" }
+const BAR = 16
 
-function Timeline({ layout, className }: { layout: Layout; className: string }) {
-  const { lane, middle, row, heads, headSize } = layout
-  const width = lane * 2 + middle
-  const height = TOP + STEPS.length * row + 8
-  const yourX = lane / 2
-  const theirX = lane + middle + lane / 2
+/** Time to the right: your cockpit's bar above, your crew member's below, and the change slanting down between them. */
+function Across({ className }: { className: string }) {
+  const [start, end] = [20, 740]
+  const [yours, theirs] = [62, 190]
+  const [read, compared, written] = [170, 470, 540]
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} fill="none" className={className} role="img" aria-label={LABEL}>
-      {[0, lane + middle].map((x) => (
-        <rect key={x} x={x + 2} y={TOP - 6} width={lane - 4} height={STEPS.length * row + 8} rx={12} fill="currentColor" fillOpacity={0.035} stroke="currentColor" strokeOpacity={0.15} />
-      ))}
-      <text x={yourX} y={TOP - 16} textAnchor="middle" fontSize={headSize} fill="currentColor" fillOpacity={0.65}>
-        {heads[0]}
-      </text>
-      {/* A heading wider than its lane ends at the drawing's edge, as "Crew member" does on a phone. */}
-      <text x={heads[1].length * headSize * 0.55 > lane ? width - 4 : theirX} y={TOP - 16} textAnchor={heads[1].length * headSize * 0.55 > lane ? "end" : "middle"} fontSize={headSize} fill="currentColor" fillOpacity={0.65}>
-        {heads[1]}
-      </text>
-      {STEPS.map((step, at) => {
-        const top = TOP + at * row
-        const before = STEPS[at - 1]
-        return (
-          <g key={step.title}>
-            <Switch x={yourX} y={top + row / 2} on={step.yours} changed={step.yours !== (before?.yours ?? false)} scale={layout.switchSize} />
-            <Switch x={theirX} y={top + row / 2} on={step.theirs} changed={step.theirs !== (before?.theirs ?? false)} scale={layout.switchSize} />
-            <Step layout={layout} top={top} number={at + 1} title={step.title} code={step.code} />
-            {step.arrow === "across" && <Arrow from={lane + 6} to={lane + middle - 6} y={top + row - 10} dashed />}
-            {step.arrow === "in" && layout.arrowIn && <Arrow from={lane + middle - 34} to={lane + middle + lane / 2 - 26 * layout.switchSize} y={top + row / 2} />}
-          </g>
-        )
-      })}
+    <svg viewBox="0 0 760 262" fill="none" className={className} role="img" aria-label={LABEL}>
+      <Heading x={start} y={20}>
+        Your cockpit
+      </Heading>
+      <Bar across from={start} to={end} at={yours} on={read} />
+      <Note x={read + 6} y={36} title="You switch it on" code={READ} />
+      <Tick x={read} from={40} to={yours} />
+      <Dot x={read} y={yours + BAR / 2} />
+
+      <Arrow from={{ x: read + 8, y: yours + BAR + 4 }} to={{ x: compared - 4, y: theirs - 4 }} />
+      <Note x={380} y={110} title="Dual Input sends the change" code={SENT} />
+
+      <Heading x={start} y={theirs - 14}>
+        Your crew member's cockpit
+      </Heading>
+      <Bar across from={start} to={end} at={theirs} on={written} />
+      <Dot x={compared} y={theirs + BAR / 2} />
+      <Dot x={written} y={theirs + BAR / 2} />
+      <Tick x={compared} from={theirs + BAR} to={theirs + BAR + 12} />
+      <Tick x={written} from={theirs + BAR} to={theirs + BAR + 12} />
+      <Note x={compared - 6} y={theirs + BAR + 30} title="Their Dual Input compares" code={COMPARED} anchor="end" />
+      <Note x={written + 6} y={theirs + BAR + 30} title="It writes to match" code={WRITTEN} />
     </svg>
   )
 }
 
-/** A step in the middle column: its number in a badge, what happens, and its profile text below. */
-function Step({ layout, top, number, title, code }: { layout: Layout; top: number; number: number; title: string; code: Piece[] }) {
-  const badge = layout.lane + 16
-  const text = badge + 18
+/** Time running down: your cockpit's bar on the left, your crew member's on the right, and the change slanting across. */
+function Down({ className }: { className: string }) {
+  const [start, end] = [40, 548]
+  const [yours, theirs] = [22, 302]
+  const [read, compared, written] = [110, 330, 410]
+  return (
+    <svg viewBox="0 0 340 560" fill="none" className={className} role="img" aria-label={LABEL}>
+      <Heading x={yours + BAR / 2} y={24} anchor="middle">
+        You
+      </Heading>
+      <Heading x={336} y={24} anchor="end">
+        Crew member
+      </Heading>
+      <Bar from={start} to={end} at={yours} on={read} />
+      <Bar from={start} to={end} at={theirs} on={written} />
+
+      <Dot x={yours + BAR / 2} y={read} />
+      <Note x={yours + BAR + 12} y={read - 4} title="You switch it on" code={READ} size="small" />
+
+      <Arrow from={{ x: yours + BAR + 4, y: read + 22 }} to={{ x: theirs - 4, y: compared }} />
+      <Note x={theirs - 8} y={180} title="Sends the change" code={SENT} anchor="end" size="small" />
+
+      <Dot x={theirs + BAR / 2} y={compared} />
+      <Note x={theirs - 8} y={compared + 22} title="Compares" code={COMPARED} anchor="end" size="small" />
+      <Dot x={theirs + BAR / 2} y={written} />
+      <Note x={theirs - 8} y={written + 22} title="Writes to match" code={WRITTEN} anchor="end" size="small" />
+    </svg>
+  )
+}
+
+function Heading({ x, y, anchor = "start", children }: { x: number; y: number; anchor?: "start" | "middle" | "end"; children: ReactNode }) {
+  return (
+    <text x={x} y={y} textAnchor={anchor} fontSize={12} fill="currentColor" fillOpacity={0.65}>
+      {children}
+    </text>
+  )
+}
+
+/**
+ * A cockpit's beacon over time, from `from` to `to` along time, at `at` across it: off, then on from `on`, with each
+ * part's word in it.
+ */
+function Bar({ across = false, from, to, at, on }: { across?: boolean; from: number; to: number; at: number; on: number }) {
+  const box = (a: number, b: number) => (across ? { x: a, y: at, width: b - a, height: BAR } : { x: at, y: a, width: BAR, height: b - a })
+  // "on" starts past the dot that marks where the bar turns on.
+  const word = (a: number, text: string, light: boolean) => {
+    const along = a + (light ? 14 : 8)
+    const props = { fontSize: 9.5, fontWeight: 600, fill: light ? "var(--color-fd-primary-foreground)" : "currentColor", fillOpacity: light ? 1 : 0.55 }
+    return across ? (
+      <text x={along} y={at + 11.5} {...props}>
+        {text}
+      </text>
+    ) : (
+      <text x={at + 11.5} y={along} transform={`rotate(90 ${at + 11.5} ${along})`} {...props}>
+        {text}
+      </text>
+    )
+  }
   return (
     <g>
-      <circle cx={badge} cy={top + 22} r={10} fill={PRIMARY} />
-      <text x={badge} y={top + 26} textAnchor="middle" fontSize={11.5} fontWeight={700} style={{ fill: "var(--color-fd-primary-foreground)" }}>
-        {number}
-      </text>
-      <text x={text} y={top + 27} fontSize={layout.titleSize} fill="currentColor">
+      <rect {...box(from, on)} rx={BAR / 2} fill="currentColor" fillOpacity={0.14} />
+      <rect {...box(on, to)} rx={BAR / 2} fill={PRIMARY} />
+      {word(from, "off", false)}
+      {word(on, "on", true)}
+    </g>
+  )
+}
+
+/** An event on a bar: a dot with the card's color in it, ringed in the site's primary. */
+function Dot({ x, y }: { x: number; y: number }) {
+  return <circle cx={x} cy={y} r={5.5} fill="var(--color-fd-card)" stroke={PRIMARY} strokeWidth={2} />
+}
+
+function Tick({ x, from, to }: { x: number; from: number; to: number }) {
+  return <line x1={x} y1={from} x2={x} y2={to} stroke="currentColor" strokeOpacity={0.35} />
+}
+
+/** What happens at an event, and its profile text below, in the profile's colors. */
+function Note({ x, y, title, code, anchor = "start", size = "large" }: { x: number; y: number; title: string; code: Piece[]; anchor?: "start" | "end"; size?: "large" | "small" }) {
+  const small = size === "small"
+  return (
+    <g>
+      <text x={x} y={y} textAnchor={anchor} fontSize={small ? 12 : 13} fill="currentColor">
         {title}
       </text>
-      <text x={text} y={top + 50} fontSize={layout.codeSize} fill="currentColor" fillOpacity={0.85} style={MONO}>
+      <text x={x} y={y + (small ? 17 : 19)} textAnchor={anchor} fontSize={small ? 10.5 : 11.5} fill="currentColor" fillOpacity={0.85} style={MONO}>
         {code.map(([words, kind], at) =>
           kind ? (
             <tspan key={at} className="profile-token" style={variablesOf(KINDS[kind])}>
@@ -115,30 +177,15 @@ function Step({ layout, top, number, title, code }: { layout: Layout; top: numbe
   )
 }
 
-/** A beacon switch, on or off, with a soft ring around it in the step where it changes. */
-function Switch({ x, y, on, changed, scale }: { x: number; y: number; on: boolean; changed: boolean; scale: number }) {
-  const w = 44 * scale
-  const h = 24 * scale
+/** The change on its way, from one bar to the other, its head at `to`. */
+function Arrow({ from, to }: { from: { x: number; y: number }; to: { x: number; y: number } }) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x)
+  const back = { x: to.x - 9 * Math.cos(angle), y: to.y - 9 * Math.sin(angle) }
+  const side = (turn: number) => `${to.x - 9 * Math.cos(angle + turn)},${to.y - 9 * Math.sin(angle + turn)}`
   return (
     <g>
-      {changed && <rect x={x - w / 2 - 6} y={y - h / 2 - 6} width={w + 12} height={h + 12} rx={(h + 12) / 2} fill={PRIMARY} fillOpacity={0.18} />}
-      {on ? (
-        <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={PRIMARY} />
-      ) : (
-        <rect x={x - w / 2 + 0.75} y={y - h / 2 + 0.75} width={w - 1.5} height={h - 1.5} rx={h / 2} stroke="currentColor" strokeOpacity={0.45} strokeWidth={1.5} />
-      )}
-      <circle cx={x + (on ? 1 : -1) * (w / 2 - h / 2)} cy={y} r={h / 2 - 3.5} fill={on ? "var(--color-fd-background)" : "currentColor"} fillOpacity={on ? 1 : 0.45} />
-    </g>
-  )
-}
-
-function Arrow({ from, to, y, dashed = false }: { from: number; to: number; y: number; dashed?: boolean }) {
-  const tip = to
-  const back = to - 8
-  return (
-    <g>
-      <line x1={from} y1={y} x2={back} y2={y} stroke={PRIMARY} strokeWidth={1.5} strokeDasharray={dashed ? "4 4" : undefined} />
-      <polygon points={`${tip},${y} ${back},${y - 4.5} ${back},${y + 4.5}`} fill={PRIMARY} />
+      <line x1={from.x} y1={from.y} x2={back.x} y2={back.y} stroke={PRIMARY} strokeWidth={1.75} strokeDasharray="5 4" />
+      <polygon points={`${to.x},${to.y} ${side(0.42)} ${side(-0.42)}`} fill={PRIMARY} />
     </g>
   )
 }

@@ -173,26 +173,26 @@ Alternatively, you can use a shadow value: a value Dual Input keeps in its own m
 You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.
 This gives the control a state, so Dual Input can sync it like any value it reads.
 
-For example, this weather radar's tilt counts its two events, 1° each, starting at 0°:
+For example, this map's range counts the steps of its two zoom events, starting at step 5, where the map loads:
 
 ```profile
 state:
-  radar_tilt:
-    name: Radar tilt
+  map_range:
+    name: Map range
     read:
-      inc: H('Radar_Tilt_Up')
-      dec: H('Radar_Tilt_Down')
+      inc: H('Map_Zoom_Out')
+      dec: H('Map_Zoom_In')
       wrap: false
-      range: [-15, 15]
+      range: [0, 15]
     write:
-      inc: H('Radar_Tilt_Up')
-      dec: H('Radar_Tilt_Down')
-    default: 0
+      inc: H('Map_Zoom_Out')
+      dec: H('Map_Zoom_In')
+    default: 5
 ```
 
-Say your crew member joins late, when the radar is tilted up 5°.
-Their aircraft loads at 0°.
-An event entry would leave it there, since the clicks that tilted it happened before they joined.
-With the shadow value, Dual Input knows the shared value is 5°, and steps their radar up 5 times to match.
+Say your crew member joins late, after you've zoomed the map out 3 steps.
+Their map loads at step 5.
+An event entry would leave it there, since your zooms happened before they joined.
+With the shadow value, Dual Input knows the shared value is 8, and zooms their map out 3 times to match.
 
 A shadow value stays right only while every cockpit's aircraft starts at the value you gave.

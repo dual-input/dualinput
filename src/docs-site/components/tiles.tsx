@@ -11,7 +11,9 @@ import { Shot } from "@/components/shot"
  * A process as numbered tiles, one step to a tile, for a page that shows a whole process before any page teaches it,
  * such as the profile authors' What to expect. Each `<Tile title="…">` takes the step's words, and the `<Shot>`s,
  * `<Photo>`s, `<Chat>`s, and `<Placeholder>`s among them go to the tile's right, stacked, reaching its right and bottom edges, so each
- * picture's `<Shot>` takes crop="corner". `<Tile badge="ai" href="…">` sets a tile apart from the steps, as the
+ * picture's `<Shot>` takes crop="corner". A tile shows at most 583 by 200 CSS pixels of it, when the tiles stack under
+ * the `sm` breakpoint, so the `<Shot>` also takes size="600 200", which stops the crop there, and its file holds no
+ * part of the window a reader can't see. `<Tile badge="ai" href="…">` sets a tile apart from the steps, as the
  * other way through them, with a robot, the icon the extension's MCP server island shows, in Claude's orange in place
  * of its number, since few readers know MCP's own icon (user, 2026-12-06), and links the whole tile.
  */

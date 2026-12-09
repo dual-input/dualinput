@@ -157,6 +157,7 @@ Each comes with what to aim for instead.
   - `<ComingSoon />` holds a page we've placed in the sidebar but haven't written, and `<ComingSoon>The rest of this page is coming soon.</ComingSoon>` the rest of one with a section written.
   - `<Photo src="c172-panel.webp" alt="…" />` shows a picture from inside the sim, which the screenshot tool can't draw, from `docs/photos/`, cropped from a screenshot to show nothing personal and stored at twice the size it shows at.
   - `<Tiles>` around `<Tile title="…">` shows a whole process at a glance, a numbered tile to a step, each with a few words on its left and a picture on its right, anchored at its top-left and running off the tile's edges, as the steps on What to expect, the profile authors' first page, are.
+    A tile's `<Shot>` takes `crop="corner"` and `size="600 200"`, the most a tile shows, so its file holds nothing a reader can't see.
     `<Tile badge="ai" href="…">` sets one apart from the steps, with a robot in place of its number, and links the whole tile.
   - `<Chat>` draws a conversation with an AI tool in the look of Claude's desktop app: `<Said by="you">` for the author's message, `<Said by="claude">` for the agent's, and `<Did>` for the tools it used, with the part to notice in `**…**`, as in "Ran a command, **used dualinput 2 times**".
     Its text is a real conversation's, trimmed and lightly edited, with nothing personal in it, and `offset` moves it off center in a tile.

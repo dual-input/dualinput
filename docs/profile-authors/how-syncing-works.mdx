@@ -173,12 +173,13 @@ Alternatively, you can use a shadow value: a value Dual Input keeps in its own m
 You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.
 This gives the control a state, so Dual Input can sync it like any value it reads.
 
-For example, this map's range counts the steps of its two zoom events, starting at step 5, where the map loads:
+For example, this map range counts the steps of its zoom events, starting with 5:
 
 ```profile
 state:
   map_range:
     name: Map range
+    default: 5
     read:
       inc: H('Map_Zoom_Out')
       dec: H('Map_Zoom_In')
@@ -187,12 +188,12 @@ state:
     write:
       inc: H('Map_Zoom_Out')
       dec: H('Map_Zoom_In')
-    default: 5
 ```
 
 Say your crew member joins late, after you've zoomed the map out 3 steps.
 Their map loads at step 5.
 An event entry would leave it there, since your zooms happened before they joined.
-With the shadow value, Dual Input knows the shared value is 8, and zooms their map out 3 times to match.
+With the shadow value, Dual Input knows the shared value is 8 and their shadow value starts at 5, so it zooms their map out 3 times to match.
 
-A shadow value stays right only while every cockpit's aircraft starts at the value you gave.
+A shadow value stays right only while every aircraft starts at the default value.
+This is why Dual Input adds every shadow value to the <Term>pilot flying</Term>'s **Preflight Checklist**, and asks them to make sure it's set to the profile's default.

@@ -11,6 +11,7 @@ sources:
   - record/areas/profiles/01-format-and-delivery.md
   - profiles/aircraft/asobo-c172sp.yaml
   - profiles/aircraft/bksq-baronpro.yaml
+  - profiles/modules/workingtitle_ifd550.yaml
   - profiles/modules/asobo_transponder_as76c.yaml
 ---
 
@@ -140,6 +141,46 @@ state:
         if (presses > 0) {
           write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
         }
+      }
+```
+
+Here's a more complex example, from the IFD 550 module.
+The IFD 550 groups its tabs under three page buttons, FMS, MAP, and AUX, and each page reopens on the tab it last showed.
+So its write looks up which page and position the target tab is at.
+If that page isn't showing, the write opens it and steps left to its first tab, then steps to the target:
+
+```profile
+state:
+  ifd550_tab:
+    name: IFD 550 Tab
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string').fallback('')
+    write: |
+      (value) => {
+        const tabs: any = {
+          FPL: ['FMS', 0], INFO: ['FMS', 1], WPT: ['FMS', 2], NRST: ['FMS', 3],
+          MAP: ['MAP', 0], CHART: ['MAP', 1],
+          AUDIO: ['AUX', 0], UTIL: ['AUX', 1], SETUP: ['AUX', 2], SYS: ['AUX', 3], ALERT: ['AUX', 4],
+        }
+        const to = tabs[value]
+        if (!to) {
+          return
+        }
+        const from = tabs[state.ifd550_tab]
+        let at = from && from[0] == to[0] ? from[1] : -1
+        if (to[0] == 'FMS') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_1_FMS_LEFT'))
+            write(H('WT_IFD_1_FMS_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_1_FMS_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_1_FMS_LEFT')).repeat(at - to[1])
+          }
+        }
+        // MAP and AUX step the same way
       }
 ```
 

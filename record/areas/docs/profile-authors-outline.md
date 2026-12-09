@@ -140,7 +140,8 @@ Each page's title comes from its content once it's written.
   Stepping shows the Baron's decision height, for its `step: 10`.
   Writing with a function shows the Baron's ignition key, which holds a spring-loaded key at start, then the IFD 550's tab, cut to FMS's branch, as the complex one; neither example's read may be `instrument()` alone, so write functions don't read as tied to it, and a value-to-event switch such as the ELT's waits for a simpler mechanism.
   When nothing can be read has two small headings, Event entries and Shadow values. Shadow values' example is an unnamed map range in zoom steps, with no word that it's imaginary, and a late joiner shows what it does that an event entry can't; the Preflight Checklist asks crew members to check each default, since the checklist is to become every pilot's.
-  Open: the page's description, and "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
+  The description is "How profile entries keep every cockpit in step.", in the style of the other "How" pages' descriptions, which answer the title's question in a few words.
+  Open: "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
 
 ### Variables and events
 

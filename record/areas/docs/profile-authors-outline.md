@@ -164,9 +164,14 @@ Each page's title comes from its content once it's written.
   - The flow, by the author's questions: open Behaviors and select the control; take the variable its code sets or its animation follows for the read, its input event or the events it fires for the write, and its component's path for `O()`; in an aircraft that ships its model as plain XML, such as the Baron, read the same in its files; and put the variable on a `read:` line and move the control, where a value that never moves is a misspelled `L:`, which reads 0, or the wrong variable.
   - One C172 control followed from the cockpit to its entry, the sim's labels in bold as it shows them, a few hand-taken pictures of the Behaviors window, and no tour of Developer Mode's other windows.
   - Open: whether an author opens a control's behavior by hovering it and pressing Ctrl+G, which FS Copilot's wiki says, or from the window's list, which is all our record has.
+- **Framing of the section on a value inside an instrument** (2026-12-09), proposed and set aside with the page:
+  - The reader has a control whose state no variable or event holds, since the instrument keeps it in its own code, as the C172 ADF's ANT/ADF mode and its clock's display mode; it's new even to an experienced author.
+  - The idea: `instrument()` reads a value inside an instrument's code, and the inspector shows the instrument's fields with live values, so you flip the control, watch which field changes, and select it.
+  - The flow: when you need it; finding it with **Pick from the cockpit** above a `read: instrument(...)` line or from the suggestions inside `instrument(`, the cockpit's instruments listed with the one you're in outlined, a field that changes as you flip the control, and **Select value**, which writes the `instrument()`; what it wrote, the instrument's name, or its full key where two share it, and a dotted path; and what can go wrong, a value not there yet, which `.fallback()` covers, a path through a list's position such as `entries.12`, which can move, and the hidden common fields.
+  - The C172's ADF entry as What to expect's tile shows it, the inspector's dev-page scenes redrawn for the C172, and a line that `instrument()` is never written, so a write goes through events; nothing on how the inspector walks an instrument, or on the MCP server's tool.
 - **Decisions** (user, 2026-12-09):
   - The page waits, like Variables and events, since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
-  - Its section on a value inside an instrument is written now, since `instrument()` and its inspector are Dual Input's own, which the user knows of in no other tool, so even an experienced author meets them here first.
+  - Its section on a value inside an instrument waits with it, since an experienced author will likely find the inspector plain from the lens, and the few authors we start with can ask us directly.
 
 ### Reading and writing
 

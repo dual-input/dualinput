@@ -173,7 +173,7 @@ Alternatively, you can use a shadow value: a value Dual Input keeps in its own m
 You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.
 This gives the control a state, so Dual Input can sync it like any value it reads.
 
-For example, this map range counts the steps of its zoom events, starting with 5:
+For example, this map range counts the steps of its zoom events, starting with its `default{:.field}` of 5:
 
 ```profile
 state:

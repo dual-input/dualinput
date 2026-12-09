@@ -58,7 +58,8 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - It starts at VS Code, since a profile author already has Dual Input, and says to get VS Code's latest without naming the version the extension needs.
   - The extension's step links its Marketplace page, whose Install opens VS Code.
   - The profiles come from the extension's "Get Dual Input's profiles", as the submission design has it, with no git.
-- **Open:** a draft is written, `docs/profile-authors/install-the-tools.mdx`, and waits until the extension can get and submit profiles, to check its labels and take its picture (user, 2026-12-06).
+  - Get the profiles shows the walkthrough VS Code opens once the extension is installed, drawn by the extension's bench from the manifest's walkthrough and VS Code 1.148's page, cropped to its title, its step, and the extension's icon, waiting for the user's look (2026-12-09).
+- **Open:** its labels were checked against stage 25f's extension on 2026-12-09; the page as a whole hasn't been read with the user since its draft.
 
 ### Your first entry
 

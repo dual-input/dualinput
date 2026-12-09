@@ -257,6 +257,13 @@ export type WindowProps = {
   file: string
   /** The editor holds an untitled file rather than a profile: its tab has no language icon, and it has no breadcrumbs. */
   untitled?: boolean
+  /**
+   * The editor holds a page of VS Code's own, such as a walkthrough, rather than a file: its tab has no icon, it has no
+   * breadcrumbs, and the status bar has none of an editor's items.
+   */
+  page?: boolean
+  /** Closes the secondary side bar, so the editor runs to the window's right edge, as before the Dual Input view is opened. */
+  noSideBar?: boolean
   /** The Extensions view in the primary side bar, searched for the extension, or none, with that side bar closed. */
   extensions?: Listing | null
   /** The Explorer in the primary side bar, in place of the Extensions view. */
@@ -292,12 +299,13 @@ export type WindowProps = {
 /** A message of VS Code's own, with words from src/profiles-folder/submit-words.ts. */
 export type VsCodeMessage = { kind: "dialog"; dialog: Dialog } | { kind: "notice"; notice: Notice }
 
-export function Window({ palette, width = WINDOW.width, file, untitled = false, extensions = null, explorer = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer, overlay }: WindowProps) {
+export function Window({ palette, width = WINDOW.width, file, untitled = false, page = false, noSideBar = false, extensions = null, explorer = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer, overlay }: WindowProps) {
   const c = CHROME[palette]
   const body = WINDOW.height - TITLE_BAR - STATUS_BAR
   const primary = EDGE.left + ACTIVITY_BAR + GAP
   const left = primary + (extensions || explorer ? PRIMARY_BAR + GAP : 0)
-  const middle = width - left - GAP - sideBar - EDGE.right
+  const middle = width - left - (noSideBar ? 0 : GAP + sideBar) - EDGE.right
+  const noCrumbs = untitled || page
   const editorHeight = noBottomPanel ? body : body - GAP - 2 - panel
   // The layout's controls sit left of the window's, and the command center shrinks to stay clear of them in a window
   // narrower than the user's.
@@ -375,14 +383,14 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
         >
           <JoinedTab body={c.editor} color={c.text}>
             <span style={{ ...row, padding: "0 8px 0 10px" }}>
-              {untitled ? <Codicon name="list-flat" /> : <Glyph color={c.glyph} />}
-              <span style={{ margin: "0 8px 0 6px" }}>{file}</span>
+              {page ? null : untitled ? <Codicon name="list-flat" /> : <Glyph color={c.glyph} />}
+              <span style={{ margin: page ? "0 8px 0 2px" : "0 8px 0 6px" }}>{file}</span>
               <Codicon name="close" />
             </span>
           </JoinedTab>
         </Strip>
-        <div style={{ ...row, height: untitled ? 4 : 22, flexShrink: 0, padding: "0 0 0 16px", color: c.dim, whiteSpace: "nowrap", overflow: "hidden" }} aria-hidden="true">
-          {!untitled && breadcrumbs.map((crumb, at) => (
+        <div style={{ ...row, height: noCrumbs ? 4 : 22, flexShrink: 0, padding: "0 0 0 16px", color: c.dim, whiteSpace: "nowrap", overflow: "hidden" }} aria-hidden="true">
+          {!noCrumbs && breadcrumbs.map((crumb, at) => (
             <span key={at} style={row}>
               {at > 0 && <Codicon name="chevron-right" style={{ margin: "0 2px" }} />}
               {at === 1 && <Glyph color={c.glyph} />}
@@ -440,6 +448,7 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
       )}
 
       {/* The secondary side bar, with the Dual Input view open. */}
+      {!noSideBar && (
       <Card c={c} label="Dual Input" style={{ left: left + middle + GAP, top: TITLE_BAR, width: sideBar, height: body }}>
         <Strip
           c={c}
@@ -465,6 +474,7 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
           {view}
         </div>
       </Card>
+      )}
 
       {/* The status bar, VS Code's own items, with the problems a failed build gives. */}
       <section aria-label="Status bar" style={{ ...row, position: "absolute", left: 0, right: 0, bottom: 0, height: STATUS_BAR, padding: "0 16px 0 18px", boxSizing: "border-box", color: c.dim, font: `12px ${UI_FONT}` }}>
@@ -475,13 +485,17 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
           <Codicon name="warning" size={14} style={{ margin: "0 4px 0 6px" }} />0
         </Item>
         <span style={{ flex: 1 }} />
-        <Item>
-          Ln {status.line}, Col {status.column}
-        </Item>
-        <Item>Spaces: 2</Item>
-        <Item>UTF-8</Item>
-        <Item>LF</Item>
-        <Item icon="symbol-namespace">Dual Input Profile</Item>
+        {!page && (
+          <>
+            <Item>
+              Ln {status.line}, Col {status.column}
+            </Item>
+            <Item>Spaces: 2</Item>
+            <Item>UTF-8</Item>
+            <Item>LF</Item>
+            <Item icon="symbol-namespace">Dual Input Profile</Item>
+          </>
+        )}
         <Item icon="bell" />
       </section>
 

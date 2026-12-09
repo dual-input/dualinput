@@ -36,6 +36,10 @@ export type Docs = {
   profile: Profile
   /** An empty untitled file in the editor instead, as before the extension is installed. */
   untitled?: boolean
+  /** The extension's walkthrough in the editor instead, as VS Code opens it once the extension is installed. */
+  walkthrough?: boolean
+  /** The secondary side bar closed, as before the Dual Input view is opened. */
+  noSideBar?: boolean
   /** The profile's file empty, with this typed and VS Code's suggestion list open under it, instead of its lines. */
   suggest?: string
   /** The Explorer in the primary side bar, with the profiles folder open. */
@@ -208,6 +212,9 @@ export const NAVIGATOR: Block[][] = [
       ["Entries", "building-entries", "Building, in a flight", ONE_ENTRY],
       ["Loading", "building-loading", "Building, loading", { ...BESIDE, blur: "below-status" }],
       ["Recording", "building-recording", "Building, recording", { ...BESIDE, blur: "mcp" }],
+    ]),
+    docsBlock("Docs: Install the tools", [
+      ["Walkthrough", "install-walkthrough", "No session", { ...FIRST, walkthrough: true, noSideBar: true, noBottomPanel: true }],
     ]),
     docsBlock("Docs: Your first entry", [
       ["New file", "first-new-file", "First, no session", { ...FIRST, profile: C172_NEW, cursor: 1, suggest: "new", explorer: true }],

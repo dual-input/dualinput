@@ -1,0 +1,10 @@
+{ "width": 2600, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Editor","x":106,"y":72,"width":2482,"height":1632},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":2600,"height":68},
+  {"role":"region","label":"Walkthrough","x":108,"y":144,"width":2478,"height":1558},
+  {"role":"heading","label":"Get started with Dual Input's profiles","x":555,"y":358,"width":562,"height":140},
+  {"role":"image","label":"Dual Input's icon","x":1285,"y":334,"width":989,"height":771},
+  {"role":"generic","label":"Get Dual Input's profiles","x":543,"y":724,"width":618,"height":274},
+  {"role":"heading","label":"Get Dual Input's profiles","x":625,"y":758,"width":502,"height":34},
+  {"role":"button","label":"Get Dual Input's profiles","x":625,"y":912,"width":291,"height":52}
+] }

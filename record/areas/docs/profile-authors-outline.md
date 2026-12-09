@@ -151,15 +151,22 @@ Each page's title comes from its content once it's written.
 ### Variables and events
 
 - **Owns:** the sim's variables and events, for an author who has never used them: each prefix, what it reaches, and which half of an entry it can go in, a read or a write.
+- **Framing** (user, 2026-12-09), as it stands before the page is written: the reader is the least experienced author, since one who knows the sim's variables and events won't open it, and one who knows some of them only gains from things explained simply.
 - **Decisions:** it's written before the release to the broader public, since the authors we bring in first already know the sim's variables and events (user, 2026-12-06 and 2026-12-07).
+  Until then it's in the sidebar with a note that it's coming soon (user, 2026-12-09).
 
 ### Find a control's variables and events
 
-- **Owns:** Developer Mode's Behaviors window, for a control's input events, its component's path for `O()`, and the `Z:` and `L:` variables it uses; the aircraft's own plain files; and live values to confirm one, where a box that never moves means a misspelled `L:` or the wrong variable.
-
-### Find a value inside an instrument
-
-- **Owns:** the instrument inspector, and the path it writes into an `instrument()` read.
+- **Owns:** Developer Mode's Behaviors window, for a control's input events, its component's path for `O()`, and the `Z:` and `L:` variables it uses; the aircraft's own plain files; live values to confirm one, where a box that never moves means a misspelled `L:` or the wrong variable; and, in a section of its own, the instrument inspector and the path it writes into an `instrument()` read, which had a page of its own in this outline until 2026-12-09 (user, 2026-12-09).
+- **Framing** (2026-12-09), as discussed with the user before the page waits, and open to change when it's written:
+  - The reader is the least experienced author, as for Variables and events (user, 2026-12-09).
+  - The idea: the aircraft already says what each control reads and does, Developer Mode's Behaviors window shows it, and the live value in VS Code confirms the pick before the entry is written.
+  - The flow, by the author's questions: open Behaviors and select the control; take the variable its code sets or its animation follows for the read, its input event or the events it fires for the write, and its component's path for `O()`; in an aircraft that ships its model as plain XML, such as the Baron, read the same in its files; and put the variable on a `read:` line and move the control, where a value that never moves is a misspelled `L:`, which reads 0, or the wrong variable.
+  - One C172 control followed from the cockpit to its entry, the sim's labels in bold as it shows them, a few hand-taken pictures of the Behaviors window, and no tour of Developer Mode's other windows.
+  - Open: whether an author opens a control's behavior by hovering it and pressing Ctrl+G, which FS Copilot's wiki says, or from the window's list, which is all our record has.
+- **Decisions** (user, 2026-12-09):
+  - The page waits, like Variables and events, since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
+  - Its section on a value inside an instrument is written now, since `instrument()` and its inspector are Dual Input's own, which the user knows of in no other tool, so even an experienced author meets them here first.
 
 ### Reading and writing
 

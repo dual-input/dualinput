@@ -13,6 +13,8 @@
     "variants",
     "modules",
     "how-syncing-works",
+    "variables-and-events",
+    "find-variables-and-events",
     "---Names---",
     "component-variables",
     "---When something's wrong---",

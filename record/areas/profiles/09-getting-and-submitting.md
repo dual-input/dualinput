@@ -7,6 +7,9 @@ Decides:     Where the profiles live and under what license; how an author gets 
 ```
 
 > **Note**
+> VS Code opens the walkthrough on install only where its walkthroughs already run, as when the Welcome page has shown, so the docs get the profiles through the Explorer's button in a new window, and the walkthrough stays for someone on a new VS Code ([profiles log](log.md#2026-12-09-vs-code-opens-an-extensions-walkthrough-on-install-only-where-its-walkthroughs-already-run); user, 2026-12-09).
+
+> **Note**
 > The bot refuses only a second submission for a file with one waiting, and the extension and CI refuse a new profile whose aircraft a waiting one covers, which the cases below give the bot ([profiles log](log.md#2026-12-07-the-bot-leaves-the-check-that-two-profiles-cover-one-aircraft-to-the-extension-and-ci)).
 
 > **Note**

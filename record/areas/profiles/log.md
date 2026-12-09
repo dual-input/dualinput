@@ -8,6 +8,25 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-09: VS Code opens an extension's walkthrough on install only where its walkthroughs already run
+
+**Asked:** why the extension's walkthrough, which [getting the profiles](09-getting-and-submitting.md#getting-the-profiles) has open on install, never opened for the user, who installed the extension from the Marketplace with one VS Code window open and focused (user, 2026-12-09).
+
+**Expected:** VS Code opens an extension's walkthrough the first time the extension is installed, while `workbench.welcomePage.walkthroughs.openOnInstall` is on, as it is by default.
+
+**Found:** read in VS Code 1.148.0, `out/vs/workbench/workbench.desktop.main.js`:
+- VS Code makes its walkthroughs service only when something asks for it: the Welcome page, a walkthrough, a walkthrough command, or the Remote Explorer's help view.
+- The service hears installs and registers each extension's walkthroughs, so an extension installed while it isn't running gets no walkthrough, and none opens.
+- Where it runs, it opens the walkthrough when that window installed the extension, the window had the last focus, the profile hasn't seen the walkthrough before, which it records under `workbench.welcomePage.walkthroughMetadata`, and the setting is on.
+- `workbench.startupEditor` shows the Welcome page by default when no editor is restored, so a new VS Code starts the service, and a window that restores editors, or a setting such as the user's `newUntitledFile`, never does.
+
+The user's profile recorded walkthroughs only from the day VS Code was installed, and none of Dual Input's (read in the profile's `state.vscdb`, 2026-12-09).
+The extension can't open its walkthrough itself in that window, since none of its activation events fires after an install in a window with no profiles, and starting it in every window, with `onStartupFinished`, would start its language server in every window too.
+
+**Changed:** nothing in the extension, which keeps the walkthrough for someone on a new VS Code (user, 2026-12-09).
+The docs' Install the tools gets the profiles through File > New Window and the Explorer's "Get Dual Input's profiles", which shows in any window with no folder open until the profiles are on the PC.
+[09](09-getting-and-submitting.md) gains a note.
+
 ## 2026-12-08: The merge clashes changes on neighboring lines, as git's does, so two entries next to each other can clash
 
 **Asked:** whether the three-way merge behind "Bring in" counts changes on neighboring lines as one clash, which [the merge](09-getting-and-submitting.md#the-merge) left to the crate stage 25f picks.

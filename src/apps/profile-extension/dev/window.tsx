@@ -9,6 +9,7 @@
 import type { CSSProperties, ReactNode, Ref } from "react"
 
 import { ALONE, GLYPH } from "@dualinput/ui"
+import manifest from "../package.json"
 import type { Palette } from "../src/palette.ts"
 import type { Dialog, Notice } from "../src/profiles-folder/submit-words.ts"
 import CODE_ICON from "./code-icon.svg"
@@ -65,6 +66,8 @@ export type Chrome = {
   /** A message's icon, `notificationsInfoIcon.foreground` and `notificationsWarningIcon.foreground`. */
   info: string
   warning: string
+  /** A link in a view's words, `textLink.foreground`. */
+  link: string
 }
 
 export const CHROME: Record<Palette, Chrome> = {
@@ -104,6 +107,7 @@ export const CHROME: Record<Palette, Chrome> = {
     secondaryBorder: "#333536",
     info: "#3a94bc",
     warning: "#cca700",
+    link: "#48a0c7",
   },
   light: {
     window: "#fafafd",
@@ -140,6 +144,7 @@ export const CHROME: Record<Palette, Chrome> = {
     secondaryBorder: "#eaeaea",
     info: "#0069cc",
     warning: "#b69500",
+    link: "#0069cc",
   },
 }
 
@@ -257,17 +262,12 @@ export type WindowProps = {
   file: string
   /** The editor holds an untitled file rather than a profile: its tab has no language icon, and it has no breadcrumbs. */
   untitled?: boolean
-  /**
-   * The editor holds a page of VS Code's own, such as a walkthrough, rather than a file: its tab has no icon, it has no
-   * breadcrumbs, and the status bar has none of an editor's items.
-   */
-  page?: boolean
   /** Closes the secondary side bar, so the editor runs to the window's right edge, as before the Dual Input view is opened. */
   noSideBar?: boolean
   /** The Extensions view in the primary side bar, searched for the extension, or none, with that side bar closed. */
   extensions?: Listing | null
-  /** The Explorer in the primary side bar, in place of the Extensions view. */
-  explorer?: ExplorerView | null
+  /** The Explorer in the primary side bar, in place of the Extensions view, with a folder's tree or, in a window with no folder open, its welcome. */
+  explorer?: ExplorerView | "no folder" | null
   /**
    * Blurs a part of the panel a docs picture takes in but isn't about: the MCP server's island, the last in the panel's
    * column, or everything under the status island and the build's, the column's first two.
@@ -299,13 +299,12 @@ export type WindowProps = {
 /** A message of VS Code's own, with words from src/profiles-folder/submit-words.ts. */
 export type VsCodeMessage = { kind: "dialog"; dialog: Dialog } | { kind: "notice"; notice: Notice }
 
-export function Window({ palette, width = WINDOW.width, file, untitled = false, page = false, noSideBar = false, extensions = null, explorer = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer, overlay }: WindowProps) {
+export function Window({ palette, width = WINDOW.width, file, untitled = false, noSideBar = false, extensions = null, explorer = null, blur, noBottomPanel = false, sideBar, panel, shot, breadcrumbs, status, editor, view, log, tests, bottom, testsLeft, message, answer, overlay }: WindowProps) {
   const c = CHROME[palette]
   const body = WINDOW.height - TITLE_BAR - STATUS_BAR
   const primary = EDGE.left + ACTIVITY_BAR + GAP
   const left = primary + (extensions || explorer ? PRIMARY_BAR + GAP : 0)
   const middle = width - left - (noSideBar ? 0 : GAP + sideBar) - EDGE.right
-  const noCrumbs = untitled || page
   const editorHeight = noBottomPanel ? body : body - GAP - 2 - panel
   // The layout's controls sit left of the window's, and the command center shrinks to stay clear of them in a window
   // narrower than the user's.
@@ -368,7 +367,11 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
       </Card>
 
       {extensions && <Extensions c={c} listing={extensions} style={{ left: primary, top: TITLE_BAR, width: PRIMARY_BAR, height: body }} />}
-      {explorer && <Explorer c={c} view={explorer} style={{ left: primary, top: TITLE_BAR, width: PRIMARY_BAR, height: body }} />}
+      {explorer === "no folder" ? (
+        <NoFolder c={c} style={{ left: primary, top: TITLE_BAR, width: PRIMARY_BAR, height: body }} />
+      ) : (
+        explorer && <Explorer c={c} view={explorer} style={{ left: primary, top: TITLE_BAR, width: PRIMARY_BAR, height: body }} />
+      )}
 
       {/* The editor: the profile's tab, its breadcrumbs, and its text. */}
       <Card c={c} label="Editor" style={{ left, top: TITLE_BAR, width: middle, height: editorHeight, background: c.editor }}>
@@ -383,14 +386,14 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
         >
           <JoinedTab body={c.editor} color={c.text}>
             <span style={{ ...row, padding: "0 8px 0 10px" }}>
-              {page ? null : untitled ? <Codicon name="list-flat" /> : <Glyph color={c.glyph} />}
-              <span style={{ margin: page ? "0 8px 0 2px" : "0 8px 0 6px" }}>{file}</span>
+              {untitled ? <Codicon name="list-flat" /> : <Glyph color={c.glyph} />}
+              <span style={{ margin: "0 8px 0 6px" }}>{file}</span>
               <Codicon name="close" />
             </span>
           </JoinedTab>
         </Strip>
-        <div style={{ ...row, height: noCrumbs ? 4 : 22, flexShrink: 0, padding: "0 0 0 16px", color: c.dim, whiteSpace: "nowrap", overflow: "hidden" }} aria-hidden="true">
-          {!noCrumbs && breadcrumbs.map((crumb, at) => (
+        <div style={{ ...row, height: untitled ? 4 : 22, flexShrink: 0, padding: "0 0 0 16px", color: c.dim, whiteSpace: "nowrap", overflow: "hidden" }} aria-hidden="true">
+          {!untitled && breadcrumbs.map((crumb, at) => (
             <span key={at} style={row}>
               {at > 0 && <Codicon name="chevron-right" style={{ margin: "0 2px" }} />}
               {at === 1 && <Glyph color={c.glyph} />}
@@ -485,17 +488,13 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
           <Codicon name="warning" size={14} style={{ margin: "0 4px 0 6px" }} />0
         </Item>
         <span style={{ flex: 1 }} />
-        {!page && (
-          <>
-            <Item>
-              Ln {status.line}, Col {status.column}
-            </Item>
-            <Item>Spaces: 2</Item>
-            <Item>UTF-8</Item>
-            <Item>LF</Item>
-            <Item icon="symbol-namespace">Dual Input Profile</Item>
-          </>
-        )}
+        <Item>
+          Ln {status.line}, Col {status.column}
+        </Item>
+        <Item>Spaces: 2</Item>
+        <Item>UTF-8</Item>
+        <Item>LF</Item>
+        <Item icon="symbol-namespace">Dual Input Profile</Item>
         <Item icon="bell" />
       </section>
 
@@ -627,6 +626,87 @@ function Extensions({ c, listing, style }: { c: Chrome; listing: Listing; style:
     </Card>
   )
 }
+/**
+ * The welcome a view shows with nothing in it, one line to an item: a line that's only a link is a button, and a
+ * paragraph's links take the link's color, as VS Code renders a view's welcome content.
+ */
+type Welcome = { button: string } | { parts: (string | { link: string })[] }
+
+/** A view's welcome, as package.json's `viewsWelcome` and VS Code write it, with each link as `[words](target)`. */
+function welcomeOf(contents: string): Welcome[] {
+  return contents.split("\n").map((line) => {
+    const only = /^\[([^\]]+)\]\([^)]+\)$/.exec(line.trim())
+    if (only) return { button: only[1]! }
+    const parts: (string | { link: string })[] = []
+    let rest = line
+    for (let link = /\[([^\]]+)\]\([^)]+\)/.exec(rest); link; link = /\[([^\]]+)\]\([^)]+\)/.exec(rest)) {
+      if (link.index > 0) parts.push(rest.slice(0, link.index))
+      parts.push({ link: link[1]! })
+      rest = rest.slice(link.index + link[0].length)
+    }
+    if (rest) parts.push(rest)
+    return { parts }
+  })
+}
+
+/**
+ * The Explorer's welcome in a window with no folder open and an editor open, in the order VS Code 1.148 sorts its
+ * groups: its own, `2_open`, the Git extension's, `5_scm`, which shows where Git is installed, and then the
+ * extension's, which names no group and so sorts as `9_more` (read in VS Code 1.148.0, workbench.desktop.main.js, and
+ * extensions/git/package.json and package.nls.json).
+ */
+const NO_FOLDER = [
+  "You have not yet opened a folder.\n[Open Folder](command:)\nOpening a folder will close all currently open editors. To keep them open, [add a folder](command:) instead.",
+  "You can clone a repository locally.\n[Clone Repository](command:git.clone)",
+  "To learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).",
+  manifest.contributes.viewsWelcome.find(({ view }) => view === "explorer")!.contents,
+].flatMap(welcomeOf)
+
+/**
+ * The Explorer in a window with no folder open, as VS Code 1.148 draws it: its title, the No Folder Opened section with
+ * its welcome, a paragraph or a button to each line, in a column 20px in from each side with 1em above each, its
+ * buttons at most 300px wide, and the Outline and Timeline sections closed at the bottom.
+ */
+function NoFolder({ c, style }: { c: Chrome; style: CSSProperties }) {
+  const header = (title: string, open: boolean, top: boolean): ReactNode => (
+    <div style={{ ...row, height: 22, flexShrink: 0, paddingLeft: 2, fontSize: 11, fontWeight: 700, borderTop: top ? `1px solid ${c.border}` : undefined }} aria-hidden="true">
+      <Codicon name={open ? "chevron-down" : "chevron-right"} />
+      <span style={{ marginLeft: 2 }}>{title}</span>
+    </div>
+  )
+  return (
+    <Card c={c} label="Explorer" style={style}>
+      <div style={{ ...row, height: 35, flexShrink: 0, padding: "0 6px 0 20px", fontSize: 11 }} aria-hidden="true">
+        <span style={{ flex: 1 }}>EXPLORER</span>
+        <Action name="ellipsis" color={c.text} />
+      </div>
+      {header("NO FOLDER OPENED", true, false)}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "0 20px 1em", boxSizing: "border-box" }}>
+        {NO_FOLDER.map((item, at) =>
+          "button" in item ? (
+            <div key={at} style={{ width: "100%", maxWidth: 300, marginTop: "1em" }}>
+              <span
+                role="button"
+                aria-label={item.button}
+                style={{ display: "flex", justifyContent: "center", boxSizing: "border-box", padding: "4px 8px", borderRadius: 4, border: `1px solid ${c.button}`, background: c.button, color: c.buttonText, font: `12px/16px ${UI_FONT}` }}
+              >
+                {item.button}
+              </span>
+            </div>
+          ) : (
+            <p key={at} style={{ width: "100%", margin: "1em 0 0", lineHeight: "1.4em" }}>
+              {item.parts.map((part, index) => (typeof part === "string" ? part : <span key={index} style={{ color: c.link }}>{part.link}</span>))}
+            </p>
+          ),
+        )}
+      </div>
+      <span style={{ flex: 1 }} />
+      {header("OUTLINE", false, true)}
+      {header("TIMELINE", false, true)}
+    </Card>
+  )
+}
+
 /**
  * The Explorer with the profiles folder open, as VS Code draws it: its title, the folder's section with its actions, and
  * the tree, each folder with its chevron and each profile with the profile language's icon, the picked file

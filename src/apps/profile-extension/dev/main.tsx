@@ -22,7 +22,6 @@ import type { Scene as PanelScene } from "./panel-stand-in.ts"
 import { logOf, messageOf, NAVIGATOR, panelOf, pickOf, SCENE_NAMES, SCENES, testsOf, windowOf } from "./scenes.ts"
 import { BARON } from "./profile.ts"
 import { QuickPick } from "./quick-pick.tsx"
-import { Walkthrough } from "./walkthrough.tsx"
 import { type ExplorerView, type Listing, Window } from "./window.tsx"
 import type { VsCodeMessage } from "./window.tsx"
 
@@ -223,12 +222,11 @@ function Page() {
       <Window
         palette={palette}
         width={docs?.width}
-        file={docs?.walkthrough ? `Walkthrough: ${manifest.displayName}` : docs?.untitled ? "Untitled-1" : (docs?.profile ?? BARON).file}
+        file={docs?.untitled ? "Untitled-1" : (docs?.profile ?? BARON).file}
         untitled={docs?.untitled}
-        page={docs?.walkthrough}
         noSideBar={docs?.noSideBar}
         extensions={docs?.extensions ? LISTING : null}
-        explorer={docs?.explorer ? EXPLORER : null}
+        explorer={docs?.noFolder ? "no folder" : docs?.explorer ? EXPLORER : null}
         blur={docs?.blur}
         noBottomPanel={docs?.noBottomPanel}
         sideBar={docs?.sideBar ?? sideBar}
@@ -237,9 +235,7 @@ function Page() {
         breadcrumbs={breadcrumbs}
         status={status}
         editor={
-          docs?.walkthrough ? (
-            <Walkthrough palette={palette} />
-          ) : docs?.untitled ? (
+          docs?.untitled ? (
             <Untitled palette={palette} />
           ) : docs?.suggest !== undefined ? (
             <Suggesting palette={palette} typed={docs.suggest} {...NEW_PROFILE} />

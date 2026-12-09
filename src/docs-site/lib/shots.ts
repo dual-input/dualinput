@@ -45,12 +45,14 @@ export interface Shot {
 
 /**
  * A <Shot> tag's attributes, from the page or from its Markdown copy, which writes every value in double quotes and a
- * double quote inside one as `\"`. A bare attribute such as `ring` is looked for outside the values, since alt text
- * can hold the same word.
+ * double quote inside one as `\"`. A page's value decodes `&apos;` and `&quot;` as MDX does, so a focus in single
+ * quotes can name a label with an apostrophe, as `focus='button "Get Dual Input&apos;s profiles"'`. A bare attribute
+ * such as `ring` is looked for outside the values, since alt text can hold the same word.
  */
 export function shotFromTag(attributes: string): { shot: Shot; values: Record<string, string> } {
   const value = /(\w+)=(?:"((?:[^"\\]|\\.)*)"|'([^']*)')/g
-  const values = Object.fromEntries([...attributes.matchAll(value)].map(([, k, a, b]) => [k, a !== undefined ? a.replace(/\\(.)/g, "$1") : b]))
+  const decoded = (text: string) => text.replace(/&apos;/g, "'").replace(/&quot;/g, '"')
+  const values = Object.fromEntries([...attributes.matchAll(value)].map(([, k, a, b]) => [k, a !== undefined ? a.replace(/\\(.)/g, "$1") : decoded(b!)]))
   const bare = new Set(attributes.replace(value, " ").match(/\w+/g))
   const [margin, marginY] = values.margin === undefined ? [] : values.margin.trim().split(/\s+/).map(Number)
   const [width, height] = values.size === undefined ? [] : values.size.trim().split(/\s+/).map(Number)

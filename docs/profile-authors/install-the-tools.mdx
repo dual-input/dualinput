@@ -6,7 +6,9 @@ level: new
 need: "Profile author: get set up to write a profile."
 sources:
   - src/apps/profile-extension/package.json
+  - src/apps/profile-extension/src/profiles-folder/author.ts
   - record/areas/profiles/03-the-extension.md
+  - record/areas/profiles/09-getting-and-submitting.md
 ---
 
 <Steps>
@@ -29,11 +31,11 @@ Then select **Install** on the extension's page in VS Code.
 
 ### Get the profiles
 
-Once the extension is installed, VS Code opens its walkthrough.
-Select **Get Dual Input's profiles**, and choose where they go: `Documents\Dual Input\` unless you pick another folder.
+In VS Code, select **File** > **New Window**.
+In the new window's Explorer, select **Get Dual Input's profiles**, and choose where they go: `Documents\Dual Input\` unless you pick another folder.
 The extension downloads every profile and module into a `Profiles` folder there, and opens it.
 
-<Shot scene="profile-extension/install-walkthrough" focus='region "Editor"' crop="corner" margin="-168 -93" size="760 456" wide alt="The extension's walkthrough in VS Code, with its one step, Get Dual Input's profiles, and the step's button." />
+<Shot scene="profile-extension/install-get-profiles" focus='button "Get Dual Input&apos;s profiles"' ring crop="corner" margin="47 332" size="853 400" wide alt="A new VS Code window's Explorer, with no folder open, and Get Dual Input's profiles under Open Folder and Clone Repository." />
 
 Later, **File** > **Open Recent** opens it again.
 

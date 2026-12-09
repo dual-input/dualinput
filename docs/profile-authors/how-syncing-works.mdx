@@ -128,19 +128,20 @@ state:
 #### Writing with a function
 
 For more complex operations, you can use a write function and implement your logic in JavaScript.
-In the example below, the clock cycles its top display with one button, so its write works out how many presses are needed to reach the target mode:
+In the example below, the Baron's ignition key springs back from start half a second after it's clicked.
+So its write first pushes the key's return time far into the future, which holds the key at start until your crew member lets go:
 
 ```profile
 state:
-  clock_top_mode:
-    name: Clock OAT/Volts
-    read: instrument('M803', 'topSelectorMode')
+  ignition_1:
+    name: Left ignition
+    read: L('BKSQ_IgnitionPosition_1')
     write: |
       (value) => {
-        const presses = (value - state.clock_top_mode + 3) % 3
-        if (presses > 0) {
-          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+        if (value == 4) {
+          write(L('starterKnobReturnTime_L'), 1000000000)
         }
+        write(L('BKSQ_IgnitionPosition_1'), value)
       }
 ```
 

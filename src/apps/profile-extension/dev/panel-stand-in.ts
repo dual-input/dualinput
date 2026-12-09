@@ -378,6 +378,8 @@ export const SCENES: Record<string, Scene> = {
     return { ...at(C172), build: { ...IN_SIM, hash: SAVED, builtAt: new Date().toISOString() } }
   },
   "Building, recording": { ...at(C172), recorder: { kind: "recording", elapsedMs: 12_000 } },
+  // The C172's submission waiting for approval, its steps from Submitted to Live, for the page's publishing tile.
+  "Building, waiting for approval": onPage([C172_FILE(submitted("waiting"))]),
 
 }
 

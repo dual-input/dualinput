@@ -212,6 +212,7 @@ export const NAVIGATOR: Block[][] = [
       ["Entries", "building-entries", "Building, in a flight", ONE_ENTRY],
       ["Loading", "building-loading", "Building, loading", { ...BESIDE, blur: "below-status" }],
       ["Recording", "building-recording", "Building, recording", { ...BESIDE, blur: "mcp" }],
+      ["Publishing", "building-publishing", "Building, waiting for approval", BESIDE],
     ]),
     docsBlock("Docs: Install the tools", [
       ["Get the profiles", "install-get-profiles", "No session", { ...FIRST, untitled: true, noFolder: true, noSideBar: true, noBottomPanel: true }],

@@ -1795,6 +1795,7 @@ Needs: 25e.
 Tests: `serve`'s and the extension's [cases](../profiles/09-getting-and-submitting.md#cases), and the case by hand, in Dual Input's server and `dual-input/profiles`.
 
 Exit: in Dual Input's own Discord server and `dual-input/profiles`, before profile developers join, an author with no profiles folder gets the profiles, links Discord, and submits a fix, which a reviewer approves on their phone and which goes live, and a second author's changed file loads it.
+Done on 2026-12-09.
 
 ## 26 The profile authors' docs
 

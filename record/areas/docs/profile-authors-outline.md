@@ -47,7 +47,8 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
     Hosting a session and the Sync log are left to the pages that teach them.
   - The pictures come from scenes the screenshot tool draws for this page, so nobody updates them by hand, cropped through what surrounds each subject, at the same height.
     Write sync entries shows one simple entry, an `instrument()` read with a toggle write, since a write function looks harder than it is to a newcomer.
-  - Publishing is the last tile, a placeholder until the extension's publishing flow exists.
+  - Publishing is the last tile, and its picture is the C172's submission waiting for approval, its progress from Submitted to Live, starting under the panel's divider (user, 2026-12-09).
+    Its words stay "Submit it from the VS Code extension. Dual Input takes care of getting it to every pilot.", with approval left to the submitting page (user, 2026-12-09).
   - "Let an AI tool help" is a tile of its own after the steps, with a robot badge, linking to Use an AI tool.
     Its picture is a real conversation from building the C172's profile, drawn as a chat, trimmed and dimmed so it shows what an agent can do without pulling the eye.
 

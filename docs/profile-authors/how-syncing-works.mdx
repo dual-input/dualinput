@@ -173,28 +173,28 @@ Alternatively, you can use a shadow value: a value Dual Input keeps in its own m
 You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.
 This gives the control a state, so Dual Input can sync it like any value it reads.
 
-If nothing could read the Baron's decision height from the stepping example, its entry could count its two events instead, starting at 200 ft:
+For example, this altitude selector counts its two events, 100 ft each, starting at 0 ft:
 
 ```profile
 state:
-  decision_height:
-    name: Decision height
+  altitude_selector:
+    name: Altitude selector
     read:
-      inc: K('INCREASE_DECISION_HEIGHT')
-      dec: K('DECREASE_DECISION_HEIGHT')
-      step: 10
+      inc: H('AltitudeSelector_Inc')
+      dec: H('AltitudeSelector_Dec')
+      step: 100
       wrap: false
-      range: [0, 2500]
+      range: [0, 50000]
     write:
-      inc: K('INCREASE_DECISION_HEIGHT')
-      dec: K('DECREASE_DECISION_HEIGHT')
-      step: 10
-    default: 200
+      inc: H('AltitudeSelector_Inc')
+      dec: H('AltitudeSelector_Dec')
+      step: 100
+    default: 0
 ```
 
-Say your crew member joins late, when the decision height is at 350 ft.
-Their aircraft loads at 200 ft.
-An event entry would leave it there, since the presses that raised it happened before they joined.
-With the shadow value, Dual Input knows the shared value is 350 ft, and steps their decision height up 15 times to match.
+Say your crew member joins late, when the selected altitude is 6,000 ft.
+Their aircraft loads at 0 ft.
+An event entry would leave it there, since the clicks that raised it happened before they joined.
+With the shadow value, Dual Input knows the shared value is 6,000 ft, and steps their altitude selector up 60 times to match.
 
 A shadow value stays right only while every cockpit's aircraft starts at the value you gave.

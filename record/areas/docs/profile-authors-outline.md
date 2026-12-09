@@ -22,7 +22,8 @@ Use an AI tool sits apart after Reference, and Writing a profile explains what t
 
 - A page covers writing a profile for any aircraft.
   Most authors start from an empty profile for the aircraft they want to fly, so no page tours an existing profile (user, 2026-12-06).
-- Examples come from the Cessna 172's profile and the modules it imports, `profiles/aircraft/asobo-c172sp.yaml` and `profiles/modules/`, and from the Baron's only where the C172 has no case (user, 2026-12-06).
+- Examples come from the Cessna 172's profile and the modules it imports, `aircraft/asobo-c172sp.yaml` and `modules/` in `dual-input/profiles`, and from the Baron's only where the C172 has no case (user, 2026-12-06).
+  A page lists them in `sources` by their address on GitHub, since the profiles live in their own repository.
 - An author's AI tool reads these pages too: the MCP server points it to them and carries no copy of the format ([08-the-mcp-server](../profiles/08-the-mcp-server.md#what-the-ai-is-told)).
   So Writing a profile and the reference are complete and exact, as well as quick to scan.
 - A page calls what an entry reads and writes the sim's variables and events, as simmers and the SDK's docs do, and never "names", which is our own word for them (user, 2026-12-07).

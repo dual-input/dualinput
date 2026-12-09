@@ -7,7 +7,8 @@
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
-// level, a check mark as "Yes", a caution sign as "Caution:", a hint's note in parentheses, a table written as HTML as
+// level, a check mark as "Yes", a caution sign as "Caution:", a page still to write as "Coming soon." or its own words,
+// a hint's note in parentheses, a table written as HTML as
 // plain HTML, its merged cells as <td>s with their spans, tiles as a numbered list, a code block of profile text as
 // YAML, the language an assistant knows it by, and a piece of profile text in a sentence without its role. It leaves out a picture still
 // to come and the seats' drawing, since the text around each says what it shows.
@@ -47,6 +48,8 @@ export function forAssistants(text: string): string {
     .replace(/<Check\s*\/>/g, "Yes")
     .replace(/<Caution\s*\/>\s*/g, "Caution: ")
     .replace(/\s*<Hint>([\s\S]*?)<\/Hint>/g, (_, note: string) => ` (${note.replace(/\s+/g, " ").trim()})`)
+    .replace(/<ComingSoon\s*\/>/g, "Coming soon.")
+    .replace(/<ComingSoon>([\s\S]*?)<\/ComingSoon>/g, (_, words: string) => `Coming soon: ${words.replace(/\s+/g, " ").trim()}`)
     .replace(/^[ \t]*<Placeholder>[\s\S]*?<\/Placeholder>[ \t]*\n?/gm, "")
     .replace(/^[ \t]*<SeatBubbles\s*\/>[ \t]*\n?/gm, "")
     .replace(/<(\/?)Table>/g, "<$1table>")

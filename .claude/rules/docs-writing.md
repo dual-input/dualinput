@@ -154,6 +154,7 @@ Each comes with what to aim for instead.
   - `<Differences>` around `<Difference level="error" title="…">` lists lines an app shows, each with the app's icon for its level, `error`, `warning`, or `info`, and under it what the line means.
   - `<SupportedAircraft>` draws the list of supported aircraft, and `<SeatBubbles />` the Figures tab's drawing of how seats work.
   - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet.
+  - `<ComingSoon />` holds a page we've placed in the sidebar but haven't written, and `<ComingSoon>The rest of this page is coming soon.</ComingSoon>` the rest of one with a section written.
   - `<Photo src="c172-panel.webp" alt="…" />` shows a picture from inside the sim, which the screenshot tool can't draw, from `docs/photos/`, cropped from a screenshot to show nothing personal and stored at twice the size it shows at.
   - `<Tiles>` around `<Tile title="…">` shows a whole process at a glance, a numbered tile to a step, each with a few words on its left and a picture on its right, anchored at its top-left and running off the tile's edges, as the steps on What to expect, the profile authors' first page, are.
     `<Tile badge="ai" href="…">` sets one apart from the steps, with a robot in place of its number, and links the whole tile.

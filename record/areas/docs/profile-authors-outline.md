@@ -266,6 +266,8 @@ A page names a page that isn't written yet without linking it, since the link wo
 | How syncing works | Writing with a function: "A later page covers write functions in full." | Write functions, in Reading and writing |
 | How syncing works | When nothing can be read: event entries and shadow values | Their pages in Reading and writing |
 
+Before adding How syncing works' links, weigh one link to the reference over one per kind of read or write: links scattered through its lists can make the page look messy (user, 2026-12-10).
+
 ## Open points
 
 - **Who sets `flawless`:** an author sets every status themselves, and whether `flawless` should take more than the author's word waits for a later design, so What's in a profile says nothing of it (user, 2026-12-07).

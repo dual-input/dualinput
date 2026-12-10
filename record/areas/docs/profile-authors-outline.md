@@ -152,32 +152,18 @@ Each page's title comes from its content once it's written.
 
 ### Reading and writing
 
-The four kinds of write, and `expect()` and `wait()`, are a page each (user, 2026-12-06).
-How many pages the rest take, and the order of all of them, is decided when we get to them (user, 2026-12-07).
+How syncing works says what each kind of read and write is and when to use it, so the part goes on from it with five pages, in this order, each on what an author needs explained before writing that part of an entry well, while Reference holds every field (user, 2026-12-10).
+The four kinds of write's pages of 2026-12-06 went, since How syncing works says what they'd say and Reference takes their fields.
+Each page's title comes from its content once it's written.
 
-> **Open** (2026-12-10): How syncing works came to say what each kind of read and write is and when to use it, so a page per kind would repeat it or list only its fields.
-> The user and we leaned toward Reference taking every field, with its explanation, and Writing a profile keeping pages only where something needs explaining before it can be used well: how each function is written (units, indexes, where `value` goes, `B()`'s presets, `O()`'s paths, `instrument()`'s keys), an entry's other fields, write functions, and `expect()` and `wait()`.
-> Nothing below is reshaped until the user settles it.
-
-Between them they own:
-
-- **Entries:** state and event entries, keys and `name`, `notes`, which the EFB app's checklist shows under the entry's name, `owner: pilot_flying`, `variants` on an entry, and `ignore`.
-- **Variables:** `A()`, `L()`, `Z()`, `O()`, and `instrument()`: what each reaches, units, indexes, and component paths.
-  It takes the account of `O()` that the Component variables page held until the user deleted it on 2026-12-10, since nobody reads the docs yet (user, 2026-12-10); finding a component's path goes to Find a control's variables and events, and the button press to Advanced techniques, and git keeps the page as `docs/profile-authors/component-variables.mdx`.
-- **Events:** `K()`, `H()`, and `B()`; where `value` goes; and a `B()` preset that takes a value of its own.
-- **The four kinds of write:** Set, Toggle, Steps, and Shadow values, a page each (user, 2026-12-06).
-  Steps are a convenience FS Copilot doesn't have, and a shadow value is the last resort, for a control whose state nothing readable holds (user, 2026-12-06).
-- **Write functions:** `write()`, `state`, `.repeat()`, `.every()`, an expression on the write line, as the altimeter's `Math.round()`, and the JavaScript a function can use.
-  The ELT's event for each position is an example here.
-- **`expect()` and `wait()`:** a page each, with what it's for and its pitfalls (user, 2026-12-06).
-- **Values that change by themselves:** `tolerance`, as on the gyro's drift and a burning tank.
-
-### Displays and figures
-
-- **Owns:** displays: pointer sync, the display picker, and HTML displays against WASM ones; and figures: `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
-- **Decisions:** figures get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07).
-- **Open:** where it sits.
-  It's last in Writing a profile because the tour it came from ended with it, and the user hasn't placed it yet.
+1. **How each read and write is written:** `A()`, with its units, indexes, and named components; `L()`; `Z()`; `O()`, with its component paths, an account the Component variables page held until the user deleted it on 2026-12-10, since nobody reads the docs yet, and which git keeps as `docs/profile-authors/component-variables.mdx`; `instrument()`, with its keys and `.fallback()`; `K()`, and where `value` goes among its values; `H()`; and `B()`, with its presets and a preset that takes a value of its own.
+   Finding a component's path goes to Find a control's variables and events, and the component's button press to Advanced techniques.
+2. **An entry's other fields:** state and event entries' keys, `name`, `notes`, which the EFB app's checklist shows under the entry's name, `owner: pilot_flying`, `variants` on an entry, `ignore`, and `tolerance`, for a value that changes by itself, as the gyro's drift and a burning tank.
+3. **Write functions:** `write()`, `state`, `.repeat()`, `.every()`, an expression on the write line, as the altimeter's `Math.round()`, and the JavaScript a function can use.
+   A value-to-event switch, such as the ELT's, isn't an example here, since a simpler mechanism may replace it (user, 2026-12-09).
+4. **`expect()` and `wait()`:** what each is for, and its pitfalls, a page each (user, 2026-12-06).
+5. **Displays:** pointer sync, the display picker, and HTML displays against WASM ones, last in the part (user, 2026-12-10).
+   Figures, `seats`, `location`, and `deadband`, get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07), and come with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
 
 ## Variables and events
 
@@ -278,13 +264,13 @@ A page names a page that isn't written yet without linking it, since the link wo
 
 | Page | Where | Links to |
 | --- | --- | --- |
-| What's in a profile | The parts table's `displays` and `state` rows, linked from the part's name as `aircraft` and `import` are | Displays and figures, and the first page of Reading and writing |
-| What's in a profile | Displays, state, and seats: the `displays` line | Displays and figures |
+| What's in a profile | The parts table's `displays` and `state` rows, linked from the part's name as `aircraft` and `import` are | Displays, and the page on an entry's other fields |
+| What's in a profile | Displays, state, and seats: the `displays` line | Displays |
 | Your first entry | Write one entry, for a reader whose aircraft the beacon's names don't fit | Find a control's variables and events |
 | How syncing works | Reading: "Find a control's variables and events shows how to find one." | Find a control's variables and events |
 | How syncing works | Reading's box, "Why functions like A() and L(), and not calculator code?", which gets a closing link to the reasons in full (user, 2026-12-08) | The format's section on names, in Variables and events or Reference, wherever it lands |
 | How syncing works | Writing with a function: "A later page covers write functions in full." | Write functions, in Reading and writing |
-| How syncing works | When nothing can be read: event entries and shadow values | Their pages in Reading and writing |
+| How syncing works | When nothing can be read: event entries and shadow values | Their entries in Reference |
 
 Before adding How syncing works' links, weigh one link to the reference over one per kind of read or write: links scattered through its lists can make the page look messy (user, 2026-12-10).
 

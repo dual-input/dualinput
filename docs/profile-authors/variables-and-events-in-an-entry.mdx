@@ -22,6 +22,15 @@ Each function takes the name as the sim spells it, in quotes, and then whatever 
 On a `read:{:.field}` line, a variable gives its value.
 On a `write:{:.field}` line, Dual Input sets it to the shared value, the one every cockpit is to match.
 
+<Question>
+**Why does every entry need a `write:{:.field}` line?**
+
+Every entry says how it writes, even when it writes the variable it reads, so you can never leave out a write by accident.
+If Dual Input wrote the read variable whenever an entry had no `write:{:.field}` line, a forgotten line would quietly turn the read into the write.
+Where writing that variable doesn't move the control, the entry would never sync, and nothing would point you to the line you forgot.
+An entry that shouldn't write at all says so with `write: none{:.line}`.
+</Question>
+
 ### `A()` for a sim variable
 
 A sim variable takes its index in its name, after a colon, and always a unit:

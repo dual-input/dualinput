@@ -1,0 +1,218 @@
+---
+title: Writing entries
+description: How an entry reads a control and writes it, with each kind of sim variable and event.
+reader: profile-author
+level: any
+need: "Profile author: write an entry for a control, reading and writing it the right way for its kind of variable or event."
+sources:
+  - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/profiles/log.md
+  - record/areas/build/plan.md
+  - src/engines/profile-engine/src/names.rs
+  - src/engines/profile-engine/levels/1/declarations.d.ts
+  - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/asobo_adf_87.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/asobo_mpa_g1000.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/fuel.yaml
+  - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/
+  - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/
+  - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/
+---
+
+An entry tells Dual Input how to read a control, and how to write it.
+This page goes through each part of an entry: the sim's variables and events it can use, how it reads, and how it writes.
+
+## Sim variables and events
+
+An entry names each variable or event through a function for its kind, which takes the name as the sim spells it, in quotes:
+
+| Function | Names | `read:{:.field}` | `write:{:.field}` | `on:{:.field}` |
+| --- | --- | :-: | :-: | :-: |
+| `A(){:.kind}` | A sim variable | <Check /> | <Check /> | |
+| `L(){:.kind}` | An aircraft's own variable | <Check /> | <Check /> | <Check /> |
+| `Z(){:.kind}` | A variable each copy of the aircraft keeps | <Check /> | <Check /> | <Check /> |
+| `O(){:.kind}` | A component's own variable | <Check /> | <Check /> | <Check /> |
+| `instrument(){:.kind}` | A value inside an instrument | <Check /> | | |
+| `K(){:.kind}` | A key event | | <Check /> | <Check /> |
+| `H(){:.kind}` | An `H:` event | | <Check /> | <Check /> |
+| `B(){:.kind}` | An input event | <Check /> | <Check /> | <Check /> |
+
+The SDK lists the sim's own [variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), [key events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/), and [input events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/).
+
+## Reading
+
+An entry's `read:{:.field}` line gives the control's state.
+
+### `A()` for a sim variable
+
+A sim variable takes its index in its name, after a colon, and always a unit:
+
+```profile
+state:
+  mixture:
+    name: Mixture
+    read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')
+    write: K('MIXTURE1_SET')
+```
+
+The unit sets the scale.
+`'Position 16k'` reads the mixture lever on the scale `K('MIXTURE1_SET'){:.line}` takes, where `'Percent'` would read it from 0 to 100.
+A unit of `'string'` reads text, as `A('TITLE', 'string'){:.line}` does.
+
+### `L()` for an aircraft's own variable
+
+An aircraft's code keeps many of its controls in variables of its own.
+`L(){:.kind}` takes the variable's name, and a unit only when it needs one other than `'Number'`:
+
+```profile
+state:
+  annunciator_dim:
+    name: Annunciator Dim
+    read: L('XMLVAR_WarningsAttenuated')
+    write: L('XMLVAR_WarningsAttenuated')
+```
+
+### `Z()` for a variable each copy of the aircraft keeps
+
+A `Z:` variable is like an `L:` one, except that each copy of the aircraft in the sim keeps its own, where every copy shares an `L:` variable.
+Many controls in MSFS 2024's own aircraft keep their state in them, as the C172's cargo door does:
+
+```profile
+state:
+  cargo_door:
+    name: Cargo Door
+    read: Z('Anim_CARGO_LEFT_Position')
+    write: Z('Anim_CARGO_LEFT_Position')
+```
+
+### `O()` for a component's own variable
+
+Some variables belong to one part of the cockpit, a component, such as a lever or a button.
+`O(){:.kind}` takes the component's path, a colon, and the variable's name:
+
+`read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value'){:.line}`
+
+Here `GRAPPLE_HOOK:LEVER_TIP` is the path to the C172's grapple hook lever, and `XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value` the variable it keeps its position in.
+Developer Mode's **Behaviors** window shows a component's path.
+
+### `instrument()` for a value inside an instrument
+
+Some instruments keep a control's state in their own code, where no variable holds it.
+`instrument(){:.kind}` takes the instrument's name and a path to the value, with a dot between each step:
+
+```profile
+state:
+  adf87_ant_mode:
+    name: ADF 87 ANT/ADF
+    read: instrument('KR87', 'AntMode')
+    write:
+      toggle: H('adf_AntAdf')
+```
+
+Add `'string'` after the path to read text.
+Where two instruments in the cockpit share a name, it takes the instrument's full key instead, as `instrument('KAS297B_1|Index=1', 'armedVerticalSpeed'){:.line}` does in the Baron.
+
+A read fails where its path finds nothing, as the IFD 550's tab does on a page that has no tabs.
+`.fallback(){:.kind}` gives it a value to read there instead: `.fallback('')` for text, or for a number, one the value never holds, such as `.fallback(-1)`.
+
+### `B()` for an input event
+
+An input event gives its value, as the C172's attitude indicator bars do:
+
+```profile
+state:
+  attitude_indicator:
+    name: Attitude Indicator
+    read: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS')
+    write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set')
+```
+
+### Listening for an event
+
+An event entry has an `on:{:.field}` line in place of `read:{:.field}`, and whenever its event fires, every other cockpit runs the entry's `write:{:.field}`.
+The C172's clock syncs its CONTROL button this way:
+
+`on: H('oclock_control'){:.line}`
+
+`on:{:.field}` takes a `K:`, `H:`, or `B:` event, or an `L:`, `Z:`, or `O:` variable, where each rise from 0 counts as the event firing once.
+
+### A value that changes by itself
+
+Some values move on their own, such as a tank's fuel as the engine burns it, so they never quite match between cockpits.
+`tolerance{:.field}` says how close two values have to be to count as the same, in the units the `read:{:.field}` gives:
+
+```profile
+state:
+  fuel_center:
+    name: Fuel Center
+    read: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
+```
+
+## Writing
+
+An entry's `write:{:.field}` line moves the control to the shared value, the one every cockpit is to match.
+
+<Question>
+**Why does every entry need a `write:{:.field}` line?**
+
+Every entry says how it writes, even when it writes the variable it reads, so you can never leave out a write by accident.
+If Dual Input wrote the read variable whenever an entry had no `write:{:.field}` line, a forgotten line would quietly turn the read into the write.
+Where writing that variable doesn't move the control, the entry would never sync, and nothing would point you to the line you forgot.
+An entry that shouldn't write at all says so with `write: none{:.line}`.
+</Question>
+
+### Variables
+
+On a `write:{:.field}` line, Dual Input sets a variable to the shared value, as the fuel tank's entry above does.
+
+Not every variable moves its control when it's set.
+The SDK marks which sim variables can be set, and some of a component's variables only record a control's position for its own code.
+An `instrument(){:.kind}` can't be written at all.
+For each of these, the entry writes through an event instead, as the ADF's does.
+
+### `K()` for a key event
+
+A key event with no other values takes the shared value as its only one:
+
+`write: K('MIXTURE1_SET'){:.line}`
+
+Other values go in the order the SDK lists them, and the shared value comes after them.
+So the C172's pitot cover sends 2, the cover's number, and then the shared value:
+
+```profile
+state:
+  pitot_cover:
+    name: Pitot Cover
+    read: A('COVER ON:2', 'Bool')
+    write: K('COVER_SET', 2)
+```
+
+Where the shared value goes earlier in the list, write `value` in its place.
+`value` can also change on the way: the altimeter reads millibars, and `K('KOHLSMAN_SET'){:.line}` takes sixteenths of one, then the altimeter's number:
+
+```profile
+state:
+  altimeter:
+    name: Altimeter
+    read: A('KOHLSMAN SETTING MB:0', 'Millibars')
+    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
+```
+
+### `H()` for an H: event
+
+An `H:` event takes no value.
+The C172's ADF switches between ANT and ADF on one:
+
+`toggle: H('adf_AntAdf'){:.line}`
+
+### `B()` for an input event
+
+On a `write:{:.field}` line, an input event names the preset that moves the control, at the end of its name, such as `_Set`, `_Toggle`, or `_Push`, and the preset gets the shared value:
+
+`write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set'){:.line}`
+
+A preset that moves the control only for one value takes that value after its name, and always sends it, as the G1000's first softkey does with `B('AS1000_SOFTKEY_1_PFD_Set', 1){:.line}`.
+
+<ComingSoon>Counting reads, toggling, stepping, shadow values, owner, write functions, expect() and wait(), and an entry's other fields are coming next.</ComingSoon>

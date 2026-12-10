@@ -13,9 +13,8 @@
     "variants",
     "modules",
     "how-syncing-works",
-    "variables-and-events-in-an-entry",
-    "---Variables and events---",
-    "variables-and-events",
+    "writing-entries",
+    "displays",
     "find-variables-and-events",
     "---When something's wrong---",
     "[Send a bug report](/send-a-bug-report#sending-the-log)"

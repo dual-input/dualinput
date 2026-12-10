@@ -13,10 +13,9 @@
     "variants",
     "modules",
     "how-syncing-works",
+    "---Variables and events---",
     "variables-and-events",
     "find-variables-and-events",
-    "---Names---",
-    "component-variables",
     "---When something's wrong---",
     "[Send a bug report](/send-a-bug-report#sending-the-log)"
   ]

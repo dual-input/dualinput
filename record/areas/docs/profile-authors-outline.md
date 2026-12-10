@@ -6,12 +6,13 @@ Each entry says what the page owns, so a neighboring page says a line and links 
 An entry also collects the user's calls for its page as we write it.
 The section's scope is in [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference).
 
-The section has five parts, each for a different moment in an author's work, and one page apart at its end (user, 2026-12-06 and 2026-12-07):
+The section has six parts, each for a different moment in an author's work, and one page apart at its end (user, 2026-12-06, 2026-12-07, and 2026-12-10):
 
 | Part | The author | Its shape |
 | --- | --- | --- |
 | Getting started | is setting up, once | read in order |
 | Writing a profile | is writing a profile for their aircraft | read in order the first time, from the file to every way an entry reads and writes |
+| Variables and events | is new to the sim's variables and events | read when needed, and skipped by an author who knows them |
 | Advanced techniques | is stuck on a hard control | a catalog of problems and their solutions |
 | Testing | wants to know the profile holds up, and why a change didn't land | read when needed |
 | Reference | is checking one thing mid-work | complete, and built from the code where it can be |
@@ -83,7 +84,8 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
 
 ## Writing a profile
 
-The part reads in the order an author works: the file, the aircraft it covers, the idea every entry rests on, the variables and events an entry reads and writes and where to find a control's, and then each way an entry reads and writes (user, 2026-12-07).
+The part reads in the order an author works: the file, the aircraft it covers, the idea every entry rests on, and then each way an entry reads and writes (user, 2026-12-07).
+The sim's variables and events, and finding a control's, became a part of their own on 2026-12-10, since both are for an author new to the sim, whom an experienced author shouldn't have to step over (user, 2026-12-10).
 Each page's title comes from its content once it's written.
 
 ### What's in a profile
@@ -148,7 +150,41 @@ Each page's title comes from its content once it's written.
   The description is "How profile entries keep every cockpit in step.", in the style of the other "How" pages' descriptions, which answer the title's question in a few words.
   Open: "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
 
-### Variables and events
+### Reading and writing
+
+The four kinds of write, and `expect()` and `wait()`, are a page each (user, 2026-12-06).
+How many pages the rest take, and the order of all of them, is decided when we get to them (user, 2026-12-07).
+
+> **Open** (2026-12-10): How syncing works came to say what each kind of read and write is and when to use it, so a page per kind would repeat it or list only its fields.
+> The user and we leaned toward Reference taking every field, with its explanation, and Writing a profile keeping pages only where something needs explaining before it can be used well: how each function is written (units, indexes, where `value` goes, `B()`'s presets, `O()`'s paths, `instrument()`'s keys), an entry's other fields, write functions, and `expect()` and `wait()`.
+> Nothing below is reshaped until the user settles it.
+
+Between them they own:
+
+- **Entries:** state and event entries, keys and `name`, `notes`, which the EFB app's checklist shows under the entry's name, `owner: pilot_flying`, `variants` on an entry, and `ignore`.
+- **Variables:** `A()`, `L()`, `Z()`, `O()`, and `instrument()`: what each reaches, units, indexes, and component paths.
+  It takes the account of `O()` that the Component variables page held until the user deleted it on 2026-12-10, since nobody reads the docs yet (user, 2026-12-10); finding a component's path goes to Find a control's variables and events, and the button press to Advanced techniques, and git keeps the page as `docs/profile-authors/component-variables.mdx`.
+- **Events:** `K()`, `H()`, and `B()`; where `value` goes; and a `B()` preset that takes a value of its own.
+- **The four kinds of write:** Set, Toggle, Steps, and Shadow values, a page each (user, 2026-12-06).
+  Steps are a convenience FS Copilot doesn't have, and a shadow value is the last resort, for a control whose state nothing readable holds (user, 2026-12-06).
+- **Write functions:** `write()`, `state`, `.repeat()`, `.every()`, an expression on the write line, as the altimeter's `Math.round()`, and the JavaScript a function can use.
+  The ELT's event for each position is an example here.
+- **`expect()` and `wait()`:** a page each, with what it's for and its pitfalls (user, 2026-12-06).
+- **Values that change by themselves:** `tolerance`, as on the gyro's drift and a burning tank.
+
+### Displays and figures
+
+- **Owns:** displays: pointer sync, the display picker, and HTML displays against WASM ones; and figures: `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+- **Decisions:** figures get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07).
+- **Open:** where it sits.
+  It's last in Writing a profile because the tour it came from ended with it, and the user hasn't placed it yet.
+
+## Variables and events
+
+The sim's variables and events, and finding a control's, for an author new to them (user, 2026-12-10).
+Both pages wait, showing that they're coming soon.
+
+### The sim's variables and events
 
 - **Owns:** the sim's variables and events, for an author who has never used them: each prefix, what it reaches, and which half of an entry it can go in, a read or a write.
 - **Framing** (user, 2026-12-09), as it stands before the page is written: the reader is the least experienced author, since one who knows the sim's variables and events won't open it, and one who knows some of them only gains from plain explanations.
@@ -173,30 +209,6 @@ Each page's title comes from its content once it's written.
   - The page waits, like Variables and events, since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
   - Its section on a value inside an instrument waits with it, since an experienced author will likely find the inspector plain from the lens, and the few authors we start with can ask us directly.
 
-### Reading and writing
-
-The four kinds of write, and `expect()` and `wait()`, are a page each (user, 2026-12-06).
-How many pages the rest take, and the order of all of them, is decided when we get to them (user, 2026-12-07).
-Between them they own:
-
-- **Entries:** state and event entries, keys and `name`, `notes`, which the EFB app's checklist shows under the entry's name, `owner: pilot_flying`, `variants` on an entry, and `ignore`.
-- **Variables:** `A()`, `L()`, `Z()`, `O()`, and `instrument()`: what each reaches, units, indexes, and component paths.
-  It takes the account of `O()` from the Component variables page, `docs/profile-authors/component-variables.mdx`, whose button press moves to Advanced techniques.
-- **Events:** `K()`, `H()`, and `B()`; where `value` goes; and a `B()` preset that takes a value of its own.
-- **The four kinds of write:** Set, Toggle, Steps, and Shadow values, a page each (user, 2026-12-06).
-  Steps are a convenience FS Copilot doesn't have, and a shadow value is the last resort, for a control whose state nothing readable holds (user, 2026-12-06).
-- **Write functions:** `write()`, `state`, `.repeat()`, `.every()`, an expression on the write line, as the altimeter's `Math.round()`, and the JavaScript a function can use.
-  The ELT's event for each position is an example here.
-- **`expect()` and `wait()`:** a page each, with what it's for and its pitfalls (user, 2026-12-06).
-- **Values that change by themselves:** `tolerance`, as on the gyro's drift and a burning tank.
-
-### Displays and figures
-
-- **Owns:** displays: pointer sync, the display picker, and HTML displays against WASM ones; and figures: `seats`, `location`, and `deadband`, written with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
-- **Decisions:** figures get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07).
-- **Open:** where it sits.
-  It's last in Writing a profile because the tour it came from ended with it, and the user hasn't placed it yet.
-
 ## Advanced techniques
 
 A catalog of hard problems authors meet, each from a real entry (user, 2026-12-06).
@@ -209,7 +221,7 @@ Each page's title comes last, from its content.
 | State that only an instrument's code holds, read through `instrument()`, with `.fallback()` where the path finds nothing | the clock's and ADF's modes; the IFD's CDI |
 | A mode a button cycles through, with the presses worked out from `state` | `clock_top_mode`; `ifd540_tuning` |
 | A list of steps, found and stepped between | `gns530_map_range`; `ifd540_tab` |
-| A control whose only route doesn't animate it, with its animation synced through `O()` | the G1000's and IFD's bezels; the Component variables page's button press |
+| A control whose only route doesn't animate it, with its animation synced through `O()` | the G1000's and IFD's bezels; the Baron's radar range button, which the deleted Component variables page showed ([profiles log](../profiles/log.md#2026-12-02-a-simconnect-write-to-a-buttons-o_buttonanimvar-by-its-component-path-plays-its-press-and-click-with-no-input-event)) |
 | A push button's hold timeout, written as `1000000000` | the G1000's and IFD's bezels; `gear_advisory_acknowledge` |
 | Electrical lines and breakers, by component name | `avionics_bus_1`; the `cb_` entries |
 | A spring-loaded switch, synced through what it sets while held | `annunciator_test` and `annunciator_dim` ([profiles log](../profiles/log.md#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets)) |
@@ -239,6 +251,13 @@ A part of its own, after Advanced techniques, since an author tests what they've
 
 It leaves out the sim's own variables and events, which the SDK documents; what an author never writes, such as the bundle CI builds from a profile, the bundle's level, and the builder's commands; how Dual Input works inside, which How things work holds; and what isn't built.
 
+- **Decisions** (user, 2026-12-10):
+  - Reference is the book an author looks things up in, which the user called a rulebook: organized by the thing, each entry standing on its own, with what it does, when to use it, how it's written, a short example, and its traps, where How syncing works teaches in sequence.
+  - One reference covers the newest level, with no version picker or archived copies, since a field taken out of the format would come with migrating every profile, so no author needs an older level's page.
+- **Direction**, from the user's question, to design when Reference is built (2026-12-10): the words live only in the docs, in a structured file as `docs/glossary.yaml` is, and the extension's hovers take each entry's first line, while the engine keeps the facts, each field's name, type, and default, and a check fails the build where the two disagree.
+  The level files' descriptions, in `profile.json` and `declarations.d.ts`, would then come out, since from 1.0 CI freezes a level's files at each release and a sentence there couldn't improve.
+  It touches the language server, the extension's build, and the docs site, so it goes into Reference's stage rather than a patch.
+
 ## Use an AI tool
 
 - **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
@@ -250,6 +269,7 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 - Coming from FS Copilot or YourControls, until the rest of the section is written (user, 2026-12-06).
 - Sending a profile, updating one, and our review, until the design of how profiles are sent settles them (user, 2026-12-06).
+  [09-getting-and-submitting](../profiles/09-getting-and-submitting.md) settled them with stage 25f on 2026-12-09, and the pages on submitting and on a profile that changes while you work wait for a place in the section, such as a part after Testing.
 - A page for each of the extension's tools, such as Run, the Sync log, and the recorder, beyond what Testing says of them (user, 2026-12-06).
 
 ## Links to add once their pages exist
@@ -273,5 +293,4 @@ Before adding How syncing works' links, weigh one link to the reference over one
 - **Who sets `flawless`:** an author sets every status themselves, and whether `flawless` should take more than the author's word waits for a later design, so What's in a profile says nothing of it (user, 2026-12-07).
 
 - **The landing page's AI tile:** whether "Let an AI tool help" stays on What to expect, since the section otherwise offers an AI tool only after Reference.
-- **Component variables:** the page stays under Names in the sidebar until Reading and writing takes its account of `O()` and Advanced techniques its button press.
 - **The errors reference:** the checker's messages live in the code, so an entry's message could be built from it as the fields are, but its cause and fix need writing.

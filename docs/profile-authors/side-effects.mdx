@@ -1,12 +1,35 @@
 ---
 title: Side effects
-description: Keep what a control sets off from being sent twice.
+description: Controls that set other controls.
 reader: profile-author
 level: any
 need: "Profile author: stop a control that another control sets off from syncing twice."
 sources:
+  - record/areas/sync/01-profile-entries.md
   - record/areas/profiles/01-format-and-delivery.md
   - src/engines/sync-engine/src/events.rs
 ---
 
-<ComingSoon />
+In some aircraft, one control may set off another.
+For example, pressing the autopilot button might also turn on the flight director.
+
+If both controls have event entries (as opposed to entries reading values), Dual Input replays both events in every other cockpit.
+There, the autopilot's event turns on the flight director, and the flight director's event turns it back off.
+
+To prevent this, list the flight director's event in the autopilot's `ignore{:.field}`:
+
+```profile
+state:
+  autopilot:
+    name: Autopilot
+    on: K('AP_MASTER')
+    write: K('AP_MASTER')
+    ignore: # [!code highlight]
+      - K('TOGGLE_FLIGHT_DIRECTOR') # [!code highlight]
+  flight_director:
+    name: Flight Director
+    on: K('TOGGLE_FLIGHT_DIRECTOR')
+    write: K('TOGGLE_FLIGHT_DIRECTOR')
+```
+
+In every cockpit, Dual Input then ignores the flight director's event if it fires within 1s of the autopilot's.

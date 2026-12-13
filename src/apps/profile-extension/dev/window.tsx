@@ -8,7 +8,7 @@
 
 import type { CSSProperties, ReactNode, Ref } from "react"
 
-import { ALONE, GLYPH } from "@dualinput/ui"
+import { ALONE, GLYPH, ICON, placeGlyph } from "@dualinput/ui"
 import manifest from "../package.json"
 import type { Palette } from "../src/palette.ts"
 import type { Dialog, Notice } from "../src/profiles-folder/submit-words.ts"
@@ -593,9 +593,10 @@ function NoticeToast({ c, notice, answer }: { c: Chrome; notice: Notice; answer:
 /**
  * The Extensions view, searched for the extension, as VS Code's Marketplace lists it, drawn from a screenshot of the
  * user's VS Code (user, 2026-12-06), with the other extensions that search finds left out: its header, the search box,
- * with the focus, as after typing the search, and the extension's row, with its icon, the kit's glyph on black as `icon.png` draws it, and Install.
+ * with the focus, as after typing the search, and the extension's row, with its icon and Install.
  */
 function Extensions({ c, listing, style }: { c: Chrome; listing: Listing; style: CSSProperties }) {
+  const { scale, offset } = placeGlyph(ICON.side, ICON.share)
   return (
     <Card c={c} label="Extensions" style={style}>
       <div style={{ ...row, height: 35, flexShrink: 0, padding: "0 6px 0 12px", fontWeight: 600 }} aria-hidden="true">
@@ -609,9 +610,11 @@ function Extensions({ c, listing, style }: { c: Chrome; listing: Listing; style:
         <Action name="filter" color={c.text} />
       </div>
       <div style={{ ...row, alignItems: "flex-start", margin: "8px 4px 0", padding: "10px 12px 10px 14px" }}>
-        <span style={{ ...row, justifyContent: "center", width: 42, height: 42, flexShrink: 0, marginTop: 4, borderRadius: 8, background: "#0a0a0a" }}>
-          <Glyph color={CHROME.dark.glyph} size={34} />
-        </span>
+        {/* The extension's icon as `appIcon` in tools/icons.ts draws its icon.png, the glyph centered on a rounded square, so change both together. */}
+        <svg viewBox={`0 0 ${ICON.side} ${ICON.side}`} width={42} height={42} aria-hidden="true" style={{ flexShrink: 0, marginTop: 4 }}>
+          <rect width={ICON.side} height={ICON.side} rx={ICON.radius} fill="#0a0a0a" />
+          <path d={GLYPH} transform={`translate(${offset} ${offset}) scale(${scale})`} fill="none" stroke={CHROME.dark.glyph} strokeWidth={ICON.stroke} strokeLinecap="round" />
+        </svg>
         <div style={{ minWidth: 0, flex: 1, marginLeft: 14 }}>
           <div style={{ fontWeight: 600, fontSize: 14 }}>{listing.name}</div>
           <div style={{ color: c.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>{listing.description}</div>

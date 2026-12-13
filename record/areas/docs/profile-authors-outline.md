@@ -259,12 +259,17 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
 
 ### Side effects
 
+`docs/profile-authors/side-effects.mdx`, drafted on 2026-12-13 from the outline below, and done (user, 2026-12-13), with the autopilot and the flight director as event entries on `K:AP_MASTER` and `K:TOGGLE_FLIGHT_DIRECTOR`.
+Its sentence that Dual Input ignores the flight director's event in every cockpit holds only once the sync engine is patched: the engine starts an entry's `ignore` only on the machine that sends the change (`start_ignores`, called from `occurred` in `events.rs` and the state entry's send in `state.rs`), so in another cockpit the event Dual Input's write sets off counts as a local change and goes back to the first.
+
 - **Owns:** `ignore`: what a pilot's change of a control sets off, such as the autopilot master turning on the flight director, which another entry would send as a press of its own.
   In the code, an entry's `ignore` starts when its PC sends its own change of the control, and the next occurrence of each name it lists within 1s is that change's consequence (`sync-engine/src/events.rs`, `start_ignores`), so it isn't about Dual Input's writes, as the title the user first named said.
 - **Outline** (proposed 2026-12-13): the problem, a control that sets off another when both have event entries and Dual Input's write of the first sets off the second in the other cockpits too; `ignore`, and how it works; and that a second control with a state entry needs none, since a cockpit already where it should be gets no write.
 - **Decisions** (user, 2026-12-13): the example is made up, since a page's examples don't have to be real.
   No profile in `dual-input/profiles` uses `ignore`, and the record's case, the Bonanza's autopilot click firing the director's toggle too ([01-format-and-delivery](../profiles/01-format-and-delivery.md#event-entries)), comes from the click's own code, so a replayed `K:AP_MASTER` wouldn't turn the other cockpit's director on, and `ignore` there would leave it off.
   A made-up example still has to work as the page says: Dual Input's write of the first control sets off the second in the other cockpit too, as an input event that runs the control's own code would.
+  On the draft (user, 2026-12-13): the description is "Controls that set other controls.", which describes the case the page is for rather than what the field does;
+  one control "may set off" another; "event entries (as opposed to entries reading values)"; the `ignore` sentence ends at "within 1s of the autopilot's"; and the paragraph on a state entry needing no `ignore` is cut.
 
 ### Advanced techniques
 

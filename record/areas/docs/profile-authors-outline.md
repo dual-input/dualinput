@@ -174,7 +174,7 @@ The part runs from how an entry reads and writes, to an entry's other fields, to
     A table of two columns, each prefix with its name, then a sentence or two as you'd tell a friend, since the names alone meant nothing to a newcomer, and a list of them was hard to parse (user, 2026-12-13): `Z:` is scoped to the aircraft that uses it where an `L:` is shared with everything in the sim, also written `L:1:`; `K:` events often take a value; `B:` input events are presets some controls come with, and a readable value isn't promised, since input events are the newer way and many aircraft use them little; "the SDK lists them", not "all".
   - *Reading, Writing, and When nothing can be read:* How syncing works' sections, moved as they were, with the box on calculator code, and Reading's list in the SDK's names; Writing gains the box on why every entry needs a `write:` line (user, 2026-12-10).
     A value-to-event switch, such as the ELT's, isn't an example here, since a simpler mechanism may replace it (user, 2026-12-09).
-  - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page; `tolerance` and `on:`'s rises from 0 sit there for now.
+  - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page, where `on:`'s rises from 0 sit for now; `tolerance` is Other fields'.
   - Counting reads, and `expect()` and `wait()`, are Reference's, and an entry's other fields are Other fields' (user, 2026-12-13).
 - **Decisions** (user, 2026-12-10):
   - It's titled Reading and writing, since it covers only how an entry reads and writes once an entry's other fields went to a page of their own (user, 2026-12-13).
@@ -186,10 +186,15 @@ The part runs from how an entry reads and writes, to an entry's other fields, to
 
 ### Other fields
 
-`docs/profile-authors/other-fields.mdx`, a coming-soon page from 2026-12-13.
+`docs/profile-authors/other-fields.mdx`, drafted on 2026-12-13.
 
-- **Owns:** everything an entry can have besides its read and write: `name`; `notes`, which the EFB app's Notes page shows; `variants` on an entry; `ignore`; `tolerance`, which sits on Functions for now; `owner: pilot_flying`; and `pace` (user, 2026-12-13).
+- **Owns:** everything an entry can have besides its read and write: `name`; `notes`, which the EFB app's Notes page shows; `variants` on an entry; `ignore`; `tolerance`; and `owner: pilot_flying` (user, 2026-12-13).
 - **Decisions** (user, 2026-12-13): it's titled Other fields, after Entry settings, since `name`, `notes`, and `variants` aren't settings, and the Entries heading above it says whose fields they are.
+  - It reads like a dictionary: a `<Fields>` list, each field's line in the profile's colors, "Required" beside `name`, and what it does under it, since a heading for each field left too little under each, and a table's cells couldn't take an example later; the shape is the parameter lists of Stripe's and Mintlify's docs.
+  - The fields run in the formatter's order: `name`, `notes`, `tolerance`, `owner`, `variants`, `ignore`; each example is a C172 line, but `notes`, which the C172 has none of, and `ignore`, from the Bonanza's autopilot, whose aircraft the page doesn't name.
+  - `notes` says what the code does: the Preflight Checklist shows them under a shadow value's entry, and a Notes page in the EFB app, which the user named, isn't built, so the page changes when it is.
+  - `pace` isn't an entry field, since it goes in a stepping write or at the top of the profile, so it stays off the page, for a line under Reading and writing's Stepping.
+  - `tolerance` moved here from Functions.
 
 ### Find variables and events
 

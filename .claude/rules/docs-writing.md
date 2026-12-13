@@ -148,6 +148,7 @@ Each comes with what to aim for instead.
 - **Our components** each hold one shape of content, and most of a page is prose: two boxes back to back read as clutter.
   - `<Cards>` holds a few parallel items, a line each, such as Requirements' requirements.
     Each `<Card icon="Plane" title="…">` names an icon from `src/docs-site/lib/icons.ts`, `<Card wide>` spans the row, and `<Cards optional>` draws its cards dashed, to set what's recommended apart from what's required.
+  - `<Fields>` around `<Field id="owner">` lists fields to look up, as Other fields does, each field's first line the field as an author writes it, `` `owner: pilot_flying{:.line}` ``, and its lines after it what it does, with room for an example; `<Field required>` marks one every entry needs, and `id` is its anchor.
   - `<Question title="…">` answers a side question a reader may have, in a few sentences, beside what it's about.
     A title holding profile text in its colors goes in as the answer's first line in bold instead, with no `title`.
     It has no anchor, so something another page links to is a section with a heading.

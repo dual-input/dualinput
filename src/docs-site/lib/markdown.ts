@@ -7,7 +7,8 @@
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
-// level, a check mark as "Yes", a caution sign as "Caution:", a page still to write as "Coming soon." or its own words,
+// level, a list of fields as each field's lines, its first marked "(required)" where every entry needs the field, a
+// check mark as "Yes", a caution sign as "Caution:", a page still to write as "Coming soon." or its own words,
 // a hint's note in parentheses, a table written as HTML as
 // plain HTML, its merged cells as <td>s with their spans, tiles as a numbered list, a code block of profile text as
 // YAML, the language an assistant knows it by, and a piece of profile text in a sentence without its role. It leaves out a picture still
@@ -42,6 +43,8 @@ export function forAssistants(text: string): string {
     .replace(/<Difference\s+level="(\w+)"\s+title="([^"]*)"\s*>([\s\S]*?)<\/Difference>/g, (_, level: string, title: string, body: string) => `- **${title}** (${level}): ${body.replace(/\s+/g, " ").trim()}`)
     .replace(/<Question\b[^>]*?\btitle="([^"]*)"[^>]*>([\s\S]*?)<\/Question>/g, (_, title: string, body: string) => `**${title}**\n\n${body.trim()}`)
     .replace(/<Question>([\s\S]*?)<\/Question>/g, (_, body: string) => body.trim())
+    .replace(/^[ \t]*<\/?Fields>[ \t]*\n?/gm, "")
+    .replace(/<Field\b([^>]*)>([\s\S]*?)<\/Field>/g, (_, attributes: string, body: string) => fieldAsLines(attributes, body))
     .replace(/<SupportedAircraft\b([^>]*?)(?:\/>|>([\s\S]*?)<\/SupportedAircraft>)/g, (_, attributes: string, body?: string) =>
       aircraftAsList(/href="([^"]*)"/.exec(attributes)?.[1], body),
     )
@@ -77,6 +80,12 @@ function aircraftAsList(href?: string, body?: string): string {
     .join("\n")
   const words = body?.replace(/\s+/g, " ").trim()
   return words ? `${list}\n\n${href ? `[${words}](${href})` : words}` : list
+}
+
+/** A field as its line, marked "(required)" where every entry needs it, then what it does, each its own paragraph. */
+function fieldAsLines(attributes: string, body: string): string {
+  const [line = "", ...rest] = body.trim().split(/\n[ \t]*\n/)
+  return [/\brequired\b/.test(attributes) ? `${line} (required)` : line, ...rest].join("\n\n")
 }
 
 function cardAsItem(attributes: string, body?: string): string {

@@ -5,7 +5,60 @@ reader: profile-author
 level: any
 need: "Profile author: name an entry, add notes for my crew, and tune how it syncs."
 sources:
+  - src/engines/profile-engine/src/blocks.rs
+  - src/engines/sync-engine/src/events.rs
+  - src/features/state-sync/efb/part.tsx
   - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/sync/04-order-and-recovery.md
+  - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
 ---
 
-<ComingSoon />
+Besides how to read and write its control, an entry can have these fields.
+
+<Fields>
+<Field id="name" required>
+
+`name: Mixture{:.line}`
+
+The control's name, as Dual Input shows it to you and your crew, such as in the Sync log.
+
+</Field>
+<Field id="notes">
+
+`notes:{:.line}`
+
+Notes for pilots.
+The **Preflight Checklist** shows them under a shadow value's entry.
+
+</Field>
+<Field id="tolerance">
+
+`tolerance: 0.5{:.line}`
+
+Some values move on their own, such as the gyro's drift, so they never quite match between cockpits.
+`tolerance{:.field}` says how far apart two values can be and still count as the same, in the read's units.
+
+</Field>
+<Field id="owner">
+
+`owner: pilot_flying{:.line}`
+
+Only the pilot flying's changes to the control sync, and anyone else's are put back, as for the throttle.
+Leave it out for a control anyone can move.
+
+</Field>
+<Field id="variants">
+
+`variants: [base, -ifd]{:.line}`
+
+The variants the entry applies to, and `-` before one it leaves out, as [Variants](/profile-authors/variants) explains.
+
+</Field>
+<Field id="ignore">
+
+`ignore: K('TOGGLE_FLIGHT_DIRECTOR'){:.line}`
+
+Events the control sets off when it changes, so another entry doesn't sync them as presses of their own.
+
+</Field>
+</Fields>

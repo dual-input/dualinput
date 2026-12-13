@@ -113,20 +113,6 @@ state:
     write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set')
 ```
 
-### A value that changes by itself
-
-Some values move on their own, such as a tank's fuel as the engine burns it, so they never quite match between cockpits.
-`tolerance{:.field}` says how close two values have to be to count as the same, in the units the `read:{:.field}` gives:
-
-```profile
-state:
-  fuel_center:
-    name: Fuel Center
-    read: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
-    tolerance: 0.002
-    write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
-```
-
 ## Listening for an event
 
 An event entry has an `on:{:.field}` line in place of `read:{:.field}`, and whenever its event fires, every other cockpit runs the entry's `write:{:.field}`.
@@ -140,7 +126,7 @@ The C172's clock syncs its CONTROL button this way:
 
 ### Variables
 
-On a `write:{:.field}` line, Dual Input sets a variable to the shared value, as the fuel tank's entry above does.
+On a `write:{:.field}` line, Dual Input sets a variable to the shared value, as the annunciator dimming's entry above does.
 
 Not every variable moves its control when it's set.
 The SDK marks which sim variables can be set, and some of a component's variables only record a control's position for its own code.

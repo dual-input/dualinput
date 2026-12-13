@@ -10,6 +10,7 @@ import { Chat, Did, Said } from "@/components/chat"
 import { Check } from "@/components/check"
 import { ComingSoon } from "@/components/coming-soon"
 import { Difference, Differences } from "@/components/differences"
+import { Field, Fields } from "@/components/fields"
 import { Hint } from "@/components/hint"
 import { Lens } from "@/components/lens"
 import { Merged } from "@/components/merged"
@@ -81,6 +82,8 @@ export function mdxComponents(overrides?: MDXComponents) {
     Did,
     Difference,
     Differences,
+    Field,
+    Fields,
     Hint,
     Lens,
     Merged,

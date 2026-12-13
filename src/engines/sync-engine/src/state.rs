@@ -674,13 +674,12 @@ impl Engine {
             Owner::Shared => ChangeKind::Shared,
             Owner::PilotFlying => ChangeKind::PilotFlying,
         };
-        let ignore = slot.entry.ignore.clone();
         out.push(Out::Send(Change {
             entry: key,
             value: Some(value),
             kind,
         }));
-        self.start_ignores(&ignore, cx, Slot::State(i), row);
+        self.start_ignores(Slot::State(i), row, cx);
     }
 
     pub(crate) fn state_sent(&mut self, i: usize, stamp: Stamp, at: u64) {

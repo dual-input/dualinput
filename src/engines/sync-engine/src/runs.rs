@@ -108,6 +108,13 @@ impl Run {
         })
     }
 
+    /// Whether it sends any action, which a write function's run that wrote nothing doesn't.
+    pub(crate) fn sends(&self) -> bool {
+        self.links
+            .iter()
+            .any(|link| matches!(link, Link::Chain(c) if c.times > 0))
+    }
+
     /// Its links as a plan shows them, each action with its times and its pace, and each wait, in
     /// the spacing `Engine::step_run` sends them at, so change both together.
     pub(crate) fn planned(&self) -> Vec<Planned> {
@@ -276,14 +283,28 @@ impl Engine {
     /// Starts `run` for `slot`, in place of any it had, and sends what's due at once. The run it
     /// replaces hands over what it owed: the arrival waiting on its last step, and its catch-up
     /// write, so a put-back or a new value that cuts it short still answers both.
+    ///
+    /// So this machine doesn't send the consequence of its own write to the crew as its pilot's
+    /// change, a run that sends anything starts its entry's `ignore`, since a write can set off
+    /// what a press would, though no aircraft has shown it yet (record/areas/sync/log.md,
+    /// 2026-12-13). A run that replaces one still under way sets that consequence off once for
+    /// both, so the old run's unused `ignore`s go as the new run starts its own, or the spare
+    /// would take the pilot's next press of that name within 1s.
     pub(crate) fn start(&mut self, slot: Slot, mut run: Run, cx: Ctx, out: &mut Vec<Out>) {
+        let sends = run.sends();
         if let Some(old) = self.runs.remove(&slot) {
             run.answers |= old.answers;
             run.catch_up |= old.catch_up;
             if let Some(step) = old.closing {
                 self.note_slot(slot, old.row, cx.at, || step);
             }
+            if sends {
+                self.ignores.retain(|t| t.slot != slot || t.row != old.row);
+            }
             self.take_over(slot, old.row, run.row, cx);
+        }
+        if sends {
+            self.start_ignores(slot, run.row, cx);
         }
         self.runs.insert(slot, run);
         self.step_run(slot, cx, out);
@@ -298,10 +319,10 @@ impl Engine {
         }
     }
 
-    /// A newer row takes over an older row's run: the values its steps left pending, and a
-    /// counting entry's tokens, belong to the newer row from now, so a lagging reading of one is
-    /// the newer row's read back, and the older row ends `replaced`. It moves them whether the
-    /// log is on or not, so a row's steps never depend on when the log turned on.
+    /// A newer row takes over an older row's run: the values its steps left pending, and the
+    /// tokens and `ignore`s it left, belong to the newer row from now, so a lagging reading of
+    /// one is the newer row's read back, and the older row ends `replaced`. It moves them whether
+    /// the log is on or not, so a row's steps never depend on when the log turned on.
     fn take_over(&mut self, slot: Slot, older: u32, newer: u32, cx: Ctx) {
         if older == newer {
             return;
@@ -316,6 +337,7 @@ impl Engine {
         for t in self
             .tokens
             .iter_mut()
+            .chain(self.ignores.iter_mut())
             .filter(|t| t.slot == slot && t.row == older)
         {
             t.row = newer;
@@ -431,14 +453,16 @@ impl Engine {
     }
 
     /// A run sent its last action: its values pending from now, the token for its event entry's
-    /// own event lasting a token's time from now, the arrival it answers applied, and its
-    /// catch-up write made.
+    /// own event and the `ignore`s it started lasting a token's time from now, the arrival it
+    /// answers applied, and its catch-up write made.
     ///
     /// Without the token's later time, a held press loops between two cockpits: the C172's long
     /// press of its autopilot's BARO button, written as a push, a wait, and a release, could
     /// fire `H:KAP140_Long_Push_BARO` at the release, past the 1s of a token left as the press
     /// arrived, and the receiving PC would send it back as its pilot's press, for the sender's
-    /// PC to hold and send back in turn. `Engine::expire` keeps the token while the run runs
+    /// PC to hold and send back in turn. A consequence the release sets off would go back the
+    /// same way, from a state entry's write as from an event entry's, so every run's `ignore`s
+    /// last as an event entry's token does. `Engine::expire` keeps both while the run runs
     /// (record/areas/sync/05-units.md, the note of 2026-12-02).
     fn ended(&mut self, slot: Slot, run: Run, cx: Ctx, out: &mut Vec<Out>) {
         if let Some(step) = run.closing {
@@ -452,6 +476,13 @@ impl Engine {
             {
                 t.until = t.until.max(cx.at + TOKEN);
             }
+        }
+        for t in self
+            .ignores
+            .iter_mut()
+            .filter(|t| t.slot == slot && t.row == run.row)
+        {
+            t.until = t.until.max(cx.at + TOKEN);
         }
         if let Slot::State(i) = slot {
             if let Some(s) = self.state.get_mut(i) {

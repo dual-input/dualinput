@@ -4,6 +4,36 @@ What our experiments and the build's stages found about keeping cockpits in sync
 The probes are in [experiments/areas/sync](../../../experiments/areas/sync), and their raw output is in its `results/` folder.
 Every entry of 2026-10-05 was measured on MSFS 2024 SunRise 12.2.282174.999, on our development machine with Flow Pro 26.33.5, ChasePlane 2026.39.1.16, and GSX Pro 4.0.19 installed, with the frame rate capped near 30 fps unless the entry says otherwise.
 
+## 2026-12-13: An entry's `ignore` held only on the machine that sent the change, so a replayed press would send its consequence back
+
+**Asked:** does an entry's `ignore` hold on the machine that replays the entry, as the profile authors' page on side effects, being written on 2026-12-13, has it?
+
+**Expected:** that it held in every cockpit.
+
+**Found:** it held only where a machine sent its own change, read in the code rather than measured (read in `src/engines/sync-engine/src/events.rs`, `occurred` and `arrived_firing`, and `state.rs`, `send_state` and `arrived_change`).
+Take a hypothetical aircraft whose `K:AP_MASTER` also fires `K:TOGGLE_FLIGHT_DIRECTOR`, and an `autopilot` event entry that writes `K('AP_MASTER')` and ignores `K('TOGGLE_FLIGHT_DIRECTOR')`.
+The pressing pilot's machine ignores its own toggle.
+On the crew member's machine, the replayed `K:AP_MASTER` fires the toggle and turns the director on, no `ignore` waits for it, and the engine sends it as the crew member's own press.
+When it arrives, the pressing pilot's director turns off.
+Whether a written event sets off a consequence in any aircraft we sync is unverified.
+In the Bonanza, the click itself fires `K:TOGGLE_FLIGHT_DIRECTOR`, while a block running at 2 Hz turns the director on once the autopilot engages ([01-profile-entries](01-profile-entries.md#ignoring-a-consequence)), by a route we haven't recorded.
+A session that writes `K:AP_MASTER` to a Bonanza with its director off would settle it.
+No live profile in `dual-input/profiles` uses `ignore` as of 2026-12-13.
+
+**Changed:** every write the engine makes of an entry, for an arrival, a put-back, a catch-up, or control passing, starts the entry's `ignore` on that machine, as a change it sends does, and the consequence shows as `ignored` on the write's row (user, 2026-12-13).
+A write that sends nothing starts none.
+A write keeps its `ignore`s until 1s after its last action, as an event entry's write keeps its token (user, 2026-12-13).
+A held press, in either kind of entry, can set off its consequence at the release, more than 1s after the arrival.
+When a newer value replaces a write still under way, as a stepping write's does, the engine drops the older write's unused `ignore`s, so a consequence the two writes set off once is ignored once.
+A second `ignore` would wait out its 1s and take the pilot's next press of that name.
+A newer write that sends nothing takes the older write's `ignore`s over instead, as it takes its tokens, since the older write's consequence may still be on its way.
+For an event entry, a newer firing that cuts a held press short is a second press.
+One `ignore` is right only if the consequence comes at the release the first press never sent, and whether it comes at the push or the release is unverified.
+Where a write sets off nothing, its `ignore` takes the crew member's own press of that name within 1s, as an unused `ignore` already did on the machine that sent the change.
+Five engine tests cover the arrival, a held press in each kind of entry, and the two ways a write replaces another.
+
+**Affects:** [01-profile-entries](01-profile-entries.md)'s note of 2026-12-13, and [01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-12-13.
+
 ## 2026-12-02: The code review of wait() found a newer value aiming from a write it cut short, so a newer value waits for its entry's own write
 
 **Asked:** what does the code-reviewer agent find in the change that added `wait()` and the rule for a reading on a write's way, the entry below (user, 2026-12-02)?

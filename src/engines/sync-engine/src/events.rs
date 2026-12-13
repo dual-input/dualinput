@@ -1,6 +1,7 @@
 //! Event entries, and what keeps a change from applying twice: the tokens the engine's own
-//! writes leave, an entry's `ignore`, and the input event double-fire filter; and the test for
-//! an entry the aircraft drives itself (record/areas/sync/02-live-sync.md, "Keeping a change
+//! writes leave, the `ignore` an entry's change starts on every machine that makes it, by a
+//! pilot's hand or by the engine's write, and the input event double-fire filter; and the test
+//! for an entry the aircraft drives itself (record/areas/sync/02-live-sync.md, "Keeping a change
 //! from applying twice"; record/areas/sync/04-order-and-recovery.md, "Entries the aircraft drives
 //! itself").
 
@@ -228,10 +229,16 @@ impl Engine {
         }
     }
 
-    /// Starts an entry's `ignore`, for `slot`'s change of `row`: the next occurrence of each name
-    /// within 1s is the entry's own consequence.
-    pub(crate) fn start_ignores(&mut self, names: &[Name], cx: Ctx, slot: Slot, row: u32) {
-        for name in names {
+    /// Starts `slot`'s entry's `ignore` for its change of `row`: the next occurrence of each name
+    /// within 1s is the entry's own consequence. A machine starts it for each change of its own
+    /// that it sends, and `Engine::start` for each write the engine makes of the entry, so the
+    /// consequence travels from neither cockpit.
+    pub(crate) fn start_ignores(&mut self, slot: Slot, row: u32, cx: Ctx) {
+        let names = match slot {
+            Slot::State(i) => self.state.get(i).map(|s| &s.entry.ignore),
+            Slot::Event(i) => self.events.get(i).map(|e| &e.entry.ignore),
+        };
+        for name in names.into_iter().flatten() {
             let (letter, name) = ident(name);
             self.ignores.push(Token {
                 letter,
@@ -262,25 +269,28 @@ impl Engine {
     }
 
     /// Drops the tokens and `ignore`s whose time is up, each a step of the row that left it, since
-    /// an aircraft that masks an event never reports it. An event entry's token lasts while its
-    /// write still runs, as a held press's does, and `Engine::ended` gives it a token's time
-    /// from the write's last action.
+    /// an aircraft that masks an event never reports it. A write keeps its `ignore`s while it
+    /// still runs, as a held press does, and an event entry's write its token too, and
+    /// `Engine::ended` gives them a token's time from the write's last action. A state entry's
+    /// tokens are a counting entry's, one for each step, each with its own time.
     pub(crate) fn expire(&mut self, cx: Ctx) {
         let running: Vec<(Slot, u32)> = self
             .runs
             .iter()
-            .filter(|(slot, _)| matches!(slot, Slot::Event(_)))
             .map(|(slot, run)| (*slot, run.row))
             .collect();
-        let lasts = |t: &Token| t.until > cx.at || running.contains(&(t.slot, t.row));
+        let runs = |t: &Token| running.contains(&(t.slot, t.row));
+        let token_lasts =
+            |t: &Token| t.until > cx.at || (matches!(t.slot, Slot::Event(_)) && runs(t));
+        let ignore_lasts = |t: &Token| t.until > cx.at || runs(t);
         if !self.log.is_on() {
-            self.tokens.retain(lasts);
-            self.ignores.retain(|t| t.until > cx.at);
+            self.tokens.retain(token_lasts);
+            self.ignores.retain(ignore_lasts);
             return;
         }
         let (tokens, expired): (Vec<_>, Vec<_>) = std::mem::take(&mut self.tokens)
             .into_iter()
-            .partition(lasts);
+            .partition(token_lasts);
         self.tokens = tokens;
         let expired: Vec<_> = expired
             .into_iter()
@@ -291,7 +301,7 @@ impl Engine {
         }
         let (ignores, expired): (Vec<_>, Vec<_>) = std::mem::take(&mut self.ignores)
             .into_iter()
-            .partition(|t| t.until > cx.at);
+            .partition(ignore_lasts);
         self.ignores = ignores;
         let expired: Vec<_> = expired
             .into_iter()
@@ -416,7 +426,6 @@ impl Engine {
         let Some(slot) = self.events.get(i) else {
             return row;
         };
-        let ignore = slot.entry.ignore.clone();
         out.push(Out::Send(Change {
             entry: slot.entry.key.clone(),
             value: value.map(Value::Number),
@@ -424,12 +433,13 @@ impl Engine {
         }));
         // The stream holds no firing, so it goes as the engine hands it over.
         self.note_event(i, row, cx.at, || Step::Sent);
-        self.start_ignores(&ignore, cx, Slot::Event(i), row);
+        self.start_ignores(Slot::Event(i), row, cx);
         row
     }
 
     /// Another machine's firing, which the engine fires through the entry's `write`, leaving a
-    /// token for the name the entry watches, so the aircraft's report of it isn't sent back.
+    /// token for the name the entry watches, so the aircraft's report of it isn't sent back, and
+    /// starting the entry's `ignore` in `Engine::start`.
     pub(crate) fn arrived_firing(
         &mut self,
         i: usize,

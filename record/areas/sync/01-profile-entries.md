@@ -7,6 +7,11 @@ Decides:     The profile's two blocks, the fields of an entry, the writer API, a
 ```
 
 > **Note**
+> From 2026-12-13, in [ignoring a consequence](#ignoring-a-consequence), "the machine where the entry fired" is every machine where the entry fires or Dual Input writes it: where a pilot's change goes out, and where Dual Input writes the entry for a crew member's change, a put-back, a catch-up, or control passing, since a write can set off what a press does, though whether any aircraft's does is unverified ([sync log](log.md#2026-12-13-an-entrys-ignore-held-only-on-the-machine-that-sent-the-change-so-a-replayed-press-would-send-its-consequence-back); user, 2026-12-13).
+> A write keeps its `ignore` until 1s after its last action, as an event entry's write keeps its token, so a held press's consequence at the release is ignored too.
+> Where a write sets off nothing, its `ignore` takes the crew member's own press of that name within 1s.
+
+> **Note**
 > In [the writer API](#the-writer-api), state sync's routine fires `H:` events as calculator code, `(>H:<name>)`, in our own module, where no profile's code runs, since `fsEventsHEventCall` reached no panel; authors still write no calculator code ([sync log](log.md#2026-11-10-the-sdks-h-event-call-fails-on-msfs-2024-so-our-module-fires-h-events-as-calculator-code-which-reached-every-panel); user, 2026-11-10).
 
 > **Note**

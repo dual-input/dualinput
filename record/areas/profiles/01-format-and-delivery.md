@@ -7,6 +7,9 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-13, in [state entries](#state-entries), "on that machine" is every machine where the entry fires or Dual Input writes it, as [01-profile-entries](../sync/01-profile-entries.md)' note of 2026-12-13 has it ([sync log](../sync/log.md#2026-12-13-an-entrys-ignore-held-only-on-the-machine-that-sent-the-change-so-a-replayed-press-would-send-its-consequence-back); user, 2026-12-13).
+
+> **Note**
 > From 2026-12-08, in [modules](#modules), a module holds `maker` and `name` as a profile does, and needs both, since they title its post on Dual Input's Discord server, "GNS 530 · Asobo", and two makers can build the same instrument ([09-getting-and-submitting](09-getting-and-submitting.md#a-profiles-post); user, 2026-12-08):
 >
 > - A module of the sim's own systems, such as fuel, has `maker: none`, a word an author reads as YAML's `null` isn't, and its post goes by its name alone.

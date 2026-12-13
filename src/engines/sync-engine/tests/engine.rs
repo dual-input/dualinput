@@ -3160,6 +3160,80 @@ fn an_ignore_logs_its_event_on_the_row_whose_firing_started_it_and_an_unused_one
 }
 
 #[test]
+fn a_firing_that_arrives_starts_its_ignore_so_its_consequence_goes_back_from_neither_cockpit() {
+    let ap = k("AP_MASTER");
+    let fd = k("TOGGLE_FLIGHT_DIRECTOR");
+    let mut autopilot = event("autopilot", ap.clone(), Write::Name(ap.clone()));
+    autopilot.ignore = vec![fd.clone()];
+    let p = profile(
+        vec![],
+        vec![
+            autopilot,
+            event("flight_director", fd.clone(), Write::Name(fd.clone())),
+        ],
+    );
+    let mut pm = Machine::logging(PM, &p);
+    pm.arrive_fired("autopilot", None);
+    // The replayed `K:AP_MASTER` turns this cockpit's director on, as the press did the PF's.
+    pm.fired(&ap, None);
+    pm.fired(&fd, None);
+    assert!(pm.sends().is_empty(), "{:?}", pm.sends());
+    assert_eq!(
+        pm.rows(),
+        vec![row(
+            1,
+            "autopilot",
+            &[
+                "arrived none",
+                "writes K('AP_MASTER')",
+                "token used",
+                "ignored K('TOGGLE_FLIGHT_DIRECTOR')"
+            ]
+        )]
+    );
+}
+
+#[test]
+fn a_write_that_replaces_a_run_still_stepping_takes_the_place_of_its_unused_ignore() {
+    let hdg = l("HDG");
+    let write = Write::Steps(Steps {
+        inc: k("HEADING_BUG_INC"),
+        dec: k("HEADING_BUG_DEC"),
+        step: 1.0,
+        wrap: None,
+        range: None,
+        pace: None,
+    });
+    let mut entry = state("heading", hdg.clone(), write);
+    entry.ignore = vec![k("CONSEQUENCE")];
+    let p = profile(vec![entry], vec![]);
+    let mut pm = Machine::logging(PM, &p);
+    pm.read(&hdg, 0.0);
+    pm.arrive("heading", 5.0, stamp(PF, 1, &[]));
+    pm.frame();
+    pm.arrive("heading", 9.0, stamp(PF, 2, &[]));
+    pm.wait(2 * SECOND);
+    let ignores: Vec<(u32, Vec<String>)> = pm
+        .rows()
+        .into_iter()
+        .map(|(n, _, steps)| {
+            (
+                n,
+                steps.into_iter().filter(|s| s.contains("ignore")).collect(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        ignores,
+        vec![
+            (1, vec![]),
+            (2, vec!["ignore expired K('CONSEQUENCE')".to_string()])
+        ],
+        "an extra ignore would take the pilot's next press of the name"
+    );
+}
+
+#[test]
 fn a_write_function_whose_value_the_cockpit_already_reads_ends_its_row_already_matches() {
     let hdg = l("HDG");
     let function = "(value) => { write(L('HDG'), value) }";
@@ -3653,6 +3727,93 @@ fn a_held_press_reported_at_its_release_uses_its_token_and_isnt_sent_back() {
     pm.wait(100_000);
     pm.fired(&long, None);
     assert!(pm.sends().is_empty(), "{:?}", pm.out);
+}
+
+/// A held press can set off its consequence at its release, past the 1s an `ignore` lasts from
+/// the press's arrival, so the `ignore` lasts as the write's token does.
+#[test]
+fn a_held_press_keeps_its_ignore_until_1s_after_its_release() {
+    let (_, _, long, mut p) = long_press("1500ms");
+    let consequence = h("CONSEQUENCE");
+    p.events[0].ignore = vec![consequence.clone()];
+    p.events.push(event(
+        "consequence",
+        consequence.clone(),
+        Write::Name(consequence.clone()),
+    ));
+    let mut pm = Machine::new(PM, &p);
+    pm.arrive_fired("baro_long", None);
+    while pm.engine.writing("baro_long") {
+        pm.frame();
+    }
+    pm.wait(100_000);
+    pm.fired(&long, None);
+    pm.fired(&consequence, None);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+}
+
+/// A state entry's write function can hold a press too, so its `ignore` lasts as an event
+/// entry's does.
+#[test]
+fn a_state_entrys_held_press_keeps_its_ignore_until_1s_after_its_release() {
+    let mode = l("MODE");
+    let consequence = h("CONSEQUENCE");
+    let function =
+        "(value) => {\n  write(B('MODE_PUSH'))\n  wait('1500ms')\n  write(B('MODE_RELEASE'))\n}";
+    let mut entry = state("mode", mode.clone(), Write::Function(function.into()));
+    entry.ignore = vec![consequence.clone()];
+    let p = profile(
+        vec![entry],
+        vec![event(
+            "consequence",
+            consequence.clone(),
+            Write::Name(consequence.clone()),
+        )],
+    );
+    let mut pm = Machine::new(PM, &p);
+    pm.read(&mode, 0.0);
+    pm.arrive("mode", 1.0, stamp(PF, 1, &[]));
+    while pm.engine.writing("mode") {
+        pm.frame();
+    }
+    pm.read(&mode, 1.0);
+    pm.wait(100_000);
+    pm.fired(&consequence, None);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+}
+
+/// A firing that cuts a held press short and writes nothing sets off nothing of its own, so the
+/// held press's `ignore` stays for the consequence still on its way.
+#[test]
+fn a_write_that_sends_nothing_keeps_the_ignore_of_the_run_it_replaces() {
+    let (long, consequence) = (h("LONG_PUSH_BARO"), h("CONSEQUENCE"));
+    let function = "(value) => {\n  if (value > 0) {\n    write(B('BARO_PUSH'))\n    wait('1500ms')\n    write(B('BARO_RELEASE'))\n  }\n}";
+    let mut entry = event("baro_long", long.clone(), Write::Function(function.into()));
+    entry.ignore = vec![consequence.clone()];
+    let p = profile(
+        vec![],
+        vec![
+            entry,
+            event(
+                "consequence",
+                consequence.clone(),
+                Write::Name(consequence.clone()),
+            ),
+        ],
+    );
+    let mut pm = Machine::logging(PM, &p);
+    pm.arrive_fired("baro_long", Some(1.0));
+    pm.wait(500_000);
+    pm.arrive_fired("baro_long", Some(0.0));
+    pm.wait(100_000);
+    pm.fired(&consequence, None);
+    assert!(pm.sends().is_empty(), "{:?}", pm.out);
+    let rows = pm.rows();
+    assert!(
+        rows.iter().any(|(n, _, steps)| *n == 2
+            && steps.contains(&"ignored H('CONSEQUENCE')".to_string())),
+        "{rows:?}"
+    );
 }
 
 /// The C172's clock: its top display's mode steps with each press of its button, so a write

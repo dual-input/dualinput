@@ -8,6 +8,10 @@ sources:
   - record/areas/sync/01-profile-entries.md
   - record/areas/sync/02-live-sync.md
   - record/areas/sync/03-catch-up.md
+  - record/areas/sync/04-order-and-recovery.md
+  - src/engines/sync-engine/src/state.rs
+  - docs/pilots/catching-up.mdx
+  - docs/pilots/preflight.mdx
   - record/areas/profiles/01-format-and-delivery.md
   - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
 ---
@@ -51,10 +55,11 @@ So it runs the entry's `write{:.field}` with `1{:.number}`, and their beacon com
 
 A cockpit that already reads `1{:.number}` gets no write.
 
-## When nothing can be read
+Because Dual Input keeps every entry's shared value, it can bring a cockpit that's behind straight to the current state:
 
-Some controls have no value anything can read, such as a key that's only ever pressed.
-For these, you can have the entry listen for the control's event instead, and Dual Input will replay it in every other cockpit.
-But Dual Input keeps no state for such an entry.
-It only makes sure every cockpit repeats the same event, so it can't tell whether the cockpits match, or bring back one that missed a press.
-So whenever possible, prefer reading a value to listening for an event.
+- When <Term>preflight</Term> ends, every other crew member's cockpit is set to the <Term>pilot flying</Term>'s.
+- When a crew member <Term>joins late</Term>.
+- When a pilot's sim or Dual Input restarts.
+
+Anything the profile doesn't read can't be caught up, such as an event or a display's page.
+This is why reading a value is better than listening for an event, as [Event entries](/profile-authors/sync-entries#event-entries) explains.

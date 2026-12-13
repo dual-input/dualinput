@@ -32,7 +32,8 @@ Use an AI tool sits apart after Reference, and Writing a profile explains what t
 
 ## Getting started
 
-Getting started ends at Your first entry, since by then an author has set up, written an entry, and seen it sync (user, 2026-12-07).
+Getting started ends at How syncing works, after Your first entry, since once it holds only the idea it explains what the reader just saw happen to the beacon they wrote (user, 2026-12-13).
+It ended at Your first entry until then, since by that page an author has set up, written an entry, and seen it sync (user, 2026-12-07).
 
 ### What to expect
 
@@ -81,9 +82,35 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - It ends at the recorder, with no list of where to go next, since Writing a profile, the next part in the sidebar, teaches the rest in order.
   - A new profile's `status` stays `experimental` until a crew can fly with it, by [the statuses' meanings](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes).
 
+### How syncing works
+
+- **Owns** (user, 2026-12-13): the idea alone, on the beacon's entry from Your first entry, opening "Instead of simply syncing changes, Dual Input maintains awareness of the aircraft's current state": Dual Input sends a change, and each cockpit compares and writes to match; then, right after the steps with no heading, what keeping state buys, since the steps alone read as forwarding changes (user, 2026-12-13): a cockpit set straight to the current state when preflight ends, on a late join, and after a sim or Dual Input restart; and what can't be caught up, events and a display's page, as the reason reading beats listening, linking to Sync entries' event entries.
+  No example of a catch-up, no word on checking its writes, and no pointer to the pilots' Catching up, since those aren't worth the words (user, 2026-12-13); the replay after a short drop, the order of the writes, and "Couldn't sync" stay off the page too.
+  Its Reading, Writing, and When nothing can be read moved to Sync entries as they were, with no paragraph left behind on why reading beats listening, since Sync entries' event entries say it, since how to read and write is Sync entries' job, and the decisions below on those sections hold there (user, 2026-12-13).
+- **Owned until 2026-12-13:** what an entry's `read` and `write` are for, and `on` for an event entry, so the pages on variables and events can say what each is for (user, 2026-12-07); the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
+- **Decisions:** the page turns on "make sure X is Y" against "change X to Y" (user, 2026-12-06).
+  FS Copilot and YourControls forward each change and apply it once.
+  Dual Input keeps the session's value for every entry, makes every cockpit match it, and tells the pilots when one doesn't.
+  Events are the exception, sent once and never caught up, so a profile uses a state entry wherever something readable moves.
+- **Settled:**
+  - Both tools send a variable's new value, as well as events, and YourControls sends a joiner every value after a fixed 3s wait, where FS Copilot sends none (`record/learn/foundations/10-01-fs-copilot.md` and `10-02-yourcontrols.md`).
+    So the page says they apply each change once, not that they keep no state.
+  - Dual Input makes one attempt at each write and checks what the sim reads back, and a write that doesn't read back within 1.5s ([live sync](../sync/02-live-sync.md#checking-that-a-write-landed)) shows the pilots "Couldn't sync".
+    It doesn't retry, since every write that landed in our tests landed the first time, and the one that didn't, the A220's heading, didn't land after 3 retries either ([checking a write](../profiles/01-format-and-delivery.md#checking-a-write)).
+- **Framing** (user, 2026-12-08), which replaces the draft of 2026-12-06: Dual Input maintains awareness of the aircraft's state through each entry's `read`, sends a change to the other cockpits, and each compares it with its own and uses the `write` to match, in the user's own words as the page's opening.
+  Then the beacon followed through those steps; values, not actions, shown by a pilot whose sim crashes, since a link cut of up to 30 minutes replays every change, events included ([catch-up](../sync/03-catch-up.md#which-catch-up-runs-when)); reading in a line; writing, where the space goes, with toggle and steps as the writes that turn the shared state into presses, and write functions in a line; and when nothing can be read, event entries first, then shadow values, each with its caveat.
+  Best practices, "Couldn't sync", who may move a control, and what to leave out stay off the page; recommended ways to write an entry get a page of their own later.
+- **Decisions** (user, 2026-12-08): the beacon's walk-through is four one-sentence Steps under its entry, with values in teal; drawings of it were tried and dropped. Values, not actions is cut. Reading is short: find a variable, write it with the function for its kind, a few examples, a pointer to finding variables, and a box on why names are functions, not calculator code. The preference for reading state over events goes where event entries come in, with why they're second best.
+- **Decisions** (user, 2026-12-09): Writing gives each kind of write a small heading, Writing directly, Toggling, Stepping, and Writing with a function, each opening with when to use it and what Dual Input does with it, and wrap's details stay off the page.
+  Stepping shows the Baron's decision height, for its `step: 10`.
+  Writing with a function shows the Baron's ignition key, which holds a spring-loaded key at start, then the IFD 550's tab, cut to FMS's branch, as the complex one; neither example's read may be `instrument()` alone, so write functions don't read as tied to it, and a value-to-event switch such as the ELT's waits for a simpler mechanism.
+  When nothing can be read has two small headings, Event entries and Shadow values. Shadow values' example is an unnamed map range in zoom steps, with no word that it's imaginary, and a late joiner shows what it does that an event entry can't; the Preflight Checklist asks crew members to check each default, since the checklist is to become every pilot's.
+  The description is "How profile entries keep every cockpit in step.", in the style of the other "How" pages' descriptions, which answer the title's question in a few words.
+  Open: "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
+
 ## Writing a profile
 
-The part reads in the order an author works: the file, the aircraft it covers, the idea every entry rests on, and then each way an entry reads and writes (user, 2026-12-07).
+The part reads in the order an author works: the file, the aircraft it covers, and then each way an entry reads and writes (user, 2026-12-07), with the idea every entry rests on, How syncing works, at the end of Getting started (user, 2026-12-13).
 Sync entries' story, below, sets the part's pages and their order (user, 2026-12-10).
 Each page's title comes from its content once it's written.
 
@@ -126,36 +153,12 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-08): modules read as anyone's work, not ours, since many will come from the community, so the page says "available modules" and "you can write them once"; overriding is leaving an entry out and syncing it yourself; an aircraft that runs its own fuel model is that profile's problem, not the page's; writing a module gives what one holds, when to write one, and two recommended conventions, keys starting with the instrument's name and the file named after the instrument's file, and nothing the checker already enforces or a reader would do anyway.
 - **Owns:** what a module is, a profile with no `aircraft` for an instrument or system several aircraft share; importing one; limiting an import to some variants with `variants`; leaving out or replacing its entries with `exclude`; the modules we ship, so an author doesn't write a G1000 that has a module; leaving out the fuel module when the aircraft runs its own fuel model; and writing a module of your own (user, 2026-12-07).
 
-### How syncing works
-
-- **Owns** (user, 2026-12-13): the idea alone, on the beacon's entry from Your first entry, opening "Instead of simply syncing changes, Dual Input maintains awareness of the aircraft's current state": Dual Input sends a change, and each cockpit compares and writes to match; and, under When nothing can be read, one paragraph on why reading a value beats listening for an event.
-  Its Reading, Writing, and When nothing can be read's event entries and shadow values moved to Sync entries as they were, since how to read and write is Sync entries' job, and the decisions below on those sections hold there (user, 2026-12-13).
-- **Owned until 2026-12-13:** what an entry's `read` and `write` are for, and `on` for an event entry, so the pages on variables and events can say what each is for (user, 2026-12-07); the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
-- **Decisions:** the page turns on "make sure X is Y" against "change X to Y" (user, 2026-12-06).
-  FS Copilot and YourControls forward each change and apply it once.
-  Dual Input keeps the session's value for every entry, makes every cockpit match it, and tells the pilots when one doesn't.
-  Events are the exception, sent once and never caught up, so a profile uses a state entry wherever something readable moves.
-- **Settled:**
-  - Both tools send a variable's new value, as well as events, and YourControls sends a joiner every value after a fixed 3s wait, where FS Copilot sends none (`record/learn/foundations/10-01-fs-copilot.md` and `10-02-yourcontrols.md`).
-    So the page says they apply each change once, not that they keep no state.
-  - Dual Input makes one attempt at each write and checks what the sim reads back, and a write that doesn't read back within 1.5s ([live sync](../sync/02-live-sync.md#checking-that-a-write-landed)) shows the pilots "Couldn't sync".
-    It doesn't retry, since every write that landed in our tests landed the first time, and the one that didn't, the A220's heading, didn't land after 3 retries either ([checking a write](../profiles/01-format-and-delivery.md#checking-a-write)).
-- **Framing** (user, 2026-12-08), which replaces the draft of 2026-12-06: Dual Input maintains awareness of the aircraft's state through each entry's `read`, sends a change to the other cockpits, and each compares it with its own and uses the `write` to match, in the user's own words as the page's opening.
-  Then the beacon followed through those steps; values, not actions, shown by a pilot whose sim crashes, since a link cut of up to 30 minutes replays every change, events included ([catch-up](../sync/03-catch-up.md#which-catch-up-runs-when)); reading in a line; writing, where the space goes, with toggle and steps as the writes that turn the shared state into presses, and write functions in a line; and when nothing can be read, event entries first, then shadow values, each with its caveat.
-  Best practices, "Couldn't sync", who may move a control, and what to leave out stay off the page; recommended ways to write an entry get a page of their own later.
-- **Decisions** (user, 2026-12-08): the beacon's walk-through is four one-sentence Steps under its entry, with values in teal; drawings of it were tried and dropped. Values, not actions is cut. Reading is short: find a variable, write it with the function for its kind, a few examples, a pointer to finding variables, and a box on why names are functions, not calculator code. The preference for reading state over events goes where event entries come in, with why they're second best.
-- **Decisions** (user, 2026-12-09): Writing gives each kind of write a small heading, Writing directly, Toggling, Stepping, and Writing with a function, each opening with when to use it and what Dual Input does with it, and wrap's details stay off the page.
-  Stepping shows the Baron's decision height, for its `step: 10`.
-  Writing with a function shows the Baron's ignition key, which holds a spring-loaded key at start, then the IFD 550's tab, cut to FMS's branch, as the complex one; neither example's read may be `instrument()` alone, so write functions don't read as tied to it, and a value-to-event switch such as the ELT's waits for a simpler mechanism.
-  When nothing can be read has two small headings, Event entries and Shadow values. Shadow values' example is an unnamed map range in zoom steps, with no word that it's imaginary, and a late joiner shows what it does that an event entry can't; the Preflight Checklist asks crew members to check each default, since the checklist is to become every pilot's.
-  The description is "How profile entries keep every cockpit in step.", in the style of the other "How" pages' descriptions, which answer the title's question in a few words.
-  Open: "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
-
 ### Sync entries
 
 `docs/profile-authors/sync-entries.mdx`, drafted on 2026-12-10.
 
-- **Story** (user, 2026-12-10): Writing a profile runs What's in a profile, Variants, Modules, How syncing works, Sync entries, Displays, and Find variables and events: the overview, the aircraft a profile covers, what it imports, how sync works, how to read and write, displays, and how to find what to read and write.
+- **Story** (user, 2026-12-10): Writing a profile runs What's in a profile, Variants, Modules, Sync entries, Displays, and Find variables and events: the overview, the aircraft a profile covers, what it imports, how to read and write, displays, and how to find what to read and write.
+  How syncing works sat between Modules and Sync entries until it moved to the end of Getting started (user, 2026-12-13).
   It replaces the five pages planned that morning under the name Reading and writing, and the Variables and events part, since How syncing works already says what each kind of read and write is, and a page apart for the sim's variables and events left Writing a profile stopping after the idea.
   Reading and Writing can split into two pages later, if the page grows too long, without changing the story (user, 2026-12-10).
 - **Owns,** in its sections (user, 2026-12-13):

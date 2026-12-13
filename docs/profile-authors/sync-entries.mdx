@@ -6,153 +6,72 @@ level: any
 need: "Profile author: write an entry for a control, reading and writing it the right way for its kind of variable or event."
 sources:
   - record/areas/profiles/01-format-and-delivery.md
-  - record/areas/profiles/log.md
-  - record/areas/build/plan.md
+  - record/areas/sync/01-profile-entries.md
+  - record/areas/sync/02-live-sync.md
+  - record/areas/sync/03-catch-up.md
   - src/engines/profile-engine/src/names.rs
   - src/engines/profile-engine/levels/1/declarations.d.ts
   - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
-  - https://github.com/dual-input/profiles/blob/main/modules/asobo_adf_87.yaml
-  - https://github.com/dual-input/profiles/blob/main/modules/asobo_mpa_g1000.yaml
+  - https://github.com/dual-input/profiles/blob/main/aircraft/bksq-baronpro.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/workingtitle_ifd550.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/asobo_transponder_as76c.yaml
   - https://github.com/dual-input/profiles/blob/main/modules/fuel.yaml
+  - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/
 ---
 
-An entry tells Dual Input how to read a control, and how to write it.
-This page goes through each part of an entry: the sim's variables and events it can use, how it reads, and how it writes.
+A profile entry tells Dual Input how to read and write a control.
+To do that, it uses sim variables and events.
 
 ## Sim variables and events
 
-An entry names each variable or event through a function for its kind, which takes the name as the sim spells it, in quotes:
+A sim variable is a named value for something in the sim, such as a switch's position or how bright the panel lights are.
 
-| Function | Names | `read:{:.field}` | `write:{:.field}` | `on:{:.field}` |
-| --- | --- | :-: | :-: | :-: |
-| `A(){:.kind}` | A sim variable | <Check /> | <Check /> | |
-| `L(){:.kind}` | An aircraft's own variable | <Check /> | <Check /> | <Check /> |
-| `Z(){:.kind}` | A variable each copy of the aircraft keeps | <Check /> | <Check /> | <Check /> |
-| `O(){:.kind}` | A component's own variable | <Check /> | <Check /> | <Check /> |
-| `instrument(){:.kind}` | A value inside an instrument | <Check /> | | |
-| `K(){:.kind}` | A key event | | <Check /> | <Check /> |
-| `H(){:.kind}` | An `H:` event | | <Check /> | <Check /> |
-| `B(){:.kind}` | An input event | <Check /> | <Check /> | <Check /> |
+| Prefix | What it is |
+| --- | --- |
+| `A:` | Simulation variable |
+| `L:` | Local variable |
+| `Z:` | Scoped local variable |
+| `O:` | Component variable |
+| `K:` | Key event |
+| `H:` | HTML event |
+| `B:` | Input event |
 
 The SDK lists the sim's own [variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), [key events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/), and [input events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/).
 
 ## Reading
 
-An entry's `read:{:.field}` line gives the control's state.
+Once you find a variable that holds the state of the control you want to sync, you write it with the function for its kind:
 
-### `A()` for a sim variable
+- `read: A('LIGHT BEACON:1', 'Bool'){:.line}` for a simulation variable
+- `read: L('LIGHTING_POTENTIOMETER_7'){:.line}` for a local variable
+- `read: Z('Anim_CARGO_LEFT_Position'){:.line}` for a scoped local variable
+- `read: B('ELECTRICAL_BATTERY_1'){:.line}` for an input event
+- `read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value'){:.line}` for a component variable
+- `read: instrument('M803', 'topSelectorMode'){:.line}` for a value inside an instrument
 
-A sim variable takes its index in its name, after a colon, and always a unit:
+Find variables and events shows how to find one.
 
-```profile
-state:
-  mixture:
-    name: Mixture
-    read: A('GENERAL ENG MIXTURE LEVER POSITION:1', 'Position 16k')
-    write: K('MIXTURE1_SET')
-```
+<Question>
+**Why functions like `A(){:.kind}` and `L(){:.kind}`, and not calculator code?**
 
-The unit sets the scale.
-`'Position 16k'` reads the mixture lever on the scale `K('MIXTURE1_SET'){:.line}` takes, where `'Percent'` would read it from 0 to 100.
-A unit of `'string'` reads text, as `A('TITLE', 'string'){:.line}` does.
+Dual Input needs to know exactly what is being read and what is being written, so it can run its safeguards and checks.
+Calculator code written as strings would have to be parsed, which is fragile.
+The functions also:
 
-### `L()` for an aircraft's own variable
+- let VS Code complete names as you type
+- spare you calculator code's pitfalls, such as a `K:` event's values going in reverse order
+- work the same on a `read:{:.field}` line and in a write function (see below)
+- leave room for useful features (for example, `.fallback(){:.kind}` on an `instrument(){:.kind}` read gives it a value to use when the one it reads is missing)
 
-An aircraft's code keeps many of its controls in variables of its own.
-`L(){:.kind}` takes the variable's name, and a unit only when it needs one other than `'Number'`:
-
-```profile
-state:
-  annunciator_dim:
-    name: Annunciator Dim
-    read: L('XMLVAR_WarningsAttenuated')
-    write: L('XMLVAR_WarningsAttenuated')
-```
-
-### `Z()` for a variable each copy of the aircraft keeps
-
-A `Z:` variable is like an `L:` one, except that each copy of the aircraft in the sim keeps its own, where every copy shares an `L:` variable.
-Many controls in MSFS 2024's own aircraft keep their state in them, as the C172's cargo door does:
-
-```profile
-state:
-  cargo_door:
-    name: Cargo Door
-    read: Z('Anim_CARGO_LEFT_Position')
-    write: Z('Anim_CARGO_LEFT_Position')
-```
-
-### `O()` for a component's own variable
-
-Some variables belong to one part of the cockpit, a component, such as a lever or a button.
-`O(){:.kind}` takes the component's path, a colon, and the variable's name:
-
-`read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value'){:.line}`
-
-Here `GRAPPLE_HOOK:LEVER_TIP` is the path to the C172's grapple hook lever, and `XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value` the variable it keeps its position in.
-Developer Mode's **Behaviors** window shows a component's path.
-
-### `instrument()` for a value inside an instrument
-
-Some instruments keep a control's state in their own code, where no variable holds it.
-`instrument(){:.kind}` takes the instrument's name and a path to the value, with a dot between each step:
-
-```profile
-state:
-  adf87_ant_mode:
-    name: ADF 87 ANT/ADF
-    read: instrument('KR87', 'AntMode')
-    write:
-      toggle: H('adf_AntAdf')
-```
-
-Add `'string'` after the path to read text.
-Where two instruments in the cockpit share a name, it takes the instrument's full key instead, as `instrument('KAS297B_1|Index=1', 'armedVerticalSpeed'){:.line}` does in the Baron.
-
-A read fails where its path finds nothing, as the IFD 550's tab does on a page that has no tabs.
-`.fallback(){:.kind}` gives it a value to read there instead: `.fallback('')` for text, or for a number, one the value never holds, such as `.fallback(-1)`.
-
-### `B()` for an input event
-
-An input event gives its value, as the C172's attitude indicator bars do:
-
-```profile
-state:
-  attitude_indicator:
-    name: Attitude Indicator
-    read: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS')
-    write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set')
-```
-
-### Listening for an event
-
-An event entry has an `on:{:.field}` line in place of `read:{:.field}`, and whenever its event fires, every other cockpit runs the entry's `write:{:.field}`.
-The C172's clock syncs its CONTROL button this way:
-
-`on: H('oclock_control'){:.line}`
-
-`on:{:.field}` takes a `K:`, `H:`, or `B:` event, or an `L:`, `Z:`, or `O:` variable, where each rise from 0 counts as the event firing once.
-
-### A value that changes by itself
-
-Some values move on their own, such as a tank's fuel as the engine burns it, so they never quite match between cockpits.
-`tolerance{:.field}` says how close two values have to be to count as the same, in the units the `read:{:.field}` gives:
-
-```profile
-state:
-  fuel_center:
-    name: Fuel Center
-    read: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
-    tolerance: 0.002
-    write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
-```
+For anything complex, where you'd have written calculator code, a write function runs JavaScript of your own.
+</Question>
 
 ## Writing
 
-An entry's `write:{:.field}` line moves the control to the shared value, the one every cockpit is to match.
+An entry's `write{:.field}` takes the shared state and applies it to your aircraft.
 
 <Question>
 **Why does every entry need a `write:{:.field}` line?**
@@ -163,56 +82,156 @@ Where writing that variable doesn't move the control, the entry would never sync
 An entry that shouldn't write at all says so with `write: none{:.line}`.
 </Question>
 
-### Variables
+#### Writing directly
 
-On a `write:{:.field}` line, Dual Input sets a variable to the shared value, as the fuel tank's entry above does.
+When the aircraft takes the value as it is, this is typically the best way to apply it:
 
-Not every variable moves its control when it's set.
-The SDK marks which sim variables can be set, and some of a component's variables only record a control's position for its own code.
-An `instrument(){:.kind}` can't be written at all.
-For each of these, the entry writes through an event instead, as the ADF's does.
+- `write: K('BEACON_LIGHTS_SET'){:.line}` uses a key event to set the value
+- `write: B('LIGHTING_POTENTIOMETER_7_Set'){:.line}` uses an input event to set the value
+- `write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100'){:.line}` sets a variable to the value
 
-### `K()` for a key event
+#### Toggling
 
-A key event with no other values takes the shared value as its only one:
-
-`write: K('MIXTURE1_SET'){:.line}`
-
-Other values go in the order the SDK lists them, and the shared value comes after them.
-So the C172's pitot cover sends 2, the cover's number, and then the shared value:
+When the only way to move a control is an event that flips it, use `toggle{:.field}`.
+Dual Input ensures that a toggle applies only when the values differ.
 
 ```profile
 state:
-  pitot_cover:
-    name: Pitot Cover
-    read: A('COVER ON:2', 'Bool')
-    write: K('COVER_SET', 2)
+  water_rudder:
+    name: Water Rudder
+    read: A('WATER RUDDER HANDLE POSITION', 'Bool')
+    write:
+      toggle: K('TOGGLE_WATER_RUDDER')
 ```
 
-Where the shared value goes earlier in the list, write `value` in its place.
-`value` can also change on the way: the altimeter reads millibars, and `K('KOHLSMAN_SET'){:.line}` takes sixteenths of one, then the altimeter's number:
+#### Stepping
+
+When a numeric control moves one notch at a time and there's no way to set it directly, you can use `inc{:.field}` and `dec{:.field}`.
+When writing such an entry, Dual Input compares the value in the aircraft with the target value, and repeats the `inc{:.field}` or `dec{:.field}` event until they're equal.
 
 ```profile
 state:
-  altimeter:
-    name: Altimeter
-    read: A('KOHLSMAN SETTING MB:0', 'Millibars')
-    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
+  decision_height:
+    name: Decision height
+    read: A('DECISION HEIGHT', 'Feet')
+    write:
+      inc: K('INCREASE_DECISION_HEIGHT')
+      dec: K('DECREASE_DECISION_HEIGHT')
+      step: 10
+      wrap: false
 ```
 
-### `H()` for an H: event
+#### Writing with a function
 
-An `H:` event takes no value.
-The C172's ADF switches between ANT and ADF on one:
+For complex operations, you can use a write function and implement your logic in JavaScript.
+In the example below, the Baron's ignition key springs back from start half a second after it's clicked.
+So its write first pushes the key's return time far into the future, which holds the key at start until it's let go:
 
-`toggle: H('adf_AntAdf'){:.line}`
+```profile
+state:
+  ignition_1:
+    name: Left ignition
+    read: L('BKSQ_IgnitionPosition_1')
+    write: |
+      (value) => {
+        if (value == 4) {
+          write(L('starterKnobReturnTime_L'), 1000000000)
+        }
+        write(L('BKSQ_IgnitionPosition_1'), value)
+      }
+```
 
-### `B()` for an input event
+Here's a more complex example, from the IFD 550 module.
+The IFD 550 groups its tabs under three page buttons, FMS, MAP, and AUX, and each page reopens on the tab it last showed.
+So its write looks up which page and position the target tab is at.
+If that page isn't showing, the write opens it and steps left to its first tab, then steps to the target:
 
-On a `write:{:.field}` line, an input event names the preset that moves the control, at the end of its name, such as `_Set`, `_Toggle`, or `_Push`, and the preset gets the shared value:
+```profile
+state:
+  ifd550_tab:
+    name: IFD 550 Tab
+    read: instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string').fallback('')
+    write: |
+      (value) => {
+        const tabs: any = {
+          FPL: ['FMS', 0], INFO: ['FMS', 1], WPT: ['FMS', 2], NRST: ['FMS', 3],
+          MAP: ['MAP', 0], CHART: ['MAP', 1],
+          AUDIO: ['AUX', 0], UTIL: ['AUX', 1], SETUP: ['AUX', 2], SYS: ['AUX', 3], ALERT: ['AUX', 4],
+        }
+        const to = tabs[value]
+        if (!to) {
+          return
+        }
+        const from = tabs[state.ifd550_tab]
+        let at = from && from[0] == to[0] ? from[1] : -1
+        if (to[0] == 'FMS') {
+          if (at < 0) {
+            // Opening a page shows the tab it last had, so step left to its first.
+            write(H('WT_IFD_1_FMS_LEFT'))
+            write(H('WT_IFD_1_FMS_LEFT')).repeat(4)
+            at = 0
+          }
+          if (to[1] > at) {
+            write(H('WT_IFD_1_FMS_RIGHT')).repeat(to[1] - at)
+          } else if (to[1] < at) {
+            write(H('WT_IFD_1_FMS_LEFT')).repeat(at - to[1])
+          }
+        }
+        // MAP and AUX step the same way
+      }
+```
 
-`write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set'){:.line}`
+A later page covers write functions in full.
 
-A preset that moves the control only for one value takes that value after its name, and always sends it, as the G1000's first softkey does with `B('AS1000_SOFTKEY_1_PFD_Set', 1){:.line}`.
+## When nothing can be read
 
-<ComingSoon>Counting reads, toggling, stepping, shadow values, owner, write functions, expect() and wait(), and an entry's other fields are coming next.</ComingSoon>
+Some controls have no value anything can read, such as a key that's only ever pressed.
+
+#### Event entries
+
+In these cases, you can use `on{:.field}` to listen for an event.
+Whenever the event fires, Dual Input replays it in every other cockpit.
+In the example below, when the transponder's 0 button is pressed, it's pressed in every other cockpit as well:
+
+```profile
+state:
+  as76c_zero:
+    name: AS76C 0
+    on: H('Transponder0')
+    write: B('NAVCOM_TRANSPONDER_0_PUSH')
+```
+
+Whenever possible, prefer reading a value to listening for an event.
+Dual Input keeps no state for an event entry.
+It only makes sure every cockpit repeats the same event, so it can't tell whether the cockpits match, or bring back one that missed a press.
+
+#### Shadow values
+
+Alternatively, you can use a shadow value: a value Dual Input keeps in its own memory.
+You give it a starting value, such as the one the aircraft loads with, and from then on Dual Input moves it up or down with the control's events.
+This gives the control a state, so Dual Input can sync it like any value it reads.
+
+For example, this map range counts the steps of its zoom events, starting with 5 (the map's default value):
+
+```profile
+state:
+  map_range:
+    name: Map range
+    default: 5
+    read:
+      inc: H('Map_Zoom_Out')
+      dec: H('Map_Zoom_In')
+      wrap: false
+      range: [0, 15]
+    write:
+      inc: H('Map_Zoom_Out')
+      dec: H('Map_Zoom_In')
+```
+
+Say your crew member joins late, after you've zoomed the map out 3 steps.
+Their map loads at step 5.
+An event entry would leave it there, since your zooms happened before they joined.
+With the shadow value, Dual Input knows the shared value is 8 and their shadow value starts at 5, so it zooms their map out 3 times to match.
+
+A shadow value stays right only while every aircraft starts at the default value.
+This is why Dual Input adds every shadow value to the **Preflight Checklist** and asks crew members to make sure it's set to the profile's default.

@@ -128,7 +128,9 @@ Each page's title comes from its content once it's written.
 
 ### How syncing works
 
-- **Owns:** what an entry's `read` and `write` are for, and `on` for an event entry, on the beacon's entry from Your first entry, so the pages on variables and events can say what each is for (user, 2026-12-07); the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
+- **Owns** (user, 2026-12-13): the idea alone, on the beacon's entry from Your first entry, opening "Instead of simply syncing changes, Dual Input maintains awareness of the aircraft's current state": Dual Input sends a change, and each cockpit compares and writes to match; and, under When nothing can be read, one paragraph on why reading a value beats listening for an event.
+  Its Reading, Writing, and When nothing can be read's event entries and shadow values moved to Sync entries as they were, since how to read and write is Sync entries' job, and the decisions below on those sections hold there (user, 2026-12-13).
+- **Owned until 2026-12-13:** what an entry's `read` and `write` are for, and `on` for an event entry, so the pages on variables and events can say what each is for (user, 2026-12-07); the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
 - **Decisions:** the page turns on "make sure X is Y" against "change X to Y" (user, 2026-12-06).
   FS Copilot and YourControls forward each change and apply it once.
   Dual Input keeps the session's value for every entry, makes every cockpit match it, and tells the pilots when one doesn't.
@@ -156,12 +158,14 @@ Each page's title comes from its content once it's written.
 - **Story** (user, 2026-12-10): Writing a profile runs What's in a profile, Variants, Modules, How syncing works, Sync entries, Displays, and Find variables and events: the overview, the aircraft a profile covers, what it imports, how sync works, how to read and write, displays, and how to find what to read and write.
   It replaces the five pages planned that morning under the name Reading and writing, and the Variables and events part, since How syncing works already says what each kind of read and write is, and a page apart for the sim's variables and events left Writing a profile stopping after the idea.
   Reading and Writing can split into two pages later, if the page grows too long, without changing the story (user, 2026-12-10).
-- **Owns,** in its sections:
-  - *Sim variables and events:* a table of each function, the kind of variable or event it names, and which lines take it, `read:`, `write:`, and `on:`, with links to the MSFS docs, in place of The sim's variables and events page; a fuller page can come later if newcomers need one (user, 2026-12-10).
-  - *Reading:* each kind on a `read:` line, with `A()`'s units and indexes, `L()`, `Z()`, `O()`'s component paths, and `instrument()`'s keys and `.fallback()`; counting reads; an event entry's `on:`, where an `L:`, `Z:`, or `O:` variable counts each rise from 0; and `tolerance`, for a value that changes by itself, as the gyro's drift and a burning tank.
-  - *Writing:* each kind on a `write:` line, `K()`'s values in the SDK's order with the written value after them unless `value` stands elsewhere, `B()`'s presets and a preset's own value; the box on why every entry needs a `write:` line (user, 2026-12-10); toggling, stepping and `pace`, shadow values, `owner: pilot_flying`, write functions with `write()`, `state`, `.repeat()`, `.every()`, and expressions of `value`, `expect()`, and `wait()`.
+- **Owns,** in its sections (user, 2026-12-13):
+  - *Sim variables and events:* what they are, as Microsoft and simmers know them, with no word on how an entry writes them: a sentence on what a sim variable is, each prefix under the SDK's name from its [Reverse Polish Notation page](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/)'s variable types, and links to the SDK's lists.
+    `Z:` is a scoped local variable, the SDK's name for `L:1:`, which is the same variable ([profiles log](../profiles/log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z)), since the SDK's "Custom SimVar" for `Z:` reads as `A:`; and `K:` is a key event, as the SDK's index of them is titled, where its table says Key Event ID.
+    Open: a list or a table, now that the `read:`, `write:`, and `on:` columns moved to Functions.
+  - *Reading, Writing, and When nothing can be read:* How syncing works' sections, moved as they were, with the box on calculator code, and Reading's list in the SDK's names; Writing gains the box on why every entry needs a `write:` line (user, 2026-12-10).
     A value-to-event switch, such as the ELT's, isn't an example here, since a simpler mechanism may replace it (user, 2026-12-09).
-  - *Other fields:* `name`, `notes`, which the EFB app's checklist shows under the entry's name, `variants` on an entry, and `ignore`.
+  - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page; `tolerance` and `on:`'s rises from 0 sit there for now.
+  - Not yet placed, here or in Reference: counting reads, `pace`, `owner: pilot_flying`, `expect()` and `wait()`, and an entry's other fields, `name`, `notes`, which the EFB app's checklist shows under the entry's name, `variants` on an entry, and `ignore`.
 - **Decisions** (user, 2026-12-10):
   - It's titled Sync entries, after drafts as Writing entries and Reading and writing, since it covers every part of an entry, other fields included, and What to expect's tile says "Write sync entries" (user, 2026-12-10).
   - The part's last page is titled Find variables and events, spelled out where the user said "vars" (user, 2026-12-10).
@@ -227,6 +231,7 @@ A part of its own, after Advanced techniques, since an author tests what they've
 
 ## Reference
 
+- **Functions:** `docs/profile-authors/functions.mdx`, written by hand on 2026-12-13 from Sync entries' sections on each function, so nothing written was lost when those sections went to Reference; it takes the rulebook's shape below when Reference is built (user, 2026-12-13).
 - **Profile fields:** built from the profile engine's description of each field, the one the editor's hovers show, which needs work of its own first (user, 2026-12-06).
 - **Variables, events, and functions:** built from the comments in `src/engines/profile-engine/levels/1/declarations.d.ts`, the TypeScript declarations a write function is checked against.
 - **Sync log words:** built from the extension's list, `src/apps/profile-extension/src/words.ts`, which its comment says the docs take their glossary from.
@@ -264,12 +269,13 @@ A page names a page that isn't written yet without linking it, since the link wo
 | What's in a profile | The parts table's `displays` and `state` rows, linked from the part's name as `aircraft` and `import` are | Displays, and Sync entries |
 | What's in a profile | Displays, state, and seats: the `displays` line | Displays |
 | Your first entry | Write one entry, for a reader whose aircraft the beacon's names don't fit | Find variables and events |
-| How syncing works | Reading: "Find variables and events shows how to find one." | Find variables and events |
-| How syncing works | Reading's box, "Why functions like A() and L(), and not calculator code?", which gets a closing link to the reasons in full (user, 2026-12-08) | Sync entries' table of sim variables and events, or Reference, wherever the reasons land |
-| How syncing works | Writing with a function: "A later page covers write functions in full." | Sync entries' write functions |
-| How syncing works | When nothing can be read: event entries and shadow values | Their entries in Reference |
+| Sync entries | Reading: "Find variables and events shows how to find one." | Find variables and events |
+| Sync entries | Reading's box, "Why functions like A() and L(), and not calculator code?", which gets a closing link to the reasons in full (user, 2026-12-08) | Reference, wherever the reasons land |
+| Sync entries | Writing with a function: "A later page covers write functions in full." | Write functions in Reference |
+| Sync entries | When nothing can be read: event entries and shadow values | Their entries in Reference |
 
-Before adding How syncing works' links, weigh one link to the reference over one per kind of read or write: links scattered through its lists can make the page look messy (user, 2026-12-10).
+These rows sat on How syncing works until its Reading, Writing, and When nothing can be read moved to Sync entries (user, 2026-12-13).
+Before adding them, weigh one link to the reference over one per kind of read or write: links scattered through the lists can make the page look messy (user, 2026-12-10).
 
 ## Open points
 

@@ -190,8 +190,9 @@ The part runs from how an entry reads and writes, to an entry's other fields, to
 
 - **Owns:** everything an entry can have besides its read and write: `name`; `notes`, which the EFB app's Notes page shows; `variants` on an entry; `ignore`; `tolerance`; and `owner: pilot_flying` (user, 2026-12-13).
 - **Decisions** (user, 2026-12-13): it's titled Other fields, after Entry settings, since `name`, `notes`, and `variants` aren't settings, and the Entries heading above it says whose fields they are.
-  - It reads like a dictionary: a `<Fields>` list, each field's line in the profile's colors, "Required" beside `name`, and what it does under it, since a heading for each field left too little under each, and a table's cells couldn't take an example later; the shape is the parameter lists of Stripe's and Mintlify's docs.
-  - The fields run in the formatter's order: `name`, `notes`, `tolerance`, `owner`, `variants`, `ignore`; each example is a C172 line, but `notes`, which the C172 has none of, and `ignore`, from the Bonanza's autopilot, whose aircraft the page doesn't name.
+  - It reads like a dictionary in a frame: a `<Fields>` list, each field's name alone in a column of its own, in the profile's colors, with what it takes under it, and what it does beside it, since a heading for each field left too little under each, and a table's cells couldn't take an example later.
+    A name shown with a value, as `owner: pilot_flying`, read as an example rather than a name, and an all-caps "Required" drew the eye from the fields, so "required" sits with what `name` takes, as quiet as it.
+  - The fields run in the formatter's order: `name`, `notes`, `tolerance`, `owner`, `variants`, `ignore`.
   - `notes` says what the code does: the Preflight Checklist shows them under a shadow value's entry, and a Notes page in the EFB app, which the user named, isn't built, so the page changes when it is.
   - `pace` isn't an entry field, since it goes in a stepping write or at the top of the profile, so it stays off the page, for a line under Reading and writing's Stepping.
   - `tolerance` moved here from Functions.

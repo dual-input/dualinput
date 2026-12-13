@@ -7,7 +7,7 @@
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
-// level, a list of fields as each field's lines, its first marked "(required)" where every entry needs the field, a
+// level, a list of fields as each field's name, with what it takes and "required" in parentheses, then its lines, a
 // check mark as "Yes", a caution sign as "Caution:", a page still to write as "Coming soon." or its own words,
 // a hint's note in parentheses, a table written as HTML as
 // plain HTML, its merged cells as <td>s with their spans, tiles as a numbered list, a code block of profile text as
@@ -82,10 +82,11 @@ function aircraftAsList(href?: string, body?: string): string {
   return words ? `${list}\n\n${href ? `[${words}](${href})` : words}` : list
 }
 
-/** A field as its line, marked "(required)" where every entry needs it, then what it does, each its own paragraph. */
+/** A field as its name, with what it takes and "required" where every entry needs it, then what it does. */
 function fieldAsLines(attributes: string, body: string): string {
-  const [line = "", ...rest] = body.trim().split(/\n[ \t]*\n/)
-  return [/\brequired\b/.test(attributes) ? `${line} (required)` : line, ...rest].join("\n\n")
+  const [name = "", ...rest] = body.trim().split(/\n[ \t]*\n/)
+  const notes = [/\btakes="([^"]*)"/.exec(attributes)?.[1], /\brequired\b/.test(attributes) && "required"].filter(Boolean)
+  return [notes.length > 0 ? `${name} (${notes.join(", ")})` : name, ...rest].join("\n\n")
 }
 
 function cardAsItem(attributes: string, body?: string): string {

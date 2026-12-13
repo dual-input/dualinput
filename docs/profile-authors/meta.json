@@ -9,6 +9,7 @@
     "install-the-tools",
     "your-first-entry",
     "how-syncing-works",
+    "testing",
     "---Profile overview---",
     "whats-in-a-profile",
     "variants",
@@ -18,11 +19,15 @@
     "find-variables-and-events",
     "ownership",
     "tolerance",
+    "side-effects",
+    "advanced-techniques",
     "---Displays---",
     "displays",
+    "---Submitting---",
+    "submit-your-profile",
     "---Reference---",
     "functions",
-    "---When something's wrong---",
-    "[Send a bug report](/send-a-bug-report#sending-the-log)"
+    "---",
+    "use-an-ai-tool"
   ]
 }

@@ -83,7 +83,8 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   The page that drafted each is in the history.
   What runs on your PC went with them, and came back the same evening: with an app in the sim's EFB, pilots may take all of Dual Input to run inside the sim, so the page says what runs where and what each part does (user, 2026-11-26).
   Known limits went too, after its rework as rows of what people want and can't do yet (8c8a0d1d): What syncs' table already answers whether something syncs, a feature's limits belong on its page, and what Dual Input doesn't do yet may come back as a roadmap (user, 2026-11-26).
-  Send a bug report moved to the docs' top level, at `/send-a-bug-report` beside the glossary, since profile authors and developers report bugs too and its steps are anyone's; the Pilots sidebar keeps a link to it under When something's wrong, and Profile authors' gets one once it has pages (user, 2026-11-26).
+  Send a bug report moved to the docs' top level, at `/send-a-bug-report` beside the glossary, since profile authors and developers report bugs too and its steps are anyone's; the Pilots sidebar keeps a link to it under When something's wrong (user, 2026-11-26).
+  Profile authors' sidebar has none, since it's crowded already and the docs' home page shows the page to anyone who looks for it (user, 2026-12-13).
   That link opens the page's "Sending the log", not the page itself, since Fumadocs gives a page to the first sidebar entry whose address is the page's, and Pilots' entry, coming first, showed the Pilots sidebar on a page that belongs to the top level (user, 2026-11-26; `neighbors` in the docs site's page template).
 - **Because:**
   - Each page answers one thing a pilot needs, named as the pilot would ask it, from an inventory of what pilots meet in the apps and the record.
@@ -96,23 +97,24 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 
 ## The profile authors' section goes from getting started to a reference
 
-- **Decided:** the profile authors' section has these parts, and one page apart at its end:
-  - **Getting started:** installing the tools, a first entry for the author's own aircraft, seen to sync, and how syncing works, the state Dual Input keeps against the forwarding of changes that FS Copilot and YourControls do.
+- **Decided:** the profile authors' section has these parts, and pages apart at its end:
+  - **Getting started:** installing the tools, a first entry for the author's own aircraft, seen to sync, how syncing works, the state Dual Input keeps against the forwarding of changes that FS Copilot and YourControls do, and testing a profile, alone with the recorder and with a crew, with the Sync log and `@test` notes.
   - **Profile overview:** the profile file, the aircraft it covers, and the modules it imports.
-  - **Entries:** the sim's variables and events, and each way an entry reads and writes; an entry's other fields; and where to find a control's variables and events, with the sim's Developer Mode and our instrument inspector.
+  - **Entries:** the sim's variables and events, and each way an entry reads and writes; where to find a control's variables and events, with the sim's Developer Mode and our instrument inspector; the fields that change how an entry syncs, a page each; and advanced techniques, one page of hard problems, a section each, with its solution.
   - **Displays:** syncing the aircraft's screens, a part so each way to sync a display gets a page as it comes.
-  - **Advanced techniques:** a catalog of hard problems, each from a real entry, with its solution.
-  - **Testing:** testing alone with the recorder and with a crew, the Sync log, and `@test` notes.
+  - **Submitting:** sending a profile from VS Code, and what follows until it's live for every pilot.
   - **Reference:** the profile's fields, the variables, events, and functions, and the Sync log's words, built from the profile engine's descriptions, level 1's declarations, and the extension's word list, so each changes with its source; and an entry for each code a profile's check reports, since the editor shows the codes.
-  - **Use an AI tool**, a page apart after Reference.
+  - **Use an AI tool**, a page in no part, after Reference, where other pages apart can join it.
 
   [The profile authors' outline](profile-authors-outline.md) gives each page, what it owns, and the user's calls for it.
   Examples come from the profile for the Cessna 172, which comes with the sim, and its modules, and from the Baron's only where the C172 has no case, but no page tours the C172's profile.
-  Coming from FS Copilot or YourControls waits until the rest of the section is written, and sending a profile waits for the design of how profiles are sent and reviewed, since a pull request on GitHub may not be smooth enough for authors.
-  Settled by the user on 2026-11-21 and 2026-11-22, arranged by the user on 2026-12-06, and rearranged on 2026-12-07 and 2026-12-13, when Writing a profile became Profile overview, Entries, and Displays.
+  Coming from FS Copilot or YourControls waits until the rest of the section is written.
+  Settled by the user on 2026-11-21 and 2026-11-22, arranged by the user on 2026-12-06, and rearranged on 2026-12-07 and 2026-12-13, when Writing a profile became Profile overview, Entries, and Displays, and later that day, when Testing joined Getting started, Advanced techniques became a page under Entries, and Submitting got a part.
 - **Because:**
-  - Each part serves a different moment in an author's work: setting up once, writing the profile, a control that won't sync, testing what's written, and checking one thing mid-work (user, 2026-12-06 and 2026-12-07).
-  - Getting started ends at how syncing works, right after a first entry, since it explains what the author just saw their entry do, and testing is part of the work after it (user, 2026-12-07 and 2026-12-13).
+  - Each part serves a different moment in an author's work: setting up once, writing the profile, sending it, and checking one thing mid-work (user, 2026-12-06, 2026-12-07, and 2026-12-13).
+  - How syncing works comes right after a first entry, since it explains what the author just saw their entry do (user, 2026-12-07 and 2026-12-13).
+  - Testing and Advanced techniques each held a page or two, and joined other parts, so the sidebar gains no part for them (user, 2026-12-13).
+  - Submitting sits above Reference, in the order an author works, so Reference stays the last part (proposed 2026-12-13, where the user left above or below Reference open).
   - Profile overview and Entries explain what the format can do in the order an author needs it, and the reference lists it, so a guided tour between the two would say it a third time (user, 2026-12-07).
   - Use an AI tool sits apart, so a newcomer working through the section isn't offered an AI tool before they know what they're doing (user, 2026-12-07).
     Whether the landing page keeps its AI tile is open in the outline.

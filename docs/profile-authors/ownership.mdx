@@ -19,7 +19,6 @@ state:
   throttle:
     name: Throttle
     read: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
-    tolerance: 100
     write: K('THROTTLE1_SET')
     owner: pilot_flying # [!code highlight]
 ```

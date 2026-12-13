@@ -418,6 +418,25 @@ state:
     write: K('BEACON_LIGHTS_SET')` },
 ]
 
+/** The same new profile as the docs' Displays page shows it, with a `displays:` just typed, before any display is picked. */
+const C172_DISPLAYS_REGIONS: Region[] = [
+  { from: 1, text: String.raw`maker: Asobo
+name: Cessna 172 Skyhawk
+status: experimental
+
+aircraft:
+  variants:
+    base: asobo_c172sp
+
+displays:
+
+state:
+  lights_beacon:
+    name: Beacon Lights
+    read: A('LIGHT BEACON:1', 'Bool')
+    write: K('BEACON_LIGHTS_SET')` },
+]
+
 /**
  * A C172 profile in progress, as the docs' Variants page opens with it: its two folders as `base` and `g1000`, and an
  * entry for every variant, one for `base`, and one for `g1000`, each as the C172's profile writes it.
@@ -669,6 +688,9 @@ const C172_NEW_LINES = linesOf(C172_NEW_REGIONS)
 export const C172_NEW: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines: C172_NEW_LINES, facts: factsOf(C172_NEW_LINES), aircraft: CLASSIC }
 const C172_FIRST_LINES = linesOf(C172_FIRST_REGIONS)
 export const C172_FIRST: Profile = { ...C172_NEW, lines: C172_FIRST_LINES, facts: factsOf(C172_FIRST_LINES) }
+const C172_DISPLAYS_LINES = linesOf(C172_DISPLAYS_REGIONS)
+/** Its flight is the C172 IFD Passengers, whose two IFDs are the displays to pick, and which its `base` folder covers. */
+export const C172_DISPLAYS: Profile = { ...C172_NEW, lines: C172_DISPLAYS_LINES, facts: factsOf(C172_DISPLAYS_LINES), aircraft: "C172SP IFD Passengers" }
 const C172_ADD_LINES = linesOf(C172_ADD_REGIONS)
 /**
  * The Variants page's profile isn't the one the flight runs, so the editor draws no Run lens or value beside its entries,

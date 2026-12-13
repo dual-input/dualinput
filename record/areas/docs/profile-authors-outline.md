@@ -6,21 +6,26 @@ Each entry says what the page owns, so a neighboring page says a line and links 
 An entry also collects the user's calls for its page as we write it.
 The section's scope is in [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference).
 
-The section has these parts, each for a different moment in an author's work, and one page apart at its end (user, 2026-12-06 and 2026-12-07; Profile overview, Entries, and Displays, 2026-12-13):
+The section has these parts, each for a different moment in an author's work, and pages in no part at its end (user, 2026-12-06 and 2026-12-07; Profile overview, Entries, Displays, and Submitting, 2026-12-13):
 
 | Part | The author | Its shape |
 | --- | --- | --- |
-| Getting started | is setting up, once | read in order |
+| Getting started | is setting up, once, and then testing what they write | read in order, with Testing read again when needed |
 | Profile overview | is starting a profile for their aircraft | read in order the first time: the file, the aircraft it covers, and what it imports |
-| Entries | is writing entries | read in order the first time: reading and writing, an entry's other fields, and finding what to read and write |
+| Entries | is writing entries | read in order the first time: reading and writing, finding what to read and write, the fields that change how an entry syncs, and Advanced techniques, a page of hard problems for when an author is stuck |
 | Displays | is syncing the aircraft's screens | one page for now, and a part so each way to sync a display gets a page as it comes, as figures may get a part of their own |
-| Advanced techniques | is stuck on a hard control | a catalog of problems and their solutions |
-| Testing | wants to know the profile holds up, and why a change didn't land | read when needed |
+| Submitting | is sending a profile to every pilot | one page for now, Submit your profile |
 | Reference | is checking one thing mid-work | complete, and built from the code where it can be |
 
 Profile overview, Entries, and Displays replaced one part, Writing a profile, so that "Reading and writing" and the pages after it read as entry pages under an Entries heading, with no need to say "entry" in their titles (user, 2026-12-13).
+Testing and Advanced techniques were parts of their own until later that day, when the Testing page joined Getting started and Advanced techniques became one page under Entries, since the sidebar is crowded enough (user, 2026-12-13).
+Submitting sits above Reference, as we proposed, where the user left above or below open (2026-12-13).
 
-Use an AI tool sits apart after Reference, and Profile overview and Entries explain what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
+Use an AI tool sits after Reference in no part, under the sidebar's unnamed separator, `---` in `meta.json`, where other pages apart can join it (user, 2026-12-13).
+Profile overview and Entries explain what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
+The sidebar has no When something's wrong part or link to Send a bug report, since it's crowded already and the docs' home page shows that page (user, 2026-12-13).
+
+A page in the sidebar that isn't written yet holds `<ComingSoon />`, with a working title and description until it's written with the user: Testing, Side effects, Advanced techniques, Submit your profile, and Use an AI tool got theirs on 2026-12-13.
 
 ## For every page
 
@@ -36,8 +41,8 @@ Use an AI tool sits apart after Reference, and Profile overview and Entries expl
 
 ## Getting started
 
-Getting started ends at How syncing works, after Your first entry, since once it holds only the idea it explains what the reader just saw happen to the beacon they wrote (user, 2026-12-13).
-It ended at Your first entry until then, since by that page an author has set up, written an entry, and seen it sync (user, 2026-12-07).
+How syncing works comes right after Your first entry, since once it holds only the idea it explains what the reader just saw happen to the beacon they wrote (user, 2026-12-13).
+Testing closes the part, after How syncing works (user, 2026-12-13), where the part had ended at How syncing works, and before that at Your first entry (user, 2026-12-07).
 
 ### What to expect
 
@@ -112,6 +117,20 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   The description is "How profile entries keep every cockpit in step.", in the style of the other "How" pages' descriptions, which answer the title's question in a few words.
   Open: "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
 
+### Testing
+
+`docs/profile-authors/testing.mdx`, the last page of Getting started (user, 2026-12-13), a coming-soon box until it's written.
+It was a part of its own, Testing, after Advanced techniques, since an author tests what they've written, and testing is no part of setting up (user, 2026-12-07).
+It's titled Testing, since "Test your profile" reads as an order, and "Testing your profile" didn't match Submit your profile (user, 2026-12-13).
+
+- **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; `@test` notes in the Testing panel; and Run refusing an entry the pilot flying owns when you don't have control, cut from Ownership.
+- **Open:** its shape, and whether it splits into pages once written.
+  A shape was proposed on 2026-12-07, before the section was rearranged, and not yet discussed:
+  - Test alone with the recorder: record a whole sequence, such as a startup; fix an entry, save, and play the same recording again, since a save keeps it; your controls move nothing while it plays; it works alone only.
+  - See why a change didn't land: the Sync log in VS Code's bottom panel, a row for each cause, opening to its steps, its last word the verdict, and a hover on any word for its meaning; Play clears it first.
+  - Test with a crew member: what only two PCs show (control passing, the pilot flying's controls put back, a change crossing the network); they need only Dual Input, since your save reaches them; the Session tab shows the save each PC runs; don't move a control while a save loads; and `@test` notes as the flight's checklist, in the Testing panel, with **Delete checked** for the ones that passed.
+  - Left out: Run, an AI tool checking notes, and the crew's figures going and coming back at each reload.
+
 ## Profile overview
 
 The part reads in the order an author works: the file, the aircraft it covers, and what it imports (user, 2026-12-07 and 2026-12-13), with the idea every entry rests on, How syncing works, at the end of Getting started (user, 2026-12-13).
@@ -158,7 +177,7 @@ Each page's title comes from its content once it's written.
 
 ## Entries
 
-The part runs from how an entry reads and writes, to finding what to read and write, to the fields that change how it syncs, a page each (user, 2026-12-13).
+The part runs from how an entry reads and writes, to finding what to read and write, to the fields that change how it syncs, a page each, to Advanced techniques (user, 2026-12-13).
 Half of each field's page is to catch an author's eye with something they can do, and the other half is how it works (user, 2026-12-13).
 The part stays titled Entries, not State entries after the `state:` block, since that block holds event entries too, which the glossary's "state entry" sets apart, and Reading and writing and Side effects teach them (user, 2026-12-13).
 The rest of an entry's fields get no page:
@@ -173,9 +192,9 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
 
 ### Reading and writing
 
-`docs/profile-authors/reading-and-writing.mdx`, drafted on 2026-12-10 under the title Sync entries.
+`docs/profile-authors/reading-and-writing.mdx`, drafted on 2026-12-10 under the title Sync entries, and done (user, 2026-12-13).
 
-- **Story** (user, 2026-12-10, and the parts, 2026-12-13): after Profile overview's What's in a profile, Variants, and Modules, Entries runs Reading and writing, Find variables and events, Ownership, Tolerance, and Side effects, and Displays is a part of its own.
+- **Story** (user, 2026-12-10, and the parts, 2026-12-13): after Profile overview's What's in a profile, Variants, and Modules, Entries runs Reading and writing, Find variables and events, Ownership, Tolerance, Side effects, and Advanced techniques, and Displays is a part of its own.
   How syncing works sat between Modules and Reading and writing until it moved to the end of Getting started (user, 2026-12-13).
   It replaces the five pages planned that morning under the name Reading and writing, and the Variables and events part, since How syncing works already says what each kind of read and write is, and a page apart for the sim's variables and events left Writing a profile stopping after the idea.
   Reading and Writing can split into two pages later, if the page grows too long, without changing the story (user, 2026-12-10).
@@ -187,7 +206,7 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
     A value-to-event switch, such as the ELT's, isn't an example here, since a simpler mechanism may replace it (user, 2026-12-09).
   - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page, where `on:`'s rises from 0 sit for now; `tolerance` is Tolerance's.
   - Counting reads, and `expect()` and `wait()`, are Reference's, and the fields that change how an entry syncs have pages of their own (user, 2026-12-13).
-  - `pace` isn't an entry field, since it goes in a stepping write or at the top of the profile, so it gets a line under Writing's Stepping.
+  - `pace` gets no line in the docs' pages, only the editor's hover and maybe Reference, since an author rarely needs it, and one who does will be asking why an entry doesn't work, which a reply on Discord answers (user, 2026-12-13).
 - **Decisions** (user, 2026-12-10):
   - It's titled Reading and writing, since it covers only how an entry reads and writes, and the fields that change how an entry syncs have pages of their own (user, 2026-12-13).
     It was titled Sync entries from 2026-12-10, after drafts as Writing entries and Reading and writing, while it was to cover every part of an entry.
@@ -219,7 +238,7 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
 `docs/profile-authors/ownership.mdx`, drafted on 2026-12-13 from the outline the user agreed; its title and Tolerance's are working titles until the user's read.
 
 - **Outline** (user, 2026-12-13): the C172's throttle with its `owner` line highlighted; what happens when the pilot flying moves it, when anyone else does, even with their own throttle hardware, as [putting back](../sync/04-order-and-recovery.md#putting-back) names, and when control passes; and a section on values the aircraft moves on its own, trim under the autopilot and gyro drift, where `pilot_flying` keeps every cockpit on the pilot flying's aircraft, and a shared entry trips the [driven-entry test](../sync/04-order-and-recovery.md#entries-the-aircraft-drives-itself) after 30s and shows "Couldn't sync".
-  A line on Run refusing an owned entry without control was outlined and left out, since no page introduces Run yet; it goes to Test a profile.
+  A line on Run refusing an owned entry without control was outlined and left out, since no page introduces Run yet; it goes to Testing.
 - **Decisions** (user, 2026-12-13): the description is "Set who can move a control."; the page opens on the default, anyone in the session, with `shared` in its color, then `owner` set to `pilot_flying`, the throttle, and the three points; the sentence on leaving `owner` out, and the section on values the aircraft moves on its own, are cut.
 - **Owns:** `owner`: with `pilot_flying`, the pilot flying's moves sync to everyone and a move in anyone else's cockpit is put back; with `shared`, the default, anyone moves the control; and when control passes, the new pilot flying's cockpit is set to each such control's last shared value where it differs, toggles aside (`sync-engine/src/state.rs`, `took_control`) (user, 2026-12-13).
 - **Framing** (proposed 2026-12-13): for controls only the pilot flying should move, such as the throttle, and it opens with the C172's throttle, whose entry has `owner: pilot_flying`.
@@ -243,29 +262,19 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
 - **Owns:** `ignore`: what a pilot's change of a control sets off, such as the autopilot master turning on the flight director, which another entry would send as a press of its own.
   In the code, an entry's `ignore` starts when its PC sends its own change of the control, and the next occurrence of each name it lists within 1s is that change's consequence (`sync-engine/src/events.rs`, `start_ignores`), so it isn't about Dual Input's writes, as the title the user first named said.
 - **Outline** (proposed 2026-12-13): the problem, a control that sets off another when both have event entries and Dual Input's write of the first sets off the second in the other cockpits too; `ignore`, and how it works; and that a second control with a state entry needs none, since a cockpit already where it should be gets no write.
-- **Open:** the example.
+- **Decisions** (user, 2026-12-13): the example is made up, since a page's examples don't have to be real.
   No profile in `dual-input/profiles` uses `ignore`, and the record's case, the Bonanza's autopilot click firing the director's toggle too ([01-format-and-delivery](../profiles/01-format-and-delivery.md#event-entries)), comes from the click's own code, so a replayed `K:AP_MASTER` wouldn't turn the other cockpit's director on, and `ignore` there would leave it off.
-  It fits only if the write runs the click's code, as an input event may, which the aircraft's files or the sim would settle.
+  A made-up example still has to work as the page says: Dual Input's write of the first control sets off the second in the other cockpit too, as an input event that runs the control's own code would.
 
-## Displays
+### Advanced techniques
 
-A part of its own, so each way to sync a display gets a page as it comes, such as WASM displays, as figures and seats may get a part of their own (user, 2026-12-13).
+`docs/profile-authors/advanced-techniques.mdx`, the last page under Entries, a coming-soon box until it's written.
 
-### Displays
-
-`docs/profile-authors/displays.mdx`, drafted on 2026-12-13 at the user's ask while they read Ownership and Tolerance, with no framing agreed first.
-
-- **Draft** (2026-12-13): screens that keep what they show in their own code, so Dual Input syncs their presses, worded as the pilots' What syncs words it; the C172's `displays` block; that a display's page can't be caught up for a pilot who joins late; Picking displays, with the picker's picture cropped to its panel, since its editor shows an older form of the profile, the palette command for a profile with no `displays:`, and identifiers against full keys in a sentence; and WASM displays, which sync or not by how the aircraft builds them, tested with the crew member's cursor on another display and their sim in front ([profiles log](../profiles/log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs)).
-- **Decisions** (user, 2026-12-13): the description is "Sync clickable displays."; the page opens on what the feature is, listing a display you click in `displays`, with the C172's IFD screens as a plain list, then what a press does, then `variants` as a second block, its point first and the C172's case in a sentence of its own, since the variant isn't the point; the page limit goes to a Known limits section at the end, where Dual Input "simply" repeats each press, the user's word for how plain the mechanism is, which prose-lint flags and the page keeps, with why catch-up can't bring a display back and that a replay after a drop of under 30 minutes does ([04-order-and-recovery](../sync/04-order-and-recovery.md)); Picking displays says the aircraft must be loaded with a Dual Input session running, "click", that Dual Input lists the aircraft's panels, and that hovering one outlines it, as two sentences; ticking, the palette command, and identifiers against full keys are cut; and WASM panels get one sentence, that some may not sync because of how the aircraft builds them, with no testing advice, in a section of their own rather than in Known limits.
-- **Owns:** pointer sync, the display picker, and HTML displays against WASM ones, small for now and growing if display sync gains more, as for WASM instruments (user, 2026-12-10).
-- **Decisions:** figures, `seats`, `location`, and `deadband`, get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07), and come with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
-
-## Advanced techniques
-
+One page that lists the techniques, a section each (user, 2026-12-13), where each technique was to have a page of its own in a part of its own (user, 2026-12-06).
 A catalog of hard problems authors meet, each from a real entry (user, 2026-12-06).
-A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Profile overview and Entries rather than repeating it.
+A section opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Profile overview and Entries rather than repeating it.
 A technique can belong to one family of aircraft, as long as the problem is real, since an author opens the catalog to solve their problem or to find a way to their own solution.
-Each page's title comes last, from its content.
+Each section's heading comes last, from its content.
 
 | Problem | Entries it comes from |
 | --- | --- |
@@ -279,19 +288,29 @@ Each page's title comes last, from its content.
 
 The magneto key's START stays out, since it didn't sync as the profile writes it (user, 2026-12-06).
 
-## Testing
+## Displays
 
-A part of its own, after Advanced techniques, since an author tests what they've written, and testing is no part of setting up (user, 2026-12-07).
+A part of its own, so each way to sync a display gets a page as it comes, such as WASM displays, as figures and seats may get a part of their own (user, 2026-12-13).
 
-### Test a profile
+### Displays
 
-- **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; and `@test` notes in the Testing panel.
-- **Open:** its shape, and whether it splits into pages once written.
-  A shape was proposed on 2026-12-07, before the section was rearranged, and not yet discussed:
-  - Test alone with the recorder: record a whole sequence, such as a startup; fix an entry, save, and play the same recording again, since a save keeps it; your controls move nothing while it plays; it works alone only.
-  - See why a change didn't land: the Sync log in VS Code's bottom panel, a row for each cause, opening to its steps, its last word the verdict, and a hover on any word for its meaning; Play clears it first.
-  - Test with a crew member: what only two PCs show (control passing, the pilot flying's controls put back, a change crossing the network); they need only Dual Input, since your save reaches them; the Session tab shows the save each PC runs; don't move a control while a save loads; and `@test` notes as the flight's checklist, in the Testing panel, with **Delete checked** for the ones that passed.
-  - Left out: Run, an AI tool checking notes, and the crew's figures going and coming back at each reload.
+`docs/profile-authors/displays.mdx`, drafted on 2026-12-13 at the user's ask while they read Ownership and Tolerance, with no framing agreed first.
+
+- **Picture** (user, 2026-12-13): the picker beside the editor, full width as Your first entry's pictures are, over Your first entry's new C172 profile with `displays:` just typed, since a new profile is where an author picks displays; the flight is the C172 IFD Passengers, with its two IFDs, `wt-ifd_1` and `wt-ifd_2`, ticked, since the GNS 530 and 430 aren't touchscreens, in a list made up from the C172 Classic's instruments as the inspector read them ([profiles log](../profiles/log.md#2026-11-28-an-instruments-own-fields-are-those-its-base-classes-dont-assign-and-the-instrument-inspector-lists-them-flat-with-big-groups-closed)) with the IFDs in the GNS units' place; it showed the Baron's profile and panels until then.
+- **Draft** (2026-12-13): screens that keep what they show in their own code, so Dual Input syncs their presses, worded as the pilots' What syncs words it; the C172's `displays` block; that a display's page can't be caught up for a pilot who joins late; Picking displays, with the picker's picture cropped to its panel, since its editor shows an older form of the profile, the palette command for a profile with no `displays:`, and identifiers against full keys in a sentence; and WASM displays, which sync or not by how the aircraft builds them, tested with the crew member's cursor on another display and their sim in front ([profiles log](../profiles/log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs)).
+- **Decisions** (user, 2026-12-13): the description is "Sync clickable displays."; the page opens on what the feature is, listing a display you click in `displays`, with the C172's IFD screens as a plain list, then what a press does, then `variants` as a second block, its point first and the C172's case in a sentence of its own, since the variant isn't the point; the page limit goes to a Known limits section at the end, where Dual Input "simply" repeats each press, the user's word for how plain the mechanism is, which prose-lint flags and the page keeps, with why catch-up can't bring a display back and that a replay after a drop of under 30 minutes does ([04-order-and-recovery](../sync/04-order-and-recovery.md)); Picking displays says the aircraft must be loaded with a Dual Input session running, "click", that Dual Input lists the aircraft's panels, and that hovering one outlines it, as two sentences; ticking, the palette command, and identifiers against full keys are cut; and WASM panels get one sentence, that some may not sync because of how the aircraft builds them, with no testing advice, in a section of their own rather than in Known limits.
+- **Owns:** pointer sync, the display picker, and HTML displays against WASM ones, small for now and growing if display sync gains more, as for WASM instruments (user, 2026-12-10).
+- **Decisions:** figures, `seats`, `location`, and `deadband`, get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07), and come with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+
+## Submitting
+
+A part of its own, above Reference (2026-12-13), with one page for now, so a profile that changes while you work is a section of Submit your profile rather than a page beside it, which a second page can take later.
+
+### Submit your profile
+
+`docs/profile-authors/submit-your-profile.mdx`, a coming-soon box until it's written, titled by the user on 2026-12-13.
+
+- **Owns:** sending a profile, updating one, and our review, as [09-getting-and-submitting](../profiles/09-getting-and-submitting.md) settled them with stage 25f on 2026-12-09; and what happens to your file when its profile changed while you worked.
 
 ## Reference
 
@@ -313,16 +332,16 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 ## Use an AI tool
 
+`docs/profile-authors/use-an-ai-tool.mdx`, a coming-soon box until it's written, which What to expect's AI tile links to.
+
 - **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
-- **Decisions:** it's a page apart after Reference, not part of Getting started, for the reason the docs' decisions give (user, 2026-12-07).
+- **Decisions:** it's a page apart after Reference, in no part, not part of Getting started, for the reason the docs' decisions give (user, 2026-12-07 and 2026-12-13).
   It shows the whole gear advisory conversation the landing page's tile opens with.
   Whether the landing page keeps that tile is an open point.
 
 ## Deferred
 
 - Coming from FS Copilot or YourControls, until the rest of the section is written (user, 2026-12-06).
-- Sending a profile, updating one, and our review, until the design of how profiles are sent settles them (user, 2026-12-06).
-  [09-getting-and-submitting](../profiles/09-getting-and-submitting.md) settled them with stage 25f on 2026-12-09, and the pages on submitting and on a profile that changes while you work wait for a place in the section, such as a part after Testing.
 - A page for each of the extension's tools, such as Run, the Sync log, and the recorder, beyond what Testing says of them (user, 2026-12-06).
 
 ## Links to add once their pages exist

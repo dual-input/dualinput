@@ -43,13 +43,14 @@ const dev = process.argv.indexOf("--dev")
 if (dev < 0) {
   await writeShots()
 } else {
-  // A page edited while the dev server runs can add a <Shot>, so the pictures are written again after each change to
-  // docs/, and a mistake in one, such as a focus the scene lacks, is printed rather than stopping the server.
+  // A page edited while the dev server runs can add a <Shot>, and a screenshot retaken can change only its picture,
+  // leaving its layout file as it was, so the pictures are written again after each change to docs/, and a mistake in
+  // one, such as a focus the scene lacks, is printed rather than stopping the server.
   const write = () => writeShots().catch((error: Error) => console.error(`prepare.ts: ${error.message}`))
   await write()
   let pending: NodeJS.Timeout | undefined
   fs.watch(DOCS, { recursive: true }, (_event, name) => {
-    if (!name || !/\.mdx$|\.json$|\.yaml$/.test(name)) return
+    if (!name || !/\.mdx$|\.json$|\.yaml$|\.png$/.test(name)) return
     clearTimeout(pending)
     pending = setTimeout(write, 300)
   })

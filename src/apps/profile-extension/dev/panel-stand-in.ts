@@ -132,6 +132,15 @@ const PANELS: PickerGroup[] = [
 ]
 
 /**
+ * The C172 IFD Passengers' panels, for the docs' Displays page: the C172 Classic's instruments as the instrument
+ * inspector read them (record/areas/profiles/log.md, 2026-11-28), with its GNS 530 and 430 swapped for the IFDs'
+ * `wt-ifd_1` and `wt-ifd_2`, as the C172's profile names them, a list made up from those rather than read, since a
+ * docs picture's example needn't be real (user, 2026-12-13). None is in `displays` yet, and the two touchscreens are
+ * ticked.
+ */
+const IFD_PANELS: PickerGroup[] = [row("KAP140"), row("KR87"), row("KT76C"), row("M803"), row("wt-ifd_1", { ticked: true }), row("wt-ifd_2", { ticked: true })]
+
+/**
  * The inspector's instruments: each of the picker's rows by its full key, and the C172's AS530, which the 58P doesn't
  * hold, for a Working Title instrument's deep list (dev/inspector-fields.ts).
  */
@@ -192,6 +201,7 @@ const SKIS = {
 }
 const C172: Status = { kind: "in-flight", aircraft: "Asobo Cessna 172 Skyhawk", runs: true, crew: false }
 const CLASSIC: Status = { kind: "in-flight", aircraft: "C172SP Classic Passengers", runs: true, crew: false }
+const IFD: Status = { kind: "in-flight", aircraft: "C172SP IFD Passengers", runs: true, crew: false }
 const noProfile = (title: string): Status => ({ kind: "no-profile", title, crew: false })
 
 const ADDING: Record<string, Scene> = {
@@ -372,6 +382,9 @@ export const SCENES: Record<string, Scene> = {
   "First, no session": at({ kind: "no-session" }),
   "First, in a flight": at(CLASSIC),
   "First, recording": { ...at(CLASSIC), recorder: { kind: "recording", elapsedMs: 12_000 } },
+  // The docs' Displays page's picker, in the C172 IFD Passengers, which the new profile's `base` folder covers, on
+  // `wt-ifd_2`, the second of the two IFDs an author ticks in order (user, 2026-12-13).
+  "First, picking displays": { ...at(IFD), body: { kind: "picker", picker: { groups: IFD_PANELS, active: "wt-ifd_2" } } },
   // The docs' What to expect page's states, in the C172's flight, whose profile its scenes' editor holds.
   "Building, in a flight": at(C172),
   get "Building, loading"(): Scene {

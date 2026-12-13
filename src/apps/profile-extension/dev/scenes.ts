@@ -10,7 +10,7 @@ import { PICK_PLACEHOLDER, PICK_TITLE, pickItems } from "../src/variant-filter.t
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { ADF87, BARON, C172, C172_ADD, C172_FILTER, C172_FILTERING, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
+import { ADF87, BARON, C172, C172_ADD, C172_DISPLAYS, C172_FILTER, C172_FILTERING, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
 import type { Pick } from "./quick-pick.tsx"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
@@ -111,6 +111,13 @@ const FIRST: Docs = { profile: C172_FIRST, first: 1, cursor: 12, readings: { lig
 const LENS: Docs = { profile: C172_FILTERING, first: 1, cursor: 6, readings: {}, width: 1300, sideBar: 350, noBottomPanel: true }
 const FILTER: Docs = { profile: C172_FILTER, first: 291, cursor: 292, readings: {}, width: 1300, sideBar: 350, noBottomPanel: true }
 const C172_VARIANTS = ["base", "g1000", "ifd", "aerial_advertising", "floats", "skis", "tow"]
+
+/**
+ * The docs' Displays page's scene: Your first entry's new C172 profile with `displays:` just typed, and the list of the
+ * C172 IFD Passengers' panels open beside it, with its two IFDs ticked, in the window that page's pictures use, so a
+ * picture of the list takes in the block it adds to (user, 2026-12-13).
+ */
+const DISPLAYS: Docs = { profile: C172_DISPLAYS, first: 1, cursor: 9, readings: { lights_beacon: "true" }, width: 880, sideBar: 380, noBottomPanel: true }
 
 /** The navigator's two columns, beside the window, so every block shows at once. */
 export const NAVIGATOR: Block[][] = [
@@ -230,6 +237,7 @@ export const NAVIGATOR: Block[][] = [
       ["The filter's list", "variants-filter-list", "First, no session", { ...LENS, width: 880, sideBar: 380, picking: { ids: C172_VARIANTS, ticked: ["g1000"], loaded: ["base", "ifd", "aerial_advertising"] } }],
       ["Filtered", "variants-filtered", "First, no session", { ...FILTER, first: 296, cursor: 296, filter: ["g1000"] }],
     ]),
+    docsBlock("Docs: Displays", [["Pick displays", "displays-pick", "First, picking displays", DISPLAYS]]),
   ],
   [
     block("Changes: the tile", [

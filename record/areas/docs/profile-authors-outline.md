@@ -6,17 +6,21 @@ Each entry says what the page owns, so a neighboring page says a line and links 
 An entry also collects the user's calls for its page as we write it.
 The section's scope is in [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference).
 
-The section has five parts, each for a different moment in an author's work, and one page apart at its end (user, 2026-12-06 and 2026-12-07):
+The section has these parts, each for a different moment in an author's work, and one page apart at its end (user, 2026-12-06 and 2026-12-07; Profile overview, Entries, and Displays, 2026-12-13):
 
 | Part | The author | Its shape |
 | --- | --- | --- |
 | Getting started | is setting up, once | read in order |
-| Writing a profile | is writing a profile for their aircraft | read in order the first time, from the file to every way an entry reads and writes |
+| Profile overview | is starting a profile for their aircraft | read in order the first time: the file, the aircraft it covers, and what it imports |
+| Entries | is writing entries | read in order the first time: reading and writing, an entry's other fields, and finding what to read and write |
+| Displays | is syncing the aircraft's screens | one page for now, and a part so each way to sync a display gets a page as it comes, as figures may get a part of their own |
 | Advanced techniques | is stuck on a hard control | a catalog of problems and their solutions |
 | Testing | wants to know the profile holds up, and why a change didn't land | read when needed |
 | Reference | is checking one thing mid-work | complete, and built from the code where it can be |
 
-Use an AI tool sits apart after Reference, and Writing a profile explains what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
+Profile overview, Entries, and Displays replaced one part, Writing a profile, so that "Reading and writing" and "Other fields" read as entry pages under an Entries heading, with no need to say "entry" in either title (user, 2026-12-13).
+
+Use an AI tool sits apart after Reference, and Profile overview and Entries explain what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
 
 ## For every page
 
@@ -25,7 +29,7 @@ Use an AI tool sits apart after Reference, and Writing a profile explains what t
 - Examples come from the Cessna 172's profile and the modules it imports, `aircraft/asobo-c172sp.yaml` and `modules/` in `dual-input/profiles`, and from the Baron's only where the C172 has no case (user, 2026-12-06).
   A page lists them in `sources` by their address on GitHub, since the profiles live in their own repository.
 - An author's AI tool reads these pages too: the MCP server points it to them and carries no copy of the format ([08-the-mcp-server](../profiles/08-the-mcp-server.md#what-the-ai-is-told)).
-  So Writing a profile and the reference are complete and exact, as well as quick to scan.
+  So Profile overview, Entries, and the reference are complete and exact, as well as quick to scan.
 - A page calls what an entry reads and writes the sim's variables and events, as simmers and the SDK's docs do, and never "names", which is our own word for them (user, 2026-12-07).
 - A page calls a JavaScript instrument an instrument, never a gauge, as the sim's own code does in `html_ui/Pages/VCockpit/Instruments/`, `BaseInstrument.js`, and `registerInstrument`, and as our `instrument()` does (user, 2026-12-07).
   The glossary's entry for instrument, added when a page first uses the word, gives gauge as another word for it, since `panel.cfg` lists each as an `htmlgauge`, and C++ modules are gauges.
@@ -79,14 +83,14 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
     Its example is the C172's, `asobo-c172sp.yaml`, as on What's in a profile, so both pages show one aircraft, though the C172's two packages, which start `fs24-`, show the rule less plainly than the Baron's one; an early profile named wrongly gets a fix suggested in review, until enough profiles show the pattern (user, 2026-12-07).
   - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers, and none shows `authors:`, which the format is to drop.
   - Videos would show the new file and the live value best, with a play button and no autoplay, but wait until the extension's look settles, since they'd be retaken by hand.
-  - It ends at the recorder, with no list of where to go next, since Writing a profile, the next part in the sidebar, teaches the rest in order.
+  - It ends at the recorder, with no list of where to go next, since the pages after it in the sidebar teach the rest in order.
   - A new profile's `status` stays `experimental` until a crew can fly with it, by [the statuses' meanings](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes).
 
 ### How syncing works
 
-- **Owns** (user, 2026-12-13): the idea alone, on the beacon's entry from Your first entry, opening "Instead of simply syncing changes, Dual Input maintains awareness of the aircraft's current state": Dual Input sends a change, and each cockpit compares and writes to match; then, right after the steps with no heading, what keeping state buys, since the steps alone read as forwarding changes (user, 2026-12-13): a cockpit set straight to the current state when preflight ends, on a late join, and after a sim or Dual Input restart; and what can't be caught up, events and a display's page, as the reason reading beats listening, linking to Sync entries' event entries.
+- **Owns** (user, 2026-12-13): the idea alone, on the beacon's entry from Your first entry, opening "Instead of simply syncing changes, Dual Input maintains awareness of the aircraft's current state": Dual Input sends a change, and each cockpit compares and writes to match; then, right after the steps with no heading, what keeping state buys, since the steps alone read as forwarding changes (user, 2026-12-13): a cockpit set straight to the current state when preflight ends, on a late join, and after a sim or Dual Input restart; and what can't be caught up, events and a display's page, as the reason reading beats listening, linking to Reading and writing's event entries.
   No example of a catch-up, no word on checking its writes, and no pointer to the pilots' Catching up, since those aren't worth the words (user, 2026-12-13); the replay after a short drop, the order of the writes, and "Couldn't sync" stay off the page too.
-  Its Reading, Writing, and When nothing can be read moved to Sync entries as they were, with no paragraph left behind on why reading beats listening, since Sync entries' event entries say it, since how to read and write is Sync entries' job, and the decisions below on those sections hold there (user, 2026-12-13).
+  Its Reading, Writing, and When nothing can be read moved to Reading and writing as they were, with no paragraph left behind on why reading beats listening, since Reading and writing's event entries say it, since how to read and write is Reading and writing's job, and the decisions below on those sections hold there (user, 2026-12-13).
 - **Owned until 2026-12-13:** what an entry's `read` and `write` are for, and `on` for an event entry, so the pages on variables and events can say what each is for (user, 2026-12-07); the state Dual Input keeps for each entry; a write checked against what the sim reads back; the pilot flying's controls, put back on other machines; catching up with values rather than events; why event entries are the exception; and what to leave out of a profile, such as each pilot's own volume and what the aircraft changes itself.
 - **Decisions:** the page turns on "make sure X is Y" against "change X to Y" (user, 2026-12-06).
   FS Copilot and YourControls forward each change and apply it once.
@@ -108,10 +112,9 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   The description is "How profile entries keep every cockpit in step.", in the style of the other "How" pages' descriptions, which answer the title's question in a few words.
   Open: "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
 
-## Writing a profile
+## Profile overview
 
-The part reads in the order an author works: the file, the aircraft it covers, and then each way an entry reads and writes (user, 2026-12-07), with the idea every entry rests on, How syncing works, at the end of Getting started (user, 2026-12-13).
-Sync entries' story, below, sets the part's pages and their order (user, 2026-12-10).
+The part reads in the order an author works: the file, the aircraft it covers, and what it imports (user, 2026-12-07 and 2026-12-13), with the idea every entry rests on, How syncing works, at the end of Getting started (user, 2026-12-13).
 Each page's title comes from its content once it's written.
 
 ### What's in a profile
@@ -122,7 +125,7 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-07):
   - It's called What's in a profile, since The profile format would promise the whole format, which the pages after it and Reference hold.
   - It opens with a trimmed C172 profile in one block, and a table of the top-level keys in the file's order, each linking to its page.
-  - `authors` stays out, since the format is to drop it, and an entry's `notes` go with an entry's other fields in Sync entries.
+  - `authors` stays out, since the format is to drop it, and an entry's `notes` go with an entry's other fields in Other fields.
   - A heading's case is the author's: the examples take the C172's headings as written.
 
 ### Variants
@@ -153,33 +156,40 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-08): modules read as anyone's work, not ours, since many will come from the community, so the page says "available modules" and "you can write them once"; overriding is leaving an entry out and syncing it yourself; an aircraft that runs its own fuel model is that profile's problem, not the page's; writing a module gives what one holds, when to write one, and two recommended conventions, keys starting with the instrument's name and the file named after the instrument's file, and nothing the checker already enforces or a reader would do anyway.
 - **Owns:** what a module is, a profile with no `aircraft` for an instrument or system several aircraft share; importing one; limiting an import to some variants with `variants`; leaving out or replacing its entries with `exclude`; the modules we ship, so an author doesn't write a G1000 that has a module; leaving out the fuel module when the aircraft runs its own fuel model; and writing a module of your own (user, 2026-12-07).
 
-### Sync entries
+## Entries
 
-`docs/profile-authors/sync-entries.mdx`, drafted on 2026-12-10.
+The part runs from how an entry reads and writes, to an entry's other fields, to finding what to read and write (user, 2026-12-13).
 
-- **Story** (user, 2026-12-10): Writing a profile runs What's in a profile, Variants, Modules, Sync entries, Displays, and Find variables and events: the overview, the aircraft a profile covers, what it imports, how to read and write, displays, and how to find what to read and write.
-  How syncing works sat between Modules and Sync entries until it moved to the end of Getting started (user, 2026-12-13).
+### Reading and writing
+
+`docs/profile-authors/reading-and-writing.mdx`, drafted on 2026-12-10 under the title Sync entries.
+
+- **Story** (user, 2026-12-10, and the parts, 2026-12-13): after Profile overview's What's in a profile, Variants, and Modules, Entries runs Reading and writing, Other fields, and Find variables and events, and Displays is a part of its own.
+  How syncing works sat between Modules and Reading and writing until it moved to the end of Getting started (user, 2026-12-13).
   It replaces the five pages planned that morning under the name Reading and writing, and the Variables and events part, since How syncing works already says what each kind of read and write is, and a page apart for the sim's variables and events left Writing a profile stopping after the idea.
   Reading and Writing can split into two pages later, if the page grows too long, without changing the story (user, 2026-12-10).
 - **Owns,** in its sections (user, 2026-12-13):
   - *Sim variables and events:* what they are, as Microsoft and simmers know them, with no word on how an entry writes them: a sentence on what a sim variable is, each prefix under the SDK's name from its [Reverse Polish Notation page](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/)'s variable types, and links to the SDK's lists.
     `Z:` is a scoped local variable, the SDK's name for `L:1:`, which is the same variable ([profiles log](../profiles/log.md#2026-11-27-l1-is-z-msfs-2024s-own-templates-keep-their-state-in-it-and-the-format-gains-z)), since the SDK's "Custom SimVar" for `Z:` reads as `A:`; and `K:` is a key event, as the SDK's index of them is titled, where its table says Key Event ID.
-    Open: a list or a table, now that the `read:`, `write:`, and `on:` columns moved to Functions.
+    A table of two columns, each prefix with its name, then a sentence or two as you'd tell a friend, since the names alone meant nothing to a newcomer, and a list of them was hard to parse (user, 2026-12-13): `Z:` is scoped to the aircraft that uses it where an `L:` is shared with everything in the sim, also written `L:1:`; `K:` events often take a value; `B:` input events are presets some controls come with, and a readable value isn't promised, since input events are the newer way and many aircraft use them little; "the SDK lists them", not "all".
   - *Reading, Writing, and When nothing can be read:* How syncing works' sections, moved as they were, with the box on calculator code, and Reading's list in the SDK's names; Writing gains the box on why every entry needs a `write:` line (user, 2026-12-10).
     A value-to-event switch, such as the ELT's, isn't an example here, since a simpler mechanism may replace it (user, 2026-12-09).
   - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page; `tolerance` and `on:`'s rises from 0 sit there for now.
-  - Not yet placed, here or in Reference: counting reads, `pace`, `owner: pilot_flying`, `expect()` and `wait()`, and an entry's other fields, `name`, `notes`, which the EFB app's checklist shows under the entry's name, `variants` on an entry, and `ignore`.
+  - Counting reads, and `expect()` and `wait()`, are Reference's, and an entry's other fields are Other fields' (user, 2026-12-13).
 - **Decisions** (user, 2026-12-10):
-  - It's titled Sync entries, after drafts as Writing entries and Reading and writing, since it covers every part of an entry, other fields included, and What to expect's tile says "Write sync entries" (user, 2026-12-10).
+  - It's titled Reading and writing, since it covers only how an entry reads and writes once an entry's other fields went to a page of their own (user, 2026-12-13).
+    It was titled Sync entries from 2026-12-10, after drafts as Writing entries and Reading and writing, while it was to cover every part of an entry.
   - The part's last page is titled Find variables and events, spelled out where the user said "vars" (user, 2026-12-10).
   - The page defines each part of an entry on its own, as if for the first time, rather than leaning on How syncing works, which uses reads and writes to explain the system.
   - Every field's exact syntax goes to Reference; this page explains what an author needs to understand to use each part well.
   - The Component variables page, which held `O()`'s account, was deleted on 2026-12-10, since nobody reads the docs yet, and git keeps it as `docs/profile-authors/component-variables.mdx`; finding a component's path goes to Find variables and events, and its button press to Advanced techniques.
 
-### Displays
+### Other fields
 
-- **Owns:** pointer sync, the display picker, and HTML displays against WASM ones, on a page of its own after Sync entries, small for now and growing if display sync gains more, as for WASM instruments (user, 2026-12-10).
-- **Decisions:** figures, `seats`, `location`, and `deadband`, get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07), and come with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+`docs/profile-authors/other-fields.mdx`, a coming-soon page from 2026-12-13.
+
+- **Owns:** everything an entry can have besides its read and write: `name`; `notes`, which the EFB app's Notes page shows; `variants` on an entry; `ignore`; `tolerance`, which sits on Functions for now; `owner: pilot_flying`; and `pace` (user, 2026-12-13).
+- **Decisions** (user, 2026-12-13): it's titled Other fields, after Entry settings, since `name`, `notes`, and `variants` aren't settings, and the Entries heading above it says whose fields they are.
 
 ### Find variables and events
 
@@ -196,13 +206,22 @@ Each page's title comes from its content once it's written.
   - The flow: when you need it; finding it with "Pick from the cockpit" above a `read: instrument(...)` line or from the suggestions inside `instrument(`, the cockpit's instruments listed with the one you're in outlined, a field that changes as you flip the control, and "Select value", which writes the `instrument()`; what it wrote, the instrument's name, or its full key where two share it, and a dotted path; and what can go wrong, a value not there yet, which `.fallback()` covers, a path through a list's position such as `entries.12`, which can move, and the hidden common fields.
   - The C172's ADF entry as What to expect's tile shows it, the inspector's dev-page scenes redrawn for the C172, and a line that `instrument()` is never written, so a write goes through events; nothing on how the inspector walks an instrument, or on the MCP server's tool.
 - **Decisions** (user, 2026-12-09):
-  - The page waits, last in Writing a profile (user, 2026-12-10), since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
+  - The page waits, last in Entries (user, 2026-12-10 and 2026-12-13), since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
   - Its section on a value inside an instrument waits with it, since an experienced author will likely find the inspector plain from the lens, and the few authors we start with can ask us directly.
+
+## Displays
+
+A part of its own, so each way to sync a display gets a page as it comes, such as WASM displays, as figures and seats may get a part of their own (user, 2026-12-13).
+
+### Displays
+
+- **Owns:** pointer sync, the display picker, and HTML displays against WASM ones, small for now and growing if display sync gains more, as for WASM instruments (user, 2026-12-10).
+- **Decisions:** figures, `seats`, `location`, and `deadband`, get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07), and come with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
 
 ## Advanced techniques
 
 A catalog of hard problems authors meet, each from a real entry (user, 2026-12-06).
-A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Writing a profile rather than repeating it.
+A page opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Profile overview and Entries rather than repeating it.
 A technique can belong to one family of aircraft, as long as the problem is real, since an author opens the catalog to solve their problem or to find a way to their own solution.
 Each page's title comes last, from its content.
 
@@ -234,7 +253,8 @@ A part of its own, after Advanced techniques, since an author tests what they've
 
 ## Reference
 
-- **Functions:** `docs/profile-authors/functions.mdx`, written by hand on 2026-12-13 from Sync entries' sections on each function, so nothing written was lost when those sections went to Reference; it takes the rulebook's shape below when Reference is built (user, 2026-12-13).
+- **Functions:** `docs/profile-authors/functions.mdx`, written by hand on 2026-12-13 from Reading and writing's sections on each function, so nothing written was lost when those sections went to Reference; it takes the rulebook's shape below when Reference is built (user, 2026-12-13).
+  It covers write functions in detail, `write()`, `state`, `value`, `.repeat()`, `.every()`, `expect()`, and `wait()`, which Reading and writing's Writing with a function links to, and those entries come next (user, 2026-12-13).
 - **Profile fields:** built from the profile engine's description of each field, the one the editor's hovers show, which needs work of its own first (user, 2026-12-06).
 - **Variables, events, and functions:** built from the comments in `src/engines/profile-engine/levels/1/declarations.d.ts`, the TypeScript declarations a write function is checked against.
 - **Sync log words:** built from the extension's list, `src/apps/profile-extension/src/words.ts`, which its comment says the docs take their glossary from.
@@ -265,19 +285,19 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 ## Links to add once their pages exist
 
-A page names a page that isn't written yet without linking it, since the link would lead to a missing page, so each of these gets its link when its target is written:
+A page names a page that isn't written yet without linking it, since the link would lead to a missing page, so each of these gets its link when its target is written.
+Reading and writing's Reading names no page for finding a variable, since the user cut that line (user, 2026-12-13).
+A page in the sidebar with a coming-soon box can take its link sooner (user, 2026-12-13):
 
 | Page | Where | Links to |
 | --- | --- | --- |
-| What's in a profile | The parts table's `displays` and `state` rows, linked from the part's name as `aircraft` and `import` are | Displays, and Sync entries |
+| What's in a profile | The parts table's `displays` and `state` rows, linked from the part's name as `aircraft` and `import` are | Displays, and Reading and writing |
 | What's in a profile | Displays, state, and seats: the `displays` line | Displays |
 | Your first entry | Write one entry, for a reader whose aircraft the beacon's names don't fit | Find variables and events |
-| Sync entries | Reading: "Find variables and events shows how to find one." | Find variables and events |
-| Sync entries | Reading's box, "Why functions like A() and L(), and not calculator code?", which gets a closing link to the reasons in full (user, 2026-12-08) | Reference, wherever the reasons land |
-| Sync entries | Writing with a function: "A later page covers write functions in full." | Write functions in Reference |
-| Sync entries | When nothing can be read: event entries and shadow values | Their entries in Reference |
+| Reading and writing | Reading's box, "Why functions like A() and L(), and not calculator code?", which gets a closing link to the reasons in full (user, 2026-12-08) | Reference, wherever the reasons land |
+| Reading and writing | When nothing can be read: event entries and shadow values | Their entries in Reference |
 
-These rows sat on How syncing works until its Reading, Writing, and When nothing can be read moved to Sync entries (user, 2026-12-13).
+These rows sat on How syncing works until its Reading, Writing, and When nothing can be read moved to Reading and writing (user, 2026-12-13).
 Before adding them, weigh one link to the reference over one per kind of read or write: links scattered through the lists can make the page look messy (user, 2026-12-10).
 
 ## Open points

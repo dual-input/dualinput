@@ -1,6 +1,6 @@
 ---
-title: Sync entries
-description: How an entry reads a control and writes it, with each kind of sim variable and event.
+title: Reading and writing
+description: A profile entry tells Dual Input how to read and write a control.
 reader: profile-author
 level: any
 need: "Profile author: write an entry for a control, reading and writing it the right way for its kind of variable or event."
@@ -22,24 +22,19 @@ sources:
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/
 ---
 
-A profile entry tells Dual Input how to read and write a control.
-To do that, it uses sim variables and events.
-
 ## Sim variables and events
 
-A sim variable is a named value for something in the sim, such as a switch's position or how bright the panel lights are.
+Dual Input uses these to read and write aircraft state.
 
-| Prefix | What it is |
+| Kind | What it is |
 | --- | --- |
-| `A:` | Simulation variable |
-| `L:` | Local variable |
-| `Z:` | Scoped local variable |
-| `O:` | Component variable |
-| `K:` | Key event |
-| `H:` | HTML event |
-| `B:` | Input event |
-
-The SDK lists the sim's own [variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), [key events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/), and [input events](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/).
+| `A:{:.name}` simulation variable | The sim's own variables for things every aircraft has, like the beacon, the fuel, or the altitude. The SDK [lists them](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/). |
+| `L:{:.name}` local variable | Variables an aircraft's own code creates for its controls, like how bright the panel lights are. Each aircraft has its own, so they aren't in the SDK. |
+| `Z:{:.name}` scoped local variable | Like `L:`, but scoped to the aircraft that uses them, where an `L:` is shared with everything in the sim. Also written `L:1:`. |
+| `O:{:.name}` component variable | Variables that belong to one part of the cockpit, such as a button or lever. You may need them when nothing else holds a control. |
+| `K:{:.name}` key event | The sim's own commands, such as turning on the beacon. Many take a value, such as a lever's position. The SDK [lists them](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/). |
+| `H:{:.name}` HTML event | Commands from the cockpit to the code behind an aircraft's screens and instruments, named by the aircraft's developer. |
+| `B:{:.name}` input event | Presets that move a control, such as `_Set` and `_Toggle`. Only some controls have them, and some also give a value you can read. |
 
 ## Reading
 
@@ -50,12 +45,10 @@ Once you find a variable that holds the state of the control you want to sync, y
 - `read: Z('Anim_CARGO_LEFT_Position'){:.line}` for a scoped local variable
 - `read: B('ELECTRICAL_BATTERY_1'){:.line}` for an input event
 - `read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value'){:.line}` for a component variable
-- `read: instrument('M803', 'topSelectorMode'){:.line}` for a value inside an instrument
-
-Find variables and events shows how to find one.
+- `read: instrument('M803', 'topSelectorMode'){:.line}` for a value in an instrument's JavaScript
 
 <Question>
-**Why functions like `A(){:.kind}` and `L(){:.kind}`, and not calculator code?**
+**Why functions like `A(){:.kind}` and `L(){:.kind}`, and not calculator code (RPN)?**
 
 Dual Input needs to know exactly what is being read and what is being written, so it can run its safeguards and checks.
 Calculator code written as strings would have to be parsed, which is fragile.
@@ -73,15 +66,6 @@ For anything complex, where you'd have written calculator code, a write function
 
 An entry's `write{:.field}` takes the shared state and applies it to your aircraft.
 
-<Question>
-**Why does every entry need a `write:{:.field}` line?**
-
-Every entry says how it writes, even when it writes the variable it reads, so you can never leave out a write by accident.
-If Dual Input wrote the read variable whenever an entry had no `write:{:.field}` line, a forgotten line would quietly turn the read into the write.
-Where writing that variable doesn't move the control, the entry would never sync, and nothing would point you to the line you forgot.
-An entry that shouldn't write at all says so with `write: none{:.line}`.
-</Question>
-
 #### Writing directly
 
 When the aircraft takes the value as it is, this is typically the best way to apply it:
@@ -89,6 +73,13 @@ When the aircraft takes the value as it is, this is typically the best way to ap
 - `write: K('BEACON_LIGHTS_SET'){:.line}` uses a key event to set the value
 - `write: B('LIGHTING_POTENTIOMETER_7_Set'){:.line}` uses an input event to set the value
 - `write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100'){:.line}` sets a variable to the value
+
+<Question>
+**`write:{:.field}` is not optional**
+
+Even when the read and the write use the same sim variable, Dual Input requires you to write it out a second time.
+This makes sure every `write:{:.field}` line is intentional, and forgetting one can't be quietly accepted.
+</Question>
 
 #### Toggling
 
@@ -124,7 +115,7 @@ state:
 #### Writing with a function
 
 For complex operations, you can use a write function and implement your logic in JavaScript.
-In the example below, the Baron's ignition key springs back from start half a second after it's clicked.
+In the example below, the ignition key springs back from start half a second after it's clicked.
 So its write first pushes the key's return time far into the future, which holds the key at start until it's let go:
 
 ```profile
@@ -181,7 +172,7 @@ state:
       }
 ```
 
-A later page covers write functions in full.
+[Functions](/profile-authors/functions) covers write functions in detail.
 
 ## When nothing can be read
 

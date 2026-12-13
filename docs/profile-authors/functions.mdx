@@ -16,6 +16,7 @@ sources:
   - https://github.com/dual-input/profiles/blob/main/modules/asobo_mpa_g1000.yaml
   - https://github.com/dual-input/profiles/blob/main/modules/workingtitle_ifd550.yaml
   - https://github.com/dual-input/profiles/blob/main/modules/fuel.yaml
+  - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/
@@ -29,7 +30,7 @@ Each kind of sim variable or event has a function of its own:
 | `L(){:.kind}` | A local variable | <Check /> | <Check /> | <Check /> |
 | `Z(){:.kind}` | A scoped local variable | <Check /> | <Check /> | <Check /> |
 | `O(){:.kind}` | A component variable | <Check /> | <Check /> | <Check /> |
-| `instrument(){:.kind}` | A value inside an instrument | <Check /> | | |
+| `instrument(){:.kind}` | A value in an instrument's JavaScript | <Check /> | | |
 | `K(){:.kind}` | A key event | | <Check /> | <Check /> |
 | `H(){:.kind}` | An HTML event | | <Check /> | <Check /> |
 | `B(){:.kind}` | An input event | <Check /> | <Check /> | <Check /> |
@@ -67,16 +68,8 @@ state:
 
 ### `Z()` for a scoped local variable
 
-A `Z:` variable is like an `L:` one, except that each copy of the aircraft in the sim keeps its own, where every copy shares an `L:` variable.
-Many controls in MSFS 2024's own aircraft keep their state in them, as the C172's cargo door does:
-
-```profile
-state:
-  cargo_door:
-    name: Cargo Door
-    read: Z('Anim_CARGO_LEFT_Position')
-    write: Z('Anim_CARGO_LEFT_Position')
-```
+A `Z:` variable is like an `L:` one, but scoped to the aircraft that uses it, where an `L:` variable is shared with everything in the sim.
+It's sometimes written `L:1:`, as in MSFS 2024's own templates, but in an entry it's always `Z(){:.kind}`.
 
 ### `O()` for a component variable
 
@@ -88,9 +81,9 @@ Some variables belong to one part of the cockpit, a component, such as a lever o
 Here `GRAPPLE_HOOK:LEVER_TIP` is the path to the C172's grapple hook lever, and `XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value` the variable it keeps its position in.
 Developer Mode's **Behaviors** window shows a component's path.
 
-### `instrument()` for a value inside an instrument
+### `instrument()` for a value in an instrument's JavaScript
 
-Some instruments keep a control's state in their own code, where no variable holds it.
+Some instruments keep a control's state in their own JavaScript, where no variable holds it.
 `instrument(){:.kind}` takes the instrument's name and a path to the value, with a dot between each step:
 
 ```profile

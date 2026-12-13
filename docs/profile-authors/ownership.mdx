@@ -1,0 +1,31 @@
+---
+title: Ownership
+description: Set who can move a control.
+reader: profile-author
+level: any
+need: "Profile author: keep a control in the pilot flying's hands, so nobody else moves it."
+sources:
+  - record/areas/sync/01-profile-entries.md
+  - record/areas/sync/04-order-and-recovery.md
+  - src/engines/sync-engine/src/state.rs
+  - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
+---
+
+By default, anyone in the session can move any control (`shared{:.word}`).
+To make a control <Term>pilot flying</Term> only, set `owner{:.field}` to `pilot_flying{:.word}`:
+
+```profile
+state:
+  throttle:
+    name: Throttle
+    read: A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')
+    tolerance: 100
+    write: K('THROTTLE1_SET')
+    owner: pilot_flying # [!code highlight]
+```
+
+Then:
+
+- When the pilot flying moves the throttle, it moves in every cockpit.
+- When anyone else moves it, even with their own throttle hardware, Dual Input puts it back where the pilot flying has it.
+- When another pilot takes control, Dual Input sets their throttle to where the last pilot flying left it, if it's anywhere else.

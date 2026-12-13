@@ -1,0 +1,33 @@
+---
+title: Tolerance
+description: Skip tiny changes.
+reader: profile-author
+level: any
+need: "Profile author: stop a value that changes in tiny steps all the time from syncing at every reading."
+sources:
+  - record/areas/profiles/log.md
+  - record/areas/sync/04-order-and-recovery.md
+  - record/areas/sync/05-units.md
+  - src/engines/sync-engine/src/state.rs
+  - src/engines/sync-engine/src/once.rs
+  - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
+---
+
+Some values change quickly in tiny steps.
+Without a tolerance, Dual Input would send each change, up to 20 times a second.
+
+`tolerance{:.field}` says how far a value has to move, in the read's units, before it counts as a change.
+In this example, the gyro drifts about 0.002° every second:
+
+```profile
+state:
+  gyro_drift:
+    name: Gyro Drift
+    read: A('GYRO DRIFT ERROR:0', 'Degrees')
+    tolerance: 0.5 # [!code highlight]
+    # ...
+```
+
+With `0.5{:.number}`, the drift syncs once for each half degree, about every 4 minutes instead of 20 times a second.
+
+Two cockpits within the tolerance of each other also count as matching.

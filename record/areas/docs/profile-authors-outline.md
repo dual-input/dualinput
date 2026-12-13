@@ -158,7 +158,7 @@ Each page's title comes from its content once it's written.
 
 ## Entries
 
-The part runs from how an entry reads and writes, to the fields that change how it syncs, a page each, to finding what to read and write (user, 2026-12-13).
+The part runs from how an entry reads and writes, to finding what to read and write, to the fields that change how it syncs, a page each (user, 2026-12-13).
 Half of each field's page is to catch an author's eye with something they can do, and the other half is how it works (user, 2026-12-13).
 The rest of an entry's fields get no page:
 
@@ -174,7 +174,7 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
 
 `docs/profile-authors/reading-and-writing.mdx`, drafted on 2026-12-10 under the title Sync entries.
 
-- **Story** (user, 2026-12-10, and the parts, 2026-12-13): after Profile overview's What's in a profile, Variants, and Modules, Entries runs Reading and writing, Ownership, Tolerance, Side effects, and Find variables and events, and Displays is a part of its own.
+- **Story** (user, 2026-12-10, and the parts, 2026-12-13): after Profile overview's What's in a profile, Variants, and Modules, Entries runs Reading and writing, Find variables and events, Ownership, Tolerance, and Side effects, and Displays is a part of its own.
   How syncing works sat between Modules and Reading and writing until it moved to the end of Getting started (user, 2026-12-13).
   It replaces the five pages planned that morning under the name Reading and writing, and the Variables and events part, since How syncing works already says what each kind of read and write is, and a page apart for the sim's variables and events left Writing a profile stopping after the idea.
   Reading and Writing can split into two pages later, if the page grows too long, without changing the story (user, 2026-12-10).
@@ -190,32 +190,10 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
 - **Decisions** (user, 2026-12-10):
   - It's titled Reading and writing, since it covers only how an entry reads and writes, and the fields that change how an entry syncs have pages of their own (user, 2026-12-13).
     It was titled Sync entries from 2026-12-10, after drafts as Writing entries and Reading and writing, while it was to cover every part of an entry.
-  - The part's last page is titled Find variables and events, spelled out where the user said "vars" (user, 2026-12-10).
+  - The page after it is titled Find variables and events, spelled out where the user said "vars" (user, 2026-12-10).
   - The page defines each part of an entry on its own, as if for the first time, rather than leaning on How syncing works, which uses reads and writes to explain the system.
   - Every field's exact syntax goes to Reference; this page explains what an author needs to understand to use each part well.
   - The Component variables page, which held `O()`'s account, was deleted on 2026-12-10, since nobody reads the docs yet, and git keeps it as `docs/profile-authors/component-variables.mdx`; finding a component's path goes to Find variables and events, and its button press to Advanced techniques.
-
-### Ownership
-
-A working title, as each title in this part is until its page is written.
-
-- **Owns:** `owner`: with `pilot_flying`, the pilot flying's moves sync to everyone and a move in anyone else's cockpit is put back; with `shared`, the default, anyone moves the control; and when control passes, the new pilot flying's cockpit is set to each such control's last shared value where it differs, toggles aside (`sync-engine/src/state.rs`, `took_control`) (user, 2026-12-13).
-- **Framing** (proposed 2026-12-13): for controls only the pilot flying should move, such as the throttle, and it opens with the C172's throttle, whose entry has `owner: pilot_flying`.
-
-### Tolerance
-
-- **Owns:** `tolerance` (user, 2026-12-13).
-- **Framing** (user, 2026-12-13): for values that change in tiny steps all the time, such as gyro drift.
-  Without a tolerance, Dual Input would send a change at nearly every reading; with `tolerance: 0.5`, a reading less than 0.5 from the last value it counted isn't a change, so the gyro syncs once for each half degree it moves (`sync-engine/src/state.rs`, `same_within`).
-  - The page gives the idea and how it works, and no advice on picking a number, since authors can judge when to use it (user, 2026-12-13).
-  - Gyro drift is named plainly, neither as the C172's nor as every aircraft's (user, 2026-12-13).
-  - Open: a sentence that the same rule decides when two cockpits match, so a cockpit that close gets no write.
-
-### Side effects
-
-- **Owns:** `ignore`: what a pilot's change of a control sets off, such as the autopilot master turning on the flight director, which another entry would send as a press of its own.
-  In the code, an entry's `ignore` starts when its PC sends its own change of the control, and the next occurrence of each name it lists within 1s is that change's consequence (`sync-engine/src/events.rs`, `start_ignores`), so it isn't about Dual Input's writes, as the title the user first named said.
-- **Open:** a real case, since no profile in `dual-input/profiles` uses `ignore`, and the record's autopilot master and flight director ([01-format-and-delivery](../profiles/01-format-and-delivery.md)) is an illustration.
 
 ### Find variables and events
 
@@ -232,8 +210,41 @@ A working title, as each title in this part is until its page is written.
   - The flow: when you need it; finding it with "Pick from the cockpit" above a `read: instrument(...)` line or from the suggestions inside `instrument(`, the cockpit's instruments listed with the one you're in outlined, a field that changes as you flip the control, and "Select value", which writes the `instrument()`; what it wrote, the instrument's name, or its full key where two share it, and a dotted path; and what can go wrong, a value not there yet, which `.fallback()` covers, a path through a list's position such as `entries.12`, which can move, and the hidden common fields.
   - The C172's ADF entry as What to expect's tile shows it, the inspector's dev-page scenes redrawn for the C172, and a line that `instrument()` is never written, so a write goes through events; nothing on how the inspector walks an instrument, or on the MCP server's tool.
 - **Decisions** (user, 2026-12-09):
-  - The page waits, last in Entries (user, 2026-12-10 and 2026-12-13), since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
+  - The page waits, right after Reading and writing (user, 2026-12-13), since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
   - Its section on a value inside an instrument waits with it, since an experienced author will likely find the inspector plain from the lens, and the few authors we start with can ask us directly.
+
+### Ownership
+
+`docs/profile-authors/ownership.mdx`, drafted on 2026-12-13 from the outline the user agreed; its title and Tolerance's are working titles until the user's read.
+
+- **Outline** (user, 2026-12-13): the C172's throttle with its `owner` line highlighted; what happens when the pilot flying moves it, when anyone else does, even with their own throttle hardware, as [putting back](../sync/04-order-and-recovery.md#putting-back) names, and when control passes; and a section on values the aircraft moves on its own, trim under the autopilot and gyro drift, where `pilot_flying` keeps every cockpit on the pilot flying's aircraft, and a shared entry trips the [driven-entry test](../sync/04-order-and-recovery.md#entries-the-aircraft-drives-itself) after 30s and shows "Couldn't sync".
+  A line on Run refusing an owned entry without control was outlined and left out, since no page introduces Run yet; it goes to Test a profile.
+- **Decisions** (user, 2026-12-13): the description is "Set who can move a control."; the page opens on the default, anyone in the session, with `shared` in its color, then `owner` set to `pilot_flying`, the throttle, and the three points; the sentence on leaving `owner` out, and the section on values the aircraft moves on its own, are cut.
+- **Owns:** `owner`: with `pilot_flying`, the pilot flying's moves sync to everyone and a move in anyone else's cockpit is put back; with `shared`, the default, anyone moves the control; and when control passes, the new pilot flying's cockpit is set to each such control's last shared value where it differs, toggles aside (`sync-engine/src/state.rs`, `took_control`) (user, 2026-12-13).
+- **Framing** (proposed 2026-12-13): for controls only the pilot flying should move, such as the throttle, and it opens with the C172's throttle, whose entry has `owner: pilot_flying`.
+
+### Tolerance
+
+`docs/profile-authors/tolerance.mdx`, drafted on 2026-12-13 from the outline the user agreed: the idea, part of the C172's gyro drift entry with `tolerance: 0.5` highlighted and its write function left as `# ...`, since no page covers `expect()` yet, and the sentence on matching cockpits, for the user to keep or cut.
+
+- **Decisions** (user, 2026-12-13): the description is short and plain, "Skip tiny changes.", where the user's "Suppress frequent changes" would have named frequency, though a tolerance filters by size, and "ignore" is a field of its own.
+  The page gives before and after in numbers: up to 20 times a second without a tolerance, as often as a state entry is sent ([profiles log](../profiles/log.md#2026-11-29-the-c172s-heading-indicator-keeps-its-setting-as-the-gyros-drift-which-moves-on-its-own-so-a-state-entry-gains-a-tolerance)), and with 0.5°, about every 4 minutes, from the C172's gyro drifting about 7° an hour in that entry's one run with the engine idling.
+  The page gives the example's gyro drift per second, about 0.002°, from the log's 0.009° or 0.010° every 5s, as more relatable than per hour or per frame, and never calls it the C172's; its opening names no example (user, 2026-12-13).
+  Its last sentence says only that cockpits within the tolerance count as matching.
+- **Owns:** `tolerance` (user, 2026-12-13).
+- **Framing** (user, 2026-12-13): for values that change in tiny steps all the time, such as gyro drift.
+  Without a tolerance, Dual Input would send a change at nearly every reading; with `tolerance: 0.5`, a reading less than 0.5 from the last value it counted isn't a change, so the gyro syncs once for each half degree it moves (`sync-engine/src/state.rs`, `same_within`).
+  - The page gives the idea and how it works, and no advice on picking a number, since authors can judge when to use it (user, 2026-12-13).
+  - Gyro drift is named plainly, neither as the C172's nor as every aircraft's (user, 2026-12-13).
+
+### Side effects
+
+- **Owns:** `ignore`: what a pilot's change of a control sets off, such as the autopilot master turning on the flight director, which another entry would send as a press of its own.
+  In the code, an entry's `ignore` starts when its PC sends its own change of the control, and the next occurrence of each name it lists within 1s is that change's consequence (`sync-engine/src/events.rs`, `start_ignores`), so it isn't about Dual Input's writes, as the title the user first named said.
+- **Outline** (proposed 2026-12-13): the problem, a control that sets off another when both have event entries and Dual Input's write of the first sets off the second in the other cockpits too; `ignore`, and how it works; and that a second control with a state entry needs none, since a cockpit already where it should be gets no write.
+- **Open:** the example.
+  No profile in `dual-input/profiles` uses `ignore`, and the record's case, the Bonanza's autopilot click firing the director's toggle too ([01-format-and-delivery](../profiles/01-format-and-delivery.md#event-entries)), comes from the click's own code, so a replayed `K:AP_MASTER` wouldn't turn the other cockpit's director on, and `ignore` there would leave it off.
+  It fits only if the write runs the click's code, as an input event may, which the aircraft's files or the sim would settle.
 
 ## Displays
 
@@ -241,6 +252,9 @@ A part of its own, so each way to sync a display gets a page as it comes, such a
 
 ### Displays
 
+`docs/profile-authors/displays.mdx`, drafted on 2026-12-13 at the user's ask while they read Ownership and Tolerance, with no framing agreed first.
+
+- **Draft** (2026-12-13): screens that keep what they show in their own code, so Dual Input syncs their presses, worded as the pilots' What syncs words it; the C172's `displays` block; that a display's page can't be caught up for a pilot who joins late; Picking displays, with the picker's picture cropped to its panel, since its editor shows an older form of the profile, the palette command for a profile with no `displays:`, and identifiers against full keys in a sentence; and WASM displays, which sync or not by how the aircraft builds them, tested with the crew member's cursor on another display and their sim in front ([profiles log](../profiles/log.md#2026-11-26-a-wasminstrument-display-loads-and-ticks-like-any-other-and-its-profiles-author-tests-whether-it-syncs)).
 - **Owns:** pointer sync, the display picker, and HTML displays against WASM ones, small for now and growing if display sync gains more, as for WASM instruments (user, 2026-12-10).
 - **Decisions:** figures, `seats`, `location`, and `deadband`, get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07), and come with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
 

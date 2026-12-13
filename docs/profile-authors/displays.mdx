@@ -1,12 +1,57 @@
 ---
 title: Displays
-description: Sync what an aircraft's screens show.
+description: Sync clickable displays.
 reader: profile-author
 level: any
 need: "Profile author: sync my aircraft's displays."
 sources:
   - record/areas/profiles/01-format-and-delivery.md
   - record/areas/profiles/04-the-extension-in-the-sim.md
+  - record/areas/profiles/log.md
+  - record/areas/sync/04-order-and-recovery.md
+  - docs/pilots/what-syncs.mdx
+  - src/apps/profile-extension/dev/scenes.ts
+  - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
 ---
 
-<ComingSoon />
+To sync a display you click in the cockpit, list it in `displays{:.top}`.
+The C172 lists its IFD screens:
+
+```profile
+displays:
+  - wt-ifd_1
+  - wt-ifd_2
+```
+
+When a pilot presses, holds, or drags on one of them, Dual Input plays the same press at the same spot on the other pilots' displays.
+
+To sync a display only in some variants, give it `variants{:.field}`.
+In the C172, the IFD screens are limited to the IFD variant:
+
+```profile
+displays:
+  - wt-ifd_1:
+      variants: ifd
+  - wt-ifd_2:
+      variants: ifd
+```
+
+## Picking displays
+
+While your aircraft is loaded in the sim with a Dual Input session running, click <Lens icon="inspect">Pick displays</Lens> above `displays:{:.top}`.
+Dual Input will list the aircraft's panels.
+Hovering over one will outline it in the sim.
+
+<Shot scene="profile-extension/pick-displays" focus='button "Close", listbox "The cockpit&apos;s panels", button "Select 2 displays"' margin="12" alt="The Pick displays list in VS Code, with the Baron's panels, the KX155B's first instrument ticked, and a Select 2 displays button under it." />
+
+## WASM panels
+
+Some aircraft's WASM panels may not sync, because of how the aircraft builds them.
+
+## Known limits
+
+Dual Input can't read the underlying state of a panel, so it simply repeats each press instead.
+This is why it can't make sure the displays are always in sync.
+If one cockpit's display drifts, a press replayed there will land on the wrong element.
+This is also why <Term>catch-up</Term> doesn't work with displays.
+A <Term>replay</Term> does: when a pilot's connection comes back after a drop of under 30 minutes, Dual Input plays the presses their displays missed, in order.

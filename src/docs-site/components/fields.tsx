@@ -16,7 +16,7 @@ export function Fields({ children }: { children: ReactNode }) {
 
 /**
  * One field: its name, what it takes, and "required" for a field every entry needs, then what it does, beside it, or
- * under it on a narrow screen. `id` is the anchor another page links to, as `/profile-authors/other-fields#owner`, and
+ * under it on a narrow screen. `id` is the anchor a link to the field names, as `#owner`, and
  * pointing at the field shows a link to it, as a heading does.
  */
 export function Field({ id, takes, required, children }: { id?: string; takes?: string; required?: boolean; children: ReactNode }) {

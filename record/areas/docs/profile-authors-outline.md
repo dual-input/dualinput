@@ -18,7 +18,7 @@ The section has these parts, each for a different moment in an author's work, an
 | Testing | wants to know the profile holds up, and why a change didn't land | read when needed |
 | Reference | is checking one thing mid-work | complete, and built from the code where it can be |
 
-Profile overview, Entries, and Displays replaced one part, Writing a profile, so that "Reading and writing" and "Other fields" read as entry pages under an Entries heading, with no need to say "entry" in either title (user, 2026-12-13).
+Profile overview, Entries, and Displays replaced one part, Writing a profile, so that "Reading and writing" and the pages after it read as entry pages under an Entries heading, with no need to say "entry" in their titles (user, 2026-12-13).
 
 Use an AI tool sits apart after Reference, and Profile overview and Entries explain what the format can do while the reference lists it, with no part that walks through the whole format between them, for the reasons [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference) give (user, 2026-12-07).
 
@@ -125,7 +125,7 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-07):
   - It's called What's in a profile, since The profile format would promise the whole format, which the pages after it and Reference hold.
   - It opens with a trimmed C172 profile in one block, and a table of the top-level keys in the file's order, each linking to its page.
-  - `authors` stays out, since the format is to drop it, and an entry's `notes` go with an entry's other fields in Other fields.
+  - `authors` stays out, since the format is to drop it, and so does an entry's `notes`, as [Entries](#entries) says.
   - A heading's case is the author's: the examples take the C172's headings as written.
 
 ### Variants
@@ -158,13 +158,23 @@ Each page's title comes from its content once it's written.
 
 ## Entries
 
-The part runs from how an entry reads and writes, to an entry's other fields, to finding what to read and write (user, 2026-12-13).
+The part runs from how an entry reads and writes, to the fields that change how it syncs, a page each, to finding what to read and write (user, 2026-12-13).
+Half of each field's page is to catch an author's eye with something they can do, and the other half is how it works (user, 2026-12-13).
+The rest of an entry's fields get no page:
+
+- `name`, since every example shows it.
+- `notes`, until notes are built: they're likely to become a block at the top of a profile, shown in a Notes section of the app, with a page of their own (user, 2026-12-13).
+  The code shows an entry's `notes` under a shadow value on the Preflight Checklist (`src/features/state-sync/efb/part.tsx`), which the user didn't intend, so that use may move or go when the block comes.
+- `variants` on an entry, since [Variants](#variants) opens with it (user, 2026-12-13).
+
+Other fields, a page listing an entry's fields besides its read and write, was drafted and deleted on 2026-12-13, once each field worth explaining had a page, and git keeps it as `docs/profile-authors/other-fields.mdx`.
+Its framed `<Fields>` list stays in the site's components for a later page (user, 2026-12-13).
 
 ### Reading and writing
 
 `docs/profile-authors/reading-and-writing.mdx`, drafted on 2026-12-10 under the title Sync entries.
 
-- **Story** (user, 2026-12-10, and the parts, 2026-12-13): after Profile overview's What's in a profile, Variants, and Modules, Entries runs Reading and writing, Other fields, and Find variables and events, and Displays is a part of its own.
+- **Story** (user, 2026-12-10, and the parts, 2026-12-13): after Profile overview's What's in a profile, Variants, and Modules, Entries runs Reading and writing, Ownership, Tolerance, Side effects, and Find variables and events, and Displays is a part of its own.
   How syncing works sat between Modules and Reading and writing until it moved to the end of Getting started (user, 2026-12-13).
   It replaces the five pages planned that morning under the name Reading and writing, and the Variables and events part, since How syncing works already says what each kind of read and write is, and a page apart for the sim's variables and events left Writing a profile stopping after the idea.
   Reading and Writing can split into two pages later, if the page grows too long, without changing the story (user, 2026-12-10).
@@ -174,28 +184,38 @@ The part runs from how an entry reads and writes, to an entry's other fields, to
     A table of two columns, each prefix with its name, then a sentence or two as you'd tell a friend, since the names alone meant nothing to a newcomer, and a list of them was hard to parse (user, 2026-12-13): `Z:` is scoped to the aircraft that uses it where an `L:` is shared with everything in the sim, also written `L:1:`; `K:` events often take a value; `B:` input events are presets some controls come with, and a readable value isn't promised, since input events are the newer way and many aircraft use them little; "the SDK lists them", not "all".
   - *Reading, Writing, and When nothing can be read:* How syncing works' sections, moved as they were, with the box on calculator code, and Reading's list in the SDK's names; Writing gains the box on why every entry needs a `write:` line (user, 2026-12-10).
     A value-to-event switch, such as the ELT's, isn't an example here, since a simpler mechanism may replace it (user, 2026-12-09).
-  - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page, where `on:`'s rises from 0 sit for now; `tolerance` is Other fields'.
-  - Counting reads, and `expect()` and `wait()`, are Reference's, and an entry's other fields are Other fields' (user, 2026-12-13).
+  - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page, where `on:`'s rises from 0 sit for now; `tolerance` is Tolerance's.
+  - Counting reads, and `expect()` and `wait()`, are Reference's, and the fields that change how an entry syncs have pages of their own (user, 2026-12-13).
+  - `pace` isn't an entry field, since it goes in a stepping write or at the top of the profile, so it gets a line under Writing's Stepping.
 - **Decisions** (user, 2026-12-10):
-  - It's titled Reading and writing, since it covers only how an entry reads and writes once an entry's other fields went to a page of their own (user, 2026-12-13).
+  - It's titled Reading and writing, since it covers only how an entry reads and writes, and the fields that change how an entry syncs have pages of their own (user, 2026-12-13).
     It was titled Sync entries from 2026-12-10, after drafts as Writing entries and Reading and writing, while it was to cover every part of an entry.
   - The part's last page is titled Find variables and events, spelled out where the user said "vars" (user, 2026-12-10).
   - The page defines each part of an entry on its own, as if for the first time, rather than leaning on How syncing works, which uses reads and writes to explain the system.
   - Every field's exact syntax goes to Reference; this page explains what an author needs to understand to use each part well.
   - The Component variables page, which held `O()`'s account, was deleted on 2026-12-10, since nobody reads the docs yet, and git keeps it as `docs/profile-authors/component-variables.mdx`; finding a component's path goes to Find variables and events, and its button press to Advanced techniques.
 
-### Other fields
+### Ownership
 
-`docs/profile-authors/other-fields.mdx`, drafted on 2026-12-13.
+A working title, as each title in this part is until its page is written.
 
-- **Owns:** everything an entry can have besides its read and write: `name`; `notes`, which the EFB app's Notes page shows; `variants` on an entry; `ignore`; `tolerance`; and `owner: pilot_flying` (user, 2026-12-13).
-- **Decisions** (user, 2026-12-13): it's titled Other fields, after Entry settings, since `name`, `notes`, and `variants` aren't settings, and the Entries heading above it says whose fields they are.
-  - It reads like a dictionary in a frame: a `<Fields>` list, each field's name alone in a column of its own, in the profile's colors, with what it takes under it, and what it does beside it, since a heading for each field left too little under each, and a table's cells couldn't take an example later.
-    A name shown with a value, as `owner: pilot_flying`, read as an example rather than a name, and an all-caps "Required" drew the eye from the fields, so "required" sits with what `name` takes, as quiet as it.
-  - The fields run in the formatter's order: `name`, `notes`, `tolerance`, `owner`, `variants`, `ignore`.
-  - `notes` says what the code does: the Preflight Checklist shows them under a shadow value's entry, and a Notes page in the EFB app, which the user named, isn't built, so the page changes when it is.
-  - `pace` isn't an entry field, since it goes in a stepping write or at the top of the profile, so it stays off the page, for a line under Reading and writing's Stepping.
-  - `tolerance` moved here from Functions.
+- **Owns:** `owner`: with `pilot_flying`, the pilot flying's moves sync to everyone and a move in anyone else's cockpit is put back; with `shared`, the default, anyone moves the control; and when control passes, the new pilot flying's cockpit is set to each such control's last shared value where it differs, toggles aside (`sync-engine/src/state.rs`, `took_control`) (user, 2026-12-13).
+- **Framing** (proposed 2026-12-13): for controls only the pilot flying should move, such as the throttle, and it opens with the C172's throttle, whose entry has `owner: pilot_flying`.
+
+### Tolerance
+
+- **Owns:** `tolerance` (user, 2026-12-13).
+- **Framing** (user, 2026-12-13): for values that change in tiny steps all the time, such as gyro drift.
+  Without a tolerance, Dual Input would send a change at nearly every reading; with `tolerance: 0.5`, a reading less than 0.5 from the last value it counted isn't a change, so the gyro syncs once for each half degree it moves (`sync-engine/src/state.rs`, `same_within`).
+  - The page gives the idea and how it works, and no advice on picking a number, since authors can judge when to use it (user, 2026-12-13).
+  - Gyro drift is named plainly, neither as the C172's nor as every aircraft's (user, 2026-12-13).
+  - Open: a sentence that the same rule decides when two cockpits match, so a cockpit that close gets no write.
+
+### Side effects
+
+- **Owns:** `ignore`: what a pilot's change of a control sets off, such as the autopilot master turning on the flight director, which another entry would send as a press of its own.
+  In the code, an entry's `ignore` starts when its PC sends its own change of the control, and the next occurrence of each name it lists within 1s is that change's consequence (`sync-engine/src/events.rs`, `start_ignores`), so it isn't about Dual Input's writes, as the title the user first named said.
+- **Open:** a real case, since no profile in `dual-input/profiles` uses `ignore`, and the record's autopilot master and flight director ([01-format-and-delivery](../profiles/01-format-and-delivery.md)) is an illustration.
 
 ### Find variables and events
 

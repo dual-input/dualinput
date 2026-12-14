@@ -6,19 +6,21 @@ Each entry says what the page owns, so a neighboring page says a line and links 
 An entry also collects the user's calls for its page as we write it.
 The section's scope is in [the docs' decisions](decisions.md#the-profile-authors-section-goes-from-getting-started-to-a-reference).
 
-The section has these parts, each for a different moment in an author's work, and pages in no part at its end (user, 2026-12-06 and 2026-12-07; Profile overview, Entries, Displays, and Submitting, 2026-12-13):
+The section has these parts, each for a different moment in an author's work, and pages in no part at its end (user, 2026-12-06 and 2026-12-07; Profile overview, Entries, Displays, and Submitting, 2026-12-13; Testing, 2026-12-14):
 
 | Part | The author | Its shape |
 | --- | --- | --- |
-| Getting started | is setting up, once, and then testing what they write | read in order, with Testing read again when needed |
+| Getting started | is setting up, once | read in order |
 | Profile overview | is starting a profile for their aircraft | read in order the first time: the file, the aircraft it covers, and what it imports |
 | Entries | is writing entries | read in order the first time: reading and writing, finding what to read and write, the fields that change how an entry syncs, and Advanced techniques, a page of hard problems for when an author is stuck |
 | Displays | is syncing the aircraft's screens | one page for now, and a part so each way to sync a display gets a page as it comes, as figures may get a part of their own |
+| Testing | is checking that their entries sync | one page, Testing, read again when needed |
 | Submitting | is sending a profile to every pilot | one page for now, Submit your profile |
 | Reference | is checking one thing mid-work | complete, and built from the code where it can be |
 
 Profile overview, Entries, and Displays replaced one part, Writing a profile, so that "Reading and writing" and the pages after it read as entry pages under an Entries heading, with no need to say "entry" in their titles (user, 2026-12-13).
 Testing and Advanced techniques were parts of their own until later that day, when the Testing page joined Getting started and Advanced techniques became one page under Entries, since the sidebar is crowded enough (user, 2026-12-13).
+Testing became a part again the next day, between Displays and Submitting, as its section below says (user, 2026-12-14).
 Submitting sits above Reference, as we proposed, where the user left above or below open (2026-12-13).
 
 Use an AI tool sits after Reference in no part, under the sidebar's unnamed separator, `---` in `meta.json`, where other pages apart can join it (user, 2026-12-13).
@@ -42,7 +44,7 @@ A page in the sidebar that isn't written yet holds `<ComingSoon />`, with a work
 ## Getting started
 
 How syncing works comes right after Your first entry, since once it holds only the idea it explains what the reader just saw happen to the beacon they wrote (user, 2026-12-13).
-Testing closes the part, after How syncing works (user, 2026-12-13), where the part had ended at How syncing works, and before that at Your first entry (user, 2026-12-07).
+How syncing works closes the part (user, 2026-12-14), where Testing closed it from 2026-12-13, and before that the part ended at Your first entry (user, 2026-12-07).
 
 ### Overview
 
@@ -117,23 +119,6 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   When nothing can be read has two small headings, Event entries and Shadow values. Shadow values' example is an unnamed map range in zoom steps, with no word that it's imaginary, and a late joiner shows what it does that an event entry can't; the Preflight Checklist asks crew members to check each default, since the checklist is to become every pilot's.
   The description is "How profile entries keep every cockpit in step.", in the style of the other "How" pages' descriptions, which answer the title's question in a few words.
   Open: "JavaScript" in Writing with a function beside the IFD example's TypeScript `: any`.
-
-### Testing
-
-`docs/profile-authors/testing.mdx`, the last page of Getting started (user, 2026-12-13), done (user, 2026-12-14), drafted on 2026-12-14 from the outline below, and reworked the same day from the user's read: no opening, since the description says it; a picture as wide as the page for Run, for the recorder with the Sync log below it, and for the test notes, each a docs scene of the C172 in the extension's `dev/scenes.ts` (`testing-run`, `testing-recorder`, `testing-notes`), since the bench's scenes show the Baron in the format before `state:`; the recorder "restores the cockpit state", saving changes keeps the recording, and a changed `read:` line needs a new one; the Sync log as "a panel that shows what Dual Input's sync engine did with each change"; "Invite someone to your session"; and test notes as a section of their own, a sentence and the picture.
-A second read the same day: Run shows "while the sim is running and you have a Dual Input session active", since an author testing isn't flying, and runs the write "in the sim", without the line on saved or not; saving "does not erase the recording"; the Sync log gets a picture of its own, `testing-sync-log`, a flight with Ana filtered with `-trim` and the throttle's put-back opened; the notes picture shows the C172's own note on the magnetos, "Does the starter hold more than 2.7s", and a made-up one on the standby battery, since a plain `A:` variable isn't what an author tests live; and `@test` takes its own color in a sentence, from the role `test` (user, 2026-12-14).
-It was a part of its own, Testing, after Advanced techniques, since an author tests what they've written, and testing is no part of setting up (user, 2026-12-07).
-It's titled Testing, since "Test your profile" reads as an order, and "Testing your profile" didn't match Submit your profile (user, 2026-12-13).
-
-- **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; `@test` notes in the Testing panel; and Run refusing an entry the pilot flying owns when you don't have control, cut from Ownership.
-- **Framing** (user, 2026-12-14): a list of the ways to test, each said for what it does rather than walked through as steps, since each tool is plain to use and its own words explain it; the page stands on its own for a reader who skipped Your first entry, so it names each tool before using it; and the other pilot is "someone else", since "crew" reads oddly for a test.
-- **Outline** (user's notes, 2026-12-14), its headings working ones:
-  - *Opening:* Dual Input has tools to test your profile by yourself while you build it, or you can fly with someone else to test it live.
-  - *Run:* the Run link above an entry runs its write with a value you give, for a quick check of one write ([04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#run)); it comes before the recorder, so the recorder's difference, changes arriving as another pilot's, reads against it (user, 2026-12-14).
-  - *The recorder:* it records what you do in the cockpit, and Play puts the cockpit back as it was, then plays your changes in the same order as if another pilot made them, so they go through the whole path a received change takes, where Run only runs the write ([05-the-recorder](../profiles/05-the-recorder.md#playback)); a save keeps the recording, so you can play it again after a fix. A picture of the recorder.
-  - *The Sync log:* what it is and where it is, in VS Code's bottom panel, a sentence on what it holds, a row for each change with what Dual Input did with it, and the tip that hovering a word with a dotted underline explains it, since the log explains its own words ([06-the-sync-log](../profiles/06-the-sync-log.md#what-an-author-sees)). A picture of the Sync log.
-  - *Testing with someone else:* host a session with your unpublished profile, and Dual Input sends it to the other pilot, and each save reloads it for everyone, so you can change an entry and try it again in seconds ([02-units](../profiles/02-units.md#test-sessions)); and a by-the-way box, that a comment starting `@test` in an entry lists in the Testing panel as a list of what to test, checked off as each passes ([profiles log](../profiles/log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes)), with no picture.
-  - Left out (user, 2026-12-14): steps for each tool; what to test alone and what with someone else, which is the author's call; the recorder's rules, alone only and your controls moving nothing while it plays, and what putting back leaves out; the Sync log's words, which its hovers explain; and Run as the pilot monitoring, which Ownership's cut line was for, since the Run link itself says "pilot flying only" (proposed).
 
 ## Profile overview
 
@@ -321,6 +306,27 @@ A part of its own, so each way to sync a display gets a page as it comes, such a
 - **Decisions** (user, 2026-12-13): the description is "Sync clickable displays."; the page opens on what the feature is, listing a display you click in `displays`, with the C172's IFD screens as a plain list, then what a press does, then `variants` as a second block, its point first and the C172's case in a sentence of its own, since the variant isn't the point; the page limit goes to a Known limits section at the end, where Dual Input "simply" repeats each press, the user's word for how plain the mechanism is, which prose-lint flags and the page keeps, with why catch-up can't bring a display back and that a replay after a drop of under 30 minutes does ([04-order-and-recovery](../sync/04-order-and-recovery.md)); Picking displays says the aircraft must be loaded with a Dual Input session running, "click", that Dual Input lists the aircraft's panels, and that hovering one outlines it, as two sentences; ticking, the palette command, and identifiers against full keys are cut; and WASM panels get one sentence, that some may not sync because of how the aircraft builds them, with no testing advice, in a section of their own rather than in Known limits.
 - **Owns:** pointer sync, the display picker, and HTML displays against WASM ones, small for now and growing if display sync gains more, as for WASM instruments (user, 2026-12-10).
 - **Decisions:** figures, `seats`, `location`, and `deadband`, get no page while seats are still being built, since what an author writes for them is likely to change (user, 2026-12-07), and come with [stage 29](../build/plan.md#29-the-seat-tool-in-the-profile-extension)'s seat tool, since placing a figure's hip and eyes by hand is guesswork.
+
+## Testing
+
+A part of its own, between Displays and Submitting, with one page, since testing is no part of setting up, and the sidebar then reads write, test, submit, as Overview's tiles do (user, 2026-12-14).
+
+### Testing
+
+`docs/profile-authors/testing.mdx`, the Testing part's one page (user, 2026-12-14), done (user, 2026-12-14), drafted on 2026-12-14 from the outline below, and reworked the same day from the user's read: no opening, since the description says it; a picture as wide as the page for Run, for the recorder with the Sync log below it, and for the test notes, each a docs scene of the C172 in the extension's `dev/scenes.ts` (`testing-run`, `testing-recorder`, `testing-notes`), since the bench's scenes show the Baron in the format before `state:`; the recorder "restores the cockpit state", saving changes keeps the recording, and a changed `read:` line needs a new one; the Sync log as "a panel that shows what Dual Input's sync engine did with each change"; "Invite someone to your session"; and test notes as a section of their own, a sentence and the picture.
+A second read the same day: Run shows "while the sim is running and you have a Dual Input session active", since an author testing isn't flying, and runs the write "in the sim", without the line on saved or not; saving "does not erase the recording"; the Sync log gets a picture of its own, `testing-sync-log`, a flight with Ana filtered with `-trim` and the throttle's put-back opened; the notes picture shows the C172's own note on the magnetos, "Does the starter hold more than 2.7s", and a made-up one on the standby battery, since a plain `A:` variable isn't what an author tests live; and `@test` takes its own color in a sentence, from the role `test` (user, 2026-12-14).
+It was first a part of its own after Advanced techniques (user, 2026-12-07), then the last page of Getting started (user, 2026-12-13).
+It's titled Testing, since "Test your profile" reads as an order, and "Testing your profile" didn't match Submit your profile (user, 2026-12-13).
+
+- **Owns:** testing alone with the recorder, which plays your recorded changes back into your cockpit as a crew member's would arrive; testing with a crew in a test session; the Sync log, for why a change did or didn't land; `@test` notes in the Testing panel; and Run refusing an entry the pilot flying owns when you don't have control, cut from Ownership.
+- **Framing** (user, 2026-12-14): a list of the ways to test, each said for what it does rather than walked through as steps, since each tool is plain to use and its own words explain it; the page stands on its own for a reader who skipped Your first entry, so it names each tool before using it; and the other pilot is "someone else", since "crew" reads oddly for a test.
+- **Outline** (user's notes, 2026-12-14), its headings working ones:
+  - *Opening:* Dual Input has tools to test your profile by yourself while you build it, or you can fly with someone else to test it live.
+  - *Run:* the Run link above an entry runs its write with a value you give, for a quick check of one write ([04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#run)); it comes before the recorder, so the recorder's difference, changes arriving as another pilot's, reads against it (user, 2026-12-14).
+  - *The recorder:* it records what you do in the cockpit, and Play puts the cockpit back as it was, then plays your changes in the same order as if another pilot made them, so they go through the whole path a received change takes, where Run only runs the write ([05-the-recorder](../profiles/05-the-recorder.md#playback)); a save keeps the recording, so you can play it again after a fix. A picture of the recorder.
+  - *The Sync log:* what it is and where it is, in VS Code's bottom panel, a sentence on what it holds, a row for each change with what Dual Input did with it, and the tip that hovering a word with a dotted underline explains it, since the log explains its own words ([06-the-sync-log](../profiles/06-the-sync-log.md#what-an-author-sees)). A picture of the Sync log.
+  - *Testing with someone else:* host a session with your unpublished profile, and Dual Input sends it to the other pilot, and each save reloads it for everyone, so you can change an entry and try it again in seconds ([02-units](../profiles/02-units.md#test-sessions)); and a by-the-way box, that a comment starting `@test` in an entry lists in the Testing panel as a list of what to test, checked off as each passes ([profiles log](../profiles/log.md#2026-11-29-a-comment-starting-test-lists-in-a-testing-panel-beside-the-sync-log-and-the-checks-are-a-file-on-the-pc-so-the-mcp-server-reads-and-checks-the-same-notes)), with no picture.
+  - Left out (user, 2026-12-14): steps for each tool; what to test alone and what with someone else, which is the author's call; the recorder's rules, alone only and your controls moving nothing while it plays, and what putting back leaves out; the Sync log's words, which its hovers explain; and Run as the pilot monitoring, which Ownership's cut line was for, since the Run link itself says "pilot flying only" (proposed).
 
 ## Submitting
 

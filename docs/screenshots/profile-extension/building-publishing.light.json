@@ -1,0 +1,10 @@
+{ "width": 1640, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Editor","x":106,"y":72,"width":754,"height":1632},
+  {"role":"region","label":"Dual Input","x":868,"y":72,"width":760,"height":1632},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":1640,"height":68},
+  {"role":"button","label":"Your changes","x":890,"y":156,"width":264,"height":64},
+  {"role":"button","label":"More","x":1542,"y":156,"width":64,"height":64},
+  {"role":"button","label":"asobo-c172sp.yaml","x":894,"y":430,"width":285,"height":48},
+  {"role":"button","label":"Your edits +4−4","x":1187,"y":430,"width":253,"height":48},
+  {"role":"button","label":"Open on Discord","x":910,"y":904,"width":262,"height":48}
+] }

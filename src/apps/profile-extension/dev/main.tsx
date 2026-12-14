@@ -66,9 +66,12 @@ function remember(key: string, value: string): void {
   }
 }
 
-const asked = new URLSearchParams(window.location.search).get("scene")
+const query = new URLSearchParams(window.location.search)
+const asked = query.get("scene")
 // A picture always starts from the page's own defaults, so only a page with no scene named picks up where it left off.
 const held = (key: string) => (asked === null ? recall(key) : null)
+/** The theme the address asks for, as tools/screenshots.ts asks for a docs picture's light copy with `palette=light`. */
+const askedPalette = query.get("palette")
 const FIRST = asked ?? held("scene")
 const START = FIRST !== null && FIRST in SCENES ? FIRST : "status-in-flight"
 const numberOr = (value: string | null, among: number[], fallback: number) => (value !== null && among.includes(Number(value)) ? Number(value) : fallback)
@@ -91,7 +94,7 @@ function Page() {
   const [scene, setScene] = useState(START)
   const [panel, setPanel] = useState<PanelScene>(() => panelOf(START))
   const [rows, setRows] = useState(() => logOf(START).rows)
-  const [palette, setPalette] = useState<Palette>(held("palette") === "light" ? "light" : "dark")
+  const [palette, setPalette] = useState<Palette>((askedPalette ?? held("palette")) === "light" ? "light" : "dark")
   const [sideBar, setSideBar] = useState(numberOr(held("side-bar"), SIDE_BARS, 350))
   const [panelHeight, setPanelHeight] = useState(numberOr(held("panel"), PANELS, 342))
   const [heard, setHeard] = useState<string[]>([])

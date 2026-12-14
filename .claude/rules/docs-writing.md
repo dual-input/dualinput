@@ -132,6 +132,7 @@ Each comes with what to aim for instead.
   If several pages name a place, add it to `docs/ui.yaml`.
 - **`<Shot>`** shows a screenshot from `docs/screenshots/`.
   `tools/screenshots.ts` keeps those current, so never use one taken by hand.
+  A profile extension picture also has a light copy, which the site shows in its light theme, so after adding a `<Shot>` of a profile extension scene, run the tool for that scene, which takes it.
   `scene` names the screenshot, as in `efb/before-a-session`.
   `focus='button "Host a session"'` crops around one element, by its role and name in the layout file beside the picture, and keeps 48 CSS pixels on each side.
   `focus='button "Ready", button "Go without"'` crops around several together, and `margin="12"` keeps 12 CSS pixels instead of 48.

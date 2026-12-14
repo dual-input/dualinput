@@ -41,20 +41,35 @@ export function Shot({ scene, focus, ring, crop, margin, size, wide, sky, inline
   const picture = manifest[shotKey({ scene, focus, ring, crop, margin: across, marginY: down, size: width === undefined || height === undefined ? undefined : { width, height }, sky })]
   if (!picture) throw new Error(`<Shot scene="${scene}"> has no picture: run \`npm run prepare-site\` in src/docs-site`)
 
+  // A picture with a light copy shows each in the site's theme of the same name, the dark one only while the page is dark.
+  // Tailwind writes only the classes it finds spelled out here, so each theme's display is written whole.
+  const themes = (look: string, display: "inline" | "inline-block") =>
+    picture.light
+      ? [
+          { files: picture.light, className: `${look} ${display === "inline" ? "dark:hidden" : "inline-block dark:hidden"}` },
+          { files: picture, className: `${look} ${display === "inline" ? "hidden dark:inline" : "hidden dark:inline-block"}` },
+        ]
+      : [{ files: picture, className: `${look} ${display}` }]
+
   if (inline) {
-    return <img src={picture.src} srcSet={`${picture.src} 1x, ${picture.src2x} 2x`} alt={alt} className="mx-0.5 !my-0 inline-block h-[1.6em] w-auto rounded-md align-middle" />
+    return themes("mx-0.5 !my-0 h-[1.6em] w-auto rounded-md align-middle", "inline-block").map(({ files, className }) => (
+      <img key={className} src={files.src} srcSet={`${files.src} 1x, ${files.src2x} 2x`} alt={alt} className={className} />
+    ))
   }
   return (
     <figure className="my-6">
-      <img
-        // A wide picture shows larger than its 1x copy, which a 1x screen would pick and stretch, so it takes the 2x one.
-        src={wide ? picture.src2x : picture.src}
-        srcSet={wide ? undefined : `${picture.src} 1x, ${picture.src2x} 2x`}
-        width={picture.width}
-        height={picture.height}
-        alt={alt}
-        className={wide ? "h-auto w-full rounded-lg border" : "rounded-lg border"}
-      />
+      {themes(wide ? "h-auto w-full rounded-lg border" : "rounded-lg border", "inline").map(({ files, className }) => (
+        <img
+          key={className}
+          // A wide picture shows larger than its 1x copy, which a 1x screen would pick and stretch, so it takes the 2x one.
+          src={wide ? files.src2x : files.src}
+          srcSet={wide ? undefined : `${files.src} 1x, ${files.src2x} 2x`}
+          width={picture.width}
+          height={picture.height}
+          alt={alt}
+          className={className}
+        />
+      ))}
       {caption ? <figcaption className="mt-2 text-sm text-fd-muted-foreground">{caption}</figcaption> : null}
     </figure>
   )

@@ -3,6 +3,7 @@
 Every state of Dual Input's screens that the apps' dev pages can show, taken from made-up sessions, so no real pilot's data shows.
 `node tools/screenshots.ts` writes this folder and this file, so change the tool or a page's scenes rather than either.
 A doc links a picture by its path from here, such as `efb/preflight.png`.
+A profile extension picture a docs page shows also has a light copy beside it, as `testing-run.light.png`, which the docs show in their light theme.
 
 ## The EFB app
 

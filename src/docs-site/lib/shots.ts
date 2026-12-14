@@ -66,7 +66,8 @@ export interface ShotPicture {
   src2x: string
   width: number
   height: number
-
+  /** The picture's copy in the app's light theme, where the screenshots hold one, which the site shows in its light theme. */
+  light?: { src: string; src2x: string }
 }
 
 interface Layout {

@@ -1,0 +1,8 @@
+{ "width": 2600, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Explorer","x":106,"y":72,"width":600,"height":1632},
+  {"role":"region","label":"Editor","x":714,"y":72,"width":1874,"height":1632},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":2600,"height":68},
+  {"role":"button","label":"Open Folder","x":148,"y":276,"width":516,"height":52},
+  {"role":"button","label":"Clone Repository","x":148,"y":552,"width":516,"height":52},
+  {"role":"button","label":"Get Dual Input's profiles","x":148,"y":729,"width":516,"height":52}
+] }

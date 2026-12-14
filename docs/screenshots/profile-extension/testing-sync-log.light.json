@@ -1,0 +1,20 @@
+{ "width": 2000, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Editor","x":106,"y":72,"width":1882,"height":660},
+  {"role":"region","label":"Sync log","x":106,"y":744,"width":1882,"height":960},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":2000,"height":68},
+  {"role":"button","label":"Filters","x":1452,"y":836,"width":146,"height":48},
+  {"role":"button","label":"Export","x":1606,"y":836,"width":150,"height":48},
+  {"role":"button","label":"10:41:02.087 parking_brake from Ana 0 landed","x":128,"y":954,"width":1838,"height":56},
+  {"role":"button","label":"10:41:05.917 throttle local change 9830 writes","x":128,"y":1010,"width":1838,"height":56},
+  {"role":"button","label":"10:41:05.953 throttle local change 3277 matches its synced value","x":128,"y":1242,"width":1838,"height":56},
+  {"role":"button","label":"10:41:10.518 flaps from Ana 5461 landed","x":128,"y":1298,"width":1838,"height":56},
+  {"role":"button","label":"10:41:14.164 lights_beacon local change 1 sent","x":128,"y":1354,"width":1838,"height":56},
+  {"role":"textbox","label":"Filter by entry","x":184,"y":828,"width":1058,"height":64},
+  {"role":"button","label":"Clear","x":1764,"y":836,"width":136,"height":48},
+  {"role":"button","label":"Clear's options","x":1902,"y":836,"width":48,"height":48},
+  {"role":"link","label":"parking_brake","x":376,"y":964,"width":180,"height":34},
+  {"role":"link","label":"throttle","x":376,"y":1020,"width":93,"height":34},
+  {"role":"link","label":"throttle","x":376,"y":1252,"width":93,"height":34},
+  {"role":"link","label":"flaps","x":376,"y":1308,"width":64,"height":34},
+  {"role":"link","label":"lights_beacon","x":376,"y":1364,"width":176,"height":34}
+] }

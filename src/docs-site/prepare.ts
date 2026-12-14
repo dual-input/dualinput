@@ -223,30 +223,37 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
   // from the frame's left edge, since the backdrop's gradient is the same color all along each row.
   const skyLeft = shot.sky ? Math.round(region.width / 2) : 0
   if (shot.sky) region.height = Math.min(layout.height - region.top, Math.round(region.height * 1.5))
-  let image = sharp(png).extract(region)
-  if (ring) {
-    const stroke = 3 * layout.scale
-    const pad = 4 * layout.scale
-    // An element at the frame's edge, such as the first tab, would have its ring cut off there, so the ring stays a
-    // stroke's width inside the picture.
-    const inside = stroke / 2
-    const left = Math.max(inside, ring.x - pad)
-    const top = Math.max(inside, ring.y - pad)
-    const right = Math.min(region.width - inside, ring.x + ring.width + pad)
-    const bottom = Math.min(region.height - inside, ring.y + ring.height + pad)
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${region.width}" height="${region.height}"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="${6 * layout.scale}" fill="none" stroke="#ef4444" stroke-width="${stroke}"/></svg>`
-    image = sharp(await image.png().toBuffer()).composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
-  }
-  if (skyLeft) image = sharp(await image.png().toBuffer()).extend({ left: skyLeft, extendWith: "copy" })
-  const full = await image.png().toBuffer()
   const width = region.width + skyLeft
   const height = region.height
   const name = `${shot.scene.replace(/[^a-z0-9]+/gi, "-")}-${crypto.createHash("sha256").update(shotKey(shot)).digest("hex").slice(0, 8)}`
-  fs.writeFileSync(path.join(SHOTS_OUT, `${name}@2x.png`), full)
-  await sharp(full).resize(Math.round(width / layout.scale)).png().toFile(path.join(SHOTS_OUT, `${name}.png`))
+  /** Crops `file` as above and writes it at 2x and 1x under the picture's name and `suffix`, giving the two addresses. */
+  const written = async (file: string, suffix: string): Promise<{ src: string; src2x: string }> => {
+    let image = sharp(file).extract(region)
+    if (ring) {
+      const stroke = 3 * layout.scale
+      const pad = 4 * layout.scale
+      // An element at the frame's edge, such as the first tab, would have its ring cut off there, so the ring stays a
+      // stroke's width inside the picture.
+      const inside = stroke / 2
+      const left = Math.max(inside, ring.x - pad)
+      const top = Math.max(inside, ring.y - pad)
+      const right = Math.min(region.width - inside, ring.x + ring.width + pad)
+      const bottom = Math.min(region.height - inside, ring.y + ring.height + pad)
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${region.width}" height="${region.height}"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="${6 * layout.scale}" fill="none" stroke="#ef4444" stroke-width="${stroke}"/></svg>`
+      image = sharp(await image.png().toBuffer()).composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
+    }
+    if (skyLeft) image = sharp(await image.png().toBuffer()).extend({ left: skyLeft, extendWith: "copy" })
+    const full = await image.png().toBuffer()
+    fs.writeFileSync(path.join(SHOTS_OUT, `${name}${suffix}@2x.png`), full)
+    await sharp(full).resize(Math.round(width / layout.scale)).png().toFile(path.join(SHOTS_OUT, `${name}${suffix}.png`))
+    return { src: `/generated/shots/${name}${suffix}.png`, src2x: `/generated/shots/${name}${suffix}@2x.png` }
+  }
+  // A scene drawn in a light theme too has a light copy beside it, as tools/screenshots.ts takes one for a scene a page
+  // shows, with the same layout, so the same crop fits it.
+  const lightPng = path.join(SCREENSHOTS, `${shot.scene}.light.png`)
   return {
-    src: `/generated/shots/${name}.png`,
-    src2x: `/generated/shots/${name}@2x.png`,
+    ...(await written(png, "")),
+    ...(fs.existsSync(lightPng) ? { light: await written(lightPng, ".light") } : {}),
     width: Math.round(width / layout.scale),
     height: Math.round(height / layout.scale),
   }

@@ -5,9 +5,12 @@
 //   node tools/screenshots.ts                         every scene of every page
 //   node tools/screenshots.ts efb                     every scene of the EFB app
 //   node tools/screenshots.ts efb james-flying       one scene, as its page lists it: the EFB app's by its ID
+//   node tools/screenshots.ts efb james-flying preflight   several scenes of one page
 //
 // A doc links a picture by its path, such as docs/screenshots/efb/james-flying.png. A run of a whole page deletes its
-// pictures whose scene is gone, and names each one, since a doc may still link it.
+// pictures whose scene is gone, and names each one, since a doc may still link it. A profile extension scene a docs page
+// shows also gets a light copy, as docs/screenshots/profile-extension/testing-run.light.png, which the docs site shows
+// in its light theme, so after you add a <Shot> of such a scene, run this for the scene.
 //
 // Beside each picture, a JSON file of the same name says where each labeled element shows in it, so the docs site can
 // crop a picture around one element, and its build fails when a label it crops around is gone:
@@ -56,16 +59,35 @@ const PREVIEW_SCENE = path.join(OUT, "efb", "flying-together.png")
 
 /**
  * The pages this takes, in the order the README shows them, each with its heading there, and a page wider than the
- * browser's window by default with a window of its own size.
+ * browser's window by default with a window of its own size. A page that draws a light theme too, as VS Code's window
+ * does, gives each scene a docs page shows a light copy, which the docs show in their light theme; the sim's screens
+ * have no light theme, so the EFB app's and the banner's pictures stay dark on a light page.
  */
-const PAGES: { name: string; heading: string; viewport?: { width: number; height: number } }[] = [
+const PAGES: { name: string; heading: string; viewport?: { width: number; height: number }; light?: true }[] = [
   { name: "efb", heading: "The EFB app" },
   { name: "banner", heading: "The banner" },
   { name: "desktop", heading: "The desktop app's window" },
   { name: "welcome", heading: "The welcome after an install" },
   // The profile extension's bench draws a 1,300px VS Code window beside its navigator.
-  { name: "profile-extension", heading: "The profile extension in VS Code", viewport: { width: 1800, height: 1000 } },
+  { name: "profile-extension", heading: "The profile extension in VS Code", viewport: { width: 1800, height: 1000 }, light: true },
 ]
+
+/** The theme a picture is taken in: the page's own, or the light one of a page that draws one, asked for in its address. */
+type Palette = "dark" | "light"
+
+/**
+ * The scenes of `page` a docs page shows, by their IDs, read from each `<Shot scene="page/id">` in docs/, so a light copy
+ * is taken only of a picture a reader sees, rather than of every scene the README lists.
+ */
+function shownInDocs(page: string): Set<string> {
+  const docs = path.join(ROOT, "docs")
+  const found = new Set<string>()
+  for (const name of fs.readdirSync(docs, { recursive: true }) as string[]) {
+    if (!name.endsWith(".mdx")) continue
+    for (const [, id] of fs.readFileSync(path.join(docs, name), "utf8").matchAll(new RegExp(`<Shot\\b[^>]*?\\bscene="${page}/([^"]+)"`, "g"))) found.add(id!)
+  }
+  return found
+}
 /** The browser's window for a page that names none. */
 const VIEWPORT = { width: 1280, height: 1400 }
 
@@ -113,7 +135,8 @@ type Scenes = { scenes: string[]; names: Record<string, string>; times: Partial<
 
 /** A page's address, starting on `scene` as a picture shows it: the EFB app's standing figure held still, and the banner's box with no line around it. */
 const fileHref = (file: string) => pathToFileURL(file).href
-const fileUrl = (page: string, scene?: string) => `${fileHref(path.join(BUILT, page, "index.html"))}${scene === undefined ? "" : `?scene=${encodeURIComponent(scene)}&still`}`
+const fileUrl = (page: string, scene?: string, palette: Palette = "dark") =>
+  `${fileHref(path.join(BUILT, page, "index.html"))}${scene === undefined ? "" : `?scene=${encodeURIComponent(scene)}&still${palette === "light" ? "&palette=light" : ""}`}`
 
 async function scenesOf(browser: Browser, page: string): Promise<Scenes> {
   const tab = await browser.newPage()
@@ -186,12 +209,12 @@ async function labeledIn(tab: Page, shot: ElementHandle): Promise<Labeled[]> {
  * Takes one scene's picture as a PNG of up to 256 colors, which drew the same as a full one on the apps' screens and took
  * half the bytes, and the JSON of where its labeled elements show in it.
  */
-async function take(tab: Page, page: string, scene: string, runMs: number): Promise<{ picture: Buffer; layout: string }> {
+async function take(tab: Page, page: string, scene: string, runMs: number, palette: Palette): Promise<{ picture: Buffer; layout: string }> {
   // The installed clock runs until it's paused, so it starts a minute early, and the pause takes it to the same moment
   // however long the two calls took.
   await tab.clock.install({ time: CLOCK.getTime() - 60_000 })
   await tab.clock.pauseAt(CLOCK)
-  await tab.goto(fileUrl(page, scene))
+  await tab.goto(fileUrl(page, scene, palette))
   // A font loads once text that uses it is drawn, and the standing figure keeps the size it first measures, so every
   // font loads before the page's clock starts.
   await tab.evaluate(() => Promise.all(Array.from(document.fonts).map((face) => face.load())))
@@ -290,6 +313,7 @@ function readme(scenes: Record<string, string[]>, names: Record<string, Record<s
     "Every state of Dual Input's screens that the apps' dev pages can show, taken from made-up sessions, so no real pilot's data shows.",
     "`node tools/screenshots.ts` writes this folder and this file, so change the tool or a page's scenes rather than either.",
     "A doc links a picture by its path from here, such as `efb/preflight.png`.",
+    "A profile extension picture a docs page shows also has a light copy beside it, as `testing-run.light.png`, which the docs show in their light theme.",
     "",
   ]
   for (const { name, heading } of PAGES) {
@@ -309,7 +333,7 @@ function readme(scenes: Record<string, string[]>, names: Record<string, Record<s
 }
 
 main(async () => {
-  const [onlyPage, onlyScene] = process.argv.slice(2)
+  const [onlyPage, ...onlyScenes] = process.argv.slice(2)
   if (onlyPage !== undefined && !PAGES.some((page) => page.name === onlyPage)) throw new Failed(`no page called ${onlyPage}: ${PAGES.map((page) => page.name).join(", ")}`)
 
   // Every page builds, even for one scene's picture, since the README names every page's scenes.
@@ -333,9 +357,16 @@ main(async () => {
       const twice = files.find((file, at) => files.indexOf(file) !== at)
       if (twice) throw new Failed(`two of ${name}'s scenes are both ${twice}.png; rename one in its stand-in`)
     }
-    if (onlyScene !== undefined && !scenes[onlyPage!]!.includes(onlyScene)) throw new Failed(`${onlyPage} has no scene called ${onlyScene}`)
+    const missing = onlyScenes.find((scene) => !scenes[onlyPage!]!.includes(scene))
+    if (missing !== undefined) throw new Failed(`${onlyPage} has no scene called ${missing}`)
 
-    const shots = PAGES.filter(({ name }) => onlyPage === undefined || name === onlyPage).flatMap(({ name }) => scenes[name]!.filter((scene) => onlyScene === undefined || scene === onlyScene).map((scene) => ({ page: name, scene })))
+    const shown: Record<string, Set<string>> = Object.fromEntries(PAGES.map(({ name, light }) => [name, light ? shownInDocs(name) : new Set<string>()]))
+    const shots = PAGES.filter(({ name }) => onlyPage === undefined || name === onlyPage).flatMap(({ name }) =>
+      scenes[name]!.filter((scene) => onlyScenes.length === 0 || onlyScenes.includes(scene)).flatMap((scene) => [
+        { page: name, scene, palette: "dark" as Palette },
+        ...(shown[name]!.has(slug(scene)) ? [{ page: name, scene, palette: "light" as Palette }] : []),
+      ]),
+    )
     let changed = 0
     const left = [...shots]
     await Promise.all(
@@ -343,9 +374,9 @@ main(async () => {
         for (let shot = left.shift(); shot !== undefined; shot = left.shift()) {
           // Playwright's clock is a context's, which every tab in it shares, so each scene gets a context of its own.
           const context = await browser.newContext({ deviceScaleFactor: SCALE, viewport: PAGES.find((page) => page.name === shot.page)!.viewport ?? VIEWPORT })
-          const { picture, layout } = await take(await context.newPage(), shot.page, shot.scene, times[shot.page]![shot.scene] ?? RUN_MS)
+          const { picture, layout } = await take(await context.newPage(), shot.page, shot.scene, times[shot.page]![shot.scene] ?? RUN_MS, shot.palette)
           await context.close()
-          const name = path.join(OUT, shot.page, slug(shot.scene))
+          const name = path.join(OUT, shot.page, `${slug(shot.scene)}${shot.palette === "light" ? ".light" : ""}`)
           fs.mkdirSync(path.dirname(name), { recursive: true })
           let wrote = false
           for (const [file, bytes] of [[`${name}.png`, picture], [`${name}.json`, Buffer.from(layout)]] as const) {
@@ -359,15 +390,22 @@ main(async () => {
       }),
     )
 
-    // A whole page's run deletes its pictures, and their layouts, of scenes that are gone.
-    if (onlyScene === undefined) {
+    // A whole page's run deletes its pictures, and their layouts, of scenes that are gone, and the light copies of scenes
+    // no docs page shows any more.
+    if (onlyScenes.length === 0) {
       for (const { name } of PAGES.filter((page) => onlyPage === undefined || page.name === onlyPage)) {
         const kept = new Set(scenes[name]!.map(slug))
         const folder = path.join(OUT, name)
         for (const file of fs.existsSync(folder) ? fs.readdirSync(folder) : []) {
-          if (/\.(png|json)$/.test(file) && !kept.has(file.replace(/\.(png|json)$/, ""))) {
+          const parts = /^(.+?)(\.light)?\.(png|json)$/.exec(file)
+          if (!parts) continue
+          const [, scene, light] = parts
+          if (!kept.has(scene!)) {
             fs.rmSync(path.join(folder, file))
             console.log(`deleted ${path.relative(ROOT, path.join(folder, file))}, whose scene is gone; a doc that links it needs another`)
+          } else if (light && !shown[name]!.has(scene!)) {
+            fs.rmSync(path.join(folder, file))
+            console.log(`deleted ${path.relative(ROOT, path.join(folder, file))}, a light copy no docs page shows`)
           }
         }
       }

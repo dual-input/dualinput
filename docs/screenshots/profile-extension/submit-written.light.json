@@ -1,0 +1,12 @@
+{ "width": 1760, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Editor","x":106,"y":72,"width":874,"height":1632},
+  {"role":"region","label":"Dual Input","x":988,"y":72,"width":760,"height":1632},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":1760,"height":68},
+  {"role":"button","label":"Your changes","x":1010,"y":156,"width":264,"height":64},
+  {"role":"button","label":"More","x":1662,"y":156,"width":64,"height":64},
+  {"role":"button","label":"asobo-c172sp.yaml","x":1014,"y":430,"width":285,"height":48},
+  {"role":"button","label":"Your edits +4−4","x":1307,"y":430,"width":253,"height":48},
+  {"role":"textbox","label":"What did you change?","x":1030,"y":598,"width":676,"height":204},
+  {"role":"button","label":"Submit","x":1030,"y":922,"width":676,"height":72},
+  {"role":"link","label":"Switch account","x":1234,"y":1020,"width":156,"height":28}
+] }

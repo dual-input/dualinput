@@ -1,0 +1,12 @@
+{ "width": 2400, "height": 1542, "scale": 2, "elements": [
+  {"role":"region","label":"Forum","x":0,"y":16,"width":1090,"height":1526},
+  {"role":"region","label":"Post","x":1106,"y":16,"width":1294,"height":1526},
+  {"role":"region","label":"Profile card","x":1252,"y":508,"width":1116,"height":366},
+  {"role":"region","label":"Submission card","x":1252,"y":1134,"width":1116,"height":364},
+  {"role":"image","label":"Partial","x":2162,"y":542,"width":172,"height":172},
+  {"role":"button","label":"Approve","x":1286,"y":1400,"width":160,"height":64},
+  {"role":"button","label":"Changes","x":1462,"y":1400,"width":208,"height":64},
+  {"role":"button","label":"Open in VS Code","x":1686,"y":1400,"width":313,"height":64},
+  {"role":"button","label":"More","x":2015,"y":1400,"width":72,"height":64},
+  {"role":"button","label":"View source","x":1286,"y":776,"width":252,"height":64}
+] }

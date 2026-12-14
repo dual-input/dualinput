@@ -136,6 +136,12 @@ const TESTING_RECORDER: Docs = { profile: C172, first: 54, cursor: 65, readings:
 const TESTING_LOG: Docs = { profile: C172, first: 54, cursor: 54, readings: C172_READINGS, width: 1000, noSideBar: true, panel: 480 }
 const TESTING_NOTES: Docs = { profile: C172_TESTS, first: 194, cursor: 199, readings: { apr_mode: "0", magnetos: "3", standby_battery: "1", alternator: "true" }, width: 880, noSideBar: true, panel: 480 }
 
+/**
+ * The docs' Submit your profile page's scene: the C172's page among the author's changes, with what they changed
+ * written, beside the profile's flaps, in the window the page's pictures use, so the picture takes in the panel whole.
+ */
+const SUBMITTING: Docs = { profile: C172, first: 60, cursor: 65, readings: {}, width: 880, sideBar: 380, noBottomPanel: true }
+
 /** The navigator's two columns, beside the window, so every block shows at once. */
 export const NAVIGATOR: Block[][] = [
   [
@@ -261,6 +267,7 @@ export const NAVIGATOR: Block[][] = [
       ["Sync log", "testing-sync-log", "Building, in a flight", TESTING_LOG, { log: "Docs: a flight with Ana" }],
       ["Notes", "testing-notes", "Building, in a flight", TESTING_NOTES, { tests: "Docs: two notes" }],
     ]),
+    docsBlock("Docs: Submit your profile", [["Written", "submit-written", "Submitting, written", SUBMITTING]]),
   ],
   [
     block("Changes: the tile", [

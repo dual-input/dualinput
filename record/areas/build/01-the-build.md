@@ -49,6 +49,8 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 > The docs site crops a light copy as it crops the dark picture, refuses one whose size differs, and shows each in its own theme.
 > The sim's screens, the EFB app's and the banner's, have no light theme, so they stay dark on a light page.
 > `node tools/screenshots.ts profile-extension testing-run first-live` takes several scenes of one page in one run.
+> The tool also pictures a drawing of the submission bot's post on Discord, the dev page `discord`, from `src/bot/pages/dev/discord.tsx`, with the bot's words and made-up people, in Discord's two themes, so the docs can show a post with nothing of a real server's in it (user, 2026-12-14).
+> Its sizes and colors were read from Discord's web app, and it draws in Noto Sans, from `@fontsource/noto-sans`, since Discord's own gg sans isn't ours to use.
 
 > **Note**
 > Since 2026-12-03, a developer rebuilds their running setup in two steps, so the dev app and the sim keep running through the build.

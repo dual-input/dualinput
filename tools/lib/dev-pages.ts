@@ -34,6 +34,9 @@ export const DEV_PAGES: Record<string, DevPage> = {
   },
   // The submission bot's two pages run in the author's own browser, so the sim sets no rules around them either.
   bot: { entry: "src/bot/pages/dev/main.tsx", content: ["src/bot/pages/src/**/*.{ts,tsx}", "src/bot/pages/dev/**/*.{ts,tsx}"], simRules: null },
+  // A drawing of the submission bot's post on Discord, for the docs' pictures, which Discord's own app shows, so the sim
+  // sets no rules around it either.
+  discord: { entry: "src/bot/pages/dev/discord.tsx", content: ["src/bot/pages/dev/discord.tsx"], simRules: null },
 }
 
 /** esbuild's options for a page's script, which tools/dev.ts adds its watch and its hook after each build to. */
@@ -48,9 +51,9 @@ export function scriptOptions(page: DevPage, outfile: string): esbuild.BuildOpti
     sourcemap: "external",
     define: { "process.env.NODE_ENV": '"production"' },
     // The profile extension's bench highlights the profile with vscode-oniguruma's WebAssembly, and draws VS Code's icons
-    // with its codicon font and its logo from an SVG, none of which a page that opens as a file can fetch, so all go in
-    // the script.
-    loader: { ".wasm": "binary", ".ttf": "dataurl", ".svg": "dataurl" },
+    // with its codicon font and its logo from an SVG, and the Discord post draws the bot's status tiles from their PNGs in
+    // Noto Sans from its WOFF2 files, none of which a page that opens as a file can fetch, so all go in the script.
+    loader: { ".wasm": "binary", ".ttf": "dataurl", ".svg": "dataurl", ".png": "dataurl", ".woff2": "dataurl" },
     logLevel: "warning",
   }
 }

@@ -6,6 +6,40 @@ level: any
 need: "Profile author: get my profile to every pilot."
 sources:
   - record/areas/profiles/09-getting-and-submitting.md
+  - src/apps/profile-extension/panel/src/changes.tsx
 ---
 
-<ComingSoon />
+## Send it
+
+Open **Your changes** at the top of the Dual Input panel, and pick your profile.
+Write what you changed under **What did you change?**, and click **Submit**.
+
+<Shot scene="profile-extension/submit-written" focus='region "Editor"' crop="corner" margin="-42 -32" size="785 477" wide alt="The C172's page among your changes in the Dual Input panel, with 'Fixed flaps not syncing' written above Submit, beside the profile." />
+
+The first time, the page will ask you to link your Discord account instead.
+Click **Link Discord**, sign in to Discord in your browser, and pick a contributor name.
+Profiles you submit become part of Dual Input's community profiles, under the MIT license.
+
+## What happens next
+
+If the profile is new, Dual Input's bot will create a post for it on Dual Input's Discord.
+If you're submitting an update to an existing profile, the bot will reply to the profile's existing post with your submission.
+
+<Shot scene="discord/profile-post" wide alt="The C172's post on Dual Input's Discord: the bot's card for the profile, and under it Sam's submission, Fixed flaps not syncing, waiting for approval." />
+
+Its page in the panel shows how far it has got:
+
+<Shot scene="profile-extension/building-publishing" focus='region "Editor"' crop="corner" margin="-42 -32" size="725 426" wide alt="The C172's page among your changes, its progress at Waiting for approval, after Submitted and Automated checks passed, with Open on Discord below." />
+
+Automated checks make sure the newest release of Dual Input can load your profile.
+A new profile needs an approval by a reviewer.
+An update to an existing profile can be approved by a reviewer or those who have previously contributed to it, including the original author.
+
+Once it's approved, it goes live, and pilots get it the next time they start the sim.
+
+## Change or withdraw it
+
+Until it's approved, you can still change your submission.
+Edit the file and submit again.
+
+You can withdraw it from VS Code or from Discord: pick **Withdraw submission** in the ⋯ menu at the top right of its page in the Dual Input panel, or **Withdraw** under ⋯ on its card on Discord.

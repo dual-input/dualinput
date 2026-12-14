@@ -71,6 +71,8 @@ const PAGES: { name: string; heading: string; viewport?: { width: number; height
   { name: "welcome", heading: "The welcome after an install" },
   // The profile extension's bench draws a 1,300px VS Code window beside its navigator.
   { name: "profile-extension", heading: "The profile extension in VS Code", viewport: { width: 1800, height: 1000 }, light: true },
+  // A drawing of the submission bot's post, in Discord's two themes.
+  { name: "discord", heading: "The submission bot's post on Discord", light: true },
 ]
 
 /** The theme a picture is taken in: the page's own, or the light one of a page that draws one, asked for in its address. */

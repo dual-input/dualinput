@@ -312,13 +312,23 @@ A part of its own, so each way to sync a display gets a page as it comes, such a
 
 ## Submitting
 
-A part of its own, above Reference (2026-12-13), with one page for now, so a profile that changes while you work is a section of Submit your profile rather than a page beside it, which a second page can take later.
+A part of its own, above Reference (2026-12-13), with one page for now; a profile that changes while you work gets a page beside it only if authors run into it, since the panel's own words cover it (user, 2026-12-14).
 
 ### Submit your profile
 
-`docs/profile-authors/submit-your-profile.mdx`, a coming-soon box until it's written, titled by the user on 2026-12-13.
+`docs/profile-authors/submit-your-profile.mdx`, titled by the user on 2026-12-13, done (user, 2026-12-14), drafted on 2026-12-14 from the outline below, with a picture of the C172's page written, `submit-written`, a docs scene of its own, and What to expect's `building-publishing` for its progress.
+On the draft (user, 2026-12-14): a change note reads as a person writes one, "Fixed flaps not syncing"; the first time, the page "will ask" to link Discord, and the author picks "a contributor name", with no line on where it shows; What happens next opens on the bot creating a post for a new profile and replying in an existing profile's post with an update, over a picture of such a post, a drawing of Discord's post pane in the dev page `discord` rather than a screenshot of the live server, so it can be tuned, its approval line naming the Reviewer role as the bot's does; changing a submission is "Edit the file and submit again"; and withdrawing works from the panel's ⋯ menu or the card's ⋯ on Discord.
+The paragraph on approval is the user's: automated checks make sure the newest release of Dual Input can load your profile, a new profile needs an approval by a reviewer, and an update can be approved by a reviewer or those who have previously contributed to it, including the original author (user, 2026-12-14).
 
-- **Owns:** sending a profile, updating one, and our review, as [09-getting-and-submitting](../profiles/09-getting-and-submitting.md) settled them with stage 25f on 2026-12-09; and what happens to your file when its profile changed while you worked.
+- **Owns:** sending a profile, updating one, and our review, as [09-getting-and-submitting](../profiles/09-getting-and-submitting.md) settled them with stage 25f on 2026-12-09.
+- **Framing** (user, 2026-12-14): the reader has a profile that syncs and wants every pilot to fly it, and needs a Discord account but no git or GitHub; the page holds the main path alone.
+- **Outline** (proposed 2026-12-14), its headings working ones:
+  - *Send it:* the Dual Input panel's "Your changes", a file's page, a line on what you changed under "What did you change?", and "Submit"; the first time, "Link Discord" in the field's place, a contributor name, and the MIT license's line under it.
+  - *What happens next:* the submission's card in the profile's post on Dual Input's Discord, where people talk it over; its progress, from "Running automated checks" through "Waiting for approval" to live; who can approve, anyone with a change already in the profile, or a reviewer, named in passing with no account of the role (user, 2026-12-14), and the profile's first submitter for their own changes; and that pilots get it the next time they start the sim.
+  - *Change or withdraw it:* "Submit" again with what changed since, and "Withdraw submission" in the page's menu.
+  - Pictures from the extension's changes scenes, such as a file's page with the field and "Submit", and one with its progress.
+  - Left out (user, 2026-12-14): a profile that changed while you worked, since it's rare, "Bring in" merges on its own, and the panel's note and its clash buttons say what to do; someone else's waiting submission, since the panel's note says only one can wait for a profile at a time and links its post, and authors on one profile meet in its post anyway; how the bot, CI, and the server's roles work; and following a profile with the bell.
+    The page waits for neither case's link: [09-getting-and-submitting](../profiles/09-getting-and-submitting.md)'s note planned one from the notice after "Bring in" and from the `conflict` error, and neither holds one, so neither needs a section to land on; if the cases come up, the docs gain one.
 
 ## Reference
 

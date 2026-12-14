@@ -6,6 +6,33 @@ level: any
 need: "Profile author: have my AI tool help write and test my profile."
 sources:
   - record/areas/profiles/08-the-mcp-server.md
+  - src/apps/profile-extension/panel/src/mcp.tsx
 ---
 
-<ComingSoon />
+With Dual Input's MCP server, your AI tool can test the entries it writes.
+It can try each one in the sim, read what changed, and fix the entry until it works, without you clicking <Lens icon="play">Run</Lens> after every change.
+When a control doesn't sync, it can read the Sync log to find out why.
+
+With the right setup, it can also work out how an aircraft's instruments work, which variables they use, and how to sync them.
+
+## Set it up
+
+At the bottom of the Dual Input panel, click **Set up** under **MCP server**.
+If you're using Claude Code, click **Claude Code** to copy the command that adds the server, and run it in a terminal.
+If you're using something else, click **JSON** to copy the server's configuration, and add it to your AI tool's MCP settings.
+
+<Shot scene="profile-extension/ai-set-up" focus='region "MCP SERVER"' ring crop="corner" margin="484 129" size="865 236" wide alt="The bottom of the Dual Input panel beside the C172's entries, with the MCP server section ringed, showing its Claude Code and JSON buttons." />
+
+## What it can do
+
+Your AI tool can:
+
+- read the live values of a profile's entries
+- run an entry's write with a value
+- build the profile and fix any errors that come up, then load it into your session
+- read the Sync log
+- record your control movements and play them back as another pilot's changes
+- list the cockpit's panels, for `displays{:.top}`
+- check off your `@test{:.test}` notes
+
+Like Run and the recorder, anything that touches the sim works only while the sim is running and you have a Dual Input session active.

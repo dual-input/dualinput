@@ -5,7 +5,7 @@
 
 import { Button, cx, Link } from "@dualinput/ui"
 import { Bot, Check, Copy } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import type { ReactNode } from "react"
 
 import { GAP, ISLAND } from "./island.ts"
@@ -15,10 +15,11 @@ import type { McpView, PanelHost } from "./view.ts"
 const COPIED_MS = 2_000
 
 export function Mcp({ mcp, host }: { mcp: McpView; host: PanelHost }) {
+  const title = useId()
   return (
-    <div className={cx("shrink-0 px-4 py-3", GAP, ISLAND)}>
+    <section aria-labelledby={title} className={cx("shrink-0 px-4 py-3", GAP, ISLAND)}>
       {/* The island's name, in the type of a tool island's title. */}
-      <p className="flex items-center whitespace-nowrap text-[10px] font-semibold uppercase leading-4 tracking-widest text-muted-foreground [&>svg]:mr-2 [&>svg]:size-3">
+      <p id={title} className="flex items-center whitespace-nowrap text-[10px] font-semibold uppercase leading-4 tracking-widest text-muted-foreground [&>svg]:mr-2 [&>svg]:size-3">
         <Bot />
         MCP server
       </p>
@@ -45,7 +46,7 @@ export function Mcp({ mcp, host }: { mcp: McpView; host: PanelHost }) {
           Couldn't set it up. {breakable(mcp.why)} <Link onClick={() => host.setUpMcp()}>Try again</Link>
         </p>
       )}
-    </div>
+    </section>
   )
 }
 

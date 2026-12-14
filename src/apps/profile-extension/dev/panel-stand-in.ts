@@ -394,6 +394,8 @@ export const SCENES: Record<string, Scene> = {
   "Building, recording": { ...at(C172), recorder: { kind: "recording", elapsedMs: 12_000 } },
   // The C172's submission waiting for approval, its steps from Submitted to Live, for the page's publishing tile.
   "Building, waiting for approval": onPage([C172_FILE(submitted("waiting"))]),
+  // The docs' Use an AI tool page's MCP server island, set up, in the C172's flight.
+  "AI, set up": { ...at(C172), mcp: SET_UP },
   // The docs' Submit your profile page's C172, with what its author changed written and Submit ready.
   "Submitting, written": onPage([C172_FILE()], "Fixed flaps not syncing"),
   // The docs' Testing page's Run on the C172's flaps, at their four notches in Position 16k, the third typed in, and its

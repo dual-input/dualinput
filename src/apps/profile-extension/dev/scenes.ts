@@ -268,6 +268,7 @@ export const NAVIGATOR: Block[][] = [
       ["Notes", "testing-notes", "Building, in a flight", TESTING_NOTES, { tests: "Docs: two notes" }],
     ]),
     docsBlock("Docs: Submit your profile", [["Written", "submit-written", "Submitting, written", SUBMITTING]]),
+    docsBlock("Docs: Use an AI tool", [["Set up", "ai-set-up", "AI, set up", { ...TESTING_RUN, cursor: 60 }]]),
   ],
   [
     block("Changes: the tile", [

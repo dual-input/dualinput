@@ -350,12 +350,18 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 ## Use an AI tool
 
-`docs/profile-authors/use-an-ai-tool.mdx`, a coming-soon box until it's written, which What to expect's AI tile links to.
+`docs/profile-authors/use-an-ai-tool.mdx`, which What to expect's AI tile links to, written on 2026-12-14 from the outline below, with a picture of the MCP server's island set up and ringed, `ai-set-up`, a docs scene of the C172.
 
 - **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
+- **Framing** (user, 2026-12-14): the reader uses an AI tool and wants its help writing and testing entries.
+  The opening says why they'd use it, what the AI can test for them, rather than how the server works, and names no AI tool.
+  A sentence says that with the right setup the AI can also work out how an aircraft's instruments work, vague on how, as the open point on what an AI tool is told says.
+- **Outline** (user, 2026-12-14), its headings working ones:
+  - *Set it up:* the Dual Input panel's MCP server section and its **Set up** button, then a sentence for an author using Claude Code and one for anything else, since the reader may not use Claude Code; a picture of the section ringed, in a docs scene of the C172.
+  - *What it can do:* a short list in plain words, which names the recorder by the author's control movements, played back as another pilot's changes, since the AI can't make up a crew member's change ([left out](../profiles/08-the-mcp-server.md#left-out)); and that anything touching the sim needs a session, as it does for the author.
+  - Left out: how the server works and stays on the core's release, and an example conversation, which the user cut once the page was drafted.
 - **Decisions:** it's a page apart after Reference, in no part, not part of Getting started, for the reason the docs' decisions give (user, 2026-12-07 and 2026-12-13).
-  It shows the whole gear advisory conversation the landing page's tile opens with.
-  Whether the landing page keeps that tile is an open point.
+  Whether the landing page keeps its AI tile is an open point.
 
 ## Deferred
 
@@ -384,4 +390,7 @@ Before adding them, weigh one link to the reference over one per kind of read or
 - **Who sets `flawless`:** an author sets every status themselves, and whether `flawless` should take more than the author's word waits for a later design, so What's in a profile says nothing of it (user, 2026-12-07).
 
 - **The landing page's AI tile:** whether "Let an AI tool help" stays on What to expect, since the section otherwise offers an AI tool only after Reference.
+- **What an AI tool is told about an aircraft's files** (user, 2026-12-14): the user wants the MCP server to give an AI tool what it needs to work out how an aircraft's instruments work: how to connect to the sim's Coherent GT debugger and what it can do there, where an aircraft's files usually are, and that Marketplace aircraft ship encrypted.
+  Use an AI tool stays vague about how, naming neither the files nor the debugger, and an author who asks can be told (user, 2026-12-14).
+  [The MCP server's design](../profiles/08-the-mcp-server.md#what-the-ai-is-told) gives the AI a link to these docs and none of their content, so it could go in Find variables and events, which owns the aircraft's own files, with the server's lines pointing the AI there; which way is the user's call.
 - **The errors reference:** the checker's messages live in the code, so an entry's message could be built from it as the fields are, but its cause and fix need writing.

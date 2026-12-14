@@ -8,7 +8,8 @@
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
 // level, a list of fields as each field's name, with what it takes and "required" in parentheses, then its lines, a
-// check mark as "Yes", a caution sign as "Caution:", a page still to write as "Coming soon." or its own words,
+// check mark as "Yes", a caution sign as "Caution:", a problem and each technique that solved it under its label in
+// bold, a page still to write as "Coming soon." or its own words,
 // a hint's note in parentheses, a table written as HTML as
 // plain HTML, its merged cells as <td>s with their spans, tiles as a numbered list, a code block of profile text as
 // YAML, the language an assistant knows it by, and a piece of profile text in a sentence without its role. It leaves out a picture still
@@ -43,6 +44,8 @@ export function forAssistants(text: string): string {
     .replace(/<Difference\s+level="(\w+)"\s+title="([^"]*)"\s*>([\s\S]*?)<\/Difference>/g, (_, level: string, title: string, body: string) => `- **${title}** (${level}): ${body.replace(/\s+/g, " ").trim()}`)
     .replace(/<Question\b[^>]*?\btitle="([^"]*)"[^>]*>([\s\S]*?)<\/Question>/g, (_, title: string, body: string) => `**${title}**\n\n${body.trim()}`)
     .replace(/<Question>([\s\S]*?)<\/Question>/g, (_, body: string) => body.trim())
+    .replace(/<Problem>([\s\S]*?)<\/Problem>/g, (_, body: string) => `**Problem:** ${body.trim()}`)
+    .replace(/<Technique\s+title="([^"]*)"\s*>([\s\S]*?)<\/Technique>/g, (_, title: string, body: string) => `**Technique: ${title}**\n\n${body.trim()}`)
     .replace(/^[ \t]*<\/?Fields>[ \t]*\n?/gm, "")
     .replace(/<Field\b([^>]*)>([\s\S]*?)<\/Field>/g, (_, attributes: string, body: string) => fieldAsLines(attributes, body))
     .replace(/<SupportedAircraft\b([^>]*?)(?:\/>|>([\s\S]*?)<\/SupportedAircraft>)/g, (_, attributes: string, body?: string) =>

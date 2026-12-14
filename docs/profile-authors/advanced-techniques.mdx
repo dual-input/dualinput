@@ -1,12 +1,246 @@
 ---
 title: Advanced techniques
-description: Ways to sync the controls a plain read and write can't.
+description: Techniques for syncing some of the more challenging controls.
 reader: profile-author
 level: experienced
 need: "Profile author: sync a control the usual read and write don't cover."
 sources:
   - record/areas/profiles/log.md
+  - src/engines/profile-engine/levels/1/declarations.d.ts
   - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
+  - https://github.com/dual-input/profiles/blob/main/aircraft/bksq-baronpro.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/asobo_adf_87.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/asobo_mpa_g1000.yaml
 ---
 
-<ComingSoon />
+Here's a collection of techniques that worked to sync some of the more challenging controls, which may help with the aircraft you're syncing.
+
+## Values only an instrument's code holds
+
+<Problem>
+No variable or event holds the control's state, and only the instrument's JavaScript keeps it, such as which radio a display's tuning box is on.
+</Problem>
+
+<Technique title="Read it from the instrument">
+
+`instrument(){:.kind}` reads a value inside an instrument's JavaScript, given the instrument's name and the path to the value.
+The write uses the control's own event.
+Here's an entry for a button that switches a display between two radios:
+
+```profile
+state:
+  g1000_nav_tuning:
+    name: G1000 NAV Tuning Box on NAV 1
+    read: instrument('AS1000_PFD', 'navComInstrument.navRadios.0.selected') # [!code highlight]
+    write:
+      toggle: H('AS1000_PFD_NAV_Push')
+```
+
+[Find variables and events](/profile-authors/find-variables-and-events) shows how to find the path.
+
+</Technique>
+
+## Animations and sounds
+
+<Problem>
+An entry syncs what a knob or button does, such as a radio's volume, but in the other cockpits the knob doesn't turn and the button doesn't click.
+Writing the value through its event changes it without moving the control.
+</Problem>
+
+<Technique title="Play the animation in the same write">
+
+Where a control's value changes only when that control is used (not by the aircraft itself, for example), the write can also set the control's animation variable through `O(){:.kind}`.
+Here's an entry for a button that switches an ADF between two modes, where writing 1 to its animation variable plays one press and its click:
+
+```profile
+state:
+  adf87_ant_mode:
+    name: ADF 87 ANT/ADF
+    read: instrument('KR87', 'AntMode')
+    write: |
+      (value) => {
+        // Press only when the mode differs, since each press switches it.
+        if (value !== state.adf87_ant_mode) {
+          // Switch the mode.
+          write(H('adf_AntAdf'))
+          // Play the button's press and its click.
+          write(O('ADF_KR87:ANT_BUTTON:_ButtonAnimVar'), 1)
+        }
+      }
+```
+
+</Technique>
+
+<Technique title="Sync the animation in an entry of its own">
+
+Where something else can change the value too, such as a second knob for the same volume, playing the animation in the volume's write would turn this knob on every change, even when nobody touched it.
+An entry that reads and writes only the knob's animation variable syncs it only when a pilot turns this knob.
+Here's a volume knob's entry, followed by its animation's:
+
+```profile
+state:
+  g1000_nav_volume:
+    name: G1000 NAV Volume
+    read: A('NAV VOLUME:1', 'Percent')
+    write: K('NAV1_VOLUME_SET_EX1')
+  g1000_nav_volume_knob_pfd_anim: # [!code highlight]
+    name: G1000 PFD NAV Volume Knob Anim # [!code highlight]
+    read: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@PFD:XMLVAR_AS1000_NAV_VOLUME_PFD_Infinite_Anim_Var') # [!code highlight]
+    write: O('AS1000:NAV:GRM1000_MFD_KNOB_VOLUME_1@PFD:XMLVAR_AS1000_NAV_VOLUME_PFD_Infinite_Anim_Var') # [!code highlight]
+```
+
+</Technique>
+
+## A button that cycles through modes
+
+<Problem>
+One button steps a control through its modes in a loop, and no event sets a mode directly.
+</Problem>
+
+<Technique title="Count the presses">
+
+The write works out how many presses it takes to get from the mode the control is in now to the one it should be in, and presses the button that many times.
+After the last mode, a press goes back to the first.
+Here's an entry for a clock with 3 modes:
+
+```profile
+state:
+  clock_top_mode:
+    name: Clock OAT/Volts
+    read: instrument('M803', 'topSelectorMode')
+    write: |
+      (value) => {
+        // The presses from the current mode to the target, going around past the last of the 3 modes.
+        const presses = (value - state.clock_top_mode + 3) % 3
+        // Press that many times, unless the clock is on the target already.
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+        }
+      }
+```
+
+</Technique>
+
+## A list stepped through with buttons
+
+<Problem>
+Two buttons step a value up and down a fixed list, such as a map's ranges, and no event sets a value directly.
+</Problem>
+
+<Technique title="Find both values in the list">
+
+The write lists the values in order, finds where the cockpit's value and the target sit in it, and presses the up or down button as many times as the two are apart.
+Here's an entry for a map's range:
+
+```profile
+state:
+  map_range:
+    name: Map Range
+    read: L('MAP_RANGE_NM')
+    write: |
+      (value) => {
+        // The map's ranges, in order.
+        const ranges = [1, 2, 5, 10, 20, 50, 100, 200]
+        // Where the current range and the target sit in the list, or -1 for a range that isn't in it.
+        const from = ranges.indexOf(state.map_range)
+        const to = ranges.indexOf(value)
+        // Skip a range that isn't in the list, since the count of presses would be wrong.
+        if (from < 0 || to < 0) {
+          return
+        }
+        // Zoom out to a larger range, or in to a smaller one, a press for each step between them.
+        if (to > from) {
+          write(H('Map_Zoom_Out')).repeat(to - from)
+        } else if (to < from) {
+          write(H('Map_Zoom_In')).repeat(from - to)
+        }
+      }
+```
+
+Where the list spreads over several pages, as an IFD's tabs do, the write opens the right page first, as the [IFD 550's tab entry](/profile-authors/reading-and-writing#writing-with-a-function) does.
+
+</Technique>
+
+## A held control that springs back
+
+<Problem>
+A control held in one cockpit, such as a test switch or a push button, springs back in the others, even while the first pilot still holds theirs.
+</Problem>
+
+<Technique title="Hold its timeout">
+
+Some aircraft keep a variable for when a held control springs back.
+The write can set it far into the future, so the control stays where it is until the release.
+Here's an entry for an ignition key that springs back from START:
+
+```profile
+state:
+  ignition_1:
+    name: Left ignition
+    read: L('BKSQ_IgnitionPosition_1')
+    write: |
+      (value) => {
+        // At START, set the time the key springs back far into the future, so it stays there.
+        if (value == 4) {
+          write(L('starterKnobReturnTime_L'), 1000000000)
+        }
+        // Then turn the key to where the other pilot has it.
+        write(L('BKSQ_IgnitionPosition_1'), value)
+      }
+```
+
+</Technique>
+
+<Technique title="Wait, then hold its timeout">
+
+Sometimes the control's own code resets that variable just after the write sets it, so the control springs back anyway.
+In that case, wait a frame or two before setting it.
+Avoid waiting for too long, since every other change from the crew waits behind it.
+Here's an entry for a push button that needed 2 frames:
+
+```profile
+state:
+  gear_advisory_acknowledge:
+    name: Gear Advisory Acknowledge
+    read: B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE')
+    write: |
+      (value) => {
+        // Press or release the button, as the other pilot did.
+        write(B('LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Set', value))
+        // On a press, keep the button in until the release.
+        if (value == 1) {
+          // The press above lands a frame late and resets the timeout, so wait for it.
+          wait('2 frames')
+          // Then set the button's hold timeout far into the future.
+          write(
+            O('GEAR_ADVISORY:FLOATERS_BOX_FLOATERS_GEARADVISORY:XMLVAR_LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Pos_Push_Hold_Timeout'),
+            1000000000,
+          )
+        }
+      }
+```
+
+</Technique>
+
+<Technique title="Sync what it sets">
+
+Leave the control out, and sync what it sets while it's held, as plain entries.
+Here are two entries for a switch that tests the warning lights in one position and dims them in another:
+
+```profile
+state:
+  annunciator_test:
+    name: Annunciator Test
+    read: A('ANNUNCIATOR SWITCH', 'Bool')
+    write:
+      toggle: K('ANNUNCIATOR_SWITCH_TOGGLE')
+  annunciator_dim:
+    name: Annunciator Dim
+    read: L('XMLVAR_WarningsAttenuated')
+    write: L('XMLVAR_WarningsAttenuated')
+```
+
+In the other cockpits, the lights test or dim for as long as the pilot holds the switch, while their own switch stays where it is.
+This works only where what the control sets stays set while it's held.
+
+</Technique>

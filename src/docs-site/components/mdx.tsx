@@ -20,6 +20,7 @@ import { Question } from "@/components/question"
 import { SeatBubbles } from "@/components/seat-bubbles"
 import { Shot } from "@/components/shot"
 import { SupportedAircraft } from "@/components/supported-aircraft"
+import { Problem, Technique } from "@/components/techniques"
 import { GlossaryList, Term } from "@/components/term"
 import { Tile, Tiles } from "@/components/tiles"
 import { Ui } from "@/components/ui"
@@ -89,10 +90,12 @@ export function mdxComponents(overrides?: MDXComponents) {
     Merged,
     Photo,
     Placeholder,
+    Problem,
     SeatBubbles,
     Steps,
     Step,
     Shot,
+    Technique,
     Term,
     Tile,
     Tiles,

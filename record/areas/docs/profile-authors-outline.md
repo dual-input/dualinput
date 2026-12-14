@@ -276,25 +276,36 @@ Its sentence that Dual Input ignores the flight director's event in every cockpi
 
 ### Advanced techniques
 
-`docs/profile-authors/advanced-techniques.mdx`, the last page under Entries, a coming-soon box until it's written.
+`docs/profile-authors/advanced-techniques.mdx`, the last page under Entries, written with the user on 2026-12-14.
+Its description is the user's "Techniques for syncing some of the more challenging controls.", and its opening the user's fuller "a collection of techniques that worked to sync some of the more challenging controls", which says the techniques worked somewhere and may help.
+`<Problem>` and `<Technique>` draw its problems and techniques (user, 2026-12-14): a gray roadblock and the label "Problem" in sentence case on a card, and a yellow light bulb and rule, the site's blue being everywhere else; a technique's title is a heading with its own anchor, so a reader can link to one technique, and the page's table of contents lists only the problems.
+Each example's code is written for a reader who doesn't know JavaScript: a comment on each step, the prose in plain words with no code in it, and made-up entries where a real one's quirks hid the technique.
 
 One page that lists the techniques, a section each (user, 2026-12-13), where each technique was to have a page of its own in a part of its own (user, 2026-12-06).
 A catalog of hard problems authors meet, each from a real entry (user, 2026-12-06).
 A section opens with the problem as an author sees it in their aircraft, then gives the solution, and links into Profile overview and Entries rather than repeating it.
 A technique can belong to one family of aircraft, as long as the problem is real, since an author opens the catalog to solve their problem or to find a way to their own solution.
+So the page gives each solution as what worked in one aircraft, never as the way to solve that kind of problem: another aircraft may not set the same values while a switch is held, or may need another wait (user, 2026-12-14).
+The page isn't about the C172: it's a collection of techniques that worked for some aircraft, whichever it was, and may help with the one an author is syncing, so each section speaks of the problem and the technique in general words, with a real entry as its example (user, 2026-12-14).
+A section says what its technique depends on only where a reader couldn't assume it, as that a held switch's effects stay set while it's held, and not what every control does, as a switch staying where it's set (user, 2026-12-14).
+The animation section is about syncing animations and sounds, as the user named it, since a button's animation variable plays its press and its click ([profiles log](../profiles/log.md#2026-12-02-a-simconnect-write-to-a-buttons-o_buttonanimvar-by-its-component-path-plays-its-press-and-click-with-no-input-event)) (user, 2026-12-14).
+Sections run from the problem authors meet most often to the rarest (user, 2026-12-14).
 Each section's heading comes last, from its content.
 
-| Problem | Entries it comes from |
-| --- | --- |
-| State that only an instrument's code holds, read through `instrument()`, with `.fallback()` where the path finds nothing | the clock's and ADF's modes; the IFD's CDI |
-| A mode a button cycles through, with the presses worked out from `state` | `clock_top_mode`; `ifd540_tuning` |
-| A list of steps, found and stepped between | `gns530_map_range`; `ifd540_tab` |
-| A control whose only route doesn't animate it, with its animation synced through `O()` | the G1000's and IFD's bezels; the Baron's radar range button, which the deleted Component variables page showed ([profiles log](../profiles/log.md#2026-12-02-a-simconnect-write-to-a-buttons-o_buttonanimvar-by-its-component-path-plays-its-press-and-click-with-no-input-event)) |
-| A push button's hold timeout, written as `1000000000` | the G1000's and IFD's bezels; `gear_advisory_acknowledge` |
-| Electrical lines and breakers, by component name | `avionics_bus_1`; the `cb_` entries |
-| A spring-loaded switch, synced through what it sets while held | `annunciator_test` and `annunciator_dim` ([profiles log](../profiles/log.md#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets)) |
+The outline (user, 2026-12-14): a line or two that the page collects techniques that worked for some aircraft, then a section per problem, its problem in a box, the technique in general words, and a real entry as its example.
 
+| Problem | Technique | Example |
+| --- | --- | --- |
+| State that only an instrument's code holds | Read it with `instrument()`, and write through the event the control fires | `adf87_ant_mode` |
+| An entry syncs what a knob or button does, but not its animation and sound | First, where only this control changes the value, the write also sets the animation variable, a button's to 1 for one press and click ([profiles log](../profiles/log.md#2026-12-02-a-simconnect-write-to-a-buttons-o_buttonanimvar-by-its-component-path-plays-its-press-and-click-with-no-input-event)); or, where something else changes the value too, as the G1000's two NAV volume knobs do, a second entry for the animation variable (user, 2026-12-14) | `adf87_ant_mode` with a press added, whose component path is made up, since no profile does it yet; `g1000_nav_volume_knob_pfd_anim` |
+| A mode a button cycles through | Count the presses from the cockpit's mode to the target, wrapping, and repeat the press | `clock_top_mode` |
+| A list two buttons step through | Find the current and target values in the list, and press the difference | A made-up map range over whole nautical miles, in place of `gns530_map_range`, whose feet ranges and their fractions hid the technique (user, 2026-12-14), with a sentence linking Reading and writing's IFD tab for a list over pages |
+| A control held in one cockpit springs back in the other, even while it's held, the problem box naming no cause, since the cause may differ by aircraft (user, 2026-12-14) | Three techniques (user, 2026-12-14): hold the timeout far ahead while it's held; wait a frame or two first, where the control's own code resets it just after the write, keeping the wait short since it holds the crew's other changes; or sync what it sets, where that stays set while it's held | The Baron's `ignition_1`, in place of the G1000's bezel buttons, whose press and release in one write and long paths read as confusing; `gear_advisory_acknowledge` for the wait, which mixed two problems while it was the first technique's example (user, 2026-12-14); `annunciator_test` and `annunciator_dim` ([profiles log](../profiles/log.md#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets)) |
+
+One problem can have several techniques, as the last row's two, and more will come as authors find them (user, 2026-12-14).
+`.fallback()` belongs to the functions, not this page, and a section says nothing a reader can assume, such as that an `instrument()` read needs the instrument's code to hold the state (user, 2026-12-14).
 The magneto key's START stays out, since it didn't sync as the profile writes it (user, 2026-12-06).
+Electrical lines and breakers by name stay out too: it's how to sync one kind of thing, which other profiles show, not a technique (user, 2026-12-14).
 
 ## Displays
 

@@ -58,6 +58,8 @@ const ROLES = {
   number: "constant.numeric.dualinput-profile",
   // The word that starts a test note, `@test`.
   test: "keyword.other.test.dualinput-profile",
+  // What Dual Input gives a write function, `value`, or `state` with an entry's ID after its dot, as `state.clock_top_mode`.
+  given: "variable.language.given.dualinput-profile",
 }
 type Role = keyof typeof ROLES
 
@@ -67,6 +69,8 @@ const KEYS = new Set<Role>(["top", "entry", "field"])
 /** A call's parentheses and the dot before a chained call, which a kind's piece written as `A()` or `.fallback()` has. */
 const PARENS = "punctuation.name-call.dualinput-profile"
 const DOT = "punctuation.accessor.dualinput-profile"
+/** The entry's ID after `state.`, which a code block colors apart from `state`. */
+const STATE_ENTRY = "variable.other.property.entry.dualinput-profile"
 
 /**
  * A scope's look in both palettes, as the variables Shiki gives a token and Fumadocs' styles read. A palette without a
@@ -82,7 +86,7 @@ function styleOf(scope: string): string {
     })
     .join(";")
 }
-const STYLES = Object.fromEntries([...Object.values(ROLES), COLON, PARENS, DOT].map((scope) => [scope, styleOf(scope)]))
+const STYLES = Object.fromEntries([...Object.values(ROLES), COLON, PARENS, DOT, STATE_ENTRY].map((scope) => [scope, styleOf(scope)]))
 type Node = { type: string; value?: string; children?: Node[]; data?: Record<string, unknown> }
 
 const ROLE = /\{:\.([\w-]+)\}$/
@@ -158,11 +162,14 @@ function withRole(node: Node, value: string, page: string | undefined) {
   // A kind written as a call, `A()` or a chained `.fallback()`, colors only its name, as a code block does.
   const call = role === "kind" && /^\.?\w+\(\)$/.test(text)
   const dot = call && text.startsWith(".")
+  const entry = role === "given" ? /^state\.(\w+)$/.exec(text)?.[1] : undefined
   const pieces = colon
     ? [span(scope, text.slice(0, -1)), span(COLON, ":")]
     : call
       ? [...(dot ? [span(DOT, ".")] : []), span(scope, text.slice(dot ? 1 : 0, -2)), span(PARENS, "()")]
-      : [span(scope, text)]
+      : entry
+        ? [span(scope, "state"), span(DOT, "."), span(STATE_ENTRY, entry)]
+        : [span(scope, text)]
   node.value = text
   // Fumadocs colors a span in inline code marked `shiki` from the variables its style gives.
   node.data = { ...node.data, hProperties: { className: ["shiki"] }, hChildren: pieces }

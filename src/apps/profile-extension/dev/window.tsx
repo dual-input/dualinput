@@ -471,8 +471,8 @@ export function Window({ palette, width = WINDOW.width, file, untitled = false, 
         </Strip>
         {/* The webview, which fills the card's body, and the panel within it, which sets itself in from its edges. The
             panel's islands are the children of the slide that brings them back from the changes' pages, under the Root
-            and the column's own box, so the rule counts those three levels; when panel.tsx wraps the islands in
-            another, add a level here. The window sits outside the kit's Root, so the blur is a rule of its own rather
+            and the column's own box, so the rule counts those three levels. When panel.tsx wraps the islands in another
+            element, add a level here. The window sits outside the kit's Root, so the blur is a rule of its own rather
             than one of the kit's classes. */}
         {blur && <style>{'[data-blur="mcp"] > * > * > * > :last-child, [data-blur="below-status"] > * > * > * > :nth-child(n+3) { filter: blur(3px); }'}</style>}
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }} data-blur={blur}>

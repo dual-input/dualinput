@@ -10,7 +10,7 @@
 // A doc links a picture by its path, such as docs/screenshots/efb/james-flying.png. A run of a whole page deletes its
 // pictures whose scene is gone, and names each one, since a doc may still link it. A profile extension scene a docs page
 // shows also gets a light copy, as docs/screenshots/profile-extension/testing-run.light.png, which the docs site shows
-// in its light theme, so after you add a <Shot> of such a scene, run this for the scene.
+// in its light theme. After you add a <Shot> of a profile extension scene, run this for that scene.
 //
 // Beside each picture, a JSON file of the same name says where each labeled element shows in it, so the docs site can
 // crop a picture around one element, and its build fails when a label it crops around is gone:
@@ -27,7 +27,8 @@
 // under 5% opaque, or clipped out of the picture is left out.
 //
 // Each page puts three things on `window.DUALINPUT_DEV`: its scenes, `show`, which switches to one, and `shot`, the
-// element to picture. It starts on the scene its address names, as `?scene=preflight`. A scene's picture is named for
+// element to picture. It starts on the scene its address names, as `?scene=preflight`, and the profile extension's
+// page in the light theme `&palette=light` names. A scene's picture is named for
 // it, so the EFB app's and the profile extension's scenes are fixed IDs, such as `james-link-lost`, which each page
 // names for people in `names`, and the other pages' are still their names. When you add a scene to a page's stand-in,
 // run this for that page.
@@ -75,19 +76,6 @@ const PAGES: { name: string; heading: string; viewport?: { width: number; height
 /** The theme a picture is taken in: the page's own, or the light one of a page that draws one, asked for in its address. */
 type Palette = "dark" | "light"
 
-/**
- * The scenes of `page` a docs page shows, by their IDs, read from each `<Shot scene="page/id">` in docs/, so a light copy
- * is taken only of a picture a reader sees, rather than of every scene the README lists.
- */
-function shownInDocs(page: string): Set<string> {
-  const docs = path.join(ROOT, "docs")
-  const found = new Set<string>()
-  for (const name of fs.readdirSync(docs, { recursive: true }) as string[]) {
-    if (!name.endsWith(".mdx")) continue
-    for (const [, id] of fs.readFileSync(path.join(docs, name), "utf8").matchAll(new RegExp(`<Shot\\b[^>]*?\\bscene="${page}/([^"]+)"`, "g"))) found.add(id!)
-  }
-  return found
-}
 /** The browser's window for a page that names none. */
 const VIEWPORT = { width: 1280, height: 1400 }
 
@@ -133,10 +121,29 @@ export function slug(scene: string): string {
 type Dev = { DUALINPUT_DEV?: { scenes: string[]; names?: Record<string, string>; times?: Partial<Record<string, number>>; show: (name: string) => void; shot: HTMLElement } }
 type Scenes = { scenes: string[]; names: Record<string, string>; times: Partial<Record<string, number>> }
 
-/** A page's address, starting on `scene` as a picture shows it: the EFB app's standing figure held still, and the banner's box with no line around it. */
 const fileHref = (file: string) => pathToFileURL(file).href
+/**
+ * A page's address, starting on `scene` as a picture shows it: the EFB app's standing figure held still and the banner's
+ * box with no line around it, and for a light copy `&palette=light`, which src/apps/profile-extension/dev/main.tsx reads.
+ */
 const fileUrl = (page: string, scene?: string, palette: Palette = "dark") =>
   `${fileHref(path.join(BUILT, page, "index.html"))}${scene === undefined ? "" : `?scene=${encodeURIComponent(scene)}&still${palette === "light" ? "&palette=light" : ""}`}`
+
+/**
+ * The scenes of `page` a docs page shows, by their IDs, read from each `<Shot scene="page/id">` in docs/, its value in
+ * double or single quotes, as the docs site's src/docs-site/lib/shots.ts reads a tag, so a light copy is taken only of a
+ * picture a reader sees, rather than of every scene the README lists.
+ */
+function shownInDocs(page: string): Set<string> {
+  const docs = path.join(ROOT, "docs")
+  const found = new Set<string>()
+  for (const name of fs.readdirSync(docs, { recursive: true }) as string[]) {
+    if (!name.endsWith(".mdx")) continue
+    const tags = new RegExp(`<Shot\\b[^>]*?\\bscene=(["'])${page}/(.+?)\\1`, "g")
+    for (const [, , id] of fs.readFileSync(path.join(docs, name), "utf8").matchAll(tags)) found.add(id!)
+  }
+  return found
+}
 
 async function scenesOf(browser: Browser, page: string): Promise<Scenes> {
   const tab = await browser.newPage()
@@ -391,7 +398,7 @@ main(async () => {
     )
 
     // A whole page's run deletes its pictures, and their layouts, of scenes that are gone, and the light copies of scenes
-    // no docs page shows any more.
+    // no docs page shows.
     if (onlyScenes.length === 0) {
       for (const { name } of PAGES.filter((page) => onlyPage === undefined || page.name === onlyPage)) {
         const kept = new Set(scenes[name]!.map(slug))
@@ -405,7 +412,7 @@ main(async () => {
             console.log(`deleted ${path.relative(ROOT, path.join(folder, file))}, whose scene is gone; a doc that links it needs another`)
           } else if (light && !shown[name]!.has(scene!)) {
             fs.rmSync(path.join(folder, file))
-            console.log(`deleted ${path.relative(ROOT, path.join(folder, file))}, a light copy no docs page shows`)
+            console.log(`deleted ${path.relative(ROOT, path.join(folder, file))}, a light copy of a scene no docs page shows`)
           }
         }
       }

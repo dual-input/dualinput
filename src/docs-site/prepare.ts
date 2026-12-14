@@ -249,8 +249,15 @@ async function writeShot(shot: Shot): Promise<ShotPicture> {
     return { src: `/generated/shots/${name}${suffix}.png`, src2x: `/generated/shots/${name}${suffix}@2x.png` }
   }
   // A scene drawn in a light theme too has a light copy beside it, as tools/screenshots.ts takes one for a scene a page
-  // shows, with the same layout, so the same crop fits it.
+  // shows, and the same crop fits it only while both were taken of the same window. A run stopped between a scene's two
+  // pictures, after its window changed, leaves them apart, and the crop would then take the wrong part of the light one.
   const lightPng = path.join(SCREENSHOTS, `${shot.scene}.light.png`)
+  if (fs.existsSync(lightPng)) {
+    const light = layoutOf(`${shot.scene}.light`)
+    if (light.width !== layout.width || light.height !== layout.height) {
+      throw new Error(`${shot.scene}'s light copy is ${light.width}x${light.height} and its picture ${layout.width}x${layout.height}: run \`node tools/screenshots.ts ${shot.scene.replace("/", " ")}\` to take both again`)
+    }
+  }
   return {
     ...(await written(png, "")),
     ...(fs.existsSync(lightPng) ? { light: await written(lightPng, ".light") } : {}),

@@ -42,12 +42,13 @@ export function Shot({ scene, focus, ring, crop, margin, size, wide, sky, inline
   if (!picture) throw new Error(`<Shot scene="${scene}"> has no picture: run \`npm run prepare-site\` in src/docs-site`)
 
   // A picture with a light copy shows each in the site's theme of the same name, the dark one only while the page is dark.
-  // Tailwind writes only the classes it finds spelled out here, so each theme's display is written whole.
-  const themes = (look: string, display: "inline" | "inline-block") =>
+  // Tailwind writes only the classes it finds spelled out here, so each theme's display is written whole: a figure's
+  // picture a block, as Tailwind's base styles make every image, and an inline one an inline block.
+  const themes = (look: string, display: "block" | "inline-block") =>
     picture.light
       ? [
-          { files: picture.light, className: `${look} ${display === "inline" ? "dark:hidden" : "inline-block dark:hidden"}` },
-          { files: picture, className: `${look} ${display === "inline" ? "hidden dark:inline" : "hidden dark:inline-block"}` },
+          { files: picture.light, className: `${look} ${display === "block" ? "block dark:hidden" : "inline-block dark:hidden"}` },
+          { files: picture, className: `${look} ${display === "block" ? "hidden dark:block" : "hidden dark:inline-block"}` },
         ]
       : [{ files: picture, className: `${look} ${display}` }]
 
@@ -58,7 +59,7 @@ export function Shot({ scene, focus, ring, crop, margin, size, wide, sky, inline
   }
   return (
     <figure className="my-6">
-      {themes(wide ? "h-auto w-full rounded-lg border" : "rounded-lg border", "inline").map(({ files, className }) => (
+      {themes(wide ? "h-auto w-full rounded-lg border" : "rounded-lg border", "block").map(({ files, className }) => (
         <img
           key={className}
           // A wide picture shows larger than its 1x copy, which a 1x screen would pick and stretch, so it takes the 2x one.

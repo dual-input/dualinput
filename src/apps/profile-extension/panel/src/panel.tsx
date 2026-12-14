@@ -96,7 +96,8 @@ export function Panel({ view, host }: { view: PanelView; host: PanelHost }) {
           makes the bottom's gap (measured in a screenshot of VS Code 1.148.0, 2026-11-26: 4px at the sides, 9px below
           with our inset; the rule behind it is unverified). */}
       <div className={cx("flex h-full flex-col pb-0", INSET)}>
-        {/* The islands slide back in from the left when the author comes back from their changes. */}
+        {/* The islands slide back in from the left when the author comes back from their changes. The bench's blur rule
+            in dev/window.tsx counts the levels down to these islands, so change it when you wrap them in another. */}
         <Slide from={was.current > 0 ? "left" : null}>
           {/* The tile of the author's changes, over everything, while there are any; it isn't there otherwise. */}
           {tile && <ChangesTile changes={view.changes!} host={host} />}

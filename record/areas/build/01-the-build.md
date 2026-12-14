@@ -44,6 +44,13 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 > Its scenes are fixed IDs, as the EFB app's are, and the tool's list of pages gives it a browser window 1,800px wide, since the VS Code window and its navigator don't fit the default 1,280px.
 
 > **Note**
+> Since 2026-12-14, [the screenshots](#the-screenshots) give each profile extension scene a docs page shows a light copy, so the docs show VS Code's light theme to a reader in the site's light theme (user, 2026-12-14).
+> The tool finds those scenes in each `<Shot>` in `docs/`, opens them with `&palette=light`, which the dev page reads, and writes `<scene>.light.png` and `.light.json` beside the dark picture; a whole page's run also deletes the light copies of scenes no docs page shows.
+> The docs site crops a light copy as it crops the dark picture, refuses one whose size differs, and shows each in its own theme.
+> The sim's screens, the EFB app's and the banner's, have no light theme, so they stay dark on a light page.
+> `node tools/screenshots.ts profile-extension testing-run first-live` takes several scenes of one page in one run.
+
+> **Note**
 > Since 2026-12-03, a developer rebuilds their running setup in two steps, so the dev app and the sim keep running through the build.
 > The running setup is our package in `Community`, the profile extension with its MCP programs, and the dev app: the desktop app run from `target/release-folder`.
 > `release` lays out `target/release-folder`, and `install` refuses while the sim runs ([our package](#our-package)), so the developer stopped the dev app, and often closed the sim, for the whole build of about 7 minutes (user, 2026-12-03).

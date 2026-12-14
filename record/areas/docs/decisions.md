@@ -193,8 +193,9 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
 - **Decided:** the docs' site follows the reader's system between a light mode and a dark mode, with a switch in its sidebar.
   The dark mode takes the apps' colors, and the light mode takes the palette's `lightColors`, which the profile extension's light theme shares: shadcn's neutral light theme in Tailwind's grays, with sky-700 as the main color.
   Settled by the user on 2026-11-21, who asked for the light mode; its colors are a first proposal for the user to judge by eye.
+- **Decided:** a picture of the profile extension shows VS Code's light theme in the light mode, and its dark theme in the dark mode, from a light copy the screenshot tool takes of each scene a page shows (user, 2026-12-14, [01-the-build](../build/01-the-build.md)'s note of that day).
 - **Because:** the apps' sky-300 gives 1.67:1 on white, and sky-700 gives 5.86:1, past the 4.5:1 that WCAG asks of text.
-- **Leaves out:** the apps, which stay dark only ([the interface's tentative decisions](../interface/decisions.md#the-apps-are-dark-only)).
+- **Leaves out:** the apps, which stay dark only ([the interface's tentative decisions](../interface/decisions.md#the-apps-are-dark-only)), so their pictures stay dark in the light mode.
 
 ## A link to a page previews its gist beside the app's icon
 

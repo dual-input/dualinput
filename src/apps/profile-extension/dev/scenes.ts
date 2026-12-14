@@ -10,7 +10,7 @@ import { PICK_PLACEHOLDER, PICK_TITLE, pickItems } from "../src/variant-filter.t
 import type { EditorView, Lens } from "./editor.tsx"
 import { SCENES as PANEL } from "./panel-stand-in.ts"
 import type { Scene as PanelScene } from "./panel-stand-in.ts"
-import { ADF87, BARON, C172, C172_ADD, C172_DISPLAYS, C172_FILTER, C172_FILTERING, C172_FIRST, C172_NEW, type Entry, type Profile } from "./profile.ts"
+import { ADF87, BARON, C172, C172_ADD, C172_DISPLAYS, C172_FILTER, C172_FILTERING, C172_FIRST, C172_NEW, C172_TESTS, type Entry, type Profile } from "./profile.ts"
 import type { Pick } from "./quick-pick.tsx"
 import { SCENES as LOG } from "./sync-log-rows.ts"
 import type { Scene as LogScene } from "./sync-log-rows.ts"
@@ -52,6 +52,8 @@ export type Docs = {
   width?: number
   sideBar?: number
   noBottomPanel?: boolean
+  /** The bottom panel's height, taller than the user's, so the editor above it holds only the lines the picture is about. */
+  panel?: number
   extensions?: boolean
   /** A part of the panel to blur: the MCP server's island, or everything under the status island and the build's. */
   blur?: "mcp" | "below-status"
@@ -91,8 +93,10 @@ const C172_ENTRIES: Docs = { profile: C172, first: 71, cursor: 77, readings: { p
 const BESIDE: Docs = { ...C172_ENTRIES, width: 820, sideBar: 380, noBottomPanel: true }
 /** The ADF's module from its `state:`, with the cursor on its first `instrument()` read. */
 const ONE_ENTRY: Docs = { profile: ADF87, first: 46, cursor: 49, readings: { adf87_ant_mode: "1", adf87_bfo: "0", adf87_right_display_mode: "0" } }
-const docsBlock = (situation: string, entries: [label: string, scene: string, panel: string, docs: Docs][]): Block => {
-  for (const [, scene, panel, docs] of entries) SCENES[scene] = { panel, docs }
+/** A docs scene's bottom panel: the Sync log's rows, or the Testing panel's notes, by their names in their own files. */
+type Bottom = { log?: string; tests?: string }
+const docsBlock = (situation: string, entries: [label: string, scene: string, panel: string, docs: Docs, bottom?: Bottom][]): Block => {
+  for (const [, scene, panel, docs, bottom] of entries) SCENES[scene] = { panel, docs, ...bottom }
   return { situation, entries: entries.map(([label, scene]) => ({ label, scene })) }
 }
 
@@ -118,6 +122,19 @@ const C172_VARIANTS = ["base", "g1000", "ifd", "aerial_advertising", "floats", "
  * picture of the list takes in the block it adds to (user, 2026-12-13).
  */
 const DISPLAYS: Docs = { profile: C172_DISPLAYS, first: 1, cursor: 9, readings: { lights_beacon: "true" }, width: 880, sideBar: 380, noBottomPanel: true }
+
+/**
+ * The docs' Testing page's scenes, on the C172's levers and brake, each a picture as wide as the page: Run on the flaps
+ * beside their lenses, the recorder playing with the played changes in the Sync log below, the Sync log of a flight with
+ * Ana with the trim filtered out and a put-back opened, and the Testing panel under the switches that hold its notes
+ * (user, 2026-12-14). Each window is as narrow as its lines and the log's columns allow,
+ * so the picture's text stays large.
+ */
+const C172_READINGS = { mixture: "16383", throttle: "0", trim: "0", flaps: "0", parking_brake: "100", clock_top_mode: "1", clock_bottom_mode: "0" }
+const TESTING_RUN: Docs = { profile: C172, first: 60, cursor: 65, readings: C172_READINGS, width: 960, sideBar: 380, noBottomPanel: true }
+const TESTING_RECORDER: Docs = { profile: C172, first: 54, cursor: 65, readings: C172_READINGS, width: 1100, sideBar: 340 }
+const TESTING_LOG: Docs = { profile: C172, first: 54, cursor: 54, readings: C172_READINGS, width: 1000, noSideBar: true, panel: 480 }
+const TESTING_NOTES: Docs = { profile: C172_TESTS, first: 194, cursor: 199, readings: { apr_mode: "0", magnetos: "3", standby_battery: "1", alternator: "true" }, width: 880, noSideBar: true, panel: 480 }
 
 /** The navigator's two columns, beside the window, so every block shows at once. */
 export const NAVIGATOR: Block[][] = [
@@ -238,6 +255,12 @@ export const NAVIGATOR: Block[][] = [
       ["Filtered", "variants-filtered", "First, no session", { ...FILTER, first: 296, cursor: 296, filter: ["g1000"] }],
     ]),
     docsBlock("Docs: Displays", [["Pick displays", "displays-pick", "First, picking displays", DISPLAYS]]),
+    docsBlock("Docs: Testing", [
+      ["Run", "testing-run", "Testing, running", TESTING_RUN],
+      ["Recorder", "testing-recorder", "Testing, playing", TESTING_RECORDER, { log: "Docs: a playback" }],
+      ["Sync log", "testing-sync-log", "Building, in a flight", TESTING_LOG, { log: "Docs: a flight with Ana" }],
+      ["Notes", "testing-notes", "Building, in a flight", TESTING_NOTES, { tests: "Docs: two notes" }],
+    ]),
   ],
   [
     block("Changes: the tile", [

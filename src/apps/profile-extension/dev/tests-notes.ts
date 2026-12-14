@@ -3,7 +3,7 @@
 // the two after the doors' values are in profile.ts's lines too, so the editor shows them.
 
 import type { TestNote } from "../src/tests-panel.ts"
-import { FACTS } from "./profile.ts"
+import { C172_TESTS, FACTS } from "./profile.ts"
 
 /** The file the panel shows, the Baron's profile the editor holds, and its notes. */
 export type TestsScene = { uri: string; notes: TestNote[] }
@@ -31,9 +31,22 @@ const NOTES = (checked: (n: number) => boolean): TestNote[] =>
     above("cabin_climb_rate", ""),
   ].map((note, n) => ({ ...note, checked: checked(n) }))
 
+/**
+ * The docs' Testing page's notes, the two in profile.ts's `C172_TESTS`, each at its `@test` and about the entry it
+ * touches, the standby battery's checked.
+ */
+const C172_FILE = "file:///c%3A/dualinput/profiles/aircraft/asobo-c172sp.yaml"
+const C172_NOTES = C172_TESTS.lines.filter((line) => line.text.includes("@test"))
+function c172Note(n: number, entry: string, field: string | null, checked: boolean): TestNote {
+  const { number, text } = C172_NOTES[n]!
+  const character = text.indexOf("@test")
+  return { line: number - 1, character, text: text.slice(character + "@test ".length), entry, field, order: 0, of: 1, checked }
+}
+
 /** Each scene's file and notes, by the name scenes.ts gives it. */
 export const SCENES: Record<string, TestsScene> = {
   "Some checked": { uri: BARON, notes: NOTES((n) => n < 2) },
   "All checked": { uri: BARON, notes: NOTES(() => true) },
   "None in the file": { uri: BARON, notes: [] },
+  "Docs: two notes": { uri: C172_FILE, notes: [c172Note(0, "magnetos", "owner", false), c172Note(1, "standby_battery", null, true)] },
 }

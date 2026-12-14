@@ -1,12 +1,53 @@
 ---
 title: Testing
-description: Check your entries alone with the recorder, then with a crew member.
+description: Try your profile by yourself as you build it, or live with someone else.
 reader: profile-author
 level: any
-need: "Profile author: know my profile holds up, and why a change didn't land."
+need: "Profile author: check that my entries sync, by myself and with someone else."
 sources:
+  - record/areas/profiles/02-units.md
   - record/areas/profiles/04-the-extension-in-the-sim.md
-  - src/apps/profile-extension/src/words.ts
+  - record/areas/profiles/05-the-recorder.md
+  - record/areas/profiles/06-the-sync-log.md
+  - record/areas/profiles/log.md
+  - src/apps/profile-extension/package.json
+  - src/apps/profile-extension/panel/src/recorder.tsx
+  - src/apps/profile-extension/src/tests-panel.ts
+  - tools/profile-builder/src/serve/sim.rs
 ---
 
-<ComingSoon />
+## Run
+
+<Lens icon="play">Run</Lens> shows above each entry while the sim is running and you have a Dual Input session active.
+Click it, enter a value, and click **Run**, and Dual Input will run the entry's write with that value in the sim.
+
+<Shot scene="profile-extension/testing-run" focus='region "Editor"' crop="corner" margin="-42 -104" size="865 405" wide alt="The C172's trim, flaps, and parking brake entries in VS Code with Run above each, beside the Dual Input panel running the flaps with 10922 typed in." />
+
+## The recorder
+
+The recorder records what you do in the cockpit.
+When you click <Shot scene="profile-extension/recorder-recorded" focus='button "Play"' margin="0" inline alt="Play" />, Dual Input restores the cockpit state to what it was when you clicked <Shot scene="profile-extension/recorder-nothing-recorded" focus='button "Record"' margin="0" inline alt="Record" />, then plays your changes in the same order.
+
+Unlike Run, the recorder plays your changes as if another pilot had made them, so each one goes through everything Dual Input does with a change from someone else.
+Making changes to the profile and saving them does not erase the recording, so you can fix an entry and play the same changes again.
+If you change an entry's `read:{:.field}` line, though, you'll have to record again.
+
+<Shot scene="profile-extension/testing-recorder" focus='region "Editor"' crop="corner" margin="26 -268" size="1073 471" wide alt="The C172's flaps and parking brake entries above the Sync log, which lists four played changes, beside the recorder playing at 0:20 of 0:42." />
+
+## The Sync log
+
+The **Sync log** is a panel that shows what Dual Input's sync engine did with each change.
+Hover a word with a dotted underline to see what it means.
+
+<Shot scene="profile-extension/testing-sync-log" focus='region "Sync log"' crop="corner" margin="26 6" size="973 349" wide caption="This pilot wasn't the pilot flying, but moved the throttle, so Dual Input put it back where the pilot flying has it." alt="The Sync log filtered to hide the trim, with the throttle's row opened to its steps: a local change of 9830, put back to 3277, and its write." />
+
+## Testing with someone else
+
+[Invite someone](/pilots/start-a-flight-together#host-a-session) to your session, and when they join, Dual Input will send your profile to them and load it automatically.
+Each time you save, Dual Input reloads it for everyone within seconds, so you can change an entry and try it again right away.
+
+## A list of what to test
+
+Start a comment anywhere with `@test{:.test}`, and it will show up in the **Testing** panel.
+
+<Shot scene="profile-extension/testing-notes" focus='region "Editor"' crop="corner" margin="26 -52" size="853 452" wide alt="The C172's magnetos and standby battery entries, each with a test note, above the Testing panel listing both notes, the second checked." />

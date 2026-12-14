@@ -81,6 +81,7 @@ const PLANS: Record<string, (text: string) => Preview> = {
     return value === "4" ? sends(act("set", "L:starterKnobReturnTime_L", ["1000000000"]), act("set", "L:BKSQ_IgnitionPosition_1", ["4"])) : sends(act("set", "L:BKSQ_IgnitionPosition_1", [value]))
   },
   kas_armed_vs: kasSteps(1200),
+  flaps: (text) => (text.trim() ? sends(act("fire", "K:FLAPS_CONTINUOUS_SET", [text.trim()])) : waiting),
   gear_pump: (text) => sends(act("fire", "K:GEAR_PUMP", text.trim() ? [text.trim()] : [])),
   kas_vs_knob: (text) => {
     const steps = /^[+-]?\d+$/.test(text.trim()) ? Number(text.trim()) : null
@@ -393,6 +394,10 @@ export const SCENES: Record<string, Scene> = {
   "Building, recording": { ...at(C172), recorder: { kind: "recording", elapsedMs: 12_000 } },
   // The C172's submission waiting for approval, its steps from Submitted to Live, for the page's publishing tile.
   "Building, waiting for approval": onPage([C172_FILE(submitted("waiting"))]),
+  // The docs' Testing page's Run on the C172's flaps, at their four notches in Position 16k, the third typed in, and its
+  // recorder playing.
+  "Testing, running": entry({ status: C172, name: "Flaps", key: "flaps", takes: "value", live: [{ of: null, value: "0" }], field: "10922", seen: ["0", "5461", "10922", "16383"] }),
+  "Testing, playing": { ...at(C172), recorder: { kind: "playing", atMs: 15_000, lengthMs: RECORDED_MS } },
 
 }
 

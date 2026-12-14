@@ -1,0 +1,12 @@
+{ "width": 1760, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Editor","x":106,"y":72,"width":1642,"height":660},
+  {"role":"region","label":"Testing","x":106,"y":744,"width":1642,"height":960},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":1760,"height":68},
+  {"role":"button","label":"Hide checked","x":1007,"y":836,"width":228,"height":48},
+  {"role":"button","label":"Uncheck all","x":1243,"y":836,"width":208,"height":48},
+  {"role":"button","label":"Delete checked","x":1459,"y":836,"width":251,"height":48},
+  {"role":"checkbox","label":"Does the starter hold more than 2.7s","x":144,"y":930,"width":1331,"height":40},
+  {"role":"link","label":"magnetos.owner","x":1507,"y":930,"width":204,"height":40},
+  {"role":"checkbox","label":"the switch springs back from TEST for both pilots","x":144,"y":994,"width":1329,"height":40},
+  {"role":"link","label":"standby_battery","x":1505,"y":994,"width":205,"height":40}
+] }

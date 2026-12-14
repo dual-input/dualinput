@@ -230,7 +230,7 @@ function Page() {
         blur={docs?.blur}
         noBottomPanel={docs?.noBottomPanel}
         sideBar={docs?.sideBar ?? sideBar}
-        panel={panelHeight}
+        panel={docs?.panel ?? panelHeight}
         shot={shot}
         breadcrumbs={breadcrumbs}
         status={status}

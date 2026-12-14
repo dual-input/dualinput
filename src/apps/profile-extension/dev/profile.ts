@@ -645,7 +645,8 @@ export function factsOf(lines: Line[]): Facts {
     if (block !== "state") continue
     const heading = /^ {2}# ═══ (.+?) ═*$/.exec(text)
     if (heading) section = heading[1]!
-    const key = /^ {2}([a-z0-9_]+):\s*$/.exec(text)
+    // An entry's key can carry a comment after it, such as a test note about the entry.
+    const key = /^ {2}([a-z0-9_]+):\s*(?:#.*)?$/.exec(text)
     if (key) {
       entry = { key: key[1]!, line: number, name: null, watch: null, event: false, writes: false, pilotFlying: false, section, block, variants: [], last: number }
       facts.entries.push(entry)
@@ -678,6 +679,46 @@ export type Profile = { file: string; folder: string; lines: Line[]; facts: Fact
 export const BARON: Profile = { file: FILE, folder: FOLDER, lines: LINES, facts: FACTS, aircraft: "Black Square Baron 58P Professional" }
 const C172_LINES = linesOf(C172_REGIONS)
 export const C172: Profile = { file: "asobo-c172sp.yaml", folder: FOLDER, lines: C172_LINES, facts: factsOf(C172_LINES), aircraft: "Asobo Cessna 172 Skyhawk" }
+/**
+ * The docs' Testing page's C172, its switches copied from profiles/aircraft/asobo-c172sp.yaml from the line they start
+ * at there, less the magnetos' comment, which reads surer than our tests found the key (user, 2026-12-14), and their
+ * `@test` notes, which tests-notes.ts lists: the profile's own after the magnetos' owner, and a made-up one after the
+ * standby battery's key, which makes it about the entry.
+ */
+const C172_TESTS_LINES = linesOf([
+  { from: 46, text: "state:" },
+  { from: 183, text: String.raw`  apr_mode:
+    name: APR Mode
+    read: L('XMLVAR_GPS_Approach')
+    write: |
+      (value) => {
+        if (value !== state.apr_mode) {
+          write(B('NAVCOM_GPS_APPROACH_Set', value))
+        }
+      }
+    variants: base
+
+  # ═══ Switches ═══════════════════════════════════════════════════════════════════════════════════
+  magnetos:
+    name: Magnetos
+    read: B('ENGINE_MAGNETO_1')
+    write: B('ENGINE_MAGNETO_1_Set')
+    owner: pilot_flying # @test Does the starter hold more than 2.7s
+  standby_battery: # @test the switch springs back from TEST for both pilots
+    name: Standby Battery
+    read: B('ELECTRICAL_BATTERY_STBY_2')
+    write: |
+      (value) => {
+        write(L('XMLVAR_STBYBattery_IsHeld'), value == 1 ? 0 : 1)
+        write(B('ELECTRICAL_BATTERY_STBY_2_Set', value))
+      }
+    variants: g1000
+  alternator:
+    name: Alternator
+    read: A('GENERAL ENG MASTER ALTERNATOR:1', 'Bool')
+    write: K('ALTERNATOR_SET')` },
+])
+export const C172_TESTS: Profile = { ...C172, lines: C172_TESTS_LINES, facts: factsOf(C172_TESTS_LINES) }
 const ADF87_LINES = linesOf(ADF87_REGIONS)
 /** The C172 imports the module, so its flight runs the module's entries, and the editor draws their lenses and boxes. */
 export const ADF87: Profile = { ...C172, file: "asobo_adf_87.yaml", folder: "modules", lines: ADF87_LINES, facts: factsOf(ADF87_LINES) }

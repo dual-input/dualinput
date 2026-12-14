@@ -189,6 +189,43 @@ function full(): RowView[] {
   return made
 }
 
+/**
+ * The docs' Testing page's log: a recording of the C172 played back, its putting back's rows first, then each played
+ * change of the entries profile.ts's `C172` holds, the last still pending as the playback runs, with made-up values and
+ * times.
+ */
+function played(): RowView[] {
+  const { made, row } = rows(new Date(2026, 11, 14, 10, 20, 5, 312))
+  const putBack: Cause = { kind: "catch-up", from: null, playback: true }
+  row(0, "parking_brake", putBack, "100", [step(0, "catch-up", "100"), step(0, "writes", "K('PARKING_BRAKE_SET') 100"), step(0, "pending", "100"), step(68, "read-back", "100", "landed")])
+  row(4, "flaps", putBack, "0", [step(0, "catch-up", "0"), step(0, "already-matches")])
+  row(1_512, "mixture", playback, "16383", [step(0, "arrived", "16383"), step(0, "writes", "K('MIXTURE1_SET') 16383"), step(0, "pending", "16383"), step(51, "read-back", "16383", "landed")])
+  row(2_204, "throttle", playback, "3277", [step(0, "arrived", "3277"), step(0, "writes", "K('THROTTLE1_SET') 3277"), step(0, "pending", "3277"), step(47, "read-back", "3277", "landed")])
+  row(3_871, "parking_brake", playback, "0", [step(0, "arrived", "0"), step(0, "writes", "K('PARKING_BRAKE_SET') 0"), step(0, "pending", "0"), step(72, "read-back", "0", "landed")])
+  row(4_126, "flaps", playback, "5461", [step(0, "arrived", "5461"), step(0, "writes", "K('FLAPS_CONTINUOUS_SET') 5461"), step(0, "pending", "5461")], { open: true })
+  return made
+}
+
+/**
+ * The docs' Testing page's log of a flight with Ana flying the C172: the trim's changes, which the page's filter hides,
+ * among a few others, and the throttle moved while Ana holds it, which the picture opens to show its put-back.
+ */
+function withAna(): RowView[] {
+  const { made, row } = rows(new Date(2026, 11, 14, 10, 41, 2, 87))
+  const trim = (later: number, value: string) => row(later, "trim", ana, value, [step(0, "arrived", value), step(0, "writes", `K('ELEVATOR_TRIM_SET') ${value}`), step(0, "pending", value), step(36, "read-back", value, "landed")])
+  row(0, "parking_brake", ana, "0", [step(0, "arrived", "0"), step(0, "writes", "K('PARKING_BRAKE_SET') 0"), step(0, "pending", "0"), step(64, "read-back", "0", "landed")])
+  trim(1_402, "-1200")
+  trim(310, "-1450")
+  row(2_118, "throttle", local, "9830", [step(0, "local-change", "9830"), step(0, "put-back", "3277"), step(0, "writes", "K('THROTTLE1_SET') 3277")])
+  row(36, "throttle", local, "3277", [step(0, "local-change", "3277"), step(0, "matches-synced-value")])
+  trim(1_544, "-1600")
+  row(3_021, "flaps", ana, "5461", [step(0, "arrived", "5461"), step(0, "writes", "K('FLAPS_CONTINUOUS_SET') 5461"), step(0, "pending", "5461"), step(118, "read-back", "5461", "landed")])
+  trim(906, "-1300")
+  row(2_740, "lights_beacon", local, "1", [step(0, "local-change", "1"), step(0, "sent")])
+  return made
+}
+const WITH_ANA = withAna()
+
 const BUSY = busy()
 
 export const SCENES: Record<string, Scene> = {
@@ -201,4 +238,6 @@ export const SCENES: Record<string, Scene> = {
   "The unloaded note": { rows: unloaded(), open: [BUSY.length - 1] },
   "Nothing for the filter": { rows: BUSY, filter: "gear crank handle" },
   "10,000 rows": { rows: full() },
+  "Docs: a playback": { rows: played() },
+  "Docs: a flight with Ana": { rows: WITH_ANA, filter: "-trim", open: [WITH_ANA.find((one) => one.entry === "throttle")!.id] },
 }

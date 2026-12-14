@@ -56,6 +56,8 @@ const ROLES = {
   word: "keyword.other.word.dualinput-profile",
   // A value, such as the beacon's 1.
   number: "constant.numeric.dualinput-profile",
+  // The word that starts a test note, `@test`.
+  test: "keyword.other.test.dualinput-profile",
 }
 type Role = keyof typeof ROLES
 

@@ -9,7 +9,7 @@ import { Shot } from "@/components/shot"
 
 /**
  * A process as numbered tiles, one step to a tile, for a page that shows a whole process before any page teaches it,
- * such as the profile authors' What to expect. Each `<Tile title="…">` takes the step's words, and the `<Shot>`s,
+ * such as the profile authors' Overview. Each `<Tile title="…">` takes the step's words, and the `<Shot>`s,
  * `<Photo>`s, `<Chat>`s, and `<Placeholder>`s among them go to the tile's right, stacked, reaching its right and bottom edges, so each
  * picture's `<Shot>` takes crop="corner". A tile shows at most 583 by 200 CSS pixels of it, when the tiles stack under
  * the `sm` breakpoint, so the `<Shot>` also takes size="600 200", which stops the crop there, and its file holds no

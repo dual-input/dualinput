@@ -386,7 +386,7 @@ export const SCENES: Record<string, Scene> = {
   // The docs' Displays page's picker, in the C172 IFD Passengers, which the new profile's `base` folder covers, on
   // `wt-ifd_2`, the second of the two IFDs an author ticks in order (user, 2026-12-13).
   "First, picking displays": { ...at(IFD), body: { kind: "picker", picker: { groups: IFD_PANELS, active: "wt-ifd_2" } } },
-  // The docs' What to expect page's states, in the C172's flight, whose profile its scenes' editor holds.
+  // The docs' Overview page's states, in the C172's flight, whose profile its scenes' editor holds.
   "Building, in a flight": at(C172),
   get "Building, loading"(): Scene {
     return { ...at(C172), build: { ...IN_SIM, hash: SAVED, builtAt: new Date().toISOString() } }

@@ -44,13 +44,14 @@ A page in the sidebar that isn't written yet holds `<ComingSoon />`, with a work
 How syncing works comes right after Your first entry, since once it holds only the idea it explains what the reader just saw happen to the beacon they wrote (user, 2026-12-13).
 Testing closes the part, after How syncing works (user, 2026-12-13), where the part had ended at How syncing works, and before that at Your first entry (user, 2026-12-07).
 
-### What to expect
+### Overview
 
 The section's landing page, `docs/profile-authors/index.mdx`, written with the user on 2026-12-06.
 
 - **Owns:** what a profile is, in three sentences, and how you build one, at a glance.
-- **Decisions** (user, 2026-12-06, and the title, 2026-12-07):
-  - It's called What to expect, since its first title, Building a profile, read as a second name for Writing a profile, the part after Getting started.
+- **Decisions** (user, 2026-12-06, and the title, 2026-12-14):
+  - It's called Overview, since it gives how the whole process goes, and What to expect promised what the work asks of you, such as learning some JavaScript, which the page doesn't say.
+    Its first title, Building a profile, read as a second name for Writing a profile, the part after Getting started (user, 2026-12-07).
   - It's an overview of the work, not a list of requirements, since an author's setup has nothing that can block them.
     Developer Mode belongs to Find variables and events, and what to install to Install the tools.
   - Each step is a tile with a picture and one plain sentence, with no links, so a newcomer doesn't open every page at once.
@@ -231,7 +232,7 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
   - The reader has a control whose state no variable or event holds, since the instrument keeps it in its own code, as the C172 ADF's ANT/ADF mode and its clock's display mode; it's new even to an experienced author.
   - The idea: `instrument()` reads a value inside an instrument's code, and the inspector shows the instrument's fields with live values, so you flip the control, watch which field changes, and select it.
   - The flow: when you need it; finding it with "Pick from the cockpit" above a `read: instrument(...)` line or from the suggestions inside `instrument(`, the cockpit's instruments listed with the one you're in outlined, a field that changes as you flip the control, and "Select value", which writes the `instrument()`; what it wrote, the instrument's name, or its full key where two share it, and a dotted path; and what can go wrong, a value not there yet, which `.fallback()` covers, a path through a list's position such as `entries.12`, which can move, and the hidden common fields.
-  - The C172's ADF entry as What to expect's tile shows it, the inspector's dev-page scenes redrawn for the C172, and a line that `instrument()` is never written, so a write goes through events; nothing on how the inspector walks an instrument, or on the MCP server's tool.
+  - The C172's ADF entry as Overview's tile shows it, the inspector's dev-page scenes redrawn for the C172, and a line that `instrument()` is never written, so a write goes through events; nothing on how the inspector walks an instrument, or on the MCP server's tool.
 - **Decisions** (user, 2026-12-09):
   - The page waits, right after Reading and writing (user, 2026-12-13), since the authors we bring in first know how to find a control's variables, and until then it shows that it's coming soon.
   - Its section on a value inside an instrument waits with it, since an experienced author will likely find the inspector plain from the lens, and the few authors we start with can ask us directly.
@@ -327,7 +328,7 @@ A part of its own, above Reference (2026-12-13), with one page for now; a profil
 
 ### Submit your profile
 
-`docs/profile-authors/submit-your-profile.mdx`, titled by the user on 2026-12-13, done (user, 2026-12-14), drafted on 2026-12-14 from the outline below, with a picture of the C172's page written, `submit-written`, a docs scene of its own, and What to expect's `building-publishing` for its progress.
+`docs/profile-authors/submit-your-profile.mdx`, titled by the user on 2026-12-13, done (user, 2026-12-14), drafted on 2026-12-14 from the outline below, with a picture of the C172's page written, `submit-written`, a docs scene of its own, and Overview's `building-publishing` for its progress.
 On the draft (user, 2026-12-14): a change note reads as a person writes one, "Fixed flaps not syncing"; the first time, the page "will ask" to link Discord, and the author picks "a contributor name", with no line on where it shows; What happens next opens on the bot creating a post for a new profile and replying in an existing profile's post with an update, over a picture of such a post, a drawing of Discord's post pane in the dev page `discord` rather than a screenshot of the live server, so it can be tuned, its approval line naming the Reviewer role as the bot's does; changing a submission is "Edit the file and submit again"; and withdrawing works from the panel's ⋯ menu or the card's ⋯ on Discord.
 The paragraph on approval is the user's: automated checks make sure the newest release of Dual Input can load your profile, a new profile needs an approval by a reviewer, and an update can be approved by a reviewer or those who have previously contributed to it, including the original author (user, 2026-12-14).
 
@@ -361,7 +362,7 @@ It leaves out the sim's own variables and events, which the SDK documents; what 
 
 ## Use an AI tool
 
-`docs/profile-authors/use-an-ai-tool.mdx`, which What to expect's AI tile links to, written on 2026-12-14 from the outline below, with a picture of the MCP server's island set up and ringed, `ai-set-up`, a docs scene of the C172.
+`docs/profile-authors/use-an-ai-tool.mdx`, which Overview's AI tile links to, written on 2026-12-14 from the outline below, with a picture of the MCP server's island set up and ringed, `ai-set-up`, a docs scene of the C172.
 
 - **Owns:** setting up the MCP server from its island in the Dual Input panel, and what an AI tool can do through it.
 - **Framing** (user, 2026-12-14): the reader uses an AI tool and wants its help writing and testing entries.
@@ -400,7 +401,7 @@ Before adding them, weigh one link to the reference over one per kind of read or
 
 - **Who sets `flawless`:** an author sets every status themselves, and whether `flawless` should take more than the author's word waits for a later design, so What's in a profile says nothing of it (user, 2026-12-07).
 
-- **The landing page's AI tile:** whether "Let an AI tool help" stays on What to expect, since the section otherwise offers an AI tool only after Reference.
+- **The landing page's AI tile:** whether "Let an AI tool help" stays on Overview, since the section otherwise offers an AI tool only after Reference.
 - **What an AI tool is told about an aircraft's files** (user, 2026-12-14): the user wants the MCP server to give an AI tool what it needs to work out how an aircraft's instruments work: how to connect to the sim's Coherent GT debugger and what it can do there, where an aircraft's files usually are, and that Marketplace aircraft ship encrypted.
   Use an AI tool stays vague about how, naming neither the files nor the debugger, and an author who asks can be told (user, 2026-12-14).
   [The MCP server's design](../profiles/08-the-mcp-server.md#what-the-ai-is-told) gives the AI a link to these docs and none of their content, so it could go in Find variables and events, which owns the aircraft's own files, with the server's lines pointing the AI there; which way is the user's call.

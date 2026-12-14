@@ -289,7 +289,7 @@ state:
 ]
 
 /**
- * The lines of the Cessna 172's profile that the docs' What to expect page shows, copied from
+ * The lines of the Cessna 172's profile that the docs' Overview page shows, copied from
  * profiles/aircraft/asobo-c172sp.yaml with their line numbers there, as the Baron's are: a lever and a brake read and
  * set by the sim's own names, and the clock's mode, read from the clock's gauge code and set by a write function.
  */
@@ -360,7 +360,7 @@ const C172_REGIONS: Region[] = [
 
 /**
  * The KR87 ADF's module, which the C172 imports, copied from profiles/modules/asobo_adf_87.yaml from its `state:`: two
- * modes read from the radio's gauge code and set by a toggle, which the docs' What to expect page shows as simple
+ * modes read from the radio's gauge code and set by a toggle, which the docs' Overview page shows as simple
  * entries. The module is short, so its lines are numbered as if further down a file, and the picture reads as part of
  * one rather than all of it (user, 2026-12-06).
  */

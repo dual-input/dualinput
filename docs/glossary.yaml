@@ -59,7 +59,7 @@
 
 # record/areas/product/03-v1-scope.md, "Preflight"
 - term: preflight
-  definition: The part of a session before the crew flies, when each pilot's aircraft is held still at the pilot flying's position until everyone selects Ready.
+  definition: The part of a session before the crew flies, when each pilot's aircraft is held still at the pilot flying's position until everyone clicks Ready.
 
 # decision 048
 - term: settled

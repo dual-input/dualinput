@@ -83,9 +83,9 @@ Before writers start, the outline's review asks of each Decision that has a page
 
 ### Figures, `/pilots/figures`
 
-- **Need:** "How do the crew's figures take seats, and when do they reach for things?"
-- **Owns:** figures, how they take seats, and how they interact with the aircraft.
-- **Decisions:** hiding the sim's own avatar is left out until issue 7 settles it.
+- **Need:** "How do the crew's figures take seats, when do they reach for things, and how do I hide the sim's own avatar?"
+- **Owns:** figures, how they take seats, how they interact with the aircraft, and hiding the sim's own avatar.
+- **Decisions:** hiding the sim's own avatar has a section of its own, with the same steps as the Figures tab's guide (user, 2026-12-15).
 - **Map:** 31.
 
 ### Sharing AI traffic, `/pilots/sharing-ai-traffic`

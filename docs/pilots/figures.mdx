@@ -3,9 +3,10 @@ title: Figures (Avatars)
 description: Optional figures for the crew, both on a walkaround and while flying.
 reader: pilot
 level: any
-need: "Pilot: how do the crew's figures take seats, and when do they reach for things?"
+need: "Pilot: how do the crew's figures take seats, when do they reach for things, and how do I hide the sim's own avatar?"
 sources:
   - src/features/avatars/efb/part.tsx
+  - src/features/avatars/outfit/DUALINPUT_FIGURE_INVISIBLE.png
   - src/features/avatars/core/src/lib.rs
   - src/features/avatars/core/src/crew.rs
   - src/features/avatars/core/src/figures.rs
@@ -13,9 +14,11 @@ sources:
   - src/features/avatars/core/src/sim.rs
   - src/features/avatars/core/src/hands.rs
   - src/platform/efb-shell/src/setup/identity-card.tsx
+  - src/apps/desktop/src/jobs.rs
   - src/platform/session/src/lib.rs
   - record/areas/product/03-v1-scope.md
   - record/areas/avatars/01-avatars.md
+  - record/areas/avatars/log.md
   - record/areas/interface/decisions.md
 ---
 
@@ -40,3 +43,19 @@ Depending on the aircraft's <Term>profile</Term>, moving a control with your har
 
 Marketplace aircraft ship their model files encrypted, so in those, your figure's hand stays at rest when you click something.
 In an aircraft with no profile, figures don't show at all.
+
+## Hide the sim's own avatar
+
+On a walkaround, your figure and the sim's own avatar can overlap.
+To see only your figure, dress the avatar in the invisible uniform Dual Input adds to the sim:
+
+1. In the sim's main menu, click your name at the top right.
+2. Click **Customize Identity**.
+3. Under **Apparel**, click **Uniforms**.
+4. Click the uniform with this picture, a dashed outline of a person:
+
+   <Photo src="invisible-uniform.webp" alt="Dual Input's invisible uniform as the sim lists it: a person drawn as a dashed blue outline, with Dual Input's mark on the chest." />
+
+You'll walk around as before, and see only your figure.
+Figures show only in a session, so if you keep the uniform on when you fly alone, you won't see a body at all.
+If you uninstall Dual Input, the sim gives you a visible avatar again.

@@ -13,6 +13,8 @@ src/docs-site/next-env.d.ts
 src/docs-site/*.tsbuildinfo
 src/docs-site/generated/
 src/docs-site/public/generated/
+# Next.js's note to AI tools about its version, which its dev server writes again whenever it's missing
+src/docs-site/AGENTS.md
 
 # The submission bot's two pages, which tools/lib/bot-pages.ts builds before each deploy
 src/bot/public/pages/

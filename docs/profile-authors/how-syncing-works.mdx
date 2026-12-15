@@ -33,27 +33,27 @@ state:
 <Steps>
 <Step>
 
-You switch the beacon on, and Dual Input reads `1{:.number}` through the entry's `read{:.field}`.
+You switch the beacon on, and Dual Input reads `1{:.plain}` through the entry's `read{:.field}`.
 
 </Step>
 <Step>
 
-Dual Input sends that `1{:.number}` to your crew member's PC.
+Dual Input sends that `1{:.plain}` to your crew member's PC.
 
 </Step>
 <Step>
 
-There, Dual Input finds their beacon at `0{:.number}`, not `1{:.number}`.
+There, Dual Input finds their beacon at `0{:.plain}`, not `1{:.plain}`.
 
 </Step>
 <Step>
 
-So it runs the entry's `write{:.field}` with `1{:.number}`, and their beacon comes on.
+So it runs the entry's `write{:.field}` with `1{:.plain}`, and their beacon comes on.
 
 </Step>
 </Steps>
 
-A cockpit that already reads `1{:.number}` gets no write.
+A cockpit that already reads `1{:.plain}` gets no write.
 
 Because Dual Input keeps every entry's shared value, it can bring a cockpit that's behind straight to the current state:
 

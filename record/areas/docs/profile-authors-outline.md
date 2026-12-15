@@ -350,8 +350,29 @@ The paragraph on approval is the user's: automated checks make sure the newest r
 
 ## Reference
 
-- **Functions:** `docs/profile-authors/functions.mdx`, written by hand on 2026-12-13 from Reading and writing's sections on each function, so nothing written was lost when those sections went to Reference; it takes the rulebook's shape below when Reference is built (user, 2026-12-13).
-  It covers write functions in detail, `write()`, `state`, `value`, `.repeat()`, `.every()`, `expect()`, and `wait()`, which Reading and writing's Writing with a function links to, and those entries come next (user, 2026-12-13).
+One page for now, Functions, and the other four wait (user, 2026-12-15): Profile fields for its descriptions, Variables, events, and functions for the direction below, Sync log words since the log explains its own words on hover, and Errors since the editor shows each error's message.
+
+### Functions
+
+`docs/profile-authors/functions.mdx`, which Reading and writing's Writing with a function links to, drafted again from nothing on 2026-12-15 from the outline below, as the user asked (2026-12-14).
+The page before it was written by hand on 2026-12-13 from Reading and writing's sections on each function, so nothing written was lost when those sections went to Reference.
+It was split into Reading, Listening, and Writing, so `B()` was explained in two places, and much of it repeated Reading and writing.
+
+- **Framing** (user, 2026-12-15):
+  - The reader saw an entry somewhere, in someone else's profile or their own, and comes to see what each part of it is for, the big picture first and then the details they want; they already know how an entry reads and writes.
+  - One page holds every function, those a write function uses included, since the two are used together, as in `write(K('GYRO_DRIFT_SET'), turn)`, and the sidebar stays short.
+  - A short entry for each function stands on its own: what it does, a full example, then each piece of the example with what it is, in one frame, `<Parts>`, and a sentence under it for what the example doesn't show.
+    Bullets under the example sent the reader back to search the code for what each was about (user, 2026-12-15).
+    The user picked this over three other formats tried beside it: labels hung from the code by lines, which got confusing where one piece does several things; a line of code for each thing an author may want to do, which repeats the example and gives more to read; and comments in the code.
+  - Two groups, variables and events, then what a write function uses, with a table at the top that links to each entry.
+  - It leaves out JavaScript itself, how to find a variable, and the techniques on Advanced techniques.
+- **Outline** (user, 2026-12-15), no opening, since the description says what the page is for:
+  - *Variables and events:* a table of where each one works, `read:`, `write:`, or `on:`, then `A()`, the mixture; `L()`, the annunciator dimming; `Z()`, the left cargo door; `O()`, the grapple hook, written through an event, since writing some moves nothing; `K()`, the pitot cover and the altimeter, with where the shared value goes; `H()`, the ADF's mode; `B()`, the attitude indicator, read by its name and written by its preset; `instrument()`, the G1000's NAV tuning box, whose write is a plain toggle; and `.fallback()`, a made-up display's tab, since the IFD 550's entry is long.
+  - *In a write function:* `value`, which works on a `write:` line too; `state`, the APR mode, so `.repeat()` has the clock to itself, with that it doesn't change while the function runs; `write()`, the standby battery, with that a function that fails sends nothing; `.repeat()`, the clock's mode; `.every()`, made up, since no live profile uses it; `expect()`, the gyro drift; and `wait()`, the autopilot's BARO button held, with that the crew's other changes wait behind it.
+  - A `B()` with a number of its own goes only in `toggle`, `inc`, `dec`, and `write()`, which the checker's `own-value` error holds to, where the page written on 2026-12-13 put it on a `write:` line.
+
+### The pages that wait
+
 - **Profile fields:** built from the profile engine's description of each field, the one the editor's hovers show, which needs work of its own first (user, 2026-12-06).
 - **Variables, events, and functions:** built from the comments in `src/engines/profile-engine/levels/1/declarations.d.ts`, the TypeScript declarations a write function is checked against.
 - **Sync log words:** built from the extension's list, `src/apps/profile-extension/src/words.ts`, which its comment says the docs take their glossary from.

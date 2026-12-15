@@ -1,45 +1,52 @@
 ---
 title: Functions
-description: How to write each kind of sim variable and event in an entry.
+description: Every function you can use in a profile entry.
 reader: profile-author
 level: any
-need: "Profile author: check how to write a sim variable or event in an entry."
+need: "Profile author: see what each part of a function in an entry is for, and what to watch for."
 sources:
   - record/areas/profiles/01-format-and-delivery.md
   - record/areas/profiles/log.md
-  - record/areas/build/plan.md
+  - record/areas/sync/05-units.md
   - src/engines/profile-engine/src/names.rs
+  - src/engines/profile-engine/src/check.rs
   - src/engines/profile-engine/levels/1/declarations.d.ts
+  - src/engines/sync-engine/src/script.rs
+  - src/apps/profile-extension/src/words.ts
   - https://github.com/dual-input/profiles/blob/main/aircraft/asobo-c172sp.yaml
   - https://github.com/dual-input/profiles/blob/main/aircraft/bksq-baronpro.yaml
   - https://github.com/dual-input/profiles/blob/main/modules/asobo_adf_87.yaml
+  - https://github.com/dual-input/profiles/blob/main/modules/asobo_autopilot_as140.yaml
   - https://github.com/dual-input/profiles/blob/main/modules/asobo_mpa_g1000.yaml
-  - https://github.com/dual-input/profiles/blob/main/modules/workingtitle_ifd550.yaml
-  - https://github.com/dual-input/profiles/blob/main/modules/fuel.yaml
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/
 ---
 
-Each kind of sim variable or event has a function of its own:
+## Variables and events
+
+Each kind of sim variable or event has its own function:
 
 | Function | For | `read:{:.field}` | `write:{:.field}` | `on:{:.field}` |
 | --- | --- | :-: | :-: | :-: |
-| `A(){:.kind}` | A simulation variable | <Check /> | <Check /> | |
-| `L(){:.kind}` | A local variable | <Check /> | <Check /> | <Check /> |
-| `Z(){:.kind}` | A scoped local variable | <Check /> | <Check /> | <Check /> |
-| `O(){:.kind}` | A component variable | <Check /> | <Check /> | <Check /> |
-| `instrument(){:.kind}` | A value in an instrument's JavaScript | <Check /> | | |
-| `K(){:.kind}` | A key event | | <Check /> | <Check /> |
-| `H(){:.kind}` | An HTML event | | <Check /> | <Check /> |
-| `B(){:.kind}` | An input event | <Check /> | <Check /> | <Check /> |
+| [`A(){:.kind}`](#a) | A simulation variable | <Check /> | <Check /> | |
+| [`L(){:.kind}`](#l) | A local variable | <Check /> | <Check /> | <Check /> |
+| [`Z(){:.kind}`](#z) | A scoped local variable | <Check /> | <Check /> | <Check /> |
+| [`O(){:.kind}`](#o) | A component variable | <Check /> | <Check /> | <Check /> |
+| [`K(){:.kind}`](#k) | A key event | | <Check /> | <Check /> |
+| [`H(){:.kind}`](#h) | An HTML event | | <Check /> | <Check /> |
+| [`B(){:.kind}`](#b) | An input event | <Check /> | <Check /> | <Check /> |
+| [`instrument(){:.kind}`](#instrument) | A value in an instrument's JavaScript | <Check /> | | |
 
-## Reading
+On an `on:{:.field}` line, a variable counts as an event each time its value rises from 0.
 
-### `A()` for a simulation variable
+### `A()`
 
-A sim variable takes its index in its name, after a colon, and always a unit:
+A simulation variable, by its name and a unit.
+Here's an entry for a mixture lever:
+
+<Parts>
 
 ```profile
 state:
@@ -49,14 +56,39 @@ state:
     write: K('MIXTURE1_SET')
 ```
 
-The unit sets the scale.
-`'Position 16k'` reads the mixture lever on the scale `K('MIXTURE1_SET'){:.line}` takes, where `'Percent'` would read it from 0 to 100.
-A unit of `'string'` reads text, as `A('TITLE', 'string'){:.line}` does.
+<Part>
 
-### `L()` for a local variable
+`GENERAL ENG MIXTURE LEVER POSITION{:.name}`
 
-An aircraft's code keeps many of its controls in variables of its own.
-`L(){:.kind}` takes the variable's name, and a unit only when it needs one other than `'Number'`:
+The variable's name.
+The SDK [lists them all](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), and marks the ones that can be written.
+
+</Part>
+<Part>
+
+`:1{:.name}`
+
+Its index, if it has one.
+Here, it's the engine's number.
+
+</Part>
+<Part>
+
+`'Position 16k'{:.argument}`
+
+The unit, which is always required and sets the scale.
+This one matches the scale that `MIXTURE1_SET{:.name}` takes, where `'Percent'{:.argument}` would read the lever from 0 to 100.
+To read text, such as the aircraft's title, use `'string'{:.argument}`.
+
+</Part>
+</Parts>
+
+### `L()`
+
+A local variable, by its name.
+Here's an entry for a switch that dims the annunciator lights:
+
+<Parts>
 
 ```profile
 state:
@@ -66,25 +98,137 @@ state:
     write: L('XMLVAR_WarningsAttenuated')
 ```
 
-### `Z()` for a scoped local variable
+<Part>
 
-A `Z:` variable is like an `L:` one, but scoped to the aircraft that uses it, where an `L:` variable is shared with everything in the sim.
-It's sometimes written `L:1:`, as in MSFS 2024's own templates, but in an entry it's always `Z(){:.kind}`.
+`XMLVAR_WarningsAttenuated{:.name}`
 
-### `O()` for a component variable
+The variable's name.
+Each aircraft has its own, so the SDK doesn't list them.
 
-Some variables belong to one part of the cockpit, a component, such as a lever or a button.
-`O(){:.kind}` takes the component's path, a colon, and the variable's name:
+</Part>
+</Parts>
 
-`read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value'){:.line}`
+The unit is `'Number'{:.argument}`.
+If you need another one, add it after the name: `read: L('XMLVAR_WarningsAttenuated', 'Bool'){:.line}`.
 
-Here `GRAPPLE_HOOK:LEVER_TIP` is the path to the C172's grapple hook lever, and `XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value` the variable it keeps its position in.
-Developer Mode's **Behaviors** window shows a component's path.
+### `Z()`
 
-### `instrument()` for a value in an instrument's JavaScript
+A scoped local variable, by its name.
+Here's an entry for a cargo door:
 
-Some instruments keep a control's state in their own JavaScript, where no variable holds it.
-`instrument(){:.kind}` takes the instrument's name and a path to the value, with a dot between each step:
+<Parts>
+
+```profile
+state:
+  cargo_door:
+    name: Cargo Door
+    read: Z('Anim_CARGO_LEFT_Position')
+    write: Z('Anim_CARGO_LEFT_Position')
+```
+
+<Part>
+
+`Anim_CARGO_LEFT_Position{:.name}`
+
+The variable's name.
+Elsewhere, you may see it as `L:1:Anim_CARGO_LEFT_Position`.
+In an entry, leave out the `L:1:`.
+
+</Part>
+</Parts>
+
+If you need a unit other than `'Number'{:.argument}`, add it after the name, as in `L(){:.kind}`.
+
+### `O()`
+
+A component variable, by the component's path and the variable's name.
+Here's an entry for a grapple hook's lever:
+
+<Parts>
+
+```profile
+state:
+  grapple_hook:
+    name: Grapple Hook
+    read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value')
+    write: |
+      (value) => {
+        write(K('GRAPPLE_HOOK_SET'), value === 0 ? 16384 : 0)
+      }
+```
+
+<Part>
+
+`GRAPPLE_HOOK:LEVER_TIP{:.name}`
+
+The component's path, which Developer Mode's **Behaviors** window shows.
+
+</Part>
+<Part>
+
+`XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value{:.name}`
+
+The variable's name, after the last colon.
+If the component doesn't have a variable with this name, it reads as 0, with no error.
+
+</Part>
+<Part>
+
+`K('GRAPPLE_HOOK_SET'){:.script}`
+
+The write, through an event.
+Some component variables only record where a control is, so writing to them moves nothing.
+
+</Part>
+</Parts>
+
+If you need a unit other than `'Number'{:.argument}`, add it after the name, as in `L(){:.kind}`.
+
+### `K()`
+
+A key event, by its name and its values.
+Here's an entry for a pitot cover:
+
+<Parts>
+
+```profile
+state:
+  pitot_cover:
+    name: Pitot Cover
+    read: A('COVER ON:2', 'Bool')
+    write: K('COVER_SET', 2)
+```
+
+<Part>
+
+`COVER_SET{:.name}`
+
+The event's name.
+The SDK [lists them all](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/), with the values each one takes.
+
+</Part>
+<Part>
+
+`2{:.number}`
+
+The first value this event takes, which is the cover's number.
+The shared value goes after it, as this event's second value.
+
+</Part>
+</Parts>
+
+If the event takes the shared value earlier, put `value{:.given}` in its place, as in [the altimeter's entry](#value).
+
+If one of the values is a component, such as an electrical line, give its name in quotes: `write: K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1'){:.line}`.
+
+If you're copying from calculator code, put the values in the SDK's order, not in reverse, and leave out the count before the name, so `K:2:COVER_SET` becomes `K('COVER_SET'){:.script}`.
+
+### `H()`
+
+An HTML event, by its name.
+Here's an entry for an ADF's ANT button:
+
+<Parts>
 
 ```profile
 state:
@@ -95,15 +239,32 @@ state:
       toggle: H('adf_AntAdf')
 ```
 
-Add `'string'` after the path to read text.
-Where two instruments in the cockpit share a name, it takes the instrument's full key instead, as `instrument('KAS297B_1|Index=1', 'armedVerticalSpeed'){:.line}` does in the Baron.
+<Part>
 
-A read fails where its path finds nothing, as the IFD 550's tab does on a page that has no tabs.
-`.fallback(){:.kind}` gives it a value to read there instead: `.fallback('')` for text, or for a number, one the value never holds, such as `.fallback(-1)`.
+`adf_AntAdf{:.name}`
 
-### `B()` for an input event
+The event's name.
+Each aircraft has its own, so the SDK doesn't list them.
 
-An input event gives its value, as the C172's attitude indicator bars do:
+</Part>
+<Part>
+
+`toggle:{:.field}`
+
+Sends the event only if this cockpit's mode is different.
+An HTML event can't carry the shared value, so a `write:{:.field}` line can't set a control with one.
+
+</Part>
+</Parts>
+
+It also works in `inc:{:.field}` and `dec:{:.field}`, in a write function, and in an event entry.
+
+### `B()`
+
+An input event, by its name to read it, and by one of its presets to write it.
+Here's an entry for an attitude indicator's bars:
+
+<Parts>
 
 ```profile
 state:
@@ -113,45 +274,120 @@ state:
     write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set')
 ```
 
-## Listening for an event
+<Part>
 
-An event entry has an `on:{:.field}` line in place of `read:{:.field}`, and whenever its event fires, every other cockpit runs the entry's `write:{:.field}`.
-The C172's clock syncs its CONTROL button this way:
+`INSTRUMENT_ATTITUDE_INDICATOR_BARS{:.name}`
 
-`on: H('oclock_control'){:.line}`
+The input event's name.
 
-`on:{:.field}` takes a `K:`, `H:`, or `B:` event, or an `L:`, `Z:`, or `O:` variable, where each rise from 0 counts as the event firing once.
+</Part>
+<Part>
 
-## Writing
+`_Set{:.name}`
 
-### Variables
+The preset, at the end of the name.
+This one sets the control to the shared value.
 
-On a `write:{:.field}` line, Dual Input sets a variable to the shared value, as the annunciator dimming's entry above does.
+</Part>
+</Parts>
 
-Not every variable moves its control when it's set.
-The SDK marks which sim variables can be set, and some of a component's variables only record a control's position for its own code.
-An `instrument(){:.kind}` can't be written at all.
-For each of these, the entry writes through an event instead, as the ADF's does.
+In `toggle:{:.field}`, `inc:{:.field}`, `dec:{:.field}`, and [`write(){:.kind}`](#write), you can give the preset a number of your own: `toggle: B('UNKNOWN_COVER_PITOT_Set', 1){:.line}`.
 
-### `K()` for a key event
+### `instrument()`
 
-A key event with no other values takes the shared value as its only one:
+A value in an instrument's JavaScript, by the instrument's name and the path to the value.
+Here's an entry for a button that switches a display between two radios:
 
-`write: K('MIXTURE1_SET'){:.line}`
-
-Other values go in the order the SDK lists them, and the shared value comes after them.
-So the C172's pitot cover sends 2, the cover's number, and then the shared value:
+<Parts>
 
 ```profile
 state:
-  pitot_cover:
-    name: Pitot Cover
-    read: A('COVER ON:2', 'Bool')
-    write: K('COVER_SET', 2)
+  g1000_nav_tuning:
+    name: G1000 NAV Tuning Box on NAV 1
+    read: instrument('AS1000_PFD', 'navComInstrument.navRadios.0.selected')
+    write:
+      toggle: H('AS1000_PFD_NAV_Push')
 ```
 
-Where the shared value goes earlier in the list, write `value` in its place.
-`value` can also change on the way: the altimeter reads millibars, and `K('KOHLSMAN_SET'){:.line}` takes sixteenths of one, then the altimeter's number:
+<Part>
+
+`AS1000_PFD{:.name}`
+
+The instrument's name.
+If two instruments in the cockpit share it, use the full key instead, such as `KAS297B_1|Index=1{:.name}`.
+
+</Part>
+<Part>
+
+`navComInstrument.navRadios.0.selected{:.argument}`
+
+The path to the value.
+If the value is text, add `'string'{:.argument}` after it.
+
+</Part>
+<Part>
+
+`H('AS1000_PFD_NAV_Push'){:.script}`
+
+The write, through an event, since a value in an instrument's JavaScript can't be written.
+
+</Part>
+</Parts>
+
+### `.fallback()`
+
+The value to use when an `instrument(){:.kind}` path leads to nothing.
+Here's an entry for a display's tab, which some of the display's pages don't have:
+
+<Parts>
+
+```profile
+state:
+  display_tab:
+    name: Display Tab
+    read: instrument('MFD', 'activePage.tab.title', 'string').fallback('')
+    write:
+      toggle: H('MFD_Tab_Push')
+```
+
+<Part>
+
+`'string'{:.argument}`
+
+The tab's title is text.
+
+</Part>
+<Part>
+
+`.fallback(''){:.line}`
+
+On a page with no tabs, the entry reads empty text, where the read would fail without this.
+For a number, give it one that the value never has, such as `.fallback(-1){:.line}`.
+
+</Part>
+</Parts>
+
+## In a write function
+
+A write function is JavaScript, and Dual Input adds these to it:
+
+| Name | What it's for |
+| --- | --- |
+| [`value{:.given}`](#value) | The shared value |
+| [`state{:.given}`](#state) | What the entries read in this cockpit |
+| [`write(){:.kind}`](#write) | Sets a variable or sends an event |
+| [`.repeat(){:.kind}`](#repeat) | Sends it more than once |
+| [`.every(){:.kind}`](#every) | Sets the time between repeats |
+| [`expect(){:.kind}`](#expect) | Says what the entry will read after the write |
+| [`wait(){:.kind}`](#wait) | Puts time between two writes |
+
+### `value`
+
+The shared value, which the function gets when it runs.
+It also works on a `write:{:.field}` line, where you can convert it or choose its place.
+Here's an entry for an altimeter, read in millibars and set in sixteenths of a millibar:
+
+<Parts>
 
 ```profile
 state:
@@ -161,19 +397,240 @@ state:
     write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
 ```
 
-### `H()` for an HTML event
+<Part>
 
-An `H:` event takes no value.
-The C172's ADF switches between ANT and ADF on one:
+`Math.round(value * 16){:.script}`
 
-`toggle: H('adf_AntAdf'){:.line}`
+The shared value, converted to what the event takes.
+It comes first, since the event takes the pressure first.
 
-### `B()` for an input event
+</Part>
+<Part>
 
-On a `write:{:.field}` line, an input event names the preset that moves the control, at the end of its name, such as `_Set`, `_Toggle`, or `_Push`, and the preset gets the shared value:
+`0{:.number}`
 
-`write: B('INSTRUMENT_ATTITUDE_INDICATOR_BARS_Set'){:.line}`
+The second value this event takes, which is the altimeter's number.
 
-A preset that moves the control only for one value takes that value after its name, and always sends it, as the G1000's first softkey does with `B('AS1000_SOFTKEY_1_PFD_Set', 1){:.line}`.
+</Part>
+</Parts>
 
-<ComingSoon>The functions a write function uses, `write()`, `.repeat()`, `.every()`, `expect()`, and `wait()`, are coming next.</ComingSoon>
+The shared value is text if the entry reads text, and a number otherwise.
+In an event entry, it's the value that came with the event, if there was one.
+
+### `state`
+
+What an entry reads in this cockpit, by the entry's ID.
+Here's an entry for an autopilot's APR mode, written only if this cockpit's mode is different:
+
+<Parts>
+
+```profile
+state:
+  apr_mode:
+    name: APR Mode
+    read: L('XMLVAR_GPS_Approach')
+    write: |
+      (value) => {
+        // Do nothing if this cockpit is in the right mode already.
+        if (value !== state.apr_mode) {
+          write(B('NAVCOM_GPS_APPROACH_Set', value))
+        }
+      }
+```
+
+<Part>
+
+`state.apr_mode{:.given}`
+
+The APR mode in this cockpit.
+You can use the ID of any entry that has a `read:{:.field}` line.
+
+</Part>
+</Parts>
+
+It doesn't change while the function runs, even after a write.
+
+It's the only way to read something in a write function, and it doesn't work on a `write:{:.field}` line.
+`L(){:.kind}` and the others don't give you a variable's value in a function, so read the variable in an entry of its own.
+
+### `write()`
+
+Sets a variable to a value, or sends an event.
+Here's an entry for a standby battery's switch, which takes two writes:
+
+<Parts>
+
+```profile
+state:
+  standby_battery:
+    name: Standby Battery
+    read: B('ELECTRICAL_BATTERY_STBY_2')
+    write: |
+      (value) => {
+        // Keep the switch from springing back, except at OFF,
+        // which is 1, where it stays on its own.
+        write(L('XMLVAR_STBYBattery_IsHeld'), value == 1 ? 0 : 1)
+        // Move the switch.
+        write(B('ELECTRICAL_BATTERY_STBY_2_Set'), value)
+      }
+```
+
+<Part>
+
+`L('XMLVAR_STBYBattery_IsHeld'){:.script}`
+
+The variable to set, or the event to send.
+
+</Part>
+<Part>
+
+`value == 1 ? 0 : 1{:.script}`
+
+The value to write, which is 0 if the shared value is 1, and 1 otherwise.
+A variable always needs a value, and an event needs one only if it takes one.
+
+</Part>
+</Parts>
+
+You can call it as many times as you need, and the writes go out in that order.
+
+Nothing goes out until the function ends, so if the function fails, it writes nothing.
+
+### `.repeat()`
+
+Sends the same write more than once, one per frame.
+Here's an entry for a clock with 3 modes and one button that goes through them:
+
+<Parts>
+
+```profile
+state:
+  clock_top_mode:
+    name: Clock OAT/Volts
+    read: instrument('M803', 'topSelectorMode')
+    write: |
+      (value) => {
+        // The presses from the current mode to the target,
+        // going around past the last of the 3 modes.
+        const presses = (value - state.clock_top_mode + 3) % 3
+        // Press that many times, unless the clock is on the target already.
+        if (presses > 0) {
+          write(B('INSTRUMENT_CLOCK_OAT_Push')).repeat(presses)
+        }
+      }
+```
+
+<Part>
+
+`.repeat(presses){:.script}`
+
+How many times to send it, as a whole number.
+With a negative number or a fraction, the function fails and writes nothing.
+
+</Part>
+</Parts>
+
+### `.every()`
+
+Sets the time between repeats, for a control that misses presses when they come every frame.
+Here's an entry for a light with 4 levels and one button that goes through them:
+
+<Parts>
+
+```profile
+state:
+  flood_light:
+    name: Flood Light
+    read: L('FLOOD_LIGHT_LEVEL')
+    write: |
+      (value) => {
+        // The presses from the current level to the target,
+        // going around past the last of the 4 levels.
+        const presses = (value - state.flood_light + 4) % 4
+        // Press that many times, unless the light is at the target already.
+        if (presses > 0) {
+          write(H('Flood_Light_Push')).repeat(presses).every('2 frames')
+        }
+      }
+```
+
+<Part>
+
+`.every('2 frames'){:.script}`
+
+The time from one press to the next, in frames, or in milliseconds, such as `'100ms'`.
+It goes only after `.repeat(){:.kind}`.
+
+</Part>
+</Parts>
+
+### `expect()`
+
+Says what the entry will read after the write, when that isn't exactly the shared value.
+Dual Input checks that each write landed, and without this, it would wait for the exact value and report that the write never landed.
+Here's an entry for a gyro's drift, which its event changes by whole degrees:
+
+<Parts>
+
+```profile
+state:
+  gyro_drift:
+    name: Gyro Drift
+    read: A('GYRO DRIFT ERROR:0', 'Degrees')
+    tolerance: 0.5
+    write: |
+      (value) => {
+        // How far to turn the gyro, in whole degrees.
+        const turn = Math.round(value - state.gyro_drift)
+        if (turn !== 0) {
+          write(K('GYRO_DRIFT_SET'), turn)
+        }
+        // It ends up within half a degree of the shared value.
+        expect(state.gyro_drift + turn)
+      }
+```
+
+<Part>
+
+`state.gyro_drift + turn{:.script}`
+
+What the entry will read, which is the drift in this cockpit plus the turn.
+
+</Part>
+</Parts>
+
+It can run only once each time the function runs, and it doesn't work in an event entry, since there's nothing to read.
+
+### `wait()`
+
+Puts time between the writes before it and the writes after it, such as to hold a button down.
+Here's an entry for an autopilot button that does something else when it's held:
+
+<Parts>
+
+```profile
+state:
+  as140_baro_mode_long:
+    name: AS140 BARO Hold
+    on: H('KAP140_Long_Push_BARO')
+    write: |
+      () => {
+        // Press the button, hold it, and let it go.
+        write(B('AUTOPILOT_KAP140_BARO_PUSH'))
+        wait('1600ms')
+        write(B('AUTOPILOT_KAP140_BARO_RELEASE'))
+      }
+```
+
+<Part>
+
+`wait('1600ms'){:.script}`
+
+How long to wait, in milliseconds, or in frames, such as `'2 frames'`.
+
+</Part>
+</Parts>
+
+Avoid it where you can, and keep it short, since every other change from the crew waits behind it.
+
+The function itself doesn't stop, so `state{:.given}` is the same after it.

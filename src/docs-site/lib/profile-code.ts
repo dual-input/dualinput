@@ -50,6 +50,8 @@ const ROLES = {
   kind: "entity.name.function.kind.dualinput-profile",
   // A name inside a kind's quotes, such as `LIGHT BEACON:1`.
   name: "string.other.name.dualinput-profile",
+  // A name call's argument after its name, such as the unit `'Percent'`.
+  argument: "variable.parameter.argument.dualinput-profile",
   // A variant's ID, such as `base`.
   variant: "constant.other.variant.dualinput-profile",
   // One of the words a field takes, such as `partial` for `status` or `pilot_flying` for `owner`.
@@ -107,7 +109,7 @@ export function remarkProfileRoles() {
     const lines: Node[] = []
     const visit = (node: Node) => {
       if (node.type === "inlineCode" && node.value) {
-        if (ROLE.exec(node.value)?.[1] === "line") lines.push(node)
+        if (LINES[ROLE.exec(node.value)?.[1] ?? ""] !== undefined) lines.push(node)
         else withRole(node, node.value, file.path)
       }
       node.children?.forEach(visit)
@@ -120,8 +122,17 @@ export function remarkProfileRoles() {
   }
 }
 
-/** An entry's indent, which a line of it needs before the grammar colors its key as a field's and its value by the key. */
-const INDENT = "    "
+/**
+ * What comes before a piece the grammar colors, by the piece's role: a `line` of an entry needs an entry's indent before
+ * the grammar colors its key as a field's and its value by the key, and a piece of a `script`, as `.repeat(presses)`,
+ * needs the write function it stands in. A chained call takes its color only after the call it follows, so a piece that
+ * starts with a dot gets `chained` before it too: `instrument()` before a line's `.fallback('')`, and `write()` before a
+ * script's `.repeat(presses)`.
+ */
+const LINES: Record<string, { before: string; chained: string }> = {
+  line: { before: "    ", chained: "read: instrument('', '')" },
+  script: { before: "state:\n  entry:\n    write: |\n      ", chained: "write(H(''))" },
+}
 
 /** A highlighter typed for any language's name, since the profile's isn't one of Shiki's bundled ones. */
 type Highlighter = HighlighterGeneric<string, string>
@@ -132,11 +143,13 @@ function lineHighlighter(): Promise<Highlighter> {
   return (highlighter ??= profileCode().then(({ langs, themes }) => createHighlighter({ langs, themes: [themes.light, themes.dark] }) as Promise<Highlighter>))
 }
 
-/** Colors a line of an entry given the role `line` token by token, as a code block colors it. */
+/** Colors a piece given one of `LINES`' roles token by token, as a code block colors it. */
 function asLine(node: Node, highlighter: Highlighter) {
+  const { before: start, chained } = LINES[ROLE.exec(node.value!)![1]!]!
   const text = node.value!.replace(ROLE, "")
-  const [tokens = []] = highlighter.codeToTokens(INDENT + text, { lang: "dualinput-profile", themes: { light: "github-light-dualinput", dark: "github-dark-dualinput" }, defaultColor: false }).tokens
-  let skip = INDENT.length
+  const before = text.startsWith(".") ? start + chained : start
+  const tokens = highlighter.codeToTokens(before + text, { lang: "dualinput-profile", themes: { light: "github-light-dualinput", dark: "github-dark-dualinput" }, defaultColor: false }).tokens.at(-1) ?? []
+  let skip = before.split("\n").at(-1)!.length
   const children = tokens.flatMap((token) => {
     const value = token.content.slice(skip)
     skip = Math.max(0, skip - token.content.length)

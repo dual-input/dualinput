@@ -14,6 +14,7 @@ import { Field, Fields } from "@/components/fields"
 import { Hint } from "@/components/hint"
 import { Lens } from "@/components/lens"
 import { Merged } from "@/components/merged"
+import { Part, Parts } from "@/components/parts"
 import { Photo } from "@/components/photo"
 import { Placeholder } from "@/components/placeholder"
 import { Question } from "@/components/question"
@@ -88,6 +89,8 @@ export function mdxComponents(overrides?: MDXComponents) {
     Hint,
     Lens,
     Merged,
+    Part,
+    Parts,
     Photo,
     Placeholder,
     Problem,

@@ -7,7 +7,8 @@
 // It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
-// level, a list of fields as each field's name, with what it takes and "required" in parentheses, then its lines, a
+// level, a list of fields as each field's name, with what it takes and "required" in parentheses, then its lines, the
+// pieces of a code block as a list under it, each piece before what it is, a
 // check mark as "Yes", a caution sign as "Caution:", a problem and each technique that solved it under its label in
 // bold, a page still to write as "Coming soon." or its own words,
 // a hint's note in parentheses, a table written as HTML as
@@ -48,6 +49,8 @@ export function forAssistants(text: string): string {
     .replace(/<Technique\s+title="([^"]*)"\s*>([\s\S]*?)<\/Technique>/g, (_, title: string, body: string) => `**Technique: ${title}**\n\n${body.trim()}`)
     .replace(/^[ \t]*<\/?Fields>[ \t]*\n?/gm, "")
     .replace(/<Field\b([^>]*)>([\s\S]*?)<\/Field>/g, (_, attributes: string, body: string) => fieldAsLines(attributes, body))
+    .replace(/^[ \t]*<\/?Parts>[ \t]*\n?/gm, "")
+    .replace(/[ \t]*<Part>([\s\S]*?)<\/Part>/g, (_, body: string) => pieceAsItem(body))
     .replace(/<SupportedAircraft\b([^>]*?)(?:\/>|>([\s\S]*?)<\/SupportedAircraft>)/g, (_, attributes: string, body?: string) =>
       aircraftAsList(/href="([^"]*)"/.exec(attributes)?.[1], body),
     )
@@ -90,6 +93,12 @@ function fieldAsLines(attributes: string, body: string): string {
   const [name = "", ...rest] = body.trim().split(/\n[ \t]*\n/)
   const notes = [/\btakes="([^"]*)"/.exec(attributes)?.[1], /\brequired\b/.test(attributes) && "required"].filter(Boolean)
   return [notes.length > 0 ? `${name} (${notes.join(", ")})` : name, ...rest].join("\n\n")
+}
+
+/** A piece of the code block above, then what it is, as one item of a list. */
+function pieceAsItem(body: string): string {
+  const [piece = "", ...rest] = body.trim().split(/\n[ \t]*\n/)
+  return `- ${piece}: ${rest.join(" ").replace(/\s+/g, " ").trim()}`
 }
 
 function cardAsItem(attributes: string, body?: string): string {

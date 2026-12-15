@@ -105,27 +105,23 @@ export const withoutRoles = (markdown: string) => markdown.replace(/`([^`\n]*?)\
 /**
  * Colors each piece of inline code a page gives a role, as `variants:{:.field}`, and drops the role from its text, on
  * the Markdown tree, ahead of the plugins that read a heading's words for its ID. A role the list doesn't have stops
- * the build. A heading's piece keeps its colors but loses inline code's box and font, so a page of such headings, as
- * Functions is, reads as a page of headings (user, 2026-12-15).
+ * the build.
  */
 export function remarkProfileRoles() {
   return async (tree: Node, file: { path?: string }) => {
     const lines: Node[] = []
-    const inHeadings: Node[] = []
-    const visit = (node: Node, inHeading = false) => {
+    const visit = (node: Node) => {
       if (node.type === "inlineCode" && node.value) {
-        if (inHeading && ROLE.test(node.value)) inHeadings.push(node)
         if (LINES[ROLE.exec(node.value)?.[1] ?? ""] !== undefined) lines.push(node)
         else withRole(node, node.value, file.path)
       }
-      node.children?.forEach((child) => visit(child, inHeading || node.type === "heading"))
+      node.children?.forEach(visit)
     }
     visit(tree)
     if (lines.length > 0) {
       const highlighter = await lineHighlighter()
       for (const node of lines) asLine(node, highlighter)
     }
-    for (const node of inHeadings) node.data = { ...node.data, hName: "span", hProperties: { className: ["plain-value"] } }
   }
 }
 

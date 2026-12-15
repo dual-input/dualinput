@@ -377,7 +377,7 @@ It was split into Reading, Listening, and Writing, so `B()` was explained in two
   - A value in a sentence, such as "reads as 0" or a scale's ends, takes a value's color as plain text, since a box around each made the sentence busy, and a number that isn't a value, such as an engine's, takes none.
   - Calculator code's reversed values are said in a sentence with an example, for a reader who doesn't know them, and no deeper, since the functions are there so nobody has to.
   - A component's name among a `K()`'s values is left out, since it read as shoehorned in.
-  - Each entry's heading is the function in its color, as a plain heading with no code box, which cleans up a page of them.
+  - Each entry's heading is the function in the code font and the heading's own color, with no box and more room above it, picked from four tried on a page: a box around each was busy, and colored names read as links and fought with the examples' colors.
   - How the shared value reaches a `write:` line, and converting it there, are Reading and writing's, since they're about the line whichever function is on it, and `K()`'s row links there.
   - `.fallback()`'s reason is that Dual Input doesn't write to an entry it can't read, as when an IFD 550 stayed on its FREQ page ([profiles log](../profiles/log.md#2026-12-04-an-instrument-ending-in-fallback-reads-its-value-where-its-path-meets-null-or-undefined-and-a-020-core-refuses-the-bundle)).
   - A `B()` with a number of its own goes only in `toggle`, `inc`, `dec`, and `write()`, which the checker's `own-value` error holds to, where the page written on 2026-12-13 put it on a `write:` line.

@@ -42,7 +42,7 @@ Each kind of sim variable or event has its own function:
 
 On an `on:{:.field}` line, a variable counts as an event each time its value rises from `0{:.plain}`.
 
-### `A(){:.kind}`
+### `A()`
 
 A simulation variable, which the sim keeps for every aircraft, such as a lever's position or the fuel.
 
@@ -84,7 +84,7 @@ It sets the scale: `0{:.plain}` to `16384{:.plain}` here, or `0{:.plain}` to `10
 Not all `A:{:.name}` variables are writable.
 [The SDK's list](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/) shows which ones are.
 
-### `L(){:.kind}`
+### `L()`
 
 A local variable, which the aircraft's own code keeps.
 
@@ -115,7 +115,7 @@ Without one, it's `'Number'{:.argument}`.
 </Part>
 </Parts>
 
-### `Z(){:.kind}`
+### `Z()`
 
 A scoped local variable, which is like a local one, but belongs to the aircraft that uses it.
 
@@ -146,7 +146,7 @@ Without one, it's `'Number'{:.argument}`.
 </Part>
 </Parts>
 
-### `O(){:.kind}`
+### `O()`
 
 A component variable, which belongs to one part of the cockpit, such as a button or a lever.
 
@@ -190,7 +190,7 @@ Without one, it's `'Number'{:.argument}`.
 
 Writing to some component variables moves nothing, so this entry writes through an event instead.
 
-### `K(){:.kind}`
+### `K()`
 
 A key event, which is one of the sim's own commands.
 
@@ -224,7 +224,7 @@ The cover's index, which this event takes first.
 The values go in the order the SDK lists them.
 If you've used calculator code (RPN), you don't need to reverse or count them here: `1 2 (>K:2:COVER_SET)` becomes `K('COVER_SET', 2, 1){:.script}`.
 
-### `H(){:.kind}`
+### `H()`
 
 An HTML event, which is a command for the code behind a screen or an instrument.
 
@@ -250,7 +250,7 @@ The event's name.
 
 An HTML event can't carry a value, so this entry sends it in a [`toggle:{:.field}`](/profile-authors/reading-and-writing#toggling).
 
-### `B(){:.kind}`
+### `B()`
 
 An input event, which moves a control through its presets, and may give the control's value to read.
 
@@ -285,7 +285,7 @@ Common ones are `_Set{:.name}`, `_Push{:.name}`, `_Toggle{:.name}`, `_Inc{:.name
 
 In `toggle:{:.field}`, `inc:{:.field}`, `dec:{:.field}`, and [`write(){:.script}`](#write), you can give the preset a number of your own: `toggle: B('UNKNOWN_COVER_PITOT_Set', 1){:.line}`.
 
-### `instrument(){:.kind}`
+### `instrument()`
 
 A value in an instrument's JavaScript.
 
@@ -327,7 +327,7 @@ An instrument's value can't be written, so this entry writes through an event in
 
 If two instruments in the cockpit share a name, use the full key, such as `KAS297B_1|Index=1{:.name}`.
 
-### `.fallback(){:.kind}`
+### `.fallback()`
 
 The value to use when an `instrument(){:.kind}` path leads to nothing, such as the open tab on a page that has no tabs.
 
@@ -376,7 +376,7 @@ Inside it, you can use these:
 | [`expect(){:.script}`](#expect) | Says which value to look for after the write |
 | [`wait(){:.script}`](#wait) | Puts time between two writes |
 
-### `state{:.given}`
+### `state`
 
 An entry's current value in the cockpit.
 
@@ -405,7 +405,7 @@ The current value of `apr_mode{:.entry}`.
 </Part>
 </Parts>
 
-### `write(){:.script}`
+### `write()`
 
 Sets a variable to a value, or sends an event.
 
@@ -445,7 +445,7 @@ The value to write, which some events don't need.
 The writes go out in order, once the function ends.
 If the function fails, none of them do.
 
-### `.repeat(){:.script}`
+### `.repeat()`
 
 Sends the same write more than once, one per frame.
 
@@ -478,7 +478,7 @@ With a negative number or a fraction, the function fails.
 </Part>
 </Parts>
 
-### `.every(){:.script}`
+### `.every()`
 
 Sets the time between repeats, for a control that misses presses when they come every frame.
 
@@ -510,7 +510,7 @@ The time between presses, in frames, or in milliseconds, as in `.every('100ms'){
 </Part>
 </Parts>
 
-### `expect(){:.script}`
+### `expect()`
 
 Tells Dual Input which value to look for after the write, when the control won't end up at exactly the shared value.
 
@@ -547,7 +547,7 @@ The value your knob ends up at.
 
 Without it, Dual Input would look for `71.6{:.plain}` and never find it.
 You'd see "Couldn't sync Cabin Temperature", and Dual Input would send `72{:.plain}` to the other pilot, as if you'd turned the knob yourself.
-### `wait(){:.script}`
+### `wait()`
 
 Puts time between the writes before it and the writes after it, such as to hold a button down.
 

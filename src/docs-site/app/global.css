@@ -57,24 +57,37 @@ html {
   font-weight: var(--shiki-dark-font-weight);
 }
 
-/*
- * Profile text in its colors with no box around it, from lib/profile-code.ts: a value said in a sentence, which takes the
- * role `plain`, and a piece in a heading, whose colors are its spans'. The table of contents keeps its own colors, which
- * mark the heading the reader is at.
- */
-.plain-value,
-.plain-value span {
+/* A value said in a sentence, in its color with no box around it: the role `plain` in lib/profile-code.ts. */
+.plain-value {
   color: var(--shiki-light);
 }
 
-.dark .plain-value,
-.dark .plain-value span {
+.dark .plain-value {
   color: var(--shiki-dark);
 }
 
-#nd-toc .plain-value,
-#nd-toc .plain-value span {
-  color: inherit;
+/*
+ * Code in a heading keeps its font but not inline code's box or size, so a page whose headings are functions, as the
+ * profile authors' Functions, reads as a page of headings, and each such entry gets more room above it, since a short
+ * name is easy to miss between two code blocks (user, 2026-12-15). The table of contents drops the box and the font.
+ */
+.prose :is(h2, h3, h4) code {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.prose h3:has(code) {
+  margin-top: 3rem;
+}
+
+#nd-toc code {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
 }
 /*
  * The plus on the supported aircraft list's last row (components/supported-aircraft.tsx) sends out a faint ring every

@@ -5,7 +5,8 @@
 
 import { createRoot } from "react-dom/client"
 
-import { CoreLink } from "../../engines/page-client/src/core-link.ts"
+import type { StateSyncSlice } from "../../engines/messages/ts/state-sync/StateSyncSlice.ts"
+import { CoreLink, useSlice } from "../../engines/page-client/src/core-link.ts"
 import { simEnv } from "../../engines/page-client/src/sim-env.ts"
 import { Banner, OPEN_EFB_VARIABLE } from "../../platform/banner/src/banner.tsx"
 
@@ -16,6 +17,9 @@ declare function checkAutoload(): void
 /** `RESIZED_VARIABLE` and `ON_SCREEN_VARIABLE` in src/platform/efb-shell/src/sim-window.ts name the same two, so change both together. */
 const RESIZED_VARIABLE = "L:DUALINPUT_BANNER_RESIZED"
 const ON_SCREEN_VARIABLE = "L:DUALINPUT_EFB_ON_SCREEN"
+/** The slice state sync's part draws the checklist from. `NAME` in src/features/state-sync/efb/part.tsx names the same one, so change both together. */
+const STATE_SYNC = "state-sync"
+const useHasChecklist = (link: CoreLink) => (useSlice<StateSyncSlice>(link, STATE_SYNC)?.checklist.length ?? 0) > 0
 
 class DualInputBanner extends TemplateElement {
   connectedCallback(): void {
@@ -36,7 +40,7 @@ class DualInputBanner extends TemplateElement {
     const openWithoutCore = () => ask(OPEN_EFB_VARIABLE)
     const askToReopen = () => ask(RESIZED_VARIABLE)
     const efbAppOnScreen = () => SimVar.GetSimVarValue(ON_SCREEN_VARIABLE, "number") === 1
-    createRoot(host).render(<Banner host={host} link={link} openWithoutCore={openWithoutCore} askToReopen={askToReopen} efbAppOnScreen={efbAppOnScreen} />)
+    createRoot(host).render(<Banner host={host} link={link} openWithoutCore={openWithoutCore} askToReopen={askToReopen} useHasChecklist={useHasChecklist} efbAppOnScreen={efbAppOnScreen} />)
   }
 }
 

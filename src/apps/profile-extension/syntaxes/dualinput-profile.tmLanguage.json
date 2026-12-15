@@ -104,8 +104,8 @@
       }
     },
     "entries-block": {
-      "comment": "The blocks whose keys at the first indent are entries or seats, which runs until the next top-level key.",
-      "begin": "^(state|seats)[ \\t]*(:)(?=[ \\t]|$)",
+      "comment": "The blocks whose keys at the first indent are entries, checklist items, or seats, which runs until the next top-level key.",
+      "begin": "^(state|checklist|seats)[ \\t]*(:)(?=[ \\t]|$)",
       "beginCaptures": {
         "1": { "name": "entity.name.tag.block.dualinput-profile" },
         "2": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
@@ -176,7 +176,7 @@
       }
     },
     "variant-list": {
-      "comment": "`variants:` on an entry, a seat, an import, or a display, and the variant IDs it names, which look like the format's words, since each is one of the IDs `aircraft:`'s `variants` declares; an ID it leaves out, `-press`, looks the same, its `-` with it. It takes each of a list's forms: `variants: press`, `variants: [press, -pro]`, and a list on the lines below. `aircraft-block` takes `aircraft:`'s own `variants`, a map, before this rule can.",
+      "comment": "`variants:` on an entry, a checklist item, a seat, an import, or a display, and the variant IDs it names, which look like the format's words, since each is one of the IDs `aircraft:`'s `variants` declares; an ID it leaves out, `-press`, looks the same, its `-` with it. It takes each of a list's forms: `variants: press`, `variants: [press, -pro]`, and a list on the lines below. `aircraft-block` takes `aircraft:`'s own `variants`, a map, before this rule can.",
       "begin": "^([ \\t]+)(variants)[ \\t]*(:)(?=[ \\t]|$)",
       "beginCaptures": {
         "2": { "name": "entity.name.tag.field.dualinput-profile" },

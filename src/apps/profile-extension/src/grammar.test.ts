@@ -64,6 +64,11 @@ displays:
   - 'AS430|Index=1':
       variants: -press
 
+checklist:
+  map_page:
+    name: GPS
+    value: Map page
+
 seats:
   copilot:
     name: Copilot
@@ -500,6 +505,9 @@ test("blocks, fields, and entries' keys take their own scopes", async () => {
   await looks("maker: Black Square", "maker", BLOCK)
   await looks("  battery:", "battery", ENTRY)
   await looks("  copilot:", "copilot", ENTRY)
+  await looks("checklist:", "checklist", BLOCK)
+  await looks("  map_page:", "map_page", ENTRY)
+  await looks("    value: Map page", "value", FIELD)
   await looks("    name: Battery", "name", FIELD)
   await looks("    read: B('ELECTRICAL_Battery_1')", "read", FIELD)
   await looks("    on: K('AP_MASTER')", "on", FIELD)

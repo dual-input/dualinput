@@ -19,16 +19,17 @@ pub const FIRED: CockpitKind<Option<Value>> = CockpitKind::new(22);
 /// State sync's catch-up step.
 pub const STATE: u16 = 20;
 
-/// One row of the pilot flying's preflight checklist: a counted control and the value it starts
-/// at.
+/// One row of the preflight checklist: a counted control and the value it starts at, or an item
+/// the profile's `checklist` holds.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "state-sync/")]
 pub struct ChecklistRow {
+    /// Unique among the rows, since an entry and an item can share a key.
     pub id: String,
     pub name: String,
-    pub default: String,
-    /// The entry's notes for pilots, which the checklist shows under `name`.
-    pub notes: Option<String>,
+    pub value: String,
+    /// What the checklist shows under `name`: an entry's notes, or an item's description.
+    pub description: Option<String>,
 }
 
 /// State sync's `unit` message to the profile extension: the steps its engine logged in one call,
@@ -58,7 +59,7 @@ pub enum Source {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "state-sync/")]
 pub struct StateSyncSlice {
-    /// The pilot flying's checklist, which is empty for any other pilot and once preflight has
-    /// ended.
+    /// The checklist, the same for every pilot in the profile's aircraft, which is empty outside a
+    /// session and once preflight has ended.
     pub checklist: Vec<ChecklistRow>,
 }

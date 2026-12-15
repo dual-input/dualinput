@@ -130,6 +130,10 @@ state:
     name: Battery
     read: L('BATTERY')
     write: L('BATTERY')
+checklist:
+  tablet_page:
+    name: Tablet
+    value: Home page
 displays: BlackSquareTablet
 aircraft:
   variants:

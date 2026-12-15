@@ -1,15 +1,15 @@
 // The pilot's checklist, under the session card for them to work through before Ready, which state sync's part draws
 // its rows with. Its rows read as an aircraft's
-// checklist does, each control, dots, then its starting value, and a row checked turns green. Each row is at
+// checklist does, each thing to set, dots, then what to set it to, and a row checked turns green. Each row is at
 // least 44px tall, so a VR controller's pointer lands on one without careful aim. Profile authors write the
-// names, values, and notes, and Dual Input makes some entries itself, so the rows take any length rather
+// names, values, and descriptions, and Dual Input makes some entries itself, so the rows take any length rather
 // than a format limiting it (record/areas/interface/decisions.md, "The checklist takes any entry an author writes").
 
 import { Button, cx, showPress } from "@dualinput/ui"
 import { RotateCcw } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
 
-export type ChecklistItem = { id: string; name: string; default: string; notes?: string }
+export type ChecklistItem = { id: string; name: string; value: string; description?: string }
 
 /** A name too long for its line slides left to show its end while the pointer rests on its row: after a beat, so a pointer passing over doesn't set it moving, at a pace to read by, and back once the pointer leaves. */
 const SLIDE = { wait: 500, pxPerSecond: 50, backMs: 250 }
@@ -80,9 +80,9 @@ export function Checklist({ items }: { items: ChecklistItem[] }) {
                   <Name text={item.name} sliding={pointed === item.id} />
                   {/* No width of its own, since Coherent GT gives a flex item room for its text however it's clipped (record/areas/architecture/coherent-gt.md); it takes what's left, and keeps at least three dots. */}
                   <span className="relative top-px mr-3 w-0 min-w-6 grow overflow-hidden whitespace-nowrap opacity-40">{LEADER}</span>
-                  <span className="relative top-px max-w-[50%] shrink-0 break-words text-right">{capFirst(item.default)}</span>
+                  <span className="relative top-px max-w-[50%] shrink-0 break-words text-right">{capFirst(item.value)}</span>
                 </div>
-                {item.notes && <span className="mt-0.5 pl-7 text-[11px] leading-snug opacity-60">{item.notes}</span>}
+                {item.description && <span className="mt-0.5 pl-7 text-[11px] leading-snug opacity-60">{item.description}</span>}
               </div>
             </li>
           )

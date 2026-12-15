@@ -155,6 +155,7 @@ pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report)
         brought: Brought::default(),
         witnesses: Vec::new(),
         variants_named: Vec::new(),
+        checklist_at: BTreeMap::new(),
         excluded: Vec::new(),
         brings: BTreeMap::new(),
     };
@@ -195,6 +196,8 @@ pub(crate) struct Checker {
     /// Each variant ID a `variants` list or a feature's field named, which must be one of the
     /// profile's.
     pub(crate) variants_named: Vec<(String, Place)>,
+    /// Where each checklist item's key is first defined, across the profile and its modules.
+    pub(crate) checklist_at: BTreeMap<String, Place>,
     /// Each key the profile's imports exclude.
     excluded: Vec<Excluded>,
     /// The keys of the entries each of the profile's imports brings, by the import's place, with
@@ -413,6 +416,11 @@ impl Checker {
         &self.scope
     }
 
+    /// Whether the file being walked is a module.
+    pub(crate) fn in_module(&self) -> bool {
+        self.module
+    }
+
     /// The aircraft that stand for every set of the profile's variants an aircraft can carry.
     pub(crate) fn witnesses(&self) -> &[Witness] {
         &self.witnesses
@@ -457,9 +465,10 @@ impl Checker {
         written
     }
 
-    /// An entry's `variants`: its list, or in a bundle, for an entry a module brings through
-    /// imports with different lists, those lists, each an item, as `- [basic, -ifd]`.
-    fn variant_scope(&mut self, node: &Node) -> Scope {
+    /// An entry's or a checklist item's `variants`: its list, or in a bundle, for one a module
+    /// brings through imports with different lists, those lists, each an item, as
+    /// `- [basic, -ifd]`.
+    pub(crate) fn variant_scope(&mut self, node: &Node) -> Scope {
         let nested = self.mode == Mode::Bundle
             && matches!(&node.kind, Kind::Seq(items) if items.iter().any(|i| matches!(i.kind, Kind::Seq(_))));
         if !nested {
@@ -983,7 +992,7 @@ impl Checker {
                 None => self.error(
                     &c.at,
                     "default",
-                    "A counting `read` needs a `default`, the value the shadow starts from, which goes on the pilot flying's preflight checklist",
+                    "A counting `read` needs a `default`, the value the shadow starts from, which goes on every pilot's preflight checklist",
                 ),
             }
         } else if let Some((_, at)) = &default {

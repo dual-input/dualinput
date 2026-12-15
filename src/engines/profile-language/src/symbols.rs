@@ -2,8 +2,8 @@
 //! sticky scroll, and Go to Symbol (record/areas/profiles/03-the-extension.md, "The outline").
 //!
 //! The tree holds `aircraft` with its variants; `state`, holding its sections, each section its
-//! subsections, and each its entries; and `seats`, each seat by its `name:`. An entry shows its
-//! `name:` with its key beside it, so the outline reads as the cockpit does.
+//! subsections, and each its entries; and `checklist` and `seats`, each item by its `name:`. An
+//! entry shows its `name:` with its key beside it, so the outline reads as the cockpit does.
 
 use crate::Range;
 use crate::comments::{self, Level};
@@ -20,13 +20,15 @@ pub enum SymbolKind {
     StateEntry,
     EventEntry,
     Variant,
+    ChecklistItem,
     Seat,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Symbol {
     pub name: String,
-    /// What an editor shows beside the name: an entry's or a seat's key, or a variant's folders.
+    /// What an editor shows beside the name: an entry's, a checklist item's, or a seat's key, or a
+    /// variant's folders.
     pub detail: Option<String>,
     pub kind: SymbolKind,
     /// The lines it spans.
@@ -56,7 +58,8 @@ pub fn symbols(text: &str) -> Vec<Symbol> {
                 .map(|v| v.children.iter().filter_map(|c| variant(&o, c)).collect())
                 .unwrap_or_default(),
             "state" => entries(&o, item),
-            "seats" => item.children.iter().filter_map(|c| seat(&o, c)).collect(),
+            "checklist" => named(&o, item, SymbolKind::ChecklistItem),
+            "seats" => named(&o, item, SymbolKind::Seat),
             _ => continue,
         };
         let Some(token) = item.key_token() else {
@@ -130,17 +133,21 @@ fn variant(o: &Outline, item: &Item) -> Option<Symbol> {
     })
 }
 
-fn seat(o: &Outline, item: &Item) -> Option<Symbol> {
-    let token = item.key_token()?;
-    let key = item.key()?;
-    Some(Symbol {
-        name: item.child_text("name").unwrap_or_else(|| key.clone()),
-        detail: Some(key),
-        kind: SymbolKind::Seat,
-        range: o.item_range(item),
-        selection: token.range(item.line),
-        children: Vec::new(),
-    })
+/// Each of a block's items by its `name:`, or its key while it has none.
+fn named(o: &Outline, block: &Item, kind: SymbolKind) -> Vec<Symbol> {
+    let symbol = |item: &Item| {
+        let token = item.key_token()?;
+        let key = item.key()?;
+        Some(Symbol {
+            name: item.child_text("name").unwrap_or_else(|| key.clone()),
+            detail: Some(key),
+            kind,
+            range: o.item_range(item),
+            selection: token.range(item.line),
+            children: Vec::new(),
+        })
+    };
+    block.children.iter().filter_map(symbol).collect()
 }
 
 fn entry(o: &Outline, item: &Item) -> Option<Symbol> {

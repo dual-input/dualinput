@@ -706,6 +706,7 @@ fn symbol_kind(kind: SymbolKind) -> u32 {
         SymbolKind::StateEntry => 8,
         SymbolKind::EventEntry => 24,
         SymbolKind::Variant => 14,
+        SymbolKind::ChecklistItem => 17,
         SymbolKind::Seat => 19,
     }
 }

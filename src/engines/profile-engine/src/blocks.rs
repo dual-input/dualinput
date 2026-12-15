@@ -71,10 +71,20 @@ impl Field {
 }
 
 /// The top-level keys in the format's layout's order, the format's own and each feature's, which
-/// a bundle writes and a formatter puts a file in. `seats` comes last, since an airliner's profile
-/// may hold hundreds of seats (record/areas/profiles/01-format-and-delivery.md, "Layout").
+/// a bundle writes and a formatter puts a file in. `checklist` comes before `state`, whose hundreds
+/// of entries would bury it, and `seats` last, since an airliner's profile may hold hundreds of
+/// seats (record/areas/profiles/01-format-and-delivery.md, "Layout").
 pub const LAYOUT: &[&str] = &[
-    "maker", "name", "status", "authors", "aircraft", "import", "displays", "state", "seats",
+    "maker",
+    "name",
+    "status",
+    "authors",
+    "aircraft",
+    "import",
+    "displays",
+    "checklist",
+    "state",
+    "seats",
 ];
 
 pub(crate) const TOP: &[Field] = &[

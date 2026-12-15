@@ -3,9 +3,9 @@
 //! as typed (record/areas/profiles/03-the-extension.md's note of 2026-11-29). The format names
 //! every key a block takes, and the checker refuses an item keyed by one of them, as
 //! `profile_engine::taken` gives them, so each key has one place: a top-level key at column 0; in
-//! `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in `state:` and
-//! `seats:`, a field under the item above it, a write's or a count's map's key under its map, and
-//! any other key an item of its own; and in `import:` and `displays:`, a field of a list item
+//! `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in `state:`,
+//! `checklist:`, and `seats:`, a field under the item above it, a write's or a count's map's key
+//! under its map, and any other key an item of its own; and in `import:` and `displays:`, a field of a list item
 //! written as a key, as `variants:` under `- gns-430:`, 2 past that key.
 //!
 //! A line that isn't a key moves with the line that holds it, the nearest line above it indented
@@ -25,7 +25,7 @@ use crate::outline::{self, Head, comment_text, indent_of, is_blank, is_comment, 
 /// its text and stays.
 const TAB: usize = 2;
 
-/// The indents the formatter writes: an item of `state:` or `seats:`, or a key of
+/// The indents the formatter writes: an item of `state:`, `checklist:`, or `seats:`, or a key of
 /// `aircraft:`; an item's field, or a variant ID; and a key of a write's or a count's map.
 const ITEM: usize = 2;
 const FIELD: usize = 4;
@@ -38,7 +38,7 @@ enum Block {
     Top,
     Aircraft,
     Entries,
-    /// A feature's block of items, as `seats`.
+    /// A feature's block of items, as `checklist` or `seats`.
     Items(&'static str),
     /// A block whose lines move with its key as they're typed, as `import`'s list, or every
     /// line of one the format doesn't know, such as a block a newer release added.
@@ -181,7 +181,8 @@ struct Placer {
     block: Block,
     /// Whether the format knows the block's key, so a top-level key typed inside it is its own.
     known_block: bool,
-    /// Whether an entry or a seat sits above in the block, which a field goes under.
+    /// Whether an entry, a checklist item, or a seat sits above in the block, which a field goes
+    /// under.
     item: bool,
     /// Whether the entry's last field opened a map, which a map's key goes under.
     map: bool,
@@ -376,8 +377,8 @@ impl Placer {
         }
     }
 
-    /// An item's key at the items' indent, or, with a value on its line, which no entry or seat
-    /// has, a field the format doesn't know, kept as typed.
+    /// An item's key at the items' indent, or, with a value on its line, which no entry,
+    /// checklist item, or seat has, a field the format doesn't know, kept as typed.
     fn new_item(&mut self, typed: usize, valued: bool) -> usize {
         if valued {
             return typed;

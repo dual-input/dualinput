@@ -824,6 +824,50 @@ fn an_instrument_hovers_with_what_it_reads_where_its_path_meets_nothing() {
     assert!(at("instrument('IFD', 'tab.title', 'string')").contains("`.fallback('')`"));
 }
 
+/// The `checklist` block in an editor: its snippet and fields, with `variants` left out of a
+/// module's; its items in the outline by their names; and the formatter putting the block before
+/// `state`, its fields in order, and a line typed at the wrong indent back in its place.
+#[test]
+fn a_checklist_completes_outlines_and_formats_as_the_other_blocks_do() {
+    let item = offered("checklist:\n  ", 2, false);
+    assert_eq!(item.len(), 1);
+    assert_eq!(
+        item[0].insert,
+        "${1:key}:\n  name: ${2:name}\n  value: ${3:value}"
+    );
+    let typed = "checklist:\n  map_page:\n    name: GPS\n    ";
+    assert_eq!(
+        labels(typed, 4, false),
+        ["value", "description", "variants"]
+    );
+    assert_eq!(labels(typed, 4, true), ["value", "description"]);
+    let block = offered("maker: M\nche", 2, true);
+    let block = block
+        .iter()
+        .find(|c| c.label == "checklist")
+        .expect("a module takes a checklist");
+    assert_eq!(block.insert, "checklist:\n  $0");
+
+    let typed = "maker: M\nstate:\n  a:\n    name: A\n    read: L('A')\n    write: none\nchecklist:\n    map_page:\n  value: \"30\"\n      variants: [a]\n      name: 'GPS'\n  brakes:\n    name: Parking brake\n    value: Set\n";
+    let laid_out = "maker: M\n\nchecklist:\n  map_page:\n    name: GPS\n    value: '30'\n    variants: [a]\n  brakes:\n    name: Parking brake\n    value: Set\n\nstate:\n  a:\n    name: A\n    read: L('A')\n    write: none\n";
+    assert_eq!(formatted(typed), laid_out);
+    assert_eq!(formatted(laid_out), laid_out);
+
+    let outline = symbols(laid_out);
+    let found: Vec<(&str, Option<&str>, SymbolKind)> = outline[0]
+        .children
+        .iter()
+        .map(|s| (s.name.as_str(), s.detail.as_deref(), s.kind))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("GPS", Some("map_page"), SymbolKind::ChecklistItem),
+            ("Parking brake", Some("brakes"), SymbolKind::ChecklistItem),
+        ]
+    );
+}
+
 #[test]
 fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     let top = "maker: M\n\n";

@@ -39,6 +39,7 @@
                 "aircraft",
                 "import",
                 "displays",
+                "checklist",
                 "state",
                 "seats"
               ]
@@ -55,6 +56,66 @@
     "authors": {
       "description": "Who wrote the profile, shown wherever it's credited",
       "type": "string"
+    },
+    "checklist": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "description": "How to set it, or why, which the preflight checklist shows under the name",
+            "type": "string"
+          },
+          "name": {
+            "description": "What to set, as the preflight checklist's row names it",
+            "type": "string"
+          },
+          "value": {
+            "description": "What to set it to, as the row shows it, in quotes when it's a number, as '30'",
+            "type": "string"
+          },
+          "variants": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "description": "The variant IDs the item applies to, and -<id> for one it leaves out"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "type": "object"
+      },
+      "description": "What each pilot sets in their own cockpit before the flight starts, as items of the preflight checklist, by each item's key",
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "name",
+            "value",
+            "description",
+            "variants",
+            "maker",
+            "status",
+            "authors",
+            "aircraft",
+            "import",
+            "displays",
+            "checklist",
+            "state",
+            "seats"
+          ]
+        },
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "type": "object"
     },
     "displays": {
       "anyOf": [
@@ -273,6 +334,7 @@
             "aircraft",
             "import",
             "displays",
+            "checklist",
             "state",
             "seats"
           ]
@@ -639,6 +701,7 @@
             "aircraft",
             "import",
             "displays",
+            "checklist",
             "state",
             "seats"
           ]

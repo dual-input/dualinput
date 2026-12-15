@@ -144,23 +144,32 @@ fn engine_ctx(cx: &Cx) -> Option<Ctx> {
     })
 }
 
-/// The pilot flying's checklist: each counting entry's name and starting value, since a shadow
-/// is right only if the pilot flying's aircraft starts there
-/// (record/areas/sync/01-profile-entries.md).
+/// Every pilot's checklist: each counting entry's name and starting value, then the items the
+/// profile's `checklist` holds. A machine steps a counted control from its own shadow, so one
+/// whose aircraft starts anywhere but the default lands off the crew's value with nothing to show
+/// it, whoever flies (record/areas/sync/01-profile-entries.md's note of 2026-12-15).
 fn checklist(profile: &Resolved) -> Vec<ChecklistRow> {
-    profile
-        .state
+    let counted = profile.state.iter().filter_map(|entry| match &entry.read {
+        profile_engine::Read::Count(count) => Some(ChecklistRow {
+            id: format!("state.{}", entry.key),
+            name: entry.name.clone(),
+            value: count.default.to_string(),
+            description: entry.notes.clone(),
+        }),
+        profile_engine::Read::Name(_) => None,
+    });
+    let items = profile
+        .features
+        .state_sync
+        .checklist
         .iter()
-        .filter_map(|entry| match &entry.read {
-            profile_engine::Read::Count(count) => Some(ChecklistRow {
-                id: entry.key.clone(),
-                name: entry.name.clone(),
-                default: count.default.to_string(),
-                notes: entry.notes.clone(),
-            }),
-            profile_engine::Read::Name(_) => None,
-        })
-        .collect()
+        .map(|item| ChecklistRow {
+            id: format!("checklist.{}", item.key),
+            name: item.name.clone(),
+            value: item.value.clone(),
+            description: item.description.clone(),
+        });
+    counted.chain(items).collect()
 }
 
 impl StateSync {
@@ -427,9 +436,8 @@ impl StateSync {
 
     fn slice(me: &StateSync, view: &View) -> StateSyncSlice {
         let session = view.read::<Session>();
-        let flying = session.me().is_some() && session.me() == session.pf();
         let checklist = match &me.live {
-            Some(live) if flying && session.preflight().phase != Phase::Ended => {
+            Some(live) if session.held() && session.preflight().phase != Phase::Ended => {
                 live.checklist.clone()
             }
             _ => Vec::new(),
@@ -476,11 +484,13 @@ fn answer(applied: Applied) -> Answer {
 mod tests {
     use super::*;
 
-    /// A counting entry's notes reach the pilot flying under its row, and an entry the checklist
-    /// doesn't hold keeps its notes off it (record/areas/interface/decisions.md, "The checklist
-    /// takes any entry an author writes, and every pilot has one").
+    /// The counted controls come first, each with its entry's notes, then the profile's own items,
+    /// and an entry that counts nothing stays off (record/areas/interface/decisions.md, "The
+    /// checklist takes any entry an author writes, and every pilot has one"). An entry and an item
+    /// may share a key, and their rows still have IDs of their own, since the EFB app checks a row
+    /// by its ID.
     #[test]
-    fn the_checklist_holds_each_counting_entry_with_its_notes_and_no_other_entry() {
+    fn the_checklist_holds_each_counting_entry_then_the_profiles_own_items() {
         let bundle = "\
 maker: M
 name: C
@@ -488,6 +498,19 @@ status: experimental
 aircraft:
   variants:
     a: x
+    b: y
+checklist:
+  heading:
+    name: Heading knob
+    value: Pushed in
+  altimeter:
+    name: Standby altimeter
+    value: '29.90'
+    description: Its knob is under the bezel
+  skis:
+    name: Skis
+    value: Up
+    variants: -a
 state:
   heading:
     name: Heading bug
@@ -512,12 +535,26 @@ state:
             .resolve(vec!["a".into()]);
         assert_eq!(
             checklist(&profile),
-            [ChecklistRow {
-                id: "heading".into(),
-                name: "Heading bug".into(),
-                default: "0".into(),
-                notes: Some("Set it to the runway's heading".into()),
-            }]
+            [
+                ChecklistRow {
+                    id: "state.heading".into(),
+                    name: "Heading bug".into(),
+                    value: "0".into(),
+                    description: Some("Set it to the runway's heading".into()),
+                },
+                ChecklistRow {
+                    id: "checklist.heading".into(),
+                    name: "Heading knob".into(),
+                    value: "Pushed in".into(),
+                    description: None,
+                },
+                ChecklistRow {
+                    id: "checklist.altimeter".into(),
+                    name: "Standby altimeter".into(),
+                    value: "29.90".into(),
+                    description: Some("Its knob is under the bezel".into()),
+                },
+            ]
         );
     }
 }

@@ -6,7 +6,7 @@ import type { ChecklistRow } from "./ChecklistRow.ts";
  */
 export type StateSyncSlice = { 
 /**
- * The pilot flying's checklist, which is empty for any other pilot and once preflight has
- * ended.
+ * The checklist, the same for every pilot in the profile's aircraft, which is empty outside a
+ * session and once preflight has ended.
  */
 checklist: Array<ChecklistRow>, };

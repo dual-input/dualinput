@@ -547,26 +547,29 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
 ## The checklist takes any entry an author writes, and every pilot has one
 
-- **Decided:** the checklist sits on the page under the card, on every pilot's side: the PF's opens with the counted controls, then the items every pilot sets, and the joiner's holds those items alone.
+- **Decided:** the checklist sits on the page under the card, the same for every pilot: the counted controls, then the items of the profile's `checklist:` block, then its modules' ([the format](../profiles/01-format-and-delivery.md)'s note of 2026-12-15).
+  The banner's preflight summary says where it is, to a pilot whose checklist has a row.
   Ready doesn't wait on its boxes.
   Author-written entries have no format rules, since Dual Input makes some entries itself and they can't be hand-fixed:
   - A value never truncates, and wraps past half the row.
   - A name is cut hard at the line's edge, and slides to its end while pointed at.
   - Names and values read as written, with the first letter a capital, so "cabin PRESS valve" reads "Cabin PRESS valve".
-  - An entry's optional `notes` show under the name, at any length.
+  - A counted control's optional `notes`, or an item's optional `description`, show under the name, at any length.
   - Rows go by entry ID.
 
   Reset checklist, under the rows and disabled until a row is checked, unchecks them all with no confirmation, and nothing clears them by itself.
   While the session card is unfolded, the whole checklist, its title and subtitle included, shows at 50% opacity, and it comes up to full as the card folds, or at once under a pointer or keyboard focus, so it never reads as disabled.
   Every entry takes `notes`, and the checklist shows only its own rows' notes, so another entry's notes reach no pilot until a later call says where pilots read them, such as a Notes page in the EFB app (user, 2026-12-02).
-  Settled by the user on 2026-10-30, 2026-10-31, and 2026-12-02.
+  Settled by the user on 2026-10-30, 2026-10-31, 2026-12-02, and 2026-12-15.
 - **Because:**
-  - Dual Input's own items, the counted controls, are the PF's, and items for every pilot come only from profile authors after v1 ([the profile format's additions](#the-profile-format-gains-a-name-a-status-and-an-entrys-notes)).
+  - The counted controls were the PF's alone until 2026-12-15, but each cockpit steps one from its own shadow value, so a follower whose control starts off its default lands off the crew's value too ([sync log](../sync/log.md#2026-12-15-a-control-set-to-its-default-during-preflight-turned-back-as-the-flight-started-since-its-turns-moved-its-shadow-value)).
+  - An item's text is its `description`, since an entry's `notes` may become a block of their own with a page in the EFB app.
   - An automatic clear on a reload could clear a pilot's checks on a signal that wasn't a reload (user, 2026-10-31).
 - **Leaves out:**
   - How a value displays, since v1's `default` is a bare number with no unit, zero padding, or switch labels.
   - Where the checked rows live; the call that had the core keep them, so a reload of the EFB's panel doesn't lose them, went with the automatic clear.
   - Where pilots read the notes of an entry the checklist doesn't hold.
+  - A late joiner, who skips preflight and so sees no checklist.
 
 ## The session card folds with the page's scroll while a checklist waits under it
 
@@ -767,7 +770,8 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
   A maintainer reviewing a profile's change checks a `flawless` claim against what crews report, and the profile authors' documentation, [stage 22e](../build/plan.md#22e-the-docs)'s, says `flawless` needs no known issue.
   Every entry, of either kind, gains optional `notes` for pilots, which the checklist shows under the name of each entry it holds ([profile entries](../sync/01-profile-entries.md)).
   Where pilots read the notes of any other entry is a later call, so nothing shows them yet, and the profile engine keeps them in the profile it resolves for that call's design.
-  The `checklist:` block and the authors' notes, the slip for the whole profile that home shows signed from `authors`, come after v1, and the design has made room for both; an entry's `notes` are apart from that slip.
+  The `checklist:` block joined level 1 on 2026-12-15 ([the checklist](#the-checklist-takes-any-entry-an-author-writes-and-every-pilot-has-one)).
+  The authors' notes, the slip for the whole profile that home shows signed from `authors`, come after v1, and the design has made room for them; an entry's `notes` are apart from that slip.
   Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, 2026-12-02, and 2026-12-07.
 - **Because:** a profile is usually as complete as its aircraft lets it be, so what differs between aircraft is how well a shared cockpit works in each, not how far along its profile is (user, 2026-11-25).
   The key was `maturity` until then, `stable` or `experimental`, and nearly every profile that works with rough edges would have claimed `stable` ([issue 5](https://github.com/dual-input/dualinput/issues/5)).

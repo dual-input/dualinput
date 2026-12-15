@@ -7,6 +7,9 @@ Decides:     The session crate's members, session keys, control, session file, j
 ```
 
 > **Note**
+> From 2026-12-15, in [preflight](#preflight), state sync's checklist is every pilot's, and holds the items the profile's authors wrote after the counted controls ([the checklist](../interface/decisions.md#the-checklist-takes-any-entry-an-author-writes-and-every-pilot-has-one); user, 2026-12-15).
+
+> **Note**
 > Stage 11b's tentative decision that [Dual Input's one full window is its EFB app](../interface/decisions.md#dual-inputs-one-full-window-is-its-efb-app) moves go-to's section, with the PF's spot and the Go to button, from the desktop app to the EFB app, and its button still sends `go-to`'s command, which the core runs through the menu script, since the EFB's own document can't make the world map's requests ([interface log](../interface/log.md#2026-10-25-the-efbs-document-cant-make-go-tos-requests-on-the-world-map-and-no-add-ons-script-runs-in-the-toolbars-there-so-an-efb-apps-go-to-still-needs-the-menu-script); user, 2026-10-25).
 > Go to is offered only at Free flight's world map, so [the menu script](#the-menu-script)'s `free_flight` request and [the Go to budget](#budgets)'s start from the home page no longer hold.
 > An open desktop app window keeps no core running, so a connected desktop app no longer keeps the core from exiting, as [joining and leaving](#joining-and-leaving) has it.

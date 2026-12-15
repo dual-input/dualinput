@@ -274,7 +274,7 @@ pub fn schema(level: u32, file: Schema) -> String {
         let mut all = own;
         for m in features::MODULES {
             all.extend(fields(of(m), &|f| match (m.listed)(f.key) {
-                [] => (m.schema)(f.key),
+                [] => (m.schema)(f.key, file),
                 item => listed(item),
             }));
         }

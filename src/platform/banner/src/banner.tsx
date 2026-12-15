@@ -95,11 +95,13 @@ export type BannerProps = {
   openWithoutCore: () => void
   /** Asks the EFB app to open the panel anew. */
   askToReopen: () => void
+  /** A hook that says whether the EFB app shows this pilot a checklist. A feature draws it, which the banner can't name, so the page's entry reads that feature's slice. */
+  useHasChecklist: (link: CoreLink) => boolean
   /** Whether our EFB app is on screen, showing the crew and Ready that the preflight summary would repeat. */
   efbAppOnScreen: () => boolean
 }
 
-export function Banner({ host, link, openWithoutCore, askToReopen, efbAppOnScreen }: BannerProps) {
+export function Banner({ host, link, openWithoutCore, askToReopen, useHasChecklist, efbAppOnScreen }: BannerProps) {
   const scale = useBoxScale(host)
   useAskToReopen(host, askToReopen)
   const overEfbApp = useOverEfbApp(efbAppOnScreen)
@@ -107,6 +109,7 @@ export function Banner({ host, link, openWithoutCore, askToReopen, efbAppOnScree
   const session = useSlice<SessionSlice>(link, "session")
   const network = useSlice<NetSlice>(link, "network")
   const raised = useSlice<Note[]>(link, "notifications")
+  const checklist = useHasChecklist(link)
   const connectedOnce = useRef(false)
   if (core === "connected") connectedOnce.current = true
   const service = serviceNote(core, connectedOnce.current)
@@ -127,7 +130,7 @@ export function Banner({ host, link, openWithoutCore, askToReopen, efbAppOnScree
             onOpen={(note) => open(note.id, note.landing)}
             summary={
               inPreflight(session) && core === "connected" && !overEfbApp ? (
-                <PreflightCard session={session!} network={network} onOpen={() => open(SUMMARY_CLICK, "session")} onReady={(on) => void link.client.command("session.ready", { on }).catch(() => {})} />
+                <PreflightCard session={session!} network={network} checklist={checklist} onOpen={() => open(SUMMARY_CLICK, "session")} onReady={(on) => void link.client.command("session.ready", { on }).catch(() => {})} />
               ) : null
             }
           />

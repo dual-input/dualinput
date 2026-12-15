@@ -7,10 +7,10 @@ import { Button, Root } from "@dualinput/ui"
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
 
-import { CoreLink } from "../../../engines/page-client/src/core-link.ts"
+import { CoreLink, useSlice } from "../../../engines/page-client/src/core-link.ts"
 import { Banner } from "../src/banner.tsx"
 import { BOX } from "../src/stack.tsx"
-import { SCENES, StandInCore } from "./stand-in.ts"
+import { CHECKLIST, SCENES, StandInCore } from "./stand-in.ts"
 
 const SKY = "linear-gradient(180deg, #56738f 0%, #7d96ab 60%, #a3b5c3 100%)"
 const CONNECTIONS = ["reconnecting", "not-running", "closed", "back"] as const
@@ -78,7 +78,8 @@ const link = new CoreLink("banner", core.env())
 link.start()
 const askToReopen = () => console.log("the banner asks for a new opening")
 const efbAppOnScreen = () => efbAppShown
-createRoot(host).render(<Banner host={host} link={link} openWithoutCore={() => core.clicked("opened with no core")} askToReopen={askToReopen} efbAppOnScreen={efbAppOnScreen} />)
+const useHasChecklist = (from: CoreLink) => useSlice<boolean>(from, CHECKLIST) === true
+createRoot(host).render(<Banner host={host} link={link} openWithoutCore={() => core.clicked("opened with no core")} askToReopen={askToReopen} useHasChecklist={useHasChecklist} efbAppOnScreen={efbAppOnScreen} />)
 createRoot(aside).render(
   <Root>
     <Chooser core={core} />

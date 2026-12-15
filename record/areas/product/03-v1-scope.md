@@ -7,6 +7,10 @@ Decides:     The scope of every v1 feature.
 ```
 
 > **Note**
+> From 2026-12-15, in [preflight](#preflight), every pilot works through the checklist, where this document gives it to the PF, and it also holds the items the profile's authors wrote ([the checklist](../interface/decisions.md#the-checklist-takes-any-entry-an-author-writes-and-every-pilot-has-one); user, 2026-12-15).
+> So every pilot may touch what the checklist names during preflight, and nothing beyond it.
+
+> **Note**
 > Stage 11b's tentative decision that [Dual Input's one full window is its EFB app](../interface/decisions.md#dual-inputs-one-full-window-is-its-efb-app) changes several sections until the apps' design confirms it (user, 2026-10-25):
 >
 > - [The EFB app](#efb-app) holds every screen a pilot uses Dual Input through, the report page and the recordings list among them, built on the kit our pages in the sim draw with, so its "Not in v1" no longer holds, and it has no button that brings the desktop app to the front.

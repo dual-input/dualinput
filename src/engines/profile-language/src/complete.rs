@@ -314,7 +314,7 @@ pub(crate) fn event_entry(o: &Outline, l: usize) -> bool {
 }
 
 /// Whether `key`, under the keys `path`, is a list of variant IDs: `variants` on an entry, a
-/// seat, an import, or a display, and not `aircraft`'s map of the variants themselves.
+/// seat, a checklist item, an import, or a display, and not `aircraft`'s map of the variants themselves.
 pub(crate) fn variant_list(path: &[&str], key: &str) -> bool {
     key == "variants" && path != ["aircraft"]
 }
@@ -441,6 +441,7 @@ fn keys(
                 }
             }
         }
+        ["checklist"] => snippets(&[&CHECKLIST_ITEM], &mut out),
         ["seats"] => snippets(&[&SEAT], &mut out),
         _ => {
             let Some(table) = table_of(&p, event) else {
@@ -503,7 +504,7 @@ fn field(f: &Field, n: usize, replace: Range, table: Table) -> Completion {
     let list = key == "variants" && table != Table::Aircraft;
     let insert = match key {
         "aircraft" => "aircraft:\n  variants:\n    $0".to_string(),
-        "state" | "seats" => format!("{key}:\n  $0"),
+        "state" | "seats" | "checklist" => format!("{key}:\n  $0"),
         "variants" if !list => format!("{key}:\n  $0"),
         // The formatter writes an `exclude` a line to a key, so its first key goes below it.
         "exclude" => format!("{key}:\n  - $0"),
@@ -1076,6 +1077,12 @@ const SUBSECTION: Snippet = Snippet {
     label: "subsection",
     detail: "A subsection's heading, # ── Title",
     body: "# ── ${1:Title}",
+};
+
+const CHECKLIST_ITEM: Snippet = Snippet {
+    label: "checklist item",
+    detail: "What each pilot sets before the flight starts, and what to set it to",
+    body: "${1:key}:\n  name: ${2:name}\n  value: ${3:value}",
 };
 
 const SEAT: Snippet = Snippet {

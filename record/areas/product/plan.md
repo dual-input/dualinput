@@ -58,7 +58,8 @@ The picks, picked on 2026-10-02:
   - Sim rate and pause, from [Environment sync](ideas.md#environment-sync); time and date left v1 on 2026-10-13 for preflight's warning when they differ, because the time of day goes stale as a session key, and no list holds them (user)
   - [Preflight match check](ideas.md#preflight-match-check)
   - The two-step start, joining and then starting to fly, from [Pre-sync checklist](ideas.md#pre-sync-checklist), moved from Soon on 2026-10-03, because it's better built in from the start than added later
-  - The PF's checklist of the profile's starting values, from [Pre-sync checklist](ideas.md#pre-sync-checklist), moved from Soon on 2026-10-04, because [catch-up](../sync/03-catch-up.md#when-preflight-ends) is right only if the PF's aircraft starts at them
+  - The checklist of the profile's starting values, every pilot's since 2026-12-15, from [Pre-sync checklist](ideas.md#pre-sync-checklist), moved from Soon on 2026-10-04, because [catch-up](../sync/03-catch-up.md#when-preflight-ends) is right only if each aircraft starts at them
+  - The checklist items a profile's authors write, from [Pre-sync checklist](ideas.md#pre-sync-checklist), moved from Soon on 2026-11-22, because the pilots' docs already describe them ([issue 14](https://github.com/dual-input/dualinput/issues/14); user)
   - [The PF's spot on the world map](ideas.md#the-pfs-spot-on-the-world-map), picked on 2026-10-05, when step 6's probe set the world map from code in the menu's document; it replaces flight setup by the host, which went to Ideas left out on 2026-10-03
   - The invite code, from [One-click invite](ideas.md#one-click-invite)
   - The take-control key, from [Voice handover](ideas.md#voice-handover)
@@ -75,7 +76,7 @@ The picks, picked on 2026-10-02:
   - [Ground operations sync](ideas.md#ground-operations-sync)
   - [Soft takeover](ideas.md#soft-takeover-on-handover), moved from v1 on 2026-10-03, because it needs masking, which is too large a job for v1
   - [Mixed flight controls](ideas.md#mixed-flight-controls)
-  - The rest of the profile's checklist, and state watching, both from [Pre-sync checklist](ideas.md#pre-sync-checklist)
+  - State watching, which ticks off a checklist item once both cockpits agree, from [Pre-sync checklist](ideas.md#pre-sync-checklist)
   - The rest of the [Dual Input IDE](ideas.md#dual-input-ide), out of v1's baseline on 2026-10-03, because the 58P's profile can be written without it
   - The voice phrases, from [Voice handover](ideas.md#voice-handover), moved from v1 on 2026-10-17, because a voice handover is a nice-to-have that v1 can ship without (user)
   - [Binding conflicts with the sim](ideas.md#binding-conflicts-with-the-sim), if the sim's bindings can be read, picked on 2026-10-17 (user)

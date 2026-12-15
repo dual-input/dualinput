@@ -28,7 +28,7 @@ pub(crate) const MODULE: Module = Module {
     items: |_| &[],
     listed: |_| ITEM,
     // levels.rs writes `displays`' schema from `ITEM`, as it writes `import`'s.
-    schema: |_| json!({}),
+    schema: |_, _| json!({}),
 };
 
 /// The fields of a display written as a key, as `- AS530:` with `variants:` below it.

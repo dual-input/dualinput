@@ -13,12 +13,14 @@
 
 pub mod avatars;
 pub mod pointer_sync;
+pub mod state_sync;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::blocks::Field;
 use crate::check::Checker;
+use crate::levels::Schema;
 use crate::tree::{Key, Node};
 
 /// What a feature's module adds to the format.
@@ -47,19 +49,22 @@ pub(crate) struct Module {
     /// reads such an item through `Checker::listed`, and the levels' schemas write the block's
     /// schema from these, in place of `schema`'s.
     pub(crate) listed: fn(&str) -> &'static [Field],
-    /// The schema of one of its blocks or fields, by its key.
-    pub(crate) schema: fn(&str) -> Value,
+    /// The schema of one of its blocks or fields, by its key, for a profile or a module, whose
+    /// schema leaves out what only a profile holds.
+    pub(crate) schema: fn(&str, Schema) -> Value,
 }
 
 /// Every feature's module, in the order a bundle writes their fields of an entry, and the
 /// schema and an editor list them.
-pub(crate) const MODULES: &[&Module] = &[&pointer_sync::MODULE, &avatars::MODULE];
+pub(crate) const MODULES: &[&Module] =
+    &[&pointer_sync::MODULE, &state_sync::MODULE, &avatars::MODULE];
 
 /// Every feature's blocks, as a profile holds them.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Blocks {
     pub avatars: avatars::Blocks,
     pub pointer_sync: pointer_sync::Blocks,
+    pub state_sync: state_sync::Blocks,
 }
 
 /// Every feature's fields of one entry.
@@ -74,6 +79,7 @@ impl Blocks {
         Blocks {
             avatars: self.avatars.resolve(carried),
             pointer_sync: self.pointer_sync.resolve(carried),
+            state_sync: self.state_sync.resolve(carried),
         }
     }
 }

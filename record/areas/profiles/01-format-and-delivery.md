@@ -7,6 +7,28 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-15, a profile or a module may hold `checklist:`, the items every pilot sets in their own cockpit before the flight starts, for what no entry can sync, such as a display's page ([issue 14](https://github.com/dual-input/dualinput/issues/14); user, 2026-12-15):
+>
+> ```yaml
+> checklist:
+>   ifd_page:                                   # hypothetical
+>     name: IFD 1 and 2
+>     value: Map page
+>     description: Press the page knob until the map shows
+>     variants: ifd
+> ```
+>
+> - `name` and `value` are required, and `description` and `variants` optional.
+>   An item's key takes an entry's form, and is unique among the checklist items of the profile and its modules, though an entry may share it.
+> - `value` is text, shown as written, so a number or a boolean goes in quotes, as `'29.90'`, since YAML reads a plain one as 29.9; in [what fails a load](#what-fails-a-load), one without quotes fails with `type`.
+> - In [modules](#modules), a module's items follow its entries' rules: they apply where its imports do, and can't name `variants`.
+>   `exclude` names entries alone, so a profile can't leave out a module's item until one needs to.
+> - In [layout](#layout), `checklist` goes between `displays` and `state`, since hundreds of entries would bury it below them, and an item's fields go in the order above.
+> - In [counting into a shadow value](#counting-into-a-shadow-value), a `default` goes on every pilot's checklist, above these items ([sync log](../sync/log.md#2026-12-15-a-control-set-to-its-default-during-preflight-turned-back-as-the-flight-started-since-its-turns-moved-its-shadow-value)).
+> - In [levels](#levels), the block joins level 1 in place, as `exclude` did, and the levels example's `checklist:` at level 2 stays an example.
+>   A core of release 0.4.0 or earlier refuses a bundle that holds one, as an unknown block (read in Dual Input 0.4.0, `src/engines/profile-engine/src/blocks.rs` and `check.rs`), so a live profile gains one only once the release after it is out.
+
+> **Note**
 > From 2026-12-13, in [state entries](#state-entries), "on that machine" is every machine where the entry fires or Dual Input writes it, as [01-profile-entries](../sync/01-profile-entries.md)' note of 2026-12-13 has it ([sync log](../sync/log.md#2026-12-13-an-entrys-ignore-held-only-on-the-machine-that-sent-the-change-so-a-replayed-press-would-send-its-consequence-back); user, 2026-12-13).
 
 > **Note**

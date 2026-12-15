@@ -44,10 +44,10 @@ pub(crate) fn variant_lines(out: &mut Out, depth: usize, list: &[String]) {
     }
 }
 
-/// An entry's `variants`: its one list as a source writes it, or, for an entry a module brings
-/// through imports with different lists, each list as one item, as `- [basic, -ifd]`, a form only
-/// a bundle holds.
-fn scope_lines(out: &mut Out, scope: &Scope) {
+/// An entry's or a checklist item's `variants`: its one list as a source writes it, or, for one
+/// a module brings through imports with different lists, each list as one item, as
+/// `- [basic, -ifd]`, a form only a bundle holds.
+pub(crate) fn scope_lines(out: &mut Out, scope: &Scope) {
     match scope.lists() {
         [] => {}
         [one] => variant_lines(out, 2, one),
@@ -136,7 +136,7 @@ fn block(out: &mut Out, p: &Profile, key: &str) {
 }
 
 fn state_entry(out: &mut Out, e: &StateEntry) {
-    out.line(1, &format!("{}:", e.key));
+    out.line(1, &format!("{}:", scalar(&e.key)));
     out.line(2, &format!("name: {}", scalar(&e.name)));
     notes(out, &e.notes);
     match &e.read {
@@ -161,7 +161,7 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
 }
 
 fn event_entry(out: &mut Out, e: &EventEntry) {
-    out.line(1, &format!("{}:", e.key));
+    out.line(1, &format!("{}:", scalar(&e.key)));
     out.line(2, &format!("name: {}", scalar(&e.name)));
     notes(out, &e.notes);
     out.line(2, &format!("on: {}", name(&e.on)));

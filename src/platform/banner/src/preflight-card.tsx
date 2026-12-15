@@ -1,6 +1,6 @@
 // The preflight summary, which leads the banner from the moment preflight starts until the flight does: the folded
 // session card's row, every pilot's head badged with where they stand and this pilot's Ready with the countdown's
-// ring, then home's hand line, for the pilot flying where the checklist is, and the match check's differences,
+// ring, then home's hand line, where the checklist is when the pilot has one, and the match check's differences,
 // counted and led by the worst one's icon, which the EFB app lists. It has no ×, since it's the banner's whole job
 // during preflight, it leaves when the flight starts, and the toolbar's button closes the banner
 // (record/areas/interface/decisions.md, "The banner is a box of opaque cards at the screen's top right").
@@ -26,7 +26,7 @@ function Line({ icon, className, children }: { icon: ReactNode; className: strin
 
 const counted = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`
 
-export function PreflightCard({ session, network, onOpen, onReady }: { session: SessionSlice; network: NetSlice | undefined; onOpen: () => void; onReady: (on: boolean) => void }) {
+export function PreflightCard({ session, network, checklist, onOpen, onReady }: { session: SessionSlice; network: NetSlice | undefined; checklist: boolean; onOpen: () => void; onReady: (on: boolean) => void }) {
   const nudge = useRef<HTMLDivElement>(null)
   const left = useCountdown(session.preflight.phase === "countdown")
   const { me, everyone, inRow, notInRow, stateOf } = crewInPreflight(session.members, session.me, true, (pilot) => network?.members.find((link) => link.pilot === pilot)?.up === false)
@@ -57,7 +57,7 @@ export function PreflightCard({ session, network, onOpen, onReady }: { session: 
           <Line icon={<Hand />} className="text-info">
             Avoid unnecessary cockpit interactions until the flight starts, as some may not sync.
           </Line>
-          {session.pf === session.me && (
+          {checklist && (
             <Line icon={<ListChecks />} className="text-muted-foreground">
               Your preflight checklist is in Dual Input's EFB app
             </Line>

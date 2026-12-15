@@ -9,6 +9,7 @@ use crate::blocks::{Field, Table, field, profile_only};
 use crate::bundle::{Out, scalar, variant_lines};
 use crate::check::Checker;
 use crate::features::{self, Module};
+use crate::levels::Schema;
 use crate::tree::{Key, Kind, Node};
 use crate::variants::applies;
 
@@ -386,7 +387,7 @@ fn list(values: &[f64]) -> String {
     format!("[{}]", items.join(", "))
 }
 
-fn schema(key: &str) -> Value {
+fn schema(key: &str, _: Schema) -> Value {
     let vec = |n: usize| json!({ "type": "array", "items": { "type": "number" }, "minItems": n, "maxItems": n });
     match key {
         "seats" => {

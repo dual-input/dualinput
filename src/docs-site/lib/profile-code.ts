@@ -42,7 +42,7 @@ export async function profileCode() {
 const ROLES = {
   // A key at a line's start, such as `state` or `maker`.
   top: "entity.name.tag.block.dualinput-profile",
-  // An entry's ID, such as `lights_beacon`.
+  // An entry's key, such as `lights_beacon`.
   entry: "entity.name.tag.entry.dualinput-profile",
   // A key inside a block or an entry, such as `variants` or `read`.
   field: "entity.name.tag.field.dualinput-profile",
@@ -58,9 +58,12 @@ const ROLES = {
   word: "keyword.other.word.dualinput-profile",
   // A value, such as the beacon's 1.
   number: "constant.numeric.dualinput-profile",
+  // A value said in a sentence, such as "reads as 0", in a value's color as plain text, since inline code's box around
+  // each number made a sentence with several of them busy (user, 2026-12-15).
+  plain: "constant.numeric.dualinput-profile",
   // The word that starts a test note, `@test`.
   test: "keyword.other.test.dualinput-profile",
-  // What Dual Input gives a write function, `value`, or `state` with an entry's ID after its dot, as `state.clock_top_mode`.
+  // What Dual Input gives a write function, `value`, or `state` with an entry's key after its dot, as `state.clock_top_mode`.
   given: "variable.language.given.dualinput-profile",
 }
 type Role = keyof typeof ROLES
@@ -71,7 +74,7 @@ const KEYS = new Set<Role>(["top", "entry", "field"])
 /** A call's parentheses and the dot before a chained call, which a kind's piece written as `A()` or `.fallback()` has. */
 const PARENS = "punctuation.name-call.dualinput-profile"
 const DOT = "punctuation.accessor.dualinput-profile"
-/** The entry's ID after `state.`, which a code block colors apart from `state`. */
+/** The entry's key after `state.`, which a code block colors apart from `state`. */
 const STATE_ENTRY = "variable.other.property.entry.dualinput-profile"
 
 /**
@@ -95,30 +98,34 @@ const ROLE = /\{:\.([\w-]+)\}$/
 
 /**
  * The page's Markdown with each piece of inline code's role dropped, for what shows the page as written: its Markdown
- * copy (lib/markdown.ts) and its search results (app/api/search/route.ts).
+ * copy (lib/markdown.ts) and its search results (app/api/search/route.ts). A `plain` value loses its backticks too.
  */
-export const withoutRoles = (markdown: string) => markdown.replace(/`([^`\n]*?)\{:\.[\w-]+\}`/g, "`$1`")
+export const withoutRoles = (markdown: string) => markdown.replace(/`([^`\n]*?)\{:\.plain\}`/g, "$1").replace(/`([^`\n]*?)\{:\.[\w-]+\}`/g, "`$1`")
 
 /**
  * Colors each piece of inline code a page gives a role, as `variants:{:.field}`, and drops the role from its text, on
  * the Markdown tree, ahead of the plugins that read a heading's words for its ID. A role the list doesn't have stops
- * the build.
+ * the build. A heading's piece keeps its colors but loses inline code's box and font, so a page of such headings, as
+ * Functions is, reads as a page of headings (user, 2026-12-15).
  */
 export function remarkProfileRoles() {
   return async (tree: Node, file: { path?: string }) => {
     const lines: Node[] = []
-    const visit = (node: Node) => {
+    const inHeadings: Node[] = []
+    const visit = (node: Node, inHeading = false) => {
       if (node.type === "inlineCode" && node.value) {
+        if (inHeading && ROLE.test(node.value)) inHeadings.push(node)
         if (LINES[ROLE.exec(node.value)?.[1] ?? ""] !== undefined) lines.push(node)
         else withRole(node, node.value, file.path)
       }
-      node.children?.forEach(visit)
+      node.children?.forEach((child) => visit(child, inHeading || node.type === "heading"))
     }
     visit(tree)
     if (lines.length > 0) {
       const highlighter = await lineHighlighter()
       for (const node of lines) asLine(node, highlighter)
     }
+    for (const node of inHeadings) node.data = { ...node.data, hName: "span", hProperties: { className: ["plain-value"] } }
   }
 }
 
@@ -170,6 +177,11 @@ function withRole(node: Node, value: string, page: string | undefined) {
   if (!(role in ROLES)) throw new Error(`${page}: \`${value}\` gives the role "${role}", which isn't one of ${Object.keys(ROLES).join(", ")}`)
   const text = value.slice(0, found.index)
   const scope = ROLES[role as Role]
+  if (role === "plain") {
+    node.value = text
+    node.data = { ...node.data, hName: "span", hProperties: { className: ["plain-value"], style: STYLES[scope] }, hChildren: [{ type: "text", value: text }] }
+    return
+  }
   const span = (on: string, value: string) => ({ type: "element", tagName: "span", properties: { style: STYLES[on] }, children: [{ type: "text", value }] })
   const colon = KEYS.has(role as Role) && text.endsWith(":")
   // A kind written as a call, `A()` or a chained `.fallback()`, colors only its name, as a code block does.

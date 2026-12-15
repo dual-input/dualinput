@@ -7,6 +7,7 @@ need: "Profile author: see what each part of a function in an entry is for, and 
 sources:
   - record/areas/profiles/01-format-and-delivery.md
   - record/areas/profiles/log.md
+  - record/areas/plugins/01-plugins.md
   - record/areas/sync/05-units.md
   - src/engines/profile-engine/src/names.rs
   - src/engines/profile-engine/src/check.rs
@@ -17,9 +18,9 @@ sources:
   - https://github.com/dual-input/profiles/blob/main/aircraft/bksq-baronpro.yaml
   - https://github.com/dual-input/profiles/blob/main/modules/asobo_adf_87.yaml
   - https://github.com/dual-input/profiles/blob/main/modules/asobo_autopilot_as140.yaml
-  - https://github.com/dual-input/profiles/blob/main/modules/asobo_mpa_g1000.yaml
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/
+  - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variable-units/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/
   - https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/inputevents/input-events/
 ---
@@ -39,12 +40,11 @@ Each kind of sim variable or event has its own function:
 | [`B(){:.kind}`](#b) | An input event | <Check /> | <Check /> | <Check /> |
 | [`instrument(){:.kind}`](#instrument) | A value in an instrument's JavaScript | <Check /> | | |
 
-On an `on:{:.field}` line, a variable counts as an event each time its value rises from 0.
+On an `on:{:.field}` line, a variable counts as an event each time its value rises from `0{:.plain}`.
 
-### `A()`
+### `A(){:.kind}`
 
-A simulation variable, by its name and a unit.
-Here's an entry for a mixture lever:
+A simulation variable, which the sim keeps for every aircraft, such as a lever's position or the fuel.
 
 <Parts>
 
@@ -60,8 +60,7 @@ state:
 
 `GENERAL ENG MIXTURE LEVER POSITION{:.name}`
 
-The variable's name.
-The SDK [lists them all](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), and marks the ones that can be written.
+The variable's name, from [the SDK's list](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/).
 
 </Part>
 <Part>
@@ -69,24 +68,25 @@ The SDK [lists them all](https://docs.flightsimulator.com/msfs2024/retail/progra
 `:1{:.name}`
 
 Its index, if it has one.
-Here, it's the engine's number.
+Here, it's engine 1.
 
 </Part>
 <Part>
 
 `'Position 16k'{:.argument}`
 
-The unit, which is always required and sets the scale.
-This one matches the scale that `MIXTURE1_SET{:.name}` takes, where `'Percent'{:.argument}` would read the lever from 0 to 100.
-To read text, such as the aircraft's title, use `'string'{:.argument}`.
+[The unit](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variable-units/), always required.
+It sets the scale: `0{:.plain}` to `16384{:.plain}` here, or `0{:.plain}` to `100{:.plain}` with `'Percent'{:.argument}`.
 
 </Part>
 </Parts>
 
-### `L()`
+Not all `A:{:.name}` variables are writable.
+[The SDK's list](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/) shows which ones are.
 
-A local variable, by its name.
-Here's an entry for a switch that dims the annunciator lights:
+### `L(){:.kind}`
+
+A local variable, which the aircraft's own code keeps.
 
 <Parts>
 
@@ -94,8 +94,8 @@ Here's an entry for a switch that dims the annunciator lights:
 state:
   annunciator_dim:
     name: Annunciator Dim
-    read: L('XMLVAR_WarningsAttenuated')
-    write: L('XMLVAR_WarningsAttenuated')
+    read: L('XMLVAR_WarningsAttenuated', 'Bool')
+    write: L('XMLVAR_WarningsAttenuated', 'Bool')
 ```
 
 <Part>
@@ -103,18 +103,21 @@ state:
 `XMLVAR_WarningsAttenuated{:.name}`
 
 The variable's name.
-Each aircraft has its own, so the SDK doesn't list them.
+
+</Part>
+<Part>
+
+`'Bool'{:.argument}`
+
+The unit, which is optional.
+Without one, it's `'Number'{:.argument}`.
 
 </Part>
 </Parts>
 
-The unit is `'Number'{:.argument}`.
-If you need another one, add it after the name: `read: L('XMLVAR_WarningsAttenuated', 'Bool'){:.line}`.
+### `Z(){:.kind}`
 
-### `Z()`
-
-A scoped local variable, by its name.
-Here's an entry for a cargo door:
+A scoped local variable, which is like a local one, but belongs to the aircraft that uses it.
 
 <Parts>
 
@@ -122,27 +125,30 @@ Here's an entry for a cargo door:
 state:
   cargo_door:
     name: Cargo Door
-    read: Z('Anim_CARGO_LEFT_Position')
-    write: Z('Anim_CARGO_LEFT_Position')
+    read: Z('Anim_CARGO_LEFT_Position', 'Percent')
+    write: Z('Anim_CARGO_LEFT_Position', 'Percent')
 ```
 
 <Part>
 
 `Anim_CARGO_LEFT_Position{:.name}`
 
-The variable's name.
-Elsewhere, you may see it as `L:1:Anim_CARGO_LEFT_Position`.
-In an entry, leave out the `L:1:`.
+The variable's name, without the `L:1:` you may see before it elsewhere.
+
+</Part>
+<Part>
+
+`'Percent'{:.argument}`
+
+The unit, which is optional.
+Without one, it's `'Number'{:.argument}`.
 
 </Part>
 </Parts>
 
-If you need a unit other than `'Number'{:.argument}`, add it after the name, as in `L(){:.kind}`.
+### `O(){:.kind}`
 
-### `O()`
-
-A component variable, by the component's path and the variable's name.
-Here's an entry for a grapple hook's lever:
+A component variable, which belongs to one part of the cockpit, such as a button or a lever.
 
 <Parts>
 
@@ -150,7 +156,7 @@ Here's an entry for a grapple hook's lever:
 state:
   grapple_hook:
     name: Grapple Hook
-    read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value')
+    read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value', 'Bool')
     write: |
       (value) => {
         write(K('GRAPPLE_HOOK_SET'), value === 0 ? 16384 : 0)
@@ -161,33 +167,32 @@ state:
 
 `GRAPPLE_HOOK:LEVER_TIP{:.name}`
 
-The component's path, which Developer Mode's **Behaviors** window shows.
+The component's path, from Developer Mode's **Behaviors** window.
 
 </Part>
 <Part>
 
 `XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value{:.name}`
 
-The variable's name, after the last colon.
-If the component doesn't have a variable with this name, it reads as 0, with no error.
+The variable's name.
+A wrong one reads as `0{:.plain}`, with no error.
 
 </Part>
 <Part>
 
-`K('GRAPPLE_HOOK_SET'){:.script}`
+`'Bool'{:.argument}`
 
-The write, through an event.
-Some component variables only record where a control is, so writing to them moves nothing.
+The unit, which is optional.
+Without one, it's `'Number'{:.argument}`.
 
 </Part>
 </Parts>
 
-If you need a unit other than `'Number'{:.argument}`, add it after the name, as in `L(){:.kind}`.
+Writing to some component variables moves nothing, so this entry writes through an event instead.
 
-### `K()`
+### `K(){:.kind}`
 
-A key event, by its name and its values.
-Here's an entry for a pitot cover:
+A key event, which is one of the sim's own commands.
 
 <Parts>
 
@@ -203,30 +208,25 @@ state:
 
 `COVER_SET{:.name}`
 
-The event's name.
-The SDK [lists them all](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/), with the values each one takes.
+The event's name, from [the SDK's list](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/).
 
 </Part>
 <Part>
 
 `2{:.number}`
 
-The first value this event takes, which is the cover's number.
-The shared value goes after it, as this event's second value.
+The cover's index, which this event takes first.
+[The shared value](/profile-authors/reading-and-writing#writing-directly) comes after it.
 
 </Part>
 </Parts>
 
-If the event takes the shared value earlier, put `value{:.given}` in its place, as in [the altimeter's entry](#value).
+The values go in the order the SDK lists them.
+If you've used calculator code (RPN), you don't need to reverse or count them here: `1 2 (>K:2:COVER_SET)` becomes `K('COVER_SET', 2, 1){:.script}`.
 
-If one of the values is a component, such as an electrical line, give its name in quotes: `write: K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1'){:.line}`.
+### `H(){:.kind}`
 
-If you're copying from calculator code, put the values in the SDK's order, not in reverse, and leave out the count before the name, so `K:2:COVER_SET` becomes `K('COVER_SET'){:.script}`.
-
-### `H()`
-
-An HTML event, by its name.
-Here's an entry for an ADF's ANT button:
+An HTML event, which is a command for the code behind a screen or an instrument.
 
 <Parts>
 
@@ -244,25 +244,15 @@ state:
 `adf_AntAdf{:.name}`
 
 The event's name.
-Each aircraft has its own, so the SDK doesn't list them.
-
-</Part>
-<Part>
-
-`toggle:{:.field}`
-
-Sends the event only if this cockpit's mode is different.
-An HTML event can't carry the shared value, so a `write:{:.field}` line can't set a control with one.
 
 </Part>
 </Parts>
 
-It also works in `inc:{:.field}` and `dec:{:.field}`, in a write function, and in an event entry.
+An HTML event can't carry a value, so this entry sends it in a [`toggle:{:.field}`](/profile-authors/reading-and-writing#toggling).
 
-### `B()`
+### `B(){:.kind}`
 
-An input event, by its name to read it, and by one of its presets to write it.
-Here's an entry for an attitude indicator's bars:
+An input event, which moves a control through its presets, and may give the control's value to read.
 
 <Parts>
 
@@ -285,59 +275,61 @@ The input event's name.
 
 `_Set{:.name}`
 
-The preset, at the end of the name.
-This one sets the control to the shared value.
+The preset, which sets the control to the shared value.
 
 </Part>
 </Parts>
 
-In `toggle:{:.field}`, `inc:{:.field}`, `dec:{:.field}`, and [`write(){:.kind}`](#write), you can give the preset a number of your own: `toggle: B('UNKNOWN_COVER_PITOT_Set', 1){:.line}`.
+The presets depend on the control and the aircraft.
+Common ones are `_Set{:.name}`, `_Push{:.name}`, `_Toggle{:.name}`, `_Inc{:.name}`, and `_Dec{:.name}`, but an ELT switch, for example, may have `_ON{:.name}`, `_ARM{:.name}`, and `_TEST{:.name}` instead.
 
-### `instrument()`
+In `toggle:{:.field}`, `inc:{:.field}`, `dec:{:.field}`, and [`write(){:.script}`](#write), you can give the preset a number of your own: `toggle: B('UNKNOWN_COVER_PITOT_Set', 1){:.line}`.
 
-A value in an instrument's JavaScript, by the instrument's name and the path to the value.
-Here's an entry for a button that switches a display between two radios:
+### `instrument(){:.kind}`
+
+A value in an instrument's JavaScript.
 
 <Parts>
 
 ```profile
 state:
-  g1000_nav_tuning:
-    name: G1000 NAV Tuning Box on NAV 1
-    read: instrument('AS1000_PFD', 'navComInstrument.navRadios.0.selected')
+  display_page:
+    name: Display Page
+    read: instrument('MFD', 'activePage.title', 'string')
     write:
-      toggle: H('AS1000_PFD_NAV_Push')
+      toggle: H('MFD_Page_Push')
 ```
 
 <Part>
 
-`AS1000_PFD{:.name}`
+`MFD{:.name}`
 
 The instrument's name.
-If two instruments in the cockpit share it, use the full key instead, such as `KAS297B_1|Index=1{:.name}`.
 
 </Part>
 <Part>
 
-`navComInstrument.navRadios.0.selected{:.argument}`
+`activePage.title{:.argument}`
 
 The path to the value.
-If the value is text, add `'string'{:.argument}` after it.
 
 </Part>
 <Part>
 
-`H('AS1000_PFD_NAV_Push'){:.script}`
+`'string'{:.argument}`
 
-The write, through an event, since a value in an instrument's JavaScript can't be written.
+Optional, for a value that's text.
 
 </Part>
 </Parts>
 
-### `.fallback()`
+An instrument's value can't be written, so this entry writes through an event instead.
 
-The value to use when an `instrument(){:.kind}` path leads to nothing.
-Here's an entry for a display's tab, which some of the display's pages don't have:
+If two instruments in the cockpit share a name, use the full key, such as `KAS297B_1|Index=1{:.name}`.
+
+### `.fallback(){:.kind}`
+
+The value to use when an `instrument(){:.kind}` path leads to nothing, such as the open tab on a page that has no tabs.
 
 <Parts>
 
@@ -346,81 +338,47 @@ state:
   display_tab:
     name: Display Tab
     read: instrument('MFD', 'activePage.tab.title', 'string').fallback('')
-    write:
-      toggle: H('MFD_Tab_Push')
+    write: |
+      (value) => {
+        if (value === '') {
+          // The other pilot opened the menu, which has no tabs.
+          write(H('MFD_Menu_Push'))
+        } else {
+          // Open the tab, such as MFD_Tab_MAP, which closes the menu.
+          write(H('MFD_Tab_' + value))
+        }
+      }
 ```
 
-<Part>
-
-`'string'{:.argument}`
-
-The tab's title is text.
-
-</Part>
 <Part>
 
 `.fallback(''){:.line}`
 
-On a page with no tabs, the entry reads empty text, where the read would fail without this.
-For a number, give it one that the value never has, such as `.fallback(-1){:.line}`.
+On the menu, the entry reads `''`, and the write opens the menu in the other cockpits too.
 
 </Part>
 </Parts>
+
+Without it, the read fails on the menu.
+Dual Input doesn't write to an entry it can't read, so a display on the menu would stay there when the other pilot opens a tab.
 
 ## In a write function
 
-A write function is JavaScript, and Dual Input adds these to it:
+A write function is a JavaScript function that receives the shared value as `value{:.given}`.
+Inside it, you can use these:
 
 | Name | What it's for |
 | --- | --- |
-| [`value{:.given}`](#value) | The shared value |
-| [`state{:.given}`](#state) | What the entries read in this cockpit |
-| [`write(){:.kind}`](#write) | Sets a variable or sends an event |
-| [`.repeat(){:.kind}`](#repeat) | Sends it more than once |
-| [`.every(){:.kind}`](#every) | Sets the time between repeats |
-| [`expect(){:.kind}`](#expect) | Says what the entry will read after the write |
-| [`wait(){:.kind}`](#wait) | Puts time between two writes |
+| [`state{:.given}`](#state) | An entry's current value in the cockpit |
+| [`write(){:.script}`](#write) | Sets a variable or sends an event |
+| [`.repeat(){:.script}`](#repeat) | Sends it more than once |
+| [`.every(){:.script}`](#every) | Sets the time between repeats |
+| [`expect(){:.script}`](#expect) | Says which value to look for after the write |
+| [`wait(){:.script}`](#wait) | Puts time between two writes |
 
-### `value`
+### `state{:.given}`
 
-The shared value, which the function gets when it runs.
-It also works on a `write:{:.field}` line, where you can convert it or choose its place.
-Here's an entry for an altimeter, read in millibars and set in sixteenths of a millibar:
-
-<Parts>
-
-```profile
-state:
-  altimeter:
-    name: Altimeter
-    read: A('KOHLSMAN SETTING MB:0', 'Millibars')
-    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
-```
-
-<Part>
-
-`Math.round(value * 16){:.script}`
-
-The shared value, converted to what the event takes.
-It comes first, since the event takes the pressure first.
-
-</Part>
-<Part>
-
-`0{:.number}`
-
-The second value this event takes, which is the altimeter's number.
-
-</Part>
-</Parts>
-
-The shared value is text if the entry reads text, and a number otherwise.
-In an event entry, it's the value that came with the event, if there was one.
-
-### `state`
-
-What an entry reads in this cockpit, by the entry's ID.
-Here's an entry for an autopilot's APR mode, written only if this cockpit's mode is different:
+An entry's current value in the cockpit.
 
 <Parts>
 
@@ -442,21 +400,14 @@ state:
 
 `state.apr_mode{:.given}`
 
-The APR mode in this cockpit.
-You can use the ID of any entry that has a `read:{:.field}` line.
+The current value of `apr_mode{:.entry}`.
 
 </Part>
 </Parts>
 
-It doesn't change while the function runs, even after a write.
-
-It's the only way to read something in a write function, and it doesn't work on a `write:{:.field}` line.
-`L(){:.kind}` and the others don't give you a variable's value in a function, so read the variable in an entry of its own.
-
-### `write()`
+### `write(){:.script}`
 
 Sets a variable to a value, or sends an event.
-Here's an entry for a standby battery's switch, which takes two writes:
 
 <Parts>
 
@@ -486,20 +437,17 @@ The variable to set, or the event to send.
 
 `value == 1 ? 0 : 1{:.script}`
 
-The value to write, which is 0 if the shared value is 1, and 1 otherwise.
-A variable always needs a value, and an event needs one only if it takes one.
+The value to write, which some events don't need.
 
 </Part>
 </Parts>
 
-You can call it as many times as you need, and the writes go out in that order.
+The writes go out in order, once the function ends.
+If the function fails, none of them do.
 
-Nothing goes out until the function ends, so if the function fails, it writes nothing.
-
-### `.repeat()`
+### `.repeat(){:.script}`
 
 Sends the same write more than once, one per frame.
-Here's an entry for a clock with 3 modes and one button that goes through them:
 
 <Parts>
 
@@ -524,16 +472,15 @@ state:
 
 `.repeat(presses){:.script}`
 
-How many times to send it, as a whole number.
-With a negative number or a fraction, the function fails and writes nothing.
+How many times to send it.
+With a negative number or a fraction, the function fails.
 
 </Part>
 </Parts>
 
-### `.every()`
+### `.every(){:.script}`
 
 Sets the time between repeats, for a control that misses presses when they come every frame.
-Here's an entry for a light with 4 levels and one button that goes through them:
 
 <Parts>
 
@@ -558,53 +505,51 @@ state:
 
 `.every('2 frames'){:.script}`
 
-The time from one press to the next, in frames, or in milliseconds, such as `'100ms'`.
-It goes only after `.repeat(){:.kind}`.
+The time between presses, in frames, or in milliseconds, as in `.every('100ms'){:.script}`.
 
 </Part>
 </Parts>
 
-### `expect()`
+### `expect(){:.script}`
 
-Says what the entry will read after the write, when that isn't exactly the shared value.
-Dual Input checks that each write landed, and without this, it would wait for the exact value and report that the write never landed.
-Here's an entry for a gyro's drift, which its event changes by whole degrees:
+Tells Dual Input which value to look for after the write, when the control won't end up at exactly the shared value.
+
+After each write, Dual Input reads the entry again to check that it worked.
+It usually finds the shared value, but not every control can be set to every value.
+This knob turns smoothly, so the other pilot can leave it at `71.6{:.plain}`.
+The event that sets yours takes only whole numbers, so yours ends up at `72{:.plain}`:
 
 <Parts>
 
 ```profile
 state:
-  gyro_drift:
-    name: Gyro Drift
-    read: A('GYRO DRIFT ERROR:0', 'Degrees')
-    tolerance: 0.5
+  cabin_temperature:
+    name: Cabin Temperature
+    read: L('CABIN_TEMPERATURE')
     write: |
       (value) => {
-        // How far to turn the gyro, in whole degrees.
-        const turn = Math.round(value - state.gyro_drift)
-        if (turn !== 0) {
-          write(K('GYRO_DRIFT_SET'), turn)
-        }
-        // It ends up within half a degree of the shared value.
-        expect(state.gyro_drift + turn)
+        // The event takes only whole numbers, so 71.6 becomes 72.
+        const rounded = Math.round(value)
+        write(K('CABIN_TEMPERATURE_SET'), rounded)
+        // Look for 72, not 71.6.
+        expect(rounded)
       }
 ```
 
 <Part>
 
-`state.gyro_drift + turn{:.script}`
+`expect(rounded){:.script}`
 
-What the entry will read, which is the drift in this cockpit plus the turn.
+The value your knob ends up at.
 
 </Part>
 </Parts>
 
-It can run only once each time the function runs, and it doesn't work in an event entry, since there's nothing to read.
-
-### `wait()`
+Without it, Dual Input would look for `71.6{:.plain}` and never find it.
+You'd see "Couldn't sync Cabin Temperature", and Dual Input would send `72{:.plain}` to the other pilot, as if you'd turned the knob yourself.
+### `wait(){:.script}`
 
 Puts time between the writes before it and the writes after it, such as to hold a button down.
-Here's an entry for an autopilot button that does something else when it's held:
 
 <Parts>
 
@@ -626,11 +571,9 @@ state:
 
 `wait('1600ms'){:.script}`
 
-How long to wait, in milliseconds, or in frames, such as `'2 frames'`.
+How long to wait, in milliseconds, or in frames, as in `wait('2 frames'){:.script}`.
 
 </Part>
 </Parts>
 
-Avoid it where you can, and keep it short, since every other change from the crew waits behind it.
-
-The function itself doesn't stop, so `state{:.given}` is the same after it.
+Avoid waiting for too long, since every other change from the crew waits behind it.

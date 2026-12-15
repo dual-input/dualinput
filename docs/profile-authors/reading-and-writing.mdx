@@ -74,12 +74,31 @@ When the aircraft takes the value as it is, this is typically the best way to ap
 - `write: B('LIGHTING_POTENTIOMETER_7_Set'){:.line}` uses an input event to set the value
 - `write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100'){:.line}` sets a variable to the value
 
+Dual Input adds the shared value to the end of the line for you.
+For example, `write: K('COVER_SET', 2){:.line}` becomes `write: K('COVER_SET', 2, value){:.line}`, where `value{:.given}` is the shared value.
+
 <Question>
 **`write:{:.field}` is not optional**
 
 Even when the read and the write use the same sim variable, Dual Input requires you to write it out a second time.
 This makes sure every `write:{:.field}` line is intentional, and forgetting one can't be quietly accepted.
 </Question>
+
+#### Inline operations
+
+If you need to modify the value before you write it, such as for a quick conversion, you can do it inline.
+In the following example, the altimeter is read in millibars, but its event takes sixteenths of a millibar:
+
+```profile
+state:
+  altimeter:
+    name: Altimeter
+    read: A('KOHLSMAN SETTING MB:0', 'Millibars')
+    write: K('KOHLSMAN_SET', Math.round(value * 16), 0)
+```
+
+When you write `value{:.given}` yourself, Dual Input doesn't add it to the end.
+This event takes the pressure first and then the altimeter's index, 0, so `value{:.given}` goes first.
 
 #### Toggling
 
@@ -171,6 +190,22 @@ state:
         // MAP and AUX step the same way
       }
 ```
+
+In a write function, you can read an entry's current value in the cockpit using `state.{:.given}` and the entry's key.
+Here, `state.ifd550_tab{:.given}` is the tab the IFD is on now, and `value{:.given}` is the tab to switch to.
+
+Don't use functions such as `A(){:.kind}`, `L(){:.kind}`, or `Z(){:.kind}` to read a value inside a write function (they won't work).
+If you need another value from the sim, add an entry that only reads it, with `write: none{:.line}`:
+
+```profile
+state:
+  gns530_disabled:
+    name: GNS 530 Disabled
+    read: L('XMLVAR_GPS_DISABLED_AS530_1')
+    write: none
+```
+
+Then use `state.gns530_disabled{:.given}` in the function.
 
 [Functions](/profile-authors/functions) covers write functions in detail.
 

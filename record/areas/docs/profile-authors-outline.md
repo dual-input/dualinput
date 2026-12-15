@@ -193,6 +193,7 @@ Its framed `<Fields>` list stays in the site's components for a later page (user
     A table of two columns, each prefix with its name, then a sentence or two as you'd tell a friend, since the names alone meant nothing to a newcomer, and a list of them was hard to parse (user, 2026-12-13): `Z:` is scoped to the aircraft that uses it where an `L:` is shared with everything in the sim, also written `L:1:`; `K:` events often take a value; `B:` input events are presets some controls come with, and a readable value isn't promised, since input events are the newer way and many aircraft use them little; "the SDK lists them", not "all".
   - *Reading, Writing, and When nothing can be read:* How syncing works' sections, moved as they were, with the box on calculator code, and Reading's list in the SDK's names; Writing gains the box on why every entry needs a `write:` line (user, 2026-12-10).
     A value-to-event switch, such as the ELT's, isn't an example here, since a simpler mechanism may replace it (user, 2026-12-09).
+    Writing directly says Dual Input adds the shared value to the end of a `write:` line, by showing one line becoming the other, Inline operations converts the value on the line and places it, with the altimeter, and Writing with a function says what `state` is after the IFD 550's example, the first to use it, then that a value a function needs takes an entry with `write: none`, the docs' one example of such an entry (user, 2026-12-15).
   - Each function's details, its units, index, path, keys, `.fallback()`, values, and presets, are Reference's, on its Functions page, where `on:`'s rises from 0 sit for now; `tolerance` is Tolerance's.
   - Counting reads, and `expect()` and `wait()`, are Reference's, and the fields that change how an entry syncs have pages of their own (user, 2026-12-13).
   - `pace` gets no line in the docs' pages, only the editor's hover and maybe Reference, since an author rarely needs it, and one who does will be asking why an entry doesn't work, which a reply on Discord answers (user, 2026-12-13).
@@ -354,7 +355,7 @@ One page for now, Functions, and the other four wait (user, 2026-12-15): Profile
 
 ### Functions
 
-`docs/profile-authors/functions.mdx`, which Reading and writing's Writing with a function links to, drafted again from nothing on 2026-12-15 from the outline below, as the user asked (2026-12-14).
+`docs/profile-authors/functions.mdx`, which Reading and writing's Writing with a function links to, drafted again from nothing on 2026-12-15 from the outline below, as the user asked (2026-12-14), and done the same day (user, 2026-12-15).
 The page before it was written by hand on 2026-12-13 from Reading and writing's sections on each function, so nothing written was lost when those sections went to Reference.
 It was split into Reading, Listening, and Writing, so `B()` was explained in two places, and much of it repeated Reading and writing.
 
@@ -367,10 +368,20 @@ It was split into Reading, Listening, and Writing, so `B()` was explained in two
   - Two groups, variables and events, then what a write function uses, with a table at the top that links to each entry.
   - It leaves out JavaScript itself, how to find a variable, and the techniques on Advanced techniques.
 - **Outline** (user, 2026-12-15), no opening, since the description says what the page is for:
-  - *Variables and events:* a table of where each one works, `read:`, `write:`, or `on:`, then `A()`, the mixture; `L()`, the annunciator dimming; `Z()`, the left cargo door; `O()`, the grapple hook, written through an event, since writing some moves nothing; `K()`, the pitot cover and the altimeter, with where the shared value goes; `H()`, the ADF's mode; `B()`, the attitude indicator, read by its name and written by its preset; `instrument()`, the G1000's NAV tuning box, whose write is a plain toggle; and `.fallback()`, a made-up display's tab, since the IFD 550's entry is long.
-  - *In a write function:* `value`, which works on a `write:` line too; `state`, the APR mode, so `.repeat()` has the clock to itself, with that it doesn't change while the function runs; `write()`, the standby battery, with that a function that fails sends nothing; `.repeat()`, the clock's mode; `.every()`, made up, since no live profile uses it; `expect()`, the gyro drift; and `wait()`, the autopilot's BARO button held, with that the crew's other changes wait behind it.
+  - *Variables and events:* a table of where each one works, `read:`, `write:`, or `on:`, then `A()`, the mixture; `L()`, the annunciator dimming; `Z()`, the cargo door; `O()`, the grapple hook, written through an event; `K()`, the pitot cover; `H()`, the ADF's mode; `B()`, the attitude indicator, with the common presets, and that they depend on the control and the aircraft; `instrument()`, a made-up display's page; and `.fallback()`, that display's tab, whose write function shows what the fallback is for.
+  - *In a write function:* `state`, the APR mode; `write()`, the standby battery; `.repeat()`, the clock's mode; `.every()`, made up, since no live profile uses it; `expect()`, a made-up temperature knob, which says why the value can differ from the one written and both things that go wrong without it, since the gyro's drift needed a tolerance and a turn worked out first (user, 2026-12-15); and `wait()`, the autopilot's BARO button held.
+- **Decisions** (user, 2026-12-15):
+  - Each entry opens on what the thing is, with no "by its name and a unit" and no "Here's an entry for…", since the example stands by itself and saying what it's for is one more thing to read.
+  - An optional piece, such as a unit or `'string'`, is in the example with a row that says it's optional, rather than in a second line of code under it.
+  - A row or a line explains only the function it's under, so `H()` links to `toggle:` rather than defining it, and nothing covers a case no reader has, such as reading text with `A()`.
+  - A value in a sentence, such as "reads as 0" or a scale's ends, takes a value's color as plain text, since a box around each made the sentence busy, and a number that isn't a value, such as an engine's, takes none.
+  - Calculator code's reversed values are said in a sentence with an example, for a reader who doesn't know them, and no deeper, since the functions are there so nobody has to.
+  - A component's name among a `K()`'s values is left out, since it read as shoehorned in.
+  - Each entry's heading is the function in its color, as a plain heading with no code box, which cleans up a page of them.
+  - How the shared value reaches a `write:` line, and converting it there, are Reading and writing's, since they're about the line whichever function is on it, and `K()`'s row links there.
+  - `.fallback()`'s reason is that Dual Input doesn't write to an entry it can't read, as when an IFD 550 stayed on its FREQ page ([profiles log](../profiles/log.md#2026-12-04-an-instrument-ending-in-fallback-reads-its-value-where-its-path-meets-null-or-undefined-and-a-020-core-refuses-the-bundle)).
   - A `B()` with a number of its own goes only in `toggle`, `inc`, `dec`, and `write()`, which the checker's `own-value` error holds to, where the page written on 2026-12-13 put it on a `write:` line.
-
+- **Open:** a page of units for `A()`'s unit to link to, which the user asked for on 2026-12-15 and whose framing isn't agreed; until then the link goes to the SDK's units.
 ### The pages that wait
 
 - **Profile fields:** built from the profile engine's description of each field, the one the editor's hovers show, which needs work of its own first (user, 2026-12-06).

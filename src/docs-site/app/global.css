@@ -55,7 +55,28 @@ html {
 
 .dark .shiki span {
   font-weight: var(--shiki-dark-font-weight);
-}/*
+}
+
+/*
+ * Profile text in its colors with no box around it, from lib/profile-code.ts: a value said in a sentence, which takes the
+ * role `plain`, and a piece in a heading, whose colors are its spans'. The table of contents keeps its own colors, which
+ * mark the heading the reader is at.
+ */
+.plain-value,
+.plain-value span {
+  color: var(--shiki-light);
+}
+
+.dark .plain-value,
+.dark .plain-value span {
+  color: var(--shiki-dark);
+}
+
+#nd-toc .plain-value,
+#nd-toc .plain-value span {
+  color: inherit;
+}
+/*
  * The plus on the supported aircraft list's last row (components/supported-aircraft.tsx) sends out a faint ring every
  * few seconds, so the eye finds the way to add a missing aircraft without the row itself standing out. A reader who
  * asks their system for less motion gets the plus alone.

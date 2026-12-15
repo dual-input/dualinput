@@ -48,10 +48,11 @@ export type StepView = {
 }
 
 /**
- * A note `serve` adds under a row: that you ran the entry `ms` before the row began, or that the profile unloaded before
- * the row's write finished.
+ * A note `serve` adds under a row: that you ran the entry `ms` before the row began; that the profile unloaded before
+ * the row's write finished; or that the write never landed but left the entry near its value, at `reads` rather than
+ * `wrote`, with whether a write function wrote it.
  */
-export type Note = { kind: "ran"; ms: number } | { kind: "unloaded" }
+export type Note = { kind: "ran"; ms: number } | { kind: "unloaded" } | { kind: "near"; wrote: string; reads: string; function: boolean }
 
 /**
  * The log's options, each a setting of the extension's by its name, as `dualInput.syncLog.clearOnPlay`, so it keeps its

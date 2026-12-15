@@ -98,7 +98,7 @@ function busy(): RowView[] {
 const THROTTLE = "A('GENERAL ENG THROTTLE LEVER POSITION:1', 'Position 16k')"
 
 /**
- * Every piece of the log's copy in place, for reviewing its words: each cause, each of the engine's words, both notes,
+ * Every piece of the log's copy in place, for reviewing its words: each cause, each of the engine's words, each note,
  * and a write's actions of each kind, in rows that are all open. Each row ends on a word no other row ends on where the
  * engine allows, and a word such as `writes` or `pending` comes up again only where a row needs it to reach its own.
  */
@@ -153,6 +153,18 @@ function everyWord(): RowView[] {
   row(1_200, "pitot_heat", unnamed, "1", [step(0, "arrived", "1"), step(0, "writes", "K('PITOT_HEAT_SET', 1) 1"), step(0, "pending", "1")], { open: true })
   row(3_130, "mixture_1", local, "0.6", [step(0, "local-change", "0.6"), step(0, "sent")], { notes: [{ kind: "ran", ms: 40 }] })
   row(5_270, "beacon", ana, "0", [step(0, "arrived", "0"), step(0, "writes", "B('LIGHTING_BEACON_1_Toggle')"), step(0, "pending", "0")], { notes: [{ kind: "unloaded" }] })
+  for (const one of near()) row(4_310, one.entry, one.cause, one.value, one.steps, { notes: one.notes })
+  return made
+}
+
+/**
+ * Two writes that never landed but left their entries near their values: the heading bug's, through a write function with
+ * no `expect()`, and the cabin temperature's, through a write line, whose reading went out as a local change.
+ */
+function near(): RowView[] {
+  const { made, row } = rows(new Date(2026, 10, 25, 14, 3, 9, 402))
+  row(0, "heading_bug", ana, "253", [step(0, "arrived", "253"), step(0, "writes", "B('INSTRUMENT_Heading_Bug_Set') 253"), step(0, "pending", "253"), step(41, "passes", "252.993"), step(1_500, "never-landed", "252.993")], { notes: [{ kind: "near", wrote: "253", reads: "252.993", function: true }] })
+  row(4_310, "cabin_temperature", ana, "71.6", [step(0, "arrived", "71.6"), step(0, "writes", "K('CABIN_TEMPERATURE_SET') 71.6"), step(0, "pending", "71.6"), step(1_500, "never-landed", "72")], { notes: [{ kind: "near", wrote: "71.6", reads: "72", function: false }] })
   return made
 }
 
@@ -176,6 +188,24 @@ function unloaded(): RowView[] {
   return log
 }
 
+/**
+ * The busy log with the two writes that ended near their values, each with the local change its reading went out as: the
+ * write line's as the reading came, and the write function's once the engine gave up on the write.
+ */
+function endedNear(): RowView[] {
+  const log = busy()
+  const [bug, cabin] = near() as [RowView, RowView]
+  const id = log.length
+  const time = log[id - 1]!.time + 3_240
+  const sent = (value: string) => [step(0, "local-change", value), step(0, "sent")]
+  log.push(
+    { ...cabin, id, time },
+    { id: id + 1, time: time + 38, entry: "cabin_temperature", cause: local, value: "72", verdict: "sent", open: false, steps: sent("72"), notes: [] },
+    { ...bug, id: id + 2, time: time + 4_310 },
+    { id: id + 3, time: time + 5_810, entry: "heading_bug", cause: local, value: "252.993", verdict: "sent", open: false, steps: sent("252.993"), notes: [] },
+  )
+  return log
+}
 /** The 10,000 rows `serve` keeps, nearly all of a lever moved through a reading a frame, to feel how the log scrolls. */
 function full(): RowView[] {
   const { made, row } = rows(new Date(2026, 10, 25, 14, 0, 0, 0))
@@ -236,6 +266,7 @@ export const SCENES: Record<string, Scene> = {
   Filtered: { rows: BUSY, filter: "battery, throttle", open: [5] },
   "The Run note": { rows: ran(), open: [BUSY.length] },
   "The unloaded note": { rows: unloaded(), open: [BUSY.length - 1] },
+  "The expect() note": { rows: endedNear(), open: [BUSY.length, BUSY.length + 2] },
   "Nothing for the filter": { rows: BUSY, filter: "gear crank handle" },
   "10,000 rows": { rows: full() },
   "Docs: a playback": { rows: played() },

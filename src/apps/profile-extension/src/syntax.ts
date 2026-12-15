@@ -1,4 +1,4 @@
-// The colors the Sync log paints entry keys, values, and a write's name calls in, the Dual Input panel paints a
+// The colors the Sync log paints entry keys, values, a write's name calls, and `expect()` in, the Dual Input panel paints a
 // variant's ID and a path in, and the Testing panel paints the entry and field a note is about in: Dual Input's own token colors, the ones the manifest's configurationDefaults give each
 // scope of the profile grammar, so a part of a profile looks in either webview as it does in the profile, in either
 // palette (record/areas/profiles/03-the-extension.md, "Highlighting"). The extension and the two dev pages read the
@@ -18,6 +18,7 @@ export const SCOPES = {
   name: "string.other.name.dualinput-profile",
   argument: "variable.parameter.argument.dualinput-profile",
   given: "variable.language.given.dualinput-profile",
+  builtin: "support.function.builtin.dualinput-profile",
   punctuation: "punctuation.name-call.dualinput-profile",
   number: "constant.numeric.dualinput-profile",
   text: "string.quoted.single.dualinput-profile",

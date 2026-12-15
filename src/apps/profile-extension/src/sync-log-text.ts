@@ -5,7 +5,7 @@
 // someone filtered out is often the one that explains the rest. It imports nothing of VS Code's, so Node's test runner
 // tests it alone.
 
-import { causeOf, later, noteOf, stepParts, timeOfDay } from "../sync-log/src/rows.ts"
+import { causeOf, later, noteText, stepParts, timeOfDay } from "../sync-log/src/rows.ts"
 import type { RowView } from "../sync-log/src/view.ts"
 import { textOf, WORDS } from "./words.ts"
 
@@ -31,10 +31,7 @@ export function logText(rows: RowView[], version: string, at: number): string {
       )
       lines.push(`${INDENT}${(later(row, place) ?? "").padEnd(8)}${parts.join("")}`.trimEnd())
     })
-    for (const note of row.notes) {
-      const parts = noteOf(row, note).map((part) => ("key" in part ? part.key : "time" in part ? part.time : part.text))
-      lines.push(`${INDENT}Note: ${parts.join("")}`)
-    }
+    for (const note of row.notes) lines.push(`${INDENT}Note: ${noteText(row, note)}`)
   }
   return `${lines.join("\n")}\n`
 }

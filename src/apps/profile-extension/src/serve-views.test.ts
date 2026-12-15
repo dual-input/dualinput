@@ -2182,10 +2182,68 @@ export const SYNC_LOG = {
     },
     {
       "cause": {
+        "from": null,
+        "kind": "arrived",
+        "playback": false
+      },
+      "entry": "entry_45",
+      "id": 44,
+      "notes": [
+        {
+          "function": true,
+          "kind": "near",
+          "reads": "1.011",
+          "wrote": "1"
+        }
+      ],
+      "open": false,
+      "steps": [
+        {
+          "also": null,
+          "detail": "1",
+          "links": [],
+          "ms": 0,
+          "word": "arrived"
+        },
+        {
+          "also": null,
+          "detail": "B('INSTRUMENT_Heading_Bug_Set') 1",
+          "links": [],
+          "ms": 0,
+          "word": "writes"
+        },
+        {
+          "also": null,
+          "detail": "1",
+          "links": [],
+          "ms": 0,
+          "word": "pending"
+        },
+        {
+          "also": null,
+          "detail": "1.011",
+          "links": [],
+          "ms": 0,
+          "word": "passes"
+        },
+        {
+          "also": null,
+          "detail": "1.011",
+          "links": [],
+          "ms": 0,
+          "word": "never-landed"
+        }
+      ],
+      "time": 0,
+      "value": "1",
+      "verdict": "never-landed"
+    },
+    {
+      "cause": {
         "kind": "local-change"
       },
       "entry": "battery",
-      "id": 44,
+      "id": 45,
       "notes": [],
       "open": true,
       "steps": [

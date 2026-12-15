@@ -16,7 +16,7 @@ use messages::state_sync::{Source, SyncLog};
 use messages::sync::{Step, Stopping, Value, Withdrawal};
 use serde::Serialize;
 
-use super::view::number;
+use super::view::{number, number_to};
 
 /// How many rows `serve` keeps, dropping the oldest first (user, 2026-11-25).
 pub(crate) const KEPT: usize = 10_000;
@@ -28,6 +28,14 @@ const CHECK: Duration = Duration::from_millis(1_500);
 /// A pace in frames, timed for the note at 30 frames a second, slower than a flight usually runs,
 /// so the note still reaches the last step of a stepping Run on a slow PC.
 const FRAME: Duration = Duration::from_micros(33_334);
+/// How close a reading is to the value a write was given to count as near it, as a share of the
+/// larger of the two. A control that rounds what it's given ends within it, as the 58P's heading
+/// bug read a written 1° back as 1.0107°, 1% off, while the nearest of the other writes that
+/// flight's logs flag as never landed ended 17% off (measured on MSFS 2024, 2026-11-16,
+/// record/areas/sync/log.md, "The drift after a handover was the host's heading bug, which no
+/// write moved after its first, and every `_Set` preset that missed took the value of its first
+/// call").
+const NEAR: f64 = 0.05;
 
 /// The rows `serve` keeps, oldest first.
 #[derive(Default)]
@@ -76,6 +84,15 @@ pub(crate) enum Note {
     /// The profile unloaded before the row's write finished, and the engine that would have
     /// finished it is gone.
     Unloaded,
+    /// The write never landed, though it moved the entry close to its value, as a control that
+    /// rounds what it's given does, so the entry may need `expect()`. Both values have the decimals
+    /// that tell them apart, and `function` says whether a write function wrote, since a write line
+    /// takes no `expect()`.
+    Near {
+        wrote: String,
+        reads: String,
+        function: bool,
+    },
 }
 
 /// What the view hears: the rows that changed, whole, and the id of the oldest row `serve` still
@@ -154,6 +171,11 @@ impl SyncLogRows {
                     row.steps.push((step.at, step.step));
                     self.changed.insert(id);
                 }
+                if let Some(note) = self.near(id)
+                    && let Some(row) = self.row_mut(id)
+                {
+                    row.notes.push(note);
+                }
                 continue;
             }
             // A step for a row that began before the extension connected joins nothing.
@@ -207,6 +229,67 @@ impl SyncLogRows {
                 self.changed.insert(row.id);
             }
         }
+    }
+
+    /// The note on a row whose write just ended `never landed` near its value. The reading has to
+    /// be one the entry moved to after the write, since a heading bug at 90° is near a written 91°
+    /// the aircraft never took. A function that gave `expect()` another value has its own sum to
+    /// fix, which the row's `pending` and `never landed` show, so it gets no note.
+    fn near(&self, id: u64) -> Option<Note> {
+        let row = self.row(id)?;
+        let Some((
+            _,
+            Step::NeverLanded {
+                reading: Some(reading),
+            },
+        )) = row.steps.last()
+        else {
+            return None;
+        };
+        let given = match row.steps.first() {
+            Some((_, Step::Arrived { value: Some(v) } | Step::CaughtUp { value: v })) => v,
+            _ => return None,
+        };
+        let wrote = row.steps.iter().rev().find_map(|(_, s)| match s {
+            Step::Pending { value } => Some(value),
+            _ => None,
+        })?;
+        let sent = row
+            .steps
+            .iter()
+            .any(|(_, s)| matches!(s, Step::Writes { actions } if !actions.is_empty()));
+        let (w, r) = (wrote.number()?, reading.number()?);
+        let near = (w - r).abs() <= NEAR * w.abs().max(r.abs());
+        if !sent || !near || !wrote.same(given) || wrote.same(reading) {
+            return None;
+        }
+        // The engine takes a reading on a write function's way as `passes`, and one after any other
+        // write as a local change, on a row of its own, so which of the two says how it was written;
+        // `a_rounded_reading_passes_for_a_function_and_is_a_local_change_for_a_name` in src/engines/sync-engine/tests/engine.rs holds it to both.
+        let function = row
+            .steps
+            .iter()
+            .any(|(_, s)| matches!(s, Step::Passes { value } if value.same(reading)));
+        let moved = function
+            || self
+                .rows
+                .iter()
+                .rev()
+                .take_while(|later| later.id > id)
+                .any(|later| {
+                    later.load == row.load
+                        && later.entry == row.entry
+                        && matches!(
+                            later.steps.first(),
+                            Some((_, Step::LocalChange { value: Some(v) })) if v.same(reading)
+                        )
+                });
+        let (wrote, reads) = told_apart(w, r);
+        moved.then_some(Note::Near {
+            wrote,
+            reads,
+            function,
+        })
     }
 
     /// A Run `serve` sent for `entry` at `now`, whose plan its preview showed, so a local change
@@ -333,6 +416,15 @@ fn value(v: &Value) -> String {
         Value::Number(n) => number(*n),
         Value::Text(t) => t.clone(),
     }
+}
+
+/// Two numbers that differ, each with the 3 decimals a step shows, or as many more as it takes to
+/// tell them apart, since 4.2 and 4.2002 both show as `4.2` in their steps.
+fn told_apart(a: f64, b: f64) -> (String, String) {
+    (3..=12)
+        .map(|decimals| (number_to(a, decimals), number_to(b, decimals)))
+        .find(|(a, b)| a != b)
+        .unwrap_or_else(|| (a.to_string(), b.to_string()))
 }
 
 fn view(row: &Row) -> RowView {
@@ -740,6 +832,103 @@ mod tests {
             ],
         };
         assert_eq!(takes(Some(&plan)), Duration::from_millis(1_500));
+    }
+
+    /// A crew member's `given` for the entry, whose write left `pending`, and the row's steps up to
+    /// its check, which found `reading`.
+    fn missed(
+        row: u32,
+        given: f64,
+        pending: f64,
+        between: Vec<Step>,
+        reading: f64,
+    ) -> Vec<LogStep> {
+        let number = Value::Number;
+        let writes = Step::Writes {
+            actions: vec![messages::sync::Written {
+                name: "B('INSTRUMENT_Heading_Bug_Set')".into(),
+                values: vec![number(given)],
+            }],
+        };
+        let arrived = Step::Arrived {
+            value: Some(number(given)),
+        };
+        let pending = Step::Pending {
+            value: number(pending),
+        };
+        let never = Step::NeverLanded {
+            reading: Some(number(reading)),
+        };
+        [arrived, writes, pending]
+            .into_iter()
+            .chain(between)
+            .chain([never])
+            .map(|s| step(row, 0, "heading_bug", s))
+            .collect()
+    }
+
+    fn passes(n: f64) -> Vec<Step> {
+        vec![Step::Passes {
+            value: Value::Number(n),
+        }]
+    }
+
+    /// The notes on each row of the steps of one load, in order.
+    fn notes_of(steps: Vec<LogStep>) -> Vec<Vec<Note>> {
+        let mut rows = SyncLogRows::default();
+        rows.heard(log(LOAD, None, steps), Instant::now(), 0);
+        let update = rows.update().expect("an update");
+        update.rows.into_iter().map(|r| r.notes).collect()
+    }
+
+    fn near(wrote: &str, reads: &str, function: bool) -> Vec<Note> {
+        vec![Note::Near {
+            wrote: wrote.into(),
+            reads: reads.into(),
+            function,
+        }]
+    }
+
+    #[test]
+    fn a_write_that_never_lands_near_its_value_gets_the_note() {
+        // The 58P's heading bug, whose preset turns 1° into 46/16,384ths of a turn.
+        let bug = missed(1, 1.0, 1.0, passes(1.010_742_187_5), 1.010_742_187_5);
+        assert_eq!(notes_of(bug), vec![near("1", "1.011", true)]);
+        // After a write line, the engine takes the reading as a local change, before the check.
+        let mut line = missed(1, 71.6, 71.6, Vec::new(), 72.0);
+        line.insert(3, local(2, "heading_bug", 72.0));
+        assert_eq!(notes_of(line), vec![near("71.6", "72", false), vec![]]);
+    }
+
+    #[test]
+    fn the_notes_values_take_the_decimals_that_tell_them_apart() {
+        let trim = missed(1, 4.2, 4.2, passes(4.200_2), 4.200_2);
+        assert_eq!(notes_of(trim), vec![near("4.2", "4.2002", true)]);
+    }
+
+    #[test]
+    fn a_write_that_never_lands_for_another_reason_gets_no_note() {
+        let none: Vec<Vec<Note>> = vec![vec![]];
+        // The bug stood at 90° and never took the write, so nothing moved it there.
+        let unmoved = missed(1, 91.0, 91.0, Vec::new(), 90.0);
+        assert_eq!(notes_of(unmoved), none);
+        // The aircraft put the armed vertical speed elsewhere, 17% off.
+        let far = missed(1, 1_200.0, 1_200.0, passes(1_000.0), 1_000.0);
+        assert_eq!(notes_of(far), none);
+        // The function gave `expect()` a value already, and its rounding is off.
+        let expected = missed(1, 71.6, 71.0, passes(72.0), 72.0);
+        assert_eq!(notes_of(expected), none);
+        // A pilot's change of another entry says nothing about this one's write.
+        let mut other = missed(1, 71.6, 71.6, Vec::new(), 72.0);
+        other.insert(3, local(2, "course", 72.0));
+        assert_eq!(notes_of(other), vec![vec![], vec![]]);
+        // A function that wrote nothing moved nothing, so the change was the pilot's.
+        let mut wrote_nothing = missed(1, 71.6, 71.6, Vec::new(), 72.0);
+        wrote_nothing[1].step = Step::Writes {
+            actions: Vec::new(),
+        };
+        wrote_nothing.insert(3, local(2, "heading_bug", 72.0));
+        assert_eq!(notes_of(wrote_nothing), vec![vec![], vec![]]);
     }
 
     #[test]

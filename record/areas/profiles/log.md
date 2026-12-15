@@ -8,6 +8,32 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-15: A write that ends near its value gets a note in the Sync log pointing to `expect()`
+
+**Asked:** which writes that never landed should the Sync log point to `expect()`, as [issue 19](https://github.com/dual-input/dualinput/issues/19) asks, after the Baron 58P's heading bug read a written 1° back as 1.0107° ([sync log](../sync/log.md#2026-11-16-the-drift-after-a-handover-was-the-hosts-heading-bug-which-no-write-moved-after-its-first-and-every-_set-preset-that-missed-took-the-value-of-its-first-call))?
+
+**Expected:** that a reading close to the written value would be enough.
+
+**Found:** closeness alone is wrong for a write the aircraft never took, since a bug that stands at 90° is within 2% of a written 91°.
+
+- The entry also has to have moved to the reading after the write.
+  The engine already logs that: as `passes` on the row for a write function, and as a local change of the entry for any other write (read in `src/engines/sync-engine/src/state.rs`, `reading`).
+- Of the writes the first flight with friends' logs flag as never landed, only the heading bug's 1° ended within 5% of its value, 1% off, and the nearest of the others ended 17% off ([pilot A's log](../flight-model/results/2026-11-11-flight-with-friends-pilot-a-core-log.txt), [pilot B's log](../flight-model/results/2026-11-11-flight-with-friends-pilot-b-core-log.txt)).
+- A step shows at most 3 decimals, so a write 0.0002 off reads `pending 4.2`, then `never landed 4.2`.
+
+**Changed:** `serve` adds the note, by the rule in [06-the-sync-log](06-the-sync-log.md)'s note of this entry, so the view, the exported text, and the MCP server's `sync_log` all carry it.
+It gives both values the decimals that tell them apart, and links to the docs' section on `expect()`.
+It says the gap might be a difference between how the entry is written and how it's read, and names no cause, since rounding is only one (user, 2026-12-15).
+It suggests no `tolerance`, which would let such a write land too, since a tolerance also keeps the pilot's own small changes from syncing.
+
+Known limits:
+
+- A value that rounds to 0, or past 360° to 0°, is too far off by the 5% to get the note.
+- A stepping write gets none, since it can't call `expect()`.
+- On a following machine, a write of what the pilot flying owns gets none, since the engine drops it at its check with `warning skipped` and no reading.
+
+**Affects:** [06-the-sync-log](06-the-sync-log.md).
+
 ## 2026-12-09: VS Code opens an extension's walkthrough on install only where its walkthroughs already run
 
 **Asked:** why the extension's walkthrough, which [getting the profiles](09-getting-and-submitting.md#getting-the-profiles) has open on install, never opened for the user, who installed the extension from the Marketplace with one VS Code window open and focused (user, 2026-12-09).

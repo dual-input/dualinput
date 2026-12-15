@@ -4012,6 +4012,45 @@ fn a_reading_passed_on_a_write_that_never_lands_goes_out_once_its_check_gives_up
     assert_eq!(sent, vec![Some(Value::Number(0.0))]);
 }
 
+/// The Sync log's note on a write that ended near its value reads where the entry went from these
+/// steps: a write function's reading `passes` on the write's row, and a name's is a local change
+/// on a row of its own, each before `never landed` (`near` in
+/// tools/profile-builder/src/serve/sync_log.rs, so change the two together).
+#[test]
+fn a_rounded_reading_passes_for_a_function_and_is_a_local_change_for_a_name() {
+    let knob = l("KNOB");
+    let function = Write::Function("(value) => { write(L('KNOB'), value) }".into());
+    let logged = |write: Write| {
+        let p = profile(vec![state("knob", knob.clone(), write)], vec![]);
+        let mut pm = Machine::logging(PM, &p);
+        pm.read(&knob, 60.0);
+        pm.arrive("knob", 71.5, stamp(PF, 1, &[]));
+        pm.frame();
+        pm.read(&knob, 72.0);
+        pm.wait(2 * SECOND);
+        pm.rows()
+    };
+    let arrived = ["arrived 71.5", "writes L('KNOB') 71.5", "pending 71.5"];
+    assert_eq!(
+        logged(function),
+        vec![
+            row(
+                1,
+                "knob",
+                &[&arrived[..], &["passes 72", "never landed 72"]].concat()
+            ),
+            row(2, "knob", &["local change 72"]),
+        ]
+    );
+    assert_eq!(
+        logged(Write::Name(knob.clone())),
+        vec![
+            row(1, "knob", &[&arrived[..], &["never landed 72"]].concat()),
+            row(2, "knob", &["local change 72"]),
+        ]
+    );
+}
+
 /// A newer value for an entry whose write function still presses waits for that write's last
 /// action, then aims from where it lands: cut short instead, the newer write would press once
 /// from 2, where the first would have ended, and leave the clock on 2 rather than 0.

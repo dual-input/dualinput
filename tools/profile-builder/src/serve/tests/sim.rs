@@ -2629,7 +2629,7 @@ fn the_views_serve_sends_are_the_extensions_types() {
 }
 
 /// The Sync log's `dualInput/syncLog` with a row for each step the engine logs, every cause and
-/// both notes among them, and a file's boxes in `dualInput/values`, so the extension's types are
+/// each kind of note among them, and a file's boxes in `dualInput/values`, so the extension's types are
 /// checked against every word `serve` sends.
 fn sync_log_views() -> (Value, Value) {
     use messages::state_sync::{Source, SyncLog};
@@ -2731,7 +2731,7 @@ fn sync_log_views() -> (Value, Value) {
         arrived.push(step(row, &entry(row), Step::Arrived { value: Some(one()) }));
         arrived.push(step(row, &entry(row), followed));
     }
-    let (local, caught, passed) = (row + 1, row + 2, row + 3);
+    let (local, caught, passed, near) = (row + 1, row + 2, row + 3, row + 4);
     let mut rows = SyncLogRows::default();
     let now = Instant::now();
     rows.ran(&entry(local), now, None);
@@ -2755,6 +2755,24 @@ fn sync_log_views() -> (Value, Value) {
     );
     let control = Step::ControlPassed { value: one() };
     rows.heard(log(1, None, cause(passed, control)), now, 0);
+    // A write function's write that ended just off its value.
+    let off = || Synced::Number(1.010_742_187_5);
+    let missed = [
+        Step::Arrived { value: Some(one()) },
+        Step::Writes {
+            actions: vec![Written {
+                name: "B('INSTRUMENT_Heading_Bug_Set')".into(),
+                values: vec![one()],
+            }],
+        },
+        Step::Pending { value: one() },
+        Step::Passes { value: off() },
+        Step::NeverLanded {
+            reading: Some(off()),
+        },
+    ]
+    .map(|s| step(near, &entry(near), s));
+    rows.heard(log(1, None, missed.into()), now, 0);
     let boxes = vec![LineBox {
         line: 0,
         text: "1".into(),
@@ -2772,7 +2790,11 @@ fn sync_log_views() -> (Value, Value) {
         .flat_map(|r| r["notes"].as_array().expect("notes"))
         .map(|n| &n["kind"])
         .collect();
-    assert!(notes.contains(&&json!("ran")) && notes.contains(&&json!("unloaded")));
+    assert!(
+        ["ran", "unloaded", "near"]
+            .iter()
+            .all(|k| notes.contains(&&json!(k)))
+    );
     let values = json!({ "uri": "file:///c%3A/profiles/aircraft/test.yaml", "boxes": boxes });
     (encoded, values)
 }

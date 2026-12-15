@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import type { ToSyncLog } from "../sync-log/src/messages.ts"
-import { actionParts, causeOf, filtered, type Held, isBug, later, namesIn, noteOf, playbackCatchUp, shows, type StepPart, stepParts, take, timeOfDay, whyNone } from "../sync-log/src/rows.ts"
+import { actionParts, causeOf, filtered, type Held, isBug, later, namesIn, noteOf, noteText, playbackCatchUp, shows, type StepPart, stepParts, take, timeOfDay, whyNone } from "../sync-log/src/rows.ts"
 import type { RowView, StepView, SyncLogOptions } from "../sync-log/src/view.ts"
 import type { Command } from "./bridge.ts"
 import { type Palette, palettes } from "./palette.ts"
@@ -206,7 +206,7 @@ test("a step shows its time from the row's first only where time passed since th
 test("a note says when you ran the entry, its key and time standing out, or that the profile unloaded", () => {
   const ran = noteOf(row(0), { kind: "ran", ms: 40 })
   assert.equal(
-    ran.map((part) => ("key" in part ? part.key : "time" in part ? part.time : part.text)).join(""),
+    noteText(row(0), { kind: "ran", ms: 40 }),
     "You ran battery's write 40ms before this. Run writes outside the sync, so its write shows as a local change, without a sync's steps. To see those steps, record a change and play it back.",
   )
   assert.deepEqual(
@@ -214,6 +214,17 @@ test("a note says when you ran the entry, its key and time standing out, or that
     [{ key: "battery" }, { time: "40ms" }],
   )
   assert.deepEqual(noteOf(row(0), { kind: "unloaded" }), [{ text: "The profile unloaded before this finished." }])
+})
+
+test("a note on a write that ended near its value says how expect() would fix it, for a write function and a write line", () => {
+  const bug = { ...row(0), entry: "heading_bug" }
+  assert.equal(
+    noteText(bug, { kind: "near", wrote: "253", reads: "252.993", function: true }),
+    "heading_bug was set to 253 but reads 252.993. This might be a difference between how it's written and how it's read. If so, call expect() in its write function with the value it will read. Learn more: https://docs.dualinput.app/profile-authors/functions#expect",
+  )
+  assert.match(noteText(bug, { kind: "near", wrote: "71.6", reads: "72", function: false }), /If so, make its write a function that calls expect\(\) with the value it will read\./)
+  // The link's anchor is the heading's, so a heading renamed in the docs would leave it at the page's top.
+  assert.match(readFileSync(new URL("../../../../docs/profile-authors/functions.mdx", import.meta.url), "utf8"), /^### `expect\(\)`\r?$/m)
 })
 
 test("a write's actions split into the parts the profile grammar colors, a comma in a call's brackets separating its arguments", () => {

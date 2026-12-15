@@ -553,6 +553,18 @@ function Steps({ row, host }: { row: RowView; host: SyncLogHost }) {
                 <span key={place} className="font-semibold tabular-nums text-foreground">
                   {part.time}
                 </span>
+              ) : "value" in part ? (
+                <Value key={place} text={part.value} />
+              ) : "call" in part ? (
+                <code key={place} className="font-mono">
+                  <Painted part="builtin" text={part.call} />
+                  <Painted part="punctuation" text="()" />
+                </code>
+              ) : "link" in part ? (
+                // VS Code opens a webview's link in the author's browser.
+                <Link key={place} className="font-medium" href={part.href}>
+                  {part.link}
+                </Link>
               ) : (
                 <Fragment key={place}>{part.text}</Fragment>
               ),

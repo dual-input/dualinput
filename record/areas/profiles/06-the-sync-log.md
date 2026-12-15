@@ -7,6 +7,14 @@ Decides:     What the sync engine logs, and that it costs nothing while nobody w
 ```
 
 > **Note**
+> A row that ends `never landed` near its value gets a third kind of note beside the ones after [a Run](#run-and-the-sync-log) and an unload, which points the author to `expect()` ([profiles log](log.md#2026-12-15-a-write-that-ends-near-its-value-gets-a-note-in-the-sync-log-pointing-to-expect); user, 2026-12-15).
+> `serve` adds it when all of these hold:
+>
+> - The reading at the check is within 5% of the written value.
+> - The entry moved to that reading after the write, which the row's `passes` shows for a write function, and a later local change of the entry for any other write.
+> - The write sent something, and its function gave `expect()` no other value.
+
+> **Note**
 > From 2026-12-02, [steps](#steps) holds two more, both on the row whose write they belong to ([sync's units](../sync/05-units.md)' note of 2026-12-02; user, 2026-12-02):
 >
 > - `waits`, with its pace: a write function's `wait()`, between the `writes` before it and those after it, and after the row's `pending`.

@@ -185,6 +185,7 @@ export const NAVIGATOR: Block[][] = [
       ["Filtered", "sync-log-filtered", "In a flight", "Filtered"],
       ["The Run note", "sync-log-run-note", "In a flight", "The Run note"],
       ["The unloaded note", "sync-log-unloaded-note", "In a flight", "The unloaded note"],
+      ["The expect() note", "sync-log-expect-note", "In a flight", "The expect() note"],
       ["Nothing for the filter", "sync-log-nothing-for-filter", "In a flight", "Nothing for the filter"],
       ["10,000 rows", "sync-log-10000-rows", "In a flight", "10,000 rows"],
     ]),

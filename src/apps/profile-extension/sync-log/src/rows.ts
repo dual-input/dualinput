@@ -163,8 +163,15 @@ export function actionParts(text: string): ActionPart[] {
   return parts
 }
 
-/** A piece of a note: text, an entry's key, which the view draws as a key and opens its line, or a time to stand out. */
-export type NotePart = { text: string } | { key: string } | { time: string }
+/**
+ * A piece of a note: text, an entry's key, which the view draws as a key and opens its line, a time to stand out, a value
+ * as a step shows one, a function Dual Input gives a script, by its name, which the view draws as the editor does, or a
+ * link to a page of the docs.
+ */
+export type NotePart = { text: string } | { key: string } | { time: string } | { value: string } | { call: string } | { link: string; href: string }
+
+/** The docs' section on `expect()`, its heading in docs/profile-authors/functions.mdx, so change both together. */
+export const EXPECT_DOCS = "https://docs.dualinput.app/profile-authors/functions#expect"
 
 /** A note under a row, in pieces. */
 export function noteOf(row: RowView, note: Note): NotePart[] {
@@ -179,7 +186,28 @@ export function noteOf(row: RowView, note: Note): NotePart[] {
       ]
     case "unloaded":
       return [{ text: "The profile unloaded before this finished." }]
+    // The log can't see why the two differ, so the note says what might be and what to do if it is. A write line takes
+    // no `expect()`, so its entry needs a write function first.
+    case "near":
+      return [
+        { key: row.entry },
+        { text: " was set to " },
+        { value: note.wrote },
+        { text: " but reads " },
+        { value: note.reads },
+        { text: `. This might be a difference between how it's written and how it's read. If so, ${note.function ? "call " : "make its write a function that calls "}` },
+        { call: "expect" },
+        { text: `${note.function ? " in its write function" : ""} with the value it will read. ` },
+        { link: "Learn more", href: EXPECT_DOCS },
+      ]
   }
+}
+
+/** A note as plain text, as the log's Export writes it, a link with its address after it. */
+export function noteText(row: RowView, note: Note): string {
+  return noteOf(row, note)
+    .map((part) => ("key" in part ? part.key : "time" in part ? part.time : "value" in part ? part.value : "call" in part ? `${part.call}()` : "link" in part ? `${part.link}: ${part.href}` : part.text))
+    .join("")
 }
 
 /**

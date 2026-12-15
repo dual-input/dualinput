@@ -1,0 +1,23 @@
+{ "width": 2600, "height": 1772, "scale": 2, "elements": [
+  {"role":"region","label":"Editor","x":106,"y":72,"width":1774,"height":936},
+  {"role":"region","label":"Sync log","x":106,"y":1020,"width":1774,"height":684},
+  {"role":"region","label":"Dual Input","x":1888,"y":72,"width":700,"height":1632},
+  {"role":"region","label":"Status bar","x":0,"y":1704,"width":2600,"height":68},
+  {"role":"button","label":"Record","x":1922,"y":1446,"width":64,"height":64},
+  {"role":"button","label":"Stop","x":1998,"y":1446,"width":64,"height":64},
+  {"role":"button","label":"Play","x":2074,"y":1446,"width":64,"height":64},
+  {"role":"region","label":"MCP SERVER","x":1898,"y":1542,"width":680,"height":160},
+  {"role":"button","label":"Filters 1","x":1304,"y":1112,"width":186,"height":48},
+  {"role":"button","label":"Export","x":1498,"y":1112,"width":150,"height":48},
+  {"role":"button","label":"Set up","x":2429,"y":1622,"width":117,"height":48},
+  {"role":"textbox","label":"Filter by entry","x":184,"y":1104,"width":881,"height":64},
+  {"role":"button","label":"Clear","x":1656,"y":1112,"width":136,"height":48},
+  {"role":"button","label":"Clear's options","x":1794,"y":1112,"width":48,"height":48},
+  {"role":"button","label":"14:03:22.414 heading_bug from Ana 253 never landed A note","x":128,"y":1222,"width":1730,"height":16},
+  {"role":"link","label":"heading_bug","x":440,"y":1514,"width":149,"height":32},
+  {"role":"link","label":"Learn more","x":1106,"y":1554,"width":126,"height":32},
+  {"role":"button","label":"14:03:23.914 heading_bug local change 252.993 sent","x":128,"y":1630,"width":1730,"height":56},
+  {"role":"link","label":"heading_bug","x":376,"y":1222,"width":162,"height":4},
+  {"role":"image","label":"A note","x":1606,"y":1222,"width":28,"height":2},
+  {"role":"link","label":"heading_bug","x":376,"y":1640,"width":162,"height":34}
+] }

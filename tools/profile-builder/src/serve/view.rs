@@ -455,11 +455,16 @@ pub(crate) struct DisplayRow {
 /// decimals, so `1.000000` reads `1` and a lever's `0.2500001` reads `0.25`
 /// (read in fsc-editor, src/renderer/src/lib/live-decorations.ts, `formatValue`).
 pub(crate) fn number(n: f64) -> String {
+    number_to(n, 3)
+}
+
+/// A number as `number` shows it, at most `decimals` decimals long.
+pub(crate) fn number_to(n: f64, decimals: usize) -> String {
     if n.fract() == 0.0 && n.abs() < 1e15 {
         // As an integer, which also writes -0 as 0.
         return format!("{}", n as i64);
     }
-    let fixed = format!("{n:.3}");
+    let fixed = format!("{n:.decimals$}");
     let trimmed = fixed.trim_end_matches('0').trim_end_matches('.');
     match trimmed {
         "-0" => "0".to_string(),

@@ -30,14 +30,14 @@ jobs:
     # Read-only, so `vpk download github` can't list a draft as the newest release.
     permissions:
       contents: read
+      # The merged release pull request's description is the release's notes.
+      pull-requests: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          # Every tag and commit since the last release, which the release's notes come from.
-          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22

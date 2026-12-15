@@ -2,7 +2,10 @@
 // release"):
 //
 //   node tools/release.ts pr                opens or updates the release pull request, from the
-//                                           commits since the last release
+//                                           commits since the last release, with the notes Claude
+//                                           drafts for it
+//   node tools/release.ts notes [<commit>]  prints the notes Claude drafts for the commits after
+//                                           <commit>, or since the last release
 //   node tools/release.ts start <commit>    stops unless <commit> is a release commit whose version
 //                                           isn't published yet, and whose workflows match main's
 //   node tools/release.ts download          fetches the newest release's full package, which `pack`
@@ -20,20 +23,21 @@
 // `pack` packs target/release-folder, which `node tools/build.ts release` lays out, as the root
 // Cargo.toml's version into target/releases, where `vpk` makes a delta from the release before
 // when that one is there. It installs `vpk` into target/vpk the first time, which needs the
-// .NET 8 SDK or later. It runs on a developer's PC too; the other steps reach GitHub, through
-// `gh` with the workflow's token in GH_TOKEN, and run only in a workflow.
+// .NET 8 SDK or later. It runs on a developer's PC too, and so does `notes`; the other steps
+// reach GitHub, through `gh` with the workflow's token in GH_TOKEN, and run only in a workflow.
 
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
-import { commitsSince, lastRelease, nextVersion, releaseNotes, setVersion } from "./lib/changes.ts"
+import { commitsSince, lastRelease, nextVersion, setVersion } from "./lib/changes.ts"
+import { type Draft, draftComment, draftNotes } from "./lib/notes.ts"
 import { workspaceVersion } from "./lib/package.ts"
 import { EXTENSION_PACKAGE, extensionVsix } from "./lib/profile-extension.ts"
 import { fullPackage, pack, RELEASE_FOLDER, RELEASES, vpk } from "./lib/release.ts"
 import { Failed, main, output, run } from "./lib/run.ts"
 
-const USAGE = "usage: node tools/release.ts pr | start <commit> | download | pack | upload <commit> | check | publish | marketplace"
+const USAGE = "usage: node tools/release.ts pr | notes [<commit>] | start <commit> | download | pack | upload <commit> | check | publish | marketplace"
 
 /**
  * vsce, Microsoft's tool that publishes an extension on the Marketplace, at a pinned version,
@@ -57,15 +61,18 @@ main(() => {
   const commit = args.length === 1 && /^[0-9a-f]{40}$/.test(args[0]!) ? args[0]! : undefined
   if (step === "pack" && args.length === 0) {
     if (!fs.existsSync(RELEASE_FOLDER)) throw new Failed(`${RELEASE_FOLDER} holds no release; run node tools/build.ts release first`)
-    const last = lastRelease()
     const notes = path.join(RELEASES, "..", "release-notes.md")
-    fs.writeFileSync(notes, releaseNotes(commitsSince(last), last === null))
+    fs.writeFileSync(notes, process.env.GITHUB_REPOSITORY ? publishedNotes(workspaceVersion()) : "Packed on a developer's PC, so it has no notes.\n")
     pack(workspaceVersion(), notes)
     const extension = extensionVsix(EXTENSION_PACKAGE)
     if (!fs.existsSync(extension)) throw new Failed(`${extension} isn't built; node tools/build.ts release builds it`)
     fs.copyFileSync(extension, extensionVsix(RELEASES))
     console.log(`packed version ${workspaceVersion()} into ${RELEASES}, with the profile extension`)
   } else if (step === "pr" && args.length === 0) pullRequest()
+  else if (step === "notes" && args.length <= 1) {
+    const draft = draftNotes(args[0] ?? lastRelease()!, "", "")
+    console.log(`${draft.notes}\n\n---\n\n${draftComment(draft)}`)
+  }
   else if (step === "start" && commit) start(commit)
   else if (step === "download" && args.length === 0) download()
   else if (step === "upload" && commit) upload(commit)
@@ -100,14 +107,40 @@ function vpkEnv(): NodeJS.ProcessEnv {
   return { ...process.env, VPK_TOKEN: token }
 }
 
+type PullRequest = { number: number; title: string; body: string | null; draft: boolean; merged_at: string | null; head: { sha: string } }
+
+/** The release pull requests, newest first, the open one or the closed ones. */
+function releasePullRequests(state: "open" | "closed"): PullRequest[] {
+  return api<PullRequest[]>(`pulls?state=${state}&head=${repository().split("/")[0]}:${BRANCH}&per_page=30`)
+}
+
+/** A description as it was written: GitHub's editor ends its lines in CRLF. */
+const written = (pull: PullRequest | undefined) => (pull?.body ?? "").replace(/\r\n/g, "\n").trim()
+
+/**
+ * The notes to publish with `version`: the description of the release pull request that was
+ * merged for it, as the user left it. It goes by the title rather than the commit, since a
+ * release commit pushed by hand, once a failed one's cause is fixed, has no pull request.
+ */
+function publishedNotes(version: string): string {
+  const merged = releasePullRequests("closed").find((p) => p.merged_at && p.title === `chore(release): ${version}`)
+  if (!merged) throw new Failed(`no merged pull request is titled \`chore(release): ${version}\`, and its description is the release's notes`)
+  const notes = written(merged)
+  if (!notes) throw new Failed(`the description of #${merged.number} is empty, and it's the release's notes: write them there, then re-run this job`)
+  return `${notes}\n`
+}
+
 /**
  * Opens the release pull request, or rewrites it: the `release` branch becomes main plus one
  * commit, `chore(release): <version>`, which writes the next version into every file that holds
- * it, and the pull request's body holds the release's notes so far. It does nothing while no
- * commit since the last release changes what pilots run. The first release, with no tag before
- * it, is a commit of that title pushed to main by hand. The workflow's own token pushes the
- * branch, so GitHub holds the pull request's CI run for an approval nobody gives; merging it
+ * it, and the pull request's description holds the release's notes so far. It does nothing while
+ * no commit since the last release changes what pilots run. The first release, with no tag
+ * before it, is a commit of that title pushed to main by hand. The workflow's own token pushes
+ * the branch, so GitHub holds the pull request's CI run for an approval nobody gives; merging it
  * runs CI on main, which releases it.
+ *
+ * The branch's parent is the last commit the description's notes cover, so a run that fails
+ * partway, or that a newer push cancels, leaves its commits to the next one.
  */
 function pullRequest(): void {
   const last = lastRelease()
@@ -118,29 +151,59 @@ function pullRequest(): void {
   if (workspaceVersion() !== last) {
     return console.log(`main holds ${workspaceVersion()}, which isn't released yet: if its release commit's CI or release failed, fix the cause, then push an empty \`chore(release): ${workspaceVersion()}\` to main`)
   }
-  const commits = commitsSince(last)
-  const next = nextVersion(last, commits)
+  const next = nextVersion(last, commitsSince(last))
   if (!next) return console.log(`nothing since ${last} is a feat, fix, or perf, so there's nothing to release`)
-  const notes = releaseNotes(commits, false)
+  const open = releasePullRequests("open")[0]
+  const { notes, draft } = notesFor(last, open)
   setVersion(last, next)
+  const title = `chore(release): ${next}`
   const bot = ["-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
   run("git", ["switch", "--quiet", "-C", BRANCH])
-  run("git", [...bot, "commit", "--quiet", "--all", "-m", `chore(release): ${next}`, "-m", notes])
-  run("git", ["push", "--quiet", "--force", "origin", BRANCH])
-  const title = `chore(release): ${next}`
-  const body = `${notes}\nMerging this releases ${next}: CI runs on the merged commit, and the release workflow publishes it once CI passes. This pull request's own CI run waits for an approval it doesn't need, so leave that unapproved and merge it past the \`ci\` check as an admin, with a rebase or a squash.\n`
-  const file = path.join(RELEASES, "..", "release-pr.md")
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  fs.writeFileSync(file, body)
-  const open = output("gh", ["pr", "list", "--repo", repository(), "--head", BRANCH, "--state", "open", "--json", "number", "--jq", ".[0].number"]).trim()
-  if (open) run("gh", ["pr", "edit", open, "--repo", repository(), "--title", title, "--body-file", file])
-  else run("gh", ["pr", "create", "--repo", repository(), "--base", "main", "--head", BRANCH, "--title", title, "--body-file", file])
+  run("git", [...bot, "commit", "--quiet", "--all", "-m", title])
+  // The checkout keeps no token, since Claude reads the repository's folder, so git asks gh for
+  // it. The empty helper first drops the runner's own, Git Credential Manager, which would ask a person.
+  run("git", ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "--quiet", "--force", "origin", BRANCH])
+  const folder = path.join(RELEASES, "..", "release-pr")
+  fs.mkdirSync(folder, { recursive: true })
+  const file = (name: string, text: string) => {
+    fs.writeFileSync(path.join(folder, name), text)
+    return path.join(folder, name)
+  }
+  const shared = ["--repo", repository(), "--title", title, "--body-file", file("notes.md", notes)]
+  // `gh pr create` prints the new pull request's address, which ends in its number.
+  const number = open ? String(open.number) : output("gh", ["pr", "create", ...shared, "--base", "main", "--head", BRANCH]).trim().split("/").at(-1)!
+  if (open) run("gh", ["pr", "edit", number, ...shared])
+  if (draft) run("gh", ["pr", "comment", number, "--repo", repository(), "--body-file", file("comment.md", draftComment(draft))])
+  // `notesFor` held it as a draft, or a run that failed partway left it one.
+  if (open && (draft || open.draft)) run("gh", ["pr", "ready", number, "--repo", repository()])
 }
 
 /**
- * Stops unless `commit` is a release commit whose version the tree holds, and unless no
- * published release has that version, since a release's tag is its version and a published one
- * never changes. A draft of it doesn't stop it: `upload` deletes it. CI's run on the commit
+ * The notes for the commits since `last`, and Claude's draft when it had to write some. An open
+ * pull request keeps its description while no newer commit changes what pilots run. Otherwise
+ * Claude adds the newer commits to it, or drafts from the last release when it's empty, which is
+ * also how the user asks for a fresh draft. The pull request is a draft meanwhile, which GitHub
+ * won't merge, since a merge then would release commits its notes leave out.
+ */
+function notesFor(last: string, open: PullRequest | undefined): { notes: string; draft?: Draft } {
+  if (open) run("git", ["fetch", "--quiet", "origin", BRANCH])
+  const recent = api<(Release & { body: string })[]>("releases?per_page=3").filter((r) => !r.draft)
+  for (let pull = open; ; ) {
+    const current = written(pull)
+    const since = current ? output("git", ["merge-base", "HEAD", "FETCH_HEAD"]).trim() : last
+    if (current && !nextVersion(last, commitsSince(since))) return { notes: current }
+    if (pull && !pull.draft) run("gh", ["pr", "ready", String(pull.number), "--undo", "--repo", repository()])
+    const draft = draftNotes(since, current, recent.map((r) => `# ${r.tag_name}\n\n${r.body}`).join("\n\n"))
+    const now = releasePullRequests("open")[0]
+    // The user edited the description while Claude wrote, so Claude starts again from their text.
+    if (written(now) !== current) pull = now
+    else return { notes: draft.notes.trim() || "Nothing you'd notice changed in this release.", draft }
+  }
+}
+/**
+ * Stops unless `commit` is a release commit whose version the tree holds, unless its notes are
+ * written, and unless no published release has that version, since a release's tag is its version
+ * and a published one never changes. A draft of it doesn't stop it: `upload` deletes it. CI's run on the commit
  * passed, or the release workflow wouldn't have started.
  */
 function start(commit: string): void {
@@ -152,6 +215,7 @@ function start(commit: string): void {
   if (titled !== version) throw new Failed(`${commit}'s title, "${title}", doesn't release the version the tree holds, ${version}`)
   const published = releases().find((r) => r.tag_name === version && !r.draft)
   if (published) throw new Failed(`version ${version} is published already, at ${published.html_url}`)
+  publishedNotes(version)
   workflowsMatchMain(commit)
   console.log(`releasing version ${version} from ${commit}`)
 }

@@ -4,17 +4,18 @@ import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 
-import { type Commit, nextVersion, parseCommit, releaseNotes, setVersion } from "./lib/changes.ts"
+import { type Commit, nextVersion, parseCommit, setVersion } from "./lib/changes.ts"
+import { draftComment, writerPrompt } from "./lib/notes.ts"
 import { ROOT } from "./lib/repo.ts"
 
-const commit = (title: string, notes: string[] = [], body = ""): Commit => parseCommit("0".repeat(40), title, body, notes)
+const commit = (title: string, body = ""): Commit => parseCommit("0".repeat(40), title, body)
 
 test("a conventional title gives its type, and a non-conventional one none", () => {
   assert.equal(commit("feat(go-to): let the pilot monitoring pick the spot").type, "feat")
   assert.equal(commit("fix: hold a pending write").type, "fix")
   assert.equal(commit("The build log: CI's first run").type, null)
   assert.equal(commit("feat(sync)!: drop level 1").breaking, true)
-  assert.equal(commit("refactor(core): split the edge", [], "BREAKING CHANGE: the bench socket moved").breaking, true)
+  assert.equal(commit("refactor(core): split the edge", "BREAKING CHANGE: the bench socket moved").breaking, true)
 })
 
 test("the next version follows the most a commit since the last release calls for", () => {
@@ -26,20 +27,16 @@ test("the next version follows the most a commit since the last release calls fo
   assert.equal(nextVersion("1.2.3", [commit("perf(core): x")]), "1.2.4")
 })
 
-test("the notes group each Release-Note trailer by its commit's type, and say so when there's none", () => {
-  const notes = releaseNotes(
-    [
-      commit("fix(sync): x", ["A switch flipped right after your crewmate's stays put."]),
-      commit("feat(go-to): y", ["The pilot monitoring can pick where Go to parks you."]),
-      commit("docs: z"),
-    ],
-    false,
-  )
-  assert.equal(notes, "## New\n\n- The pilot monitoring can pick where Go to parks you.\n\n## Fixed\n\n- A switch flipped right after your crewmate's stays put.\n")
-  assert.equal(releaseNotes([commit("docs: z")], false), "Nothing a pilot will notice changed in this release.\n")
-  assert.equal(releaseNotes([], true), "Dual Input's first release.\n")
+test("the writer gets the notes already written only when there are some", () => {
+  assert.doesNotMatch(writerPrompt("0.4.0", "", ""), /<notes>/)
+  assert.match(writerPrompt("abc", "## Pilots\n\n- Fixed x.", ""), /commits in abc\.\.HEAD[^]*<notes>\n## Pilots\n\n- Fixed x\.\n<\/notes>/)
 })
 
+test("a draft's comment lists what it left out and couldn't confirm, and always says where to edit the notes", () => {
+  const draft = { readCommits: true, notes: "", leftOut: ["The tray icon is sharper."], unsure: [], changed: [] }
+  assert.match(draftComment(draft), /^\*\*Left out of the notes\*\*\n\n- The tray icon is sharper\.\n\nThe description is what gets published/)
+  assert.match(draftComment({ ...draft, leftOut: [] }), /^The description is what gets published/)
+})
 test("a bump writes the version into the three Cargo.toml files, our crates in the three Cargo.lock files, and stamp.ts", () => {
   const files = ["Cargo.toml", "src/apps/desktop/Cargo.toml", "src/apps/mcp-server/Cargo.toml", "Cargo.lock", "src/apps/desktop/Cargo.lock", "src/apps/mcp-server/Cargo.lock", "src/engines/messages/ts/stamp.ts"]
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), "dualinput-version-"))

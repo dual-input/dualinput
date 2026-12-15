@@ -7,6 +7,23 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 ```
 
 > **Note**
+> Since 2026-12-15, Claude drafts a release's notes from all its commits, and the user edits them in the release pull request's description, since notes joined from each commit's `Release-Note:` trailer never mentioned the profile extension in the release that brought it, 0.2.0, and announced in 0.3.0 a field that 0.3.0 had already renamed (user, 2026-12-15).
+> In [a release](#a-release), what it says of the trailers no longer holds:
+>
+> - `node tools/release.ts pr` runs Claude Code at a pinned version, which follows [the release notes guide](../../../.claude/skills/release-notes/SKILL.md), then has a second Claude that sees only the notes say what it couldn't follow, and the first go over them again.
+>   It comments on the pull request with what the notes leave out and what it couldn't confirm.
+> - The pull request's description is the notes, and nothing else.
+>   A newer push has Claude add its commits and leave the user's wording, and an emptied description gets a fresh draft.
+>   The notes cover the commits up to the `release` branch's parent, so a run that failed or was canceled leaves its commits to the next one.
+> - The pull request is a draft while Claude writes, which GitHub won't merge, since a release merged then would hold commits its notes leave out.
+>   When Claude can't draft, as when the subscription's limit is reached, the workflow fails and the pull request stays a draft until someone runs it again.
+> - The release workflow's `start` and `pack` read the notes from the merged pull request's description, found by its title, so a release commit pushed by hand after a failed one takes the same notes.
+>   `start` stops a release whose notes are empty.
+> - Claude signs in with `CLAUDE_CODE_OAUTH_TOKEN`, a repository secret from `claude setup-token`, so each draft counts against the subscription of whoever made it.
+>   It reads commit messages, which a contributor can write, so it gets no GitHub token, the checkout keeps none, and its tools only read the repository and its history.
+> - `node tools/release.ts notes` prints a draft on a developer's PC.
+
+> **Note**
 > From stage 25d, the profiles live in `dual-input/profiles`, whose own CI checks and publishes them with the profile builder from the newest release's `.vsix` ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06):
 >
 > - In [CI](#ci), `profiles.yml` and `ci.yml`'s profiles job are gone, and a change to `tools/test-profiles/`, the copies the tests read, counts as code.

@@ -20,7 +20,7 @@ The design then named two servers, in New York and Frankfurt, at $4 to $6 a mont
 ## Decision
 
 Option 2.
-We didn't record why the user chose one.
+One relay costs less to run while Dual Input has no users (user, 2026-12-15).
 
 ## What it commits us to
 

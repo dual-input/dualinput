@@ -14,13 +14,13 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 >   It comments on the pull request with what the notes leave out and what it couldn't confirm.
 > - The pull request's description is the notes, and nothing else.
 >   A newer push has Claude add its commits and leave the user's wording, and an emptied description gets a fresh draft.
->   The notes cover the commits up to the `release` branch's parent, so a run that failed or was canceled leaves its commits to the next one.
+>   The notes cover the commits up to the `release` branch's parent, and the branch is pushed after the description is written, so a run that failed or was canceled leaves its commits to the next one.
 > - The pull request is a draft while Claude writes, which GitHub won't merge, since a release merged then would hold commits its notes leave out.
 >   When Claude can't draft, as when the subscription's limit is reached, the workflow fails and the pull request stays a draft until someone runs it again.
 > - The release workflow's `start` and `pack` read the notes from the merged pull request's description, found by its title, so a release commit pushed by hand after a failed one takes the same notes.
->   `start` stops a release whose notes are empty.
+>   `start` stops a release whose notes are empty, and, the first time it runs, one that ships a `feat`, `fix`, or `perf` from after its notes were written, such as a push just before the merge, and names them; running the job again releases it.
 > - Claude signs in with `CLAUDE_CODE_OAUTH_TOKEN`, a repository secret from `claude setup-token`, so each draft counts against the subscription of whoever made it.
->   It reads commit messages, which a contributor can write, so it gets no GitHub token, the checkout keeps none, and its tools only read the repository and its history.
+>   It reads commit messages, which a contributor can write, so it gets no GitHub token, the checkout keeps none, and it has no shell: `git log --output` writes files, so the script writes the commits' messages and diffs into `target/release-notes/`, and Claude can only read this repository's folder.
 > - `node tools/release.ts notes` prints a draft on a developer's PC.
 
 > **Note**

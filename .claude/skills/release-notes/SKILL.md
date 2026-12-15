@@ -143,6 +143,7 @@ A release's notes are drafted once, then added to as more commits reach `main`, 
 So treat every word already there as the user's:
 
 - Add what the new commits change, each note in its place by the order above.
+  When they change nothing a reader would notice, hand the notes back as they are.
 - Change or take out a line only when a new commit makes it wrong, and tell the user which and why.
 - Don't bring back something the notes leave out from the earlier commits, since the user may have cut it.
 

@@ -7,8 +7,9 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 
-import { ROOT } from "./repo.ts"
-import { Failed, run } from "./run.ts"
+import { commitsSince } from "./changes.ts"
+import { fromRoot, ROOT } from "./repo.ts"
+import { Failed, output, run } from "./run.ts"
 
 /**
  * Claude Code at a pinned version, so a release of it can't change how the notes are drafted.
@@ -20,10 +21,11 @@ const CLAUDE = "2.1.347"
 const GUIDE = ".claude/skills/release-notes/SKILL.md"
 const READER = path.join(ROOT, ".claude", "skills", "release-notes", "reader.md")
 
+/** The commits a draft is written from, which `writeCommits` lays out for the writer. */
+const COMMITS = path.join(ROOT, "target", "release-notes")
+
 /** What the writer hands back, as the guide's "Handing it back" says. */
 export type Draft = {
-  /** Whether git gave the writer the commits, since a draft from anything less misses changes. */
-  readCommits: boolean
   /** The notes, in Markdown, or empty when nothing changed that a reader would notice. */
   notes: string
   /** For the user alone: what the notes leave out that someone could miss, and why. */
@@ -37,14 +39,8 @@ export type Draft = {
 const list = { type: "array", items: { type: "string" } }
 const SCHEMA = JSON.stringify({
   type: "object",
-  properties: {
-    readCommits: { type: "boolean", description: "Whether git ran and gave you the messages of the commits" },
-    notes: { type: "string" },
-    leftOut: list,
-    unsure: list,
-    changed: list,
-  },
-  required: ["readCommits", "notes", "leftOut", "unsure", "changed"],
+  properties: { notes: { type: "string" }, leftOut: list, unsure: list, changed: list },
+  required: ["notes", "leftOut", "unsure", "changed"],
   additionalProperties: false,
 })
 
@@ -55,9 +51,9 @@ const SCHEMA = JSON.stringify({
  * goes over them once more with that report.
  */
 export function draftNotes(since: string, current: string, recent: string): Draft {
+  writeCommits(since)
   const first = claude(writerPrompt(since, current, recent), WRITER)
   const draft = first.structured_output as Draft
-  if (!draft.readCommits) throw new Failed(`Claude couldn't read the commits with git, so it drafted no notes: ${draft.unsure.join(" ")}`)
   if (!draft.notes.trim()) return draft
   // It runs outside the repository, so it can't know more than a reader would.
   const reader = claude(`${fs.readFileSync(READER, "utf8")}\n\n${draft.notes}`, ["--tools", ""], os.tmpdir())
@@ -65,18 +61,28 @@ export function draftNotes(since: string, current: string, recent: string): Draf
 }
 
 /**
- * The writer reads the repository and its history, and can change neither. On Windows, Claude
- * Code can have PowerShell as its only shell, and given Bash alone it had none (measured,
- * Claude Code 2.1.347, 2026-12-15), so it gets both.
+ * The writer has no shell, since git can write a file too, through `git log --output`, and a
+ * commit message could talk it into one. Without a rule that allows more, it reads this
+ * repository's folder and nothing else.
  */
-const WRITER = [
-  "--tools", "Read,Grep,Glob,Bash,PowerShell",
-  "--allowedTools", ["Read", "Grep", "Glob", ...["Bash", "PowerShell"].flatMap((shell) => ["log", "show", "diff"].map((c) => `${shell}(git ${c}:*)`))].join(","),
-  "--json-schema", SCHEMA,
-]
+const WRITER = ["--tools", "Read,Grep,Glob", "--json-schema", SCHEMA]
 
+/** Writes every commit after `since` where the writer reads them: the messages in one file, and each commit's diff in its own. */
+function writeCommits(since: string): void {
+  fs.rmSync(COMMITS, { recursive: true, force: true })
+  fs.mkdirSync(COMMITS, { recursive: true })
+  const messages = commitsSince(since).map(({ sha }) => {
+    const diff = path.join(COMMITS, `${sha.slice(0, 8)}.diff`)
+    fs.writeFileSync(diff, output("git", ["show", "--format=", "--patch", sha]))
+    return `${output("git", ["show", "--format=## %h %cs %s%n%n%b", "--stat", sha]).trim()}\n\nDiff: ${fromRoot(diff)}\n`
+  })
+  fs.writeFileSync(path.join(COMMITS, "commits.md"), messages.join("\n"))
+}
 export function writerPrompt(since: string, current: string, recent: string): string {
-  const parts = [`Read ${GUIDE} and follow it to write the release notes for the commits in ${since}..HEAD.`]
+  const parts = [
+    `Read ${GUIDE} and follow it to write the release notes for the commits in ${since}..HEAD.`,
+    `You have no shell here. ${fromRoot(path.join(COMMITS, "commits.md"))} holds every one of those commits' messages, oldest first, so read it to its end, and it names the file that holds each one's diff. The repository's files are as they stand after the last of them.`,
+  ]
   if (current) parts.push(`Notes are already written for this release's earlier commits, so follow the guide's "Adding to notes already written". Here they are:\n\n<notes>\n${current}\n</notes>`)
   if (recent) parts.push(`The newest releases' notes, as published:\n\n${recent}`)
   return parts.join("\n\n")
@@ -107,7 +113,7 @@ type Answer = { result: string; session_id: string; is_error: boolean; structure
 function claude(prompt: string, args: string[], cwd = ROOT): Answer {
   const { GH_TOKEN: _, GITHUB_TOKEN: __, ...env } = process.env
   const result = spawnSync(
-    claudeProgram(),
+    claudeProgram(env),
     ["--print", "--model", "opus", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "project", ...args],
     { cwd, env, input: prompt, encoding: "utf8", maxBuffer: 1 << 28 },
   )
@@ -123,7 +129,7 @@ function claude(prompt: string, args: string[], cwd = ROOT): Answer {
   return answer
 }
 
-function claudeProgram(): string {
+function claudeProgram(env: NodeJS.ProcessEnv): string {
   const folder = path.join(ROOT, "target", "claude", CLAUDE)
   // The package names its program claude.exe on every system.
   const program = path.join(folder, "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe")
@@ -131,7 +137,7 @@ function claudeProgram(): string {
     fs.mkdirSync(folder, { recursive: true })
     // npm runs from Node's own install, since Node refuses to start the `npm.cmd` shim without a shell.
     const npm = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js")
-    run(process.execPath, [npm, "install", "--prefix", folder, "--no-save", "--no-audit", "--no-fund", `@anthropic-ai/claude-code@${CLAUDE}`])
+    run(process.execPath, [npm, "install", "--prefix", folder, "--no-save", "--no-audit", "--no-fund", `@anthropic-ai/claude-code@${CLAUDE}`], { env })
   }
   return program
 }

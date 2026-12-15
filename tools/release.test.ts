@@ -33,7 +33,7 @@ test("the writer gets the notes already written only when there are some", () =>
 })
 
 test("a draft's comment lists what it left out and couldn't confirm, and always says where to edit the notes", () => {
-  const draft = { readCommits: true, notes: "", leftOut: ["The tray icon is sharper."], unsure: [], changed: [] }
+  const draft = { notes: "", leftOut: ["The tray icon is sharper."], unsure: [], changed: [] }
   assert.match(draftComment(draft), /^\*\*Left out of the notes\*\*\n\n- The tray icon is sharper\.\n\nThe description is what gets published/)
   assert.match(draftComment({ ...draft, leftOut: [] }), /^The description is what gets published/)
 })

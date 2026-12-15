@@ -38,6 +38,7 @@ Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.99
   | Tiny loose triangles, 6 levels of detail | loads, and can be picked | not tried |
 
 - Once the package was gone, the avatar that had worn the part went back to a normal one.
+- The outfit as our package ships it, under its own name and picture, showed under Uniforms, loaded, and could be picked, and the pilot walked around with no avatar, at normal height, from a runway start and from a parked one (reported by the user).
 - The copilot's "None" has no match for the pilot: the menu sends the sim only a tab's name and a tile's number, and the sim makes each tab's list (read in fs-base-ui, `html_ui\Global\pkg\base.bundle.js`).
 
 How the runway start behaves with the sim's own avatar wasn't tried, and neither was the part on a female avatar.

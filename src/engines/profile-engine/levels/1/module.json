@@ -11,15 +11,15 @@
         "additionalProperties": false,
         "properties": {
           "description": {
-            "description": "How to set it, or why, which the preflight checklist shows under the name",
+            "description": "How to do it, or why, which the preflight checklist shows under the name",
             "type": "string"
           },
           "name": {
-            "description": "What to set, as the preflight checklist's row names it",
+            "description": "What the item is about, such as a switch, a setting, or an app, at the start of its row on the preflight checklist",
             "type": "string"
           },
           "value": {
-            "description": "What to set it to, as the row shows it, in quotes when it's a number, as '30'",
+            "description": "What it should be, at the end of its row, in quotes when it's a number, as '30'",
             "type": "string"
           }
         },
@@ -29,7 +29,7 @@
         ],
         "type": "object"
       },
-      "description": "What each pilot sets in their own cockpit before the flight starts, as items of the preflight checklist, by each item's key",
+      "description": "What every pilot should do before they start flying, as items of the preflight checklist, by each item's key",
       "propertyNames": {
         "not": {
           "enum": [

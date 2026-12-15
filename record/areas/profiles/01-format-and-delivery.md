@@ -7,7 +7,7 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
-> From 2026-12-15, a profile or a module may hold `checklist:`, the items every pilot sets in their own cockpit before the flight starts, for what no entry can sync, such as a display's page ([issue 14](https://github.com/dual-input/dualinput/issues/14); user, 2026-12-15):
+> From 2026-12-15, a profile or a module may hold `checklist:`, whatever every pilot should do before they start flying, for the best experience of the aircraft, such as a display's page to open or a setting to turn off ([issue 14](https://github.com/dual-input/dualinput/issues/14); user, 2026-12-15):
 >
 > ```yaml
 > checklist:

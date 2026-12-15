@@ -548,6 +548,7 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 ## The checklist takes any entry an author writes, and every pilot has one
 
 - **Decided:** the checklist sits on the page under the card, the same for every pilot: the counted controls, then the items of the profile's `checklist:` block, then its modules' ([the format](../profiles/01-format-and-delivery.md)'s note of 2026-12-15).
+  An item is anything pilots should do before they start flying, for the best experience, and the subtitle still says "so every cockpit starts in sync", since most items will be about syncing well and the words nudge pilots to do them (user, 2026-12-15).
   The banner's preflight summary says where it is, to a pilot whose checklist has a row.
   Ready doesn't wait on its boxes.
   Author-written entries have no format rules, since Dual Input makes some entries itself and they can't be hand-fixed:

@@ -1081,7 +1081,7 @@ const SUBSECTION: Snippet = Snippet {
 
 const CHECKLIST_ITEM: Snippet = Snippet {
     label: "checklist item",
-    detail: "What each pilot sets before the flight starts, and what to set it to",
+    detail: "Something every pilot should do before they start flying",
     body: "${1:key}:\n  name: ${2:name}\n  value: ${3:value}",
 };
 

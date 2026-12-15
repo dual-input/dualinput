@@ -1,5 +1,5 @@
-//! State sync's module: the `checklist` block, what every pilot sets in their own cockpit before
-//! the flight starts, for what no entry can sync
+//! State sync's module: the `checklist` block, whatever every pilot should do before they start
+//! flying, for the best experience of the aircraft
 //! (record/areas/profiles/01-format-and-delivery.md's note of 2026-12-15).
 //!
 //! The entries state sync reads, in `state`, are the format's own, and the checker reads them.
@@ -19,7 +19,7 @@ pub(crate) const MODULE: Module = Module {
     blocks: &[field(
         "checklist",
         1,
-        "What each pilot sets in their own cockpit before the flight starts, as items of the preflight checklist, by each item's key",
+        "What every pilot should do before they start flying, as items of the preflight checklist, by each item's key",
     )],
     state_fields: &[],
     event_fields: &[],
@@ -37,19 +37,19 @@ const ITEM: &[Field] = &[
     field(
         "name",
         1,
-        "What to set, as the preflight checklist's row names it",
+        "What the item is about, such as a switch, a setting, or an app, at the start of its row on the preflight checklist",
     )
     .with_required(),
     field(
         "value",
         1,
-        "What to set it to, as the row shows it, in quotes when it's a number, as '30'",
+        "What it should be, at the end of its row, in quotes when it's a number, as '30'",
     )
     .with_required(),
     field(
         "description",
         1,
-        "How to set it, or why, which the preflight checklist shows under the name",
+        "How to do it, or why, which the preflight checklist shows under the name",
     ),
     profile_only(
         "variants",

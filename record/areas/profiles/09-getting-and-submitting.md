@@ -40,6 +40,8 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
   In Dual Input's repository, write access reaches every secret the repository holds ([architecture's tentative decisions](../architecture/decisions.md#one-repository-holds-dual-inputs-code-its-folders-by-tier-with-each-features-parts-in-one-folder)) and the code every release ships to pilots' PCs, so a leaked key of the bot's could put anything in a release.
   In the profiles' repository it can change profiles, whose scripts reach neither the pilot's files nor the network ([decision 020](../../decisions/020-plugin-code-runs-only-in-core.md)), and git keeps every version to restore.
 - Its `pages` branch takes over the one in Dual Input's repository, every bundle in it, so every published hash stays fetchable at the same address ([publishing](02-units.md#publishing)).
+- The branch also holds an `index.html`, which sends a browser that opens the site's root to the docs' [supported aircraft](https://docs.dualinput.app/pilots/supported-aircraft), so there's no second list to keep.
+  It's committed there by hand, as `CNAME` is, since a publish never deletes a file it didn't write.
 - The files' history moves with them, so every version stays there to restore.
   A profile's contributors come from the bot's records rather than the history ([linking Discord](#linking-discord)), and the work from before the bot is entered there once, as xip's (user, 2026-12-06).
 - CI there checks each pull request and each push to `main` with the profile builder of Dual Input's newest release, taken from that release's `.vsix`, so it builds what released cores load.

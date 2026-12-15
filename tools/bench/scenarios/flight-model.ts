@@ -401,6 +401,8 @@ test("a restarted core that follows shows no trouble for our package before the 
   await b.core.kill()
   // The core crashes while its sim flies on: the next stand-in's sim already holds the aircraft, which the AircraftLoaded state answers with, and the menu script's master page takes the core from Starting to Flying, into the flight its session file names.
   const core = await run.core("Adam", net.core())
+  // The stand-in's module writes its first status in its first frame, where ours, running since before the crash, can take the second between its writes, so the frames wait until the core has followed for that long.
+  core.act({ act: "frames", per_second: 0 })
   core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: BARON.cfg } }] })
   core.act({ act: "set", numbers: [["A:SIM ON GROUND", 0], ["A:PLANE LATITUDE", Number(new Map(sim).get("PLANE LATITUDE"))], ["A:PLANE LONGITUDE", Number(new Map(sim).get("PLANE LONGITUDE"))], ["A:PLANE ALTITUDE", START.alt]], texts: [["A:TITLE", "Baron 58P"], ["A:LIVERY NAME", "N515MR"]] })
   core.act({ act: "track", names: TRACKED })
@@ -411,6 +413,8 @@ test("a restarted core that follows shows no trouble for our package before the 
   core.act({ act: "watch", process: b.sim.id })
   await core.hear(`stage Flying aircraft ${BARON.path}`, { ms: 15_000 })
   await until(restarted, (s) => mine(s)?.in_flight === true, "back in the flight", 30_000)
+  await sleep(1_000)
+  core.act({ act: "frames", per_second: 89 })
   await settled(a, restarted, 30_000)
   const shown = restarted.app.received().flatMap((m) => (m.t === "state" && m.slice === "notifications" ? (m.value as Notification[]) : []))
   const trouble = [...new Set(shown.filter((n) => /WASM module/.test(n.text)).map((n) => n.text))]

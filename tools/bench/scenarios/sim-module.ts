@@ -1,5 +1,5 @@
 // Our WASM module, as the stand-in runs it natively: its status, a module from another build,
-// a routine's life between feedings, the module taken as stopped once its counter stays still
+// a module the core never hears of, a routine's life between feedings, the module taken as stopped once its counter stays still
 // with a routine live in Flying, unpaused, and the core lifting the freeze only when that
 // routine ends (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the bench";
 // record/areas/architecture/log.md, "2026-10-23: A review against the simplicity rule cut eight
@@ -52,6 +52,28 @@ test("a module from another build runs none of the core's feeds, and the core re
   core.call({ call: "feed", routine: "PROBE", mode: 3 })
   await sleep(500)
   assert.equal(await frozen(core), false, "the module ran a feed from another build")
+})
+
+test("a module that never writes its status raises the trouble notification for our package once a routine has been live for 3s in Flying, unpaused", { timeout: 30_000 }, async (t) => {
+  const run = new BenchRun("sim-module-missing", t)
+  const core = await run.core("a")
+  // Stopped before the core connects, so the core never hears of it, as with a package whose module file is gone.
+  core.act({ act: "stop-module" })
+  core.act({ act: "watch", process: run.stub().id })
+  await core.hear("stage Starting aircraft none")
+  core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "flow", event: RTC_END } }, { after_ms: 0, signal: { signal: "pause", flags: 4 } }] })
+  await core.hear("stage Flying aircraft none")
+  await sleep(200)
+  const raised = /a notification was raised id="sim-service\.package"/
+  core.call({ call: "feed", routine: "HOLD", mode: 0 })
+  await sleep(4_000)
+  assert.doesNotMatch(core.log(), raised, "the core took the module as missing while paused")
+  core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "pause", flags: 0 } }] })
+  await sleep(2_000)
+  assert.doesNotMatch(core.log(), raised, "the core took the module as missing under 3s after the pause ended")
+  await core.logged(raised, { ms: 2_000 })
+  core.call({ call: "end", routine: "HOLD" })
+  await core.logged(/a notification was cleared id="sim-service\.package"/)
 })
 
 test("the sim's exit ends every routine, and the next run of the sim starts none and reads Missing until its module writes", { timeout: 30_000 }, async (t) => {

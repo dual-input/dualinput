@@ -63,6 +63,9 @@ Decides:     The sim edge's thread and its inputs, the sim's process among them;
 > Go to no longer reads the flight file's `[Departure]` section, since it starts a joiner at the PF's coordinates ([interface log](../interface/log.md#2026-12-06-the-world-maps-search-takes-coordinates-and-a-flight-started-from-them-on-the-ground-lands-within-021m-shut-down-or-ready-for-takeoff)).
 > Sim awareness keeps the departure, which the recording's index takes after v1 ([recording and bug reports](../recording/01-recording-and-bug-reports.md)), and which the bench's sim-load scenario checks.
 
+> **Note**
+> In [the module's status](#the-modules-status), Missing raises the trouble notification for our package only once the status slot has stayed unheard for 3s spent in Flying, unpaused, with a routine live, as Stopped's 3s count, while Differs still raises it at once ([log](log.md#2026-12-15-a-core-restarted-in-a-flight-said-our-wasm-module-was-missing-until-it-heard-the-modules-next-status-write-so-missing-waits-3s-as-stopped-does)).
+
 The core reaches the sim through one thread at its edge, which holds every SimConnect connection and watches the sim's process, and everything that thread hands up is parsed on the loop.
 Sim awareness, an engine of its own, turns the sim's signals into six stages, and the sim service raises one moment, `SimChanged`, for each change, so a load is one entry into Loading however many signals the sim sends.
 A crash is a sim whose process ends with no quit message before it, and the loaded aircraft is the folder and preset in the path `AircraftLoaded` reports.

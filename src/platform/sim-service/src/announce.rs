@@ -137,14 +137,13 @@ impl SimService {
         }
     }
 
-    /// While any routine is fed, a module that's missing or from another build raises the one
-    /// trouble notification for our package, and a module that stopped raises its own; each clears
-    /// once the module runs or no routine is fed (user, 2026-10-18).
+    /// While any routine is fed, a module that stayed unheard for 3s or is from another build
+    /// raises the one trouble notification for our package, and a module that stopped raises its
+    /// own; each clears once the module runs or no routine is fed (user, 2026-10-18).
     pub(crate) fn module_notifications(&mut self, cx: &Cx) {
         let live = self.module.live();
-        let status = self.module.status;
-        let package = live && matches!(status, Status::Missing | Status::Differs);
-        let stopped = live && status == Status::Stopped;
+        let package = live && self.module.package_at_fault();
+        let stopped = live && self.module.status == Status::Stopped;
         if package != self.announcing.package {
             self.announcing.package = package;
             if package {

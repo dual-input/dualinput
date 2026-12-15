@@ -3,6 +3,25 @@
 What we found about the core's own process, its loop and its edge, newest entry first.
 The probes are in [experiments/areas/core](../../../experiments/areas/core), and their raw output is in its `results/` folder.
 
+## 2026-12-15: A core restarted in a flight said our WASM module was missing until it heard the module's next status write, so Missing waits 3s as Stopped does
+
+**Asked:** why does the bench's case of a restarted core that follows ([the apps' cases](../interface/01-apps.md#cases-for-the-bench)) fail on CI now and then, as it did on 2026-12-08 and 2026-12-15?
+
+**Expected:** no trouble notification for our package, as the case found in stage 16 ([flight-model log](../flight-model/log.md#2026-11-11-on-the-bench-a-following-aircraft-keeps-to-the-flying-ones-path-400ms-behind-and-samples-that-arrive-together-after-a-gap-made-follow-jump)).
+
+**Found:** the case passed only when the module's first status write reached the core before the core started `Follow`.
+
+- In CI's failed run of 2026-12-15, the core reached Flying, fed `Follow`, and raised "Dual Input's WASM module is missing" in one input, and cleared it 19ms later, as it heard the module's first status write.
+- The stand-in's module writes its status in its first frame, while ours, running since before the core restarted, writes once a second, so a pilot could read the notification, which says to reinstall Dual Input, for up to about a second.
+  We haven't seen it in the sim.
+- With the stand-in's frames held for the first second of `Follow`, the case failed on our development machine too.
+
+**Changed:** Missing raises the notification only once the status slot has stayed unheard for 3s spent in Flying, unpaused, with a routine live, the same count Stopped takes, and Differs still raises it at once.
+The bench's case holds the stand-in's frames for that second, and a new case in `tools/bench/scenarios/sim-module.ts` has a module that never writes its status raise the notification: not through 4s paused, nor in the 2s after the pause, but within the 2s after those.
+Both failed before the change and pass after it.
+
+**Affects:** [03-sim-seam-and-wasm-module](03-sim-seam-and-wasm-module.md)'s last note, on [the module's status](03-sim-seam-and-wasm-module.md#the-modules-status).
+
 ## 2026-12-06: Preflight's freeze, sent through SimConnect, holds the aircraft and leaves a pilot on foot free to walk, and lets go when preflight ends, the pilot leaves, or the core dies
 
 **Asked:** since 26977e4e, our module sends preflight's freeze through `SimConnect_TransmitClientEvent` to `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`.

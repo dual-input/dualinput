@@ -26,8 +26,9 @@ use crate::connections::Origin;
 pub(crate) const REWRITE: Duration = Duration::from_millis(200);
 
 /// How long the module's counter stays still, in Flying, unpaused, with a routine live,
-/// before the core takes the module as stopped, in µs.
-const STOPPED: u64 = 3_000_000;
+/// before the core takes the module as stopped, or as missing when it never heard the counter,
+/// in µs.
+const STILL: u64 = 3_000_000;
 
 /// The events that turn off each of the three freezes the routine host sets.
 const UNFREEZES: [&str; 3] = [
@@ -62,7 +63,8 @@ impl SimService {
 pub(crate) struct ModuleWatch {
     pub(crate) status: Status,
     counter: Option<u64>,
-    /// How long the counter has been still while all of Stopped's conditions held, in µs.
+    /// How long the counter has been still, or unheard, while all of Stopped's conditions held,
+    /// in µs.
     still: u64,
     /// The stamp of the last check, while the conditions held at it.
     holding_since: Option<u64>,
@@ -81,6 +83,19 @@ struct Feed {
 impl ModuleWatch {
     pub(crate) fn live(&self) -> bool {
         self.feeds.values().any(|f| f.live)
+    }
+
+    /// Whether our package is at fault: its module is from another build, or stayed unheard
+    /// for as long as a counter stays still before Stopped. The module writes its status once a
+    /// second, so a core that restarts in a flight can feed its routine up to a second before
+    /// it hears the module, and a warning raised at once would tell the pilot to reinstall a
+    /// Dual Input that works.
+    pub(crate) fn package_at_fault(&self) -> bool {
+        match self.status {
+            Status::Differs => true,
+            Status::Missing => self.still >= STILL,
+            Status::Running | Status::Stopped => false,
+        }
     }
 
     /// Whether `unit` feeds `routine` now.
@@ -252,9 +267,10 @@ impl SimService {
         self.check_stall(cx);
     }
 
-    /// Counts the time the module's counter has been still while Stopped's conditions held,
-    /// at each moment one of them can change, so the 3s count only while all three hold,
-    /// and a module unpaused after a long pause isn't taken as stopped before its next write
+    /// Counts the time the module's counter has been still, or unheard, while Stopped's
+    /// conditions held, at each moment one of them can change, so the 3s count only while all
+    /// three hold, and a module unpaused after a long pause isn't taken as stopped, nor as
+    /// missing by a core that restarted during the pause, before its next write
     /// (record/areas/core/03-sim-seam-and-wasm-module.md, "The module's status").
     pub(crate) fn check_stall(&mut self, cx: &Cx) {
         let now = cx.now();
@@ -262,12 +278,13 @@ impl SimService {
             self.module.still += now.saturating_sub(since);
         }
         let awareness = cx.read::<SimAwareness>();
-        let holds = self.module.status == Status::Running
+        let running = self.module.status == Status::Running;
+        let holds = (running || self.module.status == Status::Missing)
             && awareness.stage == Stage::Flying
             && awareness.pause == 0
             && self.module.live();
         self.module.holding_since = holds.then_some(now);
-        if holds && self.module.still >= STOPPED {
+        if holds && running && self.module.still >= STILL {
             self.module.status = Status::Stopped;
             self.module.holding_since = None;
             tracing::warn!(

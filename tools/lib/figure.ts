@@ -1,13 +1,15 @@
 // The figure's SimObject: the sources src/features/avatars/figure/model.ts builds from
 // figure.json, what fspackagetool compiled from them in compiled/, and source.json, each
 // source's SHA-256 as of that compile (record/areas/build/01-the-build.md, "Files compiled with
-// the sim").
+// the sim"). The model of the outfit that hides the sim's avatar compiles beside it, so one
+// recompile covers both.
 
 import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 
 import { buildGltf, DETAILS, FRAMES, TITLE, animCode, channels, colorChannel, variable, visibilityCode, type Spec } from "../../src/features/avatars/figure/model.ts"
+import { outfitGltf, OUTFIT_TITLE } from "../../src/features/avatars/figure/outfit.ts"
 import { ROOT } from "./repo.ts"
 
 export const FIGURE = path.join(ROOT, "src", "features", "avatars", "figure")
@@ -18,6 +20,12 @@ export const HASHES = path.join(FIGURE, "source.json")
 export const PACKAGE = "dualinput-figure"
 /** Where the SimObject sits, in the sources and in a package. */
 export const OBJECT = `SimObjects/Misc/${TITLE}`
+/** The outfit's files, whose model folder the recompile writes. */
+export const OUTFIT = path.join(ROOT, "src", "features", "avatars", "outfit")
+/** A part names its model by the end of this folder's name. */
+export const OUTFIT_MODEL = path.join(OUTFIT, `model.${OUTFIT_TITLE}`)
+/** Where the outfit's model sits in the sources: fspackagetool compiles a SimObject, so the model goes in as one, and only the model comes out. */
+export const OUTFIT_OBJECT = `SimObjects/Misc/${OUTFIT_TITLE}`
 
 /**
  * The most each level of detail draws. LOD00 draws a figure in the cockpit, an arm's length from
@@ -45,6 +53,20 @@ function guid(name: string): string {
   }).join("")
   return `{${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}}`
 }
+
+/** A `StaticObject`'s sim.cfg. */
+const simCfg = (title: string) => `[VERSION]\nmajor=1\nminor=0\n\n[fltsim.0]\ntitle=${title}\nmodel=\ntexture=\n\n[General]\ncategory=StaticObject\n`
+
+const assetGroup = (name: string, object: string) => [
+  `\t\t<AssetGroup Name="${name}">`,
+  `\t\t\t<Type Version="1">SimObject</Type>`,
+  `\t\t\t<Flags>`,
+  `\t\t\t\t<FSXCompatibility>false</FSXCompatibility>`,
+  `\t\t\t</Flags>`,
+  `\t\t\t<AssetDir>PackageSources\\${object.replaceAll("/", "\\")}\\</AssetDir>`,
+  `\t\t\t<OutputDir>${object.replaceAll("/", "\\")}\\</OutputDir>`,
+  `\t\t</AssetGroup>`,
+]
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
@@ -95,7 +117,25 @@ export function sources(s: Spec = spec()) {
     ``,
   ].join("\n"))
   files.set(`${object}/model/model.cfg`, `[models]\nnormal=${TITLE}.xml\n`)
-  files.set(`${object}/sim.cfg`, `[VERSION]\nmajor=1\nminor=0\n\n[fltsim.0]\ntitle=${TITLE}\nmodel=\ntexture=\n\n[General]\ncategory=StaticObject\n`)
+  files.set(`${object}/sim.cfg`, simCfg(TITLE))
+
+  const outfit = `PackageSources/${OUTFIT_OBJECT}`
+  const { json, bin } = outfitGltf(`${OUTFIT_TITLE}.bin`)
+  files.set(`${outfit}/model/${OUTFIT_TITLE}.gltf`, JSON.stringify(json, null, 1) + "\n")
+  files.set(`${outfit}/model/${OUTFIT_TITLE}.bin`, bin)
+  files.set(`${outfit}/model/${OUTFIT_TITLE}.xml`, [
+    `<?xml version="1.0" encoding="utf-8" ?>`,
+    `<!-- Written by node tools/figure.ts generate from outfit.ts. -->`,
+    `<ModelInfo version="1.1" guid="${guid("outfit")}">`,
+    `\t<LODS>`,
+    `\t\t<LOD minSize="0" ModelFile="${OUTFIT_TITLE}.gltf"/>`,
+    `\t</LODS>`,
+    `</ModelInfo>`,
+    ``,
+  ].join("\n"))
+  files.set(`${outfit}/model/model.cfg`, `[models]\nnormal=${OUTFIT_TITLE}.xml\n`)
+  files.set(`${outfit}/sim.cfg`, simCfg(OUTFIT_TITLE))
+
   files.set(`PackageDefinitions/${PACKAGE}.xml`, [
     `<?xml version="1.0" encoding="utf-8"?>`,
     `<AssetPackage Version="0.1.0">`,
@@ -111,14 +151,8 @@ export function sources(s: Spec = spec()) {
     `\t</Flags>`,
     `\t<PackageOrderHint>CUSTOM_SIMOBJECTS</PackageOrderHint>`,
     `\t<AssetGroups>`,
-    `\t\t<AssetGroup Name="${TITLE}">`,
-    `\t\t\t<Type Version="1">SimObject</Type>`,
-    `\t\t\t<Flags>`,
-    `\t\t\t\t<FSXCompatibility>false</FSXCompatibility>`,
-    `\t\t\t</Flags>`,
-    `\t\t\t<AssetDir>${object.replaceAll("/", "\\")}\\</AssetDir>`,
-    `\t\t\t<OutputDir>${OBJECT.replaceAll("/", "\\")}\\</OutputDir>`,
-    `\t\t</AssetGroup>`,
+    ...assetGroup(TITLE, OBJECT),
+    ...assetGroup(OUTFIT_TITLE, OUTFIT_OBJECT),
     `\t</AssetGroups>`,
     `</AssetPackage>`,
     ``,
@@ -161,7 +195,7 @@ export function mismatches(figure = FIGURE): string[] {
   for (const [rel, content] of files) {
     const file = path.join(source, rel)
     if (!fs.existsSync(file)) found.push(`source/${rel} is missing; run node tools/figure.ts generate`)
-    else if (sha256(fs.readFileSync(file)) !== sha256(content)) found.push(`source/${rel} isn't what figure.json and model.ts give; run node tools/figure.ts generate`)
+    else if (sha256(fs.readFileSync(file)) !== sha256(content)) found.push(`source/${rel} isn't what figure.json, model.ts, and outfit.ts give; run node tools/figure.ts generate`)
     onDisk.delete(rel)
   }
   for (const rel of onDisk) found.push(`source/${rel} is one the generator doesn't write`)

@@ -10,7 +10,7 @@ import os from "node:os"
 import path from "node:path"
 import { test, type TestContext } from "node:test"
 
-import { layOutPackage, PACKAGE, PACKAGE_NAME, workspaceVersion } from "./lib/package.ts"
+import { layOutPackage, OUTFIT_TO, PACKAGE, PACKAGE_NAME, workspaceVersion } from "./lib/package.ts"
 
 /** Lays out a package from a stand-in module of `size` bytes, and returns its folder. */
 function laidOut(t: TestContext, size: number, version: string): string {
@@ -19,11 +19,11 @@ function laidOut(t: TestContext, size: number, version: string): string {
   const wasm = path.join(temp, "module.wasm")
   fs.writeFileSync(wasm, Buffer.alloc(size, 7))
   const dir = path.join(temp, PACKAGE_NAME)
-  layOutPackage(wasm, [], dir, version, noFigure(temp))
+  layOutPackage(wasm, [], dir, version, noFigure(temp), noFigure(temp))
   return dir
 }
 
-/** A folder that isn't there, for a package these cases want without the figure this tree compiled. */
+/** A folder that isn't there, for a package these cases want without this tree's figure or outfit. */
 function noFigure(temp: string): string {
   return path.join(temp, "no-figure")
 }
@@ -72,7 +72,7 @@ test("our code in the sim goes where each file says, and layout.json lists it", 
   const bridge = path.join(temp, "bridge.js")
   fs.writeFileSync(bridge, "var a = 1;\n")
   const dir = path.join(temp, PACKAGE_NAME)
-  layOutPackage(wasm, [{ file: bridge, to: "html_ui/DualInput/bridge.js" }], dir, "1.2.3", noFigure(temp))
+  layOutPackage(wasm, [{ file: bridge, to: "html_ui/DualInput/bridge.js" }], dir, "1.2.3", noFigure(temp), noFigure(temp))
   assert.equal(fs.readFileSync(path.join(dir, "html_ui", "DualInput", "bridge.js"), "utf8"), "var a = 1;\n")
   const layout = JSON.parse(fs.readFileSync(path.join(dir, "layout.json"), "utf8")) as { content: { path: string }[] }
   assert.deepEqual(layout.content.map((c) => c.path), ["html_ui/DualInput/bridge.js", "modules/dualinput.wasm"])
@@ -88,7 +88,7 @@ test("the figure goes where the sim finds a SimObject, and layout.json lists it"
   fs.writeFileSync(path.join(figure, "sim.cfg"), "[General]\n")
   fs.writeFileSync(path.join(figure, "model", "model.CFG"), "[models]\n")
   const dir = path.join(temp, PACKAGE_NAME)
-  layOutPackage(wasm, [], dir, "1.2.3", figure)
+  layOutPackage(wasm, [], dir, "1.2.3", figure, noFigure(temp))
   const layout = JSON.parse(fs.readFileSync(path.join(dir, "layout.json"), "utf8")) as { content: { path: string }[] }
   assert.deepEqual(layout.content.map((c) => c.path), [
     "SimObjects/Misc/DUALINPUT_FIGURE_PILOT/model/model.CFG",
@@ -97,10 +97,32 @@ test("the figure goes where the sim finds a SimObject, and layout.json lists it"
   ])
 })
 
+test("the outfit that hides the sim's avatar goes to each gender, and covers every section of the body", (t) => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "dualinput-package-"))
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }))
+  const wasm = path.join(temp, "module.wasm")
+  fs.writeFileSync(wasm, Buffer.alloc(10))
+  const dir = path.join(temp, PACKAGE_NAME)
+  layOutPackage(wasm, [], dir, "1.2.3", noFigure(temp))
+  const layout = JSON.parse(fs.readFileSync(path.join(dir, "layout.json"), "utf8")) as { content: { path: string }[] }
+  const listed = new Set(layout.content.map((c) => c.path))
+  for (const gender of ["Male", "Female"]) {
+    const folder = `${OUTFIT_TO}/Adult_${gender}`
+    const part = fs.readFileSync(path.join(dir, folder, "DUALINPUT_FIGURE_INVISIBLE.part.cfg"), "utf8")
+    assert.match(part, new RegExp(`^Gender="${gender}"$`, "m"))
+    assert.equal(part.match(/^SectionId\.\d+=/gm)?.length, 24, "a section left out shows the sim's own part there")
+    // The names the sim follows from the part to its picture and its model.
+    const value = (key: string) => new RegExp(`^${key}="([^"]+)"`, "m").exec(part)?.[1]
+    const model = `${folder}/model.${value("model")}`
+    const lod = /ModelFile="([^"]+)"/.exec(fs.readFileSync(path.join(dir, model, `${value("model")}.xml`), "utf8"))?.[1]
+    for (const file of [`${folder}/texture/texture.cfg`, `${folder}/${value("thumbnail")}`, `${model}/${value("model")}.xml`, `${model}/${lod}`]) assert.ok(listed.has(file), `layout.json should list ${file}`)
+  }
+})
+
 test("a second layout replaces the first's files", (t) => {
   const dir = laidOut(t, 1234, "1.2.3")
   fs.writeFileSync(path.join(dir, "left-over.txt"), "from an earlier build")
-  layOutPackage(path.join(path.dirname(dir), "module.wasm"), [], dir, "1.2.4", noFigure(path.dirname(dir)))
+  layOutPackage(path.join(path.dirname(dir), "module.wasm"), [], dir, "1.2.4", noFigure(path.dirname(dir)), noFigure(path.dirname(dir)))
   assert.equal(fs.existsSync(path.join(dir, "left-over.txt")), false)
   assert.doesNotMatch(fs.readFileSync(path.join(dir, "layout.json"), "utf8"), /left-over/)
 })

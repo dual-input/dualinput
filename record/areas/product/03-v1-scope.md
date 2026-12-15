@@ -54,6 +54,9 @@ Decides:     The scope of every v1 feature.
 > **Note**
 > From 2026-11-28, the `watch:` lines this document names are a state entry's `read:` lines and an event entry's `on:` lines, since a profile holds every entry in one block, `entries:` ([01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).
 
+> **Note**
+> In [avatar sync](#avatar-sync), what hides the sim's own avatar is an invisible uniform, which the pilot picks in the sim's Customize Identity, under Apparel and Uniforms, and Dual Input can't select it for them ([avatars log](../avatars/log.md#2026-12-15-an-outfit-with-a-tiny-mesh-on-the-sims-skeleton-hides-the-sims-avatar-and-the-sim-offers-it-only-with-a-texturecfg)).
+
 This document walks one v1 session from start to finish, then scopes each feature [the plan](plan.md) puts in v1, one section per feature, in the order step 4 gives.
 Each feature's section says what the feature does, the cases v1 covers and leaves out, the rules for its behavior, what it depends on, and its open questions.
 It says what Dual Input does, not how: mechanisms are for the sync design in `record/areas/sync/` and the architecture, step 7, and screens and wording for a later pass.

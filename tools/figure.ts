@@ -1,12 +1,13 @@
-// The figure's SimObject, avatars' DUALINPUT_FIGURE_PILOT (record/areas/build/01-the-build.md,
-// "Files compiled with the sim").
+// The figure's SimObject, avatars' DUALINPUT_FIGURE_PILOT, and the model of the outfit that hides
+// the sim's own avatar (record/areas/build/01-the-build.md, "Files compiled with the sim").
 //
-//   node tools/figure.ts generate    writes src/features/avatars/figure/source/ from figure.json
-//                                    and model.ts, and prints what each level of detail costs
+//   node tools/figure.ts generate    writes src/features/avatars/figure/source/ from figure.json,
+//                                    model.ts, and outfit.ts, and prints what each level of detail
+//                                    costs
 //   node tools/figure.ts check       fails when the sources aren't what the generator writes, or
 //                                    changed since compiled/ was compiled, as tools/check.ts does
-//   node tools/figure.ts recompile   compiles the sources with fspackagetool into compiled/, and
-//                                    writes their hashes into source.json
+//   node tools/figure.ts recompile   compiles the sources with fspackagetool into compiled/ and the
+//                                    outfit's model folder, and writes their hashes into source.json
 //
 // To change the figure, on a PC with the sim and its SDK installed:
 //
@@ -18,14 +19,14 @@
 //     fspackagetool cannot run with the sim open").
 //  4. Run `node tools/figure.ts recompile`. It prints "compiled/ written" with the files it
 //     wrote, and `node tools/figure.ts check` passes.
-//  5. Commit figure.json, source/, compiled/, and source.json together.
+//  5. Commit figure.json, source/, compiled/, source.json, and src/features/avatars/outfit/ together.
 
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 
-import { BUDGET, COMPILED, HASHES, OBJECT, PACKAGE, SOURCE, mismatches, sha256, sources, walk } from "./lib/figure.ts"
+import { BUDGET, COMPILED, HASHES, OBJECT, OUTFIT_MODEL, OUTFIT_OBJECT, PACKAGE, SOURCE, mismatches, sha256, sources, walk } from "./lib/figure.ts"
 import { simRunning } from "./lib/install.ts"
 import { Failed, main } from "./lib/run.ts"
 
@@ -70,16 +71,21 @@ function recompile(): void {
   fs.cpSync(SOURCE, out, { recursive: true })
   const run = spawnSync(tool, [path.join(out, "project.xml"), "-nopause"], { stdio: "inherit", cwd: out })
   const built = path.join(out, "Packages", PACKAGE, OBJECT)
-  if (run.status !== 0 || !fs.existsSync(built)) throw new Failed(`fspackagetool built no ${OBJECT} in ${path.join(out, "Packages", PACKAGE)}`)
+  const outfit = path.join(out, "Packages", PACKAGE, OUTFIT_OBJECT, "model")
+  for (const each of [built, outfit]) if (run.status !== 0 || !fs.existsSync(each)) throw new Failed(`fspackagetool built no ${each}`)
   // Only the SimObject's own files: the package's manifest.json is tools/build.ts's, and
   // _PackageInt\ holds the home folder's path (record/areas/build/01-the-build.md, "Files
   // compiled with the sim").
   fs.rmSync(COMPILED, { recursive: true, force: true })
   fs.cpSync(built, COMPILED, { recursive: true })
+  // The sim reads a part's model from its XML, so the SimObject's model.cfg stays out.
+  fs.rmSync(OUTFIT_MODEL, { recursive: true, force: true })
+  fs.cpSync(outfit, OUTFIT_MODEL, { recursive: true, filter: (file) => path.basename(file).toLowerCase() !== "model.cfg" })
   const hashes = Object.fromEntries(walk(SOURCE).map((rel) => [rel, sha256(fs.readFileSync(path.join(SOURCE, rel)))]))
   fs.writeFileSync(HASHES, JSON.stringify(hashes, null, 2) + "\n")
   fs.rmSync(out, { recursive: true, force: true })
   console.log(`compiled/ written: ${walk(COMPILED).join(", ")}`)
+  console.log(`the outfit's model written: ${walk(OUTFIT_MODEL).join(", ")}`)
 }
 
 main(() => {

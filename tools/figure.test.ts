@@ -37,5 +37,5 @@ test("a figure source changed without a recompile fails, as figure.json changed 
 
   const spec = path.join(dir, "figure.json")
   fs.writeFileSync(spec, fs.readFileSync(spec, "utf8").replace('"radius": 0.1', '"radius": 0.11'))
-  assert.ok(mismatches(dir).some((m) => m.includes("isn't what figure.json and model.ts give")))
+  assert.ok(mismatches(dir).some((m) => m.includes("isn't what figure.json, model.ts, and outfit.ts give")))
 })

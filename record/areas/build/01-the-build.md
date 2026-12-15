@@ -64,6 +64,10 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 >   Last, it deletes the `target/release-folder-old` a switch before left, renames `target/release-folder` to `target/release-folder-old`, and renames `target/release-folder-next` to `target/release-folder`, so running it again after a failed step finishes the switch.
 > - Stopping and starting the dev app, and closing and starting the sim, stay with the developer, and CI and the release workflow run `release` as before.
 
+> **Note**
+> In [our package](#our-package) and [files compiled with the sim](#files-compiled-with-the-sim), the package also holds the outfit that hides the sim's avatar, whose model `fspackagetool` compiles in the figure's project, so `node tools/figure.ts recompile` writes both ([avatars log](../avatars/log.md#2026-12-15-an-outfit-with-a-tiny-mesh-on-the-sims-skeleton-hides-the-sims-avatar-and-the-sim-offers-it-only-with-a-texturecfg)).
+> The model goes to `src/features/avatars/outfit/`, beside the part that names it, and the figure's `source.json` covers its sources.
+
 `tools/build.ts` lays out one folder, which becomes a release's `current\`: the desktop app, the core, the core helper, the SDK's `SimConnect.dll` and the three C runtime DLLs it imports, and our one Community package, `dualinput`.
 One line of Cargo config links every x86_64 program's C runtime statically, the build installs the SDK version the repository names, and the sim's stock files that our `VCockpit.js` and BlurPage copy start from live in the tree.
 The Coherent GT check is a Node tool of its own on acorn, run on every bundle after each edit and in CI, and the message crate's hash is SHA-256 over its own source and the locked versions of what it depends on.

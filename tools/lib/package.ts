@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 
-import { COMPILED, OBJECT } from "./figure.ts"
+import { COMPILED, OBJECT, OUTFIT } from "./figure.ts"
 import type { Built } from "./pages.ts"
 import { ROOT } from "./repo.ts"
 import { Failed } from "./run.ts"
@@ -11,6 +11,15 @@ export const PACKAGE_NAME = "dualinput"
 
 /** Where the build lays out our package. */
 export const PACKAGE = path.join(ROOT, "target", "sim-package", PACKAGE_NAME)
+
+/**
+ * Where the outfit a pilot picks to hide the sim's own avatar goes in the package. The sim lists a part in `FullBody/`
+ * among its uniforms, and its own outfits are in folders of their own, so ours replaces nothing. A pilot whose pick is
+ * gone gets a normal avatar back, so a new path here loses the pick of every pilot who made it (measured on MSFS 2024,
+ * 2026-12-15, record/areas/avatars/log.md, "An outfit with a tiny mesh on the sim's skeleton hides the sim's avatar").
+ */
+export const OUTFIT_TO = "ProceduralAssets/Characters/ProceduralPart/FullBody/DualInput"
+const OUTFIT_PART = "DUALINPUT_FIGURE_INVISIBLE.part.cfg"
 
 /** Dual Input's version, from the root Cargo.toml's `[workspace.package]`, which every crate inherits. */
 export function workspaceVersion(root = ROOT): string {
@@ -27,10 +36,10 @@ export function workspaceVersion(root = ROOT): string {
 /**
  * Lays out our package in `dir`: the WASM module in `wasm` as `modules/dualinput.wasm`, our
  * code in the sim from `pages`, each where it says, avatars' figure as fspackagetool compiled
- * it, then the `layout.json` and `manifest.json` that make the folder a package the sim
+ * it and its invisible outfit, then the `layout.json` and `manifest.json` that make the folder a package the sim
  * mounts. It empties `dir` first, so the package holds only what this build made.
  */
-export function layOutPackage(wasm: string, pages: Built[], dir = PACKAGE, version = workspaceVersion(), figure = COMPILED): void {
+export function layOutPackage(wasm: string, pages: Built[], dir = PACKAGE, version = workspaceVersion(), figure = COMPILED, outfit = OUTFIT): void {
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(path.join(dir, "modules"), { recursive: true })
   fs.copyFileSync(wasm, path.join(dir, "modules", `${PACKAGE_NAME}.wasm`))
@@ -40,6 +49,18 @@ export function layOutPackage(wasm: string, pages: Built[], dir = PACKAGE, versi
   }
   // A tree with no compiled/ fails tools/check.ts, so this copies what's there.
   if (fs.existsSync(figure)) fs.cpSync(figure, path.join(dir, OBJECT), { recursive: true })
+  if (fs.existsSync(outfit)) {
+    // The sim offers a pilot only the parts for their avatar's gender, so each gets a copy. Its texture.cfg
+    // names no texture we have, but without it the sim reads nothing of the part, and shows it
+    // as a crossed-out circle that can't be picked (measured on MSFS 2024, 2026-12-15,
+    // record/areas/avatars/log.md, "An outfit with a tiny mesh on the sim's skeleton hides the sim's avatar").
+    for (const gender of ["Male", "Female"]) {
+      const to = path.join(dir, OUTFIT_TO, `Adult_${gender}`)
+      fs.cpSync(outfit, to, { recursive: true })
+      const part = fs.readFileSync(path.join(outfit, OUTFIT_PART), "utf8")
+      fs.writeFileSync(path.join(to, OUTFIT_PART), part.replace('Gender="GENDER"', `Gender="${gender}"`))
+    }
+  }
 
   // layout.json lists every file with its size and last write as a Windows FILETIME, 100ns
   // ticks since 1601, written as a bare number though it's past what a JavaScript number

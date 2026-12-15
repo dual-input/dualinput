@@ -276,9 +276,10 @@ function FiguresPage() {
             <p>To find it, Dual Input reads the aircraft's model files. Marketplace aircraft usually ship them encrypted, so in those your figure's hands stay at rest.</p>
           </Guide>
           <Guide icon={<EyeOff className="size-4 shrink-0" />} title="How to hide the sim's default avatar" open={open.avatar} onToggle={toggle("avatar")}>
-            <p>On a walkaround, your figure can clash with the sim's own avatar. Dual Input adds a transparent avatar to the sim, which you can pick to hide the sim's own:</p>
+            <p>On a walkaround, your figure can clash with the sim's own avatar. Dual Input adds an invisible uniform to the sim, which you can pick to hide the sim's own:</p>
             <ol className="space-y-1.5">
-              {["In the sim's main menu, select your name at the top right.", "Select Customize Identity.", "Pick the Dual Input transparent avatar, and save."].map((step, at) => (
+              {/* The sim lists the uniform by its picture alone, src/features/avatars/outfit/DUALINPUT_FIGURE_INVISIBLE.png, so change the last step with it. */}
+              {["In the sim's main menu, select your name at the top right.", "Select Customize Identity.", "Under Apparel, select Uniforms.", "Pick the dashed outline of a person."].map((step, at) => (
                 <li key={step} className="flex">
                   <span className="mr-2 w-3 shrink-0 text-right">{at + 1}.</span>
                   <span>{step}</span>

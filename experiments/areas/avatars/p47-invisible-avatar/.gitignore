@@ -1,0 +1,4 @@
+# What build.mjs and variants.mjs write. out/ holds the sim's own list of avatars with ours added.
+out/
+work/
+work-variants/

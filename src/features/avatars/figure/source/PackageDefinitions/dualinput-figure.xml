@@ -20,5 +20,13 @@
 			<AssetDir>PackageSources\SimObjects\Misc\DUALINPUT_FIGURE_PILOT\</AssetDir>
 			<OutputDir>SimObjects\Misc\DUALINPUT_FIGURE_PILOT\</OutputDir>
 		</AssetGroup>
+		<AssetGroup Name="DUALINPUT_FIGURE_INVISIBLE">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\DUALINPUT_FIGURE_INVISIBLE\</AssetDir>
+			<OutputDir>SimObjects\Misc\DUALINPUT_FIGURE_INVISIBLE\</OutputDir>
+		</AssetGroup>
 	</AssetGroups>
 </AssetPackage>

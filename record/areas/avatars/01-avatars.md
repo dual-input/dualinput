@@ -55,6 +55,10 @@ Decides:     What runs on a pilot's own machine and what on every machine; what 
 > [Cases for the bench](#cases-for-the-bench) gain this one, checked on both machines.
 > In [a machine that can't read the models](#a-machine-that-cant-read-the-models), a streamed copy never fails the model's job, which waits for a package folder a streamed copy doesn't have, so neither the tab's note nor the match check's item shows for it (same entry).
 
+> **Note**
+> In [left open](#left-open), Dual Input's empty avatar is an outfit, not an avatar: an invisible uniform the pilot picks in the sim's Customize Identity, whose model is too small to see ([log](log.md#2026-12-15-an-outfit-with-a-tiny-mesh-on-the-sims-skeleton-hides-the-sims-avatar-and-the-sim-offers-it-only-with-a-texturecfg)).
+> Avatars' [names](#names) gain its part and its model, both `DUALINPUT_FIGURE_INVISIBLE`.
+
 A pilot's own core works out their figure: it reads the camera every frame and the mouse through the core helper, takes a seat by where the camera is, casts each click's ray into the aircraft's own models, and decides where each hand goes and when.
 It sends the whole figure to the crew as a pose, at most every 33ms.
 On every machine, the `Figure` routine in our WASM module eases each hand toward its target, holds a hand on a yoke by that machine's own yoke, works out each figure's 27 joints, and places each figure in the moving cockpit, every frame.

@@ -1,5 +1,10 @@
 {
-  "PackageDefinitions/dualinput-figure.xml": "203c94dad0b259c15ac735751a6f285616e66c8309de12d05e876bf3752d6d4f",
+  "PackageDefinitions/dualinput-figure.xml": "7cee764563ab019446d21fa2ebfc3ecfb41d465abe1723379c11df03d1da1ab3",
+  "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_INVISIBLE/model/DUALINPUT_FIGURE_INVISIBLE.bin": "cb596f99f83fd7bdf03b8a16bd618f6ec39be6dbe0fd555cdb8d4aba30afa9c8",
+  "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_INVISIBLE/model/DUALINPUT_FIGURE_INVISIBLE.gltf": "345fbc0f81e402702ad7d15aeb3d8863566094f1dd753fb90a908f26ffc4fcd6",
+  "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_INVISIBLE/model/DUALINPUT_FIGURE_INVISIBLE.xml": "00b0db349d15a3a4f7e36b2470bfb9b82e439b3959999646a5673294c4882abd",
+  "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_INVISIBLE/model/model.cfg": "037ca62ccd9f342b37c14dc2c01917b9e24e61fd18753f3a59f722c9c6109939",
+  "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_INVISIBLE/sim.cfg": "6c3db0f609fe0fcf05de67ca909f0d16d47c5fd1e1ef9e13468919d23be10c32",
   "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_PILOT/model/DUALINPUT_FIGURE_PILOT.xml": "1d0e4760a81f9947ee0d54944ba0e189d38c589bf71665d9d5598b02e00a3abe",
   "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_PILOT/model/DUALINPUT_FIGURE_PILOT_LOD00.bin": "dfbadc76a71be0c0cd93440c66c87d5b2512f03b1325a12a286a62a127deac57",
   "PackageSources/SimObjects/Misc/DUALINPUT_FIGURE_PILOT/model/DUALINPUT_FIGURE_PILOT_LOD00.gltf": "d51b8f48b8aac18055e234085e2d8c1ff24894832c34f4a9fd6f971d9a763ad6",

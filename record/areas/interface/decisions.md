@@ -638,7 +638,7 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
   Interface copy says "figure" for Dual Input's and "avatar" only for the sim's own.
   Settled by the user on 2026-10-31.
 - **Because:** a notification that a model can't be read was annoying, popping up again and again (user, 2026-10-31), and this replaces [avatars'](../avatars/01-avatars.md#a-seat) notifications with this note and with "This seat is taken".
-- **Leaves out:** the steps in the guide that hides the sim's avatar: the menu path comes from forum posts, unverified, and the avatar's name in it is hypothetical.
+- **The sim's avatar:** the guide has the pilot pick our invisible uniform in the sim's Customize Identity, under Apparel and Uniforms, and names it by its picture, a dashed outline of a person, since the sim shows a uniform's picture and not its name ([avatars log](../avatars/log.md#2026-12-15-an-outfit-with-a-tiny-mesh-on-the-sims-skeleton-hides-the-sims-avatar-and-the-sim-offers-it-only-with-a-texturecfg)).
 
 ## The Settings tab holds the binding, the output device, the recordings, and the version
 

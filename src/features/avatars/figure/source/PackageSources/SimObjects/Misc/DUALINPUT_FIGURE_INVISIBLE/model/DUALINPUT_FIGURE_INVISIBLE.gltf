@@ -1,0 +1,296 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "Dual Input src/features/avatars/figure/outfit.ts"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "DUALINPUT_FIGURE_INVISIBLE",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "DUALINPUT_FIGURE_INVISIBLE"
+    }
+   },
+   "mesh": 0,
+   "skin": 0
+  },
+  {
+   "name": "SOL",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "SOL"
+    }
+   },
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "children": [
+    2
+   ]
+  },
+  {
+   "name": "RootMotion",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "RootMotion"
+    }
+   },
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "children": [
+    3
+   ]
+  },
+  {
+   "name": "Hips",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Hips"
+    }
+   },
+   "translation": [
+    0,
+    0.92,
+    0
+   ],
+   "children": [
+    4
+   ]
+  },
+  {
+   "name": "Spine",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Spine"
+    }
+   },
+   "translation": [
+    0,
+    0.1,
+    0
+   ],
+   "children": [
+    5
+   ]
+  },
+  {
+   "name": "Spine1",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Spine1"
+    }
+   },
+   "translation": [
+    0,
+    0.16,
+    0
+   ],
+   "children": [
+    6
+   ]
+  },
+  {
+   "name": "Neck",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Neck"
+    }
+   },
+   "translation": [
+    0,
+    0.28,
+    0
+   ],
+   "children": [
+    7
+   ]
+  },
+  {
+   "name": "Neck1",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Neck1"
+    }
+   },
+   "translation": [
+    0,
+    0.05,
+    0
+   ],
+   "children": [
+    8
+   ]
+  },
+  {
+   "name": "Head",
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Head"
+    }
+   },
+   "translation": [
+    0,
+    0.06,
+    0
+   ]
+  }
+ ],
+ "skins": [
+  {
+   "name": "skeleton",
+   "skeleton": 1,
+   "joints": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "inverseBindMatrices": 5
+  }
+ ],
+ "meshes": [
+  {
+   "name": "DUALINPUT_FIGURE_INVISIBLE",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "JOINTS_0": 2,
+      "WEIGHTS_0": 3
+     },
+     "indices": 4,
+     "material": 0,
+     "mode": 4
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "DUALINPUT_FIGURE_INVISIBLE",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    -0.30000001192092896,
+    0,
+    -0.15000000596046448
+   ],
+   "max": [
+    0.30000999569892883,
+    1.7500100135803223,
+    0.15000000596046448
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5121,
+   "count": 24,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5123,
+   "count": 24,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 8,
+   "type": "MAT4"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 288,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 288,
+   "byteLength": 288,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 576,
+   "byteLength": 96,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 672,
+   "byteLength": 384,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1056,
+   "byteLength": 48,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1104,
+   "byteLength": 512
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 1616,
+   "uri": "DUALINPUT_FIGURE_INVISIBLE.bin"
+  }
+ ],
+ "extensionsUsed": [
+  "ASOBO_unique_id"
+ ]
+}

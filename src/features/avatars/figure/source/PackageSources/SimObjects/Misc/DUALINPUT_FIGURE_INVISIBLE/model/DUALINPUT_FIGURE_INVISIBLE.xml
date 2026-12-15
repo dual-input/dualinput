@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Written by node tools/figure.ts generate from outfit.ts. -->
+<ModelInfo version="1.1" guid="{7b326917-90bf-6749-c4c8-a24b7b484ef1}">
+	<LODS>
+		<LOD minSize="0" ModelFile="DUALINPUT_FIGURE_INVISIBLE.gltf"/>
+	</LODS>
+</ModelInfo>

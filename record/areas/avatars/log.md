@@ -13,6 +13,41 @@ The 58P's and the Comanche's models are glTF with no compression, in vertex layo
 The probes are p01 to p28 in [experiments/areas/avatars](../../../experiments/areas/avatars), and their raw output is in [experiments/areas/avatars/results](../../../experiments/areas/avatars/results).
 Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.999 between 2026-10-02 and 2026-10-05, at a gate at LQSA with the Cessna C152 Aerial Advertising unless the entry names another aircraft, on our development machine with GSX Pro 4.0.19 and ChasePlane 26.39.1 installed.
 
+## 2026-12-15: An outfit with a tiny mesh on the sim's skeleton hides the sim's avatar, and the sim offers it only with a texture.cfg
+
+**Asked:** can our package add something a pilot picks in Customize Identity that hides the sim's own avatar, and does the pilot still walk around with it ([issue 7](https://github.com/dual-input/dualinput/issues/7))?
+
+**Expected:** an avatar of our own in the sim's list of ready-made ones, as the Otto the Pilot add-on adds a copilot by replacing `defaultcopilot.spb` (documented, [its page](https://flightsim.to/addon/118669/otto-the-pilot-native-msfs-2024-co-pilot-avatar-1), read in a search result, since the site refuses automated reads).
+
+**Found:** on MSFS 2024 1.9.36.0, with the user at the sim and [p47](../../../experiments/areas/avatars/p47-invisible-avatar):
+
+- The sim puts an avatar together from parts, each a `.part.cfg` that names a model and the sections of the body it covers (read in fs24-asobo-proceduralgeneration-character-pilot, `proceduralassets\characters\proceduralpart\asobo_pilot\fullbody\adult_male\fullbody_pilot_01.part.cfg`).
+- A part of ours in `ProceduralAssets\Characters\ProceduralPart\FullBody\` showed under Apparel > Uniforms, and it replaces no file of the sim's.
+  A list of our own in place of the sim's `defaultavatar.spb` added nothing to the ready-made avatars.
+- A part needs a `texture\texture.cfg` beside it, though ours has no texture.
+  Without one, the sim gave its menu the part with no name, no picture, and type 0, which the menu draws as a crossed-out circle, and picking it did nothing, whichever of three models it named.
+  With one, all five models in the same run showed their pictures.
+- What the model holds decides whether it loads:
+
+  | Model | In Customize Identity | On a walkaround |
+  | --- | --- | --- |
+  | One loose triangle, 1 level of detail | loads forever, but the pick holds | no avatar; normal from a cold and dark start at a stand, and sunk into the ground from a runway start, twice |
+  | One node and no mesh, as the sim's own "no glasses" part has | loads forever | not tried |
+  | Tiny triangles skinned to the sim's bones, 1 level of detail | loads, and can be picked | no avatar, at normal height from both starts |
+  | The same with 6 levels of detail, two ways | loads, and can be picked | not tried |
+  | Tiny loose triangles, 6 levels of detail | loads, and can be picked | not tried |
+
+- Once the package was gone, the avatar that had worn the part went back to a normal one.
+- The copilot's "None" has no match for the pilot: the menu sends the sim only a tab's name and a tile's number, and the sim makes each tab's list (read in fs-base-ui, `html_ui\Global\pkg\base.bundle.js`).
+
+How the runway start behaves with the sim's own avatar wasn't tried, and neither was the part on a female avatar.
+
+**Changed:** our package ships the outfit, `DUALINPUT_FIGURE_INVISIBLE`, with the skinned model at 1 level of detail, the smallest that stood at its height.
+`tools/figure.ts` compiles it beside the figure, and the Figures tab's guide gives the steps the user took.
+An outfit, rather than no avatar at all, also keeps the object a pilot on foot walks as, whose place the core reads for the crew's figures ([2026-10-02](#2026-10-02-the-avatars-own-object-id-gives-its-position-speed-and-facing-every-sim-frame)).
+
+**Affects:** [01-avatars](01-avatars.md#left-open), [03-v1-scope](../product/03-v1-scope.md#avatar-sync), [01-the-build](../build/01-the-build.md#files-compiled-with-the-sim), and [the Figures tab](../interface/decisions.md#the-figures-tab-holds-the-pilots-figure-and-explains-what-its-figures-can-do).
+
 ## 2026-12-06: With no model and no seats to read, a pilot back in the seat after a walkaround sees no figure of their own
 
 **Asked:** does 92778d4b, which reads every camera in the aircraft as inside when avatars has no model and no seats, keep the pilot's own figure out of their view once they sit back down?

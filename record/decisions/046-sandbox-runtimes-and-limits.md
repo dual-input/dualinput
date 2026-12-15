@@ -2,6 +2,8 @@
 
 > **Note**
 > [Decision 047](047-sandbox-time-limit-counts-interrupt-checks.md) changes this decision's time limit: a call stops after a fixed count of QuickJS-ng's interrupt checks, about 100ms on our development machine, rather than at 100ms by the clock.
+> [Decision 064](064-write-function-at-limit-stops-its-entry.md) changes what a write function at its limit costs: its entry stops syncing on that machine for the rest of the load.
+> [Decision 063](063-v1-builds-no-plugins.md) takes plugins out of v1, so an aircraft has one runtime, its profile's.
 
 Each loaded aircraft gets two QuickJS-ng runtimes in the core, one for its profile's script and one for its plugin, each limited to 64 MB of memory and 100ms a call by the clock, and an entry's value is capped at 4 KB as sent, with no cap of its own on the state object.
 A write function at a limit fails that write and its entry is flagged; a plugin at a limit is turned off for the rest of the session, and every machine stops syncing its entries; and a value over 4 KB isn't sent and its entry is flagged.

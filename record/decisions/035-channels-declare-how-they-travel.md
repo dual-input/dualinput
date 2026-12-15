@@ -1,5 +1,10 @@
 # 035: Each channel declares how it travels, and only the cockpit stream is replayed
 
+> **Note**
+> [Decision 058](058-channels-declare-delivery-and-priority.md) changes what a channel declares, only its delivery and priority, puts a message that keeps the cockpit's order on the cockpit stream as a kind, and gives the vector clocks a channel of their own.
+> [Decision 057](057-traffic-and-atc-are-two-roles.md) keeps a traffic copy's identity when the copy goes stale after 15s.
+> [Decision 063](063-v1-builds-no-plugins.md) takes plugins out of v1, so no plugin opens a channel.
+
 The core keeps a registry of the session's channels, each declaring who sends and receives it, its delivery, its priority, and whether it joins the cockpit's shared order.
 The cockpit stream is the one replayed log, while the session channel and traffic's identities carry the newest value of each key, all of them again on a new connection.
 The flight model's samples, the avatars, traffic's samples, ATC audio, and a heartbeat once a second ride one-off packets, and every message between cores is postcard.

@@ -1,5 +1,11 @@
 # 037: While a link is lost, the PF flies on, a PM that lost the flying machine locks, and any pilot can take control
 
+> **Note**
+> [Decision 060](060-restarted-core-rejoins-without-asking.md) has a restarted core rejoin without asking the crew whether its pilot is still in.
+> [Decision 062](062-gestures-go-as-they-happen.md) also locks a machine's displays while it catches up.
+> [Decision 058](058-channels-declare-delivery-and-priority.md) moves the acknowledgment off the heartbeat.
+> The warning before a takeover reads "If you take control, your session might desync.", and the docs name what follows ([take control](../areas/interface/decisions.md#take-control-is-a-held-button-under-the-tabs-with-one-hold-of-035s)).
+
 While a link is lost, the PF flies on, a PM that lost the flying machine locks its synced displays, and any pilot whose role may hold control can take it, a PM with a warning that names what follows; no core decides who lost the connection.
 A pilot back within 30 minutes whose sim and core kept running gets a replay of the cockpit stream, and a core with no connection to any member for 30 minutes leaves the session.
 Decided by the user on 2026-10-10 and 2026-10-11, in node 2 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#while-a-link-is-lost-the-pf-flies-on-a-pm-that-lost-the-flying-machine-locks-and-any-pilot-can-take-control).

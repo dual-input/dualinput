@@ -1,5 +1,10 @@
 # 016: The core keeps the pilot's settings
 
+> **Note**
+> [Decision 052](052-efb-app-is-the-one-full-window.md) changes where the pilot edits the settings: in the EFB app, where this decision gives the desktop app that job and the EFB app none.
+> [Decision 068](068-recording-keeps-every-input.md) takes out the recording mode.
+> The core still keeps the settings.
+
 The core keeps the pilot's settings in its data folder, such as the take-control binding, the output device, and the recording mode, and reads them when it starts.
 The desktop app edits them by command and decides nothing, the EFB app offers no setting in v1, and the desktop app stays the place a pilot edits the settings [03-v1-scope](../areas/product/03-v1-scope.md#efb-app) gives it, while the core keeps their values.
 Decided by the user on 2026-10-09, in node 1.1 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-core-keeps-the-pilots-settings).

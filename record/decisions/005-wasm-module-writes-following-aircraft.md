@@ -1,5 +1,9 @@
 # 005: Our WASM module writes the following aircraft
 
+> **Note**
+> [Decision 054](054-each-routine-has-its-own-slot.md) changes how the module learns when to stop: each routine runs while the core writes its own slot, there's no control slot, and the module never learns the session's state.
+> When the core goes quiet for 1s, the module unfreezes the aircraft, which is all it has to undo.
+
 Our WASM module holds every machine's aircraft still in [preflight](../areas/product/03-v1-scope.md#preflight), and on a following machine freezes the aircraft and writes the flying machine's pose and velocities inside the sim's frame.
 When it hasn't heard from the core for 1s, on any machine in a session, it unfreezes the aircraft, as [flight-model sync](../areas/product/03-v1-scope.md#flight-model-sync) requires, and clears every variable of ours that holds something back ([01-spine](../areas/architecture/01-spine.md#what-moves-them)).
 Decided by the user on 2026-10-07, in node 1.1 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#our-wasm-module-writes-the-following-aircraft).

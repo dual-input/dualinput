@@ -1,5 +1,9 @@
 # 036: Control is one value, a generation and the PF's pilot ID
 
+> **Note**
+> [Decision 059](059-control-changes-only-through-its-key.md) has control change only through its session key: a flight-model sample carries none of it, no machine adopts a value from another message, and a leaving PF closes 1s after passing control.
+> The voice phrases, and the microphone with them, left v1 for a later pick (user, 2026-10-17; [voice phrases](../areas/product/03-v1-scope.md#voice-phrases)), so control doesn't pass by voice.
+
 Control is one value, a generation and the PF's pilot ID: every change of PF raises the generation to one past the highest its maker has seen, and of two changes with the same generation, the one naming the lower pilot ID wins.
 The value rides the session channel as one key, every cockpit message and flight-model sample carries the whole value it was made under, and a PF who leaves the flight or the session, quits, or whose sim closes passes control as an ordinary handover.
 Decided by the user on 2026-10-11, in nodes 2 and 3 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#control-is-one-value-a-generation-and-the-pfs-pilot-id).

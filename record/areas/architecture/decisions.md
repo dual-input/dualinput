@@ -1,9 +1,9 @@
 # Architecture: tentative decisions
 
 What the architecture's nodes settled, each with the findings behind it and what it leaves out.
-Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, are numbered once step 8's top-level answers pass theirs.
+Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md#decisions)).
-The watcher and the core are the two long-running processes in [the spine](01-spine.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
+The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
 
 ## The core starts with every sim run
 
@@ -126,7 +126,7 @@ Numbered as [decision 009](../../decisions/009-sim-pages-find-core-over-commbus.
 Numbered as [decision 010](../../decisions/010-clients-message-core-every-2s.md) on 2026-10-13.
 
 - **Decided:** every page and the desktop app send the core a message every 2s, and the core closes a socket it hasn't heard from in 8s; the core helper sends no such message ([the core helper](#the-core-helper-runs-while-a-feature-wants-something-of-it-and-the-core-sends-it-every-want-whole)).
-  This changes [decision 010](../../decisions/010-clients-message-core-every-2s.md) for the helper once step 8's decisions are numbered.
+  This changes [decision 010](../../decisions/010-clients-message-core-every-2s.md) for the helper ([decision 055](../../decisions/055-helper-restarts-when-it-exits.md)).
   Settled in node 1.2 by the user, 2026-10-08, and the helper's part by the design review after node 6 (user, 2026-10-18).
 - **Because:**
   - A page's socket doesn't close when the page goes away: a cockpit panel's was still open when the run ended 23s after the panel reloaded, and all 16 cockpit panels' were still open as the inspector stopped listing them after the pilot left the flight (measured on MSFS 2024, 2026-10-08, [interface log](../interface/log.md#2026-10-08-a-pages-websocket-stays-open-after-the-page-is-gone-and-the-commbus-reaches-every-page-we-use-in-the-menu-and-every-cockpit-panel)).
@@ -826,9 +826,11 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## A role is a session key that names its holder
 
+Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md) on 2026-12-15.
+
 - **Decided:** a role a feature holds is one of its session keys, whose value names the member who holds it and which the platform clears of a member who leaves the session; who may hold a role, where a later role limits it, is a guard on writing its key.
   The table of roles stays in [roles and members](../session/01-roles-and-members.md#the-table-of-roles) as the session's documentation, and the code holds no registry of roles.
-  This changes [decision 044](../../decisions/044-table-of-roles.md), and [04-room-for-later](../product/04-room-for-later.md#roles)'s "one table of roles" that v1 builds, once step 8's decisions are numbered.
+  This changes [decision 044](../../decisions/044-table-of-roles.md), and [04-room-for-later](../product/04-room-for-later.md#roles)'s "one table of roles" that v1 builds ([decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)).
   Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#what-a-feature-registers)).
 - **Because:** each column of v1's rows for the traffic host and the ATC host is what a session key already does: any crew member writes it, the session channel's stamp settles two writes at once, it keeps its value through a lost link or a flight left, and it's cleared when its holder leaves the session ([01-between-machines](../network/01-between-machines.md#channels); node 5.1's review, 2026-10-14).
   A later flight engineer, whom control never passes to by request, is a guard on taking control, and the PF stays the platform's control value.
@@ -848,15 +850,19 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## A feature whose messages keep the cockpit's order registers cockpit stream kinds, not a channel
 
+Numbered as [decision 058](../../decisions/058-channels-declare-delivery-and-priority.md) on 2026-12-15.
+
 - **Decided:** a feature whose messages must apply in order with the cockpit's, such as a later bus bridge carrying a message that opens a page, registers kinds on the cockpit stream, so no channel declares a place in the cockpit's order and a cockpit message carries one tag, its kind.
-  This changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md) once step 8's decisions are numbered.
+  This changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md) ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)).
   Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#what-a-feature-registers)).
 - **Because:** a channel that joined the cockpit's order rode the cockpit stream anyway, tagged with its channel beside its kind ([01-between-machines](../network/01-between-machines.md#channels)), so the replay, catch-up, pacing, and drops on a change of control already reached it as a kind (node 5.1's review, 2026-10-14).
 
 ## A write function that hits its limit stops its entry syncing for the rest of the load
 
+Numbered as [decision 064](../../decisions/064-write-function-at-limit-stops-its-entry.md) on 2026-12-15.
+
 - **Decided:** a write function that hits its 64 MB or 100ms limit fails that write, and its entry stops syncing on its own machine for the rest of the load, which skips arriving changes to the entry and sends none, flagged as a write that never lands is; the design review after node 6 dropped the stop on every machine, since the function runs only on a receiving machine and the entry is still read from the sim (user, 2026-10-18).
-  This changes [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), under which a write function at a limit fails only that write, once step 8's decisions are numbered.
+  This changes [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), under which a write function at a limit fails only that write ([decision 064](../../decisions/064-write-function-at-limit-stops-its-entry.md)).
   Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#budgets)).
 - **Because:** on one loop, a stuck call holds up every input behind it.
   A write function that loops forever on a knob the PF turns would take 100ms for each of up to 20 values a second, so within 1s the PM's WASM module would stop hearing from the core and unfreeze the aircraft, and within 5s the link would count as lost (node 5.1's review, 2026-10-14; [04-order-and-recovery](../sync/04-order-and-recovery.md#the-cockpit-stream); [01-between-machines](../network/01-between-machines.md#the-link-between-two-cores)).
@@ -899,12 +905,14 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## A routine runs while its feature feeds it, and the routine host undoes only the freeze
 
+Numbered as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md) on 2026-12-15.
+
 - **Decided:** a routine runs from its feature's first feed until the feature's end mark, or until 1s passes with no write to its slot.
   The sim service writes each feed on the feature's own connection and writes the last one again every 200ms until the feature feeds another or ends the routine, and the routine host makes a routine new at its first feed.
   Preflight's hold and the plugins' mechanisms are the platform's own routines, which live in the routine host and are fed on the platform's connection.
   Each frame a routine asks for what it wants, and the routine host freezes the aircraft while any routine asks, and unfreezes it, if it froze it, once none does, so no routine keeps a flag the routine host must clear; following asks for the freeze in every frame it runs, with a pose to write or not.
   The platform ends each of a feature's routines before it closes the feature's connection, and when the module's counter hasn't moved for 3s in a flight that's neither loading nor paused, while a routine of ours is live, the core takes the module as stopped and raises its notification, and unfreezes the aircraft through its own connection once the last routine that holds the freeze ends, as the pilot takes control or leaves, rather than handing the pilot a flying aircraft unasked (user, 2026-10-23; [architecture log](log.md#2026-10-23-a-review-against-the-simplicity-rule-cut-eight-guards-and-kept-every-designed-feature-it-questioned)).
-  The module never learns the session's state, so routines' slots replace [decision 017](../../decisions/017-core-writes-control-slot-every-200ms.md)'s control slot, which carries that state, and a numbered decision makes the change once step 8's decisions are numbered; the module still leaves its version in a slot and writes a counter every second.
+  The module never learns the session's state, so routines' slots replace [decision 017](../../decisions/017-core-writes-control-slot-every-200ms.md)'s control slot, which carries that state, as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md) records; the module still leaves its version in a slot and writes a counter every second.
   Settled in node 5.3 by the user, 2026-10-15 ([02-code-map](02-code-map.md#routines-in-our-wasm-module)).
 - **Because:**
   - A routine's life is its feeding: it starts at the first write, and ends at its feature's end mark, or 1s after the last write when the core is gone, so nothing in the module needs the session's state (user, 2026-10-15).
@@ -1022,7 +1030,9 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## The core's timers wait on a high-resolution waitable timer, and the core links the C runtime statically with its FMA3 math off
 
-- **Decided:** the core's edge runs the loop's timers on a thread of its own that waits on a high-resolution waitable timer, and asks nothing of `timeBeginPeriod`, which changes [decision 027](../../decisions/027-core-runs-on-tokio.md) for the loop's timers once step 8's decisions are numbered.
+Its timers are numbered as [decision 066](../../decisions/066-loop-timers-on-own-thread.md) since 2026-12-15.
+
+- **Decided:** the core's edge runs the loop's timers on a thread of its own that waits on a high-resolution waitable timer, and asks nothing of `timeBeginPeriod`, which changes [decision 027](../../decisions/027-core-runs-on-tokio.md) for the loop's timers ([decision 066](../../decisions/066-loop-timers-on-own-thread.md)).
   The core links the C runtime statically, and `main` calls `_set_FMA3_enable(0)` before it starts any thread, in a live run and a replay.
   Settled in node 6.1, 2026-10-15 ([01-loop-and-edge](../core/01-loop-and-edge.md#the-cores-math)).
 - **Because:**
@@ -1067,7 +1077,9 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## The core and each client send at least every 2s, only the core closes a quiet socket, and client state reaches the clients that show it on a timer
 
-- **Decided:** the core, as well as each client, sends a message at least every 2s, which adds the core's half to [decision 010](../../decisions/010-clients-message-core-every-2s.md) once step 8's decisions are numbered; only the core closes a socket that has been quiet for 8s, and a client keeps its socket through the core's silence, while any message from the core renews a panel's locks.
+Numbered as [decision 055](../../decisions/055-helper-restarts-when-it-exits.md) on 2026-12-15.
+
+- **Decided:** the core, as well as each client, sends a message at least every 2s, which adds the core's half to [decision 010](../../decisions/010-clients-message-core-every-2s.md) ([decision 055](../../decisions/055-helper-restarts-when-it-exits.md)); only the core closes a socket that has been quiet for 8s, and a client keeps its socket through the core's silence, while any message from the core renews a panel's locks.
   A unit reaches the clients through slices of state, which `clients` builds and sends on a timer to the clients that watch them, through commands, whose answer says only whether each was taken, and through messages of its own to a client by name; `clients` raises a client joining or leaving, a panel's socket replaced, and a setting changed, and logs and drops a message that doesn't parse.
   page-client queues nothing while it has no socket, and connects again on the core's next announcement.
   Settled in node 6.2, 2026-10-15 ([02-clients-and-panel-bridge](../core/02-clients-and-panel-bridge.md#the-protocol)).
@@ -1087,7 +1099,9 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## v1 builds no listener beyond the PC, and the protocol leaves room for one
 
-- **Decided:** the protocol takes nothing about a client from its address, and v1 binds no listener beyond 127.0.0.1; this changes [04-room-for-later](../product/04-room-for-later.md#one-protocol-for-every-client), which has v1 build that listener, off by default, and [decision 027](../../decisions/027-core-runs-on-tokio.md)'s core that "can listen beyond the PC, off by default", once step 8's decisions are numbered.
+Numbered as [decision 066](../../decisions/066-loop-timers-on-own-thread.md) on 2026-12-15.
+
+- **Decided:** the protocol takes nothing about a client from its address, and v1 binds no listener beyond 127.0.0.1; this changes [04-room-for-later](../product/04-room-for-later.md#one-protocol-for-every-client), which has v1 build that listener, off by default, and [decision 027](../../decisions/027-core-runs-on-tokio.md)'s core that "can listen beyond the PC, off by default" ([decision 066](../../decisions/066-loop-timers-on-own-thread.md)).
   Settled in node 6.2 by the user, 2026-10-15 ([02-clients-and-panel-bridge](../core/02-clients-and-panel-bridge.md#clients-beyond-the-pc)).
 - **Because:** no v1 client could use or test the listener, and the tablet's own design decides how its page is served, its `Origin`, and how its token travels.
 
@@ -1171,9 +1185,11 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## A channel declares its delivery and priority, and the heartbeat carries only the clock exchange
 
+Numbered as [decision 058](../../decisions/058-channels-declare-delivery-and-priority.md) on 2026-12-15.
+
 - **Decided:** a channel is a constant in its owner's module of the message crate, with its number, message type, delivery (`Stream`, `Newest`, or `Deadline`), and priority; each send names its receivers, the crew or one member, and the receiving handler checks who may send.
   The heartbeat carries the clock exchange alone, with send stamps the transport writes, and the cockpit-stream crate sends its vector clock once a second on a one-off channel of its own.
-  This changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s channels that declare who sends and receives them, and decisions [037](../../decisions/037-while-a-link-is-lost.md), [042](../../decisions/042-vector-clock-records-what-applied.md), and [044](../../decisions/044-table-of-roles.md)'s acknowledgment on the heartbeat, once step 8's decisions are numbered.
+  This changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s channels that declare who sends and receives them, and decisions [037](../../decisions/037-while-a-link-is-lost.md), [042](../../decisions/042-vector-clock-records-what-applied.md), and [044](../../decisions/044-table-of-roles.md)'s acknowledgment on the heartbeat ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)).
   Settled in node 6.4 by the user, 2026-10-16 ([02-units](../network/02-units.md#channels-and-sends)).
 - **Because:**
   - The network can't evaluate a role such as the flying machine, because the session crate that knows it sits above the network.
@@ -1217,6 +1233,8 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 - **Leaves out:** whether the network crate and the transport build on Linux for the case run by hand, which that program's first build settles; and whether `iroh-relay` answers on `127.0.0.1` when its configuration binds it there, which no run has tried.
 
 ## The core helper runs while a feature wants something of it, and the core sends it every want whole
+
+Numbered as [decision 055](../../decisions/055-helper-restarts-when-it-exits.md) on 2026-12-15.
 
 - **Decided:** each feature registers its bindings, captures, playback streams, phrases, and the mouse with `core-helper-service`, each off until the feature turns it on, and its sounds, which the service sends after each `Hello`; the service runs the helper while anything is on, and sends it every want whole after its `Hello` and at each change.
   The helper reports a want it can't carry out and runs the rest, and while that want is on, the service shows the title its feature registered with it, in the pilot's words, as "Your figure's pointing isn't working", until the want goes off or, for a capture, the helper names the program it captures; a failure that arrives after the want went off reaches only the log, and a helper whose input window doesn't open exits before its `Hello`, so it counts as down (user, 2026-11-25; [core log](../core/log.md#2026-11-25-a-helper-warning-named-the-feature-by-its-units-name-so-each-feature-registers-its-warnings-title)).
@@ -1299,8 +1317,10 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## Each PC keeps whole runs within 1 GB, with no minimal recording
 
+Numbered as [decision 068](../../decisions/068-recording-keeps-every-input.md) on 2026-12-15.
+
 - **Decided:** when the core starts, the recording crate deletes the oldest runs while all of them together pass 1 GB; v1 writes no index of a run's sessions, and the recording crate's slice lists the runs by their folders' names, which are their starts in UTC, with their sizes, beside commands that mark the moment and delete a run; and no setting chooses full or minimal recording.
-  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md)'s recording mode, once step 8's decisions are numbered.
+  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md)'s recording mode ([decision 068](../../decisions/068-recording-keeps-every-input.md)).
   Settled in node 6.6 by the user, 2026-10-16, kept at 1 GB with every input recorded by the user, 2026-10-21, and reduced to one rule with no index by the user, 2026-10-23 ([01-recording-and-bug-reports](../recording/01-recording-and-bug-reports.md#what-each-pc-keeps); [recording log][writer]).
 - **Because:** a replay starts at a run's first input ([01-loop-and-edge](../core/01-loop-and-edge.md#what-a-recording-holds)), so a run is kept or deleted whole, and at under 60 MB an hour, 1 GB holds about 17 hours of a busy session (arithmetic); a run with no session takes under 0.5 MB an hour, so it never crowds a session out.
 - **Leaves out:** keeping a run we ask for once the pilot has recorded about 1 GB more, about 17 hours of busy sessions, since the oldest go first; and listing a run's sessions by aircraft and crew, which the uploads after v1 bring with what they need.
@@ -1323,8 +1343,10 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## A session key is written by a member, anyone, or the PF alone, and every write is a request the session crate decides
 
+Numbered as [decision 058](../../decisions/058-channels-declare-delivery-and-priority.md) on 2026-12-15.
+
 - **Decided:** a key declares its writer as each member of itself, any member, settled by the stamp, or the PF alone, whose key the session crate drops from anyone else; every write goes through `WriteKeys`, which any guard on one of its keys refuses whole; the session crate's own keys are `control`, `preflight`, which holds the session's aircraft and preflight's phase, and each member's `member`, `status`, `ready`, which also names whom that member goes without, and `match`.
-  This adds a writer to [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s session keys once step 8's decisions are numbered.
+  This adds a writer to [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s session keys ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)).
   Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#session-keys)).
 - **Because:** the simulation rate, the session's aircraft, and preflight's phase come only from the flying machine, the session's authority ([the connection](../product/03-v1-scope.md#the-connection)), and a key a follower could write would need each feature to check its writer; a Go without written in each member's own key loses no write when two pilots go without two members at once.
 - **Leaves out:** nothing.
@@ -1364,9 +1386,11 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## The core loads only bundles, which the profile builder builds with TypeScript 6.0.3 inside QuickJS-ng
 
+Numbered as [decision 065](../../decisions/065-core-loads-only-built-bundles.md) on 2026-12-15.
+
 - **Decided:** the core never builds a bundle: a published one comes from Pages, and an unpublished one from a local folder that the profile builder or the IDE wrote it into.
   An engine of its own, `profile-build`, type-checks and compiles with TypeScript 6.0.3's `typescript.js` inside QuickJS-ng through rquickjs, the same in CI, in the `dualinput-profile-builder` program with its watch mode, and later in the IDE, which rebuilds on each save; the profile engine parses YAML with saphyr's tree and our own checker, and a bundle's hash is SHA-256.
-  This changes [decision 021](../../decisions/021-profiles-and-plugins-apart-from-releases.md), whose core builds a local bundle itself, once step 8's decisions are numbered.
+  This changes [decision 021](../../decisions/021-profiles-and-plugins-apart-from-releases.md), whose core builds a local bundle itself ([decision 065](../../decisions/065-core-loads-only-built-bundles.md)).
   Settled in node 6.8 by the user, 2026-10-16 ([the profiles' units](../profiles/02-units.md#the-builder)).
 - **Because:**
   - A compiler in the core would ship to every pilot for the few who author, while a crewmate testing with an author can take the author's one bundle file instead of the sources (user, 2026-10-16).
@@ -1378,8 +1402,10 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## CI publishes bundles from a branch it only adds to, at released levels, and the index lists the bundle each level takes
 
+Numbered as [decision 065](../../decisions/065-core-loads-only-built-bundles.md) on 2026-12-15.
+
 - **Decided:** CI's profiles job commits each new bundle and the index to a `pages` branch that Pages serves from a subdomain of ours, and never deletes a file there; it publishes only bundles at levels a release supports, and runs on each release too; it reads each bundle back against its level's frozen schema, and compiles every script at ES2020, and nothing holds the builder's bytes to a release tag; the index lists, for each profile, only the bundles some level takes, the newest at or below it.
-  This answers the line 5.4 raised, and changes [decision 021](../../decisions/021-profiles-and-plugins-apart-from-releases.md), whose index lists every published bundle, once step 8's decisions are numbered.
+  This answers the line 5.4 raised, and changes [decision 021](../../decisions/021-profiles-and-plugins-apart-from-releases.md), whose index lists every published bundle ([decision 065](../../decisions/065-core-loads-only-built-bundles.md)).
   Settled in node 6.8 by the user, 2026-10-16 ([publishing](../profiles/02-units.md#publishing)).
 - **Because:**
   - Pages publishes a branch's folder on each push, so a bundle stays as long as the branch keeps its file.
@@ -1400,8 +1426,10 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## The catching-up machine asks for its catch-up, whose order each machine keeps in memory
 
+Numbered as [decision 061](../../decisions/061-catch-up-order-kept-in-memory.md) on 2026-12-15.
+
 - **Decided:** a following machine asks the flying machine for its catch-up whenever its profile loads after preflight has ended, when preflight ends with its profile loaded, when control passes to another pilot during it, and after a change of control drops a message it applied; each machine's sync engine keeps when its cockpit first took each of an entry's last 16 distinct values, and the flying machine's gives catch-up its order.
-  This changes [decision 040](../../decisions/040-catch-up-first-final-value-order.md), which reads the order from the flying machine's recording, once step 8's decisions are numbered.
+  This changes [decision 040](../../decisions/040-catch-up-first-final-value-order.md), which reads the order from the flying machine's recording ([decision 061](../../decisions/061-catch-up-order-kept-in-memory.md)).
   Settled in node 6.9 by the user, 2026-10-16 ([the sync units](../sync/05-units.md#catch-up)).
 - **Because:**
   - After a pass, only the catching-up machine knows that a catch-up was running.
@@ -1444,8 +1472,10 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## A flight-model sample carries nothing of control, and a receiver drops one from a sender who isn't the PF
 
+Numbered as [decision 059](../../decisions/059-control-changes-only-through-its-key.md) on 2026-12-15.
+
 - **Decided:** a sample carries nothing of the control value, and its PF is its sender; a following machine drops a sample whose sender isn't the session's PF, or whose stamp is no later than the newest it took, until the control key arrives.
-  This changes [decision 036](../../decisions/036-control-is-one-value.md), under which every sample carries the whole value and a receiver adopts a newer one met on a sample, once step 8's decisions are numbered.
+  This changes [decision 036](../../decisions/036-control-is-one-value.md), under which every sample carries the whole value and a receiver adopts a newer one met on a sample ([decision 059](../../decisions/059-control-changes-only-through-its-key.md)).
   Settled in node 6.10 by the user, 2026-10-17 ([taking a sample](../flight-model/01-flight-model-sync.md#taking-a-sample)), with the sample's generation dropped by the user, 2026-10-23 ([architecture log](log.md#2026-10-23-a-review-against-the-simplicity-rule-cut-eight-guards-and-kept-every-designed-feature-it-questioned)).
 - **Because:**
   - Only the flying machine sends samples, and the network hands each message to its handler with its sender's pilot ID ([channels and sends](../network/02-units.md#channels-and-sends)), so the sender check drops an ex-PF's late samples and a new PF's that come before the key.
@@ -1465,10 +1495,12 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## Pointer sync sends each gesture as it happens, and the panel bridge sends no span
 
+Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on 2026-12-15.
+
 - **Decided:** a gesture on a synced display goes to the crew as a down, its moves at most every 33ms once the pointer has moved 2px, a held message each second nothing else goes, and an up, each a cockpit message keyed by the display; each other machine's panel plays each as it arrives, and a long press plays for as long as it's held; the cockpit stream's gaps, on the core's counter, time a gesture in a replay.
   A gesture's down, moves, and held messages count as applied once handed to the display's panels, and its up once they're done with it, or after 1s; the catch-up that preflight's end starts plays the gestures queued behind its writes, and any other catch-up skips them.
   This settles the spine's item on which clock the panel bridge measures a span on: it sends none ([left open](01-spine.md#left-open)).
-  It changes [03-v1-scope](../product/03-v1-scope.md#pointer-sync)'s pointer sync, which carries over FS Copilot's gesture sent whole at its release, with a hold capped at 1.5s, and leaves long presses out of v1 (user, 2026-10-17); and it changes [decision 042](../../decisions/042-vector-clock-records-what-applied.md), under which a press counts as applied once played through to its release and a receiver skips every press during its own catch-up, once step 8's decisions are numbered.
+  It changes [03-v1-scope](../product/03-v1-scope.md#pointer-sync)'s pointer sync, which carries over FS Copilot's gesture sent whole at its release, with a hold capped at 1.5s, and leaves long presses out of v1 (user, 2026-10-17); and it changes [decision 042](../../decisions/042-vector-clock-records-what-applied.md), under which a press counts as applied once played through to its release and a receiver skips every press during its own catch-up ([decision 062](../../decisions/062-gestures-go-as-they-happen.md)).
   Settled in node 6.11 by the user, 2026-10-17 ([a gesture](../pointer-sync/01-pointer-sync.md#a-gesture); [playing a gesture](../pointer-sync/01-pointer-sync.md#playing-a-gesture)).
 - **Because:**
   - FS Copilot's record rejects live streaming for "More packets, more reordering risk, and no proven benefit", naming no mechanism (FS Copilot fork, `record/pointer-forwarding/docs/13-pr-prep.md`, 4.7), and the cockpit stream carries every message in one causal order.
@@ -1478,6 +1510,8 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 - **Leaves out:** how a display takes the `mouseup` on the document that ends a gesture whose rest never came, which a case in the sim settles.
 
 ## A display takes no press while another pilot's gesture plays on it, and a machine other than the PF's locks its displays while it has no link up to the PF or is catching up
+
+Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on 2026-12-15.
 
 - **Decided:** from another pilot's down to their up, the bridge holds an unseen lock over the display, which the panel module renews at each of the gesture's messages and no message from the core renews, lapsing 2s after the last; a press that lands on it is dropped and paints it in one solid color, with no words, until that press's up, and a lock a blocked press is held on stays until that up; on a machine other than the PF's, every synced display locks, visibly, while this core has no link up to the PF and while its replay or its catch-up runs, and nothing locks in preflight; pointer sync asks for a lock only once its own pilot's gesture on that display has ended.
   This adds catch-up to the times [decision 037](../../decisions/037-while-a-link-is-lost.md) and [the replay](../sync/04-order-and-recovery.md#the-replay) lock a PM's displays.
@@ -1601,10 +1635,12 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## v1 builds no plugins, and a profile reads a gauge's JavaScript through `instrument()` and writes it only through the gauge's H: events
 
+Numbered as [decision 063](../../decisions/063-v1-builds-no-plugins.md) on 2026-12-15.
+
 - **Decided:** v1 builds no plugins crate, plugin API, `plugin:` key, `plugin.state` or `plugin.write` form, `ops` module, or `Mechanisms` routine.
   A state entry may watch `instrument(key, path)`, a value in a gauge's JavaScript, which state sync's panel module `instrument-reads` reads every 250ms in the gauge's panel: a path of own data properties from the instrument, ending in a number, text, or boolean, with no method call (the design review after node 6, user, 2026-10-18); a boolean reads as 1 or 0, and any other value is an error for the entry, with state sync's notification; and the engine holds a write to such an entry until its first reading.
   A profile writes a gauge's state only through the gauge's H: events, in write functions that check the mode another entry syncs, and the Baron 58P's tablet failures and its ADF's elapsed seconds stay out of v1.
-  This changes [decision 020](../../decisions/020-plugin-code-runs-only-in-core.md), whose 58P plugin reads its gauges through our panel bridge, and [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), whose aircraft gets a second runtime for its plugin, once step 8's decisions are numbered; and [03-v1-scope](../product/03-v1-scope.md#plugins), [04-room-for-later](../product/04-room-for-later.md#plugins), [01-format-and-delivery](../profiles/01-format-and-delivery.md#plugins), and [the code map](02-code-map.md#the-units), which build the 58P's plugin, its hooks, `ops`, and `Mechanisms` in v1.
+  This changes [decision 020](../../decisions/020-plugin-code-runs-only-in-core.md), whose 58P plugin reads its gauges through our panel bridge, and [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), whose aircraft gets a second runtime for its plugin ([decision 063](../../decisions/063-v1-builds-no-plugins.md)); and [03-v1-scope](../product/03-v1-scope.md#plugins), [04-room-for-later](../product/04-room-for-later.md#plugins), [01-format-and-delivery](../profiles/01-format-and-delivery.md#plugins), and [the code map](02-code-map.md#the-units), which build the 58P's plugin, its hooks, `ops`, and `Mechanisms` in v1.
   Settled in node 6.15 by the user, 2026-10-17 ([plugins and the sandbox](../plugins/01-plugins.md)).
 - **Because:**
   - Each setting of the 58P's that no variable shows is a field its gauge's constructor sets and its H: events change, which state sync already fires, so the plugin's one job a profile couldn't do was reading (read in bksq-aircraft-baronpro 0.1.1, `KR87A.js`, `KAS297B.js`, and `bksq_wradar1.js`; [plugins log](../plugins/log.md)).
@@ -1645,9 +1681,11 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## Any client changes any setting and quits, and a setting registers its label and what its type doesn't say
 
+Numbered as [decision 052](../../decisions/052-efb-app-is-the-one-full-window.md) on 2026-12-15.
+
 - **Decided:** any client changes any setting with `clients`' one command, and sends the session crate's Quit, and which app offers which setting, and Quit, is the apps' design.
   A setting registers, beside its key, type, and default, a label in its feature's words and what an app needs that the type doesn't say: a number's range, a list's choices or the slice that lists them, and whether only its feature's part shows it; a development setting says so, and shows in no app.
-  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md), whose EFB app offers no setting in v1, once step 8's decisions are numbered.
+  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md), whose EFB app offers no setting in v1 ([decision 052](../../decisions/052-efb-app-is-the-one-full-window.md)).
   Settled in node 6.16 by the user, 2026-10-17 ([settings](../interface/01-apps.md#settings)).
 - **Because:**
   - The core keeps the settings and decides what each does ([decision 016](../../decisions/016-core-keeps-pilots-settings.md)), so a rule on which client may change one guards nothing, and every client of v1 is ours on 127.0.0.1 (user, 2026-10-17).
@@ -1657,9 +1695,11 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## The banner stays open through a session's flights and shows or hides its own content, and the EFB app's code opens it in each flight
 
+Numbered as [decision 056](../../decisions/056-banner-stays-open-through-flights.md) on 2026-12-15.
+
 - **Decided:** in each flight of a session, the EFB app's code opens the banner panel, calling `TOOLBAR_BUTTON_TOGGLE` again after a wait the cases in the sim set until a banner page's socket opens, which `clients`' slice reports; the panel then stays open, and the banner's page shows and hides its notifications and the preflight summary itself, from the slices it watches, so the session's slice carries no wanted state; a pilot who closes it from its toolbar button keeps it closed until the next flight; the EFB app's code closes it once when the session ends or the core says `bye`.
   A click on a notification outside its action sends `clients`' command, which sends the EFB app the order that opens the EFB onto our app.
-  This changes [decision 012](../../decisions/012-efb-app-opens-banner-panel.md), whose EFB app opens the panel when the session has something to show and closes it, once step 8's decisions are numbered; it was settled in node 6.16 as the core saying whether the banner should be open, and changed in the design review after node 6 (user, 2026-10-18; [the banner](../interface/01-apps.md#the-banner)).
+  This changes [decision 012](../../decisions/012-efb-app-opens-banner-panel.md), whose EFB app opens the panel when the session has something to show and closes it ([decision 056](../../decisions/056-banner-stays-open-through-flights.md)); it was settled in node 6.16 as the core saying whether the banner should be open, and changed in the design review after node 6 (user, 2026-10-18; [the banner](../interface/01-apps.md#the-banner)).
 - **Because:**
   - The interface log's 2026-10-04 run left the panel open and showed and hid its elements by CSS without toggling the panel ([interface log](../interface/log.md#2026-10-04-an-in-game-panel-of-ours-takes-clicks-and-opens-from-code-in-the-toolbars-and-the-efbs-pages-but-not-in-a-cockpit-page)), and opening and closing on each change of a wanted state could reopen a banner that had just closed, if the call toggles rather than sets, which is unverified.
   - The call opened our panel from the EFB's document (measured on MSFS 2024, 2026-10-04 and 2026-10-09, [interface log](../interface/log.md#2026-10-09-installed-from-the-community-folder-our-toolbar-script-loads-at-the-flight-load-and-it-and-our-efb-apps-code-each-open-the-banner-when-the-client-asks-over-the-commbus)), and a closed panel's socket stayed open for the 35s a run watched ([interface log](../interface/log.md#2026-10-08-a-pages-websocket-stays-open-after-the-page-is-gone-and-the-commbus-reaches-every-page-we-use-in-the-menu-and-every-cockpit-panel)), so the socket `clients` closes 8s after the page's last message says whether it's up.
@@ -1668,9 +1708,11 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## Dual Input has no watcher, and the desktop app runs from login as a tray icon doing its jobs
 
+Numbered as [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md) on 2026-12-15.
+
 - **Decided:** the desktop app starts at login as a tray icon alone, from a Run value with `--tray` that Velopack's install hook writes, and its Rust side does every job the spine and decision 002 give the watcher; one copy runs for each data folder, so a second start opens the running one's window; closing the window destroys it; its socket to the core is open while its window is open; and the tray's Quit sends the session crate's Quit and ends the app.
   It wants a core while the sim runs, its window is open, or a session file exists, starts one from its own folder when the port file names none that runs, starts one again 2s after an exit other than 0, and after an exit with 0 starts none until the sim next starts or its window next opens.
-  This changes [decision 002](../../decisions/002-core-starts-with-every-sim-run.md), whose watcher the desktop app replaces, and drops [decision 015](../../decisions/015-watcher-reads-files-core-writes.md), once step 8's decisions are numbered.
+  This changes [decision 002](../../decisions/002-core-starts-with-every-sim-run.md), whose watcher the desktop app replaces, and drops [decision 015](../../decisions/015-watcher-reads-files-core-writes.md) ([decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md)).
   Settled in node 6.17 by the user, 2026-10-18 ([one program from login](../install/01-installing-and-updating.md#one-program-from-login)).
 - **Because:**
   - A Tauri 2 app with a tray icon and no window took 2.2 MB of Task Manager's memory, and 3.7 MB once a window it had opened was destroyed, while a hidden window kept WebView2's 72.3 MB (measured on our development machine, 2026-10-18, [install log](../install/log.md#2026-10-18-a-tauri-2-app-idles-as-a-tray-icon-in-22-mb-and-gives-back-webview2s-69-mb-once-its-window-is-destroyed-but-not-while-its-hidden)).
@@ -1706,9 +1748,11 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## The desktop app writes our finished package wherever it's missing or of another version, and the BlurPage copy ships in it
 
+Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-package.md) on 2026-12-15.
+
 - **Decided:** while the sim is closed, at its start and each time the sim closes, the desktop app copies our package, as the build finished it, into each packages folder's `Community` where it's missing or its `manifest.json`'s `package_version` isn't the app's version, and, since node 6.18, only when the app runs from Velopack's `current\` folder, as an installed app does ([our package](../build/01-the-build.md#our-package)), copying it into `DualInput\` beside `Community` first and swapping it in by rename, and nothing watches `Community` between those moments (user, 2026-10-18).
   The BlurPage copy ships in the package, built from the sim's stock file as our `VCockpit.js` is, and a release follows any sim update that changes either (user, 2026-10-18).
-  This changes [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-current.md), whose watcher makes the copy on each pilot's PC, once step 8's decisions are numbered.
+  This changes [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-current.md), whose watcher makes the copy on each pilot's PC ([decision 051](../../decisions/051-blurpage-copy-ships-in-our-package.md)).
   Nothing asks the pilot for a packages folder.
   Settled in node 6.17 by the user, 2026-10-18 ([our package](../install/01-installing-and-updating.md#our-package), [the packages folders](../install/01-installing-and-updating.md#the-packages-folders)).
 - **Because:**
@@ -1845,7 +1889,9 @@ Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) o
 
 ## The design review after node 6 trims parts of decisions 019, 036, and 037, and holds each entry's writes until its first reading
 
-- **Decided:** each of these goes, from the numbered decisions named, once step 8's decisions are numbered (user, 2026-10-18):
+Numbered on 2026-12-15 as parts of decisions [055](../../decisions/055-helper-restarts-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md).
+
+- **Decided:** each of these goes, from the numbered decisions named, as decisions [055](../../decisions/055-helper-restarts-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md) record (user, 2026-10-18):
   - from [decision 019](../../decisions/019-input-and-audio-run-in-helper.md), the core restarting a helper it hasn't heard from in 8s: the helper sends no `Alive`, and counts as down only when it exits or its `Hello` differs;
   - from [decision 036](../../decisions/036-control-is-one-value.md), a receiver adopting a newer control value met on any message or sample, since control changes only through the session's control key; and a leaving PF closing once the PM's messages carry the new value, since it closes 1s after the pass;
   - from [decision 037](../../decisions/037-while-a-link-is-lost.md), a core that starts with a session file asking the crew whether its pilot is still in, since it rejoins as a late joiner whenever a member answers.

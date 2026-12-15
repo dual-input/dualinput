@@ -1,5 +1,8 @@
 # 047: The sandbox's time limit counts QuickJS-ng's interrupt checks, not the clock
 
+> **Note**
+> [Decision 064](064-write-function-at-limit-stops-its-entry.md) changes what a write function at its limit costs: its entry stops syncing on that machine for the rest of the load.
+
 A call into a profile's script or a plugin stops after a fixed count of the interrupt checks QuickJS-ng makes, which stage 12 sets to about 100ms of a call on our development machine, where [decision 046](046-sandbox-runtimes-and-limits.md) stops it at 100ms by the clock.
 This changes 046's time limit alone: its runtimes, its memory limit, its cap on a value, and what a call at a limit does all stay.
 Decided by the user on 2026-10-23, in a review of the designs against CLAUDE.md's rule on mechanisms ([architecture log](../areas/architecture/log.md#2026-10-23-a-review-against-the-simplicity-rule-cut-eight-guards-and-kept-every-designed-feature-it-questioned)).

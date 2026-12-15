@@ -1,5 +1,9 @@
 # 030: Our code in the sim is type-checked against ES2017 and bundled by esbuild at es2017
 
+> **Note**
+> [Decision 067](067-interface-draws-with-react-and-kit.md) takes the MSFS Avionics Framework out of what we bundle, so each page in the sim bundles React instead, and has the desktop app and the EFB app share one kit of components.
+> TypeScript checks our code in the sim against `es2017` and `dom` alone.
+
 TypeScript checks the types of our code in the sim with its `lib` set to `DOM`, `DOM.Iterable`, `ES2017`, and `ES2021.WeakRef`, and esbuild bundles each page's code, our pinned framework included, at `es2017`.
 The EFB app and the desktop app's pages share TypeScript logic and ts-rs's types, compiled this way for the EFB app.
 Decided by the user on 2026-10-09, in node 1.6 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#our-code-in-the-sim-is-type-checked-against-es2017-and-bundled-by-esbuild-at-es2017).

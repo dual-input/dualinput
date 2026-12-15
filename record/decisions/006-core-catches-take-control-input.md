@@ -1,5 +1,8 @@
 # 006: The core catches the take-control key and buttons
 
+> **Note**
+> [Decision 052](052-efb-app-is-the-one-full-window.md) moves the binding from the desktop app to the EFB app, where the pilot binds the key or button.
+
 The core reads the pilot's keyboard and flight hardware through Windows' input APIs, by way of the helper it starts ([decision 019](019-input-and-audio-run-in-helper.md)), rather than mapping the input through SimConnect.
 Decided by the user on 2026-10-07 and 2026-10-08, in nodes 1.1 and 1.3 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-core-catches-the-take-control-key-and-buttons).
 

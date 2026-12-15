@@ -1,7 +1,7 @@
 # Avatars: tentative decisions
 
 What the avatar experiments have settled for now about the figure's hands, each with the findings behind it and what it leaves out.
-Avatar sync's design, [01-avatars](01-avatars.md), confirms each one or changes it, as [its table](01-avatars.md#avatars-tentative-decisions) says, and each becomes a decision in `record/decisions/` when step 8's decisions are numbered ([where answers go](../architecture/plan.md#where-answers-go)).
+Avatar sync's design, [01-avatars](01-avatars.md), confirms each one or changes it, as [its table](01-avatars.md#avatars-tentative-decisions) says, and none is numbered, since none changes a numbered decision ([where answers go](../architecture/plan.md#where-answers-go)).
 p25 drove our figure, `CROSSCHECK_Figure`, in the Baron's right seat by the decisions below, parked and in flight, while our test pilot clicked from the left seat ([log](log.md#2026-10-03-in-the-right-seat-the-figures-hands-followed-the-yoke-rules-with-the-right-hand-on-the-yoke-and-the-module-held-it-in-its-seat-at-up-to-185-kt-gs)).
 It cast from `SimConnect_CameraGet`'s `SIMOBJECT` referential and never left the cockpit, so the `WORLD` ray, the fresh cast for drags outside, and the reach of up to 3m on foot haven't run on the figure.
 The findings are in [the avatars log](log.md), and the questions still open are in the idea [Avatar sync](../product/ideas.md#avatar-sync).

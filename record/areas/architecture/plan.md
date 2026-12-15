@@ -74,6 +74,7 @@ This plan holds each node's question, its status, and its `Raised elsewhere:` li
 
 Once a root's top-level answers pass its walk through a session ([how the tree grows](#how-the-tree-grows)), write each tentative decision from its nodes in this area's `decisions.md` as a numbered decision in `record/decisions/`, and link the tentative one to it.
 A node's answer isn't checked against every other node's until that walk, and a numbered decision can't be edited, so numbering waits for it.
+Of step 8's nodes, 5 to 8, number only the tentative decisions that change a numbered one, since the design docs hold the rest and a second copy of each would go stale (user, 2026-12-15).
 
 ## Reopening a node
 

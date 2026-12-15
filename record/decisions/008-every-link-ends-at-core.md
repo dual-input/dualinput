@@ -1,5 +1,9 @@
 # 008: Every link between our components ends at the core
 
+> **Note**
+> [Decision 053](053-efb-app-links-to-desktop-app.md) adds a link that doesn't end at the core, between the EFB app and the desktop app.
+> The desktop app, which does the watcher's jobs, holds the link to the release host.
+
 No two of Dual Input's components talk to each other directly, apart from the watcher downloading updates from the release host: each talks to the core, and the core passes on what another needs.
 Apart from the announcements through which the sim's pages find the core and learn whether a session runs ([decision 009](009-sim-pages-find-core-over-commbus.md)), the core uses the CommBus and `L:` variables only to reach the aircraft's state.
 Soft takeover, a Soon pick, would add a hold flag for each lever as an `L:` variable for the pilot's binding tool to read, and whether such a tool can make a binding wait on one is unverified ([ideas](../areas/product/ideas.md#soft-takeover-on-handover)).

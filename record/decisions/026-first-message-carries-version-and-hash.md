@@ -1,5 +1,8 @@
 # 026: Every first message carries one version number and a hash of the message crate
 
+> **Note**
+> [Decision 050](050-desktop-app-does-watchers-jobs.md) takes out the watcher, so the programs that carry the version number are the core, the helper, and the desktop app.
+
 The watcher, the core, the helper, the desktop app, and the Community package, with the WASM module in it, carry one version number, which the build writes into each from one place.
 Each first message, the module's version slot, and each pilot's join carry that version and a hash of the message crate, both as text.
 A core refuses a join whose version or hash differs from its own, and on one machine it logs a component whose version or hash differs from its own.

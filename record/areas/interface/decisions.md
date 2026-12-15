@@ -5,6 +5,8 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
 ## Dual Input's one full window is its EFB app
 
+Numbered as [decision 052](../../decisions/052-efb-app-is-the-one-full-window.md) on 2026-12-15.
+
 - **Decided:** every screen a pilot uses Dual Input through is in the EFB app: hosting and joining, the crew, preflight and Go to, take-control's button and its binding, the settings, traffic's packs, ATC audio, and the recordings.
   Quit lives only in the [tray](#the-desktop-app-shows-velopacks-windows-and-its-own-figures-and-the-build-designs-the-rest).
   The desktop app stays the Tauri program that runs from login as a tray icon and does the watcher's jobs, and its window shows only its own screens: [the last 24 hours of what it takes of the PC, which it records itself, what it does, Start with Windows, the version, Quit's ask, and the first run's welcome](#the-desktop-app-shows-velopacks-windows-and-its-own-figures-and-the-build-designs-the-rest).
@@ -66,6 +68,8 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
 ## The apps draw with a kit of our own components, styled with Tailwind 3
 
+Numbered as [decision 067](../../decisions/067-interface-draws-with-react-and-kit.md) on 2026-12-15.
+
 - **Decided:** the EFB app, [the banner](#the-banner-draws-with-react-and-the-kit), and the desktop app's screens draw with one kit of our own React components, styled with Tailwind 3 through msfs-tailwind ([below](#tailwind-3-reaches-the-kit-through-msfs-tailwind-a-preset-of-our-own-for-coherent-gt)).
   Each page bundles React, pinned to 19.2.7, at `es2017` ([decision 030](../../decisions/030-in-sim-code-es2017-esbuild.md)).
   The kit's components use none of the EFB API's controls, while the EFB API stays the way our app registers with the EFB ([below](#the-efb-app-touches-the-framework-only-to-register-through-the-efbs-own-copy)).
@@ -82,6 +86,8 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 - **Leaves out:** what [the kit's package](#the-kit-and-dual-inputs-palette-are-one-package-in-this-repository) leaves out, and React's times under a flight's load, since p23 measured them at the world map.
 
 ## The banner draws with React and the kit
+
+Numbered as [decision 067](../../decisions/067-interface-draws-with-react-and-kit.md) on 2026-12-15.
 
 - **Decided:** the banner's page draws its notifications and the preflight summary with React and the kit, in a page of its own on page-client, which bundles its own copy of React and no copy of the MSFS Avionics Framework.
   State sync's checklist and the rest of preflight's help are the EFB app's, so the banner shows no part's view in places of its own.
@@ -119,6 +125,8 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 - **Leaves out:** whether some of our engines or tools belong in `src/packages/` too, which a later review of the workspace may find (user, 2026-10-25).
 
 ## The EFB app touches the framework only to register, through the EFB's own copy
+
+Numbered as [decision 067](../../decisions/067-interface-draws-with-react-and-kit.md) on 2026-12-15.
 
 - **Decided:** none of our pages imports `@microsoft/msfs-sdk`.
   The EFB app's registration uses the EFB's own copy, its global `msfssdk`, for the app's `available` subject and the one host element the EFB renders, into which React mounts, as p23's app does.
@@ -227,12 +235,14 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 
 ## Traffic and ATC audio are shared apart, each by a switch of its own
 
+Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md) on 2026-12-15.
+
 - **Decided:** traffic and ATC audio are shared as two features, each with its own host and its own switch, and Dual Input doesn't check whether one pilot holds both roles.
   The Traffic tab's "Share my traffic" writes the traffic host's key, and the ATC audio tab's "Share my ATC" writes the ATC host's, each by itself, so a pilot can share either without the other, and a crew that wants one host for both turns both on.
   Each role keeps the rest of its row in [the table of roles](../session/01-roles-and-members.md#the-table-of-roles): any pilot takes it at any time by turning their own switch on, which turns the old holder's off, and only leaving the session releases it.
   On the session page, each host's crew row carries a chip with the icon of the tab whose role they hold, a plane for traffic and a headset for ATC.
   Each switch sends the session crate's `session.share` with its own role's key, which claims that key alone or releases it, and no request claims several together (user, 2026-11-15).
-  This changes [03-v1-scope](../product/03-v1-scope.md#hearing-atc)'s rule that the traffic host is also the ATC host, [roles and members](../session/01-roles-and-members.md#the-traffic-and-atc-host), the code map's [traffic and ATC switch](../architecture/02-code-map.md#the-traffic-and-atc-switch), and the architecture's tentative decision that [one request claims both](../architecture/decisions.md#traffic-and-atc-audio-each-hold-a-role-and-one-request-claims-both), and [decision 044](../../decisions/044-table-of-roles.md), which gives the two one role that can split, once step 8's decisions are numbered.
+  This changes [03-v1-scope](../product/03-v1-scope.md#hearing-atc)'s rule that the traffic host is also the ATC host, [roles and members](../session/01-roles-and-members.md#the-traffic-and-atc-host), the code map's [traffic and ATC switch](../architecture/02-code-map.md#the-traffic-and-atc-switch), and the architecture's tentative decision that [one request claims both](../architecture/decisions.md#traffic-and-atc-audio-each-hold-a-role-and-one-request-claims-both), and [decision 044](../../decisions/044-table-of-roles.md), which gives the two one role that can split ([decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)).
   Settled by the user on 2026-10-31.
 - **Because:**
   - Each half has crews that want it alone.
@@ -389,6 +399,8 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
   The tray takes the 256px picture Tauri hands it, which Windows shrinks, and it looked right to the user on our development machine at its scaling (user, 2026-11-21).
 
 ## The desktop app tells the EFB app about updates and the firewall over a fixed local port
+
+Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) on 2026-12-15.
 
 - **Decided:** updates stay out of the core: the desktop app serves the update's state and the firewall rule's on a fixed 127.0.0.1 port, and the EFB app connects to it directly.
   The EFB app shows a new version and asks to restart the sim to install it, and the desktop app then closes the sim, installs, and starts the sim again.

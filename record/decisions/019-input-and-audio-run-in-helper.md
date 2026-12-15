@@ -1,5 +1,10 @@
 # 019: The core's input and audio work runs in a helper it starts
 
+> **Note**
+> [Decision 055](055-helper-restarts-when-it-exits.md) changes when the core restarts the helper: only when it exits, and never for silence.
+> [Decision 052](052-efb-app-is-the-one-full-window.md) moves binding a key and listing the output devices from the desktop app to the EFB app.
+> The voice phrases, and the microphone with them, left v1 for a later pick (user, 2026-10-17; [voice phrases](../areas/product/03-v1-scope.md#voice-phrases)), so the helper does neither job.
+
 The core's work with Windows input and audio, through Raw Input, the microphone, ATC capture, playback, and the speech recognizer, runs in the helper, a program of its own.
 The core starts the helper in a session and while the desktop app binds a key or lists the output devices, starts it again if it exits, and talks to it over its standard input and output.
 Decided by the user on 2026-10-08, in node 1.3 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-cores-input-and-audio-work-runs-in-a-helper-it-starts).

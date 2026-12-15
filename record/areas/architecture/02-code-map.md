@@ -391,7 +391,7 @@ The platform also offers a request that claims several keys together, refused wh
 The platform never knows what either key is for, and deleting traffic removes its switch with its part.
 Each key's stamp counts that key's own changes ([01-between-machines](../network/01-between-machines.md#channels)).
 When both pilots flip the switch at once, both keys carry the same counts, so both settle on the same pilot (unverified; a [node 7](plan.md#7-testing) bench case in which both pilots claim at once settles it).
-This changes [decision 044](../../decisions/044-table-of-roles.md), which gives the two one role that can split, once step 8's decisions are numbered.
+This changes [decision 044](../../decisions/044-table-of-roles.md), which gives the two one role that can split ([decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)).
 
 ### Budgets
 
@@ -401,7 +401,7 @@ Each is a starting value, which [node 7](plan.md#7-testing)'s bench measures:
 - A handler takes at most 1ms, apart from calls into QuickJS-ng, which keep their limit of a count of interrupt checks, about 100ms on our development machine ([decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), [decision 047](../../decisions/047-sandbox-time-limit-counts-interrupt-checks.md)).
   One call at that limit holds back about 9 sim updates, in order (arithmetic), and about 5 of ATC audio's 20ms frames, which would reach the playback buffer after their turn and be dropped if the buffer holds less than 100ms (unverified; the ATC design sets the buffer, and the bench measures it).
 - A write function that hits its limit fails that write, and its entry stops syncing on its own machine for the rest of the load, skipping arriving changes to the entry and sending none, because on one loop a stuck call holds up every input behind it ([decisions.md](decisions.md#a-write-function-that-hits-its-limit-stops-its-entry-syncing-for-the-rest-of-the-load)).
-  This changes decision 046 for write functions once step 8's decisions are numbered.
+  This changes decision 046 for write functions ([decision 064](../../decisions/064-write-function-at-limit-stops-its-entry.md)).
 - The loop is busy less than 20% of one CPU core through a busy flight.
 
 ## The sim seam
@@ -585,7 +585,7 @@ out.module().end(routine::FOLLOW);                              // when this pil
 - **Through a gap:** `Follow` asks for the freeze in every frame it runs, so the aircraft stays frozen before its first sample is old enough to write and after it runs past its newest one.
   Past its newest sample, and before its first, `Follow` moves the frozen aircraft on, carrying it and then easing it in, and through a gap longer than 2s it holds the aircraft once the carry ends ([through a gap](../flight-model/01-flight-model-sync.md#through-a-gap), [its first frames](../flight-model/01-flight-model-sync.md#its-first-frames)).
 
-The module never learns the session's state, so routines' slots replace the control slot of [decision 017](../../decisions/017-core-writes-control-slot-every-200ms.md), which the core writes every 200ms with the session's state and a counter, and a numbered decision records the change when step 8's decisions are numbered.
+The module never learns the session's state, so routines' slots replace the control slot of [decision 017](../../decisions/017-core-writes-control-slot-every-200ms.md), which the core writes every 200ms with the session's state and a counter, as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md) records.
 [Decision 005](../../decisions/005-wasm-module-writes-following-aircraft.md)'s 1s timeout stands with less to undo: it also clears every variable of ours that holds something back, and no v1 routine sets one, so the freeze is all that's left.
 
 ### What a routine can ask for

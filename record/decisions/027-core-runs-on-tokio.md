@@ -1,5 +1,8 @@
 # 027: The core runs on tokio
 
+> **Note**
+> [Decision 066](066-loop-timers-on-own-thread.md) moves the loop's timers off tokio, to a thread of their own, and takes out the listener beyond the PC.
+
 The core's Rust code runs its sockets, timers, and other waiting work on tokio, the async runtime.
 Its WebSocket library is a choice inside the core, which accepts a connection only with the `Origin` it allows ([decision 013](013-core-accepts-sim-origin-or-none.md)) and can listen beyond the PC, off by default ([01-spine](../areas/architecture/01-spine.md#left-open)).
 Decided by the user on 2026-10-09, in node 1.6 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-core-runs-on-tokio).

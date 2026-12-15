@@ -1,5 +1,8 @@
 # 018: Dual Input is written in Rust, and in TypeScript where an engine runs it
 
+> **Note**
+> [Decision 050](050-desktop-app-does-watchers-jobs.md) takes out the watcher, whose jobs the desktop app's program does, in Rust as this decision has it.
+
 The core, the helper, the watcher, the desktop app's program, and the WASM module are Rust, and TypeScript is for the code in Coherent GT, the desktop app's pages, plugins, and the backend ([01-spine](../areas/architecture/01-spine.md#language-and-toolchains)), while a profile's script is JavaScript in its YAML, which TypeScript checks against our declarations ([decision 045](045-profile-format-yaml-and-javascript.md)).
 The core reaches the sim through the SDK's own `SimConnect.dll` and runs plugins and write functions in QuickJS-ng, embedded through rquickjs, with memory and time limits; the desktop app is a Tauri app; and the WASM module is built with Navigraph's cargo-msfs and packaged by our own script.
 The Rust code's bindings to the SDK are generated from the SDK's headers, and the Rust components share one crate that defines the messages they trade.

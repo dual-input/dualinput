@@ -1,5 +1,9 @@
 # 007: The core runs Dual Input's audio
 
+> **Note**
+> [Decision 052](052-efb-app-is-the-one-full-window.md) moves the output device's setting from the desktop app to the EFB app.
+> The voice phrases, and the microphone with them, left v1 for a later pick (user, 2026-10-17; [voice phrases](../areas/product/03-v1-scope.md#voice-phrases)), so the core captures no microphone and runs no speech recognizer.
+
 The core captures the pilot's microphone and runs the speech recognizer, captures the ATC app's audio by process, and plays ATC and Dual Input's own sounds on the device the pilot picks, in the helper the core starts ([decision 019](019-input-and-audio-run-in-helper.md)), so the desktop app stays optional.
 Decided by the user on 2026-10-07 and 2026-10-08, in nodes 1.1 and 1.3 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-core-runs-dual-inputs-audio).
 

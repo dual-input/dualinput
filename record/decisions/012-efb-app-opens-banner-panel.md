@@ -1,5 +1,8 @@
 # 012: The EFB app's code opens the banner panel
 
+> **Note**
+> [Decision 056](056-banner-stays-open-through-flights.md) changes when the panel is open: the EFB app's code opens it in each flight of a session, and it stays open, with its page showing and hiding what's on it.
+
 In a session, the EFB app's code opens the banner panel when the core says the session has something to show, and closes it, by calling `TOOLBAR_BUTTON_TOGGLE` from the EFB's document.
 Dual Input ships no script in the toolbar's document.
 Decided by the user on 2026-10-09, in node 1.5 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-efb-apps-code-opens-the-banner-panel).

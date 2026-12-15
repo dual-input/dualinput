@@ -100,7 +100,7 @@ fn send(me: &mut FlightModel, sample: Sample, cx: &mut Cx) {
 - **A received message reaches its channel's handler** with its sender's pilot ID and restart count and its input's stamp.
   The handler checks who may send it, since only units above the network can read control, as a flight-model sample made under an older control value is dropped by flight-model sync ([control](01-between-machines.md#control)).
   A message on a channel no unit registered, such as a plugin's that runs only on the other machine, is dropped.
-- A channel declares no sender or receiver beyond this, which changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s "who sends and receives it" once step 8's decisions are numbered: the network can't evaluate a role such as "the flying machine", because the session crate that knows it sits above the network.
+- A channel declares no sender or receiver beyond this, which changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s "who sends and receives it" ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)): the network can't evaluate a role such as "the flying machine", because the session crate that knows it sits above the network.
 
 ### The first message
 
@@ -167,7 +167,7 @@ fn send(me: &mut FlightModel, sample: Sample, cx: &mut Cx) {
 - From a heartbeat, the receiver takes T1 as its own earlier send stamp, echoed back, T2 as the other core's receive stamp of it, T3 as this packet's send stamp, and T4 as this input's stamp, and keeps the offset ½[(T2 − T1) + (T3 − T4)] with the shortest round trip of the last 8, as [decision 038](../../decisions/038-clock-offset-from-timed-exchange.md) has it.
 - Receive stamps are the queue's, read as the edge pushes the input ([the queue](../core/01-loop-and-edge.md#the-queue)), so the error left is the time between the socket and the queue, and between QUIC and the wire, which the shortest round trip keeps small.
 - The heartbeat carries no acknowledgment of the cockpit stream, because the network sits below the cockpit-stream crate, and carrying its vector clock would take a second hook like the session's opener.
-  The cockpit-stream crate sends its clock once a second on a `Newest` channel of its own, at up to one more packet a second, about 58 bytes of headers ([2.2]), where [04-order-and-recovery](../sync/04-order-and-recovery.md#the-cockpit-stream) and decisions [037](../../decisions/037-while-a-link-is-lost.md), [042](../../decisions/042-vector-clock-records-what-applied.md), and [044](../../decisions/044-table-of-roles.md) have it ride the heartbeat, which this changes once step 8's decisions are numbered.
+  The cockpit-stream crate sends its clock once a second on a `Newest` channel of its own, at up to one more packet a second, about 58 bytes of headers ([2.2]), where [04-order-and-recovery](../sync/04-order-and-recovery.md#the-cockpit-stream) and decisions [037](../../decisions/037-while-a-link-is-lost.md), [042](../../decisions/042-vector-clock-records-what-applied.md), and [044](../../decisions/044-table-of-roles.md) have it ride the heartbeat, which this changes ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)).
 - Each sender's offset sits in the network's state, by pilot ID and restart count, for flight-model sync to read.
 
 ### The endpoint key

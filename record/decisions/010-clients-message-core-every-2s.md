@@ -1,5 +1,8 @@
 # 010: Every client sends the core a message every 2s
 
+> **Note**
+> [Decision 055](055-helper-restarts-when-it-exits.md) changes this decision for the helper, which sends no message to show it's alive and is started again only when it exits, and has the core send each client a message every 2s too.
+
 Every page, the desktop app, and the helper send the core a message every 2s, and the core closes a socket it hasn't heard from in 8s, and restarts a helper it hasn't heard from in 8s.
 Decided by the user on 2026-10-08, in nodes 1.2 and 1.3 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#every-client-sends-the-core-a-message-every-2s).
 

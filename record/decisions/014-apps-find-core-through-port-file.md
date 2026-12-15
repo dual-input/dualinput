@@ -1,5 +1,9 @@
 # 014: Apps outside the sim find the core through a port file
 
+> **Note**
+> [Decision 050](050-desktop-app-does-watchers-jobs.md) takes out the watcher, so the desktop app alone reads the port file for the jobs this decision gives the two of them, and its figures leave out the core's CPU and memory use.
+> [Decision 052](052-efb-app-is-the-one-full-window.md) leaves the desktop app no socket to the core but one it opens to send Quit.
+
 The core writes its port, its process ID, and its process's creation time, the `FILETIME` that `GetProcessTimes` gives, to a file in its data folder, and a core that finds the file naming a core that's still running, with that ID and that creation time, exits, so one core runs for each data folder.
 The desktop app reads the port there, and starts the core when the file names no running process with that ID and creation time; the watcher reads the process ID and creation time, and shows the CPU and memory use of the process that matches both beside its own.
 Decided by the user on 2026-10-08 and 2026-10-09, in node 1.2 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#apps-outside-the-sim-find-the-core-through-a-port-file).

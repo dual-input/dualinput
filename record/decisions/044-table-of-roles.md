@@ -1,8 +1,9 @@
 # 044: v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand
 
 > **Note**
-> Stage 11b's tentative decision that [traffic and ATC audio are shared apart](../areas/interface/decisions.md#traffic-and-atc-audio-are-shared-apart-each-by-a-switch-of-its-own) reverses this one's single host role.
-> The traffic host and the ATC host are two roles, each taken by a switch of its own, "Share my traffic" or "Share my ATC", and each keeps the rest of the one role's row.
+> [Decision 057](057-traffic-and-atc-are-two-roles.md) splits this decision's one host role in two, the traffic host and the ATC host, each a session key taken by a switch of its own, and keeps a traffic copy's identity when the copy goes stale after 15s.
+> [Decision 058](058-channels-declare-delivery-and-priority.md) moves the acknowledgment off the heartbeat.
+> The voice phrases, and the microphone with them, left v1 for a later pick (user, 2026-10-17; [voice phrases](../areas/product/03-v1-scope.md#voice-phrases)), so control doesn't pass by voice.
 
 v1's table of roles gives each role who may hold it, how it moves, and what happens when its holder loses the link, leaves the flight, or leaves the session, and it holds two rows: the PF and the traffic and ATC host.
 A pilot in the flight takes control by the take-control key or button, or by voice, unless their own catch-up or replay runs over a link that's up, and when the PF leaves the flight, control passes to a pilot still in it; a lost link changes nothing.

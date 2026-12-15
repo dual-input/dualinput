@@ -77,7 +77,7 @@ Each message is JSON with a `t` tag, defined in the message crate's clients modu
 
 - **Each side sends `alive` every 2s, and only the core closes a socket that has been quiet for 8s.**
   One timer on each side sends it, with no record of what went to each client, at about 10 messages a second across the 20 cockpit panels of the Black Square Baron 58P (user, 2026-10-22).
-  [Decision 010](../../decisions/010-clients-message-core-every-2s.md) has the clients' message every 2s and the core's close after 8s; the core's own message every 2s is this design's, and adds to decision 010 once step 8's decisions are numbered.
+  [Decision 010](../../decisions/010-clients-message-core-every-2s.md) has the clients' message every 2s and the core's close after 8s; the core's own message every 2s is this design's, and adds to decision 010 ([decision 055](../../decisions/055-helper-restarts-when-it-exits.md)).
   A 2s tick of `clients` that fires more than 2s late starts each client's 8s of quiet again, since the core itself stopped and heard nothing, so a core suspended for 12s closes no page's socket ([core log][stage5]).
   A client notes the core's silence and keeps its socket, and the EFB app can show it.
   Any message from the core renews a panel's visible locks, so when the core hangs, the bridge turns a visible lock into a warning 8s to 10s after the core's last message, as the code map's [how work in the sim ends](../architecture/02-code-map.md#how-work-in-the-sim-ends) has it.

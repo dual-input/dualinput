@@ -1,5 +1,9 @@
 # 021: Profiles and plugins reach pilots apart from Dual Input's releases
 
+> **Note**
+> [Decision 065](065-core-loads-only-built-bundles.md) changes who builds an author's bundle, the profile builder rather than the core, and what the index lists, only the newest bundle each level takes.
+> [Decision 063](063-v1-builds-no-plugins.md) takes plugins out of v1, so a bundle holds a profile alone.
+
 Profiles and plugins update apart from Dual Input's releases: on each merge to one public repository, CI builds each profile into a bundle, with its modules merged in and its plugin compiled to JavaScript, and publishes it on GitHub Pages under its hash.
 Each time the core starts, it brings its cache of bundles up to date, and a session flies one aircraft and pins one bundle by its hash.
 Nothing is signed, and the format and the plugin API share one level, so a release runs every bundle at or below its own level.

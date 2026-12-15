@@ -2,6 +2,8 @@
 
 > **Note**
 > [Decision 048](048-settled-30s-after-ready-to-fly.md) changes this decision's rule for a session started after the aircraft loaded: the aircraft counts as settled 30s after Ready to fly, with no quiet window from the profile's load.
+> [Decision 061](061-catch-up-order-kept-in-memory.md) takes catch-up's order from each machine's memory rather than the flying machine's recording, and holds an entry's write until its first reading.
+> [Decision 068](068-recording-keeps-every-input.md) takes out the recording's minimal mode.
 
 Catch-up writes each entry at the flying machine's value, in the order the flying machine's cockpit first took each of those values, read from its recording, with entries it took before the session or never changed first.
 It carries the flying machine's vector clock, and ends once it has made its last write and its aircraft has settled, whichever comes later.

@@ -1,5 +1,8 @@
 # 015: The watcher reads what its jobs need from files the core writes
 
+> **Note**
+> [Decision 050](050-desktop-app-does-watchers-jobs.md) drops this decision: there's no watcher, no Windows notification warns of a waiting update as the sim loads, and the core writes no date of the pilot's last session.
+
 Beside the port file, the core writes what the watcher's jobs need, the date of the pilot's last session.
 The watcher reads it, and opens no socket to the core.
 Decided by the user on 2026-10-09, in node 1.2 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-watcher-reads-what-its-jobs-need-from-files-the-core-writes).

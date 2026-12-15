@@ -95,13 +95,33 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/047-sandbox-time-limit-counts-interrupt-checks.md](decisions/047-sandbox-time-limit-counts-interrupt-checks.md): The sandbox's time limit counts QuickJS-ng's interrupt checks, not the clock.
 - [decisions/048-settled-30s-after-ready-to-fly.md](decisions/048-settled-30s-after-ready-to-fly.md): An aircraft counts as settled 30s after Ready to fly.
 - [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.
+- [decisions/050-desktop-app-does-watchers-jobs.md](decisions/050-desktop-app-does-watchers-jobs.md): Dual Input has no watcher, and the desktop app does its jobs.
+- [decisions/051-blurpage-copy-ships-in-our-package.md](decisions/051-blurpage-copy-ships-in-our-package.md): The BlurPage copy ships in our package.
+- [decisions/052-efb-app-is-the-one-full-window.md](decisions/052-efb-app-is-the-one-full-window.md): The EFB app is Dual Input's one full window, and the settings are edited there.
+- [decisions/053-efb-app-links-to-desktop-app.md](decisions/053-efb-app-links-to-desktop-app.md): The EFB app and the desktop app talk directly, over a fixed local port.
+- [decisions/054-each-routine-has-its-own-slot.md](decisions/054-each-routine-has-its-own-slot.md): Each routine in our WASM module has a slot of its own, and the module never learns the session's state.
+- [decisions/055-helper-restarts-when-it-exits.md](decisions/055-helper-restarts-when-it-exits.md): The helper sends no sign of life, and the core sends its clients a message every 2s, as they do to it.
+- [decisions/056-banner-stays-open-through-flights.md](decisions/056-banner-stays-open-through-flights.md): The banner's panel stays open through each flight of a session, and its page shows and hides what's on it.
+- [decisions/057-traffic-and-atc-are-two-roles.md](decisions/057-traffic-and-atc-are-two-roles.md): Traffic and ATC audio are two roles, each a session key taken by a switch of its own.
+- [decisions/058-channels-declare-delivery-and-priority.md](decisions/058-channels-declare-delivery-and-priority.md): A channel declares only its delivery and priority, and acknowledgments leave the heartbeat.
+- [decisions/059-control-changes-only-through-its-key.md](decisions/059-control-changes-only-through-its-key.md): Control changes only through its session key, and a flight-model sample carries nothing of it.
+- [decisions/060-restarted-core-rejoins-without-asking.md](decisions/060-restarted-core-rejoins-without-asking.md): A restarted core rejoins without asking whether it's still in, and makes control itself when nobody holds it.
+- [decisions/061-catch-up-order-kept-in-memory.md](decisions/061-catch-up-order-kept-in-memory.md): Catch-up's order comes from memory, and each entry's write waits for its first reading.
+- [decisions/062-gestures-go-as-they-happen.md](decisions/062-gestures-go-as-they-happen.md): A press on a display goes to the crew as it happens, part by part.
+- [decisions/063-v1-builds-no-plugins.md](decisions/063-v1-builds-no-plugins.md): v1 builds no plugins, and a profile reads a gauge's JavaScript through `instrument()`.
+- [decisions/064-write-function-at-limit-stops-its-entry.md](decisions/064-write-function-at-limit-stops-its-entry.md): A write function that hits its limit stops its entry syncing for the rest of the load.
+- [decisions/065-core-loads-only-built-bundles.md](decisions/065-core-loads-only-built-bundles.md): The core loads only bundles that the profile builder built, and the index lists only the newest at each level.
+- [decisions/066-loop-timers-on-own-thread.md](decisions/066-loop-timers-on-own-thread.md): The core's timers run on a thread of their own, and nothing of it listens beyond the PC.
+- [decisions/067-interface-draws-with-react-and-kit.md](decisions/067-interface-draws-with-react-and-kit.md): Every screen of ours draws with React and one kit of our own components.
+- [decisions/068-recording-keeps-every-input.md](decisions/068-recording-keeps-every-input.md): A recording keeps every input, with no minimal mode.
+- [decisions/069-one-relay-in-frankfurt.md](decisions/069-one-relay-in-frankfurt.md): We run one relay, in Frankfurt.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.
 - [areas/architecture/plan.md](areas/architecture/plan.md): how we design Dual Input's v1 architecture, step 7, and v1's code map, systems, tests, and build order, step 8, as a tree of questions that goes a level deeper only when the work shows a need, and where each question stands.
 - [areas/architecture/01-spine.md](areas/architecture/01-spine.md): the spine every other part of Dual Input rests on, one section for each child of the architecture plan's node 1.
 - [areas/architecture/02-code-map.md](areas/architecture/02-code-map.md): the units of Dual Input's code in three tiers, the platform, engines, and features, every unit with its folder and what it may depend on, how the platform runs its features on one loop, what a feature registers with it, where the core's code meets the sim, how a feature adds work to our WASM module and the panel bridge, and where each unit lives and how one repository builds every target.
 - [areas/architecture/map.html](areas/architecture/map.html): v1's whole architecture on one page to open in a browser, drawn from decisions 001 to 046 on 2026-10-14: a clickable map of the components, the systems, each component's lifecycle, the links and channels, and one change traced end to end.
 - [areas/architecture/v1-design-map.html](areas/architecture/v1-design-map.html): v1's whole design as node 6 left it, on one page to open in a browser, drawn on 2026-10-18: what runs where and how it connects, every code unit by tier, eight end-to-end flows, and the build.
-- [areas/architecture/decisions.md](areas/architecture/decisions.md): what the architecture's nodes settled, and on what findings, each numbered as one of decisions 002 to 046.
+- [areas/architecture/decisions.md](areas/architecture/decisions.md): what the architecture's nodes settled, and on what findings, with those numbered as decisions 002 to 046 and 050 to 069 linked to them.
 - [areas/architecture/log.md](areas/architecture/log.md): what our experiments found for the architecture plan's nodes.
 - [areas/architecture/coherent-gt.md](areas/architecture/coherent-gt.md): the syntax, built-ins, and web APIs Coherent GT has, as measured, which our code in the sim keeps within.
 - [areas/core/01-loop-and-edge.md](areas/core/01-loop-and-edge.md): how the kernel runs the core's loop, and how the core's edge stamps its inputs, carries out its outputs, records it, replays it, starts it, and stops it.

@@ -111,7 +111,7 @@ These are the ones the apps need that no unit had:
 ## Settings
 
 - Any client changes any setting with `clients`' one command, and the Settings tab offers them (user, 2026-10-17).
-  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md), whose EFB app offers no setting in v1, once step 8's decisions are numbered.
+  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md), whose EFB app offers no setting in v1 ([decision 052](../../decisions/052-efb-app-is-the-one-full-window.md)).
 - A setting registers, beside its key, type, and default ([what a unit registers and calls](../core/02-clients-and-panel-bridge.md#what-a-unit-registers-and-calls)), a label in its feature's words, as a notification's text is, and what an app needs that the type doesn't say: a number's range, a list's choices or the slice that lists them, such as the output devices, and whether only its feature's part shows it, as take-control's input, which its section writes after Bind.
 - A development setting says so when it registers, and shows in no app: a developer edits `settings.json` while the core is stopped.
 - The profile loader's local folder is a development setting, since v1 ships no authoring tool ([the local folder](../profiles/02-units.md#the-local-folder); user, 2026-10-18).

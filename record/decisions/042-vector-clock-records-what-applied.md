@@ -1,5 +1,9 @@
 # 042: A machine's vector clock is its record of what it applied, and a skipped message counts as applied
 
+> **Note**
+> [Decision 062](062-gestures-go-as-they-happen.md) sends a press part by part, each counted as applied once it's handed to the display's panels, and its release once they're done with it, and has the catch-up that ends preflight play presses rather than skip them.
+> [Decision 058](058-channels-declare-delivery-and-priority.md) moves the acknowledgment off the heartbeat, to a channel of its own.
+
 A receiver's vector clock is its one record of what it applied: a message the clock already covers is a copy and drops, the sender's own counter is a message's number, and the heartbeat acknowledges by carrying the clock.
 A message counts as applied once its write is made, its event fired, or its press played by the display's panel through to its release, and a message the receiver skips counts as applied too.
 Decided by the user on 2026-10-11 and 2026-10-12, in node 3 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#a-machines-vector-clock-is-its-record-of-what-it-applied-and-a-skipped-message-counts-as-applied).

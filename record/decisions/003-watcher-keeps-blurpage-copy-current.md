@@ -1,5 +1,9 @@
 # 003: The watcher keeps the BlurPage copy current
 
+> **Note**
+> [Decision 051](051-blurpage-copy-ships-in-our-package.md) changes who makes the copy: one ships in our package, and no program makes or watches it on the pilot's PC.
+> BlurPage stays the component we copy.
+
 The watcher, not the core, makes our copy of the sim's BlurPage component from the sim's own file, watches that file, and makes the copy again whenever the file's hash differs from the one the copy was made from.
 Decided by the user on 2026-10-07, in node 1.1 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-watcher-keeps-the-blurpage-copy-current).
 

@@ -1,5 +1,8 @@
 # 033: Our relays run iroh-relay unmodified, in at least two regions, and admit only Dual Input
 
+> **Note**
+> [Decision 069](069-one-relay-in-frankfurt.md) changes how many relays we run: one, in Frankfurt.
+
 A relay runs n0's `iroh-relay`, in Rust, with nothing of ours on it, in at least two regions, and admits only clients that present one of its shared tokens, capping each client's rate.
 Each release carries the default relay list, each entry with its URL, token, and cap, and a setting overrides the list.
 A session uses its host's relay list, from which a joining core builds its endpoint with iroh's `presets::Minimal` and `RelayMode::Custom`, and each pilot homes at the relay with the lowest latency, as iroh picks it.

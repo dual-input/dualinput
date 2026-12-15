@@ -1,5 +1,9 @@
 # 020: Plugin code runs only in the core
 
+> **Note**
+> [Decision 063](063-v1-builds-no-plugins.md) takes plugins out of v1.
+> When they come, this decision's rule on where their code runs still holds.
+
 A plugin is TypeScript that implements an interface of ours and runs only in the core, in QuickJS-ng embedded there under memory and time limits ([decision 018](018-rust-and-typescript.md)), and it reaches the cockpit panels, the WASM module, and the sim only through APIs our own code carries out, and never the pilot's files or the network.
 Nothing a plugin ships runs in a panel or in the module: for something inside the sim's frame, our module offers mechanisms the plugin drives, and for something in a panel, our panel bridge offers generic operations.
 Decided by the user on 2026-10-08 and 2026-10-11, in nodes 1.3 and 4 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#plugin-code-runs-only-in-the-core).

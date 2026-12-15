@@ -1,5 +1,9 @@
 # 017: The core writes the WASM module's control slot every 200ms
 
+> **Note**
+> [Decision 054](054-each-routine-has-its-own-slot.md) replaces this decision's control slot with a slot for each routine, which the core writes every 200ms, and none of them carries the session's state.
+> The module still leaves its version in a slot and counts in it.
+
 In a session, the core writes the WASM module's control slot every 200ms, with the session's state and a counter, and each kind of message has a SimConnect client data area, a data slot, of its own.
 The module leaves its version in a slot when it loads, and writes a counter every second.
 Decided by the user on 2026-10-08, in node 1.2 of the [architecture plan](../areas/architecture/plan.md), and numbered on 2026-10-13 from its [tentative decision](../areas/architecture/decisions.md#the-core-writes-the-wasm-modules-control-slot-every-200ms).

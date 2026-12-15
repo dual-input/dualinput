@@ -28,6 +28,9 @@
     "submit-your-profile",
     "---Reference---",
     "functions",
+    "external:[Simulation variables (SDK)](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/)",
+    "external:[Units (SDK)](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variable-units/)",
+    "external:[Key events (SDK)](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/key-events/key-events-index/)",
     "---",
     "use-an-ai-tool"
   ]

@@ -381,7 +381,16 @@ It was split into Reading, Listening, and Writing, so `B()` was explained in two
   - How the shared value reaches a `write:` line, and converting it there, are Reading and writing's, since they're about the line whichever function is on it, and `K()`'s row links there.
   - `.fallback()`'s reason is that Dual Input doesn't write to an entry it can't read, as when an IFD 550 stayed on its FREQ page ([profiles log](../profiles/log.md#2026-12-04-an-instrument-ending-in-fallback-reads-its-value-where-its-path-meets-null-or-undefined-and-a-020-core-refuses-the-bundle)).
   - A `B()` with a number of its own goes only in `toggle`, `inc`, `dec`, and `write()`, which the checker's `own-value` error holds to, where the page written on 2026-12-13 put it on a `write:` line.
-- **Open:** a page of units for `A()`'s unit to link to, which the user asked for on 2026-12-15 and whose framing isn't agreed; until then the link goes to the SDK's units.
+
+### The SDK's lists
+
+Under Functions, the sidebar links to three pages of the SDK, its simulation variables, units, and key events, each marked "(SDK)" and opening in a new tab (user, 2026-12-15).
+
+- **Decisions** (user, 2026-12-15):
+  - Units get no page of their own, since the SDK's page groups every unit by kind and describes each one.
+  - The links are in the sidebar rather than a sentence on Reading and writing, where the units' link was easy to miss.
+  - No page says which unit to pick.
+
 ### The pages that wait
 
 - **Profile fields:** built from the profile engine's description of each field, the one the editor's hovers show, which needs work of its own first (user, 2026-12-06).

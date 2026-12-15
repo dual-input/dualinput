@@ -57,7 +57,9 @@ export function draftNotes(since: string, current: string, recent: string): Draf
   if (!draft.notes.trim()) return draft
   // It runs outside the repository, so it can't know more than a reader would.
   const reader = claude(`${fs.readFileSync(READER, "utf8")}\n\n${draft.notes}`, ["--tools", ""], os.tmpdir())
-  return claude(revisePrompt(reader.result), [...WRITER, "--resume", first.session_id]).structured_output as Draft
+  const final = claude(revisePrompt(reader.result), [...WRITER, "--resume", first.session_id]).structured_output as Draft
+  // With no notes written before, the only lines it can have changed are its own first draft's.
+  return current ? final : { ...final, changed: [] }
 }
 
 /**
@@ -114,7 +116,7 @@ function claude(prompt: string, args: string[], cwd = ROOT): Answer {
   const { GH_TOKEN: _, GITHUB_TOKEN: __, ...env } = process.env
   const result = spawnSync(
     claudeProgram(env),
-    ["--print", "--model", "opus", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "project", ...args],
+    ["--print", "--model", "opus", "--effort", "high", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "project", ...args],
     { cwd, env, input: prompt, encoding: "utf8", maxBuffer: 1 << 28 },
   )
   if (result.error) throw new Failed(`Claude didn't start: ${result.error.message}`)

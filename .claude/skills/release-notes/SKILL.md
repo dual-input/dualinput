@@ -37,7 +37,7 @@ Write "`only:` is now `variants:`", not "Rename `only:` to `variants:` in your p
 How to use something new can follow, once the reader knows what it is.
 A big change's bold opening can also name what the reader can do now, as "Get and submit profiles from VS Code" does below.
 
-**A big change** opens with the change in bold, then says what it was like before or how to start, whichever the reader needs, and links to the docs page if there is one.
+**A big change** opens with the change in bold, as one short sentence with no reason or example hung on it, then says what it was like before or how to start, whichever the reader needs, and links to the docs page if there is one.
 It's a few short sentences, and most releases have one or two in all, not counting what the reader has to act on.
 When the release brings something whole that nobody had before, such as an extension, one note covers it, and only the few parts worth trying on their own get a line.
 Its other parts aren't changes, since no reader had an earlier version of them.
@@ -90,7 +90,7 @@ If your prompt doesn't hold them, read them with `gh release view <version>`, fr
 
 ## What went wrong before
 
-These come from earlier drafts of 0.3.0's and 0.4.0's notes.
+These come from earlier drafts of the notes for 0.3.0 to 0.5.0.
 
 - **The notes gave orders instead of news.**
   In one draft, nine of the notes for profile authors opened with a command, such as "Cover many presets with one variant by putting a `*` in its path" and "Hold a button down for a moment before releasing it, by putting `wait()` between the two writes".
@@ -98,6 +98,9 @@ These come from earlier drafts of 0.3.0's and 0.4.0's notes.
 - **The headline was missing.**
   57 of the 81 commits built getting and submitting profiles, and the draft gave them one bullet near the end.
   Look at what the whole release was about before writing any line of it.
+- **A bold opening carried its whole note.**
+  "A profile or module can list what pilots do before the flight in `checklist:`, such as setting a display's page" has to be read to its end to learn what's new.
+  "Profiles and modules can have a preflight checklist" says it, and the next sentence has room for the rest.
 - **A fix didn't say when it happened.**
   "Crew members no longer slide along with the aircraft or show up in the wrong place" blurs two problems, and a reader can't tell whether either was theirs.
 - **A fix read like a feature.**

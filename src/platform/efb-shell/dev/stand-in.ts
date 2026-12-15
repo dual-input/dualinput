@@ -145,6 +145,15 @@ const CHECKLIST = [
   { id: "panel-dimmer", name: "Panel lights dimmer", value: "Full bright", description: null },
   { id: "gps", name: "GPS", value: "Map page", description: null },
 ]
+/**
+ * The items the profile authors' Preflight checklist page writes, docs/profile-authors/preflight-checklist.mdx, and
+ * above them the row Dual Input adds for that page's shadow value, so change a row and the page's profile text together.
+ */
+const AUTHORS_ITEMS = [
+  { id: "checklist.failures", name: "Random failures", value: "Off", description: "Failures don't sync" },
+  { id: "checklist.fcp_speed", name: "FCP speed", value: "80", description: null },
+]
+const SHADOW_VALUE = { id: "state.map_range", name: "Map range", value: "5", description: null }
 const noTraffic = { missing: 0, others: 0, packs: null }
 const PACKS = [{ name: "fsltl-traffic-base", version: "1.0.0" }]
 const noJoin = { spot: null, join: { as: "hidden" }, said: null }
@@ -204,6 +213,8 @@ export const SCENES: Record<string, Slices> = {
   "james-joins": { session: held({ members: [me(atMenu), james({ ...atMenu, stage: "loading" })] }) },
   "preflight": { ...netUp, session: held({ members: [me(inFlight), james(inFlight, { ready: true })], preflight: running, differences: DIFFERENCES }) },
   "preflight-a-checklist": { ...netUp, session: held({ members: [me(inFlight), james(inFlight, { ready: true })], preflight: running, differences: DIFFERENCES }), [STATE_SYNC]: { checklist: CHECKLIST } },
+  "preflight-authors-items": { ...netUp, session: held({ members: [me(inFlight), james(inFlight, { ready: true })], preflight: running, differences: DIFFERENCES }), [STATE_SYNC]: { checklist: AUTHORS_ITEMS } },
+  "preflight-a-shadow-value": { ...netUp, session: held({ members: [me(inFlight), james(inFlight, { ready: true })], preflight: running, differences: DIFFERENCES }), [STATE_SYNC]: { checklist: [SHADOW_VALUE, ...AUTHORS_ITEMS] } },
   "preflight-aircraft-settling": { ...netUp, session: held({ members: [me(inFlight), james(inFlight)], preflight: running, differences: DIFFERENCES, ready: ["Ready opens once your aircraft has settled, about 30s after Ready to fly"] }) },
   "preflight-james-dropped": {
     network: { members: [{ pilot: JAMES, up: false, path: null, round_trip_ms: null }], ...reach },
@@ -337,6 +348,8 @@ export const SCENE_TABS: Partial<Record<string, string>> = {
 export const SCENE_PRESSES: Partial<Record<string, string>> = {
   "join-james-at-a-stand-asked": "Join",
   "preflight-a-checklist": "Fold the session card",
+  "preflight-authors-items": "Fold the session card",
+  "preflight-a-shadow-value": "Fold the session card",
 }
 
 /** One line of a situation's block: a state by its ID, or the connection to the core lost or back, on top of the state shown. */
@@ -370,7 +383,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
     {
       blocks: [
         { situation: "In the session", entries: [state("Alone", "alone-in-a-session"), state("James joins", "james-joins"), state("Join James at a stand", "join-james-at-a-stand"), state("Join James at a stand, asked", "join-james-at-a-stand-asked"), state("Join James, engines running", "join-james-engines-running"), state("Join James in the air", "join-james-in-the-air"), state("Join fails at the spot", "join-fails-at-the-spot"), state("Join in another aircraft", "join-another-aircraft")] },
-        { situation: "Preflight", entries: [state("Ready", "preflight"), state("A checklist", "preflight-a-checklist"),state("Aircraft settling", "preflight-aircraft-settling"), state("James dropped", "preflight-james-dropped"), state("James at the menu", "preflight-james-at-the-menu"), state("Big crew", "preflight-big-crew")] },
+        { situation: "Preflight", entries: [state("Ready", "preflight"), state("A checklist", "preflight-a-checklist"), state("An author's items", "preflight-authors-items"), state("A shadow value", "preflight-a-shadow-value"), state("Aircraft settling", "preflight-aircraft-settling"), state("James dropped", "preflight-james-dropped"), state("James at the menu", "preflight-james-at-the-menu"), state("Big crew", "preflight-big-crew")] },
         { situation: "You fly", entries: [state("Alone at the controls", "flying"), state("A crew of three", "flying-a-crew-of-three"),state("Together", "flying-together")] },
         { situation: "Test session", entries: [state("Loaded", "test-session"), state("Save loading", "test-session-a-save-loading"), state("Your save loading", "test-session-your-save-loading")] },
       ],

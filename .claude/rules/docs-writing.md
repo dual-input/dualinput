@@ -160,6 +160,8 @@ Each comes with what to aim for instead.
   - `<Parts>` around a code block, then a `<Part>` for each piece of it worth explaining, sets the pieces right under the code in its frame, each beside what it is, so a reader never goes back to the code to find what a sentence is about, as Functions' entries do (user, 2026-12-15).
     A part's first line is the piece as the code has it, in its color, and its lines after it say what it is.
     What the code doesn't show goes in a sentence under the frame, with a line of code of its own where it needs one.
+  - `<SideBySide>` around a code block and a `<Shot>` sets profile text beside what pilots see of it in one frame, as Preflight checklist's items are (user, 2026-12-15).
+    Keep its lines under about 40 characters, since the code gets less than half the page's width, and crop the picture with `crop="row"`.
   - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet.
   - `<ComingSoon />` holds a page we've placed in the sidebar but haven't written, and `<ComingSoon>The rest of this page is coming soon.</ComingSoon>` the rest of one with a section written.
   - `<Photo src="c172-panel.webp" alt="…" />` shows a picture from inside the sim, which the screenshot tool can't draw, from `docs/photos/`, cropped from a screenshot to show nothing personal and stored at twice the size it shows at.

@@ -1,0 +1,11 @@
+{ "width": 1074, "height": 1518, "scale": 2, "elements": [
+  {"role":"button","label":"Session","x":0,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"Traffic","x":215,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"ATC audio","x":430,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"Figures","x":644,"y":1403,"width":215,"height":115},
+  {"role":"button","label":"Settings","x":859,"y":1403,"width":215,"height":115},
+  {"role":"heading","label":"Preflight Checklist","x":42,"y":430,"width":991,"height":50},
+  {"role":"button","label":"Reset checklist","x":25,"y":765,"width":306,"height":67},
+  {"role":"checkbox","label":"Random failures ................................................................................ Off Failures don't sync","x":25,"y":546,"width":1024,"height":111},
+  {"role":"checkbox","label":"FCP speed ................................................................................ 80","x":25,"y":657,"width":1024,"height":92}
+] }

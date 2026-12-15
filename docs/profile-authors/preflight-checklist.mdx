@@ -1,0 +1,62 @@
+---
+title: Preflight checklist
+description: Tell pilots what to do before they start flying.
+reader: profile-author
+level: new
+need: "Profile author: have pilots do something in my aircraft before the flight starts."
+sources:
+  - src/engines/profile-engine/src/features/state_sync.rs
+  - src/features/state-sync/core/src/lib.rs
+  - src/platform/efb-shell/src/session/checklist.tsx
+  - src/platform/efb-shell/dev/stand-in.ts
+  - record/areas/interface/decisions.md
+  - record/areas/profiles/01-format-and-delivery.md
+  - record/areas/sync/log.md
+---
+
+The **Preflight Checklist** is for anything pilots should do before they start flying, to have the best possible experience in your aircraft.
+Every crew member sees it in Dual Input's EFB app until the flight starts.
+
+Use the `checklist{:.top}` block to add items to it:
+
+<SideBySide>
+
+```profile
+checklist:
+  failures:
+    name: Random failures
+    value: Off
+    description: Failures don't sync
+  fcp_speed:
+    name: FCP speed
+    value: '80'
+    variants: a220_300
+```
+
+<Shot scene="efb/preflight-authors-items" focus='heading "Preflight Checklist", checkbox "FCP speed ................................................................................ 80"' crop="row" margin="16" alt="The Preflight Checklist in the EFB app: Random failures, Off, with Failures don't sync under it, then FCP speed, 80, each with a box to check." />
+
+</SideBySide>
+
+A <Term>module</Term> can have a checklist too, and its items show in every profile that imports it.
+
+## Items Dual Input adds
+
+Dual Input also adds some items itself.
+For example, a [shadow value](/profile-authors/reading-and-writing#shadow-values) stays right only if every aircraft starts at its default, so Dual Input asks pilots to check it:
+
+<SideBySide>
+
+```profile
+state:
+  map_range:
+    name: Map range
+    default: 5
+    read:
+      inc: H('Map_Zoom_Out')
+      dec: H('Map_Zoom_In')
+      # ...
+```
+
+<Shot scene="efb/preflight-a-shadow-value" focus='heading "Preflight Checklist", checkbox "FCP speed ................................................................................ 80"' crop="row" margin="16" alt="The same checklist with Map range, 5, above the profile's own two items." />
+
+</SideBySide>

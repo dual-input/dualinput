@@ -164,6 +164,18 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-08): modules read as anyone's work, not ours, since many will come from the community, so the page says "available modules" and "you can write them once"; overriding is leaving an entry out and syncing it yourself; an aircraft that runs its own fuel model is that profile's problem, not the page's; writing a module gives what one holds, when to write one, and two recommended conventions, keys starting with the instrument's name and the file named after the instrument's file, and nothing the checker already enforces or a reader would do anyway.
 - **Owns:** what a module is, a profile with no `aircraft` for an instrument or system several aircraft share; importing one; limiting an import to some variants with `variants`; leaving out or replacing its entries with `exclude`; the modules we ship, so an author doesn't write a G1000 that has a module; leaving out the fuel module when the aircraft runs its own fuel model; and writing a module of your own (user, 2026-12-07).
 
+### Preflight checklist
+
+`docs/profile-authors/preflight-checklist.mdx`, drafted on 2026-12-15 from a framing and a plan the user agreed.
+
+- **Framing** (user, 2026-12-15): the checklist is for anything pilots should do before they start flying, to have the best possible experience. Our first framing, what Dual Input can't sync, was too narrow.
+- **Decisions** (user, 2026-12-15):
+  - The page doesn't say when to write an item or what makes a good one, and gains guidance only once a need shows.
+  - Each block of profile text sits beside a picture of the checklist it makes, in one frame.
+  - Dual Input's own items are shown through a shadow value, Reading and writing's map range.
+- **Owns:** the `checklist` block, an item's `description` and `variants`, that a module can hold one, and the items Dual Input adds.
+  The two pictures' scenes, `preflight-authors-items` and `preflight-a-shadow-value`, hold the page's items, so the page and the scenes change together.
+
 ## Entries
 
 The part runs from how an entry reads and writes, to finding what to read and write, to the fields that change how it syncs, a page each, to Advanced techniques (user, 2026-12-13).

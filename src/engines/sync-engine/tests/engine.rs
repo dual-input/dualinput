@@ -1325,6 +1325,131 @@ fn a_restarted_core_is_settled_at_once_and_its_shadows_take_the_flying_machines(
     assert_eq!(late.engine.give().entries[0].value, Value::Number(83.0));
 }
 
+/// The preflight checklist has each pilot set a counted control to its default, so a knob that
+/// loaded at 83 and is turned down to the checklist's 80 stays there when the flight starts, and
+/// counting starts from 80. A variable that counts detents starts from where preflight left it.
+#[test]
+fn a_shadow_stays_at_its_default_until_preflight_ends_however_its_control_turns() {
+    let count = |inc: Option<Name>, dec: Option<Name>, count: Option<Name>| {
+        Read::Count(Box::new(Count {
+            default: 80.0,
+            inc,
+            dec,
+            step: 1.0,
+            set: None,
+            count,
+            wrap: false,
+            range: (0.0, 399.0),
+        }))
+    };
+    let write = || {
+        Write::Steps(Steps {
+            inc: k("SPD_INC"),
+            dec: k("SPD_DEC"),
+            step: 1.0,
+            wrap: None,
+            range: None,
+            pace: None,
+        })
+    };
+    let detents = l("SPD_DETENTS");
+    let mut turned = state("turned", l("unused"), write());
+    turned.read = count(Some(k("SPD_INC")), Some(k("SPD_DEC")), None);
+    let mut counted = state("counted", l("unused"), write());
+    counted.read = count(None, None, Some(detents.clone()));
+    let p = profile(vec![turned, counted], vec![]);
+    let at_80 = || CatchUpState {
+        entries: ["turned", "counted"]
+            .map(|key| sync_engine::CatchUpEntry {
+                key: key.into(),
+                value: Value::Number(80.0),
+                stamp: None,
+            })
+            .into(),
+    };
+    let values = |m: &Machine| -> Vec<Value> {
+        let given = m.engine.give().entries;
+        ["turned", "counted"]
+            .iter()
+            .filter_map(|key| given.iter().find(|e| e.key == *key))
+            .map(|e| e.value.clone())
+            .collect()
+    };
+
+    let mut pm = Machine::logging(PM, &p);
+    pm.preflight_ended = false;
+    pm.read(&detents, 500.0);
+    for _ in 0..3 {
+        pm.fired(&k("SPD_DEC"), None);
+    }
+    pm.read(&detents, 497.0);
+    assert_eq!(values(&pm), [Value::Number(80.0), Value::Number(80.0)]);
+    // The Sync log still shows an author that their turns reached Dual Input.
+    let log = pm.engine.take_log();
+    assert_eq!(
+        rows(&log)[0],
+        row(
+            1,
+            "turned",
+            &["local change none", "not sent during preflight"]
+        )
+    );
+
+    pm.preflight_ended = true;
+    pm.catching_up = true;
+    let out = pm.engine.take(&at_80(), pm.cx());
+    pm.out.extend(out);
+    pm.wait(SECOND / 10);
+    assert!(
+        pm.acts().is_empty(),
+        "the knob stays where the pilot set it"
+    );
+
+    pm.catching_up = false;
+    pm.fired(&k("SPD_INC"), None);
+    pm.read(&detents, 499.0);
+    assert_eq!(values(&pm), [Value::Number(81.0), Value::Number(82.0)]);
+
+    // The pilot flying's first turn can arrive before the word that preflight ended. Its step
+    // moves the shadow, so the catch-up that follows doesn't step the knob again.
+    let mut early = Machine::new(PM, &p);
+    early.preflight_ended = false;
+    early.arrive("turned", 81.0, stamp(PF, 1, &[]));
+    early.wait(SECOND / 10);
+    assert_eq!(early.acts().len(), 1);
+    early.fired(&k("SPD_INC"), None);
+    assert_eq!(values(&early)[0], Value::Number(81.0));
+}
+
+/// A knob whose default is the bottom of its range computes a turn down to the value it already
+/// has, and the Sync log still shows the turn during preflight.
+#[test]
+fn a_preflight_turn_held_at_the_end_of_its_range_gets_its_row() {
+    let mut entry = state("zoom", l("unused"), Write::None);
+    entry.read = Read::Count(Box::new(Count {
+        default: 0.0,
+        inc: Some(h("ZOOM_OUT")),
+        dec: Some(h("ZOOM_IN")),
+        step: 1.0,
+        set: None,
+        count: None,
+        wrap: false,
+        range: (0.0, 10.0),
+    }));
+    let p = profile(vec![entry], vec![]);
+    let mut pm = Machine::logging(PM, &p);
+    pm.preflight_ended = false;
+    pm.fired(&h("ZOOM_IN"), None);
+    assert_eq!(
+        rows(&pm.engine.take_log()),
+        [row(
+            1,
+            "zoom",
+            &["local change none", "not sent during preflight"]
+        )]
+    );
+}
+
 #[test]
 fn an_entry_the_aircraft_changes_every_3s_on_both_machines_stops_syncing_within_30s() {
     let ticker = l("TICKER");

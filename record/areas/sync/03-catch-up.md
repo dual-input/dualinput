@@ -6,6 +6,9 @@ Depends on:  01-profile-entries.md, 02-live-sync.md, ../product/03-v1-scope.md (
 Decides:     Which catch-up runs when, the order state applies in, what happens while catch-up runs, and when a freshly loaded aircraft counts as settled.
 ```
 
+> **Note**
+> From 2026-12-15, in [when preflight ends](#when-preflight-ends), every pilot works through the checklist, which holds each `default` and the items the profile's authors wrote, and touches nothing else, and counting into a shadow value starts as preflight ends ([sync log](log.md#2026-12-15-a-control-set-to-its-default-during-preflight-turned-back-as-the-flight-started-since-its-turns-moved-its-shadow-value); user, 2026-12-15).
+
 A cockpit catches up in one of two ways.
 After a link cut for up to 30 minutes, with the sim still running, it replays the changes it missed, in order.
 After a late join, a sim or core that went down, or the end of preflight, it takes the flying machine's state as it stands, applies each entry once in the order the flying machine's cockpit first took its value, checks every write, and flags what never matches.

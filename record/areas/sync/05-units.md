@@ -7,6 +7,9 @@ Decides:     What each of sync's three units holds and offers; a cockpit message
 ```
 
 > **Note**
+> From 2026-12-15, in [the checklist](#ready-notifications-log-lines-and-the-checklist), the slice is every pilot's, and holds the items of the profile's `checklist:` block after the counting entries, and the engine moves no shadow value until preflight ends ([sync log](log.md#2026-12-15-a-control-set-to-its-default-during-preflight-turned-back-as-the-flight-started-since-its-turns-moved-its-shadow-value); user, 2026-12-15).
+
+> **Note**
 > The engine compiles each write function at its first run, rather than when it loads, and a function that doesn't compile stops its entry at that run, where [the sync engine](#the-sync-engine) has the load compile them all; state sync starts the profile's runtime for the next load ahead of it, as the core starts and as each profile unloads ([profiles log](../profiles/log.md#2026-11-26-the-58ps-profile-load-took-1500µs-most-of-it-state-sync-starting-a-javascript-runtime-and-compiling-18-write-functions-and-it-takes-950µs-with-both-moved-off-the-load)).
 
 > **Note**

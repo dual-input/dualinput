@@ -4,6 +4,25 @@ What our experiments and the build's stages found about keeping cockpits in sync
 The probes are in [experiments/areas/sync](../../../experiments/areas/sync), and their raw output is in its `results/` folder.
 Every entry of 2026-10-05 was measured on MSFS 2024 SunRise 12.2.282174.999, on our development machine with Flow Pro 26.33.5, ChasePlane 2026.39.1.16, and GSX Pro 4.0.19 installed, with the frame rate capped near 30 fps unless the entry says otherwise.
 
+## 2026-12-15: A control set to its default during preflight turned back as the flight started, since its turns moved its shadow value
+
+**Asked:** what happens when a pilot follows the preflight checklist and sets a counted control to its default, as every pilot is to from 2026-12-15.
+
+**Expected:** that the control and its shadow value both stood at the default when the flight started.
+
+**Found:** the engine counted turns during preflight too, so the correction moved the shadow value off the default by as many steps.
+In a case of the engine's own, a knob that loaded at 83 with a default of 80 was turned down 3, its shadow value went to 77, and the catch-up at preflight's end sent 3 steps up, back to 83 (`src/engines/sync-engine/tests/engine.rs`, no sim).
+The fault was there while the checklist was the PF's alone, and no live profile in `dual-input/profiles` counts a control as of 2026-12-15, so no crew has met it.
+
+The same reading showed why the checklist is every pilot's: a stepping write starts from the machine's own shadow value (`steps_to` in `src/engines/sync-engine/src/state.rs`), so a follower whose control starts off its default ends off the crew's value by the same amount, with nothing to show it.
+
+**Changed:** a pilot's turns move no shadow value until preflight ends, so it stays at its default, and counting starts there (user, 2026-12-15).
+The engine's own steps still move one, since the crew's first change can reach a machine before the word that preflight ended does.
+A turn during preflight still gets its row in the Sync log, with no value, as `not sent during preflight`.
+A pilot who leaves a counted control off its default as the flight starts is out of step from then on, which the checklist is there to prevent.
+Every pilot's checklist holds the counted controls (user, 2026-12-09 and 2026-12-15).
+[01-profile-entries](01-profile-entries.md), [03-catch-up](03-catch-up.md), and [05-units](05-units.md) gain notes.
+
 ## 2026-12-13: An entry's `ignore` held only on the machine that sent the change, so a replayed press would send its consequence back
 
 **Asked:** does an entry's `ignore` hold on the machine that replays the entry, as the profile authors' page on side effects, being written on 2026-12-13, has it?

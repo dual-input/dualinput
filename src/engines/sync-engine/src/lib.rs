@@ -59,8 +59,8 @@ pub struct Ctx {
     pub control: Control,
     /// This machine's own catch-up runs, so its local changes are put back, not sent.
     pub catching_up: bool,
-    /// Preflight has ended, before which the engine reads and keeps its order, and sends and
-    /// puts back nothing.
+    /// Preflight has ended, before which the engine reads and keeps its order, sends and puts
+    /// back nothing, and counts none of the pilot's turns into a shadow value.
     pub preflight_ended: bool,
 }
 

@@ -513,6 +513,12 @@ impl Engine {
 
     /// Moves a counting entry's shadow to `to`, a local change unless a token of the engine's own
     /// step explains it, and returns the local change's row, or 0 for none.
+    ///
+    /// Until preflight ends, the pilot's own turns leave the shadow at its default. The preflight
+    /// checklist has every pilot set the control to that value, so counting the turns that bring it
+    /// there would leave the shadow as far off on the other side, and the catch-up at preflight's
+    /// end would turn the control back by as many steps. The engine's own steps still move it, since
+    /// the crew's first change can reach this machine before the word that preflight ended does.
     fn shadow_to(
         &mut self,
         i: usize,
@@ -526,6 +532,17 @@ impl Engine {
         let Some(slot) = self.state.get_mut(i) else {
             return 0;
         };
+        // Ahead of the check for a value that stands, so a turn held at the end of the range, as one
+        // down from a default of 0, gets its row too.
+        if !cx.preflight_ended && !ours {
+            if slot.stopped || self.only_asked {
+                return 0;
+            }
+            let row = self.row();
+            self.note_state(i, row, cx.at, || Step::LocalChange { value: None });
+            self.note_state(i, row, cx.at, || Step::NotSentDuringPreflight);
+            return row;
+        }
         if slot.reading.as_ref().is_some_and(|r| r.same(&value)) {
             return 0;
         }

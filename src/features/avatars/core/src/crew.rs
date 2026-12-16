@@ -388,13 +388,18 @@ mod tests {
             crouch: false,
         };
         let own = SHOWS_BODY | SHOWS_HANDS | SHOWS_FADED;
-        let all = Settings::default();
+        let all = Settings {
+            mine_inside: true,
+            mine_walkaround: true,
+            crew_inside: true,
+            crew_walkaround: true,
+        };
         assert_eq!(shows(true, &seated, &all), own);
         assert_eq!(shows(true, &on_foot, &all), own);
         assert_eq!(shows(false, &seated, &all), SHOWS_ALL);
         assert_eq!(shows(false, &on_foot, &all), SHOWS_ALL);
         let off = |change: fn(&mut Settings)| {
-            let mut settings = Settings::default();
+            let mut settings = all;
             change(&mut settings);
             [
                 shows(true, &seated, &settings),

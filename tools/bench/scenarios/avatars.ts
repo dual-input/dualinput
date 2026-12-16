@@ -30,6 +30,8 @@ const GRAY = 8
 const HAND_RADIUS = 0.038
 /** How far `Figure`'s feed may run after the moment it follows: a pose's 33ms, a frame's 11ms, and a busy PC's turn. */
 const LATE_MS = 120
+/** Every figure turned on, since they start off. `MINE_INSIDE` and the rest in src/features/avatars/core/src/lib.rs name the same settings. */
+const FIGURES_ON = { "avatars.mine-inside": true, "avatars.mine-walkaround": true, "avatars.crew-inside": true, "avatars.crew-walkaround": true }
 /** A camera in the cabin, behind both seats and out of both radii. */
 const AWAY: V3 = [0, 1.03, -1.5]
 
@@ -42,6 +44,8 @@ type Options = {
   cameras?: [V3, V3]
   /** Whether the profile gives the aircraft its seats, which it does unless this is false. */
   seats?: boolean
+  /** Whether both pilots' figures are as a new pilot has them, off, rather than all on. */
+  figuresOff?: boolean
 }
 
 async function pilot(run: BenchRun, bench: BenchNetwork, name: string, cfg: string, t: TestContext, settings: Record<string, unknown> = {}): Promise<Pilot> {
@@ -98,8 +102,9 @@ async function flight(t: TestContext, name: string, options: Options = {}): Prom
     fs.mkdirSync(f, { recursive: true })
     return f
   }
-  const a = await pilot(run, bench, "James", writePackage(folder("James")), t)
-  const b = await pilot(run, bench, "Adam", writePackage(folder("Adam"), options.adamsCopy), t)
+  const settings = options.figuresOff ? {} : FIGURES_ON
+  const a = await pilot(run, bench, "James", writePackage(folder("James")), t, settings)
+  const b = await pilot(run, bench, "Adam", writePackage(folder("Adam"), options.adamsCopy), t, settings)
   const [atA, atB] = options.cameras ?? [SEATS.pilot.eye, SEATS.copilot.eye]
   camera(a, atA)
   camera(b, atB)
@@ -423,6 +428,13 @@ test("a throttle with a deadband of 2 jittering by 0.5 brings no hand, and moved
   assert.equal(reaches(a.core.fed().slice(ramp)).length, 1, "the run is one reach")
 })
 
+test("every figure starts hidden, and a switch turned on shows its own alone", { timeout: 90_000 }, async (t) => {
+  const { a } = await flight(t, "off-at-first", { figuresOff: true })
+  await untilBoth(a, ({ own, other }) => seatOf(own) === "pilot" && seatOf(other) === "copilot" && own.shows === 0 && other.shows === 0, "both seated and hidden")
+  await a.app.ok("clients.set-setting", { key: "avatars.crew-inside", value: true })
+  await untilBoth(a, ({ own, other }) => own.shows === 0 && other.shows !== 0, "the crew's figure alone showing")
+})
+
 test("two pilots who never picked a color wear the first two palette colors, by pilot ID, the same on both, and a color picked changes the figure at once", { timeout: 90_000 }, async (t) => {
   const { a, b } = await flight(t, "colors")
   const onA = both(await untilBoth(a, () => true, "both figures"))!
@@ -508,8 +520,8 @@ test("a link lost: on a PC that reaches the internet the figure slumps and turns
     return writePackage(folder)
   }
   // Adam flies, in the pilot's seat, and James's PC is the one that goes offline.
-  const pf = await pilot(run, bench, "Adam", packages("Adam"), t)
-  const offline = await pilot(run, bench, "James", packages("James"), t, { "network.backend": proxy.url })
+  const pf = await pilot(run, bench, "Adam", packages("Adam"), t, FIGURES_ON)
+  const offline = await pilot(run, bench, "James", packages("James"), t, { ...FIGURES_ON, "network.backend": proxy.url })
   camera(pf, SEATS.pilot.eye)
   camera(offline, SEATS.copilot.eye)
   const code = await host(pf.core, pf.name)

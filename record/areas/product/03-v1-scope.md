@@ -44,7 +44,7 @@ Decides:     The scope of every v1 feature.
 > - [Take-control key](#take-control-key)'s long press holds 0.35s, the button's hold ([take control](../interface/decisions.md#take-control-is-a-held-button-under-the-tabs-with-one-hold-of-035s)).
 > - [The notification banner](#notification-banner)'s place, box, and dismissal are [the banner's box](../interface/decisions.md#the-banner-is-a-box-of-opaque-cards-at-the-screens-top-right), its content is [the banner's content](../interface/decisions.md#the-banner-carries-what-a-pilot-must-see-without-the-efb-and-the-rest-shows-where-its-acted-on), and this document's example lines give way to the words in the frames: "Couldn't sync Beacon", with no ask for a bug report, and a crash's "They're still in the session."
 > - [The EFB app](#efb-app) has no button that marks the moment ([mark the moment](../interface/decisions.md#mark-the-moment-leaves-the-efb-app)).
-> - [Avatar sync](#avatar-sync) has four switches for which figures show, and its banner says "This seat is taken" rather than naming the free seat ([the Figures tab](../interface/decisions.md#the-figures-tab-holds-the-pilots-figure-and-explains-what-its-figures-can-do)).
+> - [Avatar sync](#avatar-sync) has four switches for which figures show, which start off until the figures are fixed, and its banner says "This seat is taken" rather than naming the free seat ([the Figures tab](../interface/decisions.md#the-figures-tab-holds-the-pilots-figure-and-explains-what-its-figures-can-do)).
 > - [The recording rule](#recording-and-bug-reports) has the log replace the home folder's path alone, not the Windows username ([the core's log](../interface/decisions.md#the-cores-log-keeps-display-names-and-replaces-only-the-home-folders-path)).
 
 > **Note**

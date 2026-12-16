@@ -6,7 +6,7 @@
 
 import { Card, MOMENT, placeIn, Room, ScrollPage, Separator, Switch, useReveal } from "@dualinput/ui"
 import { FIGURE_COLORS } from "@dualinput/crew"
-import { ChevronDown, EyeOff, Info, MousePointerClick, PersonStanding } from "lucide-react"
+import { ChevronDown, Construction, EyeOff, Info, MousePointerClick, PersonStanding } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 
@@ -55,7 +55,7 @@ function NoteForAircraft({ note, onLearnMore }: { note: AircraftNote | "no-profi
 /** A setting's switch, its whole 36px row the target, for a VR pointer. */
 function SwitchRow({ label, setting }: { label: string; setting: string }) {
   const { link } = useShell()
-  const on = useSetting(link, setting) !== false
+  const on = useSetting(link, setting) === true
   return (
     <button type="button" className="flex min-h-9 w-full items-center px-5 text-left text-sm transition-colors hover:bg-muted/40 active:bg-muted/60" onClick={() => writeSetting(link, setting, !on)}>
       <span className="min-w-0 flex-1">{label}</span>
@@ -68,10 +68,25 @@ function Group({ title }: { title: string }) {
   return <span className="px-5 pb-1 pt-4 text-xs text-muted-foreground">{title}</span>
 }
 
-/** Which figures show, each inside the aircraft and on a walkaround apart, all on at first. */
+/**
+ * What to expect of the figures, over the switches that turn them on. It says "work in progress" and not
+ * "experimental", which is a profile's status. TODO: take it out once the figures walk and reach as a person does, and
+ * start the switches on in src/features/avatars/core/src/lib.rs with it.
+ */
+function WorkInProgress() {
+  return (
+    <p className="flex items-start bg-warning/10 px-5 py-3.5 font-medium text-warning">
+      <Construction className="mr-2.5 mt-0.5 size-4 shrink-0" />
+      <span>Figures are a work in progress and quite broken right now</span>
+    </p>
+  )
+}
+
+/** Which figures show, each inside the aircraft and on a walkaround apart, all off at first. */
 function Visibility() {
   return (
     <Card flush>
+      <WorkInProgress />
       <Group title="Your figure" />
       <SwitchRow label="Inside the aircraft" setting={MINE_INSIDE} />
       <SwitchRow label="Walkaround" setting={MINE_WALKAROUND} />

@@ -1814,7 +1814,7 @@ Exit: `docs.dualinput.app` serves the Profile authors section, each page through
 ## 27 The preview's release
 
 Builds: the release that goes to the profile developers who asked for Dual Input, through the release workflow ([step 10](../product/plan.md#10-after-v1)).
-Before it, a patch marks the figures as experimental in the EFB app, where a pilot turns them on or off, and leaves them on by default, since [stage 30](#30-the-figures-model-animations-and-reaches) finishes them after the release (user, 2026-11-29).
+Before it, a patch marks the figures as a work in progress in the EFB app, where a pilot turns them on or off, and starts them off, since [stage 30](#30-the-figures-model-animations-and-reaches) finishes them after the release (user, 2026-12-16).
 
 Designs first: the license of Dual Input's repository, which has no license file, and which the user picks and `record/decisions/` records (user, 2026-11-29).
 The profiles' MIT covers their own repository and none of Dual Input's code ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06).
@@ -1849,6 +1849,8 @@ Needs: 27, since the user put it after the preview's release.
 - the figure's model, which needs work, eyes among it;
 - its animations, which go wrong most of all as a pilot walks around, with what stage 17 left for a later pass: the walk, run, and crouch, a pilot's own translucent arms and hands, how their own figure looks on foot, and the head's fast turn (user, 2026-11-05);
 - its reaches for the cockpit's controls, which the user calls janky.
+
+Once they're fixed, the Figures tab's work-in-progress line goes, and its four switches start on.
 
 Designs first: the whole list, from the user's pass over the figures in the sim, and the fix for each.
 

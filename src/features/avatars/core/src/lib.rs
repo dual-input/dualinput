@@ -96,6 +96,7 @@ enum ModelState {
     Failed { from: aircraft_model::Aircraft },
 }
 
+#[derive(Clone, Copy, Default)]
 struct Settings {
     mine_inside: bool,
     mine_walkaround: bool,
@@ -103,20 +104,9 @@ struct Settings {
     crew_walkaround: bool,
 }
 
-impl Default for Settings {
-    fn default() -> Self {
-        Settings {
-            mine_inside: true,
-            mine_walkaround: true,
-            crew_inside: true,
-            crew_walkaround: true,
-        }
-    }
-}
-
 impl Settings {
     fn read(clients: &Clients) -> Settings {
-        let on = |key| clients.setting_as(key).unwrap_or(true);
+        let on = |key| clients.setting_as(key).unwrap_or(false);
         Settings {
             mine_inside: on(MINE_INSIDE),
             mine_walkaround: on(MINE_WALKAROUND),
@@ -159,7 +149,9 @@ pub fn register(r: &mut Registry) {
             SettingDef {
                 label,
                 kind: SettingKind::Bool,
-                default: json!(true),
+                // Off, since the figures' walking and reaches still go wrong, as the label over
+                // the Figures tab's switches says. TODO: start them on once the label goes.
+                default: json!(false),
                 part_only: true,
                 development: false,
             },

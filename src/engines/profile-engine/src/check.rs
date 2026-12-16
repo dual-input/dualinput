@@ -14,6 +14,7 @@ use crate::format::{
     Variant, Write,
 };
 use crate::names::{self, Allowed, Name};
+use crate::notes;
 use crate::report::{Diagnostic, Place, Report};
 use crate::source::{Brought, Import};
 use crate::tree::{self, Kind, Node, Text};
@@ -142,6 +143,7 @@ pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report)
             maker: String::new(),
             name: String::new(),
             status: ProfileStatus::Experimental,
+            notes: None,
             aircraft: Aircraft::default(),
             state: Vec::new(),
             events: Vec::new(),
@@ -387,6 +389,40 @@ impl Checker {
         }
     }
 
+    /// A `notes` field, with a warning at each thing in it that pilots would see as it's typed
+    /// rather than as its author meant it, such as a heading.
+    fn notes(&mut self, node: &Node) -> Option<String> {
+        if let Kind::Seq(_) | Kind::Map(_) = node.kind {
+            self.error(
+                &node.at,
+                "type",
+                format!(
+                    "`notes` is text, not {}: write `notes: |`, with the text on the lines below it, where a list's items start with `- ` too",
+                    node.what()
+                ),
+            );
+            return None;
+        }
+        let text = self.text(node, "`notes`")?;
+        if let (Mode::Source, Some(typed)) = (self.mode, node.str()) {
+            let mut found = notes::problems(&typed.text);
+            if typed.folded {
+                found.insert(
+                    0,
+                    (
+                        0,
+                        "YAML joins the lines of notes written without a `|`, which runs paragraphs and a list's items together, so write them as a `|` block: `notes: |`".to_string(),
+                    ),
+                );
+            }
+            for (at, message) in found {
+                self.report
+                    .push(Diagnostic::warning(typed.at(at), "notes-markup", message));
+            }
+        }
+        Some(text.trim_end().to_string())
+    }
+
     pub(crate) fn number(&mut self, node: &Node, what: &str) -> Option<f64> {
         match node.kind {
             Kind::Number(n) => Some(n),
@@ -629,6 +665,7 @@ impl Checker {
                         "`status` is `experimental`, `partial`, `complete`, or `flawless`",
                     ),
                 },
+                "notes" => self.profile.notes = self.notes(node),
                 "aircraft" => {
                     aircraft = true;
                     self.aircraft(node);
@@ -907,7 +944,7 @@ impl Checker {
             };
             match field.key {
                 "name" => name = self.text(value, "`name`"),
-                "notes" => notes = self.text(value, "`notes`"),
+                "notes" => notes = self.notes(value),
                 "read" | "on" => {
                     if let (Kind::Map(_), false) = (&value.kind, event) {
                         count = self.count(value, &mut placed);

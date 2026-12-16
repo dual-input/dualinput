@@ -343,12 +343,17 @@ impl Placer {
     }
 
     /// Whether `key`, typed at `typed`, is a top-level key: one of the format's anywhere but
-    /// where it's an item's field, as `name` is under an entry; and at column 0, `name` too, and
-    /// any key the block doesn't take, which may be a block a newer release added.
+    /// where it's an item's field, as `name` and `notes` are under an entry; and at column 0, those
+    /// two as well, and any key the block doesn't take, which may be a block a newer release added.
+    /// `notes` typed under a checklist item or a seat, which take none, most likely meant the item's,
+    /// as an entry's are, so it stays there for the checker to say what the item takes.
     fn top(&self, typed: usize, key: &str) -> bool {
         match self.block.table().and_then(|t| taken(t, key)) {
+            Some(Taken::TopLevel) if key == "notes" && matches!(self.block, Block::Items(_)) => {
+                typed == 0
+            }
             Some(Taken::TopLevel) => true,
-            Some(_) => typed == 0 && key == "name",
+            Some(_) => typed == 0 && LAYOUT.contains(&key),
             None => typed == 0 || (self.block.table().is_none() && LAYOUT.contains(&key)),
         }
     }
@@ -492,6 +497,17 @@ mod tests {
         let typed = "state:\n  a:\n    name: A\n  seats:\n    pilot:\n      name: Pilot\nname: B\n";
         let placed = "state:\n  a:\n    name: A\nseats:\n  pilot:\n    name: Pilot\nname: B\n";
         assert_eq!(place(typed), placed);
+    }
+
+    #[test]
+    fn notes_are_the_profiles_at_column_0_and_the_items_where_theyre_typed_under_one() {
+        let typed = "state:\n  a:\n  notes: A's\n    name: A\nnotes: The profile's\nchecklist:\n  map:\n    name: M\n    notes: n\n  page:\n";
+        let placed = "state:\n  a:\n    notes: A's\n    name: A\nnotes: The profile's\nchecklist:\n  map:\n    name: M\n    notes: n\n  page:\n";
+        assert_eq!(place(typed), placed);
+        assert_eq!(
+            place("aircraft:\n  notes: |\n    a\n"),
+            "aircraft:\nnotes: |\n  a\n"
+        );
     }
 
     #[test]

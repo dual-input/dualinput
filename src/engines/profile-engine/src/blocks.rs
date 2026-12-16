@@ -71,8 +71,8 @@ impl Field {
 }
 
 /// The top-level keys in the format's layout's order, the format's own and each feature's, which
-/// a bundle writes and a formatter puts a file in. `checklist` comes before `state`, whose hundreds
-/// of entries would bury it, and `seats` last, since an airliner's profile may hold hundreds of
+/// a bundle writes and a formatter puts a file in. `notes` and `checklist`, which pilots read, come
+/// before `state`, whose hundreds of entries would bury them, and `seats` last, since an airliner's profile may hold hundreds of
 /// seats (record/areas/profiles/01-format-and-delivery.md, "Layout").
 pub const LAYOUT: &[&str] = &[
     "maker",
@@ -81,6 +81,7 @@ pub const LAYOUT: &[&str] = &[
     "aircraft",
     "import",
     "displays",
+    "notes",
     "checklist",
     "state",
     "seats",
@@ -116,6 +117,11 @@ pub(crate) const TOP: &[Field] = &[
         "import",
         1,
         "The modules it uses, each by its path from profiles/modules/ without .yaml, as gns-430",
+    ),
+    profile_only(
+        "notes",
+        1,
+        "What pilots should know before they fly together, which the EFB app's home page shows before a session, on lines below `notes: |`: paragraphs, `- ` lists, `1. ` lists, **bold**, and _underline_",
     ),
     field(
         "state",
@@ -157,7 +163,7 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
     field(
         "notes",
         1,
-        "Notes for pilots on the control, which the preflight checklist shows under a counting entry's name",
+        "Notes for pilots on the control, which the EFB app's home page lists beside its name, after the profile's own notes, in the same markup",
     ),
     field(
         "read",
@@ -196,7 +202,11 @@ pub(crate) const STATE_ENTRY: &[Field] = &[
 
 pub(crate) const EVENT_ENTRY: &[Field] = &[
     field("name", 1, "The event's name for people").with_required(),
-    field("notes", 1, "Notes for pilots on the event"),
+    field(
+        "notes",
+        1,
+        "Notes for pilots on the event, which the EFB app's home page lists beside its name, after the profile's own notes, in the same markup",
+    ),
     field(
         "on",
         1,

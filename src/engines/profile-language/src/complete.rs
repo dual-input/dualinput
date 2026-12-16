@@ -106,7 +106,8 @@ pub fn complete(text: &str, at: Pos, cx: &Context) -> Vec<Completion> {
     let Some(l) = at.line.checked_sub(1) else {
         return Vec::new();
     };
-    if in_script(text, at) {
+    // A block's text, such as a `notes:` block's, is its author's own words.
+    if in_script(text, at) || o.block_at(l).is_some() {
         return Vec::new();
     }
     let before: String = o
@@ -505,6 +506,8 @@ fn field(f: &Field, n: usize, replace: Range, table: Table) -> Completion {
     let insert = match key {
         "aircraft" => "aircraft:\n  variants:\n    $0".to_string(),
         "state" | "seats" | "checklist" => format!("{key}:\n  $0"),
+        // The profile's notes run to paragraphs, and an entry's to a sentence or two.
+        "notes" if table == Table::Top => "notes: |\n  $0".to_string(),
         "variants" if !list => format!("{key}:\n  $0"),
         // The formatter writes an `exclude` a line to a key, so its first key goes below it.
         "exclude" => format!("{key}:\n  - $0"),

@@ -13,10 +13,10 @@ use lsp_types::{
 };
 use profile_engine::{Place, ProgramPlace, module_import, nearest_module};
 use profile_language::{
-    Completion, CompletionKind, Context, Location, Pos, Symbol, SymbolKind, Unformatted, Workspace,
-    complete, definition, edit_between, every_completions, fix, folds, format, hover, hover_import,
-    imports, in_script, indent_after, indent_closing, note_comment, prepare_rename, references,
-    rename, symbols, todo_written, workspace_symbols,
+    Completion, CompletionKind, Context, ListEnter, Location, Pos, Symbol, SymbolKind, Unformatted,
+    Workspace, complete, definition, edit_between, every_completions, fix, folds, format, hover,
+    hover_import, imports, in_script, indent_after, indent_closing, list_enter, note_comment,
+    prepare_rename, references, rename, symbols, todo_written, workspace_symbols,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -455,6 +455,19 @@ impl Server {
             && let Some(todo) = todo_written(&text, line)
         {
             edits.push(json!({ "range": lines.range(todo.range), "newText": todo.text }));
+        }
+        if p.ch == "\n"
+            && let Some(list) = list_enter(&text, line + 1)
+        {
+            let lead = match list {
+                ListEnter::Next(lead) => lead,
+                ListEnter::End(item, indent) => {
+                    edits.push(json!({ "range": lines.range(item.range), "newText": item.text }));
+                    " ".repeat(indent)
+                }
+            };
+            edits.push(json!({ "range": lines.indentation(line), "newText": lead }));
+            return Ok(Value::Array(edits));
         }
         let indent = match p.ch.as_str() {
             "\n" => indent_after(&text, line + 1),

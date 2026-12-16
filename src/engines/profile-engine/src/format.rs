@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::features::{Blocks, EntryFields};
 use crate::names::Name;
+use crate::notes::{NoteBlock, blocks as note_blocks};
 use crate::variants::{Carried, Scope};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -16,6 +17,8 @@ pub struct Profile {
     /// The aircraft's model as that list shows it, such as "A220-300".
     pub name: String,
     pub status: ProfileStatus,
+    /// What pilots should know before they fly together, in the markup `note_blocks` reads.
+    pub notes: Option<String>,
     pub aircraft: Aircraft,
     pub state: Vec<StateEntry>,
     pub events: Vec<EventEntry>,
@@ -57,8 +60,7 @@ pub struct Variant {
 pub struct StateEntry {
     pub key: String,
     pub name: String,
-    /// Notes for pilots, which the preflight checklist shows under `name` when `read` counts
-    /// events.
+    /// Notes for pilots, in the profile's notes' markup.
     pub notes: Option<String>,
     pub read: Read,
     /// A positive number in `read`'s units, under which two of the entry's values count as the
@@ -80,7 +82,7 @@ pub struct StateEntry {
 pub struct EventEntry {
     pub key: String,
     pub name: String,
-    /// Notes for pilots.
+    /// Notes for pilots, in the profile's notes' markup.
     pub notes: Option<String>,
     /// A `K:`, `H:`, or `B:` event, or an `L:`, `Z:`, or `O:` variable, each rise of it from 0
     /// one occurrence.
@@ -212,6 +214,27 @@ impl Profile {
         crate::variants::carried(variants, aircraft)
     }
 
+    /// What pilots of an aircraft read, given the path the sim service reports for it: the
+    /// profile's notes, then those of each entry the aircraft has, by the entry's name. None when
+    /// there are none, and for an aircraft the profile doesn't cover.
+    pub fn pilot_notes(&self, aircraft: &str) -> Option<PilotNotes> {
+        let carried: Vec<&str> = self.carried(aircraft).iter().map(|c| c.id).collect();
+        if carried.is_empty() {
+            return None;
+        }
+        let state = self.state.iter().map(|e| (&e.name, &e.notes, &e.variants));
+        let events = self.events.iter().map(|e| (&e.name, &e.notes, &e.variants));
+        let notes = PilotNotes {
+            text: self.notes.as_deref().map(note_blocks).unwrap_or_default(),
+            entries: state
+                .chain(events)
+                .filter(|(_, _, variants)| variants.applies(&carried))
+                .filter_map(|(name, notes, _)| Some((name.clone(), note_blocks(notes.as_ref()?))))
+                .collect(),
+        };
+        (!notes.text.is_empty() || !notes.entries.is_empty()).then_some(notes)
+    }
+
     /// Each block as an aircraft that carries the variants `carried`, the most specific first,
     /// has it, with the entries whose variants leave it out gone. It takes the profile rather
     /// than copying it, since the core resolves a profile on its loop, where copying every
@@ -235,6 +258,14 @@ impl Profile {
     }
 }
 
+/// A profile's notes as the pilots of one aircraft read them.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PilotNotes {
+    pub text: Vec<NoteBlock>,
+    /// Each entry's notes, after its name, the state entries' first, as a bundle holds them.
+    pub entries: Vec<(String, Vec<NoteBlock>)>,
+}
+
 /// A profile as one aircraft has it, which the features read once it's loaded.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Resolved {
@@ -256,6 +287,7 @@ mod tests {
             maker: "A maker".into(),
             name: "An aircraft".into(),
             status: ProfileStatus::Complete,
+            notes: None,
             aircraft: Aircraft {
                 variants: variants
                     .iter()

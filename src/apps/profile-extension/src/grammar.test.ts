@@ -43,6 +43,11 @@ const FIXTURE = String.raw`maker: Black Square
 name: Baron 58P Professional
 status: experimental
 
+notes: |   # what pilots read
+  Set the **failure rate** to 0, and turn it _slowly_.
+  - Read fuel_pump_1 *twice*, 5 * 3
+  12. Then **all _of_ it**
+
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
@@ -224,6 +229,12 @@ state:
         wait(hold)
         const done = await.wait
       }
+  noted:
+    name: Noted
+    notes: Hold it _down_ # for a second
+  noted_twice:
+    name: Noted twice
+    notes: 'It''s **stiff**: pull'
   after_script:
     name: After a script # with a trailing comment
     on: K('NESTED', round(value))
@@ -492,6 +503,28 @@ test("any block but a write function's is text, so a `#` line in one is neither 
     for (const scope of ["comment", NOTE, TODO, FIELD]) await lacks(line, line.trim(), scope)
   }
   await looks("  # === FSC SECTION ===", "# === FSC SECTION ===", SECTION)
+})
+
+test("notes for pilots show their bold, their underlines, and their lists' markers, in a block and on their key's line", async () => {
+  const BOLD = "markup.bold.dualinput-profile"
+  const UNDERLINE = "markup.underline.dualinput-profile"
+  const ITEM = "punctuation.definition.block.sequence.item.dualinput-profile"
+  await looks("notes: |   # what pilots read", "notes", "entity.name.tag.block.dualinput-profile")
+  await looks("notes: |   # what pilots read", "# what pilots read", "comment.line.number-sign.dualinput-profile")
+  const first = "  Set the **failure rate** to 0, and turn it _slowly_."
+  await looks(first, "**failure rate**", BOLD)
+  await looks(first, "_slowly_", UNDERLINE)
+  for (const scope of [BOLD, UNDERLINE]) await lacks(first, " to 0, and turn it ", scope)
+  const item = "  - Read fuel_pump_1 *twice*, 5 * 3"
+  await looks(item, "-", ITEM)
+  await looks(item, "*twice*", UNDERLINE)
+  for (const text of ["fuel_pump_1", "5 * 3"]) await lacks(item, text, UNDERLINE)
+  await looks("  12. Then **all _of_ it**", "12.", ITEM)
+  await looks("  12. Then **all _of_ it**", "_of_", UNDERLINE)
+  await looks("  12. Then **all _of_ it**", "**all _of_ it**", BOLD)
+  await looks("    notes: Hold it _down_ # for a second", "_down_", UNDERLINE)
+  await looks("    notes: Hold it _down_ # for a second", "# for a second", "comment.line.number-sign.dualinput-profile")
+  await looks("    notes: 'It''s **stiff**: pull'", "**stiff**", BOLD)
 })
 
 test("a script ends at the first line not indented below its key", async () => {

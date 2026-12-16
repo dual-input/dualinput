@@ -304,6 +304,12 @@
             ],
             "settings": { "foreground": "#82cb92", "fontStyle": "" }
           },
+          { "scope": ["markup.bold.dualinput-profile"], "settings": { "foreground": "#82cb92", "fontStyle": "bold" } },
+          { "scope": ["markup.underline.dualinput-profile"], "settings": { "foreground": "#82cb92", "fontStyle": "underline" } },
+          {
+            "scope": ["markup.bold.dualinput-profile markup.underline.dualinput-profile", "markup.underline.dualinput-profile markup.bold.dualinput-profile"],
+            "settings": { "foreground": "#82cb92", "fontStyle": "bold underline" }
+          },
           {
             "scope": [
               "constant.numeric.dualinput-profile",
@@ -644,6 +650,12 @@
                 "meta.embedded.block.javascript.dualinput-profile variable.other.regexp"
               ],
               "settings": { "foreground": "#006e30", "fontStyle": "" }
+            },
+            { "scope": ["markup.bold.dualinput-profile"], "settings": { "foreground": "#006e30", "fontStyle": "bold" } },
+            { "scope": ["markup.underline.dualinput-profile"], "settings": { "foreground": "#006e30", "fontStyle": "underline" } },
+            {
+              "scope": ["markup.bold.dualinput-profile markup.underline.dualinput-profile", "markup.underline.dualinput-profile markup.bold.dualinput-profile"],
+              "settings": { "foreground": "#006e30", "fontStyle": "bold underline" }
             },
             {
               "scope": [

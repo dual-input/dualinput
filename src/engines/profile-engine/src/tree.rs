@@ -42,7 +42,8 @@ pub struct Text {
     /// each line of the text starts; otherwise the place of the text's first character.
     pub content: Place,
     pub block: bool,
-    /// Whether the block is a folded one, `>`, whose line breaks YAML reads as spaces.
+    /// Whether YAML joined the text's lines with spaces, as it does a `>` block's, and those of a
+    /// plain or quoted text written over several.
     pub folded: bool,
     /// The quote the text is written in, `'` or `"`, or none for a plain text or a block.
     pub quote: Option<char>,
@@ -221,7 +222,10 @@ fn convert(
                 text: s.to_string(),
                 content,
                 block,
-                folded: indicator == Some('>'),
+                folded: match indicator {
+                    Some(c) => c == '>',
+                    None => node.span.end.line() > node.span.start.line(),
+                },
                 quote: if block { None } else { quote_at(lines, &at) },
             })
         }

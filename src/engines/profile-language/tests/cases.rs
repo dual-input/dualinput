@@ -1236,11 +1236,36 @@ fn an_event_entry_takes_notes_after_its_name_and_they_hold_no_test_note() {
         "state:\n  g:\n    name: G\n    notes: |\n      Press it once.\n      # @test not a test note here\n    on: K('X')\n    write: K('X')\n"
     );
     let (shown, _) = hover(&out, Pos::new(4, 6)).expect("a hover");
-    assert_eq!(
-        shown,
-        "**notes**: Notes for pilots on the event\n\nOptional."
+    assert!(
+        shown
+            .starts_with("**notes**: Notes for pilots on the event, which the EFB app's home page"),
+        "{shown}"
     );
     assert!(test_notes(&out).is_empty(), "{:?}", test_notes(&out));
+}
+
+/// `notes` at the top level completes into a block, since it runs to paragraphs, where an entry's
+/// stays on its line, and what an author writes in either is their own words, so nothing is
+/// offered there, a section's heading on a blank line among them.
+#[test]
+fn notes_complete_into_a_block_whose_text_gets_no_completions() {
+    let notes = |text: &str, line: usize| {
+        offered(text, line, false)
+            .into_iter()
+            .find(|c| c.label == "notes")
+            .map(|c| c.insert)
+    };
+    assert_eq!(notes("maker: M\nno", 2).as_deref(), Some("notes: |\n  $0"));
+    let entry = "state:\n  a:\n    name: A\n    ";
+    assert_eq!(notes(entry, 4).as_deref(), Some("notes: $0"));
+    assert!(
+        !labels("maker: M\n", 2, true).contains(&"notes".to_string()),
+        "a module holds none"
+    );
+    let text = "notes: |\n  Set\n\n  re\nstate:\n  a:\n    name: A\n    notes: |\n      One\n\n      wri\n    read: L('X')\n    write: none\n";
+    for line in [2, 3, 4, 9, 10, 11] {
+        assert_eq!(labels(text, line, false), Vec::<String>::new(), "{line}");
+    }
 }
 
 /// An import completes on the new line Enter makes under `import:`, which takes its dash with it,

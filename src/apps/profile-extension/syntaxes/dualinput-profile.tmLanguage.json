@@ -5,6 +5,8 @@
     { "include": "#comment-line" },
     { "include": "#entries-block" },
     { "include": "#aircraft-block" },
+    { "include": "#notes-block" },
+    { "include": "#notes-key" },
     { "include": "#block-key" },
     { "include": "#variant-list" },
     { "include": "#field" },
@@ -133,9 +135,11 @@
       "patterns": [
         { "include": "#comment-line" },
         { "include": "#script" },
+        { "include": "#notes-field-block" },
         { "include": "#text-block" },
         { "include": "#variant-list" },
         { "include": "#variant-map" },
+        { "include": "#notes-field" },
         { "include": "#field" },
         { "include": "#list-item" },
         { "include": "#trailing-comment" }
@@ -404,8 +408,104 @@
       "contentName": "meta.embedded.block.javascript.dualinput-profile",
       "patterns": [{ "include": "source.js" }]
     },
+    "notes-block": {
+      "comment": "The profile's notes for pilots, `notes: |` and the lines indented below it.",
+      "begin": "^(notes)[ \\t]*(:)[ \\t]+([|>][-+1-9]*)[ \\t]*(#.*)?$",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag.block.dualinput-profile" },
+        "2": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" },
+        "3": { "name": "punctuation.definition.block.scalar.dualinput-profile" },
+        "4": { "name": "comment.line.number-sign.dualinput-profile", "patterns": [{ "include": "#test-note" }, { "include": "#todo" }] }
+      },
+      "while": "^(?=[ \\t]+\\S|[ \\t]*$)",
+      "contentName": "string.unquoted.block.dualinput-profile",
+      "patterns": [{ "include": "#notes-item" }, { "include": "#notes-marks" }]
+    },
+    "notes-field-block": {
+      "comment": "An entry's notes for pilots, in a block.",
+      "begin": "^([ \\t]+)(notes)[ \\t]*(:)[ \\t]+([|>][-+1-9]*)[ \\t]*(#.*)?$",
+      "beginCaptures": {
+        "2": { "name": "entity.name.tag.field.dualinput-profile" },
+        "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" },
+        "4": { "name": "punctuation.definition.block.scalar.dualinput-profile" },
+        "5": { "name": "comment.line.number-sign.dualinput-profile", "patterns": [{ "include": "#test-note" }, { "include": "#todo" }] }
+      },
+      "while": "^(?=\\1[ \\t]+\\S|[ \\t]*$)",
+      "contentName": "string.unquoted.block.dualinput-profile",
+      "patterns": [{ "include": "#notes-item" }, { "include": "#notes-marks" }]
+    },
+    "notes-key": {
+      "comment": "The profile's notes on their key's line.",
+      "begin": "^(notes)[ \\t]*(:)(?=[ \\t]|$)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag.block.dualinput-profile" },
+        "2": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
+      },
+      "end": "$",
+      "patterns": [{ "include": "#notes-value" }]
+    },
+    "notes-field": {
+      "comment": "An entry's notes on their key's line.",
+      "begin": "^([ \\t]+)(notes)[ \\t]*(:)(?=[ \\t]|$)",
+      "beginCaptures": {
+        "2": { "name": "entity.name.tag.field.dualinput-profile" },
+        "3": { "name": "punctuation.separator.key-value.mapping.dualinput-profile" }
+      },
+      "end": "$",
+      "patterns": [{ "include": "#notes-value" }]
+    },
+    "notes-value": {
+      "patterns": [
+        {
+          "begin": "\\G[ \\t]*(')",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.string.begin.dualinput-profile" }
+          },
+          "end": "(')(?!')|$",
+          "endCaptures": {
+            "1": { "name": "punctuation.definition.string.end.dualinput-profile" }
+          },
+          "name": "string.quoted.single.dualinput-profile",
+          "patterns": [{ "match": "''" }, { "include": "#notes-marks" }]
+        },
+        {
+          "match": "\\G[ \\t]*((?![|>'\"\\[])[^ \\t#](?:[^ \\t]|[ \\t]+(?=[^ \\t#]))*)",
+          "captures": {
+            "1": { "name": "string.unquoted.plain.dualinput-profile", "patterns": [{ "include": "#notes-marks" }] }
+          }
+        },
+        { "include": "#value" }
+      ]
+    },
+    "notes-item": {
+      "comment": "What starts a list item in notes, a dash or a number, which looks as a list's dash does. `marker` in src/engines/profile-engine/src/notes.rs reads the same ones, so change both together.",
+      "match": "^[ \\t]*([-*+]|\\d{1,3}[.)])(?=[ \\t]|$)",
+      "captures": {
+        "1": { "name": "punctuation.definition.block.sequence.item.dualinput-profile" }
+      }
+    },
+    "notes-marks": {
+      "comment": "Bold and underlined text in notes, which looks as pilots see it, its marks with it, on one line. `find` in src/engines/profile-engine/src/notes.rs reads the same marks, so change both together.",
+      "patterns": [
+        {
+          "match": "(\\*\\*)(?=\\S)(.+?)(?<=\\S)(\\*\\*)(?!\\*)",
+          "name": "markup.bold.dualinput-profile",
+          "captures": { "2": { "patterns": [{ "include": "#notes-marks" }] } }
+        },
+        {
+          "match": "(?<!\\w)(__?)(?=[^\\s_])(.+?)(?<=[^\\s_])\\1(?!\\w)",
+          "name": "markup.underline.dualinput-profile",
+          "captures": { "2": { "patterns": [{ "include": "#notes-marks" }] } }
+        },
+        {
+          "match": "(?<![\\w*])(\\*)(?=[^\\s*])(.+?)(?<=[^\\s*])\\*(?![\\w*])",
+          "name": "markup.underline.dualinput-profile",
+          "captures": { "2": { "patterns": [{ "include": "#notes-marks" }] } }
+        }
+      ]
+    },
     "text-block": {
-      "comment": "Any other block, as an entry's `notes: |`, and the lines indented below it, which are its text, so a `# @test` or `# TODO` line in one is part of what pilots read rather than a comment, as the Testing panel and the formatter read it. `blocks` in src/engines/profile-language/src/test_notes.rs tells the two kinds of block apart the same way, so change both together.",
+      "comment": "Any other block, as a checklist item's `description: |`, and the lines indented below it, which are its text, so, as in `notes-block`, a `# @test` or `# TODO` line in one is part of what pilots read rather than a comment, as the Testing panel and the formatter read it. `blocks` in src/engines/profile-language/src/test_notes.rs tells the two kinds of block apart the same way, so change both together.",
       "begin": "^([ \\t]+)([A-Za-z_][\\w-]*)[ \\t]*(:)[ \\t]+([|>][-+1-9]*)[ \\t]*(#.*)?$",
       "beginCaptures": {
         "2": { "name": "entity.name.tag.field.dualinput-profile" },

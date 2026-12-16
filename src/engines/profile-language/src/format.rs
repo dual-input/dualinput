@@ -4,8 +4,9 @@
 //! each with the comments above it, and an entry's fields in their table's order; 2 spaces to a
 //! level; a bracketed map written out; a list of numbers or variant IDs on one line in brackets,
 //! and any other list a line to an item; a value plain where YAML reads it as the same text, and
-//! in single quotes where it doesn't; headings in Layout's forms; comments reflowed; and each
-//! script in the layout `script` gives it.
+//! in single quotes where it doesn't; headings in Layout's forms; comments reflowed; notes for
+//! pilots in their markup's one spelling, as `_word_` for an `*word*`, their lines filled as a
+//! comment's are; and each script in the layout `script` gives it.
 //!
 //! Before it reads the file as YAML, it writes each test note typed without its `#` or `//` as a
 //! comment, as `test_notes::bare_notes` finds them, since YAML reserves the `@` such a line starts
@@ -21,7 +22,10 @@
 //! from the placed one, which only a mistake of the formatter's own could give.
 
 use profile_engine::tree::{self, Kind, Node};
-use profile_engine::{Diagnostic, LAYOUT, Pace, Place, Table, fields, plain, single_quoted};
+use profile_engine::{
+    Diagnostic, LAYOUT, NoteBlock, Pace, Place, Table, fields, note_blocks, notes_written, plain,
+    single_quoted,
+};
 
 use crate::calls::{self, Arg};
 use crate::comments::{WIDTH, reflow};
@@ -356,10 +360,18 @@ impl<'t> Writer<'_, 't> {
                 return;
             }
             self.out.push(format!("{lead}{comment}"));
-            self.items(&item.children, &item.trailing, indent + 2, ctx, key);
+            match item.children.first() {
+                Some(first) if matches!(first.head, Head::Text(_)) => {
+                    self.text_below(item, first, indent + 2);
+                }
+                _ => self.items(&item.children, &item.trailing, indent + 2, ctx, key),
+            }
             return;
         };
         let room = WIDTH.saturating_sub(indent + 2);
+        // A list's items take the key of the list they're in, and a list under `notes:` is an error
+        // its author has to fix, so only the key's own value is notes.
+        let is_notes = key == "notes" && !matches!(item.head, Head::Dash { .. });
         if let Some(block) = &item.block {
             self.out
                 .push(format!("{lead} {}{comment}", header_out(&block.header)));
@@ -368,8 +380,13 @@ impl<'t> Writer<'_, 't> {
             let script = (key == "write" && block.header.starts_with('|'))
                 .then(|| format_script(&self.block_lines(block).join("\n"), room))
                 .flatten();
-            match script {
-                Some(script) => self.script(&script, indent + 2),
+            // A folded block's text has its lines joined already, so its lists are gone, and the
+            // checker's warning asks for a `|`.
+            let notes = (is_notes && block.header.starts_with('|'))
+                .then(|| notes_written(&self.block_lines(block).join("\n"), room))
+                .flatten();
+            match script.or(notes) {
+                Some(text) => self.script(&text, indent + 2),
                 None => self.block(block, indent + 2),
             }
             return;
@@ -422,8 +439,20 @@ impl<'t> Writer<'_, 't> {
             self.script(&script, indent + 2);
             return;
         }
-        self.out
-            .push(format!("{lead} {}{comment}", value_out(key, &value.raw)));
+        // Notes too long for their line go into a block below it, to fill lines of their own.
+        let value = is_notes
+            .then(|| notes_out(&value.raw))
+            .flatten()
+            .unwrap_or_else(|| value_out(key, &value.raw));
+        if is_notes
+            && lead.chars().count() + 1 + value.chars().count() > WIDTH
+            && let Some(notes) = unquote(&value).and_then(|t| notes_written(&t, room))
+        {
+            self.out.push(format!("{lead} |{comment}"));
+            self.script(&notes, indent + 2);
+            return;
+        }
+        self.out.push(format!("{lead} {value}{comment}"));
     }
 
     /// A map's or a list's items at `indent`, a map's in its table's order, and the comments after
@@ -485,7 +514,7 @@ impl<'t> Writer<'_, 't> {
             .collect()
     }
 
-    /// A formatted script's lines at `indent`.
+    /// A formatted script's or notes' lines at `indent`.
     fn script(&mut self, script: &str, indent: usize) {
         let pad = " ".repeat(indent);
         for line in script.lines() {
@@ -494,6 +523,21 @@ impl<'t> Writer<'_, 't> {
                 text => self.out.push(format!("{pad}{text}")),
             }
         }
+    }
+
+    /// A text written over the lines below its key with no `|`, from `first`, its first line. YAML
+    /// reads a blank line in it as a line break and joins the rest, so it keeps every line.
+    fn text_below(&mut self, item: &Item, first: &Item, indent: usize) {
+        self.run(&first.above, indent, Lead::First);
+        let last = |i: &Item| i.trailing.last().map_or(i.end(), |&t| t.max(i.end()));
+        let end = item.children.iter().map(last).max().unwrap_or(first.line);
+        for l in first.line..=end {
+            let text = self.o.line(l);
+            let pad = " ".repeat(indent + indent_of(text).saturating_sub(first.indent));
+            self.out
+                .push(format!("{pad}{}", text.trim()).trim_end().to_string());
+        }
+        self.run(&item.trailing, indent, Lead::None);
     }
 
     /// The lines a value goes on with, each at its depth below the item.
@@ -576,9 +620,8 @@ fn key_out(key: &Token) -> String {
 
 /// The value of `key` as the formatter writes it: a quoted one plain where YAML reads it as the
 /// same text, and in single quotes where it doesn't; a name call, in a field that takes one, in
-/// `calls`' layout; a pace as the
-/// engine writes it; and `True` or `False` in lowercase. Any other value written plain stays as it
-/// is, since YAML may read it as a number.
+/// `calls`' layout; a pace as the engine writes it; and `True` or `False` in lowercase. Any other
+/// value written plain stays as it is, since YAML may read it as a number.
 fn value_out(key: &str, raw: &str) -> String {
     let quoted = raw.starts_with(['\'', '"']);
     let text = if quoted {
@@ -605,6 +648,17 @@ fn value_out(key: &str, raw: &str) -> String {
         return quote_as_needed(&call);
     }
     if quoted { quote_as_needed(&text) } else { text }
+}
+
+/// Notes on their key's line in their markup's one spelling, or none for a value YAML doesn't read
+/// as text, such as `12`, which quotes would turn into it.
+fn notes_out(raw: &str) -> Option<String> {
+    let text = if raw.starts_with(['\'', '"']) {
+        unquote(raw).filter(|t| !t.contains(['\n', '\r']))?
+    } else {
+        Some(raw).filter(|t| plain(t))?.to_string()
+    };
+    Some(quote_as_needed(&notes_written(&text, usize::MAX)?))
 }
 
 /// Whether a field `key` takes a name, as `read` and `toggle` do, where a text that reads as a
@@ -634,7 +688,7 @@ fn quote_as_needed(text: &str) -> String {
 
 /// A tree as the comparison of a file before and after reads it: its maps' keys sorted, but for
 /// the entries of `state`, whose order is the bundle's; each name call by its kind and values,
-/// and its method's; and each pace as the engine reads it.
+/// and its method's; notes as pilots see them; and each pace as the engine reads it.
 #[derive(Debug, PartialEq)]
 enum Canon {
     /// A bracketed map, which the engine's tree leaves out, and the formatter writes out.
@@ -644,6 +698,7 @@ enum Canon {
     Number(u64),
     Text(String),
     Call(String, Vec<Arg>, Option<(String, Vec<Arg>)>),
+    Notes(Vec<NoteBlock>),
     Seq(Vec<Canon>),
     Map(Vec<(String, Canon)>),
 }
@@ -656,11 +711,18 @@ fn root(node: &Node, brackets: &[Place]) -> Canon {
         .iter()
         .map(|(k, v)| {
             let ordered = k.text == "state";
-            (k.text.clone(), canon(v, brackets, ordered, false))
+            let c = notes(&k.text, v).unwrap_or_else(|| canon(v, brackets, ordered, false));
+            (k.text.clone(), c)
         })
         .collect();
     map.sort_by(|a, b| a.0.cmp(&b.0));
     Canon::Map(map)
+}
+
+/// The notes a field `key` holds, if it's one that does.
+fn notes(key: &str, value: &Node) -> Option<Canon> {
+    let text = value.str().filter(|_| key == "notes")?;
+    Some(Canon::Notes(note_blocks(&text.text)))
 }
 
 /// A node as the comparison reads it, with `names` saying whether it's a field that takes a name,
@@ -699,7 +761,7 @@ fn canon(node: &Node, brackets: &[Place], ordered: bool, names: bool) -> Canon {
                         Kind::Str(t) if k.text == "pace" => {
                             Pace::parse(&t.text).map(|p| Canon::Text(p.to_string()))
                         }
-                        _ => None,
+                        _ => notes(&k.text, v),
                     };
                     (
                         k.text.clone(),
@@ -737,6 +799,56 @@ mod tests {
 
     fn formatted(text: &str) -> String {
         format(text).unwrap_or_else(|e| panic!("{e:?}"))
+    }
+
+    #[test]
+    fn notes_take_one_spelling_and_fill_their_lines() {
+        let long = "Set the tablet's **failure rate** to 0 on every PC before you fly, since each sim rolls its own failures, *every* time.";
+        let text = format!(
+            "maker: M\nname: A\nstate:\n  a:\n    name: A\n    notes: '*Slowly*, as it: sticks'\n    read: L('X')\n    write: none\n  b:\n    name: B\n    notes: {long}\n    read: L('Y')\n    write: none\nnotes: |\n  {long}\n  Then:\n  1) one\n  1) two\n\n\n  * __three__ # four\n"
+        );
+        let out = formatted(&text);
+        assert_eq!(
+            out,
+            "maker: M\nname: A\n\nnotes: |\n  Set the tablet's **failure rate** to 0 on every PC before you fly, since each sim rolls its own\n  failures, _every_ time. Then:\n  1. one\n  2. two\n\n  - _three_ # four\n\nstate:\n  a:\n    name: A\n    notes: '_Slowly_, as it: sticks'\n    read: L('X')\n    write: none\n  b:\n    name: B\n    notes: |\n      Set the tablet's **failure rate** to 0 on every PC before you fly, since each sim rolls its\n      own failures, _every_ time.\n    read: L('Y')\n    write: none\n"
+        );
+        assert_eq!(formatted(&out), out);
+        assert!(out.lines().all(|l| l.chars().count() <= WIDTH));
+    }
+
+    /// A table's rows and a list inside a list show to pilots as typed, with the checker's warning,
+    /// so their lines stay for their author to rework, as a folded block's do.
+    #[test]
+    fn notes_the_markup_doesnt_take_keep_their_lines() {
+        for notes in [
+            "notes: |\n  | a | b |\n  | c | d |\n",
+            "notes: |\n  - a\n    - *b*\n",
+            "notes: >\n  a\n  *b*\n",
+            "notes:\n  First.\n\n  Second\n\n\n  - *b*\n",
+            "notes: First.\n\n  Second.\n",
+            "notes:\n  'First.\n\n  Second.'\n",
+        ] {
+            let text = format!("maker: M\n\n{notes}");
+            assert_eq!(formatted(&text), text);
+        }
+    }
+
+    /// A YAML list under `notes:`, and a number, are the checker's to refuse, so the rest of their
+    /// file still gets its layout.
+    #[test]
+    fn notes_that_arent_text_stay_as_typed() {
+        for notes in [
+            "notes:\n  - '*Slowly* turn it'\n",
+            "notes:\n  - |\n    *Slowly* turn it\n",
+            "notes: 12\n",
+            "notes: true\n",
+            "notes: null\n",
+        ] {
+            assert_eq!(
+                formatted(&format!("name: A\nmaker: M\n\n{notes}")),
+                format!("maker: M\nname: A\n\n{notes}")
+            );
+        }
     }
 
     #[test]

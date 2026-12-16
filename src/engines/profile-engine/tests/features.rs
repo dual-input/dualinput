@@ -134,6 +134,7 @@ checklist:
   tablet_page:
     name: Tablet
     value: Home page
+notes: Start cold and dark together
 displays: BlackSquareTablet
 aircraft:
   variants:

@@ -1,7 +1,7 @@
 //! The profile language: the editor's features over the profile engine, which the profile
 //! extension's language server, `dualinput-profile-builder serve`, answers an editor with
-//! (record/areas/profiles/03-the-extension.md, "How it works"). It holds the formatter and
-//! indentation as you type, the outline, completion and snippets, hovers, navigation across a
+//! (record/areas/profiles/03-the-extension.md, "How it works"). It holds the formatter,
+//! indentation and a notes' list as you type, the outline, completion and snippets, hovers, navigation across a
 //! profile and its modules, the quick fixes, the test notes the Testing panel lists, and a file's
 //! keys with their places, which the code lenses stand on.
 //!
@@ -29,6 +29,7 @@ mod hover;
 mod indent;
 mod keys;
 mod navigate;
+mod note_lists;
 mod outline;
 mod place;
 mod script;
@@ -46,6 +47,7 @@ pub use navigate::{
     EntrySymbol, Location, Workspace, closure, definition, hover_import, imports, prepare_rename,
     programs, references, rename, workspace_symbols,
 };
+pub use note_lists::{ListEnter, list_enter};
 pub use symbols::{Fold, Symbol, SymbolKind, folds, symbols};
 pub use test_notes::{TestNote, note_comment, test_notes};
 pub use todos::todo_written;

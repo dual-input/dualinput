@@ -38,6 +38,7 @@
                 "aircraft",
                 "import",
                 "displays",
+                "notes",
                 "checklist",
                 "state",
                 "seats"
@@ -102,6 +103,7 @@
             "aircraft",
             "import",
             "displays",
+            "notes",
             "checklist",
             "state",
             "seats"
@@ -233,6 +235,10 @@
       "description": "The aircraft's model, as the EFB app's list of supported aircraft shows it, or what a module syncs, as its post on Dual Input's Discord server shows it",
       "type": "string"
     },
+    "notes": {
+      "description": "What pilots should know before they fly together, which the EFB app's home page shows before a session, on lines below `notes: |`: paragraphs, `- ` lists, `1. ` lists, **bold**, and _underline_",
+      "type": "string"
+    },
     "seats": {
       "additionalProperties": {
         "additionalProperties": false,
@@ -327,6 +333,7 @@
             "aircraft",
             "import",
             "displays",
+            "notes",
             "checklist",
             "state",
             "seats"
@@ -395,7 +402,7 @@
                 "type": "string"
               },
               "notes": {
-                "description": "Notes for pilots on the control, which the preflight checklist shows under a counting entry's name",
+                "description": "Notes for pilots on the control, which the EFB app's home page lists beside its name, after the profile's own notes, in the same markup",
                 "type": "string"
               },
               "owner": {
@@ -624,7 +631,7 @@
                 "type": "string"
               },
               "notes": {
-                "description": "Notes for pilots on the event",
+                "description": "Notes for pilots on the event, which the EFB app's home page lists beside its name, after the profile's own notes, in the same markup",
                 "type": "string"
               },
               "on": {

@@ -5,12 +5,13 @@
 //! fields until the entry has its name, its `read` or `on`, and its write, then goes to the entries'
 //! indent, where the next line is most often the next entry's key; under a key of a write's or a
 //! count's map, it stays under the map's keys until the map has what it needs, then goes where it
-//! goes after the map's field. Inside a script, it keeps the indent of the line above, and goes 2
+//! goes after the map's field. In notes for pilots it keeps the indent of the line above. Inside a script, it keeps the indent of the line above, and goes 2
 //! deeper after a line that ends in `{`, `(`, or `=>`, and a `}` typed at a line's start moves it
 //! back 2.
 
 use profile_engine::{Table, fields};
 
+use crate::note_lists::notes_block;
 use crate::outline::{self, Head, Item, Outline, indent_of, is_blank, is_block_header, is_comment};
 use crate::test_notes::note_text;
 
@@ -51,6 +52,9 @@ fn script_line<'o>(o: &'o Outline, line: usize) -> Option<(&'o outline::Item, &'
 fn rule(o: &Outline, above: usize) -> usize {
     let text = o.line(above);
     let indent = indent_of(text);
+    if notes_block(o, above).is_some() {
+        return indent;
+    }
     if script_line(o, above).is_some() {
         let end = text.trim_end();
         let opens = end.ends_with('{') || end.ends_with('(') || end.ends_with("=>");

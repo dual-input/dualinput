@@ -38,6 +38,7 @@
             "aircraft",
             "import",
             "displays",
+            "notes",
             "checklist",
             "state",
             "seats"
@@ -161,7 +162,7 @@
                 "type": "string"
               },
               "notes": {
-                "description": "Notes for pilots on the control, which the preflight checklist shows under a counting entry's name",
+                "description": "Notes for pilots on the control, which the EFB app's home page lists beside its name, after the profile's own notes, in the same markup",
                 "type": "string"
               },
               "owner": {
@@ -352,7 +353,7 @@
                 "type": "string"
               },
               "notes": {
-                "description": "Notes for pilots on the event",
+                "description": "Notes for pilots on the event, which the EFB app's home page lists beside its name, after the profile's own notes, in the same markup",
                 "type": "string"
               },
               "on": {

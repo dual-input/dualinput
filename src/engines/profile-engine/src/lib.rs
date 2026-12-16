@@ -22,6 +22,7 @@ mod format;
 mod index;
 mod levels;
 mod names;
+mod notes;
 mod program;
 mod report;
 mod source;
@@ -34,8 +35,8 @@ pub use bundle::{hash, plain, single_quoted};
 pub use check::{is_entry_key, is_variant_id};
 pub use conflict::{Clash, clashes};
 pub use format::{
-    Aircraft, Count, EventEntry, Owner, Pace, Profile, ProfileStatus, Read, Resolved, StateEntry,
-    Steps, Variant, Write,
+    Aircraft, Count, EventEntry, Owner, Pace, PilotNotes, Profile, ProfileStatus, Read, Resolved,
+    StateEntry, Steps, Variant, Write,
 };
 pub use index::{Index, IndexBundle, IndexProfile, Shown, covers};
 pub use levels::{Schema, declarations, schema};
@@ -43,6 +44,10 @@ pub use names::{
     Allowed, Arg, Call, Fallback, KeyValue, Name, component_name_problem, component_path_problem,
     count_in_k_name, in_expression, js_quoted, key_names, name_requoted, read_name,
     scope_in_l_name, sent_name_problem,
+};
+pub use notes::{
+    NoteBlock, NoteSpan, blocks as note_blocks, next_item as next_note_item,
+    written as notes_written,
 };
 pub use program::{Compiled, Program, ProgramFile, ProgramPlace, TypeError};
 pub use report::{Diagnostic, Place, Report, Severity};

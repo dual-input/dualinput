@@ -92,6 +92,7 @@ fn block(out: &mut Out, p: &Profile, key: &str) {
                 ProfileStatus::Experimental => "status: experimental",
             },
         ),
+        "notes" => notes(out, 0, &p.notes),
         "aircraft" => {
             out.line(0, "aircraft:");
             out.line(1, "variants:");
@@ -133,7 +134,7 @@ fn block(out: &mut Out, p: &Profile, key: &str) {
 fn state_entry(out: &mut Out, e: &StateEntry) {
     out.line(1, &format!("{}:", scalar(&e.key)));
     out.line(2, &format!("name: {}", scalar(&e.name)));
-    notes(out, &e.notes);
+    notes(out, 2, &e.notes);
     match &e.read {
         Read::Name(n) => out.line(2, &format!("read: {}", name(n))),
         Read::Count(c) => count(out, c),
@@ -158,7 +159,7 @@ fn state_entry(out: &mut Out, e: &StateEntry) {
 fn event_entry(out: &mut Out, e: &EventEntry) {
     out.line(1, &format!("{}:", scalar(&e.key)));
     out.line(2, &format!("name: {}", scalar(&e.name)));
-    notes(out, &e.notes);
+    notes(out, 2, &e.notes);
     out.line(2, &format!("on: {}", name(&e.on)));
     write(out, &e.write);
     scope_lines(out, &e.variants);
@@ -168,9 +169,9 @@ fn event_entry(out: &mut Out, e: &EventEntry) {
     }
 }
 
-fn notes(out: &mut Out, notes: &Option<String>) {
+fn notes(out: &mut Out, depth: usize, notes: &Option<String>) {
     if let Some(notes) = notes {
-        out.line(2, &format!("notes: {}", scalar(notes)));
+        out.line(depth, &format!("notes: {}", scalar(notes)));
     }
 }
 

@@ -1609,6 +1609,45 @@ fn enter_after_a_bare_test_note_writes_its_comments_marker() {
     assert_eq!(enter(name + 1, 4), json!([]));
 }
 
+/// Enter after an item of a list in notes starts the next, in the same place indentation goes, and
+/// after one left empty it takes the marker away and ends the list.
+#[test]
+fn enter_goes_on_with_a_list_in_notes_and_ends_it() {
+    let mut s = Session::start("note-lists", &[("aircraft/test.yaml", PROFILE)], json!({}));
+    let uri = s.uri("aircraft/test.yaml");
+    let text = format!("{PROFILE}notes: |\n  1. one\n  \n  - two\n  - \n  \n");
+    s.open("aircraft/test.yaml", &text);
+    let first = text
+        .lines()
+        .position(|l| l == "  1. one")
+        .expect("the list");
+    let mut enter = |line: usize| {
+        s.request(
+            "textDocument/onTypeFormatting",
+            json!({
+                "textDocument": { "uri": uri },
+                "position": { "line": line, "character": 2 },
+                "ch": "\n",
+                "options": { "tabSize": 2, "insertSpaces": true },
+            }),
+        )
+        .expect("answers")
+    };
+    let at = |line: usize, character: usize| json!({ "line": line, "character": character });
+    assert_eq!(
+        enter(first + 1),
+        json!([{ "range": { "start": at(first + 1, 0), "end": at(first + 1, 2) }, "newText": "  2. " }])
+    );
+    let empty = first + 3;
+    assert_eq!(
+        enter(empty + 1),
+        json!([
+            { "range": { "start": at(empty, 0), "end": at(empty, 4) }, "newText": "" },
+            { "range": { "start": at(empty + 1, 0), "end": at(empty + 1, 2) }, "newText": "  " },
+        ])
+    );
+}
+
 /// Enter at the end of a TODO typed as `todo` writes its word as the editor colors it, `TODO`,
 /// with a colon when text follows, after a value, on a line of its own, and in a script
 /// (record/areas/profiles/03-the-extension.md's note of 2026-12-01).

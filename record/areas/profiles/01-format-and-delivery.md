@@ -7,6 +7,33 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-16, a profile may hold `notes:`, what its pilots should know before they fly together, which home in the EFB app shows before a session ([the slip](../interface/decisions.md#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session); user, 2026-12-16):
+>
+> ```yaml
+> notes: |                                      # hypothetical
+>   Set the tablet's **failure rate to 0** on every PC, since each sim rolls its own failures.
+>
+>   What doesn't sync yet:
+>   - The tablet's own pages
+>   - The ADF's elapsed timer
+> ```
+>
+> - Its text takes a little markup: paragraphs, a blank line apart; `- ` lists; `1. ` lists, counted from their first number; `**bold**`; and `_underline_`.
+>   A line break inside a paragraph or an item reads as a space.
+>   It's a little of Markdown, which authors know from Discord and GitHub, with underline where Markdown has italic, since the slip's handwriting has no italic.
+> - What an author types out of habit reads too, `*word*` and `__word__` as an underline and `* ` and `+ ` as a list item, and the formatter writes each in the form above.
+> - An underscore inside a word underlines nothing, so `fuel_pump_1` stays a name.
+> - An entry's `notes` take the same markup.
+> - In [what fails a load](#what-fails-a-load), what the markup doesn't take fails nothing: it's a warning, `notes-markup`.
+>   Pilots see a heading, a link, or a table as typed, and the items of a list inside a list level with the ones above them.
+>   Text over several lines with no `|` gets the same warning, since YAML joins its lines, which runs paragraphs and a list's items together.
+>   A YAML list under `notes:`, with no `|`, fails with `type`.
+> - In [modules](#modules), a module holds no `notes:` block, and its entries' notes show with the profile's.
+> - In [layout](#layout), `notes` goes between `displays` and `checklist`, so what pilots read sits together.
+> - In [levels](#levels), the block joins level 1 in place, as `checklist` did.
+>   A core of release 0.4.0 or earlier refuses a bundle that holds one, as an unknown block (read in Dual Input 0.4.0, `src/engines/profile-engine/src/blocks.rs` and `check.rs`), so a live profile gains one only once the release after it is out.
+
+> **Note**
 > From 2026-12-16, a profile or a module holds no `authors`: nobody owns a profile, so the line of names at the top of the file goes (user, 2026-12-06):
 >
 > - A profile's contributors are the people whose submissions to it merged, whom the submission bot keeps and the docs' Supported aircraft page shows ([linking Discord](09-getting-and-submitting.md#linking-discord)).

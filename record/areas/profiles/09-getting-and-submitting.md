@@ -211,7 +211,7 @@ Someone who wants to change a waiting submission shares their file or their line
    A publish that fails leaves the card at "Publishing failed" until one succeeds (user, 2026-12-07).
 3. The bot records the merge, which lets the submitter approve later changes to the profile ([approving](#approving)), and at their first merge gives them the Profile developer role, with no message about it (user, 2026-12-07).
 
-- Rebasing keeps `main` a line, one commit for each submission, and the rebase merge keeps the commit's author, the submitter's display name, with the bot as its committer (measured, 2026-12-08, `c75cd98e` in `dual-input/profiles`, [profiles log](log.md#2026-12-08-a-submission-went-from-its-card-to-live-through-the-live-bot-once-the-bots-webhook-secret-matched-the-github-apps)).
+- Rebasing keeps `main` a line, one commit for each submission, and the rebase merge keeps the commit's author, the submitter's display name, with the bot as its committer (measured, 2026-12-08, `9454b341` in `dual-input/profiles`, whose committer has been xip since [the history's rewrite](log.md#2026-12-17-every-commit-in-the-profiles-history-became-xips-with-the-same-files-dates-and-messages), [profiles log](log.md#2026-12-08-a-submission-went-from-its-card-to-live-through-the-live-bot-once-the-bots-webhook-secret-matched-the-github-apps)).
 
 ## Credit
 

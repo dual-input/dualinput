@@ -8,6 +8,25 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-17: Every commit in the profiles' history became xip's, with the same files, dates, and messages
+
+**Asked:** can the 41 commits of `dual-input/profiles`, 38 under the user's own name and address and 3 through the bot at its first address, name xip's account, as [credit](09-getting-and-submitting.md#credit) needs, with nothing changing for pilots?
+
+**Expected:** yes, since a bundle is named by the hash of its bytes, and those come from the files alone.
+
+**Found:**
+
+- We wrote each commit again from its own bytes, changing only its author's and committer's name and address, and its parent (`git hash-object -t commit`).
+  Each of the 41 has the tree, dates, and message of the one it replaces.
+- The old history and the new publish the same 16 files, and the builder credits xip with every line of the 12 profiles and modules, where it credited nobody for the old one.
+- CI passed on the new history, and `index.json` on the site lists the bundles it listed before.
+- The old commits can still be reached on GitHub, by the refs it keeps for each pull request and by 3 `submission/` branches left from submissions that went live, since nothing deletes a branch once it's merged.
+
+**Changed:** the history was replaced on 2026-12-17, with the user's word, up to `0f73e4e0`.
+The commit after it, `9962b6e1`, gives CI the whole history and adds `people.yaml`.
+The one old commit this record cites, `c75cd98e`, is `9454b341`.
+
+**Affects:** [the profiles' repository](09-getting-and-submitting.md#the-profiles-repository).
 ## 2026-12-16: GitHub answers a comparison of two unrelated commits with a 404, which would have stopped the bot's push webhook
 
 **Asked:** what does the submission bot do when a push replaces `main`'s whole history, as [rewriting the profiles' commits](09-getting-and-submitting.md#the-profiles-repository) to name xip's account does?
@@ -119,7 +138,7 @@ Formatting the three versions first holds: a test merging them raw clashed after
 - The card never showed that failure: the bot answered each of GitHub's webhooks with 401, from `wrangler tail --format json` while the check ran again, so the secret the Worker held didn't match the one the GitHub App signs with.
   This was the first webhook to reach the live bot, and the bot's tests sign with the secret they give it, so nothing caught it before.
   The user set a new one with `node tools/bot.ts secret GITHUB_WEBHOOK_SECRET` and pasted it into the App's settings.
-- The second try sent the change with its blank line as a new version of the same submission: its checks passed and reached the card 48s later, the user pressed Approve and Publish, and it went live at 12:50 UTC as `c75cd98e`, with the post's "Submission is live." update mentioning its followers' role.
+- The second try sent the change with its blank line as a new version of the same submission: its checks passed and reached the card 48s later, the user pressed Approve and Publish, and it went live at 12:50 UTC as `9454b341`, with the post's "Submission is live." update mentioning its followers' role.
   The script's 60-minute window had closed before the user pressed, so the live state comes from the bot's D1 and the post.
 - Approve's question stayed several seconds after Publish, since the bot removed it after the merge, which takes GitHub some seconds (user, 2026-12-08).
 

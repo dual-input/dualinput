@@ -58,7 +58,8 @@ export function useScroller({ nested, ...said }: ScrollerOptions = {}) {
     const box = ref.current
     if (!box) return
     setAbove(box.scrollTop > 1)
-    setBelow(box.scrollHeight - box.scrollTop - box.clientHeight > 1)
+    // A browser rounds the two heights to whole pixels apart from each other and leaves `scrollTop` its fraction, so a box at its end can measure just over 1px short of it.
+    setBelow(box.scrollHeight - box.scrollTop - box.clientHeight > 2)
   }
   useLayoutEffect(measure)
   // What the box holds can change size with no render here, as a font loads, a child's slice arrives, or a

@@ -24,6 +24,7 @@ import type { Env } from "./index.ts"
 import { displayName, nameKey } from "./names.ts"
 import { type CannotApprove, REPLIES } from "./profiles/replies.ts"
 import { discord } from "./rest.ts"
+import { signingLink } from "./signing.ts"
 import { send } from "./steps.ts"
 import { approvingContributors, CHANGEABLE, cardViewOf, editCard, end, type SubmissionRow, submissionOf } from "./submissions.ts"
 
@@ -111,6 +112,11 @@ async function command(env: Env, interaction: APIApplicationCommandInteraction, 
   const data = interaction.data as APIChatInputApplicationCommandInteractionData
   const option = (options: typeof data.options, name: string) => options?.find((o) => o.name === name)
   if (data.name === "profiles") {
+    if (option(data.options, "signature")) {
+      const account = await accountByDiscord(env, presser.id)
+      if (!account) return reply(REPLIES.signatureBeforeLinking())
+      return reply(account.blocked ? REPLIES.blockedFromPicking() : REPLIES.signatureLink(await signingLink(env, account.id)))
+    }
     const sub = option(data.options, "name")
     const typed = sub && "options" in sub ? option(sub.options, "name") : undefined
     if (!typed || !("value" in typed)) return reply(REPLIES.changed())
@@ -132,24 +138,29 @@ async function command(env: Env, interaction: APIApplicationCommandInteraction, 
   return Response.json({ type: InteractionResponseType.DeferredChannelMessageWithSource, data: { flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 } })
 }
 
-/** `/profiles name`: the name taken for the presser's account, unless it breaks the rules or someone holds it. */
+/**
+ * `/profiles name`: the name taken for the presser's account, unless it breaks the rules or someone holds it, and written
+ * into the profiles' repository, whose history has only the names they had.
+ */
 async function rename(env: Env, discordId: string, typed: string): Promise<APIContainerComponent> {
   const account = await accountByDiscord(env, discordId)
   if (!account) return REPLIES.nameBeforeLinking()
+  if (account.blocked) return REPLIES.blockedFromPicking()
   const name = displayName(typed)
   if (name === null) return REPLIES.nameBroken()
   try {
-    await env.DB.prepare("UPDATE accounts SET name = ?, name_key = ? WHERE id = ?").bind(name, nameKey(name), account.id).run()
+    await env.DB.prepare("UPDATE accounts SET name = ?, name_key = ?, renamed = 1 WHERE id = ?").bind(name, nameKey(name), account.id).run()
   } catch (error) {
     if (String(error).includes("accounts.name_key")) return REPLIES.nameTaken(name)
     throw error
   }
+  await send(env, [{ kind: "person", account: account.id }])
   return REPLIES.nameSet(name)
 }
 
 /**
- * `/block`: the person can't submit or approve, and a closing step closes each of their waiting
- * submissions. A person who never linked gets an account that's blocked from the start, so linking
+ * `/block`: the person can't submit, approve, or change their name or signature, which every pilot
+ * sees, and a closing step closes each of their waiting submissions. A person who never linked gets an account that's blocked from the start, so linking
  * later doesn't let them in; its name is one no display name can be, since display names hold no colon.
  */
 async function block(env: Env, person: string, by: string): Promise<number> {

@@ -5,14 +5,15 @@
 // from outside the bot (record/areas/profiles/09-getting-and-submitting.md, "Going live", "The bot's requests").
 
 import { memberRole } from "./followers.ts"
-import { commitFile, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"
+import { commitFile, compared, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"
 import type { Env } from "./index.ts"
 import { liveView, postOf, reopen } from "./posts.ts"
 import { readFile } from "./profile-file.ts"
 import { postTitle, summaryMessage, type SummaryView } from "./profiles/summary.ts"
 import { commentMessage } from "./profiles/updates.ts"
 import { discord } from "./rest.ts"
-import { contributorsOf } from "./contributors.ts"
+import { creditedOf } from "./contributors.ts"
+import { PEOPLE } from "./people.ts"
 import { send } from "./steps.ts"
 import { CHANGEABLE, editCard, end, openFor, type SubmissionRow, submissionOf } from "./submissions.ts"
 
@@ -97,6 +98,8 @@ async function goLive(env: Env, row: SubmissionRow): Promise<void> {
   const taken = await env.DB.prepare("UPDATE submissions SET state = 'live' WHERE id = ? AND state IN ('approved', 'unpublished')").bind(row.id).run()
   if (!taken.meta.changes) return
   await env.DB.prepare("INSERT OR IGNORE INTO contributions (submission, file, account, merged) VALUES (?, ?, ?, ?)").bind(row.id, row.file, row.submitter, Date.now()).run()
+  // Their first change to go live is when what they picked before it has something to sign.
+  await send(env, [{ kind: "person", account: row.submitter }])
   const submitter = await env.DB.prepare("SELECT discord, (SELECT COUNT(*) FROM contributions WHERE account = ?1) AS merges FROM accounts WHERE id = ?1").bind(row.submitter).first<{ discord: string; merges: number }>()
   if (submitter?.merges === 1) await memberRole(env, "PUT", submitter.discord, env.DISCORD_DEVELOPER_ROLE)
   await editCard(env, row.id)
@@ -121,8 +124,8 @@ async function goLive(env: Env, row: SubmissionRow): Promise<void> {
 /** Whether `commit` holds `merge`, as `main`'s newest commit holds each merge before it. */
 async function holds(env: Env, commit: string, merge: string): Promise<boolean> {
   if (commit === merge) return true
-  const compared = await github<{ status: string }>(env, "GET", `${repo(env)}/compare/${merge}...${commit}`)
-  return compared.status === "ahead" || compared.status === "identical"
+  const between = await compared(env, merge, commit)
+  return between?.status === "ahead" || between?.status === "identical"
 }
 
 /**
@@ -162,20 +165,24 @@ async function pull(env: Env, { action, number, pull_request: pr, sender }: Pull
 /**
  * `main` moved: a rebase step for each waiting submission, a rename step for each profile or module whose file was
  * renamed, and a removal step for each one taken out. A push's event lists a renamed file as one removed and one added,
- * so the comparison of the push's two commits, where GitHub marks renames, tells the two apart.
+ * so the comparison of the push's two commits, where GitHub marks renames, tells the two apart. A push that rewrote the
+ * history has no such comparison, so it follows no rename, and a file it lists as removed is one only if `before` held it,
+ * which its step checks. A push of people.yaml alone changes no profile, so nothing waiting has to be checked again.
  */
 async function pushed(env: Env, push: Push): Promise<void> {
   if (push.ref !== "refs/heads/main") return
+  const changed = push.commits.flatMap((c) => [...c.added, ...c.removed, ...c.modified])
+  if (changed.length && changed.every((file) => file === PEOPLE)) return
   const waiting = await env.DB.prepare("SELECT id FROM submissions WHERE state = 'waiting'").all<{ id: string }>()
   const removed = new Set(push.commits.flatMap((c) => c.removed))
   for (const c of push.commits) for (const file of [...c.added, ...c.modified]) removed.delete(file)
   const profiles = [...removed].filter((file) => file.startsWith("aircraft/") || file.startsWith("modules/"))
   const renames = new Map<string, string>()
   if (profiles.length) {
-    const compared = await github<{ files?: { filename: string; status: string; previous_filename?: string }[] }>(env, "GET", `${repo(env)}/compare/${push.before}...${push.after}`)
+    const between = await compared(env, push.before, push.after)
     // A file moved between aircraft/ and modules/ changes kind, and with it its forum, so it counts as taken out and new.
     const folder = (file: string) => file.slice(0, file.indexOf("/"))
-    for (const f of compared.files ?? []) if (f.status === "renamed" && f.previous_filename && profiles.includes(f.previous_filename) && folder(f.filename) === folder(f.previous_filename)) renames.set(f.previous_filename, f.filename)
+    for (const f of between?.files ?? []) if (f.status === "renamed" && f.previous_filename && profiles.includes(f.previous_filename) && folder(f.filename) === folder(f.previous_filename)) renames.set(f.previous_filename, f.filename)
   }
   await send(env, [
     ...waiting.results.map((row) => ({ kind: "rebase", submission: row.id }) as const),
@@ -227,7 +234,7 @@ export async function rebase(env: Env, id: string): Promise<void> {
     const author = await env.DB.prepare("SELECT name FROM accounts WHERE id = ?").bind(row.submitter).first<{ name: string }>()
     // A byte-order mark stays in the text, so the rebase commits the file its submitter sent.
     const content = new TextDecoder("utf-8", { ignoreBOM: true }).decode(file.bytes)
-    const commit = await commitFile(env, { parent: main, path: row.file, content, message: row.description, author: author?.name ?? "someone" })
+    const commit = await commitFile(env, { parent: main, path: row.file, content, message: row.description, author: { id: row.submitter, name: author?.name ?? "someone" } })
     await setBranch(env, row.branch, commit, false)
     const taken = await env.DB.prepare("UPDATE submissions SET head = ?, checks = 'running' WHERE id = ? AND version = ?").bind(commit, row.id, row.version).run()
     // A new version that came while this step ran had its commit replaced by this one, the old
@@ -251,7 +258,7 @@ export async function takenOut(env: Env, file: string, before: string): Promise<
   const last = await fileAt(env, file, before)
   const read = last && readFile(file, new TextDecoder().decode(last.bytes))
   if (!post || !read || "error" in read) return
-  const contributors = (await contributorsOf(env, file)).map((c) => `<@${c.discord}>`)
+  const contributors = await creditedOf(env, file)
   const source = webPage(env, `blob/${before}/${file}`)
   const view: SummaryView =
     read.kind === "profile" ? { name: read.name, maker: read.maker, status: read.status, contributors, file: source, notLive: "removed" } : { name: read.name, maker: read.maker, usedBy: [], contributors, file: source, notLive: "removed" }

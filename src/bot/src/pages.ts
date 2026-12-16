@@ -1,4 +1,4 @@
-// The bot's two pages, as the Worker answers their addresses: a few lines of HTML that load the
+// The bot's three pages, as the Worker answers their addresses: a few lines of HTML that load the
 // pages' script and stylesheet, which the pages' build puts in public/pages/ and Cloudflare serves,
 // and carry the page's data for React to draw from (record/areas/profiles/09-getting-and-submitting.md,
 // "The bot's pages").

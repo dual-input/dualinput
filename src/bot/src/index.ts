@@ -7,10 +7,12 @@
 import { meRequest } from "./accounts.ts"
 import { verified } from "./discord.ts"
 import { handle } from "./interactions.ts"
-import { discordReturned, LINKING_LASTS_MS, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
+import { discordReturned, LINKING_LASTS_MS, pickHand, pickName, recheckMember, startLinking, tradeCode } from "./link.ts"
 import { changesRequest, contributorsRequest } from "./contributors.ts"
 import { openPage } from "./open.ts"
+import { dailyPeople } from "./people.ts"
 import { dailyPosts } from "./posts.ts"
+import { signPage, signRequest, SIGNING_LASTS_MS } from "./signing.ts"
 import { runStep, type Step } from "./steps.ts"
 import { refusalAnswer, submit, version, waiting, withdrawRequest } from "./submissions.ts"
 import { webhook } from "./webhooks.ts"
@@ -76,10 +78,14 @@ export default {
 
   /**
    * The daily check: linkings left unfinished go, since their codes can't be traded once they're
-   * over, and each profile's post gets a step, which makes it, opens it, and draws its summary again.
+   * over, and so do the signature page's links that are over; each profile's post gets a step,
+   * which makes it, opens it, and draws its summary again; and so does each person who picked a name
+   * or a signature, in case the step that should have written it failed.
    */
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
     await env.DB.prepare("DELETE FROM linkings WHERE created <= ?").bind(Date.now() - LINKING_LASTS_MS).run()
+    await env.DB.prepare("DELETE FROM signings WHERE created <= ?").bind(Date.now() - SIGNING_LASTS_MS).run()
+    await dailyPeople(env)
     // A GitHub that's down leaves the posts for tomorrow's check.
     await dailyPosts(env).catch((error) => console.error("the daily check of the posts failed:", error))
   },
@@ -115,12 +121,16 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return discordReturned(env, request)
     case "POST /v1/link/name":
       return pickName(env, request)
+    case "POST /v1/link/signature":
+      return pickHand(env, request)
     case "POST /v1/link/member":
       return recheckMember(env, request)
     case "POST /v1/token":
       return tradeCode(env, request)
     case "GET /v1/me":
       return meRequest(env, request)
+    case "POST /v1/signature":
+      return signRequest(env, request)
     case "POST /v1/submissions":
       return submit(env, request)
     case "GET /v1/waiting":
@@ -137,5 +147,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (id && request.method === "POST" && withdraw) return withdrawRequest(env, request, id)
   const [, opened] = /^\/open\/(\w+)$/.exec(url.pathname) ?? []
   if (opened && request.method === "GET") return openPage(env, opened)
+  const [, signing] = /^\/sign\/([\w-]+)$/.exec(url.pathname) ?? []
+  if (signing && request.method === "GET") return signPage(env, signing)
   return new Response("no such request", { status: 404 })
 }

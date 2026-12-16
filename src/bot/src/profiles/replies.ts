@@ -49,6 +49,12 @@ export const REPLIES = {
   nameTaken: (name: string) => replyCard(`Someone already uses **${name}**. Pick another with \`/profiles name\`.`),
   nameBroken: () => replyCard(`Use ${NAME_LENGTH.min} to ${NAME_LENGTH.max} letters, digits, spaces, or . - _ '`),
   nameBeforeLinking: () => replyCard("You pick a name the first time you submit a profile from VS Code."),
+  /** `/profiles signature`'s answer, whose link works for `SIGNING_LASTS_MS` in src/bot/src/signing.ts, so change both together. */
+  signatureLink: (link: string) =>
+    replyCard("Pilots see your signature under the notes of every profile you contribute to. This link works for 30 minutes.", [new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Change your signature").setURL(link)]),
+  signatureBeforeLinking: () => replyCard("You make a signature the first time you submit a profile from VS Code."),
+  /** `/profiles name` and `/profiles signature` from someone blocked. */
+  blockedFromPicking: () => replyCard("This account can't change its name or signature."),
   blocked: (person: string, closed: number) =>
     replyCard(`Blocked ${person}. They can't submit or approve${closed ? `, and their ${closed === 1 ? "waiting submission is" : `${closed} waiting submissions are`} closed` : ""}.`),
   unblocked: (person: string) => replyCard(`Unblocked ${person}. They can submit and approve again.`),

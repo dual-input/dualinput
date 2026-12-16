@@ -6,19 +6,23 @@
 import { useState } from "react"
 
 import { Button, Input, Spinner } from "@dualinput/ui"
+import type { Hand } from "@dualinput/signature"
 import { CircleX, TriangleAlert } from "lucide-react"
 
 import { displayName, NAME_LENGTH, nameKey } from "../../src/names.ts"
 import type { NameStep } from "../../src/page-data.ts"
 import { Heading, Outcome } from "./frame.tsx"
+import { MakeSignature } from "./signature.tsx"
 
 /** What the page's buttons do, which the page's entry wires to the bot and the bench to its stand-ins. */
-export type NameActions = { pick: (name: string) => void; join: () => void; recheck: () => void; open: () => void }
+export type NameActions = { pick: (name: string) => void; sign: (hand: Hand) => void; join: () => void; recheck: () => void; open: () => void }
 
 export function NamePage({ step, actions }: { step: NameStep; actions: NameActions }) {
   switch (step.at) {
     case "pick":
       return <Pick key={step.name} step={step} pick={actions.pick} />
+    case "sign":
+      return <MakeSignature name={step.name} from={step.hand} linking saving={step.saving} save={actions.sign} />
     case "join":
       return (
         <>

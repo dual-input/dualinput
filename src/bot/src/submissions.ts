@@ -88,7 +88,8 @@ export async function submit(env: Env, request: Request): Promise<Response> {
   const file = sent?.file
   const content = sent?.content
   const base = sent?.base ?? null
-  const description = typeof sent?.description === "string" ? sent.description.trim() : ""
+  // Their words become a public commit's message, so every control character goes but the line breaks.
+  const description = typeof sent?.description === "string" ? sent.description.replace(/[^\P{Cc}\n]/gu, "").trim() : ""
   if (typeof file !== "string" || !isSubmittable(file) || typeof content !== "string" || content.length > FILE_MAX || (base !== null && typeof base !== "string") || !description || description.length > DESCRIPTION_MAX) {
     return refuse(400, "unreadable", "The request didn't read.")
   }
@@ -131,7 +132,7 @@ async function newSubmission(env: Env, account: Account, change: Change): Promis
   let pull: number | null = null
   let made: string | null = null
   try {
-    const commit = await commitFile(env, { parent: change.main, path: change.file, content: change.content, message: change.description, author: account.name })
+    const commit = await commitFile(env, { parent: change.main, path: change.file, content: change.content, message: change.description, author: account })
     await setBranch(env, branch, commit, true)
     pull = (await github<{ number: number }>(env, "POST", `${repo(env)}/pulls`, { title: pullTitle(read, change.description), head: branch, base: "main", body: "Sent through Dual Input's submission bot." })).number
     const existing = await postOf(env, change.file)
@@ -174,7 +175,7 @@ async function newSubmission(env: Env, account: Account, change: Change): Promis
  */
 async function newVersion(env: Env, account: Account, open: SubmissionRow, change: Change): Promise<SubmissionRow> {
   const { read } = change
-  const commit = await commitFile(env, { parent: change.main, path: change.file, content: change.content, message: change.description, author: account.name })
+  const commit = await commitFile(env, { parent: change.main, path: change.file, content: change.content, message: change.description, author: account })
   await setBranch(env, open.branch, commit, false)
   const taken = await env.DB.prepare(
     "UPDATE submissions SET state = 'waiting', checks = 'running', version = version + 1, description = ?, base = ?, head = ?, name = ?, maker = ?, paths = ?, imports = ? WHERE id = ? AND version = ? AND state IN ('waiting', 'stale')",

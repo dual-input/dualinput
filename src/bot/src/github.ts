@@ -36,7 +36,10 @@ export function repo(env: Env): string {
 /** A file on a branch of the profiles' repository, its bytes and their hash, or none when it isn't there. */
 export async function fileAt(env: Env, path: string, ref: string): Promise<{ bytes: Uint8Array; hash: string } | null> {
   try {
-    const found = await github<{ content: string }>(env, "GET", `${repo(env)}/contents/${path}?ref=${encodeURIComponent(ref)}`)
+    const found = await github<{ content: string; encoding: string }>(env, "GET", `${repo(env)}/contents/${path}?ref=${encodeURIComponent(ref)}`)
+    // GitHub sends a file over 1 MB with no content and the encoding "none", which would read as an empty file
+    // (https://docs.github.com/en/rest/repos/contents#get-repository-content).
+    if (found.encoding !== "base64") throw new Error(`GitHub sent ${path} with no content`)
     const bytes = Uint8Array.from(atob(found.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))
     return { bytes, hash: await hashBytes(bytes) }
   } catch (error) {
@@ -50,23 +53,59 @@ export async function mainHead(env: Env): Promise<string> {
   return (await github<{ object: { sha: string } }>(env, "GET", `${repo(env)}/git/ref/heads/main`)).object.sha
 }
 
+/** Who a commit is by: their account's ID, and the name they go by. */
+export type Author = { id: string; name: string }
+
 /**
  * A commit on `parent` that writes `content` to `path`, by `author`, with `message`, which no
- * branch points at yet. Its email is the bot's, since nobody gives the bot theirs.
+ * branch points at yet. Its address holds the author's account's ID, by which the profiles' publish
+ * counts who wrote what, whatever name they go by later.
  */
-export async function commitFile(env: Env, change: { parent: string; path: string; content: string; message: string; author: string }): Promise<string> {
+export async function commitFile(env: Env, change: { parent: string; path: string; content: string; message: string; author: Author }): Promise<string> {
   const parent = await github<{ tree: { sha: string } }>(env, "GET", `${repo(env)}/git/commits/${change.parent}`)
   const tree = await github<{ sha: string }>(env, "POST", `${repo(env)}/git/trees`, {
     base_tree: parent.tree.sha,
     tree: [{ path: change.path, mode: "100644", type: "blob", content: change.content }],
   })
-  const author = { name: change.author, email: COMMIT_EMAIL }
+  const author = { name: change.author.name, email: `${change.author.id}${COMMIT_DOMAIN}` }
   const commit = await github<{ sha: string }>(env, "POST", `${repo(env)}/git/commits`, { message: change.message, tree: tree.sha, parents: [change.parent], author })
   return commit.sha
 }
 
-/** The address every commit the bot makes gives its author, which no inbox reads. */
-const COMMIT_EMAIL = "submissions@bot.dualinput.app"
+/**
+ * What follows an account's ID in a commit's address, which no inbox reads, since the name belongs
+ * to the profiles' site. `ADDRESS` in tools/profile-builder/src/credits.rs reads it, so change both together.
+ */
+const COMMIT_DOMAIN = "@profiles.dualinput.app"
+
+/** Moves `main` on to `sha`, a commit on top of the one it was made from, or answers false when another landed first. */
+export async function moveMain(env: Env, sha: string): Promise<boolean> {
+  try {
+    await github(env, "PATCH", `${repo(env)}/git/refs/heads/main`, { sha, force: false })
+    return true
+  } catch (error) {
+    // "Update is not a fast forward", since `main` moved since the commit was made. A rule on the branch answers 422 too.
+    if (error instanceof GitHubError && error.status === 422 && error.body.includes("fast forward")) return false
+    throw error
+  }
+}
+
+/** How two commits compare, as GitHub gives it: whether the second holds the first, and the files between them. */
+export type Compared = { status: string; files?: { filename: string; status: string; previous_filename?: string }[] }
+
+/**
+ * The comparison of two commits, or none when they share no ancestor, as the two sides of a push
+ * that rewrote `main`'s history don't, which GitHub answers with a 404, "No common ancestor between"
+ * them (measured, 2026-12-16, on the repository's `main` and `pages`).
+ */
+export async function compared(env: Env, before: string, after: string): Promise<Compared | null> {
+  try {
+    return await github<Compared>(env, "GET", `${repo(env)}/compare/${before}...${after}`)
+  } catch (error) {
+    if (error instanceof GitHubError && error.status === 404) return null
+    throw error
+  }
+}
 
 /** Points `branch` at `sha`, making it when `make`, and moving it to a commit not after its own otherwise. */
 export async function setBranch(env: Env, branch: string, sha: string, make: boolean): Promise<void> {

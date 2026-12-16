@@ -1,4 +1,4 @@
-// What both of the bot's pages draw in: Dual Input's name over one card, a little above the middle of the browser's
+// What each of the bot's pages draws in: Dual Input's name over one card, a little above the middle of the browser's
 // window, in the kit's dark or light palette as the author's system asks for.
 
 import type { ReactNode } from "react"

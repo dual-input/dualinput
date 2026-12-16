@@ -27,6 +27,13 @@
       "url": "http://127.0.0.1:5190"
     },
     {
+      "name": "bot-pages",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev.ts", "bot"],
+      "port": 5190,
+      "url": "http://127.0.0.1:5190"
+    },
+    {
       "name": "figure-dev",
       "runtimeExecutable": "node",
       "runtimeArgs": ["experiments/areas/avatars/figure/serve.mjs"],

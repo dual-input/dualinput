@@ -145,7 +145,10 @@ export async function startBot(): Promise<Bot> {
       const browser = { Cookie: started.headers.getSetCookie()[0]?.split(";")[0] ?? "" }
       await fetch(`${url}/v1/link/discord?code=${id}&state=${state}`, { headers: browser })
       const picked = (await (await fetch(`${url}/v1/link/name`, { method: "POST", headers: { "Content-Type": "application/json", ...browser }, body: JSON.stringify({ linking: state, name }) })).json()) as NameAnswer
-      const code = new URL(picked.link ?? "").searchParams.get("code")
+      // A new account goes on to its signature, and keeps the one its ID rolls.
+      const hand = picked.step.at === "sign" ? picked.step.hand : undefined
+      const signed = hand ? ((await (await fetch(`${url}/v1/link/signature`, { method: "POST", headers: { "Content-Type": "application/json", ...browser }, body: JSON.stringify({ linking: state, hand }) })).json()) as NameAnswer) : picked
+      const code = new URL(signed.link ?? "").searchParams.get("code")
       const traded = await send("POST", "/v1/token", { code, nonce })
       return { token: String(traded.body.token), mention: `<@${id}>` }
     },

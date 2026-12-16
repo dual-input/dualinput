@@ -1,16 +1,19 @@
 // Linking Discord: an author's first Submit opens Discord's sign-in through the bot, the bot checks
-// that the account is in Dual Input's server, the author picks a display name on the bot's page, and
-// the browser hands VS Code a one-time code, which the extension trades for a token
+// that the account is in Dual Input's server, the author picks a display name on the bot's page and
+// makes their signature, and the browser hands VS Code a one-time code, which the extension trades for a token
 // (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord"). The code travels in a
 // `vscode://` link, so the token itself never sits in the browser's history.
 
-import { inServer } from "./accounts.ts"
+import { handFrom, handOf } from "@dualinput/signature/hand"
+
+import { accountByDiscord, inServer } from "./accounts.ts"
 import { hashOf, randomId, secret } from "./ids.ts"
 import type { Env } from "./index.ts"
 import { displayName, nameKey } from "./names.ts"
 import type { NameAnswer, NameStep } from "./page-data.ts"
 import { page } from "./pages.ts"
 import { accessToken, asPerson } from "./rest.ts"
+import { saveHand } from "./signing.ts"
 
 /**
  * How long a linking lasts from Discord's sign-in to the extension's token, after which it's over and the author starts
@@ -83,7 +86,10 @@ export async function discordReturned(env: Env, request: Request): Promise<Respo
   }
 }
 
-/** The name page's Continue: the name the author picked, taken for a new account unless someone holds it or it breaks the rules. */
+/**
+ * The name page's Continue: the name the author picked, taken for a new account unless someone holds it or it breaks the
+ * rules. A new account makes its signature next, starting from the one its ID rolls.
+ */
 export async function pickName(env: Env, request: Request): Promise<Response> {
   const sent = await read<{ linking?: unknown; name?: unknown }>(request)
   const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "", request)
@@ -93,14 +99,30 @@ export async function pickName(env: Env, request: Request): Promise<Response> {
   const discordName = linking.username
   const name = displayName(typed)
   if (name === null) return answer({ step: { at: "pick", discord: discordName, name: typed, broken: typed } })
+  const id = randomId()
   try {
-    await env.DB.prepare("INSERT INTO accounts (id, discord, name, name_key, created) VALUES (?, ?, ?, ?, ?)").bind(randomId(), linking.discord, name, nameKey(name), Date.now()).run()
+    await env.DB.prepare("INSERT INTO accounts (id, discord, name, name_key, created) VALUES (?, ?, ?, ?, ?)").bind(id, linking.discord, name, nameKey(name), Date.now()).run()
   } catch (error) {
     // The table's unique keys settle two links at once: one name, or one Discord account, held twice.
     const message = String(error)
     if (message.includes("accounts.name_key")) return answer({ step: { at: "pick", discord: discordName, name, taken: name } })
     if (!message.includes("accounts.discord")) throw error
+    return answer(await next(env, linking))
   }
+  return answer({ step: { at: "sign", name, hand: handOf(id, name) } })
+}
+
+/**
+ * The signature step's Continue: the signature the author made, kept unless it's the one their ID rolls, which whatever
+ * draws it works out again from the ID.
+ */
+export async function pickHand(env: Env, request: Request): Promise<Response> {
+  const sent = await read<{ linking?: unknown; hand?: unknown }>(request)
+  const linking = await linkingOf(env, typeof sent?.linking === "string" ? sent.linking : "", request)
+  const account = linking?.discord ? await accountByDiscord(env, linking.discord) : null
+  const hand = handFrom(sent?.hand)
+  if (!linking || !account || !hand) return answer({ step: { at: "error" } })
+  if (JSON.stringify(hand) !== JSON.stringify(handFrom(handOf(account.id, account.name)))) await saveHand(env, account.id, hand)
   return answer(await next(env, linking))
 }
 

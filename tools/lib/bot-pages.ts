@@ -1,14 +1,15 @@
-// Builds the submission bot's two pages into src/bot/public/pages/, which the bot's Worker serves
+// Builds the submission bot's three pages into src/bot/public/pages/, which the bot's Worker serves
 // as static files: the script, React and the kit with the pages' own code, the kit's stylesheet,
-// and its fonts (record/areas/profiles/09-getting-and-submitting.md, "The bot's pages"). A deploy
-// runs this first, since the folder isn't committed.
+// and its fonts, with the handwritings people sign in
+// (record/areas/profiles/09-getting-and-submitting.md, "The bot's pages"). A deploy runs this first,
+// since the folder isn't committed.
 
 import fs from "node:fs"
 import path from "node:path"
 
 import * as esbuild from "esbuild"
 
-import { buildCss, KIT } from "./css.ts"
+import { buildCss, fontFiles, SIGNATURE_FONTS } from "./css.ts"
 import { ROOT } from "./repo.ts"
 
 const OUT = path.join(ROOT, "src", "bot", "public", "pages")
@@ -30,6 +31,7 @@ export async function buildBotPages(): Promise<void> {
     define: { "process.env.NODE_ENV": '"production"' },
     logLevel: "warning",
   })
-  fs.writeFileSync(path.join(OUT, "app.css"), await buildCss(CONTENT))
-  fs.cpSync(path.join(KIT, "fonts"), path.join(OUT, "fonts"), { recursive: true })
+  fs.writeFileSync(path.join(OUT, "app.css"), await buildCss(CONTENT, { own: SIGNATURE_FONTS }))
+  fs.mkdirSync(path.join(OUT, "fonts"))
+  for (const file of fontFiles(SIGNATURE_FONTS)) fs.copyFileSync(file, path.join(OUT, "fonts", path.basename(file)))
 }

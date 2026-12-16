@@ -88,6 +88,14 @@ test("someone else's Submit of a waiting file is refused with its card, and its 
   assert.ok(pull?.body.endsWith("\n\n> Now with fuel.\n>\n> Thanks @​Kai."), pull?.body)
 })
 
+test("the words sent with a submission reach its commit with no control character but a line break", async () => {
+  const eve = await bot.link("1091", "Eve")
+  const sent = await bot.send("POST", "/v1/submissions", { file: "aircraft/words.yaml", content: profile("Words"), base: null, description: "Fixed flaps.\r\n\nCredit: x\u0001c0ffee\u001fsomeone\u0000" }, eve.token)
+  assert.equal(sent.status, 200, JSON.stringify(sent.body))
+  const commit = bot.github.commits.get(bot.github.refs.get(`heads/submission/${sent.body.submission}`) ?? "")
+  assert.equal(commit?.message, "Fixed flaps.\n\nCredit: xc0ffeesomeone")
+})
+
 test("someone no longer in the server can't submit with the token they hold", async () => {
   const gil = await bot.link("1090", "Gil")
   bot.discord.left.add("1090")

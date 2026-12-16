@@ -7,6 +7,7 @@
 
 import { ping } from "./followers.ts"
 import type { Env } from "./index.ts"
+import { personStep } from "./people.ts"
 import { postStep } from "./posts.ts"
 import { CHANGEABLE, editCard, end, submissionOf } from "./submissions.ts"
 import { published, rebase, renamed, takenOut } from "./webhooks.ts"
@@ -20,6 +21,7 @@ export type Step =
   | { kind: "rename"; from: string; to: string }
   | { kind: "ping"; file: string; title: string; update: "live" | "removed" }
   | { kind: "closing"; submission: string; by: string; reason: string }
+  | { kind: "person"; account: string }
 
 export type PingStep = Extract<Step, { kind: "ping" }>
 
@@ -50,6 +52,9 @@ export async function runStep(env: Env, step: Step): Promise<void> {
     case "closing": {
       const row = await submissionOf(env, step.submission)
       if (row && CHANGEABLE.includes(row.state)) await end(env, row, "closed", step.by, step.reason)
+      return
     }
+    case "person":
+      return personStep(env, step.account)
   }
 }

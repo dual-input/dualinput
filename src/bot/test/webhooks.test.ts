@@ -238,6 +238,38 @@ test("a live profile taken out of main says so, pings its followers, and ends it
   assert.match(textOf(messages.at(-1)), /Profile taken out\./)
 })
 
+test("a push of people.yaml alone leaves the waiting submissions where they are", async () => {
+  const una = await bot.link("3012", "Una")
+  const waits = await submitted(una.token, "Undisturbed")
+  const tip = bot.github.refs.get(`heads/${waits.branch}`)
+  const before = bot.github.refs.get("heads/main") ?? ""
+  const after = bot.github.commit({ "people.yaml": "someone:\n  name: Someone\n" })
+  await bot.hook("push", { ref: "refs/heads/main", before, after, commits: [{ added: ["people.yaml"], removed: [], modified: [] }] })
+  // A later push that does change something moves it once, past both.
+  const then = bot.github.commit({ "README.md": "Changed.\n" })
+  await bot.hook("push", { ref: "refs/heads/main", before: after, after: then, commits: [{ added: [], removed: [], modified: ["README.md"] }] })
+  await eventually(() => bot.github.refs.get(`heads/${waits.branch}`) !== tip, "the rebase")
+  assert.equal(bot.github.commits.get(bot.github.refs.get(`heads/${waits.branch}`) ?? "")?.parent, then)
+  const made = [...bot.github.commits.values()].filter((commit) => commit.message === "Undisturbed, new." && commit.parent === after)
+  assert.equal(made.length, 0)
+})
+
+test("a push that rewrote main's history tells followers nothing, and moves each waiting submission onto it", async () => {
+  bot.github.commit({ "aircraft/kept.yaml": profile("Kept") })
+  const thread = bot.discord.add(AIRCRAFT_FORUM, "Kept · Maker")
+  bot.worker.execute(`INSERT INTO posts (file, thread) VALUES ('aircraft/kept.yaml', '${thread}')`)
+  const ola = await bot.link("3013", "Ola")
+  const waits = await submitted(ola.token, "Across")
+  const before = bot.github.refs.get("heads/main") ?? ""
+  const after = bot.github.rewrite()
+  // GitHub lists every commit of the new history, down to one that once took out a file under another name.
+  await bot.hook("push", { ref: "refs/heads/main", before, after, commits: [{ added: ["aircraft/kept-once.yaml"], removed: [], modified: [] }, { added: ["aircraft/kept.yaml"], removed: ["aircraft/kept-once.yaml"], modified: [] }] })
+  await eventually(() => bot.github.commits.get(bot.github.refs.get(`heads/${waits.branch}`) ?? "")?.parent === after, "the rebase")
+  assert.equal(bot.github.file(waits.branch, waits.file), profile("Across"))
+  const post = bot.discord.threads.get(thread)
+  assert.deepEqual([post?.messages.size, post?.archived], [1, false])
+})
+
 test("a webhook signed with another secret is refused", async () => {
   assert.equal(await bot.hook("push", { ref: "refs/heads/main" }, "another-secret"), 401)
 })

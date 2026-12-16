@@ -1,7 +1,10 @@
-// Each profile's and module's contributors: the people whose submissions to it went live, most
-// first, by their current display names, which the docs' list of supported aircraft reads
-// (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord").
+// Each profile's and module's contributors. Who a post credits comes from the published index, where
+// the profiles' publish adds up who wrote each line
+// (record/areas/profiles/09-getting-and-submitting.md, "Credit"). Who may approve a change comes
+// from the bot's own table of the submissions that went live, and so do the Contributors request,
+// which the docs' list of supported aircraft makes, and the Changes request.
 
+import { fileAt } from "./github.ts"
 import type { Env } from "./index.ts"
 import { isSubmittable } from "./profile-file.ts"
 
@@ -16,6 +19,27 @@ export async function contributorsOf(env: Env, file: string): Promise<Contributo
     .bind(file)
     .all<Contributor>()
   return rows.results
+}
+
+/** What the bot reads of the published index, whose types are in src/engines/profile-engine/src/index.rs. */
+type Index = { profiles: Credited[]; modules?: Credited[]; people?: Record<string, { name: string }> }
+type Credited = { path: string; contributors?: { person: string }[] }
+
+/**
+ * Who a file's post credits: everyone who wrote a line of it, most lines first, each as their Discord account's mention.
+ * A file the index credits nobody for yet, such as any file until a builder that counts has published it, credits whoever
+ * submitted it.
+ */
+export async function creditedOf(env: Env, file: string): Promise<string[]> {
+  const published = await fileAt(env, "index.json", "pages")
+  const index: Index = published ? JSON.parse(new TextDecoder().decode(published.bytes)) : { profiles: [] }
+  const path = file.replace(/\.yaml$/, "")
+  const people = ([...index.profiles, ...(index.modules ?? [])].find((one) => one.path === path)?.contributors ?? []).map((one) => one.person)
+  if (!people.length) return (await contributorsOf(env, file)).map((one) => `<@${one.discord}>`)
+  const linked = await env.DB.prepare("SELECT id, discord FROM accounts WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(people)).all<{ id: string; discord: string }>()
+  const discord = new Map(linked.results.map((one) => [one.id, one.discord]))
+  // Someone with no account here has no one to mention, so they go by the name the index gives them.
+  return people.map((id) => (discord.has(id) ? `<@${discord.get(id)}>` : (index.people?.[id]?.name ?? ""))).filter(Boolean)
 }
 
 /**

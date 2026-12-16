@@ -87,6 +87,27 @@ test("a change to a profile from before the bot makes its post first, and its ap
   assert.match(card, new RegExp(`<@&${REVIEWER}> or <@${OWNER}> can approve it`))
 })
 
+test("a post credits everyone the published index counts lines for, most first, and by name whoever has no account", async () => {
+  const bea = await bot.link("4003", "Bea")
+  const sent = await bot.send("POST", "/v1/submissions", { file: "aircraft/x.yaml", content: profile("X"), base: null, description: "X." }, bea.token)
+  const id = (bot.github.commits.get(bot.github.refs.get(`heads/submission/${sent.body.submission}`) ?? "")?.author?.email ?? "").split("@")[0] ?? ""
+  assert.match(id, /^[0-9a-f]{32}$/)
+  const written = [{ person: "someone-else", lines: 90 }, { person: id, lines: 12 }]
+  bot.github.publish({
+    profiles: [{ path: "aircraft/older", bundles: [], contributors: written }],
+    modules: [{ path: "modules/fuel", contributors: [{ person: id, lines: 3 }] }],
+    people: { [id]: { name: "Bea" }, "someone-else": { name: "Noor" } },
+  })
+  await bot.worker.scheduled()
+  const summary = (name: string) => {
+    const [thread, post] = postNamed(name) ?? []
+    return textOf(post?.messages.get(thread ?? ""))
+  }
+  await eventually(() => /Contributors: Noor <@4003>/.test(summary("Older · Maker")) && /Contributors: <@4003>/.test(summary("Fuel")), "the summaries' contributors")
+  // A file the index credits nobody for keeps who submitted it.
+  assert.match(summary("Importer · Maker"), /Contributors: <@70>/)
+})
+
 test("the contributors request lists each file's contributors by display name, most first", async () => {
   bot.worker.execute(
     "INSERT INTO contributions (submission, file, account, merged) SELECT 'c-1', 'aircraft/counted.yaml', id, 10 FROM accounts WHERE discord = '4001'; " +

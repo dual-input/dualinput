@@ -53,8 +53,22 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
     refs.set(ref.replace("refs/", ""), id)
     return { status: 201, body: {} }
   })
+  /** Each commit `sha` holds: itself and every one before it. */
+  const held = (sha: string | undefined) => {
+    const all: string[] = []
+    for (let at = sha; at; at = commits.get(at)?.parent) all.push(at)
+    return all
+  }
+  /** What a test runs once, right before the bot next moves `main`, as someone else's push that lands under it. */
+  let meanwhile: (() => void) | null = null
   standIn.on(`PATCH ${repo}/git/refs/heads/*branch`, (call, { branch }) => {
-    refs.set(`heads/${branch}`, (call.body as { sha: string }).sha)
+    const { sha: to, force } = call.body as { sha: string; force?: boolean }
+    if (branch === "main") {
+      meanwhile?.()
+      meanwhile = null
+    }
+    if (!force && !held(to).includes(refs.get(`heads/${branch}`) ?? "")) return { status: 422, body: { message: "Update is not a fast forward" } }
+    refs.set(`heads/${branch}`, to)
     return { body: {} }
   })
   standIn.on(`DELETE ${repo}/git/refs/heads/*branch`, (_call, { branch }) => (refs.delete(`heads/${branch}`) ? {} : { status: 422, body: { message: "Reference does not exist" } }))
@@ -80,6 +94,7 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
   // from one path with its content at a new one is a rename, as GitHub marks one whose content is mostly the same.
   standIn.on(`GET ${repo}/compare/:range`, (_call, { range }) => {
     const [base = "", tip = ""] = (range ?? "").split("...")
+    if (!held(tip).some((one) => held(base).includes(one))) return { status: 404, body: { message: `No common ancestor between ${base} and ${tip}.` } }
     const before = commits.get(base)?.files ?? new Map<string, string>()
     const now = commits.get(tip)?.files ?? new Map<string, string>()
     const gone = [...before.keys()].filter((path) => !now.has(path))
@@ -91,8 +106,7 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
       files.push(from ? { filename: path, status: "renamed", previous_filename: from } : { filename: path, status: before.has(path) ? "modified" : "added" })
     }
     for (const path of gone) files.push({ filename: path, status: "removed" })
-    for (let at: string | undefined = tip; at; at = commits.get(at)?.parent) if (at === base) return { body: { status: at === tip ? "identical" : "ahead", files } }
-    return { body: { status: "diverged", files } }
+    return { body: { status: base === tip ? "identical" : held(tip).includes(base) ? "ahead" : "diverged", files } }
   })
   // A rebase merge puts the branch's one change on main's newest commit, keeping its author.
   standIn.on(`PUT ${repo}/pulls/:number/merge`, (call, { number }) => {
@@ -135,6 +149,24 @@ export function fakeGitHub(standIn: StandIn, repository: string) {
       commits.set(id, { files: all, parent, message })
       refs.set("heads/main", id)
       return id
+    },
+    /** Makes `main` a first commit with the files it held, as a push that rewrote its history does, and answers it. */
+    rewrite() {
+      const files = new Map(commits.get(refs.get("heads/main") ?? "")?.files)
+      const id = sha()
+      commits.set(id, { files, message: "the history, rewritten" })
+      refs.set("heads/main", id)
+      return id
+    },
+    /** Puts `index` on the `pages` branch as its index.json, as the profiles' publish does. */
+    publish(index: unknown) {
+      const id = sha()
+      commits.set(id, { files: new Map([["index.json", JSON.stringify(index)]]) })
+      refs.set("heads/pages", id)
+    },
+    /** Runs `work` once, right before the bot next moves `main`. */
+    meanwhile(work: () => void) {
+      meanwhile = work
     },
     /** The file at `path` on `ref`, a branch or a commit, or none. */
     file(ref: string, path: string) {

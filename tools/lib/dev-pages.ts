@@ -32,7 +32,7 @@ export const DEV_PAGES: Record<string, DevPage> = {
     content: ["src/apps/profile-extension/panel/src/**/*.{ts,tsx}", "src/apps/profile-extension/sync-log/src/**/*.{ts,tsx}", "src/apps/profile-extension/tests/src/**/*.{ts,tsx}", "src/apps/profile-extension/dev/**/*.{ts,tsx}"],
     simRules: null,
   },
-  // The submission bot's two pages run in the author's own browser, so the sim sets no rules around them either.
+  // The submission bot's three pages run in the author's own browser, so the sim sets no rules around them either.
   bot: { entry: "src/bot/pages/dev/main.tsx", content: ["src/bot/pages/src/**/*.{ts,tsx}", "src/bot/pages/dev/**/*.{ts,tsx}"], simRules: null, fonts: SIGNATURE_FONTS },
   // A drawing of the submission bot's post on Discord, for the docs' pictures, which Discord's own app shows, so the sim
   // sets no rules around it either.

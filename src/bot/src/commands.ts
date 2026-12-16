@@ -21,6 +21,11 @@ export const COMMANDS: RESTPutAPIApplicationGuildCommandsJSONBody = [
         description: "Change the name your profiles credit you by",
         options: [{ type: ApplicationCommandOptionType.String, name: "name", description: "Your new name", required: true, min_length: NAME_LENGTH.min, max_length: NAME_LENGTH.max }],
       },
+      {
+        type: ApplicationCommandOptionType.Subcommand,
+        name: "signature",
+        description: "Change how you sign the profiles you contribute to",
+      },
     ],
   },
   {

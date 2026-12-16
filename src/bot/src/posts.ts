@@ -4,7 +4,7 @@
 // Closed tag, when nothing of it is live and nothing waits.
 
 import { accountByDiscord } from "./accounts.ts"
-import { contributorsOf } from "./contributors.ts"
+import { creditedOf } from "./contributors.ts"
 import { fileAt, github, repo, webPage } from "./github.ts"
 import type { Env } from "./index.ts"
 import { isSubmittable, type ReadFile, readFile } from "./profile-file.ts"
@@ -34,7 +34,7 @@ export async function liveView(env: Env, file: string): Promise<SummaryView | nu
   const found = await fileAt(env, file, "main")
   const read = found && readFile(file, new TextDecoder().decode(found.bytes))
   if (!read || "error" in read) return null
-  const contributors = (await contributorsOf(env, file)).map((c) => `<@${c.discord}>`)
+  const contributors = await creditedOf(env, file)
   const source = webPage(env, `blob/main/${file}`)
   if (read.kind === "profile") {
     await env.DB.prepare("UPDATE posts SET imports = ? WHERE file = ?").bind(JSON.stringify(read.imports), file).run()

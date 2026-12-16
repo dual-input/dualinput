@@ -168,7 +168,7 @@ async function round(channel: string): Promise<void> {
 }
 
 /**
- * Deploys the bot: its two pages built into public/pages/, which isn't committed, then D1's
+ * Deploys the bot: its three pages built into public/pages/, which isn't committed, then D1's
  * migrations, then the Worker, so the Worker never runs against tables it doesn't know. Given the
  * commit CI passed on, it deploys nothing once main has moved past that commit, since a run of CI
  * that passes late, such as one run again, would otherwise put an older Worker over main's, on a

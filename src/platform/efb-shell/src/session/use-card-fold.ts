@@ -147,9 +147,13 @@ export function useCardFold({ foldable, inner, shown }: { foldable: boolean; inn
   useLayoutEffect(() => {
     // A hidden tab measures nothing, which would read as a card with nothing to fold.
     if (!shown) return
-    parts.current = scanFold(inner.current)
+    const before = parts.current
+    const found = scanFold(inner.current)
+    parts.current = found
+    // The flight's start takes the folded row away in the same render that ends the fold, and a fold draws nothing without
+    // the row. So the styles it left come off here, or the whole card would stay hidden, its invite code and crew with it.
+    if (before && !found) clearFold(before)
     const box = scroller.ref.current
-    const found = parts.current
     const range = found ? foldRange(found) : 0
     if (!box || !foldable || !found || range <= 0) {
       if (pad) setPad(0)

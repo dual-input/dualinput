@@ -29,7 +29,7 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 >   Text over several lines with no `|` gets the same warning, since YAML joins its lines, which runs paragraphs and a list's items together.
 >   A YAML list under `notes:`, with no `|`, fails with `type`.
 > - In [modules](#modules), a module holds no `notes:` block, and its entries' notes show with the profile's.
-> - In [layout](#layout), `notes` goes between `displays` and `checklist`, so what pilots read sits together.
+> - In [layout](#layout), `notes` goes between `status` and `aircraft`, with a blank line before it, so what pilots read of the whole profile is at the top of the file (user, 2026-12-16).
 > - In [levels](#levels), the block joins level 1 in place, as `checklist` did.
 >   A core of release 0.4.0 or earlier refuses a bundle that holds one, as an unknown block (read in Dual Input 0.4.0, `src/engines/profile-engine/src/blocks.rs` and `check.rs`), so a live profile gains one only once the release after it is out.
 

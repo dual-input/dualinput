@@ -872,7 +872,7 @@ fn a_checklist_completes_outlines_and_formats_as_the_other_blocks_do() {
 fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     let top = "maker: M\n\n";
     let keys = labels(top, 2, false);
-    assert_eq!(keys[..3], ["name", "status", "aircraft"]);
+    assert_eq!(keys[..4], ["name", "status", "notes", "aircraft"]);
     assert!(!keys.contains(&"maker".to_string()));
     let module = labels("displays: AS530\n\n", 2, true);
     assert!(
@@ -1266,6 +1266,27 @@ fn notes_complete_into_a_block_whose_text_gets_no_completions() {
     for line in [2, 3, 4, 9, 10, 11] {
         assert_eq!(labels(text, line, false), Vec::<String>::new(), "{line}");
     }
+}
+
+/// A profile's `notes` go right under its `maker`, `name`, and `status`, above `aircraft`, with a
+/// blank line on each side, wherever the author wrote them; without notes, the blank line goes
+/// above `aircraft`.
+#[test]
+fn a_profiles_notes_go_above_its_aircraft() {
+    let head = "maker: M\nname: A\nstatus: partial\n";
+    let notes = "notes: |\n  Close the doors on **both** PCs.\n";
+    let aircraft = "aircraft:\n  variants:\n    base: x\n";
+    let displays = "displays: AS530\n";
+    let laid_out = format!("{head}\n{notes}\n{aircraft}\n{displays}");
+    assert_eq!(
+        formatted(&format!("{head}{aircraft}{displays}{notes}")),
+        laid_out
+    );
+    assert_eq!(formatted(&laid_out), laid_out);
+    assert_eq!(
+        formatted(&format!("{head}{aircraft}")),
+        format!("{head}\n{aircraft}")
+    );
 }
 
 /// An import completes on the new line Enter makes under `import:`, which takes its dash with it,

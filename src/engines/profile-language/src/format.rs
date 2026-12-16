@@ -228,16 +228,18 @@ impl<'t> Writer<'_, 't> {
                 .and_then(|k| LAYOUT.iter().position(|l| *l == k))
                 .unwrap_or(LAYOUT.len())
         };
-        let aircraft = LAYOUT
+        // The keys before it, `maker`, `name`, and `status`, take a line each and stay together,
+        // and each key from it on holds a block, which a blank line sets apart.
+        let first_block = LAYOUT
             .iter()
-            .position(|k| *k == "aircraft")
-            .expect("LAYOUT holds aircraft");
+            .position(|k| *k == "notes")
+            .expect("LAYOUT holds notes");
         let mut items: Vec<&Item> = self.o.items.iter().collect();
         items.sort_by_key(|i| place(i));
         for (n, item) in items.iter().enumerate() {
             let lead = match n {
                 0 => Lead::First,
-                _ if place(item) >= aircraft => Lead::Blank,
+                _ if place(item) >= first_block => Lead::Blank,
                 _ => Lead::None,
             };
             self.run(&item.above, 0, lead);

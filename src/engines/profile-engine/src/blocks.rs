@@ -71,17 +71,18 @@ impl Field {
 }
 
 /// The top-level keys in the format's layout's order, the format's own and each feature's, which
-/// a bundle writes and a formatter puts a file in. `notes` and `checklist`, which pilots read, come
-/// before `state`, whose hundreds of entries would bury them, and `seats` last, since an airliner's profile may hold hundreds of
-/// seats (record/areas/profiles/01-format-and-delivery.md, "Layout").
+/// a bundle writes and a formatter puts a file in. `notes` comes first of the blocks, since it's
+/// what pilots read of the profile as a whole. `checklist` comes before `state`, whose hundreds of
+/// entries would bury it, and `seats` last, since an airliner's profile may hold hundreds of seats
+/// (record/areas/profiles/01-format-and-delivery.md, "Layout").
 pub const LAYOUT: &[&str] = &[
     "maker",
     "name",
     "status",
+    "notes",
     "aircraft",
     "import",
     "displays",
-    "notes",
     "checklist",
     "state",
     "seats",
@@ -108,6 +109,11 @@ pub(crate) const TOP: &[Field] = &[
     .with_required()
     .with_words(&["experimental", "partial", "complete", "flawless"]),
     profile_only(
+        "notes",
+        1,
+        "What pilots should know before they fly together, which the EFB app's home page shows before a session, on lines below `notes: |`: paragraphs, `- ` lists, `1. ` lists, **bold**, and _underline_",
+    ),
+    profile_only(
         "aircraft",
         1,
         "The variants the profile covers, and a pace for the whole aircraft",
@@ -117,11 +123,6 @@ pub(crate) const TOP: &[Field] = &[
         "import",
         1,
         "The modules it uses, each by its path from profiles/modules/ without .yaml, as gns-430",
-    ),
-    profile_only(
-        "notes",
-        1,
-        "What pilots should know before they fly together, which the EFB app's home page shows before a session, on lines below `notes: |`: paragraphs, `- ` lists, `1. ` lists, **bold**, and _underline_",
     ),
     field(
         "state",

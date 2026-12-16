@@ -161,7 +161,9 @@ Each comes with what to aim for instead.
     A part's first line is the piece as the code has it, in its color, and its lines after it say what it is.
     What the code doesn't show goes in a sentence under the frame, with a line of code of its own where it needs one.
   - `<SideBySide>` around a code block and a `<Shot>` sets profile text beside what pilots see of it in one frame, as Preflight checklist's items are (user, 2026-12-15).
-    Keep its lines under about 40 characters, since the code gets less than half the page's width, and crop the picture with `crop="row"`.
+    Keep its lines to 35 characters, since the code gets less than half the page's width and a window 1280 CSS pixels wide cuts off the rest, and crop the picture with `crop="row"`.
+  - `<Stacked>` sets the two one above the other in the same frame, each its full width, for profile text that holds sentences, as the Notes page's examples do (user, 2026-12-16).
+    Keep its lines to 78 characters, since a window 1280 CSS pixels wide cuts off the rest.
   - `<Placeholder>what it will show</Placeholder>` holds the place of a picture nobody has taken yet.
   - `<ComingSoon />` holds a page we've placed in the sidebar but haven't written, and `<ComingSoon>The rest of this page is coming soon.</ComingSoon>` the rest of one with a section written.
   - `<Photo src="c172-panel.webp" alt="…" />` shows a picture from inside the sim, which the screenshot tool can't draw, from `docs/photos/`, cropped from a screenshot to show nothing personal and stored at twice the size it shows at.
@@ -170,7 +172,7 @@ Each comes with what to aim for instead.
     `<Tile badge="ai" href="…">` sets one apart from the steps, with a robot in place of its number, and links the whole tile.
   - `<Chat>` draws a conversation with an AI tool in the look of Claude's desktop app: `<Said by="you">` for the author's message, `<Said by="claude">` for the agent's, and `<Did>` for the tools it used, with the part to notice in `**…**`, as in "Ran a command, **used dualinput 2 times**".
     Its text is a real conversation's, trimmed and lightly edited, with nothing personal in it, and `offset` moves it off center in a tile.
-  - `<Lens icon="add">Add &lt;your aircraft&gt;</Lens>` sets one of the profile extension's lenses in a sentence, in the gray VS Code draws them in, with its icon, `add`, `play`, `inspect`, or `filter`.
+  - `<Lens icon="add">Add &lt;aircraft&gt;</Lens>` sets one of the profile extension's lenses in a sentence, in the gray VS Code draws them in, with its icon, `add`, `play`, `inspect`, or `filter`.
     It's text, since a picture of a lens's small words blurs at a sentence's height.
     A page names it by its words, as in "**Showing all entries** appears above `variants:`", never as a lens, a word few readers know (user, 2026-12-08).
   - `<Caution />` at the start of a sentence draws an amber warning sign, for one thing a reader should watch out for, without a box.
@@ -184,6 +186,7 @@ Each comes with what to aim for instead.
   Start it at the block its lines sit in, such as `state:`, since an entry's key takes its color from the block above it.
 - A piece of profile text in a sentence takes the same colors from a role written after it, as `` `variants:{:.field}` ``: `top` for a key at a line's start, such as `maker`, `entry` for an entry's key, `field` for a key inside a block or an entry, such as `read:`, `kind` for a name's kind, such as `A`, or `A()` and `.fallback()` with their dot and parentheses in the call's muted color, `name` for a name inside its quotes, `argument` for what follows the name in a call, such as the unit `'Percent'`, `variant` for a variant's ID, `word` for one of the words a field takes, such as `partial` for `status`, `number` for a value, such as the beacon's `1`, `plain` for a value said in a sentence, such as "reads as 0", which takes the value's color as plain text with no box, `test` for a test note's `@test`, and `given` for what Dual Input gives a write function, `value`, or `state` with an entry's key, as `state.clock_top_mode{:.given}`.
   A piece of a write function takes `script`, as `` `.repeat(presses){:.script}` ``, and so does a call on its own, as `` `K('COVER_SET'){:.script}` ``, since the grammar needs the function around it to color it.
+  A piece of notes for pilots takes `note`, as `` `**bold**{:.note}` ``.
   A whole line of an entry takes `line`, as `` `variants: [skis, floats]{:.line}` ``, which colors it as a code block does.
   In a heading, write it as plain inline code with no role, since the site shows it in the heading's own color with no box, and color there reads as a link or a stray piece of code.
   Give a role to profile keys and names only, not to paths, file names, or what the reader types, so a paragraph doesn't fill with colors.

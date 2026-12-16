@@ -8,7 +8,7 @@
 // a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
 // supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
 // level, a list of fields as each field's name, with what it takes and "required" in parentheses, then its lines, the
-// pieces of a code block as a list under it, each piece before what it is, a code block beside its picture as one
+// pieces of a code block as a list under it, each piece before what it is, a code block beside or above its picture as one
 // after the other, a
 // check mark as "Yes", a caution sign as "Caution:", a problem and each technique that solved it under its label in
 // bold, a page still to write as "Coming soon." or its own words,
@@ -50,7 +50,7 @@ export function forAssistants(text: string): string {
     .replace(/<Technique\s+title="([^"]*)"\s*>([\s\S]*?)<\/Technique>/g, (_, title: string, body: string) => `**Technique: ${title}**\n\n${body.trim()}`)
     .replace(/^[ \t]*<\/?Fields>[ \t]*\n?/gm, "")
     .replace(/<Field\b([^>]*)>([\s\S]*?)<\/Field>/g, (_, attributes: string, body: string) => fieldAsLines(attributes, body))
-    .replace(/^[ \t]*<\/?(?:Parts|SideBySide)>[ \t]*\n?/gm, "")
+    .replace(/^[ \t]*<\/?(?:Parts|SideBySide|Stacked)>[ \t]*\n?/gm, "")
     .replace(/[ \t]*<Part>([\s\S]*?)<\/Part>/g, (_, body: string) => pieceAsItem(body))
     .replace(/<SupportedAircraft\b([^>]*?)(?:\/>|>([\s\S]*?)<\/SupportedAircraft>)/g, (_, attributes: string, body?: string) =>
       aircraftAsList(/href="([^"]*)"/.exec(attributes)?.[1], body),

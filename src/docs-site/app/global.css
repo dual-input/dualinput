@@ -45,16 +45,18 @@ html {
 }
 
 /*
- * Profile text bolds in a code block what the profile extension bolds in VS Code, such as an entry's key and a name's
- * kind (lib/profile-code.ts). Shiki gives each theme's weight as a variable, and Fumadocs' code styles read each
- * theme's color and font style but not its weight.
+ * Profile text bolds and underlines in a code block what the profile extension does in VS Code, such as an entry's key,
+ * a name's kind, and an underlined word in notes (lib/profile-code.ts). Shiki gives each theme's weight and underline as
+ * variables, and Fumadocs' code styles read each theme's color and font style but not these.
  */
 .shiki span {
   font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
 }
 
 .dark .shiki span {
   font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
 }
 
 /* A value said in a sentence, in its color with no box around it: the role `plain` in lib/profile-code.ts. */

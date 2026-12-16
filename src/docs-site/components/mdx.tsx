@@ -20,7 +20,7 @@ import { Placeholder } from "@/components/placeholder"
 import { Question } from "@/components/question"
 import { SeatBubbles } from "@/components/seat-bubbles"
 import { Shot } from "@/components/shot"
-import { SideBySide } from "@/components/side-by-side"
+import { SideBySide, Stacked } from "@/components/side-by-side"
 import { SupportedAircraft } from "@/components/supported-aircraft"
 import { Problem, Technique } from "@/components/techniques"
 import { GlossaryList, Term } from "@/components/term"
@@ -100,6 +100,7 @@ export function mdxComponents(overrides?: MDXComponents) {
     Step,
     Shot,
     SideBySide,
+    Stacked,
     Technique,
     Term,
     Tile,

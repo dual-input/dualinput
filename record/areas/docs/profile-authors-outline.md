@@ -133,7 +133,7 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-07):
   - It's called What's in a profile, since The profile format would promise the whole format, which the pages after it and Reference hold.
   - It opens with a trimmed C172 profile in one block, and a table of the top-level keys in the file's order, each linking to its page.
-  - An entry's `notes` stays out, as [Entries](#entries) says.
+  - An entry's `notes` stays out, as [Entries](#entries) says, and the profile's `notes` block gets a row and a line, as `checklist` does.
   - A heading's case is the author's: the examples take the C172's headings as written.
 
 ### Variants
@@ -164,6 +164,25 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-08): modules read as anyone's work, not ours, since many will come from the community, so the page says "available modules" and "you can write them once"; overriding is leaving an entry out and syncing it yourself; an aircraft that runs its own fuel model is that profile's problem, not the page's; writing a module gives what one holds, when to write one, and two recommended conventions, keys starting with the instrument's name and the file named after the instrument's file, and nothing the checker already enforces or a reader would do anyway.
 - **Owns:** what a module is, a profile with no `aircraft` for an instrument or system several aircraft share; importing one; limiting an import to some variants with `variants`; leaving out or replacing its entries with `exclude`; the modules we ship, so an author doesn't write a G1000 that has a module; leaving out the fuel module when the aircraft runs its own fuel model; and writing a module of your own (user, 2026-12-07).
 
+### Notes
+
+`docs/profile-authors/notes.mdx`, drafted on 2026-12-16 from a framing and an outline the user agreed.
+
+- **Framing** (user, 2026-12-16): notes are for anything pilots should know about flying the aircraft together, and pilots read them on the EFB app's Session tab before a session.
+- **Decisions** (user, 2026-12-16):
+  - It's called Notes, and it comes right before Preflight checklist.
+  - It doesn't say which of the two a line belongs in: each page says what its block is, and the author picks.
+  - It says "the aircraft", never "your aircraft", since a profile's author writes for an aircraft someone else makes.
+  - Each block of profile text sits above a picture of what pilots see of it, in one frame, both the page's full width, since sentences need the room and fill the slip.
+    The first picture starts halfway down the boxes for a session's code, so a reader sees where notes show, and the second is the slip alone.
+    The whole screen was too far zoomed out.
+  - The second example holds the `notes` block and two entries' notes together, so a reader doesn't take them for one or the other.
+  - Each example is about syncing, since notes aren't for general advice on the aircraft.
+    They read as a profile's author would write them, one of them saying why something doesn't sync, and a paragraph broken over two lines shows what the page says of line breaks.
+  - It has no section on seeing the notes in the app, since the opening says where they show.
+- **Owns:** the `notes` block and an entry's `notes`, a module's entries' among them, and the formatting both take.
+  The text of its two examples is `PAGE_FIRST` and `PAGE_SECOND` in `src/platform/efb-shell/dev/notes-sample.ts`, which its pictures' scenes, `authors-notes-short` and `authors-notes-short-with-controls`, show, so the page and that file change together.
+
 ### Preflight checklist
 
 `docs/profile-authors/preflight-checklist.mdx`, drafted on 2026-12-15 from a framing and a plan the user agreed.
@@ -184,7 +203,7 @@ The part stays titled Entries, not State entries after the `state:` block, since
 The rest of an entry's fields get no page:
 
 - `name`, since every example shows it.
-- `notes`, since the page on notes for pilots, still to write with the user, covers an entry's with the profile's own.
+- `notes`, since [Notes](#notes) covers an entry's with the profile's own.
 - `variants` on an entry, since [Variants](#variants) opens with it (user, 2026-12-13).
 
 Other fields, a page listing an entry's fields besides its read and write, was drafted and deleted on 2026-12-13, once each field worth explaining had a page, and git keeps it as `docs/profile-authors/other-fields.mdx`.

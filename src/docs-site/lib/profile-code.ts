@@ -130,11 +130,12 @@ export function remarkProfileRoles() {
  * the grammar colors its key as a field's and its value by the key, and a piece of a `script`, as `.repeat(presses)`,
  * needs the write function it stands in. A chained call takes its color only after the call it follows, so a piece that
  * starts with a dot gets `chained` before it too: `instrument()` before a line's `.fallback('')`, and `write()` before a
- * script's `.repeat(presses)`.
+ * script's `.repeat(presses)`. A piece of a `note`, as `- item`, takes its colors inside a `notes` block.
  */
 const LINES: Record<string, { before: string; chained: string }> = {
   line: { before: "    ", chained: "read: instrument('', '')" },
   script: { before: "state:\n  entry:\n    write: |\n      ", chained: "write(H(''))" },
+  note: { before: "notes: |\n  ", chained: "" },
 }
 
 /** A highlighter typed for any language's name, since the profile's isn't one of Shiki's bundled ones. */

@@ -44,21 +44,27 @@ const MORE = [
 ]
 
 /**
- * The notes the profile authors' Notes page writes, docs/profile-authors/notes.mdx, the profile's and its entries', so change
- * these and the page's profile text together.
+ * The notes the profile authors' Notes page writes, docs/profile-authors/notes.mdx, in its first example and its second, so
+ * change these and the page's profile text together.
  */
-const PAGE_TEXT = [
-  p("Everything syncs but the tablet."),
-  p("Before your first flight, on each PC:"),
-  ol("Load the same **flight plan**", "Turn random failures **off**"),
-  p("Start the engines _one at a time_."),
-]
-const PAGE_CONTROLS = [on("Cabin altitude", p("Can lag by a second or two")), on("Gear crank", p("Turn it _slowly_"))]
+const PAGE_FIRST = {
+  text: [
+    p("Everything syncs except the audio panel. The knobs' state is not exposed by the aircraft, so we are unable to sync them at this time."),
+    p("If the doors don't match:"),
+    ol("Close them on **both** PCs", "Open them _one at a time_"),
+  ],
+  entries: [],
+}
+const PAGE_SECOND = {
+  text: [p("We left the tablet unsynced on purpose, so each of you can use your own without getting in the other's way.")],
+  entries: [on("Cabin altitude", p("Can lag by a second or two")), on("Gear crank", p("Turn it _slowly_, or the other side misses a few turns"))],
+}
 
 /** Each state of the slip a person looks at. */
 export const NOTES = {
   full: { text: TEXT, entries: CONTROLS },
-  short: { text: PAGE_TEXT, entries: [] },
-  controls: { text: [], entries: PAGE_CONTROLS },
+  short: PAGE_FIRST,
+  shortWithControls: PAGE_SECOND,
+  controls: { text: [], entries: PAGE_SECOND.entries },
   long: { text: TEXT, entries: [...CONTROLS, ...MORE] },
 } satisfies Record<string, AuthorsNotes>

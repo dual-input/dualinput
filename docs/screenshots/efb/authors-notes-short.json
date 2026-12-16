@@ -1,5 +1,5 @@
 { "width": 1074, "height": 1518, "scale": 2, "elements": [
-  {"role":"region","label":"Notes from the profile authors","x":47,"y":707,"width":979,"height":392},
+  {"role":"region","label":"Notes from the profile authors","x":47,"y":707,"width":980,"height":421},
   {"role":"button","label":"Session","x":0,"y":1403,"width":215,"height":115},
   {"role":"button","label":"Traffic","x":215,"y":1403,"width":215,"height":115},
   {"role":"button","label":"ATC audio","x":430,"y":1403,"width":215,"height":115},

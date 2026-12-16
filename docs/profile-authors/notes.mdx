@@ -1,0 +1,76 @@
+---
+title: Notes
+description: Tell pilots what to know about flying the aircraft together.
+reader: profile-author
+level: new
+need: "Profile author: tell pilots something about the aircraft, such as what doesn't sync yet."
+sources:
+  - src/engines/profile-engine/src/notes.rs
+  - src/engines/profile-language/src/format.rs
+  - src/platform/profile-loader/src/notes.rs
+  - src/platform/efb-shell/src/session/authors-notes.tsx
+  - src/platform/efb-shell/dev/notes-sample.ts
+  - record/areas/interface/decisions.md
+  - record/areas/profiles/01-format-and-delivery.md
+---
+
+Notes are for anything pilots should know about flying the aircraft together, such as what doesn't sync yet.
+Pilots see them on the EFB app's <Ui>Session tab</Ui>, before they start or join a session.
+
+Use the `notes{:.top}` block to write them:
+
+<Stacked>
+
+```profile
+notes: |
+  Everything syncs except the audio panel. The knobs' state is not exposed by
+  the aircraft, so we are unable to sync them at this time.
+
+  If the doors don't match:
+  1. Close them on **both** PCs
+  2. Open them _one at a time_
+```
+
+<Shot scene="efb/authors-notes-short" focus='region "Notes from the profile authors"' crop="corner" margin="24 67" size="537 302" alt="The notes on the Session tab, handwritten on a slip of paper under the code to join with, with both in bold and one at a time underlined." />
+
+</Stacked>
+
+## Formatting
+
+| You write | Pilots see |
+| --- | --- |
+| `**bold**{:.note}` | Bold text |
+| `_underline_{:.note}` | Underlined text |
+| `- item{:.note}` | A list with dashes |
+| `1. item{:.note}` | A numbered list |
+| An empty line | A new paragraph |
+
+Pilots don't see a line break inside a paragraph, so you can break long lines anywhere.
+
+## Notes on a control
+
+An entry can have notes too, which pilots see next to its name:
+
+<Stacked>
+
+```profile
+notes: |
+  We left the tablet unsynced on purpose, so each of you can use your own
+  without getting in the other's way.
+
+state:
+  cabin_altitude:
+    name: Cabin altitude
+    notes: Can lag by a second or two
+    # ...
+  gear_crank:
+    name: Gear crank
+    notes: Turn it _slowly_, or the other side misses a few turns
+    # ...
+```
+
+<Shot scene="efb/authors-notes-short-with-controls" focus='region "Notes from the profile authors"' crop="row" margin="20" alt="The slip with the note on the tablet, and under it two rows, Cabin altitude and Gear crank, each with its notes beside its name." />
+
+</Stacked>
+
+When a profile imports a <Term>module</Term>, pilots see the notes of its entries too.

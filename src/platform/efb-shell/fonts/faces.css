@@ -1,0 +1,4 @@
+/* The handwriting of the profile authors' notes on home, which the EFB app alone draws, so its 890 KB stay out of every
+   other page. tools/lib/css.ts puts these before the kit's own faces, and each build copies the files beside them. */
+@font-face { font-family: "DualInput Kalam"; font-weight: 400; src: url("fonts/Kalam-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput Kalam"; font-weight: 700; src: url("fonts/Kalam-Bold.ttf") format("truetype"); }

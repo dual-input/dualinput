@@ -1,6 +1,7 @@
 //! The local folder: bundles the profile builder, the profile extension, or the IDE wrote, which
 //! a session takes over a published one for the aircraft they cover. The loader lists it at
-//! start, at each session's start, and each second while a session is held, and reads a file
+//! start, at each session's start, and each second while a session is held or a profile extension
+//! is connected, so home shows an author's save, and reads a file
 //! again only when its name is new or its size or last-modified time changed, at this core's
 //! level, skipping, and logging, one that fails, so it never takes a bundle this core can't read
 //! (record/areas/profiles/02-units.md, "The local folder").
@@ -28,8 +29,8 @@ use crate::{LOCAL, Profiles};
 /// extension's language server writes into it, so change both together.
 const FOLDER: &str = "profiles\\local";
 
-/// How often the loader lists the folder while a session is held, so an author's save reaches
-/// the crew within about this long.
+/// How often the loader lists the folder while it watches it, so an author's save reaches the crew,
+/// or home, within about this long.
 const POLL: Duration = Duration::from_secs(1);
 
 #[derive(Default)]
@@ -37,6 +38,9 @@ pub(crate) struct Local {
     /// The folder's bundles as last listed, by file name.
     found: Vec<Bundle>,
     folder: String,
+    /// Whether a listing has been logged since the last `refresh`, so the ones each second say
+    /// nothing.
+    logged: bool,
     listing: Option<JobId>,
     /// Each file being read, by its job.
     reads: BTreeMap<JobId, Listed>,
@@ -106,6 +110,11 @@ impl Local {
         })
     }
 
+    /// The hash of the newest local bundle that covers the aircraft.
+    pub(crate) fn hash_of(&self, aircraft: &str) -> Option<String> {
+        self.newest(aircraft).map(|b| b.hash.clone())
+    }
+
     /// The status of the newest local bundle that covers the aircraft.
     pub(crate) fn status_of(&self, aircraft: &str) -> Option<ProfileStatus> {
         self.newest(aircraft).map(|b| b.status)
@@ -153,6 +162,7 @@ pub(crate) fn refresh(me: &mut Profiles, baseline: bool, cx: &mut Cx) {
     for (job, _) in std::mem::take(&mut l.reads) {
         cx.cancel_job(job);
     }
+    l.logged = false;
     if baseline {
         l.watching = false;
         l.fresh.clear();
@@ -177,7 +187,8 @@ fn list(me: &mut Profiles, cx: &mut Cx) {
     l.listing = Some(cx.job(Job::list(l.folder.clone()), listed));
 }
 
-/// Lists the folder each second while a session is held, unless a listing is still being read.
+/// Lists the folder each second while a session is held or a profile extension is connected, unless
+/// a listing is still being read.
 pub(crate) fn start_polling(me: &mut Profiles, cx: &mut Cx) {
     if me.local.poll.is_none() {
         me.local.poll = Some(cx.timer(POLL, polled));
@@ -189,7 +200,7 @@ fn polled(me: &mut Profiles, timer: TimerId, cx: &mut Cx) {
         return;
     }
     me.local.poll = None;
-    if !cx.read::<Session>().held() {
+    if !cx.read::<Session>().held() && me.extensions.is_empty() {
         return;
     }
     if !me.local.busy() {
@@ -305,8 +316,9 @@ fn finish(me: &mut Profiles, cx: &mut Cx) {
     }
     let l = &mut me.local;
     let found: Vec<Bundle> = l.seen.values().filter_map(|s| s.bundle.clone()).collect();
-    if found.len() != l.found.len() || !l.watching {
+    if found.len() != l.found.len() || !l.logged {
         tracing::info!(bundles = found.len(), "the local folder was listed");
+        l.logged = true;
     }
     // `seen` is ordered by file name, so `found` is too.
     l.found = found;

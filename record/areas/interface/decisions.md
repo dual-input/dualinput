@@ -484,7 +484,7 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
 
 - **Decided:** the start card names the loaded aircraft by maker, model, and tail number (`A:ATC ID`), at the world map too, and holds Host and Join.
   - A first visit shows a guide in the page's room, its pages Flying together, Who flies, Preflight, Profiles, and the aircraft check; Skip guide and Done close it for good, and "Have a nice flight!" fades in as it goes.
-  - A later visit shows the profile authors' notes, a text for the whole profile apart from an entry's `notes`, once the format holds them, on a slip that looks foreign to Dual Input, scrolling inside the slip and signed with the profile's contributors, from the submission bot's list (user, 2026-12-16).
+  - A later visit shows [the profile authors' notes](#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session).
   - With no notes, the rest of the page holds the pilot's figure on foot, which follows the cursor, reacts to Host, the code, and Join, leaps away when one succeeds, and slumps when one is refused.
   - An unsupported aircraft is amber everywhere, not red, and home keeps Host and Join there, listing what still works, then offering the aircraft picker and how to build a profile.
 
@@ -494,6 +494,24 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
   - The main menu loads the selected aircraft, and SimConnect sends `AircraftLoaded` for it (measured on MSFS 2024, 2026-10-07, [flight-controls log](../flight-controls/log.md)), so home can name it before any flight.
   - A session in an unsupported aircraft still flies with flight-model sync, control, traffic, and ATC (user, 2026-10-26).
 - **Leaves out:** the page for how to build a profile, disabled with "Coming soon" until it exists.
+
+## The authors' notes are a handwritten slip on home, before a session
+
+- **Decided:** home shows what a profile's authors tell pilots on a slip that looks foreign to Dual Input: manila paper taped on a little off square, in Kalam, a handwriting face, at 15px, with its title in red pencil.
+  It holds the text of the profile's `notes`, then the `notes` of each entry the loaded aircraft has, a module's among them, and it names no author.
+  - Only home shows them, since a pilot reads them about once, so nothing shows them in a session and there's no Notes tab.
+  - An entry's note sits beside its `name`, as a row of a table with no heading of its own, 10px from a light line above and below it.
+  - Underlined words get a stroke a pen could have drawn: a quick flick under one word, bowed up a little and tilted, and a slower, nearly straight one under several, close enough under the letters to run through the tail of a y.
+    No two are alike, and each stays the same from one visit to the next.
+  - Notes too long for the page scroll inside the slip, under its title.
+  - An author sees their own build's notes, and each save within about a second while their editor is connected ([the profiles' units](../profiles/02-units.md)' note of 2026-12-16).
+  - The slip fades out as a session starts.
+
+  Settled by the user on 2026-10-29 and 2026-12-16.
+- **Because:**
+  - The notes are the authors' words, not Dual Input's, and a pilot sees that before reading one.
+  - A signature with every contributor's name would give someone who fixed a typo the same place as the author who wrote nearly all of it, and could make that author slow to approve a fix (user, 2026-12-16).
+    The docs' list of supported aircraft still names them, most changes first, and an author who wants to sign can do it in the text.
 
 ## Host and Join answer inside the start card
 
@@ -567,21 +585,20 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
   - A value never truncates, and wraps past half the row.
   - A name is cut hard at the line's edge, and slides to its end while pointed at.
   - Names and values read as written, with the first letter a capital, so "cabin PRESS valve" reads "Cabin PRESS valve".
-  - A counted control's optional `notes`, or an item's optional `description`, show under the name, at any length.
+  - An item's optional `description` shows under the name, at any length.
   - Rows go by entry ID.
 
   Reset checklist, under the rows and disabled until a row is checked, unchecks them all with no confirmation, and nothing clears them by itself.
   While the session card is unfolded, the whole checklist, its title and subtitle included, shows at 50% opacity, and it comes up to full as the card folds, or at once under a pointer or keyboard focus, so it never reads as disabled.
-  Every entry takes `notes`, and the checklist shows only its own rows' notes, so another entry's notes reach no pilot until a later call says where pilots read them, such as a Notes page in the EFB app (user, 2026-12-02).
-  Settled by the user on 2026-10-30, 2026-10-31, 2026-12-02, and 2026-12-15.
+  A counted control's `notes` don't show here, since [home](#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session) shows every entry's (user, 2026-12-16).
+  Settled by the user on 2026-10-30, 2026-10-31, 2026-12-15, and 2026-12-16.
 - **Because:**
   - The counted controls were the PF's alone until 2026-12-15, but each cockpit steps one from its own shadow value, so a follower whose control starts off its default lands off the crew's value too ([sync log](../sync/log.md#2026-12-15-a-control-set-to-its-default-during-preflight-turned-back-as-the-flight-started-since-its-turns-moved-its-shadow-value)).
-  - An item's text is its `description`, since an entry's `notes` may become a block of their own with a page in the EFB app.
+  - An item's text is its `description`, so `notes` means one thing in a profile: what home shows.
   - An automatic clear on a reload could clear a pilot's checks on a signal that wasn't a reload (user, 2026-10-31).
 - **Leaves out:**
   - How a value displays, since v1's `default` is a bare number with no unit, zero padding, or switch labels.
   - Where the checked rows live; the call that had the core keep them, so a reload of the EFB's panel doesn't lose them, went with the automatic clear.
-  - Where pilots read the notes of an entry the checklist doesn't hold.
   - A late joiner, who skips preflight and so sees no checklist.
 
 ## The session card folds with the page's scroll while a checklist waits under it
@@ -783,11 +800,10 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
   - `flawless`: everything a crew uses syncs, with no known issue.
 
   A maintainer reviewing a profile's change checks a `flawless` claim against what crews report, and the profile authors' documentation, [stage 22e](../build/plan.md#22e-the-docs)'s, says `flawless` needs no known issue.
-  Every entry, of either kind, gains optional `notes` for pilots, which the checklist shows under the name of each entry it holds ([profile entries](../sync/01-profile-entries.md)).
-  Where pilots read the notes of any other entry is a later call, so nothing shows them yet, and the profile engine keeps them in the profile it resolves for that call's design.
+  Every entry, of either kind, gains optional `notes` for pilots ([profile entries](../sync/01-profile-entries.md)).
   The `checklist:` block joined level 1 on 2026-12-15 ([the checklist](#the-checklist-takes-any-entry-an-author-writes-and-every-pilot-has-one)).
-  The authors' notes, the slip for the whole profile that home shows, come after v1, and the design has made room for them; an entry's `notes` are apart from that slip.
-  Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, 2026-12-02, and 2026-12-07.
+  The profile's own `notes` joined it on 2026-12-16, and home shows them with the entries' ([the slip](#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session)).
+  Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, 2026-12-02, 2026-12-07, and 2026-12-16.
 - **Because:** a profile is usually as complete as its aircraft lets it be, so what differs between aircraft is how well a shared cockpit works in each, not how far along its profile is (user, 2026-11-25).
   The key was `maturity` until then, `stable` or `experimental`, and nearly every profile that works with rough edges would have claimed `stable` ([issue 5](https://github.com/dual-input/dualinput/issues/5)).
   `complete` measures a profile against what its aircraft allows, since a value measured against the whole cockpit would put a finished profile on a limited aircraft in `partial`, beside unfinished ones (user, 2026-11-25).

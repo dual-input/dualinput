@@ -28,7 +28,8 @@ pub struct ChecklistRow {
     pub id: String,
     pub name: String,
     pub value: String,
-    /// What the checklist shows under `name`: an entry's notes, or an item's description.
+    /// What the checklist shows under `name`: an item's description. A counted control has none, and
+    /// its entry's notes show on home, with every other entry's.
     pub description: Option<String>,
 }
 

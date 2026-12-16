@@ -11,7 +11,7 @@ import path from "node:path"
 import { checkFile, format } from "coherent-checks"
 import * as esbuild from "esbuild"
 
-import { buildCss, KIT } from "./css.ts"
+import { buildCss, EFB_FONTS, fontFiles } from "./css.ts"
 import { COMPILED, SPB } from "./panel.ts"
 import { fromRoot, ROOT } from "./repo.ts"
 import { Failed } from "./run.ts"
@@ -132,11 +132,10 @@ async function buildEfbAssets(out: string): Promise<Built[]> {
   const dir = path.join(out, EFB_APP.replace(/^html_ui\//, ""))
   fs.mkdirSync(dir, { recursive: true })
   const css = path.join(dir, "DualInput.css")
-  fs.writeFileSync(css, await buildCss(EFB_CONTENT))
-  const fonts = path.join(KIT, "fonts")
+  fs.writeFileSync(css, await buildCss(EFB_CONTENT, { own: EFB_FONTS }))
   return [
     { file: css, to: `${EFB_APP}/DualInput.css` },
-    ...fs.readdirSync(fonts).map((font) => ({ file: path.join(fonts, font), to: `${EFB_APP}/fonts/${font}` })),
+    ...fontFiles(EFB_FONTS).map((file) => ({ file, to: `${EFB_APP}/fonts/${path.basename(file)}` })),
     { file: path.join(ROOT, "src", "sim-package", "pages", "efb-icon.svg"), to: `${EFB_APP}/Assets/app-icon.svg` },
   ]
 }
@@ -147,12 +146,11 @@ async function buildBannerAssets(out: string): Promise<Built[]> {
   fs.mkdirSync(dir, { recursive: true })
   const css = path.join(dir, "banner.css")
   fs.writeFileSync(css, await buildCss(BANNER_CONTENT))
-  const fonts = path.join(KIT, "fonts")
   const pages = path.join(ROOT, "src", "sim-package", "pages")
   return [
     { file: css, to: `${BANNER}/banner.css` },
     { file: path.join(pages, "banner.html"), to: `${BANNER}/banner.html` },
-    ...fs.readdirSync(fonts).map((font) => ({ file: path.join(fonts, font), to: `${BANNER}/fonts/${font}` })),
+    ...fontFiles().map((file) => ({ file, to: `${BANNER}/fonts/${path.basename(file)}` })),
     { file: path.join(pages, "banner-icon.svg"), to: "html_ui/icons/toolbar/ICON_TOOLBAR_DUALINPUT_BANNER.svg" },
     // Compiled by tools/compile-panel.ts, and committed.
     { file: path.join(COMPILED, SPB), to: `InGamePanels/${SPB}` },

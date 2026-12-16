@@ -10,13 +10,15 @@ import path from "node:path"
 import { test } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 
+import type { NoteBlock } from "../../../src/engines/messages/ts/profiles/NoteBlock.ts"
+import type { NoteSpan } from "../../../src/engines/messages/ts/profiles/NoteSpan.ts"
 import type { ProfilesSlice } from "../../../src/engines/messages/ts/profiles/ProfilesSlice.ts"
 import type { SessionSlice } from "../../../src/engines/messages/ts/session/SessionSlice.ts"
 import type { NamedAircraft } from "../../../src/engines/messages/ts/sim/NamedAircraft.ts"
 import type { SimSlice } from "../../../src/engines/messages/ts/sim/SimSlice.ts"
 import { budget } from "../budgets.ts"
 import { BenchRun, type Core, type CoreOptions } from "../cores.ts"
-import { BARON, load, PA24, toMenu } from "../flights.ts"
+import { BARON, C172, load, PA24, toMenu } from "../flights.ts"
 import { app, BenchNetwork, host, join } from "../network.ts"
 import { FakeApp, fakeMenuScript } from "../pages.ts"
 import { builtHashes, copyProfiles, runBuilder } from "../profiles.ts"
@@ -407,6 +409,77 @@ test("the apps see where the pilot is, the aircraft the sim last loaded by name,
   menu.aircraft = []
   assert.equal(await pick(), null)
   await watching.until(() => profiles()?.pick_failed === 1, "the failed pick counted")
+})
+
+/** The notes of `slice` as a line of text for each paragraph, item, and control. */
+function notesOf(slice: ProfilesSlice | undefined): string[] | null {
+  const notes = slice?.loaded?.notes
+  if (!notes) return null
+  const said = (spans: NoteSpan[]) => spans.map((s) => (s.bold ? `**${s.text}**` : s.underline ? `_${s.text}_` : s.text)).join("")
+  const lines = (blocks: NoteBlock[]) => blocks.flatMap((b) => (b.t === "paragraph" ? [said(b.text)] : b.items.map((item, i) => `${b.t === "bullets" ? "-" : `${b.first + i}.`} ${said(item)}`)))
+  return [...lines(notes.text), ...notes.entries.flatMap((e) => lines(e.notes).map((line) => `${e.name}: ${line}`))]
+}
+
+test("home gets the loaded aircraft's notes, and with a profile extension connected, an author's builds over them as they're saved, with no session", { timeout: 90_000 }, async (t) => {
+  const net = await BenchNetwork.start()
+  t.after(() => net.stop())
+  const run = new BenchRun("profiles-notes", t)
+  const copy = copyProfiles(path.join(run.folder, "noted"))
+  const file = path.join(copy, ...BARON_FILE.split("/"))
+  const plain = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n")
+  const withNotes = (text: string) => plain.replace(/^    name: Battery\n/m, "    name: Battery\n    notes: Off _before_ you leave\n").replace(/^state:\n/m, `notes: |\n${text}state:\n`)
+  fs.writeFileSync(file, withNotes("  Set the **failure rate** to 0.\n\n  1. One\n  1. Two\n"))
+  net.profiles.publish(copy)
+
+  const local = path.join(run.folder, "local-bundles")
+  const a = await pilot(run, net, "James", { settings: { "profiles.local": local } })
+  const watching = await FakeApp.open(a.core, ["profiles"])
+  t.after(() => watching.close())
+  const slice = () => watching.slice<ProfilesSlice>("profiles")
+  const shows = (want: ReturnType<typeof notesOf>, what: string) => watching.until(() => JSON.stringify(notesOf(slice())) === JSON.stringify(want), what)
+  a.core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: BARON.cfg } }] })
+  const published = ["Set the **failure rate** to 0.", "1. One", "2. Two", "Battery: Off _before_ you leave"]
+  await shows(published, "the published notes")
+
+  // A build with no extension connected waits for a session, since nothing watches the folder for a pilot who isn't an author.
+  const builds = (text: string) => {
+    fs.writeFileSync(file, withNotes(text))
+    runBuilder(["build", file, "--out", local])
+  }
+  builds("  Mine\n")
+  await sleep(2_500)
+  assert.deepEqual(notesOf(slice()), published)
+  const extension = await FakeApp.open(a.core, [], "profile-extension")
+  t.after(() => extension.close())
+  await shows(["Mine", "Battery: Off _before_ you leave"], "the author's own build")
+  const saved = performance.now()
+  builds("  Mine, again\n")
+  const built = performance.now()
+  await shows(["Mine, again", "Battery: Off _before_ you leave"], "the next save")
+  console.log(`budget: an author's save showed on home ${Math.round(performance.now() - built)}ms after its ${Math.round(built - saved)}ms build, against about 1s`)
+
+  // Taking the build away brings the published notes back.
+  for (const bundle of fs.readdirSync(local)) fs.rmSync(path.join(local, bundle))
+  await shows(published, "the published notes again")
+
+  // In a session the notes stay as they were, since home turns into the session's card while it shows them.
+  await host(a.core, a.name)
+  builds("  In a session\n")
+  await sleep(2_500)
+  assert.deepEqual(notesOf(slice()), published)
+  await a.app.ok("session.leave")
+  await shows(["In a session", "Battery: Off _before_ you leave"], "the build made in the session, once home is back")
+
+  // The next aircraft's profile takes a moment to read, and the Baron's notes never show for it meanwhile. The two
+  // profiles' statuses tell whose state each is.
+  a.core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: C172.cfg } }] })
+  await watching.until(() => slice()?.loaded?.status === "Partial", "the C172's profile")
+  await sleep(1_000)
+  const states = watching.slices<ProfilesSlice>("profiles").filter((s) => s.loaded?.status === "Partial")
+  assert.ok(!states.some((s) => notesOf(s)?.includes("Battery: Off _before_ you leave")), "the Baron's notes showed for the C172")
+
+  a.core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: PA24.cfg } }] })
+  await watching.until(() => slice()?.loaded === null, "no profile and no notes for the PA-24")
 })
 
 test("a profile's aircraft no package on disk holds shows as not installed, and an aircraft with no package has no name", { timeout: 60_000 }, async (t) => {

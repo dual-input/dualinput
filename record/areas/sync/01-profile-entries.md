@@ -32,7 +32,7 @@ Decides:     The profile's two blocks, the fields of an entry, the writer API, a
 
 > **Note**
 > From 2026-12-02, an entry's `description` is `notes`, and every entry takes it, an event entry as well as a state entry, in the field after `name` (user, 2026-12-02; [the tentative decision](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes)).
-> The checklist shows a counting entry's notes under its name, and where pilots read the notes of any other entry is still open.
+> From 2026-12-16, home in the EFB app shows every entry's notes beside its name, and the Preflight Checklist shows none ([the slip](../interface/decisions.md#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session)).
 
 > **Note**
 > From 2026-11-28, a profile holds both kinds of entry in one block, `entries:`, in place of the two blocks below, so a section's heading holds a panel's switches and its buttons together ([01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-11-28; user, 2026-11-28).

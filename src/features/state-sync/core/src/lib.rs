@@ -154,7 +154,7 @@ fn checklist(profile: &Resolved) -> Vec<ChecklistRow> {
             id: format!("state.{}", entry.key),
             name: entry.name.clone(),
             value: count.default.to_string(),
-            description: entry.notes.clone(),
+            description: None,
         }),
         profile_engine::Read::Name(_) => None,
     });
@@ -484,8 +484,8 @@ fn answer(applied: Applied) -> Answer {
 mod tests {
     use super::*;
 
-    /// The counted controls come first, each with its entry's notes, then the profile's own items,
-    /// and an entry that counts nothing stays off (record/areas/interface/decisions.md, "The
+    /// The counted controls come first, with no word of their entries' notes, which show on home,
+    /// then the profile's own items, and an entry that counts nothing stays off (record/areas/interface/decisions.md, "The
     /// checklist takes any entry an author writes, and every pilot has one"). An entry and an item
     /// may share a key, and their rows still have IDs of their own, since the EFB app checks a row
     /// by its ID.
@@ -540,7 +540,7 @@ state:
                     id: "state.heading".into(),
                     name: "Heading bug".into(),
                     value: "0".into(),
-                    description: Some("Set it to the runway's heading".into()),
+                    description: None,
                 },
                 ChecklistRow {
                     id: "checklist.heading".into(),

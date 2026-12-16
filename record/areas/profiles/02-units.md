@@ -7,6 +7,16 @@ Decides:     Which compiler builds a bundle, and where it runs; the YAML parser;
 ```
 
 > **Note**
+> From 2026-12-16, the core reads a profile's notes before a session, for home to show ([the format](01-format-and-delivery.md)'s note of 2026-12-16; user, 2026-12-16):
+>
+> - The loader reads them from the bundle a session in the loaded aircraft would pin, a local one first, since it holds each entry's notes with the variants the entry applies to, and [the cache](#the-cache) holds every bundle the index gives the core's level already.
+>   A job at the edge reads the bundle and hands up only the entries that have notes.
+>   In a session they stay as they were when it started, since home still shows them while it turns into the session's card.
+> - In [the local folder](#the-local-folder), the loader also lists the folder each second while a profile extension is connected, so home shows an author's save.
+>   With none connected it doesn't, since a run with no session has a budget of 0.5 MB of recording an hour ([budgets](../recording/01-recording-and-bug-reports.md#budgets)).
+>   So a build made with no extension connected shows once one connects, once the next session ends, or at the core's next start.
+
+> **Note**
 > From stage 25d, the profiles live in a repository of their own, `dual-input/profiles`, which publishes them ([09-getting-and-submitting](09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06):
 >
 > - In [publishing](#publishing), the profiles' repository's CI publishes on each push to its `main`, and again each hour once a Dual Input release other than the one it last published with is out, with the profile builder from the newest release's `.vsix`, and `--released` set to the `LEVEL` at that release's tag.

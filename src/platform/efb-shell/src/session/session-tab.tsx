@@ -267,7 +267,7 @@ export function SessionTab({ parts }: { parts: Part[] }) {
           )}
         </div>
       </div>
-      {!figureGone && (side === "start" || turning) && <HomeRest page={pageRef} signals={signals.current} aircraft={aircraft} onFigureGone={() => setFigureGone(true)} />}
+      {!figureGone && (side === "start" || turning) && <HomeRest page={pageRef} signals={signals.current} aircraft={aircraft} turning={!!turning} onFigureGone={() => setFigureGone(true)} />}
     </div>
   )
 }

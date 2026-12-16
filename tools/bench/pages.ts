@@ -328,10 +328,15 @@ export class FakeApp {
     if (error !== null) throw new Error(`the core refused ${name}: ${error}`)
   }
 
+  /** Every value of a slice the app watches, in the order the core sent them. */
+  slices<T = JsonValue>(name: string): T[] {
+    const states = this.socket.received.filter((m) => m.t === "state" && m.slice === name) as Extract<ToClient, { t: "state" }>[]
+    return states.map((m) => m.value as T)
+  }
+
   /** The newest value of a slice the app watches, as the core last sent it. */
   slice<T = JsonValue>(name: string): T | undefined {
-    const states = this.socket.received.filter((m) => m.t === "state" && m.slice === name) as Extract<ToClient, { t: "state" }>[]
-    return states.at(-1)?.value as T | undefined
+    return this.slices<T>(name).at(-1)
   }
 
   /** The notifications up, as the core last sent them. */

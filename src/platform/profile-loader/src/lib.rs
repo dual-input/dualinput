@@ -2,7 +2,8 @@
 //! index and bundles, fetched at each start into a cache in the data folder; the local folder
 //! of bundles an author built; the bundle a session pins, which the pilot flying's loader
 //! chooses; a test session's new local bundles, which reach the crew over the session; loading
-//! the pinned bundle on this pilot's aircraft; and the match check's item
+//! the pinned bundle on this pilot's aircraft; the notes home shows of the aircraft's profile; and
+//! the match check's item
 //! (record/areas/profiles/02-units.md).
 //!
 //! The core builds no bundle: it reads one, checks it at its level in a job, and decodes the
@@ -14,13 +15,15 @@
 
 mod cache;
 mod local;
+mod notes;
 mod test_sessions;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use clients::{Clients, ClientsUnit, SettingChanged, SettingDef};
+use clients::{ClientJoined, ClientLeft, Clients, ClientsUnit, SettingChanged, SettingDef};
 use kernel::{Cx, Handle, JobId, Moment, Registry, Started, View};
 use messages::clients::SettingKind;
+use messages::clients::component::PROFILE_EXTENSION;
 use messages::net::PilotId;
 use messages::profiles::{
     self as wire, BUNDLE, BUNDLES, Bundle, LoadedProfile, PIN, Pick, Pin, ProfilesSlice,
@@ -36,7 +39,7 @@ use session::{
     ControlPassed, FlightChanged, Found, KeyChanged, Session, SessionEnded, SessionStarted,
     SessionUnit, WriteKeys, clear_match, set_match,
 };
-use sim_service::{PackageFound, SimAwareness, SimCx, SimEvent, SimService, SimUnit};
+use sim_service::{PackageFound, SimAwareness, SimChanged, SimCx, SimEvent, SimService, SimUnit};
 
 /// The development setting that names the profiles' site, which the bench points at its own.
 pub const SITE: &str = "profiles.site";
@@ -89,6 +92,10 @@ enum Load {
 pub struct Profiles {
     pub(crate) cache: cache::Cache,
     pub(crate) local: local::Local,
+    pub(crate) notes: notes::Notes,
+    /// Each connected profile extension, by its socket. While any is, an author is at work, so the
+    /// local folder is watched with no session too, and home shows each save.
+    pub(crate) extensions: BTreeSet<u64>,
     /// The session's aircraft, as last seen, to see it change.
     aircraft: Option<String>,
     /// The pilot flying's loader has a choice to write, since the session's aircraft changed
@@ -131,6 +138,11 @@ pub fn register(r: &mut Registry) {
         .on::<FlightChanged>(Profiles::flight_changed)
         .on::<SettingChanged>(Profiles::setting_changed)
         .on::<PackageFound>(Profiles::package_found)
+        .on::<SimChanged>(|me, _, cx| notes::follow(me, cx))
+        .on::<ClientJoined>(Profiles::client_joined)
+        .on::<ClientLeft>(|me, left, _| {
+            me.extensions.remove(&left.socket);
+        })
         .on::<LinkUp>(test_sessions::link_up)
         .channel(BUNDLES, test_sessions::on_bundle)
         .command(wire::command::PICK, Profiles::pick)
@@ -195,6 +207,13 @@ impl Profiles {
         if changed.key == LOCAL {
             local::refresh(me, true, cx);
             me.update(cx);
+        }
+    }
+
+    fn client_joined(me: &mut Profiles, joined: &ClientJoined, cx: &mut Cx) {
+        if joined.component == PROFILE_EXTENSION {
+            me.extensions.insert(joined.socket);
+            local::start_polling(me, cx);
         }
     }
 
@@ -267,11 +286,7 @@ impl Profiles {
     fn slice(me: &Profiles, view: &View) -> ProfilesSlice {
         let selected = view.read::<SimAwareness>().selected.as_ref();
         ProfilesSlice {
-            loaded: selected
-                .and_then(|aircraft| me.status_of(&aircraft.path))
-                .map(|status| LoadedProfile {
-                    status: shown(status),
-                }),
+            loaded: selected.and_then(|aircraft| me.loaded_profile(&aircraft.path)),
             supported: me
                 .published()
                 .map(|b| {
@@ -299,13 +314,28 @@ impl Profiles {
             .filter_map(|p| p.bundle_for(profile_engine::LEVEL))
     }
 
-    /// The status of the profile a session would take for an aircraft, by the same order as
+    /// The published bundle that covers an aircraft.
+    fn covering(&self, aircraft: &str) -> Option<&IndexBundle> {
+        self.published().find(|b| b.covers(aircraft))
+    }
+
+    /// What the apps show of the profile a session would take for an aircraft, by the same order as
     /// the pilot flying's choice: a local bundle first.
-    fn status_of(&self, aircraft: &str) -> Option<ProfileStatus> {
-        self.local.status_of(aircraft).or_else(|| {
-            self.published()
-                .find(|b| b.covers(aircraft))
-                .map(|b| b.shown.status)
+    fn loaded_profile(&self, aircraft: &str) -> Option<LoadedProfile> {
+        let status = self
+            .local
+            .status_of(aircraft)
+            .or_else(|| self.covering(aircraft).map(|b| b.shown.status))?;
+        Some(LoadedProfile {
+            status: shown(status),
+            notes: self.notes.shown(aircraft),
+        })
+    }
+    /// The hash of the bundle a session would take for an aircraft, if this core holds it.
+    pub(crate) fn taken(&self, aircraft: &str) -> Option<String> {
+        self.local.hash_of(aircraft).or_else(|| {
+            let bundle = self.covering(aircraft)?;
+            self.cache.holds(&bundle.hash).then(|| bundle.hash.clone())
         })
     }
 
@@ -346,6 +376,7 @@ impl Profiles {
         self.load(cx);
         self.match_item(cx);
         test_sessions::notice(self, cx);
+        notes::follow(self, cx);
     }
 
     /// On the pilot flying's core, writes its choice into the pin: whenever the session's
@@ -395,12 +426,7 @@ impl Profiles {
         if let Some(local) = self.local.covering(aircraft, me) {
             return Some(local);
         }
-        let index = self.cache.index.as_ref()?;
-        let bundle = index
-            .profiles
-            .iter()
-            .filter_map(|p| p.bundle_for(profile_engine::LEVEL))
-            .find(|b| b.covers(aircraft))?;
+        let bundle = self.covering(aircraft)?;
         if !self.cache.holds(&bundle.hash) {
             return None;
         }

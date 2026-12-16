@@ -10,8 +10,9 @@ export const RTC_START = 10
 export const RTC_END = 11
 export const FLIGHT_END = 15
 
-/** The Baron 58P, which the tree's first profile covers, and the PA-24, which none does. */
+/** The Baron 58P and the C172, which the tree's profiles cover, and the PA-24, which none does. */
 export const BARON = { cfg: String.raw`SimObjects\Airplanes\bksq-aircraft-baronpropress\aircraft.cfg`, path: "bksq-aircraft-baronpropress" }
+export const C172 = { cfg: String.raw`SimObjects\Airplanes\asobo_c172sp\aircraft.cfg`, path: "asobo_c172sp" }
 export const PA24 = { cfg: String.raw`SimObjects\Airplanes\pa24-250\presets\a2a\pa24-250\config\aircraft.cfg`, path: "pa24-250/presets/a2a/pa24-250" }
 export type Aircraft = typeof BARON
 

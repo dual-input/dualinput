@@ -118,10 +118,58 @@ pub fn short(hash: &[u8; 32]) -> String {
     text
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "profiles/")]
 pub struct LoadedProfile {
     pub status: ProfileStatus,
+    /// What its authors tell pilots before a session, which home shows, or `None` when they wrote
+    /// nothing for this aircraft. In a session it stays as it was when the session started.
+    pub notes: Option<AuthorsNotes>,
+}
+
+/// A profile's notes, for one aircraft it covers
+/// (record/areas/interface/decisions.md, "The authors' notes are a handwritten slip on home, before
+/// a session"). It has text, entries' notes, or both.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "profiles/")]
+pub struct AuthorsNotes {
+    pub text: Vec<NoteBlock>,
+    /// The notes of each entry the aircraft has, by the entry's name.
+    pub entries: Vec<EntryNotes>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "profiles/")]
+pub struct EntryNotes {
+    pub name: String,
+    pub notes: Vec<NoteBlock>,
+}
+
+/// A part of notes, below the one before, as the profile engine reads it from their markup.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "t", rename_all = "kebab-case")]
+#[ts(export, export_to = "profiles/")]
+pub enum NoteBlock {
+    Paragraph {
+        text: Vec<NoteSpan>,
+    },
+    Bullets {
+        items: Vec<Vec<NoteSpan>>,
+    },
+    /// Items numbered from `first`.
+    Numbers {
+        first: u32,
+        items: Vec<Vec<NoteSpan>>,
+    },
+}
+
+/// A run of text in one look.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "profiles/")]
+pub struct NoteSpan {
+    pub text: String,
+    pub bold: bool,
+    pub underline: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]

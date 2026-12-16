@@ -184,8 +184,7 @@ The part stays titled Entries, not State entries after the `state:` block, since
 The rest of an entry's fields get no page:
 
 - `name`, since every example shows it.
-- `notes`, until notes are built: they're likely to become a block at the top of a profile, shown in a Notes section of the app, with a page of their own (user, 2026-12-13).
-  The code shows an entry's `notes` under a shadow value on the Preflight Checklist (`src/features/state-sync/efb/part.tsx`), which the user didn't intend, so that use may move or go when the block comes.
+- `notes`, since the page on notes for pilots, still to write with the user, covers an entry's with the profile's own.
 - `variants` on an entry, since [Variants](#variants) opens with it (user, 2026-12-13).
 
 Other fields, a page listing an entry's fields besides its read and write, was drafted and deleted on 2026-12-13, once each field worth explaining had a page, and git keeps it as `docs/profile-authors/other-fields.mdx`.

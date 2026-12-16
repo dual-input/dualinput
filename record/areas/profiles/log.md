@@ -8,6 +8,31 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-16: GitHub answers a comparison of two unrelated commits with a 404, which would have stopped the bot's push webhook
+
+**Asked:** what does the submission bot do when a push replaces `main`'s whole history, as [rewriting the profiles' commits](09-getting-and-submitting.md#the-profiles-repository) to name xip's account does?
+
+**Expected:** that GitHub's comparison of the push's two commits, which the bot asks for to tell a renamed file from one taken out, would list the files that differ.
+
+**Found:** GitHub answers a comparison of two commits with no shared ancestor with a 404, `{"message":"No common ancestor between main and pages."}` (asked of `dual-input/profiles` with `gh api repos/dual-input/profiles/compare/main...pages`).
+The bot took the 404 as a failure, so a push like that which took a file out would have stopped its webhook with nothing done, the waiting submissions' rebases included.
+
+**Changed:** the bot reads that 404 as two commits with nothing between them, so it follows no rename, and moves each waiting submission onto the new history.
+
+**Affects:** [the bot's steps](09-getting-and-submitting.md#the-bots-steps).
+
+## 2026-12-16: The formatter's layout isn't the one the bot's YAML library writes, so CI checks the layout of profiles and modules alone
+
+**Asked:** does `people.yaml`, which the bot writes into the profiles' repository, pass the check of the files' layout that repository's CI runs?
+
+**Expected:** that the check read only profiles and modules.
+
+**Found:** no: `format <folder> --check` takes every `.yaml` file under the folder, and wants single quotes and a blank line between top-level entries, where the bot's library, `yaml`, writes double quotes and no blank lines.
+
+**Changed:** CI runs the check on `aircraft/` and `modules/`, and the bot keeps its library's layout, since only the bot writes the file.
+
+**Affects:** [the profiles' repository](09-getting-and-submitting.md#the-profiles-repository).
+
 ## 2026-12-15: A write that ends near its value gets a note in the Sync log pointing to `expect()`
 
 **Asked:** which writes that never landed should the Sync log point to `expect()`, as [issue 19](https://github.com/dual-input/dualinput/issues/19) asks, after the Baron 58P's heading bug read a written 1° back as 1.0107° ([sync log](../sync/log.md#2026-11-16-the-drift-after-a-handover-was-the-hosts-heading-bug-which-no-write-moved-after-its-first-and-every-_set-preset-that-missed-took-the-value-of-its-first-call))?

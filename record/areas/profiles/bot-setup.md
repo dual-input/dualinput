@@ -68,7 +68,7 @@ In the Developer Portal, the app `DISCORD_APPLICATION_ID`:
   The bot's role, "Dual Input", keeps it, since a post's followers' role isn't mentionable, and only someone holding it pings a role that isn't; every message the bot sends allows mentions of people and roles at most, never @everyone or @here, and the bot makes each followers' role with no permissions of its own.
 - The bot's role must sit above every role it gives, since a role manages only the roles below it.
 - No role but the bot's holds Manage Threads or Manage Messages, in the server or in either forum, so only the server's owner can delete a post or a card (read from Discord's roles and the forums' overrides, 2026-12-08), and the bot doesn't remake either, so [a deleted post or card](#a-deleted-post-or-card) is put right by hand.
-- Before the daily check first runs, link `DISCORD_OWNER`'s account: the check credits a file from before the bot to that account only when it makes the file's post, so a post made before the link stays uncredited.
+- Before the daily check first runs, link `DISCORD_OWNER`'s account: the check records a file from before the bot as that account's only when it makes the file's post, so for a post made before the link, the account never counts as the file's first submitter.
 
 ## GitHub
 

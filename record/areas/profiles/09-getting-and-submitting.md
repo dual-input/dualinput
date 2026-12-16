@@ -3,7 +3,7 @@
 ```text
 Purpose:     How an author gets Dual Input's profiles, and how a new profile or a change to one reaches every pilot, with no git.
 Depends on:  01-format-and-delivery.md, 02-units.md, 03-the-extension.md, 04-the-extension-in-the-sim.md, ../network/02-units.md, ../architecture/decisions.md, ../../decisions/020-plugin-code-runs-only-in-core.md, ../../decisions/021-profiles-and-plugins-apart-from-releases.md
-Decides:     Where the profiles live and under what license; how an author gets them and keeps them current; how a submission is made, talked over, approved, and published, and who may approve one; what happens to an author's file when its profile changes while they work; the Discord server's layout, and the bot's posts, cards, updates, and replies there; the submission bot's parts and its two pages; and the known limits and cases.
+Decides:     Where the profiles live and under what license; how an author gets them and keeps them current; how a submission is made, talked over, approved, and published, and who may approve one; what happens to an author's file when its profile changes while they work; the Discord server's layout, and the bot's posts, cards, updates, and replies there; whom each profile credits, and how they sign it; the submission bot's parts and its three pages; and the known limits and cases.
 ```
 
 > **Note**
@@ -43,11 +43,13 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
 - The branch also holds an `index.html`, which sends a browser that opens the site's root to the docs' [supported aircraft](https://docs.dualinput.app/pilots/supported-aircraft), so there's no second list to keep.
   It's committed there by hand, as `CNAME` is, since a publish never deletes a file it didn't write.
 - The files' history moves with them, so every version stays there to restore.
-  A profile's contributors come from the bot's records rather than the history ([linking Discord](#linking-discord)), and the work from before the bot is entered there once, as xip's (user, 2026-12-06).
+  It also says who wrote each profile ([credit](#credit)), so the commits from before the bot give the user's account, xip, as their author, as the bot's records do for the work from before it (user, 2026-12-06 and 2026-12-16).
 - CI there checks each pull request and each push to `main` with the profile builder of Dual Input's newest release, taken from that release's `.vsix`, so it builds what released cores load.
   A profile that needs a field no release reads fails its check until the release that brings the field ships, where [publishing](02-units.md#publishing) lets such a profile merge and holds back only its publish, since the builder of a release that lacks the field refuses it.
   Dual Input's CI keeps its check that a released level's schemas and declarations match its tag, since that check guards the engine, not the profiles.
-- On each push to `main` that changes a profile or a module, CI publishes as [publishing](02-units.md#publishing) has it, and publishes each source file too ([where the files come from](#where-the-files-come-from)).
+  The checkout takes `main`'s whole history, since the builder counts who wrote each line and refuses one that holds only the newest commits ([credit](#credit)).
+  The check of the files' layout covers `aircraft/` and `modules/` alone, since the bot writes `people.yaml` in a layout of its own.
+- On each push to `main`, the bot's of `people.yaml` included, CI publishes as [publishing](02-units.md#publishing) has it, so a new name or signature reaches the index, and publishes each source file too ([where the files come from](#where-the-files-come-from)).
 - CI also checks each hour for a Dual Input release newer than the builder it last published with, which `builder.txt` on the `pages` branch names, and publishes again with the new builder when there is one, so the profiles' repository needs no token from Dual Input's (user, 2026-12-06).
   Until 1.0 a release can change how a bundle is written, and a newer core may refuse a bundle an older builder wrote, so without the check a profile nobody edits after a release would keep that bundle until the next merge.
   From 1.0, levels only add, an older bundle stays readable, and the check can go.
@@ -57,11 +59,11 @@ The user designed this with us on 2026-12-06, step by step from an author's firs
 - A ruleset, "Submission branches, the bot's alone", lets only the Dual Input App create or push `submission/*` branches (user, 2026-12-08).
   A push from anyone else, such as GitHub's "Commit suggestion" or "Update branch", left the card showing its checks running, since CI's result named a commit the bot didn't know, failed "Approve", whose merge names the bot's commit, and was dropped when `main` next moved and the bot rebuilt the branch.
   So a fix to a waiting submission goes in its post, for its submitter to send, and the core team pushes a fix to `main` once it's live.
-- A rename of a live profile's or module's file in `main` keeps what the bot holds for it: its post, its followers' role, its contributors, and its submissions move to the new path, and its summary links the file there (user, 2026-12-08).
-  A push's event lists a rename as one file removed and one added, so the bot asks GitHub to compare the push's two commits, which marks renames, and without that its followers would hear the profile was taken out, and the new path's post would start with no contributors.
+- A rename of a live profile's or module's file in `main` keeps what the bot holds for it: its post, its followers' role, who may approve changes to it, and its submissions move to the new path, and its summary links the file there (user, 2026-12-08).
+  A push's event lists a rename as one file removed and one added, so the bot asks GitHub to compare the push's two commits, which marks renames, and without that its followers would hear the profile was taken out, and the people with merged changes to it couldn't approve changes at the new path.
   A submission waiting on the old path closes, saying where the file went, since its branch changes a file `main` no longer has.
 - Dual Input's repository keeps copies of the profiles its tests, the bench, and the tools in the sim read, in `tools/test-profiles/`, which change only when a test needs them, since a test that read the live C172 would fail on a community fix (user, 2026-12-06).
-- Dual Input's docs site lists the supported aircraft from the published `index.json`, which it fetches as it builds, and it builds each day as well as on each push, so a newly published profile shows within a day (user, 2026-12-06).
+- Dual Input's docs site lists the supported aircraft from the published `index.json`, which it fetches as it builds, and it builds each day as well as on each push, so a newly published profile, with who wrote it, shows within a day (user, 2026-12-06).
 
 ## Getting the profiles
 
@@ -108,22 +110,20 @@ An author links their Discord account once, at their first "Submit":
 2. The bot checks that the account is a member of Dual Input's server, and if it isn't, the bot's page says so, links the server's invite, and checks again when the author selects "Continue" (user, 2026-12-07).
 3. On the bot's page after Discord's sign-in, the author picks a display name, filled in with their Discord username, so most authors select "Continue" (user, 2026-12-06).
    The page calls it a contributor name (user, 2026-12-07).
-4. The extension shows what linking means, and the author agrees to it:
+4. A new account then makes its signature, filled in with the one its ID rolls, so most authors select "Continue" here too ([signatures](#signatures)) (user, 2026-12-16).
+5. The extension shows what linking means, and the author agrees to it:
 
    > Your profiles join Dual Input's profiles under the MIT license.
    > Everyone can fly them, fix them, and build on them, and that stays true even if you move on.
    > Your display name shows on each profile you contribute to.
 
    Its words are a draft the user polishes (user, 2026-12-06).
-5. The bot gives the extension a token, which VS Code's secret storage keeps.
+6. The bot gives the extension a token, which VS Code's secret storage keeps.
 
-- Each person is an account in the bot, with an ID of ours that holds their linked Discord account and their display name, so a rename changes one field, and a move to another Discord account keeps their contributions (user, 2026-12-06).
+- Each person is an account in the bot, with an ID of ours that holds their linked Discord account and their display name, so a rename keeps their contributions, as a move to another Discord account does (user, 2026-12-06).
 - An author changes their display name with `/profiles name` in Discord, which needs no sign-in, since Discord says who typed it, where a web page would need a sign-in of its own (user, 2026-12-06).
 - Display names are unique, ignoring case, so nobody shows as someone else (user, 2026-12-06).
-- A profile's contributors are the people whose submissions to it merged, most first, by their current display names, from the bot's records, which the docs' list of supported aircraft reads (user, 2026-12-06).
-  Git's own way of renaming a commit's author, `.mailmap`, is keyed by the commit's email, which would put the core team's addresses in a public file, and it has no notion of a linked account (user, 2026-12-06).
-  Each of the bot's commits carries the display name its submitter had at the time.
-  The commits show no avatar, since GitHub draws one only for an email a GitHub account holds, and an account of the bot's own would show its login in place of the submitter's name (user, 2026-12-08).
+- Each profile credits its contributors by their current display names ([credit](#credit)).
 - Nobody needs a GitHub account, since the bot opens every pull request (user, 2026-12-06).
 - Each Submit asks Discord whether its author is still in the server, as linking does, and refuses with "Rejoin Dual Input's Discord to submit." when they aren't, so a ban or a kick stops someone submitting with the token they hold, with no `/block` besides (user, 2026-12-08).
 - The browser hands the sign-in back through a `vscode://dual-input.dualinput-profiles/` link, which VS Code passes to the extension that registered for it (documented, [`window.registerUriHandler`](https://code.visualstudio.com/api/references/vscode-api#window.registerUriHandler)).
@@ -154,7 +154,7 @@ Someone who wants to change a waiting submission shares their file or their line
 3. If the file already has a submission waiting, the extension says whose, with a link to its card, and sends nothing.
 4. The extension asks one thing, what they changed, in a line or a few, which becomes the card's body and the commit's message.
 5. The extension sends the file, the hash it started from, and their words to the bot.
-6. The bot pushes a branch with one commit, whose author is the submitter's display name, and opens the pull request, whose description reads "Submitted by **Mia** on Dual Input's Discord, where it's talked over and approved:" with a link to the card, then quotes their words, so someone who finds the pull request on GitHub sees whose change it is and talks in the post (user, 2026-12-07; the credit, user, 2026-12-08).
+6. The bot pushes a branch with one commit, whose author is the submitter, by their display name and their account's ID ([credit](#credit)), and opens the pull request, whose description reads "Submitted by **Mia** on Dual Input's Discord, where it's talked over and approved:" with a link to the card, then quotes their words, so someone who finds the pull request on GitHub sees whose change it is and talks in the post (user, 2026-12-07; the credit, user, 2026-12-08).
    GitHub notifies the account an "@name" in a description names, so the bot puts a zero-width space after each "@" in their words, and a submitter's thanks to "@Kai" on Discord pings no stranger on GitHub.
    It posts a card in the profile's post, or opens the post for a new profile ([a profile's post](#a-profiles-post)).
 
@@ -209,9 +209,51 @@ Someone who wants to change a waiting submission shares their file or their line
 2. CI publishes, and the card says "Live", with a line that pilots get it the next time they start the sim, since the core fetches the index at each start ([fetching](02-units.md#fetching)), and an update in the post pings the profile's followers ([following a profile](#following-a-profile)).
    A publish that queues behind another cancels any still waiting, and publishes `main`'s newest commit, so the bot counts a merge live once a publish of its commit or a later one succeeds.
    A publish that fails leaves the card at "Publishing failed" until one succeeds (user, 2026-12-07).
-3. The submitter becomes one of the profile's contributors, and at their first merge the bot gives them the Profile developer role, with no message about it (user, 2026-12-07).
+3. The bot records the merge, which lets the submitter approve later changes to the profile ([approving](#approving)), and at their first merge gives them the Profile developer role, with no message about it (user, 2026-12-07).
 
 - Rebasing keeps `main` a line, one commit for each submission, and the rebase merge keeps the commit's author, the submitter's display name, with the bot as its committer (measured, 2026-12-08, `c75cd98e` in `dual-input/profiles`, [profiles log](log.md#2026-12-08-a-submission-went-from-its-card-to-live-through-the-live-bot-once-the-bots-webhook-secret-matched-the-github-apps)).
+
+## Credit
+
+Everyone who wrote a line of a profile or a module is credited for it, most lines first: under the profile's notes in the EFB app, in the docs' list of supported aircraft, and in its post on Discord (user, 2026-12-16).
+The profiles' own history says who wrote what, and each publish counts it into the index:
+
+1. Each commit the bot makes gives its author's account ID as its address, `<account ID>@profiles.dualinput.app`, which no inbox reads, and the display name they had at the time.
+2. `publish` walks `main`'s whole history and adds up the lines each person wrote of each file.
+3. The index lists each profile's and module's contributors with their lines, and each person once, by their account's ID, with the name they go by and the signature they made ([the index](02-units.md#the-index)).
+4. The core, the docs' build, and the bot's posts each read the published index.
+
+- **The bot only takes changes in and writes them to the profiles' repository, and everyone reads the published files** (user, 2026-12-16).
+  So nothing that shows a credit asks the bot for one, except the docs' build until the index first names people ([the bot's requests](#the-bots-requests)), and a new place to show it needs no request of its own.
+- **A line counts when the file holds more copies of it than it ever has**, with each run of spaces read as one and blank lines left out.
+  So a changed line counts as one written, a line that's moved or indented again, or that a revert or a restored file brings back, counts for nobody, and nobody loses a line that someone changes or takes out later (user, 2026-12-16).
+- A commit whose message ends with `Credit: none` counts for nobody, for a change the core team makes to every profile at once.
+- A commit at any other address, such as one the core team made under their own, still publishes, credits nobody, and fails a check on `main` that names it (user, 2026-12-16).
+  The check runs after the push, since a pull request's checkout ends in a merge commit of GitHub's own.
+- Nothing someone submits can read as a commit of someone else's: the builder parts the history's commits with a zero byte at the start of a line, which neither a commit's message nor a line of a patch can give it, and the bot takes every control character but line breaks out of a submission's words.
+  Without both, words sent with a submission could have renamed another person and given them its lines (found in the code review, 2026-12-16).
+- `people.yaml`, in the profiles' repository, holds what people picked since their commits, by their accounts' IDs: a name changed with `/profiles name`, a signature, or both (user, 2026-12-16).
+  Everyone else goes by the name on their newest commit, so the file grows only with changes.
+  The bot writes it, starting again from `main`'s newest commit when another lands under it, and writes nobody into it before a change of theirs is live, so the public history names only people it credits.
+  The repository holds the file from the start, if only its comment, and the bot never makes it, since a new one in place of one GitHub failed to find would drop everyone in it.
+  A file that doesn't read holds back no profile: the publish goes on with the names on people's commits, and the check on `main` fails.
+- An imported module's contributors are listed on the module alone, so they don't sign the profiles that import it (user, 2026-12-16).
+- The index gives each person's lines, which anyone can read, and nothing of ours shows them as numbers (user, 2026-12-16).
+- Who may approve a change comes from the bot's records of merged submissions, not from these lines, so someone whose change only took lines out may approve and isn't credited ([approving](#approving)).
+- The commits show no avatar, since GitHub draws one only for an email a GitHub account holds, and an account of the bot's own would show its login in place of the submitter's name (user, 2026-12-08).
+
+## Signatures
+
+Everyone credited for a profile signs its notes in the EFB app ([the slip](../interface/decisions.md#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session)), the same way on every profile (user, 2026-12-16).
+
+- A signature is the person's name in one of 8 handwritings, in one thin pen, black or blue, with or without a stroke under it, and its letters' slant, tilt, spacing, and width bent as they like.
+  `src/packages/signature/` holds the handwritings and draws every signature, in the app and on the page that makes one.
+- A person's account ID rolls their signature until they make one, so everyone signs from their first line and nothing is stored for it.
+  A roll keeps to what looks good in each handwriting, and gives no one a handwriting that misreads their name ([interface log](../interface/log.md#2026-12-16-a-reviewer-who-saw-both-kept-51-of-90-new-rolls-of-a-signature-against-23-of-90-old-ones)).
+- A person makes theirs right after their contributor name, as they [link Discord](#linking-discord), and changes it with `/profiles signature` in Discord.
+  The bot answers that with a link only they see, which works for 30 minutes and needs no sign-in, since Discord says who typed the command.
+- A signature a program doesn't know, such as one in a handwriting a later release adds, shows as the one its person's ID rolls.
+- Only the EFB app shows signatures: the docs give names as plain text, for clarity and tidiness, and a post on Discord mentions each person (user, 2026-12-16).
 
 ## When a profile changed while you worked
 
@@ -259,7 +301,7 @@ The three forums sit in a Profiles category (user, 2026-12-07):
 - Roles: "Reviewer", which the user gives, "Profile developer", which the bot gives at a first merge, with a color of its own, and one for each profile's and module's followers, which the bot makes ([following a profile](#following-a-profile)) (user, 2026-12-07).
 - Aircraft and Modules each have a forum tag, "Closed", which the user made, and which marks an ended post ([a profile's post](#a-profiles-post)) (user, 2026-12-07).
 - The bot shows people as mentions, which ping nobody, except a new card's, which reach its approvers silently, and the updates that ping a profile's followers' role.
-  The display name a person picks at linking shows only on the docs site, in commits, and in a pull request's description.
+  The display name a person picks at linking shows in the EFB app, on the docs site, in commits, and in a pull request's description.
 - The bot's commands for everyone go under `/profiles`, so another bot's commands never share their names, and the user's own, `/block` and `/unblock`, are top-level commands Discord shows to the user alone (user, 2026-12-06).
   Discord sets who sees a command for the command as a whole and not for each of its subcommands (unverified, the stage confirms), so the user's commands can't sit under `/profiles`, and the bot checks that it's the user too.
 - The user settled every message's words and layout by eye in Dual Input's server, through `node tools/bot.ts preview`, which posts each one with made-up data and edits it as its code changes (user, 2026-12-07).
@@ -273,7 +315,7 @@ The three forums sit in a Profiles category (user, 2026-12-07):
 1. The post's title is the profile's name and maker, "Cessna 172 Skyhawk · Asobo", since the forum's list shows only the title and the badge, and two makers' aircraft can share a name.
    A module's title is its name and maker too, "GNS 530 · Asobo", since two makers can build the same instrument, and a module of the sim's own systems, such as fuel, whose `maker` is `none`, goes by its name alone ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-08; user, 2026-12-06 and 2026-12-08).
 2. Its first message is the profile's card, which the bot keeps current, so the forum's list reads as a catalog: Discord shows a post's first picture there as its thumbnail, beside its title and its reaction counts.
-   The card holds the name, the maker under it, the contributors, a badge beside them, and "View source", which links the live file on GitHub.
+   The card holds the name, the maker under it, the contributors as the published index credits them ([credit](#credit)), a badge beside them, and "View source", which links the live file on GitHub.
 3. Under the card, a line says "React with 🔔 to get pinged when a change goes live." ([following a profile](#following-a-profile)).
 4. Submissions' cards, the bot's updates, and people's messages follow.
 
@@ -345,6 +387,7 @@ The post already names the profile, and "Changes" shows what changed, so the car
 - A troll's waiting submission reaches nobody, so anyone may submit, first-timers included (user, 2026-12-06).
 - A change to a live profile needs an approver allowed for it, so a friend who never worked on the profile can't wave one through.
 - When someone with rights publishes damage, such as a first submitter who deletes their profiles in anger, the user restores the files with git, in a commit of their own, and `/block` stops that person submitting and approving and closes their waiting submissions (user, 2026-12-06).
+  It stops them changing their name and signature too, which every pilot sees (user, 2026-12-16).
   Approval rights come from the bot's records of merged submissions, so removing a role doesn't take them away, and `/block` does.
 - No rule acts on a change's size, since one that counted lines would be beaten by commenting the lines out, and the card doesn't show it either, so a deletion shows only in "Changes" (user, 2026-12-07).
 
@@ -357,7 +400,8 @@ The post already names the profile, and "Changes" shows what changed, so the car
 | `serve` | `tools/profile-builder` | The variant error from the folder's other profiles and the waiting list, the merge, its three buttons, and `conflict` in a build |
 | The extension | `src/apps/profile-extension` | The walkthrough, the Explorer's button, getting and updating the profiles, the panel's list and line, "Submit", signing in, the `vscode://` links, and the dialogs |
 | The profile engine | `src/engines/profile-engine` | The `conflict` error |
-| Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them in `tools/test-profiles/`, CI's profiles job goes, and the docs site reads the published index, and each profile's contributors from the bot |
+| Dual Input's repository | | `profiles/` goes, the tests that read profiles keep copies of them in `tools/test-profiles/`, CI's profiles job goes, and the docs site reads the published index, each profile's contributors included |
+| The signatures | `src/packages/signature` | The handwritings, the rolls, and the drawing of a signature, for the EFB app and the bot's page ([signatures](#signatures)) |
 | The preview | `tools/bot.ts` | Posts every message the bot shows in Dual Input's server and edits it as its code changes, draws the cards' badges, and uploads the bot's own emoji |
 | The pages' bench | `src/bot/pages/dev/`, served by `node tools/dev.ts bot` | Shows each state of [the bot's pages](#the-bots-pages), in either palette |
 
@@ -376,7 +420,7 @@ The post already names the profile, and "Changes" shows what changed, so the car
 
 ### The bot's pages
 
-The bot serves two pages, drawn with React and the kit, as the desktop app's and the extension's pages are, in `src/bot/pages/`, and settled with the user on their bench (user, 2026-12-07).
+The bot serves three pages, drawn with React and the kit, as the desktop app's and the extension's pages are, in `src/bot/pages/`, and settled with the user on their bench (user, 2026-12-07).
 Each takes the kit's dark or light palette, as the author's system asks.
 
 Picking a name, after Discord's sign-in, shows:
@@ -384,8 +428,17 @@ Picking a name, after Discord's sign-in, shows:
 - the Discord account signed in, the name filled in with its username, and where the name shows;
 - a name someone else holds, and a name that breaks the rules below;
 - joining the server first;
+- making a signature, for a new account, as the page below does;
 - the hand-back to VS Code;
 - a sign-in that was canceled, or that failed on Dual Input's side.
+
+Making a signature, from the link `/profiles signature` answers with, shows:
+
+- the name as it's signed, on the notes' paper and on a light and a dark page, as each change is made;
+- the 8 handwritings as swatches, four sliders that go both ways from the handwriting's own shape, the strokes, and the two colors;
+- "Surprise me", which rolls another signature in a handwriting other than the one on screen;
+- that it's saved, and that pilots see it the next time they start Dual Input;
+- a link that's over, and a save that failed on Dual Input's side, which "Try again" takes back to the signature as it was left.
 
 "Open in VS Code" shows:
 
@@ -397,7 +450,7 @@ An outcome shows an icon over its heading: a check for a live submission, and a 
 A hand-off to VS Code shows none, since on the bench an icon there pulled the eye from the button to press (user, 2026-12-07).
 
 - A build bundles the pages into a script and a stylesheet before each deploy, as the desktop app's window is built, and the Worker serves them as static files; it answers a page's address with a few lines of HTML that load them and carry that page's data, such as the Discord username to suggest, and React draws the page in the browser (user, 2026-12-07).
-  Next.js would draw each page on the server and route it by its file, which pays for a site of many pages that search engines read, and here it would bring an adapter to run on Cloudflare, a build of its own beside the kit's stylesheet, and the bot's API into its routing, for two pages that already have their data when the Worker answers.
+  Next.js would draw each page on the server and route it by its file, which pays for a site of many pages that search engines read, and here it would bring an adapter to run on Cloudflare, a build of its own beside the kit's stylesheet, and the bot's API into its routing, for pages that already have their data when the Worker answers.
 - The pages keep React, whose 187 KB is most of the pages' 208 KB script, 65 KB gzipped (measured with esbuild, 2026-12-07), since Preact would put a second renderer under a kit that runs only on React 19, and plain HTML would copy the kit's markup by hand, to save under a tenth of a second on pages an author sees at linking and when opening a submission (user, 2026-12-07).
 - A display name is 2 to 32 characters once trimmed, of letters and digits in any language, spaces between words, and `. - _ '`, since it's plain text in a credit line and a commit's author, where an emoji or a `<` has no place (user, 2026-12-07).
   The bot compares names in Unicode's NFKC form, ignoring case, so one name typed two ways is taken once.
@@ -406,18 +459,19 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 
 | Table | Holds |
 | --- | --- |
-| Accounts | Each person's ID of ours, their linked Discord account's ID, their display name, and whether they're blocked |
+| Accounts | Each person's ID of ours, their linked Discord account's ID, their display name and whether they changed it, the signature they made, and whether they're blocked |
 | Tokens | The hash of each token an extension holds, and its account, so an author who links a second PC stays signed in on the first |
 | Linkings | Each linking under way, from Discord's sign-in to the extension's token: its Discord account, the hash of its browser's cookie, the hash of the extension's nonce, and the hash of the one-time code |
+| Signings | The hash of each link `/profiles signature` answered with, and the account whose signature it changes |
 | Posts | Each profile's and module's file, its post, its followers' role, the members who hold that role, whether the post ended, and the modules a live profile imports, as `main` names them, which its modules' "Used by" lists |
 | Submissions | Each submission's file, submitter, state, branch, pull request, card, and its newest version's starting hash |
-| Contributions | Each merged submission's file and submitter, which say who may approve a change, who submitted a file first, and each file's contributors |
+| Contributions | Each merged submission's file and submitter, which say who may approve a change and who submitted a file first |
 
 ### The bot's requests
 
 | Request | From | Does |
 | --- | --- | --- |
-| Sign-in and Discord's return | The browser | Discord's sign-in, the check that the account is in the server, the page that picks a display name, and the one-time code for the extension |
+| Sign-in and Discord's return | The browser | Discord's sign-in, the check that the account is in the server, the page that picks a display name and makes a signature, and the one-time code for the extension |
 | Token | The extension | Trades the one-time code for a token, and gives the account's display name |
 | Me | The extension | The display name of the account a token belongs to, at each check, so a rename shows under Submit |
 | Waiting | The extension | Each waiting submission's file, the paths its variants cover, its submitter, its card, its stage as the card says it, its pull request, and, for a request with an author's token, whether it's theirs |
@@ -426,10 +480,11 @@ A hand-off to VS Code shows none, since on the bench an icon there pulled the ey
 | Version | The extension | A submission's newest file, for "Open in VS Code" |
 | Withdraw | The extension or the card | Withdraws the author's own submission |
 | Open | The browser | The "Open in VS Code" page: the submission, as its post and card name it, and its `vscode://` link, or that it's live, withdrawn, or closed |
-| Contributors | Dual Input's docs site, as it builds | Each profile's and module's contributors, by display name, most first |
+| Signature | The browser | The page `/profiles signature` links, and its Save |
+| Contributors | Dual Input's docs site, as it builds, until a release that counts credits has published the index | Whose submissions to each profile and module merged, by display name, most first |
 | Interactions | Discord | The card's buttons and the commands |
 | Webhooks | GitHub | CI's results, comments and reviews on a pull request, merges and closes, and pushes to `main` |
-| The daily check | Cloudflare's cron | Sends a post step for each live profile and module, and for each post that hasn't ended ([the bot's steps](#the-bots-steps)) |
+| The daily check | Cloudflare's cron | Sends a post step for each live profile and module, and for each post that hasn't ended, and a person step for each person who picked a name or a signature ([the bot's steps](#the-bots-steps)) |
 
 - A request from the extension carries its token, and the paths carry the bot's version, as the backend's requests do ([its requests](../network/02-units.md#its-requests)).
 - The bot closes a pull request that changes `aircraft/` or `modules/` and comes from neither the bot nor the core team, with a comment that points to the extension, and leaves any other open, such as a fix to the README (user, 2026-12-06).
@@ -441,7 +496,7 @@ So a run that would act on each of many posts, submissions, or people sends each
 
 | Step | Sent by, one for each | Does |
 | --- | --- | --- |
-| A post | The daily check: live profile or module, and post that hasn't ended | Makes a live file's post if it has none, crediting a file from before the bot to the user, opens the post if Discord closed it, and draws a live file's summary again |
+| A post | The daily check: live profile or module, and post that hasn't ended | Makes a live file's post if it has none, recording a file from before the bot as the user's submission, opens the post if Discord closed it, and draws a live file's summary again |
 | A rebase | A push to `main`: waiting submission | Marks the submission outdated if `main` changed its file, and otherwise moves it onto the new `main`, which runs its checks again |
 | A publish | CI's publish: merged submission not live yet | Takes the submission live if the published commit holds its merge, or marks it unpublished if the publish failed |
 | A card | A module going live: submission waiting for it | Draws the card again |
@@ -449,6 +504,7 @@ So a run that would act on each of many posts, submissions, or people sends each
 | A rename | A push to `main`: profile or module whose file it renamed | Closes a submission waiting on the old path, moves the post, its followers' role, contributions, and submissions to the new path, and draws the summary from it |
 | A ping | A change going live, and a removal | Gives the post's role to up to about 20 people who reacted and takes it from those who took their reaction back, sends itself again while any are left, then mentions the role in the update, and after a removal ends the post ([following a profile](#following-a-profile)) |
 | A closing | `/block`: the person's waiting submission | Closes the submission |
+| A person | A new name, a saved signature, and a change going live: its person; the daily check: each person who picked either, in case their own step failed | Writes what they picked into `people.yaml`, if a change of theirs is live and the file doesn't say so already ([credit](#credit)) |
 
 - Steps run in no set order, so each reads the submission or post it acts on when it runs, and does nothing if that has moved on, such as a rebase of a submission withdrawn since.
 - A step that fails runs again a minute later, up to 3 more times, and then the queue drops it; each failure's error is in the Worker's logs in Cloudflare's dashboard, which `observability` in `src/bot/wrangler.jsonc` keeps.
@@ -464,6 +520,10 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
 - Two people with merged changes to one profile can approve each other's damage, until the user restores it and blocks them.
 - A blocked person can come back with another Discord account.
 - Letters of two scripts that look alike, such as Cyrillic "а" for Latin "a", let someone pick a display name that looks like a held one, until someone does it and the bot gains a check for mixed scripts (user, 2026-12-07).
+- Lines count by file, so moving entries from a profile into a module credits whoever moved them with writing them there, and a file replaced by one at a new path with little of the same text starts its count again.
+- A commit that gives a foreign address shows it in the public history for good, since the check that names it runs once it's pushed.
+- A profile with no notes shows its contributors nowhere in the EFB app, since they sign the notes (user, 2026-12-16).
+- A letter a handwriting doesn't have is drawn in Kalam, the notes' own, and one Kalam lacks too, such as a Cyrillic letter, in the app's font, which its person sees as they make their signature (user, 2026-12-16).
 - While Discord or GitHub is down, nobody can submit, and while Cloudflare is, the bot is down too, though published profiles still reach pilots from Pages.
 - An author whose extension is older than the newest release builds with an older builder than CI does, until VS Code updates the extension, which it does as soon as a release is out ([known limits](03-the-extension.md#known-limits)).
 - An author who knows git still submits through the extension, since the bot closes other pull requests that change profiles.
@@ -505,14 +565,22 @@ A Rust crate whose three-way merge writes conflict markers itself, such as `diff
   - a module's "Used by" lists a profile from before the bot that imports it;
   - a first submission withdrawn or closed closes its post with the Closed tag, and submitting again reopens it;
   - the daily check reopens a live profile's post that Discord closed;
-  - a display name another account holds, in any case, is refused at linking and by `/profiles name`, and a new name shows in the contributors at once;
+  - a display name another account holds, in any case, is refused at linking and by `/profiles name`;
+  - a new account makes its signature after its name, and one that linked before skips both;
+  - `/profiles signature`'s link opens the signature its person has, saves another for 30 minutes, and is over after that;
+  - a new name and a signature reach `people.yaml` once their person's first change is live, and not before, and one that another commit lands under keeps both and writes what its person picked last;
+  - the daily check writes a pick whose own step failed;
+  - a submission's words reach its commit with no control character but a line break;
+  - a post credits whoever the published index does, most lines first, and whoever submitted the file while the index credits nobody;
+  - a push of `people.yaml` alone leaves the waiting submissions as they are, and one that rewrote `main`'s history tells followers nothing;
   - "Withdraw" ends a submission, and "Close" ends one with its reason on its card;
   - a pull request merged on GitHub counts as approved, and one closed there ends its submission as "Close" does;
-  - `/block` stops submitting and approving and closes the blocked person's submissions;
+  - `/block` stops submitting, approving, and changing a name or a signature, and closes the blocked person's submissions;
   - a pull request from outside that changes a profile is closed, and one that changes none isn't;
   - a GitHub comment comes into the post with its lines, and a review's own words come in, while a review with none brings nothing;
   - a live profile renamed on GitHub keeps its post, followers, and contributors, and a submission waiting on its old path closes saying where it went;
   - someone no longer in the server can't submit with the token they hold.
+- The builder's own tests, on small repositories: a moved line, a line indented again, a revert, a renamed file, and `Credit: none` count for nobody, a foreign address is named and credits nobody, words and lines made to look like a commit stay their author's, a `people.yaml` that doesn't read leaves everyone credited, and a checkout without its history, or one Git can't read, is refused.
 - `serve`'s and the extension's own tests:
   - the merge's three cases, with the versions formatted first;
   - `conflict` and the three buttons;

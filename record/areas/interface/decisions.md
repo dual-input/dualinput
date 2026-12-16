@@ -498,20 +498,21 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
 ## The authors' notes are a handwritten slip on home, before a session
 
 - **Decided:** home shows what a profile's authors tell pilots on a slip that looks foreign to Dual Input: manila paper taped on a little off square, in Kalam, a handwriting face, at 15px, with its title in red pencil.
-  It holds the text of the profile's `notes`, then the `notes` of each entry the loaded aircraft has, a module's among them, and it names no author.
+  It holds the text of the profile's `notes`, then the `notes` of each entry the loaded aircraft has, a module's among them, then the signature of everyone who wrote a line of the profile.
   - Only home shows them, since a pilot reads them about once, so nothing shows them in a session and there's no Notes tab.
   - An entry's note sits beside its `name`, as a row of a table with no heading of its own, 10px from a light line above and below it.
   - Underlined words get a stroke a pen could have drawn: a quick flick under one word, bowed up a little and tilted, and a slower, nearly straight one under several, close enough under the letters to run through the tail of a y.
     No two are alike, and each stays the same from one visit to the next.
   - Notes too long for the page scroll inside the slip, under its title.
   - An author sees their own build's notes, and each save within about a second while their editor is connected ([the profiles' units](../profiles/02-units.md)' note of 2026-12-16).
+  - Each person signs in a hand of their own ([signatures](../profiles/09-getting-and-submitting.md#signatures)): whoever wrote most in the bottom right corner at 38px, and each after them smaller by their share, down to 14px, as near the corner as there's room.
+    Past 20, a line under them says "and 3 more".
   - The slip fades out as a session starts.
 
   Settled by the user on 2026-10-29 and 2026-12-16.
 - **Because:**
   - The notes are the authors' words, not Dual Input's, and a pilot sees that before reading one.
-  - A signature with every contributor's name would give someone who fixed a typo the same place as the author who wrote nearly all of it, and could make that author slow to approve a fix (user, 2026-12-16).
-    The docs' list of supported aircraft still names them, most changes first, and an author who wants to sign can do it in the text.
+  - Signatures sized by what each person wrote thank everyone, and keep someone who fixed a typo from the place of the author who wrote nearly all of it, which could make that author slow to approve a fix (user, 2026-12-16).
 
 ## Host and Join answer inside the start card
 

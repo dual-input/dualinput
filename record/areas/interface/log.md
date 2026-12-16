@@ -3,6 +3,44 @@
 What our experiments found about showing Dual Input to the pilot inside the sim, such as the notification banner and the EFB app, newest entry first.
 The probes and their raw output are in [experiments/areas/interface](../../../experiments/areas/interface), with the results in its `results/` folder.
 
+## 2026-12-16: An `svg` of 1px draws nothing below a zoom of 1, though its overflow is visible
+
+**Asked:** does the stroke under a signature draw on a small tablet, whose page we zoom to 0.866?
+The code review asked, since the stroke sat in an `svg` of 1px by 1px that overflowed its box, and a 1px height rounds down to nothing there.
+
+**Expected:** that it would vanish, as a box with no area isn't painted.
+
+**Found:** in the SDK's debugger, on the dev page's slip signed by three, at a zoom of 0.866, the stroke vanished with the `svg` at 1px, and drew with the `svg` as wide as the name and as tall as its letters.
+At the debugger's own zoom of 1.04 it drew either way, which is where we had looked before.
+
+**Changed:** the `svg` takes the name's length and size (`src/packages/signature/src/signed.tsx`).
+
+**Affects:** [Coherent GT](../architecture/coherent-gt.md).
+
+## 2026-12-16: A reviewer who saw both kept 51 of 90 new rolls of a signature, against 23 of 90 old ones
+
+**Asked:** does "Surprise me", which rolls a signature, give one a person would keep?
+Every contributor signs in a roll of their account's ID until they make their own, so a bad roll is what pilots see.
+
+**Expected:** that the dice we had tuned by eye, on one seed and easy names, were good.
+
+**Found:** two reviewers, each an agent new to the work, judged rolls on names as people pick them, such as "TOGA", "JetJockey88", and "xX_Viper_Xx".
+
+| Reviewer | Rolls | Keep | Dull | Bad |
+| --- | --- | --- | --- | --- |
+| The first, on the old dice | 90 | 39 | 33 | 18 |
+| The second, on the old dice | 90 | 23 | 43 | 24 |
+| The second, on the new dice, mixed with the old and not told there were two | 90 | 51 | 35 | 4 |
+
+- The bad ones were mostly names a handwriting misreads, since a joined hand was never drawn for capitals side by side or most digits: TOGA's letters run together, and a 1 reads as a T.
+- The dull ones stood nearly upright at their font's own width, which looks like a font rather than a signature.
+- A stroke under the name helps a printed hand and hurts a joined one: of the 90 new rolls, the second reviewer kept 3 of 16 printed with one and 0 of 12 without, and 26 of 37 joined with one and 22 of 25 without.
+
+**Changed:** each handwriting has its own ranges of slant and the names it's never rolled for, a joined hand comes up twice as often as a printed one, and a stroke comes under 35% of the joined and 75% of the printed (`ROLLS` in `src/packages/signature/src/hand.ts`).
+We set the strokes' shares, and made a few small fixes, after the second review, so only our own eye has judged rolls at these shares, on 90 more.
+
+**Affects:** [signatures](../profiles/09-getting-and-submitting.md#signatures) and [the authors' notes](decisions.md#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session).
+
 ## 2026-12-06: The world map's search takes coordinates, and a flight started from them on the ground lands within 0.21m, shut down or ready for takeoff
 
 **Asked:** can Join start a joiner exactly where the pilot flying (PF) is, from Free flight's world map, rather than at their stand or on a runway?

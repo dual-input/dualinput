@@ -7,6 +7,17 @@ Decides:     Which compiler builds a bundle, and where it runs; the YAML parser;
 ```
 
 > **Note**
+> From 2026-12-16, [the index](#the-index) says who wrote each profile, which `publish` counts over the profiles' history ([credit](09-getting-and-submitting.md#credit); user, 2026-12-16):
+>
+> - Each profile lists `contributors`, each with a `person`, their account's ID, and the `lines` they wrote, most first.
+>   `modules` lists each module by its `path` with its own, and `people` gives each person's `name`, and the `signature` they made, by that ID.
+>   Each is optional, so a core reads an index an older builder wrote, and a core from before them skips them.
+> - The core hands a profile's contributors up with its notes, and passes a signature on as it came, since only `src/packages/signature/` reads one.
+> - The core keeps the index's bytes as the site sent them, and sends the ETag only when what it kept names people.
+>   Dual Input 0.5.0 and older rewrote the file without the fields they didn't know, and a 304 would have left an updated core with that file until the next publish.
+> - [The builder program](#the-builder-program) gains `credits <folder>`, which prints who wrote how many lines of each file, and fails on a commit whose address names no account.
+
+> **Note**
 > From 2026-12-16, the core reads a profile's notes before a session, for home to show ([the format](01-format-and-delivery.md)'s note of 2026-12-16; user, 2026-12-16):
 >
 > - The loader reads them from the bundle a session in the loaded aircraft would pin, a local one first, since it holds each entry's notes with the variants the entry applies to, and [the cache](#the-cache) holds every bundle the index gives the core's level already.

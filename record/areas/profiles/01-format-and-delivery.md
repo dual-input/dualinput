@@ -36,7 +36,7 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 > **Note**
 > From 2026-12-16, a profile or a module holds no `authors`: nobody owns a profile, so the line of names at the top of the file goes (user, 2026-12-06):
 >
-> - A profile's contributors are the people whose submissions to it merged, whom the submission bot keeps and the docs' Supported aircraft page shows ([linking Discord](09-getting-and-submitting.md#linking-discord)).
+> - A profile's contributors are whoever wrote a line of it, which each publish counts over the profiles' history into the index ([credit](09-getting-and-submitting.md#credit)).
 > - In [layout](#layout), `aircraft` follows `status`.
 > - In [what fails a load](#what-fails-a-load), a file or a bundle that still has the line fails with `unknown-block`.
 > - In [levels](#levels), the field leaves level 1 in place, since no release before 1.0.0 freezes a level.

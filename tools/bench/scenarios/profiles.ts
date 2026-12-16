@@ -77,13 +77,15 @@ async function cached(core: Core, hash: string, ms = 15_000): Promise<void> {
   throw new Error(`the cache of ${core.data} never held ${hash}`)
 }
 
-/** The hash of the test profiles' Baron 58P bundle, as tools/bench.ts published it. */
-function testBaron(): string {
+/** The hash of each test profile's bundle, by the profile's path, as tools/bench.ts published them. */
+function testBundles(): Record<string, string> {
   const index = JSON.parse(fs.readFileSync(path.join(process.env.DUALINPUT_BENCH_PROFILES!, "index.json"), "utf8")) as {
     profiles: { path: string; bundles: { hash: string }[] }[]
   }
-  return index.profiles.find((p) => p.path === "aircraft/bksq-baronpro")!.bundles.at(-1)!.hash
+  return Object.fromEntries(index.profiles.map((p) => [p.path, p.bundles.at(-1)!.hash]))
 }
+
+const testBaron = (): string => testBundles()["aircraft/bksq-baronpro"]!
 
 /**
  * Credits the Baron's profile in the site's index to Mia and Theo, as CI's publish does from the profiles repository's
@@ -560,7 +562,8 @@ test("a start with nothing new published costs one answer of headers", { timeout
   const run = new BenchRun("profiles-unchanged", t)
   credit(net.profiles)
   const first = await run.core("James", net.core())
-  await cached(first, testBaron())
+  // Every bundle, since the next start fetches one that was still on its way as this core exited.
+  for (const hash of Object.values(testBundles())) await cached(first, hash)
   first.send({ kind: "exit" })
   assert.equal(await first.exited, 0)
   const before = net.profiles.requests.length

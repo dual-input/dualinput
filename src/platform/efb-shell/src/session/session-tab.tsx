@@ -4,7 +4,7 @@
 // never scroll away, and folds to its row as the rest scrolls (use-card-fold.ts).
 
 import { inPreflight } from "@dualinput/crew"
-import { Card, cx, fadeMask, NO_SCROLLBAR, showPress } from "@dualinput/ui"
+import { Card, cx, fadeMask, NO_SCROLLBAR, showPress, useRoot } from "@dualinput/ui"
 import { ChevronDown, Hand } from "lucide-react"
 import { createElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
@@ -22,8 +22,8 @@ import { StartSide } from "./start-side.tsx"
 import type { Action, Status } from "./start-side.tsx"
 import { useCardFold } from "./use-card-fold.ts"
 
-/** How long "Session started" holds before the card turns, how long a turn takes to fade out what it leaves and to ease to its height, and how long an attempt runs before it says so, in milliseconds. A normal attempt is done well under 2s, and by 6s a joiner has redialed twice (record/areas/network/01-between-machines.md). */
-const TURN = { hold: 900, out: 110, ease: 300 }
+/** How long "Session started" holds before the card turns, shorter with motion reduced, since the figure's cheer is one held pose where the eased one leaps off the page; how long a turn takes to fade out what it leaves and to ease to its height; and how long an attempt runs before it says so; in milliseconds. A normal attempt is done well under 2s, and by 6s a joiner has redialed twice (record/areas/network/01-between-machines.md). */
+const TURN = { hold: 900, reducedHold: 400, out: 110, ease: 300 }
 const SLOW_AFTER = 6000
 
 /** How far under the page's top the pinned card rests, as `pt-px`, so its edge isn't cut by the box's clip. */
@@ -114,7 +114,8 @@ export function SessionTab({ parts }: { parts: Part[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, refusedNow, held, dialing, running?.on, running?.code])
 
-  // The card turns between its sides as the guide's pages turn: the side it leaves fades out, then the next fades in, rising 6px, as the card eases to its height.
+  // The card turns between its sides as the guide's pages turn: the side it leaves fades out, then the next fades in, rising 6px, as the card eases to its height. With motion reduced, the next side replaces it in one step.
+  const { reduceMotion } = useRoot()
   const [side, setSide] = useState<"start" | "session">(held ? "session" : "start")
   const [turning, setTurning] = useState<"out" | "in" | null>(null)
   const turnedIn = useRef(side === "session")
@@ -134,26 +135,39 @@ export function SessionTab({ parts }: { parts: Part[] }) {
     }
     // "Session started" shows first, so a turn to the session waits for the attempt's answer, then holds it a moment.
     if (to === side || (to === "session" && status.kind === "busy")) return
-    const hold = to === "session" && status.kind === "done" ? TURN.hold : 0
+    const hold = to === "session" && status.kind === "done" ? (reduceMotion ? TURN.reducedHold : TURN.hold) : 0
+    const show = () => {
+      setSide(to)
+      if (to === "start") {
+        setStatus({ kind: "idle" })
+        setCode("")
+        setFigureGone(false)
+      }
+    }
+    const end = () => {
+      setTurning(null)
+      turn.current = null
+    }
     turn.current = {
       to,
-      timers: [
-        window.setTimeout(() => setTurning("out"), hold),
-        window.setTimeout(() => {
-          setSide(to)
-          setTurning("in")
-          if (to === "start") {
-            setStatus({ kind: "idle" })
-            setCode("")
-            setFigureGone(false)
-          }
-        }, hold + TURN.out),
-        window.setTimeout(() => {
-          setTurning(null)
-          turn.current = null
-        }, hold + TURN.out + TURN.ease),
-      ],
+      timers: reduceMotion
+        ? [
+            window.setTimeout(() => {
+              show()
+              end()
+            }, hold),
+          ]
+        : [
+            window.setTimeout(() => setTurning("out"), hold),
+            window.setTimeout(() => {
+              show()
+              setTurning("in")
+            }, hold + TURN.out),
+            window.setTimeout(end, hold + TURN.out + TURN.ease),
+          ],
     }
+    // A turn runs as the switch stood when it started.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [held, side, status.kind])
   useEffect(() => {
     if (side === "session" && !turning) turnedIn.current = true

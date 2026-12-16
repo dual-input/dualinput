@@ -485,7 +485,7 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
 - **Decided:** the start card names the loaded aircraft by maker, model, and tail number (`A:ATC ID`), at the world map too, and holds Host and Join.
   - A first visit shows a guide in the page's room, its pages Flying together, Who flies, Preflight, Profiles, and the aircraft check; Skip guide and Done close it for good, and "Have a nice flight!" fades in as it goes.
   - A later visit shows [the profile authors' notes](#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session).
-  - With no notes, the rest of the page holds the pilot's figure on foot, which follows the cursor, reacts to Host, the code, and Join, leaps away when one succeeds, and slumps when one is refused.
+  - With no notes, the rest of the page holds the pilot's figure on foot, which follows the cursor, reacts to Host, the code, and Join, leaps away when one succeeds, and slumps when one is refused, or does less with [motion reduced](#reduce-motion-stops-every-transition-and-the-figures-move-in-held-poses).
   - An unsupported aircraft is amber everywhere, not red, and home keeps Host and Join there, listing what still works, then offering the aircraft picker and how to build a profile.
 
   Traffic and ATC setup stay out of the guide, for their own tabs.
@@ -620,6 +620,7 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
   A pilot out of the flight slumps, still, at 40% opacity.
   In the folded row each head turns its back as it docks, so at rest it's a plain colored ball that never redraws.
   A head draws only while its look moves.
+  With [motion reduced](#reduce-motion-stops-every-transition-and-the-figures-move-in-held-poses), the heads do the same in held poses.
   Settled by the user on 2026-10-31.
 - **Because:** "things that are alive are constantly in motion" (user, 2026-10-31), and a still cursor costs nothing, where heads that looked around by themselves read as chaotic.
 
@@ -673,19 +674,20 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
 
 ## The Settings tab holds the binding, the output device, the recordings, and the version
 
-- **Decided:** four sections, in this order:
+- **Decided:** five sections, in this order:
   - Take control: the key or button, where a key binds alone or with Shift, Ctrl, or Alt held, such as Ctrl+F9, and neither a modifier alone nor anything with the Windows key held binds (user, 2026-11-25); Press or Hold; and a line to keep it unbound in the sim's own controls.
   - Sound: "Output device", since it carries every sound Dual Input plays; a picked device that's missing says what's playing instead, in amber, and lights the tab's dot.
   - Recordings: the space used of 1 GB, then each run by its start, in the pilot's time, and its size, newest first.
     The run in progress can be opened but not deleted, since a pilot reporting a problem now needs it, and a recording that stopped, at under 1 GB free or on a failed write, says so here, since nothing else tells the pilot.
     Open folder's toast says it opened on the desktop, since Explorer opens behind the sim, and a line under the card says what a run keeps and that a report starts with `log.txt` on Discord.
+  - Motion: [Reduce motion](#reduce-motion-stops-every-transition-and-the-figures-move-in-held-poses), off at first, led by the one icon a row has here, since a pilot the motion bothers should find it at a glance (user, 2026-12-16).
   - Dual Input: Start with Windows, on at first, which a pilot's off in Windows' own list of startup apps overrides, so the switch then reads off, can't move, and says where to turn it back on (user, 2026-11-02); then the version with the update's state: up to date with when it checked and Check now, checking, downloading with how far, or failed with the error and Try again.
     A new version grows a box headed "Dual Input 1.0.3 is available", the same whether the release is found, downloading, or downloaded, since to the pilot those are one thing (user, 2026-11-10).
     Outside a session the box says "Close the sim to install." over Install and restart, which asks first, then downloads whatever hasn't downloaded, then closes the sim.
     In a session it says "Install it when you're not in a session." with no button.
 
   The name, color, sharing, the ATC app, and the volume stay on their tabs; the microphone comes with the voice phrases, after v1; and the relay list ships with each release.
-  Settled by the user on 2026-10-31, 2026-11-01, 2026-11-10, and 2026-11-25.
+  Settled by the user on 2026-10-31, 2026-11-01, 2026-11-10, 2026-11-25, and 2026-12-16.
 - **Because:**
   - [The one full window](#dual-inputs-one-full-window-is-its-efb-app) moves the desktop app's settings here, the runs' list with them, and a report asks for the log first and the recording only when the log isn't enough ([recording and bug reports](../recording/01-recording-and-bug-reports.md)).
   - Pilots want a combination, such as Ctrl+F9, so that a key typed into one of the sim's text boxes doesn't take control, and Windows takes its own combinations with the Windows key (user, 2026-11-25; [control log](../control/log.md#2026-11-25-the-take-control-binding-takes-shift-ctrl-and-alt-combinations-matched-exactly)).
@@ -777,6 +779,40 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
 - **Leaves out:**
   - What the fold costs a frame ([above](#stage-11b-checks-in-coherent-gt-what-the-frames-lean-on)).
   - Whether the aircraft picker's, the match check's, and the authors' notes' fades feel heavy, which waits until one shows as a problem (user, 2026-11-01).
+
+## Reduce motion stops every transition, and the figures move in held poses
+
+- **Decided:** a switch in Settings, off at first, makes the EFB app and the banner change at once.
+  - Every transition goes, fades included, and so do the waits that were there for a fade to finish.
+    Loading spinners, the Ready countdown's ring, a hold's ring, and the pilot's own scrolling, its coasting included, stay, and so does a checklist's long name sliding to its end, since a jump there would take the name's start away unread.
+  - Where a page would scroll by itself, as to Settings' update section or to show a guide whole, it jumps there.
+    The session card's fold still follows the scroll, and jumps the rest of the way where it would glide.
+    A banner's card still follows a drag, and otherwise appears and goes at once.
+  - One rule in the kit's stylesheet stops every CSS transition and animation, so a component that moves only by CSS needs no check of its own, and one that has to keep moving carries `data-moves`.
+    The rule doesn't reach motion a script draws, or a wait for a transition to end, so that code checks `useRoot`'s `reduceMotion` itself.
+    The two rings stay because a script draws them and doesn't check.
+  - Home's figure only follows the cursor and answers Host, the code field, and Join.
+    Its head snaps to the nearest of a few directions and holds there.
+    It leans toward Host, the code field, or Join while the cursor or the focus is on one, and crouches from the press until our servers answer.
+    If they accept, it cheers on the spot and holds that pose until the page changes, 0.4s later.
+    If they refuse, it slumps, then snaps back to rest.
+    Its breathing, its shifting, and its impatient gestures go.
+  - The portrait and the crew's heads snap to a few directions the same way.
+    A head nods once, deeply, as its pilot readies, and the portrait's startle at a new color is one held pose.
+  - The figures in the cockpit aren't part of it, since they have switches of their own on [the Figures tab](#the-figures-tab-holds-the-pilots-figure-and-explains-what-its-figures-can-do), and nothing turns the switch on by itself.
+
+  Settled by the user on 2026-12-16.
+- **Because:**
+  - The sim drew the EFB's page at 15 frames a second ([interface log][efb-frames]), so a 120ms fade is about two frames and reads as a glitch, and some pilots don't like transitions at any frame rate.
+  - The figure's poses are drawn by hand, apart from its eased motion, since poses picked out of that motion read as the same animation at a low frame rate (user, 2026-12-16).
+  - The eased leap off the page has no version in held poses.
+    With two to four poses, the user lost the motion between them: from the peak to the fall, the head went 4.1 of its own widths in one step, where it goes 1.2 at most in the poses that read well (computed from the poses, 2026-12-16).
+    With a new pose on every frame, it read as slow.
+    Getting up after a refusal takes the head 2.4 widths and does read as a cut, which the user kept, since by then the pilot has moved on.
+- **Leaves out:**
+  - How long our servers take to answer Host, which the crouch lasts for and which we haven't measured.
+    If it's long, the figure can keep leaning in while it waits and crouch only once the answer comes.
+  - A switch for each kind of motion, which nobody has asked for.
 
 ## The apps' words follow a few rules
 

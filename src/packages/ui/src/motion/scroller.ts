@@ -47,7 +47,7 @@ export type ScrollerOptions = {
 }
 
 export function useScroller({ nested, ...said }: ScrollerOptions = {}) {
-  const { scale } = useRoot()
+  const { scale, reduceMotion } = useRoot()
   const ref = useRef<HTMLDivElement>(null)
   const [above, setAbove] = useState(false)
   const [below, setBelow] = useState(false)
@@ -90,11 +90,12 @@ export function useScroller({ nested, ...said }: ScrollerOptions = {}) {
   /** Where a coast at speed `v` ends, as the decelerating speed would carry it. */
   const coastEnd = (box: HTMLElement, v: number) => Math.min(end(box), Math.max(0, box.scrollTop + (v * DECELERATION) / (1 - DECELERATION)))
 
-  /** Glides to `top` from the speed `v` it has: a spring damped just enough not to bounce, whose offset is (x0 + (v0 + w x0) t) e^(-w t). */
+  /** Glides to `top` from the speed `v` it has: a spring damped just enough not to bounce, whose offset is (x0 + (v0 + w x0) t) e^(-w t). With motion reduced it's there at once, since a glide is the page moving itself, where a coast is the pilot's own flick. */
   const glideTo = (top: number, v = 0) => {
     const box = ref.current
     if (!box) return
     stop()
+    if (reduceMotion) return scrollTo(box, top)
     told.current.onMotion?.(top)
     const w = (2 * Math.PI) / SPRING_RESPONSE
     const x0 = box.scrollTop - top

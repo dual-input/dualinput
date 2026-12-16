@@ -219,18 +219,25 @@ impl Clients {
 /// The clients crate's unit name, which its own `unit` messages to the EFB app carry.
 const UNIT: &str = "clients";
 
+/// Whether the EFB app and the banner change at once, with no transitions, which the pilot
+/// turns on in the EFB app's Settings. `REDUCE_MOTION` in
+/// src/platform/efb-shell/src/settings/setting.ts and in src/platform/banner/src/banner.tsx
+/// name the same setting, so change all three together.
+const REDUCE_MOTION: &str = "app.reduce-motion";
+
 /// Registers the clients crate.
 pub fn register(r: &mut Registry) {
     let mut me = r.unit::<Clients>(UNIT);
     me.on::<Started>(Clients::started)
         .start_file(settings::FILE, Clients::settings_file)
-        .setting(SETUP_DONE, done_setting("First-time setup is done"))
-        .setting(GUIDE_DONE, done_setting("The first visit's guide is done"));
+        .setting(SETUP_DONE, off_at_first("First-time setup is done"))
+        .setting(GUIDE_DONE, off_at_first("The first visit's guide is done"))
+        .setting(REDUCE_MOTION, off_at_first("Reduce motion"));
     me.source::<Sockets>(Clients::socket);
 }
 
-/// A setting that says something shown once has been shown.
-fn done_setting(label: &'static str) -> SettingDef {
+/// A setting that's on or off, and starts off.
+fn off_at_first(label: &'static str) -> SettingDef {
     SettingDef {
         label,
         kind: SettingKind::Bool,

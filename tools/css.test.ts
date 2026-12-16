@@ -36,6 +36,18 @@ test("the kit's stylesheet passes the Coherent GT check, every rule of it under 
   })
 })
 
+test("with motion reduced, nothing inside our root transitions or animates but what's marked to", async () => {
+  const stops = new Set<string>()
+  postcss.parse(await buildCss([])).walkRules((rule) => {
+    if (!rule.selector.includes("[data-reduce-motion]")) return
+    for (const selector of rule.selectors) rule.walkDecls((decl) => void stops.add(`${selector} ${decl.toString()}`))
+  })
+  // Important, since most of our pages' motion is in inline styles, which beat any other rule.
+  for (const what of ["transition: none !important", "animation: none !important"]) {
+    for (const pseudo of ["", "::before", "::after"]) assert.ok(stops.has(`.dualinput-ui[data-reduce-motion] *:not([data-moves])${pseudo} ${what}`), `${what} on ${pseudo || "every element"}`)
+  }
+})
+
 test("every keyframe a page names in an inline style is in the stylesheet, which Tailwind wouldn't write for it", async () => {
   const css = await buildCss([])
   const named = new Set<string>()

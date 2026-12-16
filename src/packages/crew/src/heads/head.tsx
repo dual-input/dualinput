@@ -38,7 +38,9 @@ const CrewContext = createContext<Crew | null>(null)
 
 /** Around one card's heads, which share a crew's minds. */
 export function CrewHeads({ children, crew }: { children: ReactNode; crew: Crew }) {
-  crew.scale = useRoot().scale
+  const { scale, reduceMotion } = useRoot()
+  crew.scale = scale
+  crew.stopMotion = reduceMotion
   return <CrewContext.Provider value={crew}>{children}</CrewContext.Provider>
 }
 

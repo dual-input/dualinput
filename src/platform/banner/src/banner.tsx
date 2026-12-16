@@ -7,6 +7,7 @@ import { HeadColors, inPreflight } from "@dualinput/crew"
 import { Root } from "@dualinput/ui"
 import { useEffect, useRef, useState } from "react"
 
+import type { Setting } from "../../../engines/messages/ts/clients/Setting.ts"
 import type { NetSlice } from "../../../engines/messages/ts/net/NetSlice.ts"
 import type { SessionSlice } from "../../../engines/messages/ts/session/SessionSlice.ts"
 import { useCoreState, useSlice } from "../../../engines/page-client/src/core-link.ts"
@@ -21,6 +22,8 @@ const CLICKED = "clients.notification-clicked"
 const SUMMARY_CLICK = "banner.preflight-summary"
 /** What the page raises for a click while no core can carry it, which the EFB app watches while its own link is down. `OPEN_EFB_VARIABLE` in src/platform/efb-shell/src/landing.ts names the same one, so change both together. */
 export const OPEN_EFB_VARIABLE = "L:DUALINPUT_BANNER_OPEN_EFB"
+/** `REDUCE_MOTION` in src/platform/clients/src/lib.rs and in src/platform/efb-shell/src/settings/setting.ts name the same setting, so change all three together. */
+export const REDUCE_MOTION = "app.reduce-motion"
 
 /** How long a change of the window has to rest before the panel looks at its shape, in milliseconds, and the share of its shape that counts as the same. */
 const WINDOW_SETTLES = 300
@@ -110,6 +113,7 @@ export function Banner({ host, link, openWithoutCore, askToReopen, useHasCheckli
   const network = useSlice<NetSlice>(link, "network")
   const raised = useSlice<Note[]>(link, "notifications")
   const checklist = useHasChecklist(link)
+  const reduceMotion = useSlice<Setting[]>(link, "settings")?.find((setting) => setting.key === REDUCE_MOTION)?.value === true
   const connectedOnce = useRef(false)
   if (core === "connected") connectedOnce.current = true
   const service = serviceNote(core, connectedOnce.current)
@@ -122,7 +126,7 @@ export function Banner({ host, link, openWithoutCore, askToReopen, useHasCheckli
     else openWithoutCore()
   }
   return (
-    <Root scale={scale} style={{ width: BOX.width, height: BOX.height, overflow: "hidden" }}>
+    <Root scale={scale} reduceMotion={reduceMotion} style={{ width: BOX.width, height: BOX.height, overflow: "hidden" }}>
       <HeadColors members={session?.members}>
         <div className="pointer-events-none">
           <Stack

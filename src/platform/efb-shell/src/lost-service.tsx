@@ -2,7 +2,7 @@
 // from another version than the service's (record/areas/interface/decisions.md, "Without the service the EFB app shows
 // one of three screens, and another version asks to restart the sim").
 
-import { Button, Confirm, Spinner } from "@dualinput/ui"
+import { Button, Confirm, Spinner, usePresence } from "@dualinput/ui"
 import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 
@@ -89,16 +89,8 @@ const PILL_FADE = 200
 
 /** While the link is down for a moment: the window dims, the page stays as it was, and the dimming takes every press, since every command would fail. */
 export function Reconnecting({ on }: { on: boolean }) {
-  const [shown, setShown] = useState(on)
-  useEffect(() => {
-    if (on) {
-      setShown(true)
-      return
-    }
-    const timer = window.setTimeout(() => setShown(false), PILL_FADE)
-    return () => window.clearTimeout(timer)
-  }, [on])
-  if (!shown) return null
+  const { mounted } = usePresence(on, PILL_FADE)
+  if (!mounted) return null
   return (
     <div className="absolute inset-x-0 inset-y-0 z-40 flex items-center justify-center bg-black/50 transition-opacity duration-200" style={{ opacity: on ? 1 : 0 }}>
       <div className="flex items-center rounded-full border border-foreground/10 bg-popover py-2.5 pl-4 pr-5 text-sm shadow-xl">

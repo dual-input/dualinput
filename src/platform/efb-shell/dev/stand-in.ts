@@ -24,7 +24,7 @@ import type { ToDesktop } from "../../../engines/messages/ts/desktop/ToDesktop.t
 import { VERSION } from "../../../engines/messages/ts/stamp.ts"
 import type { Socket } from "../../../engines/page-client/src/page-client.ts"
 import type { DesktopEnv } from "../src/desktop-link.ts"
-import { GUIDE_DONE, OUTPUT, SETUP_DONE } from "../src/settings/setting.ts"
+import { GUIDE_DONE, OUTPUT, REDUCE_MOTION, SETUP_DONE } from "../src/settings/setting.ts"
 import { NOTES } from "./notes-sample.ts"
 
 /** A made-up pilot ID, 32 hex digits, which seeds their head's own pace. */
@@ -451,6 +451,8 @@ export class StandInCore extends StandInBase {
   private desktopSocket: Socket | null = null
   private local: DesktopState | null = LOCAL
   sceneName = "before-a-session"
+  /** The pilot's Reduce motion, which a jump to another scene keeps, so a person can go through the scenes with it on. */
+  reduceMotion = false
 
   protected greeted(): void {
     if (!this.slices.session) this.scene(this.sceneName)
@@ -464,6 +466,10 @@ export class StandInCore extends StandInBase {
     this.set({ session: { ...this.session(), ...changes } })
   }
 
+  private withMotion(settings: unknown): Setting[] {
+    return [...(settings as Setting[]), setting(REDUCE_MOTION, this.reduceMotion)]
+  }
+
   /** Jumps to a scene: the sim's healthy slices with what it sets on top. Setup ends first, so its scene shown again starts it over. */
   scene(name: string): void {
     window.clearTimeout(this.countdown)
@@ -475,10 +481,10 @@ export class StandInCore extends StandInBase {
     this.desktopSocket?.onclose?.()
     this.local = DESKTOP in scene ? (scene[DESKTOP] as DesktopState | null) : LOCAL
     this.tellDesktop()
-    this.set({ settings: settings(true, true) })
+    this.set({ settings: this.withMotion(settings(true, true)) })
     const trying = scene[ATTEMPTING] as Trying | undefined
     window.setTimeout(() => {
-      this.set({ ...healthy, [TAKE_CONTROL]: control({ live: false }), [STREAM]: { catching_up: false, from_preflight_end: false, replaying: false }, recording: { runs: RUNS, stopped: null }, "core-helper": { ...OUTPUTS, outputs: [] }, notifications: [], core: CORE, avatars: { note: null }, [TRAFFIC]: noTraffic, [ATC]: { capturing: null }, [GO_TO]: noJoin, ...scene })
+      this.set({ ...healthy, [TAKE_CONTROL]: control({ live: false }), [STREAM]: { catching_up: false, from_preflight_end: false, replaying: false }, recording: { runs: RUNS, stopped: null }, "core-helper": { ...OUTPUTS, outputs: [] }, notifications: [], core: CORE, avatars: { note: null }, [TRAFFIC]: noTraffic, [ATC]: { capturing: null }, [GO_TO]: noJoin, ...scene, settings: this.withMotion(scene.settings ?? healthy.settings) })
       if (trying) this.attempt(trying.on, trying.code ?? null)
     }, 0)
   }
@@ -556,6 +562,7 @@ export class StandInCore extends StandInBase {
   }
 
   private setSetting(key: string, value: JsonValue): void {
+    if (key === REDUCE_MOTION) this.reduceMotion = value === true
     const now = this.slices.settings as Setting[]
     const known = now.some((one) => one.key === key)
     this.set({ settings: known ? now.map((one) => (one.key === key ? { ...one, value } : one)) : [...now, { ...setting(key, false), value }] })

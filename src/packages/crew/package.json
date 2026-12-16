@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./held": "./src/heads/held.ts",
     "./trace": "./src/heads/trace.ts"
   },
   "peerDependencies": {

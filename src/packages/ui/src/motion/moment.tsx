@@ -5,10 +5,13 @@
 //   2. move: with nothing changing on show, the layout settles;
 //   3. in: what's arriving fades in, starting once the layout is about 80% there, since one step after
 //      the other left a row blank for a beat.
-// A control a pilot pressed answers at once, outside the moment.
+// A control a pilot pressed answers at once, outside the moment. With motion reduced, every change does: the new state
+// shows as it comes, with no steps to wait through.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
+
+import { useRoot } from "../lib/root.tsx"
 
 /** In milliseconds, `inAt` counted from the layout's start, and a moment ends after the fifth `step`, the most any page waits. */
 export const MOMENT = { out: 120, move: 220, inAt: 150, in: 200, step: 40, steps: 5 }
@@ -23,13 +26,16 @@ export type Stage = "idle" | "out" | "move" | "in"
  * `inAt` lets what arrives follow at once, after the frame or two it takes to place it below its spot.
  */
 export function useMoment<T>(key: string, value: T, inAt = MOMENT.inAt): { shown: T; from: T; to: T; stage: Stage } {
+  const { reduceMotion } = useRoot()
   const [shownKey, setShownKey] = useState(key)
   const [stage, setStage] = useState<Stage>("idle")
   const held = useRef(value)
   const from = useRef(value)
-  if (key === shownKey) held.current = value
+  if (key === shownKey || reduceMotion) held.current = value
   useEffect(() => {
-    if (key === shownKey) {
+    // With motion reduced the key keeps up with each change, so turning the switch off starts no moment.
+    if (key === shownKey || reduceMotion) {
+      setShownKey(key)
       setStage("idle")
       return
     }
@@ -46,7 +52,8 @@ export function useMoment<T>(key: string, value: T, inAt = MOMENT.inAt): { shown
     return () => timers.forEach((timer) => window.clearTimeout(timer))
     // The moment starts on a new key alone; the key it shows moves on inside it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key, reduceMotion])
+  if (reduceMotion) return { shown: value, from: value, to: value, stage: "idle" }
   const shown = key === shownKey ? value : held.current
   return { shown, stage, from: stage === "idle" ? shown : from.current, to: value }
 }
@@ -81,6 +88,7 @@ const MEASURE_EVERY = 250
  * keeps its outline and shadow.
  */
 export function Room({ open, pad = "", style, children }: { open: boolean; pad?: string; style?: CSSProperties; children?: ReactNode }) {
+  const { reduceMotion } = useRoot()
   const last = useRef(children)
   if (open) last.current = children
   const inner = useRef<HTMLDivElement>(null)
@@ -109,7 +117,7 @@ export function Room({ open, pad = "", style, children }: { open: boolean; pad?:
     return () => window.clearTimeout(timer)
   }, [open])
   return (
-    <div style={{ height: open ? height : 0, overflow: open && !moving ? "visible" : "hidden", transition: `height ${MOMENT.move}ms ease-in-out` }}>
+    <div style={{ height: open ? height : 0, overflow: open && (!moving || reduceMotion) ? "visible" : "hidden", transition: `height ${MOMENT.move}ms ease-in-out` }}>
       <div ref={inner} className={pad}>
         <div style={style}>{last.current}</div>
       </div>
@@ -124,12 +132,16 @@ export function Room({ open, pad = "", style, children }: { open: boolean; pad?:
  * already hidden, and shutting let the content fade back in over the room's last pixels.
  */
 export function useReveal(open: boolean): { open: boolean; style: CSSProperties } {
+  const { reduceMotion } = useRoot()
   const [shown, setShown] = useState(open)
   const [look, setLook] = useState<"rest" | "hidden" | "in" | "out">("rest")
-  const first = useRef(true)
+  const was = useRef(open)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
+    const changed = was.current !== open
+    was.current = open
+    if (!changed || reduceMotion) {
+      setShown(open)
+      setLook("rest")
       return
     }
     const timers: number[] = []
@@ -149,7 +161,8 @@ export function useReveal(open: boolean): { open: boolean; style: CSSProperties 
       timers.push(window.setTimeout(() => setLook("rest"), MOMENT.out + MOMENT.move))
     }
     return () => timers.forEach((timer) => window.clearTimeout(timer))
-  }, [open])
+  }, [open, reduceMotion])
+  if (reduceMotion) return { open, style: {} }
   const style: CSSProperties =
     look === "hidden" ? { opacity: 0 } : look === "out" ? { opacity: 0, transition: `opacity ${MOMENT.out}ms ease-in` } : look === "in" ? { opacity: 1, transition: `opacity ${MOMENT.in}ms ease-out` } : {}
   return { open: shown, style }

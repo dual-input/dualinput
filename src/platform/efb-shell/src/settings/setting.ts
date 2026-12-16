@@ -12,6 +12,8 @@ export const NAME = "session.name"
 export const FIGURE_COLOR = "session.color"
 /** `OUTPUT` in src/platform/core-helper-service/src/lib.rs names the same setting, so change both together. */
 export const OUTPUT = "core-helper.output"
+/** `REDUCE_MOTION` in src/platform/clients/src/lib.rs and in src/platform/banner/src/banner.tsx name the same setting, so change all three together. */
+export const REDUCE_MOTION = "app.reduce-motion"
 
 /** A setting's value, or undefined until the core has sent the slice. */
 export function useSetting(link: CoreLink, key: string): JsonValue | undefined {

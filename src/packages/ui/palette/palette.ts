@@ -144,6 +144,17 @@ function lightRules(): Record<string, Record<string, string>> {
   }
 }
 
+/**
+ * What a root takes with `reduceMotion`: nothing inside it eases or animates, whether a class or an inline style says to,
+ * since `!important` in a stylesheet beats an inline style. So a component checks nothing for what its CSS moves. What has
+ * to keep moving carries `data-moves`, as a spinner, a field's caret, and a long name scrolling to its end do. Code that
+ * waits for a transition to end skips the wait itself, by `useRoot`'s `reduceMotion` (src/lib/root.tsx).
+ */
+function reducedMotionRule(): Record<string, Record<string, string>> {
+  const inside = `.${ROOT_CLASS}[data-reduce-motion] *:not([data-moves])`
+  return { [`${inside}, ${inside}::before, ${inside}::after`]: { transition: "none !important", animation: "none !important" } }
+}
+
 /** The hex color as the comma-separated triplet colorVar reads. */
 function triplet(hex: string): string {
   return [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ")
@@ -204,6 +215,7 @@ export function tailwindConfig(content: string[]) {
     plugins: [
       ({ addBase }: { addBase: (rules: never) => void }) => addBase(Object.fromEntries(Object.entries(KEYFRAMES).map(([name, frames]) => [`@keyframes ${name}`, frames])) as never),
       ({ addBase }: { addBase: (rules: never) => void }) => addBase(lightRules() as never),
+      ({ addBase }: { addBase: (rules: never) => void }) => addBase(reducedMotionRule() as never),
     ],
     // Our stylesheet shares the EFB's document with the EFB and its other apps, so a class of ours
     // named like one of theirs, such as `hidden`, must reach only what's inside our root.

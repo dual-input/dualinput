@@ -1,6 +1,6 @@
 // This pilot's Ready and the countdown it starts.
 
-import { arcFromTop, Button, cx, Tooltip } from "@dualinput/ui"
+import { arcFromTop, Button, cx, Tooltip, usePresence, useRoot } from "@dualinput/ui"
 import { Check } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
@@ -55,16 +55,19 @@ export function ReadyButton({ ready, why, onToggle }: { ready: boolean; why: str
   )
 }
 
-/** A number that rolls to its next value as a counter's wheel does. */
+/** A number that rolls to its next value as a counter's wheel does, or with motion reduced only changes. */
 export function Rolling({ value }: { value: number }) {
+  const { reduceMotion } = useRoot()
   const [leaving, setLeaving] = useState<number | null>(null)
   const last = useRef(value)
   useEffect(() => {
     if (last.current === value) return
-    setLeaving(last.current)
+    setLeaving(reduceMotion ? null : last.current)
     last.current = value
     const timer = window.setTimeout(() => setLeaving(null), 250)
     return () => window.clearTimeout(timer)
+    // It rolls when the number changes, as the switch stands then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
   return (
     <span className="relative inline-flex overflow-hidden">
@@ -96,15 +99,7 @@ export function CountdownRing({ left }: { left: number | null }) {
   const last = useRef(left ?? 0)
   if (running) last.current = left
   // It stays drawn while it shrinks away.
-  const [held, setHeld] = useState(running)
-  useEffect(() => {
-    if (running) {
-      setHeld(true)
-      return
-    }
-    const timer = window.setTimeout(() => setHeld(false), RING.out)
-    return () => window.clearTimeout(timer)
-  }, [running])
+  const { mounted } = usePresence(running, RING.out)
   const center = RING.size / 2
   const radius = center - RING.stroke / 2
   // Each run drains from full, a frame at a time, by redrawing its arc, since Coherent GT draws an SVG stroke with no dashes
@@ -122,7 +117,7 @@ export function CountdownRing({ left }: { left: number | null }) {
     step()
     return () => cancelAnimationFrame(frame)
   }, [running, center, radius])
-  if (!running && !held) return null
+  if (!mounted) return null
   return (
     <span
       role="timer"

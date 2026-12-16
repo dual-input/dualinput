@@ -20,7 +20,7 @@ import { openDiscord } from "../discord.ts"
 import { useCoreSlice, useShell } from "../part.ts"
 import type { Part } from "../part.ts"
 import { Row, Section, SettingsCard } from "./section.tsx"
-import { OUTPUT, useSetting, writeSetting } from "./setting.ts"
+import { OUTPUT, REDUCE_MOTION, useSetting, writeSetting } from "./setting.ts"
 
 /**
  * The device every sound Dual Input plays goes to, set here alone: Windows' default, which Dual Input follows
@@ -166,6 +166,42 @@ function Recordings() {
   )
 }
 
+/** A ball at speed, in Lucide's 24px grid and 2px stroke, since Lucide has none. */
+function MotionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mr-3.5 size-5 shrink-0 text-primary" aria-hidden>
+      <circle cx={16} cy={12} r={6} />
+      <path d="M2 12h4" />
+      <path d="M4.5 6.5H9.5" />
+      <path d="M4.5 17.5H9.5" />
+    </svg>
+  )
+}
+
+/**
+ * Whether the EFB app and the banner change at once, for a pilot who'd rather they did, or whose sim draws too few frames
+ * for a fade to read as one. It's a section of its own, with the one icon that leads a row here, so a pilot the motion
+ * bothers finds it at a glance (user, 2026-12-16).
+ */
+function Motion() {
+  const { link } = useShell()
+  const on = useSetting(link, REDUCE_MOTION) === true
+  return (
+    <Section title="Motion">
+      <SettingsCard>
+        <button type="button" className="flex min-h-9 w-full items-center px-5 text-left text-sm" onClick={() => writeSetting(link, REDUCE_MOTION, !on)}>
+          <MotionIcon />
+          <span className="flex min-w-0 flex-1 flex-col py-1.5">
+            Reduce motion
+            <span className="mt-0.5 text-xs text-muted-foreground">No fades or slides, here or on the banner</span>
+          </span>
+          <Switch checked={on} tabIndex={-1} className="ml-3 pointer-events-none" />
+        </button>
+      </SettingsCard>
+    </Section>
+  )
+}
+
 /**
  * Dual Input itself: starting with Windows, and its version with the update's state: up to date, checking,
  * downloading, or failed. A new version, found, downloading, or downloaded, grows one box in the header's news tone,
@@ -275,6 +311,7 @@ export function SettingsPage({ version, parts }: { version: string; parts: Part[
       {parts.map((part) => part.settings && createElement(part.settings, { key: part.name }))}
       <OutputDevice />
       <Recordings />
+      <Motion />
       <DualInput version={version} />
     </ScrollPage>
   )

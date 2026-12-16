@@ -51,5 +51,5 @@ export function Separator({ vertical, className, ...rest }: HTMLAttributes<HTMLD
 }
 
 export function Spinner({ className, ...rest }: SVGAttributes<SVGSVGElement>) {
-  return <Loader2 role="status" aria-label="Loading" className={cx("size-4 animate-spin", className)} {...rest} />
+  return <Loader2 data-moves="" role="status" aria-label="Loading" className={cx("size-4 animate-spin", className)} {...rest} />
 }

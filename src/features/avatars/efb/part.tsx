@@ -4,7 +4,7 @@
 // (record/areas/interface/decisions.md, "The Figures tab holds the pilot's figure and explains what its figures can do").
 // A held seat isn't here: the banner says so while this pilot's camera is in it, since the fix is in the cockpit.
 
-import { Card, MOMENT, placeIn, Room, ScrollPage, Separator, Switch, useReveal } from "@dualinput/ui"
+import { Card, MOMENT, placeIn, Room, ScrollPage, Separator, Switch, useReveal, useRoot } from "@dualinput/ui"
 import { FIGURE_COLORS } from "@dualinput/crew"
 import { ChevronDown, Construction, EyeOff, Info, MousePointerClick, PersonStanding } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -104,8 +104,9 @@ function Visibility() {
  * below the page's foot, but never so far its title leaves the top, and up when its title is above the top. A quarter
  * of what's left each frame, so it eases in, following the page as the guide opens, since the browser stops a scroll
  * at the page's foot, which moves down as it opens. One smooth scroll by the whole distance was cut short at that foot.
+ * With motion reduced the guide is open already, so the page jumps the whole way.
  */
-function showWhole(part: HTMLElement, height: number): void {
+function showWhole(part: HTMLElement, height: number, jump: boolean): void {
   let box = part.parentElement
   while (box && getComputedStyle(box).overflowY !== "auto") box = box.parentElement
   if (!box) return
@@ -117,6 +118,10 @@ function showWhole(part: HTMLElement, height: number): void {
     const above = top - room
     const below = top + height - (page.clientHeight - room)
     return above < 0 ? above : below > 0 ? Math.min(below, above) : 0
+  }
+  if (jump) {
+    page.scrollTop += needed()
+    return
   }
   const until = performance.now() + MOMENT.move + 400
   const step = () => {
@@ -134,6 +139,7 @@ function showWhole(part: HTMLElement, height: number): void {
  * even when it's open already; a guide open from the page's first showing doesn't scroll.
  */
 function Guide({ icon, title, open, onToggle, asked = 0, children }: { icon: ReactNode; title: string; open: boolean; onToggle: () => void; asked?: number; children: ReactNode }) {
+  const { reduceMotion } = useRoot()
   const reveal = useReveal(open)
   const whole = useRef<HTMLElement>(null)
   const head = useRef<HTMLButtonElement>(null)
@@ -146,9 +152,11 @@ function Guide({ icon, title, open, onToggle, asked = 0, children }: { icon: Rea
     }
     if (!open) return
     const frame = requestAnimationFrame(() => {
-      if (whole.current && head.current && body.current) showWhole(whole.current, head.current.offsetHeight + body.current.offsetHeight)
+      if (whole.current && head.current && body.current) showWhole(whole.current, head.current.offsetHeight + body.current.offsetHeight, reduceMotion)
     })
     return () => cancelAnimationFrame(frame)
+    // It scrolls as the guide opens or is asked for, as the switch stands then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, asked])
   return (
     <section ref={whole}>

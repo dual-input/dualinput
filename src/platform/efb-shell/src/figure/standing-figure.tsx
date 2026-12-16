@@ -3,15 +3,19 @@
 // moves the cursor around without hosting: a foot taps, it glances up at Host and back, its hands drum on its hips,
 // and at last it shrugs, holding the shrug while the cursor is shaken at it. Hovering Host, the code field, or Join
 // makes it hop and freeze mid-whatever, breath held, leaning toward it with its eyes on the cursor. Pressing Host or
-// Join winds it up, and once our servers answer it jumps for joy and falls over backward, off the page.
+// Join winds it up, and once our servers answer it jumps for joy and falls over backward, off the page. With motion
+// reduced it only follows the cursor and answers Host, the code field, and Join, in poses of its own (choreography.ts).
 
 import { useRoot } from "@dualinput/ui"
 import { createContext, useContext, useEffect, useRef, useState } from "react"
 import type { RefObject } from "react"
 
+import { snapLook } from "@dualinput/crew/held"
 import { add, scale, sub, unit } from "@dualinput/crew/trace"
 import type { V } from "@dualinput/crew/trace"
 import { useShell } from "../part.ts"
+import { beatAt, LOOKS, MOTIONS, STANDING, strike, TIMING } from "./choreography.ts"
+import type { Act } from "./choreography.ts"
 import { FigureDrawing } from "./drawing.ts"
 import { body, BODY_SHADOWS, CHEST_UP, cheerOver, cheerPose, FEET, FOOT, HANDS_ON_HIPS, HEAD_UP, HIPS_UP, lerp, newCheer, SHRUG_HANDS, smooth, standingProjection, stepCheer, TAKEOFF, turnAbout } from "./standing-pose.ts"
 import type { Cheer, Pose } from "./standing-pose.ts"
@@ -60,7 +64,7 @@ export type StandingFigureProps = {
 
 export function StandingFigure({ hex, page: pageRef, signals, onGone }: StandingFigureProps) {
   const holder = useRef<HTMLDivElement>(null)
-  const { scale: rootScale } = useRoot()
+  const { scale: rootScale, reduceMotion } = useRoot()
   const { efbClosed, view } = useShell()
   const still = useContext(FigureStill)
   const goneNow = useRef(onGone)
@@ -118,7 +122,8 @@ export function StandingFigure({ hex, page: pageRef, signals, onGone }: Standing
     const onMove = (event: MouseEvent) => {
       const x = event.clientX / rootScale
       const y = event.clientY / rootScale
-      if (cursor && !attended()) {
+      // Stop motion has no impatience, and nothing in its loop would empty the list.
+      if (cursor && !attended() && !reduceMotion) {
         const d = Math.hypot(x - cursor[0], y - cursor[1])
         impatience += d
         moves.push([performance.now(), d])
@@ -306,7 +311,43 @@ export function StandingFigure({ hex, page: pageRef, signals, onGone }: Standing
       }
       frame = requestAnimationFrame(tick)
     }
-    frame = requestAnimationFrame(tick)
+
+    // Stop motion: the motion it's in and since when, the stance it struck last, and what the last drawing was made of, so a pose that holds isn't drawn again.
+    let act: Act = "stands"
+    let actSince = 0
+    let stance = STANDING
+    let lookedAt = -Infinity
+    let drawnOf = ""
+    const snapTick = () => {
+      frame = requestAnimationFrame(snapTick)
+      const now = performance.now()
+      if (now - posedAt < TIMING.pose) return
+      const since = now - actSince
+      if (cheer && (cheer.canceling >= 0 || (cheer.answer === "no" && act === "slumps" && !beatAt(MOTIONS.slumps, since)))) cheer = null
+      const wasAct = act
+      const answer = cheer?.answer === "ok" ? "cheers" : cheer?.answer === "no" ? "slumps" : null
+      // An answer that beats the crouch waits for it, so the figure never cheers or slumps from standing still.
+      if (cheer) act = answer && (act === answer || (act === "crouches" && since >= TIMING.crouch)) ? answer : "crouches"
+      else act = attended() ? "leans" : "stands"
+      if (act !== wasAct) actSince = now
+      // A beat with no stance of its own freezes the one before it.
+      stance = beatAt(MOTIONS[act], now - actSince)?.stance ?? stance
+      if (act !== wasAct || now - lookedAt >= TIMING.look) {
+        const target = attended() ? spot() : (cursor ?? center(host))
+        const was: V = look ?? [0, 0, 1]
+        look = target ? snapLook(toward(target[0], target[1], [0, HIPS_UP + HEAD_UP, 0]), was, LOOKS) : was
+        if (look !== was) lookedAt = now
+      }
+      // With the page hidden or the EFB closed, it keeps time but draws nothing, since drawing is the cost.
+      if (element.offsetParent === null || efbClosed()) return
+      const madeOf = JSON.stringify([stance, stance.look ? null : look])
+      if (madeOf === drawnOf) return
+      drawing.draw(body(strike(stance, look!)), project, BODY_SHADOWS)
+      drawnOf = madeOf
+      posedAt = now
+    }
+
+    frame = requestAnimationFrame(reduceMotion ? snapTick : tick)
     return () => {
       cancelAnimationFrame(frame)
       page.removeEventListener("mousemove", onMove)
@@ -321,7 +362,7 @@ export function StandingFigure({ hex, page: pageRef, signals, onGone }: Standing
     }
     // A new color draws anew; the rest are fixed for the figure's life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hex, opened, still])
+  }, [hex, opened, still, reduceMotion])
 
   return <div ref={holder} className="absolute inset-x-0 bottom-0 top-0" />
 }

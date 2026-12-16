@@ -3,7 +3,7 @@
 // by itself in the room the guide leaves (record/areas/interface/decisions.md, "Home names the loaded aircraft and
 // offers Host and Join, in any aircraft").
 
-import { Button, Card, CardContent, cx, Link } from "@dualinput/ui"
+import { Button, Card, CardContent, cx, Link, useRoot } from "@dualinput/ui"
 import { CircleCheck, TriangleAlert } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
@@ -49,6 +49,7 @@ function AircraftCheck({ supported, onPick }: { supported: boolean; onPick: () =
 }
 
 export function WelcomeGuide({ supported, onPick, onLeave, onClose }: { supported: boolean; onPick: () => void; onLeave: () => void; onClose: () => void }) {
+  const { reduceMotion } = useRoot()
   const [page, setPage] = useState(0)
   const [from, setFrom] = useState<{ page: number; back: boolean } | null>(null)
   const [back, setBack] = useState(false)
@@ -70,7 +71,7 @@ export function WelcomeGuide({ supported, onPick, onLeave, onClose }: { supporte
   const go = (to: number) => {
     if (to === page) return
     setTurned(true)
-    setFrom({ page, back: to < page })
+    setFrom(reduceMotion ? null : { page, back: to < page })
     setBack(to < page)
     setPage(to)
     window.clearTimeout(turnTimer.current)
@@ -78,8 +79,9 @@ export function WelcomeGuide({ supported, onPick, onLeave, onClose }: { supporte
   }
   const close = () => {
     if (leaving) return
-    setLeaving(true)
     onLeave()
+    if (reduceMotion) return onClose()
+    setLeaving(true)
     window.setTimeout(onClose, LEAVE_MS)
   }
   const body = (at: number) =>
@@ -146,13 +148,14 @@ export function WelcomeGuide({ supported, onPick, onLeave, onClose }: { supporte
 const FAREWELL = { delay: 150, in: 700, hold: 1500, out: 600 }
 
 export function Farewell({ onGone }: { onGone: () => void }) {
+  const { reduceMotion } = useRoot()
   const [stage, setStage] = useState<"mounted" | "shown" | "going">("mounted")
   useEffect(() => {
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => setStage("shown"))
     })
     const going = window.setTimeout(() => setStage("going"), FAREWELL.delay + FAREWELL.in + FAREWELL.hold)
-    const gone = window.setTimeout(onGone, FAREWELL.delay + FAREWELL.in + FAREWELL.hold + FAREWELL.out)
+    const gone = window.setTimeout(onGone, FAREWELL.delay + FAREWELL.in + FAREWELL.hold + (reduceMotion ? 0 : FAREWELL.out))
     return () => {
       cancelAnimationFrame(frame)
       window.clearTimeout(going)

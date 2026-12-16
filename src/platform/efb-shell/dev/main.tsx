@@ -3,15 +3,20 @@
 // as `?scene=preflight`, is the one it starts on, so tools/screenshots.ts can take a picture of each with no jump from
 // another, and `&still` holds the standing figure still at rest, so each picture comes out the same every time. With none
 // named, it starts on the state and size it last showed, so an edit's reload in the debugger keeps the state being worked on.
+// `&reduce-motion` starts it with the pilot's Reduce motion on. In a browser it can draw fewer frames a second, as the sim's
+// EFB does, to judge a motion by eye.
 
 import { VERSION } from "../../../engines/messages/ts/stamp.ts"
 import type { Part } from "../src/part.ts"
 import { viewShown } from "../src/view.ts"
+import { setFrameRate } from "./frame-rate.ts"
 import { mountSample } from "./sample.tsx"
 import { SCENE_NAMES, SCENE_TIMES, SCENES } from "./stand-in.ts"
 
 const SIZES = { Small: [447, 632], Medium: [537, 759], Large: [621, 879] } as const
 type Size = keyof typeof SIZES
+/** The frame rates to judge a motion at: the browser's own, the EFB's at the world map, and a slower PC's, a guess. */
+const RATES: Record<string, number | null> = { Browser: null, "15": 15, "8": 8 }
 
 /** Where the page keeps the state and size it last showed. */
 const REMEMBERED = { scene: "dualinput-efb-dev-scene", size: "dualinput-efb-dev-size" }
@@ -58,6 +63,9 @@ export function mountDev(parts: Part[]): void {
   const size: Size = held !== undefined && held in SIZES ? (held as Size) : "Medium"
   setSize(size)
 
+  // Coherent GT has no `getAnimations`, and a picture is taken at the browser's own rate.
+  const slows = named === undefined && typeof document.getAnimations === "function"
+
   const { core, show } = mountSample({
     host,
     aside,
@@ -65,7 +73,9 @@ export function mountDev(parts: Part[]): void {
     parts,
     scene: named ?? recall(REMEMBERED.scene),
     still: asked.has("still"),
+    reduceMotion: asked.has("reduce-motion"),
     sizes: { names: Object.keys(SIZES), shown: size, set: (name) => setSize(name as Size) },
+    rates: slows ? { names: Object.keys(RATES), shown: "Browser", set: (name) => setFrameRate(RATES[name]!) } : undefined,
     shown: (scene) => remember(REMEMBERED.scene, scene),
   })
   // The handle tools/screenshots.ts drives: the states by ID in the navigator's order, the name a person reads for each,

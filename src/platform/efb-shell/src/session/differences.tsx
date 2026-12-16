@@ -4,7 +4,7 @@
 // flight starts they fold to their counts, a count of each level and a chevron, which open the list, and the
 // open list takes the counts' place and folds them back.
 
-import { cx, placeIn, ScrollWindow } from "@dualinput/ui"
+import { cx, placeIn, ScrollWindow, useRoot } from "@dualinput/ui"
 import { ChevronDown, ChevronUp, CircleX, Info, TriangleAlert } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
@@ -92,6 +92,7 @@ const PRESS = "data-[pressed]:translate-y-[var(--hair)]"
 const HIDDEN = "pointer-events-none absolute left-0 top-0 opacity-0"
 
 export function CrewDifferences({ differences, started, onEase }: { differences: Difference[]; started: boolean; onEase: () => void }) {
+  const { reduceMotion } = useRoot()
   const [open, setOpen] = useState(false)
   const expanded = !started || open
   const count = (level: string) => differences.filter((difference) => difference.level === level).length
@@ -117,7 +118,7 @@ export function CrewDifferences({ differences, started, onEase }: { differences:
     return () => cancelAnimationFrame(frame)
   }, [])
   useLayoutEffect(() => {
-    if (!painted.current || !box.current || !counts.current || !list.current) return
+    if (reduceMotion || !painted.current || !box.current || !counts.current || !list.current) return
     return expanded ? morph(box.current, counts.current, list.current, MORPH.inAfter.open) : morph(box.current, list.current, counts.current, MORPH.inAfter.fold)
     // It morphs when the form changes, from the one showing before.
     // eslint-disable-next-line react-hooks/exhaustive-deps

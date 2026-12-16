@@ -2,10 +2,11 @@
 // apart, in the box's height. A card arriving opens its room, the cards under it sliding down, and slides in 24px from
 // the screen's edge as it fades in, once the room is half open; one going by its lifetime slides 24px toward the edge
 // as it fades, then its room shuts; one dismissed by its × or a drag has already slid off, so its room shuts at once.
-// Arriving and leaving share the one direction, toward the edge the banner sits on.
+// Arriving and leaving share the one direction, toward the edge the banner sits on. With motion reduced, a card is there
+// or gone at once.
 
 import { Rolling } from "@dualinput/crew"
-import { Button, MOMENT } from "@dualinput/ui"
+import { Button, MOMENT, useRoot } from "@dualinput/ui"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
@@ -26,9 +27,10 @@ type RowStage = "enter" | "open" | "rest" | "out" | "shut"
 
 /** One row of the stack: it holds its gap under it, so a shut room leaves none. */
 function Row({ fresh, leaving, away, onGone, children }: { fresh: boolean; leaving: boolean; away: boolean; onGone: () => void; children: ReactNode }) {
+  const { reduceMotion } = useRoot()
   const inner = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
-  const [stage, setStage] = useState<RowStage>(fresh ? "enter" : "rest")
+  const [stage, setStage] = useState<RowStage>(fresh && !reduceMotion ? "enter" : "rest")
   const gone = useRef(onGone)
   gone.current = onGone
   // Coherent GT has no ResizeObserver, so the row measures itself after every render (record/areas/architecture/coherent-gt.md).
@@ -37,7 +39,7 @@ function Row({ fresh, leaving, away, onGone, children }: { fresh: boolean; leavi
     if (measured !== height) setHeight(measured)
   })
   useEffect(() => {
-    if (!fresh) return
+    if (!fresh || reduceMotion) return
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => setStage("open"))
     })
@@ -46,6 +48,8 @@ function Row({ fresh, leaving, away, onGone, children }: { fresh: boolean; leavi
       cancelAnimationFrame(frame)
       window.clearTimeout(timer)
     }
+    // A card arrives once, as the switch stands then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fresh])
   useEffect(() => {
     // Wanted again before it had gone, as a line can be when a card leaves and another arrives, it comes straight back.
@@ -53,6 +57,7 @@ function Row({ fresh, leaving, away, onGone, children }: { fresh: boolean; leavi
       setStage((now) => (now === "out" || now === "shut" ? "rest" : now))
       return
     }
+    if (reduceMotion) return gone.current()
     const timers: number[] = []
     if (away) setStage("shut")
     else {
@@ -61,6 +66,8 @@ function Row({ fresh, leaving, away, onGone, children }: { fresh: boolean; leavi
     }
     timers.push(window.setTimeout(() => gone.current(), (away ? 0 : SLIDE.out) + MOMENT.move))
     return () => timers.forEach((timer) => window.clearTimeout(timer))
+    // A card leaves as the switch stands then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leaving, away])
   const look: CSSProperties =
     stage === "enter"

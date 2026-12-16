@@ -1,9 +1,10 @@
 // What drives the session card's fold from the page's scroll. The page keeps the whole card's height in its
 // flow, with room under the shrinking card making up the difference, so folding never changes what can be
 // scrolled, and can't fold or unfold itself. A fold is never left partway: a drag let go of inside it lands on
-// a form, and a wheel that stops inside it finishes the way it was going.
+// a form, and a wheel that stops inside it finishes the way it was going. With motion reduced it still follows
+// the scroll, and is at once wherever it would finish by itself.
 
-import { useScroller } from "@dualinput/ui"
+import { useRoot, useScroller } from "@dualinput/ui"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { RefObject } from "react"
 
@@ -16,6 +17,7 @@ const LIST_DIM = 0.5
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 
 export function useCardFold({ foldable, inner, shown }: { foldable: boolean; inner: RefObject<HTMLElement | null>; shown: boolean }) {
+  const { reduceMotion } = useRoot()
   const foldBox = useRef<HTMLDivElement>(null)
   const spacer = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -152,7 +154,7 @@ export function useCardFold({ foldable, inner, shown }: { foldable: boolean; inn
     if (!box || !foldable || !found || range <= 0) {
       if (pad) setPad(0)
       if (fold.current > 0 && !unfoldFrame.current) {
-        if (found) unfoldByTime()
+        if (found && !reduceMotion) unfoldByTime()
         else showFold(0)
       }
       return

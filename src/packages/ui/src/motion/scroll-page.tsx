@@ -12,6 +12,7 @@ import { createContext, useContext, useEffect, useRef } from "react"
 import type { ReactNode, RefObject } from "react"
 
 import { cx } from "../lib/cx.ts"
+import { useRoot } from "../lib/root.tsx"
 import { placeIn } from "./place-in.ts"
 import { fadeMask, NO_SCROLLBAR, useScroller } from "./scroller.ts"
 
@@ -29,7 +30,7 @@ const FoldContext = createContext<Registry | null>(null)
 /** How long a page takes to scroll to a part a link named, in milliseconds. */
 const SCROLL_TO_MS = 320
 
-/** What scrolls the page around this component to a part of it, as View update does to Settings' update section. */
+/** What scrolls the page around this component to a part of it, as View update does to Settings' update section. With motion reduced it's there at once. */
 export function useScrollTo(): (element: HTMLElement) => void {
   const registry = useContext(FoldContext)
   return (element) => registry?.scrollTo(element)
@@ -100,6 +101,10 @@ function fadeOne(element: HTMLElement, box: HTMLElement): void {
  * (record/areas/architecture/coherent-gt.md, "CSS").
  */
 export function ScrollPage({ className, children }: { className?: string; children: ReactNode }) {
+  const { reduceMotion } = useRoot()
+  // The registry is made once, so what it reads of the page's props and context comes through a ref.
+  const jumps = useRef(reduceMotion)
+  jumps.current = reduceMotion
   const folds = useRef(new Set<Fold>())
   const fades = useRef(new Set<HTMLElement>())
   const registry = useRef<Registry>({
@@ -119,7 +124,7 @@ export function ScrollPage({ className, children }: { className?: string; childr
       const start = performance.now()
       // How far it can go is read each frame, since what it scrolls to may still be opening.
       const step = () => {
-        const t = Math.min(1, (performance.now() - start) / SCROLL_TO_MS)
+        const t = jumps.current ? 1 : Math.min(1, (performance.now() - start) / SCROLL_TO_MS)
         box.scrollTop = Math.min(box.scrollHeight - box.clientHeight, from + (to - from) * (1 - (1 - t) * (1 - t)))
         if (t < 1) requestAnimationFrame(step)
       }

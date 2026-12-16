@@ -34,11 +34,13 @@ const DRAG = { start: 6, away: 1 / 3, fling: 0.5, speedOver: 80, ms: 200 }
 /** How far past the box's edge a card slides, to clear the screen's edge. */
 const CLEAR = 16
 
-function useDragAway(onAway: () => void, scale: number) {
+function useDragAway(onAway: () => void) {
+  const { scale, reduceMotion } = useRoot()
   const [dx, setDx] = useState(0)
   const [dragging, setDragging] = useState(false)
   const moved = useRef(false)
   const away = (width: number) => {
+    if (reduceMotion) return onAway()
     setDx(width + CLEAR)
     window.setTimeout(onAway, DRAG.ms)
   }
@@ -137,10 +139,9 @@ export function NoteBody({ note, measuring }: { note: Note; measuring?: boolean 
 }
 
 export function NoteCard({ note: given, lifetime, onOpen, onDismiss, onExpire }: { note: Note; lifetime: number | undefined; onOpen: () => void; onDismiss: () => void; onExpire: () => void }) {
-  const { scale } = useRoot()
   const card = useRef<HTMLDivElement>(null)
   const nudge = useRef<HTMLDivElement>(null)
-  const drag = useDragAway(onDismiss, scale)
+  const drag = useDragAway(onDismiss)
   // A held card whose news moves on changes in place: its words fade out, it eases to the new words' height, and they fade in.
   const moment = useMoment(given.text, given)
   const note = moment.shown

@@ -8,18 +8,19 @@ import { useRoot } from "./root.tsx"
 /** A popup stays mounted this long after it closes, in milliseconds, so its way out can play. */
 const EXIT = 100
 
-/** Keeps a popup mounted through its way out: `leaving` is true from its close until it unmounts. */
-export function usePresence(open: boolean): { mounted: boolean; leaving: boolean } {
+/** Keeps a popup mounted through its way out, `exit` milliseconds: `leaving` is true from its close until it unmounts. With motion reduced it has no way out to play. */
+export function usePresence(open: boolean, exit = EXIT): { mounted: boolean; leaving: boolean } {
+  const { reduceMotion } = useRoot()
   const [mounted, setMounted] = useState(open)
   useEffect(() => {
     if (open) {
       setMounted(true)
       return
     }
-    const timer = window.setTimeout(() => setMounted(false), EXIT)
+    const timer = window.setTimeout(() => setMounted(false), exit)
     return () => window.clearTimeout(timer)
-  }, [open])
-  return { mounted: open || mounted, leaving: !open }
+  }, [open, exit])
+  return { mounted: open || (mounted && !reduceMotion), leaving: !open }
 }
 
 /** Places a popup against its anchor, in the kit root's units, and again whenever the page moves under it. */

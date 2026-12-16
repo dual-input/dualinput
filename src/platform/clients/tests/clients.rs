@@ -515,7 +515,9 @@ fn the_core_slice_gives_the_version_the_hash_and_the_username_before_setup_is_do
         .iter()
         .filter_map(|s| s["key"].as_str())
         .collect();
-    assert!(keys.contains(&"app.setup-done") && keys.contains(&"app.guide-done"));
+    for key in ["app.setup-done", "app.guide-done", "app.reduce-motion"] {
+        assert!(keys.contains(&key), "the apps read {key}");
+    }
 
     let (core, _) = Core::start(Some(r#"{ "app.setup-done": true }"#));
     assert!(

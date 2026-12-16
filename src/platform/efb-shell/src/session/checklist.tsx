@@ -11,7 +11,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 
 export type ChecklistItem = { id: string; name: string; value: string; description?: string }
 
-/** A name too long for its line slides left to show its end while the pointer rests on its row: after a beat, so a pointer passing over doesn't set it moving, at a pace to read by, and back once the pointer leaves. */
+/** A name too long for its line slides left to show its end while the pointer rests on its row: after a beat, so a pointer passing over doesn't set it moving, at a pace to read by, and back once the pointer leaves. With motion reduced it still slides, as scrolling does, since a jump to the end would take its start away unread. */
 const SLIDE = { wait: 500, pxPerSecond: 50, backMs: 250 }
 const LEADER = ".".repeat(80)
 const capFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -28,6 +28,7 @@ function Name({ text, sliding }: { text: string; sliding: boolean }) {
     <span ref={line} className="relative top-px mr-3 min-w-0 overflow-hidden whitespace-nowrap">
       <span
         ref={name}
+        data-moves=""
         className="inline-block"
         style={{ transform: go ? `translateX(${-past}px)` : undefined, transition: go ? `transform ${(past / SLIDE.pxPerSecond) * 1000}ms linear ${SLIDE.wait}ms` : `transform ${SLIDE.backMs}ms ease-out` }}
       >

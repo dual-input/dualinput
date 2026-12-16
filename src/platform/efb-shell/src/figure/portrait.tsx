@@ -1,13 +1,17 @@
 // A portrait of the pilot's figure as their crew sees it in the cockpit, for the crew card: the spheres and sticks
 // the in-sim model builds, at its sizes and in its seated pose, lit like a studio photo and cropped at the waist,
 // its hands holding the portrait's bottom edge. The head turns about its eye toward a direction the caller sets,
-// easing there, and it startles when the pilot picks another color.
+// easing there, and it startles when the pilot picks another color. With motion reduced it snaps to a look, and into and out
+// of the startle.
 
+import { useRoot } from "@dualinput/ui"
 import { useEffect, useRef } from "react"
 import type { RefObject } from "react"
 
+import { snapLook } from "@dualinput/crew/held"
 import { add, clamp01, cross, dot, scale, SPEC, sub, unit } from "@dualinput/crew/trace"
 import type { Shape, V } from "@dualinput/crew/trace"
+import { LOOKS, STARTLED, TIMING } from "./choreography.ts"
 import { FigureDrawing } from "./drawing.ts"
 import type { Projection } from "./drawing.ts"
 
@@ -130,6 +134,7 @@ function grab(t: number): number {
  * that clips it, and the hands in a drawing of their own over that box, whose edge they hang over.
  */
 export function FigurePortrait({ hex, size, aim }: { hex: string; size: number; aim: RefObject<V> }) {
+  const { reduceMotion } = useRoot()
   const bodyHolder = useRef<HTMLDivElement>(null)
   const handsHolder = useRef<HTMLDivElement>(null)
   const shadows = useRef<(SVGCircleElement | null)[]>([])
@@ -158,12 +163,20 @@ export function FigurePortrait({ hex, size, aim }: { hex: string; size: number; 
     let look: V = aim.current
     let drawn = false
     let frame = 0
+    let lookedAt = -Infinity
+    let shown = Infinity
+    /** Where it looks next, and how far into its startle it is, in seconds. */
+    const eased = (now: number) => ({ next: unit(add(look, scale(sub(aim.current, look), 0.12))), since: (now - startled.current) / 1000 })
+    const snapped = (now: number) => ({ next: now - lookedAt < TIMING.look ? look : snapLook(aim.current, look, LOOKS), since: now - startled.current < STARTLED.hold ? STARTLED.at : Infinity })
     const tick = () => {
-      const next = unit(add(look, scale(sub(aim.current, look), 0.12)))
+      const now = performance.now()
+      const { next, since } = (reduceMotion ? snapped : eased)(now)
       const turning = Math.hypot(...sub(next, look)) > 2e-4
-      const since = (performance.now() - startled.current) / 1000
-      if (turning || since < STARTLE.length + LAST_LAG + 0.05 || !drawn) {
+      if (turning) lookedAt = now
+      const startling = reduceMotion ? since !== shown : since < STARTLE.length + LAST_LAG + 0.05
+      if (turning || startling || !drawn) {
         look = next
+        shown = since
         const head = jolt(since - STARTLE.head.lag)
         const lifts = STARTLE.hands.map((hand) => STARTLE.height * hand.gain * grab(since - hand.lag))
         const moved = lifts.map((lift, k): V => [-Math.sign(HANDS[k as 0 | 1][0]) * STARTLE.grab.inward * lift, lift, -STARTLE.grab.back * lift]) as [V, V]
@@ -184,7 +197,7 @@ export function FigurePortrait({ hex, size, aim }: { hex: string; size: number; 
     }
     // The aim is a ref, read each frame, and the size is the card's for its life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [reduceMotion])
 
   const strip = Math.round(size * OVERHANG)
   return (

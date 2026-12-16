@@ -67,7 +67,7 @@ export function CodeInput({ value, onChange, groups = [3, 3], disabled, invalid,
                       />
                     )}
                     {value[index]}
-                    {isActive && value.length < length && <div className="pointer-events-none absolute h-4 animate-caret border-l border-foreground" />}
+                    {isActive && value.length < length && <div data-moves="" className="pointer-events-none absolute h-4 animate-caret border-l border-foreground" />}
                   </div>
                 )
               })}

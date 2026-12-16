@@ -30,7 +30,7 @@ import { ShellContext, startParts, stopParts } from "./part.ts"
 import type { Part, Shell } from "./part.ts"
 import { SessionTab } from "./session/session-tab.tsx"
 import { SetupFlow } from "./setup/setup-flow.tsx"
-import { FIGURE_COLOR, NAME, SETUP_DONE, useSetting, writeSetting } from "./settings/setting.ts"
+import { FIGURE_COLOR, NAME, REDUCE_MOTION, SETUP_DONE, useSetting, writeSetting } from "./settings/setting.ts"
 import { SettingsPage } from "./settings/settings-page.tsx"
 import type { SimWindow } from "./sim-window.ts"
 import { isCurrentApp, useEverShown, useViewSize } from "./view.ts"
@@ -171,6 +171,7 @@ export function Frame({ host, link, desktop, sim, version, parts }: FrameProps) 
     return () => window.clearInterval(timer)
   }, [sim])
   const everShown = useEverShown()
+  const reduceMotion = useSetting(link, REDUCE_MOTION) === true
   const restartSim = () => {
     const sent = desktop.ask({ t: "restart-sim" })
     if (!sent) toast(NO_DESKTOP_APP)
@@ -180,7 +181,7 @@ export function Frame({ host, link, desktop, sim, version, parts }: FrameProps) 
   const inSetup = !down && !mismatch && setupDone === false && !continued
   return (
     <ShellContext.Provider value={shell}>
-      <Root scale={scale} style={{ width, height, overflow: "hidden" }}>
+      <Root scale={scale} reduceMotion={reduceMotion} style={{ width, height, overflow: "hidden" }}>
         <HeadColors members={session?.members}>
           <div data-app-frame className="relative flex h-full flex-col bg-background" style={{ paddingTop: inset }}>
             {inSetup ? (

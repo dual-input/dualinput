@@ -2,7 +2,8 @@
 // late and at its own pace, both seeded by its pilot's ID, so a sweep ripples across the crew, and rests
 // when the cursor leaves. Over this pilot's unpressed Ready every head looks at it and bobs, over Leave every
 // head shakes slowly, and a pilot who readies nods while the rest turn to them for a moment
-// (record/areas/interface/decisions.md, "In preflight the heads watch the cursor").
+// (record/areas/interface/decisions.md, "In preflight the heads watch the cursor"). With motion reduced they do the same
+// in stop motion, as `held.ts` says.
 //
 // A head draws by one pass a frame, blended into the passes before, so its edges smooth over a few frames,
 // and only while its look moves and for a few frames after, so a still cursor costs nothing. One loop draws
@@ -12,6 +13,7 @@
 import { useLayoutEffect, useRef } from "react"
 import type { RefObject } from "react"
 
+import { snapLook } from "./held.ts"
 import { albedo, display, headShapes, hitBall, hitNormal, hitStick, offset, present, shade, SPEC, unit } from "./trace.ts"
 import type { Shape, V } from "./trace.ts"
 
@@ -35,6 +37,14 @@ const LIVE = {
   /** How many frames a head that stopped moving keeps smoothing, and how many passes a head that never moves takes. */
   converge: 8,
   stillPasses: 16,
+}
+/** The same in stop motion: the directions a head looks in and the least it holds one, the nod's one dip, the bob's dip and the rest between two, and the shake's two sides. Their angles are wider than above, since a head that snaps there and back has no travel to show the motion by. */
+const HELD = {
+  look: { step: 24, slack: 0.2 },
+  lookMs: 250,
+  nod: { deg: 20, ms: 267 },
+  bob: { deg: 10, ms: 233 },
+  shake: { deg: 14, ms: 300 },
 }
 const DEG = Math.PI / 180
 
@@ -116,7 +126,7 @@ function sampleAt(t: number): Sample | undefined {
 // ---------------------------------------------------------------- a crew's minds
 
 /** A pilot's heads in one card share one mind, so the crew list's head and the folded row's look the same way, and the row's takes over from the list's as the card folds without a jump. */
-type Mind = { look: V; t: number; delay: number; settle: number; random: () => number; nodAt: number; glance?: { of: Mind; until: number }; heads: Set<HTMLElement> }
+type Mind = { look: V; t: number; heldSince: number; delay: number; settle: number; random: () => number; nodAt: number; glance?: { of: Mind; until: number }; heads: Set<HTMLElement> }
 
 /** A pilot's ID, hashed, seeds their head's own random numbers (mulberry32). */
 function seeded(id: string): () => number {
@@ -129,10 +139,11 @@ function seeded(id: string): () => number {
   }
 }
 
-/** The minds of one card's heads. `scale` is the root's, which turns the cursor's window pixels into the units a head's rect reads in. */
+/** The minds of one card's heads. `scale` is the root's, which turns the cursor's window pixels into the units a head's rect reads in, and `stopMotion` says the pilot reduced motion. */
 export class Crew {
   private readonly minds = new Map<string, Mind>()
   scale = 1
+  stopMotion = false
 
   mind(pilot: string): Mind {
     let mind = this.minds.get(pilot)
@@ -140,7 +151,7 @@ export class Crew {
       const random = seeded(pilot)
       const [d0, d1] = LIVE.delay as [number, number]
       const [s0, s1] = LIVE.settle as [number, number]
-      mind = { look: REST_LOOK, t: performance.now(), delay: d0 + random() * (d1 - d0), settle: s0 + random() * (s1 - s0), random, nodAt: -Infinity, heads: new Set() }
+      mind = { look: REST_LOOK, t: performance.now(), heldSince: -Infinity, delay: d0 + random() * (d1 - d0), settle: s0 + random() * (s1 - s0), random, nodAt: -Infinity, heads: new Set() }
       this.minds.set(pilot, mind)
     }
     return mind
@@ -190,6 +201,23 @@ function aim(mind: Mind, now: number, scale: number): { to: V; settle: number; b
     return { to: lookAt(head, r.left + r.width / 2, r.top + r.height / 2), settle: mind.settle, bob: true, shake: false }
   }
   return { to: lookAt(head, s.x / scale, s.y / scale), settle: mind.settle, bob: false, shake: s.cue?.getAttribute(HEAD_CUE) === "leave" }
+}
+
+/** A mind's look this frame in stop motion: the direction it holds, with a nod's dip, the bob over Ready, or the shake over Leave. */
+function heldLookOf(mind: Mind, now: number, scale: number): V {
+  const { to, bob, shake } = aim(mind, now, scale)
+  if (now - mind.heldSince >= HELD.lookMs) {
+    // At rest it holds its own look, which isn't one of the grid's.
+    const look = to === REST_LOOK ? REST_LOOK : snapLook(to, mind.look, HELD.look)
+    if (look !== mind.look) mind.heldSince = now
+    mind.look = look
+  }
+  mind.t = now
+  const nodding = now - mind.nodAt < HELD.nod.ms
+  const bobbing = bob && Math.floor(now / HELD.bob.ms) % 2 === 0
+  const dip = nodding ? HELD.nod.deg : bobbing ? HELD.bob.deg : 0
+  const look = dip ? norm([mind.look[0], mind.look[1] - Math.tan(dip * DEG), mind.look[2]]) : mind.look
+  return shake ? yawed(look, HELD.shake.deg * DEG * (Math.floor(now / HELD.shake.ms) % 2 ? 1 : -1)) : look
 }
 
 /** A mind's look this frame, eased toward where it aims as a first-order lag, which settles in about three of its settle constants, plus a nod's dip, the bob over Ready, or the shake over Leave. */
@@ -375,7 +403,8 @@ function tick(): void {
       head.stale = true
       continue
     }
-    const base = head.mind ? lookOf(head.mind, now, head.crew!.scale) : head.look
+    const held = !!head.crew?.stopMotion
+    const base = head.mind ? (held ? heldLookOf : lookOf)(head.mind, now, head.crew!.scale) : head.look
     const look = turned(base, (head.part && turns.get(head.part)) || 0)
     // A head that hasn't moved since it last drew keeps drawing until its edges have smoothed, then rests.
     const moved = Math.acos(Math.min(1, look[0] * head.drawn[0] + look[1] * head.drawn[1] + look[2] * head.drawn[2])) > 0.2 * DEG
@@ -384,8 +413,8 @@ function tick(): void {
     const shapes = headShapes(look)
     const box = reach(shapes, head.w, head.dpr, head.center)
     if (head.stale) head.acc.fill(0)
-    // A head that doesn't watch averages its passes evenly, and one that does leans on its latest, so it keeps up.
-    const blend = head.stale ? 1 : head.mind ? LIVE.blend : 1 / (head.still + 1)
+    // A head that holds a pose averages its passes evenly, the first of them replacing the pose before, and one whose look eases leans on its latest, so it keeps up.
+    const blend = head.stale ? 1 : head.mind && !held ? LIVE.blend : 1 / (head.still + 1)
     const before = head.stale ? box : head.box
     pass(head, shapes, head.n++ % LIVE.stillPasses, blend, box, before)
     head.box = box

@@ -1,4 +1,5 @@
 {
+  "name": "dualinput",
   "private": true,
   "type": "module",
   "engines": {

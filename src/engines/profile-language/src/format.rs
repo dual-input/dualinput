@@ -826,7 +826,6 @@ mod tests {
             "notes: |\n  | a | b |\n  | c | d |\n",
             "notes: |\n  - a\n    - *b*\n",
             "notes: >\n  a\n  *b*\n",
-            "notes:\n  First.\n\n  Second\n\n\n  - *b*\n",
             "notes: First.\n\n  Second.\n",
             "notes:\n  'First.\n\n  Second.'\n",
         ] {
@@ -835,8 +834,37 @@ mod tests {
         }
     }
 
-    /// A YAML list under `notes:`, and a number, are the checker's to refuse, so the rest of their
-    /// file still gets its layout.
+    /// Text typed below a `notes:` with no `|` reads to pilots as its author typed it, where YAML
+    /// would join its lines, cut it at a ` #`, or refuse it, as it refuses a `**` at its start.
+    #[test]
+    fn notes_typed_with_no_bar_are_written_with_one() {
+        for (typed, written) in [
+            ("This is a test", "This is a test"),
+            ("One\n\n  Two", "One\n\n  Two"),
+            ("Then:\n  1. One\n  2. Two", "Then:\n  1. One\n  2. Two"),
+            ("- One\n  - *Two*", "- One\n  - _Two_"),
+            ("Tip: set it first", "Tip: set it first"),
+            ("Set COM 1 # not COM 2", "Set COM 1 # not COM 2"),
+            ("**Both** pilots", "**Both** pilots"),
+        ] {
+            let file = |notes: &str| format!("maker: M\n\n{notes}\nstate:\n  a:\n    name: A\n");
+            let out = formatted(&file(&format!("notes:\n  {typed}\n")));
+            assert_eq!(out, file(&format!("notes: |\n  {written}\n")));
+            assert_eq!(formatted(&out), out);
+
+            let entrys = |notes: &str| {
+                let notes = notes.replace("\n  ", "\n      ");
+                format!("state:\n  a:\n    name: A\n    {notes}\n    read: L('X')\n")
+            };
+            assert_eq!(
+                formatted(&entrys(&format!("notes:\n  {typed}"))),
+                entrys(&format!("notes: |\n  {written}"))
+            );
+        }
+    }
+
+    /// A YAML list of quoted items or blocks under `notes:`, and a number, are the checker's to
+    /// refuse, so the rest of their file still gets its layout.
     #[test]
     fn notes_that_arent_text_stay_as_typed() {
         for notes in [

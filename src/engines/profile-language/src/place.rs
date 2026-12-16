@@ -12,6 +12,11 @@
 //! less, as YAML reads the lines as typed, so a script keeps its place under its `write: |`; and a
 //! comment moves with the line below it. A line it can't place keeps the indent it was typed at,
 //! so where that breaks the YAML, the file still gets no edits.
+//!
+//! Notes for pilots are an author's own words, and YAML reads words its own way where the key has
+//! no `|`: it joins their lines, drops what follows a ` #`, and refuses `**` at their start. So
+//! a `notes:` with its text on the lines below it gets its `|` here, before anything reads the text
+//! as YAML (the note of 2026-12-16 in 03-the-extension.md).
 
 use profile_engine::{LAYOUT, Table, Taken, fields, taken};
 
@@ -77,6 +82,10 @@ struct Script {
     typed: usize,
     /// The indent its text starts at as typed, once its first line with text says.
     content: Option<usize>,
+    /// Whether a line left of its first line is its text too, as in notes typed with no `|`, where
+    /// YAML takes any indent past the key's. The line goes to the first one's indent, since a `|`
+    /// block ends at a line left of it.
+    ragged: bool,
     /// How far its key moved.
     shift: isize,
 }
@@ -115,9 +124,14 @@ pub(crate) fn place(text: &str) -> String {
         anchor: None,
         script: None,
     };
-    let lines: Vec<Line> = text
+    let raw: Vec<&str> = text
         .split('\n')
-        .map(|l| p.line(l.strip_suffix('\r').unwrap_or(l)))
+        .map(|l| l.strip_suffix('\r').unwrap_or(l))
+        .collect();
+    let lines: Vec<Line> = raw
+        .iter()
+        .enumerate()
+        .map(|(n, l)| p.line(l, &raw[n + 1..]))
         .collect();
     comments_with_the_line_below(&lines)
         .into_iter()
@@ -198,8 +212,9 @@ struct Placer {
 }
 
 impl Placer {
-    fn line(&mut self, raw: &str) -> Line {
-        let line = self.place_line(raw);
+    /// The line `raw`, with the lines below it.
+    fn line(&mut self, raw: &str, below: &[&str]) -> Line {
+        let line = self.place_line(raw, below);
         if let (Kind::Placed(placed), None) = (line.kind, &self.script) {
             self.listed = match outline::head(&line.text, 0).0 {
                 Head::Item { key, .. } if self.lists => Some((line.typed, placed + key.column)),
@@ -210,7 +225,7 @@ impl Placer {
         line
     }
 
-    fn place_line(&mut self, raw: &str) -> Line {
+    fn place_line(&mut self, raw: &str, below: &[&str]) -> Line {
         if let Some(line) = self.in_script(raw) {
             return line;
         }
@@ -270,7 +285,55 @@ impl Placer {
         let placed = self.key(typed, &key, value.is_some());
         let every = key == "location" && value.is_none();
         self.after(typed, placed, &head, every);
-        line(Kind::Placed(placed))
+        let mut line = line(Kind::Placed(placed));
+        if key == "notes"
+            && value.is_none()
+            && let Some(content) = self.notes_below(typed, placed, below)
+            && let Some(rest) = line.text.strip_prefix("notes:")
+        {
+            line.text = format!("notes: |{rest}");
+            self.script = Some(Script {
+                typed,
+                content: Some(content),
+                ragged: true,
+                shift: placed as isize - typed as isize,
+            });
+        }
+        line
+    }
+
+    /// The indent of the first line of the text below a `notes:` with no value, typed at `typed`
+    /// and placed at `placed`, or none where a `|` would do harm: where the field isn't notes for
+    /// pilots; where nothing is below it but comments; where its first line is in quotes or opens
+    /// a block, which YAML reads as its author meant; and where a key of the format's is among the
+    /// lines, which is most likely the next field or block at the wrong indent.
+    fn notes_below(&self, typed: usize, placed: usize, below: &[&str]) -> Option<usize> {
+        let profiles = placed == 0;
+        let entrys = self.block == Block::Entries && self.item && placed == FIELD;
+        if !profiles && !entrys {
+            return None;
+        }
+        let text: Vec<String> = below
+            .iter()
+            .map(|l| expand_tabs(l))
+            .take_while(|l| is_blank(l) || indent_of(l) > typed)
+            .filter(|l| !is_blank(l))
+            .collect();
+        let first = text.first()?;
+        let start = first.trim_start();
+        let start = start.strip_prefix("- ").unwrap_or(start).trim();
+        let formats_key = |l: &String| match outline::head(l, indent_of(l)).0 {
+            Head::Key { key, .. } => key.text().is_some_and(|k| match profiles {
+                true => LAYOUT.contains(&k.as_str()),
+                false => taken(Table::StateEntry, &k).is_some(),
+            }),
+            _ => false,
+        };
+        let stays = start.starts_with(['\'', '"'])
+            || outline::is_block_header(start)
+            || text.iter().all(|l| is_comment(l))
+            || text.iter().any(|l| !is_comment(l) && formats_key(l));
+        (!stays).then(|| indent_of(first))
     }
 
     /// The line, if it's one of a script's, moved as far as the script's key. A tab past the
@@ -299,9 +362,9 @@ impl Placer {
             (typed, expanded[typed..].to_string())
         };
         let content = *script.content.get_or_insert(typed);
-        if typed > script.typed && typed >= content {
+        if typed > script.typed && (typed >= content || script.ragged) {
             return Some(Line {
-                kind: Kind::Placed(moved(typed, script.shift)),
+                kind: Kind::Placed(moved(typed.max(content), script.shift)),
                 typed,
                 text,
             });
@@ -434,6 +497,7 @@ fn script(typed: usize, placed: usize, header: &str) -> Script {
             .chars()
             .find_map(|c| c.to_digit(10))
             .map(|d| typed + d as usize),
+        ragged: false,
         shift: placed as isize - typed as isize,
     }
 }
@@ -507,6 +571,42 @@ mod tests {
         assert_eq!(
             place("aircraft:\n  notes: |\n    a\n"),
             "aircraft:\nnotes: |\n  a\n"
+        );
+    }
+
+    #[test]
+    fn notes_typed_with_no_bar_get_one_and_a_line_left_of_their_first_joins_it() {
+        let typed = "notes:   # what pilots read\n    **Both** pilots:\n  1. Tip: go slowly # for now\n\n      - one\nstate:\n  a:\n      name: A\n      notes:\n        Turn it\n      read: L('X')\n";
+        let placed = "notes: |   # what pilots read\n    **Both** pilots:\n    1. Tip: go slowly # for now\n\n      - one\nstate:\n  a:\n    name: A\n    notes: |\n      Turn it\n    read: L('X')\n";
+        assert_eq!(place(typed), placed);
+        assert_eq!(place(placed), placed);
+        assert_eq!(
+            place("notes:\r\n\tOne\r\n\tTwo\r\n"),
+            "notes: |\n  One\n  Two\n"
+        );
+    }
+
+    #[test]
+    fn notes_get_no_bar_where_one_would_do_harm() {
+        for kept in [
+            "notes:\n\naircraft:\n  variants:\n",
+            "notes:\n  # nothing to say yet\n",
+            "notes:\n  'In quotes'\n",
+            "notes:\n  - 'In quotes'\n",
+            "notes:\n  >\n  Folded\n",
+            "notes: On its line\n  and below it\n",
+            "checklist:\n  map:\n    name: M\n    notes:\n      An item takes none\n",
+        ] {
+            assert_eq!(place(kept), kept);
+        }
+        // A field or a block at the wrong indent goes to its place, as it does below any key.
+        assert_eq!(
+            place("state:\n  a:\n    notes:\n      Turn it\n      read: L('X')\n"),
+            "state:\n  a:\n    notes:\n      Turn it\n    read: L('X')\n"
+        );
+        assert_eq!(
+            place("notes:\n  aircraft:\n    variants:\n"),
+            "notes:\naircraft:\n  variants:\n"
         );
     }
 

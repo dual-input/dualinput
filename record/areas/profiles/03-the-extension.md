@@ -12,7 +12,10 @@ Decides:     What the extension does for an author; the profile language and its
 > - In [completion and hovers](#completion-and-hovers), `notes` at the top level completes as a `|` block, and nothing completes inside one, since it's the author's own words.
 > - In [formatting](#formatting), Enter after a list item starts the next, with its `- ` or its number, and Enter on one left empty ends the list.
 >   A save writes the markup in its one spelling, counts a numbered list from its first number, and fills lines to column 100, as it does a comment's.
->   A text with a line the markup doesn't take, such as a table's, keeps its lines, since filling them would join its rows, and so does one over several lines with no `|`.
+>   A text with a line the markup doesn't take, such as a table's, keeps its lines, since filling them would join its rows.
+>   Text typed on the lines below a `notes:` with no `|` gets the `|`, since YAML would join its lines, drop what follows a ` #`, and refuse a `**` at its start (user, 2026-12-16).
+>   It stays as typed where its first line is in quotes or opens a block, where it's all comments, and where one of its lines is a key of the format's, which is most likely the next field at the wrong indent.
+>   Text that starts on the key's own line gets no `|`, since a ` #` there is a comment as after any value, so over several lines it keeps them, with the checker's warning.
 > - In [highlighting](#highlighting), bold text is bold and underlined text underlined, both in the green of text an author writes, and a list's dashes and numbers look as a list's dash does.
 >   A mark that opens on one line and closes on the next shows no look, though pilots see it as meant.
 > - VS Code shows no preview of the slip, since home shows the real one at each save (user, 2026-12-16).

@@ -26,9 +26,6 @@ import { useCardFold } from "./use-card-fold.ts"
 const TURN = { hold: 900, reducedHold: 400, out: 110, ease: 300 }
 const SLOW_AFTER = 6000
 
-/** How far under the page's top the pinned card rests, as `pt-px`, so its edge isn't cut by the box's clip. */
-const pinned: CSSProperties = { position: "-webkit-sticky" as CSSProperties["position"], top: 0 }
-
 /** How much the rooms easing inside a box have still to grow, so the box can set the height it will have rather than the one it has mid-ease. */
 function stillEasing(box: HTMLElement): number {
   return Array.from(box.querySelectorAll<HTMLElement>("[data-ease-to]")).reduce((sum, room) => sum + Number(room.dataset.easeTo) - room.offsetHeight, 0)
@@ -205,7 +202,8 @@ export function SessionTab({ parts }: { parts: Part[] }) {
           // The room under a list that runs past the page by less than the fold, on top of the page's 20px. Its foot fades as every scroll box's does, and its top fades under the folded card instead, which pins there.
           style={scrolls ? { paddingBottom: 20 + fold.pad, ...fadeMask(false, fold.scroller.below, 0, 32) } : undefined}
         >
-          <div className={cx("relative flex shrink-0 flex-col", scrolls && "z-20 -mx-5 bg-background px-5")} style={scrolls ? pinned : undefined}>
+          {/* Pinned by a class, since the stylesheet gives it both spellings, and each engine takes one: Coherent GT `-webkit-sticky`, and a browser, which draws the dev page and the docs' pictures, `sticky`. An inline style holds one, and with Coherent GT's the folded card scrolled away in a browser. */}
+          <div className={cx("flex shrink-0 flex-col", scrolls ? "sticky top-0 z-20 -mx-5 bg-background px-5" : "relative")}>
             {/* Reaches past the pinned card's top, since Coherent GT pins it a pixel or two below the box's edge, where what scrolls under would show above it (record/areas/architecture/coherent-gt.md). The box's clip cuts this off at its edge. */}
             {scrolls && <div className="absolute inset-x-0 bottom-full h-2 bg-background" />}
             {/* A layer under the pinned card, where the box's mask can't reach, once something has gone under the folded card; only then, or hanging below it would make a short page scroll by its overhang. */}

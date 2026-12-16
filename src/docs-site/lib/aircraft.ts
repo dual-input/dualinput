@@ -1,8 +1,7 @@
-// The aircraft the Supported aircraft page lists, from the index the profiles' site publishes, with each profile's
-// contributors from the submission bot, both of which prepare.ts fetches as the site builds, so the list is the profiles
-// pilots download (record/areas/docs/decisions.md, "The pilots' section covers Dual Input from installing it to sending
-// a bug report"). docs.yml builds the site each day as well as on each push, since the profiles publish from a
-// repository of their own.
+// The aircraft the Supported aircraft page lists, with each profile's contributors, from the index the profiles' site
+// publishes, which prepare.ts fetches as the site builds, so the list is the profiles pilots download
+// (record/areas/docs/decisions.md, "The pilots' section covers Dual Input from installing it to sending a bug report").
+// docs.yml builds the site each day as well as on each push, since the profiles publish from a repository of their own.
 import fs from "node:fs"
 import path from "node:path"
 
@@ -20,7 +19,7 @@ const aircraft = z.object({
 })
 
 const listed = aircraft.extend({
-  /** Who changed its profile, by display name, most changes first, as the bot credits them. */
+  /** Who wrote its profile, by the name they go by now, most lines first. */
   contributors: z.array(z.string()),
 })
 
@@ -28,11 +27,21 @@ export type SupportedAircraft = z.infer<typeof listed>
 
 /**
  * The index as src/engines/profile-engine/src/index.rs writes it, each profile's bundles oldest first, each bundle
- * carrying what the EFB app shows of its aircraft, of which the site reads the newest's.
+ * carrying what the EFB app shows of its aircraft, of which the site reads the newest's, and its contributors, most
+ * lines first, by their accounts' IDs, which `people` gives the names of.
  */
-const index = z.object({ profiles: z.array(z.object({ path: z.string(), bundles: z.array(aircraft).min(1) })) })
+const index = z.object({
+  profiles: z.array(z.object({ path: z.string(), bundles: z.array(aircraft).min(1), contributors: z.array(z.object({ person: z.string() })).default([]) })),
+  people: z.record(z.string(), z.object({ name: z.string() })).default({}),
+})
 
-/** The bot's contributors request (src/bot/src/contributors.ts): each profile's and module's file and its contributors. */
+/**
+ * The bot's contributors request (src/bot/src/contributors.ts): each profile's and module's file, and whoever submitted
+ * it. An index that 0.5.0's builder or an older one wrote names nobody, so the list takes its credits from here until a
+ * newer one has published.
+ *
+ * TODO: take this, `BOT`, and the bot's request out once https://profiles.dualinput.app/index.json has `people`.
+ */
 const credits = z.object({ files: z.record(z.string(), z.array(z.string())) })
 
 /** What prepare.ts writes, which git ignores. */
@@ -46,13 +55,15 @@ async function fetched<T>(url: string, schema: z.ZodType<T>): Promise<T> {
   return read.data
 }
 
-/** Fetches the profiles' index and their contributors, and writes each profile's aircraft, as its newest bundle gives it, for the build. */
+/** Fetches the profiles' index, and writes each profile's aircraft, as its newest bundle gives it, and who wrote it, for the build. */
 export async function writeSupportedAircraft(): Promise<void> {
-  const [published, credited] = await Promise.all([fetched(`${PROFILES_SITE}/index.json`, index), fetched(`${BOT}/v1/contributors`, credits)])
-  const list = published.profiles.map(({ path: profile, bundles }) => {
+  const { profiles, people } = await fetched(`${PROFILES_SITE}/index.json`, index)
+  const submitted = Object.keys(people).length ? undefined : await fetched(`${BOT}/v1/contributors`, credits)
+  const list = profiles.map(({ path: profile, bundles, contributors }) => {
     const { maker, name, status } = bundles.at(-1)!
     // The index names a profile as an import names a module, `aircraft/asobo-c172sp`, and the bot by its file.
-    return { maker, name, status, contributors: credited.files[`${profile}.yaml`] ?? [] }
+    const names = submitted ? submitted.files[`${profile}.yaml`] : contributors.map(({ person }) => people[person]?.name ?? "").filter(Boolean)
+    return { maker, name, status, contributors: names ?? [] }
   })
   fs.writeFileSync(FILE, `${JSON.stringify(list, null, 2)}\n`)
 }
@@ -62,7 +73,7 @@ export function supportedAircraft(): SupportedAircraft[] {
   return z.array(listed).parse(JSON.parse(fs.readFileSync(FILE, "utf8")))
 }
 
-/** A profile's contributors as a line names them, "xip, Kai, and Ava". */
+/** A profile's contributors as a line names them, whoever wrote most of it first: "xip, Kai, and Ava". */
 export function credit(contributors: string[]): string {
   return new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(contributors)
 }

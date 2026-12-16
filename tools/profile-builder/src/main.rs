@@ -4,6 +4,7 @@
 //!   dualinput-profile-builder build <profile or folder> [--out <folder>]
 //!   dualinput-profile-builder watch <profile or folder> --out <folder>
 //!   dualinput-profile-builder publish --released <level> --profiles <folder> --pages <folder>
+//!   dualinput-profile-builder credits <folder>
 //!   dualinput-profile-builder format <profile, module, or folder> [--check]
 //!   dualinput-profile-builder serve
 //!   dualinput-profile-builder levels
@@ -11,6 +12,7 @@
 //! A profile is a file in a folder named `aircraft`, whose parent is the profiles' folder that
 //! imports are found from, as `profiles/aircraft/bksq-baronpro.yaml`.
 
+mod credits;
 mod format;
 mod publish;
 mod serve;
@@ -65,6 +67,7 @@ fn run(args: &[String]) -> Result<(), String> {
             let pages = flags.need("--pages")?;
             publish::publish(profiles, pages, released, &utc_now(), &mut Compiler::new())
         }
+        "credits" => print_credits(&flags.target()?),
         "format" => format::format(&flags.target()?, flags.check),
         "serve" => serve::serve(),
         "levels" => levels(),
@@ -77,6 +80,7 @@ fn usage() -> String {
   dualinput-profile-builder build <profile or folder> [--out <folder>]
   dualinput-profile-builder watch <profile or folder> --out <folder>
   dualinput-profile-builder publish --released <level> --profiles <folder> --pages <folder>
+  dualinput-profile-builder credits <folder>
   dualinput-profile-builder format <profile, module, or folder> [--check]
   dualinput-profile-builder serve
   dualinput-profile-builder levels"
@@ -125,6 +129,32 @@ impl Flags {
         self.get(flag)
             .ok_or_else(|| format!("{flag} is needed\n{}", usage()))
     }
+}
+
+/// Prints who wrote each profile and module in the repository at `root`, and fails if people.yaml
+/// doesn't read, or if any commit's author isn't at one of our addresses, so CI shows a push that
+/// would leave someone uncredited and their own address public. It names the commits and never the
+/// addresses, since CI's log is public.
+fn print_credits(root: &Path) -> Result<(), String> {
+    let written = credits::credits(root)?;
+    for (file, contributors) in &written.files {
+        let who: Vec<String> = contributors
+            .iter()
+            .map(|c| format!("{} {}", written.people[&c.person].name, c.lines))
+            .collect();
+        println!("{file}: {}", who.join(", "));
+    }
+    if let Some(why) = written.unread {
+        return Err(why);
+    }
+    let strangers = credits::strangers(root)?;
+    if strangers.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "These commits' authors aren't at an account's address, as <account ID>@profiles.dualinput.app, so nobody is credited for them, and the addresses they hold are public:\n{}",
+        strangers.join("\n")
+    ))
 }
 
 /// A profiles' folder on disk, which the engine reads files from by their paths inside it.

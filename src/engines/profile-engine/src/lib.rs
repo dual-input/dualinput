@@ -38,7 +38,9 @@ pub use format::{
     Aircraft, Count, EventEntry, Owner, Pace, PilotNotes, Profile, ProfileStatus, Read, Resolved,
     StateEntry, Steps, Variant, Write,
 };
-pub use index::{Index, IndexBundle, IndexProfile, Shown, covers};
+pub use index::{
+    Contribution, Index, IndexBundle, IndexModule, IndexProfile, Person, Shown, covers,
+};
 pub use levels::{Schema, declarations, schema};
 pub use names::{
     Allowed, Arg, Call, Fallback, KeyValue, Name, component_name_problem, component_path_problem,

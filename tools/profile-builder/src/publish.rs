@@ -5,17 +5,19 @@
 //! extension gets an author's files from (record/areas/profiles/09-getting-and-submitting.md,
 //! "Where the files come from").
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use profile_build::{Compiler, build};
-use profile_engine::{Index, IndexBundle};
+use profile_engine::{Index, IndexBundle, IndexModule};
 
+use crate::credits::{self, Credits};
 use crate::{Disk, module_files, print, profiles, write_whole};
 
 /// Builds each profile in `profiles_folder`, then, if none has an error and no two cover one
 /// folder or preset, writes each new bundle at a level up to `released` as `bundles/<hash>.yaml`
-/// in `pages`, the index, which lists only the profiles `profiles_folder` holds, and the sources.
+/// in `pages`, the index, which lists only the profiles `profiles_folder` holds, with who wrote
+/// them, and the sources.
 /// `released` is the highest level a release supports, which CI reads from the release's tag; a
 /// bundle above it waits for the release that brings its level, since a level can still change
 /// before then.
@@ -35,6 +37,8 @@ pub(crate) fn publish(
         ));
     }
     let (root, paths) = profiles(profiles_folder)?;
+    // Counted first, so a checkout that can't be counted publishes nothing.
+    let written = credits::credits(&root)?;
     let disk = Disk(root);
     let mut built = Vec::new();
     let mut failed = false;
@@ -126,8 +130,46 @@ pub(crate) fn publish(
             },
         );
     }
+    credit(&mut index, &disk.0, written);
     sources(&disk.0, &paths, pages)?;
     write_whole(&index_path, &index.encode())
+}
+
+/// Writes who wrote each profile and module `root` holds into the index, in place of what an
+/// earlier publish wrote, since a person's lines, name, and signature all change with no new bundle.
+fn credit(index: &mut Index, root: &Path, mut written: Credits) {
+    for commit in &written.strangers {
+        // GitHub shows a line that starts with `::warning` on the run's page.
+        println!(
+            "::warning::{commit} changed a profile or a module, and its author's address isn't an account's, so nobody is credited for it"
+        );
+    }
+    if let Some(why) = &written.unread {
+        println!(
+            "::warning::{}, so everyone goes by the name on their newest commit",
+            why.replace('\n', " ")
+        );
+    }
+    for p in &mut index.profiles {
+        p.contributors = written
+            .files
+            .remove(&format!("{}.yaml", p.path))
+            .unwrap_or_default();
+    }
+    index.modules = module_files(root)
+        .iter()
+        .filter_map(|file| {
+            Some(IndexModule {
+                path: entry_path(file).to_string(),
+                contributors: written.files.remove(file)?,
+            })
+        })
+        .collect();
+    let listed = index.profiles.iter().flat_map(|p| &p.contributors);
+    let listed = listed.chain(index.modules.iter().flat_map(|m| &m.contributors));
+    let listed: BTreeSet<&String> = listed.map(|c| &c.person).collect();
+    written.people.retain(|id, _| listed.contains(id));
+    index.people = written.people;
 }
 
 /// Writes each profile's file, `profiles` by their paths, and each module's as
@@ -167,6 +209,8 @@ mod tests {
     use super::*;
 
     use profile_build::STACK;
+
+    use crate::credits::tests::Repository;
 
     const BARON: &str = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\n";
 
@@ -334,6 +378,45 @@ mod tests {
                 first["modules/garmin/radio.yaml"]
             );
             let _ = std::fs::remove_dir_all(&dir);
+        });
+    }
+
+    #[test]
+    fn the_index_says_who_wrote_each_profile_and_module_and_drops_who_wrote_only_one_thats_gone() {
+        on_stack(|compiler| {
+            let repo = Repository::new("publish");
+            let pages = repo.0.join(".git").join("pages");
+            repo.put("aircraft/a.yaml", BARON);
+            repo.put("modules/radio.yaml", "maker: Garmin\nname: Radio\n");
+            repo.commit("a1a1a1a1", "mia", "a profile and a module");
+            repo.put("aircraft/b.yaml", &BARON.replace("press", "twin"));
+            repo.commit("b2b2b2b2", "theo", "another profile");
+            let mut publish = |now: &str| {
+                publish(&repo.0, &pages, 1, now, compiler).expect("publishes");
+                Index::parse(&std::fs::read(pages.join("index.json")).expect("an index"))
+                    .expect("reads")
+            };
+            let index = publish("2026-12-17T10:00:00Z");
+            let of = |index: &Index, at: usize| index.profiles[at].contributors[0].person.clone();
+            assert_eq!(
+                (of(&index, 0), of(&index, 1)),
+                ("a1a1a1a1".into(), "b2b2b2b2".into())
+            );
+            assert_eq!(index.modules[0].path, "modules/radio");
+            assert_eq!(index.modules[0].contributors[0].lines, 2);
+            assert_eq!(index.people.len(), 2);
+
+            // A name changes with no new bundle.
+            repo.put("people.yaml", "a1a1a1a1:\n  name: Mia\n");
+            std::fs::remove_file(repo.0.join("aircraft").join("b.yaml")).expect("b goes");
+            repo.commit("a1a1a1a1", "Mia", "a new name, and b taken out");
+            let index = publish("2026-12-18T10:00:00Z");
+            assert_eq!(index.people.len(), 1);
+            assert_eq!(index.people["a1a1a1a1"].name, "Mia");
+            assert_eq!(
+                index.profiles[0].bundles[0].published,
+                "2026-12-17T10:00:00Z"
+            );
         });
     }
 

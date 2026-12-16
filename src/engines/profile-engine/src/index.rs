@@ -2,13 +2,23 @@
 //! each profile, the bundles some level of the format takes (record/areas/profiles/02-units.md,
 //! "The index").
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::format::{Profile, ProfileStatus};
 
+/// A core reads the fields it knows and skips the rest, so a later release may add one. Each field
+/// added since the first index has a default, so a core reads the index an older builder wrote too.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Index {
     pub profiles: Vec<IndexProfile>,
+    /// Each module someone is credited for.
+    #[serde(default)]
+    pub modules: Vec<IndexModule>,
+    /// Everyone who wrote a line of a profile or module, by their account's ID.
+    #[serde(default)]
+    pub people: BTreeMap<String, Person>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +27,37 @@ pub struct IndexProfile {
     pub path: String,
     /// Oldest first, each at a higher level than the one before.
     pub bundles: Vec<IndexBundle>,
+    /// Who wrote it, most lines first. A module it imports has contributors of its own.
+    #[serde(default)]
+    pub contributors: Vec<Contribution>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IndexModule {
+    /// The module's path without `.yaml`, as `modules/garmin/gns-430`.
+    pub path: String,
+    /// Who wrote it, most lines first.
+    pub contributors: Vec<Contribution>,
+}
+
+/// One person's part of a profile or module
+/// (record/areas/profiles/09-getting-and-submitting.md, "Credit").
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Contribution {
+    /// Their account's ID, which `Index::people` holds them by.
+    pub person: String,
+    /// The lines they wrote, added up over the file's history.
+    pub lines: u32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Person {
+    /// The name they go by now.
+    pub name: String,
+    /// The signature they made, which only what draws it reads, so a later release can change what
+    /// one holds. Someone with none signs in the hand their ID gives them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<serde_json::Value>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -94,6 +135,7 @@ impl Index {
                 self.profiles.push(IndexProfile {
                     path: path.to_string(),
                     bundles: Vec::new(),
+                    contributors: Vec::new(),
                 });
                 self.profiles.sort_by(|a, b| a.path.cmp(&b.path));
                 self.profiles
@@ -166,6 +208,26 @@ mod tests {
         assert!(text.contains(r#""maker": "Black Square""#), "{text}");
         assert!(text.contains(r#""status": "partial""#), "{text}");
         assert_eq!(Index::parse(text.as_bytes()), Some(index));
+    }
+
+    #[test]
+    fn an_index_from_before_credits_reads_and_one_with_them_keeps_a_signature_as_it_came() {
+        let before = r#"{ "profiles": [{ "path": "aircraft/a", "bundles": [] }], "later": 1 }"#;
+        let mut index = Index::parse(before.as_bytes()).expect("reads");
+        assert!(index.people.is_empty() && index.profiles[0].contributors.is_empty());
+        index.profiles[0].contributors = vec![Contribution {
+            person: "a1b2".into(),
+            lines: 12,
+        }];
+        let signature = serde_json::json!({ "handwriting": "from a later release", "slant": -3 });
+        index.people.insert(
+            "a1b2".into(),
+            Person {
+                name: "Mia".into(),
+                signature: Some(signature),
+            },
+        );
+        assert_eq!(Index::parse(&index.encode()), Some(index));
     }
 
     #[test]

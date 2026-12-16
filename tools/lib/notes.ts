@@ -37,9 +37,10 @@ export type Draft = {
 }
 
 const list = { type: "array", items: { type: "string" } }
+const notes = { type: "string", description: "The release's notes alone, whole, as they'll be published: never a word about them or about your work on them" }
 const SCHEMA = JSON.stringify({
   type: "object",
-  properties: { notes: { type: "string" }, leftOut: list, unsure: list, changed: list },
+  properties: { notes, leftOut: list, unsure: list, changed: list },
   required: ["notes", "leftOut", "unsure", "changed"],
   additionalProperties: false,
 })
@@ -55,11 +56,25 @@ export function draftNotes(since: string, current: string, recent: string): Draf
   const first = claude(writerPrompt(since, current, recent), WRITER)
   const draft = first.structured_output as Draft
   if (!draft.notes.trim()) return draft
+  mustBeNotes(draft.notes)
   // It runs outside the repository, so it can't know more than a reader would.
   const reader = claude(`${fs.readFileSync(READER, "utf8")}\n\n${draft.notes}`, ["--tools", ""], os.tmpdir())
   const final = claude(revisePrompt(reader.result), [...WRITER, "--resume", first.session_id]).structured_output as Draft
+  mustBeNotes(final.notes)
   // With no notes written before, the only lines it can have changed are its own first draft's.
   return current ? final : { ...final, changed: [] }
+}
+
+/**
+ * Stops a draft that isn't notes, before it replaces the notes in the pull request's description,
+ * which get published as they stand. Claude once handed back its remarks on the notes in their
+ * place, and the remarks stood as 0.5.0's notes until someone read the pull request. Notes have a
+ * heading for pilots, for profile authors, or both, as the guide says. The message holds what
+ * came back, since nothing else in the workflow keeps it.
+ */
+export function mustBeNotes(text: string): void {
+  if (/^## (Pilots|Profile authors)\s*$/m.test(text)) return
+  throw new Failed(`Claude handed back something other than the notes, since it has neither heading, \`## Pilots\` or \`## Profile authors\`. The pull request's description is as it was. Run this job again for another draft. It handed back:\n${text}`)
 }
 
 /**
@@ -94,15 +109,24 @@ function revisePrompt(report: string): string {
   return `Someone who saw only your notes read them line by line, and reported this:\n\n<report>\n${report}\n</report>\n\nJudge each finding yourself, since the reader can be wrong, and fixing a line can mean cutting it. Leave alone any line that was in the notes before you started. Check any new claim against the commits or the code. Then read ${GUIDE} once more, hold each line you wrote against it, its words included, and hand everything back again, whole.`
 }
 
-/** The comment that tells the user what a draft leaves out, beside the notes in the description. */
-export function draftComment(draft: Draft): string {
-  const section = (heading: string, items: string[]) => (items.length ? [`**${heading}**\n\n${items.map((i) => `- ${i}`).join("\n")}`] : [])
-  return `${[
-    ...section("Lines I changed, since a new commit made them wrong", draft.changed),
-    ...section("Left out of the notes", draft.leftOut),
-    ...section("Not confirmed", draft.unsure),
-    "The description is what gets published as the release's notes when this merges, so edit it there.",
-  ].join("\n\n")}\n`
+/** How the comment on a release pull request opens, which is also how the next draft finds it. */
+export const COMMENT_OPENS = "The release's notes are the description at the top of this page, which is published as it stands when this merges, so edit them there. Below is what each draft changed, left out, or couldn't confirm, which is never published."
+
+/**
+ * The comment that tells the user what each draft did, with `draft`, which covers the commits up
+ * to `commit`, above those in `before`, the comment as it was. Each is folded to a line, and all
+ * are in one comment, since three long ones buried 0.5.0's notes (user, 2026-12-16).
+ */
+export function draftComment(draft: Draft, commit: string, before = ""): string {
+  const sections = [
+    { heading: "Lines I changed, since a new commit made them wrong", counted: "changed", items: draft.changed },
+    { heading: "Left out of the notes", counted: "left out", items: draft.leftOut },
+    { heading: "Not confirmed", counted: "not confirmed", items: draft.unsure },
+  ].filter((s) => s.items.length)
+  const counts = sections.map((s) => `${s.items.length} ${s.counted}`).join(", ") || "nothing to tell"
+  const lists = sections.map((s) => `**${s.heading}**\n\n${s.items.map((i) => `- ${i}`).join("\n")}\n\n`).join("")
+  const block = `<details><summary>The draft up to ${commit}: ${counts}</summary>\n\n${lists}</details>`
+  return `${[COMMENT_OPENS, block, before.slice(COMMENT_OPENS.length).trim()].filter(Boolean).join("\n\n")}\n`
 }
 
 type Answer = { result: string; session_id: string; is_error: boolean; structured_output?: unknown }

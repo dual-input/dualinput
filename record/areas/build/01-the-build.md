@@ -11,8 +11,9 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 > In [a release](#a-release), what it says of the trailers no longer holds:
 >
 > - `node tools/release.ts pr` runs Claude Code at a pinned version, which follows [the release notes guide](../../../.claude/skills/release-notes/SKILL.md), then has a second Claude that sees only the notes say what it couldn't follow, and the first go over them again.
->   It comments on the pull request with what the notes leave out and what it couldn't confirm.
+>   One comment on the pull request holds what each draft changed, left out, and couldn't confirm, each draft folded to a line and the newest first, so the notes stay what the page shows (user, 2026-12-16).
 > - The pull request's description is the notes, and nothing else.
+>   A draft with a heading for neither pilots nor profile authors isn't notes, so the workflow fails, prints what came back, and leaves the description as it was: on 2026-12-16 Claude's remarks on the notes replaced 0.5.0's, which we found by reading the pull request before the merge.
 >   A newer push has Claude add its commits and leave the user's wording, and an emptied description gets a fresh draft.
 >   The notes cover the commits up to the `release` branch's parent, and the branch is pushed after the description is written, so a run that failed or was canceled leaves its commits to the next one.
 > - The pull request is a draft while Claude writes, which GitHub won't merge, since a release merged then would hold commits its notes leave out.

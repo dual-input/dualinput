@@ -31,7 +31,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 import { commitsSince, lastRelease, nextVersion, parseCommit, setVersion } from "./lib/changes.ts"
-import { type Draft, draftComment, draftNotes } from "./lib/notes.ts"
+import { COMMENT_OPENS, type Draft, draftComment, draftNotes } from "./lib/notes.ts"
 import { workspaceVersion } from "./lib/package.ts"
 import { EXTENSION_PACKAGE, extensionVsix } from "./lib/profile-extension.ts"
 import { fullPackage, pack, RELEASE_FOLDER, RELEASES, vpk } from "./lib/release.ts"
@@ -71,7 +71,7 @@ main(() => {
   } else if (step === "pr" && args.length === 0) pullRequest()
   else if (step === "notes" && args.length <= 1) {
     const draft = draftNotes(args[0] ?? lastRelease()!, "", "")
-    console.log(`${draft.notes}\n\n---\n\n${draftComment(draft)}`)
+    console.log(`${draft.notes}\n\n---\n\n${draftComment(draft, output("git", ["rev-parse", "--short=8", "HEAD"]).trim())}`)
   }
   else if (step === "start" && commit) start(commit)
   else if (step === "download" && args.length === 0) download()
@@ -187,6 +187,7 @@ function pullRequest(): void {
   // the notes cover: the other way around, a run that failed between the two would leave commits
   // out of the notes for good. Without a new draft it stays as it is, in case the user is in it.
   if (open) run("gh", ["pr", "edit", String(open.number), ...shared, ...(draft ? ["--body-file", file("notes.md", notes)] : [])])
+  const covered = output("git", ["rev-parse", "--short=8", "HEAD"]).trim()
   setVersion(last, next)
   const bot = ["-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
   run("git", ["switch", "--quiet", "-C", BRANCH])
@@ -196,7 +197,15 @@ function pullRequest(): void {
   run("git", ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "--quiet", "--force", "origin", BRANCH])
   // `gh pr create` prints the new pull request's address, which ends in its number.
   const number = open ? String(open.number) : output("gh", ["pr", "create", ...shared, "--body-file", file("notes.md", notes), "--base", "main", "--head", BRANCH]).trim().split("/").at(-1)!
-  if (draft) run("gh", ["pr", "comment", number, "--repo", repository(), "--body-file", file("comment.md", draftComment(draft))])
+  if (draft) {
+    // Anyone can comment on the pull request, so only the workflow's own comment is added to.
+    const earlier = api<{ id: number; body: string; user: { login: string } }[]>(`issues/${number}/comments?per_page=100`).find(
+      (c) => c.user.login === "github-actions[bot]" && c.body.startsWith(COMMENT_OPENS),
+    )
+    const body = file("comment.md", draftComment(draft, covered, earlier?.body))
+    if (earlier) run("gh", ["api", "--silent", "--method", "PATCH", `repos/${repository()}/issues/comments/${earlier.id}`, "-F", `body=@${body}`])
+    else run("gh", ["pr", "comment", number, "--repo", repository(), "--body-file", body])
+  }
   // `notesFor` held it as a draft, or a run that failed partway left it one.
   if (open && (draft || open.draft)) run("gh", ["pr", "ready", number, "--repo", repository()])
 }

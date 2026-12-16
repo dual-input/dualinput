@@ -5,7 +5,7 @@ import path from "node:path"
 import { test } from "node:test"
 
 import { type Commit, nextVersion, parseCommit, setVersion } from "./lib/changes.ts"
-import { draftComment, writerPrompt } from "./lib/notes.ts"
+import { COMMENT_OPENS, draftComment, mustBeNotes, writerPrompt } from "./lib/notes.ts"
 import { ROOT } from "./lib/repo.ts"
 
 const commit = (title: string, body = ""): Commit => parseCommit("0".repeat(40), title, body)
@@ -32,10 +32,22 @@ test("the writer gets the notes already written only when there are some", () =>
   assert.match(writerPrompt("abc", "## Pilots\n\n- Fixed x.", ""), /commits in abc\.\.HEAD[^]*<notes>\n## Pilots\n\n- Fixed x\.\n<\/notes>/)
 })
 
-test("a draft's comment lists what it left out and couldn't confirm, and always says where to edit the notes", () => {
-  const draft = { notes: "", leftOut: ["The tray icon is sharper."], unsure: [], changed: [] }
-  assert.match(draftComment(draft), /^\*\*Left out of the notes\*\*\n\n- The tray icon is sharper\.\n\nThe description is what gets published/)
-  assert.match(draftComment({ ...draft, leftOut: [] }), /^The description is what gets published/)
+test("a draft's comment opens by saying where the notes are, and folds each draft to a line, the newest first", () => {
+  const draft = { notes: "", leftOut: ["The tray icon is sharper."], unsure: ["Whether 0.4.0 had it."], changed: [] }
+  const first = draftComment(draft, "34c7448c")
+  assert.equal(
+    first,
+    `${COMMENT_OPENS}\n\n<details><summary>The draft up to 34c7448c: 1 left out, 1 not confirmed</summary>\n\n**Left out of the notes**\n\n- The tray icon is sharper.\n\n**Not confirmed**\n\n- Whether 0.4.0 had it.\n\n</details>\n`,
+  )
+  const second = draftComment({ notes: "", leftOut: [], unsure: [], changed: [] }, "3e83e1e3", first)
+  assert.equal(second, `${COMMENT_OPENS}\n\n<details><summary>The draft up to 3e83e1e3: nothing to tell</summary>\n\n</details>${first.slice(COMMENT_OPENS.length)}`)
+})
+
+test("a draft that isn't notes is refused, with what came back, and notes with either heading pass", () => {
+  // What Claude handed back as 0.5.0's notes on 2026-12-16, cut to its first lines.
+  const remarks = "The reader's report had no findings: it shows them searching a temp folder for the notes, so they never read them. In the `notes:` headline, entries' notes taking the same formatting is now a sentence of its own."
+  for (const text of [remarks, "", "The notes for ## Pilots are unchanged."]) assert.throws(() => mustBeNotes(text), (e: Error) => e.message.endsWith(`It handed back:\n${text}`))
+  for (const text of ["## Pilots\n\n- Fixed x.", "## Profile authors\r\n\r\n- Fixed x.", "Thanks for flying.\n\n## Pilots\n\n- Fixed x."]) mustBeNotes(text)
 })
 test("a bump writes the version into the three Cargo.toml files, our crates in the three Cargo.lock files, and stamp.ts", () => {
   const files = ["Cargo.toml", "src/apps/desktop/Cargo.toml", "src/apps/mcp-server/Cargo.toml", "Cargo.lock", "src/apps/desktop/Cargo.lock", "src/apps/mcp-server/Cargo.lock", "src/engines/messages/ts/stamp.ts"]

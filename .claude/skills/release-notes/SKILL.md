@@ -156,6 +156,7 @@ Read each line as a pilot or a profile author who has seen nothing else, and rew
 Then give two things:
 
 1. **The notes,** in Markdown, with no title and no opening line, or nothing when nothing changed that either reader would notice.
+   They're published as you hand them back, so what you'd say about them goes in the user's list: a draft for 0.5.0 came back as remarks on the notes, with no notes.
 2. **The user's list,** for the user alone, a line each, with why in a few words:
    - each change you left out that someone could miss, each fix with no sign anyone met the problem, and each break nobody could have met
    - anything you couldn't confirm

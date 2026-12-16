@@ -6,7 +6,7 @@ const ICONS = { add: Plus, play: Play, inspect: SquareMousePointer, filter: Funn
 
 /**
  * A lens of the profile extension's, the gray line VS Code draws above a line of the profile, set in a sentence as
- * `<Lens icon="add">Add &lt;your aircraft&gt;</Lens>`: its icon and words in the gray of VS Code's lenses, framed as
+ * `<Lens icon="add">Add &lt;aircraft&gt;</Lens>`: its icon and words in the gray of VS Code's lenses, framed as
  * inline code is, so a reader finds the words above the line. It's text rather than a screenshot, since a lens's small
  * words blur when a picture of them grows to a sentence's height, and a picture would show one aircraft's name where
  * the reader's own shows (user, 2026-12-07). The page's Markdown copy writes its words in bold (lib/markdown.ts).

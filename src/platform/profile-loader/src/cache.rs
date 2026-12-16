@@ -66,9 +66,12 @@ pub(crate) fn start(me: &mut Profiles, cx: &mut Cx) {
         cx.job(Job::list(BUNDLES), listed);
     }
     // The ETag goes out only with the index it came with, so a 304 never leaves this core with
-    // no index, or another index than the one the site matched.
+    // no index, or another index than the one the site matched. An index that names nobody was kept
+    // by a core from before 0.6.0, which wrote only the fields it knew, so it's fetched again whole.
     let headers = match (&c.etag, &c.index) {
-        (Some(etag), Some(_)) => vec![("if-none-match".to_string(), etag.clone())],
+        (Some(etag), Some(index)) if !index.people.is_empty() => {
+            vec![("if-none-match".to_string(), etag.clone())]
+        }
         _ => Vec::new(),
     };
     c.index_job = Some(cx.job(
@@ -116,7 +119,8 @@ fn index_fetched(me: &mut Profiles, job: JobId, result: Result<Vec<u8>, String>,
                     profiles = index.profiles.len(),
                     "the profiles' index was fetched"
                 );
-                cx.job(Job::write(INDEX, index.encode()), index_written);
+                // As the site sent it, so a field only a later core reads is there once this PC has one.
+                cx.job(Job::write(INDEX, f.body), index_written);
                 me.cache.index = Some(index);
                 me.cache.etag = f
                     .headers

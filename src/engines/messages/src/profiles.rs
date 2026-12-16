@@ -4,6 +4,7 @@
 //! world map's store, and only at the world map").
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use ts_rs::TS;
 
 use crate::net::{Channel, Delivery, PilotId};
@@ -136,6 +137,23 @@ pub struct AuthorsNotes {
     pub text: Vec<NoteBlock>,
     /// The notes of each entry the aircraft has, by the entry's name.
     pub entries: Vec<EntryNotes>,
+    /// Who wrote the profile the index gives for the aircraft, most lines first, who sign the notes.
+    /// None for a profile no index holds, such as one its author hasn't submitted.
+    pub contributors: Vec<Contributor>,
+}
+
+/// Someone who wrote some of a profile, as its index names them
+/// (record/areas/profiles/09-getting-and-submitting.md, "Credit").
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "profiles/")]
+pub struct Contributor {
+    /// Their account's ID, which gives them a signature until they make one.
+    pub id: String,
+    pub name: String,
+    /// The lines they wrote, added up over the profile's history.
+    pub lines: u32,
+    /// The signature they made, as the index holds it, which `handFrom` in src/packages/signature reads.
+    pub signature: Option<Value>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]

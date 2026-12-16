@@ -11,7 +11,7 @@ import path from "node:path"
 import { checkFile, format } from "coherent-checks"
 import * as esbuild from "esbuild"
 
-import { buildCss, EFB_FONTS, fontFiles } from "./css.ts"
+import { buildCss, fontFiles, SIGNATURE_FONTS } from "./css.ts"
 import { COMPILED, SPB } from "./panel.ts"
 import { fromRoot, ROOT } from "./repo.ts"
 import { Failed } from "./run.ts"
@@ -132,10 +132,10 @@ async function buildEfbAssets(out: string): Promise<Built[]> {
   const dir = path.join(out, EFB_APP.replace(/^html_ui\//, ""))
   fs.mkdirSync(dir, { recursive: true })
   const css = path.join(dir, "DualInput.css")
-  fs.writeFileSync(css, await buildCss(EFB_CONTENT, { own: EFB_FONTS }))
+  fs.writeFileSync(css, await buildCss(EFB_CONTENT, { own: SIGNATURE_FONTS }))
   return [
     { file: css, to: `${EFB_APP}/DualInput.css` },
-    ...fontFiles(EFB_FONTS).map((file) => ({ file, to: `${EFB_APP}/fonts/${path.basename(file)}` })),
+    ...fontFiles(SIGNATURE_FONTS).map((file) => ({ file, to: `${EFB_APP}/fonts/${path.basename(file)}` })),
     { file: path.join(ROOT, "src", "sim-package", "pages", "efb-icon.svg"), to: `${EFB_APP}/Assets/app-icon.svg` },
   ]
 }

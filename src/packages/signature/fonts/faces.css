@@ -1,0 +1,10 @@
+/* The handwritings people sign in, 580 KB, from github.com/google/fonts at commit 214da10a, unchanged, under the license beside
+   each. tools/lib/css.ts puts these before the kit's own faces on the pages that draw a signature. */
+@font-face { font-family: "DualInput Homemade Apple"; font-weight: 400; src: url("fonts/HomemadeApple-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput Mrs Saint Delafield"; font-weight: 400; src: url("fonts/MrsSaintDelafield-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput Reenie Beanie"; font-weight: 400; src: url("fonts/ReenieBeanie-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput La Belle Aurore"; font-weight: 400; src: url("fonts/LaBelleAurore-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput Nothing You Could Do"; font-weight: 400; src: url("fonts/NothingYouCouldDo-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput Herr Von Muellerhoff"; font-weight: 400; src: url("fonts/HerrVonMuellerhoff-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput Cedarville Cursive"; font-weight: 400; src: url("fonts/CedarvilleCursive-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DualInput Zeyada"; font-weight: 400; src: url("fonts/Zeyada-Regular.ttf") format("truetype"); }

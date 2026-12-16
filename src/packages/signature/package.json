@@ -1,0 +1,13 @@
+{
+  "name": "@dualinput/signature",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hand": "./src/hand.ts"
+  },
+  "peerDependencies": {
+    "react": "19.2.7"
+  }
+}

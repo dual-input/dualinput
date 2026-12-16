@@ -6,7 +6,7 @@
 //! comes first, as it does for a pin, so an author sees their notes as pilots will.
 
 use kernel::{Cx, Job, JobId};
-use messages::profiles::{self as wire, AuthorsNotes, EntryNotes};
+use messages::profiles::{self as wire, AuthorsNotes, Contributor, EntryNotes};
 use profile_engine::{NoteBlock, NoteSpan, PilotNotes, Profile, Write};
 use session::Session;
 use sim_service::SimAwareness;
@@ -25,8 +25,12 @@ pub(crate) struct Notes {
 }
 
 impl Notes {
-    /// The notes for `aircraft`, as the apps show them.
-    pub(crate) fn shown(&self, aircraft: &str) -> Option<AuthorsNotes> {
+    /// The notes for `aircraft`, as the apps show them, signed by `contributors`.
+    pub(crate) fn shown(
+        &self,
+        aircraft: &str,
+        contributors: Vec<Contributor>,
+    ) -> Option<AuthorsNotes> {
         let (_, notes) = self.shown.as_ref().filter(|(path, _)| path == aircraft)?;
         Some(AuthorsNotes {
             text: notes.text.iter().map(block).collect(),
@@ -38,6 +42,7 @@ impl Notes {
                     notes: notes.iter().map(block).collect(),
                 })
                 .collect(),
+            contributors,
         })
     }
 }

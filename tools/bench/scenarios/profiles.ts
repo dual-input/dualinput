@@ -21,7 +21,7 @@ import { BenchRun, type Core, type CoreOptions } from "../cores.ts"
 import { BARON, C172, load, PA24, toMenu } from "../flights.ts"
 import { app, BenchNetwork, host, join } from "../network.ts"
 import { FakeApp, fakeMenuScript } from "../pages.ts"
-import { builtHashes, copyProfiles, runBuilder } from "../profiles.ts"
+import { builtHashes, copyProfiles, type ProfilesSite, runBuilder } from "../profiles.ts"
 
 /** The match check's item the profile loader owns, BUNDLE in the message crate's profiles module. */
 const BUNDLE_ITEM = 4
@@ -84,6 +84,24 @@ function testBaron(): string {
   }
   return index.profiles.find((p) => p.path === "aircraft/bksq-baronpro")!.bundles.at(-1)!.hash
 }
+
+/**
+ * Credits the Baron's profile in the site's index to Mia and Theo, as CI's publish does from the profiles repository's
+ * history, which the test profiles have none of.
+ */
+function credit(site: ProfilesSite): void {
+  const file = path.join(site.folder, "index.json")
+  const index = JSON.parse(fs.readFileSync(file, "utf8")) as Index
+  index.profiles.find((p) => p.path === "aircraft/bksq-baronpro")!.contributors = [{ person: "a1a1a1a1", lines: 120 }, { person: "b2b2b2b2", lines: 3 }]
+  // A release after this one may add a field, which a core keeps in its cache for the release that reads it.
+  index.people = { a1a1a1a1: { name: "Mia", signature: SIGNATURE }, b2b2b2b2: { name: "Theo", later: true } }
+  fs.writeFileSync(file, JSON.stringify(index, null, 2))
+}
+
+type Index = { profiles: { path: string; contributors: { person: string; lines: number }[] }[]; people: Record<string, object> }
+
+/** What the index holds of a signature, which only the EFB app reads. */
+const SIGNATURE = { handwriting: "zeyada", color: "blue", underline: "loop", slant: 12, tilt: 5, spacing: 1, width: 104 }
 
 /** A copy of the test profiles with the Baron's name changed, which builds to another bundle. */
 function edited(run: BenchRun, note: string): string {
@@ -482,6 +500,40 @@ test("home gets the loaded aircraft's notes, and with a profile extension connec
   await watching.until(() => slice()?.loaded === null, "no profile and no notes for the PA-24")
 })
 
+test("home gets who wrote the profile with its notes, under their names now, and an index an older core kept without them is fetched again", { timeout: 60_000 }, async (t) => {
+  const net = await BenchNetwork.start()
+  t.after(() => net.stop())
+  const run = new BenchRun("profiles-contributors", t)
+  const copy = copyProfiles(path.join(run.folder, "noted"))
+  const file = path.join(copy, ...BARON_FILE.split("/"))
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^state:\r?\n/m, "notes: |\n  Fly safe.\nstate:\n"))
+  net.profiles.publish(copy)
+  credit(net.profiles)
+
+  const shown = async (core: Core) => {
+    const watching = await FakeApp.open(core, ["profiles"])
+    t.after(() => watching.close())
+    core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: BARON.cfg } }] })
+    const contributors = () => watching.slice<ProfilesSlice>("profiles")?.loaded?.notes?.contributors
+    await watching.until(() => contributors() !== undefined, "the notes")
+    return contributors()
+  }
+  const mia = { id: "a1a1a1a1", name: "Mia", lines: 120, signature: SIGNATURE }
+  const theo = { id: "b2b2b2b2", name: "Theo", lines: 3, signature: null }
+  const first = await pilot(run, net, "James")
+  assert.deepEqual(await shown(first.core), [mia, theo])
+  const kept = path.join(first.core.data, "profiles", "index.json")
+  assert.equal((JSON.parse(fs.readFileSync(kept, "utf8")) as Index).people.b2b2b2b2?.["later" as never], true, "the cache keeps a field this core doesn't read")
+  first.core.send({ kind: "exit" })
+  assert.equal(await first.core.exited, 0)
+
+  // A core from before 0.6.0 wrote only the fields it knew, beside the ETag of the whole index.
+  const index = JSON.parse(fs.readFileSync(kept, "utf8")) as Partial<Index>
+  fs.writeFileSync(kept, JSON.stringify({ profiles: index.profiles!.map(({ contributors: _, ...p }) => p) }))
+  const again = await pilot(run, net, "James")
+  assert.deepEqual(await shown(again.core), [mia, theo])
+})
+
 test("a profile's aircraft no package on disk holds shows as not installed, and an aircraft with no package has no name", { timeout: 60_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
@@ -506,6 +558,7 @@ test("a start with nothing new published costs one answer of headers", { timeout
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("profiles-unchanged", t)
+  credit(net.profiles)
   const first = await run.core("James", net.core())
   await cached(first, testBaron())
   first.send({ kind: "exit" })

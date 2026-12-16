@@ -15,13 +15,13 @@ import { ROOT } from "./repo.ts"
 /** The kit's package, whose stylesheet and fonts every page's stylesheet starts from. */
 export const KIT = path.join(ROOT, "src", "packages", "ui")
 
-/** The EFB app's fonts of its own, with the file of their faces, `FACES`, which no other page loads. */
-export const EFB_FONTS = path.join(ROOT, "src", "platform", "efb-shell", "fonts")
+/** The handwriting of the profile authors' notes, with the file of its faces, `FACES`, and the ones people sign in, which only the pages that draw a signature load. */
+export const SIGNATURE_FONTS = [path.join(ROOT, "src", "platform", "efb-shell", "fonts"), path.join(ROOT, "src", "packages", "signature", "fonts")]
 const FACES = "faces.css"
 
-/** The font files a page's stylesheet names beside it as `fonts/`, with their licenses: the kit's, and those in `own`, a folder of the page's. */
-export function fontFiles(own?: string): string[] {
-  const folders = [path.join(KIT, "fonts"), ...(own ? [own] : [])]
+/** The font files a page's stylesheet names beside it as `fonts/`, with their licenses: the kit's, and those in `own`, folders of the page's. */
+export function fontFiles(own: string[] = []): string[] {
+  const folders = [path.join(KIT, "fonts"), ...own]
   return folders.flatMap((folder) => fs.readdirSync(folder).filter((file) => file !== FACES).map((file) => path.join(folder, file)))
 }
 
@@ -95,13 +95,13 @@ export function forceStates(): Plugin {
 
 /**
  * The stylesheet of the page whose own source files `content` names, by globs from the root, with
- * any `extra` steps after ours, and the faces of the fonts in `own`, a folder of the page's. The palette is loaded fresh on each build, so a long-running
+ * any `extra` steps after ours, and the faces of the fonts in `own`, folders of the page's. The palette is loaded fresh on each build, so a long-running
  * development build follows an edit to it.
  */
-export async function buildCss(content: string[], { extra = [], own }: { extra?: Plugin[]; own?: string } = {}): Promise<string> {
+export async function buildCss(content: string[], { extra = [], own = [] }: { extra?: Plugin[]; own?: string[] } = {}): Promise<string> {
   const palette = (await import(`${pathToFileURL(path.join(KIT, "palette", "palette.ts")).href}?at=${Date.now()}`)) as typeof import("../../src/packages/ui/palette/palette.ts")
   const from = path.join(KIT, "src", "kit.css")
-  const faces = own ? fs.readFileSync(path.join(own, FACES), "utf8") : ""
+  const faces = own.map((folder) => fs.readFileSync(path.join(folder, FACES), "utf8")).join("")
   const source = faces + fs.readFileSync(from, "utf8").replace("/* @kit-variables */", palette.cssVariables())
   // Tailwind reads its globs from the working directory unless they're whole paths.
   const whole = [...KIT_CONTENT, ...content].map((glob) => path.join(ROOT, glob).split(path.sep).join("/"))

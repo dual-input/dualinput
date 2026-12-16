@@ -6,21 +6,21 @@ import path from "node:path"
 
 import * as esbuild from "esbuild"
 
-import { buildCss, EFB_FONTS, fontFiles, forceStates } from "./css.ts"
+import { buildCss, fontFiles, forceStates, SIGNATURE_FONTS } from "./css.ts"
 import { ROOT } from "./repo.ts"
 import { EFB_RULES, PANEL_RULES } from "./sim-css.ts"
 
 /**
  * A page's entry, the source files its classes come from, on top of the kit's, and what the sim's stylesheets would set
  * around it, or null for a page that runs in a browser engine rather than the sim's, which tools/dev.ts serves to a
- * browser alone, with no debugger. `fonts` is a folder of fonts of its own, on top of the kit's.
+ * browser alone, with no debugger. `fonts` are folders of fonts of its own, on top of the kit's.
  */
-export type DevPage = { entry: string; content: string[]; simRules: string | null; fonts?: string }
+export type DevPage = { entry: string; content: string[]; simRules: string | null; fonts?: string[] }
 
 /** Each page that runs with no sim. */
 export const DEV_PAGES: Record<string, DevPage> = {
   kit: { entry: "src/packages/ui/dev/main.tsx", content: ["src/packages/ui/dev/**/*.tsx"], simRules: EFB_RULES },
-  efb: { entry: "src/sim-package/pages/efb-dev.tsx", content: ["src/platform/efb-shell/src/**/*.{ts,tsx}", "src/platform/efb-shell/dev/**/*.{ts,tsx}", "src/features/*/efb/**/*.{ts,tsx}", "src/packages/crew/src/**/*.{ts,tsx}"], simRules: EFB_RULES, fonts: EFB_FONTS },
+  efb: { entry: "src/sim-package/pages/efb-dev.tsx", content: ["src/platform/efb-shell/src/**/*.{ts,tsx}", "src/platform/efb-shell/dev/**/*.{ts,tsx}", "src/features/*/efb/**/*.{ts,tsx}", "src/packages/crew/src/**/*.{ts,tsx}"], simRules: EFB_RULES, fonts: SIGNATURE_FONTS },
   banner: { entry: "src/platform/banner/dev/main.tsx", content: ["src/platform/banner/src/**/*.{ts,tsx}", "src/platform/banner/dev/**/*.{ts,tsx}", "src/packages/crew/src/**/*.{ts,tsx}"], simRules: PANEL_RULES },
   // The desktop app's window runs in WebView2, so what matters here is the browser's picture, and the sim sets no rules around it.
   desktop: { entry: "src/platform/desktop-shell/dev/main.tsx", content: ["src/platform/desktop-shell/src/**/*.{ts,tsx}", "src/platform/desktop-shell/dev/**/*.{ts,tsx}"], simRules: null },
@@ -33,7 +33,7 @@ export const DEV_PAGES: Record<string, DevPage> = {
     simRules: null,
   },
   // The submission bot's two pages run in the author's own browser, so the sim sets no rules around them either.
-  bot: { entry: "src/bot/pages/dev/main.tsx", content: ["src/bot/pages/src/**/*.{ts,tsx}", "src/bot/pages/dev/**/*.{ts,tsx}"], simRules: null },
+  bot: { entry: "src/bot/pages/dev/main.tsx", content: ["src/bot/pages/src/**/*.{ts,tsx}", "src/bot/pages/dev/**/*.{ts,tsx}"], simRules: null, fonts: SIGNATURE_FONTS },
   // A drawing of the submission bot's post on Discord, for the docs' pictures, which Discord's own app shows, so the sim
   // sets no rules around it either.
   discord: { entry: "src/bot/pages/dev/discord.tsx", content: ["src/bot/pages/dev/discord.tsx"], simRules: null },

@@ -8,6 +8,7 @@ import type { LostService, Slices } from "../../../engines/page-client/dev/stand
 import type { CoreSlice } from "../../../engines/messages/ts/clients/CoreSlice.ts"
 import type { Setting } from "../../../engines/messages/ts/clients/Setting.ts"
 import type { AuthorsNotes } from "../../../engines/messages/ts/profiles/AuthorsNotes.ts"
+import type { Contributor } from "../../../engines/messages/ts/profiles/Contributor.ts"
 import type { ProfilesSlice } from "../../../engines/messages/ts/profiles/ProfilesSlice.ts"
 import type { Runs } from "../../../engines/messages/ts/profiles/Runs.ts"
 import type { Difference } from "../../../engines/messages/ts/session/Difference.ts"
@@ -25,7 +26,7 @@ import { VERSION } from "../../../engines/messages/ts/stamp.ts"
 import type { Socket } from "../../../engines/page-client/src/page-client.ts"
 import type { DesktopEnv } from "../src/desktop-link.ts"
 import { GUIDE_DONE, OUTPUT, REDUCE_MOTION, SETUP_DONE } from "../src/settings/setting.ts"
-import { NOTES } from "./notes-sample.ts"
+import { contributors, LONG_NAMES, NOTES } from "./notes-sample.ts"
 
 /** A made-up pilot ID, 32 hex digits, which seeds their head's own pace. */
 const pilotId = (seed: number) => Array.from({ length: 32 }, (_, at) => ((seed * 7 + at * at * 13 + seed * at) % 16).toString(16)).join("")
@@ -111,8 +112,8 @@ const OUTPUTS = {
 const reach = { internet: true, servers: "reachable" as const }
 const healthy = { network: { members: [], ...reach }, sim: atWorldMap, profiles: { loaded: { status: "Partial" as const, notes: null }, supported: SUPPORTED, pick_failed: 0, test: null }, session: noSession, settings: settings(true, true) }
 
-/** The profiles' slice with what the loaded aircraft's authors tell pilots. */
-const noted = (notes: AuthorsNotes): Slices => ({ profiles: { ...healthy.profiles, loaded: { status: "Partial", notes } } })
+/** The profiles' slice with what the loaded aircraft's authors tell pilots, and who signs it. */
+const noted = (notes: Omit<AuthorsNotes, "contributors">, contributors: Contributor[] = []): Slices => ({ profiles: { ...healthy.profiles, loaded: { status: "Partial", notes: { ...notes, contributors } } } })
 
 /** A test session's profiles' slice: James's save, with what each PC runs. */
 const testSession = (yours: Runs, james: Runs, from = JAMES): ProfilesSlice => ({
@@ -211,7 +212,12 @@ export const SCENES: Record<string, Slices> = {
   "authors-notes-short": noted(NOTES.short),
   "authors-notes-short-with-controls": noted(NOTES.shortWithControls),
   "authors-notes-only-controls": noted(NOTES.controls),
-  "authors-notes-long": noted(NOTES.long),
+  "authors-notes-long": noted(NOTES.long, contributors(5)),
+  "authors-notes-signed-by-one": noted(NOTES.short, contributors(1)),
+  "authors-notes-signed-by-three": noted(NOTES.shortWithControls, contributors(3)),
+  "authors-notes-signed-by-20": noted(NOTES.short, contributors(20)),
+  "authors-notes-signed-by-more": noted(NOTES.short, contributors(27)),
+  "authors-notes-signed-long-names": noted(NOTES.short, LONG_NAMES),
   "no-profile-for-the-aircraft": { sim: fenix, profiles: NO_PROFILE },
   "no-profile-in-a-flight": { sim: { ...fenix, where: "flight" }, profiles: NO_PROFILE },
   "servers-refuse": { [REFUSING]: "servers", [ATTEMPTING]: { on: "host" } },
@@ -386,6 +392,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
         { situation: "First visit", entries: [state("Profile ready", "first-visit"), state("No profile", "first-visit-no-profile")] },
         { situation: "Before a session", entries: [state("Ready", "before-a-session"), state("No profile", "no-profile-for-the-aircraft"), state("No profile, in a flight", "no-profile-in-a-flight"), state("Code on the clipboard", "a-code-on-the-clipboard")] },
         { situation: "The authors' notes", entries: [state("Text and controls", "authors-notes"), state("Only text", "authors-notes-short"), state("A line of text and controls", "authors-notes-short-with-controls"), state("Only controls", "authors-notes-only-controls"), state("Long", "authors-notes-long")] },
+        { situation: "Signed by", entries: [state("One", "authors-notes-signed-by-one"), state("Three", "authors-notes-signed-by-three"), state("20", "authors-notes-signed-by-20"), state("More than sign", "authors-notes-signed-by-more"), state("Long and Cyrillic names", "authors-notes-signed-long-names")] },
         { situation: "Host or join", entries: [state("Servers refuse", "servers-refuse"), state("No session has the code", "no-session-has-the-code"), state("Connection won't open", "connection-wont-open"), state("Too slow", "too-slow-to-answer")] },
       ],
     },

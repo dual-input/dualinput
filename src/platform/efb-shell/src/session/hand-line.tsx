@@ -1,6 +1,7 @@
 // A line drawn across the authors' slip in one quick stroke, a little uneven, as a hand draws one. The strokes differ, and
 // lines that follow each other take them in turn, so a column of them doesn't look copied.
 
+import { random } from "@dualinput/signature"
 import { cx } from "@dualinput/ui"
 
 /** Each stroke, 100 units wide and 6 tall, which is stretched to what holds it and drawn 6px tall, so a stroke, close to level, keeps its thickness at any width. */
@@ -18,16 +19,6 @@ export function HandLine({ at, color, weight, className }: { at: number; color: 
       <path d={STROKES[at % STROKES.length]} stroke={color} strokeWidth={weight} strokeLinecap="round" />
     </svg>
   )
-}
-
-/** Numbers from 0 to 1 that the same text always gives. */
-function random(text: string): () => number {
-  let state = 2166136261
-  for (let i = 0; i < text.length; i++) state = Math.imul(state ^ text.charCodeAt(i), 16777619)
-  return () => {
-    state = Math.imul(state ^ (state >>> 15), 2246822519) + 1013904223
-    return ((state >>> 8) & 0xffff) / 0xffff
-  }
 }
 
 /** A stroke up to `quick` pixels long is one flick of the pen, and one from `careful` pixels on is drawn slowly, with those between a mix of the two. */

@@ -26,14 +26,14 @@ use messages::clients::SettingKind;
 use messages::clients::component::PROFILE_EXTENSION;
 use messages::net::PilotId;
 use messages::profiles::{
-    self as wire, BUNDLE, BUNDLES, Bundle, LoadedProfile, PIN, Pick, Pin, ProfilesSlice,
-    SupportedAircraft,
+    self as wire, BUNDLE, BUNDLES, Bundle, Contributor, LoadedProfile, PIN, Pick, Pin,
+    ProfilesSlice, SupportedAircraft,
 };
 use messages::session::{MATCH, Phase, Severity};
 use messages::sim::{MenuPage, Stage, WorldMapOutcome, WorldMapRequest};
 use messages::{hex, unhex};
 use network::{LinkUp, NetUnit};
-use profile_engine::{Index, IndexBundle, Profile, ProfileStatus, Resolved, Shown};
+use profile_engine::{Index, IndexBundle, IndexProfile, Profile, ProfileStatus, Resolved, Shown};
 use serde_json::json;
 use session::{
     ControlPassed, FlightChanged, Found, KeyChanged, Session, SessionEnded, SessionStarted,
@@ -314,9 +314,17 @@ impl Profiles {
             .filter_map(|p| p.bundle_for(profile_engine::LEVEL))
     }
 
+    /// The published profile that covers an aircraft, with the bundle the index gives this core's level.
+    fn covering_profile(&self, aircraft: &str) -> Option<(&IndexProfile, &IndexBundle)> {
+        let profiles = self.cache.index.iter().flat_map(|index| &index.profiles);
+        profiles
+            .filter_map(|p| Some((p, p.bundle_for(profile_engine::LEVEL)?)))
+            .find(|(_, b)| b.covers(aircraft))
+    }
+
     /// The published bundle that covers an aircraft.
     fn covering(&self, aircraft: &str) -> Option<&IndexBundle> {
-        self.published().find(|b| b.covers(aircraft))
+        self.covering_profile(aircraft).map(|(_, b)| b)
     }
 
     /// What the apps show of the profile a session would take for an aircraft, by the same order as
@@ -328,9 +336,33 @@ impl Profiles {
             .or_else(|| self.covering(aircraft).map(|b| b.shown.status))?;
         Some(LoadedProfile {
             status: shown(status),
-            notes: self.notes.shown(aircraft),
+            notes: self.notes.shown(aircraft, self.contributors(aircraft)),
         })
     }
+
+    /// Who wrote the published profile that covers an aircraft, whose names an author's own build of
+    /// it shows too.
+    fn contributors(&self, aircraft: &str) -> Vec<Contributor> {
+        let (Some(index), Some((profile, _))) =
+            (&self.cache.index, self.covering_profile(aircraft))
+        else {
+            return Vec::new();
+        };
+        profile
+            .contributors
+            .iter()
+            .filter_map(|c| {
+                let person = index.people.get(&c.person)?;
+                Some(Contributor {
+                    id: c.person.clone(),
+                    name: person.name.clone(),
+                    lines: c.lines,
+                    signature: person.signature.clone(),
+                })
+            })
+            .collect()
+    }
+
     /// The hash of the bundle a session would take for an aircraft, if this core holds it.
     pub(crate) fn taken(&self, aircraft: &str) -> Option<String> {
         self.local.hash_of(aircraft).or_else(|| {

@@ -1,5 +1,5 @@
 // The profile authors' notes on the loaded aircraft, on home before a session: their text, then the notes of single
-// controls. It looks like something the authors slipped into the app rather than a part of it: a slip of
+// controls, then everyone who wrote the profile, signed. It looks like something the authors slipped into the app rather than a part of it: a slip of
 // manila paper taped on a little off square, written by hand in black ink, its title in red pencil
 // (record/areas/interface/decisions.md, "The authors' notes are a handwritten slip on home, before a session").
 
@@ -12,6 +12,7 @@ import type { EntryNotes } from "../../../../engines/messages/ts/profiles/EntryN
 import type { NoteBlock } from "../../../../engines/messages/ts/profiles/NoteBlock.ts"
 import type { NoteSpan } from "../../../../engines/messages/ts/profiles/NoteSpan.ts"
 import { HandLine, Underline } from "./hand-line.tsx"
+import { Signatures } from "./signatures.tsx"
 
 const TITLE = "Notes from the profile authors"
 /** The paper is darker than white, so it doesn't outshine the dark page around it. */
@@ -150,6 +151,7 @@ export function AuthorsNotes({ notes, going }: { notes: Notes; going: boolean })
       <div ref={scroller.ref} onScroll={scroller.onScroll} onMouseDown={scroller.onMouseDown} onWheel={scroller.onWheel} className={cx("-mx-2 min-h-0 select-none overflow-y-auto break-words px-2 pb-3 pt-1.5", NO_SCROLLBAR, scroller.cursor)} style={fadeMask(scroller.above, scroller.below, FADE, FADE)}>
         <Blocks blocks={notes.text} place="text" />
         {notes.entries.length > 0 && <Controls entries={notes.entries} under={notes.text.length > 0} />}
+        {notes.contributors.length > 0 && <Signatures people={notes.contributors} />}
       </div>
     </section>
   )

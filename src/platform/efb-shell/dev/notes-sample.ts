@@ -2,6 +2,7 @@
 // not the Baron profile's own.
 
 import type { AuthorsNotes } from "../../../engines/messages/ts/profiles/AuthorsNotes.ts"
+import type { Contributor } from "../../../engines/messages/ts/profiles/Contributor.ts"
 import type { NoteBlock } from "../../../engines/messages/ts/profiles/NoteBlock.ts"
 import type { NoteSpan } from "../../../engines/messages/ts/profiles/NoteSpan.ts"
 
@@ -60,11 +61,48 @@ const PAGE_SECOND = {
   entries: [on("Cabin altitude", p("Can lag by a second or two")), on("Gear crank", p("Turn it _slowly_, or the other side misses a few turns"))],
 }
 
-/** Each state of the slip a person looks at. */
+/** A made-up account's ID, which rolls its person's hand. */
+const account = (seed: number) => Array.from({ length: 16 }, (_, at) => ((seed * 11 + at * at * 5 + seed * at * 3) % 16).toString(16)).join("")
+/** People who wrote a profile, most lines first, by name, and the signature one of them made. */
+const CREW: [name: string, lines: number, signature?: Contributor["signature"]][] = [
+  ["Theo Brandt", 812],
+  ["xip", 455, { handwriting: "mrs-saint-delafield", color: "blue", underline: "return", slant: -14, tilt: 6, spacing: 0, width: 112 }],
+  ["Falcon71", 262],
+  ["Marta", 190],
+  ["captain_jim", 143],
+  ["S\u00f8ren", 108],
+  ["N1cko", 84],
+  ["Big Dave", 71],
+  ["kenji", 60],
+  ["\u0141ukasz", 48],
+  ["bluebird", 38],
+  ["Amelie", 33],
+  ["Rosa", 29],
+  ["gearup_greg", 26],
+  ["Omar", 24],
+  ["Wills", 21],
+  ["Priya", 19],
+  ["tailwind", 14],
+  ["Ivo", 9],
+  ["Hana", 7],
+]
+/** The first `count` of them, with made-up people after the last. */
+export const contributors = (count: number): Contributor[] =>
+  Array.from({ length: count }, (_, at) => {
+    const [name, lines, signature = null] = CREW[at] ?? [`pilot${at}`, 1]
+    return { id: account(at + 1), name, lines, signature }
+  })
+/** One person whose name is as long as a name can be, and one whose letters the handwritings lack. */
+export const LONG_NAMES: Contributor[] = [
+  { id: account(40), name: "Wilhelmina van der Straten-Jones", lines: 900, signature: null },
+  { id: account(41), name: "\u0410\u043d\u0430\u0441\u0442\u0430\u0441\u0438\u044f", lines: 300, signature: null },
+]
+
+/** Each state of the slip a person looks at, unsigned. */
 export const NOTES = {
   full: { text: TEXT, entries: CONTROLS },
   short: PAGE_FIRST,
   shortWithControls: PAGE_SECOND,
   controls: { text: [], entries: PAGE_SECOND.entries },
   long: { text: TEXT, entries: [...CONTROLS, ...MORE] },
-} satisfies Record<string, AuthorsNotes>
+} satisfies Record<string, Omit<AuthorsNotes, "contributors">>

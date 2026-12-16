@@ -2,10 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
-    "authors": {
-      "description": "Who wrote the profile, shown wherever it's credited",
-      "type": "string"
-    },
     "checklist": {
       "additionalProperties": {
         "additionalProperties": false,
@@ -39,7 +35,6 @@
             "variants",
             "maker",
             "status",
-            "authors",
             "aircraft",
             "import",
             "displays",
@@ -409,7 +404,6 @@
             "count",
             "maker",
             "status",
-            "authors",
             "aircraft",
             "import",
             "displays",

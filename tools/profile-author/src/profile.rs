@@ -394,9 +394,8 @@ pub(crate) mod tests {
 
     /// A profile with two variants, a state entry and an event entry, and comments to keep.
     pub(crate) const PROFILE: &str = "maker: Black Square
-name: Baron 58P
+name: Baron 58P # the pressurized one
 status: experimental
-authors: Dual Input # the team
 
 aircraft:
   variants:
@@ -459,7 +458,7 @@ state:
         let text = write_seat(PROFILE, &seat()).unwrap();
         let profile = read_back(&text);
         assert_eq!(profile.features.avatars.seats, vec![seat()]);
-        assert!(text.contains("authors: Dual Input # the team\n"));
+        assert!(text.contains("name: Baron 58P # the pressurized one\n"));
         assert!(text.contains("# ═══ STATE\n"));
         let mut moved = seat();
         moved.hip[2] = 1.35;

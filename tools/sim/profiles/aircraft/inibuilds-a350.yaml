@@ -4,7 +4,6 @@
 maker: iniBuilds
 name: A350 session check
 status: experimental
-authors: Dual Input
 aircraft:
   variants:
     a350: A350

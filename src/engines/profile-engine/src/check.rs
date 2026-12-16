@@ -142,7 +142,6 @@ pub(crate) fn check(files: &[File], level: u32, mode: Mode) -> (Checked, Report)
             maker: String::new(),
             name: String::new(),
             status: ProfileStatus::Experimental,
-            authors: None,
             aircraft: Aircraft::default(),
             state: Vec::new(),
             events: Vec::new(),
@@ -630,12 +629,6 @@ impl Checker {
                         "`status` is `experimental`, `partial`, `complete`, or `flawless`",
                     ),
                 },
-                "authors" => {
-                    let authors = self.text(node, "`authors`");
-                    if !file.module {
-                        self.profile.authors = authors;
-                    }
-                }
                 "aircraft" => {
                     aircraft = true;
                     self.aircraft(node);

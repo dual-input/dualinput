@@ -19,7 +19,7 @@ before(async () => {
       "aircraft/importer.yaml": `${profile("Importer")}import:\n  - asobo_mpa_gns530\n`,
       "modules/asobo_mpa_gns530.yaml": "maker: Asobo\nname: GNS 530\n",
       "modules/fuel.yaml": "maker: none\nname: Fuel\n",
-      "modules/unnamed.yaml": "authors: Someone\n",
+      "modules/unnamed.yaml": "displays: AS530\n",
       "README.md": "The profiles.\n",
     },
     "the profiles before the bot",
@@ -61,7 +61,7 @@ test("the daily check makes each live file's post, titled by its name and maker,
   // as after a module gains its name and maker.
   older[1].archived = true
   older[1].messages.set(older[0], { components: [] })
-  bot.github.commit({ "modules/unnamed.yaml": "maker: Maker\nname: Named\nauthors: Someone\n" })
+  bot.github.commit({ "modules/unnamed.yaml": "maker: Maker\nname: Named\ndisplays: AS530\n" })
   await bot.worker.scheduled()
   await eventually(() => !older[1].archived && /Contributors: <@70>/.test(textOf(older[1].messages.get(older[0]))), "the post's opening and its summary")
   await eventually(() => postNamed("Named · Maker") !== undefined, "the module's new title")

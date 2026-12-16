@@ -329,7 +329,7 @@ pub fn schema(level: u32, file: Schema) -> String {
     let top = object(
         with_features(
             fields(blocks::TOP, &|f| match f.key {
-                "maker" | "name" | "authors" => json!({ "type": "string" }),
+                "maker" | "name" => json!({ "type": "string" }),
                 "status" => json!({ "enum": f.words }),
                 "aircraft" => aircraft.clone(),
                 "import" => listed(blocks::IMPORT_ITEM),

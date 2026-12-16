@@ -1,6 +1,5 @@
 maker: Asobo
 name: AS140 autopilot
-authors: Dual Input
 
 state:
   as140_ap_master:

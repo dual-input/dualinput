@@ -7,6 +7,12 @@ Decides:     What the extension does for an author; the profile language and its
 ```
 
 > **Note**
+> From 2026-12-16, the format has no `authors` ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-16; user, 2026-12-06):
+>
+> - In [snippets](#snippets), a new profile goes from `status` to `aircraft`, and a new module writes `maker` and `name`, which the checker requires of it, before its entry.
+> - In [completion and hovers](#completion-and-hovers), a hover on an import gives the module's file and how many entries of each kind it holds.
+
+> **Note**
 > From 2026-12-15, the editor reads a `checklist:` block ([01-format-and-delivery](01-format-and-delivery.md)'s note of 2026-12-15; user, 2026-12-15): [the outline](#the-outline) holds each item by its `name:`, and [snippets](#snippets) has one for an item, with its `name` and `value` to fill in.
 
 > **Note**

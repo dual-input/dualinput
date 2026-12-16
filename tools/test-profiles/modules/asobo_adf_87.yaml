@@ -1,6 +1,5 @@
 maker: Asobo
 name: ADF 87
-authors: Dual Input
 
 state:
   adf87_ant_mode:

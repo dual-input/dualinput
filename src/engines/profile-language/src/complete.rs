@@ -991,14 +991,14 @@ impl Snippet {
 /// change both together.
 pub(crate) const NEW_PROFILE: Snippet = Snippet {
     label: "new profile",
-    detail: "A profile: its maker, name, status, authors, one variant, and one state entry",
-    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|experimental,partial,complete,flawless|}\nauthors: ${4:authors}\n\naircraft:\n  variants:\n    ${5:id}: ${6:folder}\n\nstate:\n  ${7:key}:\n    name: ${8:name}\n    read: L('${9}')\n    write: L('${9}')\n",
+    detail: "A profile: its maker, name, status, one variant, and one state entry",
+    body: "maker: ${1:maker}\nname: ${2:model}\nstatus: ${3|experimental,partial,complete,flawless|}\n\naircraft:\n  variants:\n    ${4:id}: ${5:folder}\n\nstate:\n  ${6:key}:\n    name: ${7:name}\n    read: L('${8}')\n    write: L('${8}')\n",
 };
 
 pub(crate) const NEW_MODULE: Snippet = Snippet {
     label: "new module",
-    detail: "A module: its authors and one state entry",
-    body: "authors: ${1:authors}\n\nstate:\n  ${2:key}:\n    name: ${3:name}\n    read: L('${4}')\n    write: L('${4}')\n",
+    detail: "A module: its maker, name, and one state entry",
+    body: "maker: ${1:maker}\nname: ${2:name}\n\nstate:\n  ${3:key}:\n    name: ${4:name}\n    read: L('${5}')\n    write: L('${5}')\n",
 };
 
 const STATE_ENTRY: Snippet = Snippet {

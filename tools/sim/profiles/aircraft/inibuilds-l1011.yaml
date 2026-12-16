@@ -5,7 +5,6 @@
 maker: iniBuilds
 name: L-1011 session check
 status: experimental
-authors: Dual Input
 aircraft:
   variants:
     l1011: inibuilds-l1011

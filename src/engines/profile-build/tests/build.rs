@@ -40,7 +40,6 @@ const PROFILE: &str = "\
 maker: M
 name: A
 status: complete
-authors: Dual Input
 aircraft:
   variants:
     base: bksq-aircraft-baronpro
@@ -102,7 +101,7 @@ fn a_function_reading_a_key_one_variant_lacks_fails_at_its_line() {
         assert!(built.bundle.is_none());
         let e = built.report.errors().next().expect("an error");
         assert_eq!(e.code, "TS2339", "{}", built.report);
-        assert_eq!((e.at.line, e.at.column), (21, 32), "{}", built.report);
+        assert_eq!((e.at.line, e.at.column), (20, 32), "{}", built.report);
         assert!(e.message.ends_with("(on base)"), "{}", e.message);
     });
 }

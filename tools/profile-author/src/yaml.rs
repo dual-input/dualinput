@@ -385,7 +385,7 @@ mod tests {
         Value::Line(v.into())
     }
 
-    const PROFILE: &str = "authors: Dual Input
+    const PROFILE: &str = "maker: Black Square
 
 aircraft:
   variants:

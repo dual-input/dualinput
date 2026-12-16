@@ -138,7 +138,6 @@ displays: BlackSquareTablet
 aircraft:
   variants:
     base: bksq-aircraft-baronpro
-authors: Dual Input
 status: complete
 name: A
 maker: M

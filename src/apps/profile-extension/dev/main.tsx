@@ -41,7 +41,7 @@ const EXPLORER: ExplorerView = {
   picked: "asobo-c172sp.yaml",
 }
 
-/** The new profile snippet as VS Code's suggestion list shows it, its detail without `authors`, which the format is to drop. */
+/** The new profile snippet as VS Code's suggestion list shows it. */
 const NEW_PROFILE = { label: "new profile", detail: "A profile: its maker, name, status, one variant, and one state entry" }
 
 /** The secondary side bar's widths: the user's 350px (user, 2026-11-28), and narrower and wider, since an author can drag its edge. */

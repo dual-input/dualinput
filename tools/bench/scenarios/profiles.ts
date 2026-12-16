@@ -83,11 +83,11 @@ function testBaron(): string {
   return index.profiles.find((p) => p.path === "aircraft/bksq-baronpro")!.bundles.at(-1)!.hash
 }
 
-/** A copy of the test profiles with the Baron's authors changed, which builds to another bundle. */
+/** A copy of the test profiles with the Baron's name changed, which builds to another bundle. */
 function edited(run: BenchRun, note: string): string {
   const copy = copyProfiles(path.join(run.folder, note))
   const file = path.join(copy, "aircraft", "bksq-baronpro.yaml")
-  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^authors: (.*)$/m, `authors: $1, ${note}`))
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^name: (.*)$/m, `name: $1, ${note}`))
   return copy
 }
 
@@ -204,7 +204,7 @@ test("the pilot flying loads the wrong aircraft, then the right one, and the pin
   t.after(() => net.stop())
   const run = new BenchRun("profiles-aircraft-change", t)
   const copy = copyProfiles(path.join(run.folder, "with-pa24"))
-  fs.writeFileSync(path.join(copy, "aircraft", "a2a-pa24.yaml"), "maker: M\nname: A\nstatus: complete\nauthors: Dual Input\naircraft:\n  variants:\n    pa24: pa24-250\n")
+  fs.writeFileSync(path.join(copy, "aircraft", "a2a-pa24.yaml"), "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    pa24: pa24-250\n")
   const hashes = net.profiles.publish(copy)
   const baron = hashes.get(BARON_FILE)!
   const pa24 = hashes.get("aircraft/a2a-pa24.yaml")!
@@ -453,7 +453,7 @@ test("a start with nothing new published costs one answer of headers", { timeout
  * aircraft has none of them.
  */
 function largeProfile(): string {
-  let yaml = "maker: M\nname: A\nstatus: complete\nauthors: Dual Input\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\nstate:\n"
+  let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\nstate:\n"
   for (let i = 0; i < 300; i++) {
     yaml += `  switch_${i}:\n    name: Switch ${i}, a control the bench made up\n    read: L('BENCH_SWITCH_${i}')\n    write: |\n`
     yaml += `      (value) => {\n        if (value > 0) {\n          write(L('BENCH_SWITCH_${i}'), value)\n          write(H('BENCH_SWITCH_${i}_ON'))\n        } else {\n          write(L('BENCH_SWITCH_${i}'), 0)\n          write(H('BENCH_SWITCH_${i}_OFF'))\n        }\n      }\n`

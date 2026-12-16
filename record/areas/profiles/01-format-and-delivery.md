@@ -7,6 +7,16 @@ Decides:     A profile's syntax, fields, and file layout; how its script names a
 ```
 
 > **Note**
+> From 2026-12-16, a profile or a module holds no `authors`: nobody owns a profile, so the line of names at the top of the file goes (user, 2026-12-06):
+>
+> - A profile's contributors are the people whose submissions to it merged, whom the submission bot keeps and the docs' Supported aircraft page shows ([linking Discord](09-getting-and-submitting.md#linking-discord)).
+> - In [layout](#layout), `aircraft` follows `status`.
+> - In [what fails a load](#what-fails-a-load), a file or a bundle that still has the line fails with `unknown-block`.
+> - In [levels](#levels), the field leaves level 1 in place, since no release before 1.0.0 freezes a level.
+>   The live files lose the line, and are published, before the release that drops it: that release's core refuses a bundle that has the line, and its builder, which the profiles' CI takes up within an hour, refuses the files.
+>   Release 0.4.0 reads a file and a bundle without the line, since the field was optional (read in Dual Input 0.4.0, `src/engines/profile-engine/src/blocks.rs` and `check.rs`).
+
+> **Note**
 > From 2026-12-15, a profile or a module may hold `checklist:`, whatever every pilot should do before they start flying, for the best experience of the aircraft, such as a display's page to open or a setting to turn off ([issue 14](https://github.com/dual-input/dualinput/issues/14); user, 2026-12-15):
 >
 > ```yaml

@@ -17,7 +17,6 @@ export const REGIONS: Region[] = [
   { from: 1, text: String.raw`maker: Black Square
 name: Baron 58P Professional
 status: partial
-authors: Dual Input
 
 aircraft:
   variants:
@@ -383,9 +382,9 @@ const ADF87_REGIONS: Region[] = [
 
 /**
  * A profile for the C172 written from nothing, as the docs' Your first entry page shows it: the new profile snippet's
- * text with its maker, name, and status filled in, and its placeholder variant and entry still blank, without the
- * `authors:` the snippet writes, which the format is to drop (user, 2026-12-06); then the same profile once Add has
- * named the aircraft's whole folder, which the page recommends, and the beacon's entry has taken the blank one's place.
+ * text with its maker, name, and status filled in, and its placeholder variant and entry still blank; then the same
+ * profile once Add has named the aircraft's whole folder, which the page recommends, and the beacon's entry has taken
+ * the blank one's place.
  */
 const C172_NEW_REGIONS: Region[] = [
   { from: 1, text: String.raw`maker: Asobo
@@ -472,7 +471,7 @@ state:
 /**
  * The top of the C172's profile, as the docs' Variants page shows the filter's lens and list over it: its variants as
  * the profile gives them, where the lens sits, and a few entries for every variant, for `base`, and for `g1000`, each as
- * the profile writes it. The lines run from 1 without `authors:`, which the format is to drop (user, 2026-12-06).
+ * the profile writes it.
  */
 const C172_FILTERING_REGIONS: Region[] = [
   { from: 1, text: String.raw`maker: Asobo

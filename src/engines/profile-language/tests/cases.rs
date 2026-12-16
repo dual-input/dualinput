@@ -872,9 +872,9 @@ fn a_checklist_completes_outlines_and_formats_as_the_other_blocks_do() {
 fn completion_offers_what_each_place_takes_and_nothing_its_checker_refuses() {
     let top = "maker: M\n\n";
     let keys = labels(top, 2, false);
-    assert_eq!(keys[..3], ["name", "status", "authors"]);
+    assert_eq!(keys[..3], ["name", "status", "aircraft"]);
     assert!(!keys.contains(&"maker".to_string()));
-    let module = labels("authors: X\n\n", 2, true);
+    let module = labels("displays: AS530\n\n", 2, true);
     assert!(
         !module
             .iter()
@@ -1276,14 +1276,14 @@ fn an_import_completes_wherever_one_goes_leaving_out_what_the_file_imports() {
         ["radio", "garmin/gns-430"]
     );
     assert_eq!(
-        labels("authors: X\nimport:\n  - ", 3, true),
+        labels("maker: M\nimport:\n  - ", 3, true),
         ["radio", "garmin/gns-430"]
     );
 }
 
 #[test]
 fn definition_and_hover_on_an_import_reach_its_module() {
-    let module = "authors: Ann\n\nstate:\n  a:\n    name: A\n    read: L('A')\n    write: L('A')\n  b:\n    name: B\n    on: K('B')\n    write: K('B')\n";
+    let module = "maker: Garmin\nname: GNS 430\n\nstate:\n  a:\n    name: A\n    read: L('A')\n    write: L('A')\n  b:\n    name: B\n    on: K('B')\n    write: K('B')\n";
     let profile = "maker: M\nimport: [radio, garmin/gns-430]\n";
     let ws = Workspace {
         files: BTreeMap::from([
@@ -1305,7 +1305,7 @@ fn definition_and_hover_on_an_import_reach_its_module() {
     let (shown, range) = hover_import(&ws, "aircraft/a.yaml", second).expect("a hover");
     assert_eq!(
         shown,
-        "`profiles/modules/garmin/gns-430.yaml`, with 1 state entry and 1 event entry, by Ann"
+        "`profiles/modules/garmin/gns-430.yaml`, with 1 state entry and 1 event entry"
     );
     assert_eq!(range, Range::new(Pos::new(2, 17), Pos::new(2, 31)));
     let (shown, _) = hover_import(&ws, "aircraft/a.yaml", Pos::new(2, 12)).expect("a hover");
@@ -1367,7 +1367,10 @@ fn definition_and_hover_on_an_import_written_as_a_key_reach_its_module_and_its_v
         files: BTreeMap::from([
             ("aircraft/a.yaml", profile),
             ("modules/radio.yaml", MODULE),
-            ("modules/garmin/gns-430.yaml", "authors: Ann\n"),
+            (
+                "modules/garmin/gns-430.yaml",
+                "maker: Garmin\nname: GNS 430\n",
+            ),
         ]),
     };
     let key = Pos::new(7, 8);
@@ -1378,7 +1381,7 @@ fn definition_and_hover_on_an_import_written_as_a_key_reach_its_module_and_its_v
     let (shown, range) = hover_import(&ws, "aircraft/a.yaml", key).expect("a hover");
     assert_eq!(
         shown,
-        "`profiles/modules/garmin/gns-430.yaml`, with 0 state entries and 0 event entries, by Ann"
+        "`profiles/modules/garmin/gns-430.yaml`, with 0 state entries and 0 event entries"
     );
     assert_eq!(range, Range::new(Pos::new(7, 5), Pos::new(7, 19)));
     let (shown, _) = hover(profile, Pos::new(8, 8)).expect("a hover on variants");

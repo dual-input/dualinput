@@ -4,7 +4,6 @@
 maker: Synaptic Simulations
 name: A220 session check
 status: experimental
-authors: Dual Input
 aircraft:
   variants:
     a220: Synaptic_A220

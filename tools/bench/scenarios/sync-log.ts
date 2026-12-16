@@ -25,7 +25,6 @@ import { builtHashes, runBuilder } from "../profiles.ts"
 const PROFILE = `maker: Black Square
 name: Baron 58P
 status: experimental
-authors: The bench
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress

@@ -228,11 +228,11 @@ pub fn definition(ws: &Workspace, path: &str, at: Pos) -> Vec<Location> {
         .unwrap_or_default()
 }
 
-/// What a hover on an import at `at` shows, in Markdown: the module's file, how many entries of
-/// each kind it holds, and its authors, as "`profiles/modules/radio.yaml`, with 2 state entries
-/// and 1 event entry, by Ann"; and on a key the import excludes, the entry's name, its kind, and
-/// its file. None on a module or a key the workspace doesn't hold, whose import shows the
-/// `module-missing` or the `exclude-missing` error.
+/// What a hover on an import at `at` shows, in Markdown: the module's file and how many entries
+/// of each kind it holds, as "`profiles/modules/radio.yaml`, with 2 state entries and 1 event
+/// entry"; and on a key the import excludes, the entry's name, its kind, and its file. None on a
+/// module or a key the workspace doesn't hold, whose import shows the `module-missing` or the
+/// `exclude-missing` error.
 pub fn hover_import(ws: &Workspace, path: &str, at: Pos) -> Option<(String, Range)> {
     let text = ws.files.get(path)?;
     if let Some(x) = excluded(text).into_iter().find(|x| x.range.contains(at)) {
@@ -253,15 +253,11 @@ pub fn hover_import(ws: &Workspace, path: &str, at: Pos) -> Option<(String, Rang
         n => format!("{n} {kind} entries"),
     };
     let events = found.iter().filter(|e| e.event).count();
-    let mut value = format!(
+    let value = format!(
         "`profiles/{file}`, with {} and {}",
         counted(found.len() - events, "state"),
         counted(events, "event")
     );
-    let o = outline::parse(module);
-    if let Some(authors) = o.top("authors").and_then(|a| a.value()?.text()) {
-        value.push_str(&format!(", by {authors}"));
-    }
     Some((value, range))
 }
 

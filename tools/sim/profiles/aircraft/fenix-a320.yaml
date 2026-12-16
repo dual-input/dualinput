@@ -6,7 +6,6 @@
 maker: Fenix
 name: A320 session check
 status: experimental
-authors: Dual Input
 aircraft:
   variants:
     a320: FNX_32X

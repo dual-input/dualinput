@@ -200,11 +200,10 @@ fn a_module_cant_scope_its_imports_or_its_displays() {
     let gns = format!(
         "{MODULE_HEAD}import:\n  - nav:\n      variants: basic\ndisplays:\n  - AS530:\n      variants: basic\n  - AS430:\n"
     );
-    let nav = format!("{MODULE_HEAD}authors: X\n");
     let report = checked(&[
         ("p.yaml", &profile),
         ("modules/gns.yaml", &gns),
-        ("modules/nav.yaml", &nav),
+        ("modules/nav.yaml", MODULE_HEAD),
     ]);
     assert_eq!(codes(&report), ["module-only", "module-only"], "{report}");
 }

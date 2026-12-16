@@ -16,7 +16,6 @@ pub struct Profile {
     /// The aircraft's model as that list shows it, such as "A220-300".
     pub name: String,
     pub status: ProfileStatus,
-    pub authors: Option<String>,
     pub aircraft: Aircraft,
     pub state: Vec<StateEntry>,
     pub events: Vec<EventEntry>,
@@ -257,7 +256,6 @@ mod tests {
             maker: "A maker".into(),
             name: "An aircraft".into(),
             status: ProfileStatus::Complete,
-            authors: None,
             aircraft: Aircraft {
                 variants: variants
                     .iter()

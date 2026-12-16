@@ -89,7 +89,7 @@ The section's landing page, `docs/profile-authors/index.mdx`, written with the u
   - Run is left out: an author tests with the recorder, saving first, since a save takes a second or two and formats the file.
   - The file's name follows our rule up front, so a submission isn't sent back to rename it.
     Its example is the C172's, `asobo-c172sp.yaml`, as on What's in a profile, so both pages show one aircraft, though the C172's two packages, which start `fs24-`, show the rule less plainly than the Baron's one; an early profile named wrongly gets a fix suggested in review, until enough profiles show the pattern (user, 2026-12-07).
-  - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers, and none shows `authors:`, which the format is to drop.
+  - Each step has a screenshot from the screenshot tool, in the C172 Classic Passengers.
   - Videos would show the new file and the live value best, with a play button and no autoplay, but wait until the extension's look settles, since they'd be retaken by hand.
   - It ends at the recorder, with no list of where to go next, since the pages after it in the sidebar teach the rest in order.
   - A new profile's `status` stays `experimental` until a crew can fly with it, by [the statuses' meanings](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes).
@@ -133,7 +133,7 @@ Each page's title comes from its content once it's written.
 - **Decisions** (user, 2026-12-07):
   - It's called What's in a profile, since The profile format would promise the whole format, which the pages after it and Reference hold.
   - It opens with a trimmed C172 profile in one block, and a table of the top-level keys in the file's order, each linking to its page.
-  - `authors` stays out, since the format is to drop it, and so does an entry's `notes`, as [Entries](#entries) says.
+  - An entry's `notes` stays out, as [Entries](#entries) says.
   - A heading's case is the author's: the examples take the C172's headings as written.
 
 ### Variants

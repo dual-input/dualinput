@@ -78,7 +78,6 @@ pub const LAYOUT: &[&str] = &[
     "maker",
     "name",
     "status",
-    "authors",
     "aircraft",
     "import",
     "displays",
@@ -107,11 +106,6 @@ pub(crate) const TOP: &[Field] = &[
     )
     .with_required()
     .with_words(&["experimental", "partial", "complete", "flawless"]),
-    field(
-        "authors",
-        1,
-        "Who wrote the profile, shown wherever it's credited",
-    ),
     profile_only(
         "aircraft",
         1,

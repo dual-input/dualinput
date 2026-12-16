@@ -92,11 +92,6 @@ fn block(out: &mut Out, p: &Profile, key: &str) {
                 ProfileStatus::Experimental => "status: experimental",
             },
         ),
-        "authors" => {
-            if let Some(authors) = &p.authors {
-                out.line(0, &format!("authors: {}", scalar(authors)));
-            }
-        }
         "aircraft" => {
             out.line(0, "aircraft:");
             out.line(1, "variants:");

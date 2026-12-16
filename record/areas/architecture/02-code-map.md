@@ -9,6 +9,7 @@ Decides:     The tiers, the tests that keep each unit apart, every unit with its
 > **Note**
 > From stage 25d, the profiles and modules live in a public repository of their own, `dual-input/profiles`, which checks and publishes them, and [profiles in this repository](#profiles-in-this-repository) holds only the copies the tests read, in `tools/test-profiles/`, which change only when a test needs them ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06).
 > In [CI](#ci), Dual Input's repository runs no profiles' job, and keeps the check of released levels against their tags; a change that is only to `tools/test-profiles/` counts as code, since the tests read it.
+> A profile names no authors from 2026-12-16, and a reviewer or one of its contributors, whom the submission bot keeps, approves a change to it ([01-format-and-delivery](../profiles/01-format-and-delivery.md)'s note of 2026-12-16).
 
 > **Note**
 > From stage 22o, [apps, the sim package, and tools](#apps-the-sim-package-and-tools) gains `src/apps/mcp-launcher`, the program an AI tool runs, which runs the MCP server of the core's release, and `src/apps/mcp-server`, the MCP server, which runs the builder's `serve` and speaks LSP to it ([08-the-mcp-server](../profiles/08-the-mcp-server.md#how-it-works); user, 2026-11-27).

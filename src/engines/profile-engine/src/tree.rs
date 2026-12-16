@@ -424,7 +424,7 @@ mod tests {
 
     #[test]
     fn a_repeated_key_is_an_error_where_saphyr_finds_it() {
-        let errors = parse("a.yaml", "authors: A\nauthors: B\n").expect_err("a repeat");
+        let errors = parse("a.yaml", "maker: A\nmaker: B\n").expect_err("a repeat");
         assert_eq!(errors[0].code, "yaml");
         assert_eq!(errors[0].at.line, 2);
     }

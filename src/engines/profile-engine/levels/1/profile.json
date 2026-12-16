@@ -35,7 +35,6 @@
                 "maker",
                 "name",
                 "status",
-                "authors",
                 "aircraft",
                 "import",
                 "displays",
@@ -52,10 +51,6 @@
         "variants"
       ],
       "type": "object"
-    },
-    "authors": {
-      "description": "Who wrote the profile, shown wherever it's credited",
-      "type": "string"
     },
     "checklist": {
       "additionalProperties": {
@@ -104,7 +99,6 @@
             "variants",
             "maker",
             "status",
-            "authors",
             "aircraft",
             "import",
             "displays",
@@ -330,7 +324,6 @@
             "variants",
             "maker",
             "status",
-            "authors",
             "aircraft",
             "import",
             "displays",
@@ -697,7 +690,6 @@
             "count",
             "maker",
             "status",
-            "authors",
             "aircraft",
             "import",
             "displays",

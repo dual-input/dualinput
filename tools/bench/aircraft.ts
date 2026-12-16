@@ -225,7 +225,6 @@ export function writeProfiles(folder: string, { seats = true } = {}): string {
     "maker: Dual Input",
     "name: Bench Plane",
     "status: experimental",
-    "authors: Dual Input",
     "aircraft:",
     "  variants:",
     `    plane: ${PLANE.path}`,

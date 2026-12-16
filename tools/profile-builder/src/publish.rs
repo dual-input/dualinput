@@ -168,7 +168,7 @@ mod tests {
 
     use profile_build::STACK;
 
-    const BARON: &str = "maker: M\nname: A\nstatus: complete\nauthors: Dual Input\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\n";
+    const BARON: &str = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\n";
 
     /// A folder of its own under the PC's temporary folder, empty.
     fn scratch(name: &str) -> std::path::PathBuf {
@@ -223,7 +223,7 @@ mod tests {
             put(
                 &dir,
                 "bksq-baronpro.yaml",
-                &BARON.replace("Dual Input", "Dual Input and a friend"),
+                &BARON.replace("name: A", "name: B"),
             );
             publish(&profiles, &pages, 1, "2026-11-05T09:40:57Z", compiler).expect("publishes");
             let second = files(&dir);
@@ -264,11 +264,7 @@ mod tests {
             // Renamed, and edited, so b builds to a bundle of its own.
             let aircraft = profiles.join("aircraft");
             std::fs::rename(aircraft.join("a.yaml"), aircraft.join("b.yaml")).expect("renames");
-            put(
-                &dir,
-                "b.yaml",
-                &BARON.replace("Dual Input", "Dual Input and a friend"),
-            );
+            put(&dir, "b.yaml", &BARON.replace("name: A", "name: B"));
             publish(&profiles, &pages, 1, "2026-11-05T09:40:57Z", compiler).expect("publishes");
             assert_eq!(index(), ["aircraft/b"]);
             let both = files(&dir);
@@ -297,7 +293,7 @@ mod tests {
         on_stack(|compiler| {
             let dir = scratch("sources");
             put(&dir, "bksq-baronpro.yaml", BARON);
-            let module = "name: Radio\nauthors: Dual Input\n";
+            let module = "maker: Garmin\nname: Radio\n";
             let garmin = dir.join("profiles").join("modules").join("garmin");
             std::fs::create_dir_all(&garmin).expect("a modules folder");
             std::fs::write(garmin.join("radio.yaml"), module).expect("a module");
@@ -323,7 +319,7 @@ mod tests {
             );
             assert_eq!(source(&first["modules/garmin/radio.yaml"]), module);
 
-            let edited = BARON.replace("Dual Input", "Dual Input and a friend");
+            let edited = BARON.replace("name: A", "name: B");
             put(&dir, "bksq-baronpro.yaml", &edited);
             publish(&profiles, &pages, 1, "2026-12-07T10:00:00Z", compiler).expect("publishes");
             let second = map();

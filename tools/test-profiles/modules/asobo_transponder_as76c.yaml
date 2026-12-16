@@ -1,6 +1,5 @@
 maker: Asobo
 name: AS76C transponder
-authors: Dual Input
 
 state:
   as76c_ident:

@@ -1,6 +1,5 @@
 maker: Working Title
 name: IFD 550
-authors: Dual Input
 
 # Controls animate through their own animation variables, so only the control a pilot actually used
 # visibly moves on the other machine. A held button's animation pushes its press time ahead, so the

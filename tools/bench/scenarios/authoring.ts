@@ -43,7 +43,6 @@ function profile(altHold = ALT_HOLD, extra = ""): string {
   return `maker: Black Square
 name: Baron 58P
 status: experimental
-authors: The bench
 aircraft:
   variants:
     press: bksq-aircraft-baronpropress
@@ -137,7 +136,6 @@ ${extra}  ap_master:
 const PIPER = `maker: Piper
 name: PA-24
 status: experimental
-authors: The bench
 aircraft:
   variants:
     a2a: pa24-250

@@ -484,7 +484,7 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
 
 - **Decided:** the start card names the loaded aircraft by maker, model, and tail number (`A:ATC ID`), at the world map too, and holds Host and Join.
   - A first visit shows a guide in the page's room, its pages Flying together, Who flies, Preflight, Profiles, and the aircraft check; Skip guide and Done close it for good, and "Have a nice flight!" fades in as it goes.
-  - A later visit shows the profile authors' notes, a text for the whole profile apart from an entry's `notes`, once the format holds them, on a slip that looks foreign to Dual Input, scrolling inside the slip and signed from the profile's `authors`.
+  - A later visit shows the profile authors' notes, a text for the whole profile apart from an entry's `notes`, once the format holds them, on a slip that looks foreign to Dual Input, scrolling inside the slip and signed with the profile's contributors, from the submission bot's list (user, 2026-12-16).
   - With no notes, the rest of the page holds the pilot's figure on foot, which follows the cursor, reacts to Host, the code, and Join, leaps away when one succeeds, and slumps when one is refused.
   - An unsupported aircraft is amber everywhere, not red, and home keeps Host and Join there, listing what still works, then offering the aircraft picker and how to build a profile.
 
@@ -784,7 +784,7 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
   Every entry, of either kind, gains optional `notes` for pilots, which the checklist shows under the name of each entry it holds ([profile entries](../sync/01-profile-entries.md)).
   Where pilots read the notes of any other entry is a later call, so nothing shows them yet, and the profile engine keeps them in the profile it resolves for that call's design.
   The `checklist:` block joined level 1 on 2026-12-15 ([the checklist](#the-checklist-takes-any-entry-an-author-writes-and-every-pilot-has-one)).
-  The authors' notes, the slip for the whole profile that home shows signed from `authors`, come after v1, and the design has made room for them; an entry's `notes` are apart from that slip.
+  The authors' notes, the slip for the whole profile that home shows, come after v1, and the design has made room for them; an entry's `notes` are apart from that slip.
   Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, 2026-12-02, and 2026-12-07.
 - **Because:** a profile is usually as complete as its aircraft lets it be, so what differs between aircraft is how well a shared cockpit works in each, not how far along its profile is (user, 2026-11-25).
   The key was `maturity` until then, `stable` or `experimental`, and nearly every profile that works with rough edges would have claimed `stable` ([issue 5](https://github.com/dual-input/dualinput/issues/5)).

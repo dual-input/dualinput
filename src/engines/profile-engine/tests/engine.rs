@@ -28,7 +28,6 @@ const BARON: &str = "\
 maker: M
 name: Black Square Baron
 status: experimental
-authors: Dual Input
 aircraft:
   variants:
     base: bksq-aircraft-baronpro
@@ -84,7 +83,6 @@ state:
 const RADIO: &str = "\
 maker: Radio Maker
 name: Radio
-authors: Someone else
 state:
   com_1:
     name: COM 1
@@ -171,7 +169,6 @@ fn a_bundle_written_and_read_back_gives_the_profile_it_was_written_from() {
 
     assert_eq!(p.name, "Black Square Baron");
     assert_eq!(p.status, ProfileStatus::Experimental);
-    assert_eq!(p.authors.as_deref(), Some("Dual Input"));
     assert_eq!(
         p.state[0].notes.as_deref(),
         Some("Full rich: the lever at its top")
@@ -840,7 +837,7 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_a_maker_or_null_and_
             ("modules/m.yaml", module),
         ])
     };
-    assert_eq!(importing("authors: X\n"), ["required", "required"]);
+    assert_eq!(importing("displays: AS530\n"), ["required", "required"]);
     assert_eq!(
         importing("maker: N\nname: M\nstatus: complete\n"),
         ["module-only"]
@@ -1343,7 +1340,7 @@ fn a_type_error_lands_at_its_scripts_line_and_column() {
     let d = error_in(&program(&s, LEVEL), 0);
     assert_eq!(
         (d.at.file.as_str(), d.at.line, d.at.column),
-        ("aircraft/bksq-baronpro.yaml", 34, 9)
+        ("aircraft/bksq-baronpro.yaml", 33, 9)
     );
     assert_eq!(d.code, "TS2345");
     assert_eq!(d.message, "a mistake (on base, press)");
@@ -1410,8 +1407,7 @@ fn a_modules_schema_leaves_out_what_only_a_profile_holds_and_requires_a_maker_an
 fn the_levels_files_name_every_field() {
     let schema = profile_engine::schema(LEVEL, profile_engine::Schema::Profile);
     for key in [
-        "name", "status", "notes", "authors", "variants", "state", "read", "on", "toggle", "range",
-        "pace",
+        "name", "status", "notes", "variants", "state", "read", "on", "toggle", "range", "pace",
     ] {
         assert!(schema.contains(&format!("\"{key}\"")), "{key}");
     }
@@ -1584,7 +1580,7 @@ fn each_key_of_state_carries_its_entrys_name_as_a_doc_comment() {
 fn a_place_in_a_script_maps_to_the_program_and_back() {
     let s = source(&baron(), "aircraft/bksq-baronpro.yaml").expect("loads");
     let p = program(&s, LEVEL);
-    let at = profile_engine::Place::new("aircraft/bksq-baronpro.yaml", 34, 9);
+    let at = profile_engine::Place::new("aircraft/bksq-baronpro.yaml", 33, 9);
     let in_program = p.to_program(&at);
     let files: Vec<&str> = in_program.iter().map(|q| q.file.as_str()).collect();
     assert_eq!(files, ["base.ts"]);
@@ -1595,7 +1591,7 @@ fn a_place_in_a_script_maps_to_the_program_and_back() {
         .expect("a line");
     assert_eq!(&line[in_program[0].column..], "write(H('FUEL'))");
     assert_eq!(p.to_yaml(&in_program[0]), Some(at));
-    let outside = profile_engine::Place::new("aircraft/bksq-baronpro.yaml", 30, 5);
+    let outside = profile_engine::Place::new("aircraft/bksq-baronpro.yaml", 29, 5);
     assert!(p.to_program(&outside).is_empty());
     let one_line = source(
         &tree(&[(
@@ -1681,7 +1677,7 @@ fn the_tables_give_each_fields_names_words_and_whether_its_required() {
 #[test]
 fn a_bundle_using_a_field_above_its_level_fails_to_read() {
     let report = read(
-        b"maker: M\nname: A\nstatus: complete\nauthors: X\naircraft:\n  variants:\n    a: x\n",
+        b"maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\n",
         0,
     )
     .expect_err("level 0");

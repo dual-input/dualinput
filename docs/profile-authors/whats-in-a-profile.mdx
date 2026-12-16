@@ -68,10 +68,10 @@ A profile has these parts:
 | `maker{:.top}` | The aircraft's developer |
 | `name{:.top}` | The aircraft, without its developer |
 | `status{:.top}` | How well a crew can fly with it |
+| [`notes{:.top}`](/profile-authors/notes) | What pilots should know about flying the aircraft together |
 | [`aircraft{:.top}`](/profile-authors/variants) | The aircraft variants the profile covers |
 | [`import{:.top}`](/profile-authors/modules) | The <Term>modules</Term> it uses |
 | `displays{:.top}` | The screens whose presses sync |
-| [`notes{:.top}`](/profile-authors/notes) | What pilots should know about flying the aircraft together |
 | [`checklist{:.top}`](/profile-authors/preflight-checklist) | What pilots should do before they start flying |
 | `state{:.top}` | An entry for each control it syncs |
 | `seats{:.top}` | Where each pilot's figure sits |
@@ -88,6 +88,10 @@ Choose `experimental{:.word}` for a new one, and move down the list as it grows:
 | `complete{:.word}` | Everything possible syncs, though minor issues may remain |
 | `flawless{:.word}` | Everything syncs, with no known issue |
 
+## Notes
+
+`notes{:.top}` holds what pilots should know about flying the aircraft together, as [the Notes page](/profile-authors/notes) shows.
+
 ## Aircraft
 
 `aircraft{:.top}` lists the aircraft the profile covers, as variants, so one profile serves every version of an aircraft without duplicating entries across files.
@@ -99,10 +103,9 @@ Choose `experimental{:.word}` for a new one, and move down the list as it grows:
 A module holds the entries for an instrument or a system that many aircraft share, such as the G1000 or the fuel tanks, so they're written once, and each profile that imports it syncs them.
 [The Modules page](/profile-authors/modules) goes into the details, and lists the ones available.
 
-## Displays, notes, checklist, state, and seats
+## Displays, checklist, state, and seats
 
 - `displays{:.top}` registers the screens where a press on one PC plays on the others.
-- `notes{:.top}` holds what pilots should know about flying the aircraft together, as [the Notes page](/profile-authors/notes) shows.
 - `checklist{:.top}` holds what pilots should do before they start flying, as [the Preflight checklist page](/profile-authors/preflight-checklist) shows.
 - `state{:.top}` holds an entry for each control the profile syncs, and is usually the bulk of the file.
   The pages after this one expand on how to write them.

@@ -18,7 +18,7 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
   [record/index.md](record/index.md) is the map.
   Keep its top level to `index.md`, `decisions/`, `learn/`, and `areas/`, and give each part of Dual Input a folder under `areas/`, so twenty areas don't bury the rest.
 - The project memory is in its own repository, `dual-input/memory`, checked out at `../dualinput-memory`: small notes that each answer one question with what holds today.
-  It's replacing `record/` part by part, and for a part it holds, `sync` so far, read and write there rather than in `record/`, whose text on that part stays as it was.
+  For a part it holds, `sync` so far, look things up and write them there, and don't rely on `record/` for it or send anyone to it: we keep that text, but nobody updates it, so it goes stale (user, 2026-12-17).
   `node tools/memory.ts` lists its lookups, and works from a worktree too.
   Before you write a note, read its `README.md`, and before you finish a change to code it explains, run `node tools/memory.ts file <path>` and fix every note the change made wrong.
 - `experiments/` holds probes and prototypes, and their raw results, in `experiments/areas/<area>/`, the same path the area has under `record/`.

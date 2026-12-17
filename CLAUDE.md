@@ -17,6 +17,10 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 - `record/` holds the documents agents write.
   [record/index.md](record/index.md) is the map.
   Keep its top level to `index.md`, `decisions/`, `learn/`, and `areas/`, and give each part of Dual Input a folder under `areas/`, so twenty areas don't bury the rest.
+- The project memory is in its own repository, `dual-input/memory`, checked out at `../dualinput-memory`: small notes that each answer one question with what holds today.
+  It's replacing `record/` part by part, and for a part it holds, `sync` so far, read and write there rather than in `record/`, whose text on that part stays as it was.
+  `node tools/memory.ts` lists its lookups, and works from a worktree too.
+  Before you write a note, read its `README.md`, and before you finish a change to code it explains, run `node tools/memory.ts file <path>` and fix every note the change made wrong.
 - `experiments/` holds probes and prototypes, and their raw results, in `experiments/areas/<area>/`, the same path the area has under `record/`.
   A finding worth keeping goes in the area's log in `record/areas/<area>/`, and the area's README links to that log and says nothing else that can go stale.
   `experiments/tools/` drives the sim's inspector on 127.0.0.1:19999, which runs JavaScript in any panel, so a panel probe needs no one to paste it.

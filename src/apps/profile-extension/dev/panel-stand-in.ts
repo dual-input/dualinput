@@ -186,7 +186,7 @@ const INSPECTING: Record<string, Scene> = {
 
 /**
  * Adding the loaded aircraft, from aircraft loaded on 2026-11-26 and the paths and titles the core logged for them
- * (record/areas/aircraft/results/2026-11-26-c172-and-pc-6-loads.txt), the Baron's title from 2026-11-17
+ * (experiments/areas/aircraft/results/2026-11-26-c172-and-pc-6-loads.txt), the Baron's title from 2026-11-17
  * (record/areas/session/log.md). The profiles' variants are hypothetical, and each suggestion is what the design's rule
  * gives: a preset's title words that its folder's name doesn't hold, separators aside, and a folder's last part.
  */
@@ -366,9 +366,8 @@ export const SCENES: Record<string, Scene> = {
   "MCP server, set up": { ...SWITCH, mcp: SET_UP },
   "MCP server, failed": { ...at({ kind: "no-session" }), mcp: FAILED },
   // The docs' Your first entry page's states, in the C172 Classic Passengers, for a profile written from nothing: its
-  // path as the core matches it (measured, record/areas/aircraft/log.md, 2026-11-26), the preset's variant ID the rule
-  // for a suggestion gives, and `base` for the folder, the ID a profile's first variant takes when it's a whole folder
-  // (user, 2026-12-07).
+  // path as the core matches it (measured, 2026-11-26), the preset's variant ID the rule for a suggestion gives, and
+  // `base` for the folder, the ID a profile's first variant takes when it's a whole folder (user, 2026-12-07).
   "First, adding": adding(
     {
       title: "C172SP Classic Passengers",

@@ -2,6 +2,6 @@
 
 /**
  * Where a package is installed: a Community folder, an Official one, or streamed, which
- * keeps no package of the aircraft's on disk (record/areas/aircraft/log.md, 2026-10-16).
+ * keeps no package of the aircraft's on disk (measured, 2026-10-16).
  */
 export type Location = "community" | "community2024" | "official" | "streamed";

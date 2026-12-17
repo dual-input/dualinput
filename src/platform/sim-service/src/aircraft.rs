@@ -422,9 +422,7 @@ impl SimService {
 
     /// The search ended: a package's folder, where it's installed, and its version, or none,
     /// which counts as streamed, since a streamed package keeps no aircraft folder on disk
-    /// (measured, 2026-10-16, record/areas/aircraft/log.md, "2026-10-16: A streamed package
-    /// keeps no version on disk, while every installed one with a manifest has its
-    /// `package_version`").
+    /// (measured, 2026-10-16).
     fn searched(
         &mut self,
         (finding, aircraft): (Finding, Aircraft),
@@ -477,10 +475,8 @@ impl SimService {
 /// package in `Community2024` over `Community`, and either over an Official one (documented,
 /// [Virtual File System Information](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/virtual-file-system/virtual-file-system-information/)).
 /// The Official folders hold a folder for each store, such as `Steam`, with the packages
-/// inside it (measured, 2026-10-16, record/areas/aircraft/log.md, "2026-10-16: A streamed
-/// package keeps no version on disk, while every installed one with a manifest has its
-/// `package_version`"). `ROOTS` in tools/profile-author's cockpit.rs holds the same folders,
-/// which its `package` searches the same way, so change both together.
+/// inside it (measured, 2026-10-16). `ROOTS` in tools/profile-author's cockpit.rs holds the
+/// same folders, which its `package` searches the same way, so change both together.
 const ROOTS: [(&str, u8, Location); 4] = [
     ("Community2024", 1, Location::Community2024),
     ("Community", 1, Location::Community),

@@ -99,7 +99,7 @@ impl Aircraft {
 }
 
 /// Where a package is installed: a Community folder, an Official one, or streamed, which
-/// keeps no package of the aircraft's on disk (record/areas/aircraft/log.md, 2026-10-16).
+/// keeps no package of the aircraft's on disk (measured, 2026-10-16).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "sim/")]

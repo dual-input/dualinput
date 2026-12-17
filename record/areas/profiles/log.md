@@ -1,6 +1,7 @@
 # Profiles: log
 
 What our experiments and the build found about building profiles' bundles and delivering them to pilots, newest entry first.
+Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
 TypeScript's own compiler type-checks and compiles inside the QuickJS-ng we embed, with the same results as under Node, in about 0.66s for a profile of 300 write functions once it's loaded, which takes 0.24s.
 GitHub Pages answers a repeat fetch of an unchanged file with a 304 and no body.
 The sandbox's context runs QuickJS-ng's base objects and lacks JSON, Map, Set, Date, and Promise, which level 1's declarations follow.
@@ -490,25 +491,6 @@ Tests: `checks.rs` in `src/engines/profile-build/tests/` holds the C172's and th
 
 This affects [01-format-and-delivery](01-format-and-delivery.md), [02-units](02-units.md), and [03-the-extension](03-the-extension.md), which gain a note of it.
 
-## 2026-12-05: A push button's press written from outside lands after the write that follows it, so a hold needs a wait before its timeout
-
-The user synced the C172 floats' gear advisory acknowledge button through its input event, `B:LANDING_GEAR_ADVISORY_ACKNOWLEDGE`, and found that on the other machine a press landed but a hold didn't (user, 2026-12-05).
-
-The button is an Asobo momentary push button (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo_EX1\Generic\Interior\Templates\ParametersFn\Variants\Interaction_XStates_ParametersFn.xml`, `UPDATE_MOMENTARY_RELEASE_TIMEOUTS` and `PROCESS_MOMENTARY_RELEASE_TARGETS`).
-Each `_Set` writes `O:XMLVAR_LANDING_GEAR_ADVISORY_ACKNOWLEDGE_Pos_Push_Hold_Timeout` to the sim time plus 0.15s, and the update releases the button once the sim time passes it, so a clicking pilot's held mouse keeps renewing it.
-The button's own `_Set` code fires `H:Generic_Gear_Advisory_Push` on a press and holds `O:SAFETY_Push_Gear_Advisory` at 1 until the release (read in Developer Mode's behaviors debugger).
-
-So the entry writes `_Set` with the button's value, and on a press writes the timeout as 1,000,000,000, as the G1000 module's animation entries hold a button down.
-Through the MCP server's Run (measured on MSFS 2024, 2026-12-05, the C172SP IFD Passengers Floats, [results](results/2026-12-05-c172-gear-advisory-hold.txt)):
-
-- With the timeout in the action right after the press, the button went back up 216ms after the press, and the timeout read the time a press writes, not ours: the press landed after our timeout and wrote its own over it.
-- With `wait('2 frames')` between the press and the timeout, the button stayed down for the 3s watched, with the safety variable at 1.
-- `_Set` 0 released it, with the safety variable back at 0 and no second push event.
-
-The entry waits 2 frames before the timeout.
-We tried only no wait and 2 frames, so a shorter wait is untested, and `wait()` holds every other crew change behind it while it waits.
-This affects no design doc.
-
 ## 2026-12-05: A variant's path may be a pattern, and an aircraft carries every variant that covers it
 
 The C172 Classic has no folder of its own for the IFD: each IFD preset sits in `asobo_c172sp/presets/workingtitle/`, as `c172sp_ifd_passengers` and `c172sp_ifd_aerialad`.
@@ -652,70 +634,6 @@ A known gap: when a crew member's later save is the one the session pinned, the 
 
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
 
-## 2026-12-04: Nothing but Dev Mode's UI saves a model's behaviors, so devmode.mjs's export is the route we have
-
-The export in the entry below takes Developer Mode on, a flight in the aircraft, and about 8.5s a model, so we asked whether a command, an API, or a file gives the same tree without the UI (user, 2026-12-04).
-We expected an SDK tool or an undocumented call to reach it.
-
-Read on MSFS 2024 1.9.24.0 and the MSFS 2024 SDK 1.8.1, 2026-12-04:
-
-- SimConnect has no call for it: the sim's `SimConnect_internal.dll` exports one function beyond `SimConnect.h`, `SimConnect_InternalOpen`, and the SDK's `SimConnect.dll` none (read in both DLLs' export tables).
-- The sim's own export table holds 48 functions, the WASM compiler's helpers, memory traces, and GPU hooks, none of them for behaviors (read in `FlightSimulator2024.exe`'s export table).
-- `model_behaviors.user.cfg`, which the Behaviors window writes, holds only its window, option, and interaction flags, such as `show_behavior_viewer` and `restrict_selection_to_user_container` (read in `%APPDATA%\Microsoft Flight Simulator 2024\model_behaviors.user.cfg`).
-- No file holds the tree.
-  The C172 Classic and Asobo's attachment libraries stream, so none of their files is on disk.
-  The Baron's interior ships as plain XML with 452 `<Component>` elements and 877 `<UseTemplate>` uses, against the 1,051 components of its export, so the sim's templates make more than half of its tree (read in bksq-aircraft-baronpro 0.1.1, `SimObjects\Airplanes\bksq-aircraft-baronpro\model.base\BaronProfessional_Base_INT.xml`).
-
-The SDK's WASM and SimConnect headers have no call that lists components either, as the 2026-12-02 entry below found.
-
-Changed: nothing; `devmode.mjs export` is how an agent gets a model's tree.
-The other routes cover less, and none is tried:
-
-- Dev Mode's Behavior viewer opens a model's XML from disk and compiles it ([Behaviors Debug](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/behaviors-debug-window/)), which needs the UI too, and a model whose XML is readable, so third-party aircraft only.
-- Expanding a model's templates ourselves, from its plain XML and `fs-base-aircraft-common`'s `ModelBehaviorDefs`, would need no sim, but would be a second template engine to keep in step with the sim's, again for third-party aircraft only.
-
-## 2026-12-04: Dev Mode's Behaviors window saves each model's whole component tree, and an agent can drive it with the sim behind another window
-
-A component's path, which [`O()`](#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight) takes, came from Dev Mode's Behaviors window, read off a screenshot the user took ([the 2026-12-02 entry](#2026-12-02-a-simconnect-write-to-a-buttons-o_buttonanimvar-by-its-component-path-plays-its-press-and-click-with-no-input-event)).
-We asked whether an agent can read Dev Mode's windows, and act in them, with nobody at the sim.
-We expected them to be drawn natively, so that only their pixels would say what they hold.
-
-Measured on MSFS 2024 1.9.24.0, as its window's title gives it, on 2026-12-02 and 2026-12-04, with Developer Mode on, in a C172SP Classic Passengers flight and a Black Square Baron 58P Professional one:
-
-- Dev Mode's windows are Dear ImGui, drawn into the sim's frame.
-  `%APPDATA%\Microsoft Flight Simulator 2024\imgui.ini` keeps their layout, Windows' UI Automation finds no child in the sim's window, and the inspector on 127.0.0.1:19999 lists no Dev Mode page.
-  Nothing on disk, in the SDK's SimConnect or WASM headers, or in our earlier records lists a model's components.
-- `PrintWindow` reads the frame, Dev Mode included, with the sim's window behind another and without bringing it forward.
-- Mouse and character messages posted to the sim's window reach Dev Mode while the sim is behind another window.
-  With the sim in front and the cursor over it, Dev Mode follows the real cursor, and a posted click lands where the cursor is.
-  A submenu opens when the pointer rests on it, and a click on it closes it again.
-- A Dev Mode window outside the sim's window is a top-level window of its own, titled as the Dev Mode window is.
-  The Aircraft Selector opened at x −554, off the screen, where an earlier layout had left it; `PrintWindow` read it there, and posted clicks in it loaded the C172 into the Baron's flight.
-- Windows' own OCR reads Dev Mode's menu labels well enough to click them by name, in about 100ms, and garbles long file names, reading `classic` as `c1assic` and `.xml` as `.xm1`.
-- The Behaviors window's General → File → Save.. → Behavior (.behavior.xml) saves the selected model's behaviors, compiled, through a Save As dialog of Windows' own.
-  The export lists every component of the model in one flat list, where `OwnerID` is the index of the component's parent, and its mouse rects, animations, updates, visibility, materials, and input events each name their component by that index, with their code in a table of strings at the end.
-  Rebuilt from `OwnerID`, the interior's flap lever is `HANDLING:HANDLING_LEVER_FLAPS`, as the window's Inspector shows it, and the clock's buttons are `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON` and `…_SELECT_BUTTON`, the paths SimConnect took on 2026-12-02.
-- The export reads as XML but isn't well formed, since its string table names each element by a number, such as `<11295986230710394147>`.
-  Asobo's exports say `Version="2"` and the Baron's `Version="1"`, and both rebuild alike.
-- Inputs (.actiondb) saves the model's input events as actions, in XML too.
-  Each ticked type opens its own Save As, and the sim writes the files once the last one closes.
-  The dialog opened on the folder and name the user had typed in their own earlier try, Downloads and `behaviors-export-test` (user, 2026-12-03), so it remembers the last save rather than offering a default.
-  The dialogs never took the focus from the window in front: 100 of 100 samples over 20s of saving found the Claude app there.
-- Each model keeps its own ticks, Behavior off and Inputs on until someone changes them, and Save is grayed while both are off.
-- The window opens on whichever SimObject it last showed, which was a windmill in the scenery, `VO_Windmill24 (AI)`.
-  Its SimObject list names each object by its `A:TITLE`, and its filter matches the title and not the `(User)` after it.
-
-So an agent can export every model of the user's aircraft and search the exports for a path.
-The C172 Classic's 42 models, the interior, the exterior, and each attachment, hold 655 components and exported in 357s from one command, about 8.5s a model; the Baron's 2 hold 1,210 and exported in 34s.
-Each model's export came out byte for byte the same in every run, and the C172's interior and clock matched the ones saved by hand on 2026-12-02.
-
-Changed: [devmode.mjs](../../../experiments/tools/devmode.mjs) does it.
-`export <folder>` saves each model as `NN.behavior.xml`, a picture of its entry in the list, and `NN.txt`, each component's path with the code that touches it.
-Its steps also capture any of the sim's windows, read their text by OCR, click and type in them, and fill a Save As.
-It needs Developer Mode on, a flight loaded, and the sim behind another window, and the Save As dialog shows for about a second per model where the sim's window is.
-
-Untried: Ctrl+G, which the Inspector says shows the interaction under the cursor; the Console's Log To File; and the Variables tab's live values, which SimConnect reads anyway once the path is known.
-
 ## 2026-12-03: Play during a recording stops it and plays it, in one command to the core
 
 The user asked that Play be on while the recorder records, so one press goes from recording to playback rather than two, Stop and then Play.
@@ -743,38 +661,6 @@ That core refuses a Play during a recording with "the recorder is running, so pr
 
 `serve`'s test `the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_with_a_crew`, in `tools/profile-builder/src/serve/tests/sim.rs`, checks that a Play during a recording reaches the core as a Play, and as a Stop with the open text unsaved.
 The bench's `tape` scenario checks the core's side: a recording of the battery, played by one press 1.5s in, puts the battery back to Record's 0 and then plays it, and the slice shows no `recorded` between `recording` and `restoring`.
-
-## 2026-12-03: After a TEST written from outside, the standby battery springs back from ARM too, unless the hold variable is 1 there
-
-The user played back a recording of the switch going TEST, OFF, ARM, OFF as the other pilot, with the entry writing the hold variable 1 for TEST and 0 otherwise, as the entry below has it.
-TEST held, and each ARM after a TEST went back to OFF 74ms to 107ms after it landed, while an ARM with no TEST before it held (measured on MSFS 2024, 2026-12-03, the C172SP G1000 Passengers, [results](results/2026-12-03-c172-standby-battery-arm.txt)).
-
-The template's timer explains it (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo\Generic\Subtemplates\Interactions_Subtemplates.xml`, `ASOBO_GT_Interaction_LeftSingle_MultiStates_Base_2`).
-At TEST the update sets `O:XMLVAR_SwitchStateTimer`, and while the hold variable is 1 it leaves the timer run out without springing.
-Only a spring or a click to ARM clears the timer, and the update looks at it only at ARM and TEST, so a written OFF leaves it run out, and the next ARM springs to OFF.
-The clicking pilot's switch holds, since its spring from TEST and its click to ARM each clear the timer.
-
-Written through SimConnect as the entry writes it, TEST, then OFF, then ARM with the hold variable 0 went back to OFF 155ms after it landed, and the same with the hold variable 1 at ARM stayed for the 1.9s watched.
-The entry writes the hold variable 1 for ARM and TEST and 0 for OFF, where the template never springs a switch.
-
-## 2026-12-03: An Asobo momentary switch written from outside springs back unless its hold variable is 1
-
-The user synced the G1000 C172's standby battery switch through its input event, `B:ELECTRICAL_BATTERY_STBY_2`, and found the other machine's switch wouldn't stay at TEST (user, 2026-12-03).
-
-The switch's template, `ASOBO_ELECTRICAL_Switch_Battery_STBY_SubTemplate`, makes it a momentary `ASOBO_GT_Switch_3States`, with 0 as ARM, 1 as OFF, and 2 as TEST, and names its hold variable `L:XMLVAR_STBYBattery_IsHeld` (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo\Common\Subtemplates\Electrical_Subtemplates.xml`).
-An update 5 times a second moves a momentary switch from its last position to the one before once a timer runs out there, 0.1s for this switch, unless the hold variable is 1, and only a click sets it, while the click's release clears it (read in the same SDK, `ModelBehaviorDefs\Asobo\Generic\Subtemplates\Interactions_Subtemplates.xml`, `ASOBO_GT_Interaction_LeftSingle_MultiStates_Base_2`).
-The input event's value is the switch's position: both read 1 at OFF.
-
-Through SimConnect, as the core writes (measured on MSFS 2024, 2026-12-03, the C172SP G1000 Passengers, [results](results/2026-12-03-c172-standby-battery-hold.txt)):
-
-- The input event set to 2 alone showed TEST and went back to OFF 414ms later.
-- The hold variable written to 1, then the input event to 2, held TEST for the 3s watched.
-- The hold variable written back to 0 put the switch at OFF 176ms later.
-
-The profile's two entries for the switch, one on the standby battery's line and one on `L:XMLVAR_STBYBattery_Test`, became one `standby_battery` entry: it reads the input event, and its write function writes the hold variable, 1 for TEST and 0 otherwise, before the position.
-
-Every Asobo momentary switch built on this template works the same way, and the template's default hold variable is `O:XMLVAR_MomentarySwitch_IsHeld`, which `O()` names, where a subtemplate names none of its own.
-The magneto key's starter names `L:XMLVAR_Magneto_Starter_IsHeld` (read in the same SDK, `ModelBehaviorDefs\Asobo\Common\Subtemplates\Engine_Subtemplates.xml`, `ASOBO_ENGINE_Magneto_SubTemplate`), so the C172's magnetos entry, whose key springs back from START after about 2.7s, could hold it the same way; that's unverified, since a test runs the starter.
 
 ## 2026-12-03: Run follows the cursor into each entry it can run, once a Run has finished showing
 
@@ -833,130 +719,12 @@ Older cores, measured with 0.2.0's profile engine, built alone from the release 
 `O()` goes into level 1 in place, as `notes` and `only` did, since CI compares a level's files with its release tag only from 1.0.0 on.
 The authoring check hasn't run against the built core in the sim yet.
 
-## 2026-12-03: An `O:` variable reads and writes through SimConnect in either kind of aircraft, our module's Vars API reaches only the C172's, and a marker in the shared variable catches a wrong path but not a wrong name
-
-Before profiles get `O()`, we asked how far the clock's press, in the 2026-12-02 entry below, reaches.
-The cases were a variable that holds a control's state, a component inside an attachment with an alias, a button only an `H:` event reaches, and our module's Vars API.
-The user also asked for a check that tells an author their path is wrong, if one holds (user, 2026-12-02).
-We expected every case to behave as the clock had.
-
-Measured on MSFS 2024 SunRise 12.2.282174.999, 2026-12-02 and 2026-12-03, in a C172SP Classic Passengers flight and a Black Square Baron 58P Professional one, the user watching and listening at each cued press:
-
-- **Aliases:** the GNS 530's CLR button, at `AS530:AS530_PUSH_CLEAR_1` (the user's screenshot of the behaviors debugger), pressed and clicked with no alias and with its attachment's alias, `@GNS530`.
-  With `@Interior_Classic` it fell into the shared variable.
-  The flap lever, at `HANDLING:HANDLING_LEVER_FLAPS`, sits in the interior model itself, and read the same with no alias and with `@Interior_Classic`.
-  So an alias reaches a component when it names the attachment or model the component sits in, and no alias reached every component we tried.
-- **The press's value is the template's:** a write of 1 to the CLR button's `_ButtonAnimVar` moved it 1% of its travel, which the user didn't see, and a write of 100 pressed it.
-  The CLR button is Asobo's `ASOBO_GT_Push_Button_Timed`, which animates `(O:_ButtonAnimVar)` from 0 to 100, where the clock's `ASOBO_GT_Push_Button` animates `100 (O:_ButtonAnimVar) *` (read in the sim's fs-base-aircraft-common, `ModelBehaviorDefs\Asobo\Generic\Complex\PushButton.xml`, and `ModelBehaviorDefs\Asobo\GPS\AS430.xml`, whose CLR button sets `EXTRA_OPTION` to `_Timed`).
-  The behaviors debugger's animation code shows which scale a button has.
-- **A state variable reads but drives nothing:** the flaps' input event keeps the handle in `O:HANDLING_Flaps_Position`, in position 16k (read in the same package, `ModelBehaviorDefs\Asobo\Common\Inputs\Handling_Inputs.xml`).
-  `O:HANDLING:HANDLING_LEVER_FLAPS:HANDLING_Flaps_Position` followed it, from 0 to 8192.5 at half flaps.
-  A write of 8192.5 held, and moved neither the lever, which the user watched, nor `FLAPS HANDLE PERCENT`, nor the input event's value.
-  The panel dimmer has no such variable: Asobo's lighting input event keeps its state in an `L:` variable named for its preset, `L:LIGHTING_PANEL_1` (read in `ModelBehaviorDefs\Asobo\Common\Inputs\Lighting_Inputs.xml`).
-- **A button only `H:` reaches:** the Baron's weather radar range buttons run only `(>H:bksq_wradar1_radarRangeInc)` and `(>H:bksq_wradar1_radarRangeDec)` on a click, through `ASOBO_GT_Push_Button` (read in bksq-aircraft-baronpro, `SimObjects\Airplanes\bksq-aircraft-baronpro\model.base\BaronProfessional_Base_INT.xml`, which the 58P's interior includes).
-  A SimConnect write of 1 to each one's `_ButtonAnimVar` pressed and clicked it, and the radar's range stayed.
-  Their path, `AVIONICS:WeatherRadar:RadarRangeUp`, came from the nesting of `<Component>` elements in that file, with no debugger, and `@interior` reached it too.
-- **Our module:** a probe module's `fsVarsRegisterOVar(name, path)` and `fsVarsOVarSet` pressed and clicked the clock's OAT button twice, and its lookups found the GNS 530's button and the flap lever at the same paths and aliases as SimConnect.
-  In the Baron its lookups refused every path, the real ones included, while SimConnect reached them, and back in a C172 flight after the Baron they found the C172's paths again.
-  So the Vars API reached the components of the C172 Classic, an aircraft built of 2024 attachments, and none of the Baron's, a single model of the 2020 kind; with one aircraft of each, that the kind of aircraft decides it is unverified.
-
-Two checks that a path names a real component, run on real paths and wrong ones:
-
-| What's wrong | SimConnect marker | Module's `fsVarsGetOVarId` |
-| --- | --- | --- |
-| The path names no component: the button's name alone, or part of its path | Caught: the shared variable | Caught: -1 |
-| The alias names nothing | Caught: the alias drops the marker | Caught: -1 |
-| The alias names a model the component isn't in, `@interior` on the clock | Caught: the shared variable | Caught: -1 |
-| The component has no variable of that name, made up or misspelled | Missed: reads as the component's own | Caught: -1, until a SimConnect data definition creates it |
-| The path stops at a real ancestor, `CLOCK_DIGITAL_01` | Missed: reads as the component's own | Untested before SimConnect had read it |
-| A real path in the Baron | Passes | Wrongly refused: -1 |
-
-- The marker check, [lib/path-check.mjs](../../../experiments/areas/profiles/lib/path-check.mjs), writes a marker at a made-up path with the author's alias and variable name, reads that path and the author's, and puts back what the shared variable held.
-  It writes only that shared variable, which every path naming no component shares and no component reads.
-- A SimConnect data definition of a name a real component doesn't have creates the variable there.
-  `fsVarsGetOVarId` refused three fresh names at real components, and after one SimConnect read of each returned new ids, 682 to 684, where the real variables had 140 to 450.
-  A flight's load clears them: a made-up name SimConnect had read in the first C172 flight was refused again in the second.
-- `fsVarsRegisterOVar` creates a name a real component doesn't have, and returns -1 for a path that names no component, so the module never reaches the shared variable.
-
-So SimConnect reads and writes an `O:` variable in both kinds of aircraft, and the module only in the C172.
-The marker check holds in both, and misses a wrong variable name.
-The module's lookup catches a wrong name too, but only in an aircraft whose components the Vars API reaches, and only before anything defines that name through SimConnect.
-
-Nothing in the product changes yet; the design for `O()` goes to the user.
-The probes are [p26-reach-sitting.mjs](../../../experiments/areas/profiles/p26-reach-sitting.mjs), [p27-module-sitting.mjs](../../../experiments/areas/profiles/p27-module-sitting.mjs), and the probe module in [p27-module](../../../experiments/areas/profiles/p27-module), and their runs are in [results](../../../experiments/areas/profiles/results).
-p26's first check guessed the dimmer's variable, and its first `sit` and first `watch press` came before the user knew where to look and before we wrote 100 to the CLR button, so the later runs are the ones the findings rest on.
-
-## 2026-12-02: The PMDG 777 puts a tank's level back within a frame, and an `A:` write in calculator code needs its unit
-
-The entry below left open whether the 777 puts its own tank level back or makes the sim ignore a write, and the user asked whether calculator code, which FS Copilot's PMDG profile writes, behaves differently (user, 2026-12-02).
-That profile writes `${value} 1 (>A:FUEL TANK CENTER LEVEL)` and the same for the other tanks and stations 1 to 33, with no unit (FS Copilot profiles, `definitions/PMDG 777-300ER.yaml`).
-
-In the same flight, calculator code run through fsc-editor's Link module, `0.7 (>A:FUEL TANK LEFT MAIN LEVEL, percent over 100)`, showed for one sim frame, 0.7 with the total fuel at 46,915 kg, and the next frame, 22ms later, read 0.7988 and 50,006 kg again (measured on MSFS 2024, 2026-12-02, pmdg-aircraft-77w 2.4.146, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
-So the 777 writes its own level back every frame, and a SimConnect write never shows because it lands before that in the frame.
-FS Copilot's form, `0.7 1 (>A:FUEL TANK LEFT MAIN LEVEL)`, never showed in 182 frames, and on payload station 1, whose writes hold, neither `3000 1 (>A:PAYLOAD STATION WEIGHT:1)` nor `3000 (>A:PAYLOAD STATION WEIGHT:1)` changed it, while `3000 (>A:PAYLOAD STATION WEIGHT:1, pounds)` did.
-An `A:` write in calculator code without its unit changes nothing, so that profile's fuel and payload writes did nothing in the 777, whatever its fuel model does.
-
-Changed: nothing in the modules, whose writes go through SimConnect with each variable's unit; the 777's profile still needs a fuel route of PMDG's own.
-
-## 2026-12-02: The PMDG 777's stock tanks take no write from outside, while its payload stations do
-
-The fuel module writes each stock tank's level, and the user asked whether an airliner that keeps its own fuel model would let it (user, 2026-12-02).
-FS Copilot's PMDG 777 profile writes the stock tank levels and stations 1 to 33 itself, which says only that someone tried (FS Copilot profiles, `definitions/PMDG 777-300ER.yaml`).
-
-In the PMDG 777-300ER on the ground, powered with its engines off, with 50,000 kg loaded through its tablet, a SimConnect write of `FUEL TANK LEFT MAIN LEVEL` from 0.7988 to 0.7, as Dual Input's core writes, never showed: the level read 0.7988 at every one of the 180 sim frames after it, and 8s later, with no exception, and a write from a panel did the same (measured on MSFS 2024, 2026-12-02, pmdg-aircraft-77w 2.4.146, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
-The same SimConnect write took in the C172, so the 777 either puts its own level back within the frame or makes the sim ignore the write; for the fuel module both mean the same.
-A write of `PAYLOAD STATION WEIGHT:1` from 2,280 to 3,000 lb held for 40s, and the total weight followed it, so the payload module can write the 777's stations, at least on the ground; whether the tablet writes them again later, as at a loadsheet, is unverified.
-
-Changed: nothing in either module. The PMDG 777's profile leaves the fuel module out and syncs fuel through the aircraft's own route, which the profile's author finds, as [modules](01-format-and-delivery.md#modules) has it, and it can import the payload module.
-
-## 2026-12-02: A SimConnect write to a button's `O:_ButtonAnimVar`, by its component path, plays its press and click with no input event
-
-An entry that writes through a control's input event, `B:…_Push`, moves the button on the other PC and plays its click, while one that can reach the control only through `H:`, `K:`, or an `L:` variable lands with the button still.
-We asked whether anything, documented or not, plays a button's press, and so its click, on the receiving PC, without touching the pilot's input or the flight.
-We expected whatever plays the press animation to play the click, since the click is a sound trigger on that animation.
-
-Dev Mode's behaviors debugger shows how the C172 Classic's clock plays a press (the user's screenshot, 2026-12-02):
-
-- The M803 clock is an attachment of its own, `asobo_clock_as803` from `asobo-simattachmentlib-instruments`, and its OAT button is the component `INSTRUMENT_CLOCK_OAT_BUTTON`, at the path `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON`.
-- The button's animation is `100 (O:_ButtonAnimVar) *`, and its update takes 0.2 off `_ButtonAnimVar` ten times a second, down to 0.
-- The animation plays `CLOCK_PUSH_BUTTON_ON` as it passes 10% going forward, and `CLOCK_PUSH_BUTTON_OFF` as it passes 50% coming back.
-- A mouse click runs `1 (>O:_ButtonAnimVar) (>B:INSTRUMENT_Clock_OAT_Push)`, and an input event's press writes the same `1 (>O:_ButtonAnimVar)` (read in the sim's `fs-base-aircraft-common`, `ModelBehaviorDefs\Asobo\Inputs\Generic.xml`, `ASOBO_GIE_Anim_Handling`).
-
-So a write of 1 to that variable plays the press and its click, and leaves the button's own code, which sends the event, unrun.
-We tried it, the user watching and listening, each attempt cued by beeps (measured on MSFS 2024 SunRise 12.2.282174.999, 2026-12-02, in a C172SP Classic Passengers flight):
-
-- A SimConnect data definition of `O:CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar`, set to 1, moved the button and played its click, as the input event's press did, and the variable fell 1, 0.8, 0.6, 0.4, 0.2, 0 at the button's 10 Hz, as it had after the input event.
-- The same write to the Select button's path, `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_SELECT_BUTTON`, played its click and fell the same way, but the user saw the button stay still; whether it moves on a mouse click we didn't check.
-- Calculator code writing the same variable, through fsc-editor's link module, did nothing, and read 0 where SimConnect had written.
-- An earlier run, the user listening, heard nothing from `Coherent.call('PLAY_INSTRUMENT_SOUND', 'gns530_push_button_on')` from the AS530's panel or the KR87's, or from `SimVar.SetSimVarValue('W:gns530_push_button_on', 'number', 1)` from the AS530's, though each call resolved.
-
-SimConnect reads the path in a way the SDK's page on `SimConnect_AddToDataDefinition` doesn't say, which its "I and O Vars" remark gives as `O:Path:To:Component@alias:NAME` (p24, the same flight):
-
-- A path that names no component isn't refused: a write there reads back, and every such path, with no alias or inside a valid one, reads and writes one variable per name, apart from any component's.
-- An alias must name a model, such as `interior` or `ENGINE`, or an attachment's alias in the preset's `attached_objects.cfg`, such as `Interior_Classic` or `GNS530`, or the variable reads 0 and a write does nothing; the clock's attachment has no alias.
-- The real path reached the button only with no alias: with `@interior` or `@Interior_Classic` it fell into the shared variable, though the clock attaches to the interior model.
-- Case doesn't matter: the same path in lowercase reached the button.
-
-So a wrong path fails silently, and only a test tells a real one: we wrote 0.01, which the button's update takes to 0 within 100ms only at the real button, and which moves the press 1% of its travel and never reaches the click.
-None of 1,333 guessed paths for the OAT button fell, to three levels deep, and the real path and its Select sibling did, so a path comes from the behaviors debugger, not from guessing.
-
-The other leads went nowhere or stayed untried:
-
-- None of the 430 `Coherent.call` and `Coherent.trigger` names in the sim's `fs-base-*` JavaScript sets a component's variable or plays an animation, and `SimConnect.h` has nothing for a component beyond data definitions (read in MSFS 2024 SDK 1.8.1).
-- The WASM API's `fsVarsRegisterOVar(name, componentPath)` and `fsVarsOVarSet` would do the same from our module, which already binds them; untried, since a new module loads only at the sim's start.
-- Shadowing a shared template from a Community package, to add a trigger of our own, would change every aircraft that uses the template, and a sim update to it would meet our stale copy; untried.
-- Every button we tried has an input event, because the C172 Classic's do; a button reached only through `H:` should behave the same, since the variable belongs to the button's template and not its input event, but that's unverified.
-- The M803's top display didn't move on a direct `H:oclock_oat` in this flight, so it couldn't show whether any attempt sent an event.
-
-Nothing in the product changes; whether a profile gets a way to write a press is the user's call.
-The probes are [p24-component-paths.mjs](../../../experiments/areas/profiles/p24-component-paths.mjs) and [p25-press-sitting.mjs](../../../experiments/areas/profiles/p25-press-sitting.mjs), and their runs are in [results](../../../experiments/areas/profiles/results); p24's first two runs came from earlier versions of it, which wrote at paths with no alias only.
-
 ## 2026-12-02: The fuel module covers the newer fuel system's numbered tanks, and the payload module 50 stations
 
 The user asked whether the 11 named tanks and 15 stations are all an aircraft can have (user, 2026-12-02).
 They aren't: the newer fuel system numbers an aircraft's own tanks from 1, as `Tank.N`, read as `FUELSYSTEM TANK LEVEL:N`, and an aircraft declares its own `max_number_of_stations`, numbered from 0, and neither page gives a limit ([flight_model.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight_model.cfg/); [modular fuel system information](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight-model/modular-fuel-system-information/)).
 The PMDG 777-300ER keeps the older system, with `center1`, `center2`, `leftmain`, and `rightmain`, and declares `max_number_of_stations = 50`, of which it uses 35, `station_load.0` to `.35` without `.16` (read in pmdg-aircraft-77w 2.4.146, `SimObjects\Airplanes\PMDG 777-300ER\presets\pmdg\PMDG 777-300ER\config\flight_model.cfg`).
-In the C172, a Run setting `FUELSYSTEM TANK LEVEL:1` to 0.6 moved `FUEL TANK LEFT MAIN LEVEL` with it, and `:4` reads 0 (measured on MSFS 2024, 2026-12-02, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
+In the C172, a Run setting `FUELSYSTEM TANK LEVEL:1` to 0.6 moved `FUEL TANK LEFT MAIN LEVEL` with it, and `:4` reads 0 (measured on MSFS 2024, 2026-12-02, [results](../../../experiments/areas/profiles/results/2026-12-02-c172-fuel-and-payload.txt)).
 
 Changed:
 
@@ -971,7 +739,7 @@ The fuel and payload modules the format promised were never written, so no profi
 FS Copilot's two modules read the 11 legacy tanks' `FUEL TANK <name> LEVEL` and `PAYLOAD STATION WEIGHT:1` to `:15` (read in the FS Copilot fork, `Definitions/modules/fuel.yaml` and `payload.yaml`).
 We expected the legacy tank variables to miss an aircraft built on the newer fuel system, as the C172 is.
 
-They don't: in the C172 Classic, the legacy left and right main tanks read the same 12.9 gal as `FUELSYSTEM TANK QUANTITY:1` and `:2`, the center tank's 1.6 gal capacity is the third, and the other 8 legacy tanks read a capacity of 0 (measured on MSFS 2024, 2026-12-02, [results](results/2026-12-02-c172-fuel-and-payload.txt)).
+They don't: in the C172 Classic, the legacy left and right main tanks read the same 12.9 gal as `FUELSYSTEM TANK QUANTITY:1` and `:2`, the center tank's 1.6 gal capacity is the third, and the other 8 legacy tanks read a capacity of 0 (measured on MSFS 2024, 2026-12-02, [results](../../../experiments/areas/profiles/results/2026-12-02-c172-fuel-and-payload.txt)).
 A Run setting the left main's level to 0.6 moved both variables to 15.3 gal, and the total weight by the fuel's 14.4 lb, and a Run setting payload station 3 to 150 lb moved the total weight by 150 lb and the CG with it; both held 3s later, and both went back.
 `PAYLOAD STATION COUNT` reads 6, the pilot, the copilot, two passengers, and two baggage areas, and a station past it reads 0.
 `LEVEL` counts 1.5 gal per tank that `QUANTITY` leaves out, most likely the unusable fuel, so the modules sync the level, which carries all of it.
@@ -1061,34 +829,6 @@ The change leaves `messages::HASH` as it was, since the messages crate depends o
 `src/engines/profile-engine/tests/scoped.rs` holds the engine's half, `cases.rs`, `indent.rs`, and `keys.rs` in `profile-language` the editor's, `an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one`, `a_filter_folds_an_import_or_a_display_written_as_a_key_as_an_entry`, and `a_written_display_keeps_the_variants_of_every_listed_display_it_names` the language server's, and `grammar.test.ts` the grammar's.
 We haven't watched it in VS Code or the sim yet.
 This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [the build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant).
-
-## 2026-12-02: Calculator code calls the presets of the C172 Classic's `[UID]` input events, so our module sends their names
-
-The C172 Classic's KR87 ADF names its input events with a literal `[UID]`, as `AS87_FREQUENCY_MHZ_[UID]`, which SimConnect lists in that spelling, and the aircraft's own code writes as `[uid]`.
-A profile's `B('AS87_FREQUENCY_MHZ_[UID]_Set')` passed the checker and reached our module, which took no name with a bracket and dropped the write without a word, while Run's outcome was `taken`.
-We asked whether calculator code, which our module sends each `B:` write as, reaches such an input event in either spelling, before letting the module send brackets.
-
-It does (measured on MSFS 2024 SunRise 12.2.282174.999, 2026-12-02, in a C172SP Classic Passengers flight with its engine running, through fsc-editor's link module):
-
-- `1410000 (>B:AS87_FREQUENCY_MHZ_[UID]_Set)` and `1420000 (>B:AS87_FREQUENCY_MHZ_[uid]_Set)` each set `A:ADF STANDBY FREQUENCY:1` to the value, and fired the aircraft's own `K:ADF_STBY_SET` with it in BCD, 336592896 (`0x14100000`) and 337641472 (`0x14200000`), so the knob's own `_Set` code ran.
-- `(B:AS87_FREQUENCY_MHZ_[UID], Number)` read the value in both spellings, and SimConnect's input event read it within 800ms.
-- An input event no aircraft has read 0 and took a write with no error, so calculator code never tells us a name is wrong.
-- A first run, in a flight the user saw hadn't loaded properly, gave the same results, except that SimConnect's input event read one write behind.
-
-What changed:
-
-- Our module takes `[` and `]` in an event's name, beside letters, digits, and `_ - . :` (`plain` in `src/sim-package/wasm-module/src/aircraft.rs`).
-- The checker refuses, at load, a `B()`, `K()`, or `H()` that a field sends whose name is empty or holds any other character, with the code `sent-name`, and the sync engine refuses one that a write function builds, so such a name fails where the author can see it rather than in the module (`sent_name_problem` in `src/engines/profile-engine/src/names.rs`).
-  That covers `=` too: the `Events` slot carries a preset as `B<name>=<value>` and splits at the first `=`, so a name holding one became another write, as `B('A=5')` called `5 (>B:A)`, or was dropped.
-  A name a profile only watches takes any character, since the sim reports it by its own spelling.
-- A bundle built before this change that sends such a name fails to load, where it loaded before with that one write doing nothing, and a write function that sends one fails whole, where it sent its other writes; no profile in `profiles/` holds one.
-- `plain` lives outside the slots' structs, so the change leaves the slots hash and the module's version as they were, and an older module in Community keeps dropping bracketed names while it shows as running; only development builds carry one, so the user accepted that (user, 2026-12-02).
-
-One limit stays, which the user accepted (user, 2026-12-02): a Run of a `B:`, `K:`, or `H:` name the aircraft lacks has the outcome `taken`, since calculator code fires nothing for it and reports nothing.
-
-The probe is [p23-uid-input-events.mjs](../../../experiments/areas/profiles/p23-uid-input-events.mjs), and its two runs are in [results](../../../experiments/areas/profiles/results).
-Its "main bus" reads `A:ELECTRICAL MAIN BUS VOLTAGE`, which read 0 V in this aircraft while `A:ELECTRICAL BUS VOLTAGE:1` read 28 V.
-This affects [01-format-and-delivery](01-format-and-delivery.md) and [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md).
 
 ## 2026-12-02: The editor colors an entry's notes block as text, as the rest of the extension reads it
 
@@ -1521,78 +1261,6 @@ It reads `before` as a number or as text, and answers a `before` it can't read w
 
 **Affects:** [08-the-mcp-server](08-the-mcp-server.md#the-tools).
 
-## 2026-11-29: The C172's magneto key on BOTH springs back from START in 2.76s when another machine engages the starter, and holds it only when set every frame
-
-**Asked:** whether the Cessna 172 Classic's magneto key syncs a held START through what it sets, as [the annunciator switch below](#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets) does (user, 2026-11-29).
-The key's input event, `B:ENGINE_MAGNETO_1`, reads 0 for OFF, 1 for RIGHT, 2 for LEFT, 3 for BOTH, and 4 for START, which springs back to BOTH, and START engages the starter, `A:GENERAL ENG STARTER:1`.
-
-**Expected:** a state entry on the starter, written with `K('SET_STARTER1_HELD')`, keeps the other machine's engine cranking for as long as the first pilot holds START.
-
-**Found,** on MSFS 2024, 2026-11-29, in the C172SP Classic Passengers with the battery on and the mixture at cutoff, reading about every 30ms ([results](results/2026-11-29-c172-magneto-key.txt)):
-
-- With the key on OFF, one `K:SET_STARTER1_HELD` with 1 engaged the starter, which cranked at 450 to 600 RPM until a write of 0, 9s later, and the key stayed on OFF.
-- With the key on BOTH, where a pilot's key passes on the way to START, the same event moved the key to START, and 2.76s later the key sprang back to BOTH and the starter disengaged.
-  Sending the event again every 500ms didn't keep it, in a run with a flat battery: the starter dropped about 3s after it engaged, and the next send engaged it again.
-- Setting the key itself, `B('ENGINE_MAGNETO_1_Set')` with 4, every frame held it on START, and the starter cranked for the 6.3s of writes without a break, then disengaged as the key sprang back.
-- With the key on BOTH, `K:SET_STARTER_ALL_HELD` with 1 did nothing, and `K:TOGGLE_STARTER1` moved the key to START too, where the starter ran for 0.6s without turning the engine and the key sprang back at 3.15s.
-  The key's own routes to START did the same: its preset `B('ENGINE_MAGNETO_1_START')` sprang back at 3.07s, and `K:MAGNETO1_START`, which its bindings route into it, at 2.69s.
-- Asobo's 2024 template for a magneto key watches both magnetos and the starter, and reads the key as on START whenever all three are on (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo_EX1\Common\Interior\Templates\ParametersFn\Engine_ParametersFn.xml`, `IS_ENG_MAGNETO_SWITCH_START`, and `InteractionPresets\Engine_Interactions.xml`, `ASOBO_Engine_Magneto_Settings_Config`), so any route that engages the starter with the magnetos on puts the key on START, from which it springs back, and with the key on OFF it doesn't.
-  The template keeps the spring's deadline and the flag that a pilot holds the key in `O:` variables, `O:_Interaction_Is_Locked` among them, which only the key's own component reaches, so the Baron's way, a far-future return time written to the knob's own `L:` variable, has no counterpart here.
-
-**Changed:** nothing yet.
-A state entry on the starter cranks another machine's engine for at most about 2.7s, while a start can take longer, so a held START syncs only if a receiving machine sets the key again each time it springs back, which a write function's chain can't do without holding the crew's other changes behind it ([the entry below](#2026-11-29-a-spring-loaded-switch-held-from-another-machine-flickers-unless-its-set-every-frame-and-the-c172s-annunciator-switch-syncs-through-what-it-sets)).
-Putting back may do it with today's engine, untested: on a following machine, a reading of an entry the PF owns that differs from its synced value is written back at once through the entry's `write` (read in `src/engines/sync-engine/src/state.rs`), so an entry reading `B('ENGINE_MAGNETO_1')`, writing `B('ENGINE_MAGNETO_1_Set')`, and owned by the PF would set the key back to START, and with it the starter, each time it springs back, about every 2.7s, with no entry on the starter.
-A session with a second pilot settles it, with the PF on the key.
-
-## 2026-11-29: A spring-loaded switch held from another machine flickers unless it's set every frame, and the C172's annunciator switch syncs through what it sets
-
-**Asked:** how a profile syncs a control while a pilot holds it, such as the Cessna 172 Classic's annunciator switch, whose TEST, 0, and DIM, 2, spring back to bright, 1 (user, 2026-11-29).
-
-**Expected:** a state entry on the switch's input event, `SAFETY_Light`, with the other machine holding the switch where it's sent.
-
-**Found,** on MSFS 2024, 2026-11-29, in the C172SP Classic Passengers, with [p21-held-switch.mjs](../../../experiments/areas/profiles/p21-held-switch.mjs) reading the input event about every 30ms ([writes every 100ms](../../../experiments/areas/profiles/results/p21-held-switch-2026-11-29-17-30-58.txt), [writes every frame](../../../experiments/areas/profiles/results/p21-held-switch-2026-11-29-17-31-32.txt)):
-
-- One Run of `B('SAFETY_Light_Set')` with 0 or 2 sprang back to 1 within 293ms to 403ms.
-- A write function setting 0 every 100ms flickered: 0 for 240ms to 370ms, then 1 for 50ms to 110ms.
-  Setting it every frame held it at 0 for the chain's 2.3s, and it sprang back once the chain ended.
-- Asobo's 2024 template sets a spring-loaded position's hold timeout at each set, and returns it to its rest position once nobody holds the mouse and the sim's time passes the timeout (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo_EX1\Generic\Interior\Templates\ParametersFn\Variants\Interaction_XStates_ParametersFn.xml`).
-- The user's write of a state's own preset every frame, `B('SAFETY_LIGHT_DIM')`, flickered the lights and replayed the switch's motion at each write (measured by the user).
-- The switch keeps no state of its own: its template sets `K:ANNUNCIATOR_SWITCH_ON` for TEST and `K:ANNUNCIATOR_SWITCH_OFF` for the others, sets `L:XMLVAR_WarningsAttenuated` to 1 for DIM and 0 for the others, and reads its position back from those two (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo\Common\Subtemplates\Safety_Subtemplates.xml`, the `TEST_OFF_DIM` switch type).
-- Runs of two state entries, one reading `A('ANNUNCIATOR SWITCH', 'Bool')` and writing `toggle: K('ANNUNCIATOR_SWITCH_TOGGLE')`, the other reading and writing `L('XMLVAR_WarningsAttenuated')`, turned the test and the dimming on, and both held for over 5s, while the switch, which nothing touched, stayed at 1.
-
-**Changed:** nothing in the format.
-A control held right now syncs through the values it sets while held, as plain state entries, when those values don't spring back on their own: the other pilot's lights test and dim for as long as the first pilot holds the switch, while their switch stays where it is.
-A held control whose own effect springs back would need the engine to set it again at every frame, and a long chain can't do it, since the engine applies no arrival behind a write function's chain until the chain's last action, its release included ([05-units](../sync/05-units.md)'s note of stage 14c).
-That waits for a profile that meets one, and the magneto's START position is the likeliest.
-
-## 2026-11-29: The C172's heading indicator keeps its setting as the gyro's drift, which moves on its own, so a state entry gains a tolerance
-
-**Asked:** how the Cessna 172 Classic's heading indicator syncs: its card, which a pilot sets against the compass with a knob (user, 2026-11-29).
-
-**Expected:** a knob with a value of its own, as the airspeed calibrator's input event has.
-
-**Found,** on MSFS 2024, 2026-11-29, in the C172SP Classic Passengers ([results](results/2026-11-29-c172-heading-indicator.txt)):
-
-- The knob's input event, `B:INSTRUMENT_GYRO_DRIFT`, reports the card's heading divided by 3.6, as 29.419 for 105.908° and 7.222 for 26.000°, and `B:INSTRUMENT_GYRO_DRIFT_Set` takes a heading in degrees and lands on a whole one: in a playback that wrote the reported values into it, writing 42.5 read back 11.667, which is 42° ÷ 3.6, and writing 63.056 read back 17.5, which is 63° ÷ 3.6.
-  Asobo's 2024 template for the knob, `ASOBO_Heading_Settings_Config`, reads `(A:HEADING INDICATOR:1, Degrees)` and sets the card with `dnor (>K:GYRO_DRIFT_SET_EX1)` (read in MSFS 2024 SDK 1.8.1, `ModelBehaviorDefs\Asobo_EX1\Common\Interior\Templates\ParametersFn\InteractionPresets\Instrument_Interactions.xml`, and `ASOBO_Heading_Parameters` in `ParametersFn\Instrument_ParametersFn.xml`).
-- So the knob keeps no value of its own: its input event is the card, which turns with the aircraft, as `A:HEADING INDICATOR:0` does, and neither makes a state entry.
-- The setting is the gyro's drift, `A:GYRO DRIFT ERROR:0`, which read the card minus `A:PLANE HEADING DEGREES MAGNETIC`, 8.465° = 203.744° − 195.279°.
-  Cold and dark, it moved by thousandths of a degree from one second to the next, with the magnetic heading.
-  With the engine idling and `A:SUCTION PRESSURE` at 4.345 inHg, it rose from 0.740° to 0.856° in 60s, by 0.009° or 0.010° every 5s, about 7° an hour.
-- `K:GYRO_DRIFT_SET`, which the SDK documents as setting the drift angle in degrees (fsc-editor, `src/main/catalog/sdk-var-catalog.json`), adds its value to the drift: the user's Runs of an entry writing it moved the drift error by 5, 2, 0, 20, and -9 with those values (measured by the user).
-
-**Changed:** the user settled these (user, 2026-11-29):
-
-- The C172's heading indicator will read `A('GYRO DRIFT ERROR:0', 'Degrees')` and write, in a function, the difference from the receiving machine's own drift with `K('GYRO_DRIFT_SET')`, rounded to a whole degree, since a `K:` event's values go as integers ([stage 22m](../build/plan.md#22m-a-profiles-k-events-as-calculator-code)).
-  It will take `owner: pilot_flying`, since the gyro's drift is physics, which the PF's sim owns as it owns the flight model.
-- Since the drift moves at every frame, the flying machine would send the entry as often as a state entry can, 20 times a second ([left open](../sync/04-order-and-recovery.md#left-open)), all flight.
-  Each following machine would put its own drift back at every frame ([putting back](../sync/04-order-and-recovery.md#putting-back)), and its writes of the flying machine's value would miss their check as the drift moved on.
-  A shared entry that drifts would fall to [the driven-entry test](../sync/04-order-and-recovery.md#entries-the-aircraft-drives-itself) in 30s, and a fuel module's burning tank has the same trouble, which [modules](01-format-and-delivery.md#modules) leaves to the module.
-- So a state entry gains `tolerance`, a number in the units its `read:` gives: two of the entry's values closer than it are the same value wherever the engine compares them, which [stage 25b](../build/plan.md#25b-a-tolerance-on-a-state-entry) builds.
-- It's a number, not a function: each case so far is closeness on a fixed scale, a function would run in the sandbox at every reading, and a later level can take one in the same field.
-
-**Affects:** [the build plan](../build/plan.md#25b-a-tolerance-on-a-state-entry), and [01-format-and-delivery](01-format-and-delivery.md), [05-units](../sync/05-units.md), and [04-order-and-recovery](../sync/04-order-and-recovery.md), which gain notes once the stage's design is agreed.
-
 ## 2026-11-29: A name's unit completes from the SDK's 158 units, and only a unit a letter or two off one of them warns, since the SDK names units its list leaves out
 
 The user found that a name's unit had no completion, and asked what units the sim takes and how many the format supports (user, 2026-11-29).
@@ -2000,59 +1668,6 @@ With the test removing the list, the scenario passed 8 of 8.
 
 The launcher's switch, which its own tests cover only in parts, passed 7 checks by hand, with a stand-in for an older release's server that answers `initialize` and then asks for another release: the launcher started that release's real server, replayed `initialize`, and answered the waiting `tools/list` on the AI tool's connection; a release whose folder wasn't there failed to download, with GitHub's 404 in the waiting request's error, and the next request, once the folder was there, started it; and a new start kept `release.txt`'s release and the newest, and deleted the rest.
 
-## 2026-11-27: `L:1:` is `Z:`, MSFS 2024's own templates keep their state in it, and the format gains `Z()`
-
-We asked which kinds of variable an aircraft keeps state in that the format can't name, starting with `Z:` and `L:1:`, which the format has no call for.
-We expected `L:1:X` and `Z:X` to be one variable, as our foundations chapter has it ([03-01](../../learn/foundations/03-01-units-and-variables.md#l-and-z-local-variables)).
-
-They are, by three sources and three runs:
-
-- The SDK names them as one three times: the Reverse Polish Notation page's `L:1` row, "Local Variable (Scoped)", gives each instance of an aircraft its own copy, where an `L:` "is shared between aircraft" (documented, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/), "Variable Types"); `SimConnect_AddToDataDefinition` takes "Z:VARIABLE_NAME" and "L:1:VARIABLE_NAME" alike (documented, [SimConnect_AddToDataDefinition](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/events-and-data/simconnect_addtodatadefinition/), "Z (or L:1) variables"); and each `Z:` function in `MSFS_Vars.h` is "same as L:1 Var" (read in the MSFS 2024 SDK 1.8.1, `WASM/include/MSFS/MSFS_Vars.h`).
-- A model of our own read the variables our module wrote on its object through `fsVarsZVarSet` under both spellings, `(Z:CROSSCHECK_SCALE)` and `(L:1:CROSSCHECK_COLOR)` (measured on MSFS 2024, 2026-10-03, [avatars log](../avatars/log.md#2026-10-03-a-model-of-our-own-compiles-from-generated-gltf-and-its-size-and-color-follow-variables-of-its-own-object)).
-- The user wrote `L('1:Anim_CARGO_LEFT_Position')` in a profile of the C172, which they call the C172 basic, and it worked (measured by the user on MSFS 2024, 2026-11-27): the core sends an `L()` to SimConnect as `L:` and the name, `L:1:Anim_CARGO_LEFT_Position`, which SimConnect reads as the `Z:` variable.
-- With stage 22n's core, which sends a `Z()` to SimConnect as `Z:` and the name, a Run of an entry written `write: Z('Anim_CARGO_LEFT_Position')` moved the same C172's cargo door, so SimConnect takes the `Z:` spelling too (measured by the user on MSFS 2024, 2026-11-28).
-
-MSFS 2024's own behavior templates keep their state in these variables.
-The 2024 set, `ModelBehaviorDefs/Asobo_EX1`, reads or writes `L:1:` 30 times and `L:` twice, in names such as `L:1:XMLVAR_3D_EFB_Hidden` and `L:1:XMLVAR_WIPER_POSITION`, while the 2020 set, `Asobo`, has `L:` 289 times and `L:1:` 9 (counted in the MSFS 2024 SDK 1.8.1, every `(L:` and `(>L:` in each set's XML).
-The page's `L` row says of sharing between instances, "In general this is not what you want and you should use the scoped L:1 variable type instead."
-Third-party aircraft use them less: of the installed aircraft whose behavior XML we can read, the A220 has 10, the Aerostar 600 8, the PA-24 4, and the Fenix A320 1, the Baron, the Bonanza, the 777, and the L-1011 none, and none has a `Z:` (counted on 2026-11-27).
-FS Copilot's 128 profiles hold 26 `Z:` lines, nearly all `Z:AUDIO_Knob_Selector_1`, and no `L:1:` (counted on 2026-11-27).
-The WASM API's `Z:` calls only register, look up, read, and write a name (read in the same header), and nothing lists them, as the gauge API's `get_name_of_named_variable` lists `L:` names, so an author finds them in the aircraft's XML.
-
-Two other gaps came up, which no aircraft we fly needs yet:
-
-- An `O:` or `I:` variable, local to one component or one instrument, which SimConnect takes with the component's path, as `O:Path:To:Component@alias:NAME` (documented, same `SimConnect_AddToDataDefinition` page, "I and O Vars"); the L-1011 has 14,241 `O:` names in its XML, the Bonanza 623, and the Baron 386, the commonest drag and animation helpers such as `O:_MouseDownRelativePosX` and `O:lastAnimValue`.
-- An `A:` variable with a second parameter, which calculator code pops from the stack, as `2 (A:1:WEAR AND TEAR LEVER:39, Percent)` (documented, [Simulation Variables](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variables/), "SimVars With Multiple Indices"), and which we haven't found SimConnect's form for, so whether `A()` can name one is unknown.
-
-Changed: the user decided that the format gains `Z(name, unit)`, supported wherever `L()` is, and that a `Z:` variable has one spelling, so `L('1:X')` fails the load with an error that names `Z('X')` (user, 2026-11-27).
-[Stage 22n](../build/plan.md#22n-a-z-variable-in-the-format) builds it, and [01-format-and-delivery](01-format-and-delivery.md) gains a note of it.
-
-## 2026-11-27: The Baron took each index event of its profile through SimConnect and as calculator code, so a profile's `K:` events go as calculator code
-
-After the C172's covers ignored `K:COVER_SET` sent through SimConnect's `_EX1` ([entry below][cover]), we asked whether the Baron 58P takes its own profile's `K:` events that carry an index, the way the core sends them, and as calculator code.
-The profile writes 7 breakers with two-value events, which the core sends by `_EX1`, and 7 circuit switches with one-value events, which it sends by the legacy call, and nobody had run the breakers in the sim.
-We expected the breakers might not move.
-
-[p08-baron-index-keys.mjs](../../../experiments/areas/profiles/p08-baron-index-keys.mjs) read each entry's watched variable, sent its write the core's way twice, then as calculator code twice through fsc-editor's link module, and listened on each event (measured on MSFS 2024, 2026-11-27, in bksq-aircraft-baronpro 0.1.1, [results](../../../experiments/areas/profiles/results/p08-baron-index-keys-2026-11-27-19-09-44.txt)):
-
-| Entries | The core's way | Calculator code |
-| --- | --- | --- |
-| 7 breakers, through `ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE` and `ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE` | `_EX1`, two values: each flipped and flipped back, 2 of 2 | `value index (>K:2:NAME)`: each flipped and flipped back, 2 of 2 |
-| 7 circuit switches, through `PITOT_HEAT_TOGGLE` and `ELECTRICAL_CIRCUIT_TOGGLE` | The legacy call, one value: the same | `index (>K:NAME)`: the same |
-
-Our listener heard each event with the values sent, both ways, and from calculator code a two-value event came as `_EX1`'s message and a one-value event as the legacy call's.
-FS Copilot's profile writes the avionics relay's breaker as `5 3 (>K:2:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE)` (read in the FS Copilot profiles, `definitions/bksq-aircraft-baronpro.yaml`), and that event left the breaker where it was both ways, while ours, `ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE` with 3 and 5, moved it.
-
-So `_EX1` with two values works in the Baron, and the C172's covers are the one case we've measured where an aircraft ignored an event through SimConnect; calculator code acted in every case, there and here.
-[01-format-and-delivery](01-format-and-delivery.md#which-call-sends-an-event) leaned on "FS Copilot sends every `K:` event with `_EX1`", which is half of what it does: its `Set` also runs every `L:`, `A:`, and `K:` write as calculator code, since its branches are `if`s with no `else` (read in the FS Copilot fork, `FsCopilot/Connection/SimClient.cs`, `Set`), so every write FS Copilot made ran as calculator code.
-
-Changed: the user decided that every `K:` event a profile writes goes as calculator code from our module, in the feed that carries presets and `H:` events, and that the engine writes calculator code's count of the values itself, so a count in a `K()` name, such as `K('2:COVER_SET', 2, value)`, fails the load (user, 2026-11-27).
-The user chose an error over dropping the count with a warning, since a count an author writes goes stale when they add a value.
-The platform's own `K:` events keep their routes, since each works where we measured it: avatars' and traffic's freezes of their objects, rate and pause's sim rate, and our module's freeze and flight-control axes.
-[Stage 22m](../build/plan.md#22m-a-profiles-k-events-as-calculator-code) builds it, and [01-format-and-delivery](01-format-and-delivery.md) and [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gain notes of it.
-
-[cover]: #2026-11-27-the-c172s-pitot-cover-takes-kcover_set-from-calculator-code-and-not-through-simconnect-and-flips-only-when-its-preset-gets-1-so-b-takes-a-value-of-its-own
-
 ## 2026-11-27: The status island shows the profile's build, and whether the sim runs it
 
 The status bar's `Dual Input 1a2b3c4` says a save built, but not whether the sim took the build up.
@@ -2108,39 +1723,6 @@ Trying the extension in the sim, the user reworked the islands of the Dual Input
 
 We tried a tool's island at its content with nothing below it, and its buttons right under its content in an island that filled the room; the user found both odd.
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
-
-## 2026-11-27: The C172's pitot cover takes `K:COVER_SET` from calculator code and not through SimConnect, and flips only when its preset gets 1, so `B()` takes a value of its own
-
-The user's Cessna 172 profile watched `A:COVER ON:2` and wrote `K('COVER_SET', 2, value)`, and 31 Runs of it left the pitot cover where it was.
-The cover's click runs `p0 if{ (A:COVER ON:2, Bool) ! 2 (>K:2:COVER_SET) }` (as the user read it in the sim, 2026-11-27), so the event takes the cover's index as parameter `[0]` and the new state as `[1]`, and the entry sends the same as `dwData0` and `dwData1` of SimConnect's `_EX1` call.
-We expected the cover to move.
-
-[p07-cover-set.mjs](../../../experiments/areas/profiles/p07-cover-set.mjs) sent the event both ways in the C172SP Classic, read `A:COVER ON:0` to `3` after each, and listened on `K:COVER_SET` (measured on MSFS 2024, 2026-11-27, results [at 16:25](../../../experiments/areas/profiles/results/p07-cover-set-2026-11-27-16-25-58.txt) and [at 16:54](../../../experiments/areas/profiles/results/p07-cover-set-2026-11-27-16-54-06.txt), UTC):
-
-| Sent | `K:COVER_SET` heard | Cover 2 |
-| --- | --- | --- |
-| `_EX1`, `[2 0 0 0 0]`, as the core sends the entry | `[2 0 0 0 0]` | stayed at 1, at 16:25 |
-| `_EX1`, `[2 1 0 0 0]` | `[2 1 0 0 0]` | stayed at 0, at 16:54 |
-| `0 2 (>K:2:COVER_SET)`, through fsc-editor's link module | `[2 0 0 0 0]` | 1 to 0 |
-| `1 (>B:UNKNOWN_COVER_PITOT_Set)` | `[2 1 0 0 0]` | 0 to 1 |
-| `0 (>B:UNKNOWN_COVER_PITOT_Set)`, and the same with no value | nothing | unchanged |
-| `(>B:UNKNOWN_COVER_PITOT_Toggle)` | nothing | unchanged |
-
-The static port's cover, index 3, did the same: `_EX1` sent `[3 0 0 0 0]` and left `A:COVER ON:3` at 1, and `1 (>B:UNKNOWN_COVER_STATIC_PORT_Set)` flipped it to 0 and back.
-The sim passed the event on with the same values both ways, and a cover moved only for the one from calculator code.
-The user's other Runs named the event `2:COVER_SET`, and SimConnect refused each with exception 7, `NAME_UNRECOGNIZED`, since `2:` is calculator code's count of the values an event takes (measured on MSFS 2024, 2026-11-27, in the core's log).
-`UNKNOWN_COVER_PITOT_Set` is the click's own preset: called with 1, it fired the event as `[2 1]`, and its input event read 0 throughout, so the cover's state is in `A:COVER ON:2` alone.
-The C172's input events, as SimConnect enumerated them, also hold `UNKNOWN_COVER_ENGINE` and `UNKNOWN_CHOCKS`, which we haven't tried (measured on MSFS 2024, 2026-11-27).
-
-A `toggle` fires its name with no value, and a `write` that's a name sends the entry's value, which is 0 when the cover comes off, so neither moves this cover, and only a write function that compares the reading and sends 1 could.
-So the user decided that `B()` takes one value of its own, which it always sends, as `toggle: B('UNKNOWN_COVER_PITOT_Set', 1)` (user, 2026-11-27).
-Sending 1 from every `toggle` of a `B()` instead would change what the 58P's 11 toggles of `_Toggle` presets send, and whether those presets ignore a value is untested.
-The change stays at level 1, since CI holds a level's files only to release tags from 1.0.0 on ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
-
-Whether other events lose values sent through `_EX1` is open: this is one event in one aircraft, and `K:KOHLSMAN_SET`'s index went through calculator code alone ([names](01-format-and-delivery.md#names)).
-Sending other events that take an index through `_EX1` would settle it for those.
-
-Changed: [stage 22l](../build/plan.md#22l-a-presets-own-value-in-b) builds `B()`'s own value, and [01-format-and-delivery](01-format-and-delivery.md) gains a note of it.
 
 ## 2026-11-27: A name call's numbers and `value` look as they do outside a call
 
@@ -2322,52 +1904,6 @@ The user turned down two other fixes for the local folder: the extension deletin
 **Changed:** stage 10b ([build plan](../build/plan.md#10b-two-bundles-that-cover-one-aircraft)): of the local bundles that cover an aircraft, the one whose file changed last wins, and `publish` drops each profile whose file is gone, with two known limits the user took (user, 2026-11-26).
 
 **Affects:** [02-units](02-units.md)' note of stage 10b.
-
-## 2026-11-26: The sim's aircraft store lists an aircraft's variations with their folders, but names a preset's path for only 3 of 8 aircraft, so adding an aircraft takes its path from a load
-
-We read the world map's store in the menu's document, `mainUi`, through the inspector with [p06-aircraft-store.mjs](../../../experiments/areas/profiles/p06-aircraft-store.mjs), changing nothing, to see whether a variant picker can list an aircraft's presets before the author loads each.
-The sim reports a preset's path only when it loads one, since the core's aircraft changed at each load and never while the world map's selection did (measured on MSFS 2024, 2026-11-26, [the core's lines](../aircraft/results/2026-11-26-c172-and-pc-6-loads.txt)).
-We expected each variation's name and its folder, since p08 found that an aircraft's entry names its folder in its thumbnail's path ([interface log](../interface/log.md#2026-10-05-code-in-the-menus-document-sets-the-world-maps-departure-stand-aircraft-and-livery-and-starts-the-flight)), and no preset's path.
-
-We read the store four times, measured on MSFS 2024, 2026-11-26, the first two by p06's first version:
-
-| Read | Where the sim was | Selected |
-| --- | --- | --- |
-| [At the world map](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-04-17-first-version-at-the-world-map.json) | The world map, no cockpit open, on a page we didn't note | The Pilatus PC-6, "Classic / Wheels" |
-| [In the PC-6](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-10-45-first-version-in-flight.json) | A flight in it | The same |
-| [In the C172](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-12-35.txt) | A flight in the Cessna 172, "Basic", which loaded as `asobo_c172sp/presets/asobo/c172sp_classic_passengers` | "Basic" |
-| [At the PC-6's configuration page](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-31-07.txt) | The world map, on the PC-6's page of variations, which the user opened for it | The PC-6, "Classic / Wheels" |
-
-Found:
-
-- `game/aircraft/configurator/items` lists the selected aircraft's variations, each a `ConfiguratorItem` with an `id`, a `title`, an `imageUrl`, and a `directoryPath`, which was empty on every item: the PC-6's 4 at the world map and in its flight, and the C172's 19 in its flight.
-- In a flight, the store still holds the loaded aircraft as `game/aircraft/currentAircraft`, and its configurator's items, with the loaded variation's `isSelected` true.
-- The store holds the C172 as one aircraft, "Cessna 172 Skyhawk", whose 19 variations span both its folders.
-  It titles them "Basic", "G1000 Skis", "IFD Amphibious", and so on, where `A:TITLE` reads "C172SP Classic Passengers".
-- Each C172 item's `imageUrl` sits in its preset's own folder, as `coui://html_ui/VFS/SimObjects/Airplanes/asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis/thumbnail/thumbnail_variation.png` does, and the three C172 presets loaded that day reported exactly the paths their pictures name.
-- The PC-6's pictures sit under its liveries, as `microsoft-pilatus-pc6/liveries/microsoft/gauge_wheels_01/thumbnail/thumbnail_variation.png` does for "Classic / Wheels", whose load reported `microsoft-pilatus-pc6/presets/microsoft/pc-6_gauge_wheels`.
-  So the store gives the PC-6's folder and not its presets' paths.
-  On its configuration page, the PC-6's 4 items read as they had before, pictures and all, so the page the pilot is on didn't change them.
-- On the PC-6's configuration page, `game/aircraft/aircraftList` held 1 entry, the PC-6's, where it held 138 in the first read and in both flights; the menu script's Join asks for `game/aircraft/updateAircraftList` before it reads the list, and whether that brings back all 138 on this page is unverified.
-
-The user then opened six more aircraft's configuration pages at the world map, one at a time, to see how far the pictures go:
-
-| Aircraft | Built | Its variations' pictures | Read |
-| --- | --- | --- | --- |
-| Black Square Baron 58P Professional | Not modular, `isModular` false | 1 item, its livery "N513LW", at `bksq-aircraft-baronpropress/texture.N513LW/thumbnail.png`: the folder, which is all an aircraft built this way has | [p06](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-34-53.txt) |
-| iniBuilds A380-800 | Modular | 4, each in its preset's folder, as `inibuilds-a380/presets/inibuilds/a380-800_rr` for "A380-800 RR Cabin" | [p06](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-37-32.txt) |
-| iniBuilds A350-900 | Modular | 2, each in its preset's folder, `A350/presets/inibuilds/a350-900_default_cabin` and `a350-900_no_cabin`, the folders [01-format-and-delivery](01-format-and-delivery.md#the-aircraft-and-its-variants) read in inibuilds-aircraft-a350 1.2.6 | [p06](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-39-21.txt) |
-| Fenix A320 IAE WF | Modular | 1, "Standard", under its liveries, `FNX_32X/liveries/fnx/FNX_320_Fenix_IAE_WF/thumbnail/thumbnail.png`, where the folder holds 20 presets across fnx-aircraft-320 and fnx-aircraft-319-321 on disk | [p06](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-40-09.txt) |
-| PMDG 777-300ER | Modular | 1, under its liveries, `PMDG 777-300ER/liveries/pmdg/…`, where the folder holds one preset, `PMDG 777-300ER/presets/pmdg/PMDG 777-300ER` | [p06](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-41-32.txt) |
-| A2A Aerostar 600 | Modular | 1, "Default", under its liveries, `aerostar600/liveries/a2a/ni22pc/…`, where the folder holds one preset, `aerostar600/presets/a2a/Base` | [p06](../../../experiments/areas/profiles/results/p06-aircraft-store-2026-11-26-12-42-25.txt) |
-
-The presets on disk are read in each package's `SimObjects\Airplanes\<folder>\presets\` folder.
-
-So across the 8 aircraft, every picture named its aircraft's folder, and the pictures named presets' paths for the C172, the A380, and the A350 only, where their developers put each variation's picture in its preset's folder.
-No picture named a wrong preset, and which aircraft's pictures name one turns on where each developer put a file, so the store is no source of a preset's path.
-
-Changed: the variant picker this was for takes nothing from the store; [07-adding-an-aircraft](07-adding-an-aircraft.md) adds the loaded aircraft by the path the core matches, its folder or its preset, and an author adds each preset that needs a variant of its own by loading it (user, 2026-11-26).
-Docs affected: 07-adding-an-aircraft.
 
 ## 2026-11-26: In the sim, the Sync log's five cases passed on the 58P, and a step reached the extension 1.2ms after its input at p95
 

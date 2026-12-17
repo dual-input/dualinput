@@ -220,9 +220,7 @@ pub(crate) fn compare_package(values: &[(String, Installed)], _: Option<usize>) 
 
 /// The aircraft's version, where both copies have one, as an error. A streamed copy keeps no
 /// version on disk, so a streamed copy against an installed one is a warning that this core
-/// can't compare them, and two streamed copies show nothing (measured, 2026-10-16,
-/// record/areas/aircraft/log.md, "2026-10-16: A streamed package keeps no version on disk,
-/// while every installed one with a manifest has its `package_version`").
+/// can't compare them, and two streamed copies show nothing (measured, 2026-10-16).
 pub(crate) fn compare_version(values: &[(String, Installed)], _: Option<usize>) -> Option<Found> {
     let streamed = values
         .iter()

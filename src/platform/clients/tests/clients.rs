@@ -939,6 +939,30 @@ fn a_notification_clicked_outside_its_action_orders_the_efb_app_to_open_the_efb(
     );
 }
 
+#[test]
+fn a_page_says_what_crashed_in_it_and_one_that_says_it_wrong_hears_so() {
+    let (mut core, _) = Core::new(None);
+    core.join(1, "efb-app", &[]);
+    let said =
+        json!({ "part": "session", "error": "Minified React error #185", "within": "at Room" });
+    let out = core.say(
+        1,
+        json!({ "t": "command", "id": 4, "name": "clients.page-error", "args": said }),
+    );
+    assert_eq!(to(1, &out), [answer(4, None)]);
+    let out = core.say(
+        1,
+        json!({ "t": "command", "id": 5, "name": "clients.page-error", "args": { "part": "session" } }),
+    );
+    assert!(matches!(
+        to(1, &out).as_slice(),
+        [ToClient::Answer {
+            id: 5,
+            error: Some(_)
+        }]
+    ));
+}
+
 /// The value of each `state` message sent to `socket`.
 fn states(socket: u64, outputs: &[SocketOut]) -> Vec<Value> {
     to(socket, outputs)

@@ -480,6 +480,18 @@ Numbered as [decision 053](../../decisions/053-efb-app-links-to-desktop-app.md) 
   - The desktop app restarts a crashed core 2s after it exits ([when the core goes](01-apps.md#when-the-core-goes)), so most losses end while the page is still under the pill.
   - The EFB app is part of our package, and nobody can join a flight without seeing it, so it's where a version mismatch shows (user, 2026-11-01).
 
+## A part of the EFB app that crashes draws itself again, and the log says what broke
+
+- **Decided:** an error in a tab's page stays on that tab, so the header, the other tabs, and take control keep working, and one in the window around them takes the whole app.
+  - The part that broke draws again at once, which a pilot sees as a blink at most.
+  - If it breaks again within 10s, a red box in its place says "This page crashed", or "The app crashed", with the error's own words and Reload.
+  - Each error goes to the core's log, with the components around it, through `clients.page-error`.
+
+  Settled by the user on 2026-12-17.
+- **Because:** React takes a whole page off the screen for an error nothing catches, and nothing drew ours again until the sim restarted.
+  One pilot met it in preflight, with no Leave and no Ready left, and nothing in the log of it ([log](log.md#2026-12-17-the-efb-app-went-black-in-preflight-since-two-heights-it-measures-never-settled-on-a-zoomed-page)).
+- **Leaves out:** the banner, whose page has no such guard, so an error there still takes its cards away until the sim restarts.
+
 ## Home names the loaded aircraft and offers Host and Join, in any aircraft
 
 - **Decided:** the start card names the loaded aircraft by maker, model, and tail number (`A:ATC ID`), at the world map too, and holds Host and Join.

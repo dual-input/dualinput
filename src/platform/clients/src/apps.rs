@@ -1,10 +1,11 @@
 //! What the clients crate holds for the apps alone: the banner's slice, the command for a click
-//! on a notification outside its action, and the command that opens our Discord
+//! on a notification outside its action, the command that opens our Discord, and the command that
+//! logs an error in a page
 //! (record/areas/interface/01-apps.md, "Slices and commands").
 
 use kernel::{Cx, Job, JobId};
 use messages::clients::{
-    DISCORD_APP_INVITE, DISCORD_INVITE, EfbAppOrder, NotificationClicked, component,
+    DISCORD_APP_INVITE, DISCORD_INVITE, EfbAppOrder, NotificationClicked, PageError, component,
 };
 use serde_json::Value;
 
@@ -28,6 +29,18 @@ impl Clients {
                 }
             },
         );
+        Ok(())
+    }
+
+    /// `PAGE_ERROR`, from any page.
+    pub(crate) fn page_error(&self, socket: u64, args: Value) -> Result<(), String> {
+        let PageError {
+            part,
+            error,
+            within,
+        } = serde_json::from_value(args).map_err(|e| format!("its arguments didn't read: {e}"))?;
+        let from = self.component_of(socket);
+        tracing::error!(from, part, error, within, "a part of a page crashed");
         Ok(())
     }
 

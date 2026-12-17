@@ -35,7 +35,8 @@ Through the sim's inspector, we mounted builds of the app into its empty element
 The first has been in every release since 0.3.0, and more aircraft meet it since every pilot sees the checklist.
 
 **Changed:** the room grows at once and shrinks only for more than a pixel ([fold-room.ts](../../../src/platform/efb-shell/src/session/fold-room.ts)), a turn measures the side it leaves once, and a scroll within 1.5px of the fold's end is its end.
-An error in any part still takes the whole app off the screen, which is open with the user.
+A part that crashes draws itself again and says so in the core's log ([decision](decisions.md#a-part-of-the-efb-app-that-crashes-draws-itself-again-and-the-log-says-what-broke)).
+On the dev page in a browser, with heights that never settled forced on the Session tab, and an error thrown in the window around the tabs, each drew again once, then showed its box, and came back with Reload.
 
 **Affects:** [Coherent GT](../architecture/coherent-gt.md).
 

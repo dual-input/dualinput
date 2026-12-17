@@ -331,6 +331,23 @@ pub enum EfbAppOrder {
     OpenEfb { landing: Landing, id: String },
 }
 
+/// The command that writes an error in a page's own code to the log, from any page, with
+/// `PageError` as its arguments, since a page's console goes with the sim, and the log is what a
+/// bug report brings us.
+pub const PAGE_ERROR: &str = "clients.page-error";
+
+/// The arguments of `PAGE_ERROR`, such as
+/// `{"part":"session","error":"Minified React error #185","within":"at Room\n at Strip"}`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "clients/")]
+pub struct PageError {
+    /// The part of the page that broke: a tab's ID, or `app` for the window around the tabs.
+    pub part: String,
+    pub error: String,
+    /// The components around the error as React lists them, innermost first.
+    pub within: String,
+}
+
 /// The slice `core`, a `CoreSlice`.
 pub const CORE: &str = "core";
 

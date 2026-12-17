@@ -28,6 +28,7 @@ import { askedAgain, useLanding } from "./landing.ts"
 import { AddonMismatch, Reconnecting, ServiceDown } from "./lost-service.tsx"
 import { ShellContext, startParts, stopParts } from "./part.ts"
 import type { Part, Shell } from "./part.ts"
+import { BareWindow, Redraws } from "./redraws.tsx"
 import { SessionTab } from "./session/session-tab.tsx"
 import { SetupFlow } from "./setup/setup-flow.tsx"
 import { FIGURE_COLOR, NAME, REDUCE_MOTION, SETUP_DONE, useSetting, writeSetting } from "./settings/setting.ts"
@@ -113,7 +114,16 @@ export type FrameProps = {
 
 type TabPage = { id: string; icon: ComponentType<{ className?: string }>; label: string; page: ComponentType }
 
-export function Frame({ host, link, desktop, sim, version, parts }: FrameProps) {
+/** The app. An error in a tab's page stays on that tab, and one in the window around them draws the whole app again. */
+export function Frame(props: FrameProps) {
+  return (
+    <Redraws link={props.link} part="app" title="The app crashed" around={(box) => <BareWindow host={props.host}>{box}</BareWindow>}>
+      <AppWindow {...props} />
+    </Redraws>
+  )
+}
+
+function AppWindow({ host, link, desktop, sim, version, parts }: FrameProps) {
   const { width, height, scale } = useViewSize(host)
   const inset = useStatusBarInset(scale)
   const core = useCoreState(link)
@@ -205,7 +215,9 @@ export function Frame({ host, link, desktop, sim, version, parts }: FrameProps) 
                   ) : (
                     pages.map(({ id, element }) => (
                       <div key={id} className="min-h-0 flex-1 flex-col" style={{ display: id === tab ? "flex" : "none" }}>
-                        {element}
+                        <Redraws link={link} part={id} title="This page crashed">
+                          {element}
+                        </Redraws>
                       </div>
                     ))
                   )}

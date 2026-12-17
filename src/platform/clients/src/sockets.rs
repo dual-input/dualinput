@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kernel::{Cx, Input};
 use messages::clients::{
-    FromClient, Hello, NOTIFICATION_CLICKED, OPEN_DISCORD, SET_SETTING, ToClient, component,
+    FromClient, Hello, NOTIFICATION_CLICKED, OPEN_DISCORD, PAGE_ERROR, SET_SETTING, ToClient,
+    component,
 };
 use serde_json::Value;
 
@@ -174,6 +175,7 @@ impl Clients {
             SET_SETTING => self.set_setting(args, cx),
             NOTIFICATION_CLICKED => self.notification_clicked(socket, args, cx),
             OPEN_DISCORD => self.open_discord(cx),
+            PAGE_ERROR => self.page_error(socket, args),
             _ => {
                 if let Some(handler) = self.commands.get(name) {
                     cx.call_handler(handler, CommandCall { socket, id, args });

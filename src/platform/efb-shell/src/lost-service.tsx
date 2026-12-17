@@ -10,7 +10,7 @@ import type { ReactNode } from "react"
 const RESTART_WAIT = 30_000
 
 /** A failure's box, with a line that it's waiting where it waits for something. */
-function FailureBox({ title, detail, waiting, children }: { title: string; detail: string; waiting?: string; children?: ReactNode }) {
+export function FailureBox({ title, detail, waiting, children }: { title: string; detail: string; waiting?: string; children?: ReactNode }) {
   return (
     <div className="w-full max-w-80 animate-fade-in rounded-3xl border border-destructive/20 bg-destructive/10 px-5 py-4 text-center">
       <p className="text-sm font-medium text-destructive">{title}</p>

@@ -287,6 +287,9 @@ impl Authoring {
                 self.paths.reset(cx);
                 self.frames = None;
                 cx.sim().close();
+                // The connection took the made-up paths' definitions with it, and a check in the next
+                // session that wrote through one would leave every name unchecked.
+                self.paths.lost();
             }
             _ => {}
         }

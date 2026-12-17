@@ -8,6 +8,22 @@ TypeScript's language service answers inside a write function in about 40ms in Q
 The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 None needs the sim.
 
+## 2026-12-17: Authoring's check of `O()` paths ran in the sim, and stopped after the first session of a core's run
+
+**Asked:** does the check of an `O()` name's path, which had run only on the bench ([2026-12-03](#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight)), tell a right path from a wrong one in a flight?
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, in the C172SP Classic Passengers, with the user's C172 profile open in VS Code and the core of b7335858:
+
+- In the core's first session, the check said "an O: name's path names no component" of the profile's IFD 540 and IFD 550 paths, which the Classic doesn't have.
+  Whether it passed every right path in that aircraft we didn't look at.
+- In the next session of the same core, in the same flight, it left every name unchecked, with "the made-up path didn't hold the marker" for each, after 420 lines of "a write named no watch of its unit, or values that don't fit it".
+  Authoring closes its connection to the sim at a session's end, and the check kept the write definitions it had made there, so its markers went nowhere.
+  An author saw no error on a wrong path from their second session on, until Dual Input restarted.
+
+**Changed:** the check forgets its definitions as authoring closes the connection, and the bench's live values case hosts a second session and sees the marker go out again.
+
+**Affects:** nothing in the designs.
+
 ## 2026-12-17: Every commit in the profiles' history became xip's, with the same files, dates, and messages
 
 **Asked:** can the 41 commits of `dual-input/profiles`, 38 under the user's own name and address and 3 through the bot at its first address, name xip's account, as [credit](09-getting-and-submitting.md#credit) needs, with nothing changing for pilots?

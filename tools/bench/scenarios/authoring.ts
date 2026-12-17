@@ -398,6 +398,14 @@ test("live values: each kind of name gets its value or its firings, a misspelled
   assert.deepEqual(s.status.bundle, { t: "loaded", hash: session.hash })
   assert.equal(s.status.title, "Baron 58P", "the loaded aircraft's A:TITLE, which the lens that adds it to a profile names it by")
   assert.equal(s.status.uncovered, false, "the session pinned the scenario's profile")
+
+  // The next session checks the path again, on the connection it opened. The aircraft loads again there, which can end one
+  // check and start another, so it writes its marker and puts back what the path held at least once.
+  const before = await writesThroughAny(p, MADE_UP)
+  await p.app.ok("session.leave")
+  await flying(p)
+  await settles("the check's writes at its made-up path in the next session", async () => (await writesThroughAny(p, MADE_UP)) >= before + 2, true)
+  await settles("the made-up path, put back in the next session", () => variable(p, MADE_UP), 0)
 })
 
 test("Run: a name, a toggle that matches and one that differs, a stepping write at its pace, a function's chain, an event with and without a value, a counting entry's steps, and an input event's and an H: event's toggles each make their calls; the preview sends nothing; the revert notice; and the refusals", { timeout: 150_000 }, async (t) => {

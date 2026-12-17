@@ -115,7 +115,7 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/067-interface-draws-with-react-and-kit.md](decisions/067-interface-draws-with-react-and-kit.md): Every screen of ours draws with React and one kit of our own components.
 - [decisions/068-recording-keeps-every-input.md](decisions/068-recording-keeps-every-input.md): A recording keeps every input, with no minimal mode.
 - [decisions/069-one-relay-in-frankfurt.md](decisions/069-one-relay-in-frankfurt.md): We run one relay, in Frankfurt.
-- [decisions/070-our-own-status-bot.md](decisions/070-our-own-status-bot.md): Our own bot checks our services, and shows their status on Discord.
+- [decisions/070-our-own-status-bot.md](decisions/070-our-own-status-bot.md): Our own bot checks our services, and shows their status on Discord and the web.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.
 - [areas/architecture/plan.md](areas/architecture/plan.md): how we design Dual Input's v1 architecture, step 7, and v1's code map, systems, tests, and build order, step 8, as a tree of questions that goes a level deeper only when the work shows a need, and where each question stands.
 - [areas/architecture/01-spine.md](areas/architecture/01-spine.md): the spine every other part of Dual Input rests on, one section for each child of the architecture plan's node 1.

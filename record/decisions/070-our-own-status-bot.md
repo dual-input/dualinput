@@ -1,6 +1,6 @@
-# 070: Our own bot checks our services, and shows their status on Discord
+# 070: Our own bot checks our services, and shows their status on Discord and the web
 
-A bot of our own checks each service every 3 minutes, keeps one message on Dual Input's Discord showing what works, and DMs the user when something breaks.
+A bot of our own checks each service every 3 minutes, shows what works in one message on Dual Input's Discord and at `status.dualinput.app`, and DMs the user when something breaks.
 It's a program of its own, in the public repository `dual-input/status-bot`, under the MIT license.
 Decided by the user on 2026-12-17.
 
@@ -41,7 +41,9 @@ Cloudflare is rarely down, and while it is, there's nothing we could do about it
 
 - **It's apart from the submission bot**, since it checks that bot, and one broken deploy of a shared program would stop both with nobody told.
 - **It has a Discord account of its own**, so it can DM the user, where a channel's webhook could only post in a channel (user, 2026-12-17).
-- **It shows check marks, with no graph of past days**, since a graph makes sense to developers and not to most pilots (user, 2026-12-17).
+- **On Discord it shows check marks alone**, since a graph makes sense to developers and not to most pilots, and its web page adds each service's last 90 days and its uptime, for someone who came to look (user, 2026-12-17).
+- **The bot serves the page itself**, since what it last found is all the page needs, so the page goes down with Cloudflare as the bot does.
+- **Its words state what isn't possible**, as in "Joining is currently not possible", never "you can't join", since most people who read them weren't about to (user, 2026-12-17).
 - **It's in its own repository**, built for what we need and published as it is, with no support, as `coherent-checks` is (user, 2026-12-17).
 
 ## What it commits us to
@@ -50,4 +52,5 @@ Cloudflare is rarely down, and while it is, there's nothing we could do about it
 - The backend answers `GET /v1/health` from its database, and a change to that request, or to the submission bot's `GET /v1/waiting`, changes the bot's `config.ts` too.
 - A new service of ours, or one that moves, gets a line in `config.ts`.
 - It takes one of the 5 Cron Triggers the Workers Free plan allows our account, beside the backend's and the submission bot's.
-- There's no status page on the web, and the app points to none.
+- The app doesn't point to the page, and an app screen that says our servers are out of reach could.
+- It takes GitHub's "too many requests" as no news, since GitHub answers so to a Worker, whose addresses are shared, while downloads work (measured, 2026-12-17), so an outage of GitHub's that answers that way would go unseen.

@@ -110,5 +110,8 @@ export function strike({ hips: shift = [0, 0, 0], bend = 0, lift = 0, neck = 0, 
   }
 }
 
-/** The portrait's startle at another color: up, its hands off the edge, as the eased one is `at` seconds in, held for `hold` milliseconds. */
-export const STARTLED = { at: 0.08, hold: 200 }
+/**
+ * The portrait's startle at another color: up, its hands off the edge, as the eased one is `at` seconds in, held for `hold`
+ * milliseconds. Held for two of the EFB's frames it's a jolt, and for three it reads as a jump (user, 2026-12-17).
+ */
+export const STARTLED = { at: 0.08, hold: TIMING.pose }

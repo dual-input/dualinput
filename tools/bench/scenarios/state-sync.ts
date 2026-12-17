@@ -451,8 +451,8 @@ test("Ready is denied until 30s after Ready to fly, and allowed then", { timeout
   await until(pf, (s) => s.members.length === 1, "the session")
   await load(pf.core, BARON)
   const loaded = Date.now()
-  await until(pf, (s) => mine(s)?.in_flight === true && (s.ready?.length ?? 0) > 0, "Ready denied")
-  assert.match(slice(pf)!.ready![0]!, /settled/)
+  // For about 1ms after the load, until preflight runs, Ready waits for preflight instead, so this waits for its own reason.
+  await until(pf, (s) => mine(s)?.in_flight === true && /settled/.test(s.ready?.[0] ?? ""), "Ready denied until the aircraft settles")
   await until(pf, (s) => s.ready?.length === 0, "Ready allowed", 40_000)
   const waited = Date.now() - loaded
   assert.ok(waited >= 28_000, `Ready opened ${waited}ms after the load`)

@@ -1,7 +1,7 @@
 //! The module's own SimConnect connection, which carries the core's writes to the routines'
 //! slots in, and the module's status and its routines' reports out.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::{CString, c_void};
 use std::mem::{offset_of, size_of};
 use std::ptr;
@@ -12,10 +12,10 @@ use crate::bindings::{
     DWORD, HANDLE, SIMCONNECT_CLIENT_DATA_PERIOD_ON_SET, SIMCONNECT_CLIENT_DATA_SET_FLAG_DEFAULT,
     SIMCONNECT_CREATE_CLIENT_DATA_FLAG, SIMCONNECT_CREATE_CLIENT_DATA_FLAG_DEFAULT,
     SIMCONNECT_CREATE_CLIENT_DATA_FLAG_READ_ONLY, SIMCONNECT_RECV, SIMCONNECT_RECV_ID_CLIENT_DATA,
-    SIMCONNECT_RECV_SIMOBJECT_DATA, SIMCONNECT_UNUSED, SimConnect_AddToClientDataDefinition,
-    SimConnect_CallDispatch, SimConnect_Close, SimConnect_CreateClientData,
-    SimConnect_MapClientDataNameToID, SimConnect_Open, SimConnect_RequestClientData,
-    SimConnect_SetClientData,
+    SIMCONNECT_RECV_ID_SIMOBJECT_DATA_BYTYPE, SIMCONNECT_RECV_SIMOBJECT_DATA, SIMCONNECT_UNUSED,
+    SimConnect_AddToClientDataDefinition, SimConnect_CallDispatch, SimConnect_Close,
+    SimConnect_CreateClientData, SimConnect_MapClientDataNameToID, SimConnect_Open,
+    SimConnect_RequestClientData, SimConnect_SetClientData,
 };
 
 /// The status slot's client data area on this connection, and its definition's ID. Each
@@ -160,6 +160,12 @@ impl Connection {
             .collect()
     }
 
+    /// The object ID of the pilot's aircraft, when the last dispatch heard the answer to
+    /// `Aircraft::ask_object`, the only question by type the module asks.
+    pub(crate) fn take_aircraft(&self) -> Option<u32> {
+        AIRCRAFT.take()
+    }
+
     /// Writes `status` into the status slot.
     pub(crate) fn write_status(&self, status: &ModuleStatus) {
         let mut status = *status;
@@ -217,10 +223,12 @@ thread_local! {
     // on MSFS 2024, 2026-10-24, record/areas/core/log.md). A module runs on one thread, so a
     // thread's own slot holds it.
     static GATHERED: RefCell<Gathered> = const { RefCell::new(Vec::new()) };
+    /// The object ID `gather` read off an answer by type, until `take_aircraft` takes it.
+    static AIRCRAFT: Cell<Option<u32>> = const { Cell::new(None) };
 }
 
 /// SimConnect's dispatch callback, which copies each client data message's request and bytes
-/// into `GATHERED`. A client data message is a `SIMCONNECT_RECV_SIMOBJECT_DATA` with nothing
+/// into `GATHERED`, and the object ID of an answer by type into `AIRCRAFT`. A client data message is a `SIMCONNECT_RECV_SIMOBJECT_DATA` with nothing
 /// added, and its bytes start at `dwData` (read in MSFS 2024 SDK 1.8.1, `SimConnect.h`).
 unsafe extern "C" fn gather(recv: *mut SIMCONNECT_RECV, size: DWORD, _: *mut c_void) {
     if recv.is_null() {
@@ -228,6 +236,12 @@ unsafe extern "C" fn gather(recv: *mut SIMCONNECT_RECV, size: DWORD, _: *mut c_v
     }
     // SAFETY: SimConnect hands a message of `size` bytes, which lives through this call.
     unsafe {
+        if (*recv).dwID == SIMCONNECT_RECV_ID_SIMOBJECT_DATA_BYTYPE as DWORD {
+            AIRCRAFT.set(Some(
+                (*recv.cast::<SIMCONNECT_RECV_SIMOBJECT_DATA>()).dwObjectID,
+            ));
+            return;
+        }
         if (*recv).dwID != SIMCONNECT_RECV_ID_CLIENT_DATA as DWORD {
             return;
         }

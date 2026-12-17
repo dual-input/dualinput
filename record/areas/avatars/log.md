@@ -13,6 +13,60 @@ The 58P's and the Comanche's models are glTF with no compression, in vertex layo
 The probes are p01 to p28 in [experiments/areas/avatars](../../../experiments/areas/avatars), and their raw output is in [experiments/areas/avatars/results](../../../experiments/areas/avatars/results).
 Every entry that ran in the sim was measured on MSFS 2024 SunRise 12.2.282174.999 between 2026-10-02 and 2026-10-05, at a gate at LQSA with the Cessna C152 Aerial Advertising unless the entry names another aircraft, on our development machine with GSX Pro 4.0.19 and ChasePlane 26.39.1 installed.
 
+## 2026-12-17: With the pilot on foot, object 0 is the pilot, so our freeze held a joiner still and left their aircraft loose
+
+**Asked:** in the first case of `tools/sim/go-to.ts`, why could a joiner on foot still not walk, though `Follow` takes their avatar along as it turns their aircraft ([the entry of 2026-12-06](#2026-12-06-joins-turn-to-the-pilot-flyings-heading-stood-a-joiner-on-foot-inside-the-wing-and-simconnect-moves-the-avatar-on-foot-but-doesnt-turn-it))?
+
+**Expected:** that the Vars API's write didn't move the avatar, or that the sim stood it back under the wing.
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, with the user at the sim in the Black Square Baron 58P Professional on KSFO's apron, on a build of b7335858:
+
+- **The carry works.**
+  The sim stood the avatar 3.04m behind the aircraft's reference point and 1.68m to its left, at the world map's heading of 111°.
+  In the frame that turned the aircraft to 300°, the Vars API's write moved the avatar 7.04m, to 3.03m behind and 1.68m left, and the sim left it there as the stage went to Flying ([p48](../../../experiments/areas/avatars/results/p48-joiner-place-2026-12-17-17-48-41.txt)).
+- **The avatar then didn't move for the 18s the user tried to walk.**
+  In the same start with the core killed before the flight loaded, they walked at once, and stopped as p49 sent the three `K:FREEZE_*_SET` events to object 0 ([p49](../../../experiments/areas/avatars/results/p49-joiner-held-2026-12-17-17-51-29.txt)).
+  p49 took the world map for the flight, so its first two phases ran before the flight and say nothing.
+- **Object 0 means whoever the pilot is**, though `SimConnect.h` (MSFS 2024 SDK 1.8.1) calls it both `SIMCONNECT_OBJECT_ID_USER` and `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`.
+  With the user walking throughout, 4.5s a step ([p50](../../../experiments/areas/avatars/results/p50-freeze-on-foot-2026-12-17-17-55-50.txt)):
+
+  | The three events | Walked | The aircraft's flags | The avatar's flags |
+  | --- | --- | --- | --- |
+  | None | 13.85m | Off | Off |
+  | On, to object 0 | 0.00m | Off | On |
+  | Off, to object 0 | 13.56m | Off | Off |
+  | On, to the aircraft's own ID | 13.60m | On | Off |
+  | Off, to object 0 | 13.44m | On | Off |
+  | Off, to the aircraft's own ID | 13.49m | Off | Off |
+
+  The aircraft's own ID was 606208, which `SimConnect_RequestDataOnSimObjectType` gave for `SIMCONNECT_SIMOBJECT_TYPE_USER_AIRCRAFT` within a frame.
+  A read of `A:PLANE LATITUDE` on object 0 still gives the aircraft, so it's events that go to the pilot.
+- So `Follow` asked for the freeze, the aircraft's flags stayed off, and the module sent the events to the avatar again each frame.
+  The walk under preflight's freeze on 2026-12-06 ([core log](../core/log.md#2026-12-06-preflights-freeze-sent-through-simconnect-holds-the-aircraft-and-leaves-a-pilot-on-foot-free-to-walk-and-lets-go-when-preflight-ends-the-pilot-leaves-or-the-core-dies)) missed it because the freeze went on while the user sat, and the module sends nothing once the flags read on.
+- The last two rows show a second fault: a freeze that went on while the pilot sat didn't come off when they were on foot, as at preflight's end.
+
+- **The flight controls went the same way.**
+  `Follow` sends the pilot flying's axes through `fsEventsTriggerKeyEvent`, so a crew member outside would see no aileron or yoke move in a control check.
+  With the user on foot, `K:AXIS_AILERONS_SET` and the other four moved nothing to object 0, and moved the 58P's yoke, surfaces, and brakes to its own ID, the left aileron to 12.21°, at the highest priority and at `SIMCONNECT_GROUP_PRIORITY_STANDARD` ([p51](../../../experiments/areas/avatars/results/p51-controls-on-foot-2026-12-17-18-01-51.txt)).
+  They moved the same with a maskable group on the five events at 10,000,000, where the core's sits, though p51 didn't check that the group held back the pilot's hardware meanwhile.
+- **A synced switch isn't affected, by what we could check.**
+  `K:HEADING_BUG_SET`, `K:KOHLSMAN_SET`, and `K:AP_ALT_VAR_SET_ENGLISH` sent by the EFB's page and by a cockpit panel's reached the aircraft with the user on foot, and through SimConnect to object 0 all three missed ([p52](../../../experiments/areas/avatars/results/p52-keys-on-foot-2026-12-17-18-02-43.txt)).
+  State sync sends a profile's `K:` events as calculator code from our module, and that reaches the aircraft too: a Run of the 58P profile's landing gear motor breaker, which sends `K:ELECTRICAL_BUS_TO_CIRCUIT_CONNECTION_TOGGLE` so, pulled the breaker with the user on foot.
+  `K:SIM_RATE_INCR` to object 0 took the sim from 1 to 2 with the user on foot.
+
+**Changed:**
+
+- Our module asks the sim for the aircraft's own object ID at each send of the freeze, and sends the freeze and its release there.
+- With the pilot on foot, it sends `Follow`'s axes there too (user, 2026-12-17).
+  A seated pilot's go as before, through `fsEventsTriggerKeyEvent`, since that route has carried every crewed flight.
+
+On the build with both, in the same join on the same day, the user started on foot, all three of the aircraft's flags read on, and the joiner's aileron, elevator, and rudder followed a stand-in pilot flying's swings of ±0.85 over 18s with the user on foot throughout.
+The user walked around freely, and saw the pilot flying's controls move from outside.
+Whether they sat down and got out again meanwhile we didn't note, so the change of route as a pilot does is unseen.
+
+The core's own unfreeze, for a module that stopped while it held the freeze ([the module's status](../core/03-sim-seam-and-wasm-module.md#the-modules-status)), still goes to object 0, so with the pilot on foot it leaves the aircraft frozen.
+**Affects:** [03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md)'s first note, and [01-flight-model-sync](../flight-model/01-flight-model-sync.md#its-first-frames)'s note on a joiner on foot.
+
 ## 2026-12-15: An outfit with a tiny mesh on the sim's skeleton hides the sim's avatar, and the sim offers it only with a texture.cfg
 
 **Asked:** can our package add something a pilot picks in Customize Identity that hides the sim's own avatar, and does the pilot still walk around with it ([issue 7](https://github.com/dual-input/dualinput/issues/7))?

@@ -1,0 +1,14 @@
+p50-freeze-on-foot, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+by type user: 606208
+by type all: 32768, 606208, 64552961
+by type aircraft: 606208
+object 606208: Black Square Baron 58P Professional N515MR, 0.00m from the user aircraft's place
+object 32768: , 6.08m from the user aircraft's place
+object 64552961: SEAT_DEFAULT_Pilot, 0.29m from the user aircraft's place
+the aircraft's own ID: 606208
+nothing sent: walked 13.85m, turned 46°, the aircraft's flags 000, the avatar's 000
+freeze on, to object 0: walked 0.00m, turned 0°, the aircraft's flags 000, the avatar's 111
+freeze off, to object 0: walked 13.56m, turned 191°, the aircraft's flags 000, the avatar's 000
+freeze on, to the aircraft's own ID: walked 13.60m, turned 115°, the aircraft's flags 111, the avatar's 000
+then off, to object 0: walked 13.44m, turned 163°, the aircraft's flags 111, the avatar's 000
+on, then off, both to its own ID: walked 13.49m, turned 3°, the aircraft's flags 000, the avatar's 000

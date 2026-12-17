@@ -1,0 +1,50 @@
+18:48:41.311    +0.0s  open      SunRise 12.2.282174.999, SimConnect 12.2.0.0
+18:48:41.341    +0.1s  system    Sim 1 (running)
+18:48:41.341    +0.1s  system    Pause_EX1 8 (sim pause)
+18:48:41.342    +0.1s  system    View 0 (none)
+34330281366µs aircraft 37.6229869 -122.3749142 16.3ft hdg 29.5
+34330281677µs camera state 2
+34330282139µs avatar 37.6230353 -122.3749533 13.0ft hdg 267.2; the avatar is 2.99m forward and -5.65m right of the aircraft
+18:48:59.372   +18.1s  flow      FLIGHT_END
+34348355260µs camera state 35; the avatar is 2.99m forward and -5.65m right of the aircraft
+34350229182µs camera state 12; the avatar is 2.99m forward and -5.65m right of the aircraft
+18:49:05.761   +24.5s  system    SimStop 0
+18:49:05.762   +24.5s  system    Sim 0 (not running)
+18:49:05.864   +24.6s  system    FlightLoaded %APPDATA%\Microsoft Flight Simulator 2024\MISSIONS\Custom\CustomFlight\CustomFlight.FLT
+18:49:05.871   +24.6s  system    PositionChanged 0
+18:49:05.941   +24.7s  flow      FLT_LOAD apron.flt
+18:49:05.942   +24.7s  flow      FLT_LOADED apron.flt
+18:49:05.942   +24.7s  flow      FLT_LOAD CustomFlight.FLT
+18:49:05.942   +24.7s  flow      FLT_LOADED CustomFlight.FLT
+18:49:05.942   +24.7s  flow      TELEPORT_START
+18:49:05.942   +24.7s  flow      TELEPORT_DONE
+18:49:06.669   +25.4s  system    Pause_EX1 0 (none)
+34355621638µs aircraft 37.6201439 -122.3961334 16.7ft hdg 111.2, moved 1895.35m; the avatar is 1623.33m forward and -973.66m right of the aircraft
+34355621762µs camera state 35; the avatar is 1623.33m forward and -973.66m right of the aircraft
+18:49:06.954   +25.7s  system    SimStart 0
+18:49:06.954   +25.7s  system    Sim 1 (running)
+34360008071µs camera state 32; the avatar is 1623.33m forward and -973.66m right of the aircraft
+18:49:13.826   +32.5s  system    AircraftLoaded %APPDATA%\microsoft flight simulator 2024\packages\community\bksq-aircraft-baronpro\simobjects\airplanes\bksq-aircraft-baronpropress\aircraft.cfg
+34362813873µs camera state 2; the avatar is 1623.33m forward and -973.66m right of the aircraft
+34362845954µs camera state 30; the avatar is 1623.33m forward and -973.66m right of the aircraft
+18:49:21.179   +39.9s  flow      FLIGHT_START
+18:49:21.179   +39.9s  flow      FLT_LOAD apron.flt
+18:49:21.180   +39.9s  flow      FLT_LOADED apron.flt
+18:49:21.180   +39.9s  flow      RTC_START
+34370255750µs avatar 37.6201679 -122.3961587 13.0ft hdg 136.3, moved 1894.61m; the avatar is -3.04m forward and -1.68m right of the aircraft
+34370308053µs camera state 2; the avatar is -3.04m forward and -1.68m right of the aircraft
+34370674649µs aircraft 37.6201440 -122.3961310 16.3ft hdg 300.0, moved 0.21m; the avatar is 3.44m forward and 1.08m right of the aircraft
+34370674904µs avatar 37.6201172 -122.3961107 13.0ft hdg 136.3, moved 7.04m; the avatar is -3.03m forward and -1.68m right of the aircraft
+18:49:21.785   +40.5s  flow      RTC_END
+18:49:37.299   +56.0s  system    Pause_EX1 8 (sim pause)
+18:49:39.454   +58.2s  flow      FLIGHT_END
+34388432096µs camera state 35; the avatar is -3.03m forward and -1.68m right of the aircraft
+34388965426µs camera state 2; the avatar is -3.03m forward and -1.68m right of the aircraft
+34389184290µs camera state 35; the avatar is -3.03m forward and -1.68m right of the aircraft
+34389894708µs camera state 2; the avatar is -3.03m forward and -1.68m right of the aircraft
+34389909823µs camera state 35; the avatar is -3.03m forward and -1.68m right of the aircraft
+34390895476µs camera state 2; the avatar is -3.03m forward and -1.68m right of the aircraft
+34390905854µs camera state 35; the avatar is -3.03m forward and -1.68m right of the aircraft
+34391256521µs camera state 12; the avatar is -3.03m forward and -1.68m right of the aircraft
+
+[killed]

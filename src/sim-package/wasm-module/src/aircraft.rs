@@ -16,16 +16,17 @@ use crate::bindings::{
     FsAVarId, FsCameraData, FsEventId, FsObjectId, FsUnitId, FsVarParamArray,
     FsVarParamTypeInteger, FsVarParamVariant, FsVarParamVariant__bindgen_ty_1, FsVarTypeFlags,
     FsVarUpdateOp, HANDLE, KEY_AXIS_AILERONS_SET, KEY_AXIS_ELEVATOR_SET, KEY_AXIS_LEFT_BRAKE_SET,
-    KEY_AXIS_RIGHT_BRAKE_SET, KEY_AXIS_RUDDER_SET, SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY,
-    SIMCONNECT_GROUP_PRIORITY_HIGHEST, SIMCONNECT_OBJECT_ID_USER_AIRCRAFT,
-    SimConnect_MapClientEventToSimEvent, SimConnect_TransmitClientEvent, execute_calculator_code,
-    fsCameraGet, fsEventsTriggerKeyEvent, fsVarsAVarGet, fsVarsGetAVarId, fsVarsGetUnitId,
-    fsVarsRegisterVarsStatusUpdateHandler, fsVarsUnregisterVarsStatusUpdateHandler,
+    KEY_AXIS_RIGHT_BRAKE_SET, KEY_AXIS_RUDDER_SET, SIMCONNECT_DATATYPE_FLOAT64,
+    SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY, SIMCONNECT_GROUP_PRIORITY_HIGHEST,
+    SIMCONNECT_SIMOBJECT_TYPE_USER_AIRCRAFT, SIMCONNECT_UNUSED, SimConnect_AddToDataDefinition,
+    SimConnect_MapClientEventToSimEvent, SimConnect_RequestDataOnSimObjectType,
+    SimConnect_TransmitClientEvent, execute_calculator_code, fsCameraGet, fsEventsTriggerKeyEvent,
+    fsVarsAVarGet, fsVarsGetAVarId, fsVarsGetUnitId, fsVarsRegisterVarsStatusUpdateHandler,
+    fsVarsUnregisterVarsStatusUpdateHandler,
 };
 
 /// The client event each flag's `_SET` event takes on the module's own connection, and the
-/// event's name. The connection maps no other client event, so one added there takes the next
-/// ID, 3.
+/// event's name.
 fn freeze_event(flag: Flag) -> (u32, &'static CStr) {
     match flag {
         Flag::LatitudeLongitude => (0, c"FREEZE_LATITUDE_LONGITUDE_SET"),
@@ -33,6 +34,22 @@ fn freeze_event(flag: Flag) -> (u32, &'static CStr) {
         Flag::Attitude => (2, c"FREEZE_ATTITUDE_SET"),
     }
 }
+
+/// The client event each axis takes there, after the freeze's three, and the event's name. The
+/// connection maps no other client event, so one added there takes the next ID, 8.
+fn axis_event(key: Key) -> (u32, &'static CStr) {
+    match key {
+        Key::AxisAilerons => (3, c"AXIS_AILERONS_SET"),
+        Key::AxisElevator => (4, c"AXIS_ELEVATOR_SET"),
+        Key::AxisRudder => (5, c"AXIS_RUDDER_SET"),
+        Key::AxisLeftBrake => (6, c"AXIS_LEFT_BRAKE_SET"),
+        Key::AxisRightBrake => (7, c"AXIS_RIGHT_BRAKE_SET"),
+    }
+}
+
+/// The definition and the request of the question whose answer gives the aircraft's object ID, the
+/// only data definition on the module's own connection.
+const OBJECT_ID: u32 = 0;
 
 /// Set when the sim removes or resets variables, which fsc-editor's module heard on an
 /// aircraft change (measured on MSFS 2024, 2026-08-27, fsc-editor,
@@ -109,6 +126,11 @@ pub(crate) struct Aircraft {
     ids: Option<FreezeIds>,
     /// The module's own SimConnect connection, which sends the freeze's events.
     connection: HANDLE,
+    /// The object ID the sim last gave for the pilot's aircraft, which is another for each
+    /// aircraft the sim loads.
+    object: Option<u32>,
+    /// `E:IS AVATAR`'s IDs, looked up once and kept as the freeze's are.
+    is_avatar: Option<Ids>,
 }
 
 /// Whether `name` can go into calculator code as an event's name. A name that could close the
@@ -147,15 +169,95 @@ impl Aircraft {
     /// Maps the freeze's events on `connection`, the module's own, which stays open as long as
     /// the aircraft is used.
     pub(crate) fn new(connection: HANDLE) -> Aircraft {
-        for flag in [Flag::LatitudeLongitude, Flag::Altitude, Flag::Attitude] {
-            let (event, name) = freeze_event(flag);
+        let freezes = [Flag::LatitudeLongitude, Flag::Altitude, Flag::Attitude].map(freeze_event);
+        let axes = [
+            Key::AxisAilerons,
+            Key::AxisElevator,
+            Key::AxisRudder,
+            Key::AxisLeftBrake,
+            Key::AxisRightBrake,
+        ]
+        .map(axis_event);
+        for (event, name) in freezes.into_iter().chain(axes) {
             // SAFETY: SimConnect reads the name, which outlives the call.
             unsafe { SimConnect_MapClientEventToSimEvent(connection, event, name.as_ptr()) };
         }
+        // SAFETY: SimConnect reads the names, which outlive the call. An answer carries at least
+        // one variable, so the definition holds one that nobody reads.
+        unsafe {
+            SimConnect_AddToDataDefinition(
+                connection,
+                OBJECT_ID,
+                c"PLANE LATITUDE".as_ptr(),
+                c"degrees".as_ptr(),
+                SIMCONNECT_DATATYPE_FLOAT64,
+                0.0,
+                SIMCONNECT_UNUSED,
+            )
+        };
         Aircraft {
             ids: None,
             connection,
+            object: None,
+            is_avatar: None,
         }
+    }
+
+    /// Whether the pilot is on foot.
+    fn on_foot(&mut self) -> bool {
+        if self.is_avatar.is_none() {
+            self.is_avatar = vars::look_up(
+                0,
+                &Named {
+                    space: Space::E,
+                    name: "IS AVATAR".into(),
+                    unit: "bool".into(),
+                },
+            );
+        }
+        self.is_avatar
+            .and_then(|ids| vars::get(0, Space::E, ids))
+            .is_some_and(|on| on != 0.0)
+    }
+
+    /// Sends `event`, one the connection mapped, to the pilot's aircraft by its own object ID, or
+    /// says that the sim hasn't given one.
+    fn send(&self, event: u32, value: u32) -> bool {
+        let Some(object) = self.object else {
+            return false;
+        };
+        // SAFETY: the call takes only numbers.
+        unsafe {
+            SimConnect_TransmitClientEvent(
+                self.connection,
+                object,
+                event,
+                value,
+                SIMCONNECT_GROUP_PRIORITY_HIGHEST,
+                SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY,
+            )
+        };
+        true
+    }
+
+    /// Asks the sim for the object ID of the pilot's aircraft, which the connection's next
+    /// dispatch hears.
+    fn ask_object(&self) {
+        // SAFETY: the call takes only numbers. The sim reads no radius for the pilot's aircraft.
+        unsafe {
+            SimConnect_RequestDataOnSimObjectType(
+                self.connection,
+                OBJECT_ID,
+                OBJECT_ID,
+                0,
+                SIMCONNECT_SIMOBJECT_TYPE_USER_AIRCRAFT,
+            )
+        };
+    }
+
+    /// Takes the answer to `ask_object`.
+    pub(crate) fn is_object(&mut self, object: u32) {
+        self.object = Some(object);
     }
 
     fn ids(&mut self) -> Option<&FreezeIds> {
@@ -173,6 +275,7 @@ impl Sim for Aircraft {
         let reset = FORGET.swap(false, Ordering::Relaxed);
         if reset {
             self.ids = None;
+            self.is_avatar = None;
         }
         reset
     }
@@ -226,7 +329,17 @@ impl Sim for Aircraft {
     /// Sends the event with its value as an integer, the type SimConnect sends an event's
     /// value as. The Events API's integer is unsigned, so a negative value goes as its two's
     /// complement, as SimConnect's `DWORD` carries one.
+    ///
+    /// With the pilot on foot, the Events API's event reaches the pilot, so a crew member outside
+    /// saw no aileron move in a control check, and the event goes through SimConnect to the
+    /// aircraft's own object ID, which moved its controls, the core's mask on these events
+    /// registered or not (measured on MSFS 2024, 2026-12-17, record/areas/avatars/log.md, "With
+    /// the pilot on foot, object 0 is the pilot"). `Follow` freezes the aircraft in the same
+    /// frame, whose send asks for that ID.
     fn key(&mut self, key: Key, value: i32) {
+        if self.on_foot() && self.send(axis_event(key).0, value as u32) {
+            return;
+        }
         let event = match key {
             Key::AxisAilerons => KEY_AXIS_AILERONS_SET,
             Key::AxisElevator => KEY_AXIS_ELEVATOR_SET,
@@ -313,26 +426,18 @@ impl Sim for Aircraft {
     }
 
     /// Sends the flag's `_SET` event to the pilot's aircraft, with 1 to turn it on or 0 to turn
-    /// it off. A pilot on foot must stay free to walk while the aircraft holds still, and the
-    /// Events API's `fsEventsTriggerKeyEvent` names no object. From it, preflight's freeze held
-    /// the pilot's avatar still at a cold-and-dark start and left the aircraft's flags off
-    /// (measured on MSFS 2024, 2026-12-05, record/areas/avatars/log.md, "Preflight's freeze
-    /// held the pilot's avatar on foot, and with no model or seats to read, a pilot who sat down
-    /// stayed a figure on foot"). So the event goes through the module's own connection to
-    /// `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`, which `SimConnect.h` names the pilot's aircraft,
-    /// apart from the avatar's own ID. That the sim then freezes the aircraft and leaves a pilot
-    /// on foot free to walk is unverified until a walkaround under the freeze.
+    /// it off. A pilot on foot must stay free to walk while the aircraft holds still, and the sim
+    /// gives them both an event that names no object, as `fsEventsTriggerKeyEvent`'s, and one sent
+    /// to object 0, which `SimConnect.h` calls `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`. Either held
+    /// the avatar and left the aircraft's flags as they were, and the event sent to the
+    /// aircraft's own object ID froze the aircraft alone (measured on MSFS 2024, 2026-12-17,
+    /// record/areas/avatars/log.md, "With the pilot on foot, object 0 is the pilot").
+    ///
+    /// So each send asks for the ID again, since the last answer may be of an aircraft that's
+    /// gone, and the host sends again each frame until the flag reads on, which takes it two
+    /// frames more in a new aircraft.
     fn set_frozen(&mut self, flag: Flag, on: bool) {
-        // SAFETY: the call takes only numbers.
-        unsafe {
-            SimConnect_TransmitClientEvent(
-                self.connection,
-                SIMCONNECT_OBJECT_ID_USER_AIRCRAFT,
-                freeze_event(flag).0,
-                u32::from(on),
-                SIMCONNECT_GROUP_PRIORITY_HIGHEST,
-                SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY,
-            )
-        };
+        self.ask_object();
+        self.send(freeze_event(flag).0, u32::from(on));
     }
 }

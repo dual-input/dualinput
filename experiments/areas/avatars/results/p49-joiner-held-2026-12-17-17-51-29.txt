@@ -1,0 +1,10 @@
+p49-joiner-held, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+the aircraft's freezes with the core up: 000
+follow: walked 0.00m, turned 0°, standing 2.93m forward and 2.04m right of the aircraft
+no core: walked 0.00m, turned 7230°, standing 2.93m forward and 2.04m right of the aircraft
+the aircraft's freezes with no core: 000
+moved: walked 8.54m, turned 6404°, standing -3.04m forward and -1.68m right of the aircraft
+axes: walked 10.56m, turned 444°, standing -2.93m forward and -6.99m right of the aircraft
+freeze: walked 0.00m, turned 0°, standing -2.93m forward and -6.99m right of the aircraft
+the aircraft's freezes: 000
+alone: walked 7.26m, turned 43°, standing 3.92m forward and -8.40m right of the aircraft

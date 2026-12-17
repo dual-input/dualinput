@@ -1,0 +1,41 @@
+{"t":1797530150168,"s":0.036,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797530150200,"s":0.068,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797530150200,"s":0.068,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797530150201,"s":0.069,"kind":"system","text":"View 0 (none)","event":"View","data":0}
+{"t":1797530150217,"s":0.085,"kind":"result","text":"by type user: 606208"}
+{"t":1797530150218,"s":0.086,"kind":"result","text":"by type all: 32768, 606208, 64552961"}
+{"t":1797530150235,"s":0.103,"kind":"result","text":"by type aircraft: 606208"}
+{"t":1797530150251,"s":0.119,"kind":"result","text":"object 606208: Black Square Baron 58P Professional N515MR, 0.00m from the user aircraft's place"}
+{"t":1797530150252,"s":0.12,"kind":"result","text":"object 32768: , 6.08m from the user aircraft's place"}
+{"t":1797530150268,"s":0.136,"kind":"result","text":"object 64552961: SEAT_DEFAULT_Pilot, 0.29m from the user aircraft's place"}
+{"t":1797530150268,"s":0.136,"kind":"result","text":"the aircraft's own ID: 606208"}
+{"t":1797530159612,"s":9.48,"kind":"result","text":"nothing sent: walked 13.85m, turned 46°, the aircraft's flags 000, the avatar's 000"}
+{"t":1797530159613,"s":9.481,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 1 at priority highest, tagged","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530159613,"s":9.481,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 1 at priority highest, tagged","event":"FREEZE_ALTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530159613,"s":9.481,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 1 at priority highest, tagged","event":"FREEZE_ATTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530164930,"s":14.798,"kind":"result","text":"freeze on, to object 0: walked 0.00m, turned 0°, the aircraft's flags 000, the avatar's 111"}
+{"t":1797530164931,"s":14.799,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530164931,"s":14.799,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530164931,"s":14.799,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530170250,"s":20.118,"kind":"result","text":"freeze off, to object 0: walked 13.56m, turned 191°, the aircraft's flags 000, the avatar's 000"}
+{"t":1797530170250,"s":20.118,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 1 at priority highest, tagged to object 606208","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530170250,"s":20.118,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 1 at priority highest, tagged to object 606208","event":"FREEZE_ALTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530170250,"s":20.118,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 1 at priority highest, tagged to object 606208","event":"FREEZE_ATTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530175608,"s":25.476,"kind":"result","text":"freeze on, to the aircraft's own ID: walked 13.60m, turned 115°, the aircraft's flags 111, the avatar's 000"}
+{"t":1797530175608,"s":25.476,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530175608,"s":25.476,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530175608,"s":25.476,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530180917,"s":30.785,"kind":"result","text":"then off, to object 0: walked 13.44m, turned 163°, the aircraft's flags 111, the avatar's 000"}
+{"t":1797530180917,"s":30.785,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 1 at priority highest, tagged to object 606208","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530180917,"s":30.785,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 1 at priority highest, tagged to object 606208","event":"FREEZE_ALTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530180917,"s":30.785,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 1 at priority highest, tagged to object 606208","event":"FREEZE_ATTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797530181222,"s":31.09,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 606208","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530181222,"s":31.09,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 606208","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530181223,"s":31.091,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 606208","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530186530,"s":36.398,"kind":"result","text":"on, then off, both to its own ID: walked 13.49m, turned 3°, the aircraft's flags 000, the avatar's 000"}
+{"t":1797530186530,"s":36.398,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530186530,"s":36.398,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530186530,"s":36.398,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530186530,"s":36.398,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 606208","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530186530,"s":36.398,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 606208","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797530186530,"s":36.398,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 606208","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}

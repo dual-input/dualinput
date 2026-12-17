@@ -43,6 +43,9 @@ impl Module {
     fn take_writes(&mut self) -> u64 {
         let written = self.connection.dispatch();
         let clock = clock_us();
+        if let Some(object) = self.connection.take_aircraft() {
+            self.aircraft.is_object(object);
+        }
         for (id, bytes) in written {
             self.host.written(id, &bytes, clock);
         }

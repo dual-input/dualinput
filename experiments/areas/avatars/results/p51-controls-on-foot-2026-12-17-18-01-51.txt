@@ -1,0 +1,11 @@
+p51-controls-on-foot, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+the aircraft's own ID: 606208
+no mask, to object 0, at highest: nothing moved, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.00 0.00 0.00 0.00 0.00 0.00
+no mask, to object 0, at standard: nothing moved, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.00 0.00 0.00 0.00 0.00 0.00
+no mask, to its own ID, at highest: MOVED, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.61 0.61 0.61 0.52 12.21 0.21
+no mask, to its own ID, at standard: MOVED, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.61 0.61 0.61 0.52 12.21 0.21
+masked, to object 0, at highest: nothing moved, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.00 0.00 0.00 0.00 0.00 0.00
+masked, to object 0, at standard: nothing moved, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.00 0.00 0.00 0.00 0.00 0.00
+masked, to its own ID, at highest: MOVED, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.61 0.61 0.61 0.52 12.21 0.21
+masked, to its own ID, at standard: MOVED, 0.00 0.00 0.00 0.00 0.00 0.00 -> 0.61 0.61 0.61 0.52 12.21 0.21
+columns: AILERON POSITION, ELEVATOR POSITION, RUDDER POSITION, BRAKE LEFT POSITION EX1, AILERON LEFT DEFLECTION, YOKE X POSITION

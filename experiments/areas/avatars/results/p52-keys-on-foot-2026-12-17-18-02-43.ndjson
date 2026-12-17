@@ -1,0 +1,17 @@
+{"t":1797530563713,"s":0.03,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797530563734,"s":0.051,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797530563735,"s":0.052,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797530563735,"s":0.052,"kind":"system","text":"View 0 (none)","event":"View","data":0}
+{"t":1797530563753,"s":0.07,"kind":"result","text":"the aircraft's own ID: 606208; on foot: 1"}
+{"t":1797530564561,"s":0.878,"kind":"result","text":"K:HEADING_BUG_SET by SimConnect, object 0: missed, 0 -> 0, sent 40"}
+{"t":1797530565304,"s":1.621,"kind":"result","text":"K:HEADING_BUG_SET by SimConnect, its own ID: REACHED, 0 -> 40, sent 40"}
+{"t":1797530566084,"s":2.401,"kind":"result","text":"K:HEADING_BUG_SET by the EFB's page: REACHED, 40 -> 220, sent 220"}
+{"t":1797530566870,"s":3.187,"kind":"result","text":"K:HEADING_BUG_SET by a cockpit panel's page: REACHED, 220 -> 40, sent 40"}
+{"t":1797530567594,"s":3.911,"kind":"result","text":"K:KOHLSMAN_SET by SimConnect, object 0: missed, 1013 -> 1013, sent 1000"}
+{"t":1797530568304,"s":4.621,"kind":"result","text":"K:KOHLSMAN_SET by SimConnect, its own ID: REACHED, 1013 -> 1000, sent 1000"}
+{"t":1797530569087,"s":5.404,"kind":"result","text":"K:KOHLSMAN_SET by the EFB's page: REACHED, 1000 -> 1020, sent 1020"}
+{"t":1797530569877,"s":6.194,"kind":"result","text":"K:KOHLSMAN_SET by a cockpit panel's page: REACHED, 1020 -> 1000, sent 1000"}
+{"t":1797530570607,"s":6.924,"kind":"result","text":"K:AP_ALT_VAR_SET_ENGLISH by SimConnect, object 0: missed, 0 -> 0, sent 4000"}
+{"t":1797530571317,"s":7.634,"kind":"result","text":"K:AP_ALT_VAR_SET_ENGLISH by SimConnect, its own ID: REACHED, 0 -> 4000, sent 4000"}
+{"t":1797530572072,"s":8.389,"kind":"result","text":"K:AP_ALT_VAR_SET_ENGLISH by the EFB's page: REACHED, 4000 -> 7000, sent 7000"}
+{"t":1797530572844,"s":9.161,"kind":"result","text":"K:AP_ALT_VAR_SET_ENGLISH by a cockpit panel's page: REACHED, 7000 -> 4000, sent 4000"}

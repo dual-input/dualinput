@@ -1,0 +1,14 @@
+p52-keys-on-foot, SunRise 12.2.282174.999, SimConnect 12.2.0.0
+the aircraft's own ID: 606208; on foot: 1
+K:HEADING_BUG_SET by SimConnect, object 0: missed, 0 -> 0, sent 40
+K:HEADING_BUG_SET by SimConnect, its own ID: REACHED, 0 -> 40, sent 40
+K:HEADING_BUG_SET by the EFB's page: REACHED, 40 -> 220, sent 220
+K:HEADING_BUG_SET by a cockpit panel's page: REACHED, 220 -> 40, sent 40
+K:KOHLSMAN_SET by SimConnect, object 0: missed, 1013 -> 1013, sent 1000
+K:KOHLSMAN_SET by SimConnect, its own ID: REACHED, 1013 -> 1000, sent 1000
+K:KOHLSMAN_SET by the EFB's page: REACHED, 1000 -> 1020, sent 1020
+K:KOHLSMAN_SET by a cockpit panel's page: REACHED, 1020 -> 1000, sent 1000
+K:AP_ALT_VAR_SET_ENGLISH by SimConnect, object 0: missed, 0 -> 0, sent 4000
+K:AP_ALT_VAR_SET_ENGLISH by SimConnect, its own ID: REACHED, 0 -> 4000, sent 4000
+K:AP_ALT_VAR_SET_ENGLISH by the EFB's page: REACHED, 4000 -> 7000, sent 7000
+K:AP_ALT_VAR_SET_ENGLISH by a cockpit panel's page: REACHED, 7000 -> 4000, sent 4000

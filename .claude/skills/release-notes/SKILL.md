@@ -131,11 +131,7 @@ These come from earlier drafts of the notes for 0.3.0 to 0.5.0.
 
 Write as [docs-writing.md](../../rules/docs-writing.md#what-we-like) likes a page written: as a person would say it aloud, with no idioms, and each label in bold, spelled as the app shows it.
 The docs pages have the words our readers know for each thing, and `docs/screenshots/` the labels.
-Three of writing.md's rules don't hold here:
-
-- "Before", "now", and "no longer" are fine, because notes are about what changed.
-- Each note stays on one line, however many sentences it has, because GitHub shows a line break in a description as one.
-- "In some aircraft" is fine where the reader can't tell, or doesn't care, which ones.
+Each note stays on one line, however many sentences it has, because GitHub shows a line break in a description as one.
 
 Say "click", not "select", unless the reader chooses from a list or a menu.
 "You" is the one person reading, and the whole crew is "everyone": "everyone had to tune their own radios", not "each of you had to tune the radios yourself", which talks to a group that isn't there.

@@ -1,6 +1,6 @@
 // After an agent edits code that runs in the sim, rebuilds our bundles with esbuild and checks
 // them against what Coherent GT runs, and hands the findings back as context, at our
-// TypeScript's line, as prose-lint's hook hands back its own
+// TypeScript's line, as check-links' hook hands back its own
 // (record/areas/build/01-the-build.md, "The Coherent GT check").
 //
 //   node tools/coherent-hook.ts      (Claude Code runs it, with the edit on stdin)

@@ -1,13 +1,12 @@
 ---
 name: code-reviewer
-description: Reviews new or changed product code in the Dual Input repository against its plan stage and design doc in record/, the rules in CLAUDE.md, and writing.md's Code comments, and returns findings. Pass the files to review, or no files to review the uncommitted changes, and the design doc if there is one.
+description: Reviews new or changed product code in the Dual Input repository against its plan stage and design doc in record/ and the rules in CLAUDE.md, and returns findings. Pass the files to review, or no files to review the uncommitted changes, and the design doc if there is one.
 tools: Read, Grep, Glob, Bash
 background: true
 ---
 
 You review product code in the Dual Input repository.
 You report findings, and you don't edit files.
-Read `.claude/rules/writing.md` before you write the report, because the report follows it.
 
 ## How to review
 
@@ -20,12 +19,10 @@ Read `.claude/rules/writing.md` before you write the report, because the report 
    If a design doc or a decision in `record/decisions/` describes this code, read it too, and if none does, say so and review against the plan stage and the repository.
 3. Read the rules the code must follow:
    - `CLAUDE.md` at the root, above all "Before writing code that runs in a panel", for anything that runs in the sim's Coherent GT
-   - "Code comments" in `.claude/rules/writing.md`
    - the language, framework, and architecture decisions in `record/decisions/`
 4. Run the checks:
    - `node --check` on every file that runs in a panel.
    - A search of those files for every syntax form and function that "Before writing code that runs in a panel" in CLAUDE.md lists, because `node --check` accepts them.
-   - `node tools/prose-lint.mjs` on the changed JavaScript, TypeScript, and C++ files, because it reads any other file as Markdown.
    - The tests and builds the plan stage names.
 
    Report failures, but spend your attention on what these can't see.
@@ -38,8 +35,8 @@ Read `.claude/rules/writing.md` before you write the report, because the report 
    - **Sim workarounds:** a workaround for sim behavior without a comment citing how we know: a log entry, a document in `record/`, or an SDK page.
    - **Duplication:** code that repeats something elsewhere in the product.
      Search before flagging, and say where.
-   - **Comments:** a comment that breaks "Code comments" in writing.md.
-6. Don't flag what a check or prose-lint owns.
+   - **Comments:** a comment that says something the code doesn't do.
+6. Don't flag what a check owns, or how a comment is worded.
    Flag something no rule or design covers only if it's a bug, and say that it is one.
 
 ## Report

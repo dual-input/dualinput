@@ -192,40 +192,11 @@ Each comes with what to aim for instead.
   Give a role to profile keys and names only, not to paths, file names, or what the reader types, so a paragraph doesn't fill with colors.
 - Link to another page by its path on the site, as in `/pilots/who-flies`.
 - Never include anything from our private record.
-- prose-lint flags the words in this table in a page, as well as writing.md's:
-
-<!-- prose-lint: terms -->
-| Cut | Why | Instead |
-| --- | --- | --- |
-| `e.g.`, `i.e.`, `&` | Screen readers misread them | for example, that is, and |
-| `easy`, `easily` | What's easy for one reader isn't for another | Delete |
-| `please` | A step is an instruction, not a request | Delete |
-| `crewmate`, `crewmate's` | It sounds casual, not professional | crew member |
-| `the image below`, `the image above`, `the screenshot below`, `the screenshot above` | A reader who can't see the page's layout can't follow it | Name what the image shows |
-<!-- prose-lint: end -->
-
-## What writing.md doesn't hold here
-
-- **Tense:** writing.md puts how things work in the present, and a page does too for a general rule: "when everyone has selected **Ready**, a 3s countdown runs".
-  What the reader's own action will lead to goes in the future, as a person would say it: "load a flight, and Dual Input will move you to your crewmate", not "Dual Input moves you".
-  A result that holds only when many parts the reader can't see all work takes "should": "its value beside the `read:` line should change", since a wrong name, a missing session, or a fault in Dual Input can each stop it (user, 2026-12-07).
-- **Evidence markers:** a page carries none.
-  Its reader acts on it rather than auditing it, and its `sources` say where each claim comes from.
-- **Bold:** every label from our apps and the sim's menus is bold, wherever it appears.
-  Nothing is bold just for emphasis.
-- **Amendment notes:** when something changes, rewrite the page to its current state.
-- **What you'll see:** writing.md's procedures say what you'll see after each step, and a page doesn't have to.
-  Say it where the reader needs to know the step worked.
-- **Acronyms:** expand an acronym the first time a page uses it, unless the page's reader already knows it.
-  A pilot knows MSFS, EFB, VR, and ATC.
-  A profile author also knows SimConnect and the sim's variable prefixes, such as `L:`.
-  A developer also knows API, SDK, and UDP.
-- **Text diagrams:** draw a diagram as SVG, with a text version beside it.
+- A page doesn't say how we know each thing, as [writing.md](writing.md#how-we-know-something) asks elsewhere, since its `sources` do.
 
 ## Finishing a page
 
 1. Check every claim against the page's sources: each label against the app or its screenshots, and each behavior against the code.
 2. Read the page once as its reader would, arriving from a link, and cut or fix anything that slows them down.
    For a task page, the `friction-logger` agent does this with fresh eyes.
-3. Run the `doc-reviewer` agent, and fix or answer each thing it finds.
-4. You're done when prose-lint has nothing to say and the site builds.
+3. You're done when the site builds.

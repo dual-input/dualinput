@@ -49,7 +49,7 @@ When they do, check the top-level answers as step 4 does, run the other checks i
 
 A node is marked done only when all of these hold:
 
-- Every claim its answer rests on is measured, is read in files and doesn't turn on which code path runs, or is knowledge that [Evidence](../../../.claude/rules/writing.md#evidence) lets go unmarked.
+- Every claim its answer rests on is measured, is read in files and doesn't turn on which code path runs, or is knowledge that [Evidence](../../../.claude/rules/writing.md#how-we-know-something) lets go unmarked.
   A documented or unverified claim needs a child that settles it, such as a read, a search of our prior work, or a probe in `experiments/`, proposed as step 2 says.
 - Every choice the answer leaves open can be made later inside one part of Dual Input without changing another, as the core's WebSocket library could be if no client sees it (a hypothetical example).
 - Its answer settles each `Raised elsewhere:` line under it.
@@ -80,7 +80,7 @@ Of step 8's nodes, 5 to 8, number only the tentative decisions that change a num
 
 A done node reopens when a finding contradicts it, or when its parent's step 4 finds that a sibling needs something its answer doesn't give, and so does every node whose answer rests on its answer.
 In each one, replace the `Done on` line with `Reopened on <YYYY-MM-DD>, by <link to the finding, or the node whose answer needs the change>.`
-When the node is marked done again, each numbered decision its new answer changes gets a reversing decision, as [Decisions](../../../.claude/rules/writing.md#decisions) says.
+When the node is marked done again, each numbered decision its new answer changes gets a reversing decision, as [Decisions](../../../.claude/rules/writing.md) says.
 
 ## 1 The spine
 
@@ -886,7 +886,7 @@ Done on 2026-10-18.
 ## 8 The build order
 
 Question: which stages build v1, in what order, each with what it builds, what it needs first, its tests, and an exit you can watch happen?
-It's step 8's last output, and where the stages and their status live is this node's to decide, since a plan is the one place status lives ([writing.md](../../../.claude/rules/writing.md#design-plan-and-log)).
+It's step 8's last output, and where the stages and their status live is this node's to decide, since a plan is the one place status lives ([writing.md](../../../.claude/rules/writing.md)).
 It reads 6's and 7's answers.
 Its answer goes in [the build plan](../build/plan.md), which holds v1's build stages and their status.
 Exit: the user agrees to those plans.

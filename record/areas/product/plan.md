@@ -213,7 +213,7 @@ Exit: the four are agreed, and these checks pass:
 - Each Soon and Later pick lands in the code map as new features, plugins, or channels, without changing an interface the platform offers.
 - Every v1 pick, the three things [step 3](#3-v1-or-later) gives v1 whatever is picked (flight-model sync, the connection, and profiles), and every item the record leaves to step 8 are each in a stage with its own exit criterion.
 
-Design docs keep the notes later designs added at their top, and a builder reads each doc's notes with the text below them, as [writing.md](../../../.claude/rules/writing.md#design-plan-and-log) has a design doc's amendments work.
+Design docs keep the notes later designs added at their top, and a builder reads each doc's notes with the text below them, as [writing.md](../../../.claude/rules/writing.md) has a design doc's amendments work.
 Node 6's exit worked the notes of ten docs into their text and stopped there, since folding and checking all 30 cost more usage than a cleaner read saves (user, 2026-10-18), and the rest were folded from 2026-10-23 to 2026-10-25, so every design reads as its current state until a later stage adds a note (user, 2026-10-24).
 
 ## 9. Build, test, and release v1

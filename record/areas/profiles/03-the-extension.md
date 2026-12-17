@@ -570,7 +570,7 @@ One runtime took 243ms to load and held 43 MB once it had answered the 58P's req
 - esbuild bundles it into one CommonJS file, with `vscode` left out as VS Code's guide to bundling has it ([bundling extensions](https://code.visualstudio.com/api/working-with-extensions/bundling-extension)), so the `.vsix` carries no `node_modules`.
 - Its manifest, `src/apps/profile-extension/package.json`, names no npm dependencies and isn't an npm workspace; the root's `package.json` holds `vscode-languageclient` and `@types/vscode`.
 - Its parts that don't import `vscode`, such as the status bar's text from a build's result, have tests that `node --test` runs, as `tools/check.ts` runs every `*.test.ts`; what only VS Code shows is checked by hand at the stage's close.
-- Its identity is `dual-input.dualinput-profiles`, in the lowercase form [writing.md](../../../.claude/rules/writing.md#voice) gives a name that can't hold a space, its display name "Dual Input Profiles", and its icon the glyph `tools/icons.ts` draws, at 128px.
+- Its identity is `dual-input.dualinput-profiles`, in the lowercase form [writing.md](../../../.claude/rules/writing.md#our-words) gives a name that can't hold a space, its display name "Dual Input Profiles", and its icon the glyph `tools/icons.ts` draws, at 128px.
 
 ### Packing and publishing
 

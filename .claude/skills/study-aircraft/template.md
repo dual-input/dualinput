@@ -64,7 +64,7 @@ Numbered.
 Each says what to find out, what to do in the sim to find it (which control to move, which values to watch), the state the aircraft must be in, and what each answer would change in the study.
 
 **Sources.**
-Numbered, as the claims cite them, each opening with its marker from the Evidence section of writing.md.
+Numbered, as the claims cite them, each opening with its marker from "How we know something" in writing.md.
 What's read in the aircraft's own files is Read, and a claim from a module also names the function, as in `(read in <package> <version>, <module>.wasm, <function>)`; Documented is for what a vendor or project says, such as a manual or an SDK page.
 
 **License.**

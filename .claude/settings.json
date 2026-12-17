@@ -1,7 +1,4 @@
 {
-  "permissions": {
-    "allow": ["Bash(node tools/prose-lint.mjs:*)"]
-  },
   "hooks": {
     "SessionStart": [
       {
@@ -31,7 +28,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/tools/prose-lint.mjs", "--hook"]
+            "args": ["${CLAUDE_PROJECT_DIR}/tools/check-links.mjs", "--hook"]
           },
           {
             "type": "command",

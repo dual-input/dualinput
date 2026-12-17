@@ -27,11 +27,9 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
   `experiments/tools/` drives the sim's inspector on 127.0.0.1:19999, which runs JavaScript in any panel, so a panel probe needs no one to paste it.
   Its `devmode.mjs` reads and clicks Dev Mode's windows with the sim behind another window, and exports every component's path and code from the Behaviors window, so a path needs no one's screenshot.
 - `.claude/rules/` holds the conventions agents follow, and Claude Code loads the files there on its own.
-  `writing.md` is how everything agents write is written, and it loads into every session.
+  `writing.md` is what you couldn't know about our readers, our words, what stays private, and commit messages, and it loads into every session.
   `chapter-guide.md` is how a learning chapter is written, and it loads when a file in `record/learn/` is read.
-- `tools/prose-lint.mjs` makes the mechanical checks from writing.md, on Markdown and on the comments in code.
-  A hook runs it after every edit, and its findings come back to you as context.
-- `.claude/agents/doc-reviewer.md` makes the judgment checks the lint can't.
+- `tools/check-links.mjs` finds broken links in Markdown, and a hook runs it after every edit.
 - `.claude/agents/code-reviewer.md` checks product code against its plan stage, its design doc, and the rules below.
   If an agent in `.claude/agents/` isn't available as an agent type, which happens when its definition was added after the session started, run a general-purpose agent told to read that definition and act as that agent, in the background if its front matter says `background: true`.
 - `.claude/skills/resume/` picks up work on one area of `record/areas/` from its plan, its log, or both (`/resume <area>`).
@@ -62,7 +60,7 @@ Build output and logs from running them are fine.
 | `../fsc-editor/` | A profile editor with its own SimConnect link (`src/main/sim/`), WASM module (`link/`), and relay (`relay/`). `docs/sim-vars/build/v1-log.md` is our most detailed record of how the sim behaves. | fsc-editor |
 | `../fsc-exerciser/` | A test bench that plays the second pilot on the same machine. | fsc-exerciser |
 
-When a note uses one of their findings, restate it and cite it as [Evidence](.claude/rules/writing.md#evidence) describes, using the names in the last column.
+When a note uses one of their findings, restate it and cite it as [how we know something](.claude/rules/writing.md#how-we-know-something) describes, using the names in the last column.
 
 Some of these records contradict each other.
 Prefer the one anchored in source code or a measurement, and say which you used.
@@ -96,7 +94,7 @@ Name each group's folder, and each file, for what it holds, as in `edges/timer.r
 That covers panel globals, CommBus events, client data areas, and `L:` variables.
 Every package in the Community folder shares these namespaces, and FS Copilot's `FSC_` and fsc-editor's `FSCEDITOR_` are already in use there.
 The kind is what owns the name, from the list in [02-code-map](record/areas/architecture/02-code-map.md#names-the-sim-shares), or a probe's ID such as `P08`, so a reader can tell a routine's slot from the module's own, and names of two kinds never collide.
-Probes from before 2026-10-19 keep `CROSSCHECK_`, the product's earlier name, as [writing.md](.claude/rules/writing.md#voice) says.
+Probes from before 2026-10-19 keep `CROSSCHECK_`, the product's earlier name, as [writing.md](.claude/rules/writing.md#our-words) says.
 
 **Never delete as a side effect.**
 Deleting a file, or running `git checkout`, `restore`, `stash`, or `reset` on a path, is its own proposal: ask first, and say why.

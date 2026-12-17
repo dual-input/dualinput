@@ -518,7 +518,7 @@ The larger savings are in which fields each message carries, and those belong to
 **Expected:** no prediction.
 
 **Found:** six research agents read each candidate's documentation and source on 2026-10-09, and two more read the code behind the leading combinations on 2026-10-10.
-We rechecked each claim below marked documented or read, as [Evidence](../../../.claude/rules/writing.md#evidence) uses the words; the rest are the agents' reads, unverified, condensed in [the research digest](results/2026-10-10-transport-research-digest.txt).
+We rechecked each claim below marked documented or read, as [Evidence](../../../.claude/rules/writing.md#how-we-know-something) uses the words; the rest are the agents' reads, unverified, condensed in [the research digest](results/2026-10-10-transport-research-digest.txt).
 
 The terms, for a reader new to them:
 

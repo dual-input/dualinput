@@ -73,6 +73,7 @@ On the dev page in a browser, with heights that never settled forced on the Sess
 - **The portrait's jump at a new color was too long** with Reduce motion on, held for three of the EFB's frames, so it's held for two.
 - **The authors' notes:** the slip, its handwriting, its underlines, and its scroll, on notes the user wrote in the C172's profile, and on the Small tablet.
   A signature changed in the profiles' index showed after a restart.
+  A save in VS Code with no session running shows on home about a second later.
 - **The session card** stays pinned while folded, and opens whole as the flight starts.
 
 The user passed the slip signed by five people without seeing it.

@@ -60,6 +60,29 @@ On the dev page in a browser, with heights that never settled forced on the Sess
 
 **Affects:** [Coherent GT](../architecture/coherent-gt.md).
 
+## 2026-12-17: The notes' slip, the signatures, Reduce motion, and the folded session card passed in the sim's own engine
+
+**Asked:** do the parts of the EFB app and the banner drawn only in a browser and the SDK's debugger since 2026-12-16 look and behave the same in the sim?
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, on a build of b7335858, with the user at the sim, going through a checklist of 20 (user, 2026-12-17):
+
+- **Figures tab:** the work-in-progress line shows, and with fresh settings all four switches are off.
+- **Reduce motion:** it takes at once, stays on through a restart of the core, and nothing fades or slides, in the app or on the banner, whose cards appear and go in one step.
+  The figure's held poses show at the EFB's frame rate, and none stuck.
+- **The crouch on Host isn't long:** our servers answered six Hosts in 88ms to 165ms, so the figure holds it about the 120ms we set as its least.
+- **The portrait's jump at a new color was too long** with Reduce motion on, held for three of the EFB's frames, so it's held for two.
+- **The authors' notes:** the slip, its handwriting, its underlines, and its scroll, on notes the user wrote in the C172's profile, and on the Small tablet.
+  A signature changed in the profiles' index showed after a restart.
+- **The session card** stays pinned while folded, and opens whole as the flight starts.
+
+The user passed the slip signed by five people without seeing it.
+The sitting also found two faults, in the two entries above, whose fixes went into the build the user flew at its end.
+That a part of the app that crashes draws itself again has run only in a browser.
+
+**Evidence:** the index the signatures came from was a sample we served on the same PC, through the development setting `profiles.site`, with four made-up authors beside the user's.
+
+**Affects:** [the notes' slip](decisions.md#the-authors-notes-are-a-handwritten-slip-on-home-before-a-session) and [Reduce motion](decisions.md#reduce-motion-stops-every-transition-and-the-figures-move-in-held-poses), as built.
+
 ## 2026-12-16: An `svg` of 1px draws nothing below a zoom of 1, though its overflow is visible
 
 **Asked:** does the stroke under a signature draw on a small tablet, whose page we zoom to 0.866?

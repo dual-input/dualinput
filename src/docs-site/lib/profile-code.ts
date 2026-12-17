@@ -1,41 +1,23 @@
-// A page shows profile text in its colors in VS Code, in a code block fenced as ```profile. Shiki highlights the site's
-// code, and here it runs the profile extension's own grammar, with each of the site's two themes taking one of the
-// extension's palettes: the dark one over GitHub Dark, the light one over GitHub Light. Dual Input colors every token
-// in a profile itself, whatever the theme (record/areas/profiles/03-the-extension.md, "Highlighting"), so the palette's
-// rules alone give each token its color, and they color no other language's code, since each names a scope of the
-// profile grammar's.
+// A page shows profile text in its colors in VS Code, in a code block fenced as ```profile, through the profile
+// extension's own grammar and palettes (src/apps/profile-extension/src/shiki.ts), which the site's code plugin gets here.
 //
 // A piece of profile text in a sentence, such as `variants:`, takes its colors too, from a role the page names after
 // it: `variants:{:.field}`. The grammar can't color the piece alone, since a key's color comes from the line's indent
 // and the block above it, which a sentence leaves out. A whole line of an entry, as `variants: [skis, floats]{:.line}`,
 // is the exception: the grammar colors it once it's given an entry's indent.
-import { createHighlighter, type HighlighterGeneric, type LanguageRegistration, type ThemeRegistrationRaw } from "shiki"
+import { createHighlighter, type HighlighterGeneric } from "shiki"
 import { bundledThemes } from "shiki/themes"
 
 import manifest from "../../apps/profile-extension/package.json"
-import { type Palette, palettes } from "../../apps/profile-extension/src/palette.ts"
-import grammar from "../../apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json"
-
-/**
- * The grammar as Shiki takes a language. Its scripts embed `source.js`, JavaScript's grammar, which Shiki has, so it's
- * loaded first.
- */
-const profile = { ...grammar, name: "dualinput-profile", displayName: grammar.name, aliases: ["profile"], embeddedLangs: ["javascript"] } as unknown as LanguageRegistration
-
-/** A theme of the site's with the extension's palette for profile text after its own rules. */
-async function withPalette(theme: "github-dark" | "github-light", palette: Palette): Promise<ThemeRegistrationRaw> {
-  const base = (await bundledThemes[theme]()).default as ThemeRegistrationRaw
-  const rules = palettes(manifest)[palette] as ThemeRegistrationRaw["settings"]
-  return { ...base, name: `${theme}-dualinput`, tokenColors: [...(base.tokenColors ?? base.settings ?? []), ...rules] }
-}
+import { palettes } from "../../apps/profile-extension/src/palette.ts"
+import { language, type Standing, themes, tokensOf } from "../../apps/profile-extension/src/shiki.ts"
 
 /**
  * The code plugin's options: the profile language, the two themes, and Oniguruma, the regular expressions VS Code runs
  * grammars with, since Shiki's JavaScript engine only translates them.
  */
 export async function profileCode() {
-  const [light, dark] = await Promise.all([withPalette("github-light", "light"), withPalette("github-dark", "dark")])
-  return { engine: "oniguruma" as const, langs: ["javascript" as const, profile], themes: { light, dark } }
+  return { engine: "oniguruma" as const, langs: ["javascript" as const, language], themes: await themes(bundledThemes) }
 }
 
 /** The roles a page can give a piece of profile text, each the grammar's scope for that piece in a profile. */
@@ -112,7 +94,7 @@ export function remarkProfileRoles() {
     const lines: Node[] = []
     const visit = (node: Node) => {
       if (node.type === "inlineCode" && node.value) {
-        if (LINES[ROLE.exec(node.value)?.[1] ?? ""] !== undefined) lines.push(node)
+        if (isLine(ROLE.exec(node.value)?.[1])) lines.push(node)
         else withRole(node, node.value, file.path)
       }
       node.children?.forEach(visit)
@@ -125,18 +107,9 @@ export function remarkProfileRoles() {
   }
 }
 
-/**
- * What comes before a piece the grammar colors, by the piece's role: a `line` of an entry needs an entry's indent before
- * the grammar colors its key as a field's and its value by the key, and a piece of a `script`, as `.repeat(presses)`,
- * needs the write function it stands in. A chained call takes its color only after the call it follows, so a piece that
- * starts with a dot gets `chained` before it too: `instrument()` before a line's `.fallback('')`, and `write()` before a
- * script's `.repeat(presses)`. A piece of a `note`, as `- item`, takes its colors inside a `notes` block.
- */
-const LINES: Record<string, { before: string; chained: string }> = {
-  line: { before: "    ", chained: "read: instrument('', '')" },
-  script: { before: "state:\n  entry:\n    write: |\n      ", chained: "write(H(''))" },
-  note: { before: "notes: |\n  ", chained: "" },
-}
+/** The roles that have the grammar color a piece, as a `line` of an entry, a piece of a `script`, or one of a `note`, as `- item`. */
+const LINES = ["line", "script", "note"] as const satisfies Standing[]
+const isLine = (role: string | undefined): role is (typeof LINES)[number] => (LINES as readonly (string | undefined)[]).includes(role)
 
 /** A highlighter typed for any language's name, since the profile's isn't one of Shiki's bundled ones. */
 type Highlighter = HighlighterGeneric<string, string>
@@ -147,22 +120,19 @@ function lineHighlighter(): Promise<Highlighter> {
   return (highlighter ??= profileCode().then(({ langs, themes }) => createHighlighter({ langs, themes: [themes.light, themes.dark] }) as Promise<Highlighter>))
 }
 
-/** Colors a piece given one of `LINES`' roles token by token, as a code block colors it. */
+/** Colors a piece given one of `LINES` token by token, as a code block colors it. */
 function asLine(node: Node, highlighter: Highlighter) {
-  const { before: start, chained } = LINES[ROLE.exec(node.value!)![1]!]!
+  const role = ROLE.exec(node.value!)![1]
+  if (!isLine(role)) return
   const text = node.value!.replace(ROLE, "")
-  const before = text.startsWith(".") ? start + chained : start
-  const tokens = highlighter.codeToTokens(before + text, { lang: "dualinput-profile", themes: { light: "github-light-dualinput", dark: "github-dark-dualinput" }, defaultColor: false }).tokens.at(-1) ?? []
-  let skip = before.split("\n").at(-1)!.length
-  const children = tokens.flatMap((token) => {
-    const value = token.content.slice(skip)
-    skip = Math.max(0, skip - token.content.length)
-    if (!value) return []
-    const style = Object.entries(token.htmlStyle ?? {})
-      .map(([name, color]) => `${name}:${color}`)
-      .join(";")
-    return [{ type: "element", tagName: "span", properties: { style }, children: [{ type: "text", value }] }]
-  })
+  const children = tokensOf(highlighter, text, role)
+    .flat()
+    .map((token) => {
+      const style = Object.entries(token.htmlStyle ?? {})
+        .map(([name, color]) => `${name}:${color}`)
+        .join(";")
+      return { type: "element", tagName: "span", properties: { style }, children: [{ type: "text", value: token.content }] }
+    })
   node.value = text
   node.data = { ...node.data, hProperties: { className: ["shiki"] }, hChildren: children }
 }

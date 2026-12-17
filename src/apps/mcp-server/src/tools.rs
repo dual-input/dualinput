@@ -27,9 +27,10 @@ use crate::serve::{Serve, State};
 const INSTRUCTIONS: &str = "Dual Input's MCP server helps you build a Dual Input profile for an aircraft, \
 through the author's own running Dual Input. Before you write or change a profile, read how in Dual Input's \
 docs: https://docs.dualinput.app/llms.txt lists the pages, and those under Profile authors are the ones for \
-profiles. When something does what the docs don't explain, read how Dual Input works inside, down to the \
-sync engine, in its project memory: https://memory.dualinput.app/llms.txt lists the parts, and each part's \
-page links to the notes about it. Edit the profile's .yaml files with your own tools: writing a file reloads nothing. Run tries one entry's write in the sim from the files as they are, so try as many \
+profiles. The docs are enough to get started. How Dual Input works underneath, down to the sync engine, is in \
+its project memory: https://memory.dualinput.app/llms.txt lists the parts, and each part's page links to the \
+notes about it. We recommend reading about sync there before you start on a profile, and going back when \
+something surprises you. How much you read is up to you. Edit the profile's .yaml files with your own tools: writing a file reloads nothing. Run tries one entry's write in the sim from the files as they are, so try as many \
 versions as you like; Build puts the profile into the session, and the Sync log says what each synced \
 change did. Every tool but status, build, format, tests, and check_test works only in a session's flight, \
 in an aircraft the profile covers; status says what's missing, so tell the author, who starts the session \

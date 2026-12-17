@@ -24,9 +24,9 @@ const CHECK_EVERY: Duration = Duration::from_secs(60);
 /// How long it waits after a check that found a server not answering, so the header sees it
 /// come back within a few seconds.
 const CHECK_AGAIN: Duration = Duration::from_secs(5);
-/// What the backend answers any method but POST with, whatever the path, with no database behind
-/// it. Only our Worker answers so: a captive portal fails HTTPS, and Cloudflare's own error page
-/// for a Worker that's down has another status. `refuse(405, ...)` in src/backend/src/index.ts
+/// What the backend answers a GET of its root with, with no database behind it. Only our
+/// Worker answers so: a captive portal fails HTTPS, and Cloudflare's own error page for a
+/// Worker that's down has another status. `refuse(405, ...)` in src/backend/src/index.ts
 /// answers it, so change both together.
 const BACKEND_ANSWERS: u16 = 405;
 

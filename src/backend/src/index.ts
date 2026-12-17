@@ -28,6 +28,8 @@ const SESSIONS = "/v1/sessions"
 const LOOKUP = "/v1/lookup"
 const MEMBERS = "/v1/members"
 const LEAVE = "/v1/members/leave"
+/** What the status bot asks, at `url` in config.ts of dual-input/status-bot, so change both together. */
+const HEALTH = "/v1/health"
 const ENDPOINT_HEADER = "DualInput-Endpoint"
 const SIGNATURE_HEADER = "DualInput-Signature"
 
@@ -44,6 +46,7 @@ export interface Env {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (request.method === "GET" && new URL(request.url).pathname === HEALTH) return health(env.DB)
     // `BACKEND_ANSWERS` in src/platform/network/src/reach.rs takes this 405 as our Worker
     // answering, so change both together.
     if (request.method !== "POST") return refuse(405, "only POST is answered")
@@ -69,6 +72,12 @@ export default {
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     await sweep(env.DB, controller.scheduledTime)
   },
+}
+
+/** Whether a host or a joiner would get an answer. A database that's down throws here as it does for them, which answers 500. */
+async function health(db: D1Database): Promise<Response> {
+  await db.prepare("SELECT 1 FROM sessions LIMIT 1").first()
+  return Response.json({ ok: true })
 }
 
 async function sessions(request: Request, bytes: Uint8Array<ArrayBuffer>, db: D1Database, now: number): Promise<Response> {

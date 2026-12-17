@@ -233,9 +233,10 @@ It pins `noq-proto`, `noq-udp`, `iroh-base`, and `iroh-dns` at 1.3.0 beside them
 | `POST /v1/lookup` | The code, the version, and the hash | The session's ID, relays, and crew; or a refusal: no such code, a version or hash that differs, naming whose is older, or too many wrong codes |
 | `POST /v1/members` | The code and the member's entry | Taken, the member listed or renewed |
 | `POST /v1/members/leave` | The code and the endpoint ID | Taken |
+| `GET /v1/health` | None | `{"ok":true}`, once D1 has answered a query, and a 500 when D1 doesn't; [the status bot](../../decisions/070-our-own-status-bot.md) asks it every 3 minutes |
 
 - The bodies give pilot and endpoint IDs as lowercase hex, and a member's kind is crew or passenger, so a passenger's entry needs no new path.
-- Every request but a lookup carries the member's endpoint ID and an Ed25519 signature over the body by the endpoint key, in the `DualInput-Endpoint` and `DualInput-Signature` headers, which the backend checks through `crypto.subtle`, which lists Ed25519 for `verify()` ([Web Crypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/), as of 2026-09-30), unverified until the backend's tests run.
+- Every request but a lookup and the health request carries the member's endpoint ID and an Ed25519 signature over the body by the endpoint key, in the `DualInput-Endpoint` and `DualInput-Signature` headers, which the backend checks through `crypto.subtle`, which lists Ed25519 for `verify()` ([Web Crypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/), as of 2026-09-30), unverified until the backend's tests run.
   A captured request could be sent again, but only by someone who also holds the code it carries, which admits them to the session outright, and the requests travel inside HTTPS.
 - A member entry's pilot ID isn't tied to its key, so someone holding the code could list another pilot's ID under a key of their own, and v1 leaves that, since only someone the crew gave the code to could (user, 2026-10-23).
 - The path carries the backend's version.

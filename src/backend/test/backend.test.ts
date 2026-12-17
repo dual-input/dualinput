@@ -142,6 +142,12 @@ test("addresses in one IPv6 /64 share their 20 wrong codes an hour", async () =>
   assert.deepEqual((await lookup("ZZZZZZ", "2001:db8:7:8::1")).body, { answer: "no-such-code" })
 })
 
+test("the health request answers with the database behind it, and any other GET is the 405 a core takes as the backend answering", async () => {
+  const health = await fetch(`${backend.url}/v1/health`)
+  assert.deepEqual([health.status, await health.json()], [200, { ok: true }])
+  assert.equal((await fetch(`${backend.url}/`)).status, 405)
+})
+
 test("a body that doesn't read is refused", async () => {
   assert.deepEqual(await post("/v1/lookup", `{"code":"ABCDEF"}`), { status: 400, body: { error: "the request didn't read" } })
   assert.deepEqual(await post("/v1/nothing", "{}"), { status: 404, body: { error: "no such request" } })

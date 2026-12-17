@@ -114,7 +114,7 @@ function isMinified(source) {
 }
 
 // Paths under an aircraft's SimObjects folder can pass Windows' 260-character limit,
-// and WABT's tools can't open a path that long. We saw `wasm-decompile -o` exit 0 on one
+// and WABT's tools can't open a path that long. `wasm-decompile -o` can exit 0 on one
 // and write nothing. So the tools write to stdout and Node writes the file, and an empty
 // output counts as a failure.
 function run(tool, args, outputPath) {

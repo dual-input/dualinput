@@ -2,7 +2,7 @@
 
 Dual Input is a shared cockpit for Microsoft Flight Simulator: two pilots on two PCs flying one aircraft, each seeing the other's switches, knobs, and displays move.
 Before writing product code, weigh whether it needs a stage in [the build plan](record/areas/build/plan.md) by what a stage gives: a design that has to be written down before its code, and one place that says where work across several systems or sessions stands.
-A change that needs neither is a patch, whatever it's called: it goes straight to code, tests, and the record, with a check in the sim when it changes what the sim sees, and where it changes a design, [when building shows a design is wrong](record/areas/build/plan.md#when-building-shows-a-design-is-wrong) still holds.
+A change that needs neither is a patch, whatever it's called: it goes straight to code, tests, and the project memory, with a check in the sim when it changes what the sim sees, and where it changes a design, [when building shows a design is wrong](record/areas/build/plan.md#when-building-shows-a-design-is-wrong) still holds.
 When you propose a change, say which you'd make it, since the user decides (user, 2026-11-28).
 Until a decision in `record/decisions/` picks them, propose a language, framework, or architecture rather than choosing one.
 
@@ -14,15 +14,16 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 - `docs/` holds documentation written deliberately for people: pilots, developers of Dual Input's code, and profile authors.
   Write each page by the docs' writing guide in `.claude/rules/`, and when a change makes a page wrong, correct the page in the same change, which a search of `docs/` for the changed file's path finds, since each page lists its sources.
   Before editing a page, show the user the edit and wait for their approval, since these are the words people read, and the user decides them (user, 2026-12-06).
-- `record/` holds the documents agents write.
-  [record/index.md](record/index.md) is the map.
-  Keep its top level to `index.md`, `decisions/`, `learn/`, and `areas/`, and give each part of Dual Input a folder under `areas/`, so twenty areas don't bury the rest.
 - The project memory is in its own repository, `dual-input/memory`, checked out at `../dualinput-memory`: small notes that each answer one question with what holds today.
-  For a part it holds, `sync` so far, look things up and write them there, and don't rely on `record/` for it or send anyone to it: we keep that text, but nobody updates it, so it goes stale (user, 2026-12-17).
+  Everything new goes there, whatever part it's about: a decision, a finding, a change that landed, or anything open (user, 2026-12-17).
   `node tools/memory.ts` lists its lookups, and works from a worktree too.
   Before you write a note, read its `README.md`, and before you finish a change to code it explains, run `node tools/memory.ts file <path>` and fix every note the change made wrong.
+- `record/` is the old record, which is moving into the memory a part at a time, so nothing new goes in it.
+  For what the memory doesn't say yet, look there, from its map, [record/index.md](record/index.md).
+  When something in it stops being true, add a line at the top of its page that says so and names the note that holds now.
+  The build plan is the exception, until what's left of it has moved.
 - `experiments/` holds probes and prototypes, and their raw results, in `experiments/areas/<area>/`, the same path the area has under `record/`.
-  A finding worth keeping goes in the area's log in `record/areas/<area>/`, and the area's README links to that log and says nothing else that can go stale.
+  A finding worth keeping goes in the project memory, which names the probe and its results by path.
   `experiments/tools/` drives the sim's inspector on 127.0.0.1:19999, which runs JavaScript in any panel, so a panel probe needs no one to paste it.
   Its `devmode.mjs` reads and clicks Dev Mode's windows with the sim behind another window, and exports every component's path and code from the Behaviors window, so a path needs no one's screenshot.
 - `.claude/rules/` holds the conventions agents follow, and Claude Code loads the files there on its own.
@@ -36,7 +37,7 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 - `.claude/skills/resume/` picks up work on one area of `record/areas/` from its plan, its log, or both (`/resume <area>`).
 - `.claude/skills/learn/` writes one chapter of the learning material (`/learn <course> <part>`), running the `chapter-writer` agent, then the `fact-checker` on full-depth sections.
 - `.claude/skills/stage-map/` makes a build stage's map, the page the user reads before the stage's diff (`/stage-map <stage>`).
-- `.claude/skills/study-aircraft/` studies one aircraft from every file of it we can open (`/study-aircraft <aircraft> <studies folder>`), into the studies folder the user names, never this repository, because a study cites decompiled code.
+- `.claude/skills/study-aircraft/` studies one aircraft from every file of it we can open (`/study-aircraft <aircraft> <studies folder>`), into the studies folder the user names, never this repository, since studies stay private.
   Start a background subagent per aircraft and have it invoke the skill, because a study fills a whole context.
   When it reports, commit the aircraft's folder in the studies folder's repository, and mark the aircraft done in the studies folder's `plan.md`.
 
@@ -61,7 +62,7 @@ Build output and logs from running them are fine.
 | `../fsc-editor/` | A profile editor with its own SimConnect link (`src/main/sim/`), WASM module (`link/`), and relay (`relay/`). `docs/sim-vars/build/v1-log.md` is our most detailed record of how the sim behaves. | fsc-editor |
 | `../fsc-exerciser/` | A test bench that plays the second pilot on the same machine. | fsc-exerciser |
 
-When the record uses one of their findings, restate it and cite it as [Evidence](.claude/rules/writing.md#evidence) describes, using the names in the last column.
+When a note uses one of their findings, restate it and cite it as [Evidence](.claude/rules/writing.md#evidence) describes, using the names in the last column.
 
 Some of these records contradict each other.
 Prefer the one anchored in source code or a measurement, and say which you used.

@@ -17,7 +17,7 @@ If `$1` is missing or isn't a folder, stop and ask for it, because a study never
 
 You write to two folders:
 
-- `$1/$0/` holds `study.md`, `files.md`, and `inventory/`, and stays private, because it cites decompiled code, so nothing in Dual Input's repository links to it.
+- `$1/$0/` holds `study.md`, `files.md`, and `inventory/`, and stays private, so nothing in Dual Input's repository links to it.
   Identifiers and short strings from the vendor's files can go there, and the vendor's code can't.
 - `experiments/sim-sources/aircraft/$0/<version>/` is gitignored, and holds the vendor's files as decoded text, and your `notes.md`, which may quote them.
   `<version>` is the main package's `package_version`.

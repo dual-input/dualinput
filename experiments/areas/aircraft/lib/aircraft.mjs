@@ -231,8 +231,7 @@ export const AIRCRAFT = {
     settleL: ["L:RELOAD", "L:IS_CRUISE", "L:INI_INIT", "L:TRANPONDER_SET_FLAG"],
     ready: [],
     identityL: [],
-    // L1011_RADIO.js mirrors the stock COM frequencies into these every 1,000ms
-    // (read in the deobfuscated copies; unverified).
+    // L1011_RADIO.js mirrors the stock COM frequencies into these every 1,000ms (unverified).
     radios: {
       comActive: ["L:COM_RADIO_SET_HZ"],
       comStandby: ["L:COM_STBY_RADIO_SET_HZ"],

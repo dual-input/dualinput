@@ -321,7 +321,7 @@ occasional · developers · built · `record/index.md`, `.claude/rules/writing.m
 - `record/` is written for agents, and `record/index.md` maps it; the Inside Dual Input section restates it for people.
 - An area's folder holds its design docs, `NN-<slug>.md`, whose notes at the top override the text below; its `plan.md`, the one place status lives; its `log.md`, newest first; and its tentative decisions, `decisions.md`; numbered decisions in `record/decisions/` are never edited except for a note naming the decision that reverses one.
 - When code shows a design is wrong: propose the change first, then log the finding, put a note at the top of the design doc, and write a reversing decision for a numbered one.
-- Every MSFS claim carries a source: measured, documented, read in a plain file, or unverified; nothing from decompiled code or a private study enters the record.
+- Every MSFS claim carries a source: measured, documented, read in a plain file, or unverified; nothing from our private record enters this one.
 
 ## F. Working with an AI agent
 
@@ -421,7 +421,7 @@ occasional · developers · built · `.github/workflows/release-pr.yml`, `.githu
 ## Left out
 
 - `/stage-map` and its `template.html`: our own step at a stage's close.
-- `/study-aircraft`, its fetched `bin/` tools, and the studies: private, and built on decompiled code.
+- `/study-aircraft`, its fetched `bin/` tools, and the studies: private.
 - `/learn`, `chapter-writer`, `chapter-guide.md`, and `record/learn/`: our own learning course.
 - "Working a stage" beyond its checks: designs agreed with the user, the stage's sim session, budgets logged, the map, the Done line, and the push are the core team's stage process.
 - `node tools/bench.ts load`: an hour on our development machine, measuring the loop's budgets at chosen stages.

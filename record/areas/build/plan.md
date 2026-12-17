@@ -74,9 +74,8 @@ A run that measures a budget waits until no other stage's build or bench is runn
 ## When building shows a design is wrong
 
 1. Propose the change to the user before writing it.
-2. Once they agree, write what the stage found in the log of the area the design belongs to.
-3. Add a note at the top of the design doc that names the log entry, as [writing.md](../../../.claude/rules/writing.md#design-plan-and-log) has a design doc amended.
-4. If the change reverses a numbered decision, write the decision that reverses it, as [writing.md](../../../.claude/rules/writing.md#decisions) says.
+2. Once they agree, write what the stage found, and what was decided, as notes in the project memory.
+3. Add a line at the top of the design doc, and of any numbered decision the change reverses, that says what no longer holds and names the note that does.
 
 ## 1 The workspace and its checks
 

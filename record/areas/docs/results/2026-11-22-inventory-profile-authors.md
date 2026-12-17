@@ -112,7 +112,7 @@ Items marked **[58P]** use a form the 58P's profile has and a 172 likely won't, 
 
 ### B7. "Profile author: read an aircraft's own files to find names"
 - occasional · anyone · built (the sim's)
-- Sources: `record/learn/foundations/02-02-aircraft.md` (model behaviors, SimObjects, presets), `record/areas/profiles/01-format-and-delivery.md` (each "read in" citation), `.claude/rules/docs-writing.md` ("A page includes nothing from a private study or from decompiled code")
+- Sources: `record/learn/foundations/02-02-aircraft.md` (model behaviors, SimObjects, presets), `record/areas/profiles/01-format-and-delivery.md` (each "read in" citation), `.claude/rules/docs-writing.md`
 - Model behavior XML, `panel.cfg`, `aircraft.cfg` (`ui_type`), and a gauge's plain JavaScript name the variables and events a control uses.
 - Pages point at plain files only; FS Copilot's wiki suggests deobfuscating gauge JavaScript, which our docs must not repeat (see Left out).
 

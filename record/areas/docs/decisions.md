@@ -157,7 +157,7 @@ The docs' outline and their writing guide, which [stage 22e](../build/plan.md#22
   - It says what each of our agent tools is for and when a contributor uses it, and not what its instructions say.
   - It leaves out tools only our own workflow uses, such as the stage maps and the aircraft studies.
   - It holds no documentation of single functions, and points to folders and files instead.
-  - It holds nothing from the private studies or decompiled code, and takes no position on another developer's license.
+  - It holds nothing from our private record.
 
   Settled by the user on 2026-11-21.
 - **Because:**

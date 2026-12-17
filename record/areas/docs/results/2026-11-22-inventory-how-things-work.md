@@ -1003,7 +1003,7 @@ Pages follow the code; each line gives the record's claim, then the code.
 - The CommBus research on the A220's bus and the bus bridge, the voice phrases' recognizer research, and plugins' unbuilt API: after v1.
 - Relay tokens, droplets, DNS, and deploy keys: operations, not documentation, and partly private.
 - The docs' own research notes in `record/areas/docs/results/`: they shaped the guide, not the product.
-- Anything from the private studies or decompiled code, and any license or EULA position.
+- Anything from our private record.
 - Superseded designs (the watcher, the control slot, partial recording, one traffic and ATC switch) except as one-line "passed over" entries.
 
 ## Open questions

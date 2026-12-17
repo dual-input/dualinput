@@ -191,8 +191,7 @@ Each comes with what to aim for instead.
   In a heading, write it as plain inline code with no role, since the site shows it in the heading's own color with no box, and color there reads as a link or a stray piece of code.
   Give a role to profile keys and names only, not to paths, file names, or what the reader types, so a paragraph doesn't fill with colors.
 - Link to another page by its path on the site, as in `/pilots/who-flies`.
-- Never include anything from a private study or from decompiled code.
-  Never take a position on another developer's license.
+- Never include anything from our private record.
 - prose-lint flags the words in this table in a page, as well as writing.md's:
 
 <!-- prose-lint: terms -->

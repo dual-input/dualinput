@@ -55,7 +55,7 @@ Each page below is followed by what other pages link to it for.
 - Don't edit docs/glossary.yaml or docs/ui.yaml: if the page needs an entry either lacks, use the component anyway and give the entry in your report.
 - Don't run the dev server or the site's build, don't commit, and don't start subagents.
   prose-lint runs on each edit by itself; fix what it reports.
-- Never read `../dualinput-private` or anything from decompiled code.
+- Never read `../dualinput-private`.
 - Search with Grep and Glob. Never run `find /` in Git Bash, which crashes this machine.
 
 When you're done, report in under 150 words: the file's path; each glossary or ui.yaml entry the page needs; anything the sources didn't settle; and any place the record and the code disagree.

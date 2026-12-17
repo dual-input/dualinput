@@ -1,5 +1,8 @@
 # Record
 
+Nothing new goes here.
+What's here is moving into the [project memory](https://github.com/dual-input/memory) a part at a time, and everything new goes there (user, 2026-12-17).
+
 The documents agents write for Dual Input live here, in the kinds [writing.md](../.claude/rules/writing.md) describes.
 Documentation written deliberately for people lives in `docs/` instead: for pilots, developers of Dual Input's code, and profile authors.
 

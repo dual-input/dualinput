@@ -79,7 +79,7 @@ A recording that stops when the drive has under 1 GB free passes it: one check, 
 **Batch everything that needs the simulator into one deliberate session.**
 Getting MSFS into a flight with the right aircraft and panel takes a person minutes.
 Write each probe to answer as much as it can in one run, and print a report that stands on its own.
-`SimConnect_FlightLoad` can switch the aircraft without a person, but MSFS 2024 crashed on 5 of about 30 such loads ([aircraft log](record/areas/aircraft/log.md)), so plan on someone nearby to relaunch it.
+`SimConnect_FlightLoad` can switch the aircraft without a person, but MSFS 2024 crashed on 5 of about 30 such loads ([measured](https://github.com/dual-input/memory/blob/main/notes/findings/can-a-program-load-a-flight-with-nobody-at-the-sim.md)), so plan on someone nearby to relaunch it.
 
 **Product code never imports from `experiments/`.**
 A prototype that works reaches the product through a plan stage that rebuilds it, so a prototype's shortcuts never ship.

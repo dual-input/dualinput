@@ -9,7 +9,7 @@ import { useEffect, useState, useSyncExternalStore } from "react"
 /** The width the frames are drawn at, which the view's shorter side counts as. */
 export const DESIGN_WIDTH = 516
 
-type Observable = { get(): number; sub(handler: () => void): unknown }
+type Observable = { get(): number; sub(handler: () => void): { destroy(): void } }
 
 declare global {
   interface Window {
@@ -70,11 +70,16 @@ export function useEverShown(): boolean {
   return useSyncExternalStore(subscribeShown, () => everShown)
 }
 
+/** How long after the last word of a change the view is measured again, in milliseconds, by when the EFB has laid it out. */
+const LAID_OUT = 150
+
 /**
- * Follows the view. A change of the tablet's size or turn fires a few `resize` events, and `PanelSize`
- * changes 8ms to 16ms after the last, so each is measured again a moment later (measured on MSFS 2024,
- * 2026-10-30, record/areas/interface/log.md). Coherent GT has no ResizeObserver
- * (record/areas/architecture/coherent-gt.md, "Web APIs").
+ * Follows the view through each thing the EFB says as it changes one, since Coherent GT has no ResizeObserver
+ * (record/areas/architecture/coherent-gt.md, "Web APIs"). A change of the tablet's size or turn fires a few `resize` events,
+ * then changes `PanelSize`. At the world map, the EFB's page is wider while it's closed, and opening it changes `PanelSize`
+ * alone, with no `resize`, and no `onResume` while our app is still the current one. The view takes its new size up to 80ms
+ * after either, so it's measured again a moment later (measured on MSFS 2024, 2026-10-30 and 2026-12-17,
+ * record/areas/interface/log.md, "A closed EFB's page is wider").
  */
 export function useViewSize(host: HTMLElement | null): ViewSize {
   const [size, setSize] = useState<ViewSize>({ width: DESIGN_WIDTH, height: DESIGN_WIDTH, scale: 1 })
@@ -85,17 +90,20 @@ export function useViewSize(host: HTMLElement | null): ViewSize {
       return next.width === last.width && next.height === last.height && next.scale === last.scale ? last : next
     })
     let later = 0
-    const onResize = () => {
+    const onChange = () => {
       update()
       window.clearTimeout(later)
-      later = window.setTimeout(update, 50)
+      later = window.setTimeout(update, LAID_OUT)
     }
     update()
-    window.addEventListener("resize", onResize)
-    shownListeners.add(onResize)
+    window.addEventListener("resize", onChange)
+    shownListeners.add(onChange)
+    const panel = window.PanelSize
+    const followed = panel ? [panel.width.sub(onChange), panel.height.sub(onChange)] : []
     return () => {
-      window.removeEventListener("resize", onResize)
-      shownListeners.delete(onResize)
+      window.removeEventListener("resize", onChange)
+      shownListeners.delete(onChange)
+      followed.forEach((subscription) => subscription.destroy())
       window.clearTimeout(later)
     }
   }, [host])

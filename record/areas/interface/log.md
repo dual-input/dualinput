@@ -3,6 +3,26 @@
 What our experiments found about showing Dual Input to the pilot inside the sim, such as the notification banner and the EFB app, newest entry first.
 The probes and their raw output are in [experiments/areas/interface](../../../experiments/areas/interface), with the results in its `results/` folder.
 
+## 2026-12-17: A closed EFB's page is wider at the world map, and opening it changes `PanelSize` with no `resize` and no `onResume`
+
+**Asked:** why was our EFB app cut off at its right and bottom when the user quit a flight and opened the EFB on the world map, with our app the one they had left open?
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, with the EFB's window 715 by 956 throughout, read in the EFB's page through the sim's inspector, every 100ms and at each event:
+
+| The EFB | `PanelSize` | The app's view | Our page's right zoom |
+| --- | --- | --- | --- |
+| Closed | 649 by 930 | 715 by 910 | 1.258 |
+| Open | 563 by 838 | 563 by 796 | 1.091 |
+
+- The closed page has no frame, so the view fills the window, and our app measured that.
+- Opening it fired no `resize`, as the window kept its size, and no `onResume`, as closing the EFB doesn't pause the app on screen ([an earlier entry](#2026-10-06-our-efb-apps-own-code-opens-the-efb-onto-it-wherever-it-sits-in-a-crowded-efb-and-runs-while-the-efb-is-closed)).
+  So the app kept the closed page's zoom, 15% too big, until the tablet's size changed or another app showed.
+- `PanelSize`'s width and height each told their subscribers as it opened, while the view still read 649 by 884, and the view had its new size within 80ms.
+
+**Changed:** the app follows `PanelSize` beside `resize` and `onResume`, and measures again 150ms after the last of them ([view.ts](../../../src/platform/efb-shell/src/view.ts)).
+In the same flight and at the world map, the app had the open page's zoom within 82ms of the event, over one opening and one closing.
+A measurement every 100ms worked too, and we dropped it for the event (user, 2026-12-17).
+
 ## 2026-12-17: The EFB app went black in preflight, since two heights it measures never settled on a zoomed page
 
 **Asked:** why did our EFB app turn black, with the rest of the EFB working, after the user hosted from the world map and loaded a C172 flight?

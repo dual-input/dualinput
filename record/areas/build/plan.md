@@ -1801,7 +1801,7 @@ Done on 2026-12-09.
 
 ## 26 The profile authors' docs
 
-> Its status and what's open are in the project memory, as the project `notes/profile-authors-docs.md`, since 2026-12-17.
+> Its status and what's open are in the project memory, as the project `notes/projects/profile-authors-docs.md`, since 2026-12-17.
 
 Builds: the docs' work that [stage 22e](#22e-the-docs)'s close orders, as far as the preview needs it: the lessons pass, then the Profile authors section, arranged in [its outline](../docs/profile-authors-outline.md), with what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
 The section's pages on getting the profiles, submitting one, and a profile that changes while you work are how a profile developer in the preview sends us a profile ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md); user, 2026-12-06).
@@ -1831,7 +1831,7 @@ Exit: the preview's release is published, its extension installs in VS Code from
 
 ## 28 A pass on the EFB app
 
-> Its status and what's open are in the project memory, as the item `notes/go-over-the-efb-app.md`, since 2026-12-17.
+> Its status and what's open are in the project memory, as the item `notes/items/go-over-the-efb-app.md`, since 2026-12-17.
 
 The user goes through the EFB app, Dual Input's app in the sim's EFB, and lists what needs changing and fixing, and that list is the stage (user, 2026-11-29).
 
@@ -1841,7 +1841,7 @@ Needs: 27, since the user put it after the preview's release.
 
 ## 29 The seat tool in the profile extension
 
-> Its status and what's open are in the project memory, as the project `notes/seat-tool.md`, since 2026-12-17, and it comes after stage 30's (user, 2026-12-17).
+> Its status and what's open are in the project memory, as the project `notes/projects/seat-tool.md`, since 2026-12-17, and it comes after stage 30's (user, 2026-12-17).
 
 A profile's `seats` give each seat its figure's `hip`, `knees`, `feet`, and `eye` ([seats](../profiles/01-format-and-delivery.md#seats)), and only the core team can place them in the sim, with `tools/profile-author seats` run from the repository ([the authoring tool](../avatars/01-avatars.md#the-authoring-tool)), so a profile developer writes them by hand from the snippet's zeros.
 The user wants the profile extension to place them: the sim shows a figure in the seat, the author moves it with controls, likely in the Dual Input panel, until it sits right, and the extension writes the seat into the profile (user, 2026-11-29).
@@ -1852,7 +1852,7 @@ Needs: 27, since the user put it after the preview's release.
 
 ## 30 The figures' model, animations, and reaches
 
-> Its status and what's open are in the project memory, as the project `notes/better-figures.md`, since 2026-12-17.
+> Its status and what's open are in the project memory, as the project `notes/projects/better-figures.md`, since 2026-12-17.
 
 [Stage 17](#17-avatars) left the figures with faults the user wants fixed (user, 2026-11-29):
 

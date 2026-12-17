@@ -8,6 +8,7 @@ import { useRoot, useScroller } from "@dualinput/ui"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { RefObject } from "react"
 
+import { roomUnder } from "./fold-room.ts"
 import { blendLooks, clearFold, FOLD, foldLook, foldRange, scanFold, showLook } from "./fold.ts"
 import type { FoldLook, FoldParts } from "./fold.ts"
 
@@ -75,9 +76,9 @@ export function useCardFold({ foldable, inner, shown }: { foldable: boolean; inn
     if (!box || !foldable || !found) return undefined
     const range = foldRange(found)
     if (range <= 0) return undefined
-    // Within a pixel of either end is that end: a zoomed page's scroll stops on a fraction short of it, which left the card never quite folded.
+    // Near either end is that end. A zoomed page's scroll stops short of it, by up to a whole pixel at the end on a Small or a Medium tablet (record/areas/interface/log.md, "The EFB app went black"), which left the card never quite folded.
     const top = box.scrollTop
-    const p = top < 1 ? 0 : top > range - 1 ? 1 : top / range
+    const p = top < 1 ? 0 : top > range - 1.5 ? 1 : top / range
     showFold(p)
     setGoneUnder(top > range + 1)
     return { p, range }
@@ -163,8 +164,7 @@ export function useCardFold({ foldable, inner, shown }: { foldable: boolean; inn
       }
       return
     }
-    const natural = box.scrollHeight - pad - box.clientHeight
-    const want = natural > 1 ? Math.max(0, Math.ceil(range - natural)) : 0
+    const want = roomUnder(box.scrollHeight - pad - box.clientHeight, range, pad)
     if (want !== pad) {
       setPad(want)
       return

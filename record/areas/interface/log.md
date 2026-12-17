@@ -3,6 +3,42 @@
 What our experiments found about showing Dual Input to the pilot inside the sim, such as the notification banner and the EFB app, newest entry first.
 The probes and their raw output are in [experiments/areas/interface](../../../experiments/areas/interface), with the results in its `results/` folder.
 
+## 2026-12-17: The EFB app went black in preflight, since two heights it measures never settled on a zoomed page
+
+**Asked:** why did our EFB app turn black, with the rest of the EFB working, after the user hosted from the world map and loaded a C172 flight?
+
+**Found:** on MSFS 2024 SunRise 12.2.282174.999, with the EFB's app area 575px wide, so our page at a zoom of 1.114, the EFB page's console held React's error 185, "Maximum update depth exceeded".
+React takes the whole app off the screen on it, and nothing draws it again until the sim restarts.
+Through the sim's inspector, we mounted builds of the app into its empty element in the running flight, so each try took seconds.
+
+- **The room under the preflight checklist was the one the user met.**
+  `use-card-fold.ts` measured how far the page runs past its box, less the room it had already added, and set the room from it after every render.
+  The engine rounds a zoomed page's heights, so the same list read a pixel longer or shorter once it had the room, and the room went between two sizes for good, such as 252px and 251px.
+  On a copy of the box in the same page, for a fold of 260px, the shipped arithmetic never settled at these shares of 811 list lengths:
+
+  | Zoom | Tablet | Lengths that never settled |
+  | --- | --- | --- |
+  | 0.866 | Small | 0 |
+  | 1.041 | Medium | 31 |
+  | 1.114 | The user's | 73 |
+  | 1.203 | Large | 128 |
+  | 1.37 | None we know | 188 |
+
+  In the flight, the shipped code with the list 31px shorter went black, and with the fix every length from 1px to 440px shorter stayed up.
+- **The card's turn between Host and the session had a loop of its own.**
+  A height set on an element reads back a pixel short at every zoom but 1, or two at times at 0.866, for each of the 301 heights from 100px to 400px at the three tablet sizes.
+  The side a turn leaves set its height from that reading after every render, so it went down a pixel a render.
+  Its transition hid this, since a height in transition reads the same twice, and Reduce motion takes the transition off.
+  A turn fades a side out only when it started with Reduce motion off, so this one needs the app to start in a session with Reduce motion on, before the setting has arrived, as our mounting did.
+- **A short list never folded the card all the way on a Small or a Medium tablet,** since the page's scroll stopped a whole pixel short of the fold, and the fold counted only less than a pixel as its end.
+
+The first has been in every release since 0.3.0, and more aircraft meet it since every pilot sees the checklist.
+
+**Changed:** the room grows at once and shrinks only for more than a pixel ([fold-room.ts](../../../src/platform/efb-shell/src/session/fold-room.ts)), a turn measures the side it leaves once, and a scroll within 1.5px of the fold's end is its end.
+An error in any part still takes the whole app off the screen, which is open with the user.
+
+**Affects:** [Coherent GT](../architecture/coherent-gt.md).
+
 ## 2026-12-16: An `svg` of 1px draws nothing below a zoom of 1, though its overflow is visible
 
 **Asked:** does the stroke under a signature draw on a small tablet, whose page we zoom to 0.866?

@@ -21,12 +21,15 @@ use tokio::sync::Mutex;
 use crate::files::{Files, uri_of};
 use crate::serve::{Serve, State};
 
-/// What the server tells the AI of itself. The docs are the one copy of how a profile is written, so
-/// this links to their list of pages for AI tools, which src/docs-site/app/llms.txt serves.
+/// What the server tells the AI of itself. The docs are the one copy of how a profile is written, and the
+/// project memory of how Dual Input works, so this links to each one's index for AI tools.
+/// src/docs-site/app/llms.txt serves the docs', and the memory's repository makes its own.
 const INSTRUCTIONS: &str = "Dual Input's MCP server helps you build a Dual Input profile for an aircraft, \
 through the author's own running Dual Input. Before you write or change a profile, read how in Dual Input's \
 docs: https://docs.dualinput.app/llms.txt lists the pages, and those under Profile authors are the ones for \
-profiles. Edit the profile's .yaml files with your own tools: writing a file reloads nothing. Run tries one entry's write in the sim from the files as they are, so try as many \
+profiles. When something does what the docs don't explain, read how Dual Input works inside, down to the \
+sync engine, in its project memory: https://memory.dualinput.app/llms.txt lists the parts, and each part's \
+page links to the notes about it. Edit the profile's .yaml files with your own tools: writing a file reloads nothing. Run tries one entry's write in the sim from the files as they are, so try as many \
 versions as you like; Build puts the profile into the session, and the Sync log says what each synced \
 change did. Every tool but status, build, format, tests, and check_test works only in a session's flight, \
 in an aircraft the profile covers; status says what's missing, so tell the author, who starts the session \

@@ -4,6 +4,7 @@ This plan builds Dual Input's v1, as [03-v1-scope](../product/03-v1-scope.md) ha
 It's the one place v1's build status lives, for [step 9](../product/plan.md#9-build-test-and-release-v1) of the product plan.
 v1's build closed on 2026-11-29, with stage 23 closed unrun, by the user's call, since Dual Input's first users are profile developers, as step 9 says.
 From [stage 24](#24-the-profile-editors-layout-and-completions), it builds what [step 10](../product/plan.md#10-after-v1) holds, the preview for those profile developers up to its release in stage 27 and the stages after it, and holds that build's status too.
+The project memory holds the status and the open work of stages 26, 28, 29, and 30, and each of their sections names its note there (user, 2026-12-17).
 [Node 8](../architecture/plan.md#8-the-build-order) of the architecture plan designs the stages and their order.
 
 ## How a stage reads
@@ -1730,6 +1731,7 @@ Tests:
 It changes how a profile's `K:` events reach the sim, and no bench scenario, so the user let it close without the bench, which a later run's failure would send back as a fix (user, 2026-11-29).
 
 Exit: on our development machine, `node tools/check.ts` passes; the `.vsix` that `node tools/build.ts extension` writes installs in VS Code; and in the sim, the C172's avionics bus 1 follows a Run of a `K:` event that names its line.
+Done on 2026-11-29: a Run with 0 and then 1 turned the C172's avionics bus 1 off and on ([profiles log](../profiles/log.md#2026-11-29-a-run-of-kelectrical_line_connection_set-bus_1_to_avionics_bus_1-turned-the-c172s-avionics-bus-1-off-and-on)).
 
 ## 25d The profiles' repository
 
@@ -1799,6 +1801,8 @@ Done on 2026-12-09.
 
 ## 26 The profile authors' docs
 
+> Its status and what's open are in the project memory, as the project `notes/profile-authors-docs.md`, since 2026-12-17.
+
 Builds: the docs' work that [stage 22e](#22e-the-docs)'s close orders, as far as the preview needs it: the lessons pass, then the Profile authors section, arranged in [its outline](../docs/profile-authors-outline.md), with what [04-the-extension-in-the-sim](../profiles/04-the-extension-in-the-sim.md#what-this-changes-elsewhere), [05-the-recorder](../profiles/05-the-recorder.md#what-this-changes-elsewhere), [06-the-sync-log](../profiles/06-the-sync-log.md#what-this-changes-elsewhere), and [08-the-mcp-server](../profiles/08-the-mcp-server.md#what-this-changes-elsewhere) ask it to say.
 The section's pages on getting the profiles, submitting one, and a profile that changes while you work are how a profile developer in the preview sends us a profile ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md); user, 2026-12-06).
 Once the page on a profile that changes while you work has its address, the extension's notification after "Bring in" and `serve`'s `conflict` error link it ([when a profile changed while you worked](../profiles/09-getting-and-submitting.md#when-a-profile-changed-while-you-worked); user, 2026-12-08).
@@ -1827,6 +1831,8 @@ Exit: the preview's release is published, its extension installs in VS Code from
 
 ## 28 A pass on the EFB app
 
+> Its status and what's open are in the project memory, as the item `notes/go-over-the-efb-app.md`, since 2026-12-17.
+
 The user goes through the EFB app, Dual Input's app in the sim's EFB, and lists what needs changing and fixing, and that list is the stage (user, 2026-11-29).
 
 Designs first: the user's list, from their pass over the app.
@@ -1834,6 +1840,8 @@ Designs first: the user's list, from their pass over the app.
 Needs: 27, since the user put it after the preview's release.
 
 ## 29 The seat tool in the profile extension
+
+> Its status and what's open are in the project memory, as the project `notes/seat-tool.md`, since 2026-12-17, and it comes after stage 30's (user, 2026-12-17).
 
 A profile's `seats` give each seat its figure's `hip`, `knees`, `feet`, and `eye` ([seats](../profiles/01-format-and-delivery.md#seats)), and only the core team can place them in the sim, with `tools/profile-author seats` run from the repository ([the authoring tool](../avatars/01-avatars.md#the-authoring-tool)), so a profile developer writes them by hand from the snippet's zeros.
 The user wants the profile extension to place them: the sim shows a figure in the seat, the author moves it with controls, likely in the Dual Input panel, until it sits right, and the extension writes the seat into the profile (user, 2026-11-29).
@@ -1843,6 +1851,8 @@ Designs first: the tool, from what `tools/profile-author seats` already does and
 Needs: 27, since the user put it after the preview's release.
 
 ## 30 The figures' model, animations, and reaches
+
+> Its status and what's open are in the project memory, as the project `notes/better-figures.md`, since 2026-12-17.
 
 [Stage 17](#17-avatars) left the figures with faults the user wants fixed (user, 2026-11-29):
 

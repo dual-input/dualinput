@@ -619,6 +619,6 @@ test("a 200 KB profile of 300 write functions builds within 2s, and its load sta
   a.core.send({ kind: "exit" })
   assert.equal(await a.core.exited, 0)
   console.log(`budget: the bundle is ${size.toLocaleString("en-US")} bytes`)
-  // The compile is the sync engine's own 10ms budget for 300 write functions, the one input of the load that takes more than a handler's 1ms (record/areas/sync/05-units.md, "Budgets").
+  // The compile is the sync engine's own 10ms budget for 300 write functions, the one input of the load that takes more than a handler's 1ms.
   a.core.checkHandlers(`a run that loaded a ${size.toLocaleString("en-US")}-byte bundle`, { pauseUs: 10_000 })
 })

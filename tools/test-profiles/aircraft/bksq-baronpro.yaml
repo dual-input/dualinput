@@ -403,8 +403,7 @@ state:
       toggle: K('AP_PANEL_VS_HOLD', 1)
   # A known limit for this and the armed vertical speed below: as vertical speed mode engages, a
   # following machine's autopilot sets its own target, likely from its own climb rate (unverified),
-  # which goes to the crew as its pilot's change (measured on MSFS 2024, 2026-11-16,
-  # record/areas/sync/log.md).
+  # which goes to the crew as its pilot's change (measured on MSFS 2024, 2026-11-16).
   ap_vertical_speed:
     name: Autopilot vertical speed
     read: A('AUTOPILOT VERTICAL HOLD VAR:1', 'Feet per minute')
@@ -481,9 +480,7 @@ state:
   # the knob's preset turns degrees into 1/16,384ths of a turn, so a written 1° reads back as
   # 1.0107°. So the function gives `expect()` the value the bug will read, which the sync engine
   # waits for in place of the one it gave. It rounds to the nearest step, which 1° fits, though
-  # rounding up fits it too (unverified; measured on MSFS 2024, 2026-11-16,
-  # record/areas/sync/log.md, "The drift after a handover was the host's heading bug, which no write
-  # moved after its first, and every `_Set` preset that missed took the value of its first call").
+  # rounding up fits it too (unverified; measured on MSFS 2024, 2026-11-16).
   heading_bug:
     name: Heading bug
     read: A('AUTOPILOT HEADING LOCK DIR:1', 'Degrees')

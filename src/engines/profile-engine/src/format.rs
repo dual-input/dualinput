@@ -66,7 +66,7 @@ pub struct StateEntry {
     /// A positive number in `read`'s units, under which two of the entry's values count as the
     /// same, so a value the aircraft moves slowly on its own, as the C172's gyro drifts its heading
     /// indicator about 7° an hour, sends once for each tolerance it moves rather than at every
-    /// reading (record/areas/sync/05-units.md, the note of stage 25b).
+    /// reading.
     pub tolerance: Option<f64>,
     pub write: Write,
     pub owner: Owner,

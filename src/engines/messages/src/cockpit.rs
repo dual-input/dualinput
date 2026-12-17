@@ -1,7 +1,6 @@
 //! The cockpit stream's messages: one stream between cores that carries every cockpit message,
 //! each feature's change, event, or press, in an order every machine agrees on, with the replay
-//! and the catch-up exchange beside them; and the clock each member sends once a second
-//! (record/areas/sync/05-units.md, "The cockpit stream").
+//! and the catch-up exchange beside them; and the clock each member sends once a second.
 //!
 //! A kind's body is its feature's own type, in the feature's module of this crate, so the
 //! stream names no feature's types.
@@ -38,7 +37,7 @@ pub struct Origin {
 
 /// How many cockpit messages from each sender a machine has applied, its own counter holding how
 /// many it sent. It names each counter by pilot ID and restart count in full, so its encoding
-/// depends on nothing the receiver holds (decision 042).
+/// depends on nothing the receiver holds.
 ///
 /// The counters stay sorted by sender, so two clocks with the same counts encode the same.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -86,8 +85,7 @@ impl VectorClock {
 
     /// Takes each of `other`'s counts that's higher than this clock's, but `mine`'s, as a
     /// catching-up machine takes the flying machine's clock: a machine's own counter never goes
-    /// back, since a number used twice would drop the second message as a copy
-    /// (record/areas/sync/04-order-and-recovery.md, "Catch-up").
+    /// back, since a number used twice would drop the second message as a copy.
     pub fn take(&mut self, other: &VectorClock, mine: Origin) {
         for &(origin, n) in &other.counters {
             if origin != mine && n > self.get(origin) {
@@ -185,8 +183,7 @@ impl<B> Clone for CockpitKind<B> {
 impl<B> Copy for CockpitKind<B> {}
 
 /// The stream's own kind: a change of control, which the core that made it sends with its
-/// clock, so every receiver tells what the new pilot flying had seen
-/// (record/areas/sync/05-units.md, "A change of control").
+/// clock, so every receiver tells what the new pilot flying had seen.
 pub const CONTROL: CockpitKind<Passed> = CockpitKind::new(0);
 
 /// A change of control's body: the value it replaced, whose pilot flying's messages it judges,

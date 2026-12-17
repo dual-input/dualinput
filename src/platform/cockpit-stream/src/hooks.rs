@@ -1,6 +1,5 @@
 //! What a feature registers with the cockpit stream, its kinds and its catch-up step, and what it
-//! calls through `cx.cockpit()` (record/areas/sync/05-units.md, "Kinds", "Sending", and
-//! "Catch-up").
+//! calls through `cx.cockpit()`.
 
 use std::marker::PhantomData;
 

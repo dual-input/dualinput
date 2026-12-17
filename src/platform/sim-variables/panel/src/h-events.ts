@@ -1,8 +1,7 @@
 // Sim variables' panel module that hears `H:` events, which runs in one cockpit panel, since a
-// handler in every panel would hear each event once in each
-// (record/areas/sync/05-units.md, "`H:` events"). It only listens, beside the stock handler, and
-// wraps no instrument, so nothing of it sits in the pilot's input path. It runs in Coherent GT,
-// so it keeps to ES2017, and esbuild compiles it to es2017.
+// handler in every panel would hear each event once in each. It only listens, beside the stock
+// handler, and wraps no instrument, so nothing of it sits in the pilot's input path. It runs in
+// Coherent GT, so it keeps to ES2017, and esbuild compiles it to es2017.
 
 import type { HeardH } from "../../../../engines/messages/ts/sim-variables/HeardH.ts"
 import type { PanelCtx, PanelModuleDef } from "../../../../platform/panel-bridge/src/bridge.ts"

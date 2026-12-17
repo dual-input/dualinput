@@ -3,11 +3,11 @@
 //! it holds each state entry's newest value, applies each message once what it depends on has
 //! applied, paces what it applies, keeps what it sent for a replay after a cut, drops what a
 //! change of control drops, and runs catch-up, which the catching-up machine asks the flying
-//! machine for (record/areas/sync/05-units.md, "The cockpit stream").
+//! machine for.
 //!
 //! A machine's vector clock is its one record of what it applied: a message it covers is a copy,
 //! what it sends once a second tells the others what to stop keeping, and a catch-up hands it
-//! over (decision 042).
+//! over.
 //!
 //! Register it after the session crate, whose control it guards, and before every feature that
 //! registers a kind or a catch-up step.
@@ -40,7 +40,7 @@ use crate::order::{Inbox, Next, Skipped};
 /// How often each member sends its clock.
 const CLOCK_EVERY: Duration = Duration::from_secs(1);
 /// A held value goes out at most this often, 20 times a second, so a change undone within 50ms
-/// never goes out (record/areas/sync/04-order-and-recovery.md, "The cockpit stream").
+/// never goes out.
 const HOLD_FOR: Duration = Duration::from_millis(50);
 /// Each message the stream applies queues two calls, its handler's and its answer's, and the
 /// kernel panics past 1,000 queued in one input, which a replay's messages, up to about 540 in
@@ -361,7 +361,7 @@ impl CockpitStream {
         // A message carries the control value it was made under, so a held one keeps the value
         // of the moment its unit handed it over: the old pilot flying's switch, held as a
         // takeover reaches it, still goes out as the old pilot flying's, which the takeover
-        // drops (record/areas/sync/04-order-and-recovery.md, "A change of control").
+        // drops.
         let control = cx.read::<Session>().control().unwrap_or_default();
         if hold {
             let Some(live) = me.live.as_mut() else { return };
@@ -849,8 +849,7 @@ impl CockpitStream {
     }
 
     /// The take-control guard: control can't pass to this pilot while their catch-up runs, or a
-    /// replay to them runs, over a link that's up (record/areas/sync/04-order-and-recovery.md,
-    /// "Catch-up").
+    /// replay to them runs, over a link that's up.
     fn guard(me: &CockpitStream, _: &TakeControl, view: &View) -> Result<(), String> {
         let Some(live) = &me.live else {
             return Ok(());

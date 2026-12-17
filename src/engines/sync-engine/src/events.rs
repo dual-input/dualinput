@@ -1,9 +1,7 @@
 //! Event entries, and what keeps a change from applying twice: the tokens the engine's own
 //! writes leave, the `ignore` an entry's change starts on every machine that makes it, by a
 //! pilot's hand or by the engine's write, and the input event double-fire filter; and the test
-//! for an entry the aircraft drives itself (record/areas/sync/02-live-sync.md, "Keeping a change
-//! from applying twice"; record/areas/sync/04-order-and-recovery.md, "Entries the aircraft drives
-//! itself").
+//! for an entry the aircraft drives itself.
 
 use profile_engine::{EventEntry, Name, Write};
 
@@ -16,16 +14,15 @@ use crate::{
 
 /// The sim reported each of the PA-24's input events twice, one frame apart, so a report with
 /// the same name and value as one from the last 3 frames drops, but never one more than 200ms
-/// after it, since at a low frame rate 3 frames could reach a real repeat 261ms later (measured
-/// on MSFS 2024, record/areas/sync/02-live-sync.md, "Keeping a change from applying twice").
+/// after it, since at a low frame rate 3 frames could reach a real repeat 261ms later (measured on
+/// MSFS 2024).
 const DOUBLE_FIRE_FRAMES: u64 = 3;
 pub(crate) const DOUBLE_FIRE_MOST: u64 = 200_000;
 
 /// The driven-entry test's values: an entry its own aircraft changed in each 3s window for 30s,
 /// while another machine's change to it came too. The windows are fixed from the first change,
 /// so a change every 3s, give or take a frame, hits each one. The 3s and the 30s are starting
-/// values, which the record leaves open (record/areas/sync/04-order-and-recovery.md, "Left
-/// open").
+/// values, and still open.
 const DRIVEN_EVERY: u64 = 3_000_000;
 const DRIVEN_WINDOWS: u64 = 10;
 

@@ -1,6 +1,6 @@
 //! The rules that give the two panel modules their panels, what the modules tell the core, and
-//! the paths the `instrument-reads` module reads (record/areas/sync/05-units.md, "`H:` events",
-//! and record/areas/plugins/01-plugins.md, "Reading it in the panel").
+//! the paths the `instrument-reads` module reads (record/areas/plugins/01-plugins.md, "Reading it
+//! in the panel").
 
 use std::collections::BTreeMap;
 
@@ -66,7 +66,7 @@ pub(crate) fn any_html_event(view: &View) -> bool {
 
 /// `h-events` takes every instrument of its panel, and the clients crate keeps it to one panel,
 /// since it's registered with `one_panel_module`, as a handler in every panel would hear each
-/// event once in each (record/areas/sync/05-units.md, "`H:` events").
+/// event once in each.
 pub(crate) fn h_events_rule(view: &View, instruments: &[String]) -> Vec<String> {
     if any_html_event(view) {
         instruments.to_vec()

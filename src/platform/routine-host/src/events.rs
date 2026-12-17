@@ -7,9 +7,7 @@ use crate::{Frame, Routine, Wants};
 /// whichever features act through sim variables: `H:` events, presets, and `K:` events, which
 /// `key_code` spells. Only code in the sim can fire an `H:` event or call a preset: the SDK
 /// documents no SimConnect route to an `H:` event, and `SimConnect_SetInputEvent` takes only the
-/// names `SimConnect_EnumerateInputEvents` lists, which holds no presets
-/// (record/areas/sync/log.md, "Writes to input events go through our WASM module, since
-/// SimConnect's list has none of their presets").
+/// names `SimConnect_EnumerateInputEvents` lists, which holds no presets.
 ///
 /// The routine host carries them out once every routine's frame has run, in the order they were
 /// fed, so a write function's `H:`, `B:`, and `K:` actions keep their call order. Each feed is

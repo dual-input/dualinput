@@ -12,8 +12,7 @@
 //! The engine gets what state sync gives it: a frame before each flight-model input, and each
 //! write back as the sim's reading of it. Without both, every write's value stayed pending, and
 //! a run grew slower each minute, to 12,273 inputs over 1ms (measured on our development
-//! machine, 2026-11-09, record/areas/sync/log.md, "Stage 14's session in the sim passed in four
-//! aircraft, and no aircraft took an H: event our module fired").
+//! machine, 2026-11-09).
 
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};

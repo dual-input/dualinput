@@ -196,8 +196,7 @@ impl RateAndPause {
 
     /// The pilot flying writes their rate into the key, and a following machine steps its own
     /// toward the key's, one step at a time, each once the last shows in `E:SIMULATION RATE`,
-    /// which also steps back a following pilot's own change
-    /// (record/areas/sync/04-order-and-recovery.md, "Putting back").
+    /// which also steps back a following pilot's own change.
     fn follow(&mut self, cx: &Cx) {
         let session = cx.read::<Session>();
         let Some(rate) = self.rate.filter(|_| in_flight(session)) else {

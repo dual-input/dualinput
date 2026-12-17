@@ -1,6 +1,6 @@
 //! The sync engine's own messages: an entry's value, the stamp a value is held under, the state a
-//! catch-up hands over (record/areas/sync/05-units.md, "The sync engine"), and the steps of its log
-//! (record/areas/profiles/06-the-sync-log.md, "What the engine logs").
+//! catch-up hands over, and the steps of its log (record/areas/profiles/06-the-sync-log.md, "What
+//! the engine logs").
 //!
 //! They live apart from any feature's module, since the sync engine is an engine that state sync
 //! runs, and deleting state sync's module would otherwise take the engine's types with it.
@@ -40,7 +40,7 @@ impl Value {
 
 /// What a state entry's value is held under, which the conflict rule compares: the message that
 /// set it, by its sender and number, that message's clock, and who was the pilot flying when it
-/// was made (record/areas/sync/02-live-sync.md, "When two pilots change one entry").
+/// was made.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Stamp {
     pub origin: Origin,
@@ -74,8 +74,7 @@ impl Stamp {
 }
 
 /// The state a catch-up hands over: each state entry the flying machine syncs, in the order its
-/// cockpit first took the value it holds, those it held from the load first
-/// (record/areas/sync/05-units.md, "Catch-up's order").
+/// cockpit first took the value it holds, those it held from the load first.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct CatchUpState {
     pub entries: Vec<CatchUpEntry>,

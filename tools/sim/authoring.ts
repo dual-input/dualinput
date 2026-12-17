@@ -66,9 +66,7 @@ const MISSPELLED = "L('BKSQ_MixtureLeverPositon_1')"
 /**
  * The cockpit panel the sampler runs in: the ADF radio's, since the KR87A's own properties read
  * only in its panel, and any panel reads the sim's variables and hears an `H:` event our module
- * fires (measured on MSFS 2024, 2026-11-10, record/areas/sync/log.md, "The SDK's H: event call
- * fails on MSFS 2024, so our module fires H: events as calculator code, which reached every
- * panel").
+ * fires (measured on MSFS 2024, 2026-11-10).
  */
 const SAMPLER = /KR87A/
 
@@ -247,9 +245,7 @@ async function crewed(real: Desktop, second: Core, say: Session["say"]): Promise
   if (!flying()) say("Start the sim, load a flight in the Black Square Baron 58P on the ground at a stand, cold and dark, and press Ready to fly.", true)
   await until(() => (flying() ? true : undefined), 60 * 60_000)
   // The A220 went back to Loading 7s after it first flew, a second load of its own, so the
-  // flight counts as loaded once it has flown for 15s straight (measured on MSFS 2024,
-  // 2026-11-09, record/areas/sync/log.md, "Stage 14's session in the sim passed in four
-  // aircraft, and no aircraft took an H: event our module fired").
+  // flight counts as loaded once it has flown for 15s straight (measured on MSFS 2024, 2026-11-09).
   for (let since = Date.now(); Date.now() - since < 15_000; await sleep(250)) {
     if (!flying()) {
       await until(() => (flying() ? true : undefined), 10 * 60_000)
@@ -284,9 +280,7 @@ async function crewed(real: Desktop, second: Core, say: Session["say"]): Promise
     // state sync's routes could pass, and the run skips them if it never ends. It ends slowly:
     // the stand-in takes none of the 58P's K:, B:, or H: writes, and each toggle, stepping write,
     // or write function in the catch-up waits out the 1.5s check of a write before it that never
-    // lands, which took 24.6s and 26.1s on 2026-11-23 (record/areas/sync/log.md, "A catch-up
-    // crawls when its writes never land, since each toggle, stepping write, or write function
-    // waits out the 1.5s check of the write before it").
+    // lands, which took 24.6s and 26.1s on 2026-11-23.
     await sleep(1_000)
     caughtUp = await reached(() => stream.slice<CockpitSlice>("cockpit-stream")?.catching_up === false, 90_000)
     if (!caughtUp) say("the second pilot's catch-up never ended, so the cases on state sync's routes are skipped")

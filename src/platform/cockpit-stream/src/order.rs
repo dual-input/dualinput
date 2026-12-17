@@ -1,8 +1,7 @@
 //! The order a receiver applies cockpit messages in: each waits until the receiver's clock
 //! covers every message it depends on, a copy drops, a replay collapses a run of the pilot
 //! flying's changes, a change of control drops what the new pilot flying hadn't seen, and each
-//! waits what's left of the gap its sender left before it, capped at 2s
-//! (record/areas/sync/05-units.md, "Applying").
+//! waits what's left of the gap its sender left before it, capped at 2s.
 //!
 //! It holds no kernel state, so its rules are tested with three machines and no core.
 
@@ -497,7 +496,7 @@ mod tests {
     }
 
     /// The sync units' budget: kept messages under 4 MB through a 30-minute cut at a busy pilot
-    /// flying's 20 changes a second (record/areas/sync/05-units.md, "Budgets").
+    /// flying's 20 changes a second.
     #[test]
     fn kept_messages_for_a_30_minute_cut_stay_under_4_mb() {
         let mut a = Machine::new(1);

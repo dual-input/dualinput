@@ -284,8 +284,7 @@ fn an_entry_without_read_or_on_names_both_and_one_with_both_is_an_error() {
     );
 }
 
-/// A tolerance is a positive number on a state entry that reads a number, and a bundle keeps it
-/// (record/areas/sync/05-units.md, the note of stage 25b).
+/// A tolerance is a positive number on a state entry that reads a number, and a bundle keeps it.
 #[test]
 fn a_tolerance_loads_on_a_read_of_a_number_and_fails_anywhere_else() {
     let head = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    a: x\nstate:\n  x:\n    name: X\n";

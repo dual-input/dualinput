@@ -2,6 +2,7 @@
 
 Nothing new goes here.
 What's here is moving into the [project memory](https://github.com/dual-input/memory) a part at a time, and everything new goes there (user, 2026-12-17).
+A page that another one links to and that isn't here has moved already: `node tools/memory.ts search <words>` finds what it said.
 
 The documents agents write for Dual Input live here, in the kinds [writing.md](../.claude/rules/writing.md) describes.
 Documentation written deliberately for people lives in `docs/` instead: for pilots, developers of Dual Input's code, and profile authors.
@@ -30,10 +31,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/plugins/log.md](areas/plugins/log.md): what we found reading the Baron 58P's gauges for the settings only their JavaScript holds, and QuickJS-ng for what a replay can't repeat.
 - [areas/plugins/01-plugins.md](areas/plugins/01-plugins.md): why v1 has no plugins, how a profile reads a gauge's JavaScript through `instrument()` and writes it through the gauge's `H:` events, and the sandbox's rules for profiles' scripts.
 - [areas/sync/01-profile-entries.md](areas/sync/01-profile-entries.md): what a profile says about an aircraft's cockpit, its state and events blocks, and the writer API.
-- [areas/sync/02-live-sync.md](areas/sync/02-live-sync.md): how a change reaches every cockpit during a session, how conflicts resolve, and how Dual Input checks a write landed.
-- [areas/sync/03-catch-up.md](areas/sync/03-catch-up.md): how a cockpit that missed changes comes to the flying machine's state, and when a loaded aircraft counts as settled.
-- [areas/sync/04-order-and-recovery.md](areas/sync/04-order-and-recovery.md): what comes back after a link, a core, a sim, or a PC goes down, and how the cockpit stream, its replay, and catch-up keep their order.
-- [areas/sync/05-units.md](areas/sync/05-units.md): the sync engine's, the cockpit stream's, and state sync's interfaces, how `H:` events are fired and heard, and the rules the bench starts from.
 - [areas/session/01-roles-and-members.md](areas/session/01-roles-and-members.md): who is in a session, the table of roles with the PF and the traffic and ATC host, and how each role moves.
 - [areas/profiles/01-format-and-delivery.md](areas/profiles/01-format-and-delivery.md): how a profile and its plugin are written, checked, and limited, and how CI publishes them and the core fetches them.
 - [areas/profiles/02-units.md](areas/profiles/02-units.md): the profile engine's, the profile builder's, and the profile loader's interfaces, and how a bundle is built, published, fetched, cached, pinned, and loaded.
@@ -42,7 +39,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/profiles/09-getting-and-submitting.md](areas/profiles/09-getting-and-submitting.md): how an author gets the profiles and submits a change with no git, and the submission bot that carries it from Discord to live.
 - [areas/profiles/bot-setup.md](areas/profiles/bot-setup.md): everything the submission bot depends on outside this repository, and how to make or redo each piece.
 - [areas/profiles/log.md](areas/profiles/log.md): what our experiments found about building profiles' bundles with TypeScript inside QuickJS-ng, and fetching them from GitHub Pages.
-- [areas/sync/log.md](areas/sync/log.md): what our experiments found about settling after a load, write order, the double-fire, and how aircraft take stepped writes.
 - [areas/product/plan.md](areas/product/plan.md): Dual Input's master plan, the steps from ideas to a released v1, and where each one stands.
 - [areas/product/01-aims.md](areas/product/01-aims.md): who Dual Input is for, what it aims at, what it won't do, and its relay and license commitments.
 - [areas/product/02-users.md](areas/product/02-users.md): the kinds of pilots Dual Input is designed for, and the problems each runs into.
@@ -87,16 +83,10 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/036-control-is-one-value.md](decisions/036-control-is-one-value.md): Control is one value, a generation and the PF's pilot ID.
 - [decisions/037-while-a-link-is-lost.md](decisions/037-while-a-link-is-lost.md): While a link is lost, the PF flies on, a PM that lost the flying machine locks, and any pilot can take control.
 - [decisions/038-clock-offset-from-timed-exchange.md](decisions/038-clock-offset-from-timed-exchange.md): A receiver estimates each sender's clock offset from one timed exchange a second.
-- [decisions/039-cut-link-replays-others-late-join.md](decisions/039-cut-link-replays-others-late-join.md): A cut link comes back by replay, and a sim, core, or PC that went down comes back as a late joiner.
-- [decisions/040-catch-up-first-final-value-order.md](decisions/040-catch-up-first-final-value-order.md): Catch-up writes in the order the flying machine's cockpit first took each value.
-- [decisions/041-core-crash-comes-back-as-late-joiner.md](decisions/041-core-crash-comes-back-as-late-joiner.md): A core that crashes comes back as a late joiner.
-- [decisions/042-vector-clock-records-what-applied.md](decisions/042-vector-clock-records-what-applied.md): A machine's vector clock is its record of what it applied, and a skipped message counts as applied.
-- [decisions/043-driven-entries-and-putting-back.md](decisions/043-driven-entries-and-putting-back.md): A shared entry every machine's aircraft keeps changing stops syncing, and a machine puts back what it may not send.
 - [decisions/044-table-of-roles.md](decisions/044-table-of-roles.md): v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand.
 - [decisions/045-profile-format-yaml-and-javascript.md](decisions/045-profile-format-yaml-and-javascript.md): A profile is YAML whose script is JavaScript, where names only name and only `write()` writes.
 - [decisions/046-sandbox-runtimes-and-limits.md](decisions/046-sandbox-runtimes-and-limits.md): Each aircraft's profile and plugin run in runtimes of their own, with 64 MB each, 100ms a call, and 4 KB a value.
 - [decisions/047-sandbox-time-limit-counts-interrupt-checks.md](decisions/047-sandbox-time-limit-counts-interrupt-checks.md): The sandbox's time limit counts QuickJS-ng's interrupt checks, not the clock.
-- [decisions/048-settled-30s-after-ready-to-fly.md](decisions/048-settled-30s-after-ready-to-fly.md): An aircraft counts as settled 30s after Ready to fly.
 - [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.
 - [decisions/050-desktop-app-does-watchers-jobs.md](decisions/050-desktop-app-does-watchers-jobs.md): Dual Input has no watcher, and the desktop app does its jobs.
 - [decisions/051-blurpage-copy-ships-in-our-package.md](decisions/051-blurpage-copy-ships-in-our-package.md): The BlurPage copy ships in our package.
@@ -109,10 +99,8 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/058-channels-declare-delivery-and-priority.md](decisions/058-channels-declare-delivery-and-priority.md): A channel declares only its delivery and priority, and acknowledgments leave the heartbeat.
 - [decisions/059-control-changes-only-through-its-key.md](decisions/059-control-changes-only-through-its-key.md): Control changes only through its session key, and a flight-model sample carries nothing of it.
 - [decisions/060-restarted-core-rejoins-without-asking.md](decisions/060-restarted-core-rejoins-without-asking.md): A restarted core rejoins without asking whether it's still in, and makes control itself when nobody holds it.
-- [decisions/061-catch-up-order-kept-in-memory.md](decisions/061-catch-up-order-kept-in-memory.md): Catch-up's order comes from memory, and each entry's write waits for its first reading.
 - [decisions/062-gestures-go-as-they-happen.md](decisions/062-gestures-go-as-they-happen.md): A press on a display goes to the crew as it happens, part by part.
 - [decisions/063-v1-builds-no-plugins.md](decisions/063-v1-builds-no-plugins.md): v1 builds no plugins, and a profile reads a gauge's JavaScript through `instrument()`.
-- [decisions/064-write-function-at-limit-stops-its-entry.md](decisions/064-write-function-at-limit-stops-its-entry.md): A write function that hits its limit stops its entry syncing for the rest of the load.
 - [decisions/065-core-loads-only-built-bundles.md](decisions/065-core-loads-only-built-bundles.md): The core loads only bundles that the profile builder built, and the index lists only the newest at each level.
 - [decisions/066-loop-timers-on-own-thread.md](decisions/066-loop-timers-on-own-thread.md): The core's timers run on a thread of their own, and nothing of it listens beyond the PC.
 - [decisions/067-interface-draws-with-react-and-kit.md](decisions/067-interface-draws-with-react-and-kit.md): Every screen of ours draws with React and one kit of our own components.

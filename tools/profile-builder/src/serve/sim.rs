@@ -1262,8 +1262,7 @@ impl Server {
             return Value::Array(out);
         }
         for e in facts.entries.iter().filter(|e| e.writes && lenses.runs) {
-            // A pilot monitoring's change to an entry the pilot flying owns, state sync puts back
-            // (record/areas/sync/05-units.md, "Who sends, and putting back").
+            // A pilot monitoring's change to an entry the pilot flying owns, state sync puts back.
             let title = if e.pilot_flying && !lenses.flying {
                 RUN_PILOT_FLYING_TITLE
             } else {

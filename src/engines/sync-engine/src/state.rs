@@ -1,6 +1,5 @@
 //! State entries: the state object, telling a write's read back from a local change, who sends
-//! and putting back, the conflict rule, the check, shadow values, and catch-up
-//! (record/areas/sync/05-units.md, "The sync engine").
+//! and putting back, the conflict rule, the check, shadow values, and catch-up.
 
 use profile_engine::{Owner, Read, StateEntry, Steps, Write};
 
@@ -14,7 +13,7 @@ use crate::{
 };
 
 /// How many of an entry's distinct values catch-up's order remembers when the cockpit first
-/// took (record/areas/sync/05-units.md, "Catch-up's order").
+/// took.
 const HISTORY: usize = 16;
 
 pub(crate) struct StateSlot {
@@ -27,8 +26,7 @@ pub(crate) struct StateSlot {
     /// The value a reading's change is measured from: the first reading, then each value a read
     /// back matches, and each reading at least the tolerance from it. A write going out doesn't
     /// move it, so a drifting entry's readings before the write lands count for nothing; without
-    /// a tolerance it's always the previous reading (record/areas/sync/05-units.md, the note of
-    /// stage 25b).
+    /// a tolerance it's always the previous reading.
     last_counted: Option<Value>,
     /// The Sync log's row that set the synced value, to which a write that waits belongs, since
     /// it writes the synced value as it goes.
@@ -121,11 +119,9 @@ impl How {
     /// sync's routine `Follow` freezes the aircraft and writes its pose, and the aircraft's
     /// own systems still move what the pilot flying owns, as its autopilot trims, faster than
     /// putting it back brings it home, so a flag there would only report the trim in every
-    /// flight on autopilot (measured on MSFS 2024, 2026-11-17, record/areas/sync/log.md, "A
-    /// preset called with a value from our WASM module took only its first value, and from a
-    /// panel it took every one"). Its values still go pending, so the write's read back is
-    /// still its own. The pilot flying's machine writes those entries' last values as it takes
-    /// control, when they count.
+    /// flight on autopilot (measured on MSFS 2024, 2026-11-17). Its values still go pending, so the
+    /// write's read back is still its own. The pilot flying's machine writes those entries' last
+    /// values as it takes control, when they count.
     fn for_owner(self, owner: Owner, cx: Ctx) -> How {
         let following = owner == Owner::PilotFlying && !cx.flying();
         How {
@@ -139,7 +135,7 @@ impl How {
 /// `Value::same` has it, or closer than the tolerance, so a tolerance never compares more
 /// strictly than none. It lets an entry whose value the aircraft moves slowly on its own, as the
 /// C172's gyro drifts about 7° an hour, sync once for each tolerance it moves rather than at
-/// every reading (record/areas/sync/05-units.md, the note of stage 25b).
+/// every reading.
 pub(crate) fn same_within(tolerance: Option<f64>, a: &Value, b: &Value) -> bool {
     a.same(b) || tolerance.zip(gap(a, b)).is_some_and(|(t, g)| g < t)
 }
@@ -425,9 +421,8 @@ impl Engine {
         // the one it waits for, and only that last one reads back: two presses of the C172's
         // clock button 300ms apart passed its middle mode, which went out as this pilot's change.
         // So while the entry waits for its function's write to read back, a reading that matches
-        // nothing is that write on its way, and goes out only if the write never lands (measured
-        // on MSFS 2024, 2026-12-02, record/areas/sync/log.md, "A write function's two presses
-        // sent the clock's middle mode to the crew, so a reading on a write's way waits for it").
+        // nothing is that write on its way, and goes out only if the write never lands (measured on
+        // MSFS 2024, 2026-12-02).
         if let Some(row) = self.on_its_way(i) {
             if let Some(slot) = self.state.get_mut(i) {
                 slot.passed = true;
@@ -824,9 +819,7 @@ impl Engine {
     /// made in the sim as the toggle goes reads the old mode too. So such a write waits while
     /// another entry has a value pending, and each write of an arrival or a catch-up after it
     /// waits for it, in order. A put-back goes at once, since it restores this machine's own
-    /// control (measured on MSFS 2024, 2026-11-19, record/areas/sync/log.md, "No route showed an
-    /// autopilot event's effect in the frame it was sent, so a guard in the sim reads the old
-    /// mode, and the events of one frame apply in the order sent").
+    /// control (measured on MSFS 2024, 2026-11-19).
     fn write(
         &mut self,
         i: usize,
@@ -948,9 +941,7 @@ impl Engine {
     /// its blocker read back in have all arrived: state sync watches each variable on a request
     /// of its own, and where the sim's `Frame` event falls among one frame's requests is
     /// unmeasured, while the autopilot's two modes changed in one frame (measured on MSFS 2024,
-    /// 2026-11-19, record/areas/sync/log.md, "No route showed an autopilot event's effect in the
-    /// frame it was sent, so a guard in the sim reads the old mode, and the events of one frame
-    /// apply in the order sent").
+    /// 2026-11-19).
     pub(crate) fn release(&mut self, cx: Ctx, out: &mut Vec<Out>) {
         while let Some(&Waiting { i, ready, .. }) = self.waiting.front() {
             if self.decides(i) {
@@ -1079,10 +1070,7 @@ impl Engine {
                     // Without the reading a function expects, a reading the sim rounded matches
                     // no write and goes back to the crew as this pilot's change: the 58P's
                     // heading-bug preset turns degrees into 1/16,384ths of a turn, so a written
-                    // 1° read back as 1.0107° (measured on MSFS 2024, 2026-11-16,
-                    // record/areas/sync/log.md, "The drift after a handover was the host's
-                    // heading bug, which no write moved after its first, and every `_Set` preset
-                    // that missed took the value of its first call").
+                    // 1° read back as 1.0107° (measured on MSFS 2024, 2026-11-16).
                     let reads = ran.expected.unwrap_or_else(|| wanted.clone());
                     // A cockpit that already reads that value reports no change for the check
                     // to match, as a catch-up's 252° finds 252.0044° already on the bug, and a
@@ -1184,8 +1172,7 @@ impl Engine {
     /// start from, or `None` when either isn't a number. A new value while it steps aims again
     /// from its count, and one that comes while its last step is still pending starts from that
     /// step, since the reading can lag the last step by 2 frames (measured on MSFS 2024,
-    /// 2026-10-05, record/areas/sync/log.md, "Two writes in one frame land in the order sent, and
-    /// a write shows within 2 frames").
+    /// 2026-10-05).
     pub(crate) fn steps_to(&self, i: usize, s: &Steps, wanted: &Value) -> Option<(Chain, Count)> {
         let slot = self.state.get(i)?;
         let from = match self.runs.get(&Slot::State(i)).and_then(|r| r.count) {
@@ -1240,11 +1227,10 @@ impl Engine {
     /// turns its card with whole degrees of `K:GYRO_DRIFT_SET`, adds each arrival's turn once. A
     /// machine sends an entry at most 20 times a second, so two arrivals come at least 50ms apart,
     /// and a write that takes 2 frames to show takes 67ms at 30 fps (measured on MSFS 2024,
-    /// 2026-10-05, record/areas/sync/log.md, "Two writes in one frame land in the order sent, and
-    /// a write shows within 2 frames"), so the second arrival can find `state` still at the
-    /// reading before the first. So `state` holds, as the entry's own value, the newest pending
-    /// value of a run that wrote something, as a stepping write counts from its own steps, and
-    /// any other function reads the reading. It hands back the run and the value it aimed from.
+    /// 2026-10-05), so the second arrival can find `state` still at the reading before the first.
+    /// So `state` holds, as the entry's own value, the newest pending value of a run that wrote
+    /// something, as a stepping write counts from its own steps, and any other function reads the
+    /// reading. It hands back the run and the value it aimed from.
     pub(crate) fn run_aimed(
         &mut self,
         i: usize,
@@ -1366,9 +1352,7 @@ impl Engine {
     /// A catch-up write still waiting for its entry's first reading a check after the catch-up
     /// started is made, and flagged as never landed. Without this, an `instrument()` entry no
     /// panel reads holds the catch-up open, and the stream holds everything this machine sends
-    /// for as long as it's open: six of the Baron 58P's did (measured on MSFS 2024, 2026-11-09,
-    /// record/areas/sync/log.md, "The first session in the sim stopped on a catch-up that six
-    /// unread instrument() entries held open").
+    /// for as long as it's open: six of the Baron 58P's did (measured on MSFS 2024, 2026-11-09).
     fn unread_catch_up(&mut self, cx: Ctx, out: &mut Vec<Out>) {
         let Some(c) = self.catch_up.as_ref() else {
             return;

@@ -71,10 +71,9 @@ test("the link is lost 4s to 5s into each outage, and comes back after it", { ti
     await a.hear(/^net up \S+ again=true restart=0$/, { after: after[0], ms: 60_000 })
     await b.hear(/^net up \S+ again=true restart=0$/, { after: after[1], ms: 60_000 })
     t.diagnostic(`a core suspended for 60s: up again ${(performance.now() - resumed).toFixed(0)}ms after it resumed`)
-    // On a link up again, the cockpit stream on each side replays what the other lacks
-    // (record/areas/sync/05-units.md, "Kept messages and a replay"). A link that moves raises
-    // `LinkUp` again, and a replay sent on the connection it left can be lost, so the count to
-    // hold is a replay for each outage, not one for each `LinkUp`.
+    // On a link up again, the cockpit stream on each side replays what the other lacks. A link that
+    // moves raises `LinkUp` again, and a replay sent on the connection it left can be lost, so the
+    // count to hold is a replay for each outage, not one for each `LinkUp`.
     const outages = 5
     for (const [core, other] of [[a, b], [b, a]] as const) {
       const ups = other.heard().filter((l) => /^net up \S+ again=true/.test(l)).length

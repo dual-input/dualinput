@@ -1,8 +1,7 @@
 // State sync between bench cores on the stand-in sim: each route a control can take through the
 // sim, a value's echo, the notification for a write that never lands, the guard on Ready, and the
 // catch-ups of a late joiner and of a crew at preflight's end, on a small profile of the
-// scenario's own, built as a local bundle
-// (record/areas/sync/05-units.md, "Cases for the bench").
+// scenario's own, built as a local bundle.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -282,9 +281,7 @@ test("a following machine never flags what the PF owns, and writes it at the old
   const { pf, pm } = await crew(t, "take-over")
   // The stand-in takes no K:SET_TRIM, so the pilot monitoring's trim stays where its own systems
   // hold it, as a following 58P's autopilot held its trim against every write in the sim
-  // (measured on MSFS 2024, record/areas/sync/log.md, "2026-11-12: In the first flight with
-  // friends 14 of state sync's writes read another value 1.5s later, 11 on the following
-  // machine, the elevator trim and autopilot modes among them").
+  // (measured on MSFS 2024, 2026-11-12).
   setVariable(pf, "L:TRIM", 5)
   await settles("the PM's write of the PF's trim", () => keysSent(pm, "SET_TRIM", 5), 1)
   await sleep(2_000)
@@ -375,9 +372,7 @@ test("altitude hold and vertical speed mode changed in one frame leave the other
   const { pf, pm } = await crew(t, "coupled")
   // The pilot monitoring's autopilot as the 58P's KFC 150 has it: altitude hold's event turns
   // vertical speed mode off, and vertical speed mode's turns altitude hold off, each in the order
-  // sent (record/areas/sync/log.md, "2026-11-19: No route showed an autopilot event's effect in
-  // the frame it was sent, so a guard in the sim reads the old mode, and the events of one frame
-  // apply in the order sent").
+  // sent (measured on MSFS 2024, 2026-11-19).
   const rule = (event: string, then: { then: "flip"; name: string } | { then: "set"; name: string; value: number }) =>
     pm.core.act({ act: "rule", when: { when: "sent", name: event }, after_ms: 0, then })
   rule("AP_ALT_HOLD", { then: "flip", name: "L:ALT_HOLD" })

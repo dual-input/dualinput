@@ -560,8 +560,7 @@ impl Raw {
 
 /// The names Dual Input gives a script that a write line's expressions can't use: a line converts
 /// the value it's given, so reading `state` or writing more makes it a write function, and the
-/// engine runs a line as a name, which waits for no other entry's write
-/// (record/areas/sync/05-units.md, the note of stage 25). `reservedNames` in
+/// engine runs a line as a name, which waits for no other entry's write. `reservedNames` in
 /// src/engines/profile-build/src/driver.js lists the names a script can't declare, so a name added
 /// there goes here too.
 fn refused_in_line(name: &str) -> Option<String> {

@@ -1,6 +1,6 @@
-# The A350's stepped baro, for state sync's cases in the sim (record/areas/sync/05-units.md): the
-# captain's baro knob has no value of its own, and its commands move it 1 hPa each at most one
-# command every 2 frames (measured on MSFS 2024, 2026-10-05, record/areas/sync/log.md).
+# The A350's stepped baro, for state sync's cases in the sim: the captain's baro knob has no
+# value of its own, and its commands move it 1 hPa each at most one command every 2 frames
+# (measured on MSFS 2024, 2026-10-05).
 maker: iniBuilds
 name: A350 session check
 status: experimental

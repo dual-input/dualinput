@@ -182,9 +182,7 @@ async function flying(c: Session, part: Part): Promise<boolean> {
   if (!there()) c.say(`Start the sim if it isn't running, ${part.words} Page Up skips ${part.aircraft}.`, true)
   c.guide.skipped()
   // An aircraft can go back to loading in its first seconds, so the flight counts as loaded once
-  // it has flown for 15s straight (measured on MSFS 2024, 2026-11-09, record/areas/sync/log.md,
-  // "Stage 14's session in the sim passed in four aircraft, and no aircraft took an H: event our
-  // module fired").
+  // it has flown for 15s straight (measured on MSFS 2024, 2026-11-09).
   for (let since = Date.now(); !there() || Date.now() - since < 15_000; await sleep(250)) {
     if (c.guide.skipped()) {
       c.skip(`${part.aircraft}, with Page Up`)

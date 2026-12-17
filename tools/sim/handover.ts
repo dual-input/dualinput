@@ -231,9 +231,7 @@ async function inTheAir(c: Session): Promise<void> {
   // engages altitude hold at the altitude both aircraft fly. Engaged in the same change as the
   // jump to 3,000 ft, the 58P's autopilot held 300 ft, likely the altitude it had reached on the
   // way up as the mode engaged (unverified), and the 58P dived for it after taking control
-  // (measured on MSFS 2024, 2026-11-18, record/areas/sync/log.md, "In stage 14b's session the
-  // 58P took every preset value and its heading bug followed, and as it took control its own trim
-  // fell and it banked, after our trim write went out").
+  // (measured on MSFS 2024, 2026-11-18).
   for (const started = Date.now(); Math.abs((await readSim("A:PLANE ALTITUDE", "feet")) - target) > 50; ) {
     if (Date.now() - started > 15_000) throw new Failed("the 58P didn't come up to the second pilot's altitude within 15s")
     await sleep(250)

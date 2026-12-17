@@ -1,5 +1,5 @@
 //! State sync, the feature that makes a switch, knob, or lever one pilot moves also move in the
-//! other pilot's cockpit (record/areas/sync/05-units.md, "State sync").
+//! other pilot's cockpit.
 //!
 //! It holds one sync engine for the loaded profile, and joins it to the rest of the core: what
 //! the engine watches comes through sim variables, its changes go out on the cockpit stream,

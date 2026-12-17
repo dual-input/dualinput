@@ -1,5 +1,4 @@
-//! State sync's messages: its cockpit kinds and catch-up step, and its slice
-//! (record/areas/sync/05-units.md, "State sync").
+//! State sync's messages: its cockpit kinds and catch-up step, and its slice.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

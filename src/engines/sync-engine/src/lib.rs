@@ -1,6 +1,6 @@
 //! The sync engine: for one loaded profile, what each entry watches, how to write it, whether a
 //! reading is a local change or the read back of a write, which of two changes wins, and the
-//! state a catch-up hands over (record/areas/sync/05-units.md, "The sync engine").
+//! state a catch-up hands over.
 //!
 //! It does no I/O and reads no clock. Each call takes the time and the roles in `Ctx`, and the
 //! engine answers with `Out`s, which state sync, the feature that joins it to the sim and the
@@ -32,18 +32,16 @@ use crate::state::{StateSlot, Waiting};
 /// A value still pending this long after its write, or after a stepping write's last step, is
 /// flagged. A profile watches the switch it writes, which shows a write within a few frames, as
 /// the Fenix's switches did in about 130ms, and the slowest watch is an `instrument()` entry,
-/// which its panel module reads every 250ms, so 1.5s leaves a wide margin (measured on MSFS
-/// 2024, 2026-11-09, record/areas/sync/log.md, "Stage 14's session in the sim passed in four
-/// aircraft, and no aircraft took an H: event our module fired"). State sync waits as long
-/// after a load before its catch-up step can give, for every watch's first reading, and the
-/// profile extension's `serve` notes a local change this long after a Run with it (`CHECK` in
-/// tools/profile-builder/src/serve/sync_log.rs), so change both together.
+/// which its panel module reads every 250ms, so 1.5s leaves a wide margin (measured on MSFS 2024,
+/// 2026-11-09). State sync waits as long after a load before its catch-up step can give, for every
+/// watch's first reading, and the profile extension's `serve` notes a local change this long after
+/// a Run with it (`CHECK` in tools/profile-builder/src/serve/sync_log.rs), so change both
+/// together.
 pub const CHECK: u64 = 1_500_000;
 /// A token, or an `ignore`, that no occurrence uses within this long expires, since an aircraft
-/// that masks an event never reports it, and the token would swallow the pilot's next press
-/// (record/areas/sync/02-live-sync.md, "Keeping a change from applying twice").
+/// that masks an event never reports it, and the token would swallow the pilot's next press.
 const TOKEN: u64 = 1_000_000;
-/// An aircraft counts as settled this long after Ready to fly (decision 048).
+/// An aircraft counts as settled this long after Ready to fly.
 pub const SETTLE: u64 = 30_000_000;
 /// The largest value a change carries, as sent (decision 046).
 const MOST_BYTES: usize = 4 * 1024;
@@ -79,8 +77,7 @@ pub enum Ready {
     /// Its `RTC_END` came before the load, at this stamp.
     At(u64),
     /// This core missed it, having found the sim already flying, as after a core restart, so
-    /// the aircraft counts as settled at once (record/areas/sync/04-order-and-recovery.md, "A
-    /// core that restarts").
+    /// the aircraft counts as settled at once.
     Missed,
 }
 
@@ -258,8 +255,7 @@ pub enum Flagged {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Why {
-    /// Every machine's own aircraft keeps changing it (record/areas/sync/04-order-and-recovery.md,
-    /// "Entries the aircraft drives itself").
+    /// Every machine's own aircraft keeps changing it.
     Driven,
     /// Its write function reached the sandbox's time or memory limit.
     Limit(String),

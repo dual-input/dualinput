@@ -31,10 +31,7 @@ const FRAME: Duration = Duration::from_micros(33_334);
 /// How close a reading is to the value a write was given to count as near it, as a share of the
 /// larger of the two. A control that rounds what it's given ends within it, as the 58P's heading
 /// bug read a written 1° back as 1.0107°, 1% off, while the nearest of the other writes that
-/// flight's logs flag as never landed ended 17% off (measured on MSFS 2024, 2026-11-16,
-/// record/areas/sync/log.md, "The drift after a handover was the host's heading bug, which no
-/// write moved after its first, and every `_Set` preset that missed took the value of its first
-/// call").
+/// flight's logs flag as never landed ended 17% off (measured on MSFS 2024, 2026-11-16).
 const NEAR: f64 = 0.05;
 
 /// The rows `serve` keeps, oldest first.

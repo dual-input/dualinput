@@ -1,8 +1,7 @@
 // State sync's cases in the sim, for one session with someone at the sim
-// (record/areas/build/plan.md, "14 State sync"; record/areas/sync/05-units.md, "Cases for the
-// bench"): the real core flies, and a bench core on a stand-in plays the second pilot. It runs
-// the five aircraft the cases need, one flight each, reading what it can through the sim's
-// inspector, and writes report.txt in the run's folder.
+// (record/areas/build/plan.md, "14 State sync"): the real core flies, and a bench core on a
+// stand-in plays the second pilot. It runs the five aircraft the cases need, one flight each,
+// reading what it can through the sim's inspector, and writes report.txt in the run's folder.
 //
 //   node tools/build.ts install                       with the sim closed
 //   node tools/bench.ts state-sync                    once, so target/bench holds this tree
@@ -160,8 +159,7 @@ async function fly(plane: Plane, c: { real: Desktop; second: Core; say: Flight["
   await until(() => (flying() ? true : undefined), 60 * 60_000)
   // The A220 went back to Loading 7s after it first flew, a second load of its own, so the
   // flight counts as loaded once it has flown for 15s straight (measured on MSFS 2024,
-  // 2026-11-09, record/areas/sync/log.md, "Stage 14's session in the sim passed in four
-  // aircraft, and no aircraft took an H: event our module fired").
+  // 2026-11-09).
   for (let since = Date.now(); Date.now() - since < 15_000; await sleep(250)) {
     if (!flying()) {
       await until(() => (flying() ? true : undefined), 10 * 60_000)

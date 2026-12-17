@@ -1102,9 +1102,8 @@ impl Sim {
     }
 
     /// `SimConnect_EnumerateInputEvents`' answer, in pages, with each name in capitals, as the
-    /// sim listed the Baron 58P's `ELECTRICAL_Battery_1` as `ELECTRICAL_BATTERY_1` (measured
-    /// on MSFS 2024, 2026-11-09, record/areas/sync/log.md, "The first session in the sim stopped
-    /// on a catch-up that six unread instrument() entries held open").
+    /// sim listed the Baron 58P's `ELECTRICAL_Battery_1` as `ELECTRICAL_BATTERY_1` (measured on
+    /// MSFS 2024, 2026-11-09).
     fn list_inputs(&mut self, connection: Connection, request: u32) {
         let events: Vec<InputEvent> = self
             .world

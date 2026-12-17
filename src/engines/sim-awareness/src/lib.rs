@@ -163,8 +163,7 @@ impl SimAwareness {
                     // The last run's page, aircraft, departure, and pause describe a sim that
                     // has gone, so a new run starts with none, and the new sim reports its
                     // own. How the last run ended stays, for the crew's notification that their sim
-                    // closed or crashed (record/areas/sync/04-order-and-recovery.md, "A sim that
-                    // closed").
+                    // closed or crashed.
                     *self = SimAwareness {
                         stage: Stage::Starting,
                         run: Some(SimRun { process, created }),

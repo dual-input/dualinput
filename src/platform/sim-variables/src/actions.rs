@@ -1,5 +1,4 @@
-//! Carrying out a feature's actions, each through the route its kind of name takes
-//! (record/areas/sync/05-units.md, "Reaching the sim").
+//! Carrying out a feature's actions, each through the route its kind of name takes.
 
 use kernel::Cx;
 use messages::module::slots::EventsSlot;
@@ -23,7 +22,7 @@ enum Step {
 /// `actions` as the steps that carry them out, in their order. `H:` events, input events'
 /// presets, and `K:` events go to the routine as a batch, ended by each action SimConnect makes,
 /// so a write function's actions go out in its call order, though whether the sim keeps that
-/// order between two routes is unverified (record/areas/sync/05-units.md, "Reaching the sim").
+/// order between two routes is unverified.
 fn steps(actions: Vec<Action>) -> Vec<Step> {
     let mut steps = Vec::new();
     let mut batch = Vec::new();

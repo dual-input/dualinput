@@ -255,7 +255,7 @@ export class PageClient {
   }
 
   // A press played into a cockpit already caught up would undo the catch-up, so nothing waits
-  // for a socket: a send with none open is dropped (decision 041).
+  // for a socket: a send with none open is dropped.
   private send(message: FromClient): boolean {
     if (!this.socket || !this.open) return false
     this.socket.send(JSON.stringify(message))

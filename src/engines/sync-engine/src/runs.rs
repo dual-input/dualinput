@@ -1,6 +1,6 @@
 //! A write in progress: its actions, each sent the times its chain asks, spaced at its pace, a
 //! stepping write's steps among them, and the waits a write function put between them, which the
-//! engine sends as the sim's frames come (record/areas/sync/05-units.md, "Writing").
+//! engine sends as the sim's frames come.
 
 use std::collections::VecDeque;
 
@@ -286,10 +286,10 @@ impl Engine {
     ///
     /// So this machine doesn't send the consequence of its own write to the crew as its pilot's
     /// change, a run that sends anything starts its entry's `ignore`, since a write can set off
-    /// what a press would, though no aircraft has shown it yet (record/areas/sync/log.md,
-    /// 2026-12-13). A run that replaces one still under way sets that consequence off once for
-    /// both, so the old run's unused `ignore`s go as the new run starts its own, or the spare
-    /// would take the pilot's next press of that name within 1s.
+    /// what a press would, though no aircraft has shown it yet. A run that replaces one still
+    /// under way sets that consequence off once for both, so the old run's unused `ignore`s go as
+    /// the new run starts its own, or the spare would take the pilot's next press of that name
+    /// within 1s.
     pub(crate) fn start(&mut self, slot: Slot, mut run: Run, cx: Ctx, out: &mut Vec<Out>) {
         let sends = run.sends();
         if let Some(old) = self.runs.remove(&slot) {
@@ -462,8 +462,7 @@ impl Engine {
     /// arrived, and the receiving PC would send it back as its pilot's press, for the sender's
     /// PC to hold and send back in turn. A consequence the release sets off would go back the
     /// same way, from a state entry's write as from an event entry's, so every run's `ignore`s
-    /// last as an event entry's token does. `Engine::expire` keeps both while the run runs
-    /// (record/areas/sync/05-units.md, the note of 2026-12-02).
+    /// last as an event entry's token does. `Engine::expire` keeps both while the run runs.
     fn ended(&mut self, slot: Slot, run: Run, cx: Ctx, out: &mut Vec<Out>) {
         if let Some(step) = run.closing {
             self.note_slot(slot, run.row, cx.at, || step);

@@ -238,8 +238,7 @@ async function alone(real: Desktop, c: Session): Promise<void> {
   await until(() => (flying() ? true : undefined), 60 * 60_000, "a flight in the 58P")
   // The A220 went back to Loading 7s after it first flew, a second load of its own, so the
   // flight counts as loaded once it has flown for 15s straight (measured on MSFS 2024,
-  // 2026-11-09, record/areas/sync/log.md, "Stage 14's session in the sim passed in four
-  // aircraft, and no aircraft took an H: event our module fired").
+  // 2026-11-09).
   for (let since = Date.now(); Date.now() - since < 15_000; await sleep(250)) {
     if (!flying()) {
       await until(() => (flying() ? true : undefined), 10 * 60_000, "the 58P's flight to load again")

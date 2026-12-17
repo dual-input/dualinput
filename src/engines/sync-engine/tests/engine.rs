@@ -1,7 +1,6 @@
 //! The sync engine's own tests, with no core and no sim: each machine is an engine, a frame is a
 //! `frame` call, and the test plays the aircraft's readings and the stream's deliveries by hand,
-//! from the sync units' cases for the bench (record/areas/sync/05-units.md, "Cases for the
-//! bench").
+//! from the sync units' cases for the bench.
 
 // The timing test reads the clock, which the root's clippy.toml forbids only in code on the loop.
 #![allow(clippy::disallowed_methods)]
@@ -3532,8 +3531,7 @@ fn turns(acts: &[Action]) -> Vec<f64> {
 }
 
 /// A drift goes out once it's the tolerance from the last counted value, and no reading before
-/// it does; without a tolerance, every reading goes out, as it did before the tolerance
-/// (record/areas/sync/05-units.md, the note of stage 25b).
+/// it does; without a tolerance, every reading goes out, as it did before the tolerance.
 #[test]
 fn a_drift_sends_nothing_until_it_passes_the_tolerance_then_sends_once() {
     let drift = l("DRIFT");
@@ -3650,8 +3648,7 @@ fn a_shared_entry_drifting_on_two_machines_within_its_tolerance_isnt_counted_as_
 
 /// A second arrival before the first's write lands works out its turn from where that write
 /// will land, so a function that adds a turn, as the C172's heading indicator does, adds each
-/// once; reading `state` alone, it would turn 1 and then 2 (record/areas/sync/05-units.md, the
-/// note of stage 25b).
+/// once; reading `state` alone, it would turn 1 and then 2.
 #[test]
 fn a_function_given_a_second_arrival_before_its_first_write_lands_turns_from_where_it_will_land() {
     let (drift, p) = heading_indicator(Owner::PilotFlying, Some(0.1));
@@ -3942,8 +3939,7 @@ fn a_write_that_sends_nothing_keeps_the_ignore_of_the_run_it_replaces() {
 }
 
 /// The C172's clock: its top display's mode steps with each press of its button, so a write
-/// from 0 to 2 presses twice, and the mode passes 1 on its way (record/areas/sync/log.md,
-/// 2026-12-02).
+/// from 0 to 2 presses twice, and the mode passes 1 on its way.
 fn clock() -> (Name, Resolved) {
     let mode = l("CLOCK_TOP_MODE");
     let function = r#"(value) => {

@@ -144,8 +144,7 @@ struct Inputs<K> {
     /// Each name's hash, from the pages so far, under the name in capitals. The sim lists names
     /// in capitals, the Baron 58P's `ELECTRICAL_Battery_1` as `ELECTRICAL_BATTERY_1`, while an
     /// aircraft's files and our profiles spell them as the aircraft declares them (measured on
-    /// MSFS 2024, 2026-11-09, record/areas/sync/log.md, "The first session in the sim stopped on
-    /// a catch-up that six unread instrument() entries held open").
+    /// MSFS 2024, 2026-11-09).
     hashes: BTreeMap<String, u64>,
     /// Whether the last page has come.
     whole: bool,
@@ -446,11 +445,10 @@ impl<K: Clone> Client<K> {
     }
 
     /// Hears the sim's event `name` from now on, through one group of the connection's that
-    /// never masks, at the highest priority, as FS Copilot hears a profile's `K:` entries
-    /// (record/areas/sync/05-units.md, "Reaching the sim"). Returns the client event its
-    /// messages carry, and the calls that make it. The sim refused a priority for a group with
-    /// no events in it, so the group's first event goes in first (measured on MSFS 2024,
-    /// 2026-10-07, record/areas/flight-controls/log.md).
+    /// never masks, at the highest priority, as FS Copilot hears a profile's `K:` entries.
+    /// Returns the client event its messages carry, and the calls that make it. The sim refused
+    /// a priority for a group with no events in it, so the group's first event goes in first
+    /// (measured on MSFS 2024, 2026-10-07, record/areas/flight-controls/log.md).
     pub fn listen(&mut self, by: &K, name: &str) -> (u32, Vec<Op>) {
         let (event, mut ops) = self.event(by, name);
         let first = self.listening.is_none();

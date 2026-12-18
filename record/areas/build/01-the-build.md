@@ -7,6 +7,9 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 ```
 
 > **Note**
+> Since 2026-12-18, a release's published notes are the merged pull request's description with one more line below it, a link to every change on the project memory's Changes page, so where this page says the description is the notes, it means the notes as the user writes them: [release notes end with a link to every change](https://github.com/dual-input/memory/blob/main/notes/changes/2026-12-18-release-notes-end-with-a-link-to-every-change.md).
+
+> **Note**
 > Since 2026-12-15, Claude drafts a release's notes from all its commits, and the user edits them in the release pull request's description, since notes joined from each commit's `Release-Note:` trailer never mentioned the profile extension in the release that brought it, 0.2.0, and announced in 0.3.0 a field that 0.3.0 had already renamed (user, 2026-12-15).
 > In [a release](#a-release), what it says of the trailers no longer holds:
 >

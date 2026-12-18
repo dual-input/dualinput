@@ -56,13 +56,19 @@ const RELEASE_TITLE = /^chore\(release\): (\d+\.\d+\.\d+)(?: \(#\d+\))?$/
 /** The branch the release pull request comes from, which `pr` rewrites from main each time. */
 const BRANCH = "release"
 
+/**
+ * The end of every release's notes, which `pack` adds below the user's, so the release pull
+ * request's description stays theirs alone, and the notes point to every change, small ones too.
+ */
+const NOTES_END = "---\n\nEvery change to Dual Input, day by day, is on [memory.dualinput.app/changes](https://memory.dualinput.app/changes)."
+
 main(() => {
   const [step, ...args] = process.argv.slice(2)
   const commit = args.length === 1 && /^[0-9a-f]{40}$/.test(args[0]!) ? args[0]! : undefined
   if (step === "pack" && args.length === 0) {
     if (!fs.existsSync(RELEASE_FOLDER)) throw new Failed(`${RELEASE_FOLDER} holds no release; run node tools/build.ts release first`)
     const notes = path.join(RELEASES, "..", "release-notes.md")
-    fs.writeFileSync(notes, process.env.GITHUB_REPOSITORY ? `${written(mergedFor(workspaceVersion()))}\n` : "Packed on a developer's PC, so it has no notes.\n")
+    fs.writeFileSync(notes, process.env.GITHUB_REPOSITORY ? `${written(mergedFor(workspaceVersion()))}\n\n${NOTES_END}\n` : "Packed on a developer's PC, so it has no notes.\n")
     pack(workspaceVersion(), notes)
     const extension = extensionVsix(EXTENSION_PACKAGE)
     if (!fs.existsSync(extension)) throw new Failed(`${extension} isn't built; node tools/build.ts release builds it`)
@@ -117,6 +123,12 @@ function releasePullRequests(state: "open" | "closed"): PullRequest[] {
 /** A description as it was written: GitHub's editor ends its lines in CRLF. */
 function written(pull: PullRequest | undefined): string {
   return (pull?.body ?? "").replace(/\r\n/g, "\n").trim()
+}
+
+/** A published release's notes as the user wrote them, without `NOTES_END`, which Claude would take for their wording. */
+function theirs(body: string): string {
+  const notes = body.replace(/\r\n/g, "\n").trim()
+  return notes.endsWith(NOTES_END) ? notes.slice(0, -NOTES_END.length).trim() : notes
 }
 
 /**
@@ -225,7 +237,7 @@ function notesFor(last: string, open: PullRequest | undefined): { notes: string;
     const since = current ? output("git", ["merge-base", "HEAD", "FETCH_HEAD"]).trim() : last
     if (current && !nextVersion(last, commitsSince(since))) return { notes: current }
     if (pull && !pull.draft) run("gh", ["pr", "ready", String(pull.number), "--undo", "--repo", repository()])
-    const draft = draftNotes(since, current, recent.map((r) => `# ${r.tag_name}\n\n${r.body}`).join("\n\n"))
+    const draft = draftNotes(since, current, recent.map((r) => `# ${r.tag_name}\n\n${theirs(r.body)}`).join("\n\n"))
     const now = releasePullRequests("open")[0]
     // The user edited the description while Claude wrote, so Claude starts again from their text.
     if (written(now) !== current) pull = now

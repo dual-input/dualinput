@@ -70,22 +70,22 @@
   also: [relay servers, relay, relays]
   definition: One of our servers, which carries the connection between two PCs that can't reach each other directly, with more delay.
 
-# record/areas/sync/01-profile-entries.md
+# dual-input/memory, parts/profiles.md
 - term: profile
   also: [profiles]
   definition: The file that tells Dual Input which controls of one aircraft to sync, where to read each one, and how to set it.
 
-# record/areas/profiles/01-format-and-delivery.md, "Modules"
+# dual-input/memory, parts/profiles/modules.md
 - term: module
   also: [modules]
   definition: A file of entries for an instrument or a system that several aircraft share, such as the G1000 or the fuel tanks, which each profile imports, so the entries are written once.
 
-# record/areas/profiles/01-format-and-delivery.md, "The aircraft and its variants"
+# dual-input/memory, parts/sim/packages.md
 - term: preset
   also: [presets]
   definition: One configuration of an aircraft built the MSFS 2024 way, such as the C172 on skis, kept in a folder of its own inside the aircraft's folder.
 
-# record/areas/sync/01-profile-entries.md, "State entries" and "Event entries"
+# dual-input/memory, notes/how-it-works/what-does-a-profile-entry-tell-the-sync-engine.md
 - term: state entry
   also: [state entries]
   definition: A control in a profile whose value Dual Input reads. Dual Input sets the value in the other cockpits whenever it changes, and again for a pilot who joins late or reconnects.
@@ -94,7 +94,7 @@
   also: [event entries]
   definition: Something in a profile that Dual Input can only see happen, such as a button's event. Dual Input repeats it in the other cockpits as it happens, but not for a pilot who joins later.
 
-# record/areas/profiles/01-format-and-delivery.md, "Write functions"
+# dual-input/memory, notes/how-it-works/how-does-a-write-function-run.md
 - term: write function
   also: [write functions]
   definition: JavaScript in a profile entry's write, which Dual Input runs with the value to set, for a control that needs more than one write or a condition.

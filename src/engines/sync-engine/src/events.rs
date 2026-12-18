@@ -390,7 +390,7 @@ impl Engine {
         }
         // The occurrence carries the value the pulse rose to, so a write of the pulse's own
         // variable replays it, as the A350's cockpit sets a command variable to 1 for its module
-        // to act on and clear (record/areas/sync/01-profile-entries.md, "Event entries").
+        // to act on and clear.
         self.occurred(i, Some(now), cx, out);
     }
 

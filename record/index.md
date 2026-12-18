@@ -29,9 +29,8 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/traffic-atc/01-traffic-and-atc.md](areas/traffic-atc/01-traffic-and-atc.md): how the traffic host's AI traffic appears as frozen copies drawn every frame on the other machines, and how the ATC host's ATC app plays in the crew's headsets.
 - [areas/plugins/log.md](areas/plugins/log.md): what we found reading the Baron 58P's gauges for the settings only their JavaScript holds, and QuickJS-ng for what a replay can't repeat.
 - [areas/plugins/01-plugins.md](areas/plugins/01-plugins.md): why v1 has no plugins, how a profile reads a gauge's JavaScript through `instrument()` and writes it through the gauge's `H:` events, and the sandbox's rules for profiles' scripts.
-- [areas/sync/01-profile-entries.md](areas/sync/01-profile-entries.md): what a profile says about an aircraft's cockpit, its state and events blocks, and the writer API.
 - [areas/session/01-roles-and-members.md](areas/session/01-roles-and-members.md): who is in a session, the table of roles with the PF and the traffic and ATC host, and how each role moves.
-- [areas/profiles/01-format-and-delivery.md](areas/profiles/01-format-and-delivery.md): how a profile and its plugin are written, checked, and limited, and how CI publishes them and the core fetches them.
+- [areas/profiles/01-format-and-delivery.md](areas/profiles/01-format-and-delivery.md): how a profile's script is limited, and how CI publishes profiles and the core fetches them.
 - [areas/profiles/02-units.md](areas/profiles/02-units.md): the profile engine's, the profile builder's, and the profile loader's interfaces, and how a bundle is built, published, fetched, cached, pinned, and loaded.
 - [areas/profiles/03-the-extension.md](areas/profiles/03-the-extension.md): the profile extension for VS Code, what an author sees and does in it, and the language server behind it.
 - [areas/profiles/08-the-mcp-server.md](areas/profiles/08-the-mcp-server.md): the MCP server through which an AI tool helps a profile's author, and how `authoring` serves several clients at once.
@@ -83,7 +82,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/037-while-a-link-is-lost.md](decisions/037-while-a-link-is-lost.md): While a link is lost, the PF flies on, a PM that lost the flying machine locks, and any pilot can take control.
 - [decisions/038-clock-offset-from-timed-exchange.md](decisions/038-clock-offset-from-timed-exchange.md): A receiver estimates each sender's clock offset from one timed exchange a second.
 - [decisions/044-table-of-roles.md](decisions/044-table-of-roles.md): v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand.
-- [decisions/045-profile-format-yaml-and-javascript.md](decisions/045-profile-format-yaml-and-javascript.md): A profile is YAML whose script is JavaScript, where names only name and only `write()` writes.
 - [decisions/046-sandbox-runtimes-and-limits.md](decisions/046-sandbox-runtimes-and-limits.md): Each aircraft's profile and plugin run in runtimes of their own, with 64 MB each, 100ms a call, and 4 KB a value.
 - [decisions/047-sandbox-time-limit-counts-interrupt-checks.md](decisions/047-sandbox-time-limit-counts-interrupt-checks.md): The sandbox's time limit counts QuickJS-ng's interrupt checks, not the clock.
 - [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.

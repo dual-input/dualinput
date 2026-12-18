@@ -147,7 +147,7 @@ fn engine_ctx(cx: &Cx) -> Option<Ctx> {
 /// Every pilot's checklist: each counting entry's name and starting value, then the items the
 /// profile's `checklist` holds. A machine steps a counted control from its own shadow, so one
 /// whose aircraft starts anywhere but the default lands off the crew's value with nothing to show
-/// it, whoever flies (record/areas/sync/01-profile-entries.md's note of 2026-12-15).
+/// it, whoever flies (user, 2026-12-15).
 fn checklist(profile: &Resolved) -> Vec<ChecklistRow> {
     let counted = profile.state.iter().filter_map(|entry| match &entry.read {
         profile_engine::Read::Count(count) => Some(ChecklistRow {

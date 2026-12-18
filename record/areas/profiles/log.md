@@ -1,7 +1,7 @@
 # Profiles: log
 
 What our experiments and the build found about building profiles' bundles and delivering them to pilots, newest entry first.
-Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
+Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, and those about the profile format, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md), on 2026-12-18, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
 TypeScript's own compiler type-checks and compiles inside the QuickJS-ng we embed, with the same results as under Node, in about 0.66s for a profile of 300 write functions once it's loaded, which takes 0.24s.
 GitHub Pages answers a repeat fetch of an unchanged file with a 304 and no body.
 The sandbox's context runs QuickJS-ng's base objects and lacks JSON, Map, Set, Date, and Promise, which level 1's declarations follow.
@@ -11,7 +11,7 @@ None needs the sim.
 
 ## 2026-12-17: Authoring's check of `O()` paths ran in the sim, and stopped after the first session of a core's run
 
-**Asked:** does the check of an `O()` name's path, which had run only on the bench ([2026-12-03](#2026-12-03-profiles-name-a-components-o-variable-with-o-and-authoring-checks-its-path-in-the-flight)), tell a right path from a wrong one in a flight?
+**Asked:** does the check of an `O()` name's path, which had run only on the bench ([2026-12-03](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-can-a-profile-name.md)), tell a right path from a wrong one in a flight?
 
 **Found:** on MSFS 2024 SunRise 12.2.282174.999, in the C172SP Classic Passengers, with the user's C172 profile open in VS Code and the core of b7335858:
 
@@ -311,64 +311,6 @@ Dual Input's own `pages` branch and its Pages site are gone (user, 2026-12-06).
 
 **Affects:** [09-getting-and-submitting](09-getting-and-submitting.md), whose known limits gained the gap a release that breaks one live profile leaves.
 
-## 2026-12-06: An import's `exclude` leaves out entries its module brings, and the profile may define its own under their keys
-
-An import item took only `variants`, and a key defined in two files failed the load, so a profile had no way to drop or replace an entry a module brought, as another aircraft taking the G1000 module without some of its buttons would need.
-The user agreed on 2026-12-05 that an import item takes `exclude`, a list of the module's entry keys, with these rules: exact keys only, since a pattern would drop an entry a module adds later; a key the module doesn't have fails the load; a profile replaces an entry by excluding it and defining its own under its key; and a read of an excluded entry fails as a read of a missing entry does.
-Excluding a module's displays, and excluding an entry from some variants alone, wait for a profile that needs them.
-The user made it a patch rather than a build stage, and chose to have the formatter write `exclude` a line to a key, as it writes `ignore`, over brackets on one line, as it writes `variants` (user, 2026-12-06).
-
-What we built:
-
-- `exclude` is a field of an import written as a key, and a module can't hold it (`IMPORT_ITEM` in `src/engines/profile-engine/src/blocks.rs`), so a module's own import that takes it fails with `module-only`, as one with `variants` does.
-- Each of the profile's imports carries its `exclude` (`Import` in `src/engines/profile-engine/src/source.rs`), and a module that another module imports comes in through each of the profile's imports of that other module, carrying that import's `exclude`, so `exclude` reaches the entries of a module's own imports, as `variants` does.
-  We chose that over a module's own entries alone, since otherwise a profile would have no way to drop an entry of a module the G1000's module imports: importing that module itself, with `exclude`, would leave the entry coming in through the G1000's import.
-- The checker leaves out an entry that every import bringing it excludes, before it reads the entry (`Brought::keeping`).
-  So `key-twice` never counts it, neither the program TypeScript checks nor the bundle holds it, and the profile's own entry under its key replaces it.
-  When two imports reach one module, an entry that one of them excludes stays wherever the other applies, as `an_entry_two_imports_bring_stays_where_one_keeps_it` shows with `gns`, which imports `adf`.
-- An excluded key that names no entry the import brings fails with `exclude-missing` at the key: "`gns` brings no entry `gns_cmo`, so there's nothing to exclude. The nearest is `gns_com`", the nearest being a key a letter or two off, as a missing module's is.
-  An import whose module didn't load adds no error for its keys beside its `module-missing`.
-- A write function that reads an excluded entry, the profile's or another of the module's own, fails TypeScript's check as a read of a key no entry has does, since its check file's `state` doesn't declare it.
-- A core needs no change: a bundle holds no `import`, and at release 0.2.0 too its writer skipped `import` and its checker refused one in a bundle (read in Dual Input 0.2.0, the release commit `db46b1d1`, `src/engines/profile-engine/src/bundle.rs` and `check.rs`), so the bundle of a profile that excludes holds the entries it keeps and nothing new.
-
-The editor's half (`src/engines/profile-language/src/navigate.rs` and `complete.rs`):
-
-- `exclude` completes under an import written as a key, and accepting it writes `exclude:` with a dash on the line below.
-  At the dash, the key of each entry the import brings completes, its own module's and its imports', with the entry's name beside it, leaving out keys the list holds on other lines.
-  In brackets the next key completes too, but a key the open list already holds isn't left out, since the outline reads a list in brackets only once it's closed.
-  The language server hands completion the folder's files for this, as it does Go to Definition.
-- Go to Definition goes from an excluded key to the entry in whichever of the module's files declares it, and a hover on the key names the entry, its kind, and that file.
-- Find All References and Rename on an entry reach each import that excludes it, so renaming a module's entry keeps the profiles that exclude it loading.
-- The formatter puts an import's fields in their table's order, `variants` then `exclude`, and Enter stays at an import's fields' indent until it has both.
-
-The checker skips an excluded entry, so an entry with a mistake that every profile importing its module excludes shows no error until a profile keeps it, which the user accepted as no issue (user, 2026-12-06).
-The check of a module's quotes still reads the whole file, so a double-quoted text in an excluded entry fails the load all the same.
-
-Navigation read an entry's key as one entry across the files of every program that holds it, which held while a key named one entry in a program.
-With a replacement, Rename on the profile's entry renamed the module's entry too, with the reads of it in every profile that imports the module, and Rename on the module's entry renamed the replacement.
-The user asked to fix that, since a rename shouldn't change what its author can't see, and picked having navigation follow each profile's exclusions over refusing such a rename (user, 2026-12-06):
-
-- A `state.<key>` reads, in each program that holds its file, the entries that program keeps under the key (`named_in` in `src/engines/profile-language/src/navigate.rs`), by the checker's rule: a profile's own, or a module's that one of the profile's imports reaching it doesn't exclude.
-  Navigation keeps the rule a second time, so `kept` there and `Brought::keeping` say to change both together.
-- Go to Definition from a read goes to those entries, Find All References from an entry lists the reads that reach it, and Rename edits the entry, those reads, and each `exclude` that names it.
-- A read in a module that reaches one entry in one profile and another in a second, as the G1000 module's script reading `map_range` does when one profile replaces it, fits no rename, so Rename refuses with "A `state.map_range` in modules/g1000.yaml reads this entry in some profiles and another `map_range` in others, so no rename fits them all".
-  Find All References still lists that read.
-  A profile that has no entry under the key doesn't count, since the read fails TypeScript's check there whatever a rename does.
-- Two profiles that import one module and each define an entry the module reads, with no `exclude`, refuse a rename the same way.
-  Before, Rename on one profile's entry renamed the module's read and left the other profile reading a key no entry had, and Rename from the read renamed both profiles' entries.
-- The language server's TypeScript help inside a module's script came from the first profile that imports the module, which holds none of an entry it excludes, so it goes to the first profile that holds the script.
-
-The code-reviewer agent's review, which the user asked for, found four faults, each fixed or noted above (user, 2026-12-06):
-
-- Rename refused wherever a profile that imports a module had no entry under the key, as `b` in the language's tests, which imports the radio module without the `battery` it reads.
-- The language server's TypeScript help went missing inside a module's entry that the first profile importing it excludes.
-- Completion left out a key one import of a module excludes from a second import of it too, since it matched the list by the module rather than the import.
-- The quote check read excluded entries, where the format's note said the checker skips them whole.
-
-`src/engines/profile-engine/tests/exclude.rs` holds the engine's tests, `a_read_of_an_excluded_entry_fails_until_the_profile_defines_its_own` in `src/engines/profile-build/tests/checks.rs` the dangling read's, `cases.rs` and `indent.rs` in `profile-language` the editor's, and `a_module_script_a_profile_excludes_gets_typescripts_hover_from_another_profile` in `tools/profile-builder/src/serve/tests.rs` the language server's.
-We haven't watched it in VS Code or the sim yet.
-This affects [01-format-and-delivery](01-format-and-delivery.md) and [03-the-extension](03-the-extension.md).
-
 ## 2026-12-06: A check holds only while as many notes say the same, so a note deleted by hand checks no other
 
 After [the review](#2026-12-05-the-test-checks-review-found-delete-checked-passing-a-check-to-the-note-below-with-the-same-words), a checked note deleted by hand still passed its check to the next note with the same words, entry, and field, which took its order.
@@ -426,177 +368,6 @@ Changed:
 - The MCP server's `check_test` takes `line`, from 1 as the tests tool gives it, to pick one of several notes that say the same text.
 
 [03-the-extension](03-the-extension.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
-
-## 2026-12-05: Each write function is checked once for each way what it reads differs, and a save checks only what changed
-
-After variant patterns, the user noticed saves taking longer.
-The checks across variants walked an aircraft at each variant's path and one where each two paths in a folder meet, and TypeScript checked every write function once in a file for each set of variants those aircraft carry.
-The user's C172 has 11 such sets, so its program held 11 files of 11,093 lines, and TypeScript took 2.96s on it, once loaded (measured on our development machine, 2026-12-05).
-The count of sets grows with the square of a folder's paths, and an aircraft family, such as Fenix's A319, A320, and A321, could have far more paths than the C172 (user, 2026-12-05).
-And a walk of each two paths misses a problem that only three overlapping variants show.
-
-The user decided (user, 2026-12-05):
-
-- Check each write function against what it can see: what it reads of `state`, on each set of variants it runs on, so most functions get one check.
-- Cover every combination of variants an aircraft can carry, with a bound we choose.
-- Keep each check's result, in `serve`'s warm runtime and wherever a build runs, so a save checks only the functions that changed.
-- Leave the checks that need no TypeScript, `watch-twice`, `variant-none`, and `location-tie`, as they are, and keep them quick on every combination.
-- Show "Building" in the status island from the moment a save's build starts until it's done.
-
-What we built:
-
-- The walk takes every set of a folder's presets and patterns that one aircraft can match together, growing each set one path at a time, and only by a path that meets each of its own (`witnesses` in `src/engines/profile-engine/src/variants.rs`).
-  It takes an aircraft wherever two patterns meet, as `*a*` and `*b*` meet in `*a*b*` and in `*b*a*`, which closes the first limit of the entry below.
-  Where one set of paths meets at several such aircraft, the walk keeps one for each different group of other paths that covers it too, since those paths decide which variants it carries.
-  On the family below, the kept aircraft give the same 334 sets of variants as every meeting does, in 21ms against 2.0s.
-- Since the editor runs these checks on every pause in typing, the walk stops at 1,000 aircraft, and a profile that needs more fails with `variant-overlap` at `aircraft.variants`.
-  The C172 takes 11 aircraft and the family 390.
-  Ten patterns that can each match anywhere in a part, as `*_cfm*` can, all match one aircraft together, so the walk needs an aircraft for each of their 1,023 sets, past the bound.
-- TypeScript checks each write function once for each different group of entries its `state.<key>` reads reach across the sets of variants it runs on (`program` in `src/engines/profile-engine/src/program.rs`).
-  Sets that give it the same entries share one file, which declares only those keys.
-  Where the function names `state` any other way, or reads an entry that a set lacks, its file declares that set's whole `state`, since TypeScript's error then prints the type and suggests a key it holds.
-  A `state` in a comment or a string counts as a use, which costs a check and misses no read; a read the scan missed would still fail, since the file declares only the keys it found.
-  An error names every set its file stands for, as `(on aerial_advertising + g1000, ifd + aerial_advertising + basic)`.
-- The language service keeps a file for each set of variants, in the walk's order, that is the first some function runs on, declaring that set's whole `state` for completion, with each function in the file of its first set.
-- A `Compiler` keeps two caches (`src/engines/profile-build/src/lib.rs`).
-  One holds each check file's diagnostics, keyed by the file's text, the declarations' hash, and whether the file holds an event's function.
-  The other holds each function's compiled output, keyed by its text.
-  Past 10,000 texts, each cache keeps only what the compiler's last call was handed.
-  `serve`'s worker holds one compiler for its checks and its builds, so when a save follows the check that runs once typing pauses, its build finds every function that check already checked.
-  driver.js keeps the level's declarations parsed and bound, which TypeScript reuses in every program after, since parsing them took 0.33s of each check.
-- CI's build keeps results only within its run, where one compiler builds every profile, and nothing between runs.
-  A cache on disk would have to know the builder's and TypeScript's versions to stay true, and CI's run is where a profile gets a check with nothing kept, while a cold build of the C172 takes under 2s.
-- The status island shows "Profile", a spinner, and "Building" while a save builds, then "Loading" in the same place, and the bundle's short hash only once the save settles, with In the sim, Not in the sim, or a failed build, as before.
-  The user asked for Loading without its hash too, so the line doesn't shift for the second or two a save takes to load (user, 2026-12-05).
-  `serve` counts each profile's builds from the job's start to its result, and the MCP server's tools read a building profile as `loading`.
-
-| Built from the command line, or saved in `serve` | Before | After |
-| --- | --- | --- |
-| The user's C172: 187 functions, 11 sets, built with `dualinput-profile-builder build` | 3.38s to 3.45s | 1.74s to 2.11s, and 2.85s on the new builder's first run |
-| The Baron, 3 variants with no overlap | 0.88s to 0.91s | 0.87s to 0.96s |
-| A made-up family, `src/engines/profile-build/tests/family/`: 25 overlapping paths in one folder, 116 functions, 334 sets | Fails after 4.3s and 4.8s with `Exception generated by quickjs: Null` | 1.67s to 1.80s |
-| The C172 saved in `serve`, the first save after it starts | 3.66s, every save | 1.38s to 1.50s |
-| The C172 saved after the check that runs once typing pauses | 3.66s | 50ms to 52ms |
-| The C172 saved with no check between the edit and the save | 3.66s | 125ms to 130ms |
-
-We measured each on our development machine on 2026-12-05, at least three runs of each but the old builder on the family, which ran twice, with MSFS 2024 running and holding the CPU at about 50%.
-The command-line builds ran the old and new builders one after the other on the same files, and each pair wrote the same bytes.
-A save's times are the builder's `build` call that `serve`'s worker makes, once TypeScript has loaded, on a copy of the C172's files with one function edited; the old builder's 3.66s is the same call on that day's earlier C172, of 186 functions.
-The C172 built in 2.3s to 2.4s when the user timed it earlier that day, before its profile grew.
-The old builder's failure on the family is likely the builder's 128 MB memory budget, past which QuickJS-ng throws (`MEMORY` in `src/engines/profile-build/src/lib.rs`), unverified: a check of every set, 334 files of about 100 functions each, fails the same way in the new builder.
-The engine's checks, the walk among them, take 5.5ms on the C172, as before, and 25ms on the family.
-
-Tests: `checks.rs` in `src/engines/profile-build/tests/` holds the C172's and the Baron's profiles in this repository, functions that read an entry some sets lack, a reserved name, and `expect` in an event, each checked by what each function reads and by each set, with the same report; a module imported for `[t1, -cabin]` and `[t1, -engine]` whose entry only the three variants together lack; the family, each function checked once; and a compiler that checks one file after one function's edit, none after an entry no function reads, and builds a second time with nothing new.
-`variants.rs` tests every way two patterns meet, a set of three patterns that meet only together, and a walk past its bound; `build-state.test.ts` and `a_save_shows_building_until_its_build_is_done` test the island's Building.
-
-This affects [01-format-and-delivery](01-format-and-delivery.md), [02-units](02-units.md), and [03-the-extension](03-the-extension.md), which gain a note of it.
-
-## 2026-12-05: A variant's path may be a pattern, and an aircraft carries every variant that covers it
-
-The C172 Classic has no folder of its own for the IFD: each IFD preset sits in `asobo_c172sp/presets/workingtitle/`, as `c172sp_ifd_passengers` and `c172sp_ifd_aerialad`.
-So covering every IFD preset meant listing each one, and every import that left the IFDs out had to name each one.
-And a core loaded one variant for an aircraft, the most specific, so a preset that's both an IFD and an aerial advertising preset could load only one of the two variants' entries.
-
-The user decided (user, 2026-12-05):
-
-- A variant's path may hold `*`, which stands for any text, none included, within one part of the path, and never crosses a `/`.
-  Matching ignores case, and `*` is the only special character.
-- An aircraft carries every variant that covers it: its folder's, its preset's, and each pattern it matches.
-  So the IFD's aerial advertising preset carries `basic`, `ifd`, and `aerial_advertising`, and the C172's variants become layers: two folders, the IFD as `asobo_c172sp/presets/workingtitle/c172sp_ifd_*`, and attachments such as skis and aerial advertising as patterns, each adding a control or two.
-- A variant names its folder exactly, so a `*` goes only after the first `/`, and a layer in both C172 folders lists one path for each.
-  The design review found that a folder pattern such as `asobo_*` would let one profile claim other aircraft, since a core takes the first published profile that covers an aircraft.
-- In a `location` map, an aircraft takes the point of the most specific variant it carries that the map gives one: a preset's beats a pattern's, and a pattern's beats a folder's.
-  Two patterns that both give an entry a point and can cover one aircraft fail the build with `location-tie`, since picking one by the order of `aircraft.variants` would let a reorder move a hand.
-- A seat applies as an entry does, so every seat whose `variants` apply stays.
-- Older builds aren't a consideration, since no release has reached anyone outside the project.
-- `import-twice` stays as it is.
-
-What we built:
-
-- A `variants` list applies to an aircraft when it names a variant the aircraft carries, or names none, and leaves out none it carries, on entries, imports, displays, and seats alike.
-  A preset needs no inheritance: its folder's variant covers it, so it carries that variant too.
-  `variants::Nesting`, the expansion into plain IDs, and the points copied to presets at build are gone.
-- A bundle writes each list as written, `-<id>` included, under `variants`, the key a source uses, and each `location` map as written.
-  An entry a module brings through two imports with different lists keeps both, as `- [basic, -ifd]` and `- [aerial_advertising]` under its `variants`, a form only a bundle holds, since one list can't always say "either".
-  A display named twice stays two items.
-- `watch-twice`, `variant-none`, `location-tie`, and the TypeScript check walk each set of variants an aircraft can carry, worked out from an aircraft at each variant's path, its `*`s kept as text, and one where each two paths in one folder meet (`witnesses` in `src/engines/profile-engine/src/variants.rs`).
-  The TypeScript check has a file for each such set, as `ifd+aerial_advertising+basic.ts`, so an `aerial_advertising` function that reads an entry imported for `[basic, -ifd]` fails, and its error ends `(on ifd + aerial_advertising + basic)`.
-  `watch-twice` goes on the entry, or the import, that's there through the less specific variant, says to leave it out of the other with `-<id>`, and names both patterns when two patterns overlap.
-- The checker refuses `**`, since an author who writes it expects it to cross a `/`, which no `*` does.
-- CI refuses two profiles whose paths can cover one aircraft, a pattern and a preset it matches included.
-- In the editor, the variant filter marks each variant the loaded aircraft carries as the current aircraft's, Add says when a pattern covers the loaded aircraft, and an error box shows wherever its entry loads in the loaded aircraft.
-  A hover on a variant's path says what it covers, and one on a `location` map's variant names each more specific variant whose point an aircraft that carries both takes instead.
-  The grammar paints a `*` in a variant's path as it paints a regular expression's quantifier in a script.
-- The seat and location tools write a new point or seat under the most specific carried variant whose path names a folder or a preset whole, since a point under a pattern would move the hand in every cockpit the pattern covers.
-  The user put a redesign of those tools out of scope until the extension's authoring features are designed.
-
-Two limits we know of:
-
-- Two patterns can overlap in two ways at once, as `*a*` and `*b*` do in `ab` and `ba`, and the checks walk one aircraft for each two paths, so a check misses what holds only where they meet the other way.
-- A core of release 0.2.0 refuses every bundle that holds a `variants` list, since its checker names that field `only` and refuses `variants` as a field it doesn't know (read in release 0.2.0's `src/engines/profile-engine/src/check.rs`, at `db46b1d1`), and it reads a bundle with no list as before.
-  We didn't measure it, since the user ruled older builds out.
-
-`messages::HASH` doesn't change, since nothing in `src/engines/messages` did.
-The tests are `src/engines/profile-engine/tests/nested.rs` and the unit tests in `variants.rs` for the engine, `a_variant_path_and_a_location_point_say_what_covers_and_which_point_applies` in `profile-language`'s `cases.rs` for the hovers, and `grammar.test.ts` and `variant-filter.test.ts` for the extension.
-
-This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [07-adding-an-aircraft](07-adding-an-aircraft.md), which gain a note of it.
-
-## 2026-12-04: An `instrument()` ending in `.fallback()` reads its value where its path meets null or undefined, and a 0.2.0 core refuses the bundle
-
-The user's IFD 550 module syncs the IFD's page tab through `instrument('wt-ifd_1', 'fsInstrument.viewService._activePageTab.value.tabInfo.title', 'string')`.
-On the FREQ and SVS pages, which have no tabs, `_activePageTab.value` holds `undefined`, so the read fails with "nothing at tabInfo" (measured on MSFS 2024, 2026-12-04, while building the C172's profile).
-When one pilot left FREQ for FMS, the other pilot's IFD stayed on FREQ: its entry read an error there, and the sync engine holds a write to an entry with no reading.
-The session building the C172's profile found no other field of the IFD's that names the page on every page.
-
-The user decided (user, 2026-12-04):
-
-- An `instrument()` may end in `.fallback(value)`, and it reads `value` wherever its path meets `null` or `undefined`, at any step or at its end, in place of the error.
-  The user picked the name `fallback` over the `ifNothing`, `nothingAs`, `orEmpty`, and `or` we proposed.
-- The value is of the read's own kind: text in quotes on a read that ends in `'string'`, as `.fallback('')`, and a number on any other, as `.fallback(-1)`, since a number has no empty value of its own, so the author picks one the field never holds.
-- A field that doesn't exist is still an error, with the call or without it, and so is null or undefined on a path without the call, so a typo, or a field an aircraft update renamed, still shows at the first load.
-
-The core sends each path's fallback to the panel module `instrument-reads` beside its path, and the module reads it in place of `null` or `undefined`, through the conversion a field's value takes ([its values](../plugins/01-plugins.md#its-values)).
-We passed over turning the error into the fallback in the core, which would have had to tell "nothing at" from "no data property" by the error's words.
-So `messages::HASH` changes, and so does the sim package, whose panel module reads the fallback.
-
-The call joins level 1, which can change until 1.0.0, as it did for `notes` ([the entry on notes](#2026-12-02-an-entrys-description-is-notes-on-every-entry-which-a-020-core-refuses-in-a-bundle)).
-We expected a core of release 0.2.0 to refuse a bundle that holds a `.fallback()`, since its name reader takes nothing after a call's `)`.
-It does: 0.2.0's profile engine, taken from the release commit `db46b1d1`, failed each such `read:` line with "has more after its `)`", and so refused the whole bundle ([raw results](results/2026-12-04-fallback-on-0.2.0.txt)).
-So from the push that puts a `.fallback()` in the C172's profile, every core on 0.2.0 refuses that profile until its crew updates, as with `notes`, and a bundle with none reads on 0.2.0 as before.
-
-In the editor, a `.` after an `instrument()` completes `.fallback()` with a value of the read's kind, a hover on an `instrument()` says what it reads where its path meets null or undefined, the formatter lays the method out as it does a call, and the grammar paints it as a write function's `.repeat()`.
-
-This affects [01-plugins](../plugins/01-plugins.md) and [01-format-and-delivery](01-format-and-delivery.md), which gain a note of it.
-
-## 2026-12-04: A preset's variant inherits its folder's, `variants` replaces `only`, and a 0.2.0 core reads the expanded bundle
-
-The user's C172 profile named the IFD's preset, `asobo_c172sp/presets/workingtitle/c172sp_ifd_passengers`, as its own variant, `ifd_passengers`, inside the folder its variant `basic` names, `asobo_c172sp`.
-A core loads one variant for an aircraft, the preset's over its folder's (`covering` in `src/engines/profile-engine/src/index.rs`), so the IFD's preset lost everything marked `only: basic`, its imports included.
-The user decided five things (user, 2026-12-04):
-
-- A preset's variant inherits the variant that names its folder: loading the IFD's preset makes `ifd_passengers` and `basic` both active, so whatever names `basic` reaches it, as a bare folder already covered every preset in it.
-- `variants:` replaces `only:` on entries, seats, imports, and displays, as a list of IDs where `-<id>` leaves a variant out, the minus the Sync log's filter uses.
-  `only` goes with no alias, since level 1 can change until 1.0.0, as `description` did when it became `notes` (2026-12-02's entry below).
-- In a `location` map, a preset's variant with no point of its own takes the point of the variant that names its folder, as `ifd_passengers` takes `basic`'s.
-- When inheriting makes two entries watch one name in a preset's variant, `watch-twice` goes on the import that brought one of them there, and says to leave the variant out with `-<id>`.
-- The builder expands each list into plain variant IDs, so a core needs no inheritance of its own, and the editor's variant filter reads each list as written.
-
-We settled four readings the decisions left to us.
-A list that only leaves variants out, as `variants: -ifd_passengers`, starts from every variant.
-Leaving out `basic` leaves out every variant that inherits it, since loading the IFD's preset makes `basic` active.
-An entry the profile itself wrote that reaches the preset by inheriting gets the `watch-twice` error on its own `variants`.
-A variant that names presets in two folders inherits the variant that names each folder, whichever of its presets the sim loads, since the builder expands each list by variant ID: a hypothetical `passengers` naming a preset in `asobo_c172sp` and one in `asobo_c172sp_g1000` gets both `basic`'s and `g1000`'s entries in either aircraft.
-
-We asked whether a core of release 0.2.0 loads an expanded bundle as this builder meant it.
-We expected it to, since the bundle keeps 0.2.0's shape: each list under `only:`, as plain IDs the profile declares, and a `location` map keyed by those IDs.
-It does: 0.2.0's own profile engine, taken from the release commit `db46b1d1`, read a C172-shaped bundle with a preset in `basic`'s folder, an import that leaves the IFD out, and a list that only leaves it out, and loaded the right entries, seat, and point for each aircraft ([raw results](results/2026-12-04-nested-variants-on-0.2.0.txt)).
-The IFD's preset loaded `basic`'s clock and its point, and none of what left it out.
-That run held no display, since 0.2.0 refuses a display written as a key (2026-12-02's entry below).
-`messages::HASH` doesn't change, since nothing in `src/engines/messages` did, and the core reads the same `Profile` types.
-
-The user's C172 profile, as it stood in their working tree on 2026-12-04, builds with no error once its 84 `only:` lines read `variants:`, with `g1000_skis` inheriting `g1000`.
-
-This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [stage 22k](../build/plan.md#22k-filtering-a-profile-by-variant).
 
 ## 2026-12-04: The status island says why a saved profile isn't in the sim
 
@@ -695,141 +466,6 @@ The bench's authoring scenario checks `going` on the core, through a Run that st
 In all three runs on 2026-12-03, its test of the 58P's slice with two clients missed its handler budget, its slowest input at 1,509µs, 1,217µs, and 1,604µs against 1ms, with 3 to 9 of about 2,200 inputs over, while MSFS ran on the same PC; that test runs no Run, so the change reaches it only as an empty `last`, and a run on a quiet PC settles whether the budget holds.
 The cursor's events and where the focus lands are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet: whether a click into an editor in another group reports its selection before VS Code makes that editor active, which the extension would drop, and whether an edit another tool makes moves the cursor into another entry.
 
-## 2026-12-03: Profiles name a component's `O:` variable with `O()`, and authoring checks its path in the flight
-
-From the entry below, the user decided that profiles get `O()`, read and written through the core's SimConnect as `A:`, `L:`, and `Z:` variables are, and that authoring checks each path with the marker while the author is in a flight (user, 2026-12-03).
-A wrong path would otherwise read back what a Run wrote, and the user's rule is that a failure we can detect gets a check (user, 2026-12-02).
-
-- `O(name, unit)` takes the component's path and the variable's name as one string, as SimConnect takes it after `O:`, and goes wherever `L()` goes.
-  A name with no path, an empty part between its `:`s, or `O:` in front fails the load, and a write function's name fails its run the same way.
-- `authoring` checks the path of each `O()` the open files watch, the bundle names, or a Run plans, on its own connection, with the marker of [lib/path-check.mjs](../../../experiments/areas/profiles/lib/path-check.mjs) and the made-up path `DUALINPUT_AUTHORING_CHECK`.
-  A wrong path shows in its name's box, Run's preview refuses with it, and Run refuses to send it; a pilot's session runs no check.
-  The code review found that checks overlapping on one made-up path read each other's marker, so the checks run in rounds, one at a time, shared by every client, and reset when this pilot's aircraft changes.
-  The bench's authoring scenario runs a round on the stand-in sim, which keeps every name apart, so it shows the marker going out and coming back, and not a wrong path.
-- A wrong path in the session's own profile shares the made-up path's variable, so state sync sends the marker's coming and going to the crew, which [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md)'s note of 2026-12-03 states as a known limit.
-- The check misses a variable the component doesn't have, and a path that stops at a component above the one meant, as `CLOCK_DIGITAL_01` does above the clock's OAT button, as the entry below found, so `O()`'s hover and the profile authors' page say so.
-
-Older cores, measured with 0.2.0's profile engine, built alone from the release commit `db46b1d1`, reading bundles the new builder made from three test profiles (measured, 2026-12-03, no sim needed):
-
-- An `O()` in a `read:` makes a 0.2.0 core refuse the whole bundle, with "bundle.yaml:10:11: error name: `O` isn't a name", so the pilot can't load the profile until they update.
-- An `O()` as a `write:` line, or in a write function, loads, since 0.2.0 takes a `write:` it can't read as a name for a write function.
-  0.2.0 compiles a write function at its first run, and its prelude defines no `O`, so that entry's write fails each time it runs, and the rest of the profile syncs (read in Dual Input 0.2.0, `src/engines/sync-engine/src/script.rs`).
-- `messages::HASH` and `SLOTS_HASH` stay as they were, since neither the messages crate nor the module's slots changed.
-
-`O()` goes into level 1 in place, as `notes` and `only` did, since CI compares a level's files with its release tag only from 1.0.0 on.
-The authoring check hasn't run against the built core in the sim yet.
-
-## 2026-12-02: The fuel module covers the newer fuel system's numbered tanks, and the payload module 50 stations
-
-The user asked whether the 11 named tanks and 15 stations are all an aircraft can have (user, 2026-12-02).
-They aren't: the newer fuel system numbers an aircraft's own tanks from 1, as `Tank.N`, read as `FUELSYSTEM TANK LEVEL:N`, and an aircraft declares its own `max_number_of_stations`, numbered from 0, and neither page gives a limit ([flight_model.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight_model.cfg/); [modular fuel system information](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight-model/modular-fuel-system-information/)).
-The PMDG 777-300ER keeps the older system, with `center1`, `center2`, `leftmain`, and `rightmain`, and declares `max_number_of_stations = 50`, of which it uses 35, `station_load.0` to `.35` without `.16` (read in pmdg-aircraft-77w 2.4.146, `SimObjects\Airplanes\PMDG 777-300ER\presets\pmdg\PMDG 777-300ER\config\flight_model.cfg`).
-In the C172, a Run setting `FUELSYSTEM TANK LEVEL:1` to 0.6 moved `FUEL TANK LEFT MAIN LEVEL` with it, and `:4` reads 0 (measured on MSFS 2024, 2026-12-02, [results](../../../experiments/areas/profiles/results/2026-12-02-c172-fuel-and-payload.txt)).
-
-Changed:
-
-- The fuel module gains tanks 1 to 20 of the newer system beside the 11 named ones, in one module, since entries an aircraft doesn't fill do nothing (user, 2026-12-02).
-  In an aircraft on the newer system, a numbered tank and its named twin read the same, so a change goes out twice and lands as one value; whether every aircraft maps them one to one, as the C172 does, is unverified.
-- The payload module syncs stations 1 to 50, the PMDG's declared maximum.
-- An aircraft that runs its own fuel model writes the sim's tanks from it, so its profile leaves the fuel module out and syncs that model, as [modules](01-format-and-delivery.md#modules) has it.
-
-## 2026-12-02: The fuel and payload modules sync each tank's level and each station's weight, and both write in the C172
-
-The fuel and payload modules the format promised were never written, so no profile synced fuel, payload, or weight and balance, and the user asked for them, as modules that work in any aircraft, as FS Copilot's do (user, 2026-12-02).
-FS Copilot's two modules read the 11 legacy tanks' `FUEL TANK <name> LEVEL` and `PAYLOAD STATION WEIGHT:1` to `:15` (read in the FS Copilot fork, `Definitions/modules/fuel.yaml` and `payload.yaml`).
-We expected the legacy tank variables to miss an aircraft built on the newer fuel system, as the C172 is.
-
-They don't: in the C172 Classic, the legacy left and right main tanks read the same 12.9 gal as `FUELSYSTEM TANK QUANTITY:1` and `:2`, the center tank's 1.6 gal capacity is the third, and the other 8 legacy tanks read a capacity of 0 (measured on MSFS 2024, 2026-12-02, [results](../../../experiments/areas/profiles/results/2026-12-02-c172-fuel-and-payload.txt)).
-A Run setting the left main's level to 0.6 moved both variables to 15.3 gal, and the total weight by the fuel's 14.4 lb, and a Run setting payload station 3 to 150 lb moved the total weight by 150 lb and the CG with it; both held 3s later, and both went back.
-`PAYLOAD STATION COUNT` reads 6, the pilot, the copilot, two passengers, and two baggage areas, and a station past it reads 0.
-`LEVEL` counts 1.5 gal per tank that `QUANTITY` leaves out, most likely the unusable fuel, so the modules sync the level, which carries all of it.
-
-Changed:
-
-- `profiles/modules/fuel.yaml` holds the 11 tanks, each read and written as its `LEVEL` in `Percent Over 100`, and `profiles/modules/payload.yaml` stations 1 to 15 in pounds, every entry owned by the pilot flying.
-- Each tank takes `tolerance: 0.002`, a fraction of the tank, so the pace of sending follows the burn's share of the tank, not its size: about every 50s for a C172 main at 4 gal/h, and about every 95s for a 40,000 kg airliner tank at 3,000 kg/h; the other machine's own burn is put back past it, as the C172's gyro drift is.
-  An aircraft that lacks a tank or a station reads 0 there, which never changes, so the modules need no list per aircraft.
-- [01-format-and-delivery](01-format-and-delivery.md)'s Modules section says how the fuel module paces a burning tank.
-
-## 2026-12-02: An import or a display takes `only`, and a 0.2.0 core refuses a bundle whose display has one
-
-The C172's profile covers three variants, and the GNS 530, which the user is writing a module for, is only in `basic`, the C172 Classic, while `import` and `displays` took bare names, so every module and every display applied to every variant (user, 2026-12-02).
-A module is shared between aircraft and can't know any aircraft's variant IDs, so the profile that imports it scopes it.
-The user agreed to this shape that day:
-
-```yaml
-import:
-  - asobo_autopilot_as140
-  - asobo_mpa_gns530:
-      only: basic
-
-displays:
-  - AS530
-  - AS1000_PFD:
-      only: [g1000, g1000_skis]
-```
-
-What it does:
-
-- An item of `import` or `displays` is a name, or a list item written as a key with its fields below it, of which `only` is the one so far.
-- An import with `only` brings everything its module holds to those variants alone: its entries, its displays, and the modules it imports.
-  The checker sets the `only` of each entry the module brings to its import's variants, the field a profile's own entries already take (`scopes` in `src/engines/profile-engine/src/source.rs`).
-  So `Profile::resolve` picks a variant's entries by one rule, and a bundle, which has no `import`, carries each entry's variants in its `only`.
-  Two entries watching one name fail with `watch-twice` only where both apply, so two modules imported for different variants may both watch a radio's variable.
-- A display with `only` is in pointer sync's list on those variants alone, and a bundle writes it as a key with `only:` below it.
-- A variant ID the aircraft doesn't have fails with `variant-unknown`, as on an entry.
-
-The task left two rules to us, and we chose these:
-
-- A module has no variants, so `only` in a module's own `import` or `displays` fails with `module-only`, as on its entries.
-  An item written as a key with no fields, `- gns-430:`, loads in a module and in a profile, as the name alone, so the checker raises nothing while an author types the field.
-- A module two imports reach applies to the variants of both, and to every variant once either import has no `only`, since each import says the module belongs on its variants.
-  A display named twice joins the same way.
-  Refusing two imports with different variants was the other choice, and it would have made an author restructure modules that each bring a third.
-  A module named twice in one file still warns with `import-twice`, whose message says to import it once with every variant it applies to.
-
-An item written as a key needs its dash: `import:` with `gns-430:` below it and no dash fails with `type`, since it reads as a map of the block's own fields.
-
-The editor reads the key form (`Head::Item` in `src/engines/profile-language/src/outline.rs`):
-
-- Enter at the end of `- gns-430:` indents the next line 6 spaces, 2 past the key, where `only` completes in a profile and nothing does in a module, and `only:` completes the profile's variant IDs.
-  After `only:`, Enter goes back to the list's indent, where the next module completes, as after a bare import.
-- Go to Definition, the hover, the missing module's quick fix, and `import-twice` work on an import's key, and the quick fix replaces the key alone, so its `:` and its `only` stay.
-- The formatter keeps each item's form, and writes a keyed item's `only` 2 spaces past its key, in brackets, as an entry's.
-- The grammar colors the key as it colors a bare item, its colon as a key's, and the IDs in `only` as variants, as in an entry.
-- The variant filter folds and dims an import or a display whose `only` names none of the variants it shows, as it does an entry.
-- The display picker's Sync keeps each display's `only`, and writes a display it adds for every variant.
-
-One limit stays: the picker ticks a row by the display's name, whatever its `only`, so a display limited to other variants shows ticked when the loaded cockpit has its panel, and unticking it takes it out of every variant.
-
-The code-reviewer agent's review of this change, which the user asked for, found five faults in the editor's half, each fixed (user, 2026-12-02):
-
-- A list item whose comment held `: `, as `- radio  # TODO: check`, read as a key, so the formatter didn't write its TODO, its import named no module, and the grammar colored the comment as the item's name.
-  The outline and the grammar take a list item's comment off before they look for a key.
-- A field typed at its keyed item's own column, `    only:` under `  - gns-430:`, which YAML reads as a second key of the item, took completion's offer of `only`, and the formatter refused the file as a fault of its own.
-  The formatter places a keyed item's field 2 spaces past its key, as its author meant, and Enter measures from the key rather than the dash.
-- The display picker's Sync looked up a display's `only` by its exact name, so a display whose key the pick writes another way, as `KAS297B_1` for `KAS297B_1|Index=1`, or one listed twice, lost its variants.
-  Sync joins the `only` of every listed display a written one names or that names it.
-- Each format moved a keyed item's value broken across lines 2 spaces further right.
-- The grammar read no quoted key, as `- 'AS430|Index=1':`, which the outline reads.
-
-We asked whether a core of release 0.2.0, which crews run, reads a bundle whose profile uses the key form, since `profiles.dualinput.app` serves the bundles built from `main` to every core.
-It reads one whose imports alone take `only`, if none of their modules holds a display, and refuses one with a display that has `only` (read in Dual Input 0.2.0, the release commit `db46b1d1`):
-
-- At 0.2.0 a state entry and an event entry each take `only` in a bundle (`src/engines/profile-engine/src/blocks.rs`), so a bundle's entries carrying their import's variants read as a profile's own do.
-- At 0.2.0 pointer sync reads each display as text (`check_block` in `src/engines/profile-engine/src/features/pointer_sync.rs`), so a display written as a key fails with `type`, and the core refuses the whole bundle, as [the entry on notes](#2026-12-02-an-entrys-description-is-notes-on-every-entry-which-a-020-core-refuses-in-a-bundle) traces.
-  That holds for a display an import with `only` brings, since the bundle writes it with its import's variants.
-
-So from the push that gives the C172's profile a display with `only`, or an import with `only` whose module holds a display, every core on 0.2.0 refuses the C172's profile until its crew updates.
-The GNS 530 module in the user's copy held no `displays` on 2026-12-02, so limiting its import alone leaves the profile readable on 0.2.0.
-
-The key form goes into level 1 in place, as `notes` did, since CI compares a level's files with its release tag only from 1.0.0 on ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
-The change leaves `messages::HASH` as it was, since the messages crate depends on no profile crate.
-
-`src/engines/profile-engine/tests/scoped.rs` holds the engine's half, `cases.rs`, `indent.rs`, and `keys.rs` in `profile-language` the editor's, `an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one`, `a_filter_folds_an_import_or_a_display_written_as_a_key_as_an_entry`, and `a_written_display_keeps_the_variants_of_every_listed_display_it_names` the language server's, and `grammar.test.ts` the grammar's.
-We haven't watched it in VS Code or the sim yet.
-This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), and [the build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant).
-
 ## 2026-12-02: The editor colors an entry's notes block as text, as the rest of the extension reads it
 
 The code review of the `notes` change found that the editor's grammar had a block rule only for a write function's `|` block, so it read every other block's lines as YAML.
@@ -839,27 +475,6 @@ So an author could write a test note there, see it colored as one, and never fin
 A description's block had the same fault, and no profile wrote one.
 The grammar's `text-block` rule takes any block but a write function's `|` block as text, in the green of text an author writes, as `blocks` in `profile-language`'s `test_notes.rs` tells the two apart, and the grammar's test covers a `notes: |` block's three kinds of line.
 This affects [03-the-extension](03-the-extension.md).
-
-## 2026-12-02: An entry's description is notes, on every entry, which a 0.2.0 core refuses in a bundle
-
-The user renamed a state entry's `description` to `notes`, and let every entry take them, an event entry included (user, 2026-12-02).
-The checklist shows a counting entry's notes under its name, as it showed the description, and where pilots read any other entry's notes is a later call, so no part of Dual Input shows them yet.
-`description` went with no alias, since no profile in `profiles/` used it, and CI holds level 1's files to no release tag before 1.0.0 ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
-`ChecklistRow`'s field, which carries the notes from the core to the EFB app, is `notes` too, so one word names them from the profile to the checklist.
-
-We asked whether a core of release 0.2.0 reads a bundle whose entry carries `notes`, since `profiles.dualinput.app` serves the bundles built from `main` to every core, and that decides when the C172's profile can use them.
-We expected a refusal, since the checker refuses any field its tables lack.
-It refuses the whole bundle (read in Dual Input 0.2.0, the release commit `db46b1d1`):
-
-- `profile_engine::read` checks a bundle at the core's level, 1, and returns an error when the check reports any (`src/engines/profile-engine/src/lib.rs`).
-- At 0.2.0, a state entry's fields hold `description` and no `notes`, and an event entry's hold neither, so `notes` raises `unknown-field` (`src/engines/profile-engine/src/blocks.rs`, and `field_in` in `check.rs`).
-- The loader's `checked_bundle` passes the error on, `read_back` logs "couldn't get the session's profile, since its bundle doesn't read" and marks the load failed, and the match check shows that pilot "Your PC couldn't download this aircraft's profile", over "Your switches, knobs, and displays won't sync" (`src/platform/profile-loader/src/lib.rs`, `compare`).
-- A 0.2.0 core takes the newest bundle the index lists at level 1 or below (`bundle_for` in `src/engines/profile-engine/src/index.rs`), and CI publishes `main`'s bundles at level 1, the level 0.2.0 released, since publishing counts the level of every release, one before 1.0.0 included, so each gets the tree's profiles, though a release before 1.0.0 freezes no level (`tools/lib/levels.ts`; user, 2026-11-21).
-
-So from the push that puts `notes` in the C172's profile, every core on 0.2.0 refuses the C172's profile, and a later release changes that only for the crews that update.
-That's the trade `tools/lib/levels.ts` names for a release before 1.0.0: its core may refuse a bundle published after its level changed, until it updates.
-A bundle with no notes reads on 0.2.0 as before, since a bundle writes `notes` only on an entry that has them.
-This affects [01-format-and-delivery](01-format-and-delivery.md), [03-the-extension](03-the-extension.md), [the profile entries](../sync/01-profile-entries.md), and [the interface's tentative decisions](../interface/decisions.md#the-profile-format-gains-a-name-a-status-and-an-entrys-notes).
 
 ## 2026-12-01: A filtered entry folds once the cursor leaves it, and each profile's filter outlasts a reload
 
@@ -1074,14 +689,6 @@ The user asked why it couldn't name `gns-430` and `garmin/gns-430` alike, so it 
 
 [01-format-and-delivery](01-format-and-delivery.md) and [03-the-extension](03-the-extension.md) each gain a note of it.
 
-## 2026-11-29: A Run of `K('ELECTRICAL_LINE_CONNECTION_SET', 'BUS_1_To_AVIONICS_BUS_1')` turned the C172's avionics bus 1 off and on
-
-Stage 25c's check in the sim asked whether our module's calculator code with a component's name, `0 'BUS_1_To_AVIONICS_BUS_1'_n (>K:2:ELECTRICAL_LINE_CONNECTION_SET)`, reaches the line as the avionics switch's own code does.
-We ran a copy of the user's C172 profile with its `avionics_bus_1` write put back, since the user had set it to `none` while `K()` took no name, through stage 25c's core, package, and MCP server.
-A Run with 0 sent the line's name, then 0, and `A:LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n` read false; a Run with 1 sent the name, then 1, and it read true, each before the Run answered (measured on MSFS 2024, 2026-11-29, C172SP Classic, [results](results/2026-11-29-c172-avionics-line-by-name.txt)).
-The Sync log shows each Run as a local change, sent.
-It's the exit stage 25c asks for in the sim, and it changes no design.
-
 ## 2026-11-29: A test note is about the entry or field it touches, and shows orange in the editor
 
 A note between entries or after an entry's last field named the entry nearest it, since a comment's lines above an item run back to the item before it, blank lines and all, and the user asked that one touching nothing say its line instead (user, 2026-11-29):
@@ -1121,15 +728,6 @@ Changed:
 - The panel follows only an editor of a file on disk, and each command's failure names it.
 
 The user accepted two limits, which [03-the-extension](03-the-extension.md)'s note names: the tab's badge shows once the panel has been opened in the window, since VS Code gives a webview its badge only after drawing it, and two `serve`s checking in the same instant can lose one of the two checks, since the file has no lock (user, 2026-11-29).
-
-## 2026-11-29: A name's text takes double quotes when it holds more single quotes than double, as a script's strings do
-
-Outside scripts a profile took single quotes alone, so a name that holds `'` wrote each as `\'`, as in `A('LINE CONNECTION ON:\'BUS_1_To_AVIONICS_BUS_1\'_n', 'Bool')`, and the user asked for double quotes there (user, 2026-11-29).
-A script's layout already took single quotes but for a string holding more single quotes than double ([scripts](03-the-extension.md#scripts)), so a name's text on a YAML line takes the same rule: `A("LINE CONNECTION ON:'BUS_1_To_AVIONICS_BUS_1'_n", 'Bool')`.
-The engine's one writer of a name's text, `js_quoted`, picks the quotes, so the formatter, the quick fix, the `quotes` error's example, and the bundle write the same, and the checker flags a text in double quotes only where that writer would pick single.
-The parser read both quotes already, and the Sync log's view and the extension's grammar color both.
-A YAML value keeps single quotes alone, since a `'` inside one rarely needs quotes at all, and `''` stands for one where it does.
-[03-the-extension](03-the-extension.md) and [01-format-and-delivery](01-format-and-delivery.md) gain a note of it.
 
 ## 2026-11-29: A comment starting `@test` lists in a Testing panel beside the Sync log, and the checks are a file on the PC, so the MCP server reads and checks the same notes
 
@@ -1201,26 +799,9 @@ A session opened against an older server keeps its tools until it reconnects, si
 The bench's stand-in AI tool opens at both revisions and checks the notification.
 Affects [08-the-mcp-server](08-the-mcp-server.md#known-limits) and [the MCP revision and the library](08-the-mcp-server.md#the-mcp-revision-and-the-library).
 
-## 2026-11-29: Six kinds of write in the C172 each landed from a Run, the altimeter's write line among them
-
-We asked whether the writes stage 25 changed land in the sim, with the checks stages 22m and 22n left for one, alone in a session's flight in the C172 Classic, on stage 25's core and the user's profile of the C172 as it stood (measured on MSFS 2024, 2026-11-29, [results](results/2026-11-29-writes-in-the-sim.txt)).
-We expected each to land where the stage's code sends it.
-[writes.ts](../../../tools/sim/writes.ts) ran each entry to a value and back, and read where the aircraft ended through the live value of the entry's `read:` name, and all 14 Runs landed:
-
-- The altimeter's write line, `K('KOHLSMAN_SET', Math.round(value * 16), 0)`, set 1020.5mb, and 1013.2mb read back as 1013.1875mb, the nearest sixteenth, so the setting goes first and the altimeter's index after it, as the SDK orders them.
-- `K('FUELSYSTEM_PUMP_SET', 1)`, whose written value goes after the pump's index, as the SDK's "[0]: Pump Index [1]: Status" orders them, moved the fuel pump's switch both ways.
-- `K('PITOT_HEAT_SET')`, an event of one value, moved the pitot heat both ways, and `K('COVER_SET', 2, value)` the pitot cover, each as calculator code from our module.
-- `K('ELEVATOR_TRIM_SET')` took -3000, which read -3000.18 in `Position 16k`, since the event's end is 16,383 and the unit's 16,384.
-- `Z('Anim_CARGO_LEFT_Position')`, written 100 and then 0, read 100 and then 0, with no reading between in the slices that reached the script.
-  So the entry's `read:` follows the variable a Run moves; whether the door animates between its ends, which the slices may not show, is unverified.
-
-The checks ran in the C172 alone, since the user wasn't changing the Baron's profile that evening, so the Baron's heading bug, breaker, circuit switch, and trim didn't run, and no function in the C172's profile calls `expect()`, which the sync engine's tests cover (user, 2026-11-29).
-The core's recording replayed with all 27 checkpoints matched.
-[The build plan's stage 25](../build/plan.md#25-a-writes-value-its-expressions-and-expect) gains its `Done on` line.
-
 ## 2026-11-29: The units change's review found a bracketed list's unit completing as a call, and an empty unit warning as a typo of `Meters`
 
-The user asked for a quick code review of [the units change](#2026-11-29-a-names-unit-completes-from-the-sdks-158-units-and-only-a-unit-a-letter-or-two-off-one-of-them-warns-since-the-sdk-names-units-its-list-leaves-out), and the `code-reviewer` agent found five things, each of which we confirmed in the code (user, 2026-11-29):
+The user asked for a quick code review of [the units change](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-always-take-a-unit.md), and the `code-reviewer` agent found five things, each of which we confirmed in the code (user, 2026-11-29):
 
 - In a bracketed list, as `ignore: [A('X', '`, completion split the list at its last comma, the call's own, so the unit's quote opened the name calls, and picking one wrote `[A('X', L('')`.
   The quote opening completion made it reachable by typing alone.
@@ -1260,35 +841,6 @@ Changed:
 It reads `before` as a number or as text, and answers a `before` it can't read with an error rather than the newest rows.
 
 **Affects:** [08-the-mcp-server](08-the-mcp-server.md#the-tools).
-
-## 2026-11-29: A name's unit completes from the SDK's 158 units, and only a unit a letter or two off one of them warns, since the SDK names units its list leaves out
-
-The user found that a name's unit had no completion, and asked what units the sim takes and how many the format supports (user, 2026-11-29).
-The checker took a unit's place, never its spelling: `A()` takes one, `L()` and `Z()` read `Number` without one, and the text goes to the sim as written, so a typo built, and what the sim reads a variable as in a unit it doesn't know is unmeasured.
-[03-the-extension](03-the-extension.md) had units completing only once a database of the sim's names exists (user, 2026-11-22), and units need no database: the sim's list is one page.
-
-The SDK's [Simulation Variable Units](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/simulation-variable-units/) page lists 166 units in 23 groups under 353 names, as `foot`, `feet`, and `ft`, of which 8 are struct units, such as `XYZ`, which a name never reads in (read 2026-11-29).
-The page isn't the whole of what the sim reads:
-
-- The SDK's variable pages give 14 names the units page doesn't, as `Feet per second` for 23 variables, among them `A:DESIGN SPEED CLIMB`, and `Litres` and `Kilo pascal` (fsc-editor, `src/main/catalog/sdk-var-catalog.json`, read from the SDK's pages 2026-08-24).
-- The 58P's profile has read `A:AUTOPILOT VERTICAL HOLD VAR:1` in `Feet per minute` since 2026-11-10, which the page doesn't list, and the sim read it: a crew member's 100 reached the other cockpit's entry (measured on MSFS 2024, 2026-11-11, [core log](../flight-model/results/2026-11-11-flight-with-friends-pilot-a-core-log.txt)).
-- FS Copilot's profiles name a unit on 16,704 `A:` and `L:` lines, and use 30 units, all on the page but `feet per minute`, 41 times; ours use 11 across 71 names.
-
-So a warning on every unit off the list would fall on `Feet per second`, which the SDK's own pages document, and the user picked a warning only for a unit a letter or two off one of the list's names, as `Feeet` (user, 2026-11-29).
-
-Changed:
-
-- `src/engines/profile-engine/units.txt` holds the page's 158 units that aren't structs, with its `position` row split into its four scales, 161 in all, each with the spelling completion writes and the page's other names, the variable pages' 14 and `Feet per minute` marked with their source.
-  The spelling is the one FS Copilot's profiles and ours write most, as `Number`, else the page's plural, capitalized.
-- In a field that takes a name, the text after an `A()`, `L()`, or `Z()` call's name completes its unit: the dozen units profiles use most first, then the rest by spelling, each found by any of its names, so `ft` finds `Feet`.
-  The call's other texts complete nothing, since they're the sim's names.
-- Inside a script, the declarations type a unit as `Unit`, the list's spellings or any other text, so TypeScript completes the same units.
-- A quote is one of the language server's trigger characters, so the list opens as a unit's quote is typed.
-- A unit within one edit of a name of the list, or two for a unit of more than 4 characters, that isn't one itself, warns at the unit with the unit it's close to.
-
-The user kept `A()`'s unit required rather than reading `Number` when it's left out, since a stepping write's `range`, a write function's arithmetic, and `expect()` turn on the scale the unit picks, and what the sim reads a dimensioned variable as in `Number`, such as `A:NAV OBS:1` in degrees or radians, is unmeasured (user, 2026-11-29).
-
-[03-the-extension](03-the-extension.md) and [01-format-and-delivery](01-format-and-delivery.md) gain a note of it.
 
 ## 2026-11-29: The Sync log's filter finds a key by its words in any order, so `alt hold` finds `ap_altitude_hold`
 
@@ -1818,21 +1370,6 @@ None of these pages says which revision Claude Code speaks.
 Changed: the MCP server speaks only 2026-07-28, through `rmcp`, so its launcher replays nothing when it starts a new server, and stage 22o starts by checking which revision Claude Code speaks (user, 2026-11-27).
 Affects [08-the-mcp-server](08-the-mcp-server.md#the-mcp-revision-and-the-library).
 
-## 2026-11-26: A `WasmInstrument` display loads and ticks like any other, and its profile's author tests whether it syncs
-
-The profile engine failed a load on a `displays` key whose identifier is `WasmInstrument`, and the display picker showed such a row as "Can't sync" and wouldn't tick it.
-That rested on our FS Copilot fork's `pointer.js`, whose header says "It must never be enabled for WasmInstrument panels: the sim owns their hit-testing and discards synthetic coordinates while latching the press" (read in the FS Copilot fork, `FsCopilot.Bridge/PackageSources/HTML_UI/FsCopilot/pointer.js`).
-That holds for the iniBuilds A350, where our fork measured it, and the header claims it of every WASM display, while nobody measured Dual Input's pointer sync on one.
-What our fork measured differs by aircraft: the A380's WASM displays pressed at the position sent once told the mouse had entered them, and the A350's pressed under the receiving pilot's own cursor ([WASM instrument sync](../product/ideas.md#wasm-instrument-sync)).
-v1's pointer sync fires `mousedown`, `mousemove`, `mouseup`, and `click`, and no mouse-enter event, and without one the A380's display pressed only while the receiving pilot's own cursor was on that display, or while their sim wasn't in front (measured on MSFS 2024, 2026-09-23, FS Copilot fork, `record/wasm-pointer/docs/log.md`, "2026-09-23 — The A380 presses where we say once the display is told the mouse entered it; the A350 does not").
-An author's test of a WASM display then tells only with the receiving pilot's cursor on another display and their sim in front, and whether Dual Input's module behaves as the fork's did there is unverified.
-So the user decided that whether a WASM instrument syncs depends on how its aircraft builds it, that Dual Input takes one in `displays` with no warning, and that a profile's author tests it in each aircraft (user, 2026-11-26).
-The change stays at level 1, since CI holds a level's files only to release tags from 1.0.0 on, and nobody flies a release before it ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
-
-Changed: the profile engine drops the error `displays-wasm`, and level 1's schemas drop the pattern that refused such a key; the display picker's rows drop `refused`, and with it the reason "Can't sync", the muted look, and the key cut to one line with the whole key in a tooltip, so a `WasmInstrument` row reads and ticks as any row does.
-A lone WASM gauge's row writes its full key rather than the identifier, which would opt in every WASM gauge the aircraft has, panels the sim hasn't loaded among them (user, 2026-11-26, from the change's code review).
-[01-format-and-delivery](01-format-and-delivery.md), [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md), [03-v1-scope](../product/03-v1-scope.md), and [04-room-for-later](../product/04-room-for-later.md) gain a note of it, and [WASM instrument sync](../product/ideas.md#wasm-instrument-sync), the product plan's Later pick, and [stage 19](../build/plan.md#19-pointer-sync) say so.
-
 ## 2026-11-26: A profile for another aircraft shows no box for a name the sim refuses
 
 The user saw "the loaded aircraft has no input event of this name" boxed at the end of a watch line in a profile whose variants don't cover the loaded aircraft, where a name only its own aircraft has is bound to fail (user, 2026-11-26).
@@ -2262,42 +1799,6 @@ No case measured it before the change.
 **Affects:** [test sessions](02-units.md#test-sessions), and [the build plan](../build/plan.md)'s stage 22b.
 
 **Evidence:** [results/2026-11-21-stage-22b-bench.txt](results/2026-11-21-stage-22b-bench.txt).
-
-## 2026-11-21: The format's audit before level 1 freezes puts maps on their own lines, types instrument readings, and names one layout
-
-**Asked:** what does an ordinary profile run into at level 1 that we'd change before v1's release freezes the level ([stage 22c](../build/plan.md#22c-the-formats-audit))?
-And should CI's check that a released level's files match its release tag hold them to 0.1.0, the one release so far?
-
-**Expected:** a few unclear errors, since the 58P's profile had built and flown since stage 14.
-
-**Found:** reading the format's design docs, the profile engine, the builder, the 58P's profile, and fsc-editor's `docs/profile-format.md`, and building test profiles on our development machine:
-
-- A map in YAML's bracketed form, `write: {toggle: K('ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE', 2, 6)}`, failed with "Each key in a profile is text", because YAML splits a bracketed map at its commas and the name's values became keys.
-  [Writing](01-format-and-delivery.md#writing)'s example, `write: {toggle: K('TOGGLE_BEACON_LIGHTS')}`, and the ADF sketch in [01-plugins](../plugins/01-plugins.md#the-58ps-state-in-its-gauges) both use that form, and the 58P's profile wrote 32 of its toggles in it, and its 10 toggles with values on their own lines.
-- A file that starts with a UTF-8 byte-order mark failed at its first key, which the parser read with the mark in front, so `maker` read as an unknown block and the profile as missing `maker`.
-  Windows PowerShell 5.1's `Set-Content -Encoding utf8` wrote one into our first test file.
-- A write function comparing an `instrument()` entry, `value > state.knob`, failed its type check with TS18046, since level 1's declarations type that entry `unknown`, and the 58P's profile wraps each such value in `Number()`.
-- The aircraft picker shows one tile per profile and loads the first installed variant it covers (`src/platform/profile-loader/src/lib.rs`, `pick`).
-  Each variant's own `aircraft.cfg` names it in `ui_type`: "Baron 58 Professional", "Baron 58TC Professional", and "Baron 58P Professional" (read in bksq-aircraft-baronpro 0.1.1, each variant's `SimObjects\Airplanes\<folder>\aircraft.cfg`).
-- The format names no layout for a formatter to write, and the 58P's profile puts `displays` and `seats` before `state`, where a bundle puts them last.
-  Its headings hold as written: `# ═══ TITLE` and `# ── Title` are comments to the parser, in fsc-editor's convention.
-- Level 1's one schema, `schema.json`, required only a seat's fields, offered `aircraft`, `maker`, `only`, and `location` in a module, and let an event entry count, toggle, or step, each of which the checker refuses.
-- The checker's rules live in the engine's code, which CI's frozen-level check doesn't compare, so a release that loosens one, letting a module use `only`, say, would publish a level-1 bundle that every core on an earlier release refuses.
-  FS Copilot's fork did that with its `pointer:` key, which "bricks profile loading on older releases" (FS Copilot fork, `record/pointer-forwarding/docs/11-fsc-implementation-plan.md`, item 6).
-- A profile with CRLF line ends built to the same bytes as with LF.
-
-**Changed** (user, 2026-11-21):
-
-- A map in a profile goes on its own lines: the reader refuses a bracketed map anywhere, with an error that shows the map written out, and a list keeps both forms.
-- The reader skips a leading byte-order mark.
-- `instrument(key, path)` reads a number and `instrument(key, path, 'string')` reads text, each typed to match in a write function, and the panel module reports a reading of the other kind as an error.
-- The format names one layout, and a bundle's top-level keys come in its order ([layout](01-format-and-delivery.md#layout)).
-- Each level has two schemas, `profile.json` and `module.json`, each with its required fields, and an event entry's fields only as the checker takes them; an editor picks one by the file's folder, as the builder takes a file in `profiles/aircraft/` as a profile and one it imports as a module.
-- A release that lets a profile do what a level's checker refused raises the level, as a new field does.
-- A profile's variants share its `name`, and once a profile has a second variant, the picker asks which one to load, naming each by its `ui_type`; v1's aircraft is the 58P alone, so nothing changes for v1.
-- CI holds a level's files only to release tags from 1.0.0 on, since nobody flies a release before it, and publishing still counts every release's level as released, so 0.x releases get the tree's profiles (`tools/lib/levels.ts`).
-
-**Affects:** [01-format-and-delivery](01-format-and-delivery.md), [02-units](02-units.md), [01-plugins](../plugins/01-plugins.md), the code map's [profiles in this repository](../architecture/02-code-map.md#profiles-in-this-repository), and the architecture's tentative decision that [one repository holds all of Dual Input](../architecture/decisions.md#one-repository-holds-dual-inputs-code-its-folders-by-tier-with-each-features-parts-in-one-folder).
 
 ## 2026-10-24: Stage 10's profiles pass the stage's bench cases, load a 221 KB bundle in one input under 730µs, and build one of 300 write functions in 1.7s
 

@@ -5,7 +5,7 @@
 //! The format's own blocks are read by the checker's own code. A feature's block, such as
 //! pointer sync's `displays`, or a field of an entry, such as avatars' `location`, is its
 //! module's, in `features/`. A level only adds, so a line here never changes its level once a
-//! release has shipped it (record/areas/profiles/01-format-and-delivery.md, "Levels").
+//! release has shipped it.
 
 use crate::features::MODULES;
 use crate::names::Allowed;
@@ -73,8 +73,8 @@ impl Field {
 /// The top-level keys in the format's layout's order, the format's own and each feature's, which
 /// a bundle writes and a formatter puts a file in. `notes` comes first of the blocks, since it's
 /// what pilots read of the profile as a whole. `checklist` comes before `state`, whose hundreds of
-/// entries would bury it, and `seats` last, since an airliner's profile may hold hundreds of seats
-/// (record/areas/profiles/01-format-and-delivery.md, "Layout").
+/// entries would bury it, and `seats` last, since an airliner's profile may hold hundreds of
+/// seats.
 pub const LAYOUT: &[&str] = &[
     "maker",
     "name",

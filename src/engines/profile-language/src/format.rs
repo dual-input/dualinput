@@ -1,12 +1,11 @@
 //! The formatter, which writes a file in the format's layout
-//! (record/areas/profiles/01-format-and-delivery.md, "Layout";
-//! record/areas/profiles/03-the-extension.md, "Formatting"): the top-level keys in `LAYOUT`'s order,
-//! each with the comments above it, and an entry's fields in their table's order; 2 spaces to a
-//! level; a bracketed map written out; a list of numbers or variant IDs on one line in brackets,
-//! and any other list a line to an item; a value plain where YAML reads it as the same text, and
-//! in single quotes where it doesn't; headings in Layout's forms; comments reflowed; notes for
-//! pilots in their markup's one spelling, as `_word_` for an `*word*`, their lines filled as a
-//! comment's are; and each script in the layout `script` gives it.
+//! (record/areas/profiles/03-the-extension.md, "Formatting"): the top-level keys in `LAYOUT`'s
+//! order, each with the comments above it, and an entry's fields in their table's order; 2 spaces to
+//! a level; a bracketed map written out; a list of numbers or variant IDs on one line in brackets,
+//! and any other list a line to an item; a value plain where YAML reads it as the same text, and in
+//! single quotes where it doesn't; headings in Layout's forms; comments reflowed; notes for pilots
+//! in their markup's one spelling, as `_word_` for an `*word*`, their lines filled as a comment's
+//! are; and each script in the layout `script` gives it.
 //!
 //! Before it reads the file as YAML, it writes each test note typed without its `#` or `//` as a
 //! comment, as `test_notes::bare_notes` finds them, since YAML reserves the `@` such a line starts

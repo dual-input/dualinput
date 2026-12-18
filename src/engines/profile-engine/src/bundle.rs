@@ -1,12 +1,12 @@
 //! A bundle's bytes, laid out one way, so the same files and the same builder give the same
-//! bytes on any PC, and its hash (record/areas/profiles/02-units.md, "A bundle's bytes").
+//! bytes on any PC, and its hash.
 //!
-//! The top-level keys come in `LAYOUT`'s order, the format's layout's, from `maker` to `seats`
-//! (record/areas/profiles/01-format-and-delivery.md, "Layout"). Under `state`, the state
-//! entries come first and the event entries after them, each kind in its source's order, since
-//! the checker keeps the two kinds apart; each entry's fields come in the order of the format's
-//! tables, every script as a `|` block of the compiled JavaScript, and every other value plain
-//! where YAML allows it, with no comments and no `import`, in UTF-8 with LF line endings.
+//! The top-level keys come in `LAYOUT`'s order, the format's layout's, from `maker` to `seats`.
+//! Under `state`, the state entries come first and the event entries after them, each kind in its
+//! source's order, since the checker keeps the two kinds apart; each entry's fields come in the
+//! order of the format's tables, every script as a `|` block of the compiled JavaScript, and
+//! every other value plain where YAML allows it, with no comments and no `import`, in UTF-8 with
+//! LF line endings.
 
 use saphyr::Scalar;
 use sha2::{Digest, Sha256};

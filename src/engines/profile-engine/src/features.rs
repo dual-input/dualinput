@@ -8,8 +8,7 @@
 //! `Blocks` with its line in `Blocks::resolve`, and its field in `EntryFields` if it adds fields
 //! to an entry, and each of its blocks through its key's place in `LAYOUT` in blocks.rs. When you
 //! delete a feature, delete those lines and its file. A level only adds, so a block a released
-//! level holds stays after its feature goes (record/areas/profiles/01-format-and-delivery.md,
-//! "Levels").
+//! level holds stays after its feature goes.
 
 pub mod avatars;
 pub mod pointer_sync;

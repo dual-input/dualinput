@@ -1,6 +1,5 @@
 //! Avatars' module: the `seats` block, where each seated figure sits, and the `location` and
-//! `deadband` fields of an entry, where the figure's hand reaches for a change no click made
-//! (record/areas/profiles/01-format-and-delivery.md, "Seats" and "State entries").
+//! `deadband` fields of an entry, where the figure's hand reaches for a change no click made.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

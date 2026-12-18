@@ -550,8 +550,7 @@ impl Engine {
                 .map(|ran| self.links_of(ran.wrote))
                 .map_err(Unfired::Failed),
             // The checker refuses each of these on an event entry, which has no value of the
-            // cockpit's to compare or step from (record/areas/profiles/01-format-and-delivery.md,
-            // "What fails a load").
+            // cockpit's to compare or step from.
             Write::Toggle(_) | Write::Steps(_) | Write::None => Err(Unfired::Refused),
         }
     }

@@ -2,7 +2,7 @@
 //! aircraft to the pilot flying, whose loader pins it, after preflight too, and every core in the
 //! flight reloads it. Once a local pin lands, the pilot flying's core sends the bundle to every
 //! member that lacks it, and again at each member's `LinkUp`, since no site holds it, and each
-//! core keeps it in its cache (record/areas/profiles/02-units.md, "Test sessions").
+//! core keeps it in its cache.
 
 use std::collections::BTreeMap;
 

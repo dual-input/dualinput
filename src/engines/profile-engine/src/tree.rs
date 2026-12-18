@@ -284,9 +284,9 @@ fn convert(
 
 /// A map written in brackets, `{…}`, which a profile refuses: YAML splits one at its commas,
 /// so `{toggle: K('X', 2, 6)}` reads the name's values as keys, and the error that follows names
-/// a key, far from the cause (record/areas/profiles/01-format-and-delivery.md, "Layout").
-/// Returns the map's entries as the file writes them, split at the commas outside a name's
-/// parentheses, its brackets, and its quotes, or none for a map the file doesn't bracket.
+/// a key, far from the cause. Returns the map's entries as the file writes them, split at the
+/// commas outside a name's parentheses, its brackets, and its quotes, or none for a map the file
+/// doesn't bracket.
 fn in_brackets(lines: &[&str], at: &Place) -> Option<Bracketed> {
     let line = lines.get(at.line - 1)?;
     let rest: String = line.chars().skip(at.column - 1).collect();

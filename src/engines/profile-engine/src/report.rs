@@ -1,7 +1,6 @@
 //! What a check found: errors, which stop a profile loading and stop CI publishing it, and
 //! warnings, which are advice and block nothing, each at a file, line, and column, with a code,
-//! so the builder, CI, and the IDE point at the same place (record/areas/profiles/02-units.md,
-//! "The profile engine").
+//! so the builder, CI, and the IDE point at the same place.
 
 use std::fmt;
 

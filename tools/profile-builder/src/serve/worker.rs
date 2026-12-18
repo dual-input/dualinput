@@ -214,9 +214,9 @@ fn rel_name(path: &Path) -> String {
         .unwrap_or_default()
 }
 
-/// Builds one profile from the files on disk, and writes its bundle into the local folder by the
-/// four steps of record/areas/profiles/02-units.md's "Writing a bundle there": only a bundle that
-/// built, named for the profile's file, through a file beside it renamed over it.
+/// Builds one profile from the files on disk, and writes its bundle into the local folder so a
+/// core reads it whole: only a bundle that built, named for the profile's file, through a file
+/// beside it renamed over it.
 fn build_one(compiler: &mut Compiler, target: &Target, local: &Result<PathBuf, String>) -> Built {
     let built = build(&Disk(target.root.clone()), &target.rel, compiler);
     let mut report = built.report;

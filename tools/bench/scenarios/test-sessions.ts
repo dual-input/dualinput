@@ -1,7 +1,6 @@
 // Test sessions: a crew in flight whose author builds a new bundle into their local folder, which
 // reaches the pilot flying's core, is pinned, and reloads on every core, with what a reload must
-// keep and start again (record/areas/profiles/02-units.md, "Test sessions" and "Cases for the
-// bench").
+// keep and start again.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

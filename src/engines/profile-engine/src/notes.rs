@@ -1,6 +1,6 @@
 //! The markup notes for pilots take, in a profile's `notes` block and an entry's `notes`:
 //! paragraphs, a blank line apart; lists of `- ` items; lists of `1. ` items; `**bold**`; and
-//! `_underline_` (record/areas/profiles/01-format-and-delivery.md's note of 2026-12-16).
+//! `_underline_` (user, 2026-12-16).
 //!
 //! It's a little of Markdown, which authors know from Discord and GitHub, with underline where
 //! Markdown has italic, since home draws the notes in a handwriting that has no italic. It also

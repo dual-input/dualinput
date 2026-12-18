@@ -3734,8 +3734,7 @@ fn fire(name: &Name) -> Action {
 }
 
 /// A long press written as a push, a wait, and a release, which the C172's autopilot's BARO
-/// button takes as its `H:KAP140_Long_Push_BARO` (record/areas/profiles/01-format-and-delivery.md,
-/// the note of 2026-12-02).
+/// button takes as its `H:KAP140_Long_Push_BARO` (2026-12-02).
 fn long_press(wait: &str) -> (Name, Name, Name, Resolved) {
     let (push, release, long) = (b("BARO_PUSH"), b("BARO_RELEASE"), h("LONG_PUSH_BARO"));
     let function = format!(

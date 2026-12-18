@@ -1,8 +1,7 @@
 //! The profile's write functions in its sandbox: the names, `write()`, `expect()`, and `state` the
 //! context defines for them, compiling each at its first run, and running one for a value, which
-//! hands back the actions it wrote, in call order, and the reading it expects, if any
-//! (record/areas/profiles/01-format-and-delivery.md, "Write functions", and its note of stage 25).
-//! A write line that holds an expression runs here too, as the function `(value) => write(<the
+//! hands back the actions it wrote, in call order, and the reading it expects, if any. A write
+//! line that holds an expression runs here too, as the function `(value) => write(<the
 //! line>)`.
 //!
 //! A profile loads on the core's loop, inside a handler's 1ms, and compiling took about 20µs a

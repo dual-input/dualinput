@@ -165,8 +165,7 @@ fn an_async_function_runs_to_its_first_await_and_the_sandbox_drops() {
 }
 
 /// A runaway call stops at the time limit, which no `catch` or `finally` sees, and the next
-/// call runs, with the stopped call's changes to the context kept, as they are in a replay
-/// (record/decisions/046-sandbox-runtimes-and-limits.md).
+/// call runs, with the stopped call's changes to the context kept, as they are in a replay.
 #[test]
 fn an_endless_loop_stops_at_the_time_limit_and_the_next_call_runs() {
     on_loop_stack(|| {
@@ -200,8 +199,7 @@ fn a_call_stopped_at_the_time_limit_fails_though_its_caller_caught_the_error() {
     });
 }
 
-/// A runaway allocation stops at the memory limit, and the next call runs
-/// (record/decisions/046-sandbox-runtimes-and-limits.md).
+/// A runaway allocation stops at the memory limit, and the next call runs.
 #[test]
 fn a_runaway_allocation_stops_at_the_memory_limit_and_the_next_call_runs() {
     on_loop_stack(|| {

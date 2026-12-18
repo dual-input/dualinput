@@ -1,7 +1,7 @@
 //! Each level's files: its JSON Schema, which an editor's YAML support completes a profile's
 //! fields from, and its declarations, the whole world a profile's scripts are type-checked
 //! against. The builder's `levels` command writes them into `levels/<n>/`, where they're
-//! committed, and a release freezes them (record/areas/profiles/02-units.md, "Levels").
+//! committed, and a release freezes them.
 
 use serde_json::{Map, Value, json};
 
@@ -144,7 +144,7 @@ fn unit_type() -> String {
 
 /// Which file a schema is for. An editor picks one by the file's folder, as the builder takes a
 /// file in `profiles/aircraft/` as a profile and one it imports as a module, so a module's schema
-/// leaves out what only a profile holds (record/areas/profiles/02-units.md, "Levels").
+/// leaves out what only a profile holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Schema {
     Profile,

@@ -1,8 +1,7 @@
 //! The profile builder: a profile and its modules merged, type-checked and compiled with
 //! TypeScript 6.0.3's own compiler inside QuickJS-ng, the bundle's level worked out, and the
 //! bundle read back. The builder program runs it, in CI and as the profile extension's language
-//! server, and the core never links it, so `typescript.js` never ships to pilots
-//! (record/areas/profiles/02-units.md, "The builder").
+//! server, and the core never links it, so `typescript.js` never ships to pilots.
 //!
 //! The compiler runs through rquickjs itself, not through the sandbox, whose limits and
 //! missing clock are for profiles' scripts, not for our own compiler.
@@ -37,9 +36,9 @@ const SERVICE: &str = include_str!("service.js");
 pub const STACK: usize = 8 * 1024 * 1024;
 
 /// The most memory a build may take, the budget's 128 MB, past which QuickJS-ng throws, so a
-/// build that grows past it fails rather than slowing every other build (record/areas/profiles/
-/// 02-units.md, "Budgets"). A `Service` takes the same limit; one held 43 MB once it had
-/// answered the 58P's requests (record/areas/profiles/log.md, 2026-11-22).
+/// build that grows past it fails rather than slowing every other build. A `Service` takes the
+/// same limit; one held 43 MB once it had answered the 58P's requests
+/// (record/areas/profiles/log.md, 2026-11-22).
 pub const MEMORY: usize = 128 * 1024 * 1024;
 
 /// A QuickJS-ng runtime of its own, with `typescript.js` and our scripts loaded.

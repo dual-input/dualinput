@@ -27,8 +27,7 @@ pub struct Events {
 /// of its own").
 ///
 /// A component's name goes as the code's `'BUS_1_To_AVIONICS_BUS_1'_n`, from which the sim takes
-/// the component's index as it runs the code, as the C172's avionics switch sends its line
-/// (record/areas/profiles/01-format-and-delivery.md, the note of stage 25c).
+/// the component's index as it runs the code, as the C172's avionics switch sends its line.
 pub fn key_code(name: &str, values: &[KeyValue]) -> String {
     let mut code: Vec<String> = values
         .iter()

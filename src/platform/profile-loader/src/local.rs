@@ -3,12 +3,11 @@
 //! start, at each session's start, and each second while a session is held or a profile extension
 //! is connected, so home shows an author's save, and reads a file
 //! again only when its name is new or its size or last-modified time changed, at this core's
-//! level, skipping, and logging, one that fails, so it never takes a bundle this core can't read
-//! (record/areas/profiles/02-units.md, "The local folder").
+//! level, skipping, and logging, one that fails, so it never takes a bundle this core can't read.
 //!
 //! A bundle whose hash changed while a session is held is fresh, and the loader sends it to the
-//! crew (record/areas/profiles/02-units.md, "Test sessions"). A file whose bytes hash as before is
-//! no change, so a program that only touches a file, such as a virus scanner, sends nothing.
+//! crew. A file whose bytes hash as before is no change, so a program that only touches a file,
+//! such as a virus scanner, sends nothing.
 
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
@@ -24,9 +23,8 @@ use session::Session;
 use crate::{LOCAL, Profiles};
 
 /// The local folder when the development setting names none, in the core's data folder, where
-/// the profile extension writes (record/areas/profiles/02-units.md, "Writing a bundle there").
-/// `Settings::local` in tools/profile-builder/src/serve.rs names the same folder, as the
-/// extension's language server writes into it, so change both together.
+/// the profile extension writes. `Settings::local` in tools/profile-builder/src/serve.rs names the
+/// same folder, as the extension's language server writes into it, so change both together.
 const FOLDER: &str = "profiles\\local";
 
 /// How often the loader lists the folder while it watches it, so an author's save reaches the crew,

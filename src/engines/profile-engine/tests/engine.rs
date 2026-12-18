@@ -1462,8 +1462,7 @@ fn a_name_calls_double_quoted_text_fails_at_that_text_unless_it_holds_more_singl
 }
 
 /// An author's script takes one form, a `|` block, and a folded block, a plain script, and a
-/// quoted one each fail where their text starts (record/areas/profiles/01-format-and-delivery.md,
-/// "What fails a load").
+/// quoted one each fail where their text starts.
 #[test]
 fn a_script_other_than_a_literal_block_fails_with_script_block() {
     let entry = |key: &str, write: &str| {

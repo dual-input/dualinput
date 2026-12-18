@@ -1,6 +1,5 @@
 //! A profile's variants: which of them an aircraft carries, where a `variants` list applies, and
-//! the aircraft a check walks to see what two variants share
-//! (record/areas/profiles/01-format-and-delivery.md, "The aircraft and its variants").
+//! the aircraft a check walks to see what two variants share.
 //!
 //! An aircraft carries every variant that covers it, so the C172's IFD aerial advertising preset
 //! carries `basic`, which names its folder, and `ifd` and `aerial_advertising`, two patterns it

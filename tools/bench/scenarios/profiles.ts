@@ -1,7 +1,6 @@
 // Profiles: cores fetching the bench's profiles' site at start, the pilot flying's loader
 // pinning a bundle, every core in the flight loading it, and the match check's item, with the
-// site held back, cut, or given newer bundles mid-session (record/areas/profiles/02-units.md,
-// "Cases for the bench" and "Budgets").
+// site held back, cut, or given newer bundles mid-session.
 
 import assert from "node:assert/strict"
 import crypto from "node:crypto"
@@ -577,9 +576,8 @@ test("a start with nothing new published costs one answer of headers", { timeout
 
 /**
  * A profile the size of the largest we plan for, 200 KB, with 300 write functions, which the
- * budgets for a build and for a load on the loop take until a profile of ours is larger
- * (record/areas/profiles/02-units.md, "Budgets"). Its names are made up, and the stand-in's
- * aircraft has none of them.
+ * budgets for a build and for a load on the loop take until a profile of ours is larger. Its names
+ * are made up, and the stand-in's aircraft has none of them.
  */
 function largeProfile(): string {
   let yaml = "maker: M\nname: A\nstatus: complete\naircraft:\n  variants:\n    press: bksq-aircraft-baronpropress\nstate:\n"

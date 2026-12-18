@@ -1,8 +1,7 @@
 //! The cache, a folder `profiles\` in the core's data folder: the index, its ETag, and each
 //! bundle as `bundles\<hash>.yaml`. Each start fetches the index with the ETag it kept, so a
 //! start with nothing new published costs one answer of headers, then each bundle the index
-//! gives this core's level that the cache lacks (record/areas/profiles/02-units.md,
-//! "Fetching" and "The cache").
+//! gives this core's level that the cache lacks.
 
 use std::collections::{BTreeMap, BTreeSet};
 

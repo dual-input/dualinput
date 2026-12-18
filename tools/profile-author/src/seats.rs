@@ -50,8 +50,7 @@ const REWRITE: Duration = Duration::from_millis(200);
 /// How long the tool waits for our WASM module's status before saying it has none.
 const STATUS_WAIT: Duration = Duration::from_secs(3);
 
-/// A new seat's knees, feet, and eye, the format's example seat, which the author tunes from
-/// (record/areas/profiles/01-format-and-delivery.md, "Seats").
+/// A new seat's knees, feet, and eye, the format's example seat, which the author tunes from.
 const KNEES: [f64; 2] = [-0.044, 0.218];
 const FEET: [f64; 2] = [-0.198, 0.51];
 const EYE: [f64; 2] = [0.643, -0.054];
@@ -78,9 +77,8 @@ const LISTING: Duration = Duration::from_secs(2);
 /// they're the seats, so a seat the author dropped or moved stays as they left it. Otherwise
 /// each seat object seeds one, then each `PILOT_` node no seat object sits on. A seed takes
 /// `variants` with the loaded variant when the profile holds other variants' seats, since a
-/// variant with a different cabin gets seats of its own
-/// (record/areas/profiles/01-format-and-delivery.md, "Seats"). A seat applies as an entry does,
-/// to an aircraft that carries the variants `carried`, so a preset has its folder's seats.
+/// variant with a different cabin gets seats of its own. A seat applies as an entry does, to an
+/// aircraft that carries the variants `carried`, so a preset has its folder's seats.
 pub fn seeds(
     existing: &[Seat],
     carried: &[String],
@@ -110,8 +108,7 @@ pub fn seeds(
         if taken(&seats, *at) {
             continue;
         }
-        // Left of the centerline is the pilot's side, which picks the hand rules
-        // (record/areas/profiles/01-format-and-delivery.md, "Seats").
+        // Left of the centerline is the pilot's side, which picks the hand rules.
         let (key, name) = if at[0] > 0.0 {
             ("pilot", "Pilot")
         } else {

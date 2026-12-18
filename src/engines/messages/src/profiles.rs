@@ -1,5 +1,4 @@
-//! The profile loader's session key, channel, match item, slice, and command
-//! (record/areas/profiles/02-units.md, "The pin", "Test sessions", and "The match check's item").
+//! The profile loader's session key, channel, match item, slice, and command.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

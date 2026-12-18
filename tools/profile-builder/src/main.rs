@@ -1,5 +1,5 @@
 //! `dualinput-profile-builder`: checks each profile and builds its bundle, for authors and CI, and
-//! serves the profile extension (record/areas/profiles/02-units.md, "The builder program").
+//! serves the profile extension.
 //!
 //!   dualinput-profile-builder build <profile or folder> [--out <folder>]
 //!   dualinput-profile-builder watch <profile or folder> --out <folder>

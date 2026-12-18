@@ -1,6 +1,5 @@
 //! The checker: one walk over a profile's files that builds the checked profile and reports
-//! every mistake it finds, each at its place, as the core, CI, and the IDE all run it
-//! (record/areas/profiles/01-format-and-delivery.md, "What fails a load").
+//! every mistake it finds, each at its place, as the core, CI, and the IDE all run it.
 //!
 //! It walks the files' own trees rather than deserializing them, since whether a field may be
 //! used turns on its level, which serde's "unknown field" can't say.
@@ -1258,7 +1257,7 @@ impl Checker {
             }
             // A name call that holds an expression, as `K('KOHLSMAN_SET', Math.round(value * 16),
             // 0)`, writes as a write function would, and TypeScript checks it as one, so it's a
-            // script too (record/areas/profiles/01-format-and-delivery.md, the note of stage 25).
+            // script too.
             Kind::Str(t) if names::looks_like_name(&t.text) => {
                 let (n, line) = self.parsed_name(node, "`write`", allowed, Sends::Value)?;
                 if line {
@@ -1272,8 +1271,7 @@ impl Checker {
             Kind::Str(t) => {
                 // An author's script takes one form, a `|` block, so there's one to learn and the
                 // formatter lays out only that one: a folded block, `>`, or a plain or quoted
-                // script runs as YAML joins its lines, which differs from what the file shows
-                // (record/areas/profiles/01-format-and-delivery.md, "What fails a load").
+                // script runs as YAML joins its lines, which differs from what the file shows.
                 if self.mode == Mode::Source && (!t.block || t.folded) {
                     self.error(
                         &node.at,

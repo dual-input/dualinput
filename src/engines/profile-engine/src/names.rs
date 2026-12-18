@@ -1,6 +1,5 @@
 //! Names: the calls through which a profile says what something in the sim is, such as
-//! `L('BKSQ_MixtureLeverPosition_1')` or `K('KOHLSMAN_SET', 2)`. A name never acts
-//! (record/areas/profiles/01-format-and-delivery.md, "Names").
+//! `L('BKSQ_MixtureLeverPosition_1')` or `K('KOHLSMAN_SET', 2)`. A name never acts.
 //!
 //! A name is JavaScript, so a write function calls the same `L()` the YAML names a variable
 //! with, but the engine reads a name in the YAML itself, since the core, which runs no
@@ -119,8 +118,7 @@ impl fmt::Display for Fallback {
 
 /// One of a `K:` event's values: a number, `value`, the place the written value goes, or the name
 /// of one of the aircraft's components, such as an electrical line, which the sim turns into the
-/// component's index, as the C172's avionics switch sends `'BUS_1_To_AVIONICS_BUS_1'_n`
-/// (record/areas/profiles/01-format-and-delivery.md, the note of stage 25c).
+/// component's index, as the C172's avionics switch sends `'BUS_1_To_AVIONICS_BUS_1'_n`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Arg {
     Number(f64),
@@ -365,7 +363,7 @@ impl Name {
 
 /// Whether a key a profile names opts in an instrument by its key: a bare identifier, such as
 /// `FCP`, names every instrument that carries it, whatever its url's query, and a full key names
-/// exactly that instrument (record/areas/profiles/01-format-and-delivery.md, "Displays").
+/// exactly that instrument.
 pub fn key_names(named: &str, instrument: &str) -> bool {
     if named.contains('|') {
         named == instrument
@@ -410,8 +408,7 @@ pub(crate) struct Parsed {
     pub(crate) double: Vec<usize>,
     /// Whether the call holds a JavaScript expression, or `value` where `Name` keeps no place for
     /// it, as in `B('X_Set', value)`, so it writes as a write function would. Only a write line
-    /// takes one, as `write: K('KOHLSMAN_SET', Math.round(value * 16), 0)`
-    /// (record/areas/profiles/01-format-and-delivery.md, the note of stage 25).
+    /// takes one, as `write: K('KOHLSMAN_SET', Math.round(value * 16), 0)`.
     pub(crate) line: bool,
     /// Why each expression breaks a write line's rules, with where it starts. The checker reports
     /// them and still takes the line, so TypeScript's completion works inside an expression while

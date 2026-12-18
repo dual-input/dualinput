@@ -7,6 +7,9 @@ Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
 
+> **Note**
+> From 2026-12-18, the sections on how profiles reach pilots, the profile format, the sandbox, a write function at its limit, the profile builder, publishing, and the profile loader's job are in the project memory, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md) and its [bundles](https://github.com/dual-input/memory/blob/main/parts/profiles/bundles.md), [publishing](https://github.com/dual-input/memory/blob/main/parts/profiles/publishing.md), [profile loader](https://github.com/dual-input/memory/blob/main/parts/profiles/loader.md), and [sandbox](https://github.com/dual-input/memory/blob/main/parts/profiles/sandbox.md), and a write function at its limit under [the sync engine's writes](https://github.com/dual-input/memory/blob/main/parts/sync/engine/writes.md).
+
 ## The core starts with every sim run
 
 Numbered as [decision 002](../../decisions/002-core-starts-with-every-sim-run.md) on 2026-10-13.
@@ -263,38 +266,12 @@ Numbered as [decision 020](../../decisions/020-plugin-code-runs-only-in-core.md)
   - Plugins implement a framework API, the way a class implements an interface, and their code runs only in the core's engine; when a plugin needs something done in panel code, we offer the API, and our own panel code carries it out (user, 2026-10-08).
   - Dual Input's own code owns each mechanism, and a plugin owns the policy, and code that serves one product lives in a plugin, never in Dual Input's own code ([04-room-for-later](../product/04-room-for-later.md#plugins)), so frame logic and panel code for one aircraft stay out of our module and our panel bridge.
   - Our generic panel code keeps the fail-open rules for anything in the pilot's input path ([CLAUDE.md](../../../CLAUDE.md#before-writing-code-that-runs-in-a-panel)), whatever a plugin asks of it.
-  - A plugin that's only JavaScript and data can reach pilots apart from Dual Input's releases ([below](#profiles-and-plugins-reach-pilots-apart-from-dual-inputs-releases)), while the WASM module and the panel bridge load only when the sim boots or a panel loads.
+  - A plugin that's only JavaScript and data can reach pilots apart from Dual Input's releases ([project memory](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-profiles-reach-pilots-apart-from-dual-inputs-releases.md)), while the WASM module and the panel bridge load only when the sim boots or a panel loads.
   - A plugin that read the pilot's files, published from a hijacked repository, could pass them to a crewmate over a channel; with no files or network, a plugin can do no worse than a profile, which only spoils a flight, so neither needs signing, and the 58P's plugin is expected to read its gauges' JavaScript and DataStorage through our panel bridge and need no files, which is unverified until a panel probe reaches those settings (user, 2026-10-11).
 - **Leaves out:**
   - which APIs our panel bridge and module offer, for the part that designs plugins; the Baron 58P's plugin is the first case, and its profile settles what it needs ([plugins](../product/03-v1-scope.md#plugins))
   - a plugin that needs logic inside the frame beyond what calculator code expresses, which no v1 plugin is known to need
   - how a plugin changes an aircraft's files, which waits until a plugin needs it, with [decision 001](../../decisions/001-changing-other-developers-packages.md) holding meanwhile (user, 2026-10-11)
-
-## Profiles and plugins reach pilots apart from Dual Input's releases
-
-Numbered as [decision 021](../../decisions/021-profiles-and-plugins-apart-from-releases.md) on 2026-10-13.
-
-- **Decided:** profiles and plugins update apart from Dual Input's releases.
-  They live in one public repository of flat files, and on each merge CI builds each profile into a bundle, one YAML file with its modules merged in and its plugin compiled to JavaScript under a `plugin:` key only the builder writes, checks it, works out its level, and publishes it on GitHub Pages: an index of every published bundle, with its profile's path, the variants it covers, its hash, the date CI published it, and its level, and every bundle under its hash, kept for good.
-  Each time the core starts, it fetches the index and downloads the newest bundle of each profile at or below its own level that its cache lacks, checking the bytes against the hash; it never rebuilds a published bundle, and it loads every profile from that cache.
-  A session flies one aircraft and pins one bundle, by hash, which doesn't change mid-session outside a test session; a pilot whose machine lacks the pinned bundle fetches it by its hash.
-  The format and the plugin API share one level, an integer that each release adding to either raises by 1, and a release runs every bundle at or below its own level.
-  Nothing is signed, and a profile carries no version or date of its own.
-  For testing, the core builds the same bundle from a local folder, and shows it in the match check as "unpublished".
-  This changes [03-v1-scope](../product/03-v1-scope.md#plugins), whose plugins ship and update with Dual Input, and settles the spine's questions of whether profiles reach pilots apart from Dual Input's releases, where they're served from, how often the core checks, and how the plugin API's version relates to Dual Input's.
-  Settled in node 1.3 by the user, 2026-10-08, and in node 4, 2026-10-11 and 2026-10-12 ([01-format-and-delivery](../profiles/01-format-and-delivery.md#delivery)).
-- **Because:**
-  - If profiles and plugins shipped in releases, every fix to one would take a new Dual Input.
-    A pilot installs a new Dual Input only with the sim closed, and pilots on different versions can't fly together, so after each fix two pilots couldn't fly until both had closed the sim to install it (user, 2026-10-08; [installing and updating](../product/03-v1-scope.md#installing-and-updating)).
-  - The [preflight match check](../product/03-v1-scope.md#preflight-match-check) already compares each profile by a hash, and the profile registry, a Later pick, would fetch a profile by that hash ([04-room-for-later](../product/04-room-for-later.md#profiles)).
-  - A plugin published apart from its profile escaped the profile's hash, pin, and level: a merge that changed only the plugin left the hash the same while two pilots ran different plugins, and a plugin needing a newer level could ride beside an older profile (node 4's review, 2026-10-12).
-  - Plugin code runs only in the core ([above](#plugin-code-runs-only-in-the-core)), so the core can load a new version whenever a session isn't using the old one.
-  - A cache brought up to date at each start lets the core load a profile at any moment a session needs one, such as a session started with the aircraft already loaded, with no wait on the network, and a session changes no bundle midway anyway (user, 2026-10-12).
-  - The repository authors edit is the one CI publishes from, and GitHub Pages "sites have a soft bandwidth limit of 100 GB per month" (documented, [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)), while GitHub's REST API allows an unauthenticated address 60 requests an hour (documented, [rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)).
-  - Neither a profile's script nor a plugin reaches the pilot's files or the network ([above](#plugin-code-runs-only-in-the-core)), so a hijacked repository could publish something that spoils flights and nothing more, and a signature would help only with a key kept off GitHub, a manual step in every publish (user, 2026-10-11).
-  - A strict loader refuses what it doesn't know: our FS Copilot fork's new `pointer:` key "bricks profile loading on older releases" (FS Copilot fork, `record/pointer-forwarding/docs/11-fsc-implementation-plan.md`, item 6), so a core has to know which version it can run, and a level CI works out asks nothing of authors (user, 2026-10-11).
-  - Versions are hard for an average author, and a date the author writes is missing from 4 of FS Copilot's 56 profiles (fsc-editor, `docs/sim-vars/18-language-core.md`, `header-updated`), so the hash is computed and the date is when CI published (user, 2026-10-11).
-- **Leaves out:** which pilot's bundle the session pins when two pilots' cores took different ones, which compiler the core embeds for a local build, and test sessions, in which the author's core sends each saved bundle to the crew and every machine reloads it, with the three needs [01-format-and-delivery](../profiles/01-format-and-delivery.md#testing-an-edit) lists, for step 8; and signing, if a later plugin needs the pilot's files.
 
 ## Sessions and pilots are named by random UUIDs, carried as text where JSON or TypeScript reads them
 
@@ -596,44 +573,6 @@ Numbered as [decision 044](../../decisions/044-table-of-roles.md) on 2026-10-13.
   - Keeping the role while its holder is quiet costs up to 15s of copies standing still, which the user accepted for the simpler design (user, 2026-10-11).
 - **Leaves out:** which pilot receives control when the PF leaves a crew of more than two, and hosts of their own for traffic and ATC, for the picks that need them.
 
-## A profile is YAML whose script is JavaScript, where names only name and only `write()` writes
-
-Numbered as [decision 045](../../decisions/045-profile-format-yaml-and-javascript.md) on 2026-10-13.
-
-- **Decided:** a profile is one YAML file, and its values that name or write something in the sim are JavaScript calling Dual Input's globals: `L()`, `A()`, `B()`, `K()`, and `H()` name, with the names quoted, and `write()` is the one call that writes, a plugin's writes included; a run's plain `write()` calls go out together, in call order, and only a chain spaces them.
-  Every entry's `write:` is required, and is a name, a map for `toggle` or `inc` and `dec`, a plugin's write method, a function `(value) => …` that reads the global `state` and returns nothing, or, on a state entry, `none` for a watch-only entry.
-  A state entry whose value no variable shows counts events into a shadow value starting from `default`, and `wrap` and `range` appear only in a map that steps or counts, `wrap` required in each but a counted entry's stepping write, which takes the count's.
-  An entry's direction is `owner`, `pilot_flying` or `shared` by default, and the PF's entries are the engine levers and trim, since the yoke, rudder, and toe brakes travel in the flight model's samples; an `aircraft:` header maps variant IDs to SimObjects folders, or to presets inside one, which entries and seats select with `only`; a profile imports modules by path, and a module carries no `only` or `location`; and profiles and modules live as flat files in one public repository.
-  The core, CI, and the IDE run one checker, and a load fails on anything that breaks a rule.
-  This gives [01-profile-entries](../sync/01-profile-entries.md) the syntax and file layout that step 7's exit names ([the product plan](../product/plan.md#7-tech-stack-and-architecture)).
-  Settled in node 4 by the user, 2026-10-11 and 2026-10-12 ([01-format-and-delivery](../profiles/01-format-and-delivery.md)).
-- **Because:**
-  - YAML is easy for a simmer who doesn't code, and functions let the IDE guide and check a strict API (user, 2026-10-11).
-  - Quoted names keep one real language, which QuickJS-ng runs and TypeScript checks as they are, where a grammar of our own would make every condition in a write function a feature to build (user, 2026-10-11).
-  - Names that only name and one call that writes let the engine see every write, which it marks as its own, paces, orders, and checks ([01-profile-entries](../sync/01-profile-entries.md#the-writer-api)).
-  - FS Copilot's format guessed a setter's kind from its characters and fell back silently, emptied a whole profile on one unknown key, and ran a repeated name as two subscriptions (fsc-editor, `docs/fscopilot-behavior.md` and `docs/sim-vars/18-language-core.md`).
-  - A required `write`, with `none` for watch-only, turns a forgotten `write` into a load error rather than a silent watch-only entry, and a required `wrap` turns a forgotten one into a load error rather than a heading bug that crosses north by 359 steps the long way (user, 2026-10-12).
-  - The first aircraft after the 58P with a control no variable shows would otherwise wait for a Dual Input release before its profile could be written (user, 2026-10-12).
-  - The Fenix's A319, A320, and A321 are presets of one folder, `FNX_32X`, and both pilots must fly the same preset (read in fnx-aircraft-320 2.4.0.4720, each preset's `config\aircraft.cfg`), while FS Copilot keeps only the folder from the path the sim reports (read in the FS Copilot fork, `FsCopilot/Connection/SimConnectConsumer.cs`, `PushAircraft`), so a folder alone can't tell those variants apart (the root's walk, 2026-10-12).
-- **Leaves out:** whether the core tells which preset loaded from the path the sim reports or from `A:TITLE`, for the core's stage of step 8; settings on following machines, a request field, a plugin's changes to aircraft files, libraries that plugins share, reading client data, and locations for a module's entries, each until a profile or plugin needs it; and how the sync engine checks a write, tells its own echo from a pilot's change, retries, follows a moving knob, and runs write functions, which sync's stage of step 8 settles on a two-instance bench, starting from one attempt per write and one run of a function per value, with the cases [01-format-and-delivery](../profiles/01-format-and-delivery.md#checking-a-write) lists (user, 2026-10-12).
-
-## Each aircraft's profile and plugin run in runtimes of their own, with 64 MB each, 100ms a call, and 4 KB a value
-
-Numbered as [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md) on 2026-10-13.
-
-- **Decided:** each loaded aircraft gets two QuickJS-ng runtimes in the core, one for its profile's script and one for its plugin, each limited to 64 MB of memory and 100ms a call by the clock, and an entry's value is capped at 4 KB as sent, with no cap of its own on the state object.
-  A write function at a limit fails that write and its entry is flagged; a plugin at a limit is turned off for the rest of the session, and every machine stops syncing its entries; and a value over 4 KB isn't sent and its entry is flagged.
-  This sets the size limits of the sandbox that write functions run in, which step 7's exit names ([the product plan](../product/plan.md#7-tech-stack-and-architecture)).
-  Settled in node 4 by the user, 2026-10-11 and 2026-10-12 ([01-format-and-delivery](../profiles/01-format-and-delivery.md#the-sandbox)).
-- **Because:**
-  - The limits are for bugs, a loop that never ends or an allocation that never stops, which would otherwise stop every write from a profile or run the PC short of memory, and not for bad actors, whom what a profile and a plugin can reach already stops (user, 2026-10-12).
-  - QuickJS stopped a runaway allocation at a 64 MB limit in 88ms and an endless loop at a 100ms limit, with the host running on, and an idle runtime held 0.9 MB, while 100 write functions took 75µs a frame (measured on our development machine, 2026-10-08, [architecture log](log.md#2026-10-08-embedded-in-rust-quickjs-runs-100-write-functions-a-frame-in-75µs-idles-under-1-mb-and-holds-its-memory-and-time-limits-while-v8s-memory-limit-failed-until-turbofan-was-off)).
-  - The time limit runs by the clock, and on a PC MSFS keeps busy a short call can wait behind other work, so a limit near a healthy call's time could turn off a healthy plugin for the session, while a stuck call is a bug that 100ms of held-up writes costs little (user, 2026-10-12).
-  - A plugin turned off on one machine freezes its values there, so a later catch-up would write the frozen values into a crewmate's working plugin unless every machine stops syncing them (node 4's review, 2026-10-12).
-  - A cockpit change naming its entry and two pilots in full took 84 bytes ([network log, 2.2][n22]), and the largest value we know of, the KNS-81's 10 waypoints, would be a few hundred bytes (an estimate).
-  - A profile fixes its entries when it loads, so the cap on each value bounds the state object.
-- **Leaves out:** what real profiles and plugins need, which the 58P's profile and plugin measure.
-
 ## Dual Input's code is a platform, engines, and features, and deleting a feature's crate leaves the rest whole
 
 - **Decided:** Dual Input's code is in three tiers: the platform, the services every feature uses, in the core and, through the panel bridge and our WASM module, in the sim; engines, libraries that know nothing of the app; and features, each one thing a pilot gets.
@@ -707,15 +646,6 @@ Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)
   - With one shared role, deleting traffic would take ATC's role with it, while with two, deleting traffic leaves the switch claiming ATC alone, and the apps lose traffic's key from the switch as they lose any deleted feature's section.
   - A command that traffic or ATC audio owned would go with its feature, or reach the other feature's key, and a command the platform owned would make the platform know both features (node 5.1's review, 2026-10-14).
 
-## A write function that hits its limit stops its entry syncing for the rest of the load
-
-Numbered as [decision 064](../../decisions/064-write-function-at-limit-stops-its-entry.md) on 2026-12-15.
-
-- **Decided:** a write function that hits its 64 MB or 100ms limit fails that write, and its entry stops syncing on its own machine for the rest of the load, which skips arriving changes to the entry and sends none, flagged as a write that never lands is; the design review after node 6 dropped the stop on every machine, since the function runs only on a receiving machine and the entry is still read from the sim (user, 2026-10-18).
-  This changes [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), under which a write function at a limit fails only that write ([decision 064](../../decisions/064-write-function-at-limit-stops-its-entry.md)).
-  Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#budgets)).
-- **Because:** on one loop, a stuck call holds up every input behind it.
-  A write function that loops forever on a knob the PF turns would take 100ms for each of up to 20 values a second, so within 1s the PM's WASM module would stop hearing from the core and unfreeze the aircraft, and within 5s the link would count as lost (node 5.1's review, 2026-10-14; [04-order-and-recovery](../sync/04-order-and-recovery.md#the-cockpit-stream); [01-between-machines](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-link-count-as-lost-and-how-does-it-come-back.md)).
 
 ## The core meets the sim at SimConnect's own calls, and makes sense of them on the loop
 
@@ -1161,46 +1091,6 @@ Numbered as [decision 058](https://github.com/dual-input/memory/blob/main/notes/
 - **Because:** on our development machine, none of 1,221 streamed packages had a `manifest.json`, the sim's `Content.xml` lists only names and activation, and the world map's aircraft list carried no version ([aircraft log](../aircraft/log.md#2026-10-16-a-streamed-package-keeps-no-version-on-disk-while-every-installed-one-with-a-manifest-has-its-package_version)).
 - **Leaves out:** nothing.
 
-## The core loads only bundles, which the profile builder builds with TypeScript 6.0.3 inside QuickJS-ng
-
-Numbered as [decision 065](../../decisions/065-core-loads-only-built-bundles.md) on 2026-12-15.
-
-- **Decided:** the core never builds a bundle: a published one comes from Pages, and an unpublished one from a local folder that the profile builder or the IDE wrote it into.
-  An engine of its own, `profile-build`, type-checks and compiles with TypeScript 6.0.3's `typescript.js` inside QuickJS-ng through rquickjs, the same in CI, in the `dualinput-profile-builder` program with its watch mode, and later in the IDE, which rebuilds on each save; the profile engine parses YAML with saphyr's tree and our own checker, and a bundle's hash is SHA-256.
-  This changes [decision 021](../../decisions/021-profiles-and-plugins-apart-from-releases.md), whose core builds a local bundle itself ([decision 065](../../decisions/065-core-loads-only-built-bundles.md)).
-  Settled in node 6.8 by the user, 2026-10-16 ([the profiles' units](../profiles/02-units.md#the-builder)).
-- **Because:**
-  - A compiler in the core would ship to every pilot for the few who author, while a crewmate testing with an author can take the author's one bundle file instead of the sources (user, 2026-10-16).
-  - The IDE carries a TypeScript anyway, for errors and completions as an author types, so the size of the one it carries counts: `typescript.js` is 1.2 MB under zstd, against 7.7 MB for tsgo 7.0.2's program, whose 7.0 has no stable programmatic API ([profiles log][pr02]; user, 2026-10-16).
-  - It ran inside QuickJS-ng unmodified, with errors and output matching Node's byte for byte, and checked 300 write functions in about 0.9s with its load ([profiles log][pr02]).
-  - A level's declarations and the one compile target are what a released core relies on, so moving the builder to TypeScript 7 later changes no released core (user, 2026-10-16).
-  - saphyr makes a repeated key an error and carries a span on every node, and a field's level is a check serde can't express.
-- **Leaves out:** the builder program's name and how authors get it, for [6.18](plan.md#618-the-build); the TypeScript the IDE's editor runs, for the IDE's design.
-
-## CI publishes bundles from a branch it only adds to, at released levels, and the index lists the bundle each level takes
-
-Numbered as [decision 065](../../decisions/065-core-loads-only-built-bundles.md) on 2026-12-15.
-
-- **Decided:** CI's profiles job commits each new bundle and the index to a `pages` branch that Pages serves from a subdomain of ours, and never deletes a file there; it publishes only bundles at levels a release supports, and runs on each release too; it reads each bundle back against its level's frozen schema, and compiles every script at ES2020, and nothing holds the builder's bytes to a release tag; the index lists, for each profile, only the bundles some level takes, the newest at or below it.
-  This answers the line 5.4 raised, and changes [decision 021](../../decisions/021-profiles-and-plugins-apart-from-releases.md), whose index lists every published bundle ([decision 065](../../decisions/065-core-loads-only-built-bundles.md)).
-  Settled in node 6.8 by the user, 2026-10-16 ([publishing](../profiles/02-units.md#publishing)).
-- **Because:**
-  - Pages publishes a branch's folder on each push, so a bundle stays as long as the branch keeps its file.
-  - A level still on `main` can change before its release, so a bundle published at it could be kept for good under a schema its release doesn't hold.
-  - Reading the bundle back checks the bytes a released loader reads, and one target keeps the syntax it parses fixed, without one cached builder per release.
-  - Pages answered a repeat fetch of an unchanged file with a 304 and no body ([profiles log][pr01]), so an index fetched at each start costs headers when nothing changed, and an index of the bundles each level takes grows with profiles and levels, not merges.
-  - A core that's never updated fetches from the address it shipped with, so the address is ours, to outlive a move off Pages (user, 2026-10-16).
-- **Leaves out:** expiring superseded bundles, if the site nears its 1 GB.
-
-## The profile loader parses a bundle in a job, and the recording keeps the decoded profile
-
-- **Decided:** a job reads the pinned bundle, parses and checks it with the profile engine at the core's level, and hands up the checked profile encoded with postcard; the loop decodes it, finds the variant, and raises `ProfileLoaded`; the recording keeps the job's result, so a replay decodes the same profile with no file read, and a bug report carries a local bundle's text, since a published one stays on Pages.
-  Settled in node 6.8 by the user, 2026-10-16 ([loading](../profiles/02-units.md#loading)).
-- **Because:**
-  - Our profiles carry seats, possibly hundreds on an airliner, and plugins of any length, so a bundle's size has no cap, and a parse on the loop would hold up every input behind it (user, 2026-10-16).
-  - A replay runs no job, so a recording that kept only the hash would need the replay to fetch and parse, and a local bundle isn't on Pages to fetch (user, 2026-10-16).
-- **Leaves out:** nothing.
-
 ## The catching-up machine asks for its catch-up, whose order each machine keeps in memory
 
 Numbered as [decision 061](../../decisions/061-catch-up-order-kept-in-memory.md) on 2026-12-15.
@@ -1405,21 +1295,6 @@ Numbered as [decision 063](../../decisions/063-v1-builds-no-plugins.md) on 2026-
   - A late joiner's catch-up answer comes before its panels have their first readings, so a `toggle` that didn't wait would flip each gauge setting the PF has off.
   - The plugin design so far isn't the one the user had in mind, so plugins are designed afresh when a pick needs them (user, 2026-10-17).
 - **Leaves out:** plugins, and what node 6.15's raised lines left to them: their hooks, `ops`, channels, plugin tests, object mirroring, and claims on objects; a value carried as JSON text; and setting a gauge's field directly.
-
-## The sandbox deletes `Math.random` and the promise globals, pins the stack's top at each call into JS, and builds its contexts from `Eval`, `RegExp`, and `Promise`
-
-- **Decided:** the sandbox gives each loaded profile one QuickJS-ng runtime, whose context holds QuickJS-ng's base objects and, of rquickjs's intrinsics, `Eval`, `RegExp`, and `Promise`; after making it, the sandbox deletes `Math.random`, `Promise`, `AsyncDisposableStack`, and `queueMicrotask`; it calls `JS_UpdateStackTop` at its one entry into JS and sets a 1 MB stack with `JS_SetMaxStackSize`; and the sync engine hands values into JS from a `Vec` or a `BTreeMap`, never a `HashMap`.
-  A script may catch "out of memory".
-  This settles the code map's item in [left open](02-code-map.md#left-open) on QuickJS-ng's hash seed: a script sees nothing of it.
-  Settled in node 6.15 by the user, 2026-10-17 ([the sandbox](../plugins/01-plugins.md#the-sandbox)); the `Promise` intrinsic, with the two globals it adds deleted, settled by the user in stage 12, 2026-10-24 ([plugins log][stage-12]).
-- **Because:**
-  - QuickJS-ng seeds `Math.random` from the wall clock when it makes a context, and reads its hash seed only to pick a Map's or a Set's bucket, while their iteration walks insertion order (read in rquickjs-sys 0.14.0, `quickjs/quickjs.c`, `JS_NewContextRaw`, `map_hash_key`, `js_map_forEach`).
-  - It sets its stack limit from the stack pointer when the runtime is made, so a recursion's depth at its error turns on the Rust stack at the call unless the top is pinned (read in `quickjs.c`, `update_stack_limit`; rquickjs-core 0.14.0, `src/runtime/raw.rs`); with the pin, a recursion stopped at the same depth from two depths of the Rust stack, and a run and two replays made the same interrupt checks in each call (measured on our development machine, 2026-10-24, [plugins log][stage-12]).
-  - `WeakRef`'s and `FinalizationRegistry`'s callbacks follow the garbage collector, and rquickjs builds an object from a `HashMap` in its randomly seeded order (read in `quickjs.c`, `reset_weak_ref`; rquickjs-core 0.14.0, `src/value/convert/into.rs`).
-  - A level's declarations name `RegExp` and no Map, Set, or Promise ([the profiles' units](../profiles/02-units.md)), and compiling the write functions needs `Eval`.
-  - A write function returns before the loop's next input, so nothing runs a job that `queueMicrotask` or a promise queues.
-  - Without the `Promise` intrinsic, an async function or `Array.fromAsync` left an object behind that made QuickJS-ng abort the process when the runtime was dropped, and with its globals deleted a script sees the same globals as without it (measured on our development machine, 2026-10-24, [plugins log][stage-12]).
-  - The limits are for bugs ([decision 046](../../decisions/046-sandbox-runtimes-and-limits.md)), and a function that catches "out of memory" and keeps allocating meets the time limit, after about 2.5s ([plugins log][stage-12]).
 
 ## A feature shows itself in each app through one part the app lists, and no shell names a feature
 
@@ -1718,6 +1593,3 @@ Numbered on 2026-12-15 as parts of decisions [055](../../decisions/055-helper-re
 [lean]: log.md#2026-10-16-reading-traffic-only-as-it-changes-within-50km-once-a-second-and-the-flight-model-and-camera-at-their-send-rates-would-shrink-p10s-recording-from-45-to-13-mb-an-hour
 [writer]: ../recording/log.md#2026-10-23-one-zstd-frame-flushed-each-second-keeps-a-busy-flights-recording-at-426-mb-an-hour-where-a-frame-ended-each-second-takes-667-mb
 [p02]: ../environment/log.md#2026-10-16-the-toolbars-toolbar_set_active_pause-called-from-the-toolbars-or-the-efbs-document-turns-active-pause-on-and-off-and-no-simconnect-event-we-tried-does
-[pr01]: ../profiles/log.md#2026-10-16-github-pages-answers-a-repeat-fetch-of-an-unchanged-file-with-a-304-and-no-body-and-compresses-what-it-sends-when-asked
-[pr02]: ../profiles/log.md#2026-10-16-typescript-603s-compiler-type-checks-and-compiles-inside-quickjs-ng-as-under-node-in-09s-for-300-write-functions-on-a-1-mb-stack
-[stage-12]: ../plugins/log.md#2026-10-24-stage-12s-sandbox-stops-a-write-functions-endless-loop-at-100-interrupt-checks-and-needs-quickjs-ngs-promise-intrinsic-without-which-an-async-function-aborts-the-core-when-its-sandbox-is-dropped

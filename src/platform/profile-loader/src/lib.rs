@@ -3,8 +3,7 @@
 //! of bundles an author built; the bundle a session pins, which the pilot flying's loader
 //! chooses; a test session's new local bundles, which reach the crew over the session; loading
 //! the pinned bundle on this pilot's aircraft; the notes home shows of the aircraft's profile; and
-//! the match check's item
-//! (record/areas/profiles/02-units.md).
+//! the match check's item.
 //!
 //! The core builds no bundle: it reads one, checks it at its level in a job, and decodes the
 //! checked profile on the loop, so a load never waits on the network, and a replay decodes the
@@ -44,13 +43,12 @@ use sim_service::{PackageFound, SimAwareness, SimChanged, SimCx, SimEvent, SimSe
 /// The development setting that names the profiles' site, which the bench points at its own.
 pub const SITE: &str = "profiles.site";
 /// The site every release fetches from, a subdomain of ours pointed at the Pages site of the
-/// profiles' repository, dual-input/profiles (record/areas/profiles/02-units.md, "Where the core
-/// fetches from"). `PROFILES_SITE` in src/docs-site/lib/paths.ts names the same site, so change
-/// both together.
+/// profiles' repository, dual-input/profiles. `PROFILES_SITE` in src/docs-site/lib/paths.ts names
+/// the same site, so change both together.
 const SITE_URL: &str = "https://profiles.dualinput.app";
 /// The development setting that names the local folder: bundles an author built, which a
 /// session takes over a published one for the aircraft they cover. Empty, the default, means
-/// `profiles\local\` in the data folder (record/areas/profiles/02-units.md, "The local folder").
+/// `profiles\local\` in the data folder.
 pub const LOCAL: &str = "profiles.local";
 
 /// A profile loaded on this pilot's aircraft, which the features read.
@@ -412,8 +410,7 @@ impl Profiles {
     /// On the pilot flying's core, writes its choice into the pin: whenever the session's
     /// aircraft changes before preflight ends, and whenever the pin holds none and the choice
     /// becomes one, after preflight ends too. So a pass of control keeps the pin, and a
-    /// session whose fetch finishes late still pins a bundle (record/areas/profiles/02-units.md,
-    /// "The pin").
+    /// session whose fetch finishes late still pins a bundle.
     fn pin(&mut self, cx: &mut Cx) {
         let session = cx.read::<Session>();
         let pf = session.held() && session.me().is_some() && session.pf() == session.me();

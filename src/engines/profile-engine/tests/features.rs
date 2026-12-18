@@ -110,7 +110,7 @@ fn seats_and_locations_check_and_come_back_from_a_bundle() {
 }
 
 /// A bundle writes its top-level keys in the layout's order, whatever the source's, with `seats`
-/// last (record/areas/profiles/01-format-and-delivery.md, "Layout").
+/// last.
 #[test]
 fn a_bundles_keys_come_in_the_layouts_order_with_seats_last() {
     let scrambled = "\

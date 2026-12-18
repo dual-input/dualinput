@@ -23,13 +23,11 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/plugins/log.md](areas/plugins/log.md): what we found reading the Baron 58P's gauges for the settings only their JavaScript holds, and QuickJS-ng for what a replay can't repeat.
 - [areas/plugins/01-plugins.md](areas/plugins/01-plugins.md): why v1 has no plugins, how a profile reads a gauge's JavaScript through `instrument()` and writes it through the gauge's `H:` events, and the sandbox's rules for profiles' scripts.
 - [areas/session/01-roles-and-members.md](areas/session/01-roles-and-members.md): who is in a session, the table of roles with the PF and the traffic and ATC host, and how each role moves.
-- [areas/profiles/01-format-and-delivery.md](areas/profiles/01-format-and-delivery.md): how a profile's script is limited, and how CI publishes profiles and the core fetches them.
-- [areas/profiles/02-units.md](areas/profiles/02-units.md): the profile engine's, the profile builder's, and the profile loader's interfaces, and how a bundle is built, published, fetched, cached, pinned, and loaded.
 - [areas/profiles/03-the-extension.md](areas/profiles/03-the-extension.md): the profile extension for VS Code, what an author sees and does in it, and the language server behind it.
 - [areas/profiles/08-the-mcp-server.md](areas/profiles/08-the-mcp-server.md): the MCP server through which an AI tool helps a profile's author, and how `authoring` serves several clients at once.
 - [areas/profiles/09-getting-and-submitting.md](areas/profiles/09-getting-and-submitting.md): how an author gets the profiles and submits a change with no git, and the submission bot that carries it from Discord to live.
 - [areas/profiles/bot-setup.md](areas/profiles/bot-setup.md): everything the submission bot depends on outside this repository, and how to make or redo each piece.
-- [areas/profiles/log.md](areas/profiles/log.md): what our experiments found about building profiles' bundles with TypeScript inside QuickJS-ng, and fetching them from GitHub Pages.
+- [areas/profiles/log.md](areas/profiles/log.md): what our experiments and the build found about the tools for writing profiles: the profile extension, its tools in the sim, the recorder, the Sync log, the MCP server, and the submission bot.
 - [areas/product/plan.md](areas/product/plan.md): Dual Input's master plan, the steps from ideas to a released v1, and where each one stands.
 - [areas/product/01-aims.md](areas/product/01-aims.md): who Dual Input is for, what it aims at, what it won't do, and its relay and license commitments.
 - [areas/product/02-users.md](areas/product/02-users.md): the kinds of pilots Dual Input is designed for, and the problems each runs into.
@@ -54,7 +52,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/018-rust-and-typescript.md](decisions/018-rust-and-typescript.md): Dual Input is written in Rust, and in TypeScript where an engine runs it.
 - [decisions/019-input-and-audio-run-in-helper.md](decisions/019-input-and-audio-run-in-helper.md): The core's input and audio work runs in a helper it starts.
 - [decisions/020-plugin-code-runs-only-in-core.md](decisions/020-plugin-code-runs-only-in-core.md): Plugin code runs only in the core.
-- [decisions/021-profiles-and-plugins-apart-from-releases.md](decisions/021-profiles-and-plugins-apart-from-releases.md): Profiles and plugins reach pilots apart from Dual Input's releases.
 - [decisions/022-random-uuids-as-text.md](decisions/022-random-uuids-as-text.md): Sessions and pilots are named by random UUIDs, carried as text where JSON or TypeScript reads them.
 - [decisions/023-pilot-id-and-restart-count.md](decisions/023-pilot-id-and-restart-count.md): A pilot keeps their ID through a core restart, and the core counts its restarts.
 - [decisions/025-messages-in-one-rust-crate.md](decisions/025-messages-in-one-rust-crate.md): Messages are defined in one Rust crate: JSON typed by ts-rs for TypeScript, fixed-width structs in data slots, and length-prefixed binary to the helper.
@@ -66,8 +63,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/036-control-is-one-value.md](decisions/036-control-is-one-value.md): Control is one value, a generation and the PF's pilot ID.
 - [decisions/037-while-a-link-is-lost.md](decisions/037-while-a-link-is-lost.md): While a link is lost, the PF flies on, a PM that lost the flying machine locks, and any pilot can take control.
 - [decisions/044-table-of-roles.md](decisions/044-table-of-roles.md): v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand.
-- [decisions/046-sandbox-runtimes-and-limits.md](decisions/046-sandbox-runtimes-and-limits.md): Each aircraft's profile and plugin run in runtimes of their own, with 64 MB each, 100ms a call, and 4 KB a value.
-- [decisions/047-sandbox-time-limit-counts-interrupt-checks.md](decisions/047-sandbox-time-limit-counts-interrupt-checks.md): The sandbox's time limit counts QuickJS-ng's interrupt checks, not the clock.
 - [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.
 - [decisions/050-desktop-app-does-watchers-jobs.md](decisions/050-desktop-app-does-watchers-jobs.md): Dual Input has no watcher, and the desktop app does its jobs.
 - [decisions/051-blurpage-copy-ships-in-our-package.md](decisions/051-blurpage-copy-ships-in-our-package.md): The BlurPage copy ships in our package.
@@ -78,7 +73,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/060-restarted-core-rejoins-without-asking.md](decisions/060-restarted-core-rejoins-without-asking.md): A restarted core rejoins without asking whether it's still in, and makes control itself when nobody holds it.
 - [decisions/062-gestures-go-as-they-happen.md](decisions/062-gestures-go-as-they-happen.md): A press on a display goes to the crew as it happens, part by part.
 - [decisions/063-v1-builds-no-plugins.md](decisions/063-v1-builds-no-plugins.md): v1 builds no plugins, and a profile reads a gauge's JavaScript through `instrument()`.
-- [decisions/065-core-loads-only-built-bundles.md](decisions/065-core-loads-only-built-bundles.md): The core loads only bundles that the profile builder built, and the index lists only the newest at each level.
 - [decisions/066-loop-timers-on-own-thread.md](decisions/066-loop-timers-on-own-thread.md): The core's timers run on a thread of their own, and nothing of it listens beyond the PC.
 - [decisions/068-recording-keeps-every-input.md](decisions/068-recording-keeps-every-input.md): A recording keeps every input, with no minimal mode.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.

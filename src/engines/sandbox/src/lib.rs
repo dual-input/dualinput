@@ -1,14 +1,13 @@
 //! The sandbox: one QuickJS-ng runtime for a loaded profile's scripts, which the sync engine
-//! compiles the profile's write functions in and runs each of them in, under decision 046's
-//! limits (record/areas/plugins/01-plugins.md, "The sandbox").
+//! compiles the profile's write functions in and runs each of them in, under the limits below
+//! (record/areas/plugins/01-plugins.md, "The sandbox").
 //!
 //! A replay of the core runs a recording's inputs through the same build, so a write function
 //! has to do there exactly what it did live. So the context leaves out what QuickJS-ng takes
 //! from the wall clock, `Date`, `performance`, and `Math.random`, whose seed it is; every call
 //! into JS pins the stack's top where it enters, since QuickJS-ng otherwise sets its stack's
 //! limit from where the runtime was made; and the time limit counts QuickJS-ng's interrupt
-//! checks rather than reading a clock, so a replay stops a runaway call at the same check
-//! (record/decisions/047-sandbox-time-limit-counts-interrupt-checks.md).
+//! checks rather than reading a clock, so a replay stops a runaway call at the same check.
 
 use std::cell::Cell;
 use std::fmt;
@@ -20,9 +19,8 @@ pub use rquickjs;
 use rquickjs::context::intrinsic::{Eval, Promise, RegExp};
 use rquickjs::{CatchResultExt, CaughtError, Coerced, Context, Ctx, Object, qjs};
 
-/// The most memory the runtime may hold, decision 046's 64 MB, past which QuickJS-ng throws
-/// "out of memory", as an error a script can catch (record/decisions/
-/// 046-sandbox-runtimes-and-limits.md).
+/// The most memory the runtime may hold, 64 MB, past which QuickJS-ng throws "out of memory", as
+/// an error a script can catch.
 pub const MEMORY: usize = 64 * 1024 * 1024;
 
 /// The stack a call may use below its entry into JS, QuickJS-ng's own default, past which it

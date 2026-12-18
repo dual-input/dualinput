@@ -1163,7 +1163,7 @@ fn a_hover_on_a_pace_says_what_it_spaces_and_how_long_it_is_at_60_fps() {
 }
 
 /// A tolerance is offered after `read`, the formatter puts it there, and its hover gives it in
-/// the read's unit (record/areas/profiles/01-format-and-delivery.md, the note of stage 25b).
+/// the read's unit.
 #[test]
 fn a_tolerance_follows_read_and_its_hover_gives_it_in_the_reads_unit() {
     let entry =

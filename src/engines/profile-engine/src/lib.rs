@@ -1,7 +1,6 @@
 //! The profile engine: the profile format, its checker, its levels, and a bundle's bytes,
 //! which the core, the builder, and the profile extension's language server all share, so a
-//! profile CI publishes is one the core loads (record/areas/profiles/01-format-and-delivery.md,
-//! record/areas/profiles/02-units.md).
+//! profile CI publishes is one the core loads.
 //!
 //! It reads no file: whoever runs it hands it the files' bytes, and it runs no TypeScript,
 //! which `profile-build` does, so the core links this crate alone.
@@ -66,9 +65,9 @@ use check::{File, Mode};
 
 /// The highest level of the format this build reads. A release that adds a block, a field, a
 /// name call, or a method on the chain raises it by 1, and levels only add, so a core runs
-/// every bundle at its level and below (record/areas/profiles/01-format-and-delivery.md,
-/// "Levels"). The profiles' CI, in dual-input/profiles, reads this line at each release's tag to
-/// publish with that release's builder, as tools/lib/levels.ts does, so keep its path and its form.
+/// every bundle at its level and below. The profiles' CI, in dual-input/profiles, reads this line
+/// at each release's tag to publish with that release's builder, as tools/lib/levels.ts does, so
+/// keep its path and its form.
 pub const LEVEL: u32 = 1;
 
 /// The name a bundle's diagnostics carry as their file.

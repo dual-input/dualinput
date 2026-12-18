@@ -1,4 +1,4 @@
-//! The builder's own tests (record/areas/profiles/02-units.md, "Cases for the bench").
+//! The builder's own tests.
 
 // Tests run off the core's loop, so they may start the thread the compiler needs, which the
 // root's clippy.toml forbids only the loop.
@@ -149,7 +149,7 @@ fn a_wrong_pace_in_a_chain_fails_the_type_check() {
 
 /// A chain offers each call only where it means something, so a completion shows what can come
 /// next: `every()` spaces the repeats of one action, so it comes after `repeat()`, and each
-/// comes once (record/areas/profiles/01-format-and-delivery.md, "Write functions").
+/// comes once.
 #[test]
 fn a_chain_takes_every_only_after_repeat_and_each_once() {
     let chain = |c: &str| PROFILE.replace(".repeat(value).every('2 frames')", c);
@@ -350,7 +350,7 @@ fn a_write_function_types_what_the_sandbox_runs_and_nothing_it_lacks() {
     ];
     let refused = [
         // A variable is set to a value, so one written with none fails here rather than at
-        // every run (record/areas/profiles/01-format-and-delivery.md, "Write functions").
+        // every run.
         "write(L('X'))",
         "write(A('X', 'Bool'))",
         "write(L('X', value), 1)",

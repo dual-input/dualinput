@@ -1,7 +1,7 @@
 //! The TypeScript program the builder checks a profile's write functions with. Each write
 //! function runs on every aircraft whose variants it applies to, and fails on one where it reads
 //! an entry that aircraft doesn't load, so it's checked against each set of variants an aircraft
-//! can carry (record/areas/profiles/02-units.md, "The profile engine").
+//! can carry.
 //!
 //! A profile's patterns can make hundreds of those sets, and a function's check turns only on the
 //! entries it reads, which most functions find the same on every set. So each function gets a

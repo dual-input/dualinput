@@ -1,6 +1,5 @@
 //! Pointer sync's module: the `displays` block, the instruments pointer sync plays presses into,
-//! by the identifiers our FS Copilot fork's `pointer:` took
-//! (record/areas/profiles/01-format-and-delivery.md, "Displays").
+//! by the identifiers our FS Copilot fork's `pointer:` took.
 
 use serde::{Deserialize, Serialize};
 use serde_json::json;

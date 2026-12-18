@@ -27,8 +27,8 @@ export const NAME = "instrument-reads"
 const EVERY_MS = 250
 
 /**
- * The most a value can hold, as sent (decision 046). `READ_TEXT` in src/features/authoring/panel/src/inspector.ts is
- * the same cap, past which the instrument inspector shows a text by its length, so change both together.
+ * The most a value can hold, as sent. `READ_TEXT` in src/features/authoring/panel/src/inspector.ts is the same cap,
+ * past which the instrument inspector shows a text by its length, so change both together.
  */
 const MOST_TEXT = 4 * 1024
 

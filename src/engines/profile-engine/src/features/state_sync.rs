@@ -1,6 +1,5 @@
 //! State sync's module: the `checklist` block, whatever every pilot should do before they start
-//! flying, for the best experience of the aircraft
-//! (record/areas/profiles/01-format-and-delivery.md's note of 2026-12-15).
+//! flying, for the best experience of the aircraft (user, 2026-12-15).
 //!
 //! The entries state sync reads, in `state`, are the format's own, and the checker reads them.
 

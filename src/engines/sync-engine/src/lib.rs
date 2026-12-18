@@ -43,7 +43,7 @@ pub const CHECK: u64 = 1_500_000;
 const TOKEN: u64 = 1_000_000;
 /// An aircraft counts as settled this long after Ready to fly.
 pub const SETTLE: u64 = 30_000_000;
-/// The largest value a change carries, as sent (decision 046).
+/// The largest value a change carries, as sent.
 const MOST_BYTES: usize = 4 * 1024;
 
 /// What each call knows of the session.

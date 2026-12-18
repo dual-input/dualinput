@@ -1,6 +1,5 @@
 //! `index.json`, which the profiles' site serves, CI's builder writes, and the core reads: for
-//! each profile, the bundles some level of the format takes (record/areas/profiles/02-units.md,
-//! "The index").
+//! each profile, the bundles some level of the format takes.
 
 use std::collections::BTreeMap;
 

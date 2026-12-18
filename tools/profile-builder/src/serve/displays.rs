@@ -69,12 +69,11 @@ pub(crate) fn groups(
 
 /// The key a pick writes for the instrument whose full key is `full`, a display picker's row and
 /// the inspector's `instrument()` alike. A key's query can carry the livery, as the A220's
-/// `DisplayUnits|config=N324DU` does, so a full key would tie the profile to one livery
-/// (record/areas/profiles/01-format-and-delivery.md, "Displays"). So the pick writes the identifier
-/// when no other instrument the cockpit's panels hold carries it, and the full key, which alone
-/// names one of several, otherwise. A WASM gauge's is always its full key, since `WasmInstrument`
-/// alone would name every WASM gauge in every variant, panels the sim hasn't loaded among them, and
-/// a livery leaves a WASM gauge's query as it is.
+/// `DisplayUnits|config=N324DU` does, so a full key would tie the profile to one livery. So the
+/// pick writes the identifier when no other instrument the cockpit's panels hold carries it, and
+/// the full key, which alone names one of several, otherwise. A WASM gauge's is always its full
+/// key, since `WasmInstrument` alone would name every WASM gauge in every variant, panels the sim
+/// hasn't loaded among them, and a livery leaves a WASM gauge's query as it is.
 pub(crate) fn written_key(panels: &[CockpitPanel], full: &str) -> String {
     let identifier = full.split('|').next().unwrap_or(full);
     let shared = panels

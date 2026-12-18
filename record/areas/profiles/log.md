@@ -1,13 +1,9 @@
 # Profiles: log
 
-What our experiments and the build found about building profiles' bundles and delivering them to pilots, newest entry first.
-Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, and those about the profile format, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md), on 2026-12-18, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
-TypeScript's own compiler type-checks and compiles inside the QuickJS-ng we embed, with the same results as under Node, in about 0.66s for a profile of 300 write functions once it's loaded, which takes 0.24s.
-GitHub Pages answers a repeat fetch of an unchanged file with a 304 and no body.
-The sandbox's context runs QuickJS-ng's base objects and lacks JSON, Map, Set, Date, and Promise, which level 1's declarations follow.
+What our experiments and the build found about the tools for writing profiles, newest entry first.
+Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, those about the profile format, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md), on 2026-12-18, and those about bundles, publishing, loading, and the sandbox, under Profiles' [bundles](https://github.com/dual-input/memory/blob/main/parts/profiles/bundles.md), [publishing](https://github.com/dual-input/memory/blob/main/parts/profiles/publishing.md), [profile loader](https://github.com/dual-input/memory/blob/main/parts/profiles/loader.md), and [sandbox](https://github.com/dual-input/memory/blob/main/parts/profiles/sandbox.md), on 2026-12-18 too, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
 TypeScript's language service answers inside a write function in about 40ms in QuickJS-ng, and about 3ms in Node.
-The probes are [p01-pages-conditional.mjs](../../../experiments/areas/profiles/p01-pages-conditional.mjs), [p02-typescript-in-quickjs.mjs](../../../experiments/areas/profiles/p02-typescript-in-quickjs.mjs), [p03-sandbox-globals.mjs](../../../experiments/areas/profiles/p03-sandbox-globals.mjs), and [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and their raw output is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
-None needs the sim.
+The probe is [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and the raw output of this log's probes is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 
 ## 2026-12-17: Authoring's check of `O()` paths ran in the sim, and stopped after the first session of a core's run
 
@@ -289,27 +285,6 @@ The edge, drawn 1px wide on the 2x tile, looked thin and uneven at the corners o
 With it deployed, the user set the app's Interactions Endpoint URL to `https://bot.dualinput.app/discord/interactions` in Discord's Developer Portal, and Discord saved it, which it does only once the address passes its checks.
 
 **Changed:** [09-getting-and-submitting](09-getting-and-submitting.md)'s two claims on how Discord delivers interactions are measured.
-
-## 2026-12-06: The profiles moved to dual-input/profiles, whose CI publishes with release 0.3.0's builder, and profiles.dualinput.app serves from it
-
-**Asked:** whether the profiles could leave Dual Input's repository for one of their own, which checks and publishes them with the builder from the newest release's `.vsix`, with every bundle still fetchable at its old address ([09-getting-and-submitting](09-getting-and-submitting.md#the-profiles-repository), stage 25d).
-
-**Expected:** release 0.3.0's builder to build every profile on `main`, since the release came out after the newest change to the format.
-
-**Found:**
-
-- Release 0.3.0's `dualinput-profile-builder.exe`, from `extension/bin/` in its `.vsix`, built, formatted, and published every profile on local `main`, and its bundles had the same hashes as those Dual Input's CI had published from `main`'s builder.
-- `git subtree split --prefix=profiles` took the folder's 30 commits, with `aircraft/` and `modules/` at the root, in 132s on our development machine.
-- Each GitHub runner and our development machine checked the files out with CRLF line ends, `core.autocrlf` being true on both, and the builder then found all 12 files out of the format's layout; the profiles' repository's `.gitattributes`, `* text=auto eol=lf`, checks them out as stored.
-- GitHub made `pages` the new repository's default branch, since it was pushed first, and a scheduled workflow runs from the default branch, so `main` was made the default by hand.
-- Removing the custom domain from Dual Input's Pages settings through the API committed "Delete CNAME" to its `pages` branch, as the account that called it.
-- In the profiles' repository's CI: a push published, and added only `builder.txt` where the bundles were unchanged; a pull request whose profile named a `status` the format doesn't take failed with ``error status: `status` is `flawless`, `complete`, `partial`, or `experimental` ``; one that added a copy of the Baron failed with "Two profiles can't cover one folder or preset, so nothing is published"; and a run of the hourly check published nothing while `builder.txt` named 0.3.0, and published again once it named 0.2.0.
-- Once the domain moved, `profiles.dualinput.app` served `builder.txt`, which only the new repository holds, the index, the C172's and Baron's bundles, and the oldest of the 16 bundles, each matching the hash it's named by.
-
-**Changed:** stage 25d's code and the profiles' repository, and the notes of stage 25d in [01-format-and-delivery](01-format-and-delivery.md), [02-units](02-units.md), the code map, and the build's design.
-Dual Input's own `pages` branch and its Pages site are gone (user, 2026-12-06).
-
-**Affects:** [09-getting-and-submitting](09-getting-and-submitting.md), whose known limits gained the gap a release that breaks one live profile leaves.
 
 ## 2026-12-06: A check holds only while as many notes say the same, so a note deleted by hand checks no other
 
@@ -687,7 +662,7 @@ The user asked why it couldn't name `gns-430` and `garmin/gns-430` alike, so it 
 - The extension turns quick suggestions on in profiles, for strings too, and word-based suggestions off, so the server's list opens as you type and no words from the file fill it.
 - An explicit build of a module nothing imports fails with "No profile imports …, so there's nothing to build", which Build now and the MCP server's build tool show.
 
-[01-format-and-delivery](01-format-and-delivery.md) and [03-the-extension](03-the-extension.md) each gain a note of it.
+01-format-and-delivery and [03-the-extension](03-the-extension.md) each gain a note of it.
 
 ## 2026-11-29: A test note is about the entry or field it touches, and shows orange in the editor
 
@@ -817,7 +792,7 @@ Changed:
 - The user kept a script's units unchecked, a known limit, since TypeScript offers the SDK's units there as they're typed (user, 2026-11-29).
 - The test checks the trigger characters the server's `initialize` answer gives.
 
-[01-format-and-delivery](01-format-and-delivery.md) and [03-the-extension](03-the-extension.md)'s notes of the units change say the check holds in a profile's fields alone.
+01-format-and-delivery's and [03-the-extension](03-the-extension.md)'s notes of the units change say the check holds in a profile's fields alone.
 
 ## 2026-11-29: A 16-minute Sync log came to 1.2 million characters, more than an AI tool takes as one result, so the tool gives 100 rows at a time
 
@@ -893,14 +868,14 @@ Changed:
 - A path is names separated by dots, none of them empty, so `radios.nav-1` and `VOR 1` load, and the path `getWaypoint()` reads a field named `getWaypoint()`, parentheses included, and calls nothing.
   A field whose name holds a dot is the one no path reaches, and the inspector leaves it out.
   The engine's `instrument_path`, the panel module's `walk`, and the inspector's `names` each name the other two as reading paths the same way.
-  The change stays at level 1, since CI holds a level's files only to release tags from 1.0.0 on ([01-format-and-delivery](01-format-and-delivery.md)'s note of stage 22c).
+  The change stays at level 1, since CI holds a level's files only to release tags from 1.0.0 on ([what is a level of the profile format?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-is-a-level-of-the-profile-format.md)).
 - The core drops the list it holds for a client once that client's inspector stops showing the instrument.
 - Instrument paths opens each object along its `open` path.
 - The walk takes no more of an object's names than it can still read, and only its reads' ceiling cuts the list, so a big object the author never opened starts closed with the rows after it showing.
 - A chain ends before an empty object, which shows as a row of its own.
 - Comments that overstated their evidence, or cited the flat list's entry, say what this log says.
 
-Affects: the notes of 2026-11-29 in [01-plugins](../plugins/01-plugins.md) and [01-format-and-delivery](01-format-and-delivery.md).
+Affects: the notes of 2026-11-29 in [01-plugins](../plugins/01-plugins.md) and 01-format-and-delivery.
 
 Left out: merging the inspector's count of each instrument's panels with the display picker's, which the review offered as a tidy-up.
 
@@ -1013,7 +988,7 @@ Building it added two more:
 
 - A walk stops at 2,000 reads or 32 KiB of rows, and a list cut there says so at its end.
   MSFS 2024 went down twice while our probes read its panels, once within a second of a walk of all of the WT530's 149,333 rows, which nothing proves caused it, so the panel module walks only the objects that are open and sizes each closed one at most 51 rows in.
-- A pick names the instrument as the display picker names a display: by its identifier when no other instrument in the cockpit carries it, and by its full key otherwise, or for a WASM gauge, since a key's query can carry the livery, as the A220's `DisplayUnits|config=N324DU` does ([displays](01-format-and-delivery.md#displays)).
+- A pick names the instrument as the display picker names a display: by its identifier when no other instrument in the cockpit carries it, and by its full key otherwise, or for a WASM gauge, since a key's query can carry the livery, as the A220's `DisplayUnits|config=N324DU` does ([which displays does a profile sync?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/which-displays-does-a-profile-sync.md)).
   `instrument()` already reads an identifier as `displays` does (read in `src/platform/sim-variables/src/panels.rs`, which matches with the profile engine's `key_names`).
 
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md)'s note of 2026-11-28 points here.
@@ -1237,7 +1212,7 @@ The Dual Input panel's status island gains a lower part, under a 1px cut, which 
 
 - The hash is always the local bundle's, never the one the sim runs.
 - It shows the build of the panel's file when that's a profile, and the session's profile's when it's a module that profile imports; in any other module, the cut and the lower part go.
-- The 10s covers a save's way to the sim, up to 2s for the build and about 3s more for the reload ([test sessions](02-units.md#test-sessions)).
+- The 10s covers a save's way to the sim, up to 2s for the build and about 3s more for the reload ([how does a test session reload the profile?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-test-session-reload-the-profile.md)).
 - `serve` reports a build only once it's done, so there's no "Building" state; one would need a message of its own when a build starts.
 - `serve` keeps when each bundle in the local folder was built, and the panel's view carries the bundle's hash, its last build's errors, and the hash the session pinned.
 - The status bar keeps its item, which says a save built where the panel is closed, and for every profile a module's save builds (user, 2026-11-27).
@@ -1390,57 +1365,6 @@ Changed: `serve` sends the boxes alone, without a hint or the index of each entr
 We asked whether [adding an aircraft](07-adding-an-aircraft.md) works on a real load, out of any session, as the design's case in the sim has it.
 In MSFS 2024, with the C172 G1000 Skis loaded and the tree's core and extension, the user reported each step as the design has it: the lens read "Add C172SP G1000 Passengers Skis", the island said `g1000` covers the aircraft through its folder, and adding its preset into a new variant, `skis`, wrote `skis: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`.
 The case's second half, a session's profile loading on `skis`, wasn't run in the sim; the profile engine's tests cover a variant naming a preset beating one naming its folder.
-
-## 2026-11-26: The 58P's profile load took 1,500µs, most of it state sync starting a JavaScript runtime and compiling 18 write functions, and it takes 950µs with both moved off the load
-
-We asked why the `authoring` scenario's 58P case failed its handler budget twice in a row, with 2 inputs over 1ms where it allows 1.
-We expected the profile's load, which the 2026-11-24 bench had already caught at 1,505µs.
-
-A patch we didn't keep timed each handler of each input, in the 58P case's core on our development machine.
-The load's input took about 1,500µs:
-
-| Part | Time |
-| --- | --- |
-| state sync's `StateSync::load` | 860µs |
-| … starting the sandbox's runtime, `Sandbox::new` | 200µs |
-| … compiling the profile's 18 write functions | 350µs |
-| … taking in its 183 state and 41 event entries | 165µs |
-| sim variables, watching the engine's names | 240µs |
-| the sim service | 180µs |
-| the profile loader, most of it decoding the bundle | 140µs |
-
-The other input near 1ms, at 810µs, was `authoring` taking in the open file's 230 names, 460µs of it in `Names::open`.
-Checking for repeats with sets in place of lists left it at 457µs, so its time is spread over reading, formatting, and copying each name, and we kept the lists.
-
-What changed:
-
-- The sync engine compiles a write function at its first run, rather than at the load, which costs that run about 20µs.
-  A function that doesn't compile stops its entry at its first write rather than at the load, and the builder refuses such a function, so only a bundle it didn't make holds one.
-- State sync starts the runtime for the next profile in an input of its own: the core's first, and each profile's unload.
-- State sync's load reads the loader's profile in place, rather than copying it.
-
-Afterward the load's input took 949µs, with state sync's part at 271µs, and no input of the run took over 1ms; a second run's slowest took 940µs.
-[01-plugins](../plugins/01-plugins.md) says the write functions compile at their first run, and [06-the-sync-log](06-the-sync-log.md) and [05-units](../sync/05-units.md) gain a note of it.
-
-## 2026-11-26: Two bundles that cover one aircraft let a stale one win, in the local folder by file name and in the index by path
-
-**Asked:** when two bundles cover a session's aircraft, which does the PF's loader pin, and does anything warn?
-
-**Expected:** the author's latest bundle, or the profile's latest published one, since [the local folder](02-units.md#the-local-folder) holds one bundle for each profile, and CI refuses two profiles that cover one folder or preset.
-
-**Found:** in two places a stale bundle could win, and nothing warned (read in our code, 2026-11-26):
-
-- The local folder keeps a renamed profile's old bundle, since the profile extension names each bundle for its profile's file ([writing a bundle there](02-units.md#writing-a-bundle-there)) and deletes none.
-  `Local::covering` and `Local::status_of`, in `src/platform/profile-loader/src/local.rs`, took the first bundle by file name that covered the aircraft, so at a session's start, a profile renamed from `asobo_c172sp.yaml` to `asobo_c172sp_g1000.yaml` would pin its old bundle, since `.` sorts before `_`.
-  A save during a session pinned the right one, since `test_sessions.rs` pins the newest bundle that changed.
-- `publish`, in `tools/profile-builder/src/publish.rs`, refuses two profiles in `profiles/aircraft/` that cover one folder, but `Index::add`, in `src/engines/profile-engine/src/index.rs`, never drops an entry, so a renamed or deleted profile's old path stayed in `index.json` and still covered its folders.
-  The PF's loader, `Profiles::choice` in `src/platform/profile-loader/src/lib.rs`, takes the first entry in path order that covers the aircraft, so it could take the old path's bundle, and the EFB app's list of supported aircraft showed both.
-
-The user turned down two other fixes for the local folder: the extension deleting a renamed profile's old bundle, which misses a rename made in git or Explorer, and refusing to pick between two bundles as new (user, 2026-11-26).
-
-**Changed:** stage 10b ([build plan](../build/plan.md#10b-two-bundles-that-cover-one-aircraft)): of the local bundles that cover an aircraft, the one whose file changed last wins, and `publish` drops each profile whose file is gone, with two known limits the user took (user, 2026-11-26).
-
-**Affects:** [02-units](02-units.md)' note of stage 10b.
 
 ## 2026-11-26: In the sim, the Sync log's five cases passed on the 58P, and a step reached the extension 1.2ms after its input at p95
 
@@ -1727,13 +1651,13 @@ A second walk, of a reworked design through the core's start, a profile's load, 
 
 **Changed** (user, 2026-11-21 and 2026-11-22): the extension's design, in [03-the-extension](03-the-extension.md), and five rules of the format:
 
-- `seats` goes last among the top-level keys, after `events`, where [Layout](01-format-and-delivery.md#layout) put it before `state`, since an airliner's profile may hold hundreds of seats ([budgets](02-units.md#budgets)).
+- `seats` goes last among the top-level keys, after `events`, where [the layout](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-every-profile-have-one-layout.md) put it before `state`, since an airliner's profile may hold hundreds of seats ([how does a core load the session's profile?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-core-load-the-sessions-profile.md)).
 - Outside scripts, a profile takes single quotes only, and a double-quoted string there fails the build, while a script takes any string JavaScript takes.
 - The formatter reflows each paragraph of a comment to 100 columns.
 - A heading's rule runs on to column 100, as in `# ═══ ELECTRICAL ═══…`, as fsc-editor's ran on to 78.
 - A script that declares `state`, `write`, `L`, `A`, `B`, `K`, or `H` fails the build, so the extension's grammar paints them as Dual Input's with no semantic tokens from its server; `value` stays free, since every write function names its parameter so.
 
-**Affects:** [01-format-and-delivery](01-format-and-delivery.md), [02-units](02-units.md), [the build](../build/01-the-build.md), [the code map](../architecture/02-code-map.md), and the architecture's tentative decision on authoring tools.
+**Affects:** 01-format-and-delivery, 02-units, [the build](../build/01-the-build.md), [the code map](../architecture/02-code-map.md), and the architecture's tentative decision on authoring tools.
 
 ## 2026-11-22: TypeScript's language service answers in about 40ms in QuickJS-ng on the 58P's write functions, against 3ms in Node, once QuickJS-ng has a stand-in for `Intl`
 
@@ -1762,162 +1686,3 @@ The answer decides where [stage 22d](../build/plan.md#22d-the-profile-extension)
 **Changed:** the language service runs in the profile builder's language server, in two runtimes, one for requests and one for checks and builds (user, 2026-11-22; [TypeScript in two runtimes](03-the-extension.md#typescript-in-two-runtimes)).
 
 **Affects:** [03-the-extension](03-the-extension.md).
-
-## 2026-11-21: Stage 22b's test sessions pass their bench cases, and a reload's catch-up ended 1.5s after its load, against 4s of settling
-
-**Asked:** do [stage 22b](../build/plan.md#22b-test-sessions)'s cases hold on its code: [the profiles' cases for the bench](02-units.md#cases-for-the-bench) that [test sessions](02-units.md#test-sessions) added, in the new `test-sessions` scenario and the changed case of `profiles`?
-
-**Expected:** each case as designed, with a reload's catch-up ending within about 1.5s of the load, the time the new sync engine takes its first readings, since the aircraft settled long before.
-
-**Found:** on our development machine, with the bench's profile `release-with-checks`, after the code review's fixes, `node tools/bench.ts test-sessions profiles traffic` passed 26 of 26 cases ([results](results/2026-11-21-stage-22b-bench.txt)):
-
-- A new bundle in the PF's local folder moved the pin, both cores reloaded it, the following core's catch-up wrote the strobe the new bundle's entry covers, and the slice showed its short hash for both PCs, saved by the PF, with the banner's notice once on each.
-- With settling at 4s, the following core's catch-up ended 1,494ms after its load of the new bundle, and 1,498ms in the run before the fixes.
-- Through the reload, `Follow`'s slot went on being written on the connection it had before, so flight-model sync ran on.
-- A file written again with the same bytes moved no pin.
-- A new bundle in the following pilot's local folder reached the PF, which pinned it naming that pilot; the beacon, whose write function the sandbox had stopped, synced again under it; and the PF sent the first bundle once, as it was pinned, and never again.
-- A pilot who joined after the save got the bundle from the PF as their link came up, fetched nothing, and kept it in their cache.
-- In `profiles`, a member with no copy of the PF's local bundle got it from the PF and loaded it, and the match check showed no difference.
-- In `traffic`, a pilot who left the flight had each copy removed once, on the connection that made it, by traffic's own removes, since a profile's unload no longer closes traffic's connection.
-
-The build of the 200 KB profile took 2,016ms in the run before the fixes, 16ms past its 2s, while other work held the PC, and 1,718ms in the run after them, with no change to the builder.
-CI's run on the stage's pull request is its whole bench.
-
-The code review found five faults, which the stage fixed before the run above:
-
-- From the second local pin on, the PF's core sent the previous bundle to the crew again, and a member that took control while that copy was on its way would pin it, taking the session back to the earlier save; the PF sends once the pin lands, and pins only a bundle marked as an offer.
-- A member's offer that reached a core after control passed from it was dropped; that core passes it on to the PF.
-- The PF's own pinned local bundle lived only in its local folder, so an author who deleted the file left a joiner loading for good; every core keeps each local bundle it sends or gets in its cache.
-- A failed read of a local file made its next good read count as a new save, though its bytes hadn't changed; the folder's listing keeps each file's last good hash.
-- Comments in traffic and the sim seam still said a profile's unload closes every feature's connection.
-
-It also found that the old unload stopped rate and pause's and Go to's watches for the rest of a sim run once a profile first unloaded, since each makes its watch once and makes it again only when told its connection was lost, which a close for an unload never told it; with their connections open through an unload, the watches stay (read in `src/features/rate-and-pause/core/src/lib.rs`, `sim_changed`).
-No case measured it before the change.
-
-**Changed:** the design's known limit on a change lost during a reload covers a following machine's own gap too, while it waits for the bundle to arrive ([test sessions](02-units.md#test-sessions)).
-
-**Affects:** [test sessions](02-units.md#test-sessions), and [the build plan](../build/plan.md)'s stage 22b.
-
-**Evidence:** [results/2026-11-21-stage-22b-bench.txt](results/2026-11-21-stage-22b-bench.txt).
-
-## 2026-10-24: Stage 10's profiles pass the stage's bench cases, load a 221 KB bundle in one input under 730µs, and build one of 300 write functions in 1.7s
-
-**Asked:** do [stage 10](../build/plan.md#10-profiles)'s cases and budgets hold on its code: [the profiles' cases for the bench](02-units.md#cases-for-the-bench), the builder's own, two of the session's, and the budgets for a build, a load, and a start with nothing new?
-
-**Expected:** each case as designed, and each budget inside, with the load the closest, since it decodes the whole profile on the loop.
-
-**Found:** on our development machine, with the bench's profile `release-with-checks`, the PC holding no game and a torrent client using about 1.5% of a core:
-
-- All 13 cases of `tools/bench/scenarios/profiles.ts` passed, each ending in a replay of every core's recording that matched its run, the first case's replay logging the same load as the run.
-  They covered the 11 cases, a bundle whose fetch failed at start fetched again at Host, which the code review added, the session's case of a wrong aircraft whose pin follows the aircraft, and its case of an aircraft with no profile, which shows "No profile for this aircraft" as an error.
-- The whole bench ran 77 cases and failed 1, a clients case comparing a settings file it wrote with the core's write of it, which the bench's start of a core had written over (below); with that fixed, its scenario passed, and the 30 cases of the scenarios that start a core again on its data folder passed too.
-  After the code review's fixes, `node tools/check.ts` passed, and the profiles' scenario, the one they reach, passed its 13 cases.
-- **A load on the loop:** the 221,156-byte bundle of 300 write functions loaded in an input under 730µs, the run's slowest being the core's start, at 699µs to 730µs over three runs, against the code map's 1ms.
-  Its first run took 1,055µs in that one input, which `resolve` spent in part copying every entry's JavaScript for this pilot's variant; it moves them instead.
-- **A build:** the builder built that profile in 1,714ms to 1,782ms over four runs, its process's start and the compiler's 280ms load included, against 2s, inside the 128 MB QuickJS-ng holds the compiler to, on an 8 MB stack.
-  TypeScript's type check took 642ms of it, as p02's 300 functions did; compiling each script in a call of its own took 1.2s more, until the builder compiled every script in one call.
-- **A start with nothing new:** the second start of a core on its data folder fetched only `index.json`, answered with a 304 and no body.
-
-The build changed or settled ten things the record didn't say:
-
-- The builder program's `publish` takes `--released <level>`, the highest level a release supports, which stage 22's workflow reads from the release tags, `--pages <folder>`, and `--profiles <folder>`; and a `levels` command writes each level's files, which `tools/check.ts` runs and compares, as it does the messages' types.
-- The local folder is listed at start, at each session, whenever the session's aircraft changes, and when its setting changes, where [the local folder](02-units.md#the-local-folder) lists it at each choice and lookup; a new local bundle takes effect when the design says it does.
-- The pilot flying's choice waits for the cache's folder and the local folder to be listed, so a bundle already on disk isn't pinned as none first.
-- A pin the session crate refuses is asked for again in a later input, not once ever.
-- The match check's item reads "No profile for this aircraft", "Couldn't get the session's profile:" and the members' names, and "The pilots loaded different profiles", until the apps' stage words it; the session crate gains `clear_match`, so a member whose profile is loading shows no value.
-- The profile engine depends on no crate of ours, where the code map allows it the message crate.
-- The case of a job's result arriving after its member left the flight runs as a fetch the bench's site holds back, since the read of a cached bundle finishes too quickly to hold.
-- The bench's site serves what the builder's `publish` lays out, from the tree's profiles at each bench run; a core the scenario gives no site fetches from a closed port on this PC, so no bench core reaches the internet; and the bench's start of a core merges into a settings file already in its data folder, where it replaced it.
-- The clients' test unit keeps only its picks of instruments, and the clients' scenarios load the tree's 58P profile through a flight in the Baron; the session's scenarios fly the Baron too, so their cores load the profile and raise the clients crate's notification that no panel connected.
-- A profile's file is named for its developer and aircraft, as `bksq-baronpro.yaml`, which reviews check by eye (user, 2026-10-24; [the repository](01-format-and-delivery.md#the-repository)).
-
-The code review found the rest:
-
-- A bundle whose fetch failed at start was never fetched again, so a pilot offline at sim start flew with "No profile for this aircraft" until the core restarted; a new session fetches it again, as [fetching](02-units.md#fetching) has it.
-- `publish` took a bare folder in one profile and a preset in it in another for two aircraft; it refuses them, since a folder covers every preset in it.
-- The index's ETag could go out with an index that never loaded; it goes out only with one, and is written once the index is.
-- A bundle published again after a newer one at a higher level kept that level on the newer one; it replaces it.
-- The registration through which a feature's module adds a block or a field of an entry comes with avatars' module in stage 17, its first user, so its shape fits a real block, where stage 10's lines had it here (user, 2026-10-24).
-- TypeScript's type for a chain's pace passes paces the format refuses, so the sync engine fails a write whose chain's pace doesn't read as one (user, 2026-10-24; [pace](01-format-and-delivery.md#pace)).
-
-**Changed:** nothing beyond the lists above.
-
-**Affects:** [the profiles' units](02-units.md), [the format](01-format-and-delivery.md)'s pace and repository, and [the build plan](../build/plan.md)'s stages 10 and 17.
-
-**Evidence:** [results/2026-10-24-stage-10-whole-bench.txt](results/2026-10-24-stage-10-whole-bench.txt).
-
-## 2026-10-24: The sandbox's context runs QuickJS-ng's base objects, past ES2020, without JSON, Map, Set, Date, or Promise, and level 1 types write functions by exactly what it runs
-
-**Asked:** what a write function can use in the sandbox, whose context holds QuickJS-ng's base objects and, of rquickjs's intrinsics, `Eval` and `RegExp` alone ([the sandbox](../plugins/01-plugins.md#the-sandbox)), so level 1's declarations, the scripts' whole world under `noLib`, can name exactly that.
-Building stage 10, the declarations held only the ten global types TypeScript needs, as empty interfaces, so a write function couldn't type-check `Math.round` or an array's `map`.
-
-**Expected:** ES2020's built-ins, less the intrinsics the context leaves out.
-
-**Found:** p03 made a context that way, through rquickjs 0.14.0, deleted `Math.random` and `queueMicrotask` as the sandbox does, and listed every global with its own properties and its prototype's ([results](../../../experiments/areas/profiles/results/p03-sandbox-globals-2026-10-24-11-03-31.txt)):
-
-- It defines `Object`, `Function`, `Array`, `String`, `Number`, `Boolean`, `Symbol`, `BigInt`, `Math`, `Reflect`, `RegExp`, `Iterator`, `DisposableStack`, `Error` and its kinds, and the global functions such as `parseInt`, `isNaN`, and `encodeURIComponent`.
-- Their members run past ES2020: `Object.groupBy`, `Array.prototype.toSorted`, `String.prototype.isWellFormed`, the iterator helpers, and `Math.sumPrecise`.
-- It lacks `JSON`, `Map`, `Set`, `WeakMap`, `Date`, `Promise`, `Proxy`, the typed arrays, and `WeakRef`.
-- A regex literal, a generator, `for of`, and spread ran.
-
-**Changed:** level 1's declarations open with every global the context defines, and only the members it defines, typed by TypeScript 6.0.3's own library declarations, so a write function gets the whole of the JavaScript the sandbox runs, and one that names what it lacks fails its type check (user, 2026-10-24).
-`tools/javascript-types.ts` generates them from TypeScript's libraries and p03's list, which `src/engines/profile-engine/javascript/sandbox.json` keeps, dropping each member or type that names a missing global, as `Array.fromAsync` names `Promise`.
-The file is 3,174 lines, and marks itself as a default library, so TypeScript allows its `intrinsic` types and skips checking it on each build.
-Stage 12's sandbox gets a test that its context defines exactly that list.
-After the JavaScript come the names, `write()`, and the chain, and neither `instrument()`, which a write function may not call, nor `aircraft`, which [the profiles' units](02-units.md#levels) listed but the format never defined (user, 2026-10-24).
-
-**Affects:** [the profiles' units](02-units.md#levels), whose declarations held the ten global types; [the build plan](../build/plan.md)'s stages 10 and 12.
-
-## 2026-10-16: TypeScript 6.0.3's compiler type-checks and compiles inside QuickJS-ng, as under Node, in 0.9s for 300 write functions, on a 1 MB stack
-
-**Asked:** the profile builder type-checks a profile's write functions and its plugin against our declarations, and compiles the plugin to JavaScript ([01-format-and-delivery](01-format-and-delivery.md#levels)).
-Can TypeScript's own compiler, `typescript.js`, do that inside the QuickJS-ng that rquickjs embeds, so the builder needs no Node and no second program, and how long, how much memory, and how much stack does it take?
-
-**Expected:** that it runs, since it's plain JavaScript, but slower than under Node, whose V8 compiles it to machine code.
-
-**Found:** p02 loaded TypeScript 6.0.3's `typescript.js` into one QuickJS-ng runtime through rquickjs 0.14.0, and ran each project 5 times on it, in memory, with `noLib` and a lib of our own in place of TypeScript's, at target `ES2020`.
-It ran unmodified.
-
-| Project | Load | Each check and emit | Memory | Under Node, same driver |
-| --- | --- | --- | --- | --- |
-| A plugin of two functions, one passing a string where `write()` takes a number | 241ms | 7.3ms to 7.8ms | 35.2 MB | 3.0ms to 51.7ms |
-| 300 write functions, 51,172 bytes, one reading a key the state doesn't have | 242ms | 655ms to 678ms | 57.1 MB | 40.8ms to 120.1ms |
-
-- Both reported the error each project holds, `TS2345` and `TS2339`, at its line and column, and QuickJS-ng's diagnostics and emitted files matched Node's byte for byte.
-- The 300-function check passed on a thread of 1 MB, with QuickJS-ng's own stack limit at 512 KB, and on every larger one tried.
-- With `noLib`, TypeScript still needs ten global types to exist, `Array`, `Boolean`, `CallableFunction`, `Function`, `IArguments`, `NewableFunction`, `Number`, `Object`, `RegExp`, and `String`, so our declarations declare them.
-- `typescript.js` is 9,144,216 bytes, 1,641,628 under gzip -9, and 1,160,209 under zstd -19.
-
-A research pass the same day measured the alternatives on the same machine, in a scratch folder whose raw output we didn't keep:
-
-- tsgo 7.0.2's `tsc.exe` is 24,520,544 bytes, 7,669,581 under zstd -19, and checked a one-file project in 14ms to 26ms; TypeScript 7.0 "does not yet expose a stable programmatic API", and 7.1 is expected to ship a new, different one (documented, [Announcing TypeScript 7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)), and npm lists no WebAssembly build of 7.0.2 among its packages for each platform (read with `npm view typescript@7.0.2 optionalDependencies`).
-- oxc 0.146.0's parser, transformer, and code generator added 2.2 MB to a release build, and swc_ecma_transforms_typescript 56.0.0's stripping 6.2 MB; neither type-checks.
-- Monaco 0.57.0, VS Code's editor, ships TypeScript 5.9's compiler as `typescriptServices.js`, 9,075,748 bytes (read in its npm package).
-
-**Changed:** the profile builder type-checks and compiles with TypeScript 6.0.3 inside QuickJS-ng, and the core builds no bundle, so `typescript.js` never ships to pilots ([02-units](02-units.md#the-builder)).
-A profile of 300 write functions takes about 0.66s once the compiler is loaded, which is CI's cost per profile and level after one load of 0.24s, and the IDE's on each save.
-Pinned at 6.0.3 exactly, its output stays put, and as of Microsoft's post of 2025-12-02, TypeScript 6.0's patches are to be "infrequent, and only issued when absolutely necessary" (documented, [Progress on TypeScript 7](https://devblogs.microsoft.com/typescript/progress-on-typescript-7-december-2025/)).
-
-**Affects:** [02-units](02-units.md); [01-format-and-delivery](01-format-and-delivery.md#testing-an-edit), whose core built a local bundle itself; [the code map](../architecture/02-code-map.md#engines), which gains an engine.
-
-## 2026-10-16: GitHub Pages answers a repeat fetch of an unchanged file with a 304 and no body, and compresses what it sends when asked
-
-**Asked:** the core fetches the profiles' `index.json` each time it starts, and [delivery](01-format-and-delivery.md#delivery) left unverified whether Pages answers a repeat fetch of an unchanged index with "not modified", sending almost nothing.
-
-**Expected:** a 304 to `If-None-Match`, as a CDN in front of static files usually gives.
-
-**Found:** p01 fetched two Pages sites, GitHub's own and an organization's, asking for gzip, then again with each validator it got:
-
-| Site | First fetch, gzip asked | `If-None-Match` | `If-Modified-Since` | No gzip asked |
-| --- | --- | --- | --- | --- |
-| `pages.github.com` | 200, 3,844 bytes, `W/"689c7eef-386e"` | 304, 0 bytes | 304, 0 bytes | 200, 14,446 bytes |
-| `jekyll.github.io/minima/` | 200, 3,319 bytes, `W/"68330611-25c7"` | 304, 0 bytes | 304, 0 bytes | 200, 9,671 bytes |
-
-Every answer carried `Cache-Control: max-age=600`.
-The ETag is weak on the compressed answer and strong on the plain one.
-p01 fetched two unchanged HTML pages; that a JSON file on our own branch, served at our own domain, answers the same is unverified until that site exists.
-
-**Changed:** the core fetches the index with the ETag it kept, so a start with nothing new published costs one answer of headers ([02-units](02-units.md#fetching)).
-A cache may hold the old index for up to 10 minutes after Pages serves a new one, as `max-age=600` allows (inference), on top of the time Pages takes to serve a push.
-
-**Affects:** [delivery](01-format-and-delivery.md#delivery), whose unverified line this settles.

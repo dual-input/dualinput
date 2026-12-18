@@ -1,7 +1,7 @@
 // What the bot reads of a submitted file: whether it's a profile or a module, its name, a
-// profile's maker and status, the modules it imports, and the paths its variants cover
-// (record/areas/profiles/01-format-and-delivery.md). The extension and the profiles' CI build the
-// whole file; the bot reads only what its posts, cards, and refusals show.
+// profile's maker and status, the modules it imports, and the paths its variants cover. The
+// extension and the profiles' CI build the whole file; the bot reads only what its posts, cards,
+// and refusals show.
 
 import { parse } from "yaml"
 

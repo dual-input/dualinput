@@ -1,6 +1,5 @@
 //! A checked profile, as the core reads it from a bundle: each block in the order the bundle
-//! holds it, and each write function as the JavaScript the builder compiled
-//! (record/areas/profiles/01-format-and-delivery.md).
+//! holds it, and each write function as the JavaScript the builder compiled.
 
 use serde::{Deserialize, Serialize};
 

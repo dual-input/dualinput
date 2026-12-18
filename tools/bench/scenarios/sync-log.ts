@@ -45,7 +45,7 @@ state:
 
 const FILE = "aircraft/bksq-baronpro.yaml"
 
-/** A message's budget (record/areas/core/02-clients-and-panel-bridge.md, "Budgets"). */
+/** A message's budget. */
 const MESSAGE_BUDGET = 64 * 1024
 
 /** A value as serde writes the sync engine's `Value`. */

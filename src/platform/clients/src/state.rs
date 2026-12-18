@@ -1,6 +1,5 @@
 //! Client state: each round, the clients crate builds each slice some client shows, and
-//! sends each client the slices whose value differs from the one it last sent that client
-//! (record/areas/core/02-clients-and-panel-bridge.md, "What a unit registers and calls").
+//! sends each client the slices whose value differs from the one it last sent that client.
 
 use std::collections::BTreeMap;
 

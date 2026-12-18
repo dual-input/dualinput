@@ -1,7 +1,6 @@
 // inspector.js: authoring's panel module, which lists one instrument's fields for the instrument
 // inspector, and which the panel bridge loads from /DualInput/modules/ into every cockpit panel
-// while the profile extension's language server is connected (record/areas/core/02-clients-and-panel-bridge.md,
-// "Panel modules").
+// while the profile extension's language server is connected.
 
 import type { PanelModuleDef } from "../../../platform/panel-bridge/src/bridge.ts"
 import { inspector, NAME } from "./src/inspector.ts"

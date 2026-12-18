@@ -1,6 +1,5 @@
 //! The pilot's settings, which the core keeps in `settings.json` in its data folder, since it
-//! needs them while no app is open, as for a pilot flying in VR (decision 016;
-//! record/areas/core/02-clients-and-panel-bridge.md, "What a unit registers and calls").
+//! needs them while no app is open, as for a pilot flying in VR.
 
 use std::collections::BTreeMap;
 

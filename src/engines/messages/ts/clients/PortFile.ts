@@ -4,7 +4,7 @@
  * The port file, which the core writes in its data folder once its WebSocket server listens,
  * so the apps outside the sim find it. A crashed core leaves the file behind, and Windows
  * may give its process ID to another process, so a reader matches the ID and the creation
- * time together (decision 014).
+ * time together.
  */
 export type PortFile = { port: number, 
 /**

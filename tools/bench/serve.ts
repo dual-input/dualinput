@@ -24,7 +24,7 @@ import { HASH, VERSION } from "../../src/engines/messages/ts/stamp.ts"
 /** How often `serve` reads `port.json` again while it has no socket. */
 const PORT_EVERY_MS = 2_000
 
-/** A message's budget (record/areas/core/02-clients-and-panel-bridge.md, "Budgets"). */
+/** A message's budget. */
 export const MESSAGE_BUDGET = 64 * 1024
 
 type Answer = Extract<ToClient, { t: "answer" }>

@@ -1,7 +1,6 @@
 //! What the core does at a panic. A panic is a bug, and the core doesn't try to carry on
 //! past one: it ends, the desktop app starts it again, and the pilot comes back as a late
-//! joiner (record/areas/core/01-loop-and-edge.md, "A panic"). Before it ends, the hook
-//! leaves what we need to find the bug.
+//! joiner. Before it ends, the hook leaves what we need to find the bug.
 
 use std::panic::PanicHookInfo;
 use std::sync::Once;

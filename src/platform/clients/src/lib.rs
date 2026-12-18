@@ -3,8 +3,8 @@
 //! the WebSockets the core's edge holds, and gives every other unit three ways to reach the
 //! clients: slices of state it sends on a timer to the clients that show them, commands the
 //! clients send it, and `unit` messages to a client by name. It also keeps the notifications,
-//! the pilot's settings, and which panel modules each cockpit panel loads
-//! (record/areas/core/02-clients-and-panel-bridge.md), and what the apps alone need of it.
+//! the pilot's settings, and which panel modules each cockpit panel loads, and what the apps alone
+//! need of it.
 //!
 //! Register it before every unit that uses it, since each registers its slices, commands,
 //! and settings into the clients crate's state.
@@ -32,8 +32,7 @@ use serde_json::{Value, json};
 use crate::settings::Settings;
 
 /// How often each side sends something, at least: the core sends every client `alive` this
-/// often whatever else it sends, and each client does the same (decision 010;
-/// record/areas/core/02-clients-and-panel-bridge.md, "The protocol").
+/// often whatever else it sends, and each client does the same.
 const ALIVE: Duration = Duration::from_secs(2);
 
 /// A socket the core hasn't heard from in this long, in µs, is closed, since a page's socket

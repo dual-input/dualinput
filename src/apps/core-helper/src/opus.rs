@@ -1,7 +1,6 @@
 //! Opus, behind the three calls the helper makes: encode a frame, decode one, and conceal a
 //! lost one. opus-rs is a young port of libopus, so if it falls short, `opus` 0.4.0, bindings
-//! to libopus, takes its place here and nowhere else (record/areas/core/04-core-helper.md,
-//! "Opus").
+//! to libopus, takes its place here and nowhere else.
 
 use opus_rs::{Application, OpusDecoder, OpusEncoder};
 
@@ -26,8 +25,7 @@ impl Encoder {
         // Voip mode filters and emphasizes speech for intelligibility, where its Audio mode
         // codes the signal as it is: on 90s of BeyondATC's speech, Voip took 165µs a frame,
         // about 0.8% of a core at 50 frames a second, and Audio 46µs to 55µs, and a listener
-        // told no copy from the original (measured on our development machine, 2026-10-23,
-        // record/areas/core/log.md).
+        // told no copy from the original (measured on our development machine, 2026-10-23).
         let mut encoder =
             OpusEncoder::new(RATE as i32, 1, Application::Audio).map_err(str::to_string)?;
         encoder.bitrate_bps = i32::try_from(bitrate).unwrap_or(i32::MAX);
@@ -35,10 +33,8 @@ impl Encoder {
         // Complexity sets how hard the encoder works for quality at its bitrate, not how much
         // it sends, and any decoder plays what any complexity makes. opus-rs's default, 9,
         // took 193µs a frame, about 1% of a core at 50 frames a second, and 5 took 119µs at
-        // the same 105 bytes a frame (measured on our development machine, 2026-10-22,
-        // record/areas/core/log.md, "Stage 6's helper passes on nothing it wasn't asked for and
-        // comes back 2s after a kill, but capturing a continuous tone takes 1.4% of a core
-        // against 1%"; user, 2026-10-22).
+        // the same 105 bytes a frame (measured on our development machine, 2026-10-22; user,
+        // 2026-10-22).
         encoder.complexity = 5;
         Ok(Encoder(encoder))
     }
@@ -97,8 +93,7 @@ mod tests {
     }
 
     /// Stage 6's recording of BeyondATC, 114s holding 90s of speech, as a 48 kHz 16-bit mono
-    /// WAV, since its two channels matched within one 16-bit step
-    /// (record/areas/core/04-core-helper.md's note of 2026-10-22).
+    /// WAV, since its two channels matched within one 16-bit step (measured, 2026-10-22).
     const ATC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/beyondatc.wav");
 
     /// The ATC speech's 20ms frames that cross ATC audio's gate, at −50dBFS.
@@ -121,8 +116,7 @@ mod tests {
 
     /// opus-rs's CELT packets of 5 to 6 bytes differ from libopus's at their tail and lose
     /// some SNR, by its own notes, and Audio mode codes speech in CELT, so no frame of speech
-    /// that crosses the gate may come out that small (record/areas/core/04-core-helper.md,
-    /// "Opus").
+    /// that crosses the gate may come out that small.
     #[test]
     fn atc_speech_above_the_gate_encodes_to_no_frame_of_6_bytes_or_fewer() {
         let frames = atc_frames();

@@ -108,7 +108,7 @@ const shared = (identifier: string, keys: string[], ticked: string[] = []): Pick
 })
 
 /**
- * The 58P's cockpit panels as their `hello`s name them, by identifier (record/areas/core/results/2026-10-22-stage-5-session.txt),
+ * The 58P's cockpit panels as their `hello`s name them, by identifier (experiments/areas/core/results/2026-10-22-stage-5-session.txt),
  * with `BlackSquareTablet` already in `displays`. The 58P holds no identifier that several instruments share, so its
  * `WTT1` and `WTT2`, and `KX155B_1` and `KX155B_2`, are written here as the hypothetical shared `WTT` and `KX155B`, and of
  * its two WASM instruments one is left out.

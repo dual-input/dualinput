@@ -4,9 +4,9 @@
 //! the rest of `serve` over a crossbeam channel, which `serve`'s loop waits on beside the editor's.
 //!
 //! It knows the socket's life and nothing of what goes over it: it reads the core's port from
-//! `port.json` in the data folder it's given, connects with no `Origin`, which the core takes
-//! (decision 013), says `alive` every 2s, and tries again every 2s while it has no socket. What a
-//! new socket hears first is `serve`'s to send, once it hears `Opened`.
+//! `port.json` in the data folder it's given, connects with no `Origin`, which the core takes, says
+//! `alive` every 2s, and tries again every 2s while it has no socket. What a new socket hears first
+//! is `serve`'s to send, once it hears `Opened`.
 
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};

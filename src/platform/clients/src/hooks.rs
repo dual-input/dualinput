@@ -1,6 +1,5 @@
 //! What a unit registers with the clients crate: its slices of client state, its commands,
-//! the `unit` messages it takes from clients, its panel modules, and its settings
-//! (record/areas/core/02-clients-and-panel-bridge.md, "What a unit registers and calls").
+//! the `unit` messages it takes from clients, its panel modules, and its settings.
 
 use kernel::{Cx, Handler, Unit, View};
 use messages::clients::SettingKind;

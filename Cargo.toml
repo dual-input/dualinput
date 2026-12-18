@@ -50,7 +50,7 @@ disallowed_methods = "deny"
 #
 # `panic = "abort"` ends the core at a panic on any of its threads, so a panic on an edge
 # thread can't leave the loop running without it, and the desktop app starts the core
-# again (record/areas/core/01-loop-and-edge.md, "A panic").
+# again.
 [profile.release]
 lto = true
 strip = true

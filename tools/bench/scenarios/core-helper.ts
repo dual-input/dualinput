@@ -1,8 +1,7 @@
 // The core helper on the bench: a bench core starts the stand-in core helper over the real
 // pipe, through the development setting that names the helper's program, and the core helper's
 // test unit stands in for the features that want things of it
-// (record/areas/core/04-core-helper.md, "The helper's life", "Cases for the bench", and
-// "Budgets"; record/areas/build/02-testing.md, "The stand-in core helper").
+// (record/areas/build/02-testing.md, "The stand-in core helper").
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -256,8 +255,7 @@ test("the pipe carries 200 messages a second each way, each handled within the l
   assert.ok(moves >= 580, `${moves} mouse moves reached the core`)
   assert.ok(frames >= 580, `${frames} frames reached the helper`)
 
-  // The loop's stats for the whole run, which the core logs as it exits
-  // (record/areas/core/01-loop-and-edge.md, "Logging").
+  // The loop's stats for the whole run, which the core logs as it exits.
   core.send({ kind: "exit" })
   assert.equal(await core.exited, 0)
   core.checkHandlers("a run with 200 messages a second each way")

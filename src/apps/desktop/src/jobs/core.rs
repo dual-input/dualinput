@@ -1,6 +1,6 @@
 //! The core, as the app starts it, finds it, and quits it. The app starts `dualinput-core.exe` from its own folder, and finds
 //! a core it didn't start through the port file, which names the core's process by its ID and creation time, since a crashed
-//! core leaves the file behind and Windows may give its ID to another process (decision 014).
+//! core leaves the file behind and Windows may give its ID to another process.
 
 use std::os::windows::io::IntoRawHandle;
 use std::os::windows::process::CommandExt;

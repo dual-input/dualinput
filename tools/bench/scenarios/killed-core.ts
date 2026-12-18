@@ -1,7 +1,6 @@
 // The core is killed, its recording reads up to its last flush, and it loses at most the
-// recording's last second (record/areas/core/01-loop-and-edge.md, "Cases for the bench" and
-// "Budgets"). The recording's writer flushes once a second, so a kill loses only what it
-// hadn't flushed.
+// recording's last second. The recording's writer flushes once a second, so a kill loses only
+// what it hadn't flushed.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

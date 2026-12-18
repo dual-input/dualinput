@@ -1,6 +1,5 @@
 //! What the recording crate shows the apps of the runs the core keeps, and the commands it
-//! takes (record/areas/recording/01-recording-and-bug-reports.md, "What each PC keeps", and
-//! the note at its top).
+//! takes.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

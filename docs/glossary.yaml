@@ -2,7 +2,7 @@
 # (.claude/rules/docs-writing.md, "Words"). `also` lists other forms a page may wrap, such as a plural.
 # Each definition names its source in a comment, as a page's `sources` does.
 
-# record/areas/architecture/01-spine.md, "Components"; decision 002; src/platform/efb-shell/src/lost-service.tsx
+# record/areas/architecture/01-spine.md, "Components"; https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-start-with-every-sim-run.md; src/platform/efb-shell/src/lost-service.tsx
 - term: Dual Input service
   also: [service, core, cores]
   definition: Dual Input's main program on each pilot's PC. It runs while the sim runs, and talks to the sim and to the other pilots' PCs. Its code calls it the core.
@@ -12,7 +12,7 @@
   also: [desktop app]
   definition: Dual Input's program that starts with Windows and sits among the icons in the taskbar's corner. It gets Dual Input ready each time the sim starts, and installs updates. Its code calls it the desktop app.
 
-# record/areas/core/04-core-helper.md; src/apps/core-helper
+# https://github.com/dual-input/memory/blob/main/parts/architecture/core/helper.md; src/apps/core-helper
 - term: Windows helper
   also: [core helper]
   definition: Dual Input's program beside the Dual Input service that reads your keyboard, mouse, and controllers, and handles audio. Its code calls it the core helper.

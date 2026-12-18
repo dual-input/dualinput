@@ -3,8 +3,7 @@
 # the C runtime. Windows' own copy of it, ucrtbase.dll, changes with Windows updates, and
 # its math can give different results from the static library in the Windows SDK. So every
 # x86_64 program links the C runtime statically and carries its own copy of the math,
-# which also spares pilots the Visual C++ redistributable installer
-# (record/areas/core/01-loop-and-edge.md, "The core's math").
+# which also spares pilots the Visual C++ redistributable installer.
 #
 # Any RUSTFLAGS, even an empty string, replaces this line without a warning. So when you
 # write a tool or a CI step, never set RUSTFLAGS.

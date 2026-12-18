@@ -1,9 +1,8 @@
 //! The core helper's service, the platform's crate that runs the core helper: a program of
 //! its own that the core starts, which reads Raw Input and runs the audio, so a crash in that
-//! native code costs the pilot those features only until the core starts it again (decision
-//! 019). The service keeps each want a feature registered and turned on, runs the helper
-//! while any is on, sends it every want whole after each start and each change, and starts
-//! it again 2s after it exits (record/areas/core/04-core-helper.md).
+//! native code costs the pilot those features only until the core starts it again. The service
+//! keeps each want a feature registered and turned on, runs the helper while any is on, sends it
+//! every want whole after each start and each change, and starts it again 2s after it exits.
 //!
 //! Register it after the clients crate, whose settings, slice, command, and notifications it uses,
 //! and before every feature that registers a want with it.

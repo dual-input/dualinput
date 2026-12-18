@@ -2,7 +2,7 @@
 //! with WASAPI converting to the device's own format, into which it mixes every playback
 //! stream and sound playing. It opens the stream again on the new device when Windows'
 //! default changes, plays on the default while the picked device is missing, and moves back
-//! when it returns (record/areas/core/04-core-helper.md, "The devices" and "Playing").
+//! when it returns.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, mpsc};

@@ -1,6 +1,6 @@
 //! The clients' WebSocket server, on tokio: a task for each socket hands up its open, each
 //! text message, and its close as inputs, and carries out the clients crate's sends and
-//! closes (record/areas/core/02-clients-and-panel-bridge.md, "The WebSocket server").
+//! closes.
 
 use std::collections::BTreeMap;
 use std::net::Ipv4Addr;
@@ -29,8 +29,8 @@ use crate::sinks::Sinks;
 const LIMIT: usize = 1024 * 1024;
 
 /// What every page we use sent as its `Origin` (measured on MSFS 2024, 2026-10-08); the
-/// desktop app's Rust side sends none (decision 013). `SIM_ORIGIN` in
-/// src/apps/desktop/src/port.rs names the same one, so change both together.
+/// desktop app's Rust side sends none. `SIM_ORIGIN` in src/apps/desktop/src/port.rs names the
+/// same one, so change both together.
 const SIM_ORIGIN: &str = "coui://html_ui";
 
 type Senders = Arc<Mutex<BTreeMap<u64, mpsc::UnboundedSender<Message>>>>;
@@ -127,7 +127,7 @@ async fn serve(
     };
     // `accept` has written the upgrade by the time it returns the request, so a page whose
     // Origin isn't the sim's is closed before anything it sent is read, and nothing of it
-    // reaches the loop (decision 013).
+    // reaches the loop.
     let origin = request
         .headers()
         .get("origin")

@@ -4,6 +4,7 @@ What the architecture's nodes settled, each with the findings behind it and what
 Its three decisions on the flight model, that our WASM module writes the following aircraft, keeps the core's counter, and draws 400ms behind, and the one that a time in a message is µs on the sender's PC's monotonic clock, moved into the [project memory](https://github.com/dual-input/memory)'s part [flight model](https://github.com/dual-input/memory/blob/main/parts/flight-model.md) on 2026-12-18, so a link to one of them finds no heading here.
 Its decisions about the network moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-18, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
 Its five decisions on the figures, that the core works out where a figure's hand goes, that a pilot's own core works out their figure and every machine draws it, that the nearest eye takes a seat, that the aircraft model is four engines of our own, and when a change made without a click brings the hand, moved into the project memory's part [figures](https://github.com/dual-input/memory/blob/main/parts/figures.md) on 2026-12-18, so a link to one of them finds no heading here either.
+Its decisions about the core, its clients and the panel bridge, the core helper, and recording moved into the [project memory](https://github.com/dual-input/memory)'s parts [core](https://github.com/dual-input/memory/blob/main/parts/architecture/core.md) and [recording](https://github.com/dual-input/memory/blob/main/parts/architecture/recording.md) on 2026-12-18, so a link to one of them finds no heading here.
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -13,28 +14,6 @@ The watcher that step 7's decisions name is the desktop app since [decision 050]
 
 > **Note**
 > From 2026-12-18, the section on v1 shipping the profile extension is in the project memory, as [why does v1 ship a VS Code extension for writing profiles?](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-v1-ship-a-vs-code-extension-for-writing-profiles.md), under the [profile extension](https://github.com/dual-input/memory/blob/main/parts/profile-extension.md).
-
-## The core starts with every sim run
-
-Numbered as [decision 002](../../decisions/002-core-starts-with-every-sim-run.md) on 2026-10-13.
-
-- **Decided:** the watcher starts the core whenever the sim starts, and again if the core exits while the sim runs, and the desktop app starts it when the pilot opens the app and the core isn't running.
-  No code in the sim, such as a panel or the EFB app, starts the core.
-  Settled in node 1.1 by the user, 2026-10-07, and the restart in node 1.2 by the user, 2026-10-08.
-- **Because:**
-  - Without the restart, a core that crashes mid-flight stays down until the pilot opens the desktop app.
-  - A mask registered before the A2A PA-24 loaded got ahead of the aircraft's own, and one registered after it loaded didn't ([flight-controls log](../flight-controls/log.md#2026-10-01-the-mask-registered-first-gets-ahead-of-accu-sims)).
-    A core that starts after the flight loads couldn't hold back input on such an aircraft for soft takeover or mixed flight controls ([04-room-for-later](../product/04-room-for-later.md#an-input-layer)).
-  - A group that took its priority as the sim started, held open by an event it only listened to, masked the PA-24's elevator ahead of Accu-Sim once the axis was added after the flight loaded, and held nothing back until then; SimConnect answered before the main menu loaded its aircraft ([flight-controls log](../flight-controls/log.md#2026-10-07-a-group-that-takes-its-priority-as-the-sim-starts-held-open-by-an-event-it-only-listens-to-masks-ahead-of-accu-sim-once-it-adds-the-axis)).
-  - The watcher takes over the jobs of programs the sim would launch (user, 2026-10-06), so it, rather than a program the sim launches, starts the core early enough.
-  - Code in the sim reaches a program on the PC only if that program is already listening on 127.0.0.1 ([interface log](../interface/log.md#2026-10-05-an-efb-app-the-toolbar-and-in-game-panels-each-reach-a-program-on-the-same-pc-by-websocket-and-http-and-can-show-a-page-it-serves)), and we found no way for a panel to start one (unverified).
-    A start button in the EFB app would need the watcher to listen and start the core, which is more than the watcher should do (user, 2026-10-07).
-  - A core that runs through every sim run, session or not, has to cost little: a Rust program showing only a tray icon took 1.0 MB of private working set and no measurable CPU (measured on our development machine, 2026-10-08, [architecture log](log.md#2026-10-08-a-tray-icon-alone-costs-10-mb-of-memory-in-rust-16-mb-in-net-native-aot-51-mb-in-winforms-and-397-mb-over-three-processes-in-electron)); an idle core holding its SimConnect connection and its listener is unmeasured.
-  - The desktop app's start covers a host who starts a session before the sim runs ([invite code](../product/03-v1-scope.md#invite-code)).
-- **Leaves out:**
-  - what the core and the other components do while no session runs, which [node 1.1.2](plan.md#112-components-with-no-session) designs
-  - a pilot who has quit the watcher or turned it off, which [installing and updating](../product/03-v1-scope.md#installing-and-updating) allows, so that nothing starts the core with the sim until they open the desktop app
-  - when the core exits
 
 ## The watcher keeps the BlurPage copy current
 
@@ -50,7 +29,7 @@ Numbered as [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-curre
 
 Numbered as [decision 006](../../decisions/006-core-catches-take-control-input.md) on 2026-10-13.
 
-- **Decided:** the core reads the pilot's keyboard and flight hardware through Windows' input APIs, by way of the helper it starts ([below](#the-cores-input-and-audio-work-runs-in-a-helper-it-starts)), rather than mapping the input through SimConnect.
+- **Decided:** the core reads the pilot's keyboard and flight hardware through Windows' input APIs, by way of the helper it starts ([its note](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-cores-input-and-audio-work-run-in-a-helper.md)), rather than mapping the input through SimConnect.
   Settled in node 1.1 by the user, 2026-10-07, and the helper in node 1.3 by the user, 2026-10-08.
 - **Because:**
   - Pilots bind the key or a hardware button in Dual Input's settings, as a single press or a long press ([take-control key](../product/03-v1-scope.md#take-control-key)), so Dual Input needs each press and release.
@@ -62,25 +41,12 @@ Numbered as [decision 006](../../decisions/006-core-catches-take-control-input.m
 
 Numbered as [decision 007](../../decisions/007-core-runs-audio.md) on 2026-10-13.
 
-- **Decided:** the core captures the pilot's microphone and runs the speech recognizer, captures the ATC app's audio by process, and plays ATC and Dual Input's own sounds on the device the pilot picks, in the helper the core starts ([below](#the-cores-input-and-audio-work-runs-in-a-helper-it-starts)), so the desktop app stays optional.
+- **Decided:** the core captures the pilot's microphone and runs the speech recognizer, captures the ATC app's audio by process, and plays ATC and Dual Input's own sounds on the device the pilot picks, in the helper the core starts ([its note](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-cores-input-and-audio-work-run-in-a-helper.md)), so the desktop app stays optional.
   Settled in node 1.1 by the user, 2026-10-07, and the helper in node 1.3 by the user, 2026-10-08.
 - **Because:**
   - ATC and the handover cues play with no window open, so a pilot in VR hears them ([hearing ATC](../product/03-v1-scope.md#hearing-atc)).
   - FS Copilot's desktop process captures the ATC app by process with WASAPI's process loopback and plays it back (read in the FS Copilot fork, `FsCopilot/Audio/`), and the fork's `tools/AtcAudio` captured BeyondATC that way in a live flight (measured on MSFS 2024, 2026-09-06, FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 3: the audio path works on one machine — Q10, Q12, Q13 settled").
 - **Leaves out:** the choice of recognizer, which is made when the voice phrases are built ([the product plan](../product/plan.md#6-probes-that-retire-architecture-risks)).
-
-## Every link between our components ends at the core
-
-Numbered as [decision 008](../../decisions/008-every-link-ends-at-core.md) on 2026-10-13.
-
-- **Decided:** no two of Dual Input's components talk to each other directly, apart from the watcher downloading updates from the release host: each talks to the core, and the core passes on what another needs.
-  Apart from the announcements through which the sim's pages find the core and learn whether a session runs ([below](#the-sims-pages-find-the-core-over-the-commbus-and-talk-to-it-over-a-websocket)), the core uses the CommBus and `L:` variables only to reach the aircraft's state; soft takeover, a Soon pick, would add a hold flag for each lever as an `L:` variable for the pilot's binding tool to read, and whether such a tool can make a binding wait on one is unverified ([ideas](../product/ideas.md#soft-takeover-on-handover)).
-  Settled in node 1.2 by the user, 2026-10-08.
-- **Because:**
-  - Each of v1's features needs only links that end at the core: a click on a notification in the banner panel, for one, opens the EFB onto our app by way of the core ([01-spine](01-spine.md#communication)).
-  - One hub gives one place that logs every link, which component health needs ([ideas](../product/ideas.md#component-health)), and one owner of the session.
-- **Leaves out:** a direct link that a later feature might need for speed.
-  A panel's action meant for the WASM module takes a WebSocket and then a data slot, and nothing in v1 needs it faster.
 
 ## The sim's pages find the core over the CommBus and talk to it over a WebSocket
 
@@ -103,19 +69,6 @@ Numbered as [decision 009](../../decisions/009-sim-pages-find-core-over-commbus.
 - **Leaves out:**
   - a sim update that changes how mainUi takes view listeners' events, which its route rests on (read in fs-base-ui 0.1.10, `html_ui/Global/lib.js`, `ViewListenerMgr`)
   - the CommBus's limits for a SimConnect client, which nobody has measured; our probes' 12 or 13 calls to each page all arrived ([interface log](../interface/log.md#2026-10-08-a-pages-websocket-stays-open-after-the-page-is-gone-and-the-commbus-reaches-every-page-we-use-in-the-menu-and-every-cockpit-panel))
-
-## Every client sends the core a message every 2s
-
-Numbered as [decision 010](../../decisions/010-clients-message-core-every-2s.md) on 2026-10-13.
-
-- **Decided:** every page and the desktop app send the core a message every 2s, and the core closes a socket it hasn't heard from in 8s; the core helper sends no such message ([the core helper](#the-core-helper-runs-while-a-feature-wants-something-of-it-and-the-core-sends-it-every-want-whole)).
-  This changes [decision 010](../../decisions/010-clients-message-core-every-2s.md) for the helper ([decision 055](../../decisions/055-helper-restarts-when-it-exits.md)).
-  Settled in node 1.2 by the user, 2026-10-08, and the helper's part by the design review after node 6 (user, 2026-10-18).
-- **Because:**
-  - A page's socket doesn't close when the page goes away: a cockpit panel's was still open when the run ended 23s after the panel reloaded, and all 16 cockpit panels' were still open as the inspector stopped listing them after the pilot left the flight (measured on MSFS 2024, 2026-10-08, [interface log](../interface/log.md#2026-10-08-a-pages-websocket-stays-open-after-the-page-is-gone-and-the-commbus-reaches-every-page-we-use-in-the-menu-and-every-cockpit-panel)).
-  - FS Copilot's panels give up on their app 8s to 10s after its last 2s renewal (read in the FS Copilot fork, `FsCopilot.Bridge/PackageSources/HTML_UI/FsCopilot/pointer.js`, `STATE_DEADMAN_MS` and its 2s watchdog), and a suspended process holds its sockets open and answers nothing (documented in the FS Copilot fork, `record/pointer-forwarding/docs/14-test-bench.md`, "Outages are made by suspending a process").
-  - A hung helper's process doesn't exit, so only its messages stopping tells the core it hung.
-- **Leaves out:** how long the sim keeps a socket open after its page is gone, past 23s.
 
 ## Cockpit panels connect only in a session, and only the ones in use stay
 
@@ -142,33 +95,6 @@ Numbered as [decision 012](../../decisions/012-efb-app-opens-banner-panel.md) on
   - A toolbar script did the same in the same run, but it reaches the toolbar's document through markup in our toolbar icon, which the toolbar runs, a trick a sim update could stop ([interface log](../interface/log.md#2026-10-04-our-toolbar-icon-loads-a-script-of-ours-into-the-toolbars-document-and-it-opens-our-panel-with-no-click)), and it would be one more component to ship and watch (user, 2026-10-09).
 - **Leaves out:** opening the panel during a flight load, before Ready to fly, and after a second flight load in one run of the sim, which no run has tried ([01-spine](01-spine.md#left-open)); and how the banner shows in VR, which waits for a headset ([the product plan](../product/plan.md#6-probes-that-retire-architecture-risks)).
 
-## The core accepts a WebSocket only with the sim's Origin or none
-
-Numbered as [decision 013](../../decisions/013-core-accepts-sim-origin-or-none.md) on 2026-10-13.
-
-- **Decided:** the core accepts a WebSocket whose `Origin` is `coui://html_ui` or missing, and refuses every other, and the desktop app connects from its Rust side.
-  Settled in node 1.2 by the user, 2026-10-08, and the desktop app's side in node 1.3 by the user, 2026-10-08, with the desktop app a Tauri app.
-- **Because:**
-  - Every page we use sent `coui://html_ui`, all 14 in the main menu and all 32 in the A2A PA-24's flight (measured on MSFS 2024, 2026-10-08, [interface log](../interface/log.md#2026-10-08-every-page-we-use-reaches-the-core-by-websocket-and-by-the-commbus-but-the-menus-page-cant-read-an-l-variable-and-a-flight-load-resets-one)); no other aircraft's pages were tried.
-  - A Tauri app's pages sent `http://tauri.localhost`, as RFC 6455 requires of a browser client, and its Rust side, through tokio-tungstenite 0.30.0, sent no `Origin`, which the RFC allows a client that isn't a browser (measured on our development machine, 2026-10-08, [architecture log](log.md#2026-10-08-a-tauri-2-window-takes-723-mb-of-memory-over-seven-processes-against-electrons-665-mb-over-four-its-program-is-80-mb-against-3474-mb-and-its-rust-sides-websocket-sends-no-origin); [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455#section-4.1), section 4.1).
-  - Any page in a browser on the PC can open a WebSocket to 127.0.0.1 ([06-04](../../learn/foundations/06-04-websockets-to-localhost.md#websockets-from-a-panel-to-localhost), its traps), so without the check, a page the pilot happens to have open could join them to a stranger's session or take control of their aircraft.
-    Chrome may ask the pilot first for the local network (unverified, as of 2026-10-08), and the check doesn't rely on it.
-- **Leaves out:**
-  - a web page the pilot wants to connect, which a one-time approval or a token could let in later ([01-spine](01-spine.md#left-open))
-  - a program on the PC, which can send any `Origin` and could do worse anyway
-
-## Apps outside the sim find the core through a port file
-
-Numbered as [decision 014](../../decisions/014-apps-find-core-through-port-file.md) on 2026-10-13.
-
-- **Decided:** the core writes its port, its process ID, and its process's creation time, the `FILETIME` that `GetProcessTimes` gives, to a file in its data folder, and a core that finds the file naming a core that's still running, with that ID and that creation time, exits, so one core runs for each data folder.
-  The desktop app reads the port there, and starts the core when the file names no running process with that ID and creation time; the watcher reads the process ID and creation time, and shows the CPU and memory use of the process that matches both beside its own.
-  Settled in node 1.2 by the user, 2026-10-08, and the creation time in node 1.2 by the user, 2026-10-09, after node 1's walk through a session reopened it.
-- **Because:**
-  - The desktop app and the watcher hold no SimConnect connection, so the CommBus can't reach them.
-  - A development core gets a data folder of its own, so it runs beside the pilot's, each with its own ports and identity, as [the product plan](../product/plan.md#7-tech-stack-and-architecture) asks.
-  - A crashed core leaves its port file behind, and a process's ID "may be reused" once "all handles to the process are closed and the process object is freed" (documented, [PROCESS_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-process_information)), so the ID alone could name another program, and a restarted core could find it and exit.
-
 ## The watcher reads what its jobs need from files the core writes
 
 Numbered as [decision 015](../../decisions/015-watcher-reads-files-core-writes.md) on 2026-10-13.
@@ -181,21 +107,6 @@ Numbered as [decision 015](../../decisions/015-watcher-reads-files-core-writes.m
 - **Leaves out:**
   - how recent a last session has to be for the watcher to warn, which [installing and updating](../product/03-v1-scope.md#installing-and-updating) leaves open
   - plugins' changes to aircraft files, which the watcher would apply before the sim boots from files the core writes, and which wait with how a plugin changes an aircraft's files ([plugin code runs only in the core](#plugin-code-runs-only-in-the-core))
-
-## The core keeps the pilot's settings
-
-Numbered as [decision 016](../../decisions/016-core-keeps-pilots-settings.md) on 2026-10-13.
-
-- **Decided:** the core keeps the pilot's settings in its data folder, such as the take-control binding, the output device, and the recording mode, and reads them when it starts.
-  The desktop app edits them by command, and decides nothing ([01-spine](01-spine.md#components)); the EFB app offers no setting in v1 ([EFB app](../product/03-v1-scope.md#efb-app)).
-  [03-v1-scope](../product/03-v1-scope.md#efb-app)'s settings stay in the desktop app as the place a pilot edits them, and the core keeps their values.
-  Settled in node 1.1 by the user, 2026-10-09, after node 1's walk through a session reopened it.
-- **Because:**
-  - The desktop app is optional, and a pilot in VR flies with it closed, while the core still needs the bound key ([take-control key](../product/03-v1-scope.md#take-control-key)), plays ATC "on the output device each pilot picks, with no window needed" ([hearing ATC](../product/03-v1-scope.md#hearing-atc)), and records in the mode a setting chooses ([recording and bug reports](../product/03-v1-scope.md#recording-and-bug-reports)).
-  - The desktop app and the EFB app show Dual Input's state and send it commands, and decide nothing ([04-room-for-later](../product/04-room-for-later.md#one-protocol-for-every-client)), so the values the core acts on live with the core rather than in a file of the desktop app's.
-- **Leaves out:**
-  - the watcher's own settings, such as whether it starts with Windows, which the watcher keeps ([installing and updating](../product/03-v1-scope.md#installing-and-updating))
-  - which plugins may change aircraft files, which waits with how a plugin changes an aircraft's files ([plugin code runs only in the core](#plugin-code-runs-only-in-the-core))
 
 ## The core writes the WASM module's control slot every 200ms
 
@@ -233,18 +144,6 @@ Numbered as [decision 018](../../decisions/018-rust-and-typescript.md) on 2026-1
 - **Leaves out:**
   - a build without Visual Studio's linker, which failed with Rust's own tools ([01-spine](01-spine.md#the-core-helper))
   - the relay's language ([01-spine](01-spine.md#language-and-toolchains)), and the choices that stay inside one part ([01-spine](01-spine.md#left-open))
-
-## The core's input and audio work runs in a helper it starts
-
-Numbered as [decision 019](../../decisions/019-input-and-audio-run-in-helper.md) on 2026-10-13.
-
-- **Decided:** the core's work with Windows input and audio, through Raw Input, the microphone, ATC capture, playback, and the speech recognizer, runs in the helper, a program of its own.
-  The core starts the helper in a session and while the desktop app binds a key or lists the output devices, starts it again if it exits, and talks to it over its standard input and output.
-  Settled in node 1.3 by the user, 2026-10-08.
-- **Because:**
-  - A crash in that code, such as in a speech recognizer's C or C++ library, takes the core down if it runs in the core's process, and the pilot out of the session until the watcher restarts the core and they rejoin ([01-spine](01-spine.md#the-core-helper)), while the core restarts a helper that crashes, and the session goes on.
-  - Our probes read Raw Input from a program they start, line by line over its standard output ([mouse.mjs](../../../experiments/tools/mouse.mjs)).
-- **Leaves out:** the fields of the helper's messages, which the crate the Rust components share defines for both ends ([01-spine](01-spine.md#messages-between-components)), and their binary format, a choice inside the core and the helper ([01-spine](01-spine.md#left-open)).
 
 ## Plugin code runs only in the core
 
@@ -324,36 +223,6 @@ Numbered as [decision 025](../../decisions/025-messages-in-one-rust-crate.md) on
   - The desktop app's Rust side and its pages trade serde_json's text as a string, which each side parses, so each reads the same text p07 checked ts-rs's types against, whatever Tauri does with a value it serializes itself ([01-spine](01-spine.md#messages-and-their-types)).
   - The data slots' structs kept one layout on x86_64 and wasm32, while a struct with a pointer-sized field didn't (measured on our development machine, 2026-10-09, [architecture log](log.md#2026-10-09-ts-rs-with-64-bit-integers-set-to-numbers-generates-typescript-that-matches-what-serde_json-sends-specta-needs-two-opt-ins-typeshare-cant-express-our-messages-and-the-data-slots-keep-one-layout-on-x86_64-and-wasm32)).
 - **Leaves out:** the encoding between cores, for the node on how the cores reach each other; whether the desktop app's pages and its Rust side trade the messages' text through Tauri's commands or its events, and whether tauri-specta types the command calls; and the choices inside the crate's build ([01-spine](01-spine.md#left-open)).
-
-## Every first message carries one version number and a hash of the message crate
-
-Numbered as [decision 026](../../decisions/026-first-message-carries-version-and-hash.md) on 2026-10-13.
-
-- **Decided:** the watcher, the core, the helper, the desktop app, and the Community package, with the WASM module in it, carry one version number, which the build writes into each from one place.
-  Each first message, the module's version slot, and each pilot's join carry that version and a hash of the message crate, both as text.
-  A core refuses a join whose version or hash differs from its own, and on one machine the core logs a component whose version or hash differs from its own.
-  Settled in node 1.4 by the user, 2026-10-09.
-- **Because:**
-  - Dual Input's programs and its package update together, as one version, and pilots on different versions can't join each other ([installing and updating](../product/03-v1-scope.md#installing-and-updating)).
-  - A version number nothing reads drifts: fsc-editor's package version sat at 0.0.1 while its module's reached 0.3.0, until its build derived one from the other ([05-03](../../learn/foundations/05-03-toolchain-versioning-and-debugging.md#protocol-versioning-between-the-app-and-the-module-packed-structs)).
-  - Two development builds can carry one version number with different messages, and the hash tells them apart, as FS Copilot's check of a hash of each packet type refuses a peer whose types differ ([09-05](../../learn/foundations/09-05-versions-and-security.md#serialization-protocol-versioning-and-compatibility-between-app-versions)).
-- **Leaves out:**
-  - pilots on different versions flying together, which v1 doesn't offer ([installing and updating](../product/03-v1-scope.md#installing-and-updating)) and which would need a version both sides speak rather than equal ones
-  - how the build hashes the message crate, which has to cover each message's encoding as well as its fields ([01-spine](01-spine.md#left-open))
-  - what the core does with a component on its own machine whose version or hash differs from its own, beyond logging it, for the part that designs the core ([01-spine](01-spine.md#left-open))
-
-## The core runs on tokio
-
-Numbered as [decision 027](../../decisions/027-core-runs-on-tokio.md) on 2026-10-13.
-
-- **Decided:** the core's Rust code runs its sockets, timers, and other waiting work on tokio, the async runtime.
-  Its WebSocket library is a choice inside the core, which accepts a connection only with the `Origin` it allows ([above](#the-core-accepts-a-websocket-only-with-the-sims-origin-or-none)) and can listen beyond the PC, off by default ([01-spine](01-spine.md#left-open)).
-  Settled in node 1.6 by the user, 2026-10-09.
-- **Because:**
-  - The core holds many connections at once, about 20 cockpit panels' sockets on top of the desktop app's, the network, and its uploads ([01-spine](01-spine.md#communication)), and an async runtime runs them on a few threads where blocking code would hold one thread for each.
-  - Tauri, the desktop app's framework, runs on tokio: "Tauri uses tokio Runtime to initialize code" (documented, [tauri::async_runtime](https://docs.rs/tauri/latest/tauri/async_runtime/index.html), tauri 2.12.2, as of 2026-10-09).
-  - The desktop app's Rust side reached a WebSocket server through tokio-tungstenite 0.30.0, which runs on tokio (measured on our development machine, 2026-10-08, [architecture log](log.md#2026-10-08-a-tauri-2-window-takes-723-mb-of-memory-over-seven-processes-against-electrons-665-mb-over-four-its-program-is-80-mb-against-3474-mb-and-its-rust-sides-websocket-sends-no-origin)).
-- **Leaves out:** the core's WebSocket library, for the core's stage of step 8 ([01-spine](01-spine.md#left-open)).
 
 ## The desktop app's pages are React, built with Vite and styled with Tailwind
 
@@ -581,24 +450,6 @@ Numbered as [decision 044](../../decisions/044-table-of-roles.md) on 2026-10-13.
   - The tier is the platform, not the host, because "the host" already names the pilot who starts a session ([invite code](../product/03-v1-scope.md#invite-code)), as "the traffic host" and "the ATC host" name pilots ([traffic sync](../product/03-v1-scope.md#traffic-sync), [hearing ATC](../product/03-v1-scope.md#hearing-atc)), and because a newcomer opening the repository reads `src/platform/` as what the features are built on (user, 2026-10-15).
 - **Leaves out:** the units themselves, which [the units](02-code-map.md#the-units) names.
 
-## The core runs as one loop that takes every input, stamped, from one recorded queue
-
-- **Decided:** one thread owns the platform's services, every feature's state, and the QuickJS-ng runtimes, and handles one input at a time from one queue, which edge tasks for SimConnect, tokio's sockets and timers, the core helper's pipe, and a pool for slow work fill, each stamping an input as it pushes it.
-  Everything the loop reads from disk, the settings, the session file, and the profile's bundle, arrives as an input.
-  Handlers are synchronous, read no clock, draw no random number, do no I/O, and iterate no `HashMap`; time and any random ID arrive with an input, and timers and slow work leave as outputs and come back as inputs.
-  A profile's script and a plugin get no clock: their QuickJS-ng contexts leave out `Date`, `performance`, and `Math.random`, and one that has to wait asks the platform for a timer; the time limit counts QuickJS-ng's interrupt checks, so a replay stops a call at the same check with nothing recorded ([decision 047](../../decisions/047-sandbox-time-limit-counts-interrupt-checks.md)).
-  The platform records the queue under a header that names the build, so the same build replays a whole run, and only that build reads it as a replay; what a later version reads from a recording is a separate, self-describing record with named fields.
-  Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#one-loop)).
-- **Because:**
-  - Sans-IO cores, LMAX, and TigerBeetle run this way, game studios replayed matches from recorded inputs to reproduce bugs, while actors leave the order between features to the scheduler and simulation runtimes replay a seeded world, not a pilot's run ([architecture log, 5.1.1][a511]).
-  - A bug report's recording then reproduces a bug in the core on our own PC, which the user found "super appealing" (user, 2026-10-14).
-  - QuickJS-ng reads the wall clock in `Date`, `performance.now`, and the seed of `Math.random` (read in rquickjs-sys 0.14.0, `quickjs/quickjs.c`, `js_date_constructor`, `js_perf_now`, and `JS_NewContextRaw`), and neither a profile nor a plugin needs the time (user, 2026-10-14).
-  - A replay needs its own build anyway, so the replay log needs no rules for being read across versions, while the report page, the debrief timeline, and plugin tests do, and names survive a field added later where postcard's positions don't (read in postcard 1.1.3, `src/ser/serializer.rs`, `serialize_unit_variant`).
-- **Leaves out:**
-  - whether a recording replays on a PC with another CPU, since Windows' C runtime picks its FMA3 math by CPU ([architecture log, 5.1.1][a511]), which replaying a recording on two PCs settles
-  - how much of the queue the recording keeps, and the self-describing record, for node 6's design of recording
-  - whether one loop meets its budgets, for node 7's bench
-
 ## A feature reaches other features only through the platform, and blocks a request only through a guard
 
 - **Decided:** each feature's crate exposes one `register` function, which the core's `main` calls from one list, and through which the feature declares the platform's moments it handles, its session keys, channels, cockpit stream kinds, catch-up steps, guards, client state and commands, settings, notifications, items for the match check, and the core helper's input and audio it needs.
@@ -704,7 +555,7 @@ Numbered as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md)
 - **Because:**
   - A listener a buggy `stop` leaves behind reads clicks and blocks none, while a wrapper left behind took every click on an A350 display, with the only handle to the original deleted ([06-02](../../learn/foundations/06-02-apis-debugger-and-injection.md#injecting-code-into-panels-overriding-vcockpit-load-order-conflicts-failing-open)).
   - `Coherent._trigger` calls a name's handlers with no `try`, so a handler of ours that throws would stop the aircraft's own handlers after it (read in the sim's `Coherent._trigger`, [CommBus log](../commbus/log.md#2026-09-28-a-script-that-arrives-after-a-panel-loaded-can-list-every-commbus-name-the-panel-registered); not run).
-  - The core's CommBus announcement goes on with no session, so it can't renew a lock; and a page's socket stays open after the page reloads ([decision 010](../../decisions/010-clients-message-core-every-2s.md)), so without the replacement a reloaded panel's presses could go to its old socket (node 5.3's review, 2026-10-15).
+  - The core's CommBus announcement goes on with no session, so it can't renew a lock; and a page's socket stays open after the page reloads ([decision 010](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-the-core-and-each-client-send-something-every-2s.md)), so without the replacement a reloaded panel's presses could go to its old socket (node 5.3's review, 2026-10-15).
 
 ## One repository holds Dual Input's code, its folders by tier, with each feature's parts in one folder
 
@@ -777,9 +628,9 @@ Numbered as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md)
 ## Every crate outside the assemblies, the tools, the transport, and the sim edge keeps the loop's rules, and none draws randomness from the operating system
 
 - **Decided:** the loop's crates are a rule on folders: every crate outside `src/apps/`, `src/sim-package/`, `tools/`, the transport, and the sim edge keeps [the loop's rules](02-code-map.md#one-loop), which forbid drawing randomness from the operating system as well as reading a clock, the routine host among them though it never runs on the loop, and the stand-in sim until node 7 decides otherwise.
-  A random ID the core draws, such as the session's, comes from a ChaCha20 generator in the kernel, which the core's edge seeds once, with 256 bits from the operating system in the core's first input, so a replay draws the same IDs (node 6.1, user, 2026-10-15; [01-loop-and-edge](../core/01-loop-and-edge.md#timers-jobs-and-ids)); and the core's edge hands the sandbox the check behind QuickJS-ng's 100ms limit, so no loop crate reads the clock itself.
+  A random ID the core draws, such as the session's, comes from a ChaCha20 generator in the kernel, which the core's edge seeds once, with 256 bits from the operating system in the core's first input, so a replay draws the same IDs (node 6.1, user, 2026-10-15; [01-loop-and-edge](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-handler-wait-do-slow-work-or-draw-an-id.md)); and the core's edge hands the sandbox the check behind QuickJS-ng's 100ms limit, so no loop crate reads the clock itself.
   The map check fails a loop crate that reaches, through any crate, one on [its list of crates that do I/O](02-code-map.md#the-map-check), which holds `getrandom` and the Windows crates beside tokio and the networking crates; it reads normal dependencies only, and a listed crate it lets a loop crate reach anyway carries its reason in the script.
-  Only the two edges, the sim edge and our WASM module's, declare foreign functions, and `src/apps/core` the C runtime's `_set_FMA3_enable` alone, which no binding crate has (node 6.1, 2026-10-15; [01-loop-and-edge](../core/01-loop-and-edge.md#the-cores-math)), and the map check searches our crates' source for any other; the bindings crate holds SimConnect's types and constants.
+  Only the two edges, the sim edge and our WASM module's, declare foreign functions, and `src/apps/core` the C runtime's `_set_FMA3_enable` alone, which no binding crate has (node 6.1, 2026-10-15; [01-loop-and-edge](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-link-its-own-c-runtime-with-fma3-off.md)), and the map check searches our crates' source for any other; the bindings crate holds SimConnect's types and constants.
   Settled in node 5 by the user, 2026-10-15 ([02-code-map](02-code-map.md#the-map-check)).
 - **Because:**
   - A replay that drew its own random IDs would name the session differently from the run it replays, and [decision 022](../../decisions/022-random-uuids-as-text.md) has the host's core draw the session's ID (node 5's map, 2026-10-15).
@@ -788,104 +639,6 @@ Numbered as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md)
   - p10's loop has 11 crates besides itself among its normal dependencies, rquickjs and zstd among them, none on the list (measured on our development machine, 2026-10-15, [architecture log](log.md#2026-10-15-cargo-refuses-two-crates-of-one-name-in-a-workspace-and-p10s-loop-reaches-no-crate-that-does-io)), while p07's message crate turned on uuid's `v4`, which reaches `getrandom` (read in `experiments/areas/architecture/types/messages/Cargo.toml` and `types/Cargo.lock`), so the message crate keeps it off.
   - With SimConnect's functions declared in the edges alone, the crate graph shows which crate can call `SimConnect.dll`, which one bindings crate holding both would hide, and the source search catches a crate that declares its own.
 - **Leaves out:** an outside crate that calls std's file, socket, or clock functions itself, which passes the check and which we review as each dependency is added; and whether [node 7](plan.md#7-testing) frees the stand-in sim from the loop's rules.
-
-## The core's queue stamps each input under its lock, and an input is its source and its unparsed bytes
-
-- **Decided:** every thread that feeds the loop pushes through one queue, which reads the counter, stamps the input, and gives it the next sequence number under its lock, so the stamps rise in the order the loop takes the inputs.
-  An input is its sequence number, its stamp, the source a unit registered for it, and the bytes that came in, which the unit that owns the source parses on the loop.
-  The edge records every input from the core's first, in every run, with or without a session.
-  Settled in node 6.1, 2026-10-15 ([01-loop-and-edge](../core/01-loop-and-edge.md)).
-- **Because:**
-  - Two threads that stamp and then push can push in the other order: FS Copilot's pre-PR review found, by reading its code, that its resend history could record two events with their times opposite to their sequence numbers, and the receiver would drop one as a copy (FS Copilot fork, `record/pointer-forwarding/docs/12-pre-pr-review.md`, "R15 · History is ordered by wall clock, not by Seq").
-  - With the bytes parsed on the loop, the only code that runs live and never in a replay is the edge's copying, where fsc-editor's replay ran a path of its own and a bug shipped ([02-code-map](02-code-map.md#why-the-seam-sits-at-simconnects-calls)).
-  - A replay starts where the run did, since the seed, the handles, sim awareness, and the clients build up from the first input.
-- **Leaves out:** which lock, a choice inside `src/apps/core`; and what a run's log is kept for, for node 6's design of recording.
-
-## The core's timers wait on a high-resolution waitable timer, and the core links the C runtime statically with its FMA3 math off
-
-Its timers are numbered as [decision 066](../../decisions/066-loop-timers-on-own-thread.md) since 2026-12-15.
-
-- **Decided:** the core's edge runs the loop's timers on a thread of its own that waits on a high-resolution waitable timer, and asks nothing of `timeBeginPeriod`, which changes [decision 027](../../decisions/027-core-runs-on-tokio.md) for the loop's timers ([decision 066](../../decisions/066-loop-timers-on-own-thread.md)).
-  The core links the C runtime statically, and `main` calls `_set_FMA3_enable(0)` before it starts any thread, in a live run and a replay.
-  Settled in node 6.1, 2026-10-15 ([01-loop-and-edge](../core/01-loop-and-edge.md#the-cores-math)).
-- **Because:**
-  - tokio's sleep woke up to 16.9ms late, and after `timeBeginPeriod(1)` as late in three of four runs, while a high-resolution waitable timer woke at most 1.46ms late (measured on our development machine, 2026-10-15, [core log][c01]).
-  - Rust's `f64` math and QuickJS-ng's `Math` both call the C runtime's functions, whose results changed with the FMA3 switch, alike in both, and differed between the runtime's DLL that comes with Windows and the one linked into the program, even with FMA3 off (same entry).
-  - A friend's recording of a 47-minute flight, made on an AMD Ryzen 9 9950X, replayed on our AMD Ryzen 7 7800X3D with all 2,832 checkpoints matching (measured, 2026-11-12, [recording log](../recording/log.md#2026-11-12-a-friends-recording-of-a-47-minute-flight-replayed-on-our-pc-with-another-cpu-and-every-checkpoint-matched)).
-- **Leaves out:** whether an Intel CPU and an AMD one give the same bits from one build with FMA3 off, which replaying such a pilot's recording on ours settles; and the timers with the sim running and the PC busy, for [node 7](plan.md#7-testing)'s bench.
-
-## A panic crashes the core, which comes back as a late joiner
-
-- **Decided:** a release build sets `panic = "abort"`, and the panic hook logs the panic, its input, and the unit that ran, and has the recording's writer end its frame, waiting at most 500ms; the crash then takes [decision 041](../../decisions/041-core-crash-comes-back-as-late-joiner.md)'s path.
-  Settled in node 6.1 by the user, 2026-10-15 ([01-loop-and-edge](../core/01-loop-and-edge.md#a-panic)).
-- **Because:** turning a panicking feature off would recover from our own bug and leave a session half working, as a following machine with its flight-model feature off would fly on its own, where decision 041's late join brings every feature back, and a replay of the log reproduces the panic at the same input (user, 2026-10-15).
-
-## A recording keeps a hash of the core's outputs once a second, so a replay finds the second it diverged
-
-- **Decided:** the kernel folds each output's postcard encoding into a running 64-bit hash, and the edge records that hash, with the input's sequence number, each time an input's stamp starts a new second; a replay compares its own at each checkpoint and names the first that differs.
-  A recording made for the bench can hold one before every input instead.
-  Settled in node 6.1 by the user, 2026-10-15 ([01-loop-and-edge](../core/01-loop-and-edge.md#what-a-recording-holds)).
-- **Because:**
-  - A recording of inputs alone can't show whether a replay diverged from the run it replays.
-  - A hash before every input would cost about 8.6 MB an hour at an assumed 300 inputs a second (unverified, since p10 never ran), and hashes don't compress, while one a second costs about 58 KB an hour (arithmetic).
-
-## A quit leaves the session before the core exits, and a deliberate exit returns 0
-
-- **Decided:** a quit, from the desktop app or the watcher's tray, runs as a Leave before the core exits; every deliberate exit drains the edges' outputs within 750ms and returns 0, and a panic's abort never does.
-  Settled in node 6.1, 2026-10-15 ([01-loop-and-edge](../core/01-loop-and-edge.md#quitting)), with Windows ending the pilot's session left out by the user, 2026-10-23 ([architecture log](log.md#2026-10-23-a-review-against-the-simplicity-rule-cut-eight-guards-and-kept-every-designed-feature-it-questioned)).
-- **Because:**
-  - A core killed in a session looks like an outage to the crew, and FS Copilot's quit did: its goodbye was queued and "the process exits before LiteNetLib's update thread sends it" (FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-09-12 — A deliberate quit reaches the peer as an outage").
-  - The watcher starts the core again when it exits while the sim runs ([decision 002](../../decisions/002-core-starts-with-every-sim-run.md)), so it needs the exit code to tell a quit from a crash.
-- **Leaves out:** Windows ending the pilot's session, which ends the core with no quit, so the crew sees a lost link; hearing it would take a window the core never shows, `WM_QUERYENDSESSION` (documented, [WM_QUERYENDSESSION](https://learn.microsoft.com/en-us/windows/win32/shutdown/wm-queryendsession)), and a quit that holds Windows' shutdown open, for a pilot who shuts down mid-session; and how the pilot asks for a quit, for node 6's designs of the apps and of installing and updating.
-
-## The core serves its clients with tokio-websockets, and closes a socket with another Origin before reading it
-
-- **Decided:** the core's edge serves the WebSockets of its clients with tokio-websockets, its `server` feature turned on, reads `Origin` from the request its `accept` returns, and closes a socket whose `Origin` is neither `coui://html_ui` nor absent with code 1008 before reading anything from it.
-  Settled in node 6.2 by the user, 2026-10-15 ([02-clients-and-panel-bridge](../core/02-clients-and-panel-bridge.md#the-websocket-server)).
-- **Because:**
-  - iroh 1.3 already brings tokio-websockets 0.13.3 into the core through iroh-relay, so serving the clients with it keeps the core at one WebSocket implementation and adds no crate, where tokio-tungstenite 0.30.0 would add a second implementation, three crates beyond what iroh brings (read in our network probes' lockfiles, 2026-10-15, [core log][c02]).
-  - Refusing a connection during the handshake, which tungstenite's callback does and tokio-websockets' `accept` doesn't, isn't a priority, since no message from a closed socket reaches the core either way (user, 2026-10-15).
-  - tokio-tungstenite has 3,512 dependents to tokio-websockets' 34, and a head start of nearly six years (documented, crates.io's API, as of 2026-10-15; same entry), which says how widely it's run, not which is better made.
-- **Leaves out:** the WebSocket client in the desktop app's Rust side, for node 6's design of the apps.
-
-## The core and each client send at least every 2s, only the core closes a quiet socket, and client state reaches the clients that show it on a timer
-
-Numbered as [decision 055](../../decisions/055-helper-restarts-when-it-exits.md) on 2026-12-15.
-
-- **Decided:** the core, as well as each client, sends a message at least every 2s, which adds the core's half to [decision 010](../../decisions/010-clients-message-core-every-2s.md) ([decision 055](../../decisions/055-helper-restarts-when-it-exits.md)); only the core closes a socket that has been quiet for 8s, and a client keeps its socket through the core's silence, while any message from the core renews a panel's locks.
-  A unit reaches the clients through slices of state, which `clients` builds and sends on a timer to the clients that watch them, through commands, whose answer says only whether each was taken, and through messages of its own to a client by name; `clients` raises a client joining or leaving, a panel's socket replaced, and a setting changed, and logs and drops a message that doesn't parse.
-  page-client queues nothing while it has no socket, and connects again on the core's next announcement.
-  Settled in node 6.2, 2026-10-15 ([02-clients-and-panel-bridge](../core/02-clients-and-panel-bridge.md#the-protocol)).
-- **Because:**
-  - With only the clients sending, a client can't see a core that hangs; and a client that closed on the core's silence would drop a panel's locks and modules through a hang, where the code map turns a visible lock into a warning ([02-code-map](02-code-map.md#how-work-in-the-sim-ends)).
-  - A timer bounds the work of client state however many inputs arrive, and needs no unit to mark what it changed.
-  - A core that restarted comes back as a late joiner ([decision 041](../../decisions/041-core-crash-comes-back-as-late-joiner.md)), so a press kept through the restart would play into a cockpit already caught up; FS Copilot's channel kept up to 200 messages for 30s (FS Copilot fork, `FsCopilot.Bridge/PackageSources/HTML_UI/FsCopilot/channel.js`).
-  - `clients` sits below the session crate, pointer sync, and the core-helper-service in the code map's units, so it tells them through moments.
-
-## A client whose version differs from the core's is logged, and the core goes on talking to it
-
-- **Decided:** a `hello` whose version or message crate hash differs from the core's is logged by the client's name with both versions, and nothing else changes, for the clients on WebSockets.
-  Settled in node 6.2 by the user, 2026-10-15 ([02-clients-and-panel-bridge](../core/02-clients-and-panel-bridge.md#a-client-whose-version-differs)).
-- **Because:** the watcher updates the Community package with Dual Input while the sim is closed ([installing and updating](../product/03-v1-scope.md#installing-and-updating)), so we expect a mismatch to mean a developer's stale package (inference).
-- **Leaves out:** what the pilot sees, for node 6's design of the apps.
-  Our WASM module, whose data slots are read in place, runs no routine on a feed from another build ([below](#our-wasm-module-runs-no-routine-on-a-feed-from-another-build-and-carries-each-want-through-the-sims-fsvars-and-fsevents-apis)).
-
-## v1 builds no listener beyond the PC, and the protocol leaves room for one
-
-Numbered as [decision 066](../../decisions/066-loop-timers-on-own-thread.md) on 2026-12-15.
-
-- **Decided:** the protocol takes nothing about a client from its address, and v1 binds no listener beyond 127.0.0.1; this changes [04-room-for-later](../product/04-room-for-later.md#one-protocol-for-every-client), which has v1 build that listener, off by default, and [decision 027](../../decisions/027-core-runs-on-tokio.md)'s core that "can listen beyond the PC, off by default" ([decision 066](../../decisions/066-loop-timers-on-own-thread.md)).
-  Settled in node 6.2 by the user, 2026-10-15 ([02-clients-and-panel-bridge](../core/02-clients-and-panel-bridge.md#clients-beyond-the-pc)).
-- **Because:** no v1 client could use or test the listener, and the tablet's own design decides how its page is served, its `Origin`, and how its token travels.
-
-## Our VCockpit.js hands each instrument to the bridge without ever delaying it, and loads our files outside the sim's loader
-
-- **Decided:** our `VCockpit.js` is the stock file with two blocks between markers: one adds a script element of its own for the bridge in a `try`, and one, after the sim has set each instrument up, hands it to the bridge, or queues it for the bridge if the bridge hasn't loaded, in a `try`; the bridge loads `CommBus.js` and each panel module through script elements of its own too, never through `Include.addImports`; the build puts the blocks in at named anchors and refuses when one is missing.
-  Settled in node 6.2, 2026-10-15 ([02-clients-and-panel-bridge](../core/02-clients-and-panel-bridge.md#our-vcockpitjs)).
-- **Because:**
-  - Code there runs inside the loading of every instrument, so a bridge that never loads has to leave the cockpit as if Dual Input weren't installed ([06-02](../../learn/foundations/06-02-apis-debugger-and-injection.md#injecting-code-into-panels-overriding-vcockpit-load-order-conflicts-failing-open)).
-  - The sim's loader holds every later script behind one that never loads, while it loads one at a time as it does for each instrument (read in the sim's `common.js`, `IncludeMgr`, not run; [core log][c03]).
-- **Leaves out:** how the build gets the stock file after each sim update, since the sim streams it, for node 6's design of the build; and whether a script element's `onerror` fires in Coherent GT, for [node 7](plan.md#7-testing)'s bench.
 
 ## Sim awareness is an engine, whose stages each load enters once
 
@@ -931,108 +684,6 @@ Numbered as [decision 066](../../decisions/066-loop-timers-on-own-thread.md) on 
   Settled in node 6.3 by the user, 2026-10-15.
 - **Because:** a reader can tell what owns a name at a glance, and names of two kinds in one namespace never collide, where without the kind a routine whose ID was `MODULE` would take the module's own status slot (user, 2026-10-15).
 - **Leaves out:** the figure's SimObject title, `CROSSCHECK_Figure`, for node 6's design of avatars.
-
-## The core helper runs while a feature wants something of it, and the core sends it every want whole
-
-Numbered as [decision 055](../../decisions/055-helper-restarts-when-it-exits.md) on 2026-12-15.
-
-- **Decided:** each feature registers its bindings, captures, playback streams, phrases, and the mouse with `core-helper-service`, each off until the feature turns it on, and its sounds, which the service sends after each `Hello`; the service runs the helper while anything is on, and sends it every want whole after its `Hello` and at each change.
-  The helper reports a want it can't carry out and runs the rest, and while that want is on, the service shows the title its feature registered with it, in the pilot's words, as "Your figure's pointing isn't working", until the want goes off or, for a capture, the helper names the program it captures; a failure that arrives after the want went off reaches only the log, and a helper whose input window doesn't open exits before its `Hello`, so it counts as down (user, 2026-11-25; [core log](../core/log.md#2026-11-25-a-helper-warning-named-the-feature-by-its-units-name-so-each-feature-registers-its-warnings-title)).
-  When the helper exits while something is wanted, the service starts it again 2s later, for as long as something is wanted, and shows a trouble notification once 5s pass with no matching `Hello`, "Dual Input's Windows helper is down", whose one fixed line names keybinds, audio, and the figure's pointing, while the features whose wants are on reach only the log (user, 2026-11-25); a helper whose version or hash differs is killed and counts as down.
-  The helper sends no `Alive`, and the core kills no silent helper, since the writer thread that sent `Alive` kept sending while any other thread hung, so the kill caught only a deadlock of our own writer (the design review after node 6, user, 2026-10-18).
-  The helper exits when its standard input closes.
-  Settled in node 6.5 by the user, 2026-10-16 ([04-core-helper](../core/04-core-helper.md#the-helpers-life)).
-- **Because:**
-  - A started-again helper gets everything in one round, as the session crate sends its keys whole on every `LinkUp` ([when a link counts as lost](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-link-count-as-lost-and-how-does-it-come-back.md)).
-  - Take-control turns its binding on only in a session, and the next press and the lists are on only while the desktop app binds a key or lists devices, so [decision 019](../../decisions/019-input-and-audio-run-in-helper.md)'s rule for when the helper runs holds without the service knowing what a session is.
-  - Starting it again every 2s adds no mechanism beyond the notification, which the pilot needs either way.
-- **Leaves out:** whether a Windows program with no console reads a piped standard input, which p08's helper never had (read in `experiments/areas/architecture/p08-flight.mjs`), and whether it closes when the core crashes, which the helper's first build and a bench case settle.
-
-## Messages on the core helper's pipe are postcard after a 4-byte length
-
-- **Decided:** each message on the core helper's standard input and output is a 4-byte little-endian length, then a `ToHelper` or `FromHelper` in postcard, at most 1 MiB.
-  Settled in node 6.5 by the user, 2026-10-16 ([04-core-helper](../core/04-core-helper.md#the-pipe)).
-- **Because:**
-  - Every message between cores is postcard ([why postcard](https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-messages-between-pcs-packed-with-postcard.md)), and the kernel already hashes outputs' postcard ([01-loop-and-edge](../core/01-loop-and-edge.md#outputs)).
-  - postcard writes an enum's variant as its position (read in postcard 1.1.3, `src/ser/serializer.rs`, `serialize_unit_variant`), which is safe because the core starts the helper from its own folder, and the `Hello` catches a helper of another build.
-- **Leaves out:** nothing.
-
-## Of the pilot's input, only bound presses, the next press while binding, and the mouse in the sim's window cross the core helper's pipe, and of the microphone only the phrase heard does
-
-- **Decided:** the helper reports a bound key's or button's press and release, the next press while the desktop app binds a key, and the mouse only while the sim's main window itself is in front, not a popped-out display; every other key, button, and click stays in the helper.
-  The helper tells speech from noise and recognizes phrases itself, so only the phrase heard crosses.
-  Settled in node 6.5 by the user, 2026-10-16 ([04-core-helper](../core/04-core-helper.md#raw-input)).
-- **Because:** every input the core takes is recorded ([01-loop-and-edge](../core/01-loop-and-edge.md#what-a-recording-holds)), so a keystroke typed into another program would otherwise reach a bug report, and [voice phrases](../product/03-v1-scope.md#voice-phrases) keeps a pilot's audio on their machine.
-- **Leaves out:** whether Raw Input sees an Xbox controller's buttons, which reach Windows through XInput.
-
-## Opus, its gate, and the playback buffer run in the core helper, through opus-rs
-
-- **Decided:** the helper encodes a captured program's audio into 20ms Opus frames, sends only those above the gate, and decodes, conceals, buffers, and mixes what it plays, through opus-rs, a pure-Rust port of libopus 1.6, behind three calls; ATC audio sets the bitrate, the gate, and the buffer's rule.
-  Sounds are Ogg Opus files in each feature's crate, read with `ogg` 0.9.2.
-  Settled in node 6.5 by the user, 2026-10-16 ([04-core-helper](../core/04-core-helper.md#opus)).
-- **Because:**
-  - At 24 kbps a frame averages 60 bytes, about 3 KB/s, where 48 kHz mono 16-bit audio would put 96 KB/s, about 345 MB an hour, in every recording (arithmetic), and the codec's native code stays out of the core, as [decision 019](../../decisions/019-input-and-audio-run-in-helper.md) wants.
-  - Every libopus binding we found builds through CMake, `opus` 0.4.0 among them through opusic-sys (read 2026-10-16 in the dependencies crates.io lists for `opus` 0.4.0, opusic-sys 0.7.5, libopus_sys 0.3.2, and opus-codec 0.2.0), which nothing else in our build uses, while opus-rs needs no CMake; nothing else in Dual Input depends on ATC audio or the cues, so a young codec costs little, and swapping in `opus` 0.4.0, bindings to libopus 1.6.1, changes one crate and no message (user, 2026-10-16).
-- **Leaves out:** whether opus-rs holds up, which a bench case and a listen at the helper's stage of the build settle.
-
-## A microphone setting sits beside the output device, and each follows Windows' default unless the pilot picks one
-
-- **Decided:** `core-helper-service` keeps an output device and a microphone setting, each Windows' default device or one the pilot picked, by its endpoint ID and name; the helper follows Windows' default when it changes, for the output and the microphone alike, takes a picked device by its name when no device has its ID, and plays or listens on the default while a picked device is missing, which the service shows as a warning.
-  This adds a setting to [03-v1-scope](../product/03-v1-scope.md#hearing-atc), and settles its open question on following Windows' default output device.
-  Settled in node 6.5 by the user, 2026-10-16 ([04-core-helper](../core/04-core-helper.md#the-devices)).
-- **Because:** on the wrong microphone, a voice handover fails with no sign of why.
-- **Leaves out:** nothing.
-
-## A recording is a replay log of every input the core takes, and a replay checks every unit
-
-- **Decided:** the edge's writer records every input the core takes, from its first, and a replay checks every unit's outputs.
-  No unit is partly recorded, and no channel, sim call, core helper want, or job is declared unrecorded, so the edge drops no input, no unit is held to a leaf rule, no setting records everything, and the header lists no partly recorded units.
-  The kernel draws every unit's handles from one counter and its random IDs from one generator, each output still names its unit, for the log, and the core still sends each client `alive` every 2s whatever else it sends (02-clients-and-panel-bridge's [protocol](../core/02-clients-and-panel-bridge.md#the-protocol)).
-  A replay on the same commit with uncommitted changes warns and runs.
-  Settled in node 6.6 by the user, 2026-10-16, changed to every input by the user, 2026-10-21 ([recording log](../recording/log.md#2026-10-21-partial-recording-caused-three-bugs-in-stage-4s-sim-service-while-recording-every-input-costs-45-to-126-mb-an-hour)), and its drift rules dropped by the user, 2026-10-23 ([recording log][writer]).
-- **Because:**
-  - Stage 4's code review found three bugs in the sim service, each from partial recording: call tags drawn from one counter across units, the rewrite timer started by whichever unit fed first, and the module's unfreeze turning on a partly recorded feature's feeds; each platform crate that serves features would bring more ([recording log](../recording/log.md#2026-10-21-partial-recording-caused-three-bugs-in-stage-4s-sim-service-while-recording-every-input-costs-45-to-126-mb-an-hour)).
-  - Recording every input costs only file size: a flying machine that hosts traffic at EGLL took in 45 MB an hour with zstd ([architecture log][p10]), against 0.9 MB for its sim inputs under partial recording's rules ([architecture log][lean]), and stage 3's bench recorded 126 MB in its hour under its busiest load ([core log](../core/log.md#2026-10-20-stage-3s-bench-carries-an-hour-of-a-busy-flight-at-05-of-a-core-with-a-p99-wait-of-87µs-replays-it-in-17s-and-a-killed-core-loses-its-last-064s)).
-  - The user's call of 2026-10-16, that 45 MB an hour is too much to upload after a flight or to keep several flights of, doesn't apply while v1 uploads nothing and we ask for a run's log first (user, 2026-10-21).
-- **Leaves out:** how big a following machine's recording is, which v1's friend sessions show; and how much of a recording avatars' model job takes, which avatars' stage measures.
-
-## The writer keeps one zstd frame for the run, flushed each second, and stops with under 1 GB free
-
-- **Decided:** the edge's writer keeps one zstd frame open for the run and flushes it each second, and stops the recording, as it stops on a failed write, when the data folder's drive has under 1 GB free; a session's recording is budgeted under 60 MB an hour with zstd on either machine.
-  Settled in stage 8 by the user, 2026-10-23 ([recording log][writer]).
-- **Because:**
-  - p10's capture of a flying machine that hosts traffic at EGLL came to 42.6 MB an hour as one frame flushed each second, and 66.7 MB with a frame ended each second, and a file cut between flushes read back every input flushed before the cut ([recording log][writer]).
-  - Filling the pilot's system drive mid-flight would stall more than Dual Input, and one check keeps the recording off the drive's last 1 GB.
-- **Leaves out:** how much the crew's messages add to the budget, which v1's friend sessions show.
-
-## The log keeps the home folder's path and the Windows username out, and the clipboard's job hands up only an invite code
-
-- **Decided:** the log subscriber writes each line with the home folder's path and the Windows username replaced, and the clipboard's job hands up only six characters from the invite code's alphabet; the edge leaves every input as it came.
-  Settled in node 6.6 by the user, 2026-10-16, and the inputs left as they came by the user, 2026-10-23 ([recording log][writer]).
-  [The core's log keeps display names](../interface/decisions.md#the-cores-log-keeps-display-names-and-replaces-only-the-home-folders-path), so stage 11b takes the Windows username out of what it replaces (user, 2026-10-25).
-- **Because:**
-  - `AircraftLoaded` names a Community aircraft by a path under `%APPDATA%`, in the pilot's home folder, lowercased (measured on MSFS 2024, 2026-10-09, `experiments/areas/architecture/results/p08-flight-2026-10-09-17-12-31.txt`), and a log is what a pilot pastes in public.
-  - A pilot sends a recording to us by hand, when we ask, so the home folder's path in its inputs reaches only us.
-- **Leaves out:** the home folder's path in a recording's inputs.
-
-## Each PC keeps whole runs within 1 GB, with no minimal recording
-
-Numbered as [decision 068](../../decisions/068-recording-keeps-every-input.md) on 2026-12-15.
-
-- **Decided:** when the core starts, the recording crate deletes the oldest runs while all of them together pass 1 GB; v1 writes no index of a run's sessions, and the recording crate's slice lists the runs by their folders' names, which are their starts in UTC, with their sizes, beside commands that mark the moment and delete a run; and no setting chooses full or minimal recording.
-  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md)'s recording mode ([decision 068](../../decisions/068-recording-keeps-every-input.md)).
-  Settled in node 6.6 by the user, 2026-10-16, kept at 1 GB with every input recorded by the user, 2026-10-21, and reduced to one rule with no index by the user, 2026-10-23 ([01-recording-and-bug-reports](../recording/01-recording-and-bug-reports.md#what-each-pc-keeps); [recording log][writer]).
-- **Because:** a replay starts at a run's first input ([01-loop-and-edge](../core/01-loop-and-edge.md#what-a-recording-holds)), so a run is kept or deleted whole, and at under 60 MB an hour, 1 GB holds about 17 hours of a busy session (arithmetic); a run with no session takes under 0.5 MB an hour, so it never crowds a session out.
-- **Leaves out:** keeping a run we ask for once the pilot has recorded about 1 GB more, about 17 hours of busy sessions, since the oldest go first; and listing a run's sessions by aircraft and crew, which the uploads after v1 bring with what they need.
-
-## v1 uploads no bug report: a pilot sends a run's folder by hand when we ask, and its log comes first
-
-- **Decided:** when a pilot reports a problem, we ask for the run's `log.txt` first, and for the recording only when the log isn't enough, and the pilot sends the run's folder by hand.
-  Each unit logs at info each decision a pilot can notice, with its reason, such as control passing, a value applied or refused, a link lost, and catch-up's steps.
-  The report page's upload, the Worker's report endpoints, R2's storage of reports, signing each part with the session's endpoint key, asking a missing pilot, and `tools/reports.ts` come after v1, built on the same files.
-  Settled in node 6.6 by the user, 2026-10-16, and changed to no upload in v1 by the user, 2026-10-21 ([recording log](../recording/log.md#2026-10-21-partial-recording-caused-three-bugs-in-stage-4s-sim-service-while-recording-every-input-costs-45-to-126-mb-an-hour)).
-- **Because:** a recording replays at any log level, even on a build of the same commit with log lines added afterward ([a replay on the same commit with local changes](../recording/01-recording-and-bug-reports.md#a-replay-on-the-same-commit-with-local-changes)), so a run's log can be read first, and its recording replayed with more lines only when the log isn't enough.
-- **Leaves out:** the upload's design for after v1, which [a bug report](../recording/01-recording-and-bug-reports.md#a-bug-report) keeps: each part to R2 through our Worker, signed with the session's endpoint key, only from the session's members, for 30 days; whether v1's backend keeps a left member's row those 30 days, which only the report endpoints' check reads; and whether R2's subscription needs a card on file.
 
 ## Every core works out who is in the flight from each member's own key, and a pilot in another aircraft joins out of the flight
 
@@ -1142,7 +793,7 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
   Settled in node 6.11 by the user, 2026-10-17 ([a gesture](../pointer-sync/01-pointer-sync.md#a-gesture); [playing a gesture](../pointer-sync/01-pointer-sync.md#playing-a-gesture)).
 - **Because:**
   - FS Copilot's record rejects live streaming for "More packets, more reordering risk, and no proven benefit", naming no mechanism (FS Copilot fork, `record/pointer-forwarding/docs/13-pr-prep.md`, 4.7), and the cockpit stream carries every message in one causal order.
-  - Sent whole, a gesture reaches the other display only after its release, a map pan its whole length late, while avatars' hand follows the drag from at most one mouse move every 16ms ([raw input](../core/04-core-helper.md#raw-input)).
+  - Sent whole, a gesture reaches the other display only after its release, a map pan its whole length late, while avatars' hand follows the drag from at most one mouse move every 16ms ([raw input](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-the-helper-read-a-bound-key-or-button.md)).
   - Streamed, a switch flipped on hardware during a held press lands between the down and the up, as it happened.
   - Neither cockpit's displays were touched in preflight ([preflight](../product/03-v1-scope.md#preflight)), so the PF's first presses after it play on the same pages, where a late joiner's displays may show others.
 - **Leaves out:** how a display takes the `mouseup` on the document that ends a gesture whose rest never came, which a case in the sim settles.
@@ -1168,7 +819,7 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
   This changes [03-v1-scope](../product/03-v1-scope.md#take-control-key)'s take-control key, under which the new PF hears "you have control" and the old one "they have control" (user, 2026-10-17).
   Settled in node 6.12 by the user, 2026-10-17 ([take-control](../control/01-take-control.md)).
 - **Because:**
-  - The helper reads Raw Input whichever program is in front ([raw input](../core/04-core-helper.md#raw-input)), so without the rule on keys, a bound key typed in a chat would take control (user, 2026-10-17); nobody types on a yoke, so buttons need no such rule.
+  - The helper reads Raw Input whichever program is in front ([raw input](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-the-helper-read-a-bound-key-or-button.md)), so without the rule on keys, a bound key typed in a chat would take control (user, 2026-10-17); nobody types on a yoke, so buttons need no such rule.
   - Dual Input can't read the sim's own bindings, so it asks the pilot instead, and a Soon pick reads them if they can be read (user, 2026-10-17).
   - A long press keeps a brushed button from taking control.
   - A pilot pressing hardware in VR gets no other sign of a refusal before looking at the banner.
@@ -1218,12 +869,12 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
 - **Because:**
   - The count catches the sim's own AI traffic and any injector by what shows, as FS Copilot's receiver counted aircraft (read in the FS Copilot fork, `FsCopilot/Simulation/TrafficReceiver.cs`, `ForeignPoll`), and the stand-ins catch the packs that differ by what the copies do.
   - Folder names and manifests take no reading of the 2,690 `aircraft.cfg` and `livery.cfg` files that finding each title's package would, and traffic packs rarely rename their folders (user, 2026-10-17).
-- **Leaves out:** how a page shows the list, and whether it shows the crew's, the user's with [6.16](plan.md#616-the-apps); whether the count sees multiplayer's other pilots, a check in the sim; and whether traffic feeds a match item, since the reason it feeds none, its polls left out of the recording, went with partial recording ([recording log](../recording/log.md#2026-10-21-partial-recording-caused-three-bugs-in-stage-4s-sim-service-while-recording-every-input-costs-45-to-126-mb-an-hour)).
+- **Leaves out:** how a page shows the list, and whether it shows the crew's, the user's with [6.16](plan.md#616-the-apps); whether the count sees multiplayer's other pilots, a check in the sim; and whether traffic feeds a match item, since the reason it feeds none, its polls left out of the recording, went with partial recording ([recording log](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-recording-keep-every-input.md)).
 
 ## ATC audio finds its app by a list of program names, stamps each frame, and plays behind a depth picked at each transmission's start
 
 - **Decided:** the ATC app setting is Automatic, the first running of `BeyondATC` and `SayIntentionsAI`, or one program the pilot picks; each frame carries its number, counting the frames sent, and the stamp of its first sample, with a deadline 300ms after that stamp; a receiving helper starts a transmission at a frame whose stamp is more than 30ms past what its number says from the frame before, holds its first frame for the smallest depth that would have played 98% of the last 500 frames received on time (the design review after node 6, user, 2026-10-18), between 60ms and 300ms, and keeps that depth through the transmission; and an ATC volume setting sets the stream's gain.
-  This settles what [04-core-helper](../core/04-core-helper.md#left-open) leaves to 6.14: the bitrate, the gate, the buffer's rule, and how the ATC app is picked.
+  This settles what [04-core-helper](https://github.com/dual-input/memory/blob/main/parts/architecture/core/helper.md) leaves to 6.14: the bitrate, the gate, the buffer's rule, and how the ATC app is picked.
   Settled in node 6.14 by the user, 2026-10-17 ([ATC audio](../traffic-atc/01-traffic-and-atc.md#atc-audio)).
 - **Because:**
   - SayIntentions' Start menu shortcut starts `SayIntentionsAI.exe`, which FS Copilot's `SayIntentions` doesn't match, and BeyondATC's starts `BeyondATC.exe` (read on our development machine, 2026-10-17); the user has had reports of SayIntentions working well (reported by the user, 2026-10-17).
@@ -1269,12 +920,12 @@ Numbered as [decision 052](../../decisions/052-efb-app-is-the-one-full-window.md
 
 - **Decided:** any client changes any setting with `clients`' one command, and sends the session crate's Quit, and which app offers which setting, and Quit, is the apps' design.
   A setting registers, beside its key, type, and default, a label in its feature's words and what an app needs that the type doesn't say: a number's range, a list's choices or the slice that lists them, and whether only its feature's part shows it; a development setting says so, and shows in no app.
-  This changes [decision 016](../../decisions/016-core-keeps-pilots-settings.md), whose EFB app offers no setting in v1 ([decision 052](../../decisions/052-efb-app-is-the-one-full-window.md)).
+  This changes [decision 016](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-keep-the-pilots-settings.md), whose EFB app offers no setting in v1 ([decision 052](../../decisions/052-efb-app-is-the-one-full-window.md)).
   Settled in node 6.16 by the user, 2026-10-17 ([settings](../interface/01-apps.md#settings)).
 - **Because:**
-  - The core keeps the settings and decides what each does ([decision 016](../../decisions/016-core-keeps-pilots-settings.md)), so a rule on which client may change one guards nothing, and every client of v1 is ours on 127.0.0.1 (user, 2026-10-17).
+  - The core keeps the settings and decides what each does ([decision 016](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-keep-the-pilots-settings.md)), so a rule on which client may change one guards nothing, and every client of v1 is ours on 127.0.0.1 (user, 2026-10-17).
   - Avatars has three settings and no part in either app ([avatars](../avatars/01-avatars.md)), so an app shows its settings from their registrations.
-  - A deliberate quit exits with 0, which tells the watcher not to start the core again ([exiting](../core/01-loop-and-edge.md#exiting)), so a quit from any app holds.
+  - A deliberate quit exits with 0, which tells the watcher not to start the core again ([exiting](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-the-core-start-and-exit.md)), so a quit from any app holds.
 - **Leaves out:** which app offers which setting and Quit, and every setting's words.
 
 ## The banner stays open through a session's flights and shows or hides its own content, and the EFB app's code opens it in each flight
@@ -1296,13 +947,13 @@ Numbered as [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md
 
 - **Decided:** the desktop app starts at login as a tray icon alone, from a Run value with `--tray` that Velopack's install hook writes, and its Rust side does every job the spine and decision 002 give the watcher; one copy runs for each data folder, so a second start opens the running one's window; closing the window destroys it; its socket to the core is open while its window is open; and the tray's Quit sends the session crate's Quit and ends the app.
   It wants a core while the sim runs, its window is open, or a session file exists, starts one from its own folder when the port file names none that runs, starts one again 2s after an exit other than 0, and after an exit with 0 starts none until the sim next starts or its window next opens.
-  This changes [decision 002](../../decisions/002-core-starts-with-every-sim-run.md), whose watcher the desktop app replaces, and drops [decision 015](../../decisions/015-watcher-reads-files-core-writes.md) ([decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md)).
+  This changes [decision 002](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-start-with-every-sim-run.md), whose watcher the desktop app replaces, and drops [decision 015](../../decisions/015-watcher-reads-files-core-writes.md) ([decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md)).
   Settled in node 6.17 by the user, 2026-10-18 ([one program from login](../install/01-installing-and-updating.md#one-program-from-login)).
 - **Because:**
   - A Tauri 2 app with a tray icon and no window took 2.2 MB of Task Manager's memory, and 3.7 MB once a window it had opened was destroyed, while a hidden window kept WebView2's 72.3 MB (measured on our development machine, 2026-10-18, [install log](../install/log.md#2026-10-18-a-tauri-2-app-idles-as-a-tray-icon-in-22-mb-and-gives-back-webview2s-69-mb-once-its-window-is-destroyed-but-not-while-its-hidden)).
   - A pilot whose sim closed while the crew flies on holds the session ([in the flight](../session/02-units.md#in-the-flight)), so the core they need then has no sim and no window to want it.
   - A watcher that never talks to the core needed a file each way, its own quit message, and a relay of its update's state to the apps, where one program shows its state and sends the core's existing commands (user, 2026-10-18).
-  - The exit code says whether the core meant to stop ([exiting](../core/01-loop-and-edge.md#exiting)), whoever reads it.
+  - The exit code says whether the core meant to stop ([exiting](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-the-core-start-and-exit.md)), whoever reads it.
 - **Leaves out:** the tray's menu, the window, and the figures' look, for the apps' stage.
 
 ## Velopack installs and updates Dual Input per-user, with the desktop app as Velopack's main program
@@ -1390,7 +1041,7 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
   Settled in node 6.18 by the user, 2026-10-18 ([the SDK](../build/01-the-build.md#the-sdk)).
 - **Because:**
   - cargo-msfs installs only the newest SDK (read in navigraph/cargo-msfs v1.1.0, `src/sdk.rs`), while each of the 8 older installers its listing doesn't link was still served when we asked (measured, 2026-10-18, [build log](../build/log.md#2026-10-18-the-sdks-listing-links-only-its-newest-two-versions-and-every-older-installer-we-tried-is-still-served)).
-  - A replay runs the build its recording's header names, the SimConnect SDK's version among it ([running a replay](../core/01-loop-and-edge.md#running-a-replay)), which the newest SDK alone couldn't give back.
+  - A replay runs the build its recording's header names, the SimConnect SDK's version among it ([running a replay](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-is-a-recording-replayed.md)), which the newest SDK alone couldn't give back.
 - **Leaves out:** whether Microsoft keeps serving older installers.
 
 ## The sim's stock files live in the tree, and a build on a PC with the sim compares the sim's own with them
@@ -1430,7 +1081,7 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
 ## The message crate's hash is SHA-256 over its own source and the locked versions of what it depends on, and a committed stamp carries it and the version to TypeScript
 
 - **Decided:** the message crate's build script hashes its `Cargo.toml`, its build script, and every file under `src/`, with CRLF taken as LF, then the name and version of every package `Cargo.lock` reaches from it, into `messages::HASH`, and runs again only when one of those files changes; the `cargo test` that writes ts-rs's types also writes `src/engines/messages/ts/stamp.ts` with the version and the hash, which is committed and which CI's check for a difference covers.
-  This settles the spine's item in [left open](01-spine.md#left-open) on how the build hashes the message crate, as [decision 026](../../decisions/026-first-message-carries-version-and-hash.md) leaves it.
+  This settles the spine's item in [left open](01-spine.md#left-open) on how the build hashes the message crate, as [decision 026](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-each-program-carry-one-version-and-the-message-crates-hash.md) leaves it.
   Settled in node 6.18 by the user, 2026-10-18 ([the message crate's hash](../build/01-the-build.md#the-message-crates-hash)).
 - **Because:**
   - Every encoding the crate writes is in its source or in a codec it locks, so the hash covers each message's encoding as well as its fields, where FS Copilot's fingerprint covers a type's fields and not its codec ([09-05](../../learn/foundations/09-05-versions-and-security.md#serialization-protocol-versioning-and-compatibility-between-app-versions)).
@@ -1462,17 +1113,17 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
 
 ## The design review after node 6 trims parts of decisions 019, 036, and 037, and holds each entry's writes until its first reading
 
-Numbered on 2026-12-15 as parts of decisions [055](../../decisions/055-helper-restarts-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md).
+Numbered on 2026-12-15 as parts of decisions [055](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-core-helper-started-again-only-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md).
 
-- **Decided:** each of these goes, from the numbered decisions named, as decisions [055](../../decisions/055-helper-restarts-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md) record (user, 2026-10-18):
-  - from [decision 019](../../decisions/019-input-and-audio-run-in-helper.md), the core restarting a helper it hasn't heard from in 8s: the helper sends no `Alive`, and counts as down only when it exits or its `Hello` differs;
+- **Decided:** each of these goes, from the numbered decisions named, as decisions [055](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-core-helper-started-again-only-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md) record (user, 2026-10-18):
+  - from [decision 019](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-cores-input-and-audio-work-run-in-a-helper.md), the core restarting a helper it hasn't heard from in 8s: the helper sends no `Alive`, and counts as down only when it exits or its `Hello` differs;
   - from [decision 036](../../decisions/036-control-is-one-value.md), a receiver adopting a newer control value met on any message or sample, since control changes only through the session's control key; and a leaving PF closing once the PM's messages carry the new value, since it closes 1s after the pass;
   - from [decision 037](../../decisions/037-while-a-link-is-lost.md), a core that starts with a session file asking the crew whether its pilot is still in, since it rejoins as a late joiner whenever a member answers.
   Catch-up holds an entry's write until its first reading, where [decision 040](../../decisions/040-catch-up-first-final-value-order.md)'s commitment has it write an input event whose first read hasn't returned; a counted or event entry is exempt, and a refused read drops the held write.
   The review's other changes are in the docs they change, in their text or in the notes at their top, and in the tentative decisions above, edited in place.
   Settled in the design review after node 6 by the user, 2026-10-18.
 - **Because:**
-  - The writer thread that sent `Alive` kept sending while any other thread hung, so the 8s kill caught only a deadlock of our own writer, and a crashed helper already shows by exiting ([04-core-helper](../core/04-core-helper.md)).
+  - The writer thread that sent `Alive` kept sending while any other thread hung, so the 8s kill caught only a deadlock of our own writer, and a crashed helper already shows by exiting ([04-core-helper](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-core-helper-started-again-only-when-it-exits.md)).
   - No unit adopts control from a message: flight-model sync drops samples until the key arrives, and the cockpit stream waits for the `CONTROL` message ([flight-model sync](../flight-model/01-flight-model-sync.md); [the sync units](../sync/05-units.md)); and the leaving core writes the new value itself, so the PM sends nothing carrying it promptly ([the session's units](../session/02-units.md)).
   - [Decision 041](../../decisions/041-core-crash-comes-back-as-late-joiner.md) brings every restarted core back as a late joiner, however long it was gone, and in a crew of two the member who counted it out has left the session.
   - A toggle can't compare against a reading that hasn't come, so the 58P's battery and beacon, toggles on input events, could flip the wrong way in catch-up ([04-order-and-recovery](../sync/04-order-and-recovery.md#catch-up)).
@@ -1516,7 +1167,7 @@ Numbered on 2026-12-15 as parts of decisions [055](../../decisions/055-helper-re
 ## The bench's core helper is a stand-in program the core starts through a development setting
 
 - **Decided:** a development setting names the program the core starts as its core helper; the bench's speaks the real pipe's messages and plays a script of presses, the mouse, captured audio frames, and what it played; and the core starts it, sends it every want, reads its `Hello`, and starts it again as it does the real helper.
-  This settles [04-core-helper](../core/04-core-helper.md#left-open)'s item on that setting.
+  This settles [04-core-helper](https://github.com/dual-input/memory/blob/main/parts/architecture/core/helper.md)'s item on that setting.
   Settled in node 7 by the user, 2026-10-18 ([the stand-in core helper](../build/02-testing.md#the-stand-in-core-helper)).
 - **Because:** the core's real path to its helper, its start, the pipe, `Hello`, and restarts, runs on the bench as shipped, so the setting keeps the rule that no development mode skips the real path, and only the Windows calls behind the pipe go to the helper's own tests on a desk and its cases in the sim.
 - **Leaves out:** nothing.
@@ -1525,14 +1176,7 @@ Numbered on 2026-12-15 as parts of decisions [055](../../decisions/055-helper-re
 [c04]: ../core/log.md#2026-10-15-every-sim-crash-our-aircraft-harness-saw-closed-simconnects-connection-with-no-quit-message-before-it
 [c05]: ../core/log.md#2026-10-15-two-of-the-three-aircraftloaded-our-client-heard-around-a-flight-load-came-in-the-main-menu
 [c06]: ../core/log.md#2026-10-15-the-sim-state-reads-1-in-the-main-menu-and-through-a-loads-screen-and-a-restart-sends-flight_end-inside-its-load
-[c02]: ../core/log.md#2026-10-15-iroh-13-already-brings-tokio-websockets-into-the-core-so-serving-the-clients-with-it-keeps-the-core-at-one-websocket-implementation
-[c03]: ../core/log.md#2026-10-15-the-sims-script-loader-holds-every-later-script-behind-one-that-never-loads-while-it-loads-one-at-a-time
-[c01]: ../core/log.md#2026-10-15-a-high-resolution-waitable-timer-wakes-within-15ms-where-tokios-wake-up-to-17ms-late-and-the-cores-math-changes-with-the-c-runtimes-fma3-switch-and-with-its-version
-[a511]: log.md#2026-10-14-a-core-replays-a-whole-run-when-one-ordered-loop-owns-its-state-and-takes-every-input-stamped-through-one-queue-as-sans-io-cores-lmax-and-tigerbeetle-run-and-neither-actors-nor-simulation-runtimes-can-replay-a-run-from-a-pilots-pc
 [n21]: https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-dual-input-connect-through-iroh.md
 [n22]: https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-messages-between-pcs-packed-with-postcard.md
 [n23]: https://github.com/dual-input/memory/blob/main/notes/findings/how-fast-does-a-connection-move-to-the-relay-when-its-direct-path-dies.md
-[p10]: log.md#2026-10-16-a-flying-machine-that-hosts-traffic-at-egll-takes-in-285-mb-of-inputs-an-hour-45-mb-with-zstd-mostly-traffic-and-one-loop-carries-them-at-05-of-a-core-and-replays-them-exactly
-[lean]: log.md#2026-10-16-reading-traffic-only-as-it-changes-within-50km-once-a-second-and-the-flight-model-and-camera-at-their-send-rates-would-shrink-p10s-recording-from-45-to-13-mb-an-hour
-[writer]: ../recording/log.md#2026-10-23-one-zstd-frame-flushed-each-second-keeps-a-busy-flights-recording-at-426-mb-an-hour-where-a-frame-ended-each-second-takes-667-mb
 [p02]: ../environment/log.md#2026-10-16-the-toolbars-toolbar_set_active_pause-called-from-the-toolbars-or-the-efbs-document-turns-active-pause-on-and-off-and-no-simconnect-event-we-tried-does

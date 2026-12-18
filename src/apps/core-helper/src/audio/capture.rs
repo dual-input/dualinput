@@ -1,7 +1,7 @@
 //! A capture's thread: it looks every 2s for the first running program the capture names,
 //! captures its oldest process with its process tree through process loopback, divides the
 //! program's level in the Windows mixer back out, and sends 20ms Opus frames above the gate,
-//! as FS Copilot's capture does (record/areas/core/04-core-helper.md, "Capturing a program").
+//! as FS Copilot's capture does.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};

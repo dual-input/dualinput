@@ -1,5 +1,4 @@
-//! Replaying a recording on this build, to find the second where it parted from the run
-//! (record/areas/core/01-loop-and-edge.md, "Running a replay").
+//! Replaying a recording on this build, to find the second where it parted from the run.
 
 use std::fs::File;
 use std::path::Path;

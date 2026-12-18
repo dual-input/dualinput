@@ -1,7 +1,6 @@
 //! The output devices: Windows' default for the role most programs use, or the one the pilot
 //! picked, found by its endpoint ID, then by its name, since Windows may give a USB headset
-//! plugged into another port a new endpoint ID (unverified; record/areas/core/04-core-helper.md,
-//! "The devices").
+//! plugged into another port a new endpoint ID (unverified).
 
 use std::sync::{Mutex, mpsc};
 

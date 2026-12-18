@@ -1,6 +1,5 @@
 //! What a feature registers with the service: its bindings, the next press, the mouse, its
-//! captures, playback streams, and sounds, each off until the feature turns it on
-//! (record/areas/core/04-core-helper.md, "What a feature registers and calls").
+//! captures, playback streams, and sounds, each off until the feature turns it on.
 
 use kernel::{Cx, Handler, Unit, UnitId};
 use messages::core_helper::{Bound, Buffer, Capture, MouseKind};

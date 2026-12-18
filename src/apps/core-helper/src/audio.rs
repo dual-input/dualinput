@@ -1,7 +1,6 @@
 //! The helper's audio, from the main thread's side: the output thread while any feature may
 //! play a sound or a stream is open, a thread for each capture, the sounds decoded once each,
-//! and the lists the desktop app asks for (record/areas/core/04-core-helper.md, "Inside the
-//! helper").
+//! and the lists the desktop app asks for.
 
 mod capture;
 mod devices;

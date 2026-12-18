@@ -1,8 +1,7 @@
 //! The input thread: a hidden window that receives Raw Input in sink mode, which gets a copy
 //! of input whatever window is in front and sits in no program's input path, as our probe
-//! p08's helper registered keyboards, joysticks, and gamepads
-//! (record/areas/core/04-core-helper.md, "Raw Input"). Only what a want asks for crosses to
-//! the core, so no recording or bug report holds what the pilot typed into another program.
+//! p08's helper registered keyboards, joysticks, and gamepads. Only what a want asks for crosses
+//! to the core, so no recording or bug report holds what the pilot typed into another program.
 
 mod buttons;
 mod keys;
@@ -79,7 +78,7 @@ impl Input {
                 // Without its window the helper reads no key, button, or mouse, while its audio
                 // would still run, so it would look healthy to the core. So it exits before
                 // `main` sends its `Hello`, and the core starts it again and shows that the
-                // helper is down while it keeps failing (record/areas/core/04-core-helper.md).
+                // helper is down while it keeps failing.
                 let Ok(mut reader) = Reader::new(out, shared) else {
                     std::process::exit(4);
                 };

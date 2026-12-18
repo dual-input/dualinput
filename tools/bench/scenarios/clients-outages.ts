@@ -1,7 +1,6 @@
 // The core going away and coming back: suspended for 12s, it keeps every page's socket and
 // each panel's modules, and restarted on another port, every page connects again within 2s
-// of its next announcement (record/areas/core/02-clients-and-panel-bridge.md, "Cases for the
-// bench" and "Budgets").
+// of its next announcement.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

@@ -65,11 +65,10 @@ sha2 = "0.10.9"
 take-control = { path = "../../features/take-control/core" }
 tape = { path = "../../platform/tape" }
 traffic = { path = "../../features/traffic/core" }
-# The core runs its sockets on tokio (decision 027), and its jobs on tokio's blocking pool.
+# The core runs its sockets on tokio, and its jobs on tokio's blocking pool.
 tokio = { version = "1.53.3", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
 # The clients' WebSocket server. iroh, which the network brings into the core, already builds
-# tokio-websockets 0.13.3 with sha1_smol, so the core stays at one WebSocket implementation
-# (record/areas/core/02-clients-and-panel-bridge.md, "The WebSocket server").
+# tokio-websockets 0.13.3 with sha1_smol, so the core stays at one WebSocket implementation.
 tokio-websockets = { version = "0.13.3", default-features = false, features = ["server", "sha1_smol"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std", "registry"] }

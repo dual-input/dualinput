@@ -1,7 +1,6 @@
 //! What the core and the core helper send each other. The core helper is a program the core
-//! starts, which does the core's work with Windows' input and audio
-//! (record/areas/core/04-core-helper.md). Each message crosses its standard input or output
-//! as a 4-byte little-endian length, then the message in postcard.
+//! starts, which does the core's work with Windows' input and audio. Each message crosses its
+//! standard input or output as a 4-byte little-endian length, then the message in postcard.
 //!
 //! postcard writes an enum's variant as its position, and reads a message only into the
 //! types it was written from, which holds because the core starts the helper from its own

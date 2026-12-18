@@ -23,7 +23,7 @@ export function simEnv(): Env {
       const socket: Socket = { onopen: null, onmessage: null, onclose: null, send: () => {}, close: () => {} }
       let ws: WebSocket
       try {
-        // The page sends its Origin, coui://html_ui, which the core takes (decision 013).
+        // The page sends its Origin, coui://html_ui, which the core takes.
         ws = new WebSocket(`ws://127.0.0.1:${port}`)
       } catch (e) {
         setTimeout(() => socket.onclose && socket.onclose(), 0)

@@ -1,7 +1,6 @@
 //! The core helper's edge, on tokio: it starts the helper's program with its standard input
 //! and output piped, hands up its start, each message, and its exit as inputs, and carries
-//! out the service's sends, stops, and kills (record/areas/core/04-core-helper.md, "The
-//! helper's life").
+//! out the service's sends, stops, and kills.
 
 use std::path::PathBuf;
 use std::process::Stdio;

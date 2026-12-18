@@ -29,10 +29,9 @@ pub struct Jobs {
 
 /// The client every fetch shares, which keeps its connections to a server open between
 /// fetches. It reaches HTTPS through reqwest 0.13 with rustls, which iroh already brings into
-/// the core, and checks certificates against Windows' own store
-/// (record/areas/core/01-loop-and-edge.md, "Timers, jobs, and IDs"). rustls needs a crypto
-/// provider installed before the first client, and the core installs ring's, which iroh
-/// already builds; an install that finds one there already changes nothing.
+/// the core, and checks certificates against Windows' own store. rustls needs a crypto provider
+/// installed before the first client, and the core installs ring's, which iroh already builds; an
+/// install that finds one there already changes nothing.
 pub fn http() -> reqwest::Client {
     let _ = rustls::crypto::ring::default_provider().install_default();
     reqwest::Client::builder()

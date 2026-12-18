@@ -1,4 +1,4 @@
-// The settings the EFB app's own screens read and write, which the core keeps (decision 016).
+// The settings the EFB app's own screens read and write, which the core keeps.
 
 import type { Setting } from "../../../../engines/messages/ts/clients/Setting.ts"
 import type { JsonValue } from "../../../../engines/messages/ts/serde_json/JsonValue.ts"

@@ -1,7 +1,6 @@
 // How a page in the sim reaches the core: it hears the core's announcement over the CommBus,
 // opens a WebSocket to the port it names, says hello, sends something every 2s, and connects
-// again at the next announcement once its socket closes, so it needs no backoff
-// (record/areas/core/02-clients-and-panel-bridge.md, "page-client").
+// again at the next announcement once its socket closes, so it needs no backoff.
 //
 // This runs in Coherent GT, so it keeps to ES2017 and to what the engine has
 // (record/areas/architecture/coherent-gt.md), and esbuild compiles it to es2017.
@@ -17,7 +16,7 @@ import { HASH, VERSION } from "../../messages/ts/stamp.ts"
 /** The CommBus event the core announces its port on. `ANNOUNCE` in src/engines/messages/src/clients.rs names it too, so change both together. */
 export const ANNOUNCE = "DUALINPUT_CORE_ANNOUNCE"
 
-/** Each side sends something at least this often (decision 010). */
+/** Each side sends something at least this often. */
 const ALIVE_MS = 2000
 
 /** A core silent this long has hung or stopped, though its socket stays open. */

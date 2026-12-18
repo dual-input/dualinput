@@ -1,6 +1,5 @@
 //! The helper as the core runs it, over its real pipe, with no device: its hello, its exit
-//! when its standard input closes, and its exit on what only a bug sends
-//! (record/areas/core/04-core-helper.md, "The pipe" and "Cases for the bench").
+//! when its standard input closes, and its exit on what only a bug sends.
 
 use std::io::{Read, Write};
 use std::process::{Child, ChildStdout, Command, Stdio};
@@ -43,8 +42,7 @@ fn exits(child: &mut Child, within: Duration) -> Option<i32> {
 }
 
 /// The helper is a program with no console, as our probe p08's was, and p08 piped only its
-/// standard output, so this also checks that such a program reads a piped standard input
-/// (record/areas/core/04-core-helper.md, "The helper's life").
+/// standard output, so this also checks that such a program reads a piped standard input.
 #[test]
 fn it_says_hello_first_and_exits_within_1s_of_its_standard_input_closing() {
     let mut child = start();

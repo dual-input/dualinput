@@ -1,6 +1,5 @@
 //! Which keys are down, so a held key whose press repeats crosses once, and a key pressed with
-//! Shift, Ctrl, or Alt held binds and presses as that combination, such as Ctrl+F9
-//! (record/areas/core/04-core-helper.md, "Raw Input").
+//! Shift, Ctrl, or Alt held binds and presses as that combination, such as Ctrl+F9.
 
 use std::collections::BTreeSet;
 

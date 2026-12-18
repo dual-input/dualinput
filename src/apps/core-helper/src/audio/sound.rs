@@ -1,6 +1,5 @@
 //! A feature's sound, an Ogg Opus file at 48 kHz that the core sends once after each `Hello`,
-//! which the helper decodes then, so `Play` mixes it in at once
-//! (record/areas/core/04-core-helper.md, "Playing").
+//! which the helper decodes then, so `Play` mixes it in at once.
 
 use std::io::Cursor;
 

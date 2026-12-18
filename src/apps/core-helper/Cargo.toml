@@ -7,18 +7,14 @@ publish = false
 [dependencies]
 messages = { path = "../../engines/messages" }
 # Reads the sounds features register, each an Ogg Opus file: pure Rust, and at 24 kbps an
-# Ogg Opus cue is about 30 times smaller than the same cue as 48 kHz 16-bit WAV
-# (record/areas/core/04-core-helper.md, "Its dependencies").
+# Ogg Opus cue is about 30 times smaller than the same cue as 48 kHz 16-bit WAV.
 ogg = "0.9.2"
-# Opus, pure Rust, so no build machine needs CMake, which every libopus binding's build runs
-# (record/areas/core/04-core-helper.md, "Opus"). ATC through it with 5% of frames lost stayed
-# understandable, so libopus doesn't take its place (user, 2026-11-16; record/areas/core/log.md,
-# "Capturing BeyondATC with a binding and the mouse on, the helper took 1.44% of a core, and
-# opus-rs at 5% loss stayed understandable").
+# Opus, pure Rust, so no build machine needs CMake, which every libopus binding's build runs.
+# ATC through it with 5% of frames lost stayed understandable, so libopus doesn't take its place
+# (user, 2026-11-16).
 opus-rs = "=0.1.39"
 # The devices, capture, and output, through WASAPI. Our probe p02's helper captured a program
-# and played on a device through 0.25.0 (record/areas/core/04-core-helper.md, "Its
-# dependencies").
+# and played on a device through 0.25.0.
 wasapi = "=0.25.0"
 
 [build-dependencies]

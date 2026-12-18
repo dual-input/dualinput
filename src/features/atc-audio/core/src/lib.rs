@@ -25,8 +25,7 @@ const ATC: &str = "atc";
 
 /// The capture's bitrate, VBR, in bits a second: above FS Copilot's 24 kbps, since the helper
 /// encodes in Opus's Audio mode, at 27.6 kbps on BeyondATC's speech, where a listener told it
-/// from the original no more than any other setting (user, 2026-10-23; record/areas/core/log.md,
-/// 2026-10-23).
+/// from the original no more than any other setting (user, 2026-10-23).
 const BITRATE: u32 = 32_000;
 
 /// The gate and its hangover, FS Copilot's: a frame goes out only while the app's level is

@@ -7,9 +7,8 @@
 //!
 //! The thread that logs a line, the loop included, never waits on the disk: it sends the
 //! line, and a thread of the log's own writes it to the file. Windows held a core's early
-//! writes to its new `log.txt` for up to 49ms, on the loop's thread
-//! (record/areas/core/log.md, "2026-11-18: Windows held a core's early writes to its log for up
-//! to 49ms on the loop's thread, so the log gets a writer of its own").
+//! writes to its new `log.txt` for up to 49ms, on the loop's thread (measured on the bench,
+//! 2026-11-18).
 
 use std::fmt;
 use std::io::Write;
@@ -33,8 +32,7 @@ use crate::run_context;
 
 /// A live run's log stops here. The core deletes old runs only when it starts, so without a
 /// cap one storm of lines could fill the disk within a session; at 16 MB, one 150-byte
-/// warning every sim frame at 60 fps takes about 30 minutes to fill it
-/// (record/areas/core/01-loop-and-edge.md, "Logging").
+/// warning every sim frame at 60 fps takes about 30 minutes to fill it.
 pub const CAP: u64 = 16_000_000;
 
 /// How many lines can wait for the writer before the thread that logs waits too. A replay at
@@ -52,10 +50,9 @@ pub struct Log {
     cap: Option<u64>,
     level: LevelFilter,
     /// The home folder's path, which names the pilot's Windows account, as written and
-    /// lowercased, since the sim sends paths under it lowercased
-    /// (record/areas/recording/01-recording-and-bug-reports.md, "The home folder's path").
-    /// Only the path goes, since a pilot's display name can be the same text as their Windows
-    /// username, and display names make a crew's logs readable to us.
+    /// lowercased, since the sim sends paths under it lowercased. Only the path goes, since a
+    /// pilot's display name can be the same text as their Windows username, and display names
+    /// make a crew's logs readable to us.
     home: Vec<String>,
 }
 

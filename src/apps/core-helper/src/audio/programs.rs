@@ -1,6 +1,5 @@
 //! Programs: finding the one a capture names, watching it, its level in the Windows mixer,
-//! and the programs that own an audio session, which the desktop app offers as the ATC app
-//! (record/areas/core/04-core-helper.md, "Capturing a program").
+//! and the programs that own an audio session, which the desktop app offers as the ATC app.
 
 use std::time::{Duration, Instant};
 

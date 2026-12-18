@@ -1,8 +1,7 @@
 //! The loop's stats in the run's log, once a minute and as the core exits: how many inputs
 //! it handled, how busy it was, how long inputs waited in the queue, how many took longer
 //! than a handler's budget, and the input that took longest, so a bug report's log shows
-//! whether the loop kept up, and the bench reads the loop's budgets there
-//! (record/areas/core/01-loop-and-edge.md, "Logging").
+//! whether the loop kept up, and the bench reads the loop's budgets there.
 
 use std::time::{Duration, Instant};
 

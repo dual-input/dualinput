@@ -1,6 +1,6 @@
 //! The helper's life: started while anything is wanted, sent every want whole after its
 //! `Hello` and each change, stopped once nothing is, and started again 2s after it exits
-//! while something still is (record/areas/core/04-core-helper.md, "The helper's life").
+//! while something still is.
 
 use std::time::Duration;
 

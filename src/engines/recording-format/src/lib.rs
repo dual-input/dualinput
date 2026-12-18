@@ -10,7 +10,7 @@
 //! record before the cut. One frame lets zstd find what repeats from one second to the next,
 //! such as ground vehicles polled every 500ms: the flight of p10, a probe that recorded a
 //! flight's inputs, came to 42.6 MB an hour that way, and to 66.7 MB with a frame ended each
-//! second (record/areas/recording/log.md, 2026-10-23).
+//! second (measured on our development machine, 2026-10-23).
 //!
 //! Decompressed, a recording reads:
 //!
@@ -24,7 +24,7 @@
 //! An input's sequence number and stamp are each its gap from the input before, and every
 //! number but a checkpoint's is a varint, 7 bits to a byte, as LEB128 has it. Gaps and
 //! varints took p10's recording from 45.4 to 42.5 MB an hour with zstd at level 3, against 14
-//! fixed bytes an input (record/areas/recording/01-recording-and-bug-reports.md, "The inputs").
+//! fixed bytes an input.
 
 use std::io::{self, BufReader, Read, Write};
 
@@ -44,8 +44,7 @@ const CHECKPOINT: u8 = 1;
 
 /// The build that made a recording, and how it recorded. A replay compares the build with
 /// its own: a replay built from another commit refuses, and one built with another compiler
-/// or C runtime warns, since either can change the core's math
-/// (record/areas/core/01-loop-and-edge.md, "Running a replay").
+/// or C runtime warns, since either can change the core's math.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Header {
     /// The commit the core was built from, as 40 hex digits. tools/replay.ts reads it as the

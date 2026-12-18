@@ -21,10 +21,10 @@ import { type Env, PageClient, type Socket } from "../../src/engines/page-client
 import type { Core } from "./cores.ts"
 import { type Aircraft, RTC_END, RTC_START } from "./flights.ts"
 
-/** What every page in the sim sends as its Origin, which the core takes (decision 013). */
+/** What every page in the sim sends as its Origin, which the core takes. */
 export const SIM_ORIGIN = "coui://html_ui"
 
-/** A message's budget (record/areas/core/02-clients-and-panel-bridge.md, "Budgets"). */
+/** A message's budget. */
 const MESSAGE_BUDGET = 64 * 1024
 
 export type FakePageOptions = { component: string; sessionOnly?: boolean; panel?: string; instruments?: string[] }
@@ -281,8 +281,8 @@ export class FakeBanner extends FakePage {
 
 /**
  * The desktop app, as the bench fakes it: a client that finds the core through its port file
- * and sends no Origin, as the desktop app's Rust side does (decision 013), says `alive` every
- * 2s, and sends commands, such as the session crate's Host and Join.
+ * and sends no Origin, as the desktop app's Rust side does, says `alive` every 2s, and sends
+ * commands, such as the session crate's Host and Join.
  */
 export class FakeApp {
   private readonly socket: RawSocket

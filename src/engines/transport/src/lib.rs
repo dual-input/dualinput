@@ -59,7 +59,7 @@ const ONE_OFF_QUEUE: usize = 3 * PACKET;
 
 /// The 750ms the core's edges get to finish once the core exits, which `GRACE` in
 /// src/apps/core/src/run.rs gives them, as does `GRACE` in tools/bench/droplet/src/main.rs, so
-/// change all three together (record/areas/core/01-loop-and-edge.md, "Exiting").
+/// change all three together.
 const CLOSE_WITHIN: Duration = Duration::from_millis(750);
 
 const STATS_EVERY: Duration = Duration::from_secs(1);

@@ -1,6 +1,6 @@
 //! What the core's edge for the helper, in `src/apps/core`, and the service hand each other: the
 //! helper's start, its messages, and its exit up, as inputs, and what to start, send, stop,
-//! and kill down, as outputs (record/areas/core/04-core-helper.md, "The helper's life").
+//! and kill down, as outputs.
 
 use messages::core_helper::ToHelper;
 use serde::{Deserialize, Serialize};

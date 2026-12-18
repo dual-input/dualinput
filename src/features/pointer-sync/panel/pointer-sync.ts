@@ -1,6 +1,6 @@
 // pointer-sync.js: pointer sync's panel module, which the panel bridge loads from
 // /DualInput/modules/ into each cockpit panel that holds a synced display, once the core names
-// it for the panel (record/areas/core/02-clients-and-panel-bridge.md, "Panel modules").
+// it for the panel.
 
 import type { PanelModuleDef } from "../../../platform/panel-bridge/src/bridge.ts"
 import { NAME, pointerSync } from "./src/module.ts"

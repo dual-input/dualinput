@@ -1,7 +1,6 @@
 //! `dualinput-core-helper.exe`, the core helper: a program the core starts, which reads Raw
 //! Input and runs Dual Input's audio, so a crash in that native code costs the pilot only
-//! those features until the core starts it again (decision 019;
-//! record/areas/core/04-core-helper.md).
+//! those features until the core starts it again.
 //!
 //! It reads each `ToHelper` from its standard input and hands it to the thread it's for,
 //! and each thread sends its `FromHelper`s to the writer. Its standard input closing tells

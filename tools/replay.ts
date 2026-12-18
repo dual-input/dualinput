@@ -1,8 +1,7 @@
 // Replays a pilot's recording on the core the recording's release shipped, so a replay runs
 // the math that run ran: the core's math follows the C runtime of the Windows SDK it was built
 // with, which CI's runner image doesn't pin, so a build of the same commit here could part from
-// the run where the release's own core wouldn't (record/areas/core/01-loop-and-edge.md,
-// "Running a replay").
+// the run where the release's own core wouldn't.
 //
 //   node tools/replay.ts <recording> [--log <level>]
 //

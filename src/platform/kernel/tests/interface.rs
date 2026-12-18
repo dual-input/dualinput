@@ -1,6 +1,5 @@
-//! One test for each rule of the kernel's interface (record/areas/core/01-loop-and-edge.md,
-//! "The kernel's interface"), driven from outside the kernel as the core's edge drives it:
-//! units register, inputs go in, outputs come out.
+//! One test for each rule of the kernel's interface, driven from outside the kernel as the
+//! core's edge drives it: units register, inputs go in, outputs come out.
 
 use std::time::Duration;
 

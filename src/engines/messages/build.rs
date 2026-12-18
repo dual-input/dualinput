@@ -6,7 +6,7 @@
 //! program sends the hash in its first message, and two builds with different hashes
 //! refuse to talk. A new version of an encoding crate such as serde can change the bytes a
 //! message becomes, so the hash covers the version of every crate this one depends on, as
-//! well as its source (decision 026).
+//! well as its source.
 //!
 //! Our WASM module reads a routine's slot in place, so it needs only the slots' layouts to
 //! match the core's, and the slots hash covers only the files named `slots.rs`. A change to

@@ -1,7 +1,7 @@
 //! The core, Dual Input's main program, and its edge. The kernel runs the core's units on
 //! one thread, the loop, and the edge is everything around it: the threads that wait, the
 //! one queue they push inputs into, each output's sink, the recording's writer, replay,
-//! the log, and the panic hook (record/areas/core/01-loop-and-edge.md).
+//! the log, and the panic hook.
 //!
 //! `main.rs` lists the units. Tests build cores of their own units through `run` and
 //! `replay`.

@@ -48,7 +48,7 @@ const RIGHT_CTRL = 0xe01d
 const BOUND: Bound = { input: { key: { scan: F24, extended: false, ctrl: true, shift: false, alt: false } }, name: "Ctrl+F24" }
 const BOUND_KEYS = `${LEFT_CTRL}+${F24}`
 
-/** The sim's main window's title starts this (record/areas/core/04-core-helper.md, "Raw Input"). */
+/** The sim's main window's title starts this. */
 const MAIN_TITLE = "Microsoft Flight Simulator 2024"
 
 type Tools = { core: string; helper: string; desk: string; tone: string }
@@ -347,7 +347,7 @@ async function audio(s: Session): Promise<void> {
   // A tone never falls below the gate, so every frame is encoded, sent, and played, as in
   // the longest ATC transmission; the ATC host captures, and each other machine plays.
   // In a desk run, the capture runs with the binding and the mouse still on from the cases before, as in a session, where
-  // the helper's budget is 2% (record/areas/core/04-core-helper.md, its note of 2026-11-16).
+  // the helper's budget is 2% (user, 2026-11-16).
   say(`budget: the helper took ${capturing}% of one CPU core over 10s capturing a tone, against 2%, and ${both}% capturing it and playing it back, so about ${(both - capturing).toFixed(2)}% playing, against 1%`)
   say(`budget: the helper held ${Math.max(memory, most)} MB of private working set, against 20 MB`)
   check(capturing < 2, "the helper under 2% of one CPU core while it captures, with a binding and the mouse on")
@@ -592,7 +592,7 @@ async function sim(s: Session): Promise<void> {
       if (outcome === "done") {
         await sleep(400)
         // A left release crosses whatever is in front, so the hand a press brought out never stays out
-        // (record/areas/core/04-core-helper.md, its note of 2026-11-05).
+        // (measured on MSFS 2024, 2026-11-05).
         const crossed = since(core, from, "mouse").filter((line) => !line.startsWith("mouse LeftUp"))
         verdict(popOutInFront(tools) && crossed.length === 0, "a click in a popped-out display crosses nothing but its release", crossed.join("; "))
         const presses = await keyCrosses()
@@ -674,9 +674,7 @@ async function sim(s: Session): Promise<void> {
     spawn("cmd", ["/c", "start", "", wav], { stdio: "ignore", detached: true }).unref()
     await ask(say, `Listening to ATC with ${loss}% of frames lost, ${path.relative(ROOT, wav)}, which opens now. Press Enter when you've heard enough.`)
   }
-  // A fault a pilot would hear passes, as long as they can understand every call (user, 2026-11-16,
-  // record/areas/core/log.md, "Capturing BeyondATC with a binding and the mouse on, the helper took
-  // 1.44% of a core, and opus-rs at 5% loss stayed understandable").
+  // A fault a pilot would hear passes, as long as they can understand every call (user, 2026-11-16).
   const lost = await ask(say, "Is any of the 5% one impossible to understand, as a pilot listening for their call? Type y or n, then Enter.")
   check(lost === "n", "ATC speech through opus-rs with 5% of frames lost stays understandable", lost === "y" ? "it doesn't, so libopus goes in its place" : "")
 }

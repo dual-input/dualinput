@@ -2,6 +2,6 @@
 
 /**
  * The core's first line, so a bench that was built from another tree refuses the core,
- * as every program's first message does (decision 026).
+ * as every program's first message does.
  */
 export type Hello = { version: string, hash: string, };

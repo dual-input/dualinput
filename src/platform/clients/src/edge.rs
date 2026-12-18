@@ -1,7 +1,6 @@
 //! What the core's WebSocket server, at the core's edge in `src/apps/core`, and the clients crate
 //! hand each other: a socket's open, its text, and its close up, as inputs, and what to send
-//! and which socket to close down, as outputs
-//! (record/areas/core/02-clients-and-panel-bridge.md, "The WebSocket server").
+//! and which socket to close down, as outputs.
 
 use serde::{Deserialize, Serialize};
 

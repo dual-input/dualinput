@@ -2,8 +2,7 @@
 // instrument the sim creates, joins the core once a session runs, and loads the panel modules
 // the core names for this panel's instruments, each from a file of its own, calling each
 // module's start and stop in a try, so one that throws stops only itself
-// (record/areas/core/02-clients-and-panel-bridge.md, "The panel bridge";
-// record/areas/architecture/02-code-map.md, "Modules in the panel bridge").
+// (record/areas/architecture/02-code-map.md, "Modules in the panel bridge").
 //
 // This runs in Coherent GT, so it keeps to ES2017 and to what the engine has
 // (record/areas/architecture/coherent-gt.md), and esbuild compiles it to es2017.

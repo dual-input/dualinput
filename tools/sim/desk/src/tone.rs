@@ -1,7 +1,6 @@
 //! A program that plays audio for the core helper to capture, as an ATC app would: two
 //! alternating tones on Windows' default output device, with its own level in the Windows
-//! mixer set, until the time runs out or it's killed
-//! (record/areas/core/04-core-helper.md, "Capturing a program").
+//! mixer set, until the time runs out or it's killed.
 //!
 //!   desk-tone <seconds> <mixer level from 0 to 1>
 

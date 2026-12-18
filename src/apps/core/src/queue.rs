@@ -12,8 +12,7 @@ use crate::clock;
 /// way live and another in the replay. `push` reads the clock and numbers the input under
 /// the same lock that appends it, so no two threads can stamp in one order and append in
 /// the other, as the history of FS Copilot, the shared-cockpit app we worked on before Dual
-/// Input, did with presses and drags from two threads (record/areas/core/01-loop-and-edge.md,
-/// "The queue").
+/// Input, did with presses and drags from two threads.
 ///
 /// The queue is unbounded: the sim thread has to go on taking SimConnect's messages, and
 /// tokio's tasks must never wait on the loop.
@@ -74,10 +73,9 @@ impl Queue {
 mod tests {
     use super::*;
 
-    /// Two edges push at once, and every stamp rises with its sequence number
-    /// (record/areas/core/01-loop-and-edge.md, "Cases for the bench"). This runs 200,000
-    /// pushes on each of two threads; the bench's loop under load runs the case for an hour
-    /// on three, through the recording's writer, which refuses a stamp that falls.
+    /// Two edges push at once, and every stamp rises with its sequence number. This runs
+    /// 200,000 pushes on each of two threads; the bench's loop under load runs the case for
+    /// an hour on three, through the recording's writer, which refuses a stamp that falls.
     #[test]
     fn stamps_rise_with_sequence_numbers_while_two_threads_push() {
         let queue = Queue::default();

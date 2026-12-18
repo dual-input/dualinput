@@ -1,7 +1,6 @@
 // outline.js: authoring's panel module, which outlines the display picker's row in the sim, and
 // which the panel bridge loads from /DualInput/modules/ into every cockpit panel while the
-// profile extension's language server is connected (record/areas/core/02-clients-and-panel-bridge.md,
-// "Panel modules").
+// profile extension's language server is connected.
 
 import type { PanelModuleDef } from "../../../platform/panel-bridge/src/bridge.ts"
 import { NAME, outline } from "./src/outline.ts"

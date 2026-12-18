@@ -99,8 +99,7 @@ async function ready(...pilots: Pilot[]): Promise<void> {
 function stamp(core: Core, text: string): number {
   const line = core.log().split("\n").find((l) => l.includes(text))
   assert.ok(line, `${core.data}'s log has no line with ${text}`)
-  // The subscriber starts each line with the input's stamp, as `81236512µs #5512`
-  // (record/areas/core/01-loop-and-edge.md, "Logging").
+  // The subscriber starts each line with the input's stamp, as `81236512µs #5512`.
   const at = /^(\d+)µs/.exec(line)
   assert.ok(at, `no stamp in ${line}`)
   return Number(at[1])
@@ -253,8 +252,7 @@ test("both pilots ready: the countdown ends preflight on both, each held until t
   budget(apart < 100, `preflight ended ${apart}ms apart`)
 
   // The loop's stats for the whole run, which the core logs as it exits, give its slowest
-  // input, the session crate's handlers among them (record/areas/core/01-loop-and-edge.md,
-  // "Logging").
+  // input, the session crate's handlers among them.
   for (const p of [a, b]) {
     p.core.send({ kind: "exit" })
     assert.equal(await p.core.exited, 0)

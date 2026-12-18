@@ -1,5 +1,4 @@
-//! Each socket's life, read on the loop: its open, each message it sends, and its close
-//! (record/areas/core/02-clients-and-panel-bridge.md, "The protocol").
+//! Each socket's life, read on the loop: its open, each message it sends, and its close.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -118,10 +117,7 @@ impl Clients {
             // A page's socket stays open after the page reloads, so a panel's new socket
             // naming the panel another socket holds replaces it. Its name, not its
             // instruments' keys, tells, since two of the Black Square Baron's panels each hold
-            // an instrument keyed `GNS_DISABLED` (measured on MSFS 2024, 2026-10-22,
-            // record/areas/core/log.md, "Stage 5's bridge loads in all 20 of the Baron's
-            // panels, joins the core on a session's announcement, and leaves the cockpit whole
-            // when bridge.js is missing or throws, but two panels shared an instrument key").
+            // an instrument keyed `GNS_DISABLED` (measured on MSFS 2024, 2026-10-22).
             let old: Vec<u64> = self
                 .sockets
                 .iter()

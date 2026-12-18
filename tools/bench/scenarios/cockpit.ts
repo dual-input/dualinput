@@ -133,8 +133,7 @@ test("a lever changed 60 times a second goes out at most 20 times a second, its 
   const order = a.core.heard().slice(fromA).filter((l) => l.startsWith("cockpit sent ")).slice(-3)
   assert.deepEqual(order.map((l) => l.split(" ")[2]), ["held", "other", "other"], "the held value goes out before the tap's down and up")
   for (const panel of [panelA, panelB]) panel.close()
-  // The loop's stats for the whole run, which the core logs as it exits
-  // (record/areas/core/01-loop-and-edge.md, "Logging").
+  // The loop's stats for the whole run, which the core logs as it exits.
   for (const p of [a, b]) {
     p.core.send({ kind: "exit" })
     assert.equal(await p.core.exited, 0)

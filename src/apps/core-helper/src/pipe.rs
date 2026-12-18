@@ -1,6 +1,5 @@
 //! The helper's ends of the pipe: each `ToHelper` read from its standard input, and each
-//! `FromHelper` written to its standard output by a thread of its own, one at a time
-//! (record/areas/core/04-core-helper.md, "The pipe").
+//! `FromHelper` written to its standard output by a thread of its own, one at a time.
 
 use std::io::{Read, Write};
 use std::sync::mpsc;

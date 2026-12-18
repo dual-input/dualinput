@@ -1,6 +1,6 @@
 // The client protocol over the core's real WebSocket: a page that heard the core's
 // announcement connects, a browser page is turned away, and the core answers what a page
-// sends, as record/areas/core/02-clients-and-panel-bridge.md's cases for the bench have it.
+// sends.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

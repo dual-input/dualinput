@@ -1,6 +1,5 @@
 //! The clients crate driven through the kernel as the core's edge drives it: sockets' inputs
-//! go in, and what it sends each socket comes out (record/areas/core/
-//! 02-clients-and-panel-bridge.md, "Cases for the bench").
+//! go in, and what it sends each socket comes out.
 
 use std::collections::BTreeMap;
 

@@ -53,9 +53,8 @@ impl Drop for Lock {
 }
 
 /// Takes the data folder, or returns `None` when another core holds it, so two cores
-/// started at once for one folder can't both run (record/areas/core/01-loop-and-edge.md,
-/// "Starting and stopping"). The mutex is named for the folder's full path, hashed, since a
-/// mutex's name can't hold a `\` and stops at 260 characters.
+/// started at once for one folder can't both run. The mutex is named for the folder's full
+/// path, hashed, since a mutex's name can't hold a `\` and stops at 260 characters.
 pub fn lock(folder: &Path) -> Option<Lock> {
     let full = std::fs::canonicalize(folder).unwrap_or_else(|_| folder.to_path_buf());
     let digest = Sha256::digest(full.to_string_lossy().to_lowercase().as_bytes());
@@ -78,8 +77,7 @@ pub fn lock(folder: &Path) -> Option<Lock> {
 
 /// A new folder for this run's recording and log, in `recordings\`, named by the run's
 /// start in UTC, as in `2026-10-20_14-02-11`, with `-2` and on after it for a second run
-/// within the same second (record/areas/recording/01-recording-and-bug-reports.md, "The
-/// files").
+/// within the same second.
 pub fn run_folder(data: &Path) -> std::io::Result<PathBuf> {
     let recordings = data.join("recordings");
     std::fs::create_dir_all(&recordings)?;

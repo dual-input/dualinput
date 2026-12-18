@@ -192,7 +192,7 @@ fn records_a_run_exits_within_a_second_and_replays_to_every_checkpoint() {
 }
 
 /// A test unit that reads the clock in one handler is caught at the next checkpoint of its
-/// replay (record/areas/core/01-loop-and-edge.md, "Cases for the bench").
+/// replay.
 #[test]
 fn a_unit_that_reads_the_clock_is_caught_at_the_next_checkpoint() {
     #[derive(Default)]
@@ -251,8 +251,7 @@ fn a_unit_that_reads_the_clock_is_caught_at_the_next_checkpoint() {
     }
 }
 
-/// A replay on another commit refuses, naming the commit to check out
-/// (record/areas/core/01-loop-and-edge.md, "Cases for the bench").
+/// A replay on another commit refuses, naming the commit to check out.
 #[test]
 fn a_replay_built_from_another_commit_refuses_naming_the_commit() {
     let data = data_folder("another-commit");
@@ -277,9 +276,7 @@ fn a_replay_built_from_another_commit_refuses_naming_the_commit() {
 }
 
 /// A replay on the same commit with other uncommitted changes, such as a log line added to
-/// investigate, warns and runs, and matches where the changes leave the outputs alone
-/// (record/areas/recording/01-recording-and-bug-reports.md, "A replay on the same commit
-/// with local changes").
+/// investigate, warns and runs, and matches where the changes leave the outputs alone.
 #[test]
 fn a_replay_with_other_local_changes_warns_and_matches() {
     let data = data_folder("local-changes");
@@ -324,9 +321,8 @@ fn the_core_imports_no_c_runtime_dll() {
     assert!(!imports.contains("vcruntime140"), "{imports}");
 }
 
-/// A timer fires within 2ms of its deadline at p99 on an idle PC
-/// (record/areas/core/01-loop-and-edge.md, "Budgets"). It measures timing, which another
-/// program's load moves, so it runs by hand, on our development machine:
+/// A timer fires within 2ms of its deadline at p99 on an idle PC. It measures timing, which
+/// another program's load moves, so it runs by hand, on our development machine:
 ///
 ///   cargo test -p dualinput-core --release --test core -- --ignored --nocapture timers_fire
 #[test]
@@ -384,8 +380,8 @@ fn timers_fire_within_2ms_at_p99() {
     assert!(p(0.99) <= 2_000, "a timer fired {}µs late at p99", p(0.99));
 }
 
-/// The core holds under 30 MB of private working set with no session
-/// (record/areas/core/01-loop-and-edge.md, "Budgets"). It runs by hand, as above.
+/// The core holds under 30 MB of private working set with no session. It runs by hand, as
+/// above.
 #[test]
 #[ignore = "a memory budget, measured by hand"]
 fn the_core_idles_under_30_mb() {

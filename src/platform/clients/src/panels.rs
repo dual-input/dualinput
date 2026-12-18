@@ -1,9 +1,7 @@
 //! Cockpit panels and their modules: once the profile has loaded and a panel's `hello` has
 //! arrived, the clients crate answers the panel with `load` and the panel modules its
 //! instruments get, or with `none`, and a profile that unloads, or a module's rule that
-//! changes, answers each panel running a module again
-//! (record/areas/core/02-clients-and-panel-bridge.md, "Cockpit panels and their modules", with
-//! the doc's notes on it).
+//! changes, answers each panel running a module again.
 
 use std::time::Duration;
 

@@ -253,8 +253,7 @@ pub(crate) fn join(me: &mut Session, args: Join, cx: &mut Cx) -> Result<(), Stri
 }
 
 /// `session.join-from-clipboard`: the EFB app's code box was selected, so the core reads the
-/// clipboard as a job, which hands up only an invite code, and joins with it at once
-/// (record/areas/recording/01-recording-and-bug-reports.md, "The clipboard").
+/// clipboard as a job, which hands up only an invite code, and joins with it at once.
 pub(crate) fn join_from_clipboard(me: &mut Session, (): (), cx: &mut Cx) -> Result<(), String> {
     free(me)?;
     name(cx)?;

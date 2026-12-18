@@ -27,7 +27,7 @@ impl SimService {
             return;
         };
         // A page's socket can stay open after the page has gone, until the core's 8s of quiet
-        // closes it (decision 010), so the newest socket is the one whose page is up.
+        // closes it, so the newest socket is the one whose page is up.
         let Some(&socket) = me.menu.sockets.last() else {
             tracing::info!(
                 ?request,

@@ -1,6 +1,5 @@
 // Starts the panel bridge in a cockpit panel: the page client that joins the core, the bridge's
-// globals, and the instruments our VCockpit.js queued before this file loaded
-// (record/areas/core/02-clients-and-panel-bridge.md, "Our VCockpit.js").
+// globals, and the instruments our VCockpit.js queued before this file loaded.
 
 import { PageClient } from "../../../engines/page-client/src/page-client.ts"
 import { simEnv } from "../../../engines/page-client/src/sim-env.ts"

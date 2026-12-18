@@ -198,8 +198,7 @@ pub enum Work {
     },
     /// Reads the clipboard's text, and hands up the invite code it holds, if it holds one,
     /// and nothing else of it, so the recording never holds what a pilot copied for another
-    /// program (record/areas/recording/01-recording-and-bug-reports.md, "The clipboard"). The
-    /// result is the code, or empty.
+    /// program. The result is the code, or empty.
     InviteCode,
     /// Replaces the clipboard's contents with this text. The result is empty.
     CopyText { text: String },
@@ -363,6 +362,6 @@ impl Job {
 
 /// An output asking the core to exit. The loop takes no more inputs, the edges carry out
 /// the outputs already put out, and the process exits with 0, which tells the desktop app it
-/// meant to (record/areas/core/01-loop-and-edge.md, "Exiting").
+/// meant to.
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct Exit;

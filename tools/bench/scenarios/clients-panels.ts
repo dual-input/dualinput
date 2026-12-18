@@ -3,8 +3,7 @@
 // and the clients' test unit standing in for a feature with a panel module: panels connect
 // only in a session, each is answered once the profile loads, a panel told none stays away, a reloaded
 // panel replaces its socket, state sync's `h-events` goes to one panel, and trouble shows when no
-// panel connects under a profile that needs one
-// (record/areas/core/02-clients-and-panel-bridge.md, "Cases for the bench" and "Budgets").
+// panel connects under a profile that needs one.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -44,10 +43,7 @@ test("panels connect only in a session, each of 20 is answered within 1s of the 
   const core = await announcing(run, "a", net.core())
   // As many cockpit panels as the Black Square Baron 58P has, 3 of them with a display the
   // profile's panel module takes, and the last two each holding an instrument keyed
-  // GNS_DISABLED, as two of the Baron's do (measured on MSFS 2024, record/areas/core/log.md,
-  // "2026-10-22: Stage 5's bridge loads in all 20 of the Baron's panels, joins the core on a
-  // session's announcement, and leaves the cockpit whole when bridge.js is missing or throws,
-  // but two panels shared an instrument key").
+  // GNS_DISABLED, as two of the Baron's do (measured on MSFS 2024, 2026-10-22).
   const instruments = (i: number) => (i < 3 ? [`PFD_${i}|side=${i}`, `KNOB_${i}`] : i >= 18 ? ["GNS_DISABLED"] : [`GAUGE_${i}`])
   const panels = Array.from({ length: 20 }, (_, i) => panel(core, `VCockpit${i + 60}`, instruments(i)))
   t.after(() => panels.forEach((p) => p.close()))
@@ -166,9 +162,7 @@ test("state sync's h-events goes to one of two panels that hold instruments of o
   const core = await announcing(run, "a", net.core())
   // Two of the Black Square Baron 58P's panels each hold one instrument keyed GNS_DISABLED, so
   // whichever the core answers first, the other names the same keys (measured on MSFS 2024,
-  // record/areas/core/log.md, "2026-10-22: Stage 5's bridge loads in all 20 of the Baron's
-  // panels, joins the core on a session's announcement, and leaves the cockpit whole when
-  // bridge.js is missing or throws, but two panels shared an instrument key").
+  // 2026-10-22).
   const names = ["VCockpit66", "VCockpit67"]
   const panels = names.map((name) => panel(core, name, ["GNS_DISABLED"]))
   t.after(() => panels.forEach((p) => p.close()))
@@ -205,8 +199,7 @@ test("a slice 20 panels watch reaches each under 30 messages a second, though it
   assert.ok(rate < 30, `${rate} messages a second reached a panel`)
 
   // The loop's stats for the whole run, which the core logs as it exits, give its slowest
-  // input, every round of client state among them (record/areas/core/01-loop-and-edge.md,
-  // "Logging").
+  // input, every round of client state among them.
   core.send({ kind: "exit" })
   assert.equal(await core.exited, 0)
   core.checkHandlers("a run with 20 panels in rounds")

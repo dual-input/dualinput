@@ -1,8 +1,7 @@
 //! Finds what a recording's header names about the build: its commit, a hash of what wasn't
 //! committed yet, its profile, its rustc, and the versions of the MSVC tools and the Windows
 //! SDK it links the C runtime from. A replay built from another commit refuses, and one
-//! built with another compiler or C runtime warns, since either can change the core's math
-//! (record/areas/core/01-loop-and-edge.md, "Running a replay").
+//! built with another compiler or C runtime warns, since either can change the core's math.
 //!
 //! It writes them as constants into OUT_DIR/build_info.rs, which src/recording/build_info.rs includes.
 //!

@@ -9,8 +9,6 @@
 //! reads any other unit's through `Cx`, and reaches the world only by putting out outputs,
 //! which the core's edge, in `src/apps/core`, carries out. A timer, a job, and anything else that
 //! waits comes back later as an input of its own.
-//!
-//! record/areas/core/01-loop-and-edge.md, "The kernel's interface", designs what's here.
 
 mod edge;
 mod registry;

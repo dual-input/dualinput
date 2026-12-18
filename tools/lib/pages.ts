@@ -1,8 +1,7 @@
 // Builds our code in the sim: each esbuild bundle at es2017; the EFB app's and the banner's
 // stylesheets, fonts, and icons; our BlurPage copy; and our VCockpit.js, made from the sim's
 // stock file with our two blocks put in at named anchors. Then it checks each file against
-// what Coherent GT runs (record/areas/build/01-the-build.md, "The Coherent GT check";
-// record/areas/core/02-clients-and-panel-bridge.md, "Our VCockpit.js").
+// what Coherent GT runs (record/areas/build/01-the-build.md, "The Coherent GT check").
 
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
@@ -44,8 +43,7 @@ const BUNDLES: { entry: string; to: string }[] = [
  * Each feature's and each platform unit's panel modules: every `.ts` file directly in a unit's
  * `panel/` folder is one, such as src/features/pointer-sync/panel/pointer-sync.ts, which the
  * bridge loads as /DualInput/modules/pointer-sync.js once the core names it, so deleting a
- * feature's folder takes its modules out of our package with no edit here
- * (record/areas/core/02-clients-and-panel-bridge.md, "Panel modules").
+ * feature's folder takes its modules out of our package with no edit here.
  */
 function panelModules(root = ROOT): { entry: string; to: string }[] {
   return ["features", "platform"].flatMap((tier) => {

@@ -751,6 +751,12 @@ impl Sim {
     fn frame(&mut self) {
         self.next_frame += self.frame_every.unwrap_or(Duration::ZERO);
         let now = Instant::now();
+        // The tracked values are stamped with the moment the aircraft moved, not when they go
+        // out, since a busy PC can pause the thread between the two, and the bench's speed
+        // between two frames then read too low, then too high, though the aircraft held its own.
+        let moved = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_micros() as u64);
         if self.next_frame < now {
             self.next_frame = now;
         }
@@ -824,9 +830,7 @@ impl Sim {
             }
         }
         if !self.track.is_empty() {
-            let at = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map_or(0, |d| d.as_micros() as u64);
+            let at = moved;
             let values = self
                 .track
                 .iter()

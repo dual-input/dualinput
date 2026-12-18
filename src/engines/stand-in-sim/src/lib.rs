@@ -231,8 +231,8 @@ pub enum Page {
     CommBus { name: String, data: String },
     /// An `H:` event, with no `H:` on its name, as an instrument receives it.
     HEvent { name: String },
-    /// The variables `Act::Track` named, after one frame, at `at`, in µs of the PC's own
-    /// time since 1970, which two stand-ins on one PC share.
+    /// The variables `Act::Track` named, after one frame, at `at`, the moment that frame moved
+    /// the aircraft, in µs of the PC's own time since 1970, which two stand-ins on one PC share.
     Track { at: u64, values: Vec<f64> },
 }
 

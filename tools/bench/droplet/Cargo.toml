@@ -7,8 +7,7 @@ publish = false
 # The droplet run's program: a small core for Linux, the kernel's loop with the clients and
 # network crates and a unit that sends v1's busy mix, with the transport at an edge of its own,
 # since the core runs only on Windows. tools/bench/droplet/run.ts runs two of them between our
-# droplets over a direct path under `tc netem` (record/areas/network/02-units.md, "Cases for
-# the bench").
+# droplets over a direct path under `tc netem`.
 [dependencies]
 clients = { path = "../../../src/platform/clients" }
 # The listener's endpoint ID, the public half of its endpoint key, which the dialer needs to

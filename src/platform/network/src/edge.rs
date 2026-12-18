@@ -1,6 +1,6 @@
 //! The transport's events come up as the network crate's inputs, each one's bytes an `Event`
 //! in postcard, and the network crate's outputs are the transport's `Command`s, which the
-//! core's edge hands it (record/areas/network/02-units.md, "The transport").
+//! core's edge hands it.
 
 use messages::net::Event;
 

@@ -1,6 +1,5 @@
 // Two cores through the bench's local relay and its proxy, and its backend on a local D1:
-// joining, a lost link and its return, a restarted core, and the connections a core refuses
-// (record/areas/network/02-units.md, "Cases for the bench").
+// joining, a lost link and its return, a restarted core, and the connections a core refuses.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

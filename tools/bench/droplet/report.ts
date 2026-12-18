@@ -1,7 +1,6 @@
 // The droplet run's report: for each run in a folder that tools/bench/droplet/run.ts filled, how
 // many probes of each part the sender made and the receiver got, and how late they came, then a
-// line for each run that sets the builds it ran side by side (record/areas/network/02-units.md,
-// "Cases for the bench").
+// line for each run that sets the builds it ran side by side.
 //
 // Late is a probe's one-way delay above the floor, the lowest delay of any one-off probe that
 // way in the run, as p06's analysis measured it. The two ends of a far run read two droplets'

@@ -1,7 +1,6 @@
 //! Each sender's clock offset, from the heartbeat's exchanges, as NTP estimates one: from an
 //! exchange's four stamps, the offset is ½[(T2 − T1) + (T3 − T4)], and of the last 8 it keeps
-//! the one with the shortest round trip (decision 038; record/areas/network/02-units.md, "The
-//! heartbeat and clock offsets").
+//! the one with the shortest round trip.
 
 use std::collections::VecDeque;
 

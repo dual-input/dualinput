@@ -32,8 +32,7 @@ use routine_host::{Frame, Routine, VarRef, Wants};
 
 /// How far behind the traffic host's reads `Traffic` draws each copy, in µs: the 500ms between
 /// two polls and up to 500ms of lateness, near the 534ms that the worst 1% of one-off packets
-/// came late through a far relay at 3% loss (record/areas/network/01-between-machines.md, "The
-/// relays").
+/// came late through a far relay at 3% loss.
 pub const DELAY: u64 = 1_000_000;
 
 /// What `Traffic` writes on each copy, in the order `Drawn` holds them, with the units an entry

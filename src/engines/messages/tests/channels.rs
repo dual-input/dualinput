@@ -1,7 +1,6 @@
 //! Every channel between cores is a constant in this crate, made with `Channel::new`, so a
 //! test can find them all in its source and fail on two with one number, which would hand one
-//! channel's messages to the other's handler (record/areas/network/02-units.md, "Channels and
-//! sends").
+//! channel's messages to the other's handler.
 
 // Tests run off the core's loop, so they may read files, which the root's clippy.toml forbids
 // only the loop.

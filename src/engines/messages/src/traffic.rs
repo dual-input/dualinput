@@ -19,12 +19,12 @@ use crate::session::{Key, Writer};
 pub const HOST: Key<Option<PilotId>> = Key::role(7, Writer::Anyone);
 
 /// Each object's identity, the newest value of each, on a stream below the cockpit's, sent
-/// whole again on a new connection (record/areas/network/01-between-machines.md, "Channels").
+/// whole again on a new connection.
 pub const IDENTITIES: Channel<Identified> = Channel::new(7, Delivery::Stream, 200);
 
 /// Each poll's states, in batches, as one-off packets of which only the newest of each place
 /// waits to go, handed over after every other one-off channel's but the cockpit stream's
-/// clocks (record/areas/network/01-between-machines.md, "Sending").
+/// clocks.
 pub const STATES: Channel<Batch> = Channel::new(8, Delivery::Newest, 100);
 
 /// The routine that draws every copy each frame, 1s behind the traffic host's reads.

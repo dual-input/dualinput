@@ -65,7 +65,7 @@
 - term: settled
   definition: An aircraft counts as settled 30s after Ready to fly, by when the aircraft has restored its own switches.
 
-# record/areas/network/01-between-machines.md
+# dual-input/memory, parts/architecture/network/relay.md
 - term: relay server
   also: [relay servers, relay, relays]
   definition: One of our servers, which carries the connection between two PCs that can't reach each other directly, with more delay.

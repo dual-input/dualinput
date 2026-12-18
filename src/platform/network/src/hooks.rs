@@ -1,6 +1,5 @@
 //! What a unit registers with the network crate: its channels, and for the session crate
-//! alone, the opener that fills each connection's first message
-//! (record/areas/network/02-units.md, "Channels and sends" and "The first message").
+//! alone, the opener that fills each connection's first message.
 
 use kernel::{Cx, Handler, Unit};
 use messages::net::{Channel, PilotId};

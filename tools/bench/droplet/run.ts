@@ -1,8 +1,8 @@
 // The droplet run: v1's busy mix between two of tools/bench/droplet's programs over a direct
 // path, at 0%, 1%, and 3% loss through `tc netem`, as p06 ran it, from the Frankfurt droplet to
-// itself and to the New York droplet (record/areas/network/02-units.md, "Cases for the bench").
-// It runs one build of the program, under a name of your choosing, and prints the report of
-// every build in the folder, so a second build run into the same folder sits beside the first.
+// itself and to the New York droplet. It runs one build of the program, under a name of your
+// choosing, and prints the report of every build in the folder, so a second build run into the
+// same folder sits beside the first.
 //
 //   node tools/bench/droplet/run.ts <program> <build> <Frankfurt host> <New York host> <folder> [secs]
 //

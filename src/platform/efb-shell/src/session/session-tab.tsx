@@ -22,7 +22,7 @@ import { StartSide } from "./start-side.tsx"
 import type { Action, Status } from "./start-side.tsx"
 import { useCardFold } from "./use-card-fold.ts"
 
-/** How long "Session started" holds before the card turns, shorter with motion reduced, since the figure's cheer is one held pose where the eased one leaps off the page; how long a turn takes to fade out what it leaves and to ease to its height; and how long an attempt runs before it says so; in milliseconds. A normal attempt is done well under 2s, and by 6s a joiner has redialed twice (record/areas/network/01-between-machines.md). */
+/** How long "Session started" holds before the card turns, shorter with motion reduced, since the figure's cheer is one held pose where the eased one leaps off the page; how long a turn takes to fade out what it leaves and to ease to its height; and how long an attempt runs before it says so; in milliseconds. A normal attempt is done well under 2s, and by 6s a joiner has redialed twice. */
 const TURN = { hold: 900, reducedHold: 400, out: 110, ease: 300 }
 const SLOW_AFTER = 6000
 

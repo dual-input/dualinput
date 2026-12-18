@@ -2,6 +2,7 @@
 
 What the architecture's nodes settled, each with the findings behind it and what it leaves out.
 Its three decisions on the flight model, that our WASM module writes the following aircraft, keeps the core's counter, and draws 400ms behind, and the one that a time in a message is µs on the sender's PC's monotonic clock, moved into the [project memory](https://github.com/dual-input/memory)'s part [flight model](https://github.com/dual-input/memory/blob/main/parts/flight-model.md) on 2026-12-18, so a link to one of them finds no heading here.
+Its decisions about the network moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-18, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -316,8 +317,8 @@ Numbered as [decision 022](../../decisions/022-random-uuids-as-text.md) on 2026-
 
 Numbered as [decision 023](../../decisions/023-pilot-id-and-restart-count.md) on 2026-10-13.
 
-- **Decided:** the core keeps a session file in its data folder, from when the pilot starts or first joins a session until they press Leave session, the session ends for them after 30 minutes cut off ([01-between-machines](../network/01-between-machines.md#coming-back)), or the core learns the session has ended.
-  The file holds the session's ID and invite code, the pilot's ID, the core's restart count, the run of the sim the pilot was in, the core's endpoint key for the session, the crew's endpoint IDs, and the session's relay list with its tokens ([01-between-machines](../network/01-between-machines.md#joining)).
+- **Decided:** the core keeps a session file in its data folder, from when the pilot starts or first joins a session until they press Leave session, the session ends for them after 30 minutes cut off ([when a link counts as lost](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-link-count-as-lost-and-how-does-it-come-back.md)), or the core learns the session has ended.
+  The file holds the session's ID and invite code, the pilot's ID, the core's restart count, the run of the sim the pilot was in, the core's endpoint key for the session, the crew's endpoint IDs, and the session's relay list with its tokens ([how a pilot joins a session](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-pilot-join-a-session.md)).
   The restart count goes up by 1 each time the core starts while the file exists, and the core flushes the raised count to disk before it opens any link.
   Between cores, every message is named by its sender's pilot ID, restart count, channel, and number: a link that carries only its sender's messages names the pilot ID and restart count once, as it opens, and a link that carries several senders' messages carries them with each message; a receiver keeps what it knew of a sender's numbers when its link opens again with the same count, and starts them afresh when it sees a higher count for that sender, on a link that opens with it or on a message that carries it.
   In the vector clocks, each counter belongs to a pilot's ID and a restart count.
@@ -445,101 +446,6 @@ Numbered as [decision 031](../../decisions/031-coherent-gt-check-tool.md) on 202
   - Other MSFS projects have no such check either, and the user wants ours usable by them without our supporting it (user, 2026-10-09).
 - **Leaves out:** a regex built from a pattern computed at run time, which a parse can't see; and how the tool is built, for the build's stage of step 8 ([01-spine](01-spine.md#left-open)).
 
-## Every pair of cores holds one QUIC connection through iroh 1.3, directly or through our relays
-
-Numbered as [decision 032](../../decisions/032-one-quic-connection-through-iroh.md) on 2026-10-13.
-
-- **Decided:** each core runs one iroh 1.3 endpoint, under a key drawn fresh for each session and kept in the session file, and holds one QUIC connection to every other core in the session.
-  iroh makes the connection directly when hole punching gets through both pilots' routers, and through one of our relays when it doesn't, and moves it between the two.
-  Each link is up, lost after 5s with nothing on its connection, when its core closes the connection and redials, or disconnected after 30 minutes without one; any packet counts as hearing from a member, and a heartbeat goes once a second.
-  A joining core dials every member, and after a lost link both cores redial; when two connections between a pair pass their first message, a higher restart count closes the older restart's connection, and of two from one restart the one the lower endpoint ID dialed stays, or of two one side dialed, the newer.
-  A core keys what it keeps about a sender by the sender's pilot ID and restart count, never by a connection; v1 forwards nothing, and a later feature that forwards carries each message's sender with it.
-  QUIC's TLS 1.3 encryption stays on, and Dual Input builds nothing for encryption.
-  This answers how the cores reach each other, which the spine leaves to node 2 ([01-spine](01-spine.md#between-machines)), and how a core learns another went quiet ([01-spine](01-spine.md#how-the-core-knows-a-component-is-alive)), and picks [02-live-sync](../sync/02-live-sync.md#one-stream-in-causal-order)'s link between every pair.
-  Settled in node 2 by the user, 2026-10-11 ([01-between-machines](../network/01-between-machines.md)).
-- **Because:**
-  - iroh finds paths, opens router ports, and relays with no glue of ours, where ICE through `is` with TURN and quinn needs about 2,500 to 4,000 lines by an agent's estimate ([network log, 2.1][n21]).
-  - From each of two friends' home networks to ours, 10 of 10 connections went direct, and iroh's relay and its move to the relay met the user's pass lines ([network log, 2.3][n23]).
-  - A fresh connection carried data 0.3s to 1.4s after a total outage ended, while one that lived through a 10s outage took 5s to 7s ([network log, p07][p07]).
-  - A rule that each side applies from what it holds itself picks the same connection however two dials race; one in which each side listed the connections it still held let each close the other's, because both sent their first message before seeing the other's dial.
-  - Endpoint IDs are the one thing both sides of a pair always agree on; a rule by who is PF would break after a takeover during a cut, when each side counts itself PF, keeps the other's dial, closes the one the other kept, and redials again.
-    The relay such a rule would choose, the dialed endpoint's home relay ([network log, p05][p05]), helps only when the PF's own link loses packets ([network log, 2.3][n23]).
-  - Two endpoints in two processes on one PC each drew their own endpoint ID and ports and connected directly in 2.2ms ([network log, p04][p04]).
-  - In our FS Copilot work, two connections between one pair carried every packet twice, and a duplicate arriving at the same instant made the traffic receiver's aircraft stutter (FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 4, traffic: what the app needed that the prototype did not", item 5).
-  - A key that outlives a session would let the backend and the relays link every session one pilot joins (user, 2026-10-11).
-- **Leaves out:** Wi-Fi, carrier-grade NAT, double NAT, mobile links, and two friends' routers paired with each other, which no run has covered and v1's recordings count ([01-between-machines](../network/01-between-machines.md#the-way-through-home-routers)).
-
-## Our relays run iroh-relay unmodified, in at least two regions, and admit only Dual Input
-
-Numbered as [decision 033](../../decisions/033-relays-run-iroh-relay-unmodified.md) on 2026-10-13.
-
-- **Decided:** a relay runs n0's `iroh-relay`, in Rust, with nothing of ours on it, in at least two regions.
-  It admits only clients that present one of its shared tokens, and caps each client's rate.
-  Each release carries the default relay list, each entry with its URL, token, and cap, and a setting overrides the list; a token changes only with a release, and a relay lists the old token and the new one until the old release is out of use.
-  A change of tokens or an upgrade restarts a relay, which drops the relayed connections through it, so relays restart at a quiet hour.
-  A session uses its host's relay list: a joining core builds its endpoint from iroh's `presets::Minimal` with `RelayMode::Custom` and exactly that list.
-  Each pilot homes at the relay with the lowest latency, as iroh picks it.
-  This settles the relay's language ([01-spine](01-spine.md#language-and-toolchains)), and changes [01-aims](../product/01-aims.md#relay-and-license)' one relay.
-  Settled in node 2 by the user, 2026-10-11.
-- **Because:**
-  - iroh's relay carries packets over TCP, and a lost packet held back the ones behind it longer the farther the sender was from the relay: at 3% loss, 53ms at p99 at 22ms away and 534ms at 131ms ([network log, 2.3][n23]), and every channel shares that lateness ([network log, p06][p06]).
-  - `iroh-relay` admits everyone by default, and with shared tokens admits only a client that presents one of those its configuration lists, which can be two at once, and reads that list only when it starts (read in iroh-relay 1.3.0, `src/main.rs`, `AccessConfig`).
-  - Every member of a session runs one release, so tokens that ship with the release need no serving (user, 2026-10-11).
-  - iroh presents a relay's token only to relays in its own list, so two pilots whose lists differed couldn't reach each other's home relays (read in iroh 1.3.0, `src/socket/transports/relay/actor.rs`, `start_active_relay`).
-  - iroh's `presets::N0` publishes each pilot's endpoint ID and home relay to n0's DNS (read in iroh 1.3.0, `src/endpoint/presets.rs`).
-  - iroh homes at the relay with the best latency over the last 5 minutes, and moves only for one under two-thirds of the current one's (read in iroh 1.3.0, `src/net_report.rs`, `add_report_history_and_set_preferred_relay`).
-- **Leaves out:** who hosts the relays, our own servers or n0's managed relays, which changes nothing else ([01-between-machines](../network/01-between-machines.md#the-relays)).
-
-## The backend matches invite codes to the crew's endpoint IDs, and no running session waits on it
-
-Numbered as [decision 034](../../decisions/034-backend-matches-invite-codes.md) on 2026-10-13.
-
-- **Decided:** the backend draws each invite code and keeps the session under it: its ID, the host's Dual Input version and message crate hash, its relay list with each relay's token, and each member's pilot ID, display name, kind, crew in v1, and endpoint ID ([01-between-machines](../network/01-between-machines.md#joining)).
-  A joining core looks up the code; the backend refuses a joiner whose version or message crate hash differs from the session's, naming who is behind, and otherwise answers with the session's ID, its relay list, and the crew, and lists the joiner only once the joiner registers itself, after its first message has passed with a member.
-  A joining core dials each member by endpoint ID through every relay in the session's list, and iroh finds the direct path, so the backend and the session file keep endpoint IDs and no addresses.
-  Each core renews its place every 10 minutes, the backend drops a member after 30 minutes without renewal, Leave session tells it at once, and it frees the code once the crew is empty.
-  Each request a core makes about itself carries a signature by its endpoint key, requests and answers are JSON with the message crate's types and a version of the backend's own, and the backend counts only wrong codes against an address.
-  A core accepts a connection whose first message carries its session's code, version, and hash, and a joiner counts as crew only once that first message has passed; a returning pilot dials the crew from the session file and asks the backend only if nobody answers.
-  The relays speak only iroh's protocol.
-  This changes the spine, which gave invite codes and introductions to the relay ([01-spine](01-spine.md#components)), and answers its question of whether the relay's and the backend's messages are the crate's ([01-spine](01-spine.md#left-open)).
-  Settled in node 2 by the user, 2026-10-11.
-- **Because:**
-  - A stock relay keeps code of ours off the relays, so n0's releases or n0's managed relays drop in unchanged (user, 2026-10-11).
-  - A backend that a running session never waits on can't end one by going down (user, 2026-10-11).
-  - Until a connection has chosen a path, iroh sends its first packets to every address it knows, and an endpoint's address holds several relays at once (read in iroh 1.3.0, `src/socket/remote_map/remote_state.rs`, `handle_msg_send_datagram`, and iroh-base 1.3.0, `src/endpoint_addr.rs`).
-  - FS Copilot counted a handshake that later failed as a peer, and locked the pilot's panels for 5 minutes ([09-06](../../learn/foundations/09-06-connection-lifecycle.md#connection-lifecycle-heartbeats-timeouts-a-clean-leave-vs-an-outage-reconnecting)).
-  - iroh's handshake checks the accepting core's key against the endpoint ID the dialer asked for and has the dialer sign with its own key (read in iroh 1.3.0, `src/tls/verifier.rs`).
-- **Leaves out:** what the backend runs on, for which the spine's candidate is a Cloudflare Worker ([01-spine](01-spine.md#components)).
-
-## Each channel declares how it travels, and only the cockpit stream is replayed
-
-Numbered as [decision 035](../../decisions/035-channels-declare-how-they-travel.md) on 2026-10-13.
-
-- **Decided:** the core keeps a registry of the session's channels, each declaring who sends and receives it, its delivery, its priority, and whether it joins the cockpit's shared order.
-  v1's channels have fixed numbers in the message crate, each stream opens with a header naming its channel, a channel in the cockpit's shared order rides the cockpit stream tagged with its channel, and a plugin opens only instances of the kinds Dual Input provides, announcing each on the session channel.
-  The cockpit stream is the one replayed log; the session channel and traffic's identities carry the newest value of each key, all of them again on a new connection, and catch-up starts again there.
-  A new connection's first message carries every session key, and a core applies nothing else from the connection until it has passed; a receiver merges traffic's identity set, and a copy with no sample for 15s is removed and its identity forgotten (changed in node 3, [roles and members](../session/01-roles-and-members.md#the-traffic-and-atc-host)).
-  Every session key but control carries a stamp, the control value its writer held, a number one past the highest its writer has seen on that key, and the writer's pilot ID, and every receiver keeps the value with the highest stamp, comparing control values first, as control orders them, then the numbers, with the lower pilot ID winning a tie; a core that takes control writes every session-wide key again under the new value.
-  Each member writes its own entry, its pilot ID, display name, kind, and endpoint ID, as a session key, and a core dials any member it learns of and holds no connection to.
-  The flight model's samples, which also carry the yoke, rudder, and toe-brake positions the flying aircraft applied, the avatars, traffic's samples, ATC audio, and a heartbeat once a second ride one-off packets.
-  The PF's engine levers and trim ride the cockpit stream, and the following machine writes the PF's last value back when the PM moves one.
-  The core holds only the newest packet for each connection, channel, and key, and ATC frames in a short queue with a deadline, hands them to a QUIC queue of a few packets in a fixed order as it has room, keeps a traffic batch under 1,162 bytes, and paces what it sends through a relay below the cap the relay list gives.
-  Every message between cores is postcard, and each channel but the cockpit's tells a copy from a late value by the rule [01-between-machines](../network/01-between-machines.md#channels) gives it.
-  This answers the spine's questions of how the cores pack a message and how each channel other than the cockpit's tells a copy from a late message ([01-spine](01-spine.md#left-open)).
-  Settled in node 2 by the user, 2026-10-11.
-- **Because:**
-  - postcard packed every v1 message smallest but one, with a stable wire format and serde's derives ([network log, 2.2][n22]).
-  - A replayed stale pause or sim-rate change would undo the session's state, where each key's newest value can't.
-  - QUIC keeps no order across streams, so state sent on its own stream could arrive after the replay it should precede.
-  - Two pilots who change pause during a cut each hold a value the other's numbering can't order, so without a stamp each would take the other's and the two sims would swap.
-  - An ex-PF that sets the sim rate alone during a cut stamps it higher than the value the new PF holds and never changed, so without the rewrite the ex-PF's rate would win on return.
-  - An object the sim removes during a cut never sends its removal, so its copy gets no more samples, and the 15s rule removes it.
-  - The yoke and rudder move nearly every frame while the PF hand-flies, which would flood the cockpit stream and its replay (user, 2026-10-11), and in the flight model's samples they cost no packets of their own.
-  - noq queues one-off packets in order and drops the oldest, of any channel, only to make room for a new one (read in noq-proto 1.3.0, `src/connection/datagrams.rs`); on iroh's relay that never happened, and nothing a sender did changed when its channels arrived ([network log, p06][p06]).
-  - QUIC keeps no order across streams, so a channel in the cockpit's shared order can only keep it on the cockpit's own stream, and a stream that waited on an announcement on another stream could arrive first.
-  - A relayed packet crosses links that discover their packet size separately, so FS Copilot budgeted to the smallest (FS Copilot fork, `record/traffic-atc/docs/04-transport.md`, "The MTU floor").
-- **Leaves out:** how the cockpit channel tells a copy from a late message, for node 3; which fields each message carries, for node 3 and the flight-model sync ([network log, 2.2][n22]); and how one-off packets behave on a direct path under loss, which the network's stage of step 8 checks ([01-between-machines](../network/01-between-machines.md#left-open)).
-
 ## Control is one value, a generation and the PF's pilot ID
 
 Numbered as [decision 036](../../decisions/036-control-is-one-value.md) on 2026-10-13.
@@ -581,19 +487,6 @@ Numbered as [decision 037](../../decisions/037-while-a-link-is-lost.md) on 2026-
   - One friend's router forgot an idle port within 30s ([network log, 2.3][n23]).
   - iroh sends on one path at a time ([network log, 2.1][n21]).
 - **Leaves out:** tuning the 5s, the 2s, and the 30 minutes from v1's recordings; how far the following machine carries the aircraft, how it eases, and the marker for a sim stopped on purpose, for the flight-model sync; and how an ex-PF's cockpit comes to the new PF's state, which [04-order-and-recovery](../sync/04-order-and-recovery.md#a-change-of-control) settles.
-
-## A receiver estimates each sender's clock offset from one timed exchange a second
-
-Numbered as [decision 038](../../decisions/038-clock-offset-from-timed-exchange.md) on 2026-10-13.
-
-- **Decided:** each core's heartbeat carries one clock exchange a second with each other core; it takes the offset as NTP does, ½[(T2 − T1) + (T3 − T4)], from the exchange with the shortest round trip of the last 8, and starts afresh when the sender's restart count rises.
-  The recording keeps each sender's offset estimate and restart count once a second.
-  This answers the spine's questions of how a receiver estimates a sender's offset, what a higher restart count does to it, and how far two PCs' counters part ([01-spine](01-spine.md#left-open)).
-  Settled in node 2 by the user, 2026-10-11.
-- **Because:**
-  - 2.3 estimated each PC's counter against our droplets through the shortest of each eight exchanges, and the estimates scattered by 95µs to 249µs ([network log, 2.3][n23]).
-  - The three PCs' counters ran from 13.4 ppm slow to 25.8 ppm fast, so two parted by up to 39 ppm, 3.4s a day (same entry), and an estimate 8s old is off by 0.3ms at that rate (arithmetic).
-- **Leaves out:** the error when a connection's two directions take unequal times, which is half the difference; and easing the offset the following machine applies when it steps, for the flight-model sync ([01-between-machines](../network/01-between-machines.md#clock-offsets)).
 
 ## A cut link comes back by replay, and a sim, core, or PC that went down comes back as a late joiner
 
@@ -814,15 +707,6 @@ Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)
   - With one shared role, deleting traffic would take ATC's role with it, while with two, deleting traffic leaves the switch claiming ATC alone, and the apps lose traffic's key from the switch as they lose any deleted feature's section.
   - A command that traffic or ATC audio owned would go with its feature, or reach the other feature's key, and a command the platform owned would make the platform know both features (node 5.1's review, 2026-10-14).
 
-## A feature whose messages keep the cockpit's order registers cockpit stream kinds, not a channel
-
-Numbered as [decision 058](../../decisions/058-channels-declare-delivery-and-priority.md) on 2026-12-15.
-
-- **Decided:** a feature whose messages must apply in order with the cockpit's, such as a later bus bridge carrying a message that opens a page, registers kinds on the cockpit stream, so no channel declares a place in the cockpit's order and a cockpit message carries one tag, its kind.
-  This changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md) ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)).
-  Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#what-a-feature-registers)).
-- **Because:** a channel that joined the cockpit's order rode the cockpit stream anyway, tagged with its channel beside its kind ([01-between-machines](../network/01-between-machines.md#channels)), so the replay, catch-up, pacing, and drops on a change of control already reached it as a kind (node 5.1's review, 2026-10-14).
-
 ## A write function that hits its limit stops its entry syncing for the rest of the load
 
 Numbered as [decision 064](../../decisions/064-write-function-at-limit-stops-its-entry.md) on 2026-12-15.
@@ -831,7 +715,7 @@ Numbered as [decision 064](../../decisions/064-write-function-at-limit-stops-its
   This changes [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), under which a write function at a limit fails only that write ([decision 064](../../decisions/064-write-function-at-limit-stops-its-entry.md)).
   Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#budgets)).
 - **Because:** on one loop, a stuck call holds up every input behind it.
-  A write function that loops forever on a knob the PF turns would take 100ms for each of up to 20 values a second, so within 1s the PM's WASM module would stop hearing from the core and unfreeze the aircraft, and within 5s the link would count as lost (node 5.1's review, 2026-10-14; [04-order-and-recovery](../sync/04-order-and-recovery.md#the-cockpit-stream); [01-between-machines](../network/01-between-machines.md#the-link-between-two-cores)).
+  A write function that loops forever on a knob the PF turns would take 100ms for each of up to 20 values a second, so within 1s the PM's WASM module would stop hearing from the core and unfreeze the aircraft, and within 5s the link would count as lost (node 5.1's review, 2026-10-14; [04-order-and-recovery](../sync/04-order-and-recovery.md#the-cockpit-stream); [01-between-machines](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-link-count-as-lost-and-how-does-it-come-back.md)).
 
 ## The core meets the sim at SimConnect's own calls, and makes sense of them on the loop
 
@@ -1125,79 +1009,6 @@ Numbered as [decision 066](../../decisions/066-loop-timers-on-own-thread.md) on 
 - **Because:** a reader can tell what owns a name at a glance, and names of two kinds in one namespace never collide, where without the kind a routine whose ID was `MODULE` would take the module's own status slot (user, 2026-10-15).
 - **Leaves out:** the figure's SimObject title, `CROSSCHECK_Figure`, for node 6's design of avatars.
 
-## The network decides on the loop, and the transport keeps only what turns on time and bytes
-
-- **Decided:** the network crate, on the loop, decides each link's state and timers, every dial and close, which of two connections stays, whether a first message passes, each sender's clock offset, and what goes out on which channel to whom.
-  The transport, an engine at the core's edge, runs iroh, keeps the newest packet of each channel and key until QUIC's queue has room, paces what goes through a relay below its cap, writes the heartbeat's send stamp, and binds under a timeout; its commands and events live in the message crate.
-  Settled in node 6.4 by the user, 2026-10-16 ([02-units](../network/02-units.md#what-runs-where)).
-- **Because:**
-  - A replay reproduces a decision only when the loop makes it ([one loop](02-code-map.md#one-loop)).
-  - The map check lists the transport among the crates that do I/O, so the network crate can't depend on it ([the map check](02-code-map.md#the-map-check)).
-  - QUIC's room for one-off packets changes with every packet it carries, which the loop never sees.
-- **Leaves out:** whether the newest-only slots change anything on a direct path, which a case run by hand on our droplets settles.
-
-## The network owns everything between machines, and the session crate fills each first message through one hook
-
-- **Decided:** the network crate owns the endpoint and its key, each link, the first message's header, the version check at join, and every request to the backend.
-  The session crate registers the session channel as the one opener, whose keys fill each connection's first message, and asks the network to host, join, open links, dial a member, and leave; the network raises `LinkUp`, `LinkLost`, `MemberLeft`, `MemberOut`, and `BackendAnswered`.
-  The network keeps one link for each pilot ID, which starts lost, so a first join redials every 2s as a lost link does; `LinkUp` comes each time the link takes a connection, with `again` false after a higher restart count, so a restarted core gets a late join and no replay.
-  The endpoint key comes from the kernel's ChaCha20 generator, through `cx.random_bytes()`, and the network signs the backend's requests with it on the loop.
-  Settled in node 6.4 by the user, 2026-10-16 ([02-units](../network/02-units.md#the-network-crate)).
-- **Because:**
-  - The session crate sits above the network in the code map, so the network can't read the session's keys, and a key's stamp compares control values first, which are the session's ([channels](../network/01-between-machines.md#channels)).
-  - Signing the backend's requests and renewing them as links come up both need the network's key and links.
-  - Two dials that land at once can move a link onto a second connection after its first `LinkUp`, and what went out on the closed one may be lost (noq, [leaving](../network/01-between-machines.md#leaving)), and [decision 041](../../decisions/041-core-crash-comes-back-as-late-joiner.md) gives a restarted core a late join.
-- **Leaves out:** whether ed25519-dalek reaches `getrandom` with its `rand_core` feature off, which the map check shows at the first build.
-
-## A channel declares its delivery and priority, and the heartbeat carries only the clock exchange
-
-Numbered as [decision 058](../../decisions/058-channels-declare-delivery-and-priority.md) on 2026-12-15.
-
-- **Decided:** a channel is a constant in its owner's module of the message crate, with its number, message type, delivery (`Stream`, `Newest`, or `Deadline`), and priority; each send names its receivers, the crew or one member, and the receiving handler checks who may send.
-  The heartbeat carries the clock exchange alone, with send stamps the transport writes, and the cockpit-stream crate sends its vector clock once a second on a one-off channel of its own.
-  This changes [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s channels that declare who sends and receives them, and decisions [037](../../decisions/037-while-a-link-is-lost.md), [042](../../decisions/042-vector-clock-records-what-applied.md), and [044](../../decisions/044-table-of-roles.md)'s acknowledgment on the heartbeat ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)).
-  Settled in node 6.4 by the user, 2026-10-16 ([02-units](../network/02-units.md#channels-and-sends)).
-- **Because:**
-  - The network can't evaluate a role such as the flying machine, because the session crate that knows it sits above the network.
-  - A send stamp taken as the packet goes to QUIC leaves the loop's own delay out of the time on the path.
-  - The acknowledgment's own channel costs up to one packet a second, about 58 bytes of headers ([network log, 2.2][n22]), and the heartbeat knows nothing of the cockpit stream.
-- **Leaves out:** nothing.
-
-## Our relays run on two servers of ours, configured from src/relays/
-
-- **Decided:** two DigitalOcean droplets, in New York and Frankfurt, run `iroh-relay` 1.3, at $4 to $6 a month each (documented, [research report 06](../network/results/2026-10-10-transport-research-reports/06-relay-hosting-and-cost.txt), prices fetched 2026-10-09).
-  `src/relays/relays.toml` lists each relay's region, URL, and cap once, and a private repository of ours lists each relay's tokens, newest first, which developers trusted with them are given access to (user, 2026-10-18); each release's default relay list compiles in from both, and `src/relays/deploy.ts` renders each relay's configuration from both; a relay of our own, if we ever write one, lives in `src/relays/` too.
-  Settled in node 6.4 by the user, 2026-10-16 ([02-units](../network/02-units.md#the-relays)).
-- **Because:**
-  - n0's shared relays admit an endpoint through a token n0's own preset mints from a project API key, state a 5 MB/s limit without saying what it applies to, and lock no version, which only Dedicated relays do, at $199 a month for each region (documented, [shared relays](https://docs.iroh.computer/iroh-services/relays/shared), [dedicated relays](https://docs.iroh.computer/iroh-services/relays/managed), [pricing](https://www.iroh.computer/pricing), undated, read 2026-10-16), where [decision 033](../../decisions/033-relays-run-iroh-relay-unmodified.md) has tokens of our own, a cap for each client, and pinned versions.
-  - p03, p05, p06, and p07 measured iroh through droplets in those two cities, of 2 vCPUs and 2 GiB ([network log, 2.3][n23]; [network log, p07][p07]).
-  - A token read out of a release's program takes reverse engineering, where a public repository would hand it to anyone, so the tokens stay private, and a token added or retired is a commit to their repository (user, 2026-10-18).
-- **Leaves out:** whether a droplet with 1 vCPU and 512 MiB carries `iroh-relay`, which the first deployment shows, and whether pilots in Asia and Oceania need a third region, which v1's recordings show.
-
-## The backend is a Worker on D1, which counts only wrong codes against an address
-
-- **Decided:** the backend is a Cloudflare Worker in TypeScript, with a plain `fetch` handler and no framework, on D1 with no Durable Object.
-  It serves four requests, and every request but a lookup carries the member's endpoint ID and an Ed25519 signature by the endpoint key.
-  A lookup reads its address's count of wrong codes for the hour first, refuses at 20, and adds one only for a wrong code; it answers a session with no member renewed within 30 minutes as no such code.
-  Settled in node 6.4 by the user, 2026-10-16 ([02-units](../network/02-units.md#the-backend)).
-- **Because:**
-  - The backend holds no connection, where fsc-editor's Worker holds a Durable Object for each code because it holds each session's WebSockets (read in fsc-editor, `relay/src/index.ts`, `Session`).
-  - D1's Workers Free plan allows 100,000 rows written a day, a write counting one more row for each index it touches ([D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), as of 2026-04-21), and Workers Free 100,000 requests a day ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/)), about 8,000 to 16,000 pilot-hours of renewals (arithmetic).
-  - Reading the count before the lookup refuses an address at its limit even when it guesses right, where fsc-editor's Worker counts every well-formed join (same file, `join`).
-  - A counter against replayed requests would be lost with a restarted core, whose renewals it would then refuse, and a captured request carries the code, which admits its holder anyway.
-- **Leaves out:** bug reports' files, which may pass D1's 2 MB a row ([D1 limits](https://developers.cloudflare.com/d1/platform/limits/)), for node 6.6; and whether Workers verify Ed25519 as [Web Crypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/) lists, which the backend's tests settle.
-
-## The bench stands in for a relay's loss with a proxy, and a direct path's loss runs by hand
-
-- **Decided:** in CI and on a developer's PC, two cores run through a local `iroh-relay` bound to `127.0.0.1`, behind a TCP proxy that holds bytes back as TCP's resend after a loss would, or cuts a core's connection, and against a local backend.
-  v1's full mix on a direct path under loss runs by hand, through `tc netem` on our droplets, at the network's stage of the build and whenever iroh's or noq's pinned version changes.
-  Settled in node 6.4 by the user, 2026-10-16 ([02-units](../network/02-units.md#cases-for-the-bench)).
-- **Because:**
-  - CI runs on Windows only ([CI](02-code-map.md#ci)), and `iroh-relay` 1.3.0 builds and runs there, answering on IPv6 loopback only in dev mode ([network log][nwin]).
-  - On iroh's relay QUIC sees no loss, only late packets ([network log, p06][p06]), so holding bytes back stands in for loss there.
-  - Only a direct path's loss needs packets dropped, and the core runs only on Windows.
-- **Leaves out:** whether the network crate and the transport build on Linux for the case run by hand, which that program's first build settles; and whether `iroh-relay` answers on `127.0.0.1` when its configuration binds it there, which no run has tried.
-
 ## The core helper runs while a feature wants something of it, and the core sends it every want whole
 
 Numbered as [decision 055](../../decisions/055-helper-restarts-when-it-exits.md) on 2026-12-15.
@@ -1209,7 +1020,7 @@ Numbered as [decision 055](../../decisions/055-helper-restarts-when-it-exits.md)
   The helper exits when its standard input closes.
   Settled in node 6.5 by the user, 2026-10-16 ([04-core-helper](../core/04-core-helper.md#the-helpers-life)).
 - **Because:**
-  - A started-again helper gets everything in one round, as the session crate sends its keys whole on every `LinkUp` ([02-units](../network/02-units.md#moments)).
+  - A started-again helper gets everything in one round, as the session crate sends its keys whole on every `LinkUp` ([when a link counts as lost](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-link-count-as-lost-and-how-does-it-come-back.md)).
   - Take-control turns its binding on only in a session, and the next press and the lists are on only while the desktop app binds a key or lists devices, so [decision 019](../../decisions/019-input-and-audio-run-in-helper.md)'s rule for when the helper runs holds without the service knowing what a session is.
   - Starting it again every 2s adds no mechanism beyond the notification, which the pilot needs either way.
 - **Leaves out:** whether a Windows program with no console reads a piped standard input, which p08's helper never had (read in `experiments/areas/architecture/p08-flight.mjs`), and whether it closes when the core crashes, which the helper's first build and a bench case settle.
@@ -1219,7 +1030,7 @@ Numbered as [decision 055](../../decisions/055-helper-restarts-when-it-exits.md)
 - **Decided:** each message on the core helper's standard input and output is a 4-byte little-endian length, then a `ToHelper` or `FromHelper` in postcard, at most 1 MiB.
   Settled in node 6.5 by the user, 2026-10-16 ([04-core-helper](../core/04-core-helper.md#the-pipe)).
 - **Because:**
-  - Every message between cores is postcard ([decision 035](../../decisions/035-channels-declare-how-they-travel.md)), and the kernel already hashes outputs' postcard ([01-loop-and-edge](../core/01-loop-and-edge.md#outputs)).
+  - Every message between cores is postcard ([why postcard](https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-messages-between-pcs-packed-with-postcard.md)), and the kernel already hashes outputs' postcard ([01-loop-and-edge](../core/01-loop-and-edge.md#outputs)).
   - postcard writes an enum's variant as its position (read in postcard 1.1.3, `src/ser/serializer.rs`, `serialize_unit_variant`), which is safe because the core starts the helper from its own folder, and the `Hello` catches a helper of another build.
 - **Leaves out:** nothing.
 
@@ -1309,10 +1120,10 @@ Numbered as [decision 068](../../decisions/068-recording-keeps-every-input.md) o
 
 ## A session key is written by a member, anyone, or the PF alone, and every write is a request the session crate decides
 
-Numbered as [decision 058](../../decisions/058-channels-declare-delivery-and-priority.md) on 2026-12-15.
+Numbered as [decision 058](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-channel-declare-only-its-delivery-and-priority.md) on 2026-12-15.
 
 - **Decided:** a key declares its writer as each member of itself, any member, settled by the stamp, or the PF alone, whose key the session crate drops from anyone else; every write goes through `WriteKeys`, which any guard on one of its keys refuses whole; the session crate's own keys are `control`, `preflight`, which holds the session's aircraft and preflight's phase, and each member's `member`, `status`, `ready`, which also names whom that member goes without, and `match`.
-  This adds a writer to [decision 035](../../decisions/035-channels-declare-how-they-travel.md)'s session keys ([decision 058](../../decisions/058-channels-declare-delivery-and-priority.md)).
+  This adds a writer to decision 035's session keys, which [01-between-machines](../network/01-between-machines.md#channels) keeps, ([decision 058](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-channel-declare-only-its-delivery-and-priority.md)).
   Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#session-keys)).
 - **Because:** the simulation rate, the session's aircraft, and preflight's phase come only from the flying machine, the session's authority ([the connection](../product/03-v1-scope.md#the-connection)), and a key a follower could write would need each feature to check its writer; a Go without written in each member's own key loses no write when two pilots go without two members at once.
 - **Leaves out:** nothing.
@@ -1433,7 +1244,7 @@ Numbered as [decision 059](../../decisions/059-control-changes-only-through-its-
   This changes [decision 036](../../decisions/036-control-is-one-value.md), under which every sample carries the whole value and a receiver adopts a newer one met on a sample ([decision 059](../../decisions/059-control-changes-only-through-its-key.md)).
   Settled in node 6.10 by the user, 2026-10-17 ([taking a sample](../flight-model/01-flight-model-sync.md#taking-a-sample)), with the sample's generation dropped by the user, 2026-10-23 ([architecture log](log.md#2026-10-23-a-review-against-the-simplicity-rule-cut-eight-guards-and-kept-every-designed-feature-it-questioned)).
 - **Because:**
-  - Only the flying machine sends samples, and the network hands each message to its handler with its sender's pilot ID ([channels and sends](../network/02-units.md#channels-and-sends)), so the sender check drops an ex-PF's late samples and a new PF's that come before the key.
+  - Only the flying machine sends samples, and the network hands each message to its handler with its sender's pilot ID ([channels and sends](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-channels-carry-a-session.md)), so the sender check drops an ex-PF's late samples and a new PF's that come before the key.
   - Flight-model sync can't change control, which the session crate holds, and the next sample after the key replaces each one dropped.
 - **Leaves out:** a sample delayed across two handovers that hand control back to its sender, which the sender check passes and which can draw one stale point.
 
@@ -1531,7 +1342,7 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
   - A frozen object moves only where it's written, and FS Copilot's copies scored 0.17 on its jitter measure written on each `Frame` event, and 1.65 written at 20Hz into a sim at about 33 fps (FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "Jitter measured, not eyeballed").
   - Through the loop, 130 copies at 60 fps would be 7,800 SimConnect calls a second, each a `Frame` event's round trip through the queue, the loop, and the edge (arithmetic).
   - For an object in a moving cockpit, SimConnect read seat objects about 2.3m behind a flying aircraft and writes from outside trailed it, while a module writing inside the frame kept up ([avatars log](../avatars/log.md#2026-10-03-writes-from-outside-the-sim-place-an-object-in-a-moving-cockpit-but-cant-hold-it-still); [same log](../avatars/log.md#2026-10-03-written-from-inside-the-sims-frame-by-a-wasm-module-an-object-keeps-up-with-a-flying-aircraft)), an argument for copies in the world rather than a measurement of them.
-  - FS Copilot drew 700ms behind times it took from the host's reads, at its samples' spacing plus 200ms (read in the FS Copilot fork, `FsCopilot/Simulation/TrafficReceiver.cs`, `OnStates`), and 1s covers the 500ms between samples and up to 500ms of lateness, near the 534ms 99th percentile through a far relay at 3% loss ([the relays](../network/01-between-machines.md#the-relays)).
+  - FS Copilot drew 700ms behind times it took from the host's reads, at its samples' spacing plus 200ms (read in the FS Copilot fork, `FsCopilot/Simulation/TrafficReceiver.cs`, `OnStates`), and 1s covers the 500ms between samples and up to 500ms of lateness, near the 534ms 99th percentile through a far relay at 3% loss ([the relays](https://github.com/dual-input/memory/blob/main/notes/findings/how-late-do-packets-run-through-the-relay-on-a-lossy-connection.md)).
   - Created only once a state arrives, a copy that kept its identity spawns with a pose, where forgetting it would take a parked copy away for the session after two of its 5s samples were lost in a row.
 - **Leaves out:** `Traffic`'s cost a frame, which the bench measures.
 
@@ -1572,7 +1383,7 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
   Settled in node 6.14 by the user, 2026-10-17 ([ATC audio](../traffic-atc/01-traffic-and-atc.md#atc-audio)).
 - **Because:**
   - SayIntentions' Start menu shortcut starts `SayIntentionsAI.exe`, which FS Copilot's `SayIntentions` doesn't match, and BeyondATC's starts `BeyondATC.exe` (read on our development machine, 2026-10-17); the user has had reports of SayIntentions working well (reported by the user, 2026-10-17).
-  - At 3% loss through a relay 97ms to 131ms from the sender, 6% to 11% of frames came more than 170ms late ([the relays](../network/01-between-machines.md#the-relays)), so FS Copilot's fixed 60ms would conceal at least that many.
+  - At 3% loss through a relay 97ms to 131ms from the sender, 6% to 11% of frames came more than 170ms late ([the relays](https://github.com/dual-input/memory/blob/main/notes/findings/how-late-do-packets-run-through-the-relay-on-a-lossy-connection.md)), so FS Copilot's fixed 60ms would conceal at least that many.
   - A depth changed only between transmissions stretches no word.
   - The helper mixes ATC and the sounds into one output stream, so the Windows mixer can't turn ATC down alone.
 - **Leaves out:** the buffer's limits, which friends' sessions tune from the helper's report on each transmission.
@@ -1709,7 +1520,7 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
 ## The desktop app adds the firewall rule on its first run, and offers the fix while it's missing or blocked
 
 - **Decided:** on its first run after an install, before it starts any core, the desktop app reads the rules and, if none allows the core or one blocks it, runs itself with the `runas` verb and a flag it acts on before handing a second start to the running app, and that copy adds an inbound rule allowing UDP to `current\dualinput-core.exe` on every profile and deletes every block rule naming that path, comparing paths without regard to letter case; at each start the app reads the rules again and offers the same fix while the rule is missing or blocked; an uninstall leaves the rule, so a reinstall asks nothing.
-  This changes [01-between-machines](../network/01-between-machines.md#the-way-through-home-routers), whose installer adds the rule and whose core looks for it.
+  This changes the network's design of 2026-10-11 ([the way through home routers](https://github.com/dual-input/memory/blob/main/notes/findings/how-often-do-two-home-pcs-connect-directly.md)), whose installer adds the rule and whose core looks for it.
   Settled in node 6.17 by the user, 2026-10-18 ([the firewall rule](../install/01-installing-and-updating.md#the-firewall-rule)).
 - **Because:**
   - "The Netsh advfirewall command requires administrator permissions to run" (documented, [the Windows 8.1 answer-file page](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-8.1-and-8/hh825692(v=win.10)); no add was tried without one), and a pilot who isn't an administrator gets block rules when prompted, whatever they click, which win over allow rules (documented, [Windows Firewall rules](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules)); our machine holds that pair for FS Copilot's `fscopilot.exe` (read on our development machine, 2026-10-18).
@@ -1900,14 +1711,9 @@ Numbered on 2026-12-15 as parts of decisions [055](../../decisions/055-helper-re
 [c03]: ../core/log.md#2026-10-15-the-sims-script-loader-holds-every-later-script-behind-one-that-never-loads-while-it-loads-one-at-a-time
 [c01]: ../core/log.md#2026-10-15-a-high-resolution-waitable-timer-wakes-within-15ms-where-tokios-wake-up-to-17ms-late-and-the-cores-math-changes-with-the-c-runtimes-fma3-switch-and-with-its-version
 [a511]: log.md#2026-10-14-a-core-replays-a-whole-run-when-one-ordered-loop-owns-its-state-and-takes-every-input-stamped-through-one-queue-as-sans-io-cores-lmax-and-tigerbeetle-run-and-neither-actors-nor-simulation-runtimes-can-replay-a-run-from-a-pilots-pc
-[n21]: ../network/log.md#2026-10-10-iroh-13-leads-for-carrying-a-session-between-home-pcs-provided-its-tcp-relays-stalls-dont-show-and-its-switch-to-the-relay-can-be-made-fast
-[n22]: ../network/log.md#2026-10-10-postcard-packs-every-v1-message-smallest-but-one-and-which-fields-a-message-carries-changes-its-size-more-than-the-format-does
-[n23]: ../network/log.md#2026-10-10-iroh-moves-to-the-relay-one-path-idle-timeout-after-a-direct-link-dies-and-back-within-60s-and-at-3-loss-its-tcp-relays-p99-lateness-grows-with-the-round-trip-to-the-relay-from-53ms-at-22ms-away-to-534ms-at-131ms
-[p04]: ../network/log.md#2026-10-11-two-iroh-endpoints-in-two-processes-on-one-pc-each-with-its-own-key-and-ports-connect-directly-over-the-pcs-own-address
-[p05]: ../network/log.md#2026-10-11-when-two-endpoints-home-at-different-relays-iroh-carries-both-directions-through-the-dialed-endpoints-home-relay-so-whoever-dials-picks-the-relay
-[p06]: ../network/log.md#2026-10-11-on-irohs-relay-under-loss-v1s-streams-run-as-late-as-its-one-off-packets-and-no-later-because-quic-never-sees-a-loss-there-so-a-sender-that-keeps-only-each-channels-newest-packet-changes-nothing
-[p07]: ../network/log.md#2026-10-11-after-a-total-outage-a-redialed-connection-carries-data-03s-to-14s-after-the-link-returns-while-one-that-lived-through-a-10s-outage-takes-5s-to-7s
-[nwin]: ../network/log.md#2026-10-16-iroh-relay-130-builds-and-runs-on-windows-and-in-dev-mode-answers-on-ipv6-loopback-only
+[n21]: https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-dual-input-connect-through-iroh.md
+[n22]: https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-messages-between-pcs-packed-with-postcard.md
+[n23]: https://github.com/dual-input/memory/blob/main/notes/findings/how-fast-does-a-connection-move-to-the-relay-when-its-direct-path-dies.md
 [p10]: log.md#2026-10-16-a-flying-machine-that-hosts-traffic-at-egll-takes-in-285-mb-of-inputs-an-hour-45-mb-with-zstd-mostly-traffic-and-one-loop-carries-them-at-05-of-a-core-and-replays-them-exactly
 [lean]: log.md#2026-10-16-reading-traffic-only-as-it-changes-within-50km-once-a-second-and-the-flight-model-and-camera-at-their-send-rates-would-shrink-p10s-recording-from-45-to-13-mb-an-hour
 [writer]: ../recording/log.md#2026-10-23-one-zstd-frame-flushed-each-second-keeps-a-busy-flights-recording-at-426-mb-an-hour-where-a-frame-ended-each-second-takes-667-mb

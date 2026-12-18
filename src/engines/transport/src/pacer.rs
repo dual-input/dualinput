@@ -1,8 +1,7 @@
 //! Pacing through a relay. Each relay caps how fast one client may send to it, and drops what
 //! goes over, so the core keeps everything it sends through a relay, summed over every
 //! connection through it, below the cap the session's relay list gives, holding stream data
-//! back, the lowest priority first, so a replay or a catch-up waits behind the live channels
-//! (record/areas/network/01-between-machines.md, "Sending").
+//! back, the lowest priority first, so a replay or a catch-up waits behind the live channels.
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;

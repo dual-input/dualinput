@@ -1,6 +1,6 @@
 //! The network's edge: the transport on the core's tokio runtime, which carries out the
 //! network crate's commands and pushes each of its events into the queue under the network's
-//! source (record/areas/network/02-units.md, "The transport").
+//! source.
 
 use std::sync::Arc;
 

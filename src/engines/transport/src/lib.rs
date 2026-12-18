@@ -1,9 +1,8 @@
 //! The transport, an engine at the core's edge: it runs iroh's endpoint, its connections, and
 //! their streams, and keeps only what turns on real time and bytes, which the loop never
 //! sees: the one-off packets waiting for room in QUIC's queue, pacing through a relay, and
-//! the heartbeat's send stamp (record/areas/network/02-units.md, "The transport"). The network
-//! crate makes every decision on the loop and hands its `Command`s down, and each `Event` goes
-//! back up as one of its inputs.
+//! the heartbeat's send stamp. The network crate makes every decision on the loop and hands its
+//! `Command`s down, and each `Event` goes back up as one of its inputs.
 //!
 //! Every stream opens with its channel's number, and every one-off packet starts with it, 2
 //! bytes little-endian each, so a receiver hands each message to its channel without asking
@@ -34,26 +33,24 @@ use crate::one_offs::Packet;
 use crate::pacer::Pacer;
 
 /// The protocol both sides name in QUIC's handshake. It stays the same in every release,
-/// since a core of another release is refused at the first message, which tells it why
-/// (record/areas/network/02-units.md, "The first message").
+/// since a core of another release is refused at the first message, which tells it why.
 pub const ALPN: &[u8] = b"dualinput";
 
 /// iroh 0.96.1's `bind` hung on about half of one game's players' PCs on Windows, which
 /// nobody has checked on iroh 1.3, so the endpoint binds under this timeout and reports a
-/// failure rather than hanging (record/areas/network/01-between-machines.md, "iroh as a
-/// dependency").
+/// failure rather than hanging.
 const BIND_WITHIN: Duration = Duration::from_secs(5);
 
 /// For 2s after a direct path dies, iroh keeps sending on it, then moves the connection to
 /// the relay, and the keep-alive at a third of that also holds each home router's mapping
-/// open, as p03 ran them (record/areas/network/01-between-machines.md, "Paths").
+/// open, as p03 ran them.
 const PATH_IDLE: Duration = Duration::from_secs(2);
 const PATH_KEEP_ALIVE: Duration = Duration::from_millis(667);
 
 /// A one-off packet's size at QUIC's starting packet size, which a relayed path never goes
-/// under, so no packet outgrows a path that shrinks (record/areas/network/01-between-machines.md,
-/// "Sending"). A message gets `messages::net::ONE_OFF_ROOM` of it, after the channel's number,
-/// so change both together. conn.rs counts a stream's packets by it too.
+/// under, so no packet outgrows a path that shrinks. A message gets `messages::net::ONE_OFF_ROOM`
+/// of it, after the channel's number, so change both together. conn.rs counts a stream's packets
+/// by it too.
 pub(crate) const PACKET: usize = 1_162;
 
 /// QUIC's queue of one-off packets holds three, and the rest wait in the transport's slots, so
@@ -274,8 +271,7 @@ impl Driver {
     }
 
     /// The endpoint, from iroh's `presets::Minimal`, which publishes nothing about the pilot
-    /// to n0's DNS, with the session's relays and their tokens
-    /// (record/areas/network/01-between-machines.md, "The relays").
+    /// to n0's DNS, with the session's relays and their tokens.
     fn build(
         &mut self,
         key: [u8; 32],
@@ -289,8 +285,8 @@ impl Driver {
                 .map_err(|e| format!("the relay URL {} didn't read: {e}", relay.url))?;
             // A relay over plain HTTP, as `iroh-relay --dev` and the bench's serve one, runs no
             // QUIC address discovery, which needs TLS, and iroh waited 3s for its probe there
-            // before it picked a home relay (measured on the bench, 2026-10-22,
-            // record/areas/network/log.md). Our relays serve it over HTTPS.
+            // before it picked a home relay (measured on the bench, 2026-10-22). Our relays serve
+            // it over HTTPS.
             let mut config = match url.scheme() {
                 "https" => RelayConfig::from(url.clone()),
                 _ => RelayConfig::new(url.clone(), None),
@@ -316,8 +312,7 @@ impl Driver {
             .alpns(vec![ALPN.to_vec()])
             .transport_config(transport);
         // Two cores on one PC would otherwise link directly, and their tests would never
-        // cross the relay (record/areas/network/01-between-machines.md, "Two cores on one
-        // PC").
+        // cross the relay.
         if !ip {
             builder = builder.clear_ip_transports();
         }
@@ -415,9 +410,8 @@ async fn accept(endpoint: Endpoint, connected: mpsc::UnboundedSender<Connected>)
 }
 
 /// Logs each home relay the endpoint takes, which iroh picks by latency and keeps private, so
-/// a log shows which relay a relayed pair crossed (record/areas/network/01-between-machines.md,
-/// "The relays"). It holds only the endpoint's watcher, which outlives the endpoint's close, so
-/// its caller ends it when the endpoint closes.
+/// a log shows which relay a relayed pair crossed. It holds only the endpoint's watcher, which
+/// outlives the endpoint's close, so its caller ends it when the endpoint closes.
 async fn log_home(mut status: impl Watcher<Value = Vec<RelayStatus>>) {
     let mut last = None;
     loop {

@@ -1,8 +1,6 @@
 //! Each member's link: one state machine per member, up while a connection whose first
 //! message passed carries something at least every 5s, lost after 5s of silence, when the core
-//! closes the connection and redials every 2s, and out after 30 minutes without one
-//! (record/areas/network/01-between-machines.md, "The link between two cores";
-//! record/areas/network/02-units.md, "Links").
+//! closes the connection and redials every 2s, and out after 30 minutes without one.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -18,8 +16,7 @@ use crate::{
 
 pub(crate) const HEARTBEAT_EVERY: Duration = Duration::from_secs(1);
 /// A starting value, to tune once recordings hold real outages: 5s sits above the 2s a dead
-/// direct path takes to give way to the relay (record/areas/network/01-between-machines.md,
-/// "The link between two cores").
+/// direct path takes to give way to the relay.
 const LOST_AFTER: Duration = Duration::from_secs(5);
 /// Every dial still running when a link returns connects, so a core runs one at a time and
 /// starts a new one every 2s in place of the last.

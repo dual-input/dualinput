@@ -1,7 +1,7 @@
-// The backend's Worker (record/areas/network/02-units.md, "The backend"). tools/backend.ts
-// deploys it with this file, D1's migrations and then `wrangler deploy`, from the release
-// workflow and the backend's own (record/areas/build/01-the-build.md, "The backend"), and the
-// bench and the backend's tests run it locally, through `wrangler dev --local`, on a local D1.
+// The backend's Worker. tools/backend.ts deploys it with this file, D1's migrations and then
+// `wrangler deploy`, from the release workflow and the backend's own
+// (record/areas/build/01-the-build.md, "The backend"), and the bench and the backend's tests
+// run it locally, through `wrangler dev --local`, on a local D1.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "dualinput-backend",

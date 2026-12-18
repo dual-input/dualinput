@@ -1,5 +1,5 @@
 //! The backend's request and answer bodies, as JSON, which ts-rs writes the Worker's
-//! TypeScript types from (record/areas/network/02-units.md, "Its requests").
+//! TypeScript types from.
 //!
 //! The backend running is always the newest release's, and answers older releases' cores
 //! too, so a released path's bodies never change: a change to one takes a new path beside

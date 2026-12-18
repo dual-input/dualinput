@@ -1,7 +1,6 @@
 //! The network's requests to the backend: a host's code, a joiner's lookup, each member's
 //! entry and its renewal every 10 minutes, a leave, and the lookup a core back from a restart
-//! makes when no member answers it (record/areas/network/02-units.md, "Requests the session
-//! crate makes").
+//! makes when no member answers it.
 //!
 //! Every request but a lookup is signed with the session's endpoint key, which the network
 //! draws at Host or Join. Ed25519 signing reads neither a clock nor randomness, so it runs on
@@ -26,8 +25,7 @@ use crate::{Member, Network};
 /// each release compiles in from src/relays/relays.toml.
 pub const RELAYS: &str = "network.relays";
 /// The development setting that sends everything through the relays, which two cores on one
-/// PC need to cross a relay at all (record/areas/network/01-between-machines.md, "Two cores
-/// on one PC").
+/// PC need to cross a relay at all.
 pub const RELAYS_ONLY: &str = "network.relays-only";
 /// The development setting that names the backend, which the bench points at its own.
 pub const BACKEND: &str = "network.backend";

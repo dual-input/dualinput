@@ -1,7 +1,6 @@
 //! The check of what this PC reaches, which the header and a refused Host or Join read:
 //! it asks the backend and each relay at once, and runs from the core's start whether or not a
-//! session is held, and again at each dial while a link is lost
-//! (record/areas/network/02-units.md, "What the pilot sees, and settings").
+//! session is held, and again at each dial while a link is lost.
 //!
 //! Our servers run on two providers, so none of them answering means the PC is offline rather than
 //! all of them down, and the check needs no third party's server to tell the two apart.
@@ -93,9 +92,8 @@ impl Network {
         };
         let urls = std::iter::once((Server::Backend, format!("{}/", backend_url(cx)))).chain(
             relays.iter().map(|relay| {
-                // `/ping` answers with no token (read in iroh-relay 1.3.0,
-                // record/areas/network/log.md, "2026-10-16: iroh-relay 1.3.0 builds and runs on
-                // Windows, and in dev mode answers on IPv6 loopback only").
+                // `/ping` answers with no token (read in iroh-relay 1.3.0, `src/server.rs`,
+                // `probe_handler`).
                 let url = format!("{}/ping", relay.url.trim_end_matches('/'));
                 (Server::Relay, url)
             }),

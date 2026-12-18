@@ -1,6 +1,6 @@
 //! What the network crate and the transport hand each other, and what every channel between
 //! two cores shares: the kinds of delivery, the first message's header, and the transport's
-//! commands and events (record/areas/network/02-units.md, "The units").
+//! commands and events.
 //!
 //! The transport's commands and events live here, not in the transport, because the network
 //! crate keeps the loop's rules and the transport does I/O, so the network crate can't depend
@@ -8,7 +8,7 @@
 //!
 //! A channel's own constant lives in its owner's module of this crate, beside its message
 //! type, so both sides read its number, delivery, and priority from the crate whose hash
-//! their first messages compare (record/areas/network/01-between-machines.md, "Joining").
+//! their first messages compare.
 
 use std::marker::PhantomData;
 
@@ -60,8 +60,7 @@ impl<M> Copy for Channel<M> {}
 
 /// The network's own channel: each core's heartbeat, once a second on each connection, which
 /// guarantees the other side hears something at least that often, and carries a clock
-/// exchange (record/areas/network/02-units.md, "The heartbeat and clock offsets"). The first
-/// message's session channel, the session crate's, is a stream.
+/// exchange. The first message's session channel, the session crate's, is a stream.
 pub const HEARTBEAT: Channel<Heartbeat> = Channel::new(1, Delivery::Newest, u8::MAX);
 
 /// A heartbeat: the last heartbeat this core received on the connection, as that packet's
@@ -258,9 +257,8 @@ pub struct MemberLink {
 }
 
 /// The application codes a core closes a connection with, so the other side tells a leave
-/// from an outage, and a refusal's reason (record/areas/network/01-between-machines.md,
-/// "Leaving"). Code 0, which QUIC sends when every handle to a connection drops, is none of
-/// these, and counts as a lost link.
+/// from an outage, and a refusal's reason. Code 0, which QUIC sends when every handle to a
+/// connection drops, is none of these, and counts as a lost link.
 pub mod codes {
     /// Leave session.
     pub const LEAVE: u32 = 1;

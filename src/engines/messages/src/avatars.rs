@@ -51,8 +51,7 @@ pub enum AircraftNote {
 pub const GRAY: u8 = crate::session::PALETTE.len() as u8;
 
 /// Each pilot's pose, as one-off packets of which only the newest waits to go, handed over
-/// after the flight model's and ATC audio's and before traffic's
-/// (record/areas/network/01-between-machines.md, "Channels" and "Sending").
+/// after the flight model's and ATC audio's and before traffic's.
 pub const POSES: Channel<Pose> = Channel::new(5, Delivery::Newest, 150);
 
 /// The routine that eases, solves, and places every figure each frame.

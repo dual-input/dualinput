@@ -13,8 +13,7 @@ use crate::session::{Key, Writer};
 pub const HOST: Key<Option<PilotId>> = Key::role(8, Writer::Anyone);
 
 /// The ATC host's frames, as one-off packets in a short queue, each dropped once its turn to
-/// play has passed, handed over after the flight model's and before avatars'
-/// (record/areas/network/01-between-machines.md, "Sending").
+/// play has passed, handed over after the flight model's and before avatars'.
 pub const FRAMES: Channel<Frame> = Channel::new(9, Delivery::Deadline, 180);
 
 /// How long after its stamp a frame still waiting in this core's queue is dropped, in µs: the

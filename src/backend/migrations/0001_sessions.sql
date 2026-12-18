@@ -1,6 +1,5 @@
--- The backend's three tables (record/areas/network/02-units.md, "Its framework and storage").
--- Each write counts one more row against D1's free 100,000 a day for each index its columns
--- are in, so each table has its primary key and no other index.
+-- The backend's three tables. Each write counts one more row against D1's free 100,000 a day
+-- for each index its columns are in, so each table has its primary key and no other index.
 
 -- A session, by its invite code, with the relay list its host started it with, and the
 -- host's version and message hash, which a lookup compares with the joiner's.

@@ -1,10 +1,8 @@
 //! The droplet's test unit. It stands in for the session crate, opening the session from the
 //! droplet's config with no backend, and for v1's features, sending p06's busy mix on a channel
-//! for each and noting when each probe came (record/areas/network/log.md, "2026-10-11: on iroh's
-//! relay under loss, v1's streams run as late as its one-off packets and no later, because QUIC
-//! never sees a loss there, so a sender that keeps only each channel's newest packet changes
-//! nothing"). The bench's own test unit has one channel of each delivery; this one has a channel
-//! for each of the mix's parts, so a newest-only slot of one part never replaces another's.
+//! for each and noting when each probe came. The bench's own test unit has one channel of each
+//! delivery; this one has a channel for each of the mix's parts, so a newest-only slot of one
+//! part never replaces another's.
 
 use std::collections::BTreeMap;
 use std::time::Duration;

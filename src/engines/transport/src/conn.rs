@@ -24,8 +24,7 @@ const PACED_WRITE: usize = 4_096;
 
 /// What a relay counts beyond the bytes a packet carries, which the pacer adds to each
 /// packet, so what reaches the relay stays under its cap: QUIC's and the relay's headers,
-/// about 130 to 150 bytes a relayed packet, which no run has measured
-/// (record/areas/network/02-units.md, "Who hosts them").
+/// about 130 to 150 bytes a relayed packet, which no run has measured.
 const RELAYED_OVERHEAD: usize = 150;
 
 /// Each relay's pacer, by its URL.

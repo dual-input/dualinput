@@ -1,6 +1,5 @@
 //! Two transports in one process, through a relay in the same process that serves plain HTTP
-//! and admits only a client with its token, as the bench's `iroh-relay --dev` does
-//! (record/areas/network/02-units.md, "Cases for the bench").
+//! and admits only a client with its token, as the bench's `iroh-relay --dev` does.
 
 use std::net::Ipv4Addr;
 use std::sync::{Arc, OnceLock};
@@ -322,8 +321,7 @@ async fn finish_closes_the_endpoint_and_its_connections() {
 
 /// noq drops the oldest one-off packet to make room for a new one, so a burst handed to it
 /// whole would lose packets. The transport hands a packet over only once QUIC's queue has room,
-/// so a burst far past the queue's 3,486 bytes all arrives (record/areas/network/02-units.md,
-/// "Cases for the bench").
+/// so a burst far past the queue's 3,486 bytes all arrives.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_burst_of_one_off_packets_loses_none_to_quics_queue() {
     let (_relay, url) = relay().await;

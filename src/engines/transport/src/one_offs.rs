@@ -2,10 +2,9 @@
 //!
 //! noq queues one-off packets in order and drops the oldest of any channel to make room for a
 //! new one, so a traffic batch could push out a flight sample, and a newer sample could wait
-//! behind stale ones (record/areas/network/01-between-machines.md, "Sending"). So QUIC's queue
-//! holds only a few packets, and the rest wait here: the newest packet for each channel and key
-//! in a slot, which a newer one replaces, and ATC frames in their channel's queue until their
-//! deadline, each handed over highest priority first.
+//! behind stale ones. So QUIC's queue holds only a few packets, and the rest wait here: the
+//! newest packet for each channel and key in a slot, which a newer one replaces, and ATC frames
+//! in their channel's queue until their deadline, each handed over highest priority first.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, VecDeque};
@@ -138,8 +137,7 @@ mod tests {
         out
     }
 
-    /// A flight sample never goes out after a newer one: the newer replaces it in its slot
-    /// (record/areas/network/02-units.md, "Cases for the bench").
+    /// A flight sample never goes out after a newer one: the newer replaces it in its slot.
     #[test]
     fn a_newer_packet_replaces_the_one_waiting_for_its_key() {
         let mut waiting = Waiting::default();

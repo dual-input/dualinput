@@ -1,7 +1,6 @@
 // Two relays, with the two cores homed at different ones, and a core's home relay cut from it
-// mid-session (record/areas/network/02-units.md, "Cases for the bench"). Each endpoint homes at
-// the relay that answers it fastest, so the proxy's delay picks each core's home
-// (record/areas/network/01-between-machines.md, "The relays").
+// mid-session. Each endpoint homes at the relay that answers it fastest, so the proxy's delay
+// picks each core's home.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

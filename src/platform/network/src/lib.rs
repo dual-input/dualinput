@@ -2,8 +2,7 @@
 //! link and its connection, the channels, the heartbeat and clock offsets, and the first
 //! message's checks. It makes every decision on the loop, each link's state and timers, every
 //! dial and close, and which of two connections stays, so a replay reproduces each one, and
-//! asks the transport, at the core's edge, to carry them out
-//! (record/areas/network/02-units.md, "The network crate").
+//! asks the transport, at the core's edge, to carry them out.
 //!
 //! Register it after the clients crate, whose settings and slice it uses, and before every unit
 //! that registers a channel.

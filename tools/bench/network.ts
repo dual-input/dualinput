@@ -1,7 +1,6 @@
 // The bench's network: local relays, each behind a proxy that holds back or cuts one core's
 // connection on its own, the backend on a local D1, and the profiles' site, which the cores'
-// settings name in place of Dual Input's own (record/areas/network/02-units.md, "Cases for the
-// bench").
+// settings name in place of Dual Input's own.
 //
 // The relays take a test token, not a production one, so the bench needs no access to the
 // private repository of the relays' tokens.
@@ -128,8 +127,7 @@ export class BenchNetwork {
   /**
    * A core's settings: the bench's backend, relays, and profiles' site in place of Dual Input's,
    * and everything through the relays, since two cores on one PC would otherwise link directly
-   * and never cross a relay (record/areas/network/01-between-machines.md, "Two cores on one
-   * PC").
+   * and never cross a relay.
    */
   core(relays: BenchRelay[] = this.relays): CoreOptions {
     return {

@@ -1,7 +1,6 @@
 // The backend: a Cloudflare Worker on D1 that hands out invite codes and keeps each session's
 // relay list and crew, which a joiner looks up by the code. It holds no connection, since the
-// cores link to each other through iroh, so it needs no Durable Object
-// (record/areas/network/02-units.md, "The backend").
+// cores link to each other through iroh, so it needs no Durable Object.
 //
 // The bodies are the message crate's types, through the TypeScript ts-rs writes from it. The
 // backend running is always the newest release's and answers older releases' cores too, so

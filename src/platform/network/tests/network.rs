@@ -1,6 +1,5 @@
 //! The network crate driven through the kernel as the core's edge drives it: the transport's
-//! events go in, and its commands come out (record/areas/network/02-units.md, "Links", "The
-//! first message", and "The heartbeat and clock offsets").
+//! events go in, and its commands come out.
 
 use std::collections::BTreeMap;
 
@@ -758,8 +757,7 @@ fn heartbeats_go_out_every_second_and_their_exchanges_give_the_others_clock_offs
 }
 
 /// A Host goes to the backend signed by a fresh endpoint key, whose public half its entry
-/// names, and the code comes back in `BackendAnswered` (record/areas/network/02-units.md,
-/// "Requests the session crate makes").
+/// names, and the code comes back in `BackendAnswered`.
 #[test]
 fn a_host_asks_for_a_code_signed_by_its_endpoint_key() {
     use ed25519_dalek::{Signature, VerifyingKey};
@@ -904,8 +902,7 @@ fn a_joiner_lists_itself_at_its_first_link_up_and_tells_the_backend_it_left() {
 }
 
 /// A core back from a restart dials the crew in its session file, and looks the code up when
-/// none answers within 10s (record/areas/network/01-between-machines.md, "A session file after
-/// a long outage").
+/// none answers within 10s.
 #[test]
 fn a_core_whose_crew_doesnt_answer_in_10s_looks_the_code_up() {
     let mut core = Core::new();
@@ -940,7 +937,7 @@ fn a_core_back_alone_lists_itself_as_it_opens_and_looks_its_code_up() {
 }
 
 /// A first message from another release, or another build of this one, closes with the code
-/// naming which (record/areas/network/02-units.md, "The first message").
+/// naming which.
 #[test]
 fn a_first_message_of_another_version_or_hash_is_refused_with_its_code() {
     for (conn, header, code, why) in [
@@ -999,8 +996,7 @@ fn a_member_with_no_connection_for_30_minutes_is_counted_out() {
 }
 
 /// From the core's start, in a session or not, the check asks the backend and each relay, and
-/// tells our servers out of reach from this PC offline by whether anything answered
-/// (record/areas/network/02-units.md, "What the pilot sees, and settings").
+/// tells our servers out of reach from this PC offline by whether anything answered.
 #[test]
 fn the_check_runs_from_the_cores_start_and_tells_our_servers_from_this_pc_offline() {
     let mut core = Core::with_settings(Some(

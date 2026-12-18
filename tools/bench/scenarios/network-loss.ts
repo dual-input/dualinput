@@ -1,7 +1,6 @@
 // Every delivery through the bench's relay with bytes held back, standing in for loss on the
 // sender's link, a held-back pair beside two that aren't, and the busiest mix, whose rate
-// through the relay sets the relay's cap (record/areas/network/02-units.md, "Cases for the
-// bench" and "Budgets").
+// through the relay sets the relay's cap.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

@@ -4,8 +4,7 @@
 //! restarts").
 //!
 //! It holds the session's endpoint key in plain text, which a recording's first input holds
-//! too, and which lets whoever holds it act as the pilot's endpoint until the session ends
-//! (record/areas/network/02-units.md, "The endpoint key").
+//! too, and which lets whoever holds it act as the pilot's endpoint until the session ends.
 
 use messages::net::{EndpointId, PilotId, Relay};
 use messages::unhex;

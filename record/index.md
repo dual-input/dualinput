@@ -15,9 +15,7 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/interface/log.md](areas/interface/log.md): what our experiments found about showing Dual Input to the pilot inside the sim, such as the notification banner, and reaching the sim's menu to set the world map.
 - [areas/interface/01-apps.md](areas/interface/01-apps.md): how the EFB app, the banner, and the desktop app connect to the core and to each feature's part, how any client changes a setting, and what trouble in each component raises.
 - [areas/interface/decisions.md](areas/interface/decisions.md): what the apps' design has settled for now about their look and the kit our pages in the sim draw with, and on what findings.
-- [areas/network/log.md](areas/network/log.md): what we found about connecting the crew's machines, directly or through our relay.
-- [areas/network/01-between-machines.md](areas/network/01-between-machines.md): how a session's cores reach each other through iroh, our relays, and the backend, and how each channel travels between them.
-- [areas/network/02-units.md](areas/network/02-units.md): the network crate's and the transport's interfaces, what runs on the loop and what at the edge, the backend on D1, and our relays and their configuration.
+- [areas/network/01-between-machines.md](areas/network/01-between-machines.md): what's left of the network's design once the rest moved into the memory: the session channel's keys and their stamps, how control travels, what a session does while a link is lost, what a leaving PF does, and softening a short gap.
 - [areas/avatars/log.md](areas/avatars/log.md): what our experiments found about reading the pilot's avatar and showing a figure in its place on the other machine, with its hand where the pilot clicks.
 - [areas/avatars/decisions.md](areas/avatars/decisions.md): what those experiments have settled for now about the figure's hands, and on what findings.
 - [areas/avatars/01-avatars.md](areas/avatars/01-avatars.md): how each pilot's figure takes its seat, looks, and reaches for what they click or change, on every machine, and how the core reads an aircraft's own models to find where a hand goes.
@@ -68,13 +66,8 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/029-in-sim-interface-on-msfs-avionics-framework.md](decisions/029-in-sim-interface-on-msfs-avionics-framework.md): Our interface in the sim is built on the MSFS Avionics Framework.
 - [decisions/030-in-sim-code-es2017-esbuild.md](decisions/030-in-sim-code-es2017-esbuild.md): Our code in the sim is type-checked against ES2017 and bundled by esbuild at es2017.
 - [decisions/031-coherent-gt-check-tool.md](decisions/031-coherent-gt-check-tool.md): A tool of our own checks every file we ship into the sim against Coherent GT's measured limits.
-- [decisions/032-one-quic-connection-through-iroh.md](decisions/032-one-quic-connection-through-iroh.md): Every pair of cores holds one QUIC connection through iroh 1.3, directly or through our relays.
-- [decisions/033-relays-run-iroh-relay-unmodified.md](decisions/033-relays-run-iroh-relay-unmodified.md): Our relays run iroh-relay unmodified, in at least two regions, and admit only Dual Input.
-- [decisions/034-backend-matches-invite-codes.md](decisions/034-backend-matches-invite-codes.md): The backend matches invite codes to the crew's endpoint IDs, and no running session waits on it.
-- [decisions/035-channels-declare-how-they-travel.md](decisions/035-channels-declare-how-they-travel.md): Each channel declares how it travels, and only the cockpit stream is replayed.
 - [decisions/036-control-is-one-value.md](decisions/036-control-is-one-value.md): Control is one value, a generation and the PF's pilot ID.
 - [decisions/037-while-a-link-is-lost.md](decisions/037-while-a-link-is-lost.md): While a link is lost, the PF flies on, a PM that lost the flying machine locks, and any pilot can take control.
-- [decisions/038-clock-offset-from-timed-exchange.md](decisions/038-clock-offset-from-timed-exchange.md): A receiver estimates each sender's clock offset from one timed exchange a second.
 - [decisions/044-table-of-roles.md](decisions/044-table-of-roles.md): v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand.
 - [decisions/046-sandbox-runtimes-and-limits.md](decisions/046-sandbox-runtimes-and-limits.md): Each aircraft's profile and plugin run in runtimes of their own, with 64 MB each, 100ms a call, and 4 KB a value.
 - [decisions/047-sandbox-time-limit-counts-interrupt-checks.md](decisions/047-sandbox-time-limit-counts-interrupt-checks.md): The sandbox's time limit counts QuickJS-ng's interrupt checks, not the clock.
@@ -87,7 +80,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/055-helper-restarts-when-it-exits.md](decisions/055-helper-restarts-when-it-exits.md): The helper sends no sign of life, and the core sends its clients a message every 2s, as they do to it.
 - [decisions/056-banner-stays-open-through-flights.md](decisions/056-banner-stays-open-through-flights.md): The banner's panel stays open through each flight of a session, and its page shows and hides what's on it.
 - [decisions/057-traffic-and-atc-are-two-roles.md](decisions/057-traffic-and-atc-are-two-roles.md): Traffic and ATC audio are two roles, each a session key taken by a switch of its own.
-- [decisions/058-channels-declare-delivery-and-priority.md](decisions/058-channels-declare-delivery-and-priority.md): A channel declares only its delivery and priority, and acknowledgments leave the heartbeat.
 - [decisions/059-control-changes-only-through-its-key.md](decisions/059-control-changes-only-through-its-key.md): Control changes only through its session key, and a flight-model sample carries nothing of it.
 - [decisions/060-restarted-core-rejoins-without-asking.md](decisions/060-restarted-core-rejoins-without-asking.md): A restarted core rejoins without asking whether it's still in, and makes control itself when nobody holds it.
 - [decisions/062-gestures-go-as-they-happen.md](decisions/062-gestures-go-as-they-happen.md): A press on a display goes to the crew as it happens, part by part.
@@ -96,8 +88,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/066-loop-timers-on-own-thread.md](decisions/066-loop-timers-on-own-thread.md): The core's timers run on a thread of their own, and nothing of it listens beyond the PC.
 - [decisions/067-interface-draws-with-react-and-kit.md](decisions/067-interface-draws-with-react-and-kit.md): Every screen of ours draws with React and one kit of our own components.
 - [decisions/068-recording-keeps-every-input.md](decisions/068-recording-keeps-every-input.md): A recording keeps every input, with no minimal mode.
-- [decisions/069-one-relay-in-frankfurt.md](decisions/069-one-relay-in-frankfurt.md): We run one relay, in Frankfurt.
-- [decisions/070-our-own-status-bot.md](decisions/070-our-own-status-bot.md): Our own bot checks our services, and shows their status on Discord and the web.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.
 - [areas/architecture/plan.md](areas/architecture/plan.md): how we design Dual Input's v1 architecture, step 7, and v1's code map, systems, tests, and build order, step 8, as a tree of questions that goes a level deeper only when the work shows a need, and where each question stands.
 - [areas/architecture/01-spine.md](areas/architecture/01-spine.md): the spine every other part of Dual Input rests on, one section for each child of the architecture plan's node 1.

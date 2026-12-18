@@ -1,8 +1,8 @@
 //! The droplet run's program, a small core for Linux: the kernel's loop with the clients crate,
 //! the network crate, and a test unit that sends v1's busy mix, with the transport at an edge of
-//! its own, since the core runs only on Windows (record/areas/network/02-units.md, "Cases for
-//! the bench"). tools/bench/droplet/run.ts runs a listener and a dialer between our droplets
-//! under `tc netem`, and each writes what it sent and what came, and when, into its folder.
+//! its own, since the core runs only on Windows. tools/bench/droplet/run.ts runs a listener and
+//! a dialer between our droplets under `tc netem`, and each writes what it sent and what came,
+//! and when, into its folder.
 //!
 //!   bench-droplet listen <folder> <public IPv4> <secs>
 //!   bench-droplet dial <folder> <pilot> <endpoint> <relay URL> <token> <secs>

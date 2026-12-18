@@ -6,8 +6,7 @@ publish = false
 
 # One of the bench's local relays: iroh-relay's own server, unmodified, over plain HTTP on
 # 127.0.0.1 with a test token and a cap, behind a TCP proxy that can hold back or cut each
-# core's connection on its own, which the bench drives over standard input
-# (record/areas/network/02-units.md, "Cases for the bench").
+# core's connection on its own, which the bench drives over standard input.
 [dependencies]
 iroh-relay = { version = "=1.3.0", features = ["server"] }
 serde = { version = "1.0.229", features = ["derive"] }

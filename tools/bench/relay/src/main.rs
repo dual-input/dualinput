@@ -1,7 +1,6 @@
 //! One of the bench's local relays: iroh-relay's own server over plain HTTP on 127.0.0.1,
 //! admitting only a client with the test token and capping what each sends, behind a TCP proxy
-//! that holds back or cuts each core's connection on its own
-//! (record/areas/network/02-units.md, "Cases for the bench").
+//! that holds back or cuts each core's connection on its own.
 //!
 //!   bench-relay <token> <cap in bytes a second>
 //!
@@ -16,10 +15,8 @@
 //!   {"rates":{}}                                   answers `rates {...}`: each process's bytes sent and its busiest second
 //!
 //! On iroh's relay a lost packet only holds back the packets behind it until TCP resends it,
-//! and QUIC sees no loss, so holding a read back stands in for a lost packet (measured,
-//! record/areas/network/log.md, "2026-10-11: on iroh's relay under loss, v1's streams run as
-//! late as its one-off packets and no later, because QUIC never sees a loss there, so a sender
-//! that keeps only each channel's newest packet changes nothing").
+//! and QUIC sees no loss, so holding a read back stands in for a lost packet (measured by p06,
+//! 2026-10-11).
 
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddr};

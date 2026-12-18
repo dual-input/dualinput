@@ -1,7 +1,6 @@
 // Deploys Dual Input's relays: renders each relay's iroh-relay configuration from its entry in
 // relays.toml and its tokens, installs it with n0's build of iroh-relay over SSH, restarts the
-// relay, and checks that it answers over HTTPS (record/areas/network/02-units.md, "Their
-// configuration").
+// relay, and checks that it answers over HTTPS.
 //
 //   node src/relays/deploy.ts render <region>     prints the relay's configuration
 //   node src/relays/deploy.ts <region>...         deploys each relay
@@ -14,8 +13,7 @@
 // TCP 80 and 443 and UDP 7842 open.
 //
 // A restart drops every relayed connection through the relay until a redial lands, so deploy
-// at a quiet hour, and deploy a new token to every relay before the release that carries it
-// (record/areas/network/01-between-machines.md, "The relays").
+// at a quiet hour, and deploy a new token to every relay before the release that carries it.
 
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"

@@ -13,8 +13,7 @@ use crate::net::{Channel, Delivery, EndpointId, PilotId};
 use crate::sim::{Aircraft, Ending, Location, Stage};
 
 /// The session channel: each core's keys, all of them in each connection's first message,
-/// and each change after, on a stream above every other
-/// (record/areas/network/01-between-machines.md, "Channels").
+/// and each change after, on a stream above every other.
 pub const CHANNEL: Channel<Keys> = Channel::new(2, Delivery::Stream, u8::MAX);
 
 /// Who may write a key.

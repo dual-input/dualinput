@@ -1,6 +1,6 @@
 //! Compiles each release's default relay list from src/relays/relays.toml, with each relay's
 //! newest token from a clone of the private repository dual-input/relay-tokens, which
-//! `DUALINPUT_RELAY_TOKENS` names (record/areas/network/02-units.md, "Their configuration").
+//! `DUALINPUT_RELAY_TOKENS` names.
 //!
 //! A build without that variable, a developer's or a pull request's, compiles the list with
 //! no tokens, so its cores reach no relay of ours until a setting names one, and the bench

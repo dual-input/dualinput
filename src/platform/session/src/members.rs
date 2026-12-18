@@ -16,8 +16,7 @@ use messages::hex;
 
 /// A member's link came up: it's a member from its first, and every `LinkUp` gets this
 /// core's keys whole, since a key changed after this core's first message went out, but
-/// before the other side's passed here, went to no member
-/// (record/areas/network/02-units.md, "Moments").
+/// before the other side's passed here, went to no member.
 pub(crate) fn link_up(me: &mut Session, up: &LinkUp, cx: &mut Cx) {
     let Some(held) = &mut me.held else {
         return;
@@ -72,7 +71,7 @@ pub(crate) fn link_lost(me: &mut Session, lost: &LinkLost, cx: &mut Cx) {
 }
 
 /// 30 minutes without a connection to a member counts it out, and a core with no member left
-/// leaves the session (record/areas/network/01-between-machines.md, "Coming back").
+/// leaves the session.
 pub(crate) fn member_out(me: &mut Session, out: &MemberOut, cx: &mut Cx) {
     me.gone(out.member, cx);
     if me.held.as_ref().is_some_and(|h| h.others.is_empty()) {

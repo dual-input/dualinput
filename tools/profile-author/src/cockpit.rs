@@ -1,6 +1,6 @@
 //! What both commands start from: the connection, the loaded aircraft, its pose, and its own
 //! model, read from its package on this PC as avatars' model job reads it, so the tool casts
-//! into what avatars casts into (record/areas/avatars/01-avatars.md, "The aircraft model").
+//! into what avatars casts into.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

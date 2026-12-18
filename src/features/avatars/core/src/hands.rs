@@ -1,12 +1,10 @@
 //! Where this pilot's figure's hands go: home at rest, out to a press or a located change,
-//! and back (record/areas/avatars/01-avatars.md, "Which hand, and its target", and "A change
-//! made without a click").
+//! and back.
 //!
 //! The pilot's machine decides every target, the overlap of two hands on a yoke included,
 //! so `Figure` only eases each hand to the target it's given. Every time below is p27's, the
-//! probe whose times our test pilot tuned in the A350 (record/areas/avatars/decisions.md, "The
-//! hands follow a pilot's habits"). Times are in µs on the core's counter, from the input each
-//! change came in, so a replay moves the hands the same way.
+//! probe whose times our test pilot tuned in the A350. Times are in µs on the core's counter,
+//! from the input each change came in, so a replay moves the hands the same way.
 
 use messages::avatars::{Hand, Side};
 
@@ -309,9 +307,9 @@ mod tests {
         point([0.4, 0.6, 1.9], [0.0, 0.0, -1.0])
     }
 
-    /// 01-avatars' case: a left tap on the left side of the panel by the pilot flying in the
-    /// left seat: the left hand reaches, the right takes the yoke at once, and 650ms after the
-    /// release the left takes the yoke and the right lets go 0.3s after it arrives.
+    /// A left tap on the left side of the panel by the pilot flying in the left seat: the left
+    /// hand reaches, the right takes the yoke at once, and 650ms after the release the left
+    /// takes the yoke and the right lets go 0.3s after it arrives.
     #[test]
     fn a_left_tap_by_the_pf_in_the_left_seat_swaps_the_yoke_and_back() {
         let mut hands = Hands::default();

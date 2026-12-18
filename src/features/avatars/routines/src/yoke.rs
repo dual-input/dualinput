@@ -1,7 +1,6 @@
 //! A yoke as this machine draws it: each of its animated nodes placed from the aircraft's own
 //! variable, through the frames `aircraft-model` sampled across its animation, so a hand on it
-//! moves with the yoke this machine shows (record/areas/avatars/01-avatars.md, "A hand on a
-//! yoke").
+//! moves with the yoke this machine shows.
 
 use messages::avatars::slots::{SAMPLES, StageSlot, YokeSlot};
 

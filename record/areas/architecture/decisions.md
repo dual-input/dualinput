@@ -3,6 +3,7 @@
 What the architecture's nodes settled, each with the findings behind it and what it leaves out.
 Its three decisions on the flight model, that our WASM module writes the following aircraft, keeps the core's counter, and draws 400ms behind, and the one that a time in a message is µs on the sender's PC's monotonic clock, moved into the [project memory](https://github.com/dual-input/memory)'s part [flight model](https://github.com/dual-input/memory/blob/main/parts/flight-model.md) on 2026-12-18, so a link to one of them finds no heading here.
 Its decisions about the network moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-18, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
+Its five decisions on the figures, that the core works out where a figure's hand goes, that a pilot's own core works out their figure and every machine draws it, that the nearest eye takes a seat, that the aircraft model is four engines of our own, and when a change made without a click brings the hand, moved into the project memory's part [figures](https://github.com/dual-input/memory/blob/main/parts/figures.md) on 2026-12-18, so a link to one of them finds no heading here either.
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -41,17 +42,6 @@ Numbered as [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-curre
   Settled in node 1.1 by the user, 2026-10-07.
 - **Because:** the sim loads a package only when it boots ([installing and updating](../product/03-v1-scope.md#installing-and-updating)), so the copy has to be right before the sim starts, when the core may not be running yet, and the watcher, which starts with Windows, runs then.
 - **Leaves out:** whether a sim update can change `fs-base-ui` while the sim boots, after the watcher's last check, which no run has tried ([interface log](../interface/log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly)).
-
-## The core works out where the figure's hand goes
-
-Numbered as [decision 004](../../decisions/004-core-works-out-figures-hand.md) on 2026-10-13.
-
-- **Decided:** on the clicking pilot's machine, the core reads the aircraft's models, the camera, and the cursor, and finds each hand's point.
-  This changes the avatars' tentative decision, which gave the job to the desktop app ([avatars decisions](../avatars/decisions.md#the-clicking-pilots-machine-finds-the-point-and-the-other-machine-only-draws-it)).
-  Settled in node 1.1 by the user, 2026-10-07.
-- **Because:**
-  - The desktop app and the EFB app show Dual Input's state and send it commands, and decide nothing ([04-room-for-later](../product/04-room-for-later.md#one-protocol-for-every-client)), and a hand worked out in the desktop app would stop whenever the app is closed.
-  - Our avatar probes read the pilot's mouse from a program outside the sim through Windows' Raw Input in sink mode, which sits in nobody's input path ([mouse.mjs](../../../experiments/tools/mouse.mjs)).
 
 ## The core catches the take-control key and buttons
 
@@ -1181,45 +1171,6 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
   - A pilot pressing hardware in VR gets no other sign of a refusal before looking at the banner.
   - Good neutral voice lines are hard to come by, and the cue and the banner already mark the pass (user, 2026-10-17).
 - **Leaves out:** the cues' sounds, which the build makes; and the notifications' words, for [6.16](plan.md#616-the-apps).
-
-## A pilot's own core works out their figure, and Figure draws every figure on arrival, each frame
-
-- **Decided:** a pilot's own core takes their seat from the camera, casts each click's ray, and decides each hand's target and when it changes, the overlap of two hands on a yoke included, and sends the whole figure as a pose on avatars' channel at each change, at most every 33ms and at least every 1s; the pose carries the seat held, which no session key does.
-  On every machine, `Figure` eases each part toward its newest target as it arrives, with no delay and no clock offset, places a hand on a yoke from that machine's own yoke, works out the 27 joints, and places each figure inside the frame, every frame.
-  In the aircraft, the ray comes from `SimConnect_CameraGet`'s `SIMOBJECT` referential, and on foot from its `WORLD` referential.
-  This changes [avatars' tentative decision on the ray](../avatars/decisions.md#the-ray-needs-no-calibration), which took `WORLD` inside and out until this design edited it in place, and the seat claims [01-between-machines](../network/01-between-machines.md#channels) puts on the session channel.
-  Settled in node 6.13 by the user, 2026-10-17 ([the pose](../avatars/01-avatars.md#the-pose); [`Figure`, each frame](../avatars/01-avatars.md#figure-each-frame)).
-- **Because:**
-  - A following machine draws the yoke 0.4s behind a hand's point, so only that machine's own yoke keeps the hand on its horn ([avatars' tentative decisions](../avatars/decisions.md#the-clicking-pilots-machine-finds-the-point-and-the-other-machine-only-draws-it)), and every core loads the models anyway for its own pilot's clicks.
-  - The probes wrote every joint from outside the sim every 33ms while the module placed the figure's root inside the frame (read in `experiments/areas/avatars/p25-figure-hands.mjs`, `drive`), which is one candidate for the frame the figure missed now and then (unverified).
-  - Drawn on arrival, a hand lands about its reach time after its switch moves, where a delay for smoothing the head would add to every hand.
-  - `WORLD` in flight needs the aircraft's pose from the camera's own frame, one frame apart being 2.6m at 150 kt and 30 fps (arithmetic), while p25 cast from `SIMOBJECT` at up to 185 kt GS ([avatars log](../avatars/log.md#2026-10-03-in-the-right-seat-the-figures-hands-followed-the-yoke-rules-with-the-right-hand-on-the-yoke-and-the-module-held-it-in-its-seat-at-up-to-185-kt-gs)).
-- **Leaves out:** the hands' times, which the build's stage for avatars tunes in the 58P; and whether the seat moves to a session key: it rides the pose because a partly recorded avatars could make no request the platform decides, and every write of a session key is one ([session keys](../session/02-units.md#session-keys)), but the core records every input ([recording log](../recording/log.md#2026-10-21-partial-recording-caused-three-bugs-in-stage-4s-sim-service-while-recording-every-input-costs-45-to-126-mb-an-hour)).
-
-## Of the seats whose radius holds the camera, the one with the nearest eye takes it
-
-- **Decided:** a camera takes a free seat when it's inside that seat's take radius, 0.4m unless the profile gives one, and that seat's eye is the nearest of every seat's; no check limits a radius, and of two pilots who take one seat within a trip, the PF keeps it, or else the lower pilot ID.
-  This changes [avatar sync](../product/03-v1-scope.md#avatar-sync)'s note of 2026-10-17, under which the take radius stays under half the distance between two seats' eyes.
-  Settled in node 6.13 by the user, 2026-10-17 ([a seat](../avatars/01-avatars.md#a-seat)).
-- **Because:** the 58P's eyes sit 0.49m apart, so a radius under half that leaves a small seat, while the nearest eye draws a flat border halfway between two eyes wherever their radii overlap, so an author can cover the whole left side of the 58P, and no author meets an error they wouldn't understand (user, 2026-10-17).
-- **Leaves out:** nothing.
-
-## The aircraft model is four engines of our own, on serde_json and quick-xml
-
-- **Decided:** `msfs-gltf` reads an MSFS glTF on `serde_json`, `msfs-rpn` expands and runs an aircraft's calculator code, `ray-cast` builds a BVH for each mesh and casts through the nodes' transforms, and `aircraft-model` puts the three together with `quick-xml` 0.42 for the behavior XML; a job builds the model and hands it up as one flat buffer the loop reads in place.
-  Settled in node 6.13 by the user, 2026-10-17 ([the aircraft model](../avatars/01-avatars.md#the-aircraft-model)).
-- **Because:**
-  - `gltf` 1.4.1 refuses the required `MSFT_texture_dds` unless a feature is on, and its typed readers end in `unreachable!()` on MSFS's signed-short texture coordinates; `roxmltree` refuses a template file the Comanche's cockpit includes; `bvh` 0.13 turns on rayon by default, and `obvhs` 0.4 reads `Instant::now()` in a builder; and no Rust crate runs MSFS's calculator code ([avatars log](../avatars/log.md#2026-10-17-the-58ps-models-need-no-gltf-compression-but-carry-msfss-own-vertex-layouts-and-no-rust-crate-reads-them-their-behavior-files-and-their-code-as-the-core-needs)).
-  - Each of the three does one job its own tests check, and the crate graph shows that none depends on another.
-- **Leaves out:** whether the loop takes the 58P's model within a handler's 1ms, which the bench measures.
-
-## A located change brings the hand after 100ms, past its deadband, and never while a hand is out from a press
-
-- **Decided:** on `CockpitSent` for an entry with a location, avatars reaches for it after 100ms unless another located entry changes within that time, a hand is out from a press, or a number entry has moved less than its `deadband` since the hand last reached for it; one entry's run of changes is one reach; `deadband` is a new optional field beside `location`, and a cockpit kind that changes an entry declares how to read the entry's number, which `CockpitSent` carries.
-  This settles what [avatars' tentative decision](../avatars/decisions.md#a-click-or-a-change-at-a-controls-spot-brings-the-hand-and-on-foot-the-hand-touches-up-to-3m) leaves to 6.13 on one instant and on noise, and adds to [the sync units](../sync/05-units.md#sending)' `CockpitSent`.
-  Settled in node 6.13 by the user, 2026-10-17 ([a change made without a click](../avatars/01-avatars.md#a-change-made-without-a-click)).
-- **Because:** only the author knows an axis's units and travel, and a feature can't read another feature's types, so the kind gives the number.
-- **Leaves out:** nothing.
 
 ## Traffic polls twice a second, and a receiving machine draws each frozen copy every frame from a routine of traffic's, 1s behind
 

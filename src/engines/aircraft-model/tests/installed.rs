@@ -1,5 +1,5 @@
-//! The Baron 58P as installed on this PC, built and cast into, which measures 01-avatars'
-//! budgets for the model, by hand (record/areas/build/plan.md, "17 Avatars"):
+//! The Baron 58P as installed on this PC, built and cast into, which measures the model's
+//! budgets by hand (record/areas/build/plan.md, "17 Avatars"):
 //!
 //!   cargo test -p aircraft-model --release --test installed -- --ignored --nocapture
 //!
@@ -70,7 +70,7 @@ fn p99(mut us: Vec<f64>) -> f64 {
 }
 
 #[test]
-#[ignore = "needs the Baron 58P installed; run by hand for 01-avatars' budgets"]
+#[ignore = "needs the Baron 58P installed; run by hand for the model's budgets"]
 fn the_58ps_model_builds_poses_and_casts_within_its_budgets() {
     let aircraft = baron();
     let start = Instant::now();

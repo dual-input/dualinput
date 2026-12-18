@@ -61,8 +61,7 @@ const RUN: f32 = 4.0;
 const CREEP: f32 = 0.7;
 
 /// A tap, as avatars times one: its hand stays 150ms on the spot after the release, about
-/// 0.3s from the press, then hovers 1.5cm farther out for 500ms (record/areas/avatars/
-/// 01-avatars.md, "Which hand, and its target").
+/// 0.3s from the press, then hovers 1.5cm farther out for 500ms.
 const ON_SPOT: f32 = 0.3;
 const HOVER: f32 = 0.5;
 const HOVER_OUT: f32 = 0.015;

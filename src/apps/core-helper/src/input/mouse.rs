@@ -1,8 +1,7 @@
 //! What the mouse reports cross as: the left and right buttons' presses and releases, the
 //! right release with how far the mouse moved while it was held, wheel notches, and at most
 //! one move every 16ms while the left is held, as our probes' `mouse.mjs` reports them
-//! (record/areas/core/04-core-helper.md, "Raw Input"; record/areas/avatars/01-avatars.md,
-//! "The mouse").
+//! (record/areas/core/04-core-helper.md, "Raw Input").
 
 use messages::core_helper::MouseKind;
 

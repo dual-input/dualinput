@@ -1,6 +1,5 @@
 //! A profile's YAML, edited in place: a value set or a key removed by its path, as
-//! `["seats", "pilot", "hip"]`, with every other line left as it was, comments included, which
-//! 01-avatars leaves to the tool (record/areas/avatars/01-avatars.md, "Left open").
+//! `["seats", "pilot", "hip"]`, with every other line left as it was, comments included.
 //!
 //! saphyr, the YAML reader the profile engine uses, gives each key's line and column, and a
 //! key's value is the rest of its line and every line below it indented deeper than the key.

@@ -16,8 +16,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/interface/decisions.md](areas/interface/decisions.md): what the apps' design settled about other parts of Dual Input, such as Join, take control, traffic, the tray app's screens, and the profile format, and on what findings.
 - [areas/network/01-between-machines.md](areas/network/01-between-machines.md): what's left of the network's design once the rest moved into the memory: the session channel's keys and their stamps, how control travels, what a session does while a link is lost, what a leaving PF does, and softening a short gap.
 - [areas/avatars/log.md](areas/avatars/log.md): what our experiments found about reading the pilot's avatar and showing a figure in its place on the other machine, with its hand where the pilot clicks.
-- [areas/avatars/decisions.md](areas/avatars/decisions.md): what those experiments have settled for now about the figure's hands, and on what findings.
-- [areas/avatars/01-avatars.md](areas/avatars/01-avatars.md): how each pilot's figure takes its seat, looks, and reaches for what they click or change, on every machine, and how the core reads an aircraft's own models to find where a hand goes.
 - [areas/traffic-atc/log.md](areas/traffic-atc/log.md): what we found about carrying one pilot's AI traffic and ATC audio to the other pilots' machines, from our FS Copilot fork's code, the SDK, and our probes.
 - [areas/traffic-atc/01-traffic-and-atc.md](areas/traffic-atc/01-traffic-and-atc.md): how the traffic host's AI traffic appears as frozen copies drawn every frame on the other machines, and how the ATC host's ATC app plays in the crew's headsets.
 - [areas/plugins/log.md](areas/plugins/log.md): what we found reading the Baron 58P's gauges for the settings only their JavaScript holds, and QuickJS-ng for what a replay can't repeat.
@@ -37,7 +35,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/001-changing-other-developers-packages.md](decisions/001-changing-other-developers-packages.md): Dual Input's own features never change another developer's package, and an aircraft's plugin may, on the pilot's machine.
 - [decisions/002-core-starts-with-every-sim-run.md](decisions/002-core-starts-with-every-sim-run.md): The core starts with every sim run.
 - [decisions/003-watcher-keeps-blurpage-copy-current.md](decisions/003-watcher-keeps-blurpage-copy-current.md): The watcher keeps the BlurPage copy current.
-- [decisions/004-core-works-out-figures-hand.md](decisions/004-core-works-out-figures-hand.md): The core works out where the figure's hand goes.
 - [decisions/006-core-catches-take-control-input.md](decisions/006-core-catches-take-control-input.md): The core catches the take-control key and buttons.
 - [decisions/007-core-runs-audio.md](decisions/007-core-runs-audio.md): The core runs Dual Input's audio.
 - [decisions/008-every-link-ends-at-core.md](decisions/008-every-link-ends-at-core.md): Every link between our components ends at the core.

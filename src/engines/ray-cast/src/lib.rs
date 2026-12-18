@@ -1,7 +1,6 @@
 //! Casting a ray into a model made of many meshes, each placed by its node's transform: one
 //! BVH, a tree of boxes, for each distinct mesh in its own space, built once, and a cast that
-//! turns the ray into each mesh's space, so a pose that moves nodes rebuilds nothing
-//! (record/areas/avatars/01-avatars.md, "Its engines").
+//! turns the ray into each mesh's space, so a pose that moves nodes rebuilds nothing.
 //!
 //! We build our own rather than take `bvh`, `obvhs`, or `parry3d`: `bvh` turns on rayon by
 //! default and takes about 415 MB at 2.6 million triangles, `obvhs` reads the clock in one of

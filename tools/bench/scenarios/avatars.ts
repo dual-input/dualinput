@@ -1,8 +1,7 @@
 // Avatars: two cores on the stand-in sim, each with the stand-in core helper's mouse and the
 // routine host built natively, flying our own bench aircraft through the bench's relay. A
 // scenario moves the camera and the mouse, and reads what each core fed `Figure`, and what
-// `Figure` wrote on each figure's object (record/areas/avatars/01-avatars.md, "Cases for the
-// bench"). The 58P's budgets are measured by hand, by
+// `Figure` wrote on each figure's object. The 58P's budgets are measured by hand, by
 // src/engines/aircraft-model/tests/installed.rs on the installed 58P.
 
 import assert from "node:assert/strict"

@@ -1,10 +1,9 @@
 //! Each yoke's grips, and how its animations move them, which `Figure` reads on every machine
-//! to keep a hand on the horn (record/areas/avatars/01-avatars.md, "A hand on a yoke").
+//! to keep a hand on the horn.
 //!
 //! Aircraft mark a yoke's grips with `HANDLING_Yoke_1_Hand_Left` and `_Right`, and the Baron
 //! marks them on the pilot's yoke alone, its copilot's repeating the pilot's nodes with `_R`
-//! for `_L` (record/areas/avatars/decisions.md, "The yoke hand holds the grips the aircraft
-//! marks, or their copy on the copilot's yoke").
+//! for `_L`.
 
 use msfs_rpn::{Scratch, Var};
 use ray_cast::{Affine, Ray, Vec3};

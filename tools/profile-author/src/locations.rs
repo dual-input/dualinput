@@ -1,7 +1,6 @@
 //! `locations`: the profile's entries walked one at a time, the author pointing the cursor at
 //! each control and marking it with Page Down or skipping it with Page Up, and each mark's
-//! cast written as the entry's `location` for the loaded variant
-//! (record/areas/avatars/01-avatars.md, "The authoring tool").
+//! cast written as the entry's `location` for the loaded variant.
 //!
 //! A mark is a key rather than a click, so walking every entry leaves the cockpit as it was: a
 //! click would flip up a guard's cover, push a knob, or engage a starter.

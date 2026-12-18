@@ -1,6 +1,6 @@
 //! Reads an MSFS glTF: each node's place in the model and its triangles, the materials that
 //! hide what they cover, and the animations, so `aircraft-model` can pose an aircraft's own
-//! model and cast a ray into it (record/areas/avatars/01-avatars.md, "Its engines").
+//! model and cast a ray into it.
 //!
 //! MSFS compiles its models into glTF that the standard `gltf` crate can't take: every file
 //! requires `MSFT_texture_dds`, and its normals, texture coordinates, and colors are signed
@@ -130,7 +130,7 @@ pub enum Transform {
 /// One distinct pair of a primitive's positions and indices. Two primitives, on one node or
 /// on several, that name the same pair share one, which the Baron's models do often: the
 /// exterior lists one pair twice on 31 meshes, and reuses meshes across 28 nodes
-/// (read in bksq-aircraft-baronpro 0.1.1, record/areas/avatars/results/
+/// (read in bksq-aircraft-baronpro 0.1.1, experiments/areas/avatars/results/
 /// 2026-10-17-aircraft-model-research.txt).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Geometry {

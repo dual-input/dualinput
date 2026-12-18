@@ -1,6 +1,6 @@
 //! The ray a cast takes, from the sim's camera through the cursor, and the world's points
 //! turned into the aircraft's frame, x left, y up, and z forward in meters from its
-//! reference point (record/areas/avatars/01-avatars.md, "The ray").
+//! reference point.
 //!
 //! In the aircraft, the camera comes in `SIMOBJECT`'s referential, already in the aircraft's
 //! frame. On foot it comes in `WORLD`'s, which landed a click within 1cm where `SIMOBJECT`

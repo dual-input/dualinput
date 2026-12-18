@@ -1,5 +1,4 @@
-//! How each part of a figure moves toward its target from frame to frame
-//! (record/areas/avatars/01-avatars.md, "`Figure`, each frame").
+//! How each part of a figure moves toward its target from frame to frame.
 //!
 //! A hand goes out on a spring damped just enough not to overshoot, 95% of the way in 0.15s,
 //! and back to rest or to a grip along a curve that sags 6cm toward its shoulder and eases out

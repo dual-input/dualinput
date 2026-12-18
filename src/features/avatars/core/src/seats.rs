@@ -1,5 +1,4 @@
-//! Which seat this pilot's camera takes and holds (record/areas/avatars/01-avatars.md, "A
-//! seat").
+//! Which seat this pilot's camera takes and holds.
 
 use profile_engine::features::avatars::Seat;
 
@@ -140,8 +139,8 @@ mod tests {
         assert!(s.left());
     }
 
-    /// 01-avatars' case: a camera between the two seats, inside both radii, takes the seat
-    /// whose eye is nearer, and with that seat held, nothing.
+    /// A camera between the two seats, inside both radii, takes the seat whose eye is nearer,
+    /// and with that seat held, nothing.
     #[test]
     fn a_camera_between_two_seats_takes_the_nearer_unless_another_holds_it() {
         let mut seats = seats();
@@ -155,7 +154,7 @@ mod tests {
         assert_eq!(take(&seats, [0.0, 3.0, 0.0], &|_| false), None);
     }
 
-    /// 01-avatars' case: a camera 0.9m behind the hip inside the cabin gives the seat up.
+    /// A camera 0.9m behind the hip inside the cabin gives the seat up.
     #[test]
     fn a_camera_more_than_0_8m_behind_the_hip_gives_the_seat_up() {
         let s = &seats()[0];

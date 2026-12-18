@@ -149,7 +149,7 @@ pub struct Report {
 }
 
 /// A yoke, as `Figure` holds a hand on it on every machine from that machine's own yoke
-/// variables (record/areas/avatars/01-avatars.md, "A hand on a yoke").
+/// variables.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Yoke {
     /// On the left of the centerline, the pilot's, or the right, the copilot's.
@@ -546,8 +546,7 @@ impl Model {
     }
 
     /// The seat objects the cockpit marks with `PILOT_` nodes, with each one's place, which
-    /// the seat tool seeds seats from (record/areas/avatars/01-avatars.md, "The authoring
-    /// tool").
+    /// the seat tool seeds seats from.
     pub fn seat_seeds(&self) -> &[(String, Vec3)] {
         &self.meta.seats
     }

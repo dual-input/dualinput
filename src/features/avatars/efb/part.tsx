@@ -214,10 +214,10 @@ function dashedArc(x: number, y: number, r: number, from: number, to: number): s
 /**
  * Seats as bubbles, as they are in practice, from above with the nose up: a seat's bubble is its take radius, 0.4m
  * unless the profile gives one, around its eye; two seats side by side sit closer than two radii, so their bubbles
- * overlap and split at the plane halfway between them (record/areas/avatars/01-avatars.md, "A seat"). To scale at 120px
- * a meter, with the seats 0.62m apart, as the profile format's example puts them, whose numbers are hypothetical. The
- * free bubble is a faint neutral tint with a dashed edge, and this pilot's a tint of their color, filled by their head.
- * The docs draw the same seats in src/docs-site/components/seat-bubbles.tsx, so change both together.
+ * overlap and split at the plane halfway between them. To scale at 120px a meter, with the seats 0.62m apart, as the
+ * profile format's example puts them, whose numbers are hypothetical. The free bubble is a faint neutral tint with a
+ * dashed edge, and this pilot's a tint of their color, filled by their head. The docs draw the same seats in
+ * src/docs-site/components/seat-bubbles.tsx, so change both together.
  */
 function SeatsDrawing({ hex }: { hex: string }) {
   const r = 0.4 * 120

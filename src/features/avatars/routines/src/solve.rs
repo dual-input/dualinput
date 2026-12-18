@@ -1,7 +1,6 @@
 //! The figure's 27 joints from where its head looks and where its hands and feet go, in the
 //! figure's own frame: meters forward, right, and up from its hips, with angles in degrees,
-//! yaw right, pitch up, and roll right positive (record/areas/avatars/01-avatars.md, "`Figure`,
-//! each frame").
+//! yaw right, pitch up, and roll right positive.
 //!
 //! The head turns about the eye, the chest sits between the hips and the head, each arm runs
 //! straight from its shoulder to its hand, and each leg's thigh runs to its knee, which bends

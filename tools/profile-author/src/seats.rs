@@ -1,6 +1,5 @@
 //! `seats`: each seat seeded, then drawn with our figure sitting in it while the author tunes
-//! its hip, knees, feet, and eye, and written into the profile at each change
-//! (record/areas/avatars/01-avatars.md, "The authoring tool").
+//! its hip, knees, feet, and eye, and written into the profile at each change.
 //!
 //! A seed comes from the profile's own seats, then from the seat objects SimConnect lists,
 //! then from the cockpit model's `PILOT_` nodes, and the author's mark on a cushion moves the
@@ -29,8 +28,8 @@ use crate::screen::{self, Cursor, Key};
 use crate::sim::{Event, Received, SLOT_WRITE};
 use crate::yaml;
 
-/// Our figure's SimObject (record/areas/avatars/01-avatars.md, "Names"). `TITLE` in
-/// src/features/avatars/core/src/crew.rs names the same object, so change both together.
+/// Our figure's SimObject. `TITLE` in src/features/avatars/core/src/crew.rs names the same object,
+/// so change both together.
 const TITLE: &str = "DUALINPUT_FIGURE_PILOT";
 
 /// The sim's freeze events, which hold each figure where `Figure` writes it, as avatars

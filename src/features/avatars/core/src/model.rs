@@ -1,6 +1,6 @@
 //! The aircraft's own model: the job that builds it from the package's files, which the
 //! edge reads one round at a time as `aircraft-model` names them, and its posing from the
-//! variables its code reads (record/areas/avatars/01-avatars.md, "The aircraft model").
+//! variables its code reads.
 
 use aircraft_model::{Aircraft, Read};
 use kernel::{Gathered, Job};

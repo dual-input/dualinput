@@ -2,7 +2,7 @@
 //! template. quick-xml reads it, since the Comanche's `A2A_Templates.xml` puts a template's
 //! parameter inside an element's name, which a strict reader refuses, and two of the
 //! Bonanza's template files hold several root elements (read in a2a-aircraft-pa24 2.1.3 and
-//! bksq-aircraft-bonanzapro 0.1.1, record/areas/avatars/results/
+//! bksq-aircraft-bonanzapro 0.1.1, experiments/areas/avatars/results/
 //! 2026-10-17-aircraft-model-research.txt).
 
 use quick_xml::Reader;

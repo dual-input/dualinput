@@ -7,7 +7,7 @@ use super::*;
 
 /// A buffer laid out as MSFS lays out its vertices: interleaved, each vertex 36 bytes, a float
 /// position, then a signed-byte normal and tangent and a signed-short texture coordinate,
-/// which core glTF doesn't allow (record/areas/avatars/results/
+/// which core glTF doesn't allow (experiments/areas/avatars/results/
 /// 2026-10-17-aircraft-model-research.txt), then unsigned-short indices.
 fn msfs_buffer(positions: &[[f32; 3]], indices: &[u16]) -> Vec<u8> {
     let mut bin = Vec::new();

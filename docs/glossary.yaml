@@ -29,7 +29,7 @@
 - term: banner
   definition: Dual Input's panel at the top right of the sim's screen, which shows notifications.
 
-# dual-input/memory, notes/decisions/what-does-the-figures-tab-show.md; record/areas/avatars/01-avatars.md
+# dual-input/memory, notes/decisions/what-does-the-figures-tab-show.md; dual-input/memory, parts/figures.md
 - term: figure
   also: [figures]
   definition: The figure Dual Input draws for each pilot in the cockpit, so you see each crew member in their seat.

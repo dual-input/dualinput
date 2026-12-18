@@ -1,5 +1,4 @@
-//! The figures this machine draws, and `Figure`'s slot, which carries them with each yoke
-//! (record/areas/avatars/01-avatars.md, "Drawing on every machine").
+//! The figures this machine draws, and `Figure`'s slot, which carries them with each yoke.
 
 use aircraft_model::Yoke;
 use messages::avatars::slots::{

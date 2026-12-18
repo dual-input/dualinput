@@ -13,9 +13,8 @@ pub struct Program {
     /// Every variable it names, each once, in the order the code first names them.
     pub vars: Vec<Var>,
     /// Whether it writes a variable a run keeps, which then holds its value from one run to
-    /// the next, as the Baron's wing flex filters its own `O:` variables from frame to frame
-    /// (record/areas/avatars/decisions.md, "The model is posed only from code in the
-    /// aircraft's own files").
+    /// the next, as the Baron's wing flex filters its own `O:` variables from frame to
+    /// frame.
     pub keeps_state: bool,
 }
 

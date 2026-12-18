@@ -1,7 +1,6 @@
 //! The crew's poses and the figures this machine draws: this pilot's pose sent at most every
 //! 33ms and at least every 1s while they're in the flight, the newest pose kept from each
-//! sender, a figure created for each, and `Figure` fed (record/areas/avatars/01-avatars.md,
-//! "The pose" and "Drawing on every machine").
+//! sender, a figure created for each, and `Figure` fed.
 
 use std::collections::BTreeMap;
 
@@ -24,10 +23,9 @@ const EVERY: u64 = 33_000;
 /// And at least this often, so a link that comes up has the whole figure within a second.
 const AT_LEAST: u64 = 1_000_000;
 
-/// The figure's SimObject (record/areas/avatars/01-avatars.md, "Names"). tools/profile-author's
-/// seats.rs creates the figure by the same `TITLE` and freezes it by the same `FREEZES`, and
-/// src/features/avatars/figure/model.ts builds the SimObject under that `TITLE`, so change them
-/// together.
+/// The figure's SimObject. tools/profile-author's seats.rs creates the figure by the same
+/// `TITLE` and freezes it by the same `FREEZES`, and src/features/avatars/figure/model.ts builds
+/// the SimObject under that `TITLE`, so change them together.
 const TITLE: &str = "DUALINPUT_FIGURE_PILOT";
 
 /// The sim's freeze events, which hold each figure where `Figure` writes it.

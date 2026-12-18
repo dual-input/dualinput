@@ -80,8 +80,7 @@ impl BenchModule {
     }
 
     /// Tells the bench what `Figure`'s slot now holds, when that changed, since a figure's
-    /// seat, hands, and color are what most of avatars' cases look at
-    /// (record/areas/avatars/01-avatars.md, "Cases for the bench").
+    /// seat, hands, and color are what most of avatars' cases look at.
     fn tell_fed(&mut self, bytes: &[u8]) {
         let header = size_of::<SlotHeader>();
         let Some(body) = bytes.get(header..header + size_of::<FigureSlot>()) else {

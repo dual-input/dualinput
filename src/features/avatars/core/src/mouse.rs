@@ -1,5 +1,5 @@
 //! The mouse, as the core helper hands it over: each press cast into the aircraft's model and
-//! made a hand's target (record/areas/avatars/01-avatars.md, "A click").
+//! made a hand's target.
 
 use aircraft_model::{Hit, Ray, Scene, YokePart};
 use core_helper_service::Mouse as Event;
@@ -165,9 +165,7 @@ fn aim(me: &Avatars, hit: &Hit, scene: Scene, cx: &Cx) -> (usize, Target) {
 
 /// While a left press is held, its hand follows the cursor: inside, along the plane of the
 /// surface the press first met, and outside, by a fresh cast, since inside a fresh cast fell
-/// through levers the model holds still, and outside the plane left the curved skin
-/// (record/areas/avatars/decisions.md, "A drag glides inside and follows a fresh cast
-/// outside").
+/// through levers the model holds still, and outside the plane left the curved skin.
 fn drag(me: &mut Avatars, camera: &Camera, x: f32, y: f32) {
     let Some(press) = me.mouse.press.as_ref().filter(|p| !p.right) else {
         return;

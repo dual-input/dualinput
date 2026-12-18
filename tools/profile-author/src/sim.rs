@@ -197,8 +197,7 @@ impl Sim {
 
 impl Drop for Sim {
     /// Closing the connection removes the objects it created, our figures among them, as the
-    /// SDK documents and as killing a client did (record/areas/avatars/01-avatars.md, "The
-    /// figures this machine draws").
+    /// SDK documents and as killing a client did.
     fn drop(&mut self) {
         self.edge.call(SimCall::Close {
             connection: self.connection,

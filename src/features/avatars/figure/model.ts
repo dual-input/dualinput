@@ -1,8 +1,7 @@
 // The figure's model, built from its spec, figure.json: spheres and sticks whose joints are
 // glTF animations, each driven by one `Z:` variable of the figure's own object, which
-// `Figure` writes (record/areas/avatars/01-avatars.md, "Names"). It imports nothing, so
-// tools/figure.ts writes it for the sim and tools/figure-viewer builds the same model in a
-// browser.
+// `Figure` writes. It imports nothing, so tools/figure.ts writes it for the sim and
+// tools/figure-viewer builds the same model in a browser.
 //
 // It follows the probes' figure, which posed in the sim and changed color there (measured on
 // MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "Our own figure poses in the sim from its
@@ -112,8 +111,7 @@ export type Rule = { node: string; part: keyof typeof SHOWS; channel?: string; l
 
 /**
  * The model XML's VISIBILITY_CODE for a rule. Faded hands hide, since nothing has shown the sim
- * can fade the figure's material, as 01-avatars allows (record/areas/avatars/01-avatars.md, "The
- * figures this machine draws").
+ * can fade the figure's material.
  */
 export function visibilityCode(rule: Rule): string {
   const shows = `(Z:${variable("SHOWS")})`

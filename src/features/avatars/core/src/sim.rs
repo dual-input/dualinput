@@ -1,7 +1,6 @@
 //! What avatars hears from the sim: the camera each frame, a `Frame` event each frame, which
 //! moves the hands on, and the watches on the avatar on foot, the aircraft's pose, and the
-//! variables the model's code reads (record/areas/avatars/01-avatars.md, "A seat" and "The
-//! ray").
+//! variables the model's code reads.
 
 use kernel::{Cx, Handle};
 use messages::avatars::Body;

@@ -1,6 +1,5 @@
 //! `profile-author`: measures a profile's seats and its controls' locations in the sim, for
-//! the core team, who run it from the repository with the sim in a flight in the aircraft
-//! (record/areas/avatars/01-avatars.md, "The authoring tool"):
+//! the core team, who run it from the repository with the sim in a flight in the aircraft:
 //!
 //!   cargo run -p profile-author -- seats <profile>
 //!   cargo run -p profile-author -- locations <profile> [<entry key>...]

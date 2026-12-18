@@ -1,5 +1,5 @@
 //! Avatars' routines in our WASM module: `Figure`, which draws every figure this machine
-//! shows, each frame (record/areas/avatars/01-avatars.md, "`Figure`, each frame").
+//! shows, each frame.
 //!
 //! Avatars feeds it each figure's pose, seat, color, and state, and this machine's yokes.
 //! Each frame it eases each hand and the head, holds a hand on a yoke from this machine's own

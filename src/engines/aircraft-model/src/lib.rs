@@ -1,7 +1,7 @@
 //! An aircraft's own model, read from its package: the interior and exterior glTF, posed by
 //! the animation and visibility code in its behavior files, with a ray cast into it, and its
 //! yokes' grips, so a pilot's figure reaches where they click and holds the yoke in front of
-//! its seat (record/areas/avatars/01-avatars.md, "The aircraft model").
+//! its seat.
 //!
 //! It reads no file. A job of the core's edge reads them through `wanted`, which says what to
 //! read next given what was read, then `build` turns them into one buffer, which the loop

@@ -384,8 +384,7 @@ async function secondLoad(c: Session): Promise<void> {
 /**
  * Avatars' check of which window lies under the cursor while an overlay such as Steam's is open over
  * the sim. If it's the sim's own, a core helper that checked the window under the cursor would still
- * pass a click made through the overlay, and if it's the overlay's, it would swallow every one
- * (record/areas/avatars/01-avatars.md, "Known limits").
+ * pass a click made through the overlay, and if it's the overlay's, it would swallow every one.
  */
 async function overlay(c: Session): Promise<void> {
   const script = `

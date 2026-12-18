@@ -187,8 +187,7 @@ fn most_detailed(root: &xml::Element) -> Option<String> {
 /// The files a behavior file includes from the aircraft's own package: `<IncludeBase
 /// RelativeFile>`, `<Include RelativeFile>`, and `<Include File>`, each relative to it. An
 /// `<Include ModelBehaviorFile>` or `<Include Path>` names the sim's own template library,
-/// which stays out (record/areas/avatars/decisions.md, "The model is posed only from code
-/// in the aircraft's own files").
+/// which stays out.
 fn includes(root: &xml::Element, out: &mut Vec<String>) {
     visit(root, &mut |e| {
         if (e.name == "Include" || e.name == "IncludeBase")

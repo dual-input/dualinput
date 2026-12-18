@@ -1,5 +1,5 @@
 //! Avatars, the feature that shows each pilot's figure in the cockpit, looking where they look
-//! and reaching for what they click or change (record/areas/avatars/01-avatars.md).
+//! and reaching for what they click or change.
 //!
 //! A pilot's own core works out their figure: it reads the camera each frame and the mouse
 //! through the core helper, takes a seat by where the camera is, casts each click's ray into
@@ -160,7 +160,7 @@ pub fn register(r: &mut Registry) {
 
 /// The match check's comparison, at the `info` level, since nothing went wrong. It names no
 /// one, since a crew of ten on a Marketplace aircraft would fill the line, and nobody can act
-/// on the names (record/areas/avatars/01-avatars.md's note of 2026-11-04).
+/// on the names (user, 2026-11-04).
 fn compare(values: &[(String, ModelRead)], _: Option<usize>) -> Option<session::Found> {
     let unreadable = values
         .iter()
@@ -333,7 +333,7 @@ impl Avatars {
     }
 
     /// This machine's own change went out: for an entry with a location, the hand reaches
-    /// for it (record/areas/avatars/01-avatars.md, "A change made without a click").
+    /// for it.
     fn sent(me: &mut Avatars, sent: &CockpitSent, cx: &mut Cx) {
         if !sent.names_entry {
             return;

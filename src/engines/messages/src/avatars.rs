@@ -1,6 +1,5 @@
 //! Avatars' messages: each pilot's pose, which their core sends the crew, and the routine
-//! `Figure`, which draws every figure in our WASM module (record/areas/avatars/01-avatars.md,
-//! "The pose" and "Feeding `Figure`").
+//! `Figure`, which draws every figure in our WASM module.
 
 pub mod slots;
 

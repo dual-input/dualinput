@@ -1,7 +1,6 @@
 //! The sim's calculator code, reverse Polish notation: expanding an aircraft's template
 //! parameters and macros in it, compiling it, and running it on given values, so
-//! `aircraft-model` can pose an aircraft's model the way its behavior XML would
-//! (record/areas/avatars/01-avatars.md, "Its engines").
+//! `aircraft-model` can pose an aircraft's model the way its behavior XML would.
 //!
 //! No Rust crate runs this code, and the probes' own operator set ran 310 of the Baron 58P's
 //! 406 animation and visibility codes, most of the rest stopping at template parameters and

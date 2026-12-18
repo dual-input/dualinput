@@ -101,7 +101,7 @@ How the runway start behaves with the sim's own avatar wasn't tried, and neither
 `tools/figure.ts` compiles it beside the figure, and the Figures tab's guide gives the steps the user took.
 An outfit, rather than no avatar at all, also keeps the object a pilot on foot walks as, whose place the core reads for the crew's figures ([2026-10-02](#2026-10-02-the-avatars-own-object-id-gives-its-position-speed-and-facing-every-sim-frame)).
 
-**Affects:** [01-avatars](01-avatars.md#left-open), [03-v1-scope](../product/03-v1-scope.md#avatar-sync), [01-the-build](../build/01-the-build.md#files-compiled-with-the-sim), and [the Figures tab](../interface/decisions.md#the-figures-tab-holds-the-pilots-figure-and-explains-what-its-figures-can-do).
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-pilot-hide-the-sims-own-avatar.md), [03-v1-scope](../product/03-v1-scope.md#avatar-sync), [01-the-build](../build/01-the-build.md#files-compiled-with-the-sim), and [the Figures tab](../interface/decisions.md#the-figures-tab-holds-the-pilots-figure-and-explains-what-its-figures-can-do).
 
 ## 2026-12-06: With no model and no seats to read, a pilot back in the seat after a walkaround sees no figure of their own
 
@@ -159,7 +159,7 @@ We had only read the avatar's place, through `SIMCONNECT_OBJECT_ID_USER_AVATAR` 
 
 **Asked:** what the crew sees when one pilot walks around after landing while the other takes off (user, 2026-12-06).
 
-**Expected:** what [01-avatars](01-avatars.md#known-limits) gave as a known limit: on the other machine, the walker's figure stands off by up to 400ms of the aircraft's travel.
+**Expected:** what [01-avatars](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-are-the-figures-known-limits.md) gave as a known limit: on the other machine, the walker's figure stands off by up to 400ms of the aircraft's travel.
 
 **Found:** from the code and arithmetic, with nothing run in the sim.
 
@@ -182,7 +182,7 @@ We had only read the avatar's place, through `SIMCONNECT_OBJECT_ID_USER_AVATAR` 
 - A routine test has the aircraft take off past a figure on foot.
   A bench case has the bench's pilot flying, James, take off at 40 m/s GS while the other pilot, Adam, stands 6m off the left side, and checks that on James's machine Adam's figure stays within 5cm of where he stands, upright.
 
-**Affects:** [01-avatars](01-avatars.md), whose first known limit becomes a pilot walking alongside a moving aircraft, who shows on another machine 400ms of its travel behind, about 1m at 5 kt GS.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), whose first known limit becomes a pilot walking alongside a moving aircraft, who shows on another machine 400ms of its travel behind, about 1m at 5 kt GS.
 
 ## 2026-12-06: Preflight's freeze held the pilot's avatar on foot, and with no model or seats to read, a pilot who sat down stayed a figure on foot
 
@@ -213,7 +213,7 @@ The user's differed from its run's checkpoints from the first figure feed on, fo
   - **The crew member's figure:** in the last flight, 570 of the 571 poses the user's PC took from the crew member put them on foot at [-16.39, -1.15, -0.99] in the same frame, where the freeze had held them, and a figure on foot stands in the aircraft's frame, so it moved with the aircraft as it taxied.
     The crew's "Inside the aircraft" switch stayed on through the taxi, and when the user turned it off, then "Walkaround" 1s later, only the second hid the figure.
 - **A streamed aircraft never counts as one whose model can't be read.**
-  Avatars starts the model's job only once the aircraft has a package folder, and a streamed one has none, so the job never runs, and so never fails, and the Figures tab's note and the match check's item never show, where [A machine that can't read the models](01-avatars.md#a-machine-that-cant-read-the-models) says they do.
+  Avatars starts the model's job only once the aircraft has a package folder, and a streamed one has none, so the job never runs, and so never fails, and the Figures tab's note and the match check's item never show, where [A machine that can't read the models](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-do-the-figures-do-when-a-pc-cant-read-the-aircrafts-model.md) says they do.
 
 **Changed:**
 
@@ -224,7 +224,7 @@ The user's differed from its run's checkpoints from the first figure feed on, fo
   The core masks the same events, so sending them through SimConnect needs a check, with two pilots in the sim, that our own mask doesn't take them.
 - Nothing changed for a streamed aircraft's note.
 
-**Affects:** [01-avatars](01-avatars.md) and [the sim seam](../core/03-sim-seam-and-wasm-module.md), each through a note at its top.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md) and [the sim seam](../core/03-sim-seam-and-wasm-module.md), each through a note at its top.
 
 **Evidence:** in [results](results), `2026-12-05-c172-figures-users-pc.txt` and `2026-12-05-c172-figures-crew-members-pc.txt`, the replays' lines, and `2026-12-05-c172-figures-probe.patch`, the log lines added for them.
 
@@ -254,7 +254,7 @@ Posing from it puts the nose wheel within about 10cm of where the sim draws it e
 Posing the gear takes two rules in `aircraft-model`'s walk of the templates: one for a use that gives `ANIM_SIMVAR`, and a table for the sim's gear and steering templates.
 The user deferred it, since the gear isn't a control, and a click there brings no hand rather than a wrong one (user, 2026-11-18).
 
-**Affects:** [01-avatars](01-avatars.md#known-limits), through a known limit.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-are-the-figures-known-limits.md), through a known limit.
 
 **Evidence:** the files named above; the offline posing's scripts weren't kept.
 
@@ -294,10 +294,10 @@ The 58P's profile locates no switch, so the script judged each click against the
 **Changed:**
 
 - The user accepted our module's update as measured, against the 91µs to 335µs at p99 they accepted for stage 16 (user, 2026-11-17).
-- The exterior's gear stays as its file stores it, a known limit of [01-avatars](01-avatars.md#known-limits), and posing it from the sim is deferred ([the entry above](#2026-11-18-the-58ps-gear-follows-gear-animation-position-through-the-sims-own-templates-which-aircraft-model-doesnt-read); user, 2026-11-18).
+- The exterior's gear stays as its file stores it, a known limit of [01-avatars](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-are-the-figures-known-limits.md), and posing it from the sim is deferred ([the entry above](#2026-11-18-the-58ps-gear-follows-gear-animation-position-through-the-sims-own-templates-which-aircraft-model-doesnt-read); user, 2026-11-18).
 - `tools/sim/camera.ts` asks for the left main wheel on foot, and with ChasePlane off, for the knob in view before the head holds still.
 
-**Affects:** [stage 16b](../build/plan.md#16b-a-following-pilots-camera), whose session this is, and [01-avatars](01-avatars.md#known-limits), through a known limit.
+**Affects:** [stage 16b](../build/plan.md#16b-a-following-pilots-camera), whose session this is, and [01-avatars](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-are-the-figures-known-limits.md), through a known limit.
 
 **Evidence:** the script's reports, [the first run](results/2026-11-17-stage-16b-session-first-run.txt) and [the on-foot retry](results/2026-11-17-stage-16b-session-on-foot-retry.txt), and [the replays' casts on foot](results/2026-11-17-stage-16b-session-on-foot-replay.txt).
 
@@ -333,7 +333,7 @@ Each cell is how far the reading sat from the pilot's eye, along the aircraft, a
 The routine host reads it during `Camera`'s frame, before it carries out any routine's writes, so it reads what p30 read before the routine host's frame.
 `WORLD` through a pose read from outside the sim also gave the eye, and the user chose the module's read, since it leans on no order of SimConnect's messages, and the platform's, since reading the camera is the sim seam's work, which any feature may need.
 
-**Affects:** [01-avatars](01-avatars.md), [03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md), [the code map](../architecture/02-code-map.md), and [testing](../build/02-testing.md), each through a note at its top.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), [03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md), [the code map](../architecture/02-code-map.md), and [testing](../build/02-testing.md), each through a note at its top.
 
 **Evidence:** [p30's report](../../../experiments/areas/avatars/results/p30-following-camera-2026-11-17-17-36-34.txt), with every reading from outside the sim in [its `.ndjson`](../../../experiments/areas/avatars/results/p30-following-camera-2026-11-17-17-36-34.ndjson) and every frame inside our module in [its `-module.csv`](../../../experiments/areas/avatars/results/p30-following-camera-2026-11-17-17-36-34-module.csv).
 
@@ -363,7 +363,7 @@ The mechanism this fits, unverified: the sim places the camera from the pose bef
 **Changed:** nothing in the code.
 [p30](../../../experiments/areas/avatars/p30-following-camera/run.ts) reads the camera on a following 58P in flight in each of `SimConnect_CameraGet`'s four referentials from outside the sim, and through `fsCameraGet` from inside our module on both sides of the routine host's frame, to find a reading the write doesn't shift.
 
-**Affects:** [01-avatars](01-avatars.md), whose note on the shift had it fit one frame, unverified.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), whose note on the shift had it fit one frame, unverified.
 
 **Evidence:** [results/2026-11-17-camera-shift-against-speed-and-frame-rate.txt](results/2026-11-17-camera-shift-against-speed-and-frame-rate.txt).
 
@@ -399,13 +399,13 @@ Both recordings replayed with every checkpoint matching, the host's on another C
 A correction worked out in the core, the aircraft's velocity times the frame's time, would leave the head moving by decimeters wherever frame times vary, since 5ms more or less at 85 m/s is 0.43m (arithmetic).
 What would settle the fix is a read, on a following 58P in flight, of the camera in each of `SimConnect_CameraGet`'s referentials beside the pose `Follow` wrote that frame, to find a reading the pose's write doesn't shift.
 
-**Affects:** [01-avatars](01-avatars.md), through a note at its top.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), through a note at its top.
 
 **Evidence:** [results/2026-11-12-camera-read-on-a-following-machine.txt](results/2026-11-12-camera-read-on-a-following-machine.txt), and the flight's logs, which [does a following aircraft move smoothly between two real PCs?](https://github.com/dual-input/memory/blob/main/notes/findings/does-a-following-aircraft-move-smoothly-between-two-real-pcs.md) names.
 
 ## 2026-11-11: With Steam's overlay open, the window under the cursor is still the sim's
 
-**Asked:** [01-avatars' known limits](01-avatars.md#known-limits) leave a click on another program's window over the sim's view bringing a hand, and name a check of the window under the cursor that would stop it.
+**Asked:** [01-avatars' known limits](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-are-the-figures-known-limits.md) leave a click on another program's window over the sim's view bringing a hand, and name a check of the window under the cursor that would stop it.
 Would that check swallow every click while an overlay such as Steam's is open over the sim?
 
 **Expected:** no prediction: an overlay can be a window of its own or drawn inside the game's.
@@ -420,7 +420,7 @@ Would that check swallow every click while an overlay such as Steam's is open ov
 **Changed:** nothing in the code.
 The check would swallow no click through Steam's overlay, and it can't tell a click on the overlay from one on the cockpit, so a hand still comes for a click in the overlay.
 
-**Affects:** [01-avatars](01-avatars.md), whose known limit can take the check when a stage builds it.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), whose known limit can take the check when a stage builds it.
 
 **Evidence:** [the first session's report](../../../experiments/areas/flight-model/results/2026-11-11-stage-16-session-first-run.txt) and [the second's](../../../experiments/areas/flight-model/results/2026-11-11-stage-16-session-second-run.txt).
 
@@ -434,7 +434,7 @@ The check would swallow no click through Steam's overlay, and it can't tell a cl
 
 - **On foot:** with `E:IS AVATAR` fixed, the second pilot's `Figure` read this pilot as `on-foot`, and the seat emptied.
 - **A flight restart:** through two restarts the second pilot's figure stayed in its seat and posed, seen from the cockpit and from outside, and its head then turned on command (user).
-  Neither the core's log nor the module's says whether a restart resets the sim's variables, so [the case about a reset](01-avatars.md#cases-for-the-bench) passes for a restart and stays open for a reset (unverified).
+  Neither the core's log nor the module's says whether a restart resets the sim's variables, so [the case about a reset](https://github.com/dual-input/memory/blob/main/parts/figures.md) passes for a restart and stays open for a reset (unverified).
 - **A yoke that moves:** the second pilot's hand stayed on its yoke through the yoke's full travel (user), so a frame maps to an animation's time as `aircraft-model` takes it, as far as the eye can tell.
 - **The yoke's buttons:** in the 58P they're nodes below `Yoke_L` and `Yoke_R` (read in bksq-aircraft-baronpro 0.1.1, `BaronProfessional_Base_INT.gltf`), and a click on the autopilot disconnect brought a `thumb`.
 - **The hand that stayed:** a click that takes the focus from the sim reads as in front at its press and not at its release, and the helper crossed the mouse only while the sim's window was in front, so the press crossed and the release didn't.
@@ -478,7 +478,7 @@ The check would swallow no click through Steam's overlay, and it can't tell a cl
 - The user accepted both budgets as measured for this stage: two figures in the cockpit cost about 0.13ms to 0.21ms of an 18ms frame, and the module about 0.14ms (user, 2026-11-05).
 - New seats start from the 58P's tuned knees, feet, and eye, and the Figures tab says when an aircraft has no profile (user, 2026-11-05).
 
-**Affects:** [01-avatars](01-avatars.md), [04-core-helper](../core/04-core-helper.md), [the code map](../architecture/02-code-map.md), and [stage 17](../build/plan.md#17-avatars).
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), [04-core-helper](../core/04-core-helper.md), [the code map](../architecture/02-code-map.md), and [stage 17](../build/plan.md#17-avatars).
 
 **Evidence:** [the update times](../../../experiments/areas/avatars/results/p29-update-times-2026-11-05-17-45-50.ndjson), [the crowd](../../../experiments/areas/avatars/results/p29-crowd-2026-11-05-18-27-18.ndjson), its [invalid first run](../../../experiments/areas/avatars/results/p29-crowd-2026-11-05-18-22-52.ndjson), and [the objects near the aircraft](../../../experiments/areas/avatars/results/p29-titles-2026-11-05-18-00-15.ndjson).
 
@@ -517,7 +517,7 @@ The first run's median speed was 2.03 m/s and its top speed 6.13 m/s, and the ot
 - The same run settled that this pilot's own figure on foot hides its head and neck and fades its hands, as in a seat (user, 2026-11-05).
 - The arch waits for the later pass on the figure (user, 2026-11-05).
 
-**Affects:** [01-avatars](01-avatars.md), and [stage 17](../build/plan.md#17-avatars).
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), and [stage 17](../build/plan.md#17-avatars).
 
 **Evidence:** [the spring](../../../experiments/areas/avatars/results/p29-own-figure-lag-2026-11-05-17-10-42.ndjson), [the lead](../../../experiments/areas/avatars/results/p29-own-figure-lag-2026-11-05-17-32-10.ndjson), [the lead, with the avatar's speeds](../../../experiments/areas/avatars/results/p29-own-figure-lag-2026-11-05-17-38-19.ndjson), and [no lead](../../../experiments/areas/avatars/results/p29-own-figure-lag-2026-11-05-17-46-58.ndjson).
 
@@ -568,7 +568,7 @@ The session stopped early at the user's word, so part of the list is still open.
 
 **Still to do in the sim:** on foot again with the fix, a live figure's `Z:` values across a reset, a hand on a yoke that moves, the 58P's yoke buttons, `Figure` against 0.1ms with two figures, and frame time against p28.
 
-**Affects:** [01-avatars](01-avatars.md#known-limits), and [stage 17](../build/plan.md#17-avatars).
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-are-the-figures-known-limits.md), and [stage 17](../build/plan.md#17-avatars).
 
 ## 2026-11-05: The figure's closest level of detail draws 47,104 triangles, since the pilots sit an arm's length apart
 
@@ -608,9 +608,9 @@ The `minSize` of each stays at 40, 12, and 0 until the session in the sim shows 
 | Baron 58P | 29.2 MB | 802,277 | 0.18s | 5.8ms | 14.0 MB |
 | Bluebird 757-200, `bbs-757-200-pw` | 582.9 MB | 15,512,386 | 4.07s | 136.8ms | 238.6 MB |
 
-- So the 757 runs past three of [01-avatars' budgets](01-avatars.md#budgets): 60 MB for the model and 2s for the job, both set for the 58P, and the loop's 1ms, and its cast stays well inside, at 31µs at p99.
+- So the 757 runs past three of [01-avatars' budgets](https://github.com/dual-input/memory/blob/main/parts/figures.md): 60 MB for the model and 2s for the job, both set for the 58P, and the loop's 1ms, and its cast stays well inside, at 31µs at p99.
   The model stays in memory through the flight, and while it's handed over the core holds up to three copies, about 1.7 GB for the 757 (arithmetic from the kernel's copy and the recording's).
-- The A380 ships as `.fsc`, so its `aircraft.cfg` isn't on disk: the job fails at once, and the pilot gets the tab's note and the crew the match item, as [a machine that can't read the models](01-avatars.md#a-machine-that-cant-read-the-models) has it (read in inibuilds-aircraft-a380, in Official2024).
+- The A380 ships as `.fsc`, so its `aircraft.cfg` isn't on disk: the job fails at once, and the pilot gets the tab's note and the crew the match item, as [a machine that can't read the models](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-do-the-figures-do-when-a-pc-cant-read-the-aircrafts-model.md) has it (read in inibuilds-aircraft-a380, in Official2024).
 - The A350 and the A220 are modular: `common/model/interior.xml` names a `Helper.gltf` with nothing in it, and a preset's `attached_objects.cfg` attaches the real cockpit (read in inibuilds-aircraft-a350, in `A350-1000_Default_Cabin`).
   `aircraft-model` doesn't read attachments, so the job built a model of 0 triangles and called it taken: no click brought a hand, and nothing said why.
   p27 ran in the A350 on three cockpit files it was pointed at, which `aircraft-model`'s walk doesn't find.
@@ -619,12 +619,12 @@ The `minSize` of each stays at 40, 12, and 0 until the session in the sim shows 
 **Changed:** a cockpit with no triangles now fails the job, so it reads as a model that machine can't read, with a test and a bench case.
 The user accepted the loop's cost as a known limit, and left the deadband's run to tuning in the sim (user, 2026-11-04); 01-avatars' note at the top and its known limits say so.
 
-**Affects:** [01-avatars](01-avatars.md#known-limits).
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-are-the-figures-known-limits.md).
 Reading a modular aircraft's attachments is unplanned, and whatever does will meet the sizes above, since the A350's parts come to 4.3 GB of glTF and buffers, every level of detail included.
 
 ## 2026-11-04: The bench runs 17 of 01-avatars' 19 cases on an aircraft of our own, the hands keep their times, and the model costs the loop 5.6ms a load against a budget of 1ms
 
-**Asked:** whether avatars does on two cores what [its cases for the bench](01-avatars.md#cases-for-the-bench) say, off the sim, on an aircraft package of our own, and whether the 58P's model stays inside [its budgets](01-avatars.md#budgets).
+**Asked:** whether avatars does on two cores what [its cases for the bench](https://github.com/dual-input/memory/blob/main/parts/figures.md) say, off the sim, on an aircraft package of our own, and whether the 58P's model stays inside [its budgets](https://github.com/dual-input/memory/blob/main/parts/figures.md).
 
 **Expected:** the cases to pass, with the times as written, and the model taken within the 1ms of a handler, since the design reads the buffer in place.
 
@@ -647,11 +647,11 @@ Reading a modular aircraft's attachments is unplanned, and whatever does will me
 **Changed:** [the plan's stage 17](../build/plan.md#17-avatars) has its bench, and 01-avatars' list for the sim gains whether a live figure's `Z:` values survive a reset of the sim's variables, which the stand-in can't show.
 Whether the 1ms budget moves, and whether the deadband's run changes, are the user's to decide.
 
-**Affects:** [01-avatars](01-avatars.md#budgets), the code map's 1ms for a handler in [what a handler sees and does](../architecture/02-code-map.md#what-a-handler-sees-and-does).
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), the code map's 1ms for a handler in [what a handler sees and does](../architecture/02-code-map.md#what-a-handler-sees-and-does).
 
 ## 2026-10-25: Stage 17 settles five items 01-avatars left open: a run of its own, the seat in the pose, an info item for a model a machine can't read, VR as a known limit, and an eye on what the figure costs
 
-**Asked:** at the start of the build's stage for avatars ([stage 17](../build/plan.md#17-avatars)), the user decided the items [01-avatars](01-avatars.md#left-open) left to it that its code depends on, and how much the figure's cost weighs now.
+**Asked:** at the start of the build's stage for avatars ([stage 17](../build/plan.md#17-avatars)), the user decided the items [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md) left to it that its code depends on, and how much the figure's cost weighs now.
 
 **Expected:** the design's defaults where it had them, a walk alone on foot, and the figure's cost left to the passenger feature that p28 measured for ([entry below](#2026-10-05-each-figure-poses-from-its-own-objects-variables-and-costs-frame-time-in-view-and-almost-none-out-of-view)).
 
@@ -666,13 +666,13 @@ Whether the 1ms budget moves, and whether the deadband's run changes, are the us
 - The figure's cost is weighed now rather than in a later pass for many figures (user, 2026-10-25): a model with no more triangles, nodes, and materials than its look needs, with levels of detail; `Figure` changing a joint, and writing it, only when it moved past what shows; and its frame time measured in the sim against p28's figure.
   Writes cost nothing p28 could measure, and drawing and animating changed joints cost the rest (same entry below), so the savings come from changing less and drawing less.
 
-**Changed:** the notes at the top of [01-avatars](01-avatars.md) give these, and [stage 17](../build/plan.md#17-avatars) builds them.
+**Changed:** the notes at the top of [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md) give these, and [stage 17](../build/plan.md#17-avatars) builds them.
 
-**Affects:** [01-avatars](01-avatars.md), [the session's units](../session/02-units.md#the-match-check), whose match check gains the `info` level.
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md), [the session's units](../session/02-units.md#the-match-check), whose match check gains the `info` level.
 
 ## 2026-10-17: The 58P's models need no glTF compression but carry MSFS's own vertex layouts, and no Rust crate reads them, their behavior files, and their code as the core needs
 
-**Asked:** for node 6.13's [aircraft-model engine](01-avatars.md#the-aircraft-model), what the 58P's and the Comanche's model files hold, and which Rust crates read glTF, behavior XML, and calculator code, and cast a ray, within the loop's rules ([one loop](../architecture/02-code-map.md#one-loop)).
+**Asked:** for node 6.13's [aircraft-model engine](https://github.com/dual-input/memory/blob/main/parts/figures/aircraft-model.md), what the 58P's and the Comanche's model files hold, and which Rust crates read glTF, behavior XML, and calculator code, and cast a ray, within the loop's rules ([one loop](../architecture/02-code-map.md#one-loop)).
 
 **Expected:** plain glTF, as the probes' own reader took it ([entry below](#2026-10-03-a-clicks-ray-cast-into-the-cockpit-model-finds-the-control-the-pilot-clicked-with-no-names-but-the-run-couldnt-pin-down-the-field-of-view)), and a crate for each job.
 
@@ -686,11 +686,11 @@ Whether the 1ms budget moves, and whether the deadband's run changes, are the us
 - Of the BVH crates, `bvh` 0.13 turns on rayon by default and comes to about 415 MB at 2.6 million triangles, `obvhs` 0.4 calls `Instant::now()` in one of its builders, and `parry3d` 0.31 brings about 10 crates, while Clippy's rules see only our own crates.
 - No Rust crate runs MSFS's calculator code; the probes' own operator set ran 310 of the 58P's 406 animation and visibility codes, and most of the rest failed on template parameters and `@` macros left unexpanded.
 
-**Changed:** the aircraft model is four engines of our own, three of them small, on `serde_json` and `quick-xml`, as [the aircraft model](01-avatars.md#the-aircraft-model) designs them.
+**Changed:** the aircraft model is four engines of our own, three of them small, on `serde_json` and `quick-xml`, as [the aircraft model](https://github.com/dual-input/memory/blob/main/parts/figures/aircraft-model.md) designs them.
 
-**Affects:** [01-avatars](01-avatars.md).
+**Affects:** [01-avatars](https://github.com/dual-input/memory/blob/main/parts/figures.md).
 
-**Evidence:** [the research's report](results/2026-10-17-aircraft-model-research.txt).
+**Evidence:** [the research's report](../../../experiments/areas/avatars/results/2026-10-17-aircraft-model-research.txt).
 
 ## 2026-10-05: Each figure poses from its own object's variables, and costs frame time in view and almost none out of view
 
@@ -808,13 +808,13 @@ The pilot tuned them by eye, in a file the probe read again whenever it changed.
 
 - A released hand stays 150ms on the spot, where p20 settled on 0.25s ([entry below](#2026-10-03-during-a-drag-the-cursor-keeps-moving-and-gliding-on-the-touched-surfaces-plane-keeps-the-hand-on-a-lever-where-a-fresh-cast-falls-through)).
 - It hovers 1.5cm off the spot for 500ms before the hands go home, where p21 hovered 5cm off it for 2s, and the pilot found that the hands felt right in the Baron ([entry below](#2026-10-03-with-a-run-of-clicks-treated-as-one-session-115-taps-took-9-swaps-instead-of-one-swap-a-click)).
-- The stick hand's center sits on the grip's surface, where the yoke hand's sits one hand's radius out of the horn's ([tentative decisions](decisions.md#the-yoke-hand-holds-the-grips-the-aircraft-marks-or-their-copy-on-the-copilots-yoke)).
+- The stick hand's center sits on the grip's surface, where the yoke hand's sits one hand's radius out of the horn's ([tentative decisions](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-figures-hand-hold-the-yoke.md)).
 
 p21's 2s kept the hands as they were through a run of clicks, 115 taps in 9 sessions, and p27's 500ms sent them home after 58 of 142 taps; no run records whether the pilot saw that as a fault.
 Neither set of values ran in the other's aircraft, so whether the difference comes from the controls, the cockpits, or the pilot's eye after more hours with the figure is unknown.
 [6.13](../architecture/plan.md#613-avatars) picks the values.
 
-**Affects:** [the avatars' tentative decisions](decisions.md), whose hand timing and yoke hand come from the yoke probes and whose hand rules leave sidesticks out, [6.13](../architecture/plan.md#613-avatars), and the idea [Avatar sync](../product/ideas.md#avatar-sync).
+**Affects:** [the avatars' tentative decisions](https://github.com/dual-input/memory/blob/main/parts/figures/hands.md), whose hand timing and yoke hand come from the yoke probes and whose hand rules leave sidesticks out, [6.13](../architecture/plan.md#613-avatars), and the idea [Avatar sync](../product/ideas.md#avatar-sync).
 
 **Evidence:** p27's seven runs in [experiments/areas/avatars/results](../../../experiments/areas/avatars/results), `p27-a350-figure-2026-10-04-16-05-53`, `-16-22-59`, `-16-26-14`, `-16-28-31`, `-16-35-41`, `-16-40-42`, and `-16-45-44`, each `.txt` and `.ndjson`, whose `tune` lines hold the settings; the pilot's verdicts in the comments of [p27-a350-figure.mjs](../../../experiments/areas/avatars/p27-a350-figure.mjs).
 
@@ -841,7 +841,7 @@ Neither set of values ran in the other's aircraft, so whether the difference com
 **Changed:** a figure placed on a sphere earth moves by up to 0.56% of its distance from the reference point, 14cm at an A350's seat, so whatever places the figure in the product uses WGS 84's radii at the aircraft's latitude.
 The same holds for turning the `WORLD` camera into the aircraft's frame, which the probes do on the same sphere.
 
-**Affects:** [the avatars' tentative decisions](decisions.md), whose module places the figure and whose ray turns the `WORLD` camera into the aircraft's frame, and [6.13](../architecture/plan.md#613-avatars).
+**Affects:** [the avatars' tentative decisions](https://github.com/dual-input/memory/blob/main/parts/figures/hands.md), whose module places the figure and whose ray turns the `WORLD` camera into the aircraft's frame, and [6.13](../architecture/plan.md#613-avatars).
 
 **Evidence:** [tools/frames.mjs](../../../experiments/areas/avatars/tools/frames.mjs), and `moduleOffset()` and the header in [p27-a350-figure.mjs](../../../experiments/areas/avatars/p27-a350-figure.mjs); the correction each run sent is in its `figure` line, such as [p27's second run](../../../experiments/areas/avatars/results/p27-a350-figure-2026-10-04-16-22-59.txt).
 
@@ -879,7 +879,7 @@ The same holds for turning the `WORLD` camera into the aircraft's frame, which t
 **Changed:** p27 kept these rules in the A350 and tuned the timing ([entry above](#2026-10-04-in-the-a350-the-pilot-cut-the-hands-time-on-the-spot-to-150ms-and-its-hover-to-500ms-at-15cm-and-sent-it-back-in-03s-on-a-curve-that-eases-out)).
 In the A220, a hand on the first officer's stick stays still whatever is flown, since nothing moves that stick.
 
-**Affects:** [the avatars' tentative decisions](decisions.md), whose hand rules leave sidesticks out.
+**Affects:** [the avatars' tentative decisions](https://github.com/dual-input/memory/blob/main/parts/figures/hands.md), whose hand rules leave sidesticks out.
 
 **Evidence:** [p26's run](../../../experiments/areas/avatars/results/p26-a220-figure-2026-10-04-15-02-35.txt), and its record, `p26-a220-figure-2026-10-04-15-02-35.ndjson`, whose system events show the pause and the flights that followed.
 
@@ -930,7 +930,7 @@ Only the Fenix marks that point, and only on the captain's stick, so elsewhere i
 Posing the Fenix's and the A350's sticks needs the template expanded and the compiled strings resolved.
 The hand rules still need a sidestick version, since a pilot holds the stick with the outboard hand and never hands it to the other.
 
-**Affects:** [the avatars' tentative decisions](decisions.md), whose grip rule names only yoke nodes and whose hand rules leave sidesticks out, and the idea [Avatar sync](../product/ideas.md#avatar-sync).
+**Affects:** [the avatars' tentative decisions](https://github.com/dual-input/memory/blob/main/parts/figures/hands.md), whose grip rule names only yoke nodes and whose hand rules leave sidesticks out, and the idea [Avatar sync](../product/ideas.md#avatar-sync).
 
 **Evidence:** [tools/grips.mjs](../../../experiments/areas/avatars/tools/grips.mjs) and its [run](../../../experiments/areas/avatars/results/grips-2026-10-04.txt), and [tools/stick.mjs](../../../experiments/areas/avatars/tools/stick.mjs) and its [run](../../../experiments/areas/avatars/results/stick-2026-10-04.txt).
 
@@ -961,7 +961,7 @@ Where a copilot's yoke repeats the pilot's, its grips can come from the pilot's,
 The missed frame needs looking into when the product builds the figure.
 A click on a yoke's wheel itself still falls under the thumb rule, which needs a rule of its own ([entry below](#2026-10-03-one-hand-holds-the-yoke-through-its-whole-travel-posed-from-the-aircrafts-own-code-while-the-other-taps-and-they-swap-by-side)).
 
-**Affects:** [the avatars' tentative decisions](decisions.md) and the idea [Avatar sync](../product/ideas.md#avatar-sync).
+**Affects:** [the avatars' tentative decisions](https://github.com/dual-input/memory/blob/main/parts/figures/hands.md) and the idea [Avatar sync](../product/ideas.md#avatar-sync).
 
 **Evidence:** [p25's run](../../../experiments/areas/avatars/results/p25-figure-hands-2026-10-03-15-04-36.txt), and its record with the figure's per-tick writes taken out.
 

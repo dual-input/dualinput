@@ -7,6 +7,9 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 ```
 
 > **Note**
+> Since 2026-12-18, CI's run on the release pull request skips every job but `All checks passed` when someone approves it, so where [a release](#a-release) says nobody approves it, an approval no longer runs the checks or the bench: [the release pull request's CI skips its jobs](https://github.com/dual-input/memory/blob/main/notes/changes/2026-12-18-the-release-pull-requests-ci-skips-its-jobs.md).
+
+> **Note**
 > Since 2026-12-18, a release's published notes are the merged pull request's description with one more line below it, a link to every change on the project memory's Changes page, so where this page says the description is the notes, it means the notes as the user writes them: [release notes end with a link to every change](https://github.com/dual-input/memory/blob/main/notes/changes/2026-12-18-release-notes-end-with-a-link-to-every-change.md).
 
 > **Note**

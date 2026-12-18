@@ -9,10 +9,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 
 - [learn/foundations/outline.md](learn/foundations/outline.md): the foundations course, the concepts we need to build Dual Input, in the order we'll learn them, with the depth each one gets.
 - [areas/commbus/log.md](areas/commbus/log.md): what our experiments found about reading an aircraft's CommBus traffic from panel JavaScript, on the Synaptic A220, the A2A PA-24, and the iniBuilds A350, and listening and publishing on the avionics framework's `wt.eb.evt`.
-- [areas/flight-controls/log.md](areas/flight-controls/log.md): what our experiments found about keeping a pilot's own flight controls out of the sim by masking key events.
-- [areas/environment/log.md](areas/environment/log.md): what our experiments found about the sim's pause, simulation rate, and time of day, and setting them from SimConnect.
-- [areas/flight-model/log.md](areas/flight-model/log.md): what our experiments found about a following machine setting a frozen aircraft from the flying machine's values, on the Black Square Baron 58P.
-- [areas/flight-model/01-flight-model-sync.md](areas/flight-model/01-flight-model-sync.md): how the flying machine's pose, velocities, and flight controls reach each following machine's aircraft, on which clock each sample is stamped, and how a following machine draws the aircraft through a gap, a pause, and a handover.
 - [areas/control/01-take-control.md](areas/control/01-take-control.md): how a bound key or button, or a button in the apps, takes control, as a single or a long press, what a refused press and a pass show, and how a pilot binds the key.
 - [areas/control/log.md](areas/control/log.md): what we found about passing control between pilots, such as the research on recognizing the voice phrases on the pilot's PC, which left v1 for Soon.
 - [areas/pointer-sync/01-pointer-sync.md](areas/pointer-sync/01-pointer-sync.md): how a press or drag on a synced display reaches the crew's displays as it happens and plays there, and when a display takes no press because it can't sync one.
@@ -47,7 +43,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/002-core-starts-with-every-sim-run.md](decisions/002-core-starts-with-every-sim-run.md): The core starts with every sim run.
 - [decisions/003-watcher-keeps-blurpage-copy-current.md](decisions/003-watcher-keeps-blurpage-copy-current.md): The watcher keeps the BlurPage copy current.
 - [decisions/004-core-works-out-figures-hand.md](decisions/004-core-works-out-figures-hand.md): The core works out where the figure's hand goes.
-- [decisions/005-wasm-module-writes-following-aircraft.md](decisions/005-wasm-module-writes-following-aircraft.md): Our WASM module writes the following aircraft.
 - [decisions/006-core-catches-take-control-input.md](decisions/006-core-catches-take-control-input.md): The core catches the take-control key and buttons.
 - [decisions/007-core-runs-audio.md](decisions/007-core-runs-audio.md): The core runs Dual Input's audio.
 - [decisions/008-every-link-ends-at-core.md](decisions/008-every-link-ends-at-core.md): Every link between our components ends at the core.
@@ -66,7 +61,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/021-profiles-and-plugins-apart-from-releases.md](decisions/021-profiles-and-plugins-apart-from-releases.md): Profiles and plugins reach pilots apart from Dual Input's releases.
 - [decisions/022-random-uuids-as-text.md](decisions/022-random-uuids-as-text.md): Sessions and pilots are named by random UUIDs, carried as text where JSON or TypeScript reads them.
 - [decisions/023-pilot-id-and-restart-count.md](decisions/023-pilot-id-and-restart-count.md): A pilot keeps their ID through a core restart, and the core counts its restarts.
-- [decisions/024-times-in-microseconds-on-monotonic-clock.md](decisions/024-times-in-microseconds-on-monotonic-clock.md): A time in a message is µs on the sender's PC's monotonic clock.
 - [decisions/025-messages-in-one-rust-crate.md](decisions/025-messages-in-one-rust-crate.md): Messages are defined in one Rust crate: JSON typed by ts-rs for TypeScript, fixed-width structs in data slots, and length-prefixed binary to the helper.
 - [decisions/026-first-message-carries-version-and-hash.md](decisions/026-first-message-carries-version-and-hash.md): Every first message carries one version number and a hash of the message crate.
 - [decisions/027-core-runs-on-tokio.md](decisions/027-core-runs-on-tokio.md): The core runs on tokio.

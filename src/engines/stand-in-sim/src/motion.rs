@@ -1,8 +1,7 @@
 //! How the stand-in's aircraft moves: each frame by its velocities, as the sim's does, with
 //! each freeze holding its part of the pose and none of them the velocities, as the sim's
 //! freezes held a Baron's pose while its velocities ran on (measured on MSFS 2024,
-//! 2026-10-03, record/areas/flight-model/log.md, "Freezing holds the pose but not the
-//! velocities"). So a leading aircraft's samples move, and a follower let go flies on from the
+//! 2026-10-03). So a leading aircraft's samples move, and a follower let go flies on from the
 //! velocities last written (record/areas/build/02-testing.md, "What it models").
 //!
 //! The stand-in has no flight model: nothing changes a velocity but a write, so an aircraft
@@ -23,10 +22,7 @@ const FT_PER_S_IN_KNOTS: f64 = FT * 3_600.0 / 1_852.0;
 /// in radians per second, x about the pitch axis, y about the heading's, and z about the
 /// bank's, each in the sign its angle counts in. `E:SIMULATION RATE` multiplies the motion,
 /// and a rate nothing set counts as 1. A raised rate moved the sim's aircraft that many times
-/// faster than its velocity (measured on MSFS 2024, 2026-11-11,
-/// record/areas/flight-model/log.md, "Seated on the pose `Follow` says it writes, a figure
-/// keeps its seat on the following machine, and the 58P banks and pitches with the aircraft it
-/// follows").
+/// faster than its velocity (measured on MSFS 2024, 2026-11-11).
 pub(crate) fn fly(aircraft: &mut Aircraft, seconds: f64) {
     let rate = match aircraft.number("SIMULATION RATE") {
         r if r > 0.0 => r,

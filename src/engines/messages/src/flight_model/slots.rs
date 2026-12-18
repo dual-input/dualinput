@@ -5,8 +5,7 @@
 use bytemuck::{Pod, Zeroable};
 use serde::{Deserialize, Serialize};
 
-/// The aircraft at one moment, each field as the sim's variable gives it
-/// (record/areas/flight-model/01-flight-model-sync.md, "The sample"). Position stays `f64`,
+/// The aircraft at one moment, each field as the sim's variable gives it. Position stays `f64`,
 /// since an `f32` latitude steps by about 0.4m.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable, Serialize, Deserialize)]
 #[repr(C)]

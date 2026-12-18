@@ -120,8 +120,7 @@ pub struct SimAwareness {
     /// `AircraftLoaded` state's answer when Starting gave way to Ready to fly or Flying.
     pub aircraft: Option<Aircraft>,
     /// The aircraft the sim last loaded, in a load or not, as the main menu loads the one it has
-    /// selected, which the apps name before any flight (measured on MSFS 2024, 2026-10-07,
-    /// record/areas/flight-controls/log.md).
+    /// selected, which the apps name before any flight (measured on MSFS 2024, 2026-10-07).
     pub selected: Option<Aircraft>,
     /// Where the flight the sim service last read departed.
     pub departure: Option<Departure>,

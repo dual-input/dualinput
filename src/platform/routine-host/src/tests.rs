@@ -744,8 +744,7 @@ fn a_report_and_events_with_values_go_out_once_every_frame_has_run() {
 /// delays drawn from the round trips of 2026-10-09's flight, 10.2ms at least, 16.6ms at the
 /// median, 22.1ms at the 95th percentile, and 44.6ms at most, the host's offset settles
 /// within 2ms of where it ends, 10s after its first header, keeps it through a flight load
-/// with no header, and holds through a 2-hour run
-/// (record/areas/flight-model/01-flight-model-sync.md, "Cases for the bench" and "Budgets").
+/// with no header, and holds through a 2-hour run.
 #[test]
 fn the_offset_settles_within_2ms_in_10s_and_holds_for_2_hours() {
     const BEHIND: u64 = 12_000_000;

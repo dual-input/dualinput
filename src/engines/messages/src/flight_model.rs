@@ -1,6 +1,5 @@
 //! Flight-model sync's messages: the sample the flying machine's core sends the crew, and the
-//! routines `Lead` and `Follow` in our WASM module
-//! (record/areas/flight-model/01-flight-model-sync.md, "The sample").
+//! routines `Lead` and `Follow` in our WASM module.
 
 pub mod slots;
 
@@ -43,8 +42,7 @@ pub const FOLLOW: RoutineId = RoutineId {
 mod tests {
     use super::*;
 
-    /// The design counts a sample under 90 bytes
-    /// (record/areas/flight-model/01-flight-model-sync.md, "The sample").
+    /// The design counts a sample under 90 bytes.
     #[test]
     fn a_sample_is_under_90_bytes_in_postcard() {
         let sample = Sample {

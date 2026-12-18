@@ -103,7 +103,7 @@ Kilometers per hour | kilometer/hour | kilometers/hour | kph
 Feet per second | feet/second | ft per second  # feet per second and ft per second: variable pages, A:DESIGN SPEED CLIMB and A:TCAS INTRUDER VERTICAL SPEED
 # feet per minute: variable pages, A:TYPICAL DESCENT RATE; and the 58P's profile reads
 # A:AUTOPILOT VERTICAL HOLD VAR:1 in it (measured on MSFS 2024, 2026-11-11,
-# record/areas/flight-model/results/2026-11-11-flight-with-friends-pilot-a-core-log.txt).
+# experiments/areas/flight-model/results/2026-11-11-flight-with-friends-pilot-a-core-log.txt).
 Feet per minute | feet/minute | ft/min
 Miles per hour | mile per hour | mph
 Knots | knot

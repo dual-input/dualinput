@@ -1,6 +1,6 @@
 //! Flight-model sync's routines in our WASM module: `Lead`, which reads the flying aircraft
 //! about 20 times a second, and `Follow`, which freezes a following aircraft and draws it
-//! from those reads (record/areas/flight-model/01-flight-model-sync.md).
+//! from those reads.
 //!
 //! Both run inside the sim's frame, since a write from outside the sim stutters in a moving
 //! cockpit (measured on MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "Writes from

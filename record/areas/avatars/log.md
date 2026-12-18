@@ -65,7 +65,7 @@ The user walked around freely, and saw the pilot flying's controls move from out
 Whether they sat down and got out again meanwhile we didn't note, so the change of route as a pilot does is unseen.
 
 The core's own unfreeze, for a module that stopped while it held the freeze ([the module's status](../core/03-sim-seam-and-wasm-module.md#the-modules-status)), still goes to object 0, so with the pilot on foot it leaves the aircraft frozen.
-**Affects:** [03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md)'s first note, and [01-flight-model-sync](../flight-model/01-flight-model-sync.md#its-first-frames)'s note on a joiner on foot.
+**Affects:** [03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md)'s first note, and the flight model's note on a joiner on foot, now [where does a joiner's aircraft go as they enter the flight?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/where-does-a-joiners-aircraft-go-as-they-enter-the-flight.md)
 
 ## 2026-12-15: An outfit with a tiny mesh on the sim's skeleton hides the sim's avatar, and the sim offers it only with a texture.cfg
 
@@ -151,9 +151,9 @@ We had only read the avatar's place, through `SIMCONNECT_OBJECT_ID_USER_AVATAR` 
 - A playback of the recorder also writes its first sample at once, so an author on foot beside the aircraft goes with it to where the recording starts.
 - A routine test turns the aircraft 171° with the pilot by its door, and flight-model's bench case of a joiner 10m from the pilot flying's stand loads the joiner's aircraft facing north with the joiner on foot by its door, and checks that the placement's turn to east leaves them by the door within 5cm, facing where they faced.
   On our development machine, with MSFS taking 42% of the CPU, the case passed in 3 runs, and with the carry turned off it failed with the joiner 14.14m from the door.
-  The scenario's first test failed on its timing budgets in all 4 runs, with the carry and without, as it did under load on 2026-11-12 ([flight-model results](../flight-model/results/2026-11-12-stage-16-bench-flight-model-second-rerun.txt)).
+  The scenario's first test failed on its timing budgets in all 4 runs, with the carry and without, as it did under load on 2026-11-12 ([flight-model results](../../../experiments/areas/flight-model/results/2026-11-12-stage-16-bench-flight-model-second-rerun.txt)).
 
-**Affects:** [01-flight-model-sync](../flight-model/01-flight-model-sync.md#its-first-frames)'s first frames, through a note at its top.
+**Affects:** the flight model's first frames, now [where does a joiner's aircraft go as they enter the flight?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/where-does-a-joiners-aircraft-go-as-they-enter-the-flight.md)
 
 ## 2026-12-06: A figure on foot stands at its pilot's place on the earth, so a pilot who stays out while the aircraft takes off stays where they stand
 
@@ -163,13 +163,13 @@ We had only read the avatar's place, through `SIMCONNECT_OBJECT_ID_USER_AVATAR` 
 
 **Found:** from the code and arithmetic, with nothing run in the sim.
 
-- The walker's machine follows the aircraft, so `Follow` draws it there 400ms behind where the flying machine draws it ([drawing](../flight-model/01-flight-model-sync.md#drawing)).
+- The walker's machine follows the aircraft, so `Follow` draws it there 400ms behind where the flying machine draws it ([how a following PC draws the aircraft](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-following-pc-draw-the-aircraft.md)).
   The walker's core put their place in the frame of that aircraft, and the flying machine placed the figure at the same spot in the frame of its own aircraft, 400ms further along.
   So on the flying machine a pilot standing still slid along with the aircraft: about 6m from where they stood at 30 kt GS, and 25m at 120 kt GS, and rose with it once it climbed.
 - `Figure` turned a figure on foot by the aircraft's pitch and bank, so the figure leaned as the aircraft did, in a climb and beside a parked aircraft that sits nose-high.
 - In the aircraft's frame, a figure kept its spot on the aircraft even where the two machines draw the aircraft a little apart.
   They draw it apart only while it moves, since `Follow` writes the flying machine's pose 400ms late, and a parked aircraft's pose doesn't change in 400ms.
-  Two PCs with the same scenery also agreed on the ground's elevation (seen on MSFS 2024, 2026-11-12, [flight-model log](../flight-model/log.md#2026-11-12-two-pilots-on-two-pcs-flew-one-58p-smoothly-through-13-handovers-over-a-relayed-link-and-after-a-handover-with-the-autopilot-engaged-the-aircraft-drifted)).
+  Two PCs with the same scenery also agreed on the ground's elevation (seen on MSFS 2024, 2026-11-12, [does a frozen aircraft know it's on the ground?](https://github.com/dual-input/memory/blob/main/notes/findings/does-a-frozen-aircraft-know-its-on-the-ground.md)).
   So while the aircraft is parked, a figure placed on the earth lands where the aircraft's frame put it: a pilot standing at a wheel's chock shows at that chock on both machines.
 - The sim doesn't let a pilot get out while the aircraft moves (user, 2026-12-06), so a pilot is on foot beside a moving aircraft only when their crew member moves it while they're out.
 
@@ -282,7 +282,7 @@ The 58P's profile locates no switch, so the script judged each click against the
   Rays cast up from the ground under the aircraft met both main tires, 1.5m either side of the center, and under the nose a gear door 0.3m up: our posed exterior has the nose gear stowed, so a ray through where the sim draws the nose wheel meets nothing.
   That's the gap [p22 found](#2026-10-03-on-foot-outside-the-click-ray-lands-within-1cm-on-the-exterior-and-the-pilot-clicks-from-up-to-6m-away): the sim's templates drive the gear, and `aircraft-model` leaves it as the file stores it.
   In a second run, a click on the nose's skin on foot brought a hand on the nose, where its ray met it.
-- **Our module's update**, over the 300 frames before each reading, against the stage 16 figures in [the flight-model log](../flight-model/log.md#2026-11-11-seated-on-the-pose-follow-says-it-writes-a-figure-keeps-its-seat-on-the-following-machine-and-the-58p-banks-and-pitches-with-the-aircraft-it-follows): 91µs to 180µs at p99 with `Lead`, and 207µs to 335µs with `Follow`.
+- **Our module's update**, over the 300 frames before each reading, against the stage 16 figures in [how long does our module's update take with Lead or Follow?](https://github.com/dual-input/memory/blob/main/notes/findings/how-long-does-our-modules-update-take-with-lead-or-follow.md): 91µs to 180µs at p99 with `Lead`, and 207µs to 335µs with `Follow`.
 
   | Routines running | p50 | p99 | Most |
   | --- | --- | --- | --- |
@@ -401,7 +401,7 @@ What would settle the fix is a read, on a following 58P in flight, of the camera
 
 **Affects:** [01-avatars](01-avatars.md), through a note at its top.
 
-**Evidence:** [results/2026-11-12-camera-read-on-a-following-machine.txt](results/2026-11-12-camera-read-on-a-following-machine.txt), and the recordings' logs in [the flight's entry](../flight-model/log.md#2026-11-12-two-pilots-on-two-pcs-flew-one-58p-smoothly-through-13-handovers-over-a-relayed-link-and-after-a-handover-with-the-autopilot-engaged-the-aircraft-drifted).
+**Evidence:** [results/2026-11-12-camera-read-on-a-following-machine.txt](results/2026-11-12-camera-read-on-a-following-machine.txt), and the flight's logs, which [does a following aircraft move smoothly between two real PCs?](https://github.com/dual-input/memory/blob/main/notes/findings/does-a-following-aircraft-move-smoothly-between-two-real-pcs.md) names.
 
 ## 2026-11-11: With Steam's overlay open, the window under the cursor is still the sim's
 
@@ -422,7 +422,7 @@ The check would swallow no click through Steam's overlay, and it can't tell a cl
 
 **Affects:** [01-avatars](01-avatars.md), whose known limit can take the check when a stage builds it.
 
-**Evidence:** [the first session's report](../flight-model/results/2026-11-11-stage-16-session-first-run.txt) and [the second's](../flight-model/results/2026-11-11-stage-16-session-second-run.txt).
+**Evidence:** [the first session's report](../../../experiments/areas/flight-model/results/2026-11-11-stage-16-session-first-run.txt) and [the second's](../../../experiments/areas/flight-model/results/2026-11-11-stage-16-session-second-run.txt).
 
 ## 2026-11-05: A click that took the focus from the sim left a figure's hand out, and the rest of the session passed
 

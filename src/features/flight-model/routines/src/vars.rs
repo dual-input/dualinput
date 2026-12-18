@@ -1,5 +1,4 @@
-//! The aircraft's variables a snapshot holds, which `Lead` reads and `Follow` writes
-//! (record/areas/flight-model/01-flight-model-sync.md, "The sample").
+//! The aircraft's variables a snapshot holds, which `Lead` reads and `Follow` writes.
 
 use messages::flight_model::Snapshot;
 use routine_host::{Pose, USER, VarRef, Wants};
@@ -97,8 +96,7 @@ impl Names {
     /// Writes the snapshot's pose and both velocities into the pilot's aircraft, once every
     /// routine's frame has run. A frozen aircraft keeps integrating its own velocities, so
     /// the pose alone left a replayed 58P's airspeed 22 kt off within two minutes (measured on
-    /// MSFS 2024, 2026-10-03, record/areas/flight-model/log.md, "Written every frame, the
-    /// velocities hold").
+    /// MSFS 2024, 2026-10-03).
     pub(crate) fn write(&self, s: &Snapshot, want: &mut Wants) {
         let [vx, vy, vz] = s.velocity.map(f64::from);
         let [rx, ry, rz] = s.rotation.map(f64::from);

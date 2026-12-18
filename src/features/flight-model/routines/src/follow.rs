@@ -1,6 +1,5 @@
 //! `Follow`, on a following machine: it freezes the aircraft and draws it behind the flying
-//! machine's samples (record/areas/flight-model/01-flight-model-sync.md, "The following
-//! machine").
+//! machine's samples.
 //!
 //! Each frame it finds where the aircraft belongs at the frame's time less the delay:
 //! between the two samples around that time; past the newest one, carried on along the line
@@ -157,10 +156,9 @@ impl Routine for Follow {
         };
         // A pilot who enters the flight sees their aircraft go to the pilot flying's in one frame,
         // during the Ready to fly cutscene, which shows the aircraft while `Follow` writes it, so
-        // an ease would slide it there in sight, through whatever stands between. With no own
-        // motion read, nothing is placed until a sample is old enough, and that first place has no
-        // write to ease from (record/areas/flight-model/log.md, "2026-12-06: A pilot who enters
-        // the flight goes to the pilot flying's aircraft at once").
+        // an ease would slide it there in sight, through whatever stands between (seen by a crew
+        // member on MSFS 2024, 2026-12-05). With no own motion read, nothing is placed until a
+        // sample is old enough, and that first place has no write to ease from.
         if self.own.is_none() && self.eases_in {
             self.own = Own::read(names, frame.now, want);
         }
@@ -318,9 +316,7 @@ fn carry_avatar(names: &Names, to: &Snapshot, want: &mut Wants) {
 /// (measured on MSFS 2024, 2026-10-01,
 /// experiments/areas/flight-controls/results/p01-mask-2026-10-01-20-28-54.txt). Each brake goes
 /// less 16,384, which the 58P reads on a curve, so its toe brakes read less than the pilot
-/// flying's in mid-travel, a known limit (measured on MSFS 2024, 2026-11-11,
-/// record/areas/flight-model/log.md, "In the sim the 58P follows a stand-in's path within
-/// centimeters").
+/// flying's in mid-travel, a known limit (measured on MSFS 2024, 2026-11-11).
 fn send_controls(s: &Snapshot, want: &mut Wants) {
     let [aileron, elevator, rudder] = s.surfaces.map(|v| -i32::from(v));
     let [left, right] = s.brakes.map(|v| i32::from(v) - 16_384);

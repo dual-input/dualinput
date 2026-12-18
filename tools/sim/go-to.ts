@@ -48,7 +48,7 @@ const SPOT = { lat: 37.620144, lon: -122.396131 }
 /**
  * James's altitude parked, in feet: the ground about 13ft up, from p42's airborne start nearby,
  * which read 1,529.3ft against 1,516.3ft above the ground, and the Baron's 3.29ft above the ground
- * parked (record/areas/flight-model/log.md). The ground at the spot itself is unmeasured, so the
+ * parked (measured on MSFS 2024, 2026-10-03). The ground at the spot itself is unmeasured, so the
  * report gives Adam's height above it.
  */
 const PARKED_FT = 16.3

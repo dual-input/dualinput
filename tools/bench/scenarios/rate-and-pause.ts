@@ -31,7 +31,7 @@ async function pilot(t: TestContext, run: BenchRun, net: BenchNetwork, name: str
   const core = await run.core(name, net.core())
   core.act({ act: "watch", process: run.stub().id })
   await core.hear("stage Starting aircraft none")
-  // The sim's rate at 1, and a step either way moving it between 1 and 2, as `K:SIM_RATE_INCR` and `K:SIM_RATE_DECR` do (measured on MSFS 2024, record/areas/environment/log.md, "2026-10-03: The rate steps and the time events work from SimConnect, and `K:SIM_RATE_SET` doesn't").
+  // The sim's rate at 1, and a step either way moving it between 1 and 2, as `K:SIM_RATE_INCR` and `K:SIM_RATE_DECR` do (measured on MSFS 2024, 2026-10-03).
   core.act({ act: "set", numbers: [["E:SIMULATION RATE", 1]], texts: [] })
   core.act({ act: "rule", when: { when: "sent", name: "SIM_RATE_INCR" }, after_ms: 0, then: { then: "set", name: "SIMULATION RATE", value: 2 } })
   core.act({ act: "rule", when: { when: "sent", name: "SIM_RATE_DECR" }, after_ms: 0, then: { then: "set", name: "SIMULATION RATE", value: 1 } })

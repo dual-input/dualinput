@@ -1,6 +1,5 @@
 //! `Lead`, on the flying machine: it reads the aircraft in the first frame at or past each
-//! 50ms mark, and reports each read with the frame's time
-//! (record/areas/flight-model/01-flight-model-sync.md, "The flying machine").
+//! 50ms mark, and reports each read with the frame's time.
 
 use messages::flight_model::slots::LeadSlot;
 use messages::flight_model::{LEAD, PERIOD, Sample};

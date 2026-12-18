@@ -113,9 +113,7 @@ pub trait Routine: Default + Send + 'static {
 /// One frame of the sim, as a routine sees it.
 pub struct Frame {
     /// The host's estimate of the core's counter, in µs on the PC's performance counter,
-    /// so what a routine times is on the core's timeline
-    /// (record/areas/flight-model/01-flight-model-sync.md, "The core's counter in our
-    /// module").
+    /// so what a routine times is on the core's timeline.
     pub now: u64,
 }
 

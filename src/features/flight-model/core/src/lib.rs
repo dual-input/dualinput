@@ -1,5 +1,5 @@
 //! Flight-model sync, the feature that makes the aircraft the pilot flying flies move on
-//! every other pilot's PC (record/areas/flight-model/01-flight-model-sync.md).
+//! every other pilot's PC.
 //!
 //! On the flying machine, the routine `Lead` reads the aircraft in our WASM module about 20
 //! times a second, and this crate sends each read to the crew as a sample. On a following

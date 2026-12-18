@@ -429,9 +429,8 @@ impl<K: Clone> Client<K> {
     /// Sends the sim's event `name` to the object `object`, as avatars freezes each figure it
     /// creates, by the legacy call, which carries one value, since the PMDG 777's module dropped
     /// a masked axis sent with `_EX1` and acted on the same event sent with the legacy call
-    /// (measured on MSFS 2024, 2026-10-01, record/areas/flight-controls/log.md, "The PMDG 777
-    /// takes a value sent back with the legacy transmit call"). Delivery starts at the highest
-    /// priority, so our own sends reach the group `listen` adds its events to.
+    /// (measured on MSFS 2024, 2026-10-01). Delivery starts at the highest priority, so our own
+    /// sends reach the group `listen` adds its events to.
     pub fn key_on(&mut self, by: &K, object: u32, name: &str, data: u32) -> Vec<Op> {
         let (event, mut ops) = self.event(by, name);
         ops.push(Op::TransmitClientEvent {
@@ -448,7 +447,7 @@ impl<K: Clone> Client<K> {
     /// never masks, at the highest priority, as FS Copilot hears a profile's `K:` entries.
     /// Returns the client event its messages carry, and the calls that make it. The sim refused
     /// a priority for a group with no events in it, so the group's first event goes in first
-    /// (measured on MSFS 2024, 2026-10-07, record/areas/flight-controls/log.md).
+    /// (measured on MSFS 2024, 2026-10-07).
     pub fn listen(&mut self, by: &K, name: &str) -> (u32, Vec<Op>) {
         let (event, mut ops) = self.event(by, name);
         let first = self.listening.is_none();
@@ -604,8 +603,7 @@ impl<K: Clone> Client<K> {
     /// A notification group at `priority` that listens to `events` without masking them,
     /// such as the masking group the platform takes as the sim starts, held open by
     /// `K:SIM_RATE_INCR`. The sim refused a priority for a group with no events in it, so
-    /// the events go in first (measured on MSFS 2024, 2026-10-07,
-    /// record/areas/flight-controls/log.md).
+    /// the events go in first (measured on MSFS 2024, 2026-10-07).
     pub fn group(&mut self, by: &K, priority: u32, events: &[&str]) -> (u32, Vec<Op>) {
         let group = take(&mut self.next.group);
         let mut ops = Vec::new();

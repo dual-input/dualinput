@@ -1029,10 +1029,7 @@ impl Sim {
     /// masking probe (measured on MSFS 2024, 2026-10-01,
     /// experiments/areas/flight-controls/results/p01-mask-2026-10-01-20-28-54.txt), and each
     /// brake's takes its event's value plus 16,384, a straight line where the 58P's brakes
-    /// followed a curve, reading 8,846 for an event of 0 (measured on MSFS 2024, 2026-11-11,
-    /// record/areas/flight-model/log.md, "In the sim the 58P follows a stand-in's path within
-    /// centimeters, a figure on the following machine slid along the aircraft, and the brake
-    /// events follow a curve").
+    /// followed a curve, reading 8,846 for an event of 0 (measured on MSFS 2024, 2026-11-11).
     fn move_control(&mut self, name: &str, value: i32) {
         let aircraft = &mut self.world.aircraft;
         let value = f64::from(value);

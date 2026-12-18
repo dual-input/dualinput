@@ -777,10 +777,8 @@ impl Engine {
     /// its own systems could move those entries away, as its autopilot ran the 58P's trim to
     /// full nose-down. The write doesn't hold a 58P's trim with its autopilot engaged: the
     /// autopilot, wound up while the aircraft was frozen, runs the trim away within a second of
-    /// the write (measured on MSFS 2024, 2026-11-19, record/areas/flight-model/log.md, "After a
-    /// handover the 58P's own autopilot rolls the aircraft and runs its trim, wound up while
-    /// `Follow` held it frozen, which v1 keeps as a known limit"). A toggle is left out, since a
-    /// write of it still on its way would flip it back, and nothing but a pilot moves a switch.
+    /// the write (measured on MSFS 2024, 2026-11-19). A toggle is left out, since a write of it
+    /// still on its way would flip it back, and nothing but a pilot moves a switch.
     pub(crate) fn took_control(&mut self, cx: Ctx, out: &mut Vec<Out>) {
         if !cx.flying() {
             return;

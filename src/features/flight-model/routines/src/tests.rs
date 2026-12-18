@@ -1,8 +1,7 @@
 // A test may panic and index freely, which the crate's lints forbid the routines.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
-//! Flight-model sync's cases, on a clock the test steps and samples it feeds
-//! (record/areas/flight-model/01-flight-model-sync.md, "Cases for the bench").
+//! Flight-model sync's cases, on a clock the test steps and samples it feeds.
 
 use std::collections::BTreeMap;
 

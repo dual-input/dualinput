@@ -298,11 +298,9 @@ impl SimService {
     }
 
     /// Turns off all three freezes through the platform's connection, as a client outside the
-    /// sim released a frozen Baron (measured on MSFS 2024, 2026-10-03,
-    /// record/areas/flight-model/log.md, "2026-10-03: Freezing holds the pose but not the
-    /// velocities, so a follower has to write them all"). The events go out in the same input
-    /// as the routine's end, with no read of the flags first, so a quit's exit, which takes no
-    /// input after it, still carries them out.
+    /// sim released a frozen Baron (measured on MSFS 2024, 2026-10-03). The events go out in
+    /// the same input as the routine's end, with no read of the flags first, so a quit's exit,
+    /// which takes no input after it, still carries them out.
     fn unfreeze(&mut self, cx: &Cx) {
         let origin = Origin {
             unit: self.me(),

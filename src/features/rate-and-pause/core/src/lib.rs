@@ -5,8 +5,7 @@
 //!
 //! Active pause turns on and off only through the call the sim's toolbar makes,
 //! `TOOLBAR_SET_ACTIVE_PAUSE`, which no SimConnect event we tried makes (measured on MSFS 2024,
-//! 2026-10-16, record/areas/environment/log.md), so the feature asks its part in the EFB app to
-//! make it.
+//! 2026-10-16), so the feature asks its part in the EFB app to make it.
 
 mod time;
 

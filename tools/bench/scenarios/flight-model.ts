@@ -1,8 +1,7 @@
 // Flight-model sync between bench cores in a session in the Baron 58P: the flying core's
 // stand-in aircraft moves by its velocities, `Lead` reports it, and each following core's
 // `Follow` draws its own stand-in aircraft 400ms behind
-// (record/areas/flight-model/01-flight-model-sync.md, "Cases for the bench";
-// record/areas/architecture/02-code-map.md, "Cases for the bench, for work in the sim").
+// (record/areas/architecture/02-code-map.md, "Cases for the bench, for work in the sim").
 //
 // Each stand-in sends its aircraft's place after every frame, stamped with the PC's own time,
 // which two cores on one PC share, so a scenario lays one aircraft's path over another's.
@@ -277,7 +276,7 @@ test("the 2s move to the relay is carried and eased back, and a 20s gap is carri
   const cut = now()
   await net.relays[0]!.cut(a.core.process.pid!, 2_000)
   // A fixed wait fails here on a quiet PC. QUIC sends again only at its next probe of the silent path, and its probes come at intervals that double, so the samples can return about 2s after the cut ends, and the ease back takes 3s more (unverified against iroh's timers).
-  // The aircraft was back within 6s of the cut's start with other programs running, and 7.5s after it on a quiet PC, so this waits for its return (measured on our development machine, 2026-11-12, record/areas/flight-model/log.md, "2026-11-12: At the stage's close the bench passed 130 of 131 tests, and the gap's test had waited a fixed 6s for a return that takes 7.5s on a quiet PC").
+  // The aircraft was back within 6s of the cut's start with other programs running, and 7.5s after it on a quiet PC, so this waits for its return (measured on our development machine, 2026-11-12).
   await sleep(4_000)
   await settled(a, b, 6_000)
   const returned = now()

@@ -1,6 +1,7 @@
 # Architecture: tentative decisions
 
 What the architecture's nodes settled, each with the findings behind it and what it leaves out.
+Its three decisions on the flight model, that our WASM module writes the following aircraft, keeps the core's counter, and draws 400ms behind, and the one that a time in a message is µs on the sender's PC's monotonic clock, moved into the [project memory](https://github.com/dual-input/memory)'s part [flight model](https://github.com/dual-input/memory/blob/main/parts/flight-model.md) on 2026-12-18, so a link to one of them finds no heading here.
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -47,21 +48,6 @@ Numbered as [decision 004](../../decisions/004-core-works-out-figures-hand.md) o
 - **Because:**
   - The desktop app and the EFB app show Dual Input's state and send it commands, and decide nothing ([04-room-for-later](../product/04-room-for-later.md#one-protocol-for-every-client)), and a hand worked out in the desktop app would stop whenever the app is closed.
   - Our avatar probes read the pilot's mouse from a program outside the sim through Windows' Raw Input in sink mode, which sits in nobody's input path ([mouse.mjs](../../../experiments/tools/mouse.mjs)).
-
-## Our WASM module writes the following aircraft
-
-Numbered as [decision 005](../../decisions/005-wasm-module-writes-following-aircraft.md) on 2026-10-13.
-
-- **Decided:** our WASM module holds every machine's aircraft still in [preflight](../product/03-v1-scope.md#preflight), and on a following machine freezes the aircraft and writes the flying machine's pose and velocities inside the sim's frame.
-  When it hasn't heard from the core for 1s, on any machine in a session, it unfreezes the aircraft, as [flight-model sync](../product/03-v1-scope.md#flight-model-sync) requires, and clears every variable of ours that holds something back ([01-spine](01-spine.md#what-moves-them)).
-  Settled in node 1.1 by the user, 2026-10-07.
-- **Because:**
-  - Written from outside the sim each frame, the pose and velocities held on a parked Baron ([flight-model log](../flight-model/log.md#2026-10-03-written-every-frame-the-velocities-hold-and-the-followers-airspeed-matches-while-its-engine-temperatures-start-apart)), but an object written from outside stuttered in a moving cockpit, and one written from inside the sim's frame didn't ([avatars log](../avatars/log.md#2026-10-03-writes-from-outside-the-sim-place-an-object-in-a-moving-cockpit-but-cant-hold-it-still)).
-  - FS Copilot's module freezes the aircraft, writes the pose and four velocities, `A:VELOCITY BODY Y` and `Z` and `A:VELOCITY WORLD X` and `Z`, from samples 400ms in the past, and unfreezes the aircraft after 1s with no word from its app (read in the FS Copilot fork, `FsCopilot.Bridge.Wasm/wasm_module.cpp`, `apply_physics`, and `wasm_module.h`, `k_delay_sec`), and we've flown with it (from our experience with FS Copilot).
-    It leaves out the body X and rotation velocities, which a frozen aircraft keeps integrating ([flight-model log](../flight-model/log.md#2026-10-03-freezing-holds-the-pose-but-not-the-velocities-so-a-follower-has-to-write-them-all)).
-  - Unfreezing once the core stops needs code that outlives the core and can reach the aircraft: the watcher has no SimConnect link, since it notices the sim from the operating system ([01-spine](01-spine.md#components)), and our WASM module runs inside the sim.
-  - Our probe module, `crosscheck-p12-follow`, held a figure in its seat from inside the sim's frame ([avatars log](../avatars/log.md#2026-10-03-nose-up-and-right-wing-down-are-negative-and-turned-by-full-attitude-a-wasm-written-figure-holds-its-seat)), and the product's figures need the same module.
-- **Leaves out:** whether the following aircraft itself, written from outside the sim, stutters in flight, which nobody has flown, and we won't, because nothing would be gained (user, 2026-10-07).
 
 ## The core catches the take-control key and buttons
 
@@ -223,7 +209,7 @@ Numbered as [decision 017](../../decisions/017-core-writes-control-slot-every-20
   Settled in node 1.2 by the user, 2026-10-08.
 - **Because:**
   - The module can't open a socket, so data slots are its link ([05-02](../../learn/foundations/05-02-simconnect-and-the-commbus.md#simconnect-from-inside-a-module)).
-  - FS Copilot's app writes its module's control slot every 200ms (read in the FS Copilot fork, `FsCopilot/Connection/SimClient.cs`, the constructor), and its module unfreezes after 1s with none, which we've flown with ([our WASM module writes the following aircraft](#our-wasm-module-writes-the-following-aircraft)).
+  - FS Copilot's app writes its module's control slot every 200ms (read in the FS Copilot fork, `FsCopilot/Connection/SimClient.cs`, the constructor), and its module unfreezes after 1s with none, which we've flown with ([why our module writes the following aircraft](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-our-module-write-the-following-aircraft.md)).
   - Whether two writes to one slot in one frame both arrive is unmeasured ([04-03](../../learn/foundations/04-03-client-data-ai-and-throughput.md#client-data-areas-and-their-size-limits)), so no two kinds of message share a slot.
   - A slot keeps its last value after its writer restarts (documented, same chapter), so a value that stays put can't show that the module still runs, and only a counter that moves tells the core it does.
 
@@ -351,26 +337,6 @@ Numbered as [decision 023](../../decisions/023-pilot-id-and-restart-count.md) on
   - how the conflict rule orders two changes from one pilot under two restart counts, which comparing pilot IDs can't, for the part that designs sync ([01-spine](01-spine.md#left-open))
   - what a core does when it starts and finds a session file after being down long enough that its pilot may have been cut off for more than 30 minutes, which node 2 answers ([01-between-machines](../network/01-between-machines.md#a-session-file-after-a-long-outage))
   - what a core that restarts mid-flight gives up by registering its masks after the aircraft loaded ([01-spine](01-spine.md#left-open))
-
-## A time in a message is µs on the sender's PC's monotonic clock
-
-Numbered as [decision 024](../../decisions/024-times-in-microseconds-on-monotonic-clock.md) on 2026-10-13.
-
-- **Decided:** every stamp in a message, the moment a value was read, is a whole number of µs on Windows' `QueryPerformanceCounter` on the sender's PC, whose ticks become µs through `QueryPerformanceFrequency`, and every span in a message is a whole number of µs, whatever clock measured it.
-  The conversion to µs runs in 128 bits, so it doesn't overflow on a PC that has run for weeks.
-  A value is stamped when it's read, and the core stamps each message from a page in the sim or a plugin, and each value it requests through SimConnect, as it arrives, since a page can't read the counter, and the clocks a plugin can read, QuickJS-ng's `Date.now()` and `performance.now()`, aren't shown to count the same ticks; a page that needs a span measures it on its own clock and sends the span.
-  The core stamps each data-slot write from our WASM module as it arrives, unless the flight-model sync has the module stamp on WASI's monotonic clock, which counts the counter's ticks from an origin near the sim's start (measured on MSFS 2024, 2026-10-09, [architecture log](log.md#2026-10-09-in-a-flight-a-rust-client-on-simconnectdll-masks-creates-ai-objects-with-liveries-sets-input-events-reads-the-camera-and-follows-the-load-the-rust-module-echoes-raw-input-gets-a-persons-key-and-button-and-the-modules-clock-counts-the-counters-ticks-from-near-the-sims-start)), so its stamps reach the core's timeline through one offset per run of the sim.
-  A receiver reads a sender's stamps through an offset it keeps estimating for that sender.
-  No frame count crosses between machines: a pace in frames counts the frames of the machine that runs it.
-  Wall-clock time, in UTC, appears in a message only where a person reads it, and in the session file only inside a run's name, which the core compares and never measures with.
-  Settled in node 1.4 by the user, 2026-10-09.
-- **Because:**
-  - `QueryPerformanceCounter` counts from the PC's start, gives consistent readings across processes, never goes backward, and ignores changes to the system clock, while a stamp on the wall clock moves when Windows sets that clock (documented, [Acquiring high-resolution time stamps](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps)); so a restarted core goes on along the timeline it left.
-  - Two PCs' counters can part by about 8.6s a day when both crystals sit 50 ppm off in opposite directions, before Windows compensates at start, and how far they part in practice is unmeasured ([01-spine](01-spine.md#times)), so one offset estimated once doesn't hold.
-  - A stamp, counted in µs from the PC's start, fits a JavaScript number exactly for about 285 years ([01-spine](01-spine.md#times)).
-  - Each sim runs its own frames ([08-01](../../learn/foundations/08-01-replication-models-and-authority.md#replication-models-state-input-lockstep-hybrid)), so a frame on one machine names no moment on another.
-  - Samples stamped as they arrived carried the network's jitter into our traffic work's paths ([08-05](../../learn/foundations/08-05-position-and-clocks.md#clocks-offset-estimation-sim-time-vs-wall-time-syncing-pause-and-sim-rate)), and fsc-editor's values stamped as they were parsed landed 0ms to 3ms apart, in the order they were parsed (measured on MSFS 2024, 2026-08-24, fsc-editor, `docs/sim-vars/build/v1-log.md`, "2026-08-24 — The right answer was being sorted last for arriving 2 ms early").
-- **Leaves out:** how the offset is estimated, what a higher restart count does to it, and how far two PCs' counters part in practice, for the flight-model sync and the node on how the cores reach each other; whether the module stamps on its own clock, which event sets that clock's 0, and how the core estimates its offset, for the flight-model sync; how far the core's arrival stamp trails the sim's read for a page's message; and which clock a page measures a span on ([01-spine](01-spine.md#left-open)).
 
 ## Messages are defined in one Rust crate: JSON typed by ts-rs for TypeScript, fixed-width structs in data slots, and length-prefixed binary to the helper
 
@@ -1459,17 +1425,6 @@ Numbered as [decision 061](../../decisions/061-catch-up-order-kept-in-memory.md)
   - The held value lives in the stream because the press it goes out before is pointer sync's.
 - **Leaves out:** retries, running a function again when an entry it read lands, a longer check for a computed readout, and stepping inside a routine, which the bench's cases decide.
 
-## Our WASM module keeps the core's counter, and a routine of ours reads and stamps the flying aircraft
-
-- **Decided:** on the flying machine, flight-model sync's routine `Lead` reads the aircraft's pose, velocities, surfaces, and toe brakes at each 50ms mark and reports each read, stamped with its frame's `Frame::now`; the routine host's `Frame::now` is WASI's monotonic clock plus the largest gap, since the module started, between the core's counter in a slot's header and that clock as the module read the header.
-  This settles the spine's item on the module's clock: the module stamps on its own clock, carried onto the core's timeline by the module ([left open](01-spine.md#left-open)).
-  Settled in node 6.10 by the user, 2026-10-17 ([flight-model sync](../flight-model/01-flight-model-sync.md#the-cores-counter-in-our-module)).
-- **Because:**
-  - A variable read through SimConnect and stamped as it arrived trailed its frame's slot by up to 2.90ms at the 99th percentile and once by 193ms ([architecture log][a1009]), 15m off the path at 150 kt.
-  - WASI's monotonic clock counts `QueryPerformanceCounter`'s ticks, one constant offset fitting a flight's 1,476 echoes over 299s ([architecture log][a1009]), so one offset per run of the module holds.
-  - `Follow` draws on the module's clock, so the following machine needs the samples on it whoever stamps them, and the core already writes every slot at least every 200ms.
-- **Leaves out:** nothing; the bench measures how soon the offset settles.
-
 ## A flight-model sample carries nothing of control, and a receiver drops one from a sender who isn't the PF
 
 Numbered as [decision 059](../../decisions/059-control-changes-only-through-its-key.md) on 2026-12-15.
@@ -1481,17 +1436,6 @@ Numbered as [decision 059](../../decisions/059-control-changes-only-through-its-
   - Only the flying machine sends samples, and the network hands each message to its handler with its sender's pilot ID ([channels and sends](../network/02-units.md#channels-and-sends)), so the sender check drops an ex-PF's late samples and a new PF's that come before the key.
   - Flight-model sync can't change control, which the session crate holds, and the next sample after the key replaces each one dropped.
 - **Leaves out:** a sample delayed across two handovers that hand control back to its sender, which the sender check passes and which can draw one stale point.
-
-## A following machine draws 400ms behind, carries through a gap for up to 2s, and eases back over 3s, and a paused flying machine repeats its last sample
-
-- **Decided:** `Follow` draws the aircraft 400ms behind its samples, along straight lines between them; past the newest, it carries the position along the last two samples' line for up to 2s, then holds; it eases from what it last wrote to the drawn pose over 3s, and writes at once a correction of more than 1km; it starts by carrying its aircraft's own motion; a paused flying machine sends its last sample again every 50ms; and the following core moves the clock offset it applies by at most 5ms a second.
-  This settles what [softening a short gap](../network/01-between-machines.md#softening-a-short-gap) and [clock offsets](../network/01-between-machines.md#clock-offsets) leave to flight-model sync: how far it carries, how it eases, how a pause reaches the following machine, and easing the offset, which [decision 038](../../decisions/038-clock-offset-from-timed-exchange.md) leaves to it too.
-  Settled in node 6.10 by the user, 2026-10-17 ([the following machine](../flight-model/01-flight-model-sync.md#the-following-machine)).
-- **Because:**
-  - In the friends' runs of 2.3, samples later than 400ms came to 0.4% or less in all but one, at 1.6% ([softening a short gap](../network/01-between-machines.md#softening-a-short-gap)).
-  - A dead direct path gives way to the relay 2s after it dies ([paths](../network/01-between-machines.md#paths)), and 2s of carrying strays about 8m in a standard-rate turn at 150 kt (arithmetic).
-  - At a handover, the ex-PF's aircraft must fall 0.4s behind; carried and eased, it slows to about three-quarters of its speed for 3s, where held and written it would stop in the air for 0.4s and then jump back about 31m at 150 kt (arithmetic).
-- **Leaves out:** the starting values, which the bench and friends' sessions tune, and a delay that follows the path.
 
 ## Pointer sync sends each gesture as it happens, and the panel bridge sends no span
 

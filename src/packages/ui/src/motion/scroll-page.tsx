@@ -1,6 +1,5 @@
 // A page of the app that scrolls once it holds more than the window. What's under its top goes one of
-// two ways, with a clip and masks only, so nothing's laid out again (record/areas/interface/decisions.md,
-// "A scrolling page folds its surfaces, and a change on a page is one moment in three steps"):
+// two ways, with a clip and masks only, so nothing's laid out again:
 //   - A surface, a card, folds away: once its top reaches the page's top, its top edge holds there,
 //     rounded as its own corners are, while what it holds scrolls up under that edge, so it shortens from
 //     the top until it's gone. Its content fades just under the held edge, its surface not.

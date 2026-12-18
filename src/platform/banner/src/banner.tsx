@@ -1,7 +1,7 @@
 // The banner's page: Dual Input's in-game panel over the cockpit, which tells a pilot what needs them while they fly,
 // with the EFB open or not (record/areas/product/03-v1-scope.md, Notification banner). The panel stays open through
 // each flight of a session, and the page shows and hides its own content from the slices it watches, so with nothing
-// to say it paints nothing (record/areas/interface/01-apps.md, "The banner").
+// to say it paints nothing.
 
 import { HeadColors, inPreflight } from "@dualinput/crew"
 import { Root } from "@dualinput/ui"

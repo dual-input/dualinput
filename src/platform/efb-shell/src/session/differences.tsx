@@ -1,8 +1,7 @@
 // The match check's differences, under the crew rows with no title of their own, since nearly every one names
-// a crewmate (record/areas/interface/decisions.md, "Preflight is the session card with Ready, the differences,
-// and a checklist under it"). In preflight they're listed in full, for the crew to weigh before Ready. Once the
-// flight starts they fold to their counts, a count of each level and a chevron, which open the list, and the
-// open list takes the counts' place and folds them back.
+// a crewmate. In preflight they're listed in full, for the crew to weigh before Ready. Once the flight starts
+// they fold to their counts, a count of each level and a chevron, which open the list, and the open list takes
+// the counts' place and folds them back.
 
 import { cx, placeIn, ScrollWindow, useRoot } from "@dualinput/ui"
 import { ChevronDown, ChevronUp, CircleX, Info, TriangleAlert } from "lucide-react"

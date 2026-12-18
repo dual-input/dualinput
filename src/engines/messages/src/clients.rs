@@ -263,8 +263,7 @@ pub enum Level {
 }
 
 /// Where a click on a notification lands in the EFB app: where it's explained or acted on, which
-/// the raising unit knows (record/areas/interface/decisions.md, "A notification's click opens the
-/// EFB app where it's explained or acted on").
+/// the raising unit knows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "clients/")]
@@ -284,8 +283,7 @@ pub const NOTIFICATIONS: &str = "notifications";
 /// The slice `banner`: `true` while a banner page's socket is open, which the clients crate
 /// closes 8s after the page's last message. A closed panel's page is gone while its socket
 /// stays open, so the clients crate's close of that socket, not the page's own close, says the
-/// banner is gone, and the EFB app's code calls the toolbar again until the slice is `true`
-/// (record/areas/interface/01-apps.md, "The banner").
+/// banner is gone, and the EFB app's code calls the toolbar again until the slice is `true`.
 pub const BANNER: &str = "banner";
 
 /// The command for a click on a notification outside its action, from any client, with
@@ -356,8 +354,7 @@ pub const CORE: &str = "core";
 #[ts(export, export_to = "clients/")]
 pub struct CoreSlice {
     /// Dual Input's version, which the EFB app compares with its own, showing "Add-on version
-    /// mismatch" when they differ (record/areas/interface/decisions.md, "Without the service the
-    /// EFB app shows one of three screens, and another version asks to restart the sim").
+    /// mismatch" when they differ.
     pub version: String,
     /// The message crate's hash, `HASH`, as the core's build has it.
     pub hash: String,

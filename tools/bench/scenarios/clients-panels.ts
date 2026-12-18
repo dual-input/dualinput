@@ -4,8 +4,7 @@
 // only in a session, each is answered once the profile loads, a panel told none stays away, a reloaded
 // panel replaces its socket, state sync's `h-events` goes to one panel, and trouble shows when no
 // panel connects under a profile that needs one
-// (record/areas/core/02-clients-and-panel-bridge.md, "Cases for the bench" and "Budgets";
-// record/areas/interface/01-apps.md, "Cases for the bench").
+// (record/areas/core/02-clients-and-panel-bridge.md, "Cases for the bench" and "Budgets").
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

@@ -443,9 +443,7 @@ impl CoreHelper {
                 format!("failed.stream-{n}"),
             ),
             // The output device and the lists are the Settings tab's, which shows what's playing
-            // and what's listed, so these reach only the log
-            // (record/areas/interface/decisions.md, "The banner carries what a pilot must see
-            // without the EFB, and the rest shows where it's acted on").
+            // and what's listed, so these reach only the log.
             WantId::Output | WantId::Lists => {
                 return tracing::warn!(?want, error, "the core helper couldn't carry out a want");
             }

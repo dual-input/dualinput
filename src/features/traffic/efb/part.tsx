@@ -1,6 +1,5 @@
 // The Traffic tab, traffic's part of the EFB app: "Share my traffic" and who shares, how traffic sharing works, its
-// rules or its check, and this PC's traffic packs (record/areas/interface/decisions.md, "The Traffic and ATC audio
-// tabs hold their sharing, settings, and warnings"). A receiving pilot's two counts are kept live, and either above 0
+// rules or its check, and this PC's traffic packs. A receiving pilot's two counts are kept live, and either above 0
 // lights the dot on the tab's icon, on every page. Rebuilt from the frames in
 // experiments/areas/interface/bench/src/frames/traffic.tsx.
 

@@ -1,7 +1,5 @@
 //! The profile loader's session key, channel, match item, slice, and command
-//! (record/areas/profiles/02-units.md, "The pin", "Test sessions", and "The match check's
-//! item"; record/areas/interface/decisions.md, "The aircraft picker loads an aircraft through the
-//! world map's store, and only at the world map").
+//! (record/areas/profiles/02-units.md, "The pin", "Test sessions", and "The match check's item").
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -77,8 +75,7 @@ pub struct ProfilesSlice {
     pub test: Option<TestProfile>,
 }
 
-/// A test session's bundle, as the session card and the crew rows show it
-/// (record/areas/interface/decisions.md, "A test session shows the bundle each PC runs").
+/// A test session's bundle, as the session card and the crew rows show it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "profiles/")]
 pub struct TestProfile {
@@ -128,9 +125,7 @@ pub struct LoadedProfile {
     pub notes: Option<AuthorsNotes>,
 }
 
-/// A profile's notes, for one aircraft it covers
-/// (record/areas/interface/decisions.md, "The authors' notes are a handwritten slip on home, before
-/// a session"). It has text, entries' notes, or both.
+/// A profile's notes, for one aircraft it covers. It has text, entries' notes, or both.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "profiles/")]
 pub struct AuthorsNotes {

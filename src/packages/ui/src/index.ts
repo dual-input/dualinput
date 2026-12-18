@@ -1,6 +1,5 @@
 // The kit our pages draw with. Dual Input's colors and sizes are the package's second entry point,
-// @dualinput/ui/palette (record/areas/interface/decisions.md, "The kit and Dual Input's palette are one
-// package in this repository").
+// @dualinput/ui/palette.
 
 export { Button, spaced } from "./controls/button.tsx"
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./controls/button.tsx"

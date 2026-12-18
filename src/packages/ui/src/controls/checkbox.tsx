@@ -8,8 +8,7 @@ export type CheckboxProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onCha
 /**
  * A box that ticks on a press, shadcn's Luma checkbox, its unticked fill the 90% wash a switch's track takes. `mixed` is
  * the partly-ticked state of a box over others of which some are ticked, and a press on it ticks them all. As with a
- * switch, the row that holds one may make itself the target (record/areas/interface/decisions.md, "The sharing card is
- * one row in every state").
+ * switch, the row that holds one may make itself the target.
  */
 export function Checkbox({ checked, onCheckedChange, className, onClick, ...rest }: CheckboxProps) {
   return (

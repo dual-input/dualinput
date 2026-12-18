@@ -1,7 +1,6 @@
-// The Settings tab: what a pilot sets once for this PC and seldom again, each section a heading over a card
-// (record/areas/interface/decisions.md, "The Settings tab"). A part adds its own section, as take-control's key
-// does. A change a pilot watches happens in the page's moment, its old words fading before its
-// new ones fade in, so a row never shows two states at once.
+// The Settings tab: what a pilot sets once for this PC and seldom again, each section a heading over a card. A
+// part adds its own section, as take-control's key does. A change a pilot watches happens in the page's moment,
+// its old words fading before its new ones fade in, so a row never shows two states at once.
 
 import { Button, Confirm, Link, MOMENT, part, Room, ScrollPage, ScrollWindow, Select, SelectContent, SelectItem, SelectTrigger, Separator, Spinner, Switch, toast, useMoment, useReveal, useScrollTo } from "@dualinput/ui"
 import { CircleArrowUp, FolderOpen, Trash2, TriangleAlert } from "lucide-react"

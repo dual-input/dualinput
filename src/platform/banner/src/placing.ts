@@ -1,7 +1,6 @@
 // Which cards fit in the banner's box. Cards stack down from its top, newest first, and when they don't fit, the
 // oldest one-time cards leave early; held ones keep their places by trouble, then warnings, then information, newest
-// first in each; and the rest wait behind a line at the box's foot (record/areas/interface/decisions.md, "The banner
-// is a box of opaque cards at the screen's top right").
+// first in each; and the rest wait behind a line at the box's foot.
 
 import { LEVEL_RANK } from "./note.ts"
 import type { Note } from "./note.ts"

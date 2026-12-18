@@ -1,6 +1,5 @@
 // A feature shows itself in the EFB app through one part, which the app's entry lists in one line, so
-// deleting a feature deletes its folder and that line, and this shell never names a feature
-// (record/areas/interface/01-apps.md, "A feature's parts").
+// deleting a feature deletes its folder and that line, and this shell never names a feature.
 
 import { createContext, useContext } from "react"
 import type { ComponentType, ReactNode } from "react"

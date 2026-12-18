@@ -1,7 +1,5 @@
 //! What the desktop app tells the EFB app over its fixed local port, and what the EFB app asks of it. Updates stay out of
-//! the core, since an open desktop app window keeps no core running, so the core can't carry their state
-//! (record/areas/interface/decisions.md, "The desktop app tells the EFB app about updates and the firewall over a fixed
-//! local port").
+//! the core, since an open desktop app window keeps no core running, so the core can't carry their state.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

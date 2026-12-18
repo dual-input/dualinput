@@ -1,6 +1,5 @@
-// Each feature's part in the EFB app, one line each, in the order their tabs show
-// (record/areas/interface/01-apps.md, "A feature's parts"). The app's entry, efb.tsx, and its dev loop, efb-dev.tsx,
-// both run this list, so a part added here shows in both.
+// Each feature's part in the EFB app, one line each, in the order their tabs show. The app's entry, efb.tsx, and its
+// dev loop, efb-dev.tsx, both run this list, so a part added here shows in both.
 
 import { atcAudio } from "../../features/atc-audio/efb/part.tsx"
 import { avatars } from "../../features/avatars/efb/part.tsx"

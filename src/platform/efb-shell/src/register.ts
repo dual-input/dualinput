@@ -1,8 +1,7 @@
 // How our app joins the sim's EFB, the only code of ours that touches the MSFS Avionics Framework:
 // the app's `available` subject and the one element the EFB renders, into which React mounts. It
 // uses the EFB's own copy of the framework, its global `msfssdk`, as 11 of the 12 EFB apps on our
-// development machine do, so a sim update that changes that copy reaches only this file
-// (record/areas/interface/decisions.md, "The EFB app touches the framework only to register").
+// development machine do, so a sim update that changes that copy reaches only this file.
 
 type Subject = unknown
 type Ref = { instance: HTMLElement }

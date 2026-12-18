@@ -99,8 +99,7 @@ impl Live {
     }
 
     /// Tells the pilot an entry couldn't sync, once per entry for each load, and several flags
-    /// in a row as one card (record/areas/interface/decisions.md, "The banner carries what a
-    /// pilot must see without the EFB").
+    /// in a row as one card.
     pub(crate) fn couldnt_sync(&mut self, entry: &str, name: &str, cx: &Cx) {
         let from = self.from.get(entry).copied();
         self.notices.couldnt_sync(entry, name, from, cx);

@@ -619,9 +619,7 @@ impl CockpitStream {
 
     /// Tells the pilot while this machine catches up, one word for a late joiner's catch-up and
     /// a short outage's replay, and then that it has, by one notification that changes in place.
-    /// Preflight's end catches up every machine as the flight starts, which is no news
-    /// (record/areas/interface/decisions.md, "The banner carries what a pilot must see without
-    /// the EFB, and the rest shows where it's acted on").
+    /// Preflight's end catches up every machine as the flight starts, which is no news.
     fn say_catching_up(&mut self, cx: &Cx) {
         let Some(live) = self.live.as_mut() else {
             return;

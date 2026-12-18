@@ -240,7 +240,7 @@ fn send(me: &mut Profiles, hash: [u8; 32], to: Vec<PilotId>, cx: &mut Cx) -> boo
 }
 
 /// The banner says once that every member in the flight has loaded a local pin that replaced
-/// another (record/areas/interface/decisions.md, "A test session shows the bundle each PC runs").
+/// another.
 pub(crate) fn notice(me: &mut Profiles, cx: &mut Cx) {
     let session = cx.read::<Session>();
     if !session.held() {

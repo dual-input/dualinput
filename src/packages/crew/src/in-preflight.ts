@@ -1,6 +1,5 @@
 // Who preflight waits on, and how each pilot's head reads, which the EFB app's session card and the banner's summary
-// both show, so one pilot can't read two ways on one screen (record/areas/interface/decisions.md, "The session card
-// folds with the page's scroll while a checklist waits under it").
+// both show, so one pilot can't read two ways on one screen.
 
 import type { HeadState } from "./badged-head.tsx"
 

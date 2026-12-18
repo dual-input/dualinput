@@ -1,7 +1,6 @@
-// Where a click on a banner's card opens the EFB app (record/areas/interface/decisions.md, "A notification's click opens
-// the EFB app where it's explained or acted on"), and how a click reaches the app with no core to carry it: a page in
-// the sim can't tell another page anything directly, so the banner's page raises an `L:` variable and this app reads it,
-// as the chain did that first opened an app of ours from a click (measured on MSFS 2024, 2026-10-04,
+// Where a click on a banner's card opens the EFB app, and how a click reaches the app with no core to carry it: a page
+// in the sim can't tell another page anything directly, so the banner's page raises an `L:` variable and this app reads
+// it, as the chain did that first opened an app of ours from a click (measured on MSFS 2024, 2026-10-04,
 // record/areas/interface/log.md). The EFB app polls it only while its link to the core is down.
 
 import { useEffect, useRef } from "react"

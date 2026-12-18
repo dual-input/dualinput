@@ -1,8 +1,7 @@
 // The session's side of the card, from the moment Host or Join succeeds: the invite code with Copy, every
 // pilot's to share, since it belongs to the session; Leave, asking first once anyone else is in it; and the crew,
-// this pilot first, then the pilots the countdown waits on, then the rest
-// (record/areas/interface/decisions.md, "The session page is home once a session starts"). During preflight it
-// has a second form for the card's fold: one row of every pilot's head, badged ready or out, and this pilot's Ready.
+// this pilot first, then the pilots the countdown waits on, then the rest. During preflight it has a second form for
+// the card's fold: one row of every pilot's head, badged ready or out, and this pilot's Ready.
 
 import { BadgedHead, CountdownRing, crewInPreflight, CrewHeads, EmptyHead, Head, HEAD_CUE, inPreflight, ReadyButton, useCountdown, useCrew } from "@dualinput/crew"
 import { Badge, Button, CardContent, Confirm, cx, ScrollWindow, Separator, toast, Tooltip, useRoot } from "@dualinput/ui"
@@ -74,8 +73,7 @@ function HostChip({ chip }: { chip: RoleChip }) {
 
 /**
  * In a test session, the profile that pilot's PC runs: its short hash, so two rows that read the same seven characters
- * show both PCs run the latest save, or that it's still loading, or that the PC couldn't get it
- * (record/areas/interface/decisions.md, "A test session shows the bundle each PC runs").
+ * show both PCs run the latest save, or that it's still loading, or that the PC couldn't get it.
  */
 function RunsChip({ runs }: { runs: Runs }) {
   const [shows, says, variant] =

@@ -1,6 +1,5 @@
 // What the app's window shows without the service, since the EFB app reaches everything through it, and with an add-on
-// from another version than the service's (record/areas/interface/decisions.md, "Without the service the EFB app shows
-// one of three screens, and another version asks to restart the sim").
+// from another version than the service's.
 
 import { Button, Confirm, Spinner, usePresence } from "@dualinput/ui"
 import { useEffect, useState } from "react"

@@ -13,8 +13,7 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/control/log.md](areas/control/log.md): what we found about passing control between pilots, such as the research on recognizing the voice phrases on the pilot's PC, which left v1 for Soon.
 - [areas/pointer-sync/01-pointer-sync.md](areas/pointer-sync/01-pointer-sync.md): how a press or drag on a synced display reaches the crew's displays as it happens and plays there, and when a display takes no press because it can't sync one.
 - [areas/interface/log.md](areas/interface/log.md): what our experiments found about showing Dual Input to the pilot inside the sim, such as the notification banner, and reaching the sim's menu to set the world map.
-- [areas/interface/01-apps.md](areas/interface/01-apps.md): how the EFB app, the banner, and the desktop app connect to the core and to each feature's part, how any client changes a setting, and what trouble in each component raises.
-- [areas/interface/decisions.md](areas/interface/decisions.md): what the apps' design has settled for now about their look and the kit our pages in the sim draw with, and on what findings.
+- [areas/interface/decisions.md](areas/interface/decisions.md): what the apps' design settled about other parts of Dual Input, such as Join, take control, traffic, the tray app's screens, and the profile format, and on what findings.
 - [areas/network/01-between-machines.md](areas/network/01-between-machines.md): what's left of the network's design once the rest moved into the memory: the session channel's keys and their stamps, how control travels, what a session does while a link is lost, what a leaving PF does, and softening a short gap.
 - [areas/avatars/log.md](areas/avatars/log.md): what our experiments found about reading the pilot's avatar and showing a figure in its place on the other machine, with its hand where the pilot clicks.
 - [areas/avatars/decisions.md](areas/avatars/decisions.md): what those experiments have settled for now about the figure's hands, and on what findings.
@@ -47,7 +46,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/009-sim-pages-find-core-over-commbus.md](decisions/009-sim-pages-find-core-over-commbus.md): The sim's pages find the core over the CommBus and talk to it over a WebSocket.
 - [decisions/010-clients-message-core-every-2s.md](decisions/010-clients-message-core-every-2s.md): Every client sends the core a message every 2s.
 - [decisions/011-cockpit-panels-connect-only-in-session.md](decisions/011-cockpit-panels-connect-only-in-session.md): Cockpit panels connect only in a session, and only the ones in use stay.
-- [decisions/012-efb-app-opens-banner-panel.md](decisions/012-efb-app-opens-banner-panel.md): The EFB app's code opens the banner panel.
 - [decisions/013-core-accepts-sim-origin-or-none.md](decisions/013-core-accepts-sim-origin-or-none.md): The core accepts a WebSocket only with the sim's Origin or none.
 - [decisions/014-apps-find-core-through-port-file.md](decisions/014-apps-find-core-through-port-file.md): Apps outside the sim find the core through a port file.
 - [decisions/015-watcher-reads-files-core-writes.md](decisions/015-watcher-reads-files-core-writes.md): The watcher reads what its jobs need from files the core writes.
@@ -63,7 +61,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/026-first-message-carries-version-and-hash.md](decisions/026-first-message-carries-version-and-hash.md): Every first message carries one version number and a hash of the message crate.
 - [decisions/027-core-runs-on-tokio.md](decisions/027-core-runs-on-tokio.md): The core runs on tokio.
 - [decisions/028-desktop-pages-react-vite-tailwind.md](decisions/028-desktop-pages-react-vite-tailwind.md): The desktop app's pages are React, built with Vite and styled with Tailwind.
-- [decisions/029-in-sim-interface-on-msfs-avionics-framework.md](decisions/029-in-sim-interface-on-msfs-avionics-framework.md): Our interface in the sim is built on the MSFS Avionics Framework.
 - [decisions/030-in-sim-code-es2017-esbuild.md](decisions/030-in-sim-code-es2017-esbuild.md): Our code in the sim is type-checked against ES2017 and bundled by esbuild at es2017.
 - [decisions/031-coherent-gt-check-tool.md](decisions/031-coherent-gt-check-tool.md): A tool of our own checks every file we ship into the sim against Coherent GT's measured limits.
 - [decisions/036-control-is-one-value.md](decisions/036-control-is-one-value.md): Control is one value, a generation and the PF's pilot ID.
@@ -74,11 +71,8 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.
 - [decisions/050-desktop-app-does-watchers-jobs.md](decisions/050-desktop-app-does-watchers-jobs.md): Dual Input has no watcher, and the desktop app does its jobs.
 - [decisions/051-blurpage-copy-ships-in-our-package.md](decisions/051-blurpage-copy-ships-in-our-package.md): The BlurPage copy ships in our package.
-- [decisions/052-efb-app-is-the-one-full-window.md](decisions/052-efb-app-is-the-one-full-window.md): The EFB app is Dual Input's one full window, and the settings are edited there.
-- [decisions/053-efb-app-links-to-desktop-app.md](decisions/053-efb-app-links-to-desktop-app.md): The EFB app and the desktop app talk directly, over a fixed local port.
 - [decisions/054-each-routine-has-its-own-slot.md](decisions/054-each-routine-has-its-own-slot.md): Each routine in our WASM module has a slot of its own, and the module never learns the session's state.
 - [decisions/055-helper-restarts-when-it-exits.md](decisions/055-helper-restarts-when-it-exits.md): The helper sends no sign of life, and the core sends its clients a message every 2s, as they do to it.
-- [decisions/056-banner-stays-open-through-flights.md](decisions/056-banner-stays-open-through-flights.md): The banner's panel stays open through each flight of a session, and its page shows and hides what's on it.
 - [decisions/057-traffic-and-atc-are-two-roles.md](decisions/057-traffic-and-atc-are-two-roles.md): Traffic and ATC audio are two roles, each a session key taken by a switch of its own.
 - [decisions/059-control-changes-only-through-its-key.md](decisions/059-control-changes-only-through-its-key.md): Control changes only through its session key, and a flight-model sample carries nothing of it.
 - [decisions/060-restarted-core-rejoins-without-asking.md](decisions/060-restarted-core-rejoins-without-asking.md): A restarted core rejoins without asking whether it's still in, and makes control itself when nobody holds it.
@@ -86,7 +80,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/063-v1-builds-no-plugins.md](decisions/063-v1-builds-no-plugins.md): v1 builds no plugins, and a profile reads a gauge's JavaScript through `instrument()`.
 - [decisions/065-core-loads-only-built-bundles.md](decisions/065-core-loads-only-built-bundles.md): The core loads only bundles that the profile builder built, and the index lists only the newest at each level.
 - [decisions/066-loop-timers-on-own-thread.md](decisions/066-loop-timers-on-own-thread.md): The core's timers run on a thread of their own, and nothing of it listens beyond the PC.
-- [decisions/067-interface-draws-with-react-and-kit.md](decisions/067-interface-draws-with-react-and-kit.md): Every screen of ours draws with React and one kit of our own components.
 - [decisions/068-recording-keeps-every-input.md](decisions/068-recording-keeps-every-input.md): A recording keeps every input, with no minimal mode.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.
 - [areas/architecture/plan.md](areas/architecture/plan.md): how we design Dual Input's v1 architecture, step 7, and v1's code map, systems, tests, and build order, step 8, as a tree of questions that goes a level deeper only when the work shows a need, and where each question stands.

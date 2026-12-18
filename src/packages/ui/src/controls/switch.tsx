@@ -4,7 +4,7 @@ import { cx } from "../lib/cx.ts"
 
 export type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange"> & { checked: boolean; onCheckedChange?: (checked: boolean) => void }
 
-/** A pill that slides on a press. The row that holds one makes itself the target, for a VR pointer (record/areas/interface/decisions.md, "The sharing card is one row in every state"). */
+/** A pill that slides on a press. The row that holds one makes itself the target, for a VR pointer. */
 export function Switch({ checked, onCheckedChange, className, onClick, ...rest }: SwitchProps) {
   return (
     <button

@@ -1,8 +1,7 @@
 // A role's tab, for a feature that declares a role's key, as traffic and ATC audio do: the sharing card, one row
-// in every state, with the role's own settings under it, then how the feature works and its check
-// (record/areas/interface/decisions.md, "The sharing card is one row in every state, and each tab teaches its
-// feature"). The shell holds it since a role is the session's, which the shell already shows, and the card reaches
-// the feature only through the role's label and key in the session's slice. Rebuilt from the frames in
+// in every state, with the role's own settings under it, then how the feature works and its check. The shell holds
+// it since a role is the session's, which the shell already shows, and the card reaches the feature only through
+// the role's label and key in the session's slice. Rebuilt from the frames in
 // experiments/areas/interface/bench/src/frames/traffic.tsx.
 
 import { Head } from "@dualinput/crew"

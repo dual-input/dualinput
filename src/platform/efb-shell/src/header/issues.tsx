@@ -1,5 +1,5 @@
 // What the header's pill and island show: only what needs the pilot, each as a word, and as a row with what
-// it costs (record/areas/interface/decisions.md, "The header shows only what needs the pilot").
+// it costs.
 
 import { Button, toast } from "@dualinput/ui"
 import { CircleArrowUp, CircleX, TriangleAlert } from "lucide-react"

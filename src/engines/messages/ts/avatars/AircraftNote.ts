@@ -2,8 +2,6 @@
 
 /**
  * Why the figures do less in the loaded aircraft, which the tab says at its top rather than
- * in a notification, since it would come back on every flight in that aircraft
- * (record/areas/interface/decisions.md, "The Figures tab holds the pilot's figure and explains
- * what its figures can do").
+ * in a notification, since it would come back on every flight in that aircraft.
  */
 export type AircraftNote = "model" | "seats";

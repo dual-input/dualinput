@@ -1,9 +1,8 @@
 // The pilot's figure in stop motion, with Reduce motion on: its poses and how long each holds, for standing-figure.tsx,
 // and for portrait.tsx at the end. They're posed by hand rather than taken from the eased motion, whose in-betweens and even
-// timing read as a low frame rate, but the acting is the eased motion's, so it's the same character in both
-// (record/areas/interface/decisions.md, "Reduce motion stops every transition, and the figures move in held poses"). It
-// follows the cursor and answers Host, the code field, and Join, and has none of the eased motion's impatience, whose small
-// gestures read as jitter in stop motion.
+// timing read as a low frame rate, but the acting is the eased motion's, so it's the same character in both. It follows the
+// cursor and answers Host, the code field, and Join, and has none of the eased motion's impatience, whose small gestures
+// read as jitter in stop motion.
 //
 // A motion is one clear shape, or a few, that snap in and out. No shape sits halfway to another, and none takes the figure
 // far: its feet stay planted, since a head that goes much past its own width in one step reads as a cut to another picture.

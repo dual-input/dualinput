@@ -1,9 +1,7 @@
 //! The count of aircraft in this sim that aren't the traffic host's: the sim's own AI traffic,
 //! or an injector running on this machine, which a receiving pilot turns off, since Dual
 //! Input hides no other source's traffic (record/areas/traffic-atc/01-traffic-and-atc.md,
-//! "Notifications"). The Traffic tab shows it, and the dot on its icon flags it
-//! (record/areas/interface/decisions.md, "The Traffic and ATC audio tabs hold their sharing,
-//! settings, and warnings").
+//! "Notifications"). The Traffic tab shows it, and the dot on its icon flags it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;

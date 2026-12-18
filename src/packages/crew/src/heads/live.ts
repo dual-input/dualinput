@@ -1,9 +1,8 @@
 // What keeps the crew's heads alive in preflight: each watches the cursor while it's on the EFB, a little
 // late and at its own pace, both seeded by its pilot's ID, so a sweep ripples across the crew, and rests
 // when the cursor leaves. Over this pilot's unpressed Ready every head looks at it and bobs, over Leave every
-// head shakes slowly, and a pilot who readies nods while the rest turn to them for a moment
-// (record/areas/interface/decisions.md, "In preflight the heads watch the cursor"). With motion reduced they do the same
-// in stop motion, as `held.ts` says.
+// head shakes slowly, and a pilot who readies nods while the rest turn to them for a moment. With motion reduced they do
+// the same in stop motion, as `held.ts` says.
 //
 // A head draws by one pass a frame, blended into the passes before, so its edges smooth over a few frames,
 // and only while its look moves and for a few frames after, so a still cursor costs nothing. One loop draws

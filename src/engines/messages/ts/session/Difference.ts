@@ -6,8 +6,6 @@ import type { Severity } from "./Severity.ts";
  */
 export type Difference = { item: number, level: Severity, words: string, 
 /**
- * What the difference can cause, where its item says, which never advises or commands
- * (record/areas/interface/decisions.md, "Preflight is the session card with Ready, the
- * differences, and a checklist under it").
+ * What the difference can cause, where its item says, which never advises or commands.
  */
 note?: string, };

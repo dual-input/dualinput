@@ -1,6 +1,5 @@
 // The people who wrote the loaded aircraft's profile, signed at the end of its notes as on a card passed around a table: the
-// one who wrote most in the slip's bottom right corner, and each after them smaller, as close to the corner as there's room
-// (record/areas/interface/decisions.md, "The authors' notes are a handwritten slip on home, before a session").
+// one who wrote most in the slip's bottom right corner, and each after them smaller, as close to the corner as there's room.
 
 import { handFrom, handOf, random, room, Signed } from "@dualinput/signature"
 import type { Hand } from "@dualinput/signature"

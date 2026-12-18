@@ -3,7 +3,7 @@
 // checklist does, each thing to set, dots, then what to set it to, and a row checked turns green. Each row is at
 // least 44px tall, so a VR controller's pointer lands on one without careful aim. Profile authors write the
 // names, values, and descriptions, and Dual Input makes some entries itself, so the rows take any length rather
-// than a format limiting it (record/areas/interface/decisions.md, "The checklist takes any entry an author writes").
+// than a format limiting it.
 
 import { Button, cx, showPress } from "@dualinput/ui"
 import { RotateCcw } from "lucide-react"

@@ -1,5 +1,4 @@
-// First-time setup: the pilot's crew card with a portrait of their figure, alone on the page
-// (record/areas/interface/decisions.md, "First-time setup asks for the name and color once").
+// First-time setup: the pilot's crew card with a portrait of their figure, alone on the page.
 
 import { Button } from "@dualinput/ui"
 import { useRef, useState } from "react"

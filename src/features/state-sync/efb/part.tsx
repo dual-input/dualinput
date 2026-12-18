@@ -1,5 +1,4 @@
-// State sync's part of the EFB app: the checklist on the Session tab during preflight (record/areas/interface/decisions.md, "The checklist takes any entry an author
-// writes, and every pilot has one").
+// State sync's part of the EFB app: the checklist on the Session tab during preflight.
 
 import type { StateSyncSlice } from "../../../engines/messages/ts/state-sync/StateSyncSlice.ts"
 import { definePart, useCoreSlice } from "../../../platform/efb-shell/src/part.ts"

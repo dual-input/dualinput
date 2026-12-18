@@ -6,9 +6,7 @@
 //! (record/areas/core/03-sim-seam-and-wasm-module.md, "The aircraft's facts").
 //!
 //! The same search names the aircraft the sim last loaded, in a session or not, from its
-//! `aircraft.cfg`, and finds whether a package on disk holds a folder a profile covers
-//! (record/areas/interface/decisions.md, "Home names the loaded aircraft and offers Host and
-//! Join, in any aircraft").
+//! `aircraft.cfg`, and finds whether a package on disk holds a folder a profile covers.
 
 use clients::{Clients, ClientsUnit, SettingDef};
 use kernel::{Cx, Job, JobId, Moment};

@@ -48,8 +48,7 @@ share: Array<string> | null,
 roles: Array<Role>, 
 /**
  * The Host or Join running on this PC. A join stays an attempt until its first link is up,
- * which is when the slice starts saying a session is held
- * (record/areas/interface/decisions.md, "Host and Join answer inside the start card").
+ * which is when the slice starts saying a session is held.
  */
 attempt: Attempt | null, 
 /**

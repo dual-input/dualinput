@@ -383,8 +383,7 @@ impl GoTo {
             return JoinState::Running;
         }
         let unavailable = |why| JoinState::Unavailable { why };
-        // The EFB opens at the world map and in a flight, so anywhere else no one sees Join
-        // (record/areas/interface/decisions.md, "Dual Input's one full window is its EFB app").
+        // The EFB opens at the world map and in a flight, so anywhere else no one sees Join.
         let in_a_flight = sim.stage.in_a_flight();
         if !in_a_flight && sim.stage != Stage::Menu {
             return JoinState::Hidden;

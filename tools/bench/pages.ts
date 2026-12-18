@@ -219,8 +219,8 @@ export function fakeMenuScript(core: Core, master: MenuPage): FakeMenuScript {
 /**
  * The EFB app, as the bench fakes it: a page that joins as `efb-app`, watches whether a
  * banner page's socket is open, as its code does to open the banner, and keeps each order the
- * clients crate sends it (record/areas/interface/01-apps.md). `component::EFB_APP` in
- * src/engines/messages/src/clients.rs names its component too.
+ * clients crate sends it. `component::EFB_APP` in src/engines/messages/src/clients.rs names its
+ * component too.
  */
 export class FakeEfbApp extends FakePage {
   /** Each order from the clients crate, oldest first. */

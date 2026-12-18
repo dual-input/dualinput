@@ -4,9 +4,7 @@ import type { EntryNotes } from "./EntryNotes.ts";
 import type { NoteBlock } from "./NoteBlock.ts";
 
 /**
- * A profile's notes, for one aircraft it covers
- * (record/areas/interface/decisions.md, "The authors' notes are a handwritten slip on home, before
- * a session"). It has text, entries' notes, or both.
+ * A profile's notes, for one aircraft it covers. It has text, entries' notes, or both.
  */
 export type AuthorsNotes = { text: Array<NoteBlock>, 
 /**

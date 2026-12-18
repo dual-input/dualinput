@@ -6,8 +6,7 @@
 export type CoreSlice = { 
 /**
  * Dual Input's version, which the EFB app compares with its own, showing "Add-on version
- * mismatch" when they differ (record/areas/interface/decisions.md, "Without the service the
- * EFB app shows one of three screens, and another version asks to restart the sim").
+ * mismatch" when they differ.
  */
 version: string, 
 /**

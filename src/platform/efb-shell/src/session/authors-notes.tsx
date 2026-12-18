@@ -1,7 +1,6 @@
 // The profile authors' notes on the loaded aircraft, on home before a session: their text, then the notes of single
 // controls, then everyone who wrote the profile, signed. It looks like something the authors slipped into the app rather than a part of it: a slip of
-// manila paper taped on a little off square, written by hand in black ink, its title in red pencil
-// (record/areas/interface/decisions.md, "The authors' notes are a handwritten slip on home, before a session").
+// manila paper taped on a little off square, written by hand in black ink, its title in red pencil.
 
 import { cx, fadeMask, NO_SCROLLBAR, useScroller } from "@dualinput/ui"
 import { Fragment, useLayoutEffect, useRef, useState } from "react"

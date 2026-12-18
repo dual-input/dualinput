@@ -1,6 +1,5 @@
 // A notification as the banner draws it: information, a warning, or trouble that costs the pilot a feature, held
-// while its cause lasts or shown once (record/areas/interface/decisions.md, "The banner carries what a pilot must see
-// without the EFB, and the rest shows where it's acted on").
+// while its cause lasts or shown once.
 
 import type { Landing as CoreLanding } from "../../../engines/messages/ts/clients/Landing.ts"
 import type { Level } from "../../../engines/messages/ts/clients/Level.ts"

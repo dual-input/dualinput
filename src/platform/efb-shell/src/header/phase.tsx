@@ -1,8 +1,7 @@
 // The session's phase, which the header shows in place of the mark and version once this pilot is in the
-// flight of a session in preflight or flying, so it shows on every page
-// (record/areas/interface/decisions.md, "The header shows only what needs the pilot"). The colors follow a
-// Boeing flight mode annunciator, where a mode armed shows in white and engaged in green: preflight is the
-// app's information color, a white with a cool tint, and sky stays the color of what can be pressed.
+// flight of a session in preflight or flying, so it shows on every page. The colors follow a Boeing flight
+// mode annunciator, where a mode armed shows in white and engaged in green: preflight is the app's
+// information color, a white with a cool tint, and sky stays the color of what can be pressed.
 
 import { ARRIVE, cx, MOMENT, part, useMoment } from "@dualinput/ui"
 import { useRef } from "react"

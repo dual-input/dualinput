@@ -2,7 +2,6 @@
 
 /**
  * Where a click on a notification lands in the EFB app: where it's explained or acted on, which
- * the raising unit knows (record/areas/interface/decisions.md, "A notification's click opens the
- * EFB app where it's explained or acted on").
+ * the raising unit knows.
  */
 export type Landing = "session" | "header" | "figures";

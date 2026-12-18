@@ -1,7 +1,6 @@
 // The supported aircraft, in a large popup over the EFB app: the pilot's installed ones first, then the rest, dimmed,
 // which they'd have to get first. Simmers don't expect an EFB to switch their aircraft, so on the world map the popup
-// says a pick loads it, and each installed aircraft is a tile, the whole of it the button
-// (record/areas/interface/decisions.md, "The aircraft picker loads an aircraft through the world map's store").
+// says a pick loads it, and each installed aircraft is a tile, the whole of it the button.
 
 import { Badge, cx, Dialog, fadeMask, NO_SCROLLBAR, showPress, Spinner, toast, useScroller } from "@dualinput/ui"
 import type { BadgeVariant } from "@dualinput/ui"

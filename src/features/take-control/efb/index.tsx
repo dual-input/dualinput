@@ -1,5 +1,5 @@
-// Take-control's part in the EFB app: its button under the tab bar, and its binding in Settings
-// (record/areas/interface/01-apps.md, "A feature's parts").
+// Take-control's part in the EFB app: its button under the tab bar, and its binding in
+// Settings.
 
 import { definePart } from "../../../platform/efb-shell/src/part.ts"
 import { Binding } from "./binding.tsx"

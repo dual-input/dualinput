@@ -1,9 +1,8 @@
-//! The notes home shows of the loaded aircraft's profile, before a session
-//! (record/areas/interface/decisions.md, "The authors' notes are a handwritten slip on home, before
-//! a session"). They come from the bundle a session in the aircraft would pin, since it holds each
-//! entry's notes with the variants the entry applies to, and the cache holds every bundle the index
-//! gives this core already, so home fetches nothing. An author's own build in the local folder
-//! comes first, as it does for a pin, so an author sees their notes as pilots will.
+//! The notes home shows of the loaded aircraft's profile, before a session. They come from the
+//! bundle a session in the aircraft would pin, since it holds each entry's notes with the variants
+//! the entry applies to, and the cache holds every bundle the index gives this core already, so
+//! home fetches nothing. An author's own build in the local folder comes first, as it does for a
+//! pin, so an author sees their notes as pilots will.
 
 use kernel::{Cx, Job, JobId};
 use messages::profiles::{self as wire, AuthorsNotes, Contributor, EntryNotes};

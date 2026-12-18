@@ -1,8 +1,7 @@
 // How big a pixel of ours is in the view the EFB gives us. A browser would do this through its
 // device pixel ratio, which reads 1 in the EFB's document, and the view runs from 456px to 632px
 // wide at the tablet's three sizes in one window, so a bigger tablet draws the same page bigger only
-// if we say so (record/areas/interface/decisions.md, "The EFB app fits its view with zoom on its
-// root"). Layout is flexbox's, so nothing here says how anything fills the view.
+// if we say so. Layout is flexbox's, so nothing here says how anything fills the view.
 
 import { useEffect, useState, useSyncExternalStore } from "react"
 

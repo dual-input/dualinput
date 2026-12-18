@@ -1,7 +1,5 @@
 //! The notification for a control that couldn't sync: one card once per entry for each load, and
-//! several in a row as one, worded as the banner's decision has it
-//! (record/areas/interface/decisions.md, "The banner carries what a pilot must see without the
-//! EFB").
+//! several in a row as one, worded as the banner's decision has it.
 
 use std::collections::BTreeSet;
 use std::time::Duration;

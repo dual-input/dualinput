@@ -1,8 +1,7 @@
 // The Figures tab, avatars' part of the EFB app: how others see this pilot, whether they see their own figure and
 // the crew's, inside the aircraft and on a walkaround, and guides they open for help. A note at the top says why the
-// figures do less in the loaded aircraft, since a pilot whose figure stops pointing at their clicks comes here to look
-// (record/areas/interface/decisions.md, "The Figures tab holds the pilot's figure and explains what its figures can do").
-// A held seat isn't here: the banner says so while this pilot's camera is in it, since the fix is in the cockpit.
+// figures do less in the loaded aircraft, since a pilot whose figure stops pointing at their clicks comes here to look. A
+// held seat isn't here: the banner says so while this pilot's camera is in it, since the fix is in the cockpit.
 
 import { Card, MOMENT, placeIn, Room, ScrollPage, Separator, Switch, useReveal, useRoot } from "@dualinput/ui"
 import { FIGURE_COLORS } from "@dualinput/crew"

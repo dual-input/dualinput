@@ -1,6 +1,5 @@
 // How the session card looks at each point of its fold, as a phone app's collapsing header does: from the
-// page's top, the first stretch of scrolling folds the whole card into its row
-// (record/areas/interface/decisions.md, "The session card folds with the page's scroll").
+// page's top, the first stretch of scrolling folds the whole card into its row.
 //
 // The row and the whole card are one card in two forms, both drawn: the whole card in the page's flow, the
 // row over its top, hidden until the card folds. On the way, the whole card's content scrolls with the page,

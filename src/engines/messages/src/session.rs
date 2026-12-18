@@ -283,8 +283,7 @@ pub struct SessionSlice {
     /// The role keys this pilot can claim, each with its label and its holder.
     pub roles: Vec<Role>,
     /// The Host or Join running on this PC. A join stays an attempt until its first link is up,
-    /// which is when the slice starts saying a session is held
-    /// (record/areas/interface/decisions.md, "Host and Join answer inside the start card").
+    /// which is when the slice starts saying a session is held.
     pub attempt: Option<Attempt>,
     /// Why the last Host or Join was refused, until the next starts.
     pub refused: Option<Refused>,
@@ -373,9 +372,7 @@ pub struct Difference {
     pub item: u16,
     pub level: Severity,
     pub words: String,
-    /// What the difference can cause, where its item says, which never advises or commands
-    /// (record/areas/interface/decisions.md, "Preflight is the session card with Ready, the
-    /// differences, and a checklist under it").
+    /// What the difference can cause, where its item says, which never advises or commands.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub note: Option<String>,
@@ -481,6 +478,5 @@ pub const PALETTE: [&str; 8] = [
 ];
 
 /// The most characters a display name holds. Each place the apps name a pilot has room for a
-/// short name, and Windows holds an account's name to the same 20, so a username fits as it is
-/// (record/areas/interface/decisions.md, "A display name runs to 20 characters").
+/// short name, and Windows holds an account's name to the same 20, so a username fits as it is.
 pub const NAME_MAX_CHARACTERS: u32 = 20;

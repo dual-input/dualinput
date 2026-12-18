@@ -1,5 +1,5 @@
 // A section of the Settings tab: a heading over a card, whose rows reach its edges. A part's section draws with these, so
-// it looks like the platform's (record/areas/interface/decisions.md, "The Settings tab").
+// it looks like the platform's.
 
 import { Card, cx, Fades } from "@dualinput/ui"
 import type { ReactNode, Ref } from "react"

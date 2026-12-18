@@ -1,6 +1,5 @@
 // The EFB app's window: below the EFB's own status bar, the header, the page of the tab that's open, and the
-// tab bar (record/areas/interface/decisions.md, "The EFB app is a header, five tabs, and take control under the
-// tabs"). The Session and Settings tabs are the platform's, and each part may add one between them, so this
+// tab bar. The Session and Settings tabs are the platform's, and each part may add one between them, so this
 // names no feature. Layout is flexbox's, so it fills whatever view the tablet gives it. Every tab's page stays
 // mounted, hidden while another shows, so a page keeps its scroll and what's typed into it.
 

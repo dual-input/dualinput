@@ -1,6 +1,5 @@
 // The header's rows for what the core raised: each notification that lands on the header says its own title and detail,
-// and only the pill's short word is the header's (record/areas/interface/decisions.md, "A notification's click opens the
-// EFB app where it's explained or acted on").
+// and only the pill's short word is the header's.
 
 import type { Notification } from "../../../../engines/messages/ts/clients/Notification.ts"
 

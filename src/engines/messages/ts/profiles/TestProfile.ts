@@ -2,8 +2,7 @@
 import type { MemberBundle } from "./MemberBundle.ts";
 
 /**
- * A test session's bundle, as the session card and the crew rows show it
- * (record/areas/interface/decisions.md, "A test session shows the bundle each PC runs").
+ * A test session's bundle, as the session card and the crew rows show it.
  */
 export type TestProfile = { 
 /**

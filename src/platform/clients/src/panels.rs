@@ -15,7 +15,7 @@ use crate::Clients;
 /// A profile with a panel module that needs a panel, loaded with no cockpit panel's `hello` in
 /// this long, means our panel bridge didn't load, which stops every panel module, so the
 /// clients crate raises trouble. Any other profile waits for no panel, since an aircraft can
-/// have no cockpit panels, as a balloon has none (record/areas/interface/01-apps.md, "Trouble").
+/// have no cockpit panels, as a balloon has none.
 const NO_PANEL: Duration = Duration::from_secs(10);
 
 /// The clients crate's own notification for it, under its unit's name.

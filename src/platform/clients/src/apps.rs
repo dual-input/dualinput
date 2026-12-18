@@ -1,7 +1,6 @@
 //! What the clients crate holds for the apps alone: the banner's slice, the command for a click
 //! on a notification outside its action, the command that opens our Discord, and the command that
-//! logs an error in a page
-//! (record/areas/interface/01-apps.md, "Slices and commands").
+//! logs an error in a page.
 
 use kernel::{Cx, Job, JobId};
 use messages::clients::{

@@ -264,8 +264,7 @@ impl RateAndPause {
     fn client_joined(me: &mut RateAndPause, joined: &ClientJoined, cx: &mut Cx) {
         if joined.component == component::EFB_APP {
             me.efb_apps += 1;
-            // A pause the key changed to while the app was gone reaches the sim now
-            // (record/areas/interface/01-apps.md, "Cases for the bench").
+            // A pause the key changed to while the app was gone reaches the sim now.
             me.asked.clear();
             me.apply(cx);
         }
@@ -280,8 +279,7 @@ impl RateAndPause {
 
 /// Holds "James has paused", the frames' words, while the pilot flying's sim is in the pause
 /// menu, on every other member's banner, since anyone can open that menu and Dual Input syncs
-/// only active pause (record/areas/interface/decisions.md, "The banner carries what a pilot must
-/// see without the EFB").
+/// only active pause.
 fn pause_menu(cx: &Cx) {
     let session = cx.read::<Session>();
     let paused = session.pf().filter(|pf| {

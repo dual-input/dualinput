@@ -44,8 +44,7 @@ export type ConfirmProps = {
  * A button for an action that's hard to take back, which asks first in the kit's popover: the question,
  * and the action's own button at the far end, with no explanation, since a simmer knows the
  * consequences, and no Cancel, since a press outside or Escape cancels. It opens above the button, or
- * below where there's no room, pointing at it, lined up as the button lines up in what holds it
- * (record/areas/interface/decisions.md, "A dangerous action asks in the kit's popover, with no Cancel").
+ * below where there's no room, pointing at it, lined up as the button lines up in what holds it.
  */
 export function Confirm({ children, question, go, onConfirm, also, variant = "default", size, disabled, goVariant, goClassName, align = "center", className, open: openFromOutside }: ConfirmProps) {
   const [openHere, setOpenHere] = useState(false)

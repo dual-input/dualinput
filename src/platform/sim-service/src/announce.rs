@@ -25,8 +25,7 @@ use crate::module::Status;
 pub const ANNOUNCE_EVERY: Duration = Duration::from_secs(2);
 
 /// The one trouble notification for our package, which the check of our package on disk raises
-/// too, and the module's own for a module that stopped (record/areas/interface/01-apps.md,
-/// "Trouble").
+/// too, and the module's own for a module that stopped.
 const PACKAGE_NOTIFICATION: &str = "package";
 const STOPPED_NOTIFICATION: &str = "module-stopped";
 

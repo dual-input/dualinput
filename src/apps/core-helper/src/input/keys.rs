@@ -64,9 +64,7 @@ impl Keys {
 
     /// What `key`, just reported down, binds and presses: the key with the modifiers held, so a
     /// binding of F9 never fires on Ctrl+F9, nor one of Ctrl+F9 on Ctrl+Shift+F9. A modifier
-    /// itself, a Shift Windows made up, and any key with the Windows key held give nothing
-    /// (record/areas/interface/decisions.md, "The Settings tab holds the binding, the output
-    /// device, the recordings, and the version").
+    /// itself, a Shift Windows made up, and any key with the Windows key held give nothing.
     pub fn combination(&self, key: Key) -> Option<Input> {
         let modifier = [SHIFT, CTRL, ALT, WINDOWS].iter().any(|m| m.contains(&key));
         if modifier || FAKE_SHIFTS.contains(&key) || self.any(&WINDOWS) {

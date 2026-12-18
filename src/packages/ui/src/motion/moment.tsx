@@ -1,6 +1,5 @@
 // A change on a page is one moment in three steps, so nothing moves two ways at once and nothing moves
-// while it's being read (record/areas/interface/decisions.md, "A scrolling page folds its surfaces, and a
-// change on a page is one moment in three steps"):
+// while it's being read:
 //   1. out: what's going fades, words rising 4px as they go;
 //   2. move: with nothing changing on show, the layout settles;
 //   3. in: what's arriving fades in, starting once the layout is about 80% there, since one step after

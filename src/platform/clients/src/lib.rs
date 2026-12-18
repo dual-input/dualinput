@@ -4,8 +4,7 @@
 //! clients: slices of state it sends on a timer to the clients that show them, commands the
 //! clients send it, and `unit` messages to a client by name. It also keeps the notifications,
 //! the pilot's settings, and which panel modules each cockpit panel loads
-//! (record/areas/core/02-clients-and-panel-bridge.md), and what the apps alone need of it
-//! (record/areas/interface/01-apps.md).
+//! (record/areas/core/02-clients-and-panel-bridge.md), and what the apps alone need of it.
 //!
 //! Register it before every unit that uses it, since each registers its slices, commands,
 //! and settings into the clients crate's state.
@@ -44,9 +43,8 @@ const QUIET: u64 = 8_000_000;
 /// How long a one-time notification stays in the slice, in µs: past its card's 6s, `ONCE_MS` in
 /// src/platform/banner/src/note.ts, so a page that reconnects within a moment still shows it, and
 /// not much longer, so a page that opens later, as the banner's does at the next flight, doesn't
-/// show old news (record/areas/interface/decisions.md, "The banner is a box of opaque cards at the
-/// screen's top right"). The 2s tick checks, so it can stay up to 2s longer. When `ONCE_MS`
-/// grows, this grows with it.
+/// show old news. The 2s tick checks, so it can stay up to 2s longer. When `ONCE_MS` grows, this
+/// grows with it.
 const ONCE_STAYS: u64 = 10_000_000;
 
 /// How often the clients crate builds the slices some client shows, and sends each client

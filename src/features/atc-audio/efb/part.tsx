@@ -1,6 +1,5 @@
 // The ATC audio tab, ATC audio's part of the EFB app: "Share my ATC" and who shares, with the setting of the role
-// this pilot has under it, then how ATC audio works (record/areas/interface/decisions.md, "The Traffic and ATC audio
-// tabs hold their sharing, settings, and warnings"). The card holds the ATC app while this pilot shares, the volume
+// this pilot has under it, then how ATC audio works. The card holds the ATC app while this pilot shares, the volume
 // while another pilot does, nothing while nobody does, and both outside a session, where the settings still change
 // (user, 2026-10-31). The tab holds no check and no rules, since the only failures are Dual Input's own pipeline's,
 // and the header, the banner, and Settings already say those. Rebuilt from the frames in

@@ -2,8 +2,7 @@
 // part makes the toolbar's call on its stand-in: active pause from either pilot, the flag that
 // comes back, two presses at once and twice within a round trip, the simulation rate, the EFB app
 // reconnecting, the pilot flying in the pause menu, and the time of day
-// (record/areas/session/02-units.md, "Cases for the bench"; record/areas/interface/01-apps.md,
-// "Cases for the bench").
+// (record/areas/session/02-units.md, "Cases for the bench").
 
 import assert from "node:assert/strict"
 import { test, type TestContext } from "node:test"

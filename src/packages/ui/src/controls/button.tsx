@@ -14,7 +14,7 @@ const VARIANTS = {
   ghost: "border-transparent hover:bg-muted/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
   destructive: "border-transparent bg-destructive/20 text-destructive hover:bg-destructive/30",
   // A solid button in a status color, for the action of a box in that color, which takes the box's
-  // whole palette (record/areas/interface/decisions.md, "The apps' words follow a few rules").
+  // whole palette.
   success: "border-transparent bg-success text-success-foreground hover:bg-success/90",
   warning: "border-transparent bg-warning text-warning-foreground hover:bg-warning/90",
   danger: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90",

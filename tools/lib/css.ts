@@ -1,6 +1,5 @@
 // Builds a page's stylesheet: the kit's stylesheet with the palette's custom properties, through
-// Tailwind 3 on msfs-tailwind, then two steps of our own (record/areas/interface/decisions.md, "The
-// kit follows what the sim gives an EFB app").
+// Tailwind 3 on msfs-tailwind, then two steps of our own.
 
 import fs from "node:fs"
 import path from "node:path"

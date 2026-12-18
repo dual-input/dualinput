@@ -2,8 +2,7 @@
 // session card's row, every pilot's head badged with where they stand and this pilot's Ready with the countdown's
 // ring, then home's hand line, where the checklist is when the pilot has one, and the match check's differences,
 // counted and led by the worst one's icon, which the EFB app lists. It has no ×, since it's the banner's whole job
-// during preflight, it leaves when the flight starts, and the toolbar's button closes the banner
-// (record/areas/interface/decisions.md, "The banner is a box of opaque cards at the screen's top right").
+// during preflight, it leaves when the flight starts, and the toolbar's button closes the banner.
 
 import { BadgedHead, CountdownRing, crewInPreflight, ReadyButton, useCountdown } from "@dualinput/crew"
 import { cx, showPressOn } from "@dualinput/ui"

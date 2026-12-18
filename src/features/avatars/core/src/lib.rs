@@ -38,9 +38,8 @@ use crate::hands::Hands;
 use crate::seats::Place;
 
 /// Which figures show: this pilot's own and the crew's, each inside the aircraft and on a
-/// walkaround (record/areas/interface/decisions.md, "The Figures tab holds the pilot's figure
-/// and explains what its figures can do"). The Figures tab, in src/features/avatars/efb/part.tsx,
-/// names the same settings, so change both together.
+/// walkaround. The Figures tab, in src/features/avatars/efb/part.tsx, names the same settings, so
+/// change both together.
 pub const MINE_INSIDE: &str = "avatars.mine-inside";
 pub const MINE_WALKAROUND: &str = "avatars.mine-walkaround";
 pub const CREW_INSIDE: &str = "avatars.crew-inside";

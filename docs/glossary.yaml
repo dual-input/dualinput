@@ -17,19 +17,19 @@
   also: [core helper]
   definition: Dual Input's program beside the Dual Input service that reads your keyboard, mouse, and controllers, and handles audio. Its code calls it the core helper.
 
-# record/areas/interface/decisions.md, "Dual Input's one full window is its EFB app"
+# dual-input/memory, notes/decisions/why-is-the-efb-app-dual-inputs-one-full-window.md
 - term: EFB app
   definition: Dual Input's app in the sim's EFB, which you open with Tab in any flight and at the world map.
 
-# record/areas/interface/decisions.md, "The header shows only what needs the pilot"
+# dual-input/memory, notes/decisions/why-does-the-header-show-only-what-needs-the-pilot.md
 - term: header
   definition: The EFB app's top row, which shows only what needs your attention on this PC.
 
-# record/areas/interface/decisions.md, "The banner is a box of opaque cards at the screen's top right"
+# dual-input/memory, notes/decisions/why-is-the-banner-a-box-of-opaque-cards.md
 - term: banner
   definition: Dual Input's panel at the top right of the sim's screen, which shows notifications.
 
-# record/areas/interface/decisions.md, "The Figures tab holds the pilot's figure"; record/areas/avatars/01-avatars.md
+# dual-input/memory, notes/decisions/what-does-the-figures-tab-show.md; record/areas/avatars/01-avatars.md
 - term: figure
   also: [figures]
   definition: The figure Dual Input draws for each pilot in the cockpit, so you see each crew member in their seat.
@@ -103,7 +103,7 @@
 - term: cockpit stream
   definition: The one stream that carries every switch change, event, and display press between the pilots' cores, in an order every core agrees on.
 
-# dual-input/memory, parts/sync/catch-up.md; record/areas/interface/decisions.md, "The apps' words follow a few rules"
+# dual-input/memory, parts/sync/catch-up.md and notes/decisions/what-rules-do-the-apps-words-follow.md
 - term: catch-up
   also: [catching up, catches up]
   definition: How a pilot's cockpit takes the cockpit as the pilot flying has it, after the pilot joins late, after their sim or Dual Input closed or crashed, or after a change of control dropped a change they had made.

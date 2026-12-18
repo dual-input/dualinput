@@ -223,10 +223,8 @@ impl Profiles {
 
     /// `profiles.pick`, from the aircraft picker: has the menu script select the aircraft on the
     /// world map, as Join selects the pilot flying's, by a folder its profile covers, one a package
-    /// on disk holds where the sim service has found one (record/areas/interface/decisions.md, "The
-    /// aircraft picker loads an aircraft through the world map's store, and only at the world
-    /// map"). The picker sees the pick land when the sim's loaded aircraft is in one of the
-    /// slice's `folders` for it, and fail in `pick_failed`.
+    /// on disk holds where the sim service has found one. The picker sees the pick land when the
+    /// sim's loaded aircraft is in one of the slice's `folders` for it, and fail in `pick_failed`.
     fn pick(me: &mut Profiles, pick: Pick, cx: &mut Cx) -> Result<(), String> {
         let sim = cx.read::<SimAwareness>();
         if sim.stage != Stage::Menu

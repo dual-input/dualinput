@@ -1,6 +1,5 @@
 // How a drawn figure's look moves in stop motion, with Reduce motion on: it snaps to one of a few directions and holds it,
-// so the figure still follows the cursor where an eased turn would drop most of its frames, as at the EFB's 15 a second
-// (record/areas/interface/decisions.md, "Reduce motion stops every transition, and the figures move in held poses").
+// so the figure still follows the cursor where an eased turn would drop most of its frames, as at the EFB's 15 a second.
 
 import type { V } from "./trace.ts"
 

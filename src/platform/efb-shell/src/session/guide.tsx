@@ -1,7 +1,6 @@
 // The welcome text's place on a pilot's first visit: pages on how a session works, then the aircraft check. Done and
 // Skip guide close it for good, leaving the start card alone, as home is on later visits, with a send-off on the page
-// by itself in the room the guide leaves (record/areas/interface/decisions.md, "Home names the loaded aircraft and
-// offers Host and Join, in any aircraft").
+// by itself in the room the guide leaves.
 
 import { Button, Card, CardContent, cx, Link, useRoot } from "@dualinput/ui"
 import { CircleCheck, TriangleAlert } from "lucide-react"

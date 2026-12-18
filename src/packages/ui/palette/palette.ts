@@ -1,6 +1,5 @@
 // Dual Input's colors and sizes, the second entry point of @dualinput/ui, which the build that writes
-// each page's stylesheet reads in Node, since it brings in Tailwind. The reasons for each choice are in
-// record/areas/interface/decisions.md, "The apps take shadcn's Luma look".
+// each page's stylesheet reads in Node, since it brings in Tailwind.
 //
 // Each color is written as hex, since Coherent GT reads hex and not oklch
 // (record/areas/architecture/coherent-gt.md, "CSS"). The kit's stylesheet
@@ -67,9 +66,9 @@ export const washes = {
 /**
  * The light palette, which a root takes with `palette="light"`, for a page outside the sim whose host is light, such as
  * the profile extension's panel in a light VS Code theme, and which src/docs-site/prepare.ts writes for the docs' light
- * mode, with `lightWashes`' border and input; the apps in the sim stay dark (record/areas/interface/decisions.md,
- * "The apps are dark only"). It takes Tailwind's neutral grays at the steps shadcn's light theme uses, sky-700 as the main
- * color, since sky-300 is too pale for text on white, and the status colors at the steps that read as text on white.
+ * mode, with `lightWashes`' border and input; the apps in the sim stay dark. It takes Tailwind's neutral grays at the
+ * steps shadcn's light theme uses, sky-700 as the main color, since sky-300 is too pale for text on white, and the status
+ * colors at the steps that read as text on white.
  */
 export const lightColors: Record<ColorName, string> = {
   // `page` in src/bot/src/pages.ts names the same color, for the moment before the bot's pages draw, so change both together.

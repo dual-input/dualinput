@@ -1,6 +1,5 @@
 // The apps' wiring over the core's real WebSocket, with the bench's fake EFB app and banner:
-// the banner's slice, and a notification clicked outside its action, as
-// record/areas/interface/01-apps.md's cases for the bench have them.
+// the banner's slice, and a notification clicked outside its action.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

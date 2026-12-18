@@ -301,9 +301,7 @@ pub(crate) enum Away {
 }
 
 /// What the crew hears of a member once the session has an aircraft, each shown once, since their
-/// crew row says the rest: leaving the flight, closing their sim, crashing, and coming back
-/// (record/areas/interface/decisions.md, "The banner carries what a pilot must see without the
-/// EFB, and the rest shows where it's acted on").
+/// crew row says the rest: leaving the flight, closing their sim, crashing, and coming back.
 pub(crate) fn notifications(me: &mut Session, cx: &Cx) {
     let Some(held) = &me.held else {
         return;

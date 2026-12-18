@@ -23,7 +23,7 @@ The ones left here are about other parts of Dual Input, and move with those part
 
   So loading a pilot's flight for them, which [03-v1-scope](../product/03-v1-scope.md#preflight) leaves out of v1, is in v1 from the world map, and Go to from any other page stays [an idea](../product/ideas.md#the-pfs-spot-on-the-world-map).
   The spot is where the PF's aircraft is, which the world map's departure search takes as decimal coordinates, and its start is the one the spot's list names "Airborne - 1500 Feet" while the PF is in the air, "On ground - Ready for takeoff" while an engine of theirs runs on the ground, and "On ground - Shut down" otherwise, so a joiner who starts cold and dark is on foot beside the aircraft (user, 2026-12-06; [interface log][spot]).
-  Flight-model sync then places the joiner's aircraft at the PF's at once, heading and altitude included, which the world map's starts don't take ([flight-model log](../flight-model/log.md#2026-12-06-a-pilot-who-enters-the-flight-goes-to-the-pilot-flyings-aircraft-at-once-since-an-ease-slid-it-there-in-sight)).
+  Flight-model sync then places the joiner's aircraft at the PF's at once, heading and altitude included, which the world map's starts don't take ([where a joiner's aircraft goes](https://github.com/dual-input/memory/blob/main/notes/how-it-works/where-does-a-joiners-aircraft-go-as-they-enter-the-flight.md)).
   Join is disabled, and says why, while the PF has loaded no flight, while the joiner lacks the PF's aircraft, while the joiner is in a flight in another aircraft, which it says to end (user, 2026-11-01), and while Dual Input has no copy of BlurPage.
   Its words name the PF and never use he or she, since Dual Input doesn't know a pilot's pronouns (user, 2026-10-29).
   A step that fails says which one ([Go to](../session/02-units.md#go-to)), in a toast that waits until the EFB shows our app, so a pilot who presses Join and closes the EFB still sees it, and Join stays hidden while this pilot's own flight loads (user, 2026-11-17).
@@ -171,7 +171,7 @@ Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)
   - `flawless`: everything a crew uses syncs, with no known issue.
 
   A maintainer reviewing a profile's change checks a `flawless` claim against what crews report, and the profile authors' documentation, [stage 22e](../build/plan.md#22e-the-docs)'s, says `flawless` needs no known issue.
-  Every entry, of either kind, gains optional `notes` for pilots ([profile entries](../sync/01-profile-entries.md)).
+  Every entry, of either kind, gains optional `notes` for pilots ([what a profile tells pilots](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-does-a-profile-tell-pilots.md)).
   The `checklist:` block joined level 1 on 2026-12-15 ([the checklist](https://github.com/dual-input/memory/blob/main/notes/decisions/how-does-the-checklist-show-an-authors-entries.md)).
   The profile's own `notes` joined it on 2026-12-16, and home shows them with the entries' ([the slip](https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-the-authors-notes-a-handwritten-slip.md)).
   Settled by the user on 2026-10-26, 2026-10-30, 2026-11-25, 2026-12-02, 2026-12-07, and 2026-12-16.

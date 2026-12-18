@@ -1,5 +1,5 @@
 //! A file's symbols and folding ranges, from which an editor draws its outline, breadcrumbs,
-//! sticky scroll, and Go to Symbol (record/areas/profiles/03-the-extension.md, "The outline").
+//! sticky scroll, and Go to Symbol.
 //!
 //! The tree holds `aircraft` with its variants; `state`, holding its sections, each section its
 //! subsections, and each its entries; and `checklist` and `seats`, each item by its `name:`. An

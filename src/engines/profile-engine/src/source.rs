@@ -45,7 +45,7 @@ pub fn source(files: &impl Files, path: &str) -> Result<Source, Report> {
 
 /// Reads and parses a module and the modules it imports, for an editor to check a module that no
 /// profile imports: the checker holds it to a module's rules, and its program has one file, which
-/// declares its own entries alone (record/areas/profiles/03-the-extension.md, "Checks").
+/// declares its own entries alone.
 pub fn module_source(files: &impl Files, path: &str) -> Result<Source, Report> {
     whole(partial_source(files, path, true))
 }

@@ -1,5 +1,4 @@
-//! The formatter, which writes a file in the format's layout
-//! (record/areas/profiles/03-the-extension.md, "Formatting"): the top-level keys in `LAYOUT`'s
+//! The formatter, which writes a file in the format's layout: the top-level keys in `LAYOUT`'s
 //! order, each with the comments above it, and an entry's fields in their table's order; 2 spaces to
 //! a level; a bracketed map written out; a list of numbers or variant IDs on one line in brackets,
 //! and any other list a line to an item; a value plain where YAML reads it as the same text, and in
@@ -12,7 +11,7 @@
 //! with; writes a comment's opening `todo` in any case as `TODO`, as `todos` gives, before it
 //! reflows the comment; and places each line by its key, as `place` gives. It writes a name call
 //! in the layout `calls` gives, a pace as the engine writes one, and `True` and `False` as `true`
-//! and `false` (the notes of 2026-11-29, 2026-11-30, and 2026-12-01 in 03-the-extension.md).
+//! and `false`.
 //!
 //! It never changes the order of entries, which is the author's and the bundle's, or the words of
 //! a comment, but for a TODO's. A script that doesn't parse keeps its lines, only their

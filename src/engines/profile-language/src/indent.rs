@@ -1,13 +1,12 @@
 //! Indentation as you type, from the formatter's rules: a new line goes where the formatter would
-//! put it (record/areas/profiles/03-the-extension.md, "Formatting", and its note of 2026-11-29).
-//! Under a key that holds a map or a list, as `state:` or an entry's key, it goes 2 deeper, and
-//! after `write: |`, 2 deeper than `write:`. Under an entry's field with a value, it stays under the
-//! fields until the entry has its name, its `read` or `on`, and its write, then goes to the entries'
-//! indent, where the next line is most often the next entry's key; under a key of a write's or a
-//! count's map, it stays under the map's keys until the map has what it needs, then goes where it
-//! goes after the map's field. In notes for pilots it keeps the indent of the line above. Inside a script, it keeps the indent of the line above, and goes 2
-//! deeper after a line that ends in `{`, `(`, or `=>`, and a `}` typed at a line's start moves it
-//! back 2.
+//! put it. Under a key that holds a map or a list, as `state:` or an entry's key, it goes 2
+//! deeper, and after `write: |`, 2 deeper than `write:`. Under an entry's field with a value, it
+//! stays under the fields until the entry has its name, its `read` or `on`, and its write, then
+//! goes to the entries' indent, where the next line is most often the next entry's key; under a key
+//! of a write's or a count's map, it stays under the map's keys until the map has what it needs,
+//! then goes where it goes after the map's field. In notes for pilots it keeps the indent of the
+//! line above. Inside a script, it keeps the indent of the line above, and goes 2 deeper after a
+//! line that ends in `{`, `(`, or `=>`, and a `}` typed at a line's start moves it back 2.
 
 use profile_engine::{Table, fields};
 

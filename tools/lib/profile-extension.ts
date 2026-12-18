@@ -2,7 +2,7 @@
 // target/profile-extension/dualinput-profiles-<version>.vsix: its TypeScript bundled by esbuild,
 // the webviews of the Dual Input panel, the Sync log, and the Testing panel with the kit's stylesheet and fonts, its
 // grammar and language configuration, its icon, and the profile builder, whose `serve` is the
-// extension's language server (record/areas/profiles/03-the-extension.md, "Packing and publishing").
+// extension's language server.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -66,11 +66,10 @@ export async function packProfileExtension(programs: { builder: string; server: 
   const read = (file: string) => fs.readFileSync(path.join(EXTENSION, file))
   const file = extensionVsix(EXTENSION_PACKAGE, version)
   fs.rmSync(EXTENSION_PACKAGE, { recursive: true, force: true })
-  // The builder is a Windows program, so the Marketplace offers the extension to Windows alone
-  // (record/areas/profiles/03-the-extension.md, "Known limits"). The extension starts it from
-  // bin/dualinput-profile-builder.exe, which src/apps/profile-extension/src/extension.ts names
-  // too, and the CI of dual-input/profiles takes the builder from that path in each release's
-  // .vsix, so change all three together.
+  // The builder is a Windows program, so the Marketplace offers the extension to Windows alone.
+  // The extension starts it from bin/dualinput-profile-builder.exe, which
+  // src/apps/profile-extension/src/extension.ts names too, and the CI of dual-input/profiles
+  // takes the builder from that path in each release's .vsix, so change all three together.
   writeVsix(
     file,
     manifest,

@@ -1,5 +1,5 @@
 //! The Testing panel's list: each `@test` comment in the workspace's profiles and modules, with
-//! whether it's checked (record/areas/profiles/03-the-extension.md, its note of 2026-11-29).
+//! whether it's checked.
 //!
 //! An author checks a note off on a test flight, in VS Code's Testing panel or through the MCP
 //! server's `check_test` tool, and VS Code and each AI tool run a `serve` of their own. So the

@@ -1,10 +1,9 @@
 // The Testing panel, the extension's view in VS Code's bottom panel beside the Sync log: each `@test` comment in the file
 // in the editor, for an author to check off on a test flight, drawn with the kit in the palette that matches VS Code's
-// theme (record/areas/profiles/03-the-extension.md, its note of 2026-11-29). It shows one file, the profile or module
-// last in the editor, since a workspace's every profile would bury the one being flown. A note's whole row is its
-// checkbox, so a check lands wherever it's pressed mid-flight, and the entry's key at its end opens its line. After the
-// flight, Delete checked deletes the notes that passed from the file, and the rest stay for the next one. It draws from
-// the file's notes alone, so the extension wires it to `serve` by posting them.
+// theme. It shows one file, the profile or module last in the editor, since a workspace's every profile would bury the
+// one being flown. A note's whole row is its checkbox, so a check lands wherever it's pressed mid-flight, and the entry's
+// key at its end opens its line. After the flight, Delete checked deletes the notes that passed from the file, and the
+// rest stay for the next one. It draws from the file's notes alone, so the extension wires it to `serve` by posting them.
 
 import { Button, Checkbox, Confirm, cx, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Link, Root } from "@dualinput/ui"
 import { CircleCheck, EyeOff, ListChecks, RotateCcw, Trash2 } from "lucide-react"

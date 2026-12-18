@@ -1,12 +1,11 @@
-//! TODOs: comments whose text starts with the word `TODO`, which the editor shows in bold yellow
-//! (record/areas/profiles/03-the-extension.md, its note of 2026-11-30).
+//! TODOs: comments whose text starts with the word `TODO`, which the editor shows in bold yellow.
 //!
 //! The editor colors the word only in capitals, so an author's `todo` or `Todo` would read as any
 //! other comment. The formatter, and Enter at the end of the line, write a comment's opening `todo`
 //! in any case as `TODO`, and put a colon right after it when the text after it starts with a
 //! letter, a digit, a quote, or a backtick, as `# todo find it` becomes `# TODO: find it`. Text
 //! that starts with anything else, such as `- find it`, may be a separator or a tag of the
-//! author's, so it stays as typed (03-the-extension.md, its note of 2026-12-01).
+//! author's, so it stays as typed.
 //!
 //! `todo` in comments.rs and `todo` in the profile grammar,
 //! src/apps/profile-extension/syntaxes/dualinput-profile.tmLanguage.json, match the word as this

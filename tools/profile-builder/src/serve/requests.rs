@@ -638,7 +638,7 @@ impl Server {
     }
 
     /// Deletes a profile's bundle from the local folder, which moves no pin in a session already
-    /// held (record/areas/profiles/03-the-extension.md, "Building on save").
+    /// held.
     fn remove_bundle(&mut self, profile: &Path) -> Result<(), String> {
         let (_, rel) = locate(profile)
             .filter(|(_, rel)| rel.starts_with("aircraft/"))

@@ -1,5 +1,4 @@
-//! Comments: headings, dividers, and the reflow of a comment's paragraphs to 100 columns
-//! (record/areas/profiles/03-the-extension.md, "Comments", and its note of 2026-11-29).
+//! Comments: headings, dividers, and the reflow of a comment's paragraphs to 100 columns.
 //!
 //! A formatter can't tell a line break an author meant from one they didn't, so a line holding
 //! only `#` ends a paragraph, and a line that looks laid out by hand keeps its line: a heading, a

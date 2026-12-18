@@ -1,6 +1,5 @@
-//! Quick fixes for the errors that already show their fix
-//! (record/areas/profiles/03-the-extension.md, "Checks"): `map-form`'s bracketed map written out
-//! on its own lines, and `quotes`' double-quoted text in single quotes, each as the error's
+//! Quick fixes for the errors that already show their fix: `map-form`'s bracketed map written
+//! out on its own lines, and `quotes`' double-quoted text in single quotes, each as the error's
 //! message writes it.
 
 use profile_engine::{name_requoted, single_quoted, tree};

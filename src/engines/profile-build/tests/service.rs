@@ -1,6 +1,5 @@
 //! The language service's own tests: completion, a hover, and signature help inside a small
-//! profile's scripts, each asked at a place in the YAML that the program maps
-//! (record/areas/profiles/03-the-extension.md, "TypeScript in two runtimes").
+//! profile's scripts, each asked at a place in the YAML that the program maps.
 
 // Tests run off the core's loop, so they may start the thread the service needs, which the
 // root's clippy.toml forbids only the loop.

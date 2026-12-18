@@ -81,9 +81,9 @@ var dualInputBuild = {
   // The names Dual Input gives every script, each with what it is. A script may declare none of
   // them, so every `state` and `write` in a script is Dual Input's, which the profile
   // extension's grammar colors without asking the server. `value` stays free, since every write
-  // function names its own parameter so (record/areas/profiles/03-the-extension.md, "Checks").
-  // `refused_in_line` in src/engines/profile-engine/src/names.rs keeps a write line's
-  // expressions from these names, so a name added here goes there too.
+  // function names its own parameter so. `refused_in_line` in
+  // src/engines/profile-engine/src/names.rs keeps a write line's expressions from these names, so
+  // a name added here goes there too.
   reservedNames: {
     state: "holds the values of the profile's state entries",
     write: "hands Dual Input an action",

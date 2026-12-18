@@ -11,6 +11,9 @@ The watcher that step 7's decisions name is the desktop app since [decision 050]
 > **Note**
 > From 2026-12-18, the sections on how profiles reach pilots, the profile format, the sandbox, a write function at its limit, the profile builder, publishing, and the profile loader's job are in the project memory, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md) and its [bundles](https://github.com/dual-input/memory/blob/main/parts/profiles/bundles.md), [publishing](https://github.com/dual-input/memory/blob/main/parts/profiles/publishing.md), [profile loader](https://github.com/dual-input/memory/blob/main/parts/profiles/loader.md), and [sandbox](https://github.com/dual-input/memory/blob/main/parts/profiles/sandbox.md), and a write function at its limit under [the sync engine's writes](https://github.com/dual-input/memory/blob/main/parts/sync/engine/writes.md).
 
+> **Note**
+> From 2026-12-18, the section on v1 shipping the profile extension is in the project memory, as [why does v1 ship a VS Code extension for writing profiles?](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-v1-ship-a-vs-code-extension-for-writing-profiles.md), under the [profile extension](https://github.com/dual-input/memory/blob/main/parts/profile-extension.md).
+
 ## The core starts with every sim run
 
 Numbered as [decision 002](../../decisions/002-core-starts-with-every-sim-run.md) on 2026-10-13.
@@ -1445,17 +1448,6 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
   - `vpk pack` writes a portable copy unless told not to, which no design covers (read, same entry).
   - The backend's tests hold every released path's requests and answers as literal JSON, so a `main` that passes CI answers every released core, and deploying it on every pass keeps a path a release uses live before that release ships.
 - **Leaves out:** nothing.
-
-## v1 ships the profile extension, with the profile builder inside it, and the profile author tool runs from the repository
-
-- **Decided:** v1 ships one authoring tool, the profile extension, a VS Code extension on the Marketplace for Windows and attached to each release, whose `.vsix` carries `dualinput-profile-builder`, so an author on Windows builds a bundle on each save and tests it in their own core without the workspace's setup ([03-the-extension](../profiles/03-the-extension.md); user, 2026-11-21 and 2026-11-22).
-  The profile author tool runs from the repository for the core team, and no release carries it; the builder keeps the name `dualinput-profile-builder`; a contributor can still send a profile's change as a pull request and read CI's check.
-  This settles the profiles' units' item in [left open](../profiles/02-units.md#left-open) on the builder program's name and how authors get it.
-  Settled in node 6.18 by the user, 2026-10-18 ([authoring tools](../build/01-the-build.md#authoring-tools)), when no release carried the builder either, and changed in stage 22d by the user, 2026-11-21 and 2026-11-22.
-- **Because:**
-  - Test flights need a profile changed mid-session, and the IDE that was to bring authoring is months from usable (user, 2026-11-21; [the product plan's picks](../product/plan.md#3-v1-or-later)).
-  - The builder is a Rust program on the workspace's engines, so running it from a clone takes the workspace's whole setup, which its program inside the extension spares an author; the profile author tool needs the SDK and the sim, and serves the core team (user, 2026-10-18).
-- **Leaves out:** an author on macOS or Linux, who gets no extension, since its builder is a Windows program, and sends a change as a pull request that CI checks.
 
 ## The sim service holds the loaded aircraft's facts, which the match check and avatars read
 

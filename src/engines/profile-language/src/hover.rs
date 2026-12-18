@@ -1,5 +1,4 @@
-//! Hovers outside scripts (record/areas/profiles/03-the-extension.md, "Completion and hovers", and
-//! its note of 2026-11-29): on a field, what it holds and whether it's required; on a variant ID,
+//! Hovers outside scripts: on a field, what it holds and whether it's required; on a variant ID,
 //! the SimObjects folders or presets it covers, and in a `location` map, which variant's point an
 //! aircraft that carries more than one takes; on a variant's path, what it covers, a `*` in it
 //! included; on a pace, what it spaces and how long it is at 60 fps; on a tolerance, how far apart

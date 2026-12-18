@@ -1,9 +1,8 @@
 //! The profile language: the editor's features over the profile engine, which the profile
-//! extension's language server, `dualinput-profile-builder serve`, answers an editor with
-//! (record/areas/profiles/03-the-extension.md, "How it works"). It holds the formatter,
-//! indentation and a notes' list as you type, the outline, completion and snippets, hovers, navigation across a
-//! profile and its modules, the quick fixes, the test notes the Testing panel lists, and a file's
-//! keys with their places, which the code lenses stand on.
+//! extension's language server, `dualinput-profile-builder serve`, answers an editor with. It
+//! holds the formatter, indentation and a notes' list as you type, the outline, completion and
+//! snippets, hovers, navigation across a profile and its modules, the quick fixes, the test notes
+//! the Testing panel lists, and a file's keys with their places, which the code lenses stand on.
 //!
 //! It's pure: it takes text and returns results, reads no file, and runs no TypeScript, so
 //! `cargo test` covers it whole. The server hands it the open editors' texts and the files on
@@ -18,7 +17,9 @@
 //! The formatter checks what it writes against the engine's tree, so the outline can't change
 //! what a profile means, but for the comments the formatter writes before and after that check:
 //! a bare test note's `#` or `//`, and a TODO's word, which a line the outline misreads as a
-//! comment can take in, in the cases 03-the-extension.md's note of 2026-12-01 gives.
+//! comment can take in: a line inside a quoted value broken across lines, and a line of a block
+//! whose header has a tag or an anchor, or that sits under a list's dash, which the outline reads
+//! as no block.
 
 mod calls;
 mod comments;

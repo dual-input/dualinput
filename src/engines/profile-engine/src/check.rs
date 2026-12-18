@@ -1545,7 +1545,7 @@ impl Checker {
 
     /// An error at each text the file writes in double quotes, keys among them. An author's
     /// files take single quotes alone outside their scripts, and a script is a block, which
-    /// holds no quotes of YAML's (record/areas/profiles/03-the-extension.md, "Quotes").
+    /// holds no quotes of YAML's.
     fn quotes(&mut self, node: &Node) {
         match &node.kind {
             Kind::Str(t) if t.quote == Some('"') => self.double_quoted(&node.at, &t.text),

@@ -1,7 +1,6 @@
 //! A script's JavaScript in one layout, written by dprint-plugin-typescript, Deno's formatter as a
-//! library (record/areas/profiles/03-the-extension.md, "Scripts"): 2 spaces to a level, single
-//! quotes but for a string that holds more of them than of double quotes, and no semicolons, as the
-//! 58P's scripts are written.
+//! library: 2 spaces to a level, single quotes but for a string that holds more of them than of
+//! double quotes, and no semicolons, as the 58P's scripts are written.
 //!
 //! A `return` or a `write()` at the end of an `if`'s line is easy to miss, and a profile that many
 //! authors edit breaks in part when a reader misses one. So every `if`, `else`, `for`, and `while`

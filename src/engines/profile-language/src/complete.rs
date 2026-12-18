@@ -1,9 +1,8 @@
 //! Completion outside scripts, by place, from the profile engine's own tables, so an editor offers
-//! exactly what the build takes, and the snippets, each only where it fits
-//! (record/areas/profiles/03-the-extension.md, "Completion and hovers" and "Snippets", and its note
-//! of 2026-11-29). Inside a script, `in_script` says so, and the server asks TypeScript instead,
-//! with the paces `every_completions` gives inside `.every('')` and `wait('')` beside TypeScript's
-//! own. After an `instrument()` call's `.`, the one method it takes, `.fallback()`, completes.
+//! exactly what the build takes, and the snippets, each only where it fits. Inside a script,
+//! `in_script` says so, and the server asks TypeScript instead, with the paces `every_completions`
+//! gives inside `.every('')` and `wait('')` beside TypeScript's own. After an `instrument()` call's
+//! `.`, the one method it takes, `.fallback()`, completes.
 
 use profile_engine::{
     Call, Field, LEVEL, Name, Pace, Table, fields, in_expression, module_file, read_name, units,

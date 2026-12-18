@@ -3,8 +3,8 @@
 // colors whatever their theme, and the manifest's configurationDefaults hold a dark palette and a
 // light one. VS Code picks the light one by a theme's name alone, through the `[*Light*]` key, so a
 // light theme named otherwise gets the dark palette until the extension writes the light one under
-// that theme's own key in the author's user settings (record/areas/profiles/03-the-extension.md,
-// "Highlighting"). It imports nothing of VS Code's, so Node's test runner tests it alone.
+// that theme's own key in the author's user settings. It imports nothing of VS Code's, so Node's
+// test runner tests it alone.
 //
 // A palette's rules for a script's JavaScript name each scope VS Code's JavaScript grammar gives a
 // token, in full and under the script's own scope, as `meta.embedded.block.javascript.dualinput-profile

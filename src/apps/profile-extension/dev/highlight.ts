@@ -1,7 +1,7 @@
 // The editor's colors, worked out as VS Code works them out: vscode-textmate and vscode-oniguruma, the libraries VS Code
 // highlights with, run the profile grammar over the lines, under the token colors the manifest's configurationDefaults
-// give each palette. Dual Input colors every token in a profile itself, whatever the theme (record/areas/profiles/03-the-extension.md,
-// "Highlighting"), so those rules alone give each token the color VS Code paints it.
+// give each palette. Dual Input colors every token in a profile itself, whatever the theme, so those rules alone give each token the
+// color VS Code paints it.
 //
 // VS Code's own JavaScript grammar ships with VS Code rather than in npm, so inside a script a stand-in for `source.js`
 // gives the scopes the real one gives the forms the 58P's scripts use, as src/grammar.test.ts's stand-in does. A form it

@@ -1,6 +1,5 @@
 // Tests which palette a theme gets, and the edit that writes it under the theme's key in the
-// author's settings while keeping the author's own rules (record/areas/profiles/03-the-extension.md,
-// "Highlighting"). The palettes are the manifest's own.
+// author's settings while keeping the author's own rules. The palettes are the manifest's own.
 //
 //   node --test src/apps/profile-extension/src/palette.test.ts
 

@@ -1,9 +1,8 @@
 # Profiles: log
 
 What our experiments and the build found about the tools for writing profiles, newest entry first.
-Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, those about the profile format, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md), on 2026-12-18, and those about bundles, publishing, loading, and the sandbox, under Profiles' [bundles](https://github.com/dual-input/memory/blob/main/parts/profiles/bundles.md), [publishing](https://github.com/dual-input/memory/blob/main/parts/profiles/publishing.md), [profile loader](https://github.com/dual-input/memory/blob/main/parts/profiles/loader.md), and [sandbox](https://github.com/dual-input/memory/blob/main/parts/profiles/sandbox.md), on 2026-12-18 too, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
-TypeScript's language service answers inside a write function in about 40ms in QuickJS-ng, and about 3ms in Node.
-The probe is [p04-language-service.mjs](../../../experiments/areas/profiles/p04-language-service.mjs), and the raw output of this log's probes is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
+Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, those about the profile format, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md), on 2026-12-18, and those about bundles, publishing, loading, and the sandbox, under Profiles' [bundles](https://github.com/dual-input/memory/blob/main/parts/profiles/bundles.md), [publishing](https://github.com/dual-input/memory/blob/main/parts/profiles/publishing.md), [profile loader](https://github.com/dual-input/memory/blob/main/parts/profiles/loader.md), and [sandbox](https://github.com/dual-input/memory/blob/main/parts/profiles/sandbox.md), on 2026-12-18 too, and those about what the profile extension does while an author types, under the [profile extension](https://github.com/dual-input/memory/blob/main/parts/profile-extension.md), on 2026-12-18 as well, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
+The raw output of this log's probes is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
 
 ## 2026-12-17: Authoring's check of `O()` paths ran in the sim, and stopped after the first session of a core's run
 
@@ -286,64 +285,6 @@ With it deployed, the user set the app's Interactions Endpoint URL to `https://b
 
 **Changed:** [09-getting-and-submitting](09-getting-and-submitting.md)'s two claims on how Discord delivers interactions are measured.
 
-## 2026-12-06: A check holds only while as many notes say the same, so a note deleted by hand checks no other
-
-After [the review](#2026-12-05-the-test-checks-review-found-delete-checked-passing-a-check-to-the-note-below-with-the-same-words), a checked note deleted by hand still passed its check to the next note with the same words, entry, and field, which took its order.
-The user named how that goes wrong on a test flight: an author fixes an entry mid-flight, deletes its passed note while there, and the note below shows passed though nobody tested it, which reads as done (user, 2026-12-06).
-Two notes on one entry and field are rare, but every note about no entry shares one group in its file.
-
-Changed:
-
-- A check also names how many of the file's notes say the same about the same entry and field (`of` in `Check`, in `tools/profile-builder/src/serve/test_notes.rs`), and holds only while as many do.
-  Deleting one of them, by hand or with Delete checked, or adding one, leaves the others unchecked until they're checked again, or until an undo brings the count back and their checks with it.
-  So a check can show a tested note unchecked, and never an untested one checked.
-- This replaces the review's fix: `deleteChecked` asks the editor for the edit and leaves the checks alone, and the MCP server's tests tool gives no advice on unchecking.
-- Each note in `dualInput/tests` carries its `of`, and the panel sends it with the note's key.
-
-[03-the-extension](03-the-extension.md)'s and [08-the-mcp-server](08-the-mcp-server.md)'s notes of 2026-12-05 hold the rule.
-
-## 2026-12-05: The test checks' review found Delete checked passing a check to the note below with the same words
-
-The user asked for a code review of [the test checks' patch](#2026-12-05-two-test-notes-with-the-same-words-check-separately-each-check-keyed-by-its-notes-text-entry-field-and-order), and the `code-reviewer` agent found these, each of which we confirmed in the code (user, 2026-12-05):
-
-- Delete checked passed a deleted note's check to the note below it with the same words, entry, and field, which took the deleted note's order.
-  With two `# @test confirm this works` above `battery_1` and the first checked, the second showed checked once the first was gone, the bug the patch set out to fix.
-  `deleteChecked` drops such a check, and keeps every other, so undoing the delete still brings a note alone in its words back checked.
-  A note deleted by hand still passes its check down, so the MCP server's tests tool tells the AI to uncheck a passed note before taking its comment out.
-- A `test-checks-2.json` that failed to read, as one another program held open, brought back `test-checks.json`'s checks as a missing one does, and the next write would have kept them in place of the keyed ones.
-  Only a missing file brings them back.
-- A `serve` with no `test-checks-2.json` yet never looked at `test-checks.json` again, so a check an older `serve` made showed only after a command.
-  It watches `test-checks.json`'s time until the new file exists, which the carry-over test waits on.
-- Renaming an entry, or a blank line put between a note and its entry, unchecks the note, since the entry is in its key; the design's known limits name it.
-- The key's four fields live in `Check` and in the panel's `TestKey`, and each says the other holds them.
-
-[03-the-extension](03-the-extension.md)'s note of the patch and [08-the-mcp-server](08-the-mcp-server.md)'s gain what changed.
-
-## 2026-12-05: Two test notes with the same words check separately, each check keyed by its note's text, entry, field, and order
-
-The user found that checking one of two notes with the same words in one file, as two `# @test confirm this works`, checked both (user, 2026-12-05).
-The checks file held each file's checks as a set of note texts, so two notes that say the same were one check.
-Each note already knows the entry and field it's about, which the Testing panel shows, so the user agreed to key a check by those with its text, and by its order where several notes match in all three, rather than by its line, since an edit above a note would move its check onto another (user, 2026-12-05).
-
-Changed:
-
-- `serve` keys a note's check by its text, its entry, its field, and its order among the file's notes with the same three, from 0 (`Check` in `tools/profile-builder/src/serve/test_notes.rs`).
-  Two lines added above the notes leave each check on its note, which the language server's tests show.
-  A note with the same words, entry, and field written above a checked one takes its check, since order is all that tells the two apart.
-- The checks live in `test-checks-2.json` in the core's data folder.
-  An older release's `serve`, which a VS Code window runs until it reloads, reads `test-checks.json` and writes it whole, so had the keyed checks gone in that file, it would drop each one's `entry`, `field`, and `order` the next time it saved a check.
-  It never opens the new file.
-  Once a new `serve` has written `test-checks-2.json`, a check made in a window still running an older `serve` goes only into `test-checks.json`, so only such windows show it.
-- Until a `serve` writes `test-checks-2.json`, its checks start from `test-checks.json`'s, and each of those counts for the one note in its file that says its text.
-  A `serve`'s first write matches each to that note's own check, and drops one that several notes say, since nothing tells which of them was checked.
-  One that no note says waits in the new file's `by_text`, for a `serve` whose unsaved text holds the note, and goes with Uncheck all.
-- `dualInput.tests.check` takes a note in place of its text: its `text`, and its `entry`, `field`, and `order`, as the panel sends them, or its `line` from 0, as the MCP server does.
-  `serve` refuses text that names several notes, and says to give the line.
-  Each note in `dualInput/tests` carries its `order`, and the panel's own check of a row, ahead of the list `serve` sends back, flips that row alone.
-- The MCP server's `check_test` takes `line`, from 1 as the tests tool gives it, to pick one of several notes that say the same text.
-
-[03-the-extension](03-the-extension.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
-
 ## 2026-12-04: The status island says why a saved profile isn't in the sim
 
 After a restart, the installed 0.2.0 release had started at login, so a 0.2.0 core answered an extension and a sim package built from `main`.
@@ -441,108 +382,6 @@ The bench's authoring scenario checks `going` on the core, through a Run that st
 In all three runs on 2026-12-03, its test of the 58P's slice with two clients missed its handler budget, its slowest input at 1,509µs, 1,217µs, and 1,604µs against 1ms, with 3 to 9 of about 2,200 inputs over, while MSFS ran on the same PC; that test runs no Run, so the change reaches it only as an empty `last`, and a run on a quiet PC settles whether the budget holds.
 The cursor's events and where the focus lands are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet: whether a click into an editor in another group reports its selection before VS Code makes that editor active, which the extension would drop, and whether an edit another tool makes moves the cursor into another entry.
 
-## 2026-12-02: The editor colors an entry's notes block as text, as the rest of the extension reads it
-
-The code review of the `notes` change found that the editor's grammar had a block rule only for a write function's `|` block, so it read every other block's lines as YAML.
-In a `notes: |` block, a `# @test` line took a test note's orange, a `# TODO` line a TODO's yellow, and a line such as `Tip: set it first` a field key's blue.
-The Testing panel, the formatter, and the TODO writer read each of those lines as part of the notes, which the checklist shows pilots.
-So an author could write a test note there, see it colored as one, and never find it in the Testing panel, while every pilot read it under the entry's checklist row.
-A description's block had the same fault, and no profile wrote one.
-The grammar's `text-block` rule takes any block but a write function's `|` block as text, in the green of text an author writes, as `blocks` in `profile-language`'s `test_notes.rs` tells the two apart, and the grammar's test covers a `notes: |` block's three kinds of line.
-This affects [03-the-extension](03-the-extension.md).
-
-## 2026-12-01: A filtered entry folds once the cursor leaves it, and each profile's filter outlasts a reload
-
-The user, writing the C172's profile with its three variants filtered by [stage 22k's lens](../build/plan.md#22k-filtering-a-profile-by-variant), found two faults (user, 2026-12-01):
-
-- Typing ` @tes` after `only: g1000`, in an entry the filter showed, folded the entry once typing paused, since `only` read as one variant, `g1000 @tes`, that the filter didn't show.
-  VS Code moves the cursor out of a region it folds, so the cursor and the view jumped.
-  The user saw the same while adding a variant to an entry's `only`.
-- `serve` held the filter only while it ran, so each Reload Window, extension update, and restart of VS Code lost it, including each rebuild of the extension installed after a landing.
-
-What changed, by rules the user agreed to (user, 2026-12-01):
-
-- `serve` folds no entry whose `only` names a variant missing from `variants:`.
-  Text being typed into `only` reads as such a variant until it's done, and one left that way is an error the checker reports, which a fold would hide once the cursor left.
-- The extension holds back a new fold on an entry any selection reaches into, a cursor's among them, until every selection has left the entry, and dims the entry meanwhile, so an edit that takes an entry out of the filter, as `only: g1000` to `only: basic` while the filter shows `g1000`, moves neither the cursor nor the view.
-  An entry an author opened by hand stays open until the filter changes, as before, and one the filter stops listing before the cursor leaves stays open too.
-- The extension saves each profile's picked variants in VS Code's workspace state, by the profile's URI, and removes them on a pick of every variant or none.
-  As a server starts, the extension hands each saved filter back through `dualInput.showVariants`, as the picker does.
-  `serve` keeps a filter for a profile whose text it doesn't have, or whose YAML has never parsed, until it has facts to read it by, so a filter can come before or after the client opens the file.
-  `serve` reads a saved filter as it reads a picked one, so it forgets a variant the profile no longer names.
-
-The code-reviewer agent's review of this change, which the user asked for, found four ways the hold still let go too soon or folded the wrong lines, and each is fixed (user, 2026-12-01):
-
-- The C172's entries end on `only:`, so Enter after it, to write the next key, put the cursor on a line with nothing on it yet, below the entry's own last line, and the entry folded once `serve`'s next folds came.
-  `serve` sends each fold with the last of the entry's lines and the blank and comment lines after it, up to the next entry, and the hold holds while a selection is anywhere in those.
-  Between `serve`'s folds, a line added at a held entry's end counts as the entry's own.
-- A held entry whose key line an edit deleted kept its line number, and once the cursor moved, the extension folded whatever region held that line.
-  An edit that adds or takes away lines from the key line on drops the hold, since its lines can't tell a key moved down from a key deleted, and the entry stays open until `serve`'s next folds hold or fold it again.
-- VS Code moves a selection's start or end that a fold hides to the end of the key line (read in VS Code 1.148.0, `workbench.desktop.main.js`, `adjustSelections`), so a selection run out of a held entry with Shift+Down came to cover every line the fold hid, ready for Delete.
-  The hold tests every line each selection runs over.
-- `editor.fold` acts on whichever editor is active as it runs, so a fold asked for one editor ran in another once the author had switched.
-  A fold for an editor that's no longer active waits until it's active again.
-
-Four limits stay, the last two from the review, which the user accepted as limits (user, 2026-12-02):
-
-- Each new server folds every entry the filter hides, including those the author had opened by hand.
-- A saved filter stays in the workspace state, unused, after its profile is renamed or deleted.
-- A held entry whose `only` the author sets back to a shown variant, then leaves within `serve`'s 300ms pause, folds on the folds from before the edit, and unfolds once the next ones come.
-  Closing it would take `serve` sending folds after every pause in a filtered file, changed or not, and a check in the extension.
-- VS Code reports no editor for an input box such as Source Control's message or a Chat input, so folds that come while the focus is in one land there, and the entries stay dimmed but open until the filter changes; VS Code's API can't aim a fold at an editor.
-
-`serve`'s tests `a_filter_folds_no_entry_whose_only_names_a_variant_the_profile_lacks` and `a_filter_given_before_its_file_opens_folds_once_it_opens`, in `tools/profile-builder/src/serve/tests/sim.rs`, check its half, and `src/apps/profile-extension/src/variant-filter.test.ts` checks the extension's rules for holding a fold by each selection, moving or dropping a held entry with an edit, and saving a pick.
-The folding itself and the workspace state are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet.
-
-[The build plan's 22k](../build/plan.md#22k-filtering-a-profile-by-variant) gains a note of it.
-
-## 2026-12-01: The review of the TODO change found a second format rewriting what the first wrote
-
-The code-reviewer agent's review of the entry below, which the user asked for, found these (user, 2026-12-01):
-
-- A paragraph's reflow could open a wrapped line with a `todo` from the middle of a sentence, and the next format wrote it `TODO:` and kept it apart from its paragraph; `@test` there read as a test note the same way.
-  A wrapped line never opens with either: the word before it goes down too.
-- A `// todo` in a script on its `write:` line was YAML's text until the format moved the script into a block, so only the next format wrote it, and CI's `format --check` would refuse a file saved once.
-  The formatter writes TODOs again once its same-profile check has passed.
-- The TODO pass and the Testing panel each found a file's comments in code of their own, and the panel read a tab-indented file's blocks wrongly, listing a description's `# @test` and missing a script's `// @test`.
-  Both read the comments `test_notes::comments` finds, from the outline with each tab counted as 2 spaces.
-- `script_comment` skips a `/* */` comment on its line, so the panel lists `/* don't */ // @test x`, which the apostrophe had hidden.
-- The outline reads no block whose header has a tag or an anchor, as `description: !!str |`, or that sits under a list's dash, as `- description: |`, so a `# todo` in one is written in capitals.
-  No profile uses either, so it joins the known limits.
-
-`a_wrapped_line_never_opens_with_a_todo_or_a_notes_word` in `src/engines/profile-language/src/comments.rs`, and a one-line `write:` and a paragraph whose `todo` falls at the wrap, each formatted twice, in `cases.rs`, check the first two.
-
-## 2026-12-01: A comment's opening `todo`, in any case, is written `TODO`, on Enter and on each format
-
-The user, writing the C172's profile, wanted `todo` typed in any case to come out as `TODO:`, since the editor colors a TODO's word only in capitals (user, 2026-12-01).
-The rules below are the ones the user agreed to that day.
-
-| Typed | Written |
-| --- | --- |
-| `# todo find the variable` | `# TODO: find the variable` |
-| `# TODO find the variable` | `# TODO: find the variable` |
-| `# todo: find the variable` | `# TODO: find the variable` |
-| `# todo` | `# TODO` |
-| `// todo check the range` | `// TODO: check the range` |
-
-- The formatter writes a comment's opening `todo`, in any case, followed by a space, a tab, a colon, or the line's end, as `TODO`, in a YAML comment on a line of its own or after a value, and in a write function's `//` comment.
-  A description's `|` block takes no comments, so a `# todo` there stays.
-- It puts a colon right after the word when the text after it starts with a letter, a digit, a quote, or a backtick, and leaves a lone `TODO`, and text after another separator, as `# TODO - find`, as typed.
-- It writes the word in `format()`, before it places lines, as it writes a bare test note's `#`, so a save, Format Document, and the MCP server's `format` tool all write it, and Enter at the end of the line writes it at once.
-- The highlight and the formatter's rule that keeps a TODO's line still match `TODO` in capitals alone, since the formatter writes it so.
-
-A write function's `//` comment started at the first `//` that came at the line's start or after a space, so `'a // todo b'` held one inside its string.
-For a test note, that only listed a note too many, but writing a TODO's word there would change what the script does, and the formatter's check that the file reads as the same profile can't catch it, since it reads the script after the word is written.
-`script_comment` in `profile-language` finds that `//` as the first outside the line's strings, for test notes too.
-It counts `'`, `"`, and `` ` `` strings on the line alone, so a line inside a template literal that spans lines, or a regular expression holding a quote, can still mislead it.
-The outline reads a line that starts with `#` as a comment even inside a quoted value broken across lines, so a `# todo` there would be written in capitals too.
-We haven't seen either in a profile.
-
-Tests hold this: `a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes` in `src/engines/profile-language/tests/cases.rs`, on the C172's profile, and `enter_after_a_todo_writes_its_word_in_capitals` in `tools/profile-builder/src/serve/tests.rs`.
-We haven't watched it in VS Code yet.
-
-[03-the-extension](03-the-extension.md) gains a note of it.
-
 ## 2026-12-01: Code lenses stay while a profile is typed, through a build that fails and YAML that doesn't parse
 
 The user, writing the C172's profile in the sim, found every lens disappearing for a second whenever the open text had an error, and the line being typed jumping up by as many lines as there were lenses above it, sometimes a couple dozen, then back down (user, 2026-12-01).
@@ -572,53 +411,6 @@ Two tests in `tools/profile-builder/src/serve/tests/sim.rs` hold this, `run_lens
 
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
 
-## 2026-11-30: The review of the `@test` change found notes it left without their `#`, and a tab-indented script's note given `#`
-
-The code-reviewer agent's review of the two entries below, which the user asked for, found these (user, 2026-11-30):
-
-- A note typed less indented than the lines below it, which the outline reads as an item, held those lines as its value's, so a second note among them kept no marker, the whole file went unformatted, and the error still said to format it.
-  The formatter writes markers in passes until a pass finds none.
-- In a file indented with tabs, the outline found no blocks, since it counts spaces alone, so a note in a script took `#`, and one in a description became a comment, which changed the description's text.
-  The outline reads each tab before a line's text as 2 spaces, as the formatter's placing does.
-- A note indented under a value YAML had already closed, with a quote or a comment after it, counted as part of the value, and kept no marker.
-  Only a plain value with no comment after it, or a quote or a bracket its line leaves open, takes the lines below it.
-- Blank lines between a script's leading comments went, though the comment said they stayed as typed, so one blank line stays for each run of them.
-- The test of where a note's `@test` starts lived in the engine and in the profile language, and it lives in the engine alone, as `tree::note_start`.
-  The walk that finds a file's blocks is written once too, so the Testing panel no longer lists a `// @test` in a folded `write: >`, which `script-block` refuses anyway.
-
-## 2026-11-30: A TODO comment's word shows in bold yellow, and keeps its line
-
-The user asked for `# TODO` lines to stand out, and said highlighting alone would do, since VS Code keeps no list of TODOs of its own (user, 2026-11-30).
-
-- A comment whose text starts with the word `TODO`, as `# TODO: find the variable`, on its own line or after a value, or `// TODO …` in a write function, shows its `TODO` in bold yellow, `#e3dc6a` in the dark palette and `#746d00` in the light, and the rest of its line keeps a comment's gray.
-- The user picked it from three looks drawn in the palette: the word in yellow, the word in red, and the whole line in red, as a test note's is all orange (user, 2026-11-30).
-- The palette's gold, `#f0c45a` dark and `#8f6a00` light, marks Dual Input's own functions in a script, so the TODO's yellow leans green of it, and the grammar's tests check that only a TODO's word takes it.
-- The formatter keeps a TODO's line, as it keeps a test note's, since the editor colors the word only at a comment's start, and a reflow would join the TODO to the line above it and the line below it to the TODO.
-- The extension lists TODOs nowhere.
-
-[03-the-extension](03-the-extension.md) gains a note of it.
-
-## 2026-11-30: A test note typed without its `#` becomes a comment on Enter and on each format
-
-The user, writing the C172's profile in the sim, found typing the `#` before each `@test` a chore, and asked for `@test` alone to start a note (user, 2026-11-30).
-A line that starts with `@` can't stay in the file as typed.
-YAML reserves `@`, so saphyr stops at it with "unexpected character: `@'" (measured with profile-engine's `tree::parse`, 2026-11-30).
-The docs site's build, `src/docs-site/lib/aircraft.ts`, parses every profile in `profiles/aircraft/` with the `yaml` package and stops on an error.
-So the file holds `# @test …`, and the extension writes the `#` (user, 2026-11-30):
-
-- The formatter writes a line that's `@test`, alone or followed by whitespace and text, as `# @test …` among YAML's lines, and as `// @test …` in a write function's `|` block, before it places lines or lays out a script, so the comment takes a comment's indent and the script's layout keeps it.
-  The note's text stays as typed.
-- Enter at the end of such a line writes its marker at once, through the same formatting as you type that sets the new line's indent, and the new line takes the indent it takes after a comment.
-  Before, Enter after a line such as `@test holds: START`, which reads as a key, went where it goes after a field's value.
-- A line of a description's block, or of any block but a write function's `|` block, stays text, and so does `@test` after a value, or on a line YAML reads as the value going on.
-- A file that reaches Build or the checker with such a line, as an agent writing it directly can leave one, fails with an error that says to write the marker or format the file: at a YAML line, the `yaml` error says so in place of saphyr's words, and in a script, the new error `test-note` does.
-  The engine's check runs before TypeScript's, so the build no longer shows the six errors TypeScript gave on such a line, `TS1146: Declaration expected.` and five on unknown names (measured with `dualinput-profile-builder build`, 2026-11-30).
-
-We found a slip older than this change while trying it: a comment above a script's function, such as a `// @test` note, left the function indented 2 spaces under it, since the formatter lays a script out as an assignment's value, `x = …`, and dprint indents a value below a comment after the `=`.
-The formatter keeps a script's comments above its function as typed, and lays out the rest.
-
-[03-the-extension](03-the-extension.md) gains a note of it.
-
 ## 2026-11-30: The Sync log's filter hides what a word with a dash in front would find
 
 The user, writing the C172's profile in the sim, asked to keep noisy entries such as the trim out of the Sync log by typing `-trim` in its filter box (user, 2026-11-30).
@@ -633,101 +425,6 @@ Before, a filter whose rows were all a playback's catch-up said no entry matched
 Export still takes every row.
 The MCP server's `sync_log` tool takes one entry's key and matches it whole, so it takes no hidden words.
 [06-the-sync-log](06-the-sync-log.md) gains a note of it.
-
-## 2026-11-30: An import completes on the line Enter makes, and names its module from `profiles/modules/`
-
-The user found that completion offered nothing on the new line under the C172's `import:`, and asked us to check everything the editor does with an import (user, 2026-11-30).
-We drove the language server through each case with a copy of the user's C172 profile and its two modules, as its tests do, and found ten problems:
-
-1. Enter after an import puts the caret at the list's indent, 2 spaces in, where completion took the line for a key and found none.
-2. A dash with no space after it completed nothing.
-3. Completion offered modules the file already imported.
-4. No list opened while typing a value or, with an inline completion provider such as Copilot on, a key, until Ctrl+Space.
-   A plain value takes the grammar's `string.unquoted.plain`, which VS Code counts as a string, and VS Code's default `editor.quickSuggestions` is `strings: "off"` and `other: "offWhenInlineCompletions"` (read in VS Code's `workbench.desktop.main.js` and in vscode-textmate's standard token types, 2026-11-30).
-5. A misspelled import's error named no module, and while one was missing, the profile's every other error, TypeScript's among them, went from the editor, since a missing module fails the whole load.
-6. Go to Definition on the second item of `import: [a, b]` opened `a`, since every item took the whole value's range.
-7. The MCP server's build tool, on a module no profile imports, waited 5s and answered with no build and no reason.
-8. A module imported twice in one file raised nothing.
-9. A hover on an import showed nothing.
-10. The extension took only `profiles/modules/*.yaml` as modules, while `serve` and the engine took a module anywhere under `profiles/modules/`, so a module in a subfolder imported and built but got no editor.
-
-An import named a module by its path from `profiles/`, as `modules/gns-430`, so every import repeated `modules/`, and an import such as `aircraft/asobo-c172sp` loaded a profile as a module.
-The user asked why it couldn't name `gns-430` and `garmin/gns-430` alike, so it does (user, 2026-11-30):
-
-- An import is a module's path from `profiles/modules/` without `.yaml`, as `gns-430` or `garmin/gns-430`, and a module may sit in a subfolder of `profiles/modules/`.
-- A missing module's error names the nearest module, one with the same file's name in another folder or one a letter or two off it, and a quick fix imports it, so an import written with `modules/` before its path takes one click.
-- In the editor, the rest of a profile is checked while an import is missing, and TypeScript's check waits until it's found; a build still fails on it.
-- A module imported twice in one file is the warning `import-twice`.
-- A hover on an import gives the module's file, how many entries of each kind it holds, and its authors.
-- The extension turns quick suggestions on in profiles, for strings too, and word-based suggestions off, so the server's list opens as you type and no words from the file fill it.
-- An explicit build of a module nothing imports fails with "No profile imports …, so there's nothing to build", which Build now and the MCP server's build tool show.
-
-01-format-and-delivery and [03-the-extension](03-the-extension.md) each gain a note of it.
-
-## 2026-11-29: A test note is about the entry or field it touches, and shows orange in the editor
-
-A note between entries or after an entry's last field named the entry nearest it, since a comment's lines above an item run back to the item before it, blank lines and all, and the user asked that one touching nothing say its line instead (user, 2026-11-29):
-
-- A note is about what it touches: the field or entry whose line it sits after, the field whose write function holds it, or the field or entry right below it, with no blank line between.
-  Anywhere else, before a blank line, after an entry's last field, or outside `entries:`, it's about none.
-- A note names its field by the keys from its entry down, as `read` or `write.inc`, in `serve`'s list and the MCP server's `tests` as `field` beside `entry`.
-- The Testing panel names the place as `pilot_door.read`, a link drawn as the Sync log draws a key, the entry's look on the link itself, so a hover's line is in its color, and the field in the editor's look for a field's key, from the profile's own token colors, since the kit's link color made the same key look two ways in two panels (user, 2026-11-29).
-  A note about none shows its line, muted, as `line 24`, since a line number names nothing in the profile, and a checked note's place fades with its words.
-- A press on a note's place checked the note rather than opening its line, and the place drew no line on a hover, since the whole row was the checkbox's element, and the kit takes the mouse from everything inside a checkbox, so a press and its release land on one element (read in `src/packages/ui/src/kit.css`).
-  The checkbox's role sits on the note's box and words alone, the place beside them, and the row still checks the note wherever it's pressed but on its place.
-- In the editor, a note's `@test` and its text take a color of their own, an orange, `#e69250` in the dark palette and `#b54c1b` in the light, with `@test` bold and its `#` or `//` a comment's.
-  The user found the first draft, Tailwind's orange-400 `#fb923c` with a bold `@test`, too loud, and the second, `#d29164` in regular weight, too muted, so the orange sits between the two, and with it calmer, `@test` is bold again to mark where each note starts (user, 2026-11-29).
-  A write function's `// @test` takes it through an injection into VS Code's JavaScript grammar's line comment, whose text after `//` that grammar scopes as `comment.line.double-slash.js` (read in VS Code 1.117.0, `extensions/javascript/syntaxes/JavaScript.tmLanguage.json`).
-- The panel's empty state says "Write a comment with `@test` anywhere in the file, and it shows here.", with a fainter note under it that says what it is, `# @test this is an example test comment` (user, 2026-11-29).
-
-[03-the-extension](03-the-extension.md) gains a note of it.
-
-## 2026-11-29: The Testing panel's review found one server's write dropping the other's checks, and a note with spaces after it crashing `serve`
-
-The user had the Testing panel landed and then reviewed by the `code-reviewer` agent, with what it found fixed apart (user, 2026-11-29).
-Each finding below we confirmed in the code:
-
-- Each write of the checks file kept only the checks of notes the writing `serve` held.
-  VS Code's `serve` reads an open file's unsaved text and the MCP server's reads the disk, so a check of a note only one of them held went at the other's next write.
-- The outline reads a comment after a value from its line with the trailing whitespace cut, and the note's place was measured from the whole line.
-  So a note with spaces after it started past its `#`: with 1 or 2 spaces Delete checked left the `#` behind, with more the note didn't list, and where the place fell inside a character of more than a byte, `serve` panicked on every keystroke and every start.
-- A note on a file's last line, with no line break after it, took the break before it too, which overlapped the removal of a note on the line above, and an editor refuses overlapping edits.
-- Two `serve`s wrote the checks file through one file beside it of the same name, so two writes at once could rename half a file into place, which every `serve` then read as no checks.
-- A profile in a diff's other side, as Source Control's `git:` copy, moved the panel to a file `serve` doesn't hold, and a failed Uncheck all or Delete checked said it couldn't change the test's check.
-
-Changed:
-
-- A check stays after its note goes, so undoing Delete checked brings its notes back checked, and a note written again in the same words starts checked; a reworded note still starts unchecked, since a check matches its note's text.
-- A comment after a value starts where the line's text ends, and a note on the last line loses its own text alone.
-- The builder's `write_whole` names the file it writes beside its target for its process, and a `serve` reads the checks file again at its next look after each of its own writes, so another's write in between isn't missed.
-- The panel follows only an editor of a file on disk, and each command's failure names it.
-
-The user accepted two limits, which [03-the-extension](03-the-extension.md)'s note names: the tab's badge shows once the panel has been opened in the window, since VS Code gives a webview its badge only after drawing it, and two `serve`s checking in the same instant can lose one of the two checks, since the file has no lock (user, 2026-11-29).
-
-## 2026-11-29: A comment starting `@test` lists in a Testing panel beside the Sync log, and the checks are a file on the PC, so the MCP server reads and checks the same notes
-
-The user asked for a way to mark in a profile what to test, and to go through the marks on a test flight with a crew member, checking each off, then to delete the notes that passed (user, 2026-11-29).
-They picked a panel of its own beside the Sync log, in our style as an island rather than VS Code's own tree, named Testing, since "Tests" reads as unit tests, and asked that the MCP server read and check the same notes (user, 2026-11-29).
-
-VS Code and each AI tool's MCP server run a `serve` of their own ([how it reaches the core](08-the-mcp-server.md#how-it-reaches-the-core)), so a check kept in VS Code's own state would never reach the AI.
-The checks are a file every `serve` on the PC reads, `test-checks.json` in the core's data folder, which the user picked over writing each check into the profile, since a flight's checks would then show in git, and unchecking them for the next flight would edit every profile tested (user, 2026-11-29).
-
-Changed:
-
-- A test note is a comment whose text starts with the word `@test`: `# @test the key holds START`, on a line of its own or after a value, or `// @test …` in a write function, where a `//` after a space or at the line's start begins it.
-  The note is about the entry it sits in, or the entry below the comment it's part of.
-- A note is its line: the formatter keeps it as written, joining it to no other line and breaking it at no width, since a note the formatter ran into the prose below would carry that prose into the panel.
-- `serve` reads each file's notes as it reads the file and as it changes, and sends the extension every file's notes, `dualInput/tests`, when they change.
-  Its commands each take one file: `dualInput.tests` lists its notes, `.check` checks or unchecks one by its text, `.uncheckAll` unchecks them all, and `.deleteChecked` asks the editor to delete the checked notes' comments, the whole line of one on a line of its own, as one edit, which shows the file changed until it's saved and which one undo takes back.
-- The checks file holds each file's checked notes by their text, so a reworded note starts unchecked, and a check goes when its note goes from a file the writing `serve` holds.
-  Each `serve` looks at the file once a second for another's write, so a check the AI makes shows in the panel within a second.
-- The Testing panel, a webview in the bottom panel beside the Sync log, shows the notes of the profile or module last in the editor alone, since a workspace's every profile, written by every author, would bury the one being flown (user, 2026-11-29).
-  Its head holds how many of the file's notes are checked, with a bar, and Hide checked, Uncheck all, and Delete checked, which asks first in the kit's popover, since it deletes from the file; it doesn't name the file, which the editor shows (user, 2026-11-29).
-  A note's whole row is its checkbox, a checked note's words fade, and the entry's key at its end opens the note's line; the tab's badge counts the notes left to check.
-- The MCP server's `tests` lists a file's notes, and `check_test` checks or unchecks one, and both work outside a session, as Build and Format do.
-
-[03-the-extension](03-the-extension.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
-The profile authors' docs section is still to be written, so no page there changes.
 
 ## 2026-11-29: The list_changed patch's review found the launcher would try to start a server each second while none can
 
@@ -774,26 +471,6 @@ A session opened against an older server keeps its tools until it reconnects, si
 The bench's stand-in AI tool opens at both revisions and checks the notification.
 Affects [08-the-mcp-server](08-the-mcp-server.md#known-limits) and [the MCP revision and the library](08-the-mcp-server.md#the-mcp-revision-and-the-library).
 
-## 2026-11-29: The units change's review found a bracketed list's unit completing as a call, and an empty unit warning as a typo of `Meters`
-
-The user asked for a quick code review of [the units change](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-always-take-a-unit.md), and the `code-reviewer` agent found five things, each of which we confirmed in the code (user, 2026-11-29):
-
-- In a bracketed list, as `ignore: [A('X', '`, completion split the list at its last comma, the call's own, so the unit's quote opened the name calls, and picking one wrote `[A('X', L('')`.
-  The quote opening completion made it reachable by typing alone.
-- `A('PLANE ALTITUDE', '')`, which tabbing past the call's second blank leaves, warned that the empty unit was a letter or two off `Meters`, since one letter makes it `m`.
-- A unit inside a script isn't checked, since the engine reads no names inside scripts, and the notes stated the check without that limit.
-- A test said it covered the quote opening completion, and passed without it, since the server never reads which character opened a request.
-- Two comments gave examples their files contradict.
-
-Changed:
-
-- A bracketed list's item starts after the last comma outside a call's parentheses and quotes.
-- An empty unit is no unit, so `A('X', '')` gets the error `A('X')` gets.
-- The user kept a script's units unchecked, a known limit, since TypeScript offers the SDK's units there as they're typed (user, 2026-11-29).
-- The test checks the trigger characters the server's `initialize` answer gives.
-
-01-format-and-delivery's and [03-the-extension](03-the-extension.md)'s notes of the units change say the check holds in a profile's fields alone.
-
 ## 2026-11-29: A 16-minute Sync log came to 1.2 million characters, more than an AI tool takes as one result, so the tool gives 100 rows at a time
 
 **Asked:** whether the MCP server's tools answer in a flight, on the build at `79ce57c6` (user, 2026-11-29).
@@ -824,18 +501,6 @@ It takes fsc-editor's rules for its variable search (fsc-editor, `src/renderer/s
 Commas still separate names, any of which a row may match.
 We left out the rest of that search: its ranking, since a log keeps its rows in time order; its initials, as `bss`, which with no ranking would let through every key holding those letters in order; and its quotes, since an author wrote the keys and they're short.
 [06-the-sync-log](06-the-sync-log.md) gains a note of it.
-
-## 2026-11-29: A workspace opened at `profiles/aircraft/` showed its profile not built after each restart, since `serve` looked one folder too deep
-
-After VS Code restarted or reloaded its window, the status island said "Profile not built yet" until the author saved, though the local folder held the profile's bundle and the sim ran it (user, 2026-11-29).
-At its start, `serve` reads every profile in each workspace folder's `profiles/` and announces the bundle the local folder holds of each.
-The user's window had `profiles\aircraft\` open as its folder, so `serve` looked in `profiles\aircraft\profiles\`, read no profile, and announced no bundle; a save still built, since a build finds its profiles' folder from the saved file's own path.
-`serve` takes the profiles' folder from whichever level the author opens: the folder above `profiles/`, `profiles/` itself, or its `aircraft/` or `modules/`.
-
-The user suggested building each profile as VS Code starts instead.
-The core skips a bundle whose hash the session already runs (read in `src/platform/profile-loader/src/test_sessions.rs`), so a rebuild of unchanged text would cost only the build, but text changed on disk since its last build, as by a pull, would go into the sim with no save.
-Reading what the local folder holds shows "In the sim" at once and writes nothing.
-[03-the-extension](03-the-extension.md) gains a note of it.
 
 ## 2026-11-29: The recorder's Play clears the Sync log first, and the log's two options are settings
 
@@ -1038,20 +703,6 @@ Changed: the user designed an instrument inspector for the profile extension wit
 
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
 
-## 2026-11-28: The status bar's build item goes, since the status island shows the build
-
-The user found two Dual Input items in the status bar, the extension's `Dual Input 0002cd6` and VS Code's language mode, `Dual Input Profile`, and the first ambiguous and of no use (user, 2026-11-28).
-The status island shows the profile's build: its short hash, whether the sim runs it, and a failed build's errors with Show problems ([the island's build](#2026-11-27-the-status-island-shows-the-profiles-build-and-whether-the-sim-runs-it)).
-The item showed the same hash with less said, its count of errors repeated VS Code's own count of problems a few items away, and the match by eye against the EFB app's session card that its hash was for, the island makes for the author, as "In the sim".
-So the extension's item goes, which the user had kept on 2026-11-27, when the island first showed the build.
-
-- Lost: a build's result while the Dual Input panel is closed, which Problems still shows when a build fails, and in a module's file, the builds of the profiles importing it.
-- `status.ts` becomes `builds.ts`, which keeps the builds "Remove local bundle" offers a module's importers from.
-- VS Code's own `Dual Input Profile`, the language mode, stays, since VS Code draws it.
-- The profile extension's dev page drops the item from its window's status bar too.
-
-[03-the-extension](03-the-extension.md) gains a note of it.
-
 ## 2026-11-28: One dev page draws the profile extension in a copy of VS Code's window, which the screenshot tool pictures
 
 The user asked for the Dual Input panel's and the Sync log's dev pages to become one, set out as the EFB app's was, and drawn inside a copy of their VS Code window, with VS Code's parts plain and ours real, so the screenshot tool can picture the extension where an author sees it (user, 2026-11-28).
@@ -1250,18 +901,6 @@ Trying the extension in the sim, the user reworked the islands of the Dual Input
 
 We tried a tool's island at its content with nothing below it, and its buttons right under its content in an island that filled the room; the user found both odd.
 [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
-
-## 2026-11-27: A name call's numbers and `value` look as they do outside a call
-
-Writing a profile with the sim running, the user saw `value` in `K('COVER_SET', 2, value)` take a name call's muted violet rather than the salmon it takes in a write function, and the `2` take it rather than a number's teal (user, 2026-11-27).
-[Highlighting](03-the-extension.md#highlighting) gave every argument after a call's name one muted violet, with `K('KOHLSMAN_SET', 2, value)` as its example, and the grammar kept a script's `value` rule out of a name call.
-The user decided that in a name call, on a YAML line or in a script, a number looks as one does in the YAML, and `state`, an entry's key after it, and `value` look as they do in a script (user, 2026-11-27).
-A script's own variable in a call takes the text color, as it does outside one, so only a text among a name's other arguments, a unit or an instrument's path, keeps the muted violet, and the Sync log paints a write's name calls the same way.
-
-The user also asked why a name call shows no hover.
-The design gives a hover to a field's key, `state.<key>` in a script, and a variant ID, and inside a script TypeScript shows the declaration only on the call's letter, and nothing on its arguments.
-We proposed a card on each call naming what each of its arguments is, in the order a write sends a `K:` event's values, and the user took only the colors (user, 2026-11-27).
-[03-the-extension](03-the-extension.md) gains a note of the colors.
 
 ## 2026-11-27: Stage 22o's code review found Play acting on text from before an edit, and tools crossing on one panel
 
@@ -1606,83 +1245,3 @@ A second walk, of a reworked design through the core's start, a profile's load, 
 
 **Affects:** [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md), edited in place before its first commit, and the notes of stage 22g in [the code map](../architecture/02-code-map.md), [sync's units](../sync/05-units.md), [clients and the panel bridge](../core/02-clients-and-panel-bridge.md), and [the sim seam](../core/03-sim-seam-and-wasm-module.md).
 
-## 2026-11-22: Stage 22d's language server answers inside a script within 73ms at p95 on the 58P, and the scenarios whose bundles changed pass
-
-**Asked:** do [stage 22d](../build/plan.md#22d-the-profile-extension)'s budgets hold ([budgets](03-the-extension.md#budgets)), and do the bench's scenarios that load the 58P's bundle, whose bytes the stage changes by putting `seats` last, still pass?
-
-**Expected:** requests inside a script near p04's 40ms in QuickJS-ng, and the scenarios passing as before.
-
-**Found:** on our development machine, with a release build of `dualinput-profile-builder`, [p05](../../../experiments/areas/profiles/p05-language-server.mjs) drove `serve` over stdio as VS Code does, on the 58P's profile, with 30 runs of each request, each right after an edit, the PC otherwise idle ([results](../../../experiments/areas/profiles/results/p05-language-server-2026-11-22-14-16-43.txt)):
-
-| Request | p50 | p95 | Budget |
-| --- | --- | --- | --- |
-| Completion after `state.` | 53.1ms | 72.9ms | 100ms at p95 |
-| Signature help in `write(` | 46.4ms | 64.4ms | 100ms at p95 |
-| A hover on a key of `state` | 44.8ms | 65.6ms | 100ms at p95 |
-| The engine's checks on a keystroke, from `didChange` to the diagnostics, stdio included | 1.9ms | 2.2ms | 20ms |
-
-- The server answered `initialize` 535ms after its process started, against 1s, and its first completion in a script 798ms after, which took 262.8ms itself, as TypeScript built its first program; an earlier run of the same probe gave 282ms and 539ms.
-- In a QuickJS-ng runtime of its own, TypeScript's language service took 253ms to load, a list of completions with no edit before it 5.5ms, one item's details 2.5ms, and the details of all 183 of the 58P's keys at once 410ms, so the server fetches an item's details as the editor highlights it.
-- `node tools/bench.ts state-sync clients-panels profiles test-sessions` passed 36 of 36 cases ([results](results/2026-11-22-stage-22d-bench.txt)), and `node tools/check.ts` passed its 19 checks, `format --check` on `profiles/` among them.
-- The formatter changed the 58P's profile only by moving `seats` last and refilling six paragraphs of comment to 100 columns; its bundle's hash is `1cd007862a57eb56e1ff8c9c262dae14bb055b43d71d8039b5fd56266da8e3a6`, the same before and after the format, since a bundle holds no comments.
-
-**Changed:** nothing; each budget holds.
-
-**Affects:** [03-the-extension](03-the-extension.md)'s budgets.
-
-## 2026-11-22: The profile extension's design finds what VS Code reads of a .vsix and a language, what vsce costs, and what Zed allows, and the format puts seats last and takes single quotes
-
-**Asked:** what does [stage 22d](../build/plan.md#22d-the-profile-extension)'s profile extension lean on: how VS Code gives a file a language and installs a `.vsix` from disk, what Microsoft's packer, vsce, would cost us, where an installed Dual Input names its version, and what Zed lets an extension do, since the user weighs Zed as a base for the Dual Input IDE?
-
-**Expected:** that a `.vsix` VS Code installs needs the manifest vsce writes.
-
-**Found:** on our development machine:
-
-- VS Code 1.140.0 turns each of an extension's `filenamePatterns` into a file pattern, matches a pattern that holds a `/` against the file's whole path, ignoring case, and takes a file name's match over a pattern's, and a pattern's over a file extension's (read in VS Code 1.140.0, `resources/app/out/vs/workbench/workbench.desktop.main.js`).
-- Installing a `.vsix`, VS Code 1.140.0 reads the extension's manifest from `extension/package.json` in the zip, and no bundle of its code holds the string `.vsixmanifest` (read in `resources/app/out/vs/code/electron-utility/sharedProcess/sharedProcessMain.js`).
-- vsce 1.0.0, published 2015-12-16, writes a `PackageManifest` of version 2.0.0, with `Microsoft.VisualStudio.Code` as its installation target and `extension/package.json` as its manifest asset, and `@vscode/vsce` 4.1.1, published 2026-11-16, writes the same, with optional properties added for the Marketplace: the engine, dependencies, the target platform, pre-release, and a sponsor (read in each npm package, `resources/extension.vsixmanifest` and `out/package.js`).
-- `@vscode/vsce` 4.1.1 on its own installs 135 packages and 50.4 MB, in 11.6s from an empty cache and 6.5s through a warm `npm ci`, with install scripts off, where the root's lockfile holds 218 packages and its `node_modules` 301 MB; CI runs `npm ci` in its checks job, in its bench build, and in each scenario's job.
-- An installed Dual Input names its version in `%LOCALAPPDATA%\DualInput\current\sq.version`, Velopack's nuspec, which holds `<version>0.1.1</version>` here.
-- "On December 1, 2026, global Personal Access Tokens (PATs) in Azure DevOps are retired", and publishing from GitHub Actions takes the Marketplace's Trusted Publishing instead, `vsce publish --oidc`, which trades the job's GitHub OIDC token for a Marketplace credential by a policy on the publisher naming the repository and the workflow's file ([publishing extensions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)); vsce 4.1.1 has `--oidc` (read in its npm package, `out/main.js`).
-- As of 2026-11-22, Zed's extensions provide languages, with Tree-sitter grammars and queries, language servers, and default rules for semantic tokens, and themes, icon themes, snippets, debuggers, and MCP servers ([developing extensions](https://zed.dev/docs/extensions/developing-extensions), [languages](https://zed.dev/docs/extensions/languages)), and the docs describe no panel, status bar item, webview, or command of an extension's own.
-  Zed takes semantic tokens, which are "disabled" by default ([semantic tokens](https://zed.dev/docs/semantic-tokens)), and an extension's `path_suffixes` "does not support glob patterns", which a user's `file_types` setting does ([languages](https://zed.dev/docs/extensions/languages)).
-  Panels, status bar items, and webviews are proposals on Zed's GitHub, such as [RFC #53403](https://github.com/zed-industries/zed/discussions/53403) and [issue #21208](https://github.com/zed-industries/zed/issues/21208).
-- The 58P's profile has 28 lines of comment, the longest 98 characters and 17 of them 90 to 99, and double quotes only in its comments (read in `profiles/aircraft/bksq-baronpro.yaml`).
-
-**Changed** (user, 2026-11-21 and 2026-11-22): the extension's design, in [03-the-extension](03-the-extension.md), and five rules of the format:
-
-- `seats` goes last among the top-level keys, after `events`, where [the layout](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-every-profile-have-one-layout.md) put it before `state`, since an airliner's profile may hold hundreds of seats ([how does a core load the session's profile?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-core-load-the-sessions-profile.md)).
-- Outside scripts, a profile takes single quotes only, and a double-quoted string there fails the build, while a script takes any string JavaScript takes.
-- The formatter reflows each paragraph of a comment to 100 columns.
-- A heading's rule runs on to column 100, as in `# ═══ ELECTRICAL ═══…`, as fsc-editor's ran on to 78.
-- A script that declares `state`, `write`, `L`, `A`, `B`, `K`, or `H` fails the build, so the extension's grammar paints them as Dual Input's with no semantic tokens from its server; `value` stays free, since every write function names its parameter so.
-
-**Affects:** 01-format-and-delivery, 02-units, [the build](../build/01-the-build.md), [the code map](../architecture/02-code-map.md), and the architecture's tentative decision on authoring tools.
-
-## 2026-11-22: TypeScript's language service answers in about 40ms in QuickJS-ng on the 58P's write functions, against 3ms in Node, once QuickJS-ng has a stand-in for `Intl`
-
-**Asked:** how fast does TypeScript 6.0.3's language service answer what the profile extension asks inside a write function, completion, signature help, a hover, and the file's diagnostics, in the QuickJS-ng the profile builder runs TypeScript in, against Node, on the 58P's own program?
-The answer decides where [stage 22d](../build/plan.md#22d-the-profile-extension)'s language service runs: in the builder's language server, or in the extension's Node.
-
-**Expected:** QuickJS-ng about ten times slower than Node, as p02's check of 300 write functions was slower there.
-
-**Found:** on our development machine, with 30 runs of each request, each after an edit to the file, on `press.ts`, the program file for the 58P's one variant, of 303 lines, with 18 write functions and level 1's declarations of 143,541 bytes ([results](../../../experiments/areas/profiles/results/p04-language-service-2026-11-21-23-01-35.txt)):
-
-| Request | QuickJS-ng, rquickjs 0.14.0 | Node 22.23.1 |
-| --- | --- | --- |
-| Loading `typescript.js` | 243.1ms | 146.0ms |
-| The first completion, which builds the program | 249.6ms | 114.0ms |
-| Completion after `state.` | median 42.5ms, p95 57.8ms | median 3.0ms, p95 8.4ms |
-| Signature help after `write(` | median 35.9ms, p95 55.6ms | median 2.6ms, p95 9.7ms |
-| A hover on `write` | median 34.8ms, p95 61.0ms | median 2.4ms, p95 8.1ms |
-| The file's diagnostics | median 61.1ms, p95 68.3ms | median 8.0ms, p95 13.1ms |
-| Memory | 43 MB | 23 MB of V8's heap |
-
-- Both gave the same 183 completions after `state.`, the same 3 signatures for `write(`, and the same hover text.
-- QuickJS-ng as rquickjs 0.14.0 builds it has no `Intl`, and the first completion failed with `Intl is not defined` in TypeScript's `createIntlCollatorStringComparer`, which sorts completions with `Intl.Collator`.
-  The probe defines a stand-in that compares by code unit, and the run above used it.
-- The diagnostics check the whole file, so they grow with its write functions, while completion, signature help, and a hover read the code around the caret (inference, from p02's check of 300 functions, which took 0.66s in QuickJS-ng).
-
-**Changed:** the language service runs in the profile builder's language server, in two runtimes, one for requests and one for checks and builds (user, 2026-11-22; [TypeScript in two runtimes](03-the-extension.md#typescript-in-two-runtimes)).
-
-**Affects:** [03-the-extension](03-the-extension.md).

@@ -1,6 +1,5 @@
-//! The profile language's cases (record/areas/profiles/03-the-extension.md, "Cases"): the
-//! outline, the formatter, comments, quotes, which programs check a module, completion,
-//! navigation, and indentation as you type.
+//! The profile language's cases: the outline, the formatter, comments, quotes, which programs check
+//! a module, completion, navigation, and indentation as you type.
 
 use std::collections::BTreeMap;
 
@@ -354,7 +353,7 @@ fn a_file_that_still_doesnt_parse_once_placed_gets_no_edits() {
 }
 
 /// A test note typed without its `#` or `//`, which YAML refuses, becomes a comment wherever one
-/// goes, and stays as it is where it's text (03-the-extension.md's note of 2026-11-30).
+/// goes, and stays as it is where it's text.
 #[test]
 fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() {
     // Among YAML's lines, at the indent the formatter gives a comment, wherever it's typed, with
@@ -428,7 +427,7 @@ fn a_bare_test_note_becomes_a_comment_where_one_goes_and_stays_where_its_text() 
 
 /// A comment's opening `todo`, in any case, is written `TODO`, the word the editor colors, with a
 /// colon after it when text follows, wherever a comment goes, and stays as typed in an entry's
-/// `notes:` (03-the-extension.md's note of 2026-12-01).
+/// `notes:`.
 #[test]
 fn a_todo_in_any_case_is_written_as_the_editor_colors_it_wherever_a_comment_goes() {
     let name = "    name: Clock OAT/Volts\n";
@@ -1036,7 +1035,7 @@ fn enter_indents_as_the_formatter_writes_and_a_closing_brace_moves_back() {
 }
 
 /// Enter stays under an entry's fields until it has its name, its read or on, and its write, and
-/// under a map's keys until the map has what it needs (03-the-extension.md's note of 2026-11-29).
+/// under a map's keys until the map has what it needs.
 #[test]
 fn enter_goes_to_the_next_entrys_key_once_an_entry_has_what_it_needs() {
     let text = "state:\n  a:\n    name: A\n    read: L('X')\n    write: K('X')\n  b:\n    name: B\n    read: L('Y')\n    write:\n      inc: K('I')\n      dec: K('D')\n      wrap: true\n      range: [0, 359]\n  c:\n    name: C\n    on: K('C')\n    write:\n";

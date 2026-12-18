@@ -1,5 +1,5 @@
 // Tests which of a module's importers "Remove local bundle" offers, and which files the extension takes for profiles
-// and modules (record/areas/profiles/03-the-extension.md, "Building on save").
+// and modules.
 //
 //   node --test src/apps/profile-extension/src/builds.test.ts
 

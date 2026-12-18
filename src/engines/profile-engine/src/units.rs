@@ -1,6 +1,5 @@
 //! The units a variable's name reads it in, from the SDK's list in units.txt, so an editor
-//! completes a name's unit from them, and the checker warns on a unit a letter or two off one
-//! (record/areas/profiles/03-the-extension.md, the note of 2026-11-29).
+//! completes a name's unit from them, and the checker warns on a unit a letter or two off one.
 //!
 //! A unit that isn't on the list gets no warning of its own: the SDK's units page left out 14
 //! names its variable pages use, such as `Feet per second` for 23 variables, and one the sim read,

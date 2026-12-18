@@ -1,9 +1,9 @@
 // The colors the Sync log paints entry keys, values, a write's name calls, and `expect()` in, the Dual Input panel paints a
 // variant's ID and a path in, and the Testing panel paints the entry and field a note is about in: Dual Input's own token colors, the ones the manifest's configurationDefaults give each
 // scope of the profile grammar, so a part of a profile looks in either webview as it does in the profile, in either
-// palette (record/areas/profiles/03-the-extension.md, "Highlighting"). The extension and the two dev pages read the
-// colors from the manifest with `syntaxes()`, and the extension posts the active palette's to each webview. It imports nothing of VS Code's, so Node's test runner tests it alone, and the
-// webview and its dev page bundle it.
+// palette. The extension and the two dev pages read the colors from the manifest with `syntaxes()`, and the extension
+// posts the active palette's to each webview. It imports nothing of VS Code's, so Node's test runner tests it alone,
+// and the webview and its dev page bundle it.
 
 import { type Palette, palettes, type Rule } from "./palette.ts"
 

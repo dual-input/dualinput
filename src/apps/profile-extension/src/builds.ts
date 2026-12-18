@@ -1,7 +1,6 @@
 // The profiles' builds the language server reports, which "Remove local bundle" on a module offers its importers from,
 // and the files the extension acts on. A build's result shows in the Dual Input panel's status island, which `serve`
-// fills (record/areas/profiles/03-the-extension.md, "Building on save"). It imports nothing of VS Code's, so Node's
-// test runner tests it alone.
+// fills. It imports nothing of VS Code's, so Node's test runner tests it alone.
 
 /**
  * One profile's build, as the server's `dualInput/build` notification gives it. The server

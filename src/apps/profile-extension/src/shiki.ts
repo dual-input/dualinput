@@ -2,9 +2,8 @@
 // (src/docs-site/lib/profile-code.ts), and the project memory's browser, a repository of its own, which reads this
 // file from the checkout beside it (its browser/colors.ts). Shiki highlights their code, and here it runs the
 // extension's own grammar, with GitHub's light and dark themes each taking one of the extension's palettes. Dual Input
-// colors every token in a profile itself, whatever the theme (record/areas/profiles/03-the-extension.md,
-// "Highlighting"), so the palette's rules alone give each token its color, and they color no other language's code,
-// since each names a scope of the profile grammar's.
+// colors every token in a profile itself, whatever the theme, so the palette's rules alone give each token its color,
+// and they color no other language's code, since each names a scope of the profile grammar's.
 //
 // It takes Shiki's own parts from its caller, whose Shiki it is, and imports only types of it. Node runs it with its
 // types stripped, for the memory, so its JSON imports say what they are.

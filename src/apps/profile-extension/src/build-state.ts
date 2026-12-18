@@ -5,10 +5,10 @@ import type { BuildView, NotLoaded } from "../panel/src/view.ts"
 
 /**
  * How long a save the sim doesn't run yet reads as loading, in milliseconds. From a save to a synced cockpit takes up
- * to 2s for the build and about 3s more for the reload (record/areas/profiles/03-the-extension.md, "Building on save"),
- * so a bundle the sim still doesn't run after this is one it isn't going to, such as one the session pinned before your
- * save, from another member's. `LOADING` in tools/profile-builder/src/serve/sim.rs is the same 10s, which the MCP
- * server's tools read the build's state by, so change both together.
+ * to 2s for the build and about 3s more for the reload, so a bundle the sim still doesn't run after this is one it
+ * isn't going to, such as one the session pinned before your save, from another member's. `LOADING` in
+ * tools/profile-builder/src/serve/sim.rs is the same 10s, which the MCP server's tools read the build's state by, so
+ * change both together.
  */
 export const LOADING_MS = 10_000
 

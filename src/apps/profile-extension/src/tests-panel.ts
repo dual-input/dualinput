@@ -1,9 +1,8 @@
 // The Testing panel's bridge, between `serve`, which finds each `@test` comment in the workspace's profiles and modules
 // and keeps their checks, and the panel's webview, which draws the notes of the file in the editor for an author to check
-// off on a test flight (record/areas/profiles/03-the-extension.md, its note of 2026-11-29). `serve` keeps the checks in a
-// file every server on the PC reads, so a note an AI checks through the MCP server shows checked here too. The bridge
-// posts the webview the file's notes from the list `serve` sends, and sends `serve` the panel's commands. It imports
-// nothing of VS Code's, so Node's test runner tests it alone.
+// off on a test flight. `serve` keeps the checks in a file every server on the PC reads, so a note an AI checks through
+// the MCP server shows checked here too. The bridge posts the webview the file's notes from the list `serve` sends, and
+// sends `serve` the panel's commands. It imports nothing of VS Code's, so Node's test runner tests it alone.
 
 import type { Palette } from "../panel/src/view.ts"
 import type { FromTests, ToTests } from "../tests/src/messages.ts"

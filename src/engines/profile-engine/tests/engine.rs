@@ -710,8 +710,7 @@ fn a_variants_id_starts_with_a_letter_or_underscore() {
 }
 
 /// A formatter places each line by its key, so an entry, a seat, or a variant keyed by one of the
-/// format's own keys would go elsewhere (record/areas/profiles/03-the-extension.md's note of
-/// 2026-11-29).
+/// format's own keys would go elsewhere.
 #[test]
 fn an_item_keyed_by_one_of_the_formats_own_keys_fails_and_says_where_it_goes() {
     let yaml = "\
@@ -1429,7 +1428,7 @@ fn quotes(yaml: &str) -> Vec<(usize, usize, String)> {
 }
 
 /// Outside a script, an author's file takes single quotes alone, and the error shows the text
-/// in them (record/areas/profiles/03-the-extension.md, "Quotes").
+/// in them.
 #[test]
 fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
     let yaml = format!(
@@ -1446,7 +1445,7 @@ fn a_double_quoted_text_in_a_source_fails_with_its_single_quoted_form() {
 }
 
 /// A name's text takes double quotes only when it holds more single quotes than double, as a
-/// script's strings do (record/areas/profiles/03-the-extension.md, "Quotes").
+/// script's strings do.
 #[test]
 fn a_name_calls_double_quoted_text_fails_at_that_text_unless_it_holds_more_single_quotes() {
     let yaml = format!(
@@ -1496,7 +1495,7 @@ fn a_script_other_than_a_literal_block_fails_with_script_block() {
 
 /// A test note typed in a script without its `//`, as an agent writing the file can leave one, is
 /// an error that says to write it, rather than TypeScript's errors on a decorator and unknown
-/// names (record/areas/profiles/03-the-extension.md's note of 2026-11-30).
+/// names.
 #[test]
 fn a_test_note_in_a_script_without_its_slashes_fails_with_test_note() {
     let yaml = format!(
@@ -1609,7 +1608,7 @@ fn a_place_in_a_script_maps_to_the_program_and_back() {
 }
 
 /// A module that no profile imports is checked against its own entries alone, by a module's
-/// rules (record/areas/profiles/03-the-extension.md, "Checks").
+/// rules.
 #[test]
 fn a_module_read_on_its_own_checks_as_a_module_and_declares_its_own_entries() {
     let radio = format!(

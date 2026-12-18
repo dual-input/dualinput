@@ -1,6 +1,5 @@
 //! Test notes: the `@test` comments an author leaves in a profile to say what to check on a test
-//! flight, which the extension's Testing panel lists for checking off
-//! (record/areas/profiles/03-the-extension.md, its note of 2026-11-29).
+//! flight, which the extension's Testing panel lists for checking off.
 //!
 //! A note is one line: a comment, `# @test the key holds START`, on its own line or after a value,
 //! or a write function's, `// @test …`. The formatter keeps a note's line as written, neither
@@ -8,7 +7,7 @@
 //!
 //! An author can leave out the comment's `#` or `//`: YAML reserves `@`, so a line that starts with
 //! `@test` doesn't parse, and the formatter, and Enter on the line, write the comment's marker
-//! before it (03-the-extension.md, its note of 2026-11-30).
+//! before it.
 
 use std::collections::{BTreeMap, BTreeSet};
 

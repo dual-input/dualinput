@@ -1,7 +1,6 @@
 //! Enter in a list of notes for pilots, in a `notes: |` block: after an item it starts the next,
 //! with its `- ` or its number, and after one left empty it ends the list, as an author knows it
-//! from Discord's and GitHub's boxes (record/areas/profiles/03-the-extension.md, its note of
-//! 2026-12-16).
+//! from Discord's and GitHub's boxes.
 
 use profile_engine::next_note_item;
 

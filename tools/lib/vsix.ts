@@ -1,9 +1,8 @@
 // Packs a VS Code extension as a .vsix, the zip that VS Code installs and the Marketplace takes,
 // with Node's own deflate and CRC-32, since vsce, Microsoft's packer, would add 135 packages to
-// every `npm ci` (record/areas/profiles/03-the-extension.md, "Packing and publishing"). VS Code's
-// installer reads only extension/package.json from a .vsix, and the Marketplace reads
-// extension.vsixmanifest, which this writes as vsce 4.1.1 does (read in @vscode/vsce 4.1.1,
-// out/package.js, `toVsixManifest` and `toContentTypes`).
+// every `npm ci`. VS Code's installer reads only extension/package.json from a .vsix, and the
+// Marketplace reads extension.vsixmanifest, which this writes as vsce 4.1.1 does (read in
+// @vscode/vsce 4.1.1, out/package.js, `toVsixManifest` and `toContentTypes`).
 
 import fs from "node:fs"
 import path from "node:path"

@@ -1132,8 +1132,7 @@ impl Parser {
 
 /// Whether a name's text takes double quotes rather than single: when it holds more single
 /// quotes than double, so it needs fewer escapes, as a script's layout quotes its strings, and as
-/// `A("LINE CONNECTION ON:'BUS_1'", 'Bool')` reads better than with `\'` twice
-/// (record/areas/profiles/03-the-extension.md, "Quotes").
+/// `A("LINE CONNECTION ON:'BUS_1'", 'Bool')` reads better than with `\'` twice.
 fn takes_double_quotes(s: &str) -> bool {
     s.matches('\'').count() > s.matches('"').count()
 }

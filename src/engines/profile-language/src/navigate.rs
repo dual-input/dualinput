@@ -1,6 +1,5 @@
-//! Navigation across a profile, its modules, and the profiles that import a module
-//! (record/areas/profiles/03-the-extension.md, "Navigation"): Go to Definition, Find All
-//! References, and Rename of an entry's key, and Go to Symbol in Workspace.
+//! Navigation across a profile, its modules, and the profiles that import a module: Go to
+//! Definition, Find All References, and Rename of an entry's key, and Go to Symbol in Workspace.
 //!
 //! A script reads an entry as `state.<key>`, and since a script may declare no `state` of its
 //! own, every `state.<key>` in a script's text is a read of the entry `<key>`, so the reads are

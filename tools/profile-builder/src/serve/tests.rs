@@ -1,8 +1,7 @@
-//! The language server's own cases (record/areas/profiles/03-the-extension.md, "Cases"), each
-//! through lsp-server's connection in memory, with a workspace, a local folder, and a data folder
-//! of its own in the system's temporary folder, never `%APPDATA%`, and the author's core faked
-//! behind the channels the connection's thread would talk over, so no case reaches a core running
-//! on the PC.
+//! The language server's own cases, each through lsp-server's connection in memory, with a
+//! workspace, a local folder, and a data folder of its own in the system's temporary folder, never
+//! `%APPDATA%`, and the author's core faked behind the channels the connection's thread would talk
+//! over, so no case reaches a core running on the PC.
 
 mod sim;
 
@@ -611,8 +610,7 @@ fn completion_inside_a_script_answers_from_typescript_with_each_entrys_name() {
 }
 
 /// TypeScript's type for a pace takes any number, so inside `.every('')` it offers at most `1 frame`,
-/// and the paces it doesn't offer go beside its own, each once
-/// (record/areas/profiles/03-the-extension.md's note of 2026-11-29).
+/// and the paces it doesn't offer go beside its own, each once.
 #[test]
 fn completion_inside_every_offers_the_paces_beside_typescripts() {
     let text = PROFILE.replace(
@@ -1041,8 +1039,7 @@ fn checks_by_text_carry_over_to_the_one_note_that_says_them_and_an_older_serve_c
     );
 }
 
-/// An expression in a write line's call is TypeScript's, as a script is
-/// (record/areas/profiles/03-the-extension.md, the note of stage 25).
+/// An expression in a write line's call is TypeScript's, as a script is.
 #[test]
 fn completion_and_hovers_inside_a_write_lines_expression_answer_from_typescript() {
     let text = PROFILE.replace(
@@ -1556,8 +1553,7 @@ fn an_import_written_as_a_key_completes_fixes_hovers_and_warns_as_a_bare_one() {
 }
 
 /// Enter at the end of a test note typed without its `#` or `//` writes the comment's marker
-/// before its `@test`, beside the new line's indent, among YAML's lines and in a script
-/// (record/areas/profiles/03-the-extension.md's note of 2026-11-30).
+/// before its `@test`, beside the new line's indent, among YAML's lines and in a script.
 #[test]
 fn enter_after_a_bare_test_note_writes_its_comments_marker() {
     let mut s = Session::start("bare-note", &[("aircraft/test.yaml", PROFILE)], json!({}));
@@ -1649,8 +1645,7 @@ fn enter_goes_on_with_a_list_in_notes_and_ends_it() {
 }
 
 /// Enter at the end of a TODO typed as `todo` writes its word as the editor colors it, `TODO`,
-/// with a colon when text follows, after a value, on a line of its own, and in a script
-/// (record/areas/profiles/03-the-extension.md's note of 2026-12-01).
+/// with a colon when text follows, after a value, on a line of its own, and in a script.
 #[test]
 fn enter_after_a_todo_writes_its_word_in_capitals() {
     let mut s = Session::start("todo", &[("aircraft/test.yaml", PROFILE)], json!({}));

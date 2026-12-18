@@ -5,8 +5,8 @@
 // Output panel, where the server's log and each build's report go, the palette each theme needs
 // in the author's settings, the Testing panel, and in a session's flight, the boxes after `read:`
 // and `on:` lines, the Dual Input panel, and the Sync log
-// (record/areas/profiles/03-the-extension.md, "How it works", 04-the-extension-in-the-sim.md,
-// "The connection", and 06-the-sync-log.md, "The Sync log view"). The author's profiles folder,
+// (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection", and
+// 06-the-sync-log.md, "The Sync log view"). The author's profiles folder,
 // getting it, keeping it current, and submitting from it, is in profiles-folder/
 // (09-getting-and-submitting.md).
 
@@ -398,8 +398,7 @@ export function activate(context: vscode.ExtensionContext): void {
  * Gives each open profile the editor settings package.json's `configurationDefaults` sets for the language, bracket pair
  * colorization off among them, which a profile VS Code restored at startup lacks. VS Code keeps no extension's defaults
  * for a language between sessions, and a restored profile keeps its bracket colors until it's reopened. A language
- * change makes VS Code read the language's settings again, so each profile goes to plain text and back
- * (record/areas/profiles/03-the-extension.md, "Highlighting").
+ * change makes VS Code read the language's settings again, so each profile goes to plain text and back.
  */
 async function refreshOptions(output: vscode.LogOutputChannel): Promise<void> {
   for (const document of vscode.workspace.textDocuments.filter((open) => open.languageId === LANGUAGE)) {

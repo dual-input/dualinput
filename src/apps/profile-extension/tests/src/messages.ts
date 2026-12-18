@@ -1,6 +1,5 @@
 // The messages between the Testing panel's webview and the extension, which posts it the notes of the file in the editor
-// from `serve`'s list, so the panel draws in the webview as it draws on its dev page
-// (record/areas/profiles/03-the-extension.md, its note of 2026-11-29).
+// from `serve`'s list, so the panel draws in the webview as it draws on its dev page.
 
 import type { Palette } from "../../panel/src/view.ts"
 import type { Syntax } from "../../src/syntax.ts"

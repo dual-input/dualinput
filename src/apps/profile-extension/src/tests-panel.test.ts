@@ -1,5 +1,5 @@
 // Tests the Testing panel's bridge between the language server's list of test notes and the panel's webview, and the
-// helpers the webview draws with (record/areas/profiles/03-the-extension.md, its note of 2026-11-29).
+// helpers the webview draws with.
 //
 //   node --test src/apps/profile-extension/src/tests-panel.test.ts
 

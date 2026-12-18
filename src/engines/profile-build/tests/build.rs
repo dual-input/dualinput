@@ -175,8 +175,7 @@ fn a_chain_takes_every_only_after_repeat_and_each_once() {
 }
 
 /// A script may declare none of the names Dual Input gives every script, in any of the ways a
-/// script declares a name, and the error lands on the declaring name in the YAML
-/// (record/areas/profiles/03-the-extension.md, "Checks").
+/// script declares a name, and the error lands on the declaring name in the YAML.
 #[test]
 fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
     let profile = |body: &str| {
@@ -277,8 +276,7 @@ fn a_script_that_declares_a_reserved_name_fails_at_its_place() {
 }
 
 /// A write line whose call holds an expression is checked as the function that hands its call to
-/// `write()`, so TypeScript's errors land in the line, and the bundle keeps it a line, compiled
-/// (record/areas/profiles/03-the-extension.md, the note of stage 25).
+/// `write()`, so TypeScript's errors land in the line, and the bundle keeps it a line, compiled.
 #[test]
 fn a_write_line_with_an_expression_builds_as_a_line_and_its_type_errors_land_in_it() {
     let profile = |write: &str| {

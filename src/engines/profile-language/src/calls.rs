@@ -1,8 +1,7 @@
 //! A name call on a YAML line, as the formatter writes it and as its check that the formatted file
-//! reads as the same profile compares it (record/areas/profiles/03-the-extension.md's note of
-//! 2026-11-29): its kind, then its values in brackets, with one space after each comma and none
-//! inside the brackets, as `K('COVER_SET', 0, value)`, and a method after it the same way, as
-//! `instrument('IFD', 'tab.title', 'string').fallback('')`.
+//! reads as the same profile compares it: its kind, then its values in brackets, with one space
+//! after each comma and none inside the brackets, as `K('COVER_SET', 0, value)`, and a method
+//! after it the same way, as `instrument('IFD', 'tab.title', 'string').fallback('')`.
 //!
 //! A string goes in single quotes, and any other value is JavaScript, which dprint lays out on one
 //! line, so a value that's an expression of `value` takes the layout a script's code does, as

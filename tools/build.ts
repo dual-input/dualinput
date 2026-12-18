@@ -27,10 +27,8 @@
 // `extension` builds only the profile extension, the VS Code extension for writing profiles: the
 // profile builder with Cargo's release profile, since the extension's language server is its
 // `serve`, then the extension's own code and its Dual Input panel's webview, packed as
-// target/profile-extension/dualinput-profiles-<version>.vsix
-// (record/areas/profiles/03-the-extension.md, "Packing and publishing"). Neither needs the SDK,
-// so a profile's author or a developer working on the format can build it from a tree that
-// lacks one.
+// target/profile-extension/dualinput-profiles-<version>.vsix. Neither needs the SDK, so a profile's
+// author or a developer working on the format can build it from a tree that lacks one.
 //
 // `stage` and `switch` rebuild a developer's running setup: the dev app, run from
 // target/release-folder, our package in Community, and the extension with its MCP programs.

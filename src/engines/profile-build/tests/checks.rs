@@ -1,8 +1,7 @@
 //! TypeScript checks each write function once for each way what it reads differs across the sets
 //! of variants it runs on, which finds what a check of every set finds, and a compiler keeps what
 //! each check found and each script compiled to, so a check after an edit runs TypeScript only on
-//! what the edit changed (record/areas/profiles/03-the-extension.md, "TypeScript in two
-//! runtimes").
+//! what the edit changed.
 
 // Tests run off the core's loop, so they may start the thread the compiler needs, which the
 // root's clippy.toml forbids only the loop.

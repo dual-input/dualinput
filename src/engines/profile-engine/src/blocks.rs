@@ -292,8 +292,7 @@ pub(crate) const COUNT: &[Field] = &[
 /// What a key of the format's own is, where a file gives it to an item, an entry, a seat, or a
 /// variant, as its key. A formatter places each line by its key before it reads the file, so an
 /// entry keyed `write` would go under the entry above it, and the checker, the levels' schemas,
-/// and the profile language's placing of lines all read these
-/// (record/areas/profiles/03-the-extension.md's note of 2026-11-29).
+/// and the profile language's placing of lines all read these.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Taken {
     /// A field of the item, as `name` of an entry, or `pace` of `aircraft` for a variant.

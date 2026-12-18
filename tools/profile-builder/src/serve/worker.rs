@@ -1,7 +1,7 @@
 //! The server's second thread, with TypeScript in a runtime of its own, which checks the scripts
 //! once typing pauses, runs each save's build, and builds the open text's bundle for Run, so a
 //! request inside a script, which the main thread's runtime answers, never waits behind any of
-//! them (record/areas/profiles/03-the-extension.md, "TypeScript in two runtimes").
+//! them.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

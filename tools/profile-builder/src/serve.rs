@@ -1,5 +1,4 @@
-//! `serve`: the profile extension's language server, over stdin and stdout
-//! (record/areas/profiles/03-the-extension.md, "The language server" and "Building on save").
+//! `serve`: the profile extension's language server, over stdin and stdout.
 //!
 //! The extension is a thin client, so this holds the rest: the open documents, the engine's
 //! checks on each change, the editor's features from profile-language and, inside a script, from

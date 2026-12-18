@@ -8,7 +8,7 @@
 //!
 //! `Service` runs TypeScript's language service for the profile extension's server in a runtime
 //! of its own beside the `Compiler`'s, so a request in a script never waits behind a check or a
-//! build (record/areas/profiles/03-the-extension.md, "TypeScript in two runtimes").
+//! build.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -91,7 +91,7 @@ impl Js {
 /// It keeps what each check file was found to hold and what each script compiled to, by their
 /// text, so a check or a build after an edit runs TypeScript only on what the edit changed: in
 /// `serve`, a save's build finds most of its scripts checked already by the check that ran once
-/// typing paused (record/areas/profiles/03-the-extension.md, "TypeScript in two runtimes").
+/// typing paused.
 pub struct Compiler {
     js: Js,
     found: Kept<Vec<Found>>,
@@ -301,8 +301,7 @@ fn unwrap(i: usize, output: &str) -> Option<String> {
 /// TypeScript 6.0.3's language service on one profile's program, in a QuickJS-ng runtime of its
 /// own, for an editor's requests inside a script. Make one on a thread whose stack is `STACK`,
 /// and use it on that thread alone. A request runs to its end: TypeScript drops its whole type
-/// checker when one is canceled, and the next request builds it again
-/// (record/areas/profiles/03-the-extension.md, "TypeScript in two runtimes").
+/// checker when one is canceled, and the next request builds it again.
 ///
 /// Each place it takes is in one of the program's files, which `Program::to_program` gives for a
 /// place in a script.

@@ -1,12 +1,12 @@
 //! Placing each line of a file by its key, which the formatter does before it reads the file as
 //! YAML, so one line at the wrong indent, the commonest slip in YAML, doesn't leave the whole file
-//! as typed (record/areas/profiles/03-the-extension.md's note of 2026-11-29). The format names
-//! every key a block takes, and the checker refuses an item keyed by one of them, as
-//! `profile_engine::taken` gives them, so each key has one place: a top-level key at column 0; in
-//! `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in `state:`,
-//! `checklist:`, and `seats:`, a field under the item above it, a write's or a count's map's key
-//! under its map, and any other key an item of its own; and in `import:` and `displays:`, a field of a list item
-//! written as a key, as `variants:` under `- gns-430:`, 2 past that key.
+//! as typed. The format names every key a block takes, and the checker refuses an item keyed by
+//! one of them, as `profile_engine::taken` gives them, so each key has one place: a top-level key
+//! at column 0; in `aircraft:`, `variants` and `pace` 2 in and a variant ID under `variants:`; in
+//! `state:`, `checklist:`, and `seats:`, a field under the item above it, a write's or a count's
+//! map's key under its map, and any other key an item of its own; and in `import:` and
+//! `displays:`, a field of a list item written as a key, as `variants:` under `- gns-430:`, 2 past
+//! that key.
 //!
 //! A line that isn't a key moves with the line that holds it, the nearest line above it indented
 //! less, as YAML reads the lines as typed, so a script keeps its place under its `write: |`; and a
@@ -16,7 +16,7 @@
 //! Notes for pilots are an author's own words, and YAML reads words its own way where the key has
 //! no `|`: it joins their lines, drops what follows a ` #`, and refuses `**` at their start. So
 //! a `notes:` with its text on the lines below it gets its `|` here, before anything reads the text
-//! as YAML (the note of 2026-12-16 in 03-the-extension.md).
+//! as YAML.
 
 use profile_engine::{LAYOUT, Table, Taken, fields, taken};
 

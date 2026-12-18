@@ -1,6 +1,7 @@
 /*
  * p05: how fast the profile extension's language server, `dualinput-profile-builder serve`,
- * answers the 58P's profile, against the budgets in record/areas/profiles/03-the-extension.md.
+ * answers the 58P's profile, against its budgets: 100ms at p95 for a request inside a script,
+ * 20ms for the engine's checks on a keystroke, and 1s to answer `initialize`.
  *
  * It drives the server over stdio as VS Code does, and times: the start, until the server answers
  * `initialize` and a first completion inside a script; a request inside a script right after an

@@ -3,15 +3,8 @@
 What stage 11b's design of the apps has settled so far, each with the findings behind it and what it leaves out.
 The apps' design in this area confirms each one, changes it, or drops it, as [stage 11b](../build/plan.md#11b-the-apps) writes it, and the user leads that design.
 Its decisions about the EFB app, the banner, the kit their pages draw with, and Dual Input's icon moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-18, under [EFB app](https://github.com/dual-input/memory/blob/main/parts/efb-app.md), so a link to one of them finds no heading here: `node tools/memory.ts part efb-app` lists them, and `node tools/memory.ts search <words>` finds what one said.
+Its decision that Go to runs through the menu script, so BlurPage stays, moved the same day, to [why the world map's requests go through a script in the menu](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-the-world-maps-requests-go-through-a-script-in-the-menu.md), under [the menu](https://github.com/dual-input/memory/blob/main/parts/sim/menu.md).
 The ones left here are about other parts of Dual Input, and move with those parts.
-
-## Go to from the EFB app runs through the menu script, so BlurPage stays
-
-- **Decided:** the EFB app's Go to button sends `go-to`'s command, as any client's does, and the core runs the world map's requests through the menu script, which our copy of BlurPage brings into the menu's document ([Go to](../session/02-units.md#go-to)), so [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-current.md) stands.
-  Settled by the user on 2026-10-25.
-- **Because:**
-  - The EFB's document has no `requestData` bound and hears no answer to the airport search, while the menu's document does both ([interface log][p20]).
-  - The toolbar's document and the world map's `Global/atlas.html` also chose a stand, and the toolbar's chose the airport by its world location, but at the world map no add-on's script runs in the toolbar's document (same entry), and no run has tried one in the atlas page.
 
 ## Join takes a joiner from the world map into the PF's flight, or only sets it up
 
@@ -22,7 +15,7 @@ The ones left here are about other parts of Dual Input, and move with those part
     Its button takes the sim's own flight-button yellow, `#FFDE03` with `#242934` text, the world map's Start flight button's `--colorSpecial` and `--colorSpecial_Content` (read in fs-base-ui 0.1.10, `components/shared/variables.css`).
 
   So loading a pilot's flight for them, which [03-v1-scope](../product/03-v1-scope.md#preflight) leaves out of v1, is in v1 from the world map, and Go to from any other page stays [an idea](../product/ideas.md#the-pfs-spot-on-the-world-map).
-  The spot is where the PF's aircraft is, which the world map's departure search takes as decimal coordinates, and its start is the one the spot's list names "Airborne - 1500 Feet" while the PF is in the air, "On ground - Ready for takeoff" while an engine of theirs runs on the ground, and "On ground - Shut down" otherwise, so a joiner who starts cold and dark is on foot beside the aircraft (user, 2026-12-06; [interface log][spot]).
+  The spot is where the PF's aircraft is, which the world map's departure search takes as decimal coordinates, and its start is the one the spot's list names "Airborne - 1500 Feet" while the PF is in the air, "On ground - Ready for takeoff" while an engine of theirs runs on the ground, and "On ground - Shut down" otherwise, so a joiner who starts cold and dark is on foot beside the aircraft (user, 2026-12-06; [a flight at a given spot][spot]).
   Flight-model sync then places the joiner's aircraft at the PF's at once, heading and altitude included, which the world map's starts don't take ([where a joiner's aircraft goes](https://github.com/dual-input/memory/blob/main/notes/how-it-works/where-does-a-joiners-aircraft-go-as-they-enter-the-flight.md)).
   Join is disabled, and says why, while the PF has loaded no flight, while the joiner lacks the PF's aircraft, while the joiner is in a flight in another aircraft, which it says to end (user, 2026-11-01), and while Dual Input has no copy of BlurPage.
   Its words name the PF and never use he or she, since Dual Input doesn't know a pilot's pronouns (user, 2026-10-29).
@@ -32,8 +25,8 @@ The ones left here are about other parts of Dual Input, and move with those part
 - **Because:**
   - v1 left it out on 2026-10-05 because Go to would have had to start from whatever page the pilot was on, which would add days to v1's build ([03-v1-scope](../product/03-v1-scope.md#preflight)).
     Since [Dual Input's one full window is its EFB app](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-efb-app-dual-inputs-one-full-window.md), and the EFB opens at Free flight's world map, Go to is offered only there, so it starts from one page.
-  - Every request Go to makes ran in the menu's document, `mainUi`, at the world map: the aircraft, the livery, and `launchFlight` ([interface log][p08]), and the spot and its start, which put a C172 0.21m from the coordinates typed, on the ground with its engine off or running as its start said ([interface log][spot]).
-    Our script, brought in by our copy of BlurPage, made those requests and pressed Ready to fly from a closed sim ([interface log][p10]).
+  - Every request Go to makes ran in the menu's document, `mainUi`, at the world map: the aircraft, the livery, and `launchFlight` ([setting up a flight on the world map][p08]), and the spot and its start, which put a C172 0.21m from the coordinates typed, on the ground with its engine off or running as its start said ([a flight at a given spot][spot]).
+    Our script, brought in by our copy of BlurPage, made those requests and pressed Ready to fly from a closed sim ([taking the sim to Ready to fly][p10]).
   - The PF's spot by its coordinates holds wherever they are on the ground, at a stand or taxiing, and needs no flight file, where a stand by its name failed to match; an airborne start from coordinates hasn't run.
   - Set up only keeps a pilot's chance to set the fuel, the payload, or the weather before the flight starts (user, 2026-10-29).
 - **Leaves out:**
@@ -183,9 +176,8 @@ Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)
   Authors' standards differ, so `complete` is a claim most can make honestly, and `flawless` admits no issue at all, for a pilot who wants a crew's best experience.
   The key isn't `rating`, which stays free for a rating pilots may give profiles later.
 
-[p08]: log.md#2026-10-05-code-in-the-menus-document-sets-the-world-maps-departure-stand-aircraft-and-livery-and-starts-the-flight
-[p10]: log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly
-[spot]: log.md#2026-12-06-the-world-maps-search-takes-coordinates-and-a-flight-started-from-them-on-the-ground-lands-within-021m-shut-down-or-ready-for-takeoff
+[p08]: https://github.com/dual-input/memory/blob/main/notes/findings/how-does-code-set-up-a-flight-on-the-world-map.md
+[p10]: https://github.com/dual-input/memory/blob/main/notes/findings/can-a-script-in-the-menu-take-the-sim-to-ready-to-fly.md
+[spot]: https://github.com/dual-input/memory/blob/main/notes/findings/can-the-world-map-start-a-flight-at-a-given-spot.md
 [p13]: ../architecture/log.md#2026-10-25-coherent-gt-drops-layer-oklch-color-mix-and-every-gap-but-grid-gap-so-tailwind-4s-output-cant-style-a-page-there
 [p14]: ../architecture/log.md#2026-10-25-coherent-gt-keeps-304-of-the-554-css-properties-chromium-152-keeps-and-lays-out-flexbox-and-grid-as-chromium-does-but-for-gap-justify-content-end-and-subgrid
-[p20]: log.md#2026-10-25-the-efbs-document-cant-make-go-tos-requests-on-the-world-map-and-no-add-ons-script-runs-in-the-toolbars-there-so-an-efb-apps-go-to-still-needs-the-menu-script

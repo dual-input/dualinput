@@ -1,10 +1,9 @@
 // The EFB app in the dev loop: at the tablet's three sizes in portrait, as the EFB draws them in a 1,844 by 1,316 window
-// (record/areas/interface/log.md, 2026-11-01), beside a navigator of its states. A state named in the address by its ID,
-// as `?scene=preflight`, is the one it starts on, so tools/screenshots.ts can take a picture of each with no jump from
-// another, and `&still` holds the standing figure still at rest, so each picture comes out the same every time. With none
-// named, it starts on the state and size it last showed, so an edit's reload in the debugger keeps the state being worked on.
-// `&reduce-motion` starts it with the pilot's Reduce motion on. In a browser it can draw fewer frames a second, as the sim's
-// EFB does, to judge a motion by eye.
+// (measured on MSFS 2024, 2026-11-01), beside a navigator of its states. A state named in the address by its ID, as `?scene=preflight`, is the one it starts on,
+// so tools/screenshots.ts can take a picture of each with no jump from another, and `&still` holds the standing figure still
+// at rest, so each picture comes out the same every time. With none named, it starts on the state and size it last showed, so
+// an edit's reload in the debugger keeps the state being worked on. `&reduce-motion` starts it with the pilot's Reduce motion
+// on. In a browser it can draw fewer frames a second, as the sim's EFB does, to judge a motion by eye.
 
 import { VERSION } from "../../../engines/messages/ts/stamp.ts"
 import type { Part } from "../src/part.ts"

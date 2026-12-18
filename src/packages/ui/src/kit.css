@@ -1,5 +1,5 @@
 /* The kit's stylesheet, which each page builds with its own source files. Coherent GT draws Geist's
-   TTF, from our package and from 127.0.0.1, and not its WOFF2 (record/areas/interface/log.md,
+   TTF, from our package and from 127.0.0.1, and not its WOFF2 (measured on MSFS 2024,
    2026-10-25). Font faces share the document's one namespace, so ours carry our name. */
 @font-face { font-family: "DualInput Geist"; font-weight: 400; src: url("fonts/Geist-Regular.ttf") format("truetype"); }
 @font-face { font-family: "DualInput Geist"; font-weight: 500; src: url("fonts/Geist-Medium.ttf") format("truetype"); }
@@ -11,7 +11,7 @@
 
 /* A reset of our own, scoped to our root, since Tailwind's would restyle the EFB around our app and
    without one nothing draws a border, because Tailwind's reset is what sets border-style
-   (record/areas/interface/log.md, 2026-10-25). The custom properties go in here too, from the
+   (measured on MSFS 2024, 2026-10-25). The custom properties go in here too, from the
    palette, by the build. */
 .dualinput-ui {
   /* @kit-variables */
@@ -35,7 +35,7 @@
    EFB's reset.css gives nearly every element text-align: left, so a centered box's lines wouldn't center,
    the panels' common.css gives every p its own size and color, 24px on a 1,440-line screen, and the EFB's
    efb_os.css gives h2 its own font. tools/lib/sim-css.ts restates those rules for the dev loop (measured on
-   MSFS 2024, 2026-11-02, record/areas/interface/log.md). */
+   MSFS 2024, 2026-11-02). */
 .dualinput-ui * { text-align: inherit; }
 .dualinput-ui p, .dualinput-ui h1, .dualinput-ui h2, .dualinput-ui h3, .dualinput-ui h4, .dualinput-ui h5, .dualinput-ui h6 {
   font-family: inherit;
@@ -59,7 +59,7 @@
 .dualinput-ui button:disabled { cursor: default; }
 .dualinput-ui a { color: inherit; text-decoration: inherit; }
 .dualinput-ui ol, .dualinput-ui ul { list-style: none; }
-/* width and height: the EFB's efb_os.css sizes every svg at 100% of its box, over the svg's own attributes (measured on MSFS 2024, 2026-11-02, record/areas/interface/log.md). */
+/* width and height: the EFB's efb_os.css sizes every svg at 100% of its box, over the svg's own attributes (measured on MSFS 2024, 2026-11-02). */
 .dualinput-ui svg { display: block; width: auto; height: auto; }
 .dualinput-ui input { -webkit-user-select: text; text-align: left; }
 .dualinput-ui input::placeholder { color: rgba(var(--muted-foreground), 1); }

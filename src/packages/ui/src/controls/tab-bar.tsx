@@ -30,8 +30,8 @@ export function TabBar<Id extends string>({ tabs, active, onSelect, className, .
           aria-current={id === active ? "page" : undefined}
           data-force={force}
           // An active tab with a hover color went blank in the sim's EFB: clicked while hovered, it kept the hover's color
-          // until the cursor left, and the EFB painted that change as nothing, though the icon's computed color was right.
-          // So only an inactive tab takes one (record/areas/interface/log.md, 2026-11-23).
+          // until the cursor left, and the EFB painted that change as nothing, though the icon's computed color was right
+          // (measured on MSFS 2024, 2026-11-23). So only an inactive tab takes one.
           className={cx("relative flex flex-1 items-center justify-center", id === active ? "text-primary" : "text-muted-foreground hover:text-foreground")}
           onClick={() => onSelect?.(id)}
         >

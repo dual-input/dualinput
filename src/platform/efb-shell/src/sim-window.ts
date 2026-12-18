@@ -16,7 +16,7 @@ export type SimWindow = {
   bannerResized(): number
   /** Tells the banner whether our app is on screen. */
   tellBannerOnScreen(on: boolean): void
-  /** Whether the EFB is closed, which nothing tells the app: closing it doesn't pause the app on screen (measured on MSFS 2024, 2026-10-06, record/areas/interface/log.md). */
+  /** Whether the EFB is closed, which nothing tells the app: closing it doesn't pause the app on screen (measured on MSFS 2024, 2026-10-06). */
   efbClosed(): boolean
 }
 
@@ -31,13 +31,13 @@ const BANNER_PANEL = "PANEL_DUALINPUT_BANNER"
 const RESIZED_VARIABLE = "L:DUALINPUT_BANNER_RESIZED"
 const ON_SCREEN_VARIABLE = "L:DUALINPUT_EFB_ON_SCREEN"
 
-/** How long after opening the EFB it takes the page key, in milliseconds (record/areas/interface/log.md, 2026-10-06). */
+/** How long after opening the EFB it takes the page key, in milliseconds, as p09 waited on 2026-10-06. */
 const OPEN_THEN_KEY = 300
 
 /**
  * `TOGGLE_EFB` closes an open EFB, so it's called only while the EFB's action bar carries the class it carries exactly
- * while the EFB is closed (measured on MSFS 2024, 2026-10-04, record/areas/interface/log.md). `OPEN_BY_KEY` then opens
- * our app wherever it sits in the EFB (measured on MSFS 2024, 2026-10-06, same log).
+ * while the EFB is closed (measured on MSFS 2024, 2026-10-04). `OPEN_BY_KEY` then opens our app wherever it sits in
+ * the EFB (measured on MSFS 2024, 2026-10-06).
  */
 export function simWindow(internalName: string): SimWindow {
   const efbClosed = () => {
@@ -59,7 +59,7 @@ export function simWindow(internalName: string): SimWindow {
     bannerResized() {
       return SimVar.GetSimVarValue(RESIZED_VARIABLE, "number")
     },
-    // It reads first, since a flight load resets the variable and only this call puts it back (measured on MSFS 2024, 2026-10-08, record/areas/interface/log.md).
+    // It reads first, since a flight load resets the variable and only this call puts it back (measured on MSFS 2024, 2026-10-08).
     tellBannerOnScreen(on) {
       const value = on ? 1 : 0
       if (SimVar.GetSimVarValue(ON_SCREEN_VARIABLE, "number") !== value) void SimVar.SetSimVarValue(ON_SCREEN_VARIABLE, "number", value)

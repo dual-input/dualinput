@@ -95,8 +95,7 @@ function appClass(app: EfbApp) {
       this.favorite = typeof props.favoriteIndex === "number" ? props.favoriteIndex : -1
       this.options = (props.options as object) || {}
       this.ready = true
-      // The EFB loads no app's stylesheet, so each adds its own link (record/areas/interface/log.md,
-      // 2026-10-25).
+      // The EFB loads no app's stylesheet, so each adds its own link (measured on MSFS 2024, 2026-10-25).
       if (!document.querySelector(`link[href*="${app.internalName}.css"]`)) {
         const link = document.createElement("link")
         link.rel = "stylesheet"
@@ -151,7 +150,7 @@ function appClass(app: EfbApp) {
   }
 }
 
-/** Registers the app once the EFB's container exists and has its bus, as p19's did (record/areas/interface/log.md, 2026-10-25). */
+/** Registers the app once the EFB's container exists and has its bus, as p19's did on 2026-10-25. */
 export function registerEfbApp(app: EfbApp): void {
   if (window.DUALINPUT_EFB_REGISTERED) return
   let tries = 0

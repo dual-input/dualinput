@@ -114,9 +114,7 @@ test("a panel module's messages reach its feature and come back, and a reloaded 
   assert.deepEqual(first.messages("unit"), [{ t: "unit", unit: "bench-panel", body: { n: 1 } }])
 
   // The panel reloads: a new page names the same panel, and the old page's socket stays
-  // open, as a reloaded page's did (measured on MSFS 2024, record/areas/interface/log.md,
-  // "2026-10-08: A page's WebSocket stays open after the page is gone, and the CommBus reaches
-  // every page we use in the menu and every cockpit panel").
+  // open, as a reloaded page's did (measured on MSFS 2024, 2026-10-08).
   const reloaded = panel(core, "VCockpit60", ["PFD_0|side=0"])
   t.after(() => reloaded.close())
   await reloaded.until(() => reloaded.messages("load").length === 1, "the reloaded panel's load")

@@ -1,12 +1,11 @@
 // Go to's cases in the sim, in one session with someone at the sim (record/areas/session/02-units.md,
-// "Go to"; record/areas/interface/log.md, "The world map's search takes coordinates"): Join now from
-// Free flight's world map with the pilot flying parked cold and dark, then with their engines
-// running, then in the air. Each time, the world map starts the joiner at the pilot flying's
-// coordinates, in the start their engines and the ground call for, and flight-model sync puts the
-// aircraft at the pilot flying's at once, heading and altitude included, during the Ready to fly
-// cutscene. A bench core plays the pilot flying, James, in a Baron 58P on a stand-in sim on KSFO's
-// apron, and the real core, built from this tree, joins James's session as Adam. It writes the
-// report to report.txt in the run's folder.
+// "Go to"): Join now from Free flight's world map with the pilot flying parked cold and dark, then
+// with their engines running, then in the air. Each time, the world map starts the joiner at the
+// pilot flying's coordinates, in the start their engines and the ground call for, and flight-model
+// sync puts the aircraft at the pilot flying's at once, heading and altitude included, during the
+// Ready to fly cutscene. A bench core plays the pilot flying, James, in a Baron 58P on a stand-in sim
+// on KSFO's apron, and the real core, built from this tree, joins James's session as Adam. It writes
+// the report to report.txt in the run's folder.
 //
 //   node tools/build.ts install                   with the sim closed, so our package holds this
 //                                                  tree's menu script and WASM module
@@ -41,8 +40,7 @@ process.env.DUALINPUT_BENCH_PROFILES = path.join(ROOT, "target", "bench", "profi
 
 /**
  * James's spot, on KSFO's apron, where the world map started a C172 0.21m from these coordinates
- * (measured on MSFS 2024, 2026-12-06, record/areas/interface/log.md, "The world map's search takes
- * coordinates").
+ * (measured on MSFS 2024, 2026-12-06).
  */
 const SPOT = { lat: 37.620144, lon: -122.396131 }
 /**

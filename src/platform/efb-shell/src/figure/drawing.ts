@@ -1,5 +1,5 @@
 // Draws a pilot's figure as SVG shapes, posed anew each frame, since Coherent GT's canvas takes no pixels and a
-// figure has far too many to fill one by one (record/areas/interface/log.md, p26). The figure is balls and sticks
+// figure has far too many to fill one by one (measured in the SDK's debugger, 2026-11-01, p26). The figure is balls and sticks
 // with one fixed light, so a ball looks the same wherever it stands, and one gradient, sampled from the tracer's
 // own shading, draws every ball of a tint. Matching the tracer leans on three of the engine's limits: a radial
 // gradient with a focal point draws nothing, so it's centered on the highlight; a viewBox in units as small as
@@ -98,7 +98,7 @@ export class FigureDrawing {
     this.svg = make("svg", { width, height, viewBox: `0 0 ${width} ${height}` })
     this.svg.style.display = "block"
     // The drawing fills its card under the kit root's zoom only with its size in CSS, since Coherent GT doesn't zoom an
-    // svg's width and height attributes (record/areas/interface/log.md, "2026-11-23: Under the kit root's zoom").
+    // svg's width and height attributes (measured on MSFS 2024, 2026-11-23).
     this.svg.style.width = `${width}px`
     this.svg.style.height = `${height}px`
     this.defs = make("defs")

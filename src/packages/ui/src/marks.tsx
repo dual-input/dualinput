@@ -44,7 +44,7 @@ export function Label({ className, ...rest }: LabelHTMLAttributes<HTMLLabelEleme
 
 /**
  * A hairline is a border, since a root scaled below 1 rounds a 1px height down to nothing, where a
- * border keeps its pixel (record/areas/interface/log.md, p24).
+ * border keeps its pixel (measured in the SDK's debugger, 2026-11-01, p24).
  */
 export function Separator({ vertical, className, ...rest }: HTMLAttributes<HTMLDivElement> & { vertical?: boolean }) {
   return <div role="separator" className={cx("shrink-0 border-border", vertical ? "self-stretch border-l" : "w-full border-t", className)} {...rest} />

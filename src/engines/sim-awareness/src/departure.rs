@@ -73,8 +73,7 @@ mod tests {
 
     /// The stand the interface log read after a stand was picked on the world map,
     /// `GateName=PARKING; GateNumber=140`, at KSEA, the airport that entry's world map set
-    /// (measured on MSFS 2024, 2026-10-05, record/areas/interface/log.md), written here with
-    /// spaces around each `=`.
+    /// (measured on MSFS 2024, 2026-10-05), written here with spaces around each `=`.
     #[test]
     fn spaces_around_the_equals_sign_read_the_same() {
         let text = "[Departure]\nICAO = KSEA\nGateName = PARKING\nGateNumber = 140\n";

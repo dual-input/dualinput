@@ -15,8 +15,7 @@ use crate::{GoTo, Wanted};
 /// How long the flight's load has to begin once the world map started it. The sim loaded within
 /// 0.7s in our probes p08 and p10, and with no departure it showed an error dialog and loaded
 /// nothing, which would otherwise leave Join running for good (measured on MSFS 2024, 2026-10-05
-/// and 2026-10-06, record/areas/interface/log.md, "Code in the menu's document sets the world
-/// map's departure" and "Our copy of BlurPage brings our script into the menu").
+/// and 2026-10-06).
 const LOAD_BEGINS: Duration = Duration::from_secs(10);
 
 /// One Join, from its press until its last step answers.
@@ -50,8 +49,7 @@ pub(crate) fn start(me: &mut GoTo, Join { now }: Join, cx: &mut Cx) -> Result<()
     };
     // The spot and its start come after the aircraft, in case selecting an aircraft resets the
     // departure's start as selecting the departure does (unverified): a reset start began the
-    // flight airborne (measured on MSFS 2024, 2026-12-06, record/areas/interface/log.md, "The
-    // world map's search takes coordinates").
+    // flight airborne (measured on MSFS 2024, 2026-12-06).
     let mut steps = VecDeque::from([Step::Aircraft, Step::Livery, Step::Spot]);
     if now {
         steps.extend([Step::Launch, Step::Ready]);
@@ -98,9 +96,7 @@ fn next(me: &mut GoTo, cx: &Cx) {
         Step::Launch => {
             // The load's signals and the launch's answer come by separate paths, SimConnect and the
             // menu script's socket, so Join follows the load from the launch on, whichever comes
-            // first: in p10, `FlightLoaded` came 200ms after `launchFlight`
-            // (record/areas/interface/log.md, "Our copy of BlurPage brings our script into the
-            // menu").
+            // first: in p10, `FlightLoaded` came 200ms after `launchFlight`.
             run.launched = Some(Some(cx.timer(LOAD_BEGINS, load_late)));
             WorldMapRequest::LaunchFlight
         }
@@ -113,7 +109,7 @@ fn next(me: &mut GoTo, cx: &Cx) {
 /// the ground ready for takeoff, engines running, or shut down, as theirs are. Flight-model sync
 /// then puts the aircraft at the pilot flying's altitude and heading, which the world map's starts
 /// don't take. A cold and dark start puts the joiner on foot beside the aircraft (measured on MSFS
-/// 2024, 2026-12-06, record/areas/interface/log.md, "The world map's search takes coordinates").
+/// 2024, 2026-12-06).
 fn departure_start(spot: &Spot) -> DepartureStart {
     match (spot.on_ground, spot.engines) {
         (false, _) => DepartureStart::Airborne,

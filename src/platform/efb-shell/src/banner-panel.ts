@@ -1,9 +1,9 @@
 // Opens the banner's panel in each flight of a session, and closes it when the session ends or the core says `bye`. A
 // call to the toolbar can go unheard, since one our toolbar script made once left the panel closed with no error, and
 // nothing but the core's `banner` slice says whether a page came up, so it calls again until the slice says one did. A
-// call that asks for the state the panel is in changes nothing (measured on MSFS 2024, 2026-11-02,
-// record/areas/interface/log.md), so calling too often costs nothing. From then on the panel is the pilot's: one closed
-// from its toolbar button stays closed until the next flight.
+// call that asks for the state the panel is in changes nothing (measured on MSFS 2024, 2026-11-02), so calling too
+// often costs nothing. From then on the panel is the pilot's: one closed from its toolbar button stays closed until the
+// next flight.
 
 /** How long to wait before calling again, in milliseconds. */
 export const CALL_AGAIN_AFTER = 3000
@@ -11,7 +11,7 @@ export const CALL_AGAIN_AFTER = 3000
 /**
  * How long after a load's end the page it took down can still close, in milliseconds. The core closes a socket that has
  * been quiet for 8s, on a tick every 2s, so after a load as short as a Restart's 9s the slice still says that page is
- * open when the flight starts (measured on MSFS 2024, 2026-11-02, record/areas/interface/log.md).
+ * open when the flight starts (measured on MSFS 2024, 2026-11-02).
  */
 export const OLD_PAGE_CLOSES_WITHIN = 12_000
 

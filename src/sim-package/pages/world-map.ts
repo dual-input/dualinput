@@ -1,8 +1,8 @@
 // The world map's requests, which the menu script makes in the sim's menu document, mainUi, as the
 // world map's own code makes them: the departure search's view listener events, and the store's
 // requests through `engine.call("requestData", path, arg)`, with its lists read through
-// `requestArrayElements` (record/areas/interface/log.md, 2026-10-05, 2026-10-06, and 2026-12-06,
-// which p07, p08, p10, p42, and p43 measured; record/areas/session/02-units.md, "The menu script").
+// `requestArrayElements` (measured on MSFS 2024, 2026-10-05, 2026-10-06, and 2026-12-06, by p07, p08,
+// p10, p42, and p43; record/areas/session/02-units.md, "The menu script").
 // Each request answers once the store reads back what it set, or says why not, and decides nothing
 // beyond which list entry matches.
 //
@@ -55,8 +55,7 @@ export type Hit = { __Type?: string; index: number; database: number | string; D
 /**
  * The search's text for a spot. The search answers decimal degrees written `lat,lon` with one result of type
  * `SearchResultData_LLA`, and coordinates in degrees, minutes, and seconds with none (measured on MSFS 2024,
- * 2026-12-06, record/areas/interface/log.md, "The world map's search takes coordinates"). Seven decimals is about a
- * centimeter, finer than the 32-bit float the world map keeps a spot in.
+ * 2026-12-06). Seven decimals is about a centimeter, finer than the 32-bit float the world map keeps a spot in.
  */
 export function spotText(lat: number, lon: number): string {
   return `${lat.toFixed(7)},${lon.toFixed(7)}`
@@ -69,8 +68,8 @@ export function spotHit(results: Hit[]): Hit | undefined {
 
 /**
  * Each start's ID in a spot's list of starts, `customDepartureTypes`: 0 "Airborne - 1500 Feet", 1 "On ground - Shut
- * down", and 2 "On ground - Ready for takeoff" (measured on MSFS 2024, 2026-12-06, record/areas/interface/log.md, "The
- * world map's search takes coordinates"). By ID, since the names are the sim's words in the pilot's language.
+ * down", and 2 "On ground - Ready for takeoff" (measured on MSFS 2024, 2026-12-06). By ID, since the names are the
+ * sim's words in the pilot's language.
  */
 export const STARTS: Record<DepartureStart, number> = { airborne: 0, "shut-down": 1, "ready-for-takeoff": 2 }
 
@@ -186,8 +185,8 @@ function departure(): Departure | null {
 
 /**
  * Whether the departure `at` is the spot the search result `hit` names, with its list of starts. The world map shows a
- * spot by its coordinates, the result's `DMS_lat` and `DMS_long` joined by a comma (measured on MSFS 2024, 2026-12-06,
- * record/areas/interface/log.md, "The world map's search takes coordinates").
+ * spot by its coordinates, the result's `DMS_lat` and `DMS_long` joined by a comma (measured on MSFS 2024,
+ * 2026-12-06).
  */
 export function isSpot(at: Departure | null, hit: Hit): boolean {
   const place = at?.worldLocation
@@ -219,8 +218,7 @@ function search(text: string): Promise<Hit | null> {
 /**
  * Selects the spot at `lat` and `lon` as the departure, through the search the world map's own search box makes, then
  * its start. The start goes second, since selecting a departure puts its start back to the world map's own, which
- * started the flight airborne (measured on MSFS 2024, 2026-12-06, record/areas/interface/log.md, "The world map's
- * search takes coordinates").
+ * started the flight airborne (measured on MSFS 2024, 2026-12-06).
  */
 async function spot(lat: number, lon: number, start: DepartureStart): Promise<WorldMapOutcome> {
   listen()

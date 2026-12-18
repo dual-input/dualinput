@@ -76,7 +76,7 @@ export function useCardFold({ foldable, inner, shown }: { foldable: boolean; inn
     if (!box || !foldable || !found) return undefined
     const range = foldRange(found)
     if (range <= 0) return undefined
-    // Near either end is that end. A zoomed page's scroll stops short of it, by up to a whole pixel at the end on a Small or a Medium tablet (record/areas/interface/log.md, "The EFB app went black"), which left the card never quite folded.
+    // Near either end is that end. A zoomed page's scroll stops short of it, by up to a whole pixel at the end on a Small or a Medium tablet, which left the card never quite folded.
     const top = box.scrollTop
     const p = top < 1 ? 0 : top > range - 1.5 ? 1 : top / range
     showFold(p)

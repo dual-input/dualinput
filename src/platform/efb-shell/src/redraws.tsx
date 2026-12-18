@@ -1,6 +1,6 @@
 // Keeps an error in one tab's code to that tab, and draws the tab again. React takes a whole page off the screen for an
 // error nothing catches, and nothing draws ours again until the sim restarts, so one bad measurement on the Session tab
-// left a pilot in a flight with no Leave and no Take control (record/areas/interface/log.md, "The EFB app went black").
+// left a pilot in a flight with no Leave and no Take control.
 
 import { Button, Root } from "@dualinput/ui"
 import { Component } from "react"

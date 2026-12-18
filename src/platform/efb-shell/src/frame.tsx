@@ -37,8 +37,8 @@ import { isCurrentApp, useEverShown, useViewSize } from "./view.ts"
 
 /**
  * How much of the view's top the EFB's own status bar covers, in the root's units: its notifications and the
- * date draw over whatever sits there, at `z-index` 998, 25px tall at Small (record/areas/interface/log.md,
- * 2026-11-01). It's measured, since it scales with the tablet.
+ * date draw over whatever sits there, at `z-index` 998, 25px tall at Small (measured on MSFS 2024, 2026-11-01).
+ * It's measured, since it scales with the tablet.
  */
 function useStatusBarInset(scale: number): number {
   const [inset, setInset] = useState(0)

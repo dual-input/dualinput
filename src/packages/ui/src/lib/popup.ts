@@ -38,7 +38,7 @@ export function useAnchored(open: boolean, anchor: RefObject<HTMLElement | null>
       // A popup on a zoomed root, as the dev pages and the docs' screenshots draw the kit, would land off its anchor:
       // Chromium reads a rect in the window's pixels, while `offsetWidth` and the popup's `left` are in the root's
       // own units. So the anchor's rect is divided by the root's zoom, which is 1 in Coherent GT, whose rects are in
-      // the root's units already (record/areas/interface/log.md, "A rect reads as the window's pixels over the zoom").
+      // the root's units already.
       const origin = root.getBoundingClientRect()
       const zoom = root.offsetWidth ? origin.width / root.offsetWidth : 1
       const at = from.getBoundingClientRect()

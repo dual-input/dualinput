@@ -12,7 +12,7 @@ const PULSE_MS = 600
 /**
  * Outlined until pressed, then filled green with a check, and pressed again it un-readies. Until the aircraft
  * has settled it's disabled, and a tooltip says why. The ring it spreads when pressed sits beside the button,
- * since Coherent GT cuts what a rounded button draws past its edge (record/areas/interface/log.md, p24).
+ * since Coherent GT cuts what a rounded button draws past its edge (measured in the SDK's debugger, 2026-11-01, p24).
  */
 export function ReadyButton({ ready, why, onToggle }: { ready: boolean; why: string | undefined; onToggle: () => void }) {
   const was = useRef(ready)
@@ -125,7 +125,7 @@ export function CountdownRing({ left }: { left: number | null }) {
       className={cx("relative mr-2 flex shrink-0 items-center justify-center text-success", running && "animate-zoom-in")}
       style={{ width: RING.size, height: RING.size, opacity: running ? 1 : 0, transform: running ? "none" : "scale(0.5)", transition: running ? undefined : `opacity ${RING.out}ms ease-in, transform ${RING.out}ms ease-in` }}
     >
-      {/* The kit's Root scales the page with CSS zoom, and the ring stays centered on the seconds only if it takes that zoom. With kit.css's `width: auto` on every svg, width and height attributes set only an svg's natural size, which Coherent GT doesn't zoom, so this one's size goes in its style (record/areas/interface/log.md, "2026-11-23: Under the kit root's zoom"). */}
+      {/* The kit's Root scales the page with CSS zoom, and the ring stays centered on the seconds only if it takes that zoom. With kit.css's `width: auto` on every svg, width and height attributes set only an svg's natural size, which Coherent GT doesn't zoom, so this one's size goes in its style (measured on MSFS 2024, 2026-11-23). */}
       <svg className="absolute inset-x-0 inset-y-0" style={{ width: RING.size, height: RING.size }} viewBox={`0 0 ${RING.size} ${RING.size}`} fill="none">
         <circle cx={center} cy={center} r={radius} strokeWidth={RING.stroke} className="stroke-success/20" />
         <path ref={arc} strokeWidth={RING.stroke} strokeLinecap="round" className="stroke-current" />

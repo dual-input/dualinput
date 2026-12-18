@@ -222,8 +222,8 @@ fn aircraft_loaded_around_one_load_moves_no_stage() {
 }
 
 /// A core that finds the sim already running learns where it is from the menu script's
-/// master page, `MasterPage` in the main menu and `MasterPage_InGame` in a flight (measured
-/// on MSFS 2024, 2026-10-06, record/areas/interface/log.md).
+/// master page, `MasterPage` in the main menu and `MasterPage_InGame` in a flight (measured on
+/// MSFS 2024, 2026-10-06).
 #[test]
 fn the_main_menus_master_page_leaves_starting_for_menu() {
     let mut sim = SimAwareness::default();
@@ -285,7 +285,7 @@ fn a_master_page_outside_starting_moves_no_stage() {
 }
 
 /// The sim sent `BACK_TO_MAIN_MENU`, with `FLIGHT_END`, as the pilot left a flight (measured
-/// on MSFS 2024, 2026-10-08, record/areas/interface/log.md).
+/// on MSFS 2024, 2026-10-08).
 #[test]
 fn leaving_a_flight_reaches_menu() {
     let mut sim = flying(PA24);

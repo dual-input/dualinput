@@ -1,8 +1,8 @@
 // How a field asks the sim for the keyboard, as the EFB's own text box does (read in MSFS 2024's
-// efb_os.js, the text box's onmousedown and onFocusIn; record/areas/interface/log.md, 2026-11-01).
-// While a field holds the keyboard the pilot's keys don't reach the sim, so anything that goes wrong
-// must give it back: each field releases it on blur and when it leaves the page, a field left idle
-// in the sim lets go by itself, and window.DUALINPUT_UI_RELEASE_KEYBOARD() gives it back from anywhere.
+// efb_os.js, the text box's onmousedown and onFocusIn). While a field holds the keyboard the pilot's
+// keys don't reach the sim, so anything that goes wrong must give it back: each field releases it on
+// blur and when it leaves the page, a field left idle in the sim lets go by itself, and
+// window.DUALINPUT_UI_RELEASE_KEYBOARD() gives it back from anywhere.
 
 type CoherentApi = {
   trigger(name: string, ...args: unknown[]): void

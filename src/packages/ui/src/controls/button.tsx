@@ -47,7 +47,7 @@ export function spaced(children: ReactNode): ReactNode {
 }
 
 // A hover and a press show at once, with no ease, since the EFB's frames, 66.7ms apart at the world map,
-// turn a short ease into a late step (record/areas/interface/log.md, p24's press check).
+// turn a short ease into a late step (measured on MSFS 2024, 2026-11-01, p24's press check).
 export function Button({ variant = "default", size = "default", type = "button", className, children, onMouseDown, ...rest }: ButtonProps) {
   return (
     <button

@@ -1,7 +1,7 @@
 // Where a click on a banner's card opens the EFB app, and how a click reaches the app with no core to carry it: a page
 // in the sim can't tell another page anything directly, so the banner's page raises an `L:` variable and this app reads
-// it, as the chain did that first opened an app of ours from a click (measured on MSFS 2024, 2026-10-04,
-// record/areas/interface/log.md). The EFB app polls it only while its link to the core is down.
+// it, as the chain did that first opened an app of ours from a click (measured on MSFS 2024, 2026-10-04). The EFB app
+// polls it only while its link to the core is down.
 
 import { useEffect, useRef } from "react"
 
@@ -14,7 +14,7 @@ import type { SimWindow } from "./sim-window.ts"
 export const OPEN_EFB_VARIABLE = "L:DUALINPUT_BANNER_OPEN_EFB"
 const POLL_MS = 200
 
-/** Whether an `L:` variable the banner counts its asks in has a new ask. A flight load resets it to 0, which is no ask (measured on MSFS 2024, 2026-10-08, record/areas/interface/log.md). */
+/** Whether an `L:` variable the banner counts its asks in has a new ask. A flight load resets it to 0, which is no ask (measured on MSFS 2024, 2026-10-08). */
 export function askedAgain(asked: number, seen: number): boolean {
   return asked !== seen && asked !== 0
 }

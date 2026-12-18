@@ -1,9 +1,7 @@
 // Draws the dev page at a lower frame rate than the browser's, as the sim's EFB does, 15 a second at the world map
-// (measured on MSFS 2024, 2026-11-01, record/areas/interface/log.md, "The EFB's document draws 15 frames a second at the
-// world map, half the rate of the sim's other documents, so a quick click often lands between two frames"), so how a
-// motion reads at that rate can be judged with no sim. What draws by `requestAnimationFrame` gets a frame that often, and
-// each CSS transition and animation is paused and stepped on at the same moments. It runs in a browser alone, since
-// Coherent GT has no `getAnimations`.
+// (measured on MSFS 2024, 2026-11-01), so how a motion reads at that rate can be judged with no sim. What draws by
+// `requestAnimationFrame` gets a frame that often, and each CSS transition and animation is paused and stepped on at the
+// same moments. It runs in a browser alone, since Coherent GT has no `getAnimations`.
 
 const browserFrame = window.requestAnimationFrame.bind(window)
 

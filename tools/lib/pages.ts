@@ -65,16 +65,14 @@ function panelModules(root = ROOT): { entry: string; to: string }[] {
 /** Our VCockpit.js, where our package puts it, so it takes the stock file's place in every cockpit panel. */
 const VCOCKPIT = "html_ui/Pages/VCockpit/Core/VCockpit.js"
 
-/** BlurPage, the smallest of the components MasterPage places in the menu, which no other package we've seen copies (record/areas/interface/log.md, "Our copy of BlurPage brings our script into the menu from the first screen, and from there it runs the whole join to Ready to fly"). */
+/** BlurPage, the smallest of the components MasterPage places in the menu, which no other package we've seen copies. */
 const BLURPAGE = "{8B92BB9A-4176-4F1A-A9CE-CB1195C4E952}"
 
 /**
  * What our BlurPage copy adds before the stock component's last closing tag, so it sits inside
  * its root element: a hidden image with no source, whose error handler loads menu.js once in
  * each document, as Flow Pro's copy of the start page loads its script (read in
- * p42-util-flow-pro 26.33.5; record/areas/interface/log.md, "Our copy of BlurPage brings our
- * script into the menu from the first screen, and from there it runs the whole join to Ready
- * to fly").
+ * p42-util-flow-pro 26.33.5).
  */
 const MENU_LOADER = `<svg style="display:none"><foreignObject><img src onerror="(function () { if (!window.DUALINPUT_MENU_LOADED) { window.DUALINPUT_MENU_LOADED = true; var script = document.createElement('script'); script.type = 'text/javascript'; script.src = 'coui://html_ui/DualInput/menu.js'; document.head.appendChild(script); } })()"></img></foreignObject></svg>`
 
@@ -140,7 +138,7 @@ async function buildEfbAssets(out: string): Promise<Built[]> {
   ]
 }
 
-/** What the banner takes beside its script: its page, its stylesheet, whose fonts sit beside it, and the toolbar's icon, which 2024 looks for under html_ui/icons/toolbar/ (measured on MSFS 2024, 2026-10-04, record/areas/interface/log.md, "Our toolbar icon loads a script of ours into the toolbar's document, and it opens our panel with no click"). */
+/** What the banner takes beside its script: its page, its stylesheet, whose fonts sit beside it, and the toolbar's icon, which 2024 looks for under html_ui/icons/toolbar/ (measured on MSFS 2024, 2026-10-04). */
 async function buildBannerAssets(out: string): Promise<Built[]> {
   const dir = path.join(out, BANNER.replace(/^html_ui\//, ""))
   fs.mkdirSync(dir, { recursive: true })

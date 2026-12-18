@@ -186,8 +186,7 @@ export function SessionTab({ parts }: { parts: Part[] }) {
     const content = inner.current
     // The side a turn leaves is measured once, since the sim's engine reads a height set on a zoomed page back a pixel
     // short. With Reduce motion on, which takes off the transition that holds the height, setting each reading went down a
-    // pixel a render until React took the whole app off the screen (measured on MSFS 2024, 2026-12-17,
-    // record/areas/interface/log.md, "The EFB app went black").
+    // pixel a render until React took the whole app off the screen (measured on MSFS 2024, 2026-12-17).
     const height = turning === "out" ? (sideHeight ?? sideBox.current?.offsetHeight) : (turning === "in" || side === "session") && content ? content.offsetHeight + stillEasing(content) : undefined
     if (height !== sideHeight) setSideHeight(height)
   })

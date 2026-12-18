@@ -12,7 +12,7 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/control/01-take-control.md](areas/control/01-take-control.md): how a bound key or button, or a button in the apps, takes control, as a single or a long press, what a refused press and a pass show, and how a pilot binds the key.
 - [areas/control/log.md](areas/control/log.md): what we found about passing control between pilots, such as the research on recognizing the voice phrases on the pilot's PC, which left v1 for Soon.
 - [areas/pointer-sync/01-pointer-sync.md](areas/pointer-sync/01-pointer-sync.md): how a press or drag on a synced display reaches the crew's displays as it happens and plays there, and when a display takes no press because it can't sync one.
-- [areas/interface/log.md](areas/interface/log.md): what our experiments found about showing Dual Input to the pilot inside the sim, such as the notification banner, and reaching the sim's menu to set the world map.
+- [areas/interface/log.md](areas/interface/log.md): what's left of the interface log once the rest moved into the memory: what the tray app's window costs while it's open, and whether its memory figure matches Windows'.
 - [areas/interface/decisions.md](areas/interface/decisions.md): what the apps' design settled about other parts of Dual Input, such as Join, take control, traffic, the tray app's screens, and the profile format, and on what findings.
 - [areas/network/01-between-machines.md](areas/network/01-between-machines.md): what's left of the network's design once the rest moved into the memory: the session channel's keys and their stamps, how control travels, what a session does while a link is lost, what a leaving PF does, and softening a short gap.
 - [areas/avatars/log.md](areas/avatars/log.md): what our experiments found about reading the pilot's avatar and showing a figure in its place on the other machine, with its hand where the pilot clicks.
@@ -31,9 +31,7 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/product/03-v1-scope.md](areas/product/03-v1-scope.md): what each v1 feature does, where v1 stops, and the rules for its behavior.
 - [areas/product/04-room-for-later.md](areas/product/04-room-for-later.md): what each feature after v1 needs from what v1 builds, and what v1 builds so it slots in without rework.
 - [areas/product/log.md](areas/product/log.md): what we found about Dual Input as a whole, such as what it costs the PC that runs the sim against FS Copilot.
-- [decisions/001-changing-other-developers-packages.md](decisions/001-changing-other-developers-packages.md): Dual Input's own features never change another developer's package, and an aircraft's plugin may, on the pilot's machine.
 - [decisions/002-core-starts-with-every-sim-run.md](decisions/002-core-starts-with-every-sim-run.md): The core starts with every sim run.
-- [decisions/003-watcher-keeps-blurpage-copy-current.md](decisions/003-watcher-keeps-blurpage-copy-current.md): The watcher keeps the BlurPage copy current.
 - [decisions/006-core-catches-take-control-input.md](decisions/006-core-catches-take-control-input.md): The core catches the take-control key and buttons.
 - [decisions/007-core-runs-audio.md](decisions/007-core-runs-audio.md): The core runs Dual Input's audio.
 - [decisions/008-every-link-ends-at-core.md](decisions/008-every-link-ends-at-core.md): Every link between our components ends at the core.
@@ -61,7 +59,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/044-table-of-roles.md](decisions/044-table-of-roles.md): v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand.
 - [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.
 - [decisions/050-desktop-app-does-watchers-jobs.md](decisions/050-desktop-app-does-watchers-jobs.md): Dual Input has no watcher, and the desktop app does its jobs.
-- [decisions/051-blurpage-copy-ships-in-our-package.md](decisions/051-blurpage-copy-ships-in-our-package.md): The BlurPage copy ships in our package.
 - [decisions/054-each-routine-has-its-own-slot.md](decisions/054-each-routine-has-its-own-slot.md): Each routine in our WASM module has a slot of its own, and the module never learns the session's state.
 - [decisions/055-helper-restarts-when-it-exits.md](decisions/055-helper-restarts-when-it-exits.md): The helper sends no sign of life, and the core sends its clients a message every 2s, as they do to it.
 - [decisions/057-traffic-and-atc-are-two-roles.md](decisions/057-traffic-and-atc-are-two-roles.md): Traffic and ATC audio are two roles, each a session key taken by a switch of its own.

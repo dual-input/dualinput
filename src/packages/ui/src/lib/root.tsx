@@ -28,7 +28,7 @@ export function mouseIn(event: MouseEvent | ReactMouseEvent, scale: number): { x
 /**
  * Everything of the kit draws inside one of these. `scale` fits the page to its view with the zoom
  * property, since a transform blurs text in Coherent GT and sizes written through calc() would have
- * to reach every number in our code (record/areas/interface/log.md, p24). `--hair` is the length of
+ * to reach every number in our code (measured in the SDK's debugger, 2026-11-01, p24). `--hair` is the length of
  * one real pixel at that scale, for lines that must neither vanish nor blur. It takes no `className`, since the
  * kit's classes reach only what's inside a root, so one on the root itself would do nothing. `palette` is the kit's
  * dark palette unless a page outside the sim asks for the light one. `reduceMotion` is the pilot's Reduce motion switch.

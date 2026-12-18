@@ -6,7 +6,7 @@ const AT_LEAST = 134
 /**
  * Shows a press on the element it landed on, through `data-pressed`, for as long as the mouse holds it
  * and two frames at the least. The EFB draws so seldom that a quick click's down and up often land
- * between two frames, so `:active` never paints (record/areas/interface/log.md, p24's press check).
+ * between two frames, so `:active` never paints (measured on MSFS 2024, 2026-11-01, p24's press check).
  * Set on the element itself, so no render waits on it.
  */
 export function showPress(event: ReactMouseEvent<HTMLElement>): void {

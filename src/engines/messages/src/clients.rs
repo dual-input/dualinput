@@ -302,8 +302,7 @@ pub const OPEN_DISCORD: &str = "clients.open-discord";
 pub const DISCORD_INVITE: &str = "https://discord.gg/Z8MqaSFczT";
 
 /// Where `OPEN_DISCORD` goes in the Discord app. Discord documents no form for this, so a later
-/// app may not take it (measured on Discord 1.0.9266, 2026-11-02, record/areas/interface/log.md,
-/// "2026-11-02: A `discord:` link opens an invite in the Discord app, from closed").
+/// app may not take it (measured on Discord 1.0.9266, 2026-11-02).
 pub const DISCORD_APP_INVITE: &str = "discord:///invite/Z8MqaSFczT";
 
 /// The arguments of `NOTIFICATION_CLICKED`. A click carries its card's landing, rather than the

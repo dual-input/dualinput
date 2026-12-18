@@ -28,10 +28,8 @@ use crate::sinks::Sinks;
 /// tokio-websockets' own default is 64 MiB.
 const LIMIT: usize = 1024 * 1024;
 
-/// What every page we use sent as its `Origin` (measured on MSFS 2024, 2026-10-08,
-/// record/areas/interface/log.md, "Every page we use reaches the core by WebSocket and by the
-/// CommBus, but the menu's page can't read an `L:` variable, and a flight load resets one");
-/// the desktop app's Rust side sends none (decision 013). `SIM_ORIGIN` in
+/// What every page we use sent as its `Origin` (measured on MSFS 2024, 2026-10-08); the
+/// desktop app's Rust side sends none (decision 013). `SIM_ORIGIN` in
 /// src/apps/desktop/src/port.rs names the same one, so change both together.
 const SIM_ORIGIN: &str = "coui://html_ui";
 

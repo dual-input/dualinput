@@ -73,7 +73,7 @@ Each rule, mechanism, or special case is one more thing every developer and agen
 Add one only for a failure likely enough or bad enough to matter, and cover it with the simplest mechanism that does.
 This weighs guards, fallbacks, and special cases, not a feature we designed, groundwork a later feature needs, or state other code reads: cutting those moves the work to later or breaks a reader.
 Before leaving a failure uncovered, or taking out a mechanism once a decision has taken its reason away, ask the user, and name a gap they accept in the design's known limits.
-Partial recording, which left a feature's high-rate inputs out of the replay log, failed this test: four rules every platform crate had to keep, to save disk space we didn't need, and stage 4's review found three bugs where a crate broke one ([recording log](record/areas/recording/log.md)).
+Partial recording, which left a feature's high-rate inputs out of the replay log, failed this test: four rules every platform crate had to keep, to save disk space we didn't need, and stage 4's review found three bugs where a crate broke one ([why a recording keeps every input](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-recording-keep-every-input.md)).
 A recording that stops when the drive has under 1 GB free passes it: one check, against filling the pilot's system drive mid-flight.
 
 **Batch everything that needs the simulator into one deliberate session.**

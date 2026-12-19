@@ -3,7 +3,7 @@
 // sims or five home networks.
 //
 //   node tools/bench.ts build target/bench-programs     once, for the programs
-//   node tools/bench.ts --programs target/bench-programs flight-load     once, for the test profiles
+//   node tools/bench.ts --programs target/bench-programs killed-core     once, for the test profiles
 //   node experiments/areas/sync/p53-bigger-crews/run.mjs <part> [crew] [pattern]
 //
 // The parts: session (join, changes, control to each, leaving, a late joiner), clash (one control

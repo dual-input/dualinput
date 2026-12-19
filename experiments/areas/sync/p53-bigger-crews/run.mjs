@@ -1,4 +1,4 @@
-// p53: does a session of 3 to 8 pilots work? Each pilot is a bench core with a stand-in sim, all on
+// p53: does a session of 3 to 25 pilots work? Each pilot is a bench core with a stand-in sim, all on
 // one PC, through the bench's own relay, so it shows what Dual Input does, and nothing of five real
 // sims or five home networks.
 //

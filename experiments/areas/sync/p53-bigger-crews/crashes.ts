@@ -1,8 +1,6 @@
 // The probe: crashes one at a time and together, in crews of two, three, and five, to see whose next
 // change a restarted core takes; and control passing to a pilot whose aircraft can't take the crew's state yet.
 
-import { fakeMenuScript } from "../pages.ts"
-
 const NAMES = ["James", "Adam", "Eve", "Rosa", "Sam"]
 const say = (line: string) => console.log(`PROBE ${line}`)
 const nameOf = (p: Pilot, id: string | null | undefined) => slice(p).members.find((m) => m.pilot === id)?.name ?? String(id)

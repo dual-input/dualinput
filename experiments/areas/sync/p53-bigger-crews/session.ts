@@ -1,7 +1,8 @@
 // The probe: a whole session with CREW pilots, each a bench core with a stand-in sim, on the bench's relay.
 
 const CREW = Number(process.env.CREW ?? 5)
-const NAMES = ["James", "Adam", "Eve", "Rosa", "Sam", "Mira", "Noah", "Lena"].slice(0, CREW)
+const FIRST = ["James", "Adam", "Eve", "Rosa", "Sam", "Mira", "Noah", "Lena"]
+const NAMES = Array.from({ length: CREW }, (_, i) => FIRST[i] ?? `Pilot${i + 1}`)
 const say = (line: string) => console.log(`PROBE ${line}`)
 
 /** Waits until every pilot's report passes `ok`, and returns the reports, or the last ones if they never do. */
@@ -18,7 +19,7 @@ async function reports(ps: Pilot[], ok: (r: Report[]) => boolean, ms = 15_000): 
 const same = (rs: Report[], key: string) => rs.every((r) => r.values[key] !== undefined && r.values[key] === rs[0]!.values[key])
 const who = (p: Pilot, id: string | null | undefined) => slice(p).members.find((m) => m.pilot === id)?.name ?? String(id)
 
-test(`a session of ${CREW}: join, preflight, every pilot's changes, clashes, control to each, and pilots leaving`, { timeout: 420_000 }, async (t) => {
+test(`a session of ${CREW}: join, preflight, every pilot's changes, clashes, control to each, and pilots leaving`, { timeout: 900_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun(`probe-crew-${CREW}`, t)

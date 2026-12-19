@@ -1,0 +1,80 @@
+p53 again, on 2026-12-19, with the crew fixes in and the relay's cap at 2 MiB/s: bench cores of Dual Input 0.6.0 and after on one PC, an AMD Ryzen 7 7800X3D, each with a stand-in sim, through the bench's own relay. No real sim and no home network.
+
+Before the fixes, with the cap at 256 KiB/s: in both tests of session 25, all 25 joined and loaded, and the countdown never started within 15s of the last Ready. iroh logged "The relay is rate-limiting this endpoint".
+
+session 25
+  25 pilots joined, loaded, readied, and started in 7.3s, the 3s countdown included
+  all 24 who follow caught up as preflight ended
+  each pilot's change reached the other 24, all within 182ms
+  all 25 moving a control 20 times a second for 10s: every PC ended on every last value
+  changes still kept or waiting afterwards: 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0, 0/0
+  control went to each of the 25 in turn, agreed on every PC within 82ms at most, and each new pilot flying's throttle reached the rest
+  James left while flying: 24 remain, all agree Sam flies
+  Sam left while flying: 23 remain, all agree Mira flies
+  Mira left while flying: 22 remain, all agree Noah flies
+  Noah left while flying: 21 remain, all agree Lena flies
+  Lena left while flying: 20 remain, all agree Pilot9 flies
+  Pilot9 left while flying: 19 remain, all agree Pilot10 flies
+  Pilot10 left while flying: 18 remain, all agree Pilot11 flies
+  Pilot11 left while flying: 17 remain, all agree Pilot12 flies
+  Pilot12 left while flying: 16 remain, all agree Pilot13 flies
+  Pilot13 left while flying: 15 remain, all agree Pilot14 flies
+  Pilot14 left while flying: 14 remain, all agree Pilot15 flies
+  Pilot15 left while flying: 13 remain, all agree Pilot18 flies
+  Pilot18 left while flying: 12 remain, all agree Pilot16 flies
+  Pilot16 left while flying: 11 remain, all agree Pilot19 flies
+  Pilot19 left while flying: 10 remain, all agree Pilot17 flies
+  Pilot17 left while flying: 9 remain, all agree Pilot20 flies
+  Pilot20 left while flying: 8 remain, all agree Pilot21 flies
+  Pilot21 left while flying: 7 remain, all agree Pilot22 flies
+  Pilot22 left while flying: 6 remain, all agree Pilot23 flies
+  Pilot23 left while flying: 5 remain, all agree Eve flies
+  Eve left while flying: 4 remain, all agree Rosa flies
+  Rosa left while flying: 3 remain, all agree Pilot24 flies
+  Pilot24 left while flying: 2 remain, all agree Adam flies
+  pilot 25 joined 24 in flight: has every value, with a change made during its catch-up
+
+flight 25
+  following James: Adam 0.04m, Eve 0.01m, Rosa 0.05m, Sam 0.04m, Mira 0.12m, Noah 0.02m, Lena 0.05m, Pilot9 0.05m, Pilot10 0.10m, Pilot11 0.12m, Pilot12 0.05m, Pilot13 0.04m, Pilot14 0.04m, Pilot15 0.05m, Pilot16 0.02m, Pilot17 0.06m, Pilot18 0.09m, Pilot19 0.03m, Pilot20 0.02m, Pilot21 0.02m, Pilot22 0.02m, Pilot23 0.15m, Pilot24 0.01m, Pilot25 0.14m off at most over 4s, where each should be 400ms behind
+  25 pilots in level flight: James, who flies, sends 77 KiB a second, and each of the others 9 to 12
+  Adam took control: the rest are James 0.03m, Eve 0.02m, Rosa 0.05m, Sam 0.08m, Mira 0.10m, Noah 0.02m, Lena 0.02m, Pilot9 0.02m, Pilot10 0.03m, Pilot11 0.02m, Pilot12 0.02m, Pilot13 0.01m, Pilot14 0.03m, Pilot15 0.02m, Pilot16 0.02m, Pilot17 0.01m, Pilot18 0.09m, Pilot19 0.02m, Pilot20 0.04m, Pilot21 0.02m, Pilot22 0.02m, Pilot23 0.02m, Pilot24 0.02m, Pilot25 0.02m off 5s later
+  Eve took control: the rest are James 0.04m, Adam 0.02m, Rosa 0.02m, Sam 0.03m, Mira 0.02m, Noah 0.04m, Lena 0.02m, Pilot9 0.03m, Pilot10 0.03m, Pilot11 0.03m, Pilot12 0.07m, Pilot13 0.03m, Pilot14 0.02m, Pilot15 0.02m, Pilot16 0.02m, Pilot17 0.03m, Pilot18 0.03m, Pilot19 0.02m, Pilot20 0.02m, Pilot21 0.11m, Pilot22 0.02m, Pilot23 0.02m, Pilot24 0.03m, Pilot25 0.02m off 5s later
+  Rosa took control: the rest are James 0.05m, Adam 0.00m, Eve 0.00m, Sam 0.01m, Mira 0.02m, Noah 0.01m, Lena 0.03m, Pilot9 0.00m, Pilot10 0.07m, Pilot11 0.05m, Pilot12 0.03m, Pilot13 0.07m, Pilot14 0.01m, Pilot15 0.01m, Pilot16 0.01m, Pilot17 0.00m, Pilot18 0.02m, Pilot19 0.07m, Pilot20 0.05m, Pilot21 0.01m, Pilot22 0.00m, Pilot23 0.01m, Pilot24 0.03m, Pilot25 0.06m off 5s later
+  Sam took control: the rest are James 0.01m, Adam 0.02m, Eve 0.02m, Rosa 0.08m, Mira 0.05m, Noah 0.03m, Lena 0.01m, Pilot9 0.01m, Pilot10 0.01m, Pilot11 0.03m, Pilot12 0.03m, Pilot13 0.02m, Pilot14 0.08m, Pilot15 0.02m, Pilot16 0.02m, Pilot17 0.03m, Pilot18 0.01m, Pilot19 0.01m, Pilot20 0.01m, Pilot21 0.02m, Pilot22 0.01m, Pilot23 0.04m, Pilot24 0.01m, Pilot25 0.05m off 5s later
+  Mira took control: the rest are James 0.04m, Adam 0.02m, Eve 0.03m, Rosa 0.12m, Sam 0.05m, Noah 0.06m, Lena 0.02m, Pilot9 0.06m, Pilot10 0.01m, Pilot11 0.05m, Pilot12 0.02m, Pilot13 0.04m, Pilot14 0.01m, Pilot15 0.01m, Pilot16 0.01m, Pilot17 0.02m, Pilot18 0.01m, Pilot19 0.02m, Pilot20 0.03m, Pilot21 0.05m, Pilot22 0.02m, Pilot23 0.07m, Pilot24 0.02m, Pilot25 0.02m off 5s later
+  Noah took control: the rest are James 0.01m, Adam 0.02m, Eve 0.02m, Rosa 0.01m, Sam 0.09m, Mira 0.03m, Lena 0.03m, Pilot9 0.03m, Pilot10 0.02m, Pilot11 0.01m, Pilot12 0.01m, Pilot13 0.02m, Pilot14 0.03m, Pilot15 0.04m, Pilot16 0.02m, Pilot17 0.01m, Pilot18 0.05m, Pilot19 0.00m, Pilot20 0.00m, Pilot21 0.04m, Pilot22 0.01m, Pilot23 0.03m, Pilot24 0.00m, Pilot25 0.02m off 5s later
+  Lena took control: the rest are James 0.01m, Adam 0.05m, Eve 0.04m, Rosa 0.05m, Sam 0.04m, Mira 0.04m, Noah 0.00m, Pilot9 0.01m, Pilot10 0.07m, Pilot11 0.03m, Pilot12 0.05m, Pilot13 0.01m, Pilot14 0.01m, Pilot15 0.01m, Pilot16 0.02m, Pilot17 0.01m, Pilot18 0.06m, Pilot19 0.02m, Pilot20 0.01m, Pilot21 0.01m, Pilot22 0.02m, Pilot23 0.00m, Pilot24 0.01m, Pilot25 0.03m off 5s later
+  Pilot9 took control: the rest are James 0.03m, Adam 0.02m, Eve 0.01m, Rosa 0.02m, Sam 0.02m, Mira 0.01m, Noah 0.01m, Lena 0.01m, Pilot10 0.02m, Pilot11 0.02m, Pilot12 0.03m, Pilot13 0.02m, Pilot14 0.01m, Pilot15 0.01m, Pilot16 0.01m, Pilot17 0.01m, Pilot18 0.02m, Pilot19 0.02m, Pilot20 0.01m, Pilot21 0.00m, Pilot22 0.01m, Pilot23 0.04m, Pilot24 0.05m, Pilot25 0.02m off 5s later
+  Pilot10 took control: the rest are James 0.01m, Adam 0.05m, Eve 0.02m, Rosa 0.01m, Sam 0.01m, Mira 0.01m, Noah 0.03m, Lena 0.00m, Pilot9 0.02m, Pilot11 0.01m, Pilot12 0.05m, Pilot13 0.01m, Pilot14 0.02m, Pilot15 0.01m, Pilot16 0.02m, Pilot17 0.01m, Pilot18 0.00m, Pilot19 0.01m, Pilot20 0.01m, Pilot21 0.01m, Pilot22 0.02m, Pilot23 0.01m, Pilot24 0.01m, Pilot25 0.01m off 5s later
+  Pilot11 took control: the rest are James 0.00m, Adam 0.03m, Eve 0.02m, Rosa 0.03m, Sam 0.01m, Mira 0.01m, Noah 0.00m, Lena 0.01m, Pilot9 0.00m, Pilot10 0.00m, Pilot12 0.00m, Pilot13 0.02m, Pilot14 0.03m, Pilot15 0.01m, Pilot16 0.00m, Pilot17 0.02m, Pilot18 0.01m, Pilot19 0.01m, Pilot20 0.01m, Pilot21 0.01m, Pilot22 0.02m, Pilot23 0.00m, Pilot24 0.01m, Pilot25 0.00m off 5s later
+  Pilot12 took control: the rest are James 0.01m, Adam 0.00m, Eve 0.00m, Rosa 0.00m, Sam 0.00m, Mira 0.01m, Noah 0.01m, Lena 0.01m, Pilot9 0.00m, Pilot10 0.00m, Pilot11 0.03m, Pilot13 0.01m, Pilot14 0.01m, Pilot15 0.00m, Pilot16 0.02m, Pilot17 0.00m, Pilot18 0.04m, Pilot19 0.01m, Pilot20 0.00m, Pilot21 0.00m, Pilot22 0.04m, Pilot23 0.02m, Pilot24 0.02m, Pilot25 0.01m off 5s later
+  Pilot13 took control: the rest are James 0.03m, Adam 0.04m, Eve 0.00m, Rosa 0.05m, Sam 0.03m, Mira 0.03m, Noah 0.01m, Lena 0.01m, Pilot9 0.01m, Pilot10 0.01m, Pilot11 0.02m, Pilot12 0.03m, Pilot14 0.01m, Pilot15 0.00m, Pilot16 0.01m, Pilot17 0.02m, Pilot18 0.04m, Pilot19 0.04m, Pilot20 0.04m, Pilot21 0.02m, Pilot22 0.01m, Pilot23 0.02m, Pilot24 0.03m, Pilot25 0.03m off 5s later
+  Pilot14 took control: the rest are James 0.05m, Adam 0.02m, Eve 0.01m, Rosa 0.02m, Sam 0.02m, Mira 0.03m, Noah 0.02m, Lena 0.01m, Pilot9 0.12m, Pilot10 0.01m, Pilot11 0.02m, Pilot12 0.13m, Pilot13 0.01m, Pilot15 0.04m, Pilot16 0.03m, Pilot17 0.07m, Pilot18 0.02m, Pilot19 0.03m, Pilot20 0.01m, Pilot21 0.01m, Pilot22 0.08m, Pilot23 0.01m, Pilot24 0.02m, Pilot25 0.06m off 5s later
+  Pilot15 took control: the rest are James 0.04m, Adam 0.05m, Eve 0.03m, Rosa 0.03m, Sam 0.04m, Mira 0.06m, Noah 0.04m, Lena 0.03m, Pilot9 0.02m, Pilot10 0.04m, Pilot11 0.05m, Pilot12 0.03m, Pilot13 0.03m, Pilot14 0.02m, Pilot16 0.05m, Pilot17 0.03m, Pilot18 0.03m, Pilot19 0.03m, Pilot20 0.03m, Pilot21 0.02m, Pilot22 0.08m, Pilot23 0.02m, Pilot24 0.03m, Pilot25 0.04m off 5s later
+  Pilot16 took control: the rest are James 0.03m, Adam 0.00m, Eve 0.02m, Rosa 0.01m, Sam 0.01m, Mira 0.01m, Noah 0.01m, Lena 0.03m, Pilot9 0.02m, Pilot10 0.06m, Pilot11 0.02m, Pilot12 0.03m, Pilot13 0.03m, Pilot14 0.04m, Pilot15 0.07m, Pilot17 0.02m, Pilot18 0.17m, Pilot19 0.01m, Pilot20 0.01m, Pilot21 0.01m, Pilot22 0.01m, Pilot23 0.08m, Pilot24 0.12m, Pilot25 0.09m off 5s later
+  Pilot17 took control: the rest are James 0.05m, Adam 0.02m, Eve 0.06m, Rosa 0.01m, Sam 0.01m, Mira 0.01m, Noah 0.03m, Lena 0.01m, Pilot9 0.01m, Pilot10 0.01m, Pilot11 0.02m, Pilot12 0.01m, Pilot13 0.01m, Pilot14 0.05m, Pilot15 0.01m, Pilot16 0.02m, Pilot18 0.03m, Pilot19 0.01m, Pilot20 0.01m, Pilot21 0.07m, Pilot22 0.01m, Pilot23 0.03m, Pilot24 0.04m, Pilot25 0.01m off 5s later
+  Pilot18 took control: the rest are James 0.04m, Adam 0.07m, Eve 0.08m, Rosa 0.09m, Sam 0.05m, Mira 0.01m, Noah 0.08m, Lena 0.01m, Pilot9 0.03m, Pilot10 0.01m, Pilot11 0.01m, Pilot12 0.05m, Pilot13 0.03m, Pilot14 0.01m, Pilot15 0.06m, Pilot16 0.03m, Pilot17 0.01m, Pilot19 0.11m, Pilot20 0.09m, Pilot21 0.08m, Pilot22 0.01m, Pilot23 0.08m, Pilot24 0.03m, Pilot25 0.08m off 5s later
+  Pilot19 took control: the rest are James 0.10m, Adam 0.02m, Eve 0.05m, Rosa 0.05m, Sam 0.01m, Mira 0.04m, Noah 0.08m, Lena 0.04m, Pilot9 0.01m, Pilot10 0.01m, Pilot11 0.01m, Pilot12 0.03m, Pilot13 0.01m, Pilot14 0.02m, Pilot15 0.01m, Pilot16 0.00m, Pilot17 0.03m, Pilot18 0.01m, Pilot20 0.03m, Pilot21 0.01m, Pilot22 0.07m, Pilot23 0.01m, Pilot24 0.08m, Pilot25 0.03m off 5s later
+  Pilot20 took control: the rest are James 0.03m, Adam 0.00m, Eve 0.01m, Rosa 0.02m, Sam 0.01m, Mira 0.01m, Noah 0.02m, Lena 0.02m, Pilot9 0.00m, Pilot10 0.01m, Pilot11 0.05m, Pilot12 0.02m, Pilot13 0.06m, Pilot14 0.01m, Pilot15 0.01m, Pilot16 0.01m, Pilot17 0.02m, Pilot18 0.03m, Pilot19 0.08m, Pilot21 0.05m, Pilot22 0.04m, Pilot23 0.02m, Pilot24 0.02m, Pilot25 0.02m off 5s later
+  Pilot21 took control: the rest are James 0.05m, Adam 0.05m, Eve 0.03m, Rosa 0.03m, Sam 0.03m, Mira 0.03m, Noah 0.03m, Lena 0.07m, Pilot9 0.03m, Pilot10 0.03m, Pilot11 0.04m, Pilot12 0.03m, Pilot13 0.03m, Pilot14 0.04m, Pilot15 0.06m, Pilot16 0.03m, Pilot17 0.03m, Pilot18 0.03m, Pilot19 0.04m, Pilot20 0.03m, Pilot22 0.03m, Pilot23 0.07m, Pilot24 0.05m, Pilot25 0.03m off 5s later
+  Pilot22 took control: the rest are James 0.01m, Adam 0.04m, Eve 0.02m, Rosa 0.01m, Sam 0.04m, Mira 0.01m, Noah 0.01m, Lena 0.00m, Pilot9 0.08m, Pilot10 0.04m, Pilot11 0.01m, Pilot12 0.04m, Pilot13 0.02m, Pilot14 0.01m, Pilot15 0.03m, Pilot16 0.02m, Pilot17 0.06m, Pilot18 0.03m, Pilot19 0.01m, Pilot20 0.01m, Pilot21 0.02m, Pilot23 0.01m, Pilot24 0.06m, Pilot25 0.02m off 5s later
+  Pilot23 took control: the rest are James 0.00m, Adam 0.05m, Eve 0.04m, Rosa 0.00m, Sam 0.01m, Mira 0.01m, Noah 0.03m, Lena 0.02m, Pilot9 0.04m, Pilot10 0.03m, Pilot11 0.02m, Pilot12 0.03m, Pilot13 0.01m, Pilot14 0.02m, Pilot15 0.03m, Pilot16 0.02m, Pilot17 0.04m, Pilot18 0.06m, Pilot19 0.00m, Pilot20 0.02m, Pilot21 0.07m, Pilot22 0.01m, Pilot24 0.01m, Pilot25 0.01m off 5s later
+  Pilot24 took control: the rest are James 0.03m, Adam 0.03m, Eve 0.03m, Rosa 0.03m, Sam 0.05m, Mira 0.03m, Noah 0.08m, Lena 0.03m, Pilot9 0.03m, Pilot10 0.06m, Pilot11 0.03m, Pilot12 0.03m, Pilot13 0.04m, Pilot14 0.03m, Pilot15 0.03m, Pilot16 0.03m, Pilot17 0.03m, Pilot18 0.03m, Pilot19 0.03m, Pilot20 0.04m, Pilot21 0.03m, Pilot22 0.03m, Pilot23 0.03m, Pilot25 0.04m off 5s later
+  Pilot25 took control: the rest are James 0.02m, Adam 0.01m, Eve 0.02m, Rosa 0.03m, Sam 0.04m, Mira 0.02m, Noah 0.03m, Lena 0.02m, Pilot9 0.08m, Pilot10 0.03m, Pilot11 0.02m, Pilot12 0.02m, Pilot13 0.02m, Pilot14 0.01m, Pilot15 0.02m, Pilot16 0.01m, Pilot17 0.00m, Pilot18 0.03m, Pilot19 0.01m, Pilot20 0.01m, Pilot21 0.01m, Pilot22 0.03m, Pilot23 0.05m, Pilot24 0.01m off 5s later
+  25 pilots: the busiest sender put 839416 bytes through the relay in its busiest second, 40% of the cap, 6.90 Mbit/s on average
+  its core used 9.8% of one CPU core, a receiver 2.8%
+  lateness, p99, to each: 1.5/1.8/2.3ms, 1.4/1.7/2.2ms, 1.5/1.7/2.4ms, 1.6/1.8/2.3ms, 1.6/1.8/2.3ms, 1.5/1.8/2.3ms, 1.7/1.9/2.3ms, 1.4/1.7/2.2ms, 1.7/1.7/2.3ms, 1.6/1.8/2.4ms, 1.7/1.8/2.2ms, 1.6/1.8/2.4ms, 1.7/1.8/2.3ms, 1.7/1.8/2.3ms, 1.7/1.9/2.3ms, 1.5/1.7/2.3ms, 1.7/1.8/2.2ms, 1.3/1.7/2.0ms, 1.5/1.7/2.3ms, 1.6/1.8/2.3ms, 1.8/1.9/2.3ms, 1.4/1.8/2.2ms, 1.5/1.7/2.3ms, 1.7/1.9/2.3ms; arrived of 2130/1500/600: 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600
+
+crashes 5
+  2 pilots, James crashed: Adam flies; afterwards every change reaches everyone; waiting 0, 0; catching up false, false
+  2 pilots, Adam crashed: James flies; afterwards every change reaches everyone; waiting 0, 0; catching up false, false
+  3 pilots, James crashed: Eve flies; afterwards every change reaches everyone; waiting 0, 0, 0; catching up false, false, false
+  3 pilots, James and Adam crashed: Eve flies; afterwards every change reaches everyone; waiting 0, 0, 0; catching up false, false, false
+  5 pilots, James crashed: Rosa flies; afterwards every change reaches everyone; waiting 0, 0, 0, 0, 0; catching up false, false, false, false, false
+  5 pilots, Eve crashed: James flies; afterwards every change reaches everyone; waiting 0, 0, 0, 0, 0; catching up false, false, false, false, false
+  5 pilots, James and Adam crashed: Eve flies; afterwards every change reaches everyone; waiting 0, 0, 0, 0, 0; catching up false, false, false, false, false
+  5 pilots, Adam and Eve crashed: James flies; afterwards every change reaches everyone; waiting 0, 0, 0, 0, 0; catching up false, false, false, false, false
+  gap 2, not ready: when James left, Adam had gear 2, waiting 0, take-control "allowed"; Eve got control
+  gap 2, not ready: 10s later the gear reads 2, 2, 2, 2 for Adam, Eve, Rosa, and Sam, where James had set 2; waiting 0, 0, 0, 0; catching up false, false, false, false
+
+A plain join of three, on the build before its fix (the test "a joiner who first reaches a pilot out of the flight stays in the session" in tools/bench/scenarios/session.ts): Rosa's core linked with Adam's first, who was still in the main menu, and logged "preflight has ended and no member is in the flight, so the session ends", with James flying. With the fix, the test passes.

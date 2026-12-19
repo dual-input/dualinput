@@ -184,10 +184,13 @@ pub(crate) struct Held {
     pub(crate) away: BTreeMap<PilotId, members::Away>,
     /// Whether this core has raised `PreflightEnded`.
     pub(crate) ended_seen: bool,
-    /// A core that started from a session file holding a crew passes control it held once the
-    /// crew's first message has passed, since only then does it know the current control value,
-    /// or makes control itself when that message carries none.
+    /// A core that started from a session file holding a crew, until it passed on control it
+    /// held, made control itself, or found it had neither to do (`control::after_restart`).
     pub(crate) restarted: bool,
+    /// The members this core knew of as it joined or came back, from the backend or the session
+    /// file, that it hasn't heard from yet, and the timer after which it stops waiting for them.
+    pub(crate) unheard: BTreeSet<PilotId>,
+    pub(crate) hearing: Option<TimerId>,
     /// Whether the session file holds what this core last wrote, which `network::open` waits
     /// for.
     pub(crate) file: joining::FileState,
@@ -261,6 +264,23 @@ impl Session {
         std::iter::once(held.me)
             .chain(others.into_iter().map(|(p, _)| *p))
             .collect()
+    }
+
+    /// Every other pilot in the crew, the ones this core hasn't reached since it joined or
+    /// restarted included.
+    pub fn crew(&self) -> Vec<PilotId> {
+        self.held
+            .as_ref()
+            .map(|h| h.crew.keys().copied().collect())
+            .unwrap_or_default()
+    }
+
+    /// Whether this core's link to a member is up.
+    pub(crate) fn linked(&self, member: &PilotId) -> bool {
+        self.held
+            .as_ref()
+            .and_then(|h| h.others.get(member))
+            .is_some_and(|o| o.link == wire::Link::Up)
     }
 
     /// A member's display name, or "A pilot" for one whose key hasn't arrived.
@@ -591,9 +611,8 @@ impl Session {
 
     /// Keys from another core, its first message's or a change after.
     fn keys_in(me: &mut Session, from: network::Sender, keys: Keys, cx: &mut Cx) {
-        match keys.control {
-            Some(control) => control::arrived(me, control, cx),
-            None => control::make_after_restart(me, cx),
+        if let Some(control) = keys.control {
+            control::arrived(me, control, cx);
         }
         let Some(held) = &mut me.held else {
             return;
@@ -634,13 +653,7 @@ impl Session {
             me.assert_own(key, n, cx);
         }
         members::learn(me, from, cx);
-        if me
-            .held
-            .as_ref()
-            .is_some_and(|h| h.restarted && h.control.is_some())
-        {
-            control::pass_after_restart(me, cx);
-        }
+        members::heard(me, from.pilot, cx);
         me.settle(cx);
     }
 
@@ -716,6 +729,7 @@ impl Session {
             joining::check_exit(self, cx);
             return;
         }
+        control::after_restart(self, cx);
         members::write_status(self, cx);
         // A pass of control or a preflight write changes who is in the flight, and a change
         // of who is in the flight can call for either, so this runs until nothing changes, up
@@ -744,6 +758,7 @@ pub(crate) fn decode<T: DeserializeOwned>(bytes: &[u8]) -> Option<T> {
 #[cfg(test)]
 mod tests {
     use messages::backend::Kind;
+    use messages::cockpit::CAUGHT_UP;
     use messages::session::{KeyValue, MemberEntry, Ready as ReadyKey, Status};
     use messages::sim::{Aircraft, Stage};
 
@@ -785,6 +800,8 @@ mod tests {
             away: BTreeMap::new(),
             ended_seen: false,
             restarted: false,
+            unheard: BTreeSet::new(),
+            hearing: None,
             file: joining::FileState::default(),
             run: None,
             countdown: None,
@@ -911,6 +928,38 @@ mod tests {
         );
         assert_eq!(me.members(), vec![ME, THEM]);
         assert_eq!(me.member_key(wire::MEMBER, &THEM).unwrap().name, "Adam");
+    }
+
+    /// Control goes to a member who's caught up before one who joined first but isn't, to one
+    /// this core can reach before one it can't, and out of the flight only with `anyone`.
+    #[test]
+    fn control_passes_to_a_member_in_the_flight_who_is_linked_and_caught_up() {
+        const EVE: PilotId = [3; 16];
+        let baron = "bksq-aircraft-baronpropress";
+        let mut me = session();
+        me.held.as_mut().unwrap().others.insert(
+            EVE,
+            Other {
+                link: Link::Up,
+                order: 2,
+            },
+        );
+        put(
+            &mut me,
+            wire::PREFLIGHT,
+            ME,
+            &preflight(baron, Phase::Ended),
+        );
+        assert_eq!(control::next_pilot_flying(&me, false), None);
+        assert_eq!(control::next_pilot_flying(&me, true), Some(THEM));
+        for pilot in [THEM, EVE] {
+            put(&mut me, wire::STATUS, pilot, &status(Stage::Flying, baron));
+        }
+        assert_eq!(control::next_pilot_flying(&me, false), Some(THEM));
+        put(&mut me, CAUGHT_UP, EVE, &true);
+        assert_eq!(control::next_pilot_flying(&me, false), Some(EVE));
+        me.held.as_mut().unwrap().others.get_mut(&EVE).unwrap().link = Link::Lost;
+        assert_eq!(control::next_pilot_flying(&me, false), Some(THEM));
     }
 
     #[test]

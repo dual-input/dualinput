@@ -541,6 +541,7 @@ fn start_with(me: &mut Session, start: Start, cx: &mut Cx) {
     // it, and nobody else can fly. So the core takes control again, as a host does, and preflight
     // starts over: none in the air, and Ready again on the ground.
     let alone = start.restart > 0 && start.crew.is_empty();
+    let unheard = start.crew.keys().copied().collect();
     me.held = Some(Held {
         dialing,
         opening: start.host,
@@ -561,11 +562,12 @@ fn start_with(me: &mut Session, start: Start, cx: &mut Cx) {
         was_in: BTreeSet::new(),
         away: BTreeMap::new(),
         ended_seen: false,
-        // A core flagged as restarted passes control on at the first message that reaches it
-        // while it holds a control value, taking that message for the crew's. A core back alone
-        // already holds the value it made, so the flag would hand control to the first joiner
-        // already in the flight.
+        // A core flagged as restarted passes control on once it knows of a member to take it. A
+        // core back alone already holds the value it made, so the flag would hand control to the
+        // first joiner already in the flight.
         restarted: start.restart > 0 && !alone,
+        unheard,
+        hearing: None,
         file: FileState::default(),
         run: start.run,
         countdown: None,
@@ -745,7 +747,7 @@ impl Session {
         let Some(held) = self.held.take() else {
             return;
         };
-        if let Some(timer) = held.countdown {
+        for timer in [held.countdown, held.hearing].into_iter().flatten() {
             cx.cancel_timer(timer);
         }
         tracing::info!(code = held.code, "the session ended for this core");

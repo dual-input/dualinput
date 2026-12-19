@@ -24,14 +24,15 @@ use std::time::Duration;
 use clients::{ClientsUnit, Landing, Level, Notification};
 use kernel::{Cx, Moment, Registry, TimerId, View};
 use messages::cockpit::{
-    CHANNEL, CLOCKS, CONTROL, Clock, Cockpit as Wire, CockpitMessage, CockpitSlice, Passed, SLICE,
+    CAUGHT_UP, CHANNEL, CLOCKS, CONTROL, Clock, Cockpit as Wire, CockpitMessage, CockpitSlice,
+    Passed, SLICE,
 };
 use messages::net::PilotId;
 use messages::session::{Control, MEMBER, Phase};
 use network::{LinkUp, NetUnit, Network, Sender, To};
 use session::{
     ControlPassed, FlightChanged, MemberGone, PreflightEnded, Session, SessionEnded,
-    SessionStarted, TakeControl,
+    SessionStarted, SessionUnit, TakeControl, WriteKeys,
 };
 
 use crate::hooks::{Dispatch, KindReg, StepReg};
@@ -105,7 +106,8 @@ struct Live {
     /// The newest message of each held kind and key, in the order each was first held.
     held: Vec<Held>,
     flush: Option<TimerId>,
-    /// Every message sent or applied, until every member's clock covers it.
+    /// Every message sent or applied, until every member's clock covers it, a member this core
+    /// hasn't reached since it restarted included.
     kept: Vec<CockpitMessage>,
     /// Each member's clock, as it last sent it.
     acks: BTreeMap<PilotId, VectorClock>,
@@ -128,6 +130,10 @@ struct Live {
     /// Whom the banner says this machine is catching up with, and whether a catch-up, rather
     /// than a replay, is why.
     catching_up_with: Option<(PilotId, bool)>,
+    /// Whether this cockpit has been up to date since its pilot entered the flight, by a
+    /// catch-up that ended or by their flying it, and what the crew was last told of it.
+    caught_up: bool,
+    told_caught_up: bool,
     /// A playback from the pretend sender, while one runs.
     pretending: Option<Pretending>,
 }
@@ -265,6 +271,7 @@ pub fn register(r: &mut Registry) {
             me.maybe_ask(true, cx)
         })
         .guard::<TakeControl>(CockpitStream::guard)
+        .session_key(CAUGHT_UP)
         .client_state(SLICE, |me: &CockpitStream, _: &View| me.slice());
 }
 
@@ -322,6 +329,8 @@ impl CockpitStream {
             askers: BTreeSet::new(),
             ask_after_replay: false,
             catching_up_with: None,
+            caught_up: false,
+            told_caught_up: false,
             pretending: None,
         });
     }
@@ -678,6 +687,21 @@ impl CockpitStream {
         clients::notify(cx, "catch", said);
     }
 
+    /// Tells the crew whether this cockpit is up to date, which the pilot flying's core passes
+    /// control by as they leave. A catch-up or a replay that runs means it isn't.
+    fn share_caught_up(&mut self, cx: &Cx) {
+        let Some(live) = self.live.as_mut() else {
+            return;
+        };
+        let now = live.caught_up
+            && live.catch_up == CatchUp::Idle
+            && live.inbox.replay_senders().is_empty();
+        if now != live.told_caught_up {
+            live.told_caught_up = now;
+            cx.ask(WriteKeys::one(CAUGHT_UP, &now));
+        }
+    }
+
     /// A replay that ended, and the catch-up a dropped message asks for once none runs.
     fn after_pump(&mut self, cx: &mut Cx) {
         let Some(live) = self.live.as_mut() else {
@@ -691,6 +715,7 @@ impl CockpitStream {
         }
         self.ask_after_drop(cx);
         self.say_catching_up(cx);
+        self.share_caught_up(cx);
         // Kept messages go as members' clocks cover them, in `clock_in`, and at once with
         // nobody else in the session, since scanning them all after every message would cost a
         // long cut's handlers their 1ms.
@@ -827,6 +852,9 @@ impl CockpitStream {
         };
         // Who asked this machine asks the new pilot flying instead.
         live.askers.clear();
+        if passed.after.pf == mine || passed.before.is_some_and(|b| b.pf == mine) {
+            live.caught_up = in_flight(cx.read::<Session>());
+        }
         if passed.after.pf == mine {
             if live.catch_up != CatchUp::Idle {
                 tracing::info!(
@@ -946,6 +974,7 @@ impl CockpitStream {
         };
         network::send(cx, CHANNEL, To::Member(pf), &Wire::CatchUpAsk);
         self.say_catching_up(cx);
+        self.share_caught_up(cx);
     }
 
     /// Another member asked this machine for a catch-up: the flying machine answers once every
@@ -1086,6 +1115,7 @@ impl CockpitStream {
             let playback = *from == PRETEND.pilot;
             tracing::info!("this machine's catch-up ended");
             live.catch_up = CatchUp::Idle;
+            live.caught_up |= !playback;
             if playback && live.pretending.is_some() {
                 cx.raise(PretendCaughtUp);
             }
@@ -1171,7 +1201,10 @@ impl CockpitStream {
     // The crew.
 
     /// A link up again gets a replay of every kept message the member's last clock doesn't
-    /// cover, and a catch-up whose answer the link cut off is asked again.
+    /// cover, and a catch-up whose answer the link cut off is asked again. A first link gets
+    /// this machine's own such messages, with no replay to catch up with: a core back from a
+    /// restart passes control as its first link comes up, and that message went to no member
+    /// whose link came later, who would wait for it before applying anything after it.
     fn link_up(me: &mut CockpitStream, up: &LinkUp, cx: &mut Cx) {
         let Some(live) = me.live.as_ref() else {
             return;
@@ -1198,6 +1231,13 @@ impl CockpitStream {
             );
             for m in missing {
                 network::send(cx, CHANNEL, To::Member(pilot), &Wire::Message(m.clone()));
+            }
+        } else {
+            let ack = live.acks.get(&pilot);
+            for m in live.kept.iter().filter(|m| m.sender == live.me) {
+                if !ack.is_some_and(|c| c.has(m.sender, m.number())) {
+                    network::send(cx, CHANNEL, To::Member(pilot), &Wire::Message(m.clone()));
+                }
             }
         }
         if let CatchUp::Asking {
@@ -1239,8 +1279,10 @@ impl CockpitStream {
             return;
         }
         if !changed.in_flight {
-            // A machine out of the flight sends nothing on the stream.
+            // A machine out of the flight sends nothing on the stream, and catches up once its
+            // pilot is back.
             live.held.clear();
+            live.caught_up = false;
         }
         me.pump(cx);
     }
@@ -1260,21 +1302,16 @@ impl CockpitStream {
         me.prune(cx);
     }
 
-    /// Drops each kept message every other member's clock covers.
+    /// Drops each kept message the clock of every other pilot in the crew covers, one this core
+    /// hasn't reached since a restart included, since their link may come up long after the rest.
     fn prune(&mut self, cx: &Cx) {
         let Some(live) = self.live.as_mut() else {
             return;
         };
-        let members: Vec<PilotId> = cx
-            .read::<Session>()
-            .members()
-            .into_iter()
-            .filter(|p| *p != live.me.pilot)
-            .collect();
+        let crew = cx.read::<Session>().crew();
         let acks = &live.acks;
         live.kept.retain(|m| {
-            members
-                .iter()
+            crew.iter()
                 .any(|p| !acks.get(p).is_some_and(|c| c.has(m.sender, m.number())))
         });
     }

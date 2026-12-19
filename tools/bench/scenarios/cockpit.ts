@@ -1,7 +1,8 @@
 // The cockpit stream between bench cores in a session, in the flight after preflight, with the
 // test unit that stands in for state sync, and pointer sync's tap: a held value's rate, a cut's paced
 // and collapsed replay, a takeover during a cut, a late joiner's catch-up, control passing during
-// one, a pilot flying who leaves during a replay, and a member with no profile.
+// one, a pilot flying who leaves during a replay, a member with no profile, and in a crew of
+// three, whom control passes to and what a pilot flying back from a crash leaves the others.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
@@ -12,7 +13,7 @@ import type { SessionSlice } from "../../../src/engines/messages/ts/session/Sess
 import { BenchRun, type Core } from "../cores.ts"
 import { BARON, load, toMenu } from "../flights.ts"
 import { app, BenchNetwork, host, join } from "../network.ts"
-import type { FakeApp } from "../pages.ts"
+import { type FakeApp, fakeMenuScript } from "../pages.ts"
 import { FakeCockpitPanel } from "../panel.ts"
 
 /** A pilot: a core with the bench's network, its fake desktop app, and its sim running. */
@@ -295,6 +296,67 @@ test("a pilot flying who leaves the flight during the other's replay hands over 
   await until(b, (s) => s.pf === s.me, "control, from the pilot flying who left")
   await b.core.hear(/^cockpit applied held c 3 /, { after: fromB, ms: 15_000 })
   assert.deepEqual([applied(b, "held", "a", fromB), applied(b, "held", "b", fromB), applied(b, "held", "c", fromB)], [[1], [2], [3]], "nothing dropped")
+})
+
+/** Three pilots flying together, all caught up, who joined in the order given. */
+async function three(run: BenchRun, net: BenchNetwork): Promise<[Pilot, Pilot, Pilot]> {
+  const [a, b, c] = [await pilot(run, net, "James"), await pilot(run, net, "Adam"), await pilot(run, net, "Eve")]
+  for (const p of [a, b, c]) act(p, { act: "ready", on: true })
+  const code = await host(a.core, a.name)
+  await join(b.core, code, b.name)
+  await until(a, (s) => s.members.length === 2, "Adam in the session")
+  await join(c.core, code, c.name)
+  for (const p of [a, b, c]) await until(p, (s) => s.members.length === 3, "every member")
+  for (const p of [a, b, c]) await load(p.core, BARON)
+  for (const p of [a, b, c]) await ready(p)
+  for (const p of [a, b, c]) await until(p, (s) => s.preflight.phase === "ended", "preflight's end")
+  for (const p of [b, c]) await logged(p, "this machine's catch-up ended")
+  return [a, b, c]
+}
+
+test("a pilot flying who leaves passes control to a pilot who's caught up, not to one who joined first and is still catching up", { timeout: 120_000 }, async (t) => {
+  const net = await BenchNetwork.start()
+  t.after(() => net.stop())
+  const run = new BenchRun("cockpit-pass-to-caught-up", t)
+  const [a, b, c] = await three(run, net)
+  await toMenu(b.core)
+  act(b, { act: "settle", ms: 10_000 })
+  const fromB = b.core.heard().length
+  await load(b.core, BARON)
+  await b.core.hear(/^cockpit took /, { after: fromB, ms: 15_000 })
+  assert.equal((await report(b)).catching_up, true, "Adam is back in the flight and still catching up")
+  await a.app.ok("session.leave")
+  for (const p of [b, c]) await until(p, (s) => s.members.length === 2 && s.pf === slice(c).me, "control on Eve")
+})
+
+test("a pilot flying back from a crash leaves nobody waiting for its change of control, even one whose link comes up long after the rest", { timeout: 180_000 }, async (t) => {
+  const net = await BenchNetwork.start()
+  t.after(() => net.stop())
+  const run = new BenchRun("cockpit-crash-of-three", t)
+  const [a, b, c] = await three(run, net)
+  await a.core.kill()
+  // Eve's round trip to the relay takes over a second, so James's core has linked with Adam's,
+  // passed control, and heard that Adam applied it, all before its link with Eve's comes up.
+  await net.relays[0]!.delay(c.core.process.pid!, 600)
+  const core = await run.core(a.name, net.core())
+  core.act({ act: "set", numbers: [["A:SIM ON GROUND", 0]], texts: [["A:TITLE", "Baron 58P"]] })
+  core.act({ act: "play", signals: [{ after_ms: 0, signal: { signal: "aircraft-loaded", path: BARON.cfg } }] })
+  await sleep(100)
+  const menu = fakeMenuScript(core, "in-game")
+  t.after(() => menu.close())
+  core.act({ act: "watch", process: run.stub().id })
+  const back: Pilot = { core, app: await app(core), name: a.name }
+  act(back, { act: "ready", on: true })
+  await logged(back, "this core restarted holding control, so it passed control on")
+  const linked = [...back.core.log().matchAll(/a member's link is up/g)].length
+  for (const p of [back, b, c]) await until(p, (s) => s.members.length === 3 && s.members.every((m) => m.in_flight) && s.pf === slice(b).me, "all three back, and Adam flying", 40_000)
+  t.diagnostic(`James's core had ${linked} of its 2 links as it passed control`)
+  await net.relays[0]!.delay(c.core.process.pid!, 0)
+  await logged(back, "this machine's catch-up ended", 30_000)
+  const crew = [back, b, c]
+  const from = crew.map((p) => p.core.heard().length)
+  for (const [i, p] of crew.entries()) send(p, "held", `after${i}`, 10 + i)
+  for (const [i, p] of crew.entries()) for (const j of crew.keys()) if (i !== j) await p.core.hear(new RegExp(`^cockpit applied held after${j} ${10 + j} `), { after: from[i]!, ms: 15_000 })
 })
 
 test("a member whose aircraft has no profile applies the change of control, ends its replay, and may take control", { timeout: 240_000 }, async (t) => {

@@ -2,9 +2,10 @@
 //! (record/areas/session/02-units.md, "Members" and "In the flight").
 
 use std::collections::BTreeMap;
+use std::time::Duration;
 
 use clients::{Landing, Level, Notification};
-use kernel::Cx;
+use kernel::{Cx, TimerId};
 use messages::net::PilotId;
 use messages::session::{self as wire, Link, Phase, Status};
 use messages::sim::{Ending, Stage};
@@ -13,6 +14,10 @@ use sim_service::{SimAwareness, SimService};
 
 use crate::{FlightChanged, MemberGone, MemberJoined, Other, Session, control, joining};
 use messages::hex;
+
+/// How long a core that joined or came back from a restart waits, from the first member it hears
+/// from, for the others it knows of. A link comes up within a few seconds, at a redial every 2s.
+const HEAR_FROM_ALL: Duration = Duration::from_secs(10);
 
 /// A member's link came up: it's a member from its first, and every `LinkUp` gets this
 /// core's keys whole, since a key changed after this core's first message went out, but
@@ -88,7 +93,13 @@ impl Session {
         let Some(held) = &mut self.held else {
             return;
         };
+        held.unheard.remove(&member);
         if held.others.remove(&member).is_none() {
+            // A member this core remembers but hasn't reached goes without a word to the pilot.
+            if held.crew.remove(&member).is_some() {
+                joining::write_file(self, cx);
+                self.settle(cx);
+            }
             return;
         }
         held.left.insert(member);
@@ -171,7 +182,7 @@ pub(crate) fn learn(me: &mut Session, _from: network::Sender, cx: &mut Cx) {
         for (other, link) in status.links {
             if link == Link::Left
                 && let Some(other) = messages::unhex::<16>(&other)
-                && held.others.contains_key(&other)
+                && held.crew.contains_key(&other)
             {
                 gone.push(other);
             }
@@ -180,6 +191,35 @@ pub(crate) fn learn(me: &mut Session, _from: network::Sender, cx: &mut Cx) {
     for member in gone {
         me.gone(member, cx);
     }
+}
+
+/// A member told this core what it holds. A core that joined or came back from a restart decides
+/// nothing that takes knowing the whole crew until every member it knows of has, or
+/// `HEAR_FROM_ALL` after the first did: whether anyone flies, or whether nobody holds control.
+pub(crate) fn heard(me: &mut Session, member: PilotId, cx: &Cx) {
+    let Some(held) = &mut me.held else {
+        return;
+    };
+    held.unheard.remove(&member);
+    if !held.unheard.is_empty() && held.hearing.is_none() {
+        held.hearing = Some(cx.timer(HEAR_FROM_ALL, stop_waiting));
+    }
+}
+
+fn stop_waiting(me: &mut Session, timer: TimerId, cx: &mut Cx) {
+    let Some(held) = me.held.as_mut().filter(|h| h.hearing == Some(timer)) else {
+        return;
+    };
+    held.hearing = None;
+    if held.unheard.is_empty() {
+        return;
+    }
+    tracing::info!(
+        members = held.unheard.len(),
+        "this core stops waiting for the members it hasn't reached since it joined or came back"
+    );
+    held.unheard.clear();
+    me.settle(cx);
 }
 
 /// Writes this member's status from its sim awareness and its links, when it changed.
@@ -376,12 +416,18 @@ pub(crate) fn clear_notifications(held: &crate::Held, cx: &Cx) {
 
 /// Once preflight has ended, a session with no pilot in the flight ends, so control never
 /// rests with a pilot who has no aircraft (record/areas/session/01-roles-and-members.md, "The
-/// PF").
+/// PF"). A core that joined or came back from a restart first hears from everyone it knows of,
+/// since the first it reaches may be the one who isn't in the flight. A pilot it can't reach
+/// still flies when another member says so.
 pub(crate) fn end_if_nobody_flies(me: &mut Session, cx: &mut Cx) {
     if me.preflight().phase != Phase::Ended {
         return;
     }
-    if me.members().iter().any(|m| me.in_flight(m)) {
+    if me.held.as_ref().is_some_and(|h| !h.unheard.is_empty()) {
+        return;
+    }
+    let everyone = me.me().into_iter().chain(me.crew());
+    if everyone.into_iter().any(|m| me.in_flight(&m)) {
         return;
     }
     tracing::info!("preflight has ended and no member is in the flight, so the session ends");

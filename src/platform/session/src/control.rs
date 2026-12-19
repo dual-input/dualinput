@@ -4,6 +4,8 @@
 //! "Control").
 
 use kernel::{Cx, View};
+use messages::cockpit::CAUGHT_UP;
+use messages::net::PilotId;
 use messages::session::{self as wire, Control, Keys, Phase};
 use network::To;
 
@@ -36,7 +38,7 @@ pub(crate) fn arrived(me: &mut Session, control: Control, cx: &Cx) {
 }
 
 /// Makes a change of control to `pf`, one generation past the highest this core has seen.
-pub(crate) fn make(me: &mut Session, pf: messages::net::PilotId, cx: &Cx) {
+pub(crate) fn make(me: &mut Session, pf: PilotId, cx: &Cx) {
     let Some(held) = &mut me.held else {
         return;
     };
@@ -69,11 +71,22 @@ pub(crate) fn make(me: &mut Session, pf: messages::net::PilotId, cx: &Cx) {
     }
 }
 
-/// A pass this core makes itself, as its pilot flying leaves the flight or the session: to a
-/// member in the flight, and with `anyone`, to any other member when none is. With v1's two
-/// pilots that's the other one; which of several up-to-date members it goes to is for the
-/// pick that brings larger crews (record/areas/session/02-units.md, "Control"). Returns
-/// whether it passed.
+/// Who flies once this pilot doesn't: a member in the flight, and with `anyone`, any other
+/// member when none is. Of several, it's one whose link is up and whose cockpit is caught up,
+/// since the crew follows the cockpit that gets control, and of those, the first who joined.
+pub(crate) fn next_pilot_flying(me: &Session, anyone: bool) -> Option<PilotId> {
+    let mine = me.me()?;
+    me.members()
+        .into_iter()
+        .filter(|m| *m != mine && (anyone || me.in_flight(m)))
+        .min_by_key(|m| {
+            let caught_up = me.member_key(CAUGHT_UP, m).unwrap_or(false);
+            (!me.in_flight(m), !me.linked(m), !caught_up)
+        })
+}
+
+/// A pass this core makes itself, as its pilot flying leaves the flight or the session, to
+/// `next_pilot_flying`. Returns whether it passed.
 pub(crate) fn pass_on(me: &mut Session, anyone: bool, cx: &Cx) -> bool {
     let Some(mine) = me.me() else {
         return false;
@@ -81,13 +94,7 @@ pub(crate) fn pass_on(me: &mut Session, anyone: bool, cx: &Cx) -> bool {
     if me.pf() != Some(mine) {
         return false;
     }
-    let others: Vec<_> = me.members().into_iter().filter(|m| *m != mine).collect();
-    let to = others
-        .iter()
-        .find(|m| me.in_flight(m))
-        .or(if anyone { others.first() } else { None })
-        .copied();
-    match to {
+    match next_pilot_flying(me, anyone) {
         Some(to) => {
             make(me, to, cx);
             true
@@ -96,43 +103,45 @@ pub(crate) fn pass_on(me: &mut Session, anyone: bool, cx: &Cx) -> bool {
     }
 }
 
-/// A core that restarted, once the crew's first message has told it the control value,
-/// passes control it held, so a pilot flying back from a crash never returns holding it.
-pub(crate) fn pass_after_restart(me: &mut Session, cx: &Cx) {
-    if let Some(held) = &mut me.held {
-        held.restarted = false;
-    }
-    let anyone = me.preflight().phase != Phase::Ended;
-    if pass_on(me, anyone, cx) {
-        tracing::info!("this core restarted holding control, so it passed control on");
-    }
-}
-
-/// A core back from a restart whose crew's first message carries no control value makes one
-/// naming its own pilot, since without one nobody sets the session's aircraft or may take
-/// control. With v1's two pilots, a first message with none means no member holds one, as when
-/// the crewmate's core restarted too. When both cores make one, the value naming the lower
-/// pilot ID wins on both, so this core makes no pass after the restart, which would add two
-/// changes of control and end with the same pilot (record/areas/session/log.md, "Two cores
-/// that both restarted never learned who flies").
-pub(crate) fn make_after_restart(me: &mut Session, cx: &Cx) {
-    let Some(held) = &mut me.held else {
+/// What a core back from a restart does about control, from what the crew has told it so far.
+///
+/// If it held control, it passes it on as soon as it knows of someone to pass it to, so a pilot
+/// flying back from a crash never returns holding it. If nobody holds a control value, it makes
+/// one naming its own pilot, since without one nobody sets the session's aircraft or may take
+/// control, but only once it has heard from everyone it remembers: a member whose core
+/// restarted too knows no more than this one, while another may know who flies. When several
+/// cores make one, the value naming the lowest pilot ID wins on all of them.
+pub(crate) fn after_restart(me: &mut Session, cx: &Cx) {
+    let Some(held) = me.held.as_ref().filter(|h| h.restarted) else {
         return;
     };
-    if !held.restarted || held.control.is_some() {
-        return;
+    let (mine, heard_all) = (held.me, held.unheard.is_empty());
+    let settled = if held.control.is_some() {
+        let anyone = heard_all && me.preflight().phase != Phase::Ended;
+        let passed = pass_on(me, anyone, cx);
+        if passed {
+            tracing::info!("this core restarted holding control, so it passed control on");
+        }
+        passed || heard_all
+    } else {
+        if heard_all {
+            tracing::info!(
+                "no member holds a control value after this core's restart, so it makes control itself"
+            );
+            make(me, mine, cx);
+        }
+        heard_all
+    };
+    if settled && let Some(held) = &mut me.held {
+        held.restarted = false;
     }
-    held.restarted = false;
-    let mine = held.me;
-    tracing::info!(
-        "the crew's first message after a restart carried no control value, so this core makes control itself"
-    );
-    make(me, mine, cx);
 }
-
 /// `TakeControl`, once every guard allowed it.
 pub(crate) fn take(me: &mut Session, _: TakeControl, cx: &mut Cx) {
     if let Some(mine) = me.me() {
+        if let Some(held) = &mut me.held {
+            held.restarted = false;
+        }
         make(me, mine, cx);
     }
     me.settle(cx);

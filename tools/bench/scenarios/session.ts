@@ -485,7 +485,7 @@ test("a core alone in its session that restarts after the backend dropped its co
   assert.ok(!fs.existsSync(path.join(back.core.data, "session.json")), "the session file goes with the session")
 })
 
-test("two cores that both restart each make control naming their own pilot, and the lower pilot ID flies", { timeout: 120_000 }, async (t) => {
+test("two cores that both restart settle on one pilot flying, the lower pilot ID when both make control", { timeout: 120_000 }, async (t) => {
   const net = await BenchNetwork.start()
   t.after(() => net.stop())
   const run = new BenchRun("session-restart-both", t)
@@ -504,13 +504,62 @@ test("two cores that both restart each make control naming their own pilot, and 
   // the first message each sends the other carries no control value.
   await a.core.kill()
   await b.core.kill()
-  const back = [await restartInTheAir(run, net, a, t), await restartInTheAir(run, net, b, t)]
+  const back = [await restartInTheAir(run, net, a, t), await restartInTheAir(run, net, b, t)] as const
   for (const p of back) {
-    const s = await until(p, (s) => s.pf === lower && s.preflight.phase === "ended" && s.members.every((m) => m.in_flight), "control on the lower pilot ID and both in the flight", 30_000)
+    const s = await until(p, (s) => s.pf !== null && s.preflight.phase === "ended" && s.members.length === 2 && s.members.every((m) => m.in_flight), "someone flying and both in the flight", 30_000)
     assert.equal(s.members.length, 2)
-    assert.match(p.core.log(), /the crew's first message after a restart carried no control value, so this core makes control itself/)
-    assert.doesNotMatch(p.core.log(), /this core restarted holding control, so it passed control on/)
   }
+  await sleep(1_000)
+  assert.equal(slice(back[0]).pf, slice(back[1]).pf, "both cores agree on who flies")
+  // A core whose first answer already carries the value the other made takes that one.
+  const made = back.filter((p) => /no member holds a control value after this core's restart, so it makes control itself/.test(p.core.log()))
+  assert.ok(made.length > 0, "one of them made control")
+  if (made.length === 2) assert.equal(slice(back[0]).pf, lower)
+})
+
+test("a joiner who first reaches a pilot out of the flight stays in the session, since another flies", { timeout: 90_000 }, async (t) => {
+  const net = await BenchNetwork.start()
+  t.after(() => net.stop())
+  const run = new BenchRun("session-join-of-three", t)
+  const a = await pilot(run, net, "James")
+  const b = await pilot(run, net, "Adam")
+  const c = await pilot(run, net, "Rosa")
+  await load(a, BARON, { airborne: true })
+  const code = await crew(a, b)
+  await until(b, (s) => s.preflight.phase === "ended" && named(s, "James")?.in_flight === true, "James flying, with Adam in the main menu")
+  // James's round trip to the relay takes over a second, so Rosa's core hears from Adam's first.
+  await net.relays[0]!.delay(a.core.process.pid!, 600)
+  await join(c.core, code, c.name)
+  const s = await until(c, (s) => s.members.length === 3 && named(s, "James")?.in_flight === true, "Rosa in the session with both", 30_000)
+  assert.equal(s.pf, slice(a).me)
+  assert.equal(s.held, true)
+  assert.doesNotMatch(c.core.log(), /so the session ends/)
+})
+
+test("a core back from a crash that first reaches another just back, out of the flight, waits for the third, who still flies, before it ends the session", { timeout: 120_000 }, async (t) => {
+  const net = await BenchNetwork.start()
+  t.after(() => net.stop())
+  const run = new BenchRun("session-restart-two-of-three", t)
+  const a = await pilot(run, net, "James")
+  const b = await pilot(run, net, "Adam")
+  const c = await pilot(run, net, "Rosa")
+  await load(a, BARON, { airborne: true })
+  await join(c.core, await crew(a, b), c.name)
+  for (const p of [b, c]) await load(p, BARON, { airborne: true })
+  for (const p of [a, b, c]) await until(p, (s) => s.preflight.phase === "ended" && s.members.length === 3 && s.members.every((m) => m.in_flight), "all three in the flight in the air")
+
+  // Adam's sim went down with his core, so he comes back out of the flight, and learns from Rosa
+  // that preflight has ended. Then Rosa can't be reached as James's core comes back.
+  await Promise.all([a.core.kill(), b.core.kill()])
+  const adam = { ...b, core: await run.core(b.name, net.core()) }
+  adam.app = await app(adam.core)
+  await until(adam, (s) => s.preflight.phase === "ended" && s.members.some((m) => m.in_flight), "Adam back, with Rosa in the flight", 30_000)
+  await net.relays[0]!.cut(c.core.process.pid!, 4_000)
+  const james = await restartInTheAir(run, net, a, t)
+  await james.core.logged(/a member's link is up/)
+  const s = await until(james, (s) => s.members.length === 3 && s.members.filter((m) => m.in_flight).length === 2, "James back with both, in the flight with Rosa", 30_000)
+  assert.equal(s.pf, slice(c).me, "Rosa flies, whom James passed control to")
+  assert.doesNotMatch(james.core.log(), /so the session ends/)
 })
 
 test("the match check: a streamed copy against an installed one is a warning, and two streamed copies show nothing", { timeout: 90_000 }, async (t) => {

@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::net::{Channel, Delivery, OneOff, PilotId, Wait};
-use crate::session::Control;
+use crate::session::{Control, Key, Writer};
 
 /// The stream's one channel, below the session's, since a cockpit message may name a control
 /// value only the session channel's keys carry.
@@ -23,6 +23,10 @@ pub const CHANNEL: Channel<Cockpit> = Channel::new(3, Delivery::Stream, 240);
 /// sent messages in memory a moment longer, while every other one-off channel keeps the link up
 /// or carries something a pilot sees or hears (user, 2026-11-20).
 pub const CLOCKS: Channel<Clock> = Channel::new(4, Delivery::Newest, 10);
+
+/// Whether a member's cockpit is up to date: it caught up since it entered the flight, or its
+/// pilot flew it. A pilot flying who leaves passes control to a member whose cockpit is.
+pub const CAUGHT_UP: Key<bool> = Key::new(12, Writer::Member);
 
 /// A sender of cockpit messages: a pilot, under one restart count of their core, so a core that
 /// restarts counts its messages afresh, under a counter of its own.

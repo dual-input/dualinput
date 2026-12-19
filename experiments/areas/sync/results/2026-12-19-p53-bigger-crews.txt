@@ -1,0 +1,82 @@
+p53, bigger crews, on 2026-12-19: bench cores of Dual Input 0.6.0 (2d2cea64) on one PC, an AMD Ryzen 7 7800X3D, each with a stand-in sim, through the bench's own relay. No real sim and no home network.
+
+session 5
+  5 pilots joined, loaded, readied, and started in 4.9s, the 3s countdown included
+  all 4 who follow caught up as preflight ended
+  each pilot's change reached the other 4, all within 54ms
+  all 5 moving a control 20 times a second for 10s: every PC ended on every last value
+  changes still kept or waiting afterwards: 0/0, 0/0, 0/0, 0/0, 0/0
+  control went to each of the 5 in turn, agreed on every PC within 59ms at most, and each new pilot flying's throttle reached the rest
+  James left while flying: 4 remain, all agree Rosa flies
+  Rosa left while flying: 3 remain, all agree Sam flies
+  Sam left while flying: 2 remain, all agree Adam flies
+  pilot 5 joined 4 in flight: has every value, with a change made during its catch-up
+
+clash
+  real state sync: a switch moved by each of the 5 in turn moved on all the others
+  all 5 at once: 15 of 15 rounds ended the same on all 5 PCs, the pilot flying's change winning 15
+  the 4 who follow at once: 15 of 15 rounds ended the same on all 5 PCs
+
+leaving
+  gap 2, 0ms: Adam was not marked as catching up with gear 2 when James left; Adam got control, with gear 2 and take-control allowed
+  gap 2, 0ms: 15s later the gear reads 2, 2, 2, 2 where James had set 2; catching up false, false, false, false; waiting 0, 0, 0, 0
+  gap 2, 0ms: Adam's next change reaches Eve
+  gap 2, 2000ms: Adam was still catching up with gear 2 when James left; Adam got control, with gear 2 and take-control allowed
+  gap 2, 2000ms: 15s later the gear reads 2, 2, 2, 2 where James had set 2; catching up false, false, false, false; waiting 0, 0, 0, 0
+  gap 2, 2000ms: Adam's next change reaches Eve
+  gap 1: Eve's internet was down while Adam moved the gear and left. Once back, Eve GOT the change from the others
+  gap 1: a later change by James reaches Eve; her waiting count is 0
+
+crashes 5, the first run
+  2 pilots, James crashed: Adam flies; afterwards every change reaches everyone; waiting 0, 0; catching up false, false
+  2 pilots, Adam crashed: James flies; afterwards every change reaches everyone; waiting 0, 0; catching up false, false
+  3 pilots, James crashed: Adam flies; afterwards Eve lacks James's, Eve lacks Adam's; waiting 0, 0, 2; catching up false, false, false
+  3 pilots, James and Adam crashed: Eve flies; afterwards every change reaches everyone; waiting 0, 0, 0; catching up false, false, false
+  5 pilots, James crashed: Adam flies; afterwards Eve lacks James's, Eve lacks Adam's, Rosa lacks James's, Rosa lacks Adam's, Sam lacks James's, Sam lacks Adam's; waiting 0, 0, 2, 2, 2; catching up false, false, false, false, false
+  5 pilots, Eve crashed: James flies; afterwards every change reaches everyone; waiting 0, 0, 0, 0, 0; catching up false, false, false, false, false
+  5 pilots, James and Adam crashed: Sam flies; afterwards Eve lacks James's, Eve lacks Adam's, Eve lacks Sam's, Rosa lacks James's, Rosa lacks Adam's, Rosa lacks Sam's; waiting 0, 0, 3, 3, 0; catching up false, false, false, false, false
+  5 pilots, Adam and Eve crashed: James flies; afterwards every change reaches everyone; waiting 0, 0, 0, 0, 0; catching up false, false, false, false, false
+
+crashes 5 "^3 pilots", a second run
+  3 pilots, James crashed: Adam flies; afterwards Eve lacks James's, Eve lacks Adam's; waiting 0, 0, 2; catching up false, false, false
+  3 pilots, James and Adam crashed: never all back. James's core, log: "preflight has ended and no member is in the flight, so the session ends", 12ms after it linked with Adam's restarted core, with Eve in the flight all along.
+
+flight 2
+  following James: Adam 0.00m off at most over 4s, where each should be 400ms behind
+  Adam took control: the rest are James 0.00m off 5s later
+  2 pilots: the busiest sender put 35178 bytes through the relay in its busiest second, 13% of the 262,144 cap, 0.28 Mbit/s on average
+  its core used 2.1% of one CPU core, a receiver 1.6%
+  lateness, p99, to each: 0.3/0.4/0.4ms; arrived of 2130/1500/600: 2130/1500/600
+
+flight 5
+  following James: Adam 0.00m, Eve 0.00m, Rosa 0.00m, Sam 0.00m off at most over 4s, where each should be 400ms behind
+  Adam took control: the rest are James 0.00m, Eve 0.00m, Rosa 0.00m, Sam 0.00m off 5s later
+  Eve took control: the rest are James 0.01m, Adam 0.00m, Rosa 0.00m, Sam 0.00m off 5s later
+  Rosa took control: the rest are James 0.01m, Adam 0.00m, Eve 0.00m, Sam 0.00m off 5s later
+  Sam took control: the rest are James 0.00m, Adam 0.00m, Eve 0.00m, Rosa 0.00m off 5s later
+  5 pilots: the busiest sender put 140360 bytes through the relay in its busiest second, 54% of the 262,144 cap, 1.13 Mbit/s on average
+  its core used 6.0% of one CPU core, a receiver 0.9%
+  lateness, p99, to each: 0.4/0.4/0.4ms, 0.4/0.4/0.4ms, 0.4/0.4/0.4ms, 0.4/0.4/0.4ms; arrived of 2130/1500/600: 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600
+
+flight 8
+  following James: Adam 0.01m, Eve 0.01m, Rosa 0.01m, Sam 0.01m, Mira 0.01m, Noah 0.01m, Lena 0.00m off at most over 4s, where each should be 400ms behind
+  Adam took control: the rest are James 0.00m, Eve 0.00m, Rosa 0.01m, Sam 0.01m, Mira 0.00m, Noah 0.00m, Lena 0.00m off 5s later
+  Eve took control: the rest are James 0.00m, Adam 0.00m, Rosa 0.01m, Sam 0.00m, Mira 0.01m, Noah 0.00m, Lena 0.01m off 5s later
+  Rosa took control: the rest are James 0.00m, Adam 0.01m, Eve 0.01m, Sam 0.01m, Mira 0.01m, Noah 0.00m, Lena 0.00m off 5s later
+  Sam took control: the rest are James 0.01m, Adam 0.01m, Eve 0.01m, Rosa 0.01m, Mira 0.01m, Noah 0.01m, Lena 0.01m off 5s later
+  Mira took control: the rest are James 0.00m, Adam 0.02m, Eve 0.01m, Rosa 0.00m, Sam 0.01m, Noah 0.00m, Lena 0.01m off 5s later
+  Noah took control: the rest are James 0.00m, Adam 0.01m, Eve 0.00m, Rosa 0.01m, Sam 0.00m, Mira 0.01m, Lena 0.00m off 5s later
+  Lena took control: the rest are James 0.00m, Adam 0.00m, Eve 0.02m, Rosa 0.00m, Sam 0.00m, Mira 0.01m, Noah 0.00m off 5s later
+  8 pilots: the busiest sender put 219958 bytes through the relay in its busiest second, 84% of the 262,144 cap, 1.72 Mbit/s on average
+  its core used 5.4% of one CPU core, a receiver 1.8%
+  lateness, p99, to each: 0.4/0.5/31465.4ms, 0.4/0.5/31434.2ms, 0.5/0.5/31621.3ms, 0.5/0.5/31400.0ms, 0.4/0.5/31480.9ms, 0.4/0.5/31480.9ms, 0.5/0.5/31465.4ms; arrived of 2130/1500/600: 2130/1500/84, 2130/1500/95, 2130/1500/48, 2130/1500/113, 2130/1500/84, 2130/1500/97, 2130/1500/75
+
+flight 6, the busiest traffic only
+  6 pilots: the busiest sender put 175640 bytes through the relay in its busiest second, 67% of the 262,144 cap, 1.41 Mbit/s on average
+  its core used 3.5% of one CPU core, a receiver 1.6%
+  lateness, p99, to each: 0.4/0.4/0.5ms, 0.4/0.4/0.5ms, 0.4/0.4/0.5ms, 0.4/0.4/0.5ms, 0.4/0.4/0.5ms; arrived of 2130/1500/600: 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600
+
+flight 7, the busiest traffic only
+  7 pilots: the busiest sender put 209882 bytes through the relay in its busiest second, 80% of the 262,144 cap, 1.65 Mbit/s on average
+  its core used 4.0% of one CPU core, a receiver 2.4%
+  lateness, p99, to each: 0.6/0.6/11658.3ms, 0.6/0.6/11256.7ms, 0.6/0.6/11230.0ms, 0.6/0.6/13140.1ms, 0.6/0.6/12000.0ms, 0.6/0.6/9240.0ms; arrived of 2130/1500/600: 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600, 2130/1500/600

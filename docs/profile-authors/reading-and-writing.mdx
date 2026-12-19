@@ -49,7 +49,7 @@ Once you find a variable that holds the state of the control you want to sync, y
 - `read: Z('Anim_CARGO_LEFT_Position'){:.line}` for a scoped local variable
 - `read: B('ELECTRICAL_BATTERY_1'){:.line}` for an input event
 - `read: O('GRAPPLE_HOOK:LEVER_TIP:XMLVAR_AUXILIARY_GRAPPLE_HOOK_Value'){:.line}` for a component variable
-- `read: instrument('M803', 'topSelectorMode'){:.line}` for a value in an instrument's JavaScript
+- `read: instrument('M803', 'topSelectorMode'){:.line}` for a value in an instrument's internal JavaScript state
 
 <Question>
 **Why functions like `A(){:.kind}` and `L(){:.kind}`, and not calculator code (RPN)?**

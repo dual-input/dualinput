@@ -40,7 +40,7 @@ Each kind of sim variable or event has its own function:
 | [`K(){:.kind}`](#k) | A key event | | <Check /> | <Check /> |
 | [`H(){:.kind}`](#h) | An HTML event | | <Check /> | <Check /> |
 | [`B(){:.kind}`](#b) | An input event | <Check /> | <Check /> | <Check /> |
-| [`instrument(){:.kind}`](#instrument) | A value in an instrument's JavaScript | <Check /> | | |
+| [`instrument(){:.kind}`](#instrument) | A value in an instrument's internal JavaScript state | <Check /> | | |
 
 On an `on:{:.field}` line, a variable counts as an event each time its value rises from `0{:.plain}`.
 
@@ -289,43 +289,38 @@ In `toggle:{:.field}`, `inc:{:.field}`, `dec:{:.field}`, and [`write(){:.script}
 
 ### `instrument()`
 
-A value in an instrument's JavaScript.
+A value in an instrument's internal JavaScript state.
 
 <Parts>
 
 ```profile
 state:
-  display_page:
-    name: Display Page
-    read: instrument('MFD', 'activePage.title', 'string')
+  radar_alert:
+    name: Radar Alert
+    read: instrument('bksq_wradar1', 'weatherRadarMainMap.map.alertMode')
     write:
-      toggle: H('MFD_Page_Push')
+      toggle: H('bksq_wradar1_radarAlertToggle')
 ```
 
 <Part>
 
-`MFD{:.name}`
+`bksq_wradar1{:.name}`
 
 The instrument's name.
 
 </Part>
 <Part>
 
-`activePage.title{:.argument}`
+`weatherRadarMainMap.map.alertMode{:.argument}`
 
 The path to the value.
-
-</Part>
-<Part>
-
-`'string'{:.argument}`
-
-Optional, for a value that's text.
 
 </Part>
 </Parts>
 
 An instrument's value can't be written, so this entry writes through an event instead.
+
+If the value is text, add `'string'{:.argument}` after the path, as the next example does.
 
 If two instruments in the cockpit share a name, use the full key, such as `KAS297B_1|Index=1{:.name}`.
 

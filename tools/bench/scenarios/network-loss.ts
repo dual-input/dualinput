@@ -8,7 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 
 import { budget } from "../budgets.ts"
 import { BenchRun, type Core } from "../cores.ts"
-import { BenchNetwork, cpuMs, report, session } from "../network.ts"
+import { BenchNetwork, CAP, cpuMs, report, session } from "../network.ts"
 
 /** p06's busiest mix, about 121 one-off packets and 20 cockpit changes a second, for `seconds`. */
 function busiest(core: Core, seconds: number): void {
@@ -105,5 +105,5 @@ test("v1's busiest mix through the relay: its peak rate, the cores' CPU, and the
     .split(/\r?\n/)
     .find((l) => l.includes("the loop's stats") && l.includes('window="minute" seconds=60'))
   t.diagnostic(`the receiver's loop: ${minute ?? "no minute's stats"}`)
-  assert.ok(sending[1] < 262144, `the sender's peak, ${sending[1]} bytes in a second, passed the cap`)
+  assert.ok(sending[1] < CAP, `the sender's peak, ${sending[1]} bytes in a second, passed the cap`)
 })

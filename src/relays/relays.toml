@@ -6,9 +6,11 @@
 # newest first, live in the private repository dual-input/relay-tokens, in its tokens.toml,
 # under the relay's region, since this repository is public.
 #
-# The cap is 256 KiB/s, about 6 times what p06's busiest mix sent with headers.
+# The cap is 2 MiB/s, so that a crew of 25 fits with everyone on one relay: the pilot flying,
+# sharing AI traffic and ATC audio with the 24 others, sent 40% of it in their busiest second
+# (measured on the bench, 2026-12-19).
 
 [[relay]]
 region = "fra"
 url = "https://fra.relay.dualinput.app"
-cap = 262144
+cap = 2097152

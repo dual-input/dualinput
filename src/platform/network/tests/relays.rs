@@ -16,7 +16,7 @@ const LIST: &str = include_str!("../../../relays/relays.toml");
 fn a_build_with_the_tokens_takes_each_relays_newest() {
     let out = build::render(LIST, Some("fra = [\"new\", \"old\"]\n")).unwrap();
     assert!(
-        out.contains(r#"("https://fra.relay.dualinput.app", "new", 262144)"#),
+        out.contains(r#"("https://fra.relay.dualinput.app", "new", 2097152)"#),
         "{out}"
     );
     assert!(!out.contains("old"), "{out}");
@@ -33,7 +33,7 @@ fn a_build_with_the_tokens_stops_at_a_relay_with_none() {
 fn a_build_without_the_tokens_lists_every_relay_with_none() {
     let out = build::render(LIST, None).unwrap();
     assert!(
-        out.contains(r#"("https://fra.relay.dualinput.app", "", 262144)"#),
+        out.contains(r#"("https://fra.relay.dualinput.app", "", 2097152)"#),
         "{out}"
     );
 }

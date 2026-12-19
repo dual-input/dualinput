@@ -15,8 +15,8 @@ import { FakeApp } from "./pages.ts"
 import { ProfilesSite } from "./profiles.ts"
 
 export const TOKEN = "bench-token"
-/** The production cap, 256 KiB/s, which src/relays/relays.toml gives each relay. */
-export const CAP = 262144
+/** The production cap, 2 MiB/s, which src/relays/relays.toml gives each relay. */
+export const CAP = 2097152
 /**
  * How soon after a cut starts a test may see the link lost. A core loses the link 5s after it
  * last heard from the other, and heartbeats go out every 1s, so a cut comes up to 1s after that

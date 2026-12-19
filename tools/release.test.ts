@@ -4,7 +4,7 @@ import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 
-import { type Commit, nextVersion, parseCommit, setVersion } from "./lib/changes.ts"
+import { type Commit, nextVersion, parseCommit, setVersion, VERSION_FILES } from "./lib/changes.ts"
 import { COMMENT_OPENS, draftComment, mustBeNotes, writerPrompt } from "./lib/notes.ts"
 import { ROOT } from "./lib/repo.ts"
 
@@ -50,7 +50,8 @@ test("a draft that isn't notes is refused, with what came back, and notes with e
   for (const text of ["## Pilots\n\n- Fixed x.", "## Profile authors\r\n\r\n- Fixed x.", "Thanks for flying.\n\n## Pilots\n\n- Fixed x."]) mustBeNotes(text)
 })
 test("a bump writes the version into the three Cargo.toml files, our crates in the three Cargo.lock files, and stamp.ts", () => {
-  const files = ["Cargo.toml", "src/apps/desktop/Cargo.toml", "src/apps/mcp-server/Cargo.toml", "Cargo.lock", "src/apps/desktop/Cargo.lock", "src/apps/mcp-server/Cargo.lock", "src/engines/messages/ts/stamp.ts"]
+  // The copy holds VERSION_FILES alone, so a bump that writes a file the list lacks fails here.
+  const files = VERSION_FILES
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), "dualinput-version-"))
   try {
     for (const f of files) {
@@ -60,6 +61,7 @@ test("a bump writes the version into the three Cargo.toml files, our crates in t
     const before = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(copy, f), "utf8")]))
     setVersion(/^version = "([^"]+)"/m.exec(before["src/apps/desktop/Cargo.toml"]!)![1]!, "9.8.7", copy)
     const after = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(copy, f), "utf8")]))
+    for (const f of files) assert.notEqual(after[f], before[f], `${f} takes the new version`)
     assert.match(after["Cargo.toml"]!, /\[workspace\.package\]\nversion = "9\.8\.7"/)
     assert.match(after["src/apps/desktop/Cargo.toml"]!, /\nversion = "9\.8\.7"/)
     assert.match(after["src/apps/mcp-server/Cargo.toml"]!, /\nversion = "9\.8\.7"/)

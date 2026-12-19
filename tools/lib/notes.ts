@@ -133,11 +133,13 @@ type Answer = { result: string; session_id: string; is_error: boolean; structure
 
 /**
  * Runs Claude once and returns its answer. It signs in with CLAUDE_CODE_OAUTH_TOKEN in the
- * workflow, and as the developer on their PC. It never gets GitHub's token, since it reads
- * commit messages, which anyone whose pull request we merge can write.
+ * workflow, and as the developer on their PC. It never gets GitHub's token, or the request token
+ * the workflow signs in as our app with, since it reads commit messages, which anyone whose pull
+ * request we merge can write.
  */
 function claude(prompt: string, args: string[], cwd = ROOT): Answer {
-  const { GH_TOKEN: _, GITHUB_TOKEN: __, ...env } = process.env
+  const secret = ["GH_TOKEN", "GITHUB_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL"]
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !secret.includes(name)))
   const result = spawnSync(
     claudeProgram(env),
     ["--print", "--model", "opus", "--effort", "high", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "project", ...args],

@@ -27,13 +27,18 @@ env:
 jobs:
   changes:
     name: What changed
-    # The release pull request is main with a new version, and merging it runs everything on
-    # main, so its own run skips every job but the last: GitHub still offers to run it, but a
-    # run that's approved takes seconds and can't fail on a flaky scenario (user, 2026-12-18).
+    # The release pull request is main with a new version, and merging it runs CI on main, so
+    # its own run skips every job but the last, which turns it green in about a minute (user,
+    # 2026-12-18).
     if: github.head_ref != 'release'
     runs-on: windows-latest
+    permissions:
+      contents: read
+      # A release commit's bench is skipped when CI passed on its parent.
+      actions: read
     outputs:
       code: ${{ steps.changes.outputs.code }}
+      bench: ${{ steps.changes.outputs.bench }}
       scenarios: ${{ steps.changes.outputs.scenarios }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,6 +49,8 @@ jobs:
           node-version: 22
       - id: changes
         run: node tools/ci.ts changes
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   checks:
     name: "Checks: format, lint, types, unit tests"
@@ -76,7 +83,7 @@ jobs:
   bench-build:
     name: Build the programs the scenarios run
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.bench == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

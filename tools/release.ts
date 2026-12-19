@@ -30,7 +30,7 @@ import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
-import { commitsSince, lastRelease, nextVersion, parseCommit, setVersion } from "./lib/changes.ts"
+import { commitsSince, lastRelease, nextVersion, parseCommit, RELEASE_TITLE, setVersion } from "./lib/changes.ts"
 import { COMMENT_OPENS, type Draft, draftComment, draftNotes } from "./lib/notes.ts"
 import { workspaceVersion } from "./lib/package.ts"
 import { EXTENSION_PACKAGE, extensionVsix } from "./lib/profile-extension.ts"
@@ -47,14 +47,15 @@ const USAGE = "usage: node tools/release.ts pr | notes [<commit>] | start <commi
  */
 const VSCE = "@vscode/vsce@4.1.1"
 
-/**
- * A release commit's title, which the release pull request's commit takes, and a release
- * commit pushed by hand, the first release's or a stuck one's; squash-merging adds ` (#<n>)`.
- */
-const RELEASE_TITLE = /^chore\(release\): (\d+\.\d+\.\d+)(?: \(#\d+\))?$/
-
 /** The branch the release pull request comes from, which `pr` rewrites from main each time. */
 const BRANCH = "release"
+
+/**
+ * Our GitHub App, as which the workflow opens the release pull request and pushes its branch.
+ * GitHub holds the CI run of a pull request a workflow's own token opened or pushed to for an
+ * approval, and starts an app's at once.
+ */
+const APP = "dual-input-releases"
 
 /**
  * The end of every release's notes, which `pack` adds below the user's, so the release pull
@@ -167,9 +168,8 @@ function notesCover(merged: PullRequest, commit: string): void {
  * commit, `chore(release): <version>`, which writes the next version into every file that holds
  * it, and the pull request's description holds the release's notes so far. It does nothing while
  * no commit since the last release changes what pilots run. The first release, with no tag
- * before it, is a commit of that title pushed to main by hand. The workflow's own token pushes
- * the branch, so GitHub holds the pull request's CI run for an approval nobody gives; merging it
- * runs CI on main, which releases it.
+ * before it, is a commit of that title pushed to main by hand. CI skips its jobs on the pull
+ * request, since merging it runs CI on main, which releases it.
  *
  * The branch's parent is the last commit the description's notes cover, so a run that fails
  * partway, or that a newer push cancels, leaves its commits to the next one.
@@ -210,9 +210,9 @@ function pullRequest(): void {
   // `gh pr create` prints the new pull request's address, which ends in its number.
   const number = open ? String(open.number) : output("gh", ["pr", "create", ...shared, "--body-file", file("notes.md", notes), "--base", "main", "--head", BRANCH]).trim().split("/").at(-1)!
   if (draft) {
-    // Anyone can comment on the pull request, so only the workflow's own comment is added to.
+    // Anyone can comment on the pull request, so only our app's own comment is added to.
     const earlier = api<{ id: number; body: string; user: { login: string } }[]>(`issues/${number}/comments?per_page=100`).find(
-      (c) => c.user.login === "github-actions[bot]" && c.body.startsWith(COMMENT_OPENS),
+      (c) => c.user.login === `${APP}[bot]` && c.body.startsWith(COMMENT_OPENS),
     )
     const body = file("comment.md", draftComment(draft, covered, earlier?.body))
     if (earlier) run("gh", ["api", "--silent", "--method", "PATCH", `repos/${repository()}/issues/comments/${earlier.id}`, "-F", `body=@${body}`])

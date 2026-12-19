@@ -7,7 +7,7 @@ Decides:     What a release holds; how every x86_64 program links the C runtime 
 ```
 
 > **Note**
-> Since 2026-12-18, CI's run on the release pull request skips every job but `All checks passed` when someone approves it, so where [a release](#a-release) says nobody approves it, an approval no longer runs the checks or the bench: [the release pull request's CI skips its jobs](https://github.com/dual-input/memory/blob/main/notes/changes/2026-12-18-the-release-pull-requests-ci-skips-its-jobs.md).
+> Since 2026-12-19, our GitHub App `dual-input-releases` opens the release pull request, so its CI starts by itself, skips every job but `All checks passed`, and turns it green ([the release pull request is green by itself](https://github.com/dual-input/memory/blob/main/notes/changes/2026-12-19-the-release-pull-request-is-green-by-itself.md)), and a release commit runs the checks but not the bench when CI passed on the commit before it ([a release doesn't run the bench twice](https://github.com/dual-input/memory/blob/main/notes/changes/2026-12-19-a-release-doesnt-run-the-bench-twice.md)). So where [a release](#a-release) says GitHub holds the pull request's CI, or that CI runs everything on the merged commit, it no longer does.
 
 > **Note**
 > Since 2026-12-18, a release's published notes are the merged pull request's description with one more line below it, a link to every change on the project memory's Changes page, so where this page says the description is the notes, it means the notes as the user writes them: [release notes end with a link to every change](https://github.com/dual-input/memory/blob/main/notes/changes/2026-12-18-release-notes-end-with-a-link-to-every-change.md).

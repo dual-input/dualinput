@@ -16,8 +16,10 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  # GitHub vouches for this workflow to our app, dual-input-releases, whose settings trust it on
+  # main alone, so no key of the app's is stored anywhere.
+  id-token: write
 
 jobs:
   release-pr:
@@ -37,8 +39,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The pull request is the app's, since GitHub holds the CI run of one this workflow's own
+      # token opens until someone approves it. The app's token lasts an hour, longer than the job.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          permission-contents: write
+          permission-pull-requests: write
       - run: node tools/release.ts pr
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           # Claude runs on the subscription of whoever made this with `claude setup-token`.
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

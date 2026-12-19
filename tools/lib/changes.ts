@@ -22,6 +22,23 @@ const TITLE = /^([a-z]+)(?:\([a-z0-9-]+\))?(!)?: \S/
 /** A release's version, which is also its tag. */
 const VERSION = /^(\d+)\.(\d+)\.(\d+)$/
 
+/**
+ * A release commit's title, which the release pull request's commit takes, and a release
+ * commit pushed by hand, the first release's or a stuck one's; squash-merging adds ` (#<n>)`.
+ */
+export const RELEASE_TITLE = /^chore\(release\): (\d+\.\d+\.\d+)(?: \(#\d+\))?$/
+
+/** Every file `setVersion` writes, which are all a release commit changes. */
+export const VERSION_FILES = [
+  "Cargo.toml",
+  "src/apps/desktop/Cargo.toml",
+  "src/apps/mcp-server/Cargo.toml",
+  "Cargo.lock",
+  "src/apps/desktop/Cargo.lock",
+  "src/apps/mcp-server/Cargo.lock",
+  "src/engines/messages/ts/stamp.ts",
+]
+
 export function parseCommit(sha: string, title: string, body: string): Commit {
   const found = TITLE.exec(title)
   return {

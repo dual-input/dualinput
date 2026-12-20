@@ -7,15 +7,13 @@
  * inspector, and writes their paths to --out, which describes the pilot, so keep it out of the tree. From the save it reads
  * only the avatar's block.
  *
- * Three things aren't in that list:
+ * Two things aren't in that list:
  *
  *   Arms    A part says which sections of the body it covers. With no "Forearms" among them, the sim's long arms go in, and
  *           otherwise only its hands, unless something covers those too. The head says which skin they have.
  *   Colors  A part's model comes plain, and the sim multiplies it by a color from the part's description. A package can't
  *           ask for that, so a colored part is a changed copy of the model's short description, with its shape and textures
- *           still the sim's.
- *   How     the sim reads such a color isn't known, so there are two people: ME with it turned from sRGB to linear, as glTF
- *           has it, and ME_RAW with it as it stands.
+ *           still the sim's. The numbers are sRGB, and a model's are linear: used as they stand, black hair came out grey.
  */
 
 import { spawnSync } from "node:child_process"
@@ -88,8 +86,8 @@ function colors(cfg, choice, file) {
 }
 
 /** A model's description with those colors in it, naming the sim's shape and textures from where the copy will be. */
-function colored(text, folder, chosen, linear) {
-  const g = JSON.parse(text), to = (c) => (!linear ? c / 255 : c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4), done = []
+function colored(text, folder, chosen) {
+  const g = JSON.parse(text), to = (c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4), done = []
   for (const m of g.materials ?? []) if (chosen[m.name]) { (m.pbrMetallicRoughness ??= {}).baseColorFactor = [...chosen[m.name].map((c) => Number(to(c).toFixed(5))), 1]; done.push(m.name) }
   if (!done.length) throw new Error(`none of ${Object.keys(chosen).join(", ")} in ${folder}`)
   for (const f of [...(g.images ?? []), ...(g.buffers ?? [])]) {
@@ -106,40 +104,37 @@ function colored(text, folder, chosen, linear) {
 const bodyCfg = await need(base), sex = value(bodyCfg, "Gender"), build = { heavyweight: "_Heavy", thinweight: "_Thin" }[value(bodyCfg, "BodyMass")?.toLowerCase()] ?? ""
 const rigXml = `${COMMON}/model.Rig_${sex}${build}/Rig_${sex}${build}.xml`
 const rig = [...(await need(rigXml)).matchAll(/<LOD ModelFile="([^"]+)"/gi)].map((m) => inside(posix.dirname(rigXml), m[1]))
-const people = { ME: { linear: true }, ME_RAW: { linear: false } }
-for (const p of Object.values(people)) Object.assign(p, { rig, models: {}, textures: [], files: {} })
-const everyone = Object.values(people), covered = new Set()
+const me = { rig, models: {}, textures: [], files: {} }, covered = new Set()
 let skin
 for (const part of list) {
   const cfg = await need(part.file), home = posix.dirname(part.file), model = value(cfg, "model"), name = value(cfg, "partgroup").toLowerCase(), files = await levels(home, model), shape = await need(files[0])
   for (const m of cfg.matchAll(/SectionId\.\d+\s*=\s*"([^"]+)"/g)) covered.add(m[1].toLowerCase())
   skin ??= /\[EnforceBiometrics\][\s\S]*?SkinColor\s*=\s*"(\d+)"/i.exec(cfg)?.[1]
   const chosen = colors(cfg, part, part.file), dyed = Object.keys(chosen).length > 0
-  for (const p of everyone) {
-    p.textures.push(`${home}/texture`)
-    if (!dyed) { p.models[name] = files; continue }
-    const own = `${HOME}/${p.linear ? "ME" : "ME_RAW"}_${name}.gltf`
-    p.files[own] = colored(shape, posix.dirname(files[0]), chosen, p.linear)
-    p.models[name] = [own]
-    p.textures.push(posix.dirname(files[0]))
+  me.textures.push(`${home}/texture`)
+  me.models[name] = files
+  if (dyed) {
+    const own = `${HOME}/ME_${name}.gltf`
+    me.files[own] = colored(shape, posix.dirname(files[0]), chosen)
+    me.models[name] = [own]
+    me.textures.push(posix.dirname(files[0]))
   }
   console.log(`${name}: ${value(cfg, "title")}${dyed ? `, colored ${[...new Set(Object.values(chosen).map((c) => c.join(" ")))].join(" and ")}` : ""}`)
 }
 if (!covered.has("hands")) {
   if (!skin) throw new Error("the head doesn't say which skin the arms have")
   const kind = covered.has("forearms") ? "Arms_Hand" : "Arms_Long", files = await levels(`${ARMS}/${kind}`, `Adult_${sex}`)
-  for (const p of everyone) { p.models.arms = files; p.textures.push(`${ARMS}/${kind}/texture.${skin}`) }
+  me.models.arms = files
+  me.textures.push(`${ARMS}/${kind}/texture.${skin}`)
   console.log(`arms: ${kind}, skin ${skin}`)
 }
 // A part's own textures come first, and then wherever its texture.cfg sends the sim next, which is often back to itself.
-for (const p of everyone) {
-  const seen = new Set(), fresh = (t) => !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())
-  p.textures = p.textures.filter(fresh)
-  for (let k = 0; k < p.textures.length; k++) for (const [, next] of ((await read(`${p.textures[k]}/texture.cfg`)) ?? "").matchAll(/fallback\.\d+\s*=\s*(\S+)/gi)) p.textures.push(...[inside(p.textures[k], next).replace(/\/$/, "")].filter(fresh))
-  for (const m of Object.values(p.models)) if (!p.files[m[0]]) await need(m[0])
-}
+const seen = new Set(), fresh = (t) => !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())
+me.textures = me.textures.filter(fresh)
+for (let k = 0; k < me.textures.length; k++) for (const [, next] of ((await read(`${me.textures[k]}/texture.cfg`)) ?? "").matchAll(/fallback\.\d+\s*=\s*(\S+)/gi)) me.textures.push(...[inside(me.textures[k], next).replace(/\/$/, "")].filter(fresh))
+for (const m of Object.values(me.models)) if (!me.files[m[0]]) await need(m[0])
 await need(rig[0])
 await insp.evaluate("delete window.DUALINPUT_P58_FILE;1")
 insp.close()
-fs.writeFileSync(arg("out"), JSON.stringify(people, null, 1))
-console.log(`body: ${sex}${build.replace("_", ", ")}, on ${posix.basename(rig[0])}; ${Object.keys(people.ME.models).length} parts, ${Object.keys(people.ME.files).length} of them colored copies, ${people.ME.textures.length} texture folders`)
+fs.writeFileSync(arg("out"), JSON.stringify({ ME: me }, null, 1))
+console.log(`body: ${sex}${build.replace("_", ", ")}, on ${posix.basename(rig[0])}; ${Object.keys(me.models).length} parts, ${Object.keys(me.files).length} of them colored copies, ${me.textures.length} texture folders`)

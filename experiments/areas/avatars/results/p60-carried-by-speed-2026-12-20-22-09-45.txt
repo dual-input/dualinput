@@ -1,0 +1,15 @@
+p60-carried-by-speed, SunRise 12.2.282174.999, SimConnect 12.2.0.0, ended by the end
+StaticObject, held: 57mm off in the middle, 163mm for 19 in 20, 592mm at most; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 416 frames at 83 a second (11.9ms, give or take 0.9), 130kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+SimpleObject, carried_body: 992mm off in the middle, 1141mm for 19 in 20, 1412mm at most; on average -107mm ahead, -116mm right, -350mm up; kept 90% of the velocity; moved in 100% of frames; 419 frames at 84 a second (11.9ms, give or take 0.8), 132kt
+SimpleObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+SimpleObjectSim, carried_body: 850mm off in the middle, 996mm for 19 in 20, 1239mm at most; on average -96mm ahead, -113mm right, -301mm up; kept 90% of the velocity; moved in 100% of frames; 482 frames at 96 a second (10.3ms, give or take 0.9), 131kt
+SimpleObjectSim, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 1, 0 within 100m of the Baron
+Container, carried_body: 919mm off in the middle, 1188mm for 19 in 20, 2301mm at most; on average -113mm ahead, -134mm right, -359mm up; kept 90% of the velocity; moved in 100% of frames; 403 frames at 81 a second (11.5ms, give or take 6.0), 131kt
+Container, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+GroundVehicle, carried_body: 386mm off in the middle, 457mm for 19 in 20, 572mm at most; on average -104mm ahead, -124mm right, -345mm up; kept 90% of the velocity; moved in 100% of frames; 419 frames at 84 a second (11.9ms, give or take 0.9), 131kt
+GroundVehicle, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 1, 0 within 100m of the Baron
+Parachute, carried_body: 11mm off in the middle, 15mm for 19 in 20, 22mm at most; on average -8mm ahead, 0mm right, -8mm up; kept 99% of the velocity; moved in 100% of frames; 407 frames at 81 a second (12.2ms, give or take 1.1), 132kt
+Parachute, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+StaticObject, held: 51mm off in the middle, 156mm for 19 in 20, 382mm at most; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 422 frames at 84 a second (11.7ms, give or take 0.9), 132kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron

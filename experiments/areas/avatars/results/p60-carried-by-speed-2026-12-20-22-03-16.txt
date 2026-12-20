@@ -1,0 +1,11 @@
+p60-carried-by-speed, SunRise 12.2.282174.999, SimConnect 12.2.0.0, ended by the end
+StaticObject, held: 49mm off in the middle, 143mm for 19 in 20, 290mm at most; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 492 frames at 82 a second (12.0ms, give or take 1.1), 124kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+Parachute, carried_body: 14mm off in the middle, 18mm for 19 in 20, 26mm at most; on average -11mm ahead, -0mm right, -9mm up; kept 99% of the velocity; moved in 100% of frames; 457 frames at 76 a second (13.1ms, give or take 0.9), 125kt
+Parachute, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+Parachute, banked_body: 13mm off in the middle, 16mm for 19 in 20, 53mm at most; on average -11mm ahead, 0mm right, -7mm up; kept 99% of the velocity; moved in 100% of frames; 480 frames at 80 a second (12.4ms, give or take 1.2), 138kt
+Aircraft, carried_body: 1mm off in the middle, 1mm for 19 in 20, 1mm at most; on average -1mm ahead, -0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 444 frames at 74 a second (13.1ms, give or take 1.7), 125kt
+Aircraft, as traffic: SimConnect lists 2 aircraft within 300m, the figure among them; the sim's traffic list has 1, 0 within 100m of the Baron
+Aircraft, banked_body: 0mm off in the middle, 1mm for 19 in 20, 1mm at most; on average -0mm ahead, 0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 487 frames at 81 a second (12.3ms, give or take 0.8), 137kt
+StaticObject, held: 52mm off in the middle, 165mm for 19 in 20, 416mm at most; on average 1mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 477 frames at 79 a second (12.2ms, give or take 1.5), 124kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron

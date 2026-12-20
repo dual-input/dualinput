@@ -5,7 +5,8 @@
  *   node experiments/areas/avatars/p60-carried-by-speed.mjs                 with the Baron 58P parked and nobody at the controls
  *   ... --kinds Human,Boat                                                  only those kinds of object
  *   ... --pictures                                                          ten pictures of each kind after its measurements
- *   ... --kinds Aircraft --legs carried_body,banked_body --seconds 12       only those tries of the aircraft, each for 12s
+ *   ... --kinds Aircraft --legs carried_body,banked_body --seconds 12       only those tries, of every kind named, each for 12s
+ *   ... --up 3                                                              held 3m above the seat, clear of the cockpit
  *
  * Today's figures are held by writing where the seat will be a frame later, as if the next frame took as long as the last, and
  * with the frame rate free that leaves them 5cm off in the middle and 17cm for one frame in 20 at 160kt (p59). Here,
@@ -31,10 +32,11 @@
  *
  * On 2026-12-20 the sim moved none of the kinds by the velocity: carried, they sat exactly a frame's travel behind the seat
  * (results/p60-carried-by-speed-2026-12-20-20-44-41.txt). As an aircraft given the body velocity, they sat within 1mm (-21-06-29
- * and -21-09-53), but counted as traffic, which a TCAS warns of (p60-on-tcas.mjs).
+ * and -21-09-53), but counted as traffic, which a TCAS warns of (p60-on-tcas.mjs). As a parachute given the body velocity, they
+ * weren't traffic, but sat about 12mm short and shivered by a millimeter or two (-21-52-48 and -22-03-16).
  */
 
-import { CameraData, CameraDataMask, InitPosition, PositionReferential } from "node-simconnect"
+import { CameraData, CameraDataMask, InitPosition, PositionReferential, SimConnectDataType, Waypoint } from "node-simconnect"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -55,7 +57,8 @@ const arg = (name) => (process.argv.includes(`--${name}`) ? process.argv[process
 const ONLY = arg("kinds")?.split(","), PICTURES = process.argv.includes("--pictures"), RAD = Math.PI / 180, EARTH_M = 6_371_000
 const SECONDS = Number(arg("seconds") ?? 5), ONLY_LEGS = arg("legs")?.split(",")
 const { origin, home } = createReacher(new Map(JSON.parse(fs.readFileSync(SKELETON, "utf8"))))
-const SPOT = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] }
+// --up raises where they're held, in meters, to keep a kind that collides clear of the cockpit.
+const SPOT = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] + Number(arg("up") ?? 0) }
 
 if (!fs.existsSync(path.join(communityDir(), PACKAGE, "SimObjects", "Misc", kindTitle(KINDS[0])))) throw new Error(`${PACKAGE} in Community has no kinds of object: build p58 again, and install it with the sim closed`)
 const rec = new Recorder("p60-carried-by-speed", { area: "avatars" }), sim = await Sim.connect(rec, { name: "DUALINPUT_P60 carried" })
@@ -158,6 +161,24 @@ async function asTraffic(kind) {
   kept.push({ kind, leg: "traffic", nearby, listed, person })
 }
 
+// ------------------------------------------------ steering
+
+/** Gives the figure somewhere to go, for kinds the sim's own AI drives: one waypoint 2km ahead of the seat along the aircraft's
+ * track, at the aircraft's speed (SimConnect's AI WAYPOINT LIST, flagged with the speed it asks for and to work out its climb),
+ * and AI DESIRED SPEED and HEADING, in case those are what that kind's AI reads. */
+const WAYPOINTS = 59_100, SPEED_REQUESTED = 4, COMPUTE_VERTICAL_SPEED = 16
+let steerable = false
+async function steering(id) {
+  if (!steerable) { sim.send("define the waypoint list", () => sim.handle.addToDataDefinition(WAYPOINTS, "AI WAYPOINT LIST", "number", SimConnectDataType.WAYPOINT)); steerable = true }
+  const r = await sim.read([...POSE, ...VELOCITY], { label: "steering" }), [lat, lon, alt, hdg, pitch, bank] = POSE.map(([n]) => r.get(n))
+  const [east, up, north] = VELOCITY.map(([n]) => r.get(n) * 0.3048), level = Math.hypot(east, north)
+  if (level < 1 || id !== person) return
+  const seat = seatAt({ lat, lon, alt, hdg, pitch, bank }), k = 2000 / level, knots = Math.hypot(east, up, north) / 0.5144
+  const wp = Object.assign(new Waypoint(), { latitude: seat.latitude + (north * k) / EARTH_M / RAD, longitude: seat.longitude + (east * k) / (EARTH_M * Math.cos(lat * RAD)) / RAD, altitude: seat.altitude + (up * k) / 0.3048, flags: SPEED_REQUESTED | COMPUTE_VERTICAL_SPEED, speed: knots, throttle: 100 })
+  sim.send("steer", () => sim.handle.setDataOnSimObject(WAYPOINTS, id, [wp]))
+  sim.set([["AI DESIRED SPEED", "knots"], ["AI DESIRED HEADING", "degrees"]], [knots, (Math.atan2(east, north) / RAD + 360) % 360], { object: id, quiet: true, record: false })
+}
+
 // ------------------------------------------------ each kind
 
 const LEGS = {
@@ -165,6 +186,8 @@ const LEGS = {
   // With the aircraft's velocity in its own frame, as our FS Copilot work gave traffic aircraft.
   carried_body: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, freeze: 0, bank: 0 }, coasting_body: { MODE: 6, LEAD: 0, CARRY_POS: 0, CARRY_BODY: 1, freeze: 0, bank: 0 },
   banked_body: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, freeze: 0, bank: -30 },
+  // Driven by the kind's own AI toward a waypoint at the aircraft's speed: put in the seat every frame, or once.
+  steered: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true }, steered_coasting: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true, once: true },
 }
 // An aircraft is created as traffic outside ATC, and let go by the sim's AI pilot, as our FS Copilot work did with traffic.
 const createAircraft = async (init) => {
@@ -173,28 +196,32 @@ const createAircraft = async (init) => {
   sim.release(r.id)
   return r
 }
-const runs = [["StaticObject", ["held"]], ...[...KINDS, "Aircraft"].filter((k) => !ONLY || ONLY.includes(k)).map((k) => [k, k === "Aircraft" ? ["carried", "carried_body", "coasting", "coasting_body", "banked", "banked_body"].filter((l) => !ONLY_LEGS || ONLY_LEGS.includes(l)) : ["carried", "coasting", "banked"]]), ["StaticObject", ["held"]]]
+const runs = [["StaticObject", ["held"]], ...(ONLY ?? [...KINDS, "Aircraft"]).map((k) => [k, ONLY_LEGS ?? (k === "Aircraft" ? ["carried", "carried_body", "coasting", "coasting_body", "banked", "banked_body"] : ["carried", "coasting", "banked"])]), ["StaticObject", ["held"]]]
 for (const [kind, legs] of runs) {
   const init = Object.assign(new InitPosition(), { ...seatAt(await where()), onGround: false, airspeed: 0 })
-  const r = kind === "Aircraft" ? await createAircraft(init) : await sim.spawn(kindTitle(kind), "", init)
+  // AircraftObject is the same aircraft created as a plain object, the way every other kind is, in place of as traffic.
+  const r = kind === "Aircraft" ? await createAircraft(init) : await sim.spawn(kind === "AircraftObject" ? AIRCRAFT : kindTitle(kind), "", init)
   if (r.id === undefined) { line(`${kind}: not created, ${r.error}`); continue }
   person = r.id
   await sleep(1500)
   tell({ ...SPOT, SIGN_PITCH: -1, SIGN_BANK: -1, CARRY_SPIN: 1, CARRY_TURN: 1, OBJECT: person, SEAT: person })
   for (const leg of legs) {
-    const { freeze, bank, ...values } = LEGS[leg]
+    const { freeze, bank, steer, once, ...values } = LEGS[leg]
     for (const e of FREEZES) sim.transmit(e, [freeze], { object: person, quiet: true })
     tell({ CARRY_POS: 1, CARRY_BODY: 0, ...values })
     sim.transmit("THROTTLE_SET", [10_500])
     jump(sim, { ...ground, alt: ground.alt + 3000, pitch: -3, bank, airspeed: 165, onGround: false })
+    const steered = steer ? setInterval(() => steering(person).catch(() => {}), 250) : null
     await sleep(2000)
-    // Coasting is put in the seat once, after the jump.
+    // Coasting is put in the seat once, after the jump; steered coasting by a moment of mode 1, then nothing but its own AI.
     tell({ CARRY_FIX: 1 })
+    if (once) { await sleep(150); tell({ MODE: 0 }) }
     await sleep(500)
     const rows = await sim.burst(WATCH, SECONDS * 1000, { label: `${kind} ${leg}` }), s = sums(rows)
+    clearInterval(steered)
     line(told(kind, leg, s))
     kept.push({ kind, leg, sums: s, rows: rows.map((x) => x.values) })
-    if (leg === "held" || (kind === "Aircraft" && leg === "carried")) await asTraffic(kind)
+    if (leg === "held" || leg === "carried_body" || (kind === "Aircraft" && leg === "carried")) await asTraffic(kind)
     if (PICTURES && leg !== "coasting") for (let k = 0; k < 10; k++) { await shooter.shot(`${leg}_${kind}-${k}`); await sleep(120) }
   }
   away()

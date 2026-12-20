@@ -1,0 +1,8 @@
+p60-carried-by-speed, SunRise 12.2.282174.999, SimConnect 12.2.0.0, ended by the end
+StaticObject, held: 56mm off in the middle, 171mm for 19 in 20, 538mm at most; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 412 frames at 82 a second (12.0ms, give or take 0.9), 130kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+AircraftObject, carried_body: 2mm off in the middle, 3mm for 19 in 20, 4mm at most; on average -1mm ahead, 1mm right, -2mm up; kept 100% of the velocity; moved in 100% of frames; 391 frames at 78 a second (12.6ms, give or take 1.0), 131kt
+AircraftObject, as traffic: SimConnect lists 2 aircraft within 300m, the figure among them; the sim's traffic list has 1, 0 within 100m of the Baron
+AircraftObject, banked_body: 4mm off in the middle, 5mm for 19 in 20, 7mm at most; on average -1mm ahead, -2mm right, -3mm up; kept 100% of the velocity; moved in 100% of frames; 395 frames at 79 a second (12.5ms, give or take 0.9), 143kt
+StaticObject, held: 53mm off in the middle, 153mm for 19 in 20, 353mm at most; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 406 frames at 81 a second (12.3ms, give or take 0.9), 131kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron

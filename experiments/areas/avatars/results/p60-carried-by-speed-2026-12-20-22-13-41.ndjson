@@ -1,0 +1,99 @@
+{"t":1797804821304,"s":0.023,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797804821322,"s":0.041,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804821322,"s":0.041,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797804821322,"s":0.041,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797804823423,"s":2.142,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 1 at priority highest, tagged to object 57327647","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804823423,"s":2.142,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 1 at priority highest, tagged to object 57327647","event":"FREEZE_ALTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804823423,"s":2.142,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 1 at priority highest, tagged to object 57327647","event":"FREEZE_ATTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804823424,"s":2.143,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797804823424,"s":2.143,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797804823431,"s":2.15,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804823431,"s":2.15,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804823432,"s":2.151,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804823438,"s":2.157,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804823438,"s":2.157,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804823674,"s":2.393,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804823674,"s":2.393,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804830947,"s":9.666,"kind":"result","text":"StaticObject, held: 56mm off in the middle, 171mm for 19 in 20, 538mm at most; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 412 frames at 82 a second (12.0ms, give or take 0.9), 130kt"}
+{"t":1797804839091,"s":17.81,"kind":"result","text":"StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron"}
+{"t":1797804839092,"s":17.811,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804839092,"s":17.811,"kind":"jump","text":"back on the ground"}
+{"t":1797804839092,"s":17.811,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804839098,"s":17.817,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804839098,"s":17.817,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804839099,"s":17.818,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804839104,"s":17.823,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804839104,"s":17.823,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804839839,"s":18.558,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804839839,"s":18.558,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804843140,"s":21.859,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327648","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804843140,"s":21.859,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327648","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804843140,"s":21.859,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327648","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804843140,"s":21.859,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797804843140,"s":21.859,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797804843141,"s":21.86,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804843141,"s":21.86,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804843142,"s":21.861,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804843146,"s":21.865,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804843147,"s":21.866,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804843381,"s":22.1,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804843382,"s":22.101,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804850668,"s":29.387,"kind":"result","text":"AircraftObject, carried_body: 2mm off in the middle, 3mm for 19 in 20, 4mm at most; on average -1mm ahead, 1mm right, -2mm up; kept 100% of the velocity; moved in 100% of frames; 391 frames at 78 a second (12.6ms, give or take 1.0), 131kt"}
+{"t":1797804858796,"s":37.515,"kind":"result","text":"AircraftObject, as traffic: SimConnect lists 2 aircraft within 300m, the figure among them; the sim's traffic list has 1, 0 within 100m of the Baron"}
+{"t":1797804858796,"s":37.515,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327648","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804858796,"s":37.515,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327648","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804858796,"s":37.515,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327648","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804858796,"s":37.515,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797804858797,"s":37.516,"kind":"jump","text":"to 3184ft at 165kt, banked 30° to the right"}
+{"t":1797804858802,"s":37.521,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804858802,"s":37.521,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804858803,"s":37.522,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804858806,"s":37.525,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804858807,"s":37.526,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804859115,"s":37.834,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804859115,"s":37.834,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804866317,"s":45.036,"kind":"result","text":"AircraftObject, banked_body: 4mm off in the middle, 5mm for 19 in 20, 7mm at most; on average -1mm ahead, -2mm right, -3mm up; kept 100% of the velocity; moved in 100% of frames; 395 frames at 79 a second (12.5ms, give or take 0.9), 143kt"}
+{"t":1797804866317,"s":45.036,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804866317,"s":45.036,"kind":"jump","text":"back on the ground"}
+{"t":1797804866317,"s":45.036,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804866326,"s":45.045,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804866327,"s":45.046,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804866327,"s":45.046,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804866331,"s":45.05,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804866331,"s":45.05,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804866985,"s":45.704,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804866985,"s":45.704,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804870334,"s":49.053,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 1 at priority highest, tagged to object 57327649","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804870334,"s":49.053,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 1 at priority highest, tagged to object 57327649","event":"FREEZE_ALTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804870334,"s":49.053,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 1 at priority highest, tagged to object 57327649","event":"FREEZE_ATTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804870334,"s":49.053,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797804870334,"s":49.053,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797804870335,"s":49.054,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804870335,"s":49.054,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804870335,"s":49.054,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804870340,"s":49.059,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804870341,"s":49.06,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804870578,"s":49.297,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804870578,"s":49.297,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804877861,"s":56.58,"kind":"result","text":"StaticObject, held: 53mm off in the middle, 153mm for 19 in 20, 353mm at most; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 406 frames at 81 a second (12.3ms, give or take 0.9), 131kt"}
+{"t":1797804885962,"s":64.681,"kind":"result","text":"StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron"}
+{"t":1797804885962,"s":64.681,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804885962,"s":64.681,"kind":"jump","text":"back on the ground"}
+{"t":1797804885962,"s":64.681,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804885967,"s":64.686,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804885967,"s":64.686,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804885967,"s":64.686,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804885971,"s":64.69,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804885971,"s":64.69,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804886640,"s":65.359,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804886640,"s":65.359,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797804888466,"s":67.185,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797804888466,"s":67.185,"kind":"jump","text":"back on the ground"}
+{"t":1797804888466,"s":67.185,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797804888467,"s":67.186,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797804888467,"s":67.186,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797804888468,"s":67.187,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797804888472,"s":67.191,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797804888472,"s":67.191,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797804888731,"s":67.45,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797804888731,"s":67.45,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}

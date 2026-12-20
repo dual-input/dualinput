@@ -2,6 +2,7 @@
  * p60, on TCAS: does a TCAS in the sim show p60's aircraft figure, and does switching its transponder off keep it off?
  *
  *   node experiments/areas/avatars/p60-on-tcas.mjs          with the Baron 58P parked, and its traffic page in view
+ *   ... --kind Parachute                                    the figure as another of p58's kinds of object in place of an aircraft
  *
  * p58's package has to be in Community with DUALINPUT_P58_KIND_Aircraft, and crosscheck-p12-follow 0.7.1 or later, both since
  * before the sim started. Whoever watches the traffic page says what it showed:
@@ -25,8 +26,10 @@ import { sleep } from "../aircraft/lib/out.mjs"
 import { Sim } from "../aircraft/lib/sim.mjs"
 import { Inspector, listPages, runProbe } from "../../tools/inspector.mjs"
 import { jump } from "./lib/aloft.mjs"
-import { AIRCRAFT, SKELETON } from "./p58-avatar-in-cockpit/build.mjs"
+import { AIRCRAFT, kindTitle, SKELETON } from "./p58-avatar-in-cockpit/build.mjs"
 import { createReacher } from "./p58-avatar-in-cockpit/reacher.mjs"
+
+const KIND = process.argv.includes("--kind") ? process.argv[process.argv.indexOf("--kind") + 1] : "Aircraft"
 
 const { origin } = createReacher(new Map(JSON.parse(fs.readFileSync(SKELETON, "utf8"))))
 const SEAT = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] }, NM = 1852, FT = 0.3048, RAD = Math.PI / 180, EARTH_M = 6_371_000
@@ -50,14 +53,14 @@ const listed = async () => {
   const out = (await runProbe(insp, `Coherent.call("GET_AIR_TRAFFIC").then(function (l) { console.log(JSON.stringify(l || [])) }, function (e) { console.log("refused " + e) })`, { settle: 800 })).trim()
   try { const l = JSON.parse(out.split("\n").at(-1)); return `${l.length} in the sim's traffic list${l.some((t) => t.uId === figure) ? ", the figure among them" : ""}` } catch { return out }
 }
-const state = async () => { const v = await sim.read(XPDR, { object: figure }); return `transponder state ${v.get("TRANSPONDER STATE:1")}, code ${v.get("TRANSPONDER CODE:1")}, available ${v.get("TRANSPONDER AVAILABLE")}` }
+const state = async () => { try { const v = await sim.read(XPDR, { object: figure }); return `transponder state ${v.get("TRANSPONDER STATE:1")}, code ${v.get("TRANSPONDER CODE:1")}, available ${v.get("TRANSPONDER AVAILABLE")}` } catch (e) { return `no transponder read: ${e.message}` } }
 const xpdr = (on) => sim.set([XPDR[0]], [on], { object: figure, quiet: true })
 try {
-  const first = at(NM, 1000)
-  const c = await sim.ask(`create ${AIRCRAFT}`, 5000, (req) => sim.handle.aICreateNonATCAircraftEx1(AIRCRAFT, "", "DI58", Object.assign(new InitPosition(), { latitude: first[0], longitude: first[1], altitude: first[2], heading: hdg, onGround: false, airspeed: 0 }), req), (a) => ({ id: a.objectID }))
+  const first = at(NM, 1000), init = Object.assign(new InitPosition(), { latitude: first[0], longitude: first[1], altitude: first[2], heading: hdg, onGround: false, airspeed: 0 })
+  const c = KIND === "Aircraft" ? await sim.ask(`create ${AIRCRAFT}`, 5000, (req) => sim.handle.aICreateNonATCAircraftEx1(AIRCRAFT, "", "DI58", init, req), (a) => ({ id: a.objectID })) : await sim.spawn(kindTitle(KIND), "", init)
   if (c.id === undefined) throw new Error(`the figure wasn't created: ${c.error ?? "no reply"}`)
   figure = c.id
-  sim.release(figure)
+  if (KIND === "Aircraft") sim.release(figure)
   for (const e of FREEZES) sim.transmit(e, [1], { object: figure, quiet: true })
   sim.set(POSE, first, { object: figure, quiet: true })
   await sleep(1500)

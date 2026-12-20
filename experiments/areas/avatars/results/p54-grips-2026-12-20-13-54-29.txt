@@ -1,0 +1,94 @@
+Baron 58: 510 moving parts, 219 with a telling name, 201 agree (92%)
+Aerostar 600: 301 moving parts, 146 with a telling name, 101 agree (69%)
+Fenix A320: 1031 moving parts, 548 with a telling name, 508 agree (93%)
+iniBuilds A350: 887 moving parts, 101 with a telling name, 78 agree (77%)
+iniBuilds A380: 943 moving parts, 122 with a telling name, 104 agree (85%)
+Synaptic A220: 626 moving parts, 113 with a telling name, 101 agree (89%)
+
+name says \ motion says    press  flip pinch  grab
+press                         500     4     0     5
+flip                           27   244    27    26
+pinch                          14     1   249     2
+grab                           27    17     6   100
+together 1093 of 1249
+
+press seen as flip: 4
+  Fenix A320  Misc_Oxygen_Mask_2_Test_FO_Button  14°  0.0mm  off 10  far 20  size 28mm
+  Fenix A320  Misc_Oxygen_Mask_1_Test_FO_Button  14°  0.0mm  off 10  far 20  size 28mm
+  Fenix A320  Misc_Oxygen_Mask_1_Test_Captain_Button  14°  0.0mm  off 10  far 20  size 28mm
+  Fenix A320  Misc_Oxygen_Mask_2_Test_Captain_Button  14°  0.0mm  off 10  far 20  size 28mm
+
+press seen as grab: 5
+  Fenix A320  Fire_Engine_1_Button  0°  18.3mm  off 0  far 0  size 78mm
+  Fenix A320  Fire_Engine_2_Button  0°  18.3mm  off 0  far 0  size 78mm
+  Fenix A320  Fire_APU_Button  0°  18.3mm  off 0  far 0  size 78mm
+  iniBuilds A380  WINDOW_LEFT_BUTTON  0°  16.0mm  off 0  far 0  size 43mm
+  iniBuilds A380  WINDOW_RIGHT_BUTTON  0°  16.0mm  off 0  far 0  size 43mm
+
+flip seen as press: 27
+  Aerostar 600  SWITCH_AmpVolt_meter_selector  0°  2.2mm  off 0  far 0  size 23mm
+  Aerostar 600  SWITCH_AP_att  0°  2.3mm  off 0  far 0  size 25mm
+  Aerostar 600  SWITCH_AP_gs  0°  2.3mm  off 0  far 0  size 25mm
+  Aerostar 600  SWITCH_Warnings_test  0°  3.2mm  off 0  far 0  size 5mm
+  Fenix A320  EFIS_1_NAV_2_Switch  0°  0.6mm  off 0  far 0  size 29mm
+  Fenix A320  Misc_Chart_Light_FO_Switch  15°  0.0mm  off 1  far 10  size 29mm
+  iniBuilds A380  EVAC_SWITCH  0°  4.0mm  off 0  far 0  size 35mm
+
+flip seen as pinch: 27
+  Baron 58  ELECTRICAL_Switch_Magneto_1  120°  0.0mm  off 0  far 17  size 43mm
+  Aerostar 600  SWITCH_Generator_1  28°  0.0mm  off 0  far 16  size 37mm
+  Aerostar 600  SWITCH_Cabin_fan  28°  0.0mm  off 0  far 16  size 37mm
+  Aerostar 600  SWITCH_Light_cabin  28°  0.0mm  off 0  far 16  size 37mm
+  Aerostar 600  SWITCH_Trim_rudder  40°  0.0mm  off 4  far 13  size 40mm
+  Aerostar 600  SWITCH_Light_cabin_4_pax  90°  0.0mm  off 0  far 9  size 28mm
+  Fenix A320  OverheadMisc_ELT_Switch_Cover  90°  0.0mm  off 5  far 18  size 32mm
+
+flip seen as grab: 26
+  Baron 58  PASSENGER_Switch_Cabin_Heat_1_Stem  0°  40.0mm  off 0  far 0  size 97mm
+  Baron 58  LANDING_GEAR_Switch_ParkingBrake_Stem  0°  40.0mm  off 0  far 0  size 97mm
+  Aerostar 600  ANIM_Door_lock_R  0°  30.8mm  off 0  far 0  size 23mm
+  iniBuilds A350  GRAVITY_GEAR_COVER  110°  0.0mm  off 39  far 83  size 105mm
+  iniBuilds A350  SKEL_A350_INT_TABLE_CPT_002  0°  195.3mm  off 0  far 0  size 498mm
+  iniBuilds A380  TRAY_COVER_CPT  180°  1.7mm  off 64  far 129  size 367mm
+  Synaptic A220  SKEL_TRAY_COVER_CPT001  180°  0.0mm  off 63  far 131  size 347mm
+
+pinch seen as press: 14
+  Baron 58  GTN_750_inknob_push  0°  0.7mm  off 0  far 0  size 14mm
+  Baron 58  AltitudeSelector_KnobPull  0°  4.0mm  off 0  far 0  size 10mm
+  Baron 58  Rnav_KnobPull_R  0°  4.5mm  off 0  far 0  size 10mm
+  Baron 58  GTN650_KnobSmallPush  0°  0.8mm  off 0  far 0  size 14mm
+  Aerostar 600  KNOB_Radio_nav2_pull  0°  2.4mm  off 0  far 0  size 13mm
+  Aerostar 600  KNOB_Radio_com2_pull  0°  2.4mm  off 0  far 0  size 13mm
+  iniBuilds A380  SKEL_OXY_2_KNOB_PUSH  0°  1.7mm  off 0  far 0  size 23mm
+
+pinch seen as flip: 1
+  Aerostar 600  KNOB_Yoke_trim  40°  0.0mm  off 4  far 10  size 24mm
+
+pinch seen as grab: 2
+  iniBuilds A350  SKEL_A350_INT_HUD_LEFT_ROT  90°  0.0mm  off 106  far 258  size 429mm
+  iniBuilds A350  SKEL_A350_INT_HUD_RIGHT_ROT  90°  0.0mm  off 106  far 258  size 429mm
+
+grab seen as press: 27
+  Fenix A320  PedestalMisc_Spoilers_Lever_Brushes_14  0°  10.0mm  off 0  far 0  size 19mm
+  Fenix A320  PedestalMisc_Spoilers_Lever_Brushes_10  0°  10.0mm  off 0  far 0  size 19mm
+  Fenix A320  PedestalMisc_Spoilers_Lever_Brushes_6  0°  10.0mm  off 0  far 0  size 19mm
+  Fenix A320  PedestalMisc_Spoilers_Lever_Brushes_2  0°  10.0mm  off 0  far 0  size 19mm
+  iniBuilds A350  ENG_THROTTLE_ATHR_DISC_RIGHT  0°  1.6mm  off 0  far 0  size 16mm
+  iniBuilds A350  SKEL_FO_VISOR_BACK_Handle_002  23°  575.1mm  off 8  far 86  size 657mm
+  Synaptic A220  MISC_Spoiler_Lever_Base  0°  1.0mm  off 0  far 0  size 125mm
+
+grab seen as flip: 17
+  Baron 58  HANDLING_Lever_Flaps  40°  1.6mm  off 15  far 33  size 43mm
+  iniBuilds A350  COCKPIT_DOOR_HANDLE_BASE  180°  0.0mm  off 14  far 38  size 89mm
+  iniBuilds A350  SKEL_A350_INT_SEAT_CPT_Lever_Disco  22°  0.0mm  off 24  far 50  size 62mm
+  iniBuilds A380  COCKPIT_DOOR_HANDLE_BASE_CS_mesh  180°  0.0mm  off 14  far 38  size 89mm
+  iniBuilds A380  SKEL_SEAT_FO_Backrest_Lever  45°  0.0mm  off 29  far 53  size 62mm
+  Synaptic A220  FO_PEDAL_ADJUST_HANDLE  90°  2.6mm  off 28  far 58  size 64mm
+
+grab seen as pinch: 6
+  Aerostar 600  SKEL_DoorTop_handle  45°  0.0mm  off 0  far 52  size 109mm
+  Fenix A320  PedestalMisc_Parking_Brake_Handle  90°  4.0mm  off 10  far 32  size 79mm
+  Fenix A320  Misc_Emergency_Gear_Lever  360°  0.0mm  off 2  far 25  size 68mm
+  iniBuilds A350  SKEL_CPT_VISOR_SIDE_Handle_002  85°  576.8mm  off 1  far 36  size 619mm
+  Synaptic A220  ENG_THROTTLE_REV_RIGHT  30°  0.0mm  off 11  far 33  size 50mm
+  Synaptic A220  ENG_THROTTLE_REV_LEFT  30°  0.0mm  off 11  far 33  size 50mm

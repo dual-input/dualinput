@@ -1,0 +1,17 @@
+pilot's eye in the cockpit model: 0.52, 0.47, 0.79
+LOD0: 2527 meshes, 2576081 triangles, 2180113 vertices, positions and indices 41.6 MB, our built model at the 58P's bytes a triangle 93.8 MB
+   within 1 m: 1658118 triangles (64%), in 2237 meshes that hold 2024476; built 60.4 MB
+   within 1.5 m: 2068024 triangles (80%), in 2389 meshes that hold 2311980; built 75.3 MB
+   within 2 m: 2511887 triangles (98%), in 2519 meshes that hold 2569130; built 91.4 MB
+LOD1: 1684 meshes, 1224746 triangles, 1374250 vertices, positions and indices 23.8 MB, our built model at the 58P's bytes a triangle 44.6 MB
+   within 1 m: 779035 triangles (64%), in 1373 meshes that hold 921632; built 28.4 MB
+   within 1.5 m: 979012 triangles (80%), in 1549 meshes that hold 1079327; built 35.6 MB
+   within 2 m: 1193042 triangles (97%), in 1676 meshes that hold 1220015; built 43.4 MB
+LOD2: 1630 meshes, 629024 triangles, 857321 vertices, positions and indices 14.1 MB, our built model at the 58P's bytes a triangle 22.9 MB
+   within 1 m: 390811 triangles (62%), in 1326 meshes that hold 471928; built 14.2 MB
+   within 1.5 m: 500440 triangles (80%), in 1498 meshes that hold 554657; built 18.2 MB
+   within 2 m: 613030 triangles (97%), in 1622 meshes that hold 626715; built 22.3 MB
+LOD3: 735 meshes, 301696 triangles, 445313 vertices, positions and indices 7.2 MB, our built model at the 58P's bytes a triangle 11.0 MB
+   within 1 m: 172393 triangles (57%), in 519 meshes that hold 218365; built 6.3 MB
+   within 1.5 m: 228476 triangles (76%), in 636 meshes that hold 259458; built 8.3 MB
+   within 2 m: 292866 triangles (97%), in 730 meshes that hold 300491; built 10.7 MB

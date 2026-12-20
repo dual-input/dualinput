@@ -71,6 +71,15 @@ function build() {
     const held = GRIP_ORDER.map((n) => gripTurns(bones, s, n))
     plays.push({ name: `GRIP_${s[0]}`, length: GRIP_ORDER.length - 1, code: number(`GRIP_${s[0]}`, GRIP_ORDER.length - 1), channels: Object.keys(held[0]).map((bone) => ({ bone, keys: held.map((h) => h[bone]) })) })
   }
+  // In flight, crosscheck-p12-follow puts the person where the seat will be a frame later, as if every frame took as long as the
+  // last. One that's 1ms longer leaves them 8cm off at 160kt, ahead or behind. By the frame that shows it, the module has read
+  // how far off they are, too late to move them, but before the sim poses them: so the hips make up for it, and all the rest
+  // hangs from the hips. The module gives the person's place turned by heading only, so the pitch is taken out here.
+  const hips = bones.get("Hips").at, pitch = "(A:PLANE PITCH DEGREES, radians)", from12 = (n) => `(L:CROSSCHECK_P12_${n}, number)`
+  plays.push({
+    name: "HIPS", length: 100, channels: [{ bone: "Hips", keys: Array.from({ length: 101 }, (_, k) => [hips[0], hips[1], hips[2] + (k - 50) / 100]) }],
+    code: `(L:${NAME}_STEADY, number) ${from12("MODE")} 1 == * ${solved.origin[2]} ${from12("SEAT_FWD")} ${pitch} cos * ${from12("SEAT_UP")} ${pitch} sin * - - * 0.5 + 100 * 0 max 100 min`,
+  })
   // The sim's own blink, which moves only the face. An animation goes by the name in its file, so it keeps the sim's.
   const blink = { name: "BLINK", own: "Default_Blink_01", file: "ProceduralAssets/Characters/Animation/FacialExpressions/Default_Blink_01.gltf", length: 100, code: number("BLINK", 100) }
   plays.push({ name: "LEGS", length: 1, code: "0", channels: Object.entries(solved.still).map(([bone, q]) => ({ bone, keys: [q, q] })) })

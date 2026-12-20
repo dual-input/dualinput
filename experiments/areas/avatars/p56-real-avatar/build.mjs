@@ -39,7 +39,8 @@ export const from = (folder, file) => path.posix.relative(folder, file).replaceA
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback }
 
 /** A glTF of ours: the sim's own animation file with its movement left out and ours put in. Each of `animations` is
- * { name, channels: [{ bone, keys: [quaternion, ...] }] }, its keys a thirtieth of a second apart. */
+ * { name, channels: [{ bone, keys: [quaternion, ...] }] }, its keys a thirtieth of a second apart. Keys of three numbers are
+ * places from the bone's parent, in meters, in place of turns. */
 export function withAnimations(skeleton, bin, animations, change = () => {}) {
   const g = structuredClone(skeleton.gltf), chunks = []
   let size = 0
@@ -47,7 +48,7 @@ export function withAnimations(skeleton, bin, animations, change = () => {}) {
   const add = (floats, type, extra) => {
     const b = Buffer.from(new Float32Array(floats).buffer)
     g.bufferViews.push({ buffer: 1, byteOffset: size, byteLength: b.length })
-    g.accessors.push({ bufferView: g.bufferViews.length - 1, componentType: 5126, count: floats.length / (type === "VEC4" ? 4 : 1), type, ...extra })
+    g.accessors.push({ bufferView: g.bufferViews.length - 1, componentType: 5126, count: floats.length / { VEC4: 4, VEC3: 3, SCALAR: 1 }[type], type, ...extra })
     chunks.push(b)
     size += b.length
     return g.accessors.length - 1
@@ -56,8 +57,8 @@ export function withAnimations(skeleton, bin, animations, change = () => {}) {
   const node = new Map(g.nodes.map((n, i) => [n.name, i])), times = new Map()
   const input = (n) => { if (!times.has(n)) times.set(n, add(Array.from({ length: n }, (_, k) => k / 30), "SCALAR", { min: [0], max: [Math.fround((n - 1) / 30)] })); return times.get(n) }
   g.animations = animations.map(({ name, channels }) => {
-    const samplers = channels.map(({ keys }) => ({ input: input(keys.length), output: add(keys.flat(), "VEC4"), interpolation: "LINEAR" }))
-    return { name, samplers, channels: channels.map(({ bone }, sampler) => { if (!node.has(bone)) throw new Error(`no bone ${bone}`); return { sampler, target: { node: node.get(bone), path: "rotation" } } }) }
+    const samplers = channels.map(({ keys }) => ({ input: input(keys.length), output: add(keys.flat(), `VEC${keys[0].length}`), interpolation: "LINEAR" }))
+    return { name, samplers, channels: channels.map(({ bone, keys }, sampler) => { if (!node.has(bone)) throw new Error(`no bone ${bone}`); return { sampler, target: { node: node.get(bone), path: keys[0].length === 3 ? "translation" : "rotation" } } }) }
   })
   g.buffers[1].byteLength = size
   return { gltf: JSON.stringify(g), bin: Buffer.concat(chunks) }

@@ -8,7 +8,7 @@
  *   ... --who SLOT                                              brings another of p58's people: SLOT, written over since, or ME, the pilot's own avatar
  *   ... --demo --look                                           only the face and two reaches, with no frame rates: ten seconds
  *   ... --fly                                                   held in the seat by a module in the sim, for taxiing and flying
- *   ... --demo --fly                                            puts the aircraft in the air by itself, twice, and back
+ *   ... --demo --fly                                            puts the aircraft in the air by itself, and back, with and without that
  *
  * The person sits in the right seat (p58's, which has to be in Community since before the sim started) and acts as if the
  * clicks were theirs. A click's ray meets the cockpit's model as in p25, the part it meets says how to take it (lib/grips.mjs),
@@ -18,8 +18,10 @@
  *   2. Look at them and leave the mouse alone for 40 seconds, while it compares the frame rate with and without them.
  *
  * With --fly, crosscheck-p12-follow holds them in the seat every frame, as our module holds today's figures, and has to be in
- * Community since before the sim started. It aims a frame ahead, since what it writes shows a frame later, and it says how far
- * they were from the seat each time, which the report sums up. Fly as you like, and Page Up ends it, with no frame rates.
+ * Community since before the sim started. It aims a frame ahead, since what it writes shows a frame later, and frames that take
+ * longer or shorter than the last leave them centimeters off, which the report sums up. With "steady" 1 in p59-tune.json, the
+ * hips make up for that in the same frame (p58's build.mjs), which the module can't see. Fly as you like, and Page Up ends it,
+ * with no frame rates.
  *
  * p59-tune.json beside this file holds the speeds, and is read again whenever it changes. Clicks are read through Raw Input,
  * a copy, so the sim gets every one. Nothing touches the aircraft. Page Up or Ctrl+C ends it and takes the person out.
@@ -151,6 +153,7 @@ const pictures = path.join(path.dirname(rec.files.txt), path.basename(rec.files.
 let person = null, stopMouse = null, over = false, held = false, ground = null
 /** Tells the module in the sim, and reads what it says back. */
 const P12 = (n) => [`L:CROSSCHECK_P12_${n}`, "number"], tell = (values) => sim.set(Object.keys(values).map(P12), Object.values(values), { quiet: true, record: false })
+const firm = (on) => sim.set([[`L:${NAME}_STEADY`, "number"]], [on], { quiet: true, record: false })
 const letBe = () => { if (FLY) tell({ MODE: 0, OBJECT: 0, SEAT: 0 }) }
 /** Back where it was parked, if it's been put in the air. */
 const land = () => { if (!ground) return; sim.transmit("THROTTLE_SET", [0]); jump(sim, { ...ground, onGround: true }); sim.transmit("PARKING_BRAKE_SET", [1]); ground = null }
@@ -160,7 +163,7 @@ async function finish(why) {
   stopMouse?.()
   land()
   letBe()
-  steadiness("in all", steady)
+  if (!DEMO) steadiness("in all, before the hips", steady)
   if (person !== null) sim.remove(person)
   if (held) sim.send("camera back", () => sim.handle.cameraRelease(""))
   await sleep(500)
@@ -200,7 +203,7 @@ async function bring() {
   sim.set(PLACE, [latitude, longitude, altitude, hdg, pitch, bank], { object: person, quiet: true })
   // Nose up and right wing down are negative (p15), and a lead of one frame held a seated figure best in flight (p16).
   const spot = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] }
-  if (FLY) { tell({ ...spot, CAL_FWD: spot.FWD, CAL_RIGHT: spot.RIGHT, CAL_UP: spot.UP, SIGN_PITCH: -1, SIGN_BANK: -1, LEAD: tune.lead, OBJECT: person, SEAT: person }); tell({ MODE: 1 }); await sleep(200); tell({ CAL_RESET: 1 }) }
+  if (FLY) { tell({ ...spot, CAL_FWD: spot.FWD, CAL_RIGHT: spot.RIGHT, CAL_UP: spot.UP, SIGN_PITCH: -1, SIGN_BANK: -1, LEAD: tune.lead, OBJECT: person, SEAT: person }); firm(tune.steady); tell({ MODE: 1 }); await sleep(200); tell({ CAL_RESET: 1 }) }
 }
 const away = () => { letBe(); if (person !== null) sim.remove(person); person = null }
 
@@ -269,7 +272,7 @@ function tick() {
 tick()
 await bring()
 let ticking = setInterval(tick, 8)
-fs.watchFile(TUNE, { interval: 500 }, () => { try { tune = JSON.parse(fs.readFileSync(TUNE, "utf8")); rec.log("tune", JSON.stringify(tune)); if (FLY) tell({ LEAD: tune.lead }) } catch { /* half saved */ } })
+fs.watchFile(TUNE, { interval: 500 }, () => { try { tune = JSON.parse(fs.readFileSync(TUNE, "utf8")); rec.log("tune", JSON.stringify(tune)); if (FLY) { tell({ LEAD: tune.lead }); firm(tune.steady) } } catch { /* half saved */ } })
 // With no module holding them, a nudge shouldn't leave them behind.
 if (FLY) setInterval(measure, 250)
 else setInterval(async () => { if (person === null || over) return; const p = seatAt(await where()); if (person !== null) sim.set(PLACE, p, { object: person, quiet: true, record: false }) }, 1000)
@@ -303,20 +306,24 @@ if (DEMO) {
   await see(add(face, [0.34, 0.02, 0.2]), face, 45); await shooter.shot("face-from-the-side")
   await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75)
   if (FLY) {
-    // Twice into the air with nobody at the controls: into a turn, and level. Each is a few seconds of pictures from one spot.
+    // Parked, and put 20cm too far ahead: with the hips making up for it, they should sit where they did.
     steadiness("parked", steady)
     const at = await where()
-    for (const [leg, bank] of [["turning", -30], ["level", 0]]) {
+    for (const [name, ahead, on] of [["parked-right", 0, 1], ["parked-20cm-ahead", 0.2, 0], ["parked-20cm-ahead-made-up-for", 0.2, 1]]) { tell({ FWD: origin[2] + ahead }); firm(on); await sleep(700); await shooter.shot(name) }
+    tell({ FWD: origin[2] })
+    // Then into the air with nobody at the controls, for pictures from one spot: level without the hips' help and with it, and into
+    // a turn with it.
+    for (const [leg, bank, on] of [["loose", 0, 0], ["steady", 0, 1], ["turning", -30, 1]]) {
       ground = at
+      firm(on)
       sim.transmit("THROTTLE_SET", [10_500])
       jump(sim, { ...at, alt: at.alt + 3000, pitch: -3, bank, airspeed: 165 })
       await sleep(1500); tell({ CAL_RESET: 1 }); await sleep(1000)
       const from = steady.length
-      for (let k = 0; k < 4; k++) { await shooter.shot(`${leg}-${k}`); await sleep(350) }
+      for (let k = 0; k < 10; k++) { await shooter.shot(`${leg}-${k}`); await sleep(120) }
       const n = model.nodes.findIndex((x) => x.name === "EltSwitch"), p = parts.get(partOf(model, parts, n)), hit = castFrom(EYE, sub(p.middle, EYE))
-      if (hit) { await take(hit, `EltSwitch, ${leg}`, 0); await sleep(700); await shooter.shot(`${leg}-reaching`); letGo(0) }
-      await sleep(2500)
-      steadiness(leg, steady.slice(from))
+      if (hit && bank) { await take(hit, `EltSwitch, ${leg}`, 0); await sleep(700); await shooter.shot(`${leg}-reaching`); letGo(0) }
+      steadiness(`${leg}, before the hips`, steady.slice(from))
     }
     land()
     await sleep(3000); await shooter.shot("back-on-the-ground")

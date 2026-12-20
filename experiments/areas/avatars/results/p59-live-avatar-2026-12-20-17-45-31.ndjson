@@ -1,0 +1,153 @@
+{"t":1797788731656,"s":0.03,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797788731700,"s":0.074,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797788731700,"s":0.074,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797788731700,"s":0.074,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797788732288,"s":0.662,"kind":"exception","text":"NAME_UNRECOGNIZED (7) on define CIRCUIT ON:@GyroSlavingCircuit (bool), parameter 2","exception":7,"name":"NAME_UNRECOGNIZED","sendId":42,"index":2,"sent":"define CIRCUIT ON:@GyroSlavingCircuit (bool)"}
+{"t":1797788732288,"s":0.662,"kind":"exception","text":"NAME_UNRECOGNIZED (7) on define CIRCUIT ON:@Com2Circuit (bool), parameter 2","exception":7,"name":"NAME_UNRECOGNIZED","sendId":59,"index":2,"sent":"define CIRCUIT ON:@Com2Circuit (bool)"}
+{"t":1797788732288,"s":0.662,"kind":"exception","text":"NAME_UNRECOGNIZED (7) on define CIRCUIT ON:@Nav2Circuit (bool), parameter 2","exception":7,"name":"NAME_UNRECOGNIZED","sendId":66,"index":2,"sent":"define CIRCUIT ON:@Nav2Circuit (bool)"}
+{"t":1797788732288,"s":0.662,"kind":"exception","text":"NAME_UNRECOGNIZED (7) on define CIRCUIT ON:@GeneralAvionicsCircuit (bool), parameter 2","exception":7,"name":"NAME_UNRECOGNIZED","sendId":69,"index":2,"sent":"define CIRCUIT ON:@GeneralAvionicsCircuit (bool)"}
+{"t":1797788732353,"s":0.727,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 1 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797788732353,"s":0.727,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 1 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797788732354,"s":0.728,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 1 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797788732354,"s":0.728,"kind":"write","text":"PLANE LATITUDE ← -0.462285, PLANE LONGITUDE ← -90.25969, PLANE ALTITUDE ← 181.690401, PLANE HEADING DEGREES TRUE ← 323.859502, PLANE PITCH DEGREES ← -0.986494, PLANE BANK DEGREES ← -0.163144 on object 57327616","object":57327616,"values":[-0.46228531936807427,-90.25968979780087,181.6904009859263,323.85950160816657,-0.986493859574412,-0.16314414993628487]}
+{"t":1797788732595,"s":0.969,"kind":"result","text":"the camera is at 0.24, 0.85, -0.15; a click a little below the middle of the view would meet a fixed part at -0.48, -0.14, 0.72"}
+{"t":1797788732830,"s":1.204,"kind":"steady","text":"0.1mm off, 1kt, bank -0°, 1.00g","off":0.00012551188937990593,"frames":34,"errors":0,"knots":0.5889116525650024,"bank":0.016123511497285085,"g":0.9998675866106828,"onGround":1}
+{"t":1797788733077,"s":1.451,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00015501121548804127,"frames":54,"errors":0,"knots":0.5891868472099304,"bank":-0.006004984093282209,"g":0.999870207686767,"onGround":1}
+{"t":1797788733334,"s":1.708,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00017033696588304836,"frames":75,"errors":0,"knots":0.5892013311386108,"bank":-0.016133937436380398,"g":0.9998610115752119,"onGround":1}
+{"t":1797788733591,"s":1.965,"kind":"steady","text":"0.2mm off, 1kt, bank -0°, 1.00g","off":0.00017698919224786762,"frames":95,"errors":0,"knots":0.5892452001571655,"bank":0.012270412115107746,"g":0.999842462482295,"onGround":1}
+{"t":1797788733853,"s":2.227,"kind":"steady","text":"0.2mm off, 1kt, bank -0°, 1.00g","off":0.00019264928900972325,"frames":115,"errors":0,"knots":0.589361846446991,"bank":0.011242735468123464,"g":0.9998712840672209,"onGround":1}
+{"t":1797788734099,"s":2.473,"kind":"steady","text":"0.2mm off, 1kt, bank -0°, 1.00g","off":0.00021722818889785892,"frames":133,"errors":0,"knots":0.5891736745834351,"bank":0.013680368782785534,"g":0.9998686599013153,"onGround":1}
+{"t":1797788734361,"s":2.735,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00021627524663851022,"frames":153,"errors":0,"knots":0.5891056060791016,"bank":-0.019802936985839997,"g":0.9998482356029844,"onGround":1}
+{"t":1797788734612,"s":2.986,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00020442727322352686,"frames":170,"errors":0,"knots":0.5893591642379761,"bank":-0.05978328827231869,"g":0.999875399887887,"onGround":1}
+{"t":1797788734869,"s":3.243,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00022896832200289214,"frames":186,"errors":0,"knots":0.5893679261207581,"bank":-0.0395487130608486,"g":0.999843479832486,"onGround":1}
+{"t":1797788735125,"s":3.499,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.0002171105853028103,"frames":205,"errors":0,"knots":0.5889345407485962,"bank":-0.07649089255602132,"g":0.9998467559844272,"onGround":1}
+{"t":1797788735373,"s":3.747,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00021795294988304312,"frames":225,"errors":0,"knots":0.5892767906188965,"bank":-0.05665350905368931,"g":0.9998448178112158,"onGround":1}
+{"t":1797788735624,"s":3.998,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00020702747408556525,"frames":246,"errors":0,"knots":0.5892832279205322,"bank":-0.00551681880729827,"g":0.9998464091494785,"onGround":1}
+{"t":1797788735876,"s":4.25,"kind":"steady","text":"0.2mm off, 1kt, bank -0°, 1.00g","off":0.00021018036210141848,"frames":266,"errors":0,"knots":0.5890353918075562,"bank":0.04842222359980547,"g":0.9998303972421364,"onGround":1}
+{"t":1797788736150,"s":4.524,"kind":"steady","text":"0.2mm off, 1kt, bank -0°, 1.00g","off":0.00020317931633728875,"frames":287,"errors":0,"knots":0.5889505743980408,"bank":0.04901602504542586,"g":0.9999019676531595,"onGround":1}
+{"t":1797788736391,"s":4.765,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00022419007187512532,"frames":303,"errors":0,"knots":0.5894166827201843,"bank":-0.09437967522037151,"g":0.9998882684500876,"onGround":1}
+{"t":1797788736392,"s":4.766,"kind":"result","text":"parked: 0.2mm from the seat in the middle, and 0.2mm at most, at 1kt, banked 0°, 1.00g; held for 269 frames with 0 errors"}
+{"t":1797788736633,"s":5.007,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00020931621779854675,"frames":321,"errors":0,"knots":0.5891625285148621,"bank":-0.19942406199034013,"g":0.9998318685345384,"onGround":1}
+{"t":1797788736885,"s":5.259,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.00021277323852103645,"frames":339,"errors":0,"knots":0.5891761779785156,"bank":-0.12200013386735822,"g":0.9997901391207494,"onGround":1}
+{"t":1797788737136,"s":5.51,"kind":"steady","text":"0.2mm off, 1kt, bank 0°, 1.00g","off":0.0002000217174748579,"frames":357,"errors":0,"knots":0.5891649723052979,"bank":-0.051940436992550694,"g":0.9998340726772724,"onGround":1}
+{"t":1797788737397,"s":5.771,"kind":"steady","text":"89.3mm off, 1kt, bank -0°, 1.00g","off":0.08928831196637696,"frames":375,"errors":0,"knots":0.5892941951751709,"bank":0.006425114633093221,"g":0.9998797089392957,"onGround":1}
+{"t":1797788737637,"s":6.011,"kind":"steady","text":"131.5mm off, 1kt, bank -0°, 1.00g","off":0.13146096709399815,"frames":392,"errors":0,"knots":0.5890898108482361,"bank":0.006629619766788508,"g":0.9998518679366536,"onGround":1}
+{"t":1797788737897,"s":6.271,"kind":"steady","text":"156.6mm off, 1kt, bank 0°, 1.00g","off":0.15660123728081338,"frames":411,"errors":0,"knots":0.5891795754432678,"bank":-0.023438339020988935,"g":0.9998589221110219,"onGround":1}
+{"t":1797788738159,"s":6.533,"kind":"steady","text":"171.0mm off, 1kt, bank 0°, 1.00g","off":0.17100523469205264,"frames":429,"errors":0,"knots":0.5890399813652039,"bank":-0.030950171118266503,"g":0.99984362357873,"onGround":1}
+{"t":1797788738408,"s":6.782,"kind":"steady","text":"180.3mm off, 1kt, bank 0°, 1.00g","off":0.18033946344611576,"frames":447,"errors":0,"knots":0.5893058776855469,"bank":-0.0010742260630813086,"g":0.9998644854571759,"onGround":1}
+{"t":1797788738664,"s":7.038,"kind":"steady","text":"186.8mm off, 1kt, bank -0°, 1.00g","off":0.18683200257072846,"frames":466,"errors":0,"knots":0.5892796516418457,"bank":0.0045443122319043395,"g":0.9998631984358107,"onGround":1}
+{"t":1797788738874,"s":7.248,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797788738874,"s":7.248,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797788738876,"s":7.25,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797788738876,"s":7.25,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797788738876,"s":7.25,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797788738881,"s":7.255,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797788738881,"s":7.255,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797788738928,"s":7.302,"kind":"steady","text":"190.4mm off, 163kt, bank 0°, 1.00g","off":0.19036259851836398,"frames":481,"errors":0,"knots":163.38697814941406,"bank":0,"g":0.9998640944368781,"onGround":0}
+{"t":1797788739135,"s":7.509,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797788739135,"s":7.509,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797788739195,"s":7.569,"kind":"steady","text":"169544.7mm off, 164kt, bank -0°, 0.83g","off":169.54470276683568,"frames":490,"errors":0,"knots":164.12445068359375,"bank":0.10040599839139559,"g":0.8255299109708023,"onGround":0}
+{"t":1797788739447,"s":7.821,"kind":"steady","text":"139936.8mm off, 163kt, bank -1°, 0.87g","off":139.93681752696267,"frames":509,"errors":0,"knots":163.21502685546875,"bank":0.9460247627811154,"g":0.8685240425938546,"onGround":0}
+{"t":1797788739698,"s":8.072,"kind":"steady","text":"114338.6mm off, 163kt, bank -2°, 1.24g","off":114.33858863496856,"frames":529,"errors":0,"knots":162.71356201171875,"bank":2.2249309140529436,"g":1.2363779127797014,"onGround":0}
+{"t":1797788739948,"s":8.322,"kind":"steady","text":"93423.0mm off, 163kt, bank -3°, 1.58g","off":93.42296771826976,"frames":549,"errors":0,"knots":162.5733184814453,"bank":3.436519074928226,"g":1.5791915539244357,"onGround":0}
+{"t":1797788740198,"s":8.572,"kind":"steady","text":"75566.2mm off, 163kt, bank -4°, 1.75g","off":75.56618711613895,"frames":570,"errors":0,"knots":162.6085662841797,"bank":4.235602390211159,"g":1.747924846913363,"onGround":0}
+{"t":1797788740441,"s":8.815,"kind":"steady","text":"28.6mm off, 163kt, bank -5°, 1.76g","off":0.02862974599227808,"frames":590,"errors":0,"knots":162.6024169921875,"bank":4.719999045067212,"g":1.7579150023129864,"onGround":0}
+{"t":1797788740702,"s":9.076,"kind":"steady","text":"80.8mm off, 162kt, bank -5°, 1.70g","off":0.08075642926765043,"frames":611,"errors":0,"knots":162.4345245361328,"bank":5.139078788445613,"g":1.699606836044172,"onGround":0}
+{"t":1797788740943,"s":9.317,"kind":"steady","text":"88.3mm off, 162kt, bank -6°, 1.65g","off":0.088271896814591,"frames":629,"errors":0,"knots":162.1075897216797,"bank":5.527332683803128,"g":1.6489909534664646,"onGround":0}
+{"t":1797788741200,"s":9.574,"kind":"steady","text":"80.8mm off, 162kt, bank -6°, 1.62g","off":0.08077014468812366,"frames":650,"errors":0,"knots":161.59085083007812,"bank":5.954520687414245,"g":1.6249691225698573,"onGround":0}
+{"t":1797788741458,"s":9.832,"kind":"steady","text":"86.0mm off, 161kt, bank -6°, 1.62g","off":0.08597291712879802,"frames":670,"errors":0,"knots":160.9205780029297,"bank":6.352159697852973,"g":1.622411707505079,"onGround":0}
+{"t":1797788741705,"s":10.079,"kind":"steady","text":"112.4mm off, 160kt, bank -7°, 1.62g","off":0.11235098415889366,"frames":689,"errors":0,"knots":160.1402130126953,"bank":6.688317845739246,"g":1.6234158635494773,"onGround":0}
+{"t":1797788741959,"s":10.333,"kind":"steady","text":"100.8mm off, 159kt, bank -7°, 1.62g","off":0.10081947204010108,"frames":709,"errors":0,"knots":159.2075653076172,"bank":6.98601103465608,"g":1.6170902198876074,"onGround":0}
+{"t":1797788742225,"s":10.599,"kind":"steady","text":"89.8mm off, 158kt, bank -7°, 1.60g","off":0.08982150495473105,"frames":730,"errors":0,"knots":158.11398315429688,"bank":7.271985878013945,"g":1.598958311024437,"onGround":0}
+{"t":1797788742482,"s":10.856,"kind":"steady","text":"85.4mm off, 157kt, bank -8°, 1.58g","off":0.08540907250812035,"frames":749,"errors":0,"knots":156.94212341308594,"bank":7.562920314141803,"g":1.5760607447116244,"onGround":0}
+{"t":1797788742727,"s":11.101,"kind":"steady","text":"85.1mm off, 156kt, bank -8°, 1.55g","off":0.08508013282746488,"frames":769,"errors":0,"knots":155.76556396484375,"bank":7.86879915833854,"g":1.5544250050156836,"onGround":0}
+{"t":1797788742997,"s":11.371,"kind":"steady","text":"93.2mm off, 154kt, bank -8°, 1.53g","off":0.09323255633083884,"frames":791,"errors":0,"knots":154.30105590820312,"bank":8.244668359018103,"g":1.5292687058916241,"onGround":0}
+{"t":1797788743240,"s":11.614,"kind":"steady","text":"89.6mm off, 153kt, bank -9°, 1.51g","off":0.08964715041399009,"frames":811,"errors":0,"knots":152.95599365234375,"bank":8.598176209724706,"g":1.5063551242470132,"onGround":0}
+{"t":1797788743494,"s":11.868,"kind":"steady","text":"87.6mm off, 151kt, bank -9°, 1.48g","off":0.08756519483931544,"frames":832,"errors":0,"knots":151.459228515625,"bank":8.976158830894885,"g":1.4795922578977232,"onGround":0}
+{"t":1797788743753,"s":12.127,"kind":"steady","text":"79.5mm off, 150kt, bank -9°, 1.45g","off":0.0794624984126958,"frames":853,"errors":0,"knots":149.86874389648438,"bank":9.35543244513718,"g":1.4507229645956712,"onGround":0}
+{"t":1797788743779,"s":12.153,"kind":"result","text":"loose, before the hips: 89.6mm from the seat in the middle, and 112.4mm at most, at 160kt, banked 7°, 1.62g; held for 183 frames with 0 errors"}
+{"t":1797788743779,"s":12.153,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797788743779,"s":12.153,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797788743790,"s":12.164,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797788743790,"s":12.164,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797788743790,"s":12.164,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797788743794,"s":12.168,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797788743795,"s":12.169,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797788744006,"s":12.38,"kind":"steady","text":"54199.1mm off, 173kt, bank -0°, 1.45g","off":54.19909126796388,"frames":857,"errors":0,"knots":172.8506622314453,"bank":0.004195984960364972,"g":1.4456417471802834,"onGround":0}
+{"t":1797788744056,"s":12.43,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797788744056,"s":12.43,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797788744259,"s":12.633,"kind":"steady","text":"62939.5mm off, 173kt, bank 0°, 1.07g","off":62.93946831276294,"frames":877,"errors":0,"knots":172.74795532226562,"bank":-0.19311201830734237,"g":1.069198794999976,"onGround":0}
+{"t":1797788744516,"s":12.89,"kind":"steady","text":"50397.6mm off, 176kt, bank 2°, 1.20g","off":50.39762607980613,"frames":899,"errors":0,"knots":175.77284240722656,"bank":-1.8132299734428041,"g":1.1957152658406827,"onGround":0}
+{"t":1797788744771,"s":13.145,"kind":"steady","text":"40764.7mm off, 169kt, bank 5°, 1.63g","off":40.7647492341063,"frames":920,"errors":0,"knots":168.787353515625,"bank":-5.1341791062858695,"g":1.6289356259955399,"onGround":0}
+{"t":1797788745024,"s":13.398,"kind":"steady","text":"32973.1mm off, 162kt, bank 9°, 1.95g","off":32.97306596930388,"frames":941,"errors":0,"knots":162.4286651611328,"bank":-8.61081514412211,"g":1.953095011783496,"onGround":0}
+{"t":1797788745274,"s":13.648,"kind":"steady","text":"26941.4mm off, 166kt, bank 11°, 1.94g","off":26.941436977482994,"frames":961,"errors":0,"knots":165.87442016601562,"bank":-11.46955975380753,"g":1.935430062620375,"onGround":0}
+{"t":1797788745517,"s":13.891,"kind":"steady","text":"69.6mm off, 176kt, bank 14°, 1.81g","off":0.069633506766731,"frames":980,"errors":0,"knots":175.60301208496094,"bank":-14.14062820573585,"g":1.807678028303234,"onGround":0}
+{"t":1797788745768,"s":14.142,"kind":"steady","text":"73.0mm off, 177kt, bank 17°, 1.77g","off":0.07304402415323177,"frames":1000,"errors":0,"knots":177.31643676757812,"bank":-17.144909763880726,"g":1.7679467933474444,"onGround":0}
+{"t":1797788746027,"s":14.401,"kind":"steady","text":"83.2mm off, 165kt, bank 19°, 1.61g","off":0.0831650277169129,"frames":1021,"errors":0,"knots":164.93115234375,"bank":-19.328413592369476,"g":1.6106002031567086,"onGround":0}
+{"t":1797788746286,"s":14.66,"kind":"steady","text":"92.3mm off, 169kt, bank 21°, 1.64g","off":0.09229713024157747,"frames":1042,"errors":0,"knots":169.3842315673828,"bank":-20.957849630546878,"g":1.6427743737504694,"onGround":0}
+{"t":1797788746532,"s":14.906,"kind":"steady","text":"102.3mm off, 162kt, bank 20°, 1.64g","off":0.10231521177636686,"frames":1061,"errors":0,"knots":161.60574340820312,"bank":-19.933995833572357,"g":1.6449627417036778,"onGround":0}
+{"t":1797788746790,"s":15.164,"kind":"steady","text":"93.5mm off, 162kt, bank 17°, 1.80g","off":0.0934944199140409,"frames":1081,"errors":0,"knots":161.56842041015625,"bank":-17.466946841580587,"g":1.7989796760175711,"onGround":0}
+{"t":1797788747036,"s":15.41,"kind":"steady","text":"96.8mm off, 162kt, bank 16°, 1.80g","off":0.09680186290152842,"frames":1100,"errors":0,"knots":162.41981506347656,"bank":-15.574291833658842,"g":1.7983541598648851,"onGround":0}
+{"t":1797788747288,"s":15.662,"kind":"steady","text":"89.1mm off, 161kt, bank 15°, 1.67g","off":0.08908940022913471,"frames":1120,"errors":0,"knots":160.7327117919922,"bank":-14.907058307115513,"g":1.6681519271625314,"onGround":0}
+{"t":1797788747558,"s":15.932,"kind":"steady","text":"90.9mm off, 159kt, bank 15°, 1.54g","off":0.09086934807380213,"frames":1142,"errors":0,"knots":159.1219482421875,"bank":-14.958642027917273,"g":1.5418292706744088,"onGround":0}
+{"t":1797788747805,"s":16.179,"kind":"steady","text":"87.5mm off, 158kt, bank 15°, 1.50g","off":0.08747177739913528,"frames":1162,"errors":0,"knots":157.78329467773438,"bank":-15.191194365993645,"g":1.500717600290025,"onGround":0}
+{"t":1797788748062,"s":16.436,"kind":"steady","text":"132.1mm off, 156kt, bank 15°, 1.51g","off":0.13213299662763522,"frames":1182,"errors":0,"knots":156.2372589111328,"bank":-15.395944505267286,"g":1.5056198764468463,"onGround":0}
+{"t":1797788748327,"s":16.701,"kind":"steady","text":"111.9mm off, 155kt, bank 16°, 1.52g","off":0.11191199908979885,"frames":1204,"errors":0,"knots":154.5885009765625,"bank":-15.501918840512275,"g":1.5187710444730218,"onGround":0}
+{"t":1797788748577,"s":16.951,"kind":"steady","text":"111.5mm off, 153kt, bank 16°, 1.51g","off":0.1114819950748288,"frames":1224,"errors":0,"knots":153.0138702392578,"bank":-15.536721028384886,"g":1.5132638569707588,"onGround":0}
+{"t":1797788748674,"s":17.048,"kind":"result","text":"steady, before the hips: 96.8mm from the seat in the middle, and 132.1mm at most, at 156kt, banked 15°, 1.51g; held for 182 frames with 0 errors"}
+{"t":1797788748674,"s":17.048,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797788748674,"s":17.048,"kind":"jump","text":"to 3184ft at 165kt, banked 30° to the right"}
+{"t":1797788748683,"s":17.057,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797788748684,"s":17.058,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797788748684,"s":17.058,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797788748688,"s":17.062,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797788748688,"s":17.062,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797788748838,"s":17.212,"kind":"steady","text":"109.9mm off, 171kt, bank 30°, 1.50g","off":0.10994396361122927,"frames":1233,"errors":0,"knots":171.04730224609375,"bank":-29.99999997206031,"g":1.5041232599132366,"onGround":0}
+{"t":1797788748960,"s":17.334,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797788748960,"s":17.334,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797788749089,"s":17.463,"kind":"steady","text":"68384.4mm off, 175kt, bank 30°, 1.12g","off":68.38441804611082,"frames":1248,"errors":0,"knots":175.39170837402344,"bank":-30.051451340963872,"g":1.1181006503632962,"onGround":0}
+{"t":1797788749345,"s":17.719,"kind":"steady","text":"54757.6mm off, 174kt, bank 30°, 1.10g","off":54.757559915595166,"frames":1270,"errors":0,"knots":173.55027770996094,"bank":-30.343344498914345,"g":1.0989319011436964,"onGround":0}
+{"t":1797788749612,"s":17.986,"kind":"steady","text":"43405.4mm off, 175kt, bank 32°, 1.50g","off":43.4054471775314,"frames":1293,"errors":0,"knots":174.9304962158203,"bank":-31.734170567855266,"g":1.5045935821545524,"onGround":0}
+{"t":1797788749865,"s":18.239,"kind":"steady","text":"35109.0mm off, 172kt, bank 34°, 1.82g","off":35.109004706433595,"frames":1314,"errors":0,"knots":172.48326110839844,"bank":-33.71742445235313,"g":1.8207537777953766,"onGround":0}
+{"t":1797788750111,"s":18.485,"kind":"steady","text":"29272.1mm off, 165kt, bank 36°, 1.86g","off":29.2721440007792,"frames":1332,"errors":0,"knots":165.4038543701172,"bank":-35.57014755605921,"g":1.8596569347785739,"onGround":0}
+{"t":1797788750360,"s":18.734,"kind":"steady","text":"26.1mm off, 168kt, bank 36°, 1.90g","off":0.02607002965490352,"frames":1353,"errors":0,"knots":167.6268310546875,"bank":-35.61374294887634,"g":1.8957261997446544,"onGround":0}
+{"t":1797788750611,"s":18.985,"kind":"steady","text":"58.6mm off, 166kt, bank 34°, 1.88g","off":0.0585896410755461,"frames":1373,"errors":0,"knots":166.49053955078125,"bank":-34.245747417457046,"g":1.8825106618776064,"onGround":0}
+{"t":1797788750873,"s":19.247,"kind":"steady","text":"65.4mm off, 167kt, bank 32°, 1.83g","off":0.06543470482659586,"frames":1395,"errors":0,"knots":167.17266845703125,"bank":-32.22445195306049,"g":1.8338778222030145,"onGround":0}
+{"t":1797788751126,"s":19.5,"kind":"steady","text":"70.4mm off, 166kt, bank 31°, 1.74g","off":0.07040905400115298,"frames":1415,"errors":0,"knots":166.42799377441406,"bank":-30.939303325450883,"g":1.7390475554511917,"onGround":0}
+{"t":1797788751376,"s":19.75,"kind":"steady","text":"83.7mm off, 166kt, bank 31°, 1.66g","off":0.08373664076965392,"frames":1435,"errors":0,"knots":165.6545867919922,"bank":-30.688556829551583,"g":1.660523412320662,"onGround":0}
+{"t":1797788751634,"s":20.008,"kind":"steady","text":"80.6mm off, 165kt, bank 31°, 1.62g","off":0.08058940639898543,"frames":1454,"errors":0,"knots":164.84873962402344,"bank":-30.966300885318034,"g":1.6207684243860097,"onGround":0}
+{"t":1797788751884,"s":20.258,"kind":"steady","text":"72.3mm off, 164kt, bank 31°, 1.63g","off":0.07232882907693716,"frames":1472,"errors":0,"knots":163.85702514648438,"bank":-31.423389592556717,"g":1.6256672250400348,"onGround":0}
+{"t":1797788752132,"s":20.506,"kind":"steady","text":"85.9mm off, 163kt, bank 32°, 1.64g","off":0.08589919599976091,"frames":1489,"errors":0,"knots":162.89686584472656,"bank":-31.879516821719996,"g":1.6423747872719265,"onGround":0}
+{"t":1797788752399,"s":20.773,"kind":"steady","text":"87.6mm off, 162kt, bank 32°, 1.65g","off":0.08755908219503365,"frames":1510,"errors":0,"knots":161.80050659179688,"bank":-32.271157809649075,"g":1.6474423581951794,"onGround":0}
+{"t":1797788752643,"s":21.017,"kind":"steady","text":"83.0mm off, 161kt, bank 33°, 1.63g","off":0.08300151936602214,"frames":1530,"errors":0,"knots":160.77105712890625,"bank":-32.51707645505984,"g":1.6321973692052307,"onGround":0}
+{"t":1797788752893,"s":21.267,"kind":"steady","text":"100.2mm off, 160kt, bank 33°, 1.61g","off":0.10023834721950231,"frames":1550,"errors":0,"knots":159.66183471679688,"bank":-32.71828403924932,"g":1.6053413706952768,"onGround":0}
+{"t":1797788753143,"s":21.517,"kind":"steady","text":"103.7mm off, 159kt, bank 33°, 1.58g","off":0.10370297216299029,"frames":1570,"errors":0,"knots":158.52731323242188,"bank":-32.934081748093675,"g":1.575311776803047,"onGround":0}
+{"t":1797788753407,"s":21.781,"kind":"steady","text":"89.8mm off, 157kt, bank 33°, 1.55g","off":0.0898291938216189,"frames":1592,"errors":0,"knots":157.30459594726562,"bank":-33.23954092454206,"g":1.5466983715295881,"onGround":0}
+{"t":1797788753572,"s":21.946,"kind":"press","text":"EltSwitch, turning: EltSwitch, press with the right hand, 0.0cm off, set off 11ms after the click and there after 351ms","point":[-0.43792518649980305,0.5664307539461413,0.5949966672557877],"normal":[-0.000031213036804483046,0.21989163486488675,-0.9755243041268595],"node":"EltSwitch","off":0.00007542133257784337,"ms":10.851800000000367,"cast":0,"seconds":0.33968176141460993,"turned":false}
+{"t":1797788753651,"s":22.025,"kind":"steady","text":"87.0mm off, 156kt, bank 34°, 1.53g","off":0.08704177355407701,"frames":1612,"errors":0,"knots":156.15577697753906,"bank":-33.601285756152926,"g":1.5261756045326305,"onGround":0}
+{"t":1797788753902,"s":22.276,"kind":"steady","text":"96.2mm off, 155kt, bank 34°, 1.51g","off":0.0962314933184788,"frames":1633,"errors":0,"knots":154.93701171875,"bank":-34.029995733945675,"g":1.507043220578917,"onGround":0}
+{"t":1797788754157,"s":22.531,"kind":"steady","text":"87.9mm off, 154kt, bank 34°, 1.49g","off":0.08787475907427758,"frames":1654,"errors":0,"knots":153.66209411621094,"bank":-34.47988698199335,"g":1.4876884831059587,"onGround":0}
+{"t":1797788754417,"s":22.791,"kind":"steady","text":"91.4mm off, 152kt, bank 35°, 1.47g","off":0.09135392622035214,"frames":1675,"errors":0,"knots":152.36854553222656,"bank":-34.917455305380564,"g":1.4658361695965636,"onGround":0}
+{"t":1797788754428,"s":22.802,"kind":"result","text":"turning, before the hips: 87.6mm from the seat in the middle, and 103.7mm at most, at 159kt, banked 33°, 1.58g; held for 240 frames with 0 errors"}
+{"t":1797788754428,"s":22.802,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797788754428,"s":22.802,"kind":"jump","text":"back on the ground"}
+{"t":1797788754428,"s":22.802,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797788754431,"s":22.805,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797788754431,"s":22.805,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797788754432,"s":22.806,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797788754435,"s":22.809,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797788754435,"s":22.809,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797788754662,"s":23.036,"kind":"steady","text":"90.9mm off, 152kt, bank 0°, 1.46g","off":0.09093724656175273,"frames":1676,"errors":0,"knots":152.30650329589844,"bank":0,"g":1.4648310629077472,"onGround":1}
+{"t":1797788754927,"s":23.301,"kind":"steady","text":"90.9mm off, 152kt, bank 0°, 1.46g","off":0.09093724656175273,"frames":1676,"errors":0,"knots":152.30650329589844,"bank":0,"g":1.4648310629077472,"onGround":1}
+{"t":1797788755143,"s":23.517,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797788755143,"s":23.517,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797788755188,"s":23.562,"kind":"steady","text":"204616.9mm off, 1kt, bank 0°, 1.16g","off":204.6168523782973,"frames":1684,"errors":0,"knots":1.37465238571167,"bank":-0.03300639785777043,"g":1.1568714342710276,"onGround":1}
+{"t":1797788755436,"s":23.81,"kind":"steady","text":"174080.5mm off, 1kt, bank 0°, 1.21g","off":174.0804518011001,"frames":1700,"errors":0,"knots":1.2068331241607666,"bank":-0.03171502681096758,"g":1.2132895155190109,"onGround":1}
+{"t":1797788755692,"s":24.066,"kind":"steady","text":"148101.2mm off, 1kt, bank 0°, 1.09g","off":148.10121134682956,"frames":1716,"errors":0,"knots":1.1077258586883545,"bank":-0.008143864609103768,"g":1.0920272777126712,"onGround":1}
+{"t":1797788755947,"s":24.321,"kind":"steady","text":"123479.1mm off, 1kt, bank -0°, 1.03g","off":123.47905352919017,"frames":1734,"errors":0,"knots":0.9816232919692993,"bank":0.06695022898142787,"g":1.0327185923880513,"onGround":1}
+{"t":1797788756196,"s":24.57,"kind":"steady","text":"102950.4mm off, 1kt, bank -0°, 1.01g","off":102.95038454992255,"frames":1752,"errors":0,"knots":0.901465892791748,"bank":0.04333944283170728,"g":1.0114973706374317,"onGround":1}
+{"t":1797788756457,"s":24.831,"kind":"steady","text":"84972.0mm off, 1kt, bank 0°, 1.01g","off":84.97197100761159,"frames":1771,"errors":0,"knots":0.8812875747680664,"bank":-0.038736231147746034,"g":1.0072190983810818,"onGround":1}
+{"t":1797788756702,"s":25.076,"kind":"steady","text":"70845.2mm off, 1kt, bank 0°, 1.01g","off":70.84519067140057,"frames":1789,"errors":0,"knots":0.8945872783660889,"bank":-0.07372055066304045,"g":1.0080203558227627,"onGround":1}
+{"t":1797788756947,"s":25.321,"kind":"steady","text":"59666.7mm off, 1kt, bank 0°, 1.01g","off":59.6666997237841,"frames":1806,"errors":0,"knots":0.9129158854484558,"bank":-0.06253663385500047,"g":1.0077148308667885,"onGround":1}
+{"t":1797788757199,"s":25.573,"kind":"steady","text":"50252.0mm off, 1kt, bank 0°, 1.01g","off":50.25203577247918,"frames":1823,"errors":0,"knots":0.917616069316864,"bank":-0.02428511778971375,"g":1.005829725179376,"onGround":1}
+{"t":1797788757451,"s":25.825,"kind":"steady","text":"42322.9mm off, 1kt, bank 0°, 1.00g","off":42.322888830274,"frames":1840,"errors":0,"knots":0.9004239439964294,"bank":-0.030475192065384536,"g":1.0031826566561055,"onGround":1}

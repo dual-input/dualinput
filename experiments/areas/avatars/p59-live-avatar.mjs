@@ -20,8 +20,8 @@
  * With --fly, crosscheck-p12-follow holds them in the seat every frame, as our module holds today's figures, and has to be in
  * Community since before the sim started. It aims a frame ahead, since what it writes shows a frame later, and frames that take
  * longer or shorter than the last leave them centimeters off, which the report sums up. With "steady" 1 in p59-tune.json, the
- * hips make up for that in the same frame (p58's build.mjs), which the module can't see. Fly as you like, and Page Up ends it,
- * with no frame rates.
+ * hips try to make up for that, which came a frame late and made it worse (p58's build.mjs). Fly as you like, and Page Up ends
+ * it, with no frame rates.
  *
  * p59-tune.json beside this file holds the speeds, and is read again whenever it changes. Clicks are read through Raw Input,
  * a copy, so the sim gets every one. Nothing touches the aircraft. Page Up or Ctrl+C ends it and takes the person out.

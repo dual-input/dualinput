@@ -73,8 +73,10 @@ function build() {
   }
   // In flight, crosscheck-p12-follow puts the person where the seat will be a frame later, as if every frame took as long as the
   // last. One that's 1ms longer leaves them 8cm off at 160kt, ahead or behind. By the frame that shows it, the module has read
-  // how far off they are, too late to move them, but before the sim poses them: so the hips make up for it, and all the rest
-  // hangs from the hips. The module gives the person's place turned by heading only, so the pitch is taken out here.
+  // how far off they are, too late to move them, so this has the hips make up for it, and all the rest hangs from the hips. It
+  // doesn't work in flight, and stays off (STEADY): a pose shows a frame late too, so the hips make up for the frame before, and
+  // the shake grows. Parked, where the error holds still, it put them right. The module gives the person's place turned by
+  // heading only, so the pitch is taken out here.
   const hips = bones.get("Hips").at, pitch = "(A:PLANE PITCH DEGREES, radians)", from12 = (n) => `(L:CROSSCHECK_P12_${n}, number)`
   plays.push({
     name: "HIPS", length: 100, channels: [{ bone: "Hips", keys: Array.from({ length: 101 }, (_, k) => [hips[0], hips[1], hips[2] + (k - 50) / 100]) }],

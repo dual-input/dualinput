@@ -81,6 +81,9 @@
  *   CARRY_SPIN   1 adds the seat's own velocity as the aircraft turns, from
  *                how far turning moved the seat in the frame just done
  *   CARRY_TURN   1 gives it the aircraft's ROTATION VELOCITY BODY X, Y, and Z
+ *   CARRY_BODY   1 gives it the aircraft's VELOCITY BODY X, Y, and Z in place of
+ *                VELOCITY WORLD, with nothing for the seat's turning, as our FS
+ *                Copilot work did for traffic aircraft (from 0.7.1)
  *
  * and in every mode it writes ERR_FWD, ERR_RIGHT, and ERR_UP, where the seat
  * object is from where FWD, RIGHT, and UP say, in meters in the aircraft's own
@@ -116,8 +119,8 @@ HANDLE h_sim = 0;
 
 FsUnitId u_number, u_degrees, u_feet, u_fps, u_rps;
 FsAVarId a_lat, a_lon, a_alt, a_hdg, a_pitch, a_bank;
-FsAVarId a_vel[3], a_turn[3];
-FsLVarId l_carry_pos, l_carry_spin, l_carry_turn, l_carry_fix, l_err[3], l_obj_v[3], l_dt;
+FsAVarId a_vel[3], a_turn[3], a_vel_body[3];
+FsLVarId l_carry_pos, l_carry_spin, l_carry_turn, l_carry_fix, l_carry_body, l_err[3], l_obj_v[3], l_dt;
 FsLVarId l_alive, l_mode, l_object, l_seat, l_fwd, l_right, l_up, l_frames, l_errors, l_last_error;
 FsLVarId l_seat_fwd, l_seat_right, l_seat_up, l_lead;
 FsLVarId l_sign_pitch, l_sign_bank, l_cal_fwd, l_cal_right, l_cal_up, l_cal_reset;
@@ -336,6 +339,8 @@ extern "C" MSFS_CALLBACK void module_init(void)
         a_vel[i] = fsVarsGetAVarId(name);
         (void)snprintf(name, sizeof(name), "ROTATION VELOCITY BODY %c", AXES[i]);
         a_turn[i] = fsVarsGetAVarId(name);
+        (void)snprintf(name, sizeof(name), "VELOCITY BODY %c", AXES[i]);
+        a_vel_body[i] = fsVarsGetAVarId(name);
         (void)snprintf(name, sizeof(name), "CROSSCHECK_P12_OBJ_V%c", AXES[i]);
         l_obj_v[i] = fsVarsRegisterLVar(name);
     }
@@ -346,6 +351,7 @@ extern "C" MSFS_CALLBACK void module_init(void)
     l_carry_spin = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_SPIN");
     l_carry_turn = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_TURN");
     l_carry_fix  = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_FIX");
+    l_carry_body = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_BODY");
     l_dt         = fsVarsRegisterLVar("CROSSCHECK_P12_DT");
 
     l_alive      = fsVarsRegisterLVar("CROSSCHECK_P12_ALIVE");
@@ -585,6 +591,15 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
         if (fix) put(l_carry_fix, 0);
         (void)write_pose(target, p, get(l_carry_pos) != 0 || entering || fix);
         double v[3];
+        if (get(l_carry_body) != 0)
+        {
+            if (read3(a_vel_body, u_fps, FS_OBJECT_ID_USER_AIRCRAFT, v)) (void)write3(a_vel_body, u_fps, target, v);
+            else fail(-7);
+            double w[3];
+            if (get(l_carry_turn) != 0 && read3(a_turn, u_rps, FS_OBJECT_ID_USER_AIRCRAFT, w)) (void)write3(a_turn, u_rps, target, w);
+            put(l_frames, get(l_frames) + 1);
+            return;
+        }
         if (!read3(a_vel, u_fps, FS_OBJECT_ID_USER_AIRCRAFT, v))
         {
             fail(-6);

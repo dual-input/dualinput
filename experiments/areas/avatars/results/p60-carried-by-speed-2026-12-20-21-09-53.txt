@@ -1,0 +1,7 @@
+p60-carried-by-speed, SunRise 12.2.282174.999, SimConnect 12.2.0.0, ended by the end
+StaticObject, held: 37mm off in the middle, 129mm for 19 in 20, 465mm at most; on average 0mm ahead, 0mm right, -0mm up; kept 0% of the velocity; moved in 100% of frames; 1030 frames at 86 a second (11.5ms, give or take 1.2), 88kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list wasn't read: refused: NoSuchMethod: GET_AIR_TRAFFIC not bound. Call engine.trigger instead of engine.call if you do not bind nor need the result.
+Aircraft, carried_body: 0mm off in the middle, 1mm for 19 in 20, 1mm at most; on average -0mm ahead, -0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 903 frames at 75 a second (13.1ms, give or take 1.2), 96kt
+Aircraft, banked_body: 0mm off in the middle, 1mm for 19 in 20, 1mm at most; on average -0mm ahead, 0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 936 frames at 78 a second (12.6ms, give or take 1.1), 118kt
+StaticObject, held: 50mm off in the middle, 148mm for 19 in 20, 1159mm at most; on average 0mm ahead, 0mm right, -0mm up; kept 0% of the velocity; moved in 100% of frames; 949 frames at 79 a second (12.5ms, give or take 1.4), 90kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list wasn't read: refused: NoSuchMethod: GET_AIR_TRAFFIC not bound. Call engine.trigger instead of engine.call if you do not bind nor need the result.

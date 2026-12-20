@@ -19,7 +19,7 @@
  * sim runs. guest.mjs fills them in, and says how they differ.
  *
  * For p60, the pilot's own avatar from --avatar, or else SEATED's person, is also each kind of object in KINDS, as
- * DUALINPUT_P58_KIND_<kind>.
+ * DUALINPUT_P58_KIND_<kind>, and an aircraft, as DUALINPUT_P58_KIND_Aircraft.
  */
 
 import crypto from "node:crypto"
@@ -31,7 +31,7 @@ import { communityDir } from "../../aircraft/lib/flights.mjs"
 import { closed, from, SLOT_BYTES, withAnimations, write } from "../p56-real-avatar/build.mjs"
 import { inRig, readSkeleton } from "../p56-real-avatar/skeleton.mjs"
 import { angles, frames, GRIDS, GRIP_ORDER, gridTurn, gripTurns } from "./body.mjs"
-import { scene } from "./scene.mjs"
+import { COCKPIT, scene } from "./scene.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const NAME = "DUALINPUT_P58", PACKAGE = "dualinput-p58-cockpit"
@@ -63,6 +63,11 @@ const textureCfg = (who, folders, base = `${HOME}/texture.${NAME}_${who}`) => `[
  * likely to crash it last. Each needs a container of its own, since a container has one category. */
 export const KINDS = ["StaticObject", "SimpleObject", "SimpleObjectSim", "Container", "GroundVehicle", "Boat", "Animal", "FlyingAnimal", "Human", "Parachute", "AircraftPilot", "ProceduralCharacter", "CharacterSim"]
 export const kindTitle = (kind) => `${NAME}_KIND_${kind}`
+/** And as an aircraft, the one kind the sim may move by its velocity, with the flight model, engines, and systems of the Baron
+ * 58P the scene is in, copied from its package as the package is built, so nothing of the Baron's is in the tree. It has no
+ * panel and no sound. */
+export const AIRCRAFT = kindTitle("Aircraft")
+const BORROWED = ["flight_model.cfg", "engines.cfg", "systems.cfg"]
 /** A file's text filled up to a size with nothing the sim reads. */
 export const fitted = (text, size, file) => { const spare = size - Buffer.byteLength(text); if (spare < 10) throw new Error(`${file} is over ${size} bytes`); return file.endsWith(".xml") ? `${text}<!--${" ".repeat(spare - 8)}-->\n` : text + "\n".repeat(spare) }
 const filled = (text, file) => fitted(text, SLOT_BYTES, file)
@@ -116,6 +121,13 @@ function build() {
       [`${home}/sim.cfg`]: `[VERSION]\nmajor=1\nminor=0\n\n[fltsim.0]\ntitle=${kindTitle(kind)}\nmodel=${kind}\ntexture=${kind}\n\n[General]\ncategory=${kind}\n`,
     })
   }
+  const plane = `SimObjects/Airplanes/${AIRCRAFT}`, baron = path.dirname(path.dirname(COCKPIT))
+  Object.assign(files, {
+    [`${plane}/model.person/${AIRCRAFT}.xml`]: modelXml("KIND_Aircraft", sitter, [...plays, blink], animations, `${plane}/model.person`), [`${plane}/model.person/model.cfg`]: `[models]\nnormal=${AIRCRAFT}.xml\n`,
+    [`${plane}/texture.person/texture.cfg`]: textureCfg(null, sitter.textures, `${plane}/texture.person`),
+    [`${plane}/aircraft.cfg`]: `[VERSION]\nmajor = 1\nminor = 0\n\n[GENERAL]\natc_type = "DUALINPUT"\natc_model = "P58"\nCategory = "airplane"\n\n[FLTSIM.0]\ntitle = "${AIRCRAFT}"\nmodel = "person"\ntexture = "person"\nui_manufacturer = "Dual Input"\nui_type = "p58 person"\nui_variation = "person"\natc_id = "DI58"\natc_id_enable = 0\nisAirTraffic = 0\nisUserSelectable = 0\n`,
+    ...Object.fromEntries(BORROWED.map((f) => [`${plane}/${f}`, fs.readFileSync(path.join(baron, f), "utf8")])),
+  })
   const titles = ["SEATED", "SLOT", "SWAP", ...Object.keys(own), ...guests]
   for (const w of titles) files[`${HOME}/model.${NAME}_${w}/model.cfg`] = `[models]\nnormal=${NAME}_${w}.xml\n`
   files[`${HOME}/sim.cfg`] = "[VERSION]\nmajor=1\nminor=0\n\n" + titles.map((w, k) => `[fltsim.${k}]\ntitle=${NAME}_${w}\nmodel=${NAME}_${w}\ntexture=${NAME}_${w}\n\n`).join("") + "[General]\ncategory=StaticObject\n"

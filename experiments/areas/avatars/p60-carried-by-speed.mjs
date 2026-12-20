@@ -5,6 +5,7 @@
  *   node experiments/areas/avatars/p60-carried-by-speed.mjs                 with the Baron 58P parked and nobody at the controls
  *   ... --kinds Human,Boat                                                  only those kinds of object
  *   ... --pictures                                                          ten pictures of each kind after its measurements
+ *   ... --kinds Aircraft --legs carried_body,banked_body --seconds 12       only those tries of the aircraft, each for 12s
  *
  * Today's figures are held by writing where the seat will be a frame later, as if the next frame took as long as the last, and
  * with the frame rate free that leaves them 5cm off in the middle and 17cm for one frame in 20 at 160kt (p59). Here,
@@ -20,12 +21,17 @@
  *   coasting   not frozen, put there once, then given only the velocity: does the sim alone carry them?
  *   banked     carried again, in a 30° bank
  *
- * each for 5s, reading every frame where the module found them in the aircraft's own frame. Then it puts the Baron back where it
+ * each for 5s, reading every frame where the module found them in the aircraft's own frame. As an aircraft (--kinds Aircraft),
+ * created as traffic outside ATC and let go by the sim's AI pilot, they're also carried and coasting with the velocity in the
+ * aircraft's own frame, as our FS Copilot work gave traffic aircraft, and it asks whether the sim counts them as traffic, as it
+ * does for the frozen figure of today's kind: whether they're in SimConnect's list of aircraft nearby, and in the sim's own
+ * traffic list (GET_AIR_TRAFFIC), which its traffic displays and TCAS read. Then it puts the Baron back where it
  * stood. Every frame is kept in the run's .full.json, too big to commit, and with --pictures the pictures go in a folder beside
  * it, for shake.ps1.
  *
  * On 2026-12-20 the sim moved none of the kinds by the velocity: carried, they sat exactly a frame's travel behind the seat
- * (results/p60-carried-by-speed-2026-12-20-20-44-41.txt).
+ * (results/p60-carried-by-speed-2026-12-20-20-44-41.txt). As an aircraft given the body velocity, they sat within 1mm (-21-06-29
+ * and -21-09-53), but counted as traffic, which a TCAS warns of (p60-on-tcas.mjs).
  */
 
 import { CameraData, CameraDataMask, InitPosition, PositionReferential } from "node-simconnect"
@@ -35,17 +41,19 @@ import path from "node:path"
 import { communityDir } from "../aircraft/lib/flights.mjs"
 import { Recorder, sleep } from "../aircraft/lib/out.mjs"
 import { Sim } from "../aircraft/lib/sim.mjs"
+import { Inspector, listPages, runProbe } from "../../tools/inspector.mjs"
 import { startShooter } from "../../tools/shot.mjs"
 import { jump } from "./lib/aloft.mjs"
 import { cockpitFiles } from "./lib/cockpit-files.mjs"
 import { frameToNed } from "./lib/frames.mjs"
 import { frame, GRIDS, GRIP_ORDER } from "./p58-avatar-in-cockpit/body.mjs"
-import { KINDS, kindTitle, NAME, PACKAGE, SKELETON } from "./p58-avatar-in-cockpit/build.mjs"
+import { AIRCRAFT, KINDS, kindTitle, NAME, PACKAGE, SKELETON } from "./p58-avatar-in-cockpit/build.mjs"
 import { createReacher } from "./p58-avatar-in-cockpit/reacher.mjs"
 import { COCKPIT } from "./p58-avatar-in-cockpit/scene.mjs"
 
 const arg = (name) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : null)
 const ONLY = arg("kinds")?.split(","), PICTURES = process.argv.includes("--pictures"), RAD = Math.PI / 180, EARTH_M = 6_371_000
+const SECONDS = Number(arg("seconds") ?? 5), ONLY_LEGS = arg("legs")?.split(",")
 const { origin, home } = createReacher(new Map(JSON.parse(fs.readFileSync(SKELETON, "utf8"))))
 const SPOT = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] }
 
@@ -124,12 +132,51 @@ const told = (kind, leg, s) => s.frames < 10
   ? `${kind}, ${leg}: only ${s.frames} frames read`
   : `${kind}, ${leg}: ${mm(s.mid)}mm off in the middle, ${mm(s.p95)}mm for 19 in 20, ${mm(s.max)}mm at most; on average ${mm(s.mean[0])}mm ahead, ${mm(s.mean[1])}mm right, ${mm(s.mean[2])}mm up; kept ${fixed(s.share * 100)}% of the velocity; moved in ${fixed(s.changed * 100)}% of frames; ${s.frames} frames at ${fixed(s.fps)} a second (${fixed(s.dtMid, 1)}ms, give or take ${fixed(s.dtSd, 1)}), ${fixed(s.knots)}kt${s.errors ? `; ${s.errors} errors, the last ${s.lastError}` : ""}`
 
+// ------------------------------------------------ as traffic
+
+/** Whether the figure, in the seat, counts as traffic: in SimConnect's list of aircraft nearby, which ATC, traffic tools, and
+ * other add-ons read, and in the sim's own traffic list, which its traffic displays and TCAS read, asked from a cockpit panel. */
+async function asTraffic(kind) {
+  const AIRCRAFT_TYPE = 2, nearby = await sim.byType(AIRCRAFT_TYPE, 300), at = await where()
+  let listed = null, why = ""
+  try {
+    const page = (await listPages()).find((p) => /^VCockpit/i.test(p.title ?? ""))
+    if (!page) why = "no cockpit panel to ask"
+    else {
+      const insp = await new Inspector(page.id).open()
+      // The list is bound in a panel only once the panel has a map listener.
+      await runProbe(insp, `window.DUALINPUT_P60_MAPS = window.DUALINPUT_P60_MAPS || RegisterViewListener("JS_LISTENER_MAPS", function () {})`, { settle: 1500 })
+      const out = await runProbe(insp, `Coherent.call("GET_AIR_TRAFFIC").then(function (l) { console.log(JSON.stringify(l || [])) }, function (e) { console.log("refused: " + e) })`, { settle: 1500 })
+      insp.close()
+      try { listed = JSON.parse(out.trim().split("\n").at(-1)) } catch { why = out.trim() || "no answer" }
+    }
+  } catch (e) { why = e.message.split("\n")[0] }
+  const apart = (t) => Math.hypot((t.lat - at.lat) * RAD * EARTH_M, (t.lon - at.lon) * RAD * EARTH_M * Math.cos(at.lat * RAD))
+  const close = listed?.filter((t) => apart(t) < 100) ?? []
+  line(`${kind}, as traffic: SimConnect lists ${nearby.length} aircraft within 300m, ${nearby.includes(person) ? "the figure among them" : "not the figure"}; `
+    + (listed ? `the sim's traffic list has ${listed.length}, ${close.length} within 100m of the Baron${close.length ? ` (${JSON.stringify(close)})` : ""}` : `the sim's traffic list wasn't read: ${why}`))
+  kept.push({ kind, leg: "traffic", nearby, listed, person })
+}
+
 // ------------------------------------------------ each kind
 
-const LEGS = { held: { MODE: 1, LEAD: 1, freeze: 1, bank: 0 }, carried: { MODE: 6, LEAD: 0, CARRY_POS: 1, freeze: 0, bank: 0 }, coasting: { MODE: 6, LEAD: 0, CARRY_POS: 0, freeze: 0, bank: 0 }, banked: { MODE: 6, LEAD: 0, CARRY_POS: 1, freeze: 0, bank: -30 } }
-const runs = [["StaticObject", ["held"]], ...KINDS.filter((k) => !ONLY || ONLY.includes(k)).map((k) => [k, ["carried", "coasting", "banked"]]), ["StaticObject", ["held"]]]
+const LEGS = {
+  held: { MODE: 1, LEAD: 1, freeze: 1, bank: 0 }, carried: { MODE: 6, LEAD: 0, CARRY_POS: 1, freeze: 0, bank: 0 }, coasting: { MODE: 6, LEAD: 0, CARRY_POS: 0, freeze: 0, bank: 0 }, banked: { MODE: 6, LEAD: 0, CARRY_POS: 1, freeze: 0, bank: -30 },
+  // With the aircraft's velocity in its own frame, as our FS Copilot work gave traffic aircraft.
+  carried_body: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, freeze: 0, bank: 0 }, coasting_body: { MODE: 6, LEAD: 0, CARRY_POS: 0, CARRY_BODY: 1, freeze: 0, bank: 0 },
+  banked_body: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, freeze: 0, bank: -30 },
+}
+// An aircraft is created as traffic outside ATC, and let go by the sim's AI pilot, as our FS Copilot work did with traffic.
+const createAircraft = async (init) => {
+  const r = await sim.ask(`create ${AIRCRAFT}`, 5000, (req) => sim.handle.aICreateNonATCAircraftEx1(AIRCRAFT, "", "DI58", init, req), (a) => ({ id: a.objectID }))
+  if (r.id === undefined) return { error: r.error ?? (r.timedOut ? "timed out" : "no reply") }
+  sim.release(r.id)
+  return r
+}
+const runs = [["StaticObject", ["held"]], ...[...KINDS, "Aircraft"].filter((k) => !ONLY || ONLY.includes(k)).map((k) => [k, k === "Aircraft" ? ["carried", "carried_body", "coasting", "coasting_body", "banked", "banked_body"].filter((l) => !ONLY_LEGS || ONLY_LEGS.includes(l)) : ["carried", "coasting", "banked"]]), ["StaticObject", ["held"]]]
 for (const [kind, legs] of runs) {
-  const r = await sim.spawn(kindTitle(kind), "", Object.assign(new InitPosition(), { ...seatAt(await where()), onGround: false, airspeed: 0 }))
+  const init = Object.assign(new InitPosition(), { ...seatAt(await where()), onGround: false, airspeed: 0 })
+  const r = kind === "Aircraft" ? await createAircraft(init) : await sim.spawn(kindTitle(kind), "", init)
   if (r.id === undefined) { line(`${kind}: not created, ${r.error}`); continue }
   person = r.id
   await sleep(1500)
@@ -137,16 +184,17 @@ for (const [kind, legs] of runs) {
   for (const leg of legs) {
     const { freeze, bank, ...values } = LEGS[leg]
     for (const e of FREEZES) sim.transmit(e, [freeze], { object: person, quiet: true })
-    tell({ CARRY_POS: 1, ...values })
+    tell({ CARRY_POS: 1, CARRY_BODY: 0, ...values })
     sim.transmit("THROTTLE_SET", [10_500])
     jump(sim, { ...ground, alt: ground.alt + 3000, pitch: -3, bank, airspeed: 165, onGround: false })
     await sleep(2000)
     // Coasting is put in the seat once, after the jump.
     tell({ CARRY_FIX: 1 })
     await sleep(500)
-    const rows = await sim.burst(WATCH, 5000, { label: `${kind} ${leg}` }), s = sums(rows)
+    const rows = await sim.burst(WATCH, SECONDS * 1000, { label: `${kind} ${leg}` }), s = sums(rows)
     line(told(kind, leg, s))
     kept.push({ kind, leg, sums: s, rows: rows.map((x) => x.values) })
+    if (leg === "held" || (kind === "Aircraft" && leg === "carried")) await asTraffic(kind)
     if (PICTURES && leg !== "coasting") for (let k = 0; k < 10; k++) { await shooter.shot(`${leg}_${kind}-${k}`); await sleep(120) }
   }
   away()

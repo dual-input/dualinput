@@ -9,6 +9,7 @@
  *   ... --demo --look                                           only the face and two reaches, with no frame rates: ten seconds
  *   ... --fly                                                   held in the seat by a module in the sim, for taxiing and flying
  *   ... --demo --fly                                            puts the aircraft in the air by itself, and back, with and without that
+ *   ... --carry --who KIND_Parachute                            p58's parachute figure, carried as p60 carries it, for taxiing and flying
  *
  * The person sits in the right seat (p58's, which has to be in Community since before the sim started) and acts as if the
  * clicks were theirs. A click's ray meets the cockpit's model as in p25, the part it meets says how to take it (lib/grips.mjs),
@@ -53,7 +54,10 @@ import { createReacher, startReacher, WHEEL_X } from "./p58-avatar-in-cockpit/re
 import { COCKPIT } from "./p58-avatar-in-cockpit/scene.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), TUNE = path.join(HERE, "p59-tune.json")
-const DRY = process.argv.includes("--dry"), DEMO = process.argv.includes("--demo"), LOOK = process.argv.includes("--look"), FLY = process.argv.includes("--fly"), RAD = Math.PI / 180
+// --carry is --fly with the figure carried as p60 carries it: not frozen, put in the seat every frame and given the aircraft's body
+// velocity, with the module making up for its own drag. It's for p58's parachute kind, --who KIND_Parachute.
+const CARRY = process.argv.includes("--carry")
+const DRY = process.argv.includes("--dry"), DEMO = process.argv.includes("--demo"), LOOK = process.argv.includes("--look"), FLY = CARRY || process.argv.includes("--fly"), RAD = Math.PI / 180
 const WHO = process.argv.includes("--who") ? process.argv[process.argv.indexOf("--who") + 1] : "SEATED"
 let tune = JSON.parse(fs.readFileSync(TUNE, "utf8"))
 const sub = (a, b) => a.map((x, k) => x - b[k]), add = (a, b) => a.map((x, k) => x + b[k])
@@ -199,11 +203,12 @@ async function bring() {
   const r = await sim.spawn(`${NAME}_${WHO}`, "", Object.assign(new InitPosition(), { latitude, longitude, altitude, pitch, bank, heading: hdg, onGround: false, airspeed: 0 }))
   if (r.id === undefined) { line(`the person wasn't created: ${r.error}`); await finish("no person") }
   person = r.id
-  for (const e of ["FREEZE_LATITUDE_LONGITUDE_SET", "FREEZE_ALTITUDE_SET", "FREEZE_ATTITUDE_SET"]) sim.transmit(e, [1], { object: person, quiet: true })
+  if (!CARRY) for (const e of ["FREEZE_LATITUDE_LONGITUDE_SET", "FREEZE_ALTITUDE_SET", "FREEZE_ATTITUDE_SET"]) sim.transmit(e, [1], { object: person, quiet: true })
   sim.set(PLACE, [latitude, longitude, altitude, hdg, pitch, bank], { object: person, quiet: true })
   // Nose up and right wing down are negative (p15), and a lead of one frame held a seated figure best in flight (p16).
   const spot = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] }
-  if (FLY) { tell({ ...spot, CAL_FWD: spot.FWD, CAL_RIGHT: spot.RIGHT, CAL_UP: spot.UP, SIGN_PITCH: -1, SIGN_BANK: -1, LEAD: tune.lead, OBJECT: person, SEAT: person }); firm(tune.steady); tell({ MODE: 1 }); await sleep(200); tell({ CAL_RESET: 1 }) }
+  const carried = CARRY ? { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_TURN: 1, CARRY_SPIN: 0, CARRY_TRIM: 0.5 } : { MODE: 1, LEAD: tune.lead }
+  if (FLY) { tell({ ...spot, CAL_FWD: spot.FWD, CAL_RIGHT: spot.RIGHT, CAL_UP: spot.UP, SIGN_PITCH: -1, SIGN_BANK: -1, OBJECT: person, SEAT: person }); firm(CARRY ? 0 : tune.steady); tell(carried); await sleep(200); tell({ CAL_RESET: 1 }) }
 }
 const away = () => { letBe(); if (person !== null) sim.remove(person); person = null }
 
@@ -272,7 +277,7 @@ function tick() {
 tick()
 await bring()
 let ticking = setInterval(tick, 8)
-fs.watchFile(TUNE, { interval: 500 }, () => { try { tune = JSON.parse(fs.readFileSync(TUNE, "utf8")); rec.log("tune", JSON.stringify(tune)); if (FLY) { tell({ LEAD: tune.lead }); firm(tune.steady) } } catch { /* half saved */ } })
+fs.watchFile(TUNE, { interval: 500 }, () => { try { tune = JSON.parse(fs.readFileSync(TUNE, "utf8")); rec.log("tune", JSON.stringify(tune)); if (FLY && !CARRY) { tell({ LEAD: tune.lead }); firm(tune.steady) } } catch { /* half saved */ } })
 // With no module holding them, a nudge shouldn't leave them behind.
 if (FLY) setInterval(measure, 250)
 else setInterval(async () => { if (person === null || over) return; const p = seatAt(await where()); if (person !== null) sim.set(PLACE, p, { object: person, quiet: true, record: false }) }, 1000)

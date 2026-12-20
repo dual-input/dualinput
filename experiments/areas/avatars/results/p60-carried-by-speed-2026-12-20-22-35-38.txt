@@ -1,0 +1,11 @@
+p60-carried-by-speed, SunRise 12.2.282174.999, SimConnect 12.2.0.0, ended by the end
+StaticObject, held: 48mm off in the middle, 150mm for 19 in 20, 323mm at most; shivering 76.6mm about its average; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 507 frames at 84 a second (11.6ms, give or take 1.0), 122kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+Parachute, carried_body: 11mm off in the middle, 14mm for 19 in 20, 27mm at most; shivering 1.5mm about its average; on average -9mm ahead, -0mm right, -7mm up; kept 99% of the velocity; moved in 100% of frames; 522 frames at 87 a second (11.4ms, give or take 0.8), 123kt
+Parachute, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron
+Parachute, carried_body_trim: 0mm off in the middle, 2mm for 19 in 20, 5mm at most; shivering 0.8mm about its average; on average -0mm ahead, -0mm right, -0mm up; kept 100% of the velocity; moved in 100% of frames; 468 frames at 78 a second (12.6ms, give or take 1.1), 122kt
+Aircraft, carried_body: 1mm off in the middle, 1mm for 19 in 20, 1mm at most; shivering 0.2mm about its average; on average -1mm ahead, -0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 498 frames at 83 a second (11.8ms, give or take 1.2), 124kt
+Aircraft, as traffic: SimConnect lists 2 aircraft within 300m, the figure among them; the sim's traffic list has 1, 0 within 100m of the Baron
+Aircraft, carried_body_trim: 0mm off in the middle, 0mm for 19 in 20, 0mm at most; shivering 0.1mm about its average; on average 0mm ahead, 0mm right, -0mm up; kept 100% of the velocity; moved in 100% of frames; 509 frames at 85 a second (11.7ms, give or take 0.8), 123kt
+StaticObject, held: 42mm off in the middle, 139mm for 19 in 20, 482mm at most; shivering 71.5mm about its average; on average 0mm ahead, 0mm right, -1mm up; kept 0% of the velocity; moved in 100% of frames; 526 frames at 88 a second (11.3ms, give or take 0.8), 124kt
+StaticObject, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; the sim's traffic list has 0, 0 within 100m of the Baron

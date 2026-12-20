@@ -84,6 +84,10 @@
  *   CARRY_BODY   1 gives it the aircraft's VELOCITY BODY X, Y, and Z in place of
  *                VELOCITY WORLD, with nothing for the seat's turning, as our FS
  *                Copilot work did for traffic aircraft (from 0.7.1)
+ *   CARRY_TRIM   with CARRY_BODY, how much of each frame's shortfall to add to
+ *                a correction kept on top of that velocity, 0 for none: for an
+ *                object whose own drag slows it within each frame, such as a
+ *                parachute (from 0.7.2)
  *
  * and in every mode it writes ERR_FWD, ERR_RIGHT, and ERR_UP, where the seat
  * object is from where FWD, RIGHT, and UP say, in meters in the aircraft's own
@@ -120,7 +124,15 @@ HANDLE h_sim = 0;
 FsUnitId u_number, u_degrees, u_feet, u_fps, u_rps;
 FsAVarId a_lat, a_lon, a_alt, a_hdg, a_pitch, a_bank;
 FsAVarId a_vel[3], a_turn[3], a_vel_body[3];
-FsLVarId l_carry_pos, l_carry_spin, l_carry_turn, l_carry_fix, l_carry_body, l_err[3], l_obj_v[3], l_dt;
+FsLVarId l_carry_pos, l_carry_spin, l_carry_turn, l_carry_fix, l_carry_body, l_carry_trim, l_err[3], l_obj_v[3], l_dt;
+
+// Where the seat object is from where it should be, forward, right, and up in meters, read this frame, and whether it was read.
+double err_now[3] = {0, 0, 0};
+bool   err_fresh  = false;
+// CARRY_TRIM's correction, in meters a second along VELOCITY BODY X, Y, and Z: right, up, and forward.
+double trim[3] = {0, 0, 0};
+// A shortfall bigger than this is a jump or a new spot, not drag, and the cap keeps a wrong correction from running away.
+const double TRIM_IGNORE = 0.5, TRIM_MOST = 5.0;
 FsLVarId l_alive, l_mode, l_object, l_seat, l_fwd, l_right, l_up, l_frames, l_errors, l_last_error;
 FsLVarId l_seat_fwd, l_seat_right, l_seat_up, l_lead;
 FsLVarId l_sign_pitch, l_sign_bank, l_cal_fwd, l_cal_right, l_cal_up, l_cal_reset;
@@ -352,6 +364,7 @@ extern "C" MSFS_CALLBACK void module_init(void)
     l_carry_turn = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_TURN");
     l_carry_fix  = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_FIX");
     l_carry_body = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_BODY");
+    l_carry_trim = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_TRIM");
     l_dt         = fsVarsRegisterLVar("CROSSCHECK_P12_DT");
 
     l_alive      = fsVarsRegisterLVar("CROSSCHECK_P12_ALIVE");
@@ -430,6 +443,7 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
 {
     put(l_alive, get(l_alive) + 1);
     put(l_dt, dt);
+    err_fresh = false;
     if (h_sim != 0) (void)SimConnect_CallDispatch(h_sim, on_dispatch, nullptr);
 
     const int    mode   = static_cast<int>(get(l_mode));
@@ -452,9 +466,11 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
         put(l_seat_up, u);
         // And how far it is from where it should be, in the aircraft's own frame.
         body_full(a, s, get(l_sign_pitch), get(l_sign_bank), f, r, u);
-        put(l_err[0], f - get(l_fwd));
-        put(l_err[1], r - get(l_right));
-        put(l_err[2], u - get(l_up));
+        err_now[0] = f - get(l_fwd);
+        err_now[1] = r - get(l_right);
+        err_now[2] = u - get(l_up);
+        for (int i = 0; i < 3; i++) put(l_err[i], err_now[i]);
+        err_fresh = true;
         double v[3];
         if (read3(a_vel, u_fps, static_cast<FsObjectId>(seat), v))
             for (int i = 0; i < 3; i++) put(l_obj_v[i], v[i]);
@@ -593,7 +609,25 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
         double v[3];
         if (get(l_carry_body) != 0)
         {
-            if (read3(a_vel_body, u_fps, FS_OBJECT_ID_USER_AIRCRAFT, v)) (void)write3(a_vel_body, u_fps, target, v);
+            // The correction: what the object fell short by since the last frame, over that frame's time, added up, so a
+            // steady drag is cancelled within a few frames. The shortfall is forward, right, and up, and VELOCITY BODY's axes
+            // are right, up, and forward.
+            const double gain = get(l_carry_trim);
+            if (entering || gain == 0)
+                for (double& t : trim) t = 0;
+            const bool drag = err_fresh && dt > 0 && std::fabs(err_now[0]) < TRIM_IGNORE && std::fabs(err_now[1]) < TRIM_IGNORE &&
+                              std::fabs(err_now[2]) < TRIM_IGNORE;
+            if (gain != 0 && drag)
+            {
+                const double shortfall[3] = {err_now[1], err_now[2], err_now[0]};
+                for (int i = 0; i < 3; i++)
+                    trim[i] = std::fmax(-TRIM_MOST, std::fmin(TRIM_MOST, trim[i] - gain * shortfall[i] / dt));
+            }
+            if (read3(a_vel_body, u_fps, FS_OBJECT_ID_USER_AIRCRAFT, v))
+            {
+                for (int i = 0; i < 3; i++) v[i] += trim[i] / FT;
+                (void)write3(a_vel_body, u_fps, target, v);
+            }
             else fail(-7);
             double w[3];
             if (get(l_carry_turn) != 0 && read3(a_turn, u_rps, FS_OBJECT_ID_USER_AIRCRAFT, w)) (void)write3(a_turn, u_rps, target, w);

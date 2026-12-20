@@ -7,6 +7,8 @@
  *   ... --pictures                                                          ten pictures of each kind after its measurements
  *   ... --kinds Aircraft --legs carried_body,banked_body --seconds 12       only those tries, of every kind named, each for 12s
  *   ... --up 3                                                              held 3m above the seat, clear of the cockpit
+ *   ... --capture                                                           records each try's screen around the figure's head
+ *   ... --no-held                                                           leaves out today's way before and after
  *
  * Today's figures are held by writing where the seat will be a frame later, as if the next frame took as long as the last, and
  * with the frame rate free that leaves them 5cm off in the middle and 17cm for one frame in 20 at 160kt (p59). Here,
@@ -43,6 +45,7 @@ import path from "node:path"
 import { communityDir } from "../aircraft/lib/flights.mjs"
 import { Recorder, sleep } from "../aircraft/lib/out.mjs"
 import { Sim } from "../aircraft/lib/sim.mjs"
+import { record, simClient } from "../../tools/capture.mjs"
 import { Inspector, listPages, runProbe } from "../../tools/inspector.mjs"
 import { startShooter } from "../../tools/shot.mjs"
 import { jump } from "./lib/aloft.mjs"
@@ -55,7 +58,7 @@ import { COCKPIT } from "./p58-avatar-in-cockpit/scene.mjs"
 
 const arg = (name) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : null)
 const ONLY = arg("kinds")?.split(","), PICTURES = process.argv.includes("--pictures"), RAD = Math.PI / 180, EARTH_M = 6_371_000
-const SECONDS = Number(arg("seconds") ?? 5), ONLY_LEGS = arg("legs")?.split(",")
+const SECONDS = Number(arg("seconds") ?? 5), ONLY_LEGS = arg("legs")?.split(","), CAPTURE = process.argv.includes("--capture")
 const { origin, home } = createReacher(new Map(JSON.parse(fs.readFileSync(SKELETON, "utf8"))))
 // --up raises where they're held, in meters, to keep a kind that collides clear of the cockpit.
 const SPOT = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] + Number(arg("up") ?? 0) }
@@ -112,7 +115,21 @@ sim.set([...Object.keys(GRIDS), "GRIP_L", "GRIP_R", "BLINK", "STEADY"].map((n) =
 
 const see = async (eye, target, fov) => { const d = new CameraData(); Object.assign(d.position, { x: eye[0], y: eye[1], z: eye[2] }); Object.assign(d.targetedPos, { x: target[0], y: target[1], z: target[2] }); d.positionReferential = d.rotationReferential = PositionReferential.SIMOBJECT; d.positionReferentialObjectId = d.rotationReferentialObjectId = 0; d.fov = fov * RAD; sim.send("camera", () => sim.handle.cameraSet(d, CameraDataMask.POSITION | CameraDataMask.TARGETED | CameraDataMask.FOV | CameraDataMask.REFERENTIAL)); await sleep(300) }
 // p59's view from the left seat, so shake.ps1's patches fit.
-if (PICTURES) { sim.send("camera", () => sim.handle.cameraAcquire("DUALINPUT_P60")); held = true; await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75) }
+if (PICTURES || CAPTURE) { sim.send("camera", () => sim.handle.cameraAcquire("DUALINPUT_P60")); held = true; await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75) }
+
+// With --capture, the part of the screen around the figure's head and the standby compass beside it, from shake.ps1's patches in
+// a 1,200-pixel-wide picture with its top 100 pixels cut, with room to move. shiver.mjs reads the patches from beside each video.
+let region = null
+if (CAPTURE) {
+  const c = simClient()
+  if (!c) { line("no sim window to capture"); await finish("no window") }
+  const k = c.width / 1200, toScreen = ([x, y, w, h]) => [c.x + x * k, c.y + 100 + y * k, w * k, h * k], even = (n) => Math.max(2, Math.round(n / 2) * 2)
+  const person = toScreen([690, 60, 130, 130]), cockpit = toScreen([370, 115, 80, 60]), room = 220
+  const x = Math.round(Math.max(c.x, Math.min(person[0], cockpit[0]) - room)), y = Math.round(Math.max(c.y, Math.min(person[1], cockpit[1]) - room))
+  const right = Math.min(c.x + c.width, Math.max(person[0] + person[2], cockpit[0] + cockpit[2]) + room), bottom = Math.min(c.y + c.height, Math.max(person[1] + person[3], cockpit[1] + cockpit[3]) + room)
+  const width = even(right - x), height = even(bottom - y), inside = ([px, py, w, h]) => [px - x, py - y, w, h].map(Math.round)
+  region = { x, y, width, height, person: inside(person), cockpit: inside(cockpit) }
+}
 
 // ------------------------------------------------ the sums
 
@@ -129,11 +146,14 @@ function sums(rows) {
   const air = f.map((v) => VELOCITY.map(([n]) => v[n])), own = f.map((v) => ["OBJ_VX", "OBJ_VY", "OBJ_VZ"].map((n) => get(v, n)))
   const share = own.map((o, k) => (o[0] * air[k][0] + o[1] * air[k][1] + o[2] * air[k][2]) / Math.max(1e-6, Math.hypot(...air[k]) ** 2)).sort((a, b) => a - b)[own.length >> 1]
   const mean = [0, 1, 2].map((i) => err.reduce((a, e) => a + e[i], 0) / err.length)
-  return { frames: f.length, fps: (f.length - 1) / (f.at(-1)["ABSOLUTE TIME"] - f[0]["ABSOLUTE TIME"]), dtMid, dtSd, mid: at(0.5), p95: at(0.95), max: size.at(-1), mean, share, changed, knots: f.at(-1)["AIRSPEED TRUE"], errors: get(f.at(-1), "ERRORS") - get(f[0], "ERRORS"), lastError: get(f.at(-1), "LAST_ERROR") }
+  // The shiver: how far it moves about its own average, which a steady offset doesn't, measured once the first half second is past.
+  const late = err.slice(Math.min(40, err.length >> 2)), middle = [0, 1, 2].map((i) => late.reduce((a, e) => a + e[i], 0) / late.length)
+  const shiver = Math.sqrt(late.reduce((a, e) => a + e.reduce((b, x, i) => b + (x - middle[i]) ** 2, 0), 0) / late.length)
+  return { shiver, frames: f.length, fps: (f.length - 1) / (f.at(-1)["ABSOLUTE TIME"] - f[0]["ABSOLUTE TIME"]), dtMid, dtSd, mid: at(0.5), p95: at(0.95), max: size.at(-1), mean, share, changed, knots: f.at(-1)["AIRSPEED TRUE"], errors: get(f.at(-1), "ERRORS") - get(f[0], "ERRORS"), lastError: get(f.at(-1), "LAST_ERROR") }
 }
 const told = (kind, leg, s) => s.frames < 10
   ? `${kind}, ${leg}: only ${s.frames} frames read`
-  : `${kind}, ${leg}: ${mm(s.mid)}mm off in the middle, ${mm(s.p95)}mm for 19 in 20, ${mm(s.max)}mm at most; on average ${mm(s.mean[0])}mm ahead, ${mm(s.mean[1])}mm right, ${mm(s.mean[2])}mm up; kept ${fixed(s.share * 100)}% of the velocity; moved in ${fixed(s.changed * 100)}% of frames; ${s.frames} frames at ${fixed(s.fps)} a second (${fixed(s.dtMid, 1)}ms, give or take ${fixed(s.dtSd, 1)}), ${fixed(s.knots)}kt${s.errors ? `; ${s.errors} errors, the last ${s.lastError}` : ""}`
+  : `${kind}, ${leg}: ${mm(s.mid)}mm off in the middle, ${mm(s.p95)}mm for 19 in 20, ${mm(s.max)}mm at most; shivering ${fixed(s.shiver * 1000, 1)}mm about its average; on average ${mm(s.mean[0])}mm ahead, ${mm(s.mean[1])}mm right, ${mm(s.mean[2])}mm up; kept ${fixed(s.share * 100)}% of the velocity; moved in ${fixed(s.changed * 100)}% of frames; ${s.frames} frames at ${fixed(s.fps)} a second (${fixed(s.dtMid, 1)}ms, give or take ${fixed(s.dtSd, 1)}), ${fixed(s.knots)}kt${s.errors ? `; ${s.errors} errors, the last ${s.lastError}` : ""}`
 
 // ------------------------------------------------ as traffic
 
@@ -186,6 +206,8 @@ const LEGS = {
   // With the aircraft's velocity in its own frame, as our FS Copilot work gave traffic aircraft.
   carried_body: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, freeze: 0, bank: 0 }, coasting_body: { MODE: 6, LEAD: 0, CARRY_POS: 0, CARRY_BODY: 1, freeze: 0, bank: 0 },
   banked_body: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, freeze: 0, bank: -30 },
+  // With the module making up for the figure's own drag (CARRY_TRIM, half of each frame's shortfall), for the parachute.
+  carried_body_trim: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_TRIM: 0.5, freeze: 0, bank: 0 }, banked_body_trim: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_TRIM: 0.5, freeze: 0, bank: -30 },
   // Driven by the kind's own AI toward a waypoint at the aircraft's speed: put in the seat every frame, or once.
   steered: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true }, steered_coasting: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true, once: true },
 }
@@ -196,7 +218,9 @@ const createAircraft = async (init) => {
   sim.release(r.id)
   return r
 }
-const runs = [["StaticObject", ["held"]], ...(ONLY ?? [...KINDS, "Aircraft"]).map((k) => [k, ONLY_LEGS ?? (k === "Aircraft" ? ["carried", "carried_body", "coasting", "coasting_body", "banked", "banked_body"] : ["carried", "coasting", "banked"])]), ["StaticObject", ["held"]]]
+// --no-held leaves out today's way before and after, for someone watching one kind alone.
+const HELD = process.argv.includes("--no-held") ? [] : [["StaticObject", ["held"]]]
+const runs = [...HELD, ...(ONLY ?? [...KINDS, "Aircraft"]).map((k) => [k, ONLY_LEGS ?? (k === "Aircraft" ? ["carried", "carried_body", "coasting", "coasting_body", "banked", "banked_body"] : ["carried", "coasting", "banked"])]), ...HELD]
 for (const [kind, legs] of runs) {
   const init = Object.assign(new InitPosition(), { ...seatAt(await where()), onGround: false, airspeed: 0 })
   // AircraftObject is the same aircraft created as a plain object, the way every other kind is, in place of as traffic.
@@ -208,7 +232,7 @@ for (const [kind, legs] of runs) {
   for (const leg of legs) {
     const { freeze, bank, steer, once, ...values } = LEGS[leg]
     for (const e of FREEZES) sim.transmit(e, [freeze], { object: person, quiet: true })
-    tell({ CARRY_POS: 1, CARRY_BODY: 0, ...values })
+    tell({ CARRY_POS: 1, CARRY_BODY: 0, CARRY_TRIM: 0, ...values })
     sim.transmit("THROTTLE_SET", [10_500])
     jump(sim, { ...ground, alt: ground.alt + 3000, pitch: -3, bank, airspeed: 165, onGround: false })
     const steered = steer ? setInterval(() => steering(person).catch(() => {}), 250) : null
@@ -217,8 +241,14 @@ for (const [kind, legs] of runs) {
     tell({ CARRY_FIX: 1 })
     if (once) { await sleep(150); tell({ MODE: 0 }) }
     await sleep(500)
+    const video = path.join(pictures, `${leg}_${kind}.mkv`)
+    if (CAPTURE) fs.mkdirSync(pictures, { recursive: true })
+    const capturing = CAPTURE ? record(video, region, SECONDS) : null
     const rows = await sim.burst(WATCH, SECONDS * 1000, { label: `${kind} ${leg}` }), s = sums(rows)
     clearInterval(steered)
+    const captured = await capturing
+    if (captured?.error) line(`${kind}, ${leg}: not captured, ${captured.error}`)
+    else if (captured) fs.writeFileSync(video.replace(/\.mkv$/, ".json"), JSON.stringify({ label: `${kind}, ${leg}`, seconds: SECONDS, width: region.width, height: region.height, person: region.person, cockpit: region.cockpit }))
     line(told(kind, leg, s))
     kept.push({ kind, leg, sums: s, rows: rows.map((x) => x.values) })
     if (leg === "held" || leg === "carried_body" || (kind === "Aircraft" && leg === "carried")) await asTraffic(kind)

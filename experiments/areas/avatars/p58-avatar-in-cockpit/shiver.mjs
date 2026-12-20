@@ -41,19 +41,17 @@ function find(a, b, width, height, [x0, y0, pw, ph], [gx, gy], reach) {
 }
 
 async function measure(video) {
-  const side = JSON.parse(fs.readFileSync(video.replace(/\.mkv$/, ".json"), "utf8"))
+  const side = JSON.parse(fs.readFileSync(video.replace(/\.mkv$/, ".json"), "utf8").replace(/^\uFEFF/, ""))
   const width = Math.floor(side.width / HALF), height = Math.floor(side.height / HALF), frame = width * height
   const scale = (p) => p.map((v) => Math.floor(v / HALF)), person = scale(side.person), cockpit = scale(side.cockpit)
-  const ff = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", video, "-vf", `scale=${width}:${height}`, "-pix_fmt", "gray", "-f", "rawvideo", "-"], { stdio: ["ignore", "pipe", "inherit"] })
-  let first = null, last = null, pending = Buffer.alloc(0), was = { p: [0, 0], c: [0, 0] }, poor = 0, repeats = 0, seen = 0
-  const moves = [], skip = Math.round((side.seconds * 240) / 12) // about the first half second, while the view settles
-  // The screen can repeat a frame the sim hasn't replaced, and a repeat would count as standing still, so a frame that differs
-  // from the one before by less than this, on average over every sixteenth pixel, is left out.
-  const same = (a, b) => { let d = 0, n = 0; for (let i = 0; i < a.length; i += 16) { d += Math.abs(a[i] - b[i]); n++ } return d / n < 0.25 }
+  // Passthrough keeps ffmpeg from repeating frames to fill a steady rate.
+  const ff = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", video, "-vf", `scale=${width}:${height}`, "-fps_mode", "passthrough", "-pix_fmt", "gray", "-f", "rawvideo", "-"], { stdio: ["ignore", "pipe", "inherit"] })
+  // The recording holds only frames where the screen changed (capture.mjs), and passthrough keeps ffmpeg from adding repeats, so
+  // every frame counts. The first ten are left out, while the view settles.
+  let first = null, pending = Buffer.alloc(0), was = { p: [0, 0], c: [0, 0] }, poor = 0, seen = 0
+  const moves = [], skip = 10
   const take = (f) => {
     if (seen++ < skip) return
-    if (last && same(last, f)) { repeats++; return }
-    last = Buffer.from(f)
     if (!first) { first = Buffer.from(f); moves.push([0, 0]); return }
     const follow = (patch, guess) => { let r = find(first, f, width, height, patch, guess, 6); if (r.edge || r.score < 0.6) r = find(first, f, width, height, patch, guess, 40); return r }
     const p = follow(person, [Math.round(was.p[0]), Math.round(was.p[1])]), c = follow(cockpit, [Math.round(was.c[0]), Math.round(was.c[1])])
@@ -67,9 +65,12 @@ async function measure(video) {
   }
   const good = moves.filter(Boolean), mean = [0, 1].map((i) => good.reduce((a, m) => a + m[i], 0) / good.length)
   const steps = moves.slice(1).flatMap((m, k) => (m && moves[k] ? [Math.hypot(m[0] - moves[k][0], m[1] - moves[k][1])] : []))
-  const sorted = steps.slice().sort((a, b) => a - b), q = (l, f) => l[Math.min(l.length - 1, Math.floor(l.length * f))]
+  if (steps.length < 10) return `${side.label ?? video}: too little to measure, with ${moves.length} frames and ${poor} matched poorly`
+  const q = (l, f) => l[Math.min(l.length - 1, Math.floor(l.length * f))], moved = steps.filter((s) => s > 0.05).sort((a, b) => a - b)
   const wander = good.map((m) => Math.hypot(m[0] - mean[0], m[1] - mean[1])).sort((a, b) => a - b), big = steps.filter((s) => s > 10).length
-  return `${side.label ?? video}: ${moves.length} frames of their own (${repeats} repeats left out); from one frame to the next it moved ${q(sorted, 0.5).toFixed(2)} pixels in the middle, ${q(sorted, 0.95).toFixed(2)} for 19 in 20, ${sorted.at(-1).toFixed(1)} at most, and over 10 pixels ${big} times; it was ${q(wander, 0.5).toFixed(1)} pixels from its average in the middle${poor ? `; ${poor} frames matched poorly` : ""}`
+  // Sideways and up-and-down apart, since a sway shows in one and not the other.
+  const side2 = (i) => Math.sqrt(good.reduce((a, m) => a + (m[i] - mean[i]) ** 2, 0) / good.length)
+  return `${side.label ?? video}: ${moves.length} frames, ${moved.length} of which moved; when it moved, by ${moved.length ? q(moved, 0.5).toFixed(2) : "-"} pixels in the middle, ${moved.length ? q(moved, 0.95).toFixed(2) : "-"} for 19 in 20, ${moved.length ? moved.at(-1).toFixed(1) : "-"} at most, and over 10 pixels ${big} times; it wandered ${q(wander, 0.5).toFixed(2)} pixels from its average in the middle, ${side2(0).toFixed(2)} across and ${side2(1).toFixed(2)} up and down${poor ? `; ${poor} frames matched poorly` : ""}`
 }
 
 for (const video of process.argv.slice(2)) console.log(await measure(video))

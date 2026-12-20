@@ -16,3 +16,6 @@ results/p56-real-avatar-*/
 results/p58-avatar-in-cockpit-*/
 results/p59-live-avatar-*/
 results/p60-carried-by-speed-*/
+# Recordings of the screen can show other windows over the sim, with the home folder's path in them.
+results/p60-behind/
+results/p60-parked-shiver*/

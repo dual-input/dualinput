@@ -271,7 +271,9 @@ function tick() {
   if (until && Date.now() > until && !press) { until = 0; latest++; go(home, tune.home) }
   const v = unrow(glides.map((g) => g.step(dt)))
   if (clock > blinkAt) { blink += (100 * dt) / 1.88; if (blink >= 100) { blink = 0; blinkAt = clock + 2 + Math.random() * 4 } }
-  v.CHEST = [v.CHEST[0], v.CHEST[1] + tune.breath * Math.sin((clock * 2 * Math.PI) / 4.2)]
+  // Breathing leans the back on its first angle, which the sim blends between frames. On the chest's second angle, which
+  // frame() rounds to whole rows of a quarter degree, it stepped, and the figure seemed to shiver at rest (2026-12-20).
+  v.SPINE = [v.SPINE[0] + tune.breath * Math.sin((clock * 2 * Math.PI) / 4.2), v.SPINE[1]]
   sim.set(NUMBERS, [...Object.entries(GRIDS).map(([n, g]) => frame(g, v[n])), Math.min(3, Math.max(0, v.GRIP_L)), Math.min(3, Math.max(0, v.GRIP_R)), blink], { quiet: true, record: false })
 }
 tick()

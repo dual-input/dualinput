@@ -59,7 +59,7 @@ export function scene(bones) {
   const right = solve(bones, { hand: "R", grip: "grab", at: here(yoke), palm: unit([1, -0.2, 0.2]) }, flying, still, false)
   const left = solve(bones, { hand: "L", grip: "rest", at: thigh("Left"), palm: unit([0, -1, -0.2]) }, right.pose, still, false)
   const sitting = look(bones, left.pose, [0, 1.2, 8], still)
-  const list = [{ name: "sitting", pose: sitting, off: Math.max(left.off, right.off), aside: 0, spot: yoke }]
+  const list = [{ name: "sitting", held_L: thigh("Left"), held_R: here(yoke), pose: sitting, off: Math.max(left.off, right.off), aside: 0, spot: yoke }]
   for (const r of REACHES) {
     const at = here(spots[r.part]), other = r.hand === "L" ? "R" : "L"
     let got = solve(bones, { ...r, at }, sitting, still)

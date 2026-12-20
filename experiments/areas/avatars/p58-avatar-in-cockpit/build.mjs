@@ -28,7 +28,7 @@ import { scene } from "./scene.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const NAME = "DUALINPUT_P58", PACKAGE = "dualinput-p58-cockpit"
-export const OUT = path.join(HERE, "out", PACKAGE), LOOKS = path.join(HERE, "out", "second-look"), SOLVED = path.join(HERE, "out", "scene.json")
+export const OUT = path.join(HERE, "out", PACKAGE), LOOKS = path.join(HERE, "out", "second-look"), SOLVED = path.join(HERE, "out", "scene.json"), SKELETON = path.join(HERE, "out", "skeleton.json")
 const HOME = `SimObjects/Misc/${NAME}`
 const model = (w) => `${HOME}/model.${NAME}_${w}/${NAME}_${w}.xml`, textures = (w) => `${HOME}/texture.${NAME}_${w}/texture.cfg`
 /** What run.mjs writes over for each of the two that change. */
@@ -40,9 +40,9 @@ const guid = (name) => { const h = crypto.createHash("sha1").update(`dualinput/p
 function modelXml(who, person, plays, animations) {
   const folder = `${HOME}/model.${NAME}_${who}`
   return `<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo guid="${guid(who)}" version="1.1">\n\t<LODS>\n\t\t<LOD ModelFile="${from(folder, person.rig[0])}" MinSize="0">\n`
-    + [...(animations ? [animations] : []), ...Object.values(person.models).map((m) => m[0])].map((m) => `\t\t\t<MergeModel>${from(folder, m)}</MergeModel>\n`).join("")
-    + `\t\t</LOD>\n\t</LODS>\n` + plays.map((p) => `\t<Animation name="${NAME}_${p.name}" guid="${guid(p.name)}" type="Sim"/>\n`).join("")
-    + (plays.length ? `\t<Behaviors>\n\t\t<Include ModelBehaviorFile="Asobo\\Generic.xml"/>\n${plays.map((p) => `\t\t<Component ID="${NAME}_${p.name}">\n\t\t\t<UseTemplate Name="ASOBO_GT_Anim_Code">\n\t\t\t\t<ANIM_LENGTH>${p.length}</ANIM_LENGTH>\n\t\t\t\t<ANIM_NAME>${NAME}_${p.name}</ANIM_NAME>\n\t\t\t\t<ANIM_CODE>${p.code}</ANIM_CODE>\n\t\t\t</UseTemplate>\n\t\t</Component>\n`).join("")}\t</Behaviors>\n` : "")
+    + [...(animations ? [animations] : []), ...plays.filter((p) => p.file).map((p) => p.file), ...Object.values(person.models).map((m) => m[0])].map((m) => `\t\t\t<MergeModel>${from(folder, m)}</MergeModel>\n`).join("")
+    + `\t\t</LOD>\n\t</LODS>\n` + plays.map((p) => `\t<Animation name="${p.own ?? `${NAME}_${p.name}`}" guid="${guid(p.name)}" type="Sim"/>\n`).join("")
+    + (plays.length ? `\t<Behaviors>\n\t\t<Include ModelBehaviorFile="Asobo\\Generic.xml"/>\n${plays.map((p) => `\t\t<Component ID="${NAME}_${p.name}">\n\t\t\t<UseTemplate Name="ASOBO_GT_Anim_Code">\n\t\t\t\t<ANIM_LENGTH>${p.length}</ANIM_LENGTH>\n\t\t\t\t<ANIM_NAME>${p.own ?? `${NAME}_${p.name}`}</ANIM_NAME>\n\t\t\t\t<ANIM_CODE>${p.code}</ANIM_CODE>\n\t\t\t</UseTemplate>\n\t\t</Component>\n`).join("")}\t</Behaviors>\n` : "")
     + `</ModelInfo>\n`
 }
 const textureCfg = (who, folders) => `[fltsim]\n${folders.map((t, k) => `fallback.${k + 1}=${from(`${HOME}/texture.${NAME}_${who}`, t)}\\\n`).join("")}`
@@ -57,12 +57,14 @@ function build() {
     const held = GRIP_ORDER.map((n) => gripTurns(bones, s, n))
     plays.push({ name: `GRIP_${s[0]}`, length: GRIP_ORDER.length - 1, code: number(`GRIP_${s[0]}`, GRIP_ORDER.length - 1), channels: Object.keys(held[0]).map((bone) => ({ bone, keys: held.map((h) => h[bone]) })) })
   }
+  // The sim's own blink, which moves only the face. An animation goes by the name in its file, so it keeps the sim's.
+  const blink = { name: "BLINK", own: "Default_Blink_01", file: "ProceduralAssets/Characters/Animation/FacialExpressions/Default_Blink_01.gltf", length: 100, code: number("BLINK", 100) }
   plays.push({ name: "LEGS", length: 1, code: "0", channels: Object.entries(solved.still).map(([bone, q]) => ({ bone, keys: [q, q] })) })
   const made = withAnimations(skeleton, { original: from(HOME, "ProceduralAssets/Characters/Animation/FacialExpressions/Default_Idle.bin"), name: `${NAME}_SEATED.bin` }, plays.map((p) => ({ name: `${NAME}_${p.name}`, channels: p.channels })))
   const everywhere = [...new Set([first, second, ...Object.values(people)].flatMap((p) => p.textures))], animations = `${HOME}/${NAME}_SEATED.gltf`
   const files = {
     [animations]: made.gltf, [`${HOME}/${NAME}_SEATED.bin`]: made.bin,
-    [model("SEATED")]: modelXml("SEATED", first, plays, animations), [textures("SEATED")]: textureCfg("SEATED", first.textures),
+    [model("SEATED")]: modelXml("SEATED", first, [...plays, blink], animations), [textures("SEATED")]: textureCfg("SEATED", first.textures),
     [model("SLOT")]: filled(modelXml("SLOT", first, []), model("SLOT")), [textures("SLOT")]: textureCfg("SLOT", everywhere),
     [model("SWAP")]: filled(modelXml("SWAP", first, []), model("SWAP")), [textures("SWAP")]: filled(textureCfg("SWAP", first.textures), textures("SWAP")),
   }
@@ -73,6 +75,7 @@ function build() {
   write(OUT, files)
   write(LOOKS, { [model("SLOT")]: filled(modelXml("SLOT", second, []), model("SLOT")), [model("SWAP")]: filled(modelXml("SWAP", second, []), model("SWAP")), [textures("SWAP")]: filled(textureCfg("SWAP", second.textures), textures("SWAP")) })
   fs.writeFileSync(SOLVED, JSON.stringify({ origin: solved.origin, list: solved.list }, null, 1))
+  fs.writeFileSync(SKELETON, JSON.stringify([...bones]))
   const date = (BigInt(Date.now()) + 11_644_473_600_000n) * 10_000n, list = Object.keys(files).map((f) => ({ path: f, size: fs.statSync(path.join(OUT, f)).size }))
   fs.writeFileSync(path.join(OUT, "layout.json"), `{\n  "content": [\n${list.map((f) => `    { "path": ${JSON.stringify(f.path)}, "size": ${f.size}, "date": ${date} }`).join(",\n")}\n  ]\n}\n`)
   fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify({

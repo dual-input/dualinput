@@ -1,8 +1,9 @@
 /*
  * p58's body: the bones a seated person moves, the numbers that move them, and how to reach a spot with a hand.
  *
- * Each bone that moves gets one animation holding every turn it can take about two of its own axes, a degree apart, and
- * one number that picks the frame. That's the way that worked in p56. A hand has five bones' worth of those between it and
+ * Each bone that moves gets one animation holding every turn it can take about two of its own axes, and one number that
+ * picks the frame. Between two frames of a row the sim turns the bone smoothly, so a row's can be 3 degrees apart, and rows
+ * are a quarter of a degree apart, since a whole degree at the shoulder is a step of a centimeter at the hand. That's the way that worked in p56. A hand has five bones' worth of those between it and
  * the hips, and solve() finds the angles that put a fingertip on a spot, by trying small changes and keeping what helps.
  *
  * Everything is in the person's own space: meters, x to their left, y up, z ahead, from a point on the floor between
@@ -13,24 +14,25 @@ import { about, multiply, placed, turn, X, Y, Z } from "../p56-real-avatar/skele
 
 const AXES = { x: X, y: Y, z: Z }
 const side = (s) => ({
-  [`SHOULDER_${s[0]}`]: { bone: `${s}Shoulder`, a: ["x", -25, 25], b: ["z", -25, 25] },
+  [`SHOULDER_${s[0]}`]: { bone: `${s}Shoulder`, a: ["x", -24, 24], b: ["z", -25, 25] },
   [`ARM_${s[0]}`]: { bone: `${s}Arm`, a: ["x", -60, 120], b: ["z", -90, 90] },
-  [`FORE_${s[0]}`]: { bone: `${s}ForeArm`, a: ["x", 0, 140], b: ["y", -90, 90] },
-  [`HAND_${s[0]}`]: { bone: `${s}Hand`, a: ["x", -35, 35], b: ["z", -70, 70] },
+  [`FORE_${s[0]}`]: { bone: `${s}ForeArm`, a: ["x", 0, 141], b: ["y", -90, 90] },
+  [`HAND_${s[0]}`]: { bone: `${s}Hand`, a: ["x", -36, 36], b: ["z", -70, 70] },
 })
-/** The bones, and the two axes each turns about: the first is smooth, and the second goes by whole degrees. */
+const ACROSS = 3, DOWN = 0.25
+/** The bones, and the two axes each turns about: the first runs along a row, and the second goes from row to row. */
 export const GRIDS = {
-  SPINE: { bone: "Spine", a: ["x", -20, 50], b: ["z", -30, 30] },
+  SPINE: { bone: "Spine", a: ["x", -21, 51], b: ["z", -30, 30] },
   CHEST: { bone: "Spine1", a: ["y", -45, 45], b: ["x", -15, 30] },
-  HEAD: { bone: "Head", a: ["y", -80, 80], b: ["x", -50, 50] },
+  HEAD: { bone: "Head", a: ["y", -81, 81], b: ["x", -50, 50] },
   ...side("Left"), ...side("Right"),
 }
-const span = ([, lo, hi]) => hi - lo + 1
-export const frames = (g) => span(g.a) * span(g.b)
+const across = (g) => (g.a[2] - g.a[1]) / ACROSS + 1
+export const frames = (g) => across(g) * ((g.b[2] - g.b[1]) / DOWN + 1)
 const clamp = (v, [, lo, hi]) => Math.min(hi, Math.max(lo, v))
 /** The frame that holds these two angles. Every other row runs backward, so a step to the next row is a small one. */
-export function frame(g, [a, b]) { const row = Math.round(clamp(b, g.b)) - g.b[1], col = clamp(a, g.a) - g.a[1]; return row * span(g.a) + (row % 2 ? span(g.a) - 1 - col : col) }
-export function angles(g, f) { const row = Math.floor(f / span(g.a)), col = f % span(g.a); return [(row % 2 ? span(g.a) - 1 - col : col) + g.a[1], row + g.b[1]] }
+export function frame(g, [a, b]) { const n = across(g), row = Math.round((clamp(b, g.b) - g.b[1]) / DOWN), col = (clamp(a, g.a) - g.a[1]) / ACROSS; return row * n + (row % 2 ? n - 1 - col : col) }
+export function angles(g, f) { const n = across(g), row = Math.floor(f / n), col = f % n; return [(row % 2 ? n - 1 - col : col) * ACROSS + g.a[1], row * DOWN + g.b[1]] }
 export const gridTurn = (rest, g, [a, b]) => multiply(multiply(rest, about(AXES[g.a[0]], a)), about(AXES[g.b[0]], b))
 
 /** How the fingers are held, as degrees of curl at each joint. A curl turns about z, the other way round on the other hand. */
@@ -97,9 +99,9 @@ const EFFORT = { SPINE: 3, CHEST: 3, SHOULDER: 1.6, ARM: 0.7, FORE: 0.6, HAND: 1
 /**
  * The pose that puts a hand on a spot: `want` is { hand: "L" or "R", grip, at, along, palm }, with the way the hand points
  * and the palm faces as directions, each optional. Starts from `from`, and changes only what that hand hangs from, with the
- * back left alone when `back` is false.
+ * back left alone when `back` is false. With `quick`, it starts only from where the hand is, for a hand that's on its way.
  */
-export function solve(bones, want, from = SITTING, still = {}, back = true) {
+export function solve(bones, want, from = SITTING, still = {}, back = true, quick = false) {
   const s = want.hand === "L" ? "Left" : "Right", names = [...(back ? ["SPINE", "CHEST"] : []), ...["SHOULDER", "ARM", "FORE", "HAND"].map((n) => `${n}_${want.hand}`)]
   const base = { ...from, [`GRIP_${want.hand}`]: want.grip }
   const limits = names.flatMap((n) => [GRIDS[n].a, GRIDS[n].b]), ease = names.flatMap((n) => [1, 1].map(() => EFFORT[n.split("_")[0]])), rest = names.flatMap((n) => SITTING[n])
@@ -132,7 +134,7 @@ export function solve(bones, want, from = SITTING, still = {}, back = true) {
   }
   const start = names.flatMap((n) => from[n]), arm = names.indexOf(`ARM_${want.hand}`) * 2
   const starts = [[0, 0, 0, 0], [40, 0, 0, 0], [60, 30, 0, 40], [60, -30, 0, -40], [20, 0, 40, 60], [20, 0, 40, -60]].map(([x, z, flex, twist]) => start.map((a, k) => a + ([x, z, flex, twist][k - arm] ?? 0)).map((a, k) => clamp(a, limits[k])))
-  const best = starts.map(descend).sort((a, b) => a.c - b.c)[0]
+  const best = (quick ? starts.slice(0, 1) : starts).map(descend).sort((a, b) => a.c - b.c)[0]
   const pose = posed(best.v), h = touch(bones, s, want.grip, turns(bones, pose, still))
   return { pose, off: length(sub(h.at, want.at)), aside: want.along ? (Math.acos(Math.min(1, dot(h.along, want.along))) * 180) / Math.PI : 0 }
 }

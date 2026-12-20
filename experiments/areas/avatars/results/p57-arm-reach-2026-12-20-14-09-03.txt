@@ -1,0 +1,10 @@
+Baron 58: 239 named controls; the pilot's eye at 0.25, 0.85, -0.14
+  from the left seat: 4% leaning 0°, 6% leaning 15°, 78% leaning 30°, 97% leaning 45°
+    out of reach: 7, the farthest by 53cm, half of them by under 4cm, such as LIGHTING_Push_Cockpit_6 (53cm), Breaker_Encoder (5cm), FUEL_Knob_Selector_1 (3cm), CoTestButton (1cm)
+  from the right seat: 4% leaning 0°, 6% leaning 15°, 78% leaning 30°, 93% leaning 45°
+    out of reach: 16, the farthest by 53cm, half of them by under 3cm, such as LIGHTING_Push_Cockpit_5 (53cm), MD41ApproachButton (4cm), MD41ObsButton (3cm), DEICE_Switch_PitotHeat_2 (2cm)
+iniBuilds A350: 92 named controls; the pilot's eye at 0.52, 1.89, 25.82
+  from the left seat: 55% leaning 0°, 82% leaning 15°, 83% leaning 30°, 87% leaning 45°
+    out of reach: 12, the farthest by 66cm, half of them by under 52cm, such as tablet_fp_btn_power (66cm), OxyLeverFoSpring (63cm), OXY_2_KNOB_PUSH (52cm), OxyLeverFoSpring001 (22cm)
+  from the right seat: 58% leaning 0°, 83% leaning 15°, 86% leaning 30°, 86% leaning 45°
+    out of reach: 13, the farthest by 108cm, half of them by under 58cm, such as OxyLeverFoSpring001 (108cm), PedLightGlassCapt (63cm), tablet_cpt_btn_power (56cm), OXY_2_KNOB_PUSH (19cm)

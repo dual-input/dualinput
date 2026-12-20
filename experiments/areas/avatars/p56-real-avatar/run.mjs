@@ -1,7 +1,10 @@
 /*
  * p56's run in the sim: brings the people in one at a time, has them all do each pose, and takes a picture of each.
  *
- *   node run.mjs [--only PLAIN,GRID] [--again]
+ *   node run.mjs [--only PLAIN,GRID] [--ahead 4] [--move 4,-12] [--again]
+ *
+ * They stand left to right in the order given, --ahead meters away. On foot, --move first steps you that many meters
+ * ahead and to the right, for a view with no aircraft in it.
  *
  * Needs the package in Community since before the sim started (build.mjs), and a flight that has been under way for ten
  * seconds, parked, best on foot with 8m of open ground ahead. Nobody has to press anything. It takes about a minute.
@@ -30,9 +33,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const BUILT = path.join(HERE, "out", PACKAGE), INSTALLED = path.join(communityDir(), PACKAGE)
 const USER_AVATAR = 0xffffffff - 128 + 1 // SIMCONNECT_OBJECT_ID_USER_AVATAR
 const PLACE = [["PLANE LATITUDE", "degrees"], ["PLANE LONGITUDE", "degrees"], ["PLANE ALTITUDE", "feet"], ["PLANE HEADING DEGREES TRUE", "degrees"]]
-const AHEAD_M = 6, APART_M = 1.2, AHEAD_OF_NOSE_M = 14
-const i = process.argv.indexOf("--only")
-const ONLY = i > 0 ? process.argv[i + 1].split(",") : Object.keys(PEOPLE)
+const option = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined }
+const AHEAD_M = Number(option("--ahead") ?? 6), APART_M = 1.4, AHEAD_OF_NOSE_M = 14
+const ONLY = option("--only")?.split(",") ?? Object.keys(PEOPLE)
 
 if (!fs.existsSync(INSTALLED)) throw new Error(`${PACKAGE} isn't in Community: run build.mjs install, with the sim closed`)
 const rec = new Recorder("p56-real-avatar", { area: "avatars" })
@@ -78,8 +81,16 @@ process.on("SIGINT", () => finish("stopped with Ctrl+C"))
 
 const here = async (object, label) => { const r = await sim.read(PLACE, { object, label }); const [lat, lon, alt, hdg] = PLACE.map(([n]) => r.get(n)); return Number.isFinite(lat) ? { lat, lon, alt, hdg } : null }
 const onFoot = await sim.readOne("IS AVATAR", "bool")
-const you = await here(onFoot ? USER_AVATAR : undefined, "where you are")
+let you = await here(onFoot ? USER_AVATAR : undefined, "where you are")
 if (!you || Math.abs(you.lat) < 0.01) { line("no flight under way"); await finish("nothing done") }
+// Clear of the aircraft, which hid three of seven people in the first run. SimConnect moves the avatar but doesn't turn it (p44).
+const move = option("--move")?.split(",").map(Number)
+if (move && onFoot) {
+  const to = offset(you, move[0], move[1])
+  sim.set(PLACE.slice(0, 2), [to.lat, to.lon], { object: USER_AVATAR, label: "step clear" })
+  for (let k = 0; k < 50; k++) { you = await here(USER_AVATAR, "where you are now"); if (Math.hypot(you.lat - to.lat, you.lon - to.lon) < 2e-6) break; await sleep(100) }
+  line(`you were moved ${move[0]}m ahead and ${move[1]}m to the right`)
+}
 line(onFoot ? "on foot" : "in the aircraft, so the people stand ahead of its nose")
 
 const row = (k) => ({ ...offset(you, onFoot ? AHEAD_M : AHEAD_OF_NOSE_M, (k - (ONLY.length - 1) / 2) * APART_M), hdg: wrap(you.hdg + 180) })

@@ -1,0 +1,6 @@
+p56-real-avatar, SunRise 12.2.282174.999, SimConnect 12.2.0.0, done
+in the row: PLAIN, STACK, LAYERS, HELPERS
+you were moved 2m ahead and -14m to the right
+on foot
+created: PLAIN, STACK, LAYERS, HELPERS
+pictures: results/p56-real-avatar-2026-12-20-14-36-22/

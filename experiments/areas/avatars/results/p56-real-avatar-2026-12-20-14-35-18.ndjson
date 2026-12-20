@@ -1,0 +1,25 @@
+{"t":1797777318370,"s":0.017,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797777318397,"s":0.044,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797777318397,"s":0.044,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797777318397,"s":0.044,"kind":"system","text":"View 0 (none)","event":"View","data":0}
+{"t":1797777318409,"s":0.056,"kind":"result","text":"on foot"}
+{"t":1797777318410,"s":0.057,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 0, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 16380","object":0,"values":[0,0,0,0,0,16380]}
+{"t":1797777318410,"s":0.057,"kind":"bring","text":"PLAIN: one animation for each bone, as our stick figure has: can one of the sim's bones follow a number at all?"}
+{"t":1797777319926,"s":1.573,"kind":"bring","text":"STACK: three animations on the upper arm, one for each axis: does the sim add them up?"}
+{"t":1797777321444,"s":3.091,"kind":"bring","text":"LAYERS: three layers of the sim's own animation graph on the upper arm: does it add those up?"}
+{"t":1797777322959,"s":4.606,"kind":"bring","text":"RIG: our own copy of the skeleton in place of the sim's: do the clothes still find it?"}
+{"t":1797777324474,"s":6.121,"kind":"bring","text":"HELPERS: that copy with two more joints above the upper arm, one for each axis: does the sim take them?"}
+{"t":1797777325994,"s":7.641,"kind":"bring","text":"GRID: one long animation that holds every direction of the upper arm: is that exact enough?"}
+{"t":1797777327509,"s":9.156,"kind":"slot","text":"writing the other person's description over it, before the sim first needs it"}
+{"t":1797777327512,"s":9.159,"kind":"bring","text":"SLOT: built as one person, and written over with another before the sim first needs it: who shows up?"}
+{"t":1797777329022,"s":10.669,"kind":"result","text":"created: PLAIN, STACK, LAYERS, RIG, HELPERS, GRID, SLOT"}
+{"t":1797777332028,"s":13.675,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 0, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 16380","object":0,"values":[0,0,0,0,0,16380]}
+{"t":1797777333731,"s":15.378,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 0, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 90, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 16380","object":0,"values":[0,0,0,90,0,16380]}
+{"t":1797777335333,"s":16.98,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 60, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 27240","object":0,"values":[60,0,0,0,0,27240]}
+{"t":1797777336950,"s":18.597,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 0, L:DUALINPUT_P56_ARM_Y ← 60, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 16380","object":0,"values":[0,60,0,0,0,16380]}
+{"t":1797777338567,"s":20.214,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 0, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 60, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 16440","object":0,"values":[0,0,60,0,0,16440]}
+{"t":1797777340181,"s":21.828,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 60, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 60, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 27300","object":0,"values":[60,0,60,0,0,27300]}
+{"t":1797777341800,"s":23.447,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 60, L:DUALINPUT_P56_ARM_Y ← 60, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 27240","object":0,"values":[60,60,0,0,0,27240]}
+{"t":1797777343406,"s":25.053,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 0, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 90, L:DUALINPUT_P56_FINGERS ← 1, L:DUALINPUT_P56_GRID ← 16380","object":0,"values":[0,0,0,90,1,16380]}
+{"t":1797777345032,"s":26.679,"kind":"stop","text":"done"}
+{"t":1797777345033,"s":26.68,"kind":"write","text":"L:DUALINPUT_P56_ARM_X ← 0, L:DUALINPUT_P56_ARM_Y ← 0, L:DUALINPUT_P56_ARM_Z ← 0, L:DUALINPUT_P56_ELBOW ← 0, L:DUALINPUT_P56_FINGERS ← 0, L:DUALINPUT_P56_GRID ← 16380","object":0,"values":[0,0,0,0,0,16380]}

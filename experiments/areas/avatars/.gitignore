@@ -11,5 +11,6 @@ results/p24-figure-*/*.png
 results/*.full.ndjson
 # p56's pictures of every pose stay on the machine that ran it. A sheet of each clear run goes in instead.
 results/p56-real-avatar-*/
-# p58's pictures show the name a Garmin unit is licensed to, so they stay on the machine that ran it.
+# p58's and p59's pictures show the name a Garmin unit is licensed to, so they stay on the machine that ran them.
 results/p58-avatar-in-cockpit-*/
+results/p59-live-avatar-*/

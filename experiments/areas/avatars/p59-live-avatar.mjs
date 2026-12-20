@@ -10,7 +10,7 @@
  * clicks were theirs. A click's ray meets the cockpit's model as in p25, the part it meets says how to take it (lib/grips.mjs),
  * and p58's body.mjs works out the reach. From the left seat:
  *
- *   1. Page Down, and they appear. Click, drag, and turn knobs anywhere, and watch them. Page Up when you've seen enough.
+ *   1. They appear. Page Down, then click, drag, and turn knobs anywhere, and watch them. Page Up when you've seen enough.
  *   2. Look at them and leave the mouse alone for 40 seconds, while it compares the frame rate with and without them.
  *
  * p59-tune.json beside this file holds the speeds, and is read again whenever it changes. Clicks are read through Raw Input,

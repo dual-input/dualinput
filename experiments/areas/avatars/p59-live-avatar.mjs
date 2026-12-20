@@ -5,7 +5,7 @@
  *   node experiments/areas/avatars/p59-live-avatar.mjs          with the pilot in the left seat of the Baron 58P, parked
  *   ... --demo                                                  clicks by itself and takes pictures, with nobody there
  *   ... --dry                                                   clicks every named control with no sim, and checks the moves
- *   ... --who SLOT                                              brings another of p58's people, such as one written over since
+ *   ... --who SLOT                                              brings another of p58's people: SLOT, written over since, or ME, the pilot's own avatar
  *
  * The person sits in the right seat (p58's, which has to be in Community since before the sim started) and acts as if the
  * clicks were theirs. A click's ray meets the cockpit's model as in p25, the part it meets says how to take it (lib/grips.mjs),

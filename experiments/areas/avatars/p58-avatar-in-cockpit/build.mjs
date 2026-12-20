@@ -1,7 +1,7 @@
 /*
  * p58: does one of the sim's own people look right in a cockpit, sitting in a seat and reaching for its controls?
  *
- *   node build.mjs build --pose <animation.gltf> --rig <rig.gltf> --people <parts.json> [--first Tom] [--second Priya]
+ *   node build.mjs build --pose <animation.gltf> --rig <rig.gltf> --people <parts.json> [--first Tom] [--second Priya] [--avatar <file>]
  *   node build.mjs solve --pose <animation.gltf> --rig <rig.gltf>          works out the reaches again, for the package as it is
  *   node build.mjs install | remove          with the sim closed
  *
@@ -13,6 +13,8 @@
  *            texture folder of everyone in --people named from the start, so that list never changes
  *   SWAP     the same, with its own list of texture folders written over too, filled up with blank lines in place of p56's
  *            comment, which tells whether the list was read too early or the comment spoiled it
+ *
+ * With --avatar, the file avatar.mjs writes, everyone in it sits and moves as SEATED does, each by their own name.
  */
 
 import crypto from "node:crypto"
@@ -53,6 +55,7 @@ const filled = (text, file) => { const spare = SLOT_BYTES - Buffer.byteLength(te
 function build() {
   const skeleton = inRig(readSkeleton(arg("pose")), arg("rig")), { bones } = skeleton, people = JSON.parse(fs.readFileSync(arg("people"), "utf8"))
   const first = people[arg("first", "Tom")], second = people[arg("second", "Priya")], solved = scene(bones)
+  const own = arg("avatar") ? JSON.parse(fs.readFileSync(arg("avatar"), "utf8")) : {}
   const number = (n, most) => `(L:${NAME}_${n}, number) 0 max ${most} min`
   const plays = Object.entries(GRIDS).map(([name, g]) => ({ name, length: frames(g) - 1, code: number(name, frames(g) - 1), channels: [{ bone: g.bone, keys: Array.from({ length: frames(g) }, (_, f) => gridTurn(bones.get(g.bone).rest, g, angles(g, f))) }] }))
   for (const s of ["Left", "Right"]) {
@@ -70,7 +73,8 @@ function build() {
     [model("SLOT")]: filled(modelXml("SLOT", first, []), model("SLOT")), [textures("SLOT")]: textureCfg("SLOT", everywhere),
     [model("SWAP")]: filled(modelXml("SWAP", first, []), model("SWAP")), [textures("SWAP")]: filled(textureCfg("SWAP", first.textures), textures("SWAP")),
   }
-  const titles = ["SEATED", "SLOT", "SWAP"]
+  for (const [w, p] of Object.entries(own)) Object.assign(files, p.files, { [model(w)]: modelXml(w, p, [...plays, blink], animations), [textures(w)]: textureCfg(w, p.textures) })
+  const titles = ["SEATED", "SLOT", "SWAP", ...Object.keys(own)]
   for (const w of titles) files[`${HOME}/model.${NAME}_${w}/model.cfg`] = `[models]\nnormal=${NAME}_${w}.xml\n`
   files[`${HOME}/sim.cfg`] = "[VERSION]\nmajor=1\nminor=0\n\n" + titles.map((w, k) => `[fltsim.${k}]\ntitle=${NAME}_${w}\nmodel=${NAME}_${w}\ntexture=${NAME}_${w}\n\n`).join("") + "[General]\ncategory=StaticObject\n"
   fs.rmSync(path.join(HERE, "out"), { recursive: true, force: true })

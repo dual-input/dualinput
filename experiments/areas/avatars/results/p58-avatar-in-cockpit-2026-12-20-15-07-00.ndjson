@@ -1,0 +1,14 @@
+{"t":1797779220443,"s":0.024,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797779220473,"s":0.054,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797779220473,"s":0.054,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797779220474,"s":0.055,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797779220474,"s":0.055,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797779221981,"s":1.562,"kind":"bring","text":"SEATED"}
+{"t":1797779221995,"s":1.576,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 1 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797779221995,"s":1.576,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 1 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797779221995,"s":1.576,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 1 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797779221996,"s":1.577,"kind":"write","text":"PLANE LATITUDE ← -0.462285, PLANE LONGITUDE ← -90.25969, PLANE ALTITUDE ← 181.69271, PLANE HEADING DEGREES TRUE ← 323.879913, PLANE PITCH DEGREES ← -0.996295, PLANE BANK DEGREES ← 0.060796 on object 57327616","object":57327616,"values":[-0.4622853251181228,-90.25968980004534,181.692710009809,323.87991297855433,-0.996295224478398,0.060795798876943696]}
+{"t":1797779238164,"s":17.745,"kind":"result","text":"the aircraft moved 0.4cm during the reaches, and turned 0.00°"}
+{"t":1797779238166,"s":17.747,"kind":"bring","text":"SLOT"}
+{"t":1797779238182,"s":17.763,"kind":"bring","text":"SWAP"}
+{"t":1797779243124,"s":22.705,"kind":"stop","text":"done"}

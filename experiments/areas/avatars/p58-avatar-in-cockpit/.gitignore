@@ -1,0 +1,2 @@
+# What build.mjs writes: the package, whose glTF file is a changed copy of one of the sim's own.
+out/

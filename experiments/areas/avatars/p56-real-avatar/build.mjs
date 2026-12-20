@@ -35,12 +35,12 @@ export const LOOKS = path.join(HERE, "out", "second-look")
 const FINGERS = ["Thumb", "Index", "Middle", "Ring", "Pinky"].flatMap((f) => [1, 2, 3].map((k) => ({ bone: `RightHand${f}${k}`, degrees: f === "Thumb" ? 25 : 75 })))
 
 const guid = (name) => { const h = crypto.createHash("sha1").update(`dualinput/p56/${name}`).digest("hex"); return `{${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}}` }
-const from = (folder, file) => path.posix.relative(folder, file).replaceAll("/", "\\")
+export const from = (folder, file) => path.posix.relative(folder, file).replaceAll("/", "\\")
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback }
 
 /** A glTF of ours: the sim's own animation file with its movement left out and ours put in. Each of `animations` is
  * { name, channels: [{ bone, keys: [quaternion, ...] }] }, its keys a thirtieth of a second apart. */
-function withAnimations(skeleton, bin, animations, change = () => {}) {
+export function withAnimations(skeleton, bin, animations, change = () => {}) {
   const g = structuredClone(skeleton.gltf), chunks = []
   let size = 0
   g.buffers = [{ ...g.buffers[0], uri: bin.original }, { uri: bin.name, byteLength: 0 }]
@@ -130,7 +130,7 @@ export function filled(text, file) {
   return file.endsWith(".xml") ? `${text}<!--${" ".repeat(spare - 8)}-->\n` : `${text};${" ".repeat(spare - 2)}\n`
 }
 
-function write(root, files) {
+export function write(root, files) {
   for (const [file, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
     fs.writeFileSync(path.join(root, file), content)
@@ -174,7 +174,7 @@ function build() {
   console.log(`${only.length} people, ${list.length} files, ${(list.reduce((n, f) => n + f.size, 0) / 1e6).toFixed(1)} MB, in out/${PACKAGE}`)
 }
 
-function closed() {
+export function closed() {
   const tasks = spawnSync("tasklist", ["/fi", "imagename eq FlightSimulator2024.exe"], { encoding: "utf8" }).stdout
   if (/FlightSimulator2024/i.test(tasks)) throw new Error("the sim is running, and reads packages as it starts: close it first")
 }

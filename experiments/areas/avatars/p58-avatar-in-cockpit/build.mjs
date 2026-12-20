@@ -1,0 +1,92 @@
+/*
+ * p58: does one of the sim's own people look right in a cockpit, sitting in a seat and reaching for its controls?
+ *
+ *   node build.mjs build --pose <animation.gltf> --rig <rig.gltf> --people <parts.json> [--first Tom] [--second Priya]
+ *   node build.mjs solve --pose <animation.gltf> --rig <rig.gltf>          works out the reaches again, for the package as it is
+ *   node build.mjs install | remove          with the sim closed
+ *
+ * --pose and --people are p56's (p56-real-avatar/build.mjs says what they are), and --rig is a copy of the sim's own skeleton
+ * for that person, the first file of their rig in --people. It makes three people:
+ *
+ *   SEATED   sits in the Baron 58P's right seat, its back, head, arms, and fingers moved by our numbers (body.mjs)
+ *   SLOT     built as one person and written over with another before the sim first needs it, as in p56, with every
+ *            texture folder of everyone in --people named from the start, so that list never changes
+ *   SWAP     the same, with its own list of texture folders written over too, filled up with blank lines in place of p56's
+ *            comment, which tells whether the list was read too early or the comment spoiled it
+ */
+
+import crypto from "node:crypto"
+import fs from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+
+import { communityDir } from "../../aircraft/lib/flights.mjs"
+import { closed, from, SLOT_BYTES, withAnimations, write } from "../p56-real-avatar/build.mjs"
+import { inRig, readSkeleton } from "../p56-real-avatar/skeleton.mjs"
+import { angles, frames, GRIDS, GRIP_ORDER, gridTurn, gripTurns } from "./body.mjs"
+import { scene } from "./scene.mjs"
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+export const NAME = "DUALINPUT_P58", PACKAGE = "dualinput-p58-cockpit"
+export const OUT = path.join(HERE, "out", PACKAGE), LOOKS = path.join(HERE, "out", "second-look"), SOLVED = path.join(HERE, "out", "scene.json")
+const HOME = `SimObjects/Misc/${NAME}`
+const model = (w) => `${HOME}/model.${NAME}_${w}/${NAME}_${w}.xml`, textures = (w) => `${HOME}/texture.${NAME}_${w}/texture.cfg`
+/** What run.mjs writes over for each of the two that change. */
+export const CHANGES = { SLOT: [model("SLOT")], SWAP: [model("SWAP"), textures("SWAP")] }
+
+const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback }
+const guid = (name) => { const h = crypto.createHash("sha1").update(`dualinput/p58/${name}`).digest("hex"); return `{${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}}` }
+
+function modelXml(who, person, plays, animations) {
+  const folder = `${HOME}/model.${NAME}_${who}`
+  return `<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo guid="${guid(who)}" version="1.1">\n\t<LODS>\n\t\t<LOD ModelFile="${from(folder, person.rig[0])}" MinSize="0">\n`
+    + [...(animations ? [animations] : []), ...Object.values(person.models).map((m) => m[0])].map((m) => `\t\t\t<MergeModel>${from(folder, m)}</MergeModel>\n`).join("")
+    + `\t\t</LOD>\n\t</LODS>\n` + plays.map((p) => `\t<Animation name="${NAME}_${p.name}" guid="${guid(p.name)}" type="Sim"/>\n`).join("")
+    + (plays.length ? `\t<Behaviors>\n\t\t<Include ModelBehaviorFile="Asobo\\Generic.xml"/>\n${plays.map((p) => `\t\t<Component ID="${NAME}_${p.name}">\n\t\t\t<UseTemplate Name="ASOBO_GT_Anim_Code">\n\t\t\t\t<ANIM_LENGTH>${p.length}</ANIM_LENGTH>\n\t\t\t\t<ANIM_NAME>${NAME}_${p.name}</ANIM_NAME>\n\t\t\t\t<ANIM_CODE>${p.code}</ANIM_CODE>\n\t\t\t</UseTemplate>\n\t\t</Component>\n`).join("")}\t</Behaviors>\n` : "")
+    + `</ModelInfo>\n`
+}
+const textureCfg = (who, folders) => `[fltsim]\n${folders.map((t, k) => `fallback.${k + 1}=${from(`${HOME}/texture.${NAME}_${who}`, t)}\\\n`).join("")}`
+const filled = (text, file) => { const spare = SLOT_BYTES - Buffer.byteLength(text); if (spare < 10) throw new Error(`${file} is over ${SLOT_BYTES} bytes`); return file.endsWith(".xml") ? `${text}<!--${" ".repeat(spare - 8)}-->\n` : text + "\n".repeat(spare) }
+
+function build() {
+  const skeleton = inRig(readSkeleton(arg("pose")), arg("rig")), { bones } = skeleton, people = JSON.parse(fs.readFileSync(arg("people"), "utf8"))
+  const first = people[arg("first", "Tom")], second = people[arg("second", "Priya")], solved = scene(bones)
+  const number = (n, most) => `(L:${NAME}_${n}, number) 0 max ${most} min`
+  const plays = Object.entries(GRIDS).map(([name, g]) => ({ name, length: frames(g) - 1, code: number(name, frames(g) - 1), channels: [{ bone: g.bone, keys: Array.from({ length: frames(g) }, (_, f) => gridTurn(bones.get(g.bone).rest, g, angles(g, f))) }] }))
+  for (const s of ["Left", "Right"]) {
+    const held = GRIP_ORDER.map((n) => gripTurns(bones, s, n))
+    plays.push({ name: `GRIP_${s[0]}`, length: GRIP_ORDER.length - 1, code: number(`GRIP_${s[0]}`, GRIP_ORDER.length - 1), channels: Object.keys(held[0]).map((bone) => ({ bone, keys: held.map((h) => h[bone]) })) })
+  }
+  plays.push({ name: "LEGS", length: 1, code: "0", channels: Object.entries(solved.still).map(([bone, q]) => ({ bone, keys: [q, q] })) })
+  const made = withAnimations(skeleton, { original: from(HOME, "ProceduralAssets/Characters/Animation/FacialExpressions/Default_Idle.bin"), name: `${NAME}_SEATED.bin` }, plays.map((p) => ({ name: `${NAME}_${p.name}`, channels: p.channels })))
+  const everywhere = [...new Set([first, second, ...Object.values(people)].flatMap((p) => p.textures))], animations = `${HOME}/${NAME}_SEATED.gltf`
+  const files = {
+    [animations]: made.gltf, [`${HOME}/${NAME}_SEATED.bin`]: made.bin,
+    [model("SEATED")]: modelXml("SEATED", first, plays, animations), [textures("SEATED")]: textureCfg("SEATED", first.textures),
+    [model("SLOT")]: filled(modelXml("SLOT", first, []), model("SLOT")), [textures("SLOT")]: textureCfg("SLOT", everywhere),
+    [model("SWAP")]: filled(modelXml("SWAP", first, []), model("SWAP")), [textures("SWAP")]: filled(textureCfg("SWAP", first.textures), textures("SWAP")),
+  }
+  const titles = ["SEATED", "SLOT", "SWAP"]
+  for (const w of titles) files[`${HOME}/model.${NAME}_${w}/model.cfg`] = `[models]\nnormal=${NAME}_${w}.xml\n`
+  files[`${HOME}/sim.cfg`] = "[VERSION]\nmajor=1\nminor=0\n\n" + titles.map((w, k) => `[fltsim.${k}]\ntitle=${NAME}_${w}\nmodel=${NAME}_${w}\ntexture=${NAME}_${w}\n\n`).join("") + "[General]\ncategory=StaticObject\n"
+  fs.rmSync(path.join(HERE, "out"), { recursive: true, force: true })
+  write(OUT, files)
+  write(LOOKS, { [model("SLOT")]: filled(modelXml("SLOT", second, []), model("SLOT")), [model("SWAP")]: filled(modelXml("SWAP", second, []), model("SWAP")), [textures("SWAP")]: filled(textureCfg("SWAP", second.textures), textures("SWAP")) })
+  fs.writeFileSync(SOLVED, JSON.stringify({ origin: solved.origin, list: solved.list }, null, 1))
+  const date = (BigInt(Date.now()) + 11_644_473_600_000n) * 10_000n, list = Object.keys(files).map((f) => ({ path: f, size: fs.statSync(path.join(OUT, f)).size }))
+  fs.writeFileSync(path.join(OUT, "layout.json"), `{\n  "content": [\n${list.map((f) => `    { "path": ${JSON.stringify(f.path)}, "size": ${f.size}, "date": ${date} }`).join(",\n")}\n  ]\n}\n`)
+  fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify({
+    dependencies: [], content_type: "MISC", title: "Dual Input p58", manufacturer: "", creator: "Dual Input", package_version: "0.1.0", minimum_game_version: "1.8.14",
+    export_type: "Community", builder: "Microsoft Flight Simulator 2024", package_order_hint: "CUSTOM_SIMOBJECTS", release_notes: { neutral: { LastUpdate: "", OlderHistory: "" } },
+  }, null, 2) + "\n")
+  console.log(`${titles.length} people, ${plays.length} animations, ${everywhere.length} texture folders, ${(list.reduce((n, f) => n + f.size, 0) / 1e6).toFixed(1)} MB, in out/${PACKAGE}`)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const to = path.join(communityDir(), PACKAGE)
+  if (process.argv[2] === "build") build()
+  else if (process.argv[2] === "install") { closed(); fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(OUT, to, { recursive: true }); console.log(`${PACKAGE} is in Community`) }
+  else if (process.argv[2] === "remove") { closed(); fs.rmSync(to, { recursive: true, force: true }); console.log(`${PACKAGE} is out of Community`) }
+  else if (process.argv[2] === "solve") { const { origin, list } = scene(inRig(readSkeleton(arg("pose")), arg("rig")).bones); fs.writeFileSync(SOLVED, JSON.stringify({ origin, list }, null, 1)); console.log(list.map((p) => `${p.name} ${(p.off * 100).toFixed(1)}cm`).join(", ")) }
+  else throw new Error("say build, solve, install, or remove")
+}

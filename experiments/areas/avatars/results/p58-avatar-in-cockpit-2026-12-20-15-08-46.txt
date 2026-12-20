@@ -1,0 +1,3 @@
+p58-avatar-in-cockpit, SunRise 12.2.282174.999, SimConnect 12.2.0.0, done
+the aircraft moved 0.0cm during the reaches, and turned 0.01°
+pictures: results/p58-avatar-in-cockpit-2026-12-20-15-08-46/

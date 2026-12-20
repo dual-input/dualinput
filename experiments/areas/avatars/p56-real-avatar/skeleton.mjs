@@ -27,6 +27,26 @@ export function readSkeleton(file) {
   return { gltf, bones }
 }
 
+/**
+ * The same skeleton with the joints of the sim's own rig, which a person's parts are merged into. An animation file's bones
+ * stand where the rig's do, but are turned differently: 8 degrees at the wrist and 96 at the thumb, in Rig_Tall_LOD0. The
+ * rig's are the ones that count, so turns worked out in the animation file's put a hand centimeters off (p58). Bones only
+ * the animation file has, such as the fingertips, keep their places.
+ */
+export function inRig({ gltf, bones }, rigFile) {
+  const rig = readSkeleton(rigFile).bones, g = structuredClone(gltf), out = new Map([...bones].map(([n, b]) => [n, { ...b }]))
+  const inverse = (q) => [-q[0], -q[1], -q[2], q[3]]
+  for (const [n, b] of rig) if (out.has(n)) Object.assign(out.get(n), { at: b.at, rest: b.rest })
+  const depth = (b) => (b.parent ? 1 + depth(out.get(b.parent)) : 0)
+  for (const [n, b] of [...out].sort(([, p], [, q]) => depth(p) - depth(q))) {
+    if (rig.has(n) || !b.parent) continue
+    const was = placed(bones, n), parent = placed(out, b.parent)
+    Object.assign(b, { at: turn(inverse(parent.turn), was.at.map((x, k) => x - parent.at[k])), rest: normalize(multiply(inverse(parent.turn), was.turn)) })
+  }
+  for (const b of out.values()) Object.assign(g.nodes[b.node], { translation: b.at, rotation: b.rest })
+  return { gltf: g, bones: out }
+}
+
 /** Where a bone ends up, and how it's turned, with some bones' turns from their parents replaced. */
 export function placed(bones, name, turns = {}) {
   const b = bones.get(name), own = turns[name] ?? b.rest

@@ -68,6 +68,25 @@
  *   OBJECT2, FWD2, RIGHT2, UP2, SCALE2, COLOR2   placed every frame as mode 1
  *            places the first object, with the same LEAD and signs, while MODE
  *            isn't 0, whatever the first object is doing
+ *
+ * From 0.7.0, for p60, which asks whether the sim can carry an object along by
+ * the velocity it's given, so nobody has to guess how long the next frame
+ * takes, as LEAD does (the figures shake in flight with the frame rate free):
+ *
+ *   MODE 6   carried: placed as mode 1 places it, best with LEAD 0, and given
+ *            the aircraft's VELOCITY WORLD X, Y, and Z every frame
+ *   CARRY_POS    1 places it every frame; 0 only on entering mode 6 and when
+ *                CARRY_FIX is set to 1, which the module sets back to 0, and
+ *                gives it the aircraft's attitude every frame either way
+ *   CARRY_SPIN   1 adds the seat's own velocity as the aircraft turns, from
+ *                how far turning moved the seat in the frame just done
+ *   CARRY_TURN   1 gives it the aircraft's ROTATION VELOCITY BODY X, Y, and Z
+ *
+ * and in every mode it writes ERR_FWD, ERR_RIGHT, and ERR_UP, where the seat
+ * object is from where FWD, RIGHT, and UP say, in meters in the aircraft's own
+ * frame, turned by heading, pitch, and bank with the signs given; OBJ_VX,
+ * OBJ_VY, and OBJ_VZ, the seat object's VELOCITY WORLD in feet a second, all
+ * read inside the frame before anything is written; and DT, the frame's time.
  */
 
 #include <MSFS/MSFS.h>
@@ -95,8 +114,10 @@ struct Pos
 
 HANDLE h_sim = 0;
 
-FsUnitId u_number, u_degrees, u_feet;
+FsUnitId u_number, u_degrees, u_feet, u_fps, u_rps;
 FsAVarId a_lat, a_lon, a_alt, a_hdg, a_pitch, a_bank;
+FsAVarId a_vel[3], a_turn[3];
+FsLVarId l_carry_pos, l_carry_spin, l_carry_turn, l_carry_fix, l_err[3], l_obj_v[3], l_dt;
 FsLVarId l_alive, l_mode, l_object, l_seat, l_fwd, l_right, l_up, l_frames, l_errors, l_last_error;
 FsLVarId l_seat_fwd, l_seat_right, l_seat_up, l_lead;
 FsLVarId l_sign_pitch, l_sign_bank, l_cal_fwd, l_cal_right, l_cal_up, l_cal_reset;
@@ -167,11 +188,13 @@ bool read_pose(Pos& a, FsObjectId object)
            fsVarsAVarGet(a_bank, u_degrees, none, &a.bank, object) == FS_VAR_ERROR_NONE;
 }
 
-// The point fwd, right, and up meters from the aircraft in its own frame,
-// turned by heading, then pitch and bank with the signs given (0 leaves them
-// out). Yaw, then pitch, then roll, the usual aerospace order, with nose up
-// and right wing down positive once the signs are applied.
-Pos place(const Pos& a, double fwd, double right, double up, double sign_pitch, double sign_bank)
+// The point fwd, right, and up meters from the aircraft in its own frame, as
+// meters north, east, and up of its reference point: turned by heading, then
+// pitch and bank with the signs given (0 leaves them out). Yaw, then pitch,
+// then roll, the usual aerospace order, with nose up and right wing down
+// positive once the signs are applied.
+void neu(const Pos& a, double fwd, double right, double up, double sign_pitch, double sign_bank, double& north,
+         double& east, double& rise)
 {
     const double th = sign_pitch * a.pitch * RAD;
     const double ph = sign_bank * a.bank * RAD;
@@ -182,10 +205,18 @@ Pos place(const Pos& a, double fwd, double right, double up, double sign_pitch, 
     const double z1 = std::sin(ph) * right + std::cos(ph) * down;
     const double x2 = std::cos(th) * fwd + std::sin(th) * z1;
     const double z2 = -std::sin(th) * fwd + std::cos(th) * z1;
-    const double north = std::cos(ps) * x2 - std::sin(ps) * y1;
-    const double east  = std::sin(ps) * x2 + std::cos(ps) * y1;
+    north = std::cos(ps) * x2 - std::sin(ps) * y1;
+    east  = std::sin(ps) * x2 + std::cos(ps) * y1;
+    rise  = -z2;
+}
+
+// The same point as a position.
+Pos place(const Pos& a, double fwd, double right, double up, double sign_pitch, double sign_bank)
+{
+    double north, east, rise;
+    neu(a, fwd, right, up, sign_pitch, sign_bank, north, east, rise);
     return Pos{a.lat + (north / EARTH_M) / RAD, a.lon + (east / (EARTH_M * std::cos(a.lat * RAD))) / RAD,
-               a.alt - z2 / FT, a.hdg, a.pitch, a.bank};
+               a.alt + rise / FT, a.hdg, a.pitch, a.bank};
 }
 
 // The inverse of place: where p is from a, in a's own frame, forward, right,
@@ -238,13 +269,13 @@ void body(const Pos& a, const Pos& p, double& fwd, double& right, double& up)
     up                 = (p.alt - a.alt) * FT;
 }
 
-bool write_pose(FsObjectId target, const Pos& p)
+bool write_pose(FsObjectId target, const Pos& p, bool position = true)
 {
     FsVarParamArray  none;
     const FsVarError errors[] = {
-        fsVarsAVarSet(a_lat, u_degrees, none, p.lat, target),
-        fsVarsAVarSet(a_lon, u_degrees, none, p.lon, target),
-        fsVarsAVarSet(a_alt, u_feet, none, p.alt, target),
+        position ? fsVarsAVarSet(a_lat, u_degrees, none, p.lat, target) : FS_VAR_ERROR_NONE,
+        position ? fsVarsAVarSet(a_lon, u_degrees, none, p.lon, target) : FS_VAR_ERROR_NONE,
+        position ? fsVarsAVarSet(a_alt, u_feet, none, p.alt, target) : FS_VAR_ERROR_NONE,
         fsVarsAVarSet(a_hdg, u_degrees, none, p.hdg, target),
         fsVarsAVarSet(a_pitch, u_degrees, none, p.pitch, target),
         fsVarsAVarSet(a_bank, u_degrees, none, p.bank, target),
@@ -257,6 +288,30 @@ bool write_pose(FsObjectId target, const Pos& p)
         }
     return true;
 }
+
+// Three of one object's values, such as VELOCITY WORLD X, Y, and Z.
+bool read3(const FsAVarId (&ids)[3], FsUnitId unit, FsObjectId object, double (&v)[3])
+{
+    FsVarParamArray none;
+    for (int i = 0; i < 3; i++)
+        if (fsVarsAVarGet(ids[i], unit, none, &v[i], object) != FS_VAR_ERROR_NONE) return false;
+    return true;
+}
+
+bool write3(const FsAVarId (&ids)[3], FsUnitId unit, FsObjectId object, const double (&v)[3])
+{
+    FsVarParamArray none;
+    for (int i = 0; i < 3; i++)
+    {
+        const FsVarError e = fsVarsAVarSet(ids[i], unit, none, v[i], object);
+        if (e != FS_VAR_ERROR_NONE)
+        {
+            fail(4000 + static_cast<double>(e));
+            return false;
+        }
+    }
+    return true;
+}
 } // namespace
 
 extern "C" MSFS_CALLBACK void module_init(void)
@@ -264,6 +319,8 @@ extern "C" MSFS_CALLBACK void module_init(void)
     u_number  = fsVarsGetUnitId("number");
     u_degrees = fsVarsGetUnitId("degrees");
     u_feet    = fsVarsGetUnitId("feet");
+    u_fps     = fsVarsGetUnitId("feet per second");
+    u_rps     = fsVarsGetUnitId("radians per second");
 
     a_lat = fsVarsGetAVarId("PLANE LATITUDE");
     a_lon = fsVarsGetAVarId("PLANE LONGITUDE");
@@ -271,6 +328,25 @@ extern "C" MSFS_CALLBACK void module_init(void)
     a_hdg   = fsVarsGetAVarId("PLANE HEADING DEGREES TRUE");
     a_pitch = fsVarsGetAVarId("PLANE PITCH DEGREES");
     a_bank  = fsVarsGetAVarId("PLANE BANK DEGREES");
+    const char* AXES = "XYZ";
+    for (int i = 0; i < 3; i++)
+    {
+        char name[48];
+        (void)snprintf(name, sizeof(name), "VELOCITY WORLD %c", AXES[i]);
+        a_vel[i] = fsVarsGetAVarId(name);
+        (void)snprintf(name, sizeof(name), "ROTATION VELOCITY BODY %c", AXES[i]);
+        a_turn[i] = fsVarsGetAVarId(name);
+        (void)snprintf(name, sizeof(name), "CROSSCHECK_P12_OBJ_V%c", AXES[i]);
+        l_obj_v[i] = fsVarsRegisterLVar(name);
+    }
+    l_err[0]     = fsVarsRegisterLVar("CROSSCHECK_P12_ERR_FWD");
+    l_err[1]     = fsVarsRegisterLVar("CROSSCHECK_P12_ERR_RIGHT");
+    l_err[2]     = fsVarsRegisterLVar("CROSSCHECK_P12_ERR_UP");
+    l_carry_pos  = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_POS");
+    l_carry_spin = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_SPIN");
+    l_carry_turn = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_TURN");
+    l_carry_fix  = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_FIX");
+    l_dt         = fsVarsRegisterLVar("CROSSCHECK_P12_DT");
 
     l_alive      = fsVarsRegisterLVar("CROSSCHECK_P12_ALIVE");
     l_mode       = fsVarsRegisterLVar("CROSSCHECK_P12_MODE");
@@ -344,9 +420,10 @@ extern "C" MSFS_CALLBACK void module_deinit(void)
     h_sim = 0;
 }
 
-extern "C" MSFS_CALLBACK void Update_StandAlone(float)
+extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
 {
     put(l_alive, get(l_alive) + 1);
+    put(l_dt, dt);
     if (h_sim != 0) (void)SimConnect_CallDispatch(h_sim, on_dispatch, nullptr);
 
     const int    mode   = static_cast<int>(get(l_mode));
@@ -367,6 +444,14 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float)
         put(l_seat_fwd, f);
         put(l_seat_right, r);
         put(l_seat_up, u);
+        // And how far it is from where it should be, in the aircraft's own frame.
+        body_full(a, s, get(l_sign_pitch), get(l_sign_bank), f, r, u);
+        put(l_err[0], f - get(l_fwd));
+        put(l_err[1], r - get(l_right));
+        put(l_err[2], u - get(l_up));
+        double v[3];
+        if (read3(a_vel, u_fps, static_cast<FsObjectId>(seat), v))
+            for (int i = 0; i < 3; i++) put(l_obj_v[i], v[i]);
     }
 
     // The calibration: where each sign pair puts the seat, from this frame's
@@ -398,6 +483,9 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float)
                                                                s.alt - (a.alt - prev.alt), s.hdg, s.pitch, s.bank},
                                                           get(l_lead))
                                                 : s;
+    // The frame before's pose, for the seat's own velocity as the aircraft turns.
+    const Pos  before      = prev;
+    const bool have_before = have_prev;
     prev      = a;
     have_prev = have_aircraft;
 
@@ -482,6 +570,7 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float)
         put(l_right, r);
         put(l_up, u);
     }
+    const bool entering = mode != last_mode;
     last_mode = mode;
 
     const Pos p = place(a_ahead, get(l_fwd), get(l_right), get(l_up), get(l_sign_pitch), get(l_sign_bank));
@@ -489,6 +578,32 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float)
     if (mode == 1 || mode == 5)
     {
         (void)write_pose(target, p);
+    }
+    else if (mode == 6)
+    {
+        const bool fix = get(l_carry_fix) != 0;
+        if (fix) put(l_carry_fix, 0);
+        (void)write_pose(target, p, get(l_carry_pos) != 0 || entering || fix);
+        double v[3];
+        if (!read3(a_vel, u_fps, FS_OBJECT_ID_USER_AIRCRAFT, v))
+        {
+            fail(-6);
+            return;
+        }
+        // X is east, Y up, and Z north, in feet a second.
+        if (get(l_carry_spin) != 0 && have_before && dt > 0)
+        {
+            const double sp = get(l_sign_pitch), sb = get(l_sign_bank);
+            double n1, e1, r1, n0, e0, r0;
+            neu(a, get(l_fwd), get(l_right), get(l_up), sp, sb, n1, e1, r1);
+            neu(before, get(l_fwd), get(l_right), get(l_up), sp, sb, n0, e0, r0);
+            v[0] += (e1 - e0) / dt / FT;
+            v[1] += (r1 - r0) / dt / FT;
+            v[2] += (n1 - n0) / dt / FT;
+        }
+        (void)write3(a_vel, u_fps, target, v);
+        double w[3];
+        if (get(l_carry_turn) != 0 && read3(a_turn, u_rps, FS_OBJECT_ID_USER_AIRCRAFT, w)) (void)write3(a_turn, u_rps, target, w);
     }
     else if (mode == 4)
     {

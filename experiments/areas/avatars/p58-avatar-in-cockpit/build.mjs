@@ -17,6 +17,9 @@
  * With --avatar, the file avatar.mjs writes, everyone in it sits and moves as SEATED does, each by their own name. With
  * --guests, the folders avatar.mjs lists, there are four empty people too, each with room for an avatar that arrives while the
  * sim runs. guest.mjs fills them in, and says how they differ.
+ *
+ * For p60, the pilot's own avatar from --avatar, or else SEATED's person, is also each kind of object in KINDS, as
+ * DUALINPUT_P58_KIND_<kind>.
  */
 
 import crypto from "node:crypto"
@@ -48,15 +51,18 @@ const guid = (name) => { const h = crypto.createHash("sha1").update(`dualinput/p
 
 /** The head comes before any animation file, since each of those holds a whole face of its own, and the first one merged is taken
  * to say where a face's bones sit. With ours first, 257 of the 259 in Tom's sat up to 2.6cm off, and his mouth and eyes broke (p59). */
-export function modelXml(who, person, plays, animations) {
-  const folder = `${HOME}/model.${NAME}_${who}`
+export function modelXml(who, person, plays, animations, folder = `${HOME}/model.${NAME}_${who}`) {
   return `<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo guid="${guid(who)}" version="1.1">\n\t<LODS>\n\t\t<LOD ModelFile="${from(folder, person.rig[0])}" MinSize="0">\n`
     + [...Object.values(person.models).map((m) => m[0]), ...(animations ? [animations] : []), ...plays.filter((p) => p.file).map((p) => p.file)].map((m) => `\t\t\t<MergeModel>${from(folder, m)}</MergeModel>\n`).join("")
     + `\t\t</LOD>\n\t</LODS>\n` + plays.map((p) => `\t<Animation name="${p.own ?? `${NAME}_${p.name}`}" guid="${guid(p.name)}" type="Sim"/>\n`).join("")
     + (plays.length ? `\t<Behaviors>\n\t\t<Include ModelBehaviorFile="Asobo\\Generic.xml"/>\n${plays.map((p) => `\t\t<Component ID="${NAME}_${p.name}">\n\t\t\t<UseTemplate Name="ASOBO_GT_Anim_Code">\n\t\t\t\t<ANIM_LENGTH>${p.length}</ANIM_LENGTH>\n\t\t\t\t<ANIM_NAME>${p.own ?? `${NAME}_${p.name}`}</ANIM_NAME>\n\t\t\t\t<ANIM_CODE>${p.code}</ANIM_CODE>\n\t\t\t</UseTemplate>\n\t\t</Component>\n`).join("")}\t</Behaviors>\n` : "")
     + `</ModelInfo>\n`
 }
-const textureCfg = (who, folders) => `[fltsim]\n${folders.map((t, k) => `fallback.${k + 1}=${from(`${HOME}/texture.${NAME}_${who}`, t)}\\\n`).join("")}`
+const textureCfg = (who, folders, base = `${HOME}/texture.${NAME}_${who}`) => `[fltsim]\n${folders.map((t, k) => `fallback.${k + 1}=${from(base, t)}\\\n`).join("")}`
+/** For p60: SEATED's person as each kind of object the sim knows, from the SDK's list of sim.cfg categories, the ones most
+ * likely to crash it last. Each needs a container of its own, since a container has one category. */
+export const KINDS = ["StaticObject", "SimpleObject", "SimpleObjectSim", "Container", "GroundVehicle", "Boat", "Animal", "FlyingAnimal", "Human", "Parachute", "AircraftPilot", "ProceduralCharacter", "CharacterSim"]
+export const kindTitle = (kind) => `${NAME}_KIND_${kind}`
 /** A file's text filled up to a size with nothing the sim reads. */
 export const fitted = (text, size, file) => { const spare = size - Buffer.byteLength(text); if (spare < 10) throw new Error(`${file} is over ${size} bytes`); return file.endsWith(".xml") ? `${text}<!--${" ".repeat(spare - 8)}-->\n` : text + "\n".repeat(spare) }
 const filled = (text, file) => fitted(text, SLOT_BYTES, file)
@@ -99,6 +105,16 @@ function build() {
     files[model(w)] = filled(modelXml(w, { rig: first.rig, models: {} }, []), model(w))
     files[textures(w)] = textureCfg(w, w.startsWith("LISTED") ? folders : [])
     for (let k = 0; k < PART_SLOTS; k++) files[partFile(w, k)] = fitted('{"asset":{"version":"2.0"}}', PART_BYTES, partFile(w, k))
+  }
+  // The pilot's own avatar where there is one, so p60's pictures compare with p59's.
+  const sitter = own.ME ?? first
+  for (const kind of KINDS) {
+    const home = `SimObjects/Misc/${kindTitle(kind)}`, folder = `${home}/model.${kind}`
+    Object.assign(files, {
+      [`${folder}/${kindTitle(kind)}.xml`]: modelXml(`KIND_${kind}`, sitter, [...plays, blink], animations, folder), [`${folder}/model.cfg`]: `[models]\nnormal=${kindTitle(kind)}.xml\n`,
+      [`${home}/texture.${kind}/texture.cfg`]: textureCfg(null, sitter.textures, `${home}/texture.${kind}`),
+      [`${home}/sim.cfg`]: `[VERSION]\nmajor=1\nminor=0\n\n[fltsim.0]\ntitle=${kindTitle(kind)}\nmodel=${kind}\ntexture=${kind}\n\n[General]\ncategory=${kind}\n`,
+    })
   }
   const titles = ["SEATED", "SLOT", "SWAP", ...Object.keys(own), ...guests]
   for (const w of titles) files[`${HOME}/model.${NAME}_${w}/model.cfg`] = `[models]\nnormal=${NAME}_${w}.xml\n`

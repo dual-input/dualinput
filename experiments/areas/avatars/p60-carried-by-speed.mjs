@@ -1,0 +1,155 @@
+/*
+ * p60: can the sim carry one of its own people along with the aircraft by the velocity it's given, so they sit still in their
+ * seat in flight whatever the frame rate does?
+ *
+ *   node experiments/areas/avatars/p60-carried-by-speed.mjs                 with the Baron 58P parked and nobody at the controls
+ *   ... --kinds Human,Boat                                                  only those kinds of object
+ *   ... --pictures                                                          ten pictures of each kind after its measurements
+ *
+ * Today's figures are held by writing where the seat will be a frame later, as if the next frame took as long as the last, and
+ * with the frame rate free that leaves them 5cm off in the middle and 17cm for one frame in 20 at 160kt (p59). Here,
+ * crosscheck-p12-follow puts the person where the seat is now and gives them the aircraft's velocity (its mode 6), so the sim
+ * moves both by the same frame, if it moves the person at all. That should depend on the kind of object they are, so p58's
+ * package has the same person as each kind of object in its KINDS, and has to be in Community since before the sim started, as
+ * the module does.
+ *
+ * For each kind it puts the Baron 3,000ft up at 165kt with nobody at the controls, as p59's --demo --fly does, and tries:
+ *
+ *   held       frozen and written a frame ahead, as today's figures are (StaticObject only, first and last)
+ *   carried    not frozen, put where the seat is every frame, and given the velocity, the seat's own as it turns, and the turn
+ *   coasting   not frozen, put there once, then given only the velocity: does the sim alone carry them?
+ *   banked     carried again, in a 30° bank
+ *
+ * each for 5s, reading every frame where the module found them in the aircraft's own frame. Then it puts the Baron back where it
+ * stood. Every frame is kept in the run's .full.json, too big to commit, and with --pictures the pictures go in a folder beside
+ * it, for shake.ps1.
+ *
+ * On 2026-12-20 the sim moved none of the kinds by the velocity: carried, they sat exactly a frame's travel behind the seat
+ * (results/p60-carried-by-speed-2026-12-20-20-44-41.txt).
+ */
+
+import { CameraData, CameraDataMask, InitPosition, PositionReferential } from "node-simconnect"
+import fs from "node:fs"
+import path from "node:path"
+
+import { communityDir } from "../aircraft/lib/flights.mjs"
+import { Recorder, sleep } from "../aircraft/lib/out.mjs"
+import { Sim } from "../aircraft/lib/sim.mjs"
+import { startShooter } from "../../tools/shot.mjs"
+import { jump } from "./lib/aloft.mjs"
+import { cockpitFiles } from "./lib/cockpit-files.mjs"
+import { frameToNed } from "./lib/frames.mjs"
+import { frame, GRIDS, GRIP_ORDER } from "./p58-avatar-in-cockpit/body.mjs"
+import { KINDS, kindTitle, NAME, PACKAGE, SKELETON } from "./p58-avatar-in-cockpit/build.mjs"
+import { createReacher } from "./p58-avatar-in-cockpit/reacher.mjs"
+import { COCKPIT } from "./p58-avatar-in-cockpit/scene.mjs"
+
+const arg = (name) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : null)
+const ONLY = arg("kinds")?.split(","), PICTURES = process.argv.includes("--pictures"), RAD = Math.PI / 180, EARTH_M = 6_371_000
+const { origin, home } = createReacher(new Map(JSON.parse(fs.readFileSync(SKELETON, "utf8"))))
+const SPOT = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] }
+
+if (!fs.existsSync(path.join(communityDir(), PACKAGE, "SimObjects", "Misc", kindTitle(KINDS[0])))) throw new Error(`${PACKAGE} in Community has no kinds of object: build p58 again, and install it with the sim closed`)
+const rec = new Recorder("p60-carried-by-speed", { area: "avatars" }), sim = await Sim.connect(rec, { name: "DUALINPUT_P60 carried" })
+rec.open()
+const lines = [], line = (text) => { lines.push(text); rec.log("result", text); console.log(text) }
+const P12 = (n) => [`L:CROSSCHECK_P12_${n}`, "number"], tell = (values) => sim.set(Object.keys(values).map(P12), Object.values(values), { quiet: true, record: false })
+const POSE = [["PLANE LATITUDE", "degrees"], ["PLANE LONGITUDE", "degrees"], ["PLANE ALTITUDE", "feet"], ["PLANE HEADING DEGREES TRUE", "degrees"], ["PLANE PITCH DEGREES", "degrees"], ["PLANE BANK DEGREES", "degrees"]]
+const VELOCITY = ["X", "Y", "Z"].map((a) => [`VELOCITY WORLD ${a}`, "feet per second"])
+const WATCH = [P12("ALIVE"), P12("DT"), P12("ERR_FWD"), P12("ERR_RIGHT"), P12("ERR_UP"), P12("OBJ_VX"), P12("OBJ_VY"), P12("OBJ_VZ"), P12("ERRORS"), P12("LAST_ERROR"), ...VELOCITY, ["ABSOLUTE TIME", "seconds"], ["AIRSPEED TRUE", "knots"], ["PLANE BANK DEGREES", "degrees"]]
+const FREEZES = ["FREEZE_LATITUDE_LONGITUDE_SET", "FREEZE_ALTITUDE_SET", "FREEZE_ATTITUDE_SET"]
+const pictures = path.join(path.dirname(rec.files.txt), path.basename(rec.files.txt, ".txt")), shooter = PICTURES ? startShooter(pictures) : null
+let person = null, ground = null, held = false, over = false
+const kept = []
+
+const where = async () => { const r = await sim.read(POSE), [lat, lon, alt, hdg, pitch, bank] = POSE.map(([n]) => r.get(n)); return { lat, lon, alt, hdg, pitch, bank } }
+const seatAt = (a) => { const [n, e, d] = frameToNed(a, { forward: SPOT.FWD, right: SPOT.RIGHT, up: SPOT.UP }); return { latitude: a.lat + n / EARTH_M / RAD, longitude: a.lon + e / (EARTH_M * Math.cos(a.lat * RAD)) / RAD, altitude: a.alt - d / 0.3048, heading: a.hdg, pitch: a.pitch, bank: a.bank } }
+const land = async () => { if (!ground) return; sim.transmit("THROTTLE_SET", [0]); jump(sim, { ...ground, onGround: true }); sim.transmit("PARKING_BRAKE_SET", [1]); await sleep(2500) }
+const away = () => { tell({ MODE: 0, OBJECT: 0, SEAT: 0 }); if (person !== null) sim.remove(person); person = null }
+
+async function finish(why) {
+  if (over) return
+  over = true
+  away()
+  await land()
+  if (held) sim.send("camera back", () => sim.handle.cameraRelease(""))
+  fs.writeFileSync(rec.files.txt.replace(/\.txt$/, ".full.json"), JSON.stringify(kept))
+  const text = [`p60-carried-by-speed, ${sim.version}, ended by ${why}`, ...lines].join("\n")
+  rec.writeReport(text)
+  shooter?.close()
+  sim.close()
+  await rec.close()
+  process.exit(0)
+}
+process.on("SIGINT", () => finish("Ctrl+C"))
+
+// ------------------------------------------------ before anything
+
+const files = cockpitFiles((await sim.readStrings(["TITLE"])).get("TITLE") ?? "")
+if (!files?.gltf || path.resolve(files.gltf) !== path.resolve(COCKPIT)) { line("the aircraft isn't the Baron 58P this was built for"); await finish("the wrong aircraft") }
+const parked = await sim.read([["SIM ON GROUND", "bool"], ["GROUND VELOCITY", "knots"], ["IS AVATAR", "bool"]])
+if (!parked.get("SIM ON GROUND") || parked.get("GROUND VELOCITY") > 1 || parked.get("IS AVATAR")) { line("the Baron isn't parked with the pilot in it, so nothing was done"); await finish("not parked") }
+const dt = await sim.readOne(...P12("DT")), alive = await sim.readOne(...P12("ALIVE"))
+await sleep(500)
+if (!((await sim.readOne(...P12("ALIVE"))) > alive)) { line("crosscheck-p12-follow isn't running: it has to be in Community before the sim starts"); await finish("no module") }
+if (!(dt > 0)) { line("crosscheck-p12-follow is older than 0.7.0, with no mode 6: build it again, and start the sim after"); await finish("an old module") }
+ground = { ...(await where()), onGround: true, airspeed: 0 }
+
+// Sitting as p59's people sit, with nothing moving them.
+const pose = [...Object.entries(GRIDS).map(([n, g]) => frame(g, home[n])), GRIP_ORDER.indexOf(home.GRIP_L), GRIP_ORDER.indexOf(home.GRIP_R), 0, 0]
+sim.set([...Object.keys(GRIDS), "GRIP_L", "GRIP_R", "BLINK", "STEADY"].map((n) => [`L:${NAME}_${n}`, "number"]), pose, { quiet: true, record: false })
+
+const see = async (eye, target, fov) => { const d = new CameraData(); Object.assign(d.position, { x: eye[0], y: eye[1], z: eye[2] }); Object.assign(d.targetedPos, { x: target[0], y: target[1], z: target[2] }); d.positionReferential = d.rotationReferential = PositionReferential.SIMOBJECT; d.positionReferentialObjectId = d.rotationReferentialObjectId = 0; d.fov = fov * RAD; sim.send("camera", () => sim.handle.cameraSet(d, CameraDataMask.POSITION | CameraDataMask.TARGETED | CameraDataMask.FOV | CameraDataMask.REFERENTIAL)); await sleep(300) }
+// p59's view from the left seat, so shake.ps1's patches fit.
+if (PICTURES) { sim.send("camera", () => sim.handle.cameraAcquire("DUALINPUT_P60")); held = true; await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75) }
+
+// ------------------------------------------------ the sums
+
+const fixed = (x, n = 0) => x.toFixed(n), mm = (m) => fixed(m * 1000)
+function sums(rows) {
+  const seen = new Set(), f = []
+  for (const { values: v } of rows) { const id = v["L:CROSSCHECK_P12_ALIVE"]; if (!seen.has(id)) { seen.add(id); f.push(v) } }
+  if (f.length < 10) return { frames: f.length }
+  const get = (v, n) => v[`L:CROSSCHECK_P12_${n}`], err = f.map((v) => ["ERR_FWD", "ERR_RIGHT", "ERR_UP"].map((n) => get(v, n)))
+  const size = err.map((e) => Math.hypot(...e)).sort((a, b) => a - b), at = (q) => size[Math.min(size.length - 1, Math.floor(size.length * q))]
+  const dts = f.map((v) => get(v, "DT") * 1000), dtMid = dts.slice().sort((a, b) => a - b)[dts.length >> 1], dtSd = Math.sqrt(dts.reduce((a, b) => a + (b - dtMid) ** 2, 0) / dts.length)
+  const changed = err.slice(1).filter((e, k) => e.some((x, i) => x !== err[k][i])).length / (err.length - 1)
+  // How much of the aircraft's velocity the person still had when the module read it, the frame after it was given.
+  const air = f.map((v) => VELOCITY.map(([n]) => v[n])), own = f.map((v) => ["OBJ_VX", "OBJ_VY", "OBJ_VZ"].map((n) => get(v, n)))
+  const share = own.map((o, k) => (o[0] * air[k][0] + o[1] * air[k][1] + o[2] * air[k][2]) / Math.max(1e-6, Math.hypot(...air[k]) ** 2)).sort((a, b) => a - b)[own.length >> 1]
+  const mean = [0, 1, 2].map((i) => err.reduce((a, e) => a + e[i], 0) / err.length)
+  return { frames: f.length, fps: (f.length - 1) / (f.at(-1)["ABSOLUTE TIME"] - f[0]["ABSOLUTE TIME"]), dtMid, dtSd, mid: at(0.5), p95: at(0.95), max: size.at(-1), mean, share, changed, knots: f.at(-1)["AIRSPEED TRUE"], errors: get(f.at(-1), "ERRORS") - get(f[0], "ERRORS"), lastError: get(f.at(-1), "LAST_ERROR") }
+}
+const told = (kind, leg, s) => s.frames < 10
+  ? `${kind}, ${leg}: only ${s.frames} frames read`
+  : `${kind}, ${leg}: ${mm(s.mid)}mm off in the middle, ${mm(s.p95)}mm for 19 in 20, ${mm(s.max)}mm at most; on average ${mm(s.mean[0])}mm ahead, ${mm(s.mean[1])}mm right, ${mm(s.mean[2])}mm up; kept ${fixed(s.share * 100)}% of the velocity; moved in ${fixed(s.changed * 100)}% of frames; ${s.frames} frames at ${fixed(s.fps)} a second (${fixed(s.dtMid, 1)}ms, give or take ${fixed(s.dtSd, 1)}), ${fixed(s.knots)}kt${s.errors ? `; ${s.errors} errors, the last ${s.lastError}` : ""}`
+
+// ------------------------------------------------ each kind
+
+const LEGS = { held: { MODE: 1, LEAD: 1, freeze: 1, bank: 0 }, carried: { MODE: 6, LEAD: 0, CARRY_POS: 1, freeze: 0, bank: 0 }, coasting: { MODE: 6, LEAD: 0, CARRY_POS: 0, freeze: 0, bank: 0 }, banked: { MODE: 6, LEAD: 0, CARRY_POS: 1, freeze: 0, bank: -30 } }
+const runs = [["StaticObject", ["held"]], ...KINDS.filter((k) => !ONLY || ONLY.includes(k)).map((k) => [k, ["carried", "coasting", "banked"]]), ["StaticObject", ["held"]]]
+for (const [kind, legs] of runs) {
+  const r = await sim.spawn(kindTitle(kind), "", Object.assign(new InitPosition(), { ...seatAt(await where()), onGround: false, airspeed: 0 }))
+  if (r.id === undefined) { line(`${kind}: not created, ${r.error}`); continue }
+  person = r.id
+  await sleep(1500)
+  tell({ ...SPOT, SIGN_PITCH: -1, SIGN_BANK: -1, CARRY_SPIN: 1, CARRY_TURN: 1, OBJECT: person, SEAT: person })
+  for (const leg of legs) {
+    const { freeze, bank, ...values } = LEGS[leg]
+    for (const e of FREEZES) sim.transmit(e, [freeze], { object: person, quiet: true })
+    tell({ CARRY_POS: 1, ...values })
+    sim.transmit("THROTTLE_SET", [10_500])
+    jump(sim, { ...ground, alt: ground.alt + 3000, pitch: -3, bank, airspeed: 165, onGround: false })
+    await sleep(2000)
+    // Coasting is put in the seat once, after the jump.
+    tell({ CARRY_FIX: 1 })
+    await sleep(500)
+    const rows = await sim.burst(WATCH, 5000, { label: `${kind} ${leg}` }), s = sums(rows)
+    line(told(kind, leg, s))
+    kept.push({ kind, leg, sums: s, rows: rows.map((x) => x.values) })
+    if (PICTURES && leg !== "coasting") for (let k = 0; k < 10; k++) { await shooter.shot(`${leg}_${kind}-${k}`); await sleep(120) }
+  }
+  away()
+  await land()
+}
+await finish("the end")

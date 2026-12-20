@@ -9,8 +9,10 @@ results/p24-figure-*/*.png
 # A record too big to commit, kept on the machine that ran it; a filtered copy
 # under the plain name goes in instead.
 results/*.full.ndjson
+results/*.full.json
 # p56's pictures of every pose stay on the machine that ran it. A sheet of each clear run goes in instead.
 results/p56-real-avatar-*/
-# p58's and p59's pictures show the name a Garmin unit is licensed to, so they stay on the machine that ran them.
+# p58's, p59's, and p60's pictures show the name a Garmin unit is licensed to, so they stay on the machine that ran them.
 results/p58-avatar-in-cockpit-*/
 results/p59-live-avatar-*/
+results/p60-carried-by-speed-*/

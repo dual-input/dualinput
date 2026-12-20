@@ -7,6 +7,8 @@
  *   ... --dry                                                   clicks every named control with no sim, and checks the moves
  *   ... --who SLOT                                              brings another of p58's people: SLOT, written over since, or ME, the pilot's own avatar
  *   ... --demo --look                                           only the face and two reaches, with no frame rates: ten seconds
+ *   ... --fly                                                   held in the seat by a module in the sim, for taxiing and flying
+ *   ... --demo --fly                                            puts the aircraft in the air by itself, twice, and back
  *
  * The person sits in the right seat (p58's, which has to be in Community since before the sim started) and acts as if the
  * clicks were theirs. A click's ray meets the cockpit's model as in p25, the part it meets says how to take it (lib/grips.mjs),
@@ -14,6 +16,10 @@
  *
  *   1. They appear. Page Down, then click, drag, and turn knobs anywhere, and watch them. Page Up when you've seen enough.
  *   2. Look at them and leave the mouse alone for 40 seconds, while it compares the frame rate with and without them.
+ *
+ * With --fly, crosscheck-p12-follow holds them in the seat every frame, as our module holds today's figures, and has to be in
+ * Community since before the sim started. It aims a frame ahead, since what it writes shows a frame later, and it says how far
+ * they were from the seat each time, which the report sums up. Fly as you like, and Page Up ends it, with no frame rates.
  *
  * p59-tune.json beside this file holds the speeds, and is read again whenever it changes. Clicks are read through Raw Input,
  * a copy, so the sim gets every one. Nothing touches the aircraft. Page Up or Ctrl+C ends it and takes the person out.
@@ -30,6 +36,7 @@ import { Sim } from "../aircraft/lib/sim.mjs"
 import { startBeeper, startKeys, startSpeaker } from "../../tools/guide.mjs"
 import { startMouse } from "../../tools/mouse.mjs"
 import { startShooter } from "../../tools/shot.mjs"
+import { jump } from "./lib/aloft.mjs"
 import { poseAt } from "./lib/animate.mjs"
 import { animationCode, behaviorText, cockpitFiles, visibilityCode } from "./lib/cockpit-files.mjs"
 import { frameToNed } from "./lib/frames.mjs"
@@ -44,7 +51,7 @@ import { createReacher, startReacher, WHEEL_X } from "./p58-avatar-in-cockpit/re
 import { COCKPIT } from "./p58-avatar-in-cockpit/scene.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), TUNE = path.join(HERE, "p59-tune.json")
-const DRY = process.argv.includes("--dry"), DEMO = process.argv.includes("--demo"), LOOK = process.argv.includes("--look"), RAD = Math.PI / 180
+const DRY = process.argv.includes("--dry"), DEMO = process.argv.includes("--demo"), LOOK = process.argv.includes("--look"), FLY = process.argv.includes("--fly"), RAD = Math.PI / 180
 const WHO = process.argv.includes("--who") ? process.argv[process.argv.indexOf("--who") + 1] : "SEATED"
 let tune = JSON.parse(fs.readFileSync(TUNE, "utf8"))
 const sub = (a, b) => a.map((x, k) => x - b[k]), add = (a, b) => a.map((x, k) => x + b[k])
@@ -141,11 +148,19 @@ const lines = [], stats = { clicks: 0, missed: 0, drags: 0, kinds: {}, off: [], 
 const line = (text) => { lines.push(text); rec.log("result", text) }
 const keys = DEMO ? null : await startKeys(), beep = DEMO ? () => {} : startBeeper(), say = DEMO ? () => {} : startSpeaker()
 const pictures = path.join(path.dirname(rec.files.txt), path.basename(rec.files.txt, ".txt")), shooter = DEMO ? startShooter(pictures) : null
-let person = null, stopMouse = null, over = false, held = false
+let person = null, stopMouse = null, over = false, held = false, ground = null
+/** Tells the module in the sim, and reads what it says back. */
+const P12 = (n) => [`L:CROSSCHECK_P12_${n}`, "number"], tell = (values) => sim.set(Object.keys(values).map(P12), Object.values(values), { quiet: true, record: false })
+const letBe = () => { if (FLY) tell({ MODE: 0, OBJECT: 0, SEAT: 0 }) }
+/** Back where it was parked, if it's been put in the air. */
+const land = () => { if (!ground) return; sim.transmit("THROTTLE_SET", [0]); jump(sim, { ...ground, onGround: true }); sim.transmit("PARKING_BRAKE_SET", [1]); ground = null }
 async function finish(why) {
   if (over) return
   over = true
   stopMouse?.()
+  land()
+  letBe()
+  steadiness("in all", steady)
   if (person !== null) sim.remove(person)
   if (held) sim.send("camera back", () => sim.handle.cameraRelease(""))
   await sleep(500)
@@ -162,6 +177,20 @@ process.on("SIGINT", () => finish("Ctrl+C"))
 
 const where = async () => { const r = await sim.read(PLACE), [lat, lon, alt, hdg, pitch, bank] = PLACE.map(([n]) => r.get(n)); return { lat, lon, alt, hdg, pitch, bank } }
 const seatAt = (a) => { const [n, e, d] = frameToNed(a, { forward: origin[2], right: -origin[0], up: origin[1] }); return [a.lat + n / EARTH_M / RAD, a.lon + e / (EARTH_M * Math.cos(a.lat * RAD)) / RAD, a.alt - d / 0.3048, a.hdg, a.pitch, a.bank] }
+/** How far from the seat the module found them, in each reading of it: { t, off (meters), knots, bank, g, ground }. */
+const steady = [], READ = [P12("CAL_NOW_NN"), P12("FRAMES"), P12("ERRORS"), ["AIRSPEED TRUE", "knots"], ["PLANE BANK DEGREES", "degrees"], ["G FORCE", "gforce"], ["SIM ON GROUND", "bool"]]
+async function measure() {
+  if (person === null || over) return
+  const r = await sim.read(READ), [off, frames, errors, knots, bank, g, onGround] = READ.map(([n]) => r.get(n))
+  if (person === null || over || off === undefined) return
+  steady.push({ t: Date.now(), off, frames, errors, knots, bank, g, onGround })
+  rec.data("steady", `${(off * 1000).toFixed(1)}mm off, ${knots.toFixed(0)}kt, bank ${(-bank).toFixed(0)}°, ${g.toFixed(2)}g`, { off, frames, errors, knots, bank, g, onGround })
+}
+function steadiness(when, list) {
+  if (!FLY || !list.length) return
+  const worst = list.reduce((a, b) => (b.off > a.off ? b : a)), middle = list.map((s) => s.off).sort((a, b) => a - b)[list.length >> 1], end = list.at(-1)
+  line(`${when}: ${(middle * 1000).toFixed(1)}mm from the seat in the middle, and ${(worst.off * 1000).toFixed(1)}mm at most, at ${worst.knots.toFixed(0)}kt, banked ${Math.abs(worst.bank).toFixed(0)}°, ${worst.g.toFixed(2)}g; held for ${(end.frames - list[0].frames).toFixed(0)} frames with ${(end.errors - list[0].errors).toFixed(0)} errors`)
+}
 async function bring() {
   const [latitude, longitude, altitude, hdg, pitch, bank] = seatAt(await where())
   const r = await sim.spawn(`${NAME}_${WHO}`, "", Object.assign(new InitPosition(), { latitude, longitude, altitude, pitch, bank, heading: hdg, onGround: false, airspeed: 0 }))
@@ -169,12 +198,21 @@ async function bring() {
   person = r.id
   for (const e of ["FREEZE_LATITUDE_LONGITUDE_SET", "FREEZE_ALTITUDE_SET", "FREEZE_ATTITUDE_SET"]) sim.transmit(e, [1], { object: person, quiet: true })
   sim.set(PLACE, [latitude, longitude, altitude, hdg, pitch, bank], { object: person, quiet: true })
+  // Nose up and right wing down are negative (p15), and a lead of one frame held a seated figure best in flight (p16).
+  const spot = { FWD: origin[2], RIGHT: -origin[0], UP: origin[1] }
+  if (FLY) { tell({ ...spot, CAL_FWD: spot.FWD, CAL_RIGHT: spot.RIGHT, CAL_UP: spot.UP, SIGN_PITCH: -1, SIGN_BANK: -1, LEAD: tune.lead, OBJECT: person, SEAT: person }); tell({ MODE: 1 }); await sleep(200); tell({ CAL_RESET: 1 }) }
 }
-const away = () => { if (person !== null) sim.remove(person); person = null }
+const away = () => { letBe(); if (person !== null) sim.remove(person); person = null }
 
 const files = cockpitFiles((await sim.readStrings(["TITLE"])).get("TITLE") ?? "")
 if (!files?.gltf || path.resolve(files.gltf) !== path.resolve(COCKPIT)) { line("the aircraft isn't the Baron 58P this was built for"); await finish("the wrong aircraft") }
 if (await sim.readOne("IS AVATAR", "bool")) { line("on foot: this needs you in the left seat"); await finish("nobody in the seat") }
+
+if (FLY) {
+  const alive = () => sim.readOne(...P12("ALIVE")), was = await alive()
+  await sleep(500)
+  if (!((await alive()) > was)) { line("crosscheck-p12-follow isn't running: it has to be in Community before the sim starts"); await finish("no module to hold them") }
+}
 
 // The model posed from the aircraft's own code, as in p25.
 const behavior = behaviorText(files.xml), codes = animationCode(behavior)
@@ -231,9 +269,10 @@ function tick() {
 tick()
 await bring()
 let ticking = setInterval(tick, 8)
-fs.watchFile(TUNE, { interval: 500 }, () => { try { tune = JSON.parse(fs.readFileSync(TUNE, "utf8")); rec.log("tune", JSON.stringify(tune)) } catch { /* half saved */ } })
-// Taxiing isn't what this is for, but a nudge shouldn't leave them behind.
-setInterval(async () => { if (person === null || over) return; const p = seatAt(await where()); if (person !== null) sim.set(PLACE, p, { object: person, quiet: true, record: false }) }, 1000)
+fs.watchFile(TUNE, { interval: 500 }, () => { try { tune = JSON.parse(fs.readFileSync(TUNE, "utf8")); rec.log("tune", JSON.stringify(tune)); if (FLY) tell({ LEAD: tune.lead }) } catch { /* half saved */ } })
+// With no module holding them, a nudge shouldn't leave them behind.
+if (FLY) setInterval(measure, 250)
+else setInterval(async () => { if (person === null || over) return; const p = seatAt(await where()); if (person !== null) sim.set(PLACE, p, { object: person, quiet: true, record: false }) }, 1000)
 
 async function compare(seconds) {
   const got = { none: [], still: [], moving: [] }, spots = [[-0.05, 0.46, 0.58], [-0.44, 0.57, 0.6], [0.03, 0.26, 0.43]]
@@ -263,6 +302,26 @@ if (DEMO) {
   await see(add(face, [0.1, 0.02, 0.42]), face, 45); await sleep(700); await shooter.shot("face")
   await see(add(face, [0.34, 0.02, 0.2]), face, 45); await shooter.shot("face-from-the-side")
   await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75)
+  if (FLY) {
+    // Twice into the air with nobody at the controls: into a turn, and level. Each is a few seconds of pictures from one spot.
+    steadiness("parked", steady)
+    const at = await where()
+    for (const [leg, bank] of [["turning", -30], ["level", 0]]) {
+      ground = at
+      sim.transmit("THROTTLE_SET", [10_500])
+      jump(sim, { ...at, alt: at.alt + 3000, pitch: -3, bank, airspeed: 165 })
+      await sleep(1500); tell({ CAL_RESET: 1 }); await sleep(1000)
+      const from = steady.length
+      for (let k = 0; k < 4; k++) { await shooter.shot(`${leg}-${k}`); await sleep(350) }
+      const n = model.nodes.findIndex((x) => x.name === "EltSwitch"), p = parts.get(partOf(model, parts, n)), hit = castFrom(EYE, sub(p.middle, EYE))
+      if (hit) { await take(hit, `EltSwitch, ${leg}`, 0); await sleep(700); await shooter.shot(`${leg}-reaching`); letGo(0) }
+      await sleep(2500)
+      steadiness(leg, steady.slice(from))
+    }
+    land()
+    await sleep(3000); await shooter.shot("back-on-the-ground")
+    await finish("the demo's end")
+  }
   for (const name of ["COM_Knob_Mhz_1_SOUND_REPLACEMENT", "AP_AltitudeButton", "ENGINE_Lever_Throttle_2", "HANDLING_Lever_Flaps", "EltSwitch", "LANDING_GEAR_Lever_Gear"].filter((n) => !LOOK || /Throttle|Elt/.test(n))) {
     const n = model.nodes.findIndex((x) => x.name === name), p = parts.get(partOf(model, parts, n)), hit = p && castFrom(EYE, sub(p.middle, EYE))
     if (!hit) { line(`${name}: nothing to click`); continue }
@@ -281,8 +340,8 @@ say("Sit in the left seat and look at the right one. Press Page Down to start.")
 console.log("\nIn the left seat of the Baron, look at the right seat. Page Down starts.")
 while ((await keys.next()).key !== "START") { /* Page Up before the start does nothing */ }
 beep(1000, 100)
-say("Click anything in the cockpit, and watch them reach for it. Press Page Up when you've seen enough.")
-console.log("Click, drag, and turn knobs anywhere, and watch them. Page Up when you've seen enough.")
+say(FLY ? "Taxi, take off, and fly as you like. Watch whether they stay in the seat, and click anything. Press Page Up when you've seen enough." : "Click anything in the cockpit, and watch them reach for it. Press Page Up when you've seen enough.")
+console.log(FLY ? "Taxi, take off, and fly as you like. Watch whether they stay in the seat, and click anything. Page Up when you've seen enough." : "Click, drag, and turn knobs anywhere, and watch them. Page Up when you've seen enough.")
 let size = { width: 16, height: 9 }, dragging = 0
 stopMouse = await startMouse((m) => {
   if (m.width && m.height) size = { width: m.width, height: m.height }
@@ -309,6 +368,7 @@ while ((await keys.next()).key !== "SKIP") { /* Page Down does nothing here */ }
 beep(700, 100)
 stopMouse(); stopMouse = null
 press = null; latest++; go(home, tune.home)
+if (FLY) { say("Done. Thank you."); await finish("Page Up") }
 say("Now look at them, and leave the mouse alone for 40 seconds. They'll come and go while I measure the frame rate.")
 console.log("Look at them and leave the mouse alone for 40 seconds. They'll come and go while it measures the frame rate.")
 await sleep(6000)

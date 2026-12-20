@@ -1,0 +1,5 @@
+{"t":1797786995401,"s":0.037,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797786995431,"s":0.067,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797786995432,"s":0.068,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797786995432,"s":0.068,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797786995980,"s":0.616,"kind":"result","text":"crosscheck-p12-follow isn't running: it has to be in Community before the sim starts"}

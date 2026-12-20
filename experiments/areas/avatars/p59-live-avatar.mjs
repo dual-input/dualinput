@@ -5,6 +5,7 @@
  *   node experiments/areas/avatars/p59-live-avatar.mjs          with the pilot in the left seat of the Baron 58P, parked
  *   ... --demo                                                  clicks by itself and takes pictures, with nobody there
  *   ... --dry                                                   clicks every named control with no sim, and checks the moves
+ *   ... --who SLOT                                              brings another of p58's people, such as one written over since
  *
  * The person sits in the right seat (p58's, which has to be in Community since before the sim started) and acts as if the
  * clicks were theirs. A click's ray meets the cockpit's model as in p25, the part it meets says how to take it (lib/grips.mjs),
@@ -35,20 +36,22 @@ import { grip, movingParts, partOf } from "./lib/grips.mjs"
 import { MEASURED, rayThrough } from "./lib/pick.mjs"
 import { cast, crossPlane, loadCockpit, repose, subtree } from "./lib/raycast.mjs"
 import { compile } from "./lib/rpn.mjs"
-import { frame, GRIDS, GRIP_ORDER, length } from "./p58-avatar-in-cockpit/body.mjs"
+import { placed } from "./p56-real-avatar/skeleton.mjs"
+import { frame, GRIDS, GRIP_ORDER, length, turns } from "./p58-avatar-in-cockpit/body.mjs"
 import { NAME, PACKAGE, SKELETON } from "./p58-avatar-in-cockpit/build.mjs"
 import { createReacher, startReacher, WHEEL_X } from "./p58-avatar-in-cockpit/reacher.mjs"
 import { COCKPIT } from "./p58-avatar-in-cockpit/scene.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), TUNE = path.join(HERE, "p59-tune.json")
 const DRY = process.argv.includes("--dry"), DEMO = process.argv.includes("--demo"), RAD = Math.PI / 180
+const WHO = process.argv.includes("--who") ? process.argv[process.argv.indexOf("--who") + 1] : "SEATED"
 let tune = JSON.parse(fs.readFileSync(TUNE, "utf8"))
 const sub = (a, b) => a.map((x, k) => x - b[k]), add = (a, b) => a.map((x, k) => x + b[k])
 
 // ------------------------------------------------ the person
 
 const bones = new Map(JSON.parse(fs.readFileSync(SKELETON, "utf8")))
-const { origin, home, aim, reach, wrist } = DRY ? createReacher(bones) : startReacher(SKELETON, bones)
+const { origin, home, still, aim, reach, wrist } = DRY ? createReacher(bones) : startReacher(SKELETON, bones)
 const here = (p) => sub(p, origin)
 const FIELDS = Object.keys(GRIDS).flatMap((n) => [[n, 0], [n, 1]]), HANDS = ["L", "R"]
 /** A pose as one row of numbers: every angle, then each hand's grip. */
@@ -79,6 +82,11 @@ function go(pose, seconds) {
   glides.forEach((g, i) => g.to(v[i], i < FIELDS.length ? seconds : seconds * 0.8))
 }
 
+/** How long a hand takes to a spot from where it is now, in seconds. */
+const journey = (want) => tune.reach + tune.reachPerMeter * length(sub(want.at, wrist(unrow(glides.map((g) => g.state()[0])), want.hand)))
+/** The full answer tries six ways to bend the arm, and is worth changing course for only when it's plainly better. */
+const better = (full, quick) => full.cost < 0.8 * quick.cost
+
 // ------------------------------------------------ what a click meets
 
 const cockpit = loadCockpit([COCKPIT]), model = cockpit.models[0], parts = movingParts(model)
@@ -88,30 +96,34 @@ const meets = (hit) => { const n = partOf(model, parts, hit.node); return n === 
 
 if (DRY) {
   const NAMED = /knob|switch|button|push|lever/i, EYE = [0.25, 0.88, -0.14], seen = []
-  let worst = 0
+  let worst = 0, was = home
   for (const [n, p] of parts) {
     const d = sub(p.middle, EYE)
     if (!NAMED.test(model.nodes[n].name) || length(d) > 1.2 || p.middle[2] < 0.1) continue
     const hit = cast(cockpit, EYE, d)
     if (!hit) continue
-    const what = meets(hit), t0 = performance.now(), got = reach(aim(hit.point, hit.normal, what.kind)), ms = performance.now() - t0
-    const t1 = performance.now(); reach(aim(add(hit.point, [0.02, 0, 0]), hit.normal, what.kind), true)
-    seen.push({ name: what.name, kind: what.kind, off: got.off, aside: got.aside, ms, quick: performance.now() - t1, lean: Math.hypot(...got.pose.SPINE.map((x, k) => x - home.SPINE[k])) })
+    const what = meets(hit), want = aim(hit.point, hit.normal, what.kind), t0 = performance.now(), got = reach(want), ms = performance.now() - t0
+    // As in the sim: a quick answer from the control before, which the full one replaces only when it's better.
+    const t1 = performance.now(), first = reach(want, true, was), quick = performance.now() - t1, turned = better(got, first)
+    was = turned ? got.pose : first.pose
+    seen.push({ name: what.name, kind: what.kind, off: (turned ? got : first).off, first: first.off, turned, aside: got.aside, ms, quick, lean: Math.hypot(...got.pose.SPINE.map((x, k) => x - home.SPINE[k])) })
     // The way there, as the sim would be told it: no jump at the start, none when it changes course midway.
-    go(got.pose, 0.6)
-    let was = null
+    const seconds = journey(want)
+    go(got.pose, seconds)
+    let before = null
     for (let f = 0; f < 60; f++) {
-      if (f === 18) go(home, 0.6)
+      if (f === Math.round(seconds * 30)) go(home, tune.home)
       const v = unrow(glides.map((g) => g.step(1 / 60))), s = aim(hit.point, hit.normal, what.kind).hand
       const at = wrist(v, s)
-      if (was) worst = Math.max(worst, length(sub(at, was)) * 60)
-      was = at
+      if (before) worst = Math.max(worst, length(sub(at, before)) * 60)
+      before = at
     }
     go(home, 1e-3); glides.forEach((g) => g.step(1))
   }
   const share = (f) => `${Math.round((100 * seen.filter(f).length) / seen.length)}%`, middle = (k) => seen.map((s) => s[k]).sort((a, b) => a - b)[seen.length >> 1]
   console.log(`${seen.length} clicks: ${share((s) => s.off < 0.005)} touched within 5mm, ${share((s) => s.off < 0.02)} within 2cm; half lean under ${middle("lean").toFixed(0)}°, the most ${Math.max(...seen.map((s) => s.lean)).toFixed(0)}°`)
-  console.log(`working out a reach takes ${middle("ms").toFixed(0)}ms in the middle and ${Math.max(...seen.map((s) => s.ms)).toFixed(0)}ms at most, and a drag's step ${middle("quick").toFixed(0)}ms; the hand moves at ${worst.toFixed(1)} m/s at most`)
+  console.log(`working out a reach takes ${middle("ms").toFixed(0)}ms in the middle and ${Math.max(...seen.map((s) => s.ms)).toFixed(0)}ms at most, and the quick answer ${middle("quick").toFixed(0)}ms and ${Math.max(...seen.map((s) => s.quick)).toFixed(0)}ms; the hand moves at ${worst.toFixed(1)} m/s at most`)
+  console.log(`the quick answer touches within 5mm in ${share((s) => s.first < 0.005)}, and the full one replaces it in ${share((s) => s.turned)}`)
   console.log(`grips: ${Object.entries(Object.groupBy(seen, (s) => s.kind)).map(([k, v]) => `${k} ${v.length}`).join(", ")}`)
   for (const s of seen.filter((s) => s.off >= 0.02 || s.aside > 45).slice(0, 14)) console.log(`  ${s.name}: ${s.kind}, ${(s.off * 100).toFixed(1)}cm off, ${s.aside.toFixed(0)}° aside, leans ${s.lean.toFixed(0)}°`)
   process.exit(0)
@@ -124,7 +136,7 @@ const PLACE = [["PLANE LATITUDE", "degrees"], ["PLANE LONGITUDE", "degrees"], ["
 const NUMBERS = [...Object.keys(GRIDS), "GRIP_L", "GRIP_R", "BLINK"].map((n) => [`L:${NAME}_${n}`, "number"]), EARTH_M = 6_371_000, SIMOBJECT = 1
 const rec = new Recorder("p59-live-avatar", { area: "avatars" }), sim = await Sim.connect(rec, { name: "DUALINPUT_P59 live avatar" })
 rec.open()
-const lines = [], stats = { clicks: 0, missed: 0, drags: 0, kinds: {}, off: [], ms: [] }
+const lines = [], stats = { clicks: 0, missed: 0, drags: 0, kinds: {}, off: [], ms: [], there: [] }
 const line = (text) => { lines.push(text); rec.log("result", text) }
 const keys = DEMO ? null : await startKeys(), beep = DEMO ? () => {} : startBeeper(), say = DEMO ? () => {} : startSpeaker()
 const pictures = path.join(path.dirname(rec.files.txt), path.basename(rec.files.txt, ".txt")), shooter = DEMO ? startShooter(pictures) : null
@@ -136,8 +148,8 @@ async function finish(why) {
   if (person !== null) sim.remove(person)
   if (held) sim.send("camera back", () => sim.handle.cameraRelease(""))
   await sleep(500)
-  const sorted = stats.ms.slice().sort((a, b) => a - b)
-  const text = [`p59-live-avatar, ${sim.version}, ended by ${why}`, ...lines, `clicks: ${stats.clicks}, ${stats.missed} of them on nothing, ${stats.drags} dragged; ${Object.entries(stats.kinds).map(([k, n]) => `${k} ${n}`).join(", ")}`, ...(sorted.length ? [`a reach took ${sorted[sorted.length >> 1].toFixed(0)}ms to work out in the middle, ${sorted.at(-1).toFixed(0)}ms at most; ${stats.off.filter((x) => x < 0.01).length} of ${stats.off.length} touched within 1cm`] : []), `speeds: ${JSON.stringify(tune)}`].join("\n")
+  const spread = (list) => { const s = list.slice().sort((a, b) => a - b); return `${s[s.length >> 1].toFixed(0)}ms in the middle and ${s.at(-1).toFixed(0)}ms at most` }
+  const text = [`p59-live-avatar, ${sim.version}, ended by ${why}`, ...lines, `clicks: ${stats.clicks}, ${stats.missed} of them on nothing, ${stats.drags} dragged; ${Object.entries(stats.kinds).map(([k, n]) => `${k} ${n}`).join(", ")}`, ...(stats.ms.length ? [`after a click the hand set off in ${spread(stats.ms)}, and was there in ${spread(stats.there)}; ${stats.off.filter((x) => x < 0.01).length} of ${stats.off.length} touched within 1cm`] : []), `speeds: ${JSON.stringify(tune)}`].join("\n")
   rec.writeReport(text)
   console.log(`\n${text}`)
   shooter?.close()
@@ -151,7 +163,7 @@ const where = async () => { const r = await sim.read(PLACE), [lat, lon, alt, hdg
 const seatAt = (a) => { const [n, e, d] = frameToNed(a, { forward: origin[2], right: -origin[0], up: origin[1] }); return [a.lat + n / EARTH_M / RAD, a.lon + e / (EARTH_M * Math.cos(a.lat * RAD)) / RAD, a.alt - d / 0.3048, a.hdg, a.pitch, a.bank] }
 async function bring() {
   const [latitude, longitude, altitude, hdg, pitch, bank] = seatAt(await where())
-  const r = await sim.spawn(`${NAME}_SEATED`, "", Object.assign(new InitPosition(), { latitude, longitude, altitude, pitch, bank, heading: hdg, onGround: false, airspeed: 0 }))
+  const r = await sim.spawn(`${NAME}_${WHO}`, "", Object.assign(new InitPosition(), { latitude, longitude, altitude, pitch, bank, heading: hdg, onGround: false, airspeed: 0 }))
   if (r.id === undefined) { line(`the person wasn't created: ${r.error}`); await finish("no person") }
   person = r.id
   for (const e of ["FREEZE_LATITUDE_LONGITUDE_SET", "FREEZE_ALTITUDE_SET", "FREEZE_ATTITUDE_SET"]) sim.transmit(e, [1], { object: person, quiet: true })
@@ -187,12 +199,21 @@ if (!cam) { line("the sim didn't say where the camera is"); await finish("no cam
 // ------------------------------------------------ what they do
 
 let until = 0, press = null, latest = 0
-/** Sends them to what was clicked, unless something newer has been by the time it's worked out. */
+/** Sends them to what was clicked: off at once on a quick answer, and corrected on the way by the full one. Stops when
+ * something newer has been clicked. */
 async function take(hit, label, cast) {
-  const mine = ++latest, what = meets(hit), want = aim(hit.point, hit.normal, what.kind), t0 = performance.now(), got = await reach(want), ms = performance.now() - t0
-  if (mine === latest) go(got.pose, tune.reach + tune.reachPerMeter * length(sub(want.at, wrist(unrow(glides.map((g) => g.state()[0])), want.hand))))
-  stats.clicks++; stats.kinds[what.kind] = (stats.kinds[what.kind] ?? 0) + 1; stats.off.push(got.off); stats.ms.push(ms)
-  rec.log("click", `${label}: ${what.name}, ${what.kind} with the ${want.hand === "L" ? "left" : "right"} hand, ${(got.off * 100).toFixed(1)}cm off, worked out in ${ms.toFixed(0)}ms after ${cast.toFixed(0)}ms to find it`, { point: hit.point, normal: hit.normal, node: hit.chain[0], kind: what.kind, off: got.off, ms })
+  const mine = ++latest, what = meets(hit), want = aim(hit.point, hit.normal, what.kind), t0 = performance.now()
+  stats.clicks++; stats.kinds[what.kind] = (stats.kinds[what.kind] ?? 0) + 1
+  const first = await reach(want, true, heading), ms = performance.now() - t0
+  if (!first || mine !== latest) return rec.log("click", `${label}: ${what.name}, passed over for a newer one`)
+  const seconds = journey(want)
+  go(first.pose, seconds)
+  stats.ms.push(ms + cast); stats.there.push(ms + cast + seconds * 1000)
+  const full = await reach(want), turned = full && mine === latest && better(full, first)
+  if (turned) go(full.pose, Math.max(0.1, seconds - (performance.now() - t0 - ms) / 1000))
+  const { off } = turned ? full : first
+  stats.off.push(off)
+  rec.log("click", `${label}: ${what.name}, ${what.kind} with the ${want.hand === "L" ? "left" : "right"} hand, ${(off * 100).toFixed(1)}cm off, set off ${(ms + cast).toFixed(0)}ms after the click and there after ${(ms + cast + seconds * 1000).toFixed(0)}ms${turned ? ", changing course on the way" : ""}`, { point: hit.point, normal: hit.normal, node: hit.chain[0], kind: what.kind, off, ms, cast, seconds, turned: !!turned })
 }
 const letGo = (ms) => { until = Date.now() + ms }
 let last = performance.now(), blinkAt = 2, blink = 0, clock = 0
@@ -237,6 +258,10 @@ if (DEMO) {
   const EYE = [0.25, 0.88, -0.14]
   await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75)
   await sleep(1500); await shooter.shot("home")
+  const face = add(add(placed(bones, "Head", turns(bones, home, still)).at, origin), [0, 0.07, 0.06])
+  await see(add(face, [0.1, 0.02, 0.42]), face, 45); await sleep(700); await shooter.shot("face")
+  await see(add(face, [0.34, 0.02, 0.2]), face, 45); await shooter.shot("face-from-the-side")
+  await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75)
   for (const name of ["COM_Knob_Mhz_1_SOUND_REPLACEMENT", "AP_AltitudeButton", "ENGINE_Lever_Throttle_2", "HANDLING_Lever_Flaps", "EltSwitch", "LANDING_GEAR_Lever_Gear"]) {
     const n = model.nodes.findIndex((x) => x.name === name), p = parts.get(partOf(model, parts, n)), hit = p && castFrom(EYE, sub(p.middle, EYE))
     if (!hit) { line(`${name}: nothing to click`); continue }
@@ -276,7 +301,7 @@ stopMouse = await startMouse((m) => {
     if (!press.moved) stats.drags++
     press.moved = true
     const mine = ++latest
-    reach({ ...press.want, at: here(at) }, true, heading).then((got) => { if (mine === latest) go(got.pose, 0.15) })
+    reach({ ...press.want, at: here(at) }, true, heading).then((got) => { if (got && mine === latest) go(got.pose, 0.15) })
   } else if (m.kind === "leftup" && press) { press = null; letGo(tune.linger) }
 })
 while ((await keys.next()).key !== "SKIP") { /* Page Down does nothing here */ }

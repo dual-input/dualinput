@@ -1,0 +1,5 @@
+p59-live-avatar, SunRise 12.2.282174.999, SimConnect 12.2.0.0, ended by the end
+frames a second with nobody there 59.7 and 62.8; with them sitting still 62.0 and 61.6 (-0.16ms a frame more); reaching 62.0 and 62.0 (-0.22ms more)
+clicks: 95, 0 of them on nothing, 14 dragged; press 56, grab 15, pinch 3, flip 21
+a reach took 151ms to work out in the middle, 474ms at most; 94 of 95 touched within 1cm
+speeds: {"reach":0.12,"reachPerMeter":0.15,"home":0.8,"linger":700,"breath":0.7}

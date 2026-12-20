@@ -136,7 +136,7 @@ export function solve(bones, want, from = SITTING, still = {}, back = true, quic
   const starts = [[0, 0, 0, 0], [40, 0, 0, 0], [60, 30, 0, 40], [60, -30, 0, -40], [20, 0, 40, 60], [20, 0, 40, -60]].map(([x, z, flex, twist]) => start.map((a, k) => a + ([x, z, flex, twist][k - arm] ?? 0)).map((a, k) => clamp(a, limits[k])))
   const best = (quick ? starts.slice(0, 1) : starts).map(descend).sort((a, b) => a.c - b.c)[0]
   const pose = posed(best.v), h = touch(bones, s, want.grip, turns(bones, pose, still))
-  return { pose, off: length(sub(h.at, want.at)), aside: want.along ? (Math.acos(Math.min(1, dot(h.along, want.along))) * 180) / Math.PI : 0 }
+  return { pose, cost: best.c, off: length(sub(h.at, want.at)), aside: want.along ? (Math.acos(Math.min(1, dot(h.along, want.along))) * 180) / Math.PI : 0 }
 }
 
 /** The head turned toward a spot, as far as a neck goes. */

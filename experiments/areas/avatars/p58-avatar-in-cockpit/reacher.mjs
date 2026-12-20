@@ -5,7 +5,8 @@
  *   const r = createReacher(bones)                          the same sums, right here
  *   const r = startReacher(skeletonFile, bones)             on a thread: await r.reach(want, quick, heading)
  *
- * Both give { still, list, origin, home, aim, reach }: p58's scene, how a hand should meet a spot, and the pose for it.
+ * Both give { still, list, origin, home, aim, reach }: p58's scene, how a hand should meet a spot, and the pose for it. On the
+ * thread, only the newest of the reaches that wait is worked out, and the others give null, so a run of clicks can't pile up.
  */
 
 import fs from "node:fs"
@@ -46,14 +47,15 @@ export function createReacher(bones) {
 }
 
 export function startReacher(skeletonFile, bones) {
-  const here = createReacher(bones), worker = new Worker(fileURLToPath(import.meta.url), { workerData: { skeletonFile } }), waiting = new Map()
-  let asked = 0
-  worker.on("message", ({ id, got }) => { waiting.get(id)?.(got); waiting.delete(id) })
+  const here = createReacher(bones), worker = new Worker(fileURLToPath(import.meta.url), { workerData: { skeletonFile } })
+  let running = null, next = null
+  const start = (job) => { running = job; if (job) worker.postMessage(job.ask) }
+  worker.on("message", (got) => { const { ok } = running, job = next; next = null; start(job); ok(got) })
   worker.unref()
-  return { ...here, reach: (want, quick = false, heading = here.home) => new Promise((ok) => { waiting.set(++asked, ok); worker.postMessage({ id: asked, want, quick, heading }) }) }
+  return { ...here, reach: (want, quick = false, heading = here.home) => new Promise((ok) => { const job = { ok, ask: { want, quick, heading } }; if (!running) return start(job); next?.ok(null); next = job }) }
 }
 
 if (!isMainThread && workerData?.skeletonFile) {
   const { reach } = createReacher(new Map(JSON.parse(fs.readFileSync(workerData.skeletonFile, "utf8"))))
-  parentPort.on("message", ({ id, want, quick, heading }) => parentPort.postMessage({ id, got: reach(want, quick, heading) }))
+  parentPort.on("message", ({ want, quick, heading }) => parentPort.postMessage(reach(want, quick, heading)))
 }

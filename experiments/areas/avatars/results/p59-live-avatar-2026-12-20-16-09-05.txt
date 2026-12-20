@@ -1,0 +1,6 @@
+p59-live-avatar, SunRise 12.2.282174.999, SimConnect 12.2.0.0, ended by the demo's end
+the camera is at 0.36, 0.90, -0.27; a click a little below the middle of the view would meet Cube.183 at -0.53, 0.21, 0.49
+frames a second with nobody there 59.4 and 59.6; with them sitting still 58.5 and 59.3 (0.18ms a frame more); reaching 59.8 and 59.5 (-0.03ms more)
+clicks: 6, 0 of them on nothing, 0 dragged; press 3, grab 2, flip 1
+after a click the hand set off in 30ms in the middle and 35ms at most, and was there in 225ms in the middle and 236ms at most; 6 of 6 touched within 1cm
+speeds: {"reach":0.12,"reachPerMeter":0.15,"home":0.8,"linger":700,"breath":0.7}

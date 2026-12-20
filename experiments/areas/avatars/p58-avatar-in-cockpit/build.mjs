@@ -37,10 +37,12 @@ export const CHANGES = { SLOT: [model("SLOT")], SWAP: [model("SWAP"), textures("
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback }
 const guid = (name) => { const h = crypto.createHash("sha1").update(`dualinput/p58/${name}`).digest("hex"); return `{${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}}` }
 
+/** The head comes before any animation file, since each of those holds a whole face of its own, and the first one merged is taken
+ * to say where a face's bones sit. With ours first, 257 of the 259 in Tom's sat up to 2.6cm off, and his mouth and eyes broke (p59). */
 function modelXml(who, person, plays, animations) {
   const folder = `${HOME}/model.${NAME}_${who}`
   return `<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo guid="${guid(who)}" version="1.1">\n\t<LODS>\n\t\t<LOD ModelFile="${from(folder, person.rig[0])}" MinSize="0">\n`
-    + [...(animations ? [animations] : []), ...plays.filter((p) => p.file).map((p) => p.file), ...Object.values(person.models).map((m) => m[0])].map((m) => `\t\t\t<MergeModel>${from(folder, m)}</MergeModel>\n`).join("")
+    + [...Object.values(person.models).map((m) => m[0]), ...(animations ? [animations] : []), ...plays.filter((p) => p.file).map((p) => p.file)].map((m) => `\t\t\t<MergeModel>${from(folder, m)}</MergeModel>\n`).join("")
     + `\t\t</LOD>\n\t</LODS>\n` + plays.map((p) => `\t<Animation name="${p.own ?? `${NAME}_${p.name}`}" guid="${guid(p.name)}" type="Sim"/>\n`).join("")
     + (plays.length ? `\t<Behaviors>\n\t\t<Include ModelBehaviorFile="Asobo\\Generic.xml"/>\n${plays.map((p) => `\t\t<Component ID="${NAME}_${p.name}">\n\t\t\t<UseTemplate Name="ASOBO_GT_Anim_Code">\n\t\t\t\t<ANIM_LENGTH>${p.length}</ANIM_LENGTH>\n\t\t\t\t<ANIM_NAME>${p.own ?? `${NAME}_${p.name}`}</ANIM_NAME>\n\t\t\t\t<ANIM_CODE>${p.code}</ANIM_CODE>\n\t\t\t</UseTemplate>\n\t\t</Component>\n`).join("")}\t</Behaviors>\n` : "")
     + `</ModelInfo>\n`

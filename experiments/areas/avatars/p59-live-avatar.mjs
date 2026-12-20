@@ -6,6 +6,7 @@
  *   ... --demo                                                  clicks by itself and takes pictures, with nobody there
  *   ... --dry                                                   clicks every named control with no sim, and checks the moves
  *   ... --who SLOT                                              brings another of p58's people: SLOT, written over since, or ME, the pilot's own avatar
+ *   ... --demo --look                                           only the face and two reaches, with no frame rates: ten seconds
  *
  * The person sits in the right seat (p58's, which has to be in Community since before the sim started) and acts as if the
  * clicks were theirs. A click's ray meets the cockpit's model as in p25, the part it meets says how to take it (lib/grips.mjs),
@@ -43,7 +44,7 @@ import { createReacher, startReacher, WHEEL_X } from "./p58-avatar-in-cockpit/re
 import { COCKPIT } from "./p58-avatar-in-cockpit/scene.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), TUNE = path.join(HERE, "p59-tune.json")
-const DRY = process.argv.includes("--dry"), DEMO = process.argv.includes("--demo"), RAD = Math.PI / 180
+const DRY = process.argv.includes("--dry"), DEMO = process.argv.includes("--demo"), LOOK = process.argv.includes("--look"), RAD = Math.PI / 180
 const WHO = process.argv.includes("--who") ? process.argv[process.argv.indexOf("--who") + 1] : "SEATED"
 let tune = JSON.parse(fs.readFileSync(TUNE, "utf8"))
 const sub = (a, b) => a.map((x, k) => x - b[k]), add = (a, b) => a.map((x, k) => x + b[k])
@@ -262,7 +263,7 @@ if (DEMO) {
   await see(add(face, [0.1, 0.02, 0.42]), face, 45); await sleep(700); await shooter.shot("face")
   await see(add(face, [0.34, 0.02, 0.2]), face, 45); await shooter.shot("face-from-the-side")
   await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75)
-  for (const name of ["COM_Knob_Mhz_1_SOUND_REPLACEMENT", "AP_AltitudeButton", "ENGINE_Lever_Throttle_2", "HANDLING_Lever_Flaps", "EltSwitch", "LANDING_GEAR_Lever_Gear"]) {
+  for (const name of ["COM_Knob_Mhz_1_SOUND_REPLACEMENT", "AP_AltitudeButton", "ENGINE_Lever_Throttle_2", "HANDLING_Lever_Flaps", "EltSwitch", "LANDING_GEAR_Lever_Gear"].filter((n) => !LOOK || /Throttle|Elt/.test(n))) {
     const n = model.nodes.findIndex((x) => x.name === name), p = parts.get(partOf(model, parts, n)), hit = p && castFrom(EYE, sub(p.middle, EYE))
     if (!hit) { line(`${name}: nothing to click`); continue }
     await take(hit, name, 0)
@@ -272,7 +273,7 @@ if (DEMO) {
     await see([0.22, 0.9, -0.25], [-0.2, 0.6, 0.25], 75)
     letGo(0); await sleep(350); await shooter.shot(`${name}-leaving`); await sleep(600)
   }
-  await compare(5)
+  if (!LOOK) await compare(5)
   await finish("the demo's end")
 }
 

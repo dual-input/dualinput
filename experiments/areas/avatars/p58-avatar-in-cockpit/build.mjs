@@ -1,7 +1,7 @@
 /*
  * p58: does one of the sim's own people look right in a cockpit, sitting in a seat and reaching for its controls?
  *
- *   node build.mjs build --pose <animation.gltf> --rig <rig.gltf> --people <parts.json> [--first Tom] [--second Priya] [--avatar <file>]
+ *   node build.mjs build --pose <animation.gltf> --rig <rig.gltf> --people <parts.json> [--first Tom] [--second Priya] [--avatar <file>] [--guests <folders.json>]
  *   node build.mjs solve --pose <animation.gltf> --rig <rig.gltf>          works out the reaches again, for the package as it is
  *   node build.mjs install | remove          with the sim closed
  *
@@ -14,7 +14,9 @@
  *   SWAP     the same, with its own list of texture folders written over too, filled up with blank lines in place of p56's
  *            comment, which tells whether the list was read too early or the comment spoiled it
  *
- * With --avatar, the file avatar.mjs writes, everyone in it sits and moves as SEATED does, each by their own name.
+ * With --avatar, the file avatar.mjs writes, everyone in it sits and moves as SEATED does, each by their own name. With
+ * --guests, the folders avatar.mjs lists, there are four empty people too, each with room for an avatar that arrives while the
+ * sim runs. guest.mjs fills them in, and says how they differ.
  */
 
 import crypto from "node:crypto"
@@ -30,9 +32,14 @@ import { scene } from "./scene.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const NAME = "DUALINPUT_P58", PACKAGE = "dualinput-p58-cockpit"
-export const OUT = path.join(HERE, "out", PACKAGE), LOOKS = path.join(HERE, "out", "second-look"), SOLVED = path.join(HERE, "out", "scene.json"), SKELETON = path.join(HERE, "out", "skeleton.json")
-const HOME = `SimObjects/Misc/${NAME}`
-const model = (w) => `${HOME}/model.${NAME}_${w}/${NAME}_${w}.xml`, textures = (w) => `${HOME}/texture.${NAME}_${w}/texture.cfg`
+export const GUESTS = ["PATHS_1", "PATHS_2", "LISTED_1", "LISTED_2"]
+/** Room for each guest's copies of parts. The biggest of the sim's descriptions of one, a head's, is 138 KB. */
+export const PART_SLOTS = 12, PART_BYTES = 262_144
+export const OUT = path.join(HERE, "out", PACKAGE), LOOKS = path.join(HERE, "out", "second-look"), SOLVED = path.join(HERE, "out", "scene.json"), SKELETON = path.join(HERE, "out", "skeleton.json"), PLAYS = path.join(HERE, "out", "plays.json")
+export const HOME = `SimObjects/Misc/${NAME}`
+export const partFile = (w, k) => `${HOME}/guests/${w}_PART_${k}.gltf`
+export const model = (w) => `${HOME}/model.${NAME}_${w}/${NAME}_${w}.xml`
+const textures = (w) => `${HOME}/texture.${NAME}_${w}/texture.cfg`
 /** What run.mjs writes over for each of the two that change. */
 export const CHANGES = { SLOT: [model("SLOT")], SWAP: [model("SWAP"), textures("SWAP")] }
 
@@ -41,7 +48,7 @@ const guid = (name) => { const h = crypto.createHash("sha1").update(`dualinput/p
 
 /** The head comes before any animation file, since each of those holds a whole face of its own, and the first one merged is taken
  * to say where a face's bones sit. With ours first, 257 of the 259 in Tom's sat up to 2.6cm off, and his mouth and eyes broke (p59). */
-function modelXml(who, person, plays, animations) {
+export function modelXml(who, person, plays, animations) {
   const folder = `${HOME}/model.${NAME}_${who}`
   return `<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo guid="${guid(who)}" version="1.1">\n\t<LODS>\n\t\t<LOD ModelFile="${from(folder, person.rig[0])}" MinSize="0">\n`
     + [...Object.values(person.models).map((m) => m[0]), ...(animations ? [animations] : []), ...plays.filter((p) => p.file).map((p) => p.file)].map((m) => `\t\t\t<MergeModel>${from(folder, m)}</MergeModel>\n`).join("")
@@ -50,7 +57,9 @@ function modelXml(who, person, plays, animations) {
     + `</ModelInfo>\n`
 }
 const textureCfg = (who, folders) => `[fltsim]\n${folders.map((t, k) => `fallback.${k + 1}=${from(`${HOME}/texture.${NAME}_${who}`, t)}\\\n`).join("")}`
-const filled = (text, file) => { const spare = SLOT_BYTES - Buffer.byteLength(text); if (spare < 10) throw new Error(`${file} is over ${SLOT_BYTES} bytes`); return file.endsWith(".xml") ? `${text}<!--${" ".repeat(spare - 8)}-->\n` : text + "\n".repeat(spare) }
+/** A file's text filled up to a size with nothing the sim reads. */
+export const fitted = (text, size, file) => { const spare = size - Buffer.byteLength(text); if (spare < 10) throw new Error(`${file} is over ${size} bytes`); return file.endsWith(".xml") ? `${text}<!--${" ".repeat(spare - 8)}-->\n` : text + "\n".repeat(spare) }
+const filled = (text, file) => fitted(text, SLOT_BYTES, file)
 
 function build() {
   const skeleton = inRig(readSkeleton(arg("pose")), arg("rig")), { bones } = skeleton, people = JSON.parse(fs.readFileSync(arg("people"), "utf8"))
@@ -74,7 +83,13 @@ function build() {
     [model("SWAP")]: filled(modelXml("SWAP", first, []), model("SWAP")), [textures("SWAP")]: filled(textureCfg("SWAP", first.textures), textures("SWAP")),
   }
   for (const [w, p] of Object.entries(own)) Object.assign(files, p.files, { [model(w)]: modelXml(w, p, [...plays, blink], animations), [textures(w)]: textureCfg(w, p.textures) })
-  const titles = ["SEATED", "SLOT", "SWAP", ...Object.keys(own)]
+  const folders = arg("guests") && JSON.parse(fs.readFileSync(arg("guests"), "utf8")), guests = folders ? GUESTS : []
+  for (const w of guests) {
+    files[model(w)] = filled(modelXml(w, { rig: first.rig, models: {} }, []), model(w))
+    files[textures(w)] = textureCfg(w, w.startsWith("LISTED") ? folders : [])
+    for (let k = 0; k < PART_SLOTS; k++) files[partFile(w, k)] = fitted('{"asset":{"version":"2.0"}}', PART_BYTES, partFile(w, k))
+  }
+  const titles = ["SEATED", "SLOT", "SWAP", ...Object.keys(own), ...guests]
   for (const w of titles) files[`${HOME}/model.${NAME}_${w}/model.cfg`] = `[models]\nnormal=${NAME}_${w}.xml\n`
   files[`${HOME}/sim.cfg`] = "[VERSION]\nmajor=1\nminor=0\n\n" + titles.map((w, k) => `[fltsim.${k}]\ntitle=${NAME}_${w}\nmodel=${NAME}_${w}\ntexture=${NAME}_${w}\n\n`).join("") + "[General]\ncategory=StaticObject\n"
   fs.rmSync(path.join(HERE, "out"), { recursive: true, force: true })
@@ -82,6 +97,7 @@ function build() {
   write(LOOKS, { [model("SLOT")]: filled(modelXml("SLOT", second, []), model("SLOT")), [model("SWAP")]: filled(modelXml("SWAP", second, []), model("SWAP")), [textures("SWAP")]: filled(textureCfg("SWAP", second.textures), textures("SWAP")) })
   fs.writeFileSync(SOLVED, JSON.stringify({ origin: solved.origin, list: solved.list }, null, 1))
   fs.writeFileSync(SKELETON, JSON.stringify([...bones]))
+  fs.writeFileSync(PLAYS, JSON.stringify({ plays: [...plays, blink].map(({ channels, ...p }) => p), animations }))
   const date = (BigInt(Date.now()) + 11_644_473_600_000n) * 10_000n, list = Object.keys(files).map((f) => ({ path: f, size: fs.statSync(path.join(OUT, f)).size }))
   fs.writeFileSync(path.join(OUT, "layout.json"), `{\n  "content": [\n${list.map((f) => `    { "path": ${JSON.stringify(f.path)}, "size": ${f.size}, "date": ${date} }`).join(",\n")}\n  ]\n}\n`)
   fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify({

@@ -191,11 +191,13 @@ async function asTraffic(kind) {
       try { listed = JSON.parse(out.trim().split("\n").at(-1)) } catch { why = out.trim() || "no answer" }
     }
   } catch (e) { why = e.message.split("\n")[0] }
+  // The list's entries are matched by the object's ID, uId, since the list moves them only about once a second: in flight it had
+  // figures in the seat 65m behind it, and a search by distance missed them (2026-12-21).
   const apart = (t) => Math.hypot((t.lat - at.lat) * RAD * EARTH_M, (t.lon - at.lon) * RAD * EARTH_M * Math.cos(at.lat * RAD))
-  const close = listed?.filter((t) => apart(t) < 100) ?? []
+  const mine = listed?.find((t) => t.uId === person)
   line(`${kind}, as traffic: SimConnect lists ${nearby.length} aircraft within 300m, ${nearby.includes(person) ? "the figure among them" : "not the figure"}; `
     + Object.entries(others).map(([n, ids]) => `${ids.length} ${n}${ids.includes(person) ? ", the figure among them" : ""}`).join(", ") + "; "
-    + (listed ? `the sim's traffic list has ${listed.length}, ${close.length} within 100m of the Baron${close.length ? ` (${JSON.stringify(close)})` : ""}` : `the sim's traffic list wasn't read: ${why}`))
+    + (listed ? `the sim's traffic list has ${listed.length}, ${mine ? `the figure among them, ${apart(mine).toFixed(0)}m from the Baron` : "not the figure"}` : `the sim's traffic list wasn't read: ${why}`))
   kept.push({ kind, leg: "traffic", nearby, others, listed, person })
 }
 

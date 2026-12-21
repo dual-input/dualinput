@@ -1,0 +1,51 @@
+p60-on-tcas, 2026-12-21, MSFS 2024 1.9.37.0 (SunRise 12.2.282174.999), crosscheck-p12-follow 0.7.3, at SEGS runway 14
+
+Six runs, one figure at a time, each held 1 NM ahead and 1,000 ft above the parked aircraft, then carried in its right seat
+3,000 ft up. The script's lines say "the Baron" in the C172's runs too. The sim's traffic list gives altitudes in meters: 361
+is 1,184 ft. Our test pilot watched the traffic page of each aircraft and said what it showed.
+
+== Black Square Baron 58P Professional, its Garmin GTN's traffic page, flown at 165kt
+
+-- the aircraft figure (DUALINPUT_P58_KIND_Aircraft): the GTN showed it
+  9s  parked; the figure 1 NM ahead and 1,000 ft above, as it comes: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 184ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 21s  its transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 184ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 37s  flying; the figure in the right seat, transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, -65m ahead, -1m right, at 985 against the Baron's 3280ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 57s  its transponder on: transponder state 4, code 0, available 0; 1 in the sim's traffic list, the figure among them, -66m ahead, -1m right, at 987 against the Baron's 3293ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 70s  taken out, and back on the ground
+
+-- the airship (DUALINPUT_P58_KIND_Airship): nothing on the GTN, in this run and in one before it
+  9s  parked; the figure 1 NM ahead and 1,000 ft above, as it comes: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, 0m right, at 361 against the Baron's 184ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 21s  its transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 184ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 37s  flying; the figure in the right seat, transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, -64m ahead, -4m right, at 985 against the Baron's 3277ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 57s  its transponder on: transponder state 4, code 0, available 0; 1 in the sim's traffic list, the figure among them, -66m ahead, -2m right, at 987 against the Baron's 3291ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 70s  taken out, and back on the ground
+
+-- the balloon (DUALINPUT_P58_KIND_Balloon): nothing on the GTN
+  9s  parked; the figure 1 NM ahead and 1,000 ft above, as it comes: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 184ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 21s  its transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 184ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 37s  flying; the figure in the right seat, transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, -63m ahead, -4m right, at 985 against the Baron's 3278ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 57s  its transponder on: transponder state 4, code 0, available 0; 1 in the sim's traffic list, the figure among them, -67m ahead, -3m right, at 986 against the Baron's 3290ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 70s  taken out, and back on the ground
+
+== Cessna 172 Skyhawk G1000, its MFD's traffic map, flown at 110kt (--knots 110)
+
+-- the aircraft figure: the G1000 showed it
+  9s  parked; the figure 1 NM ahead and 1,000 ft above, as it comes: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, 0m right, at 361 against the Baron's 185ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 21s  its transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 185ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 37s  flying; the figure in the right seat, transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, -43m ahead, -3m right, at 980 against the Baron's 3243ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 57s  its transponder on: transponder state 4, code 0, available 0; 1 in the sim's traffic list, the figure among them, -45m ahead, -3m right, at 983 against the Baron's 3259ft; SimConnect's aircraft have it, SimConnect's balloons don't have it
+ 70s  taken out, and back on the ground
+
+-- the airship: the G1000 showed it
+  9s  parked; the figure 1 NM ahead and 1,000 ft above, as it comes: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, 0m right, at 361 against the Baron's 185ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 21s  its transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 185ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 37s  flying; the figure in the right seat, transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, -44m ahead, -3m right, at 980 against the Baron's 3245ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 57s  its transponder on: transponder state 4, code 0, available 0; 1 in the sim's traffic list, the figure among them, -45m ahead, -3m right, at 983 against the Baron's 3259ft; SimConnect's aircraft don't have it, SimConnect's balloons don't have it
+ 70s  taken out, and back on the ground
+
+-- the balloon: the G1000 showed it
+  9s  parked; the figure 1 NM ahead and 1,000 ft above, as it comes: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 185ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 21s  its transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, 1852m ahead, -0m right, at 361 against the Baron's 185ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 37s  flying; the figure in the right seat, transponder off: transponder state 0, code 0, available 0; 1 in the sim's traffic list, the figure among them, -44m ahead, -3m right, at 980 against the Baron's 3242ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 57s  its transponder on: transponder state 4, code 0, available 0; 1 in the sim's traffic list, the figure among them, -45m ahead, -3m right, at 983 against the Baron's 3260ft; SimConnect's aircraft don't have it, SimConnect's balloons have it
+ 70s  taken out, and back on the ground

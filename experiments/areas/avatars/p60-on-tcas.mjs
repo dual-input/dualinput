@@ -5,6 +5,7 @@
  *   ... --kind Parachute                                    the figure as another of p58's kinds of object in place of an aircraft
  *   ... --kind Airship                                      or one p58 built as an aircraft from floating.json, created as the
  *                                                           aircraft is
+ *   ... --knots 110                                         flown at 110kt, for an aircraft slower than the Baron, such as a 172
  *
  * p58's package has to be in Community with DUALINPUT_P58_KIND_Aircraft, and crosscheck-p12-follow 0.7.1 or later, both since
  * before the sim started. Whoever watches the traffic page says what it showed:
@@ -48,7 +49,9 @@ const P12 = (n) => [`L:CROSSCHECK_P12_${n}`, "number"], tell = (v) => sim.set(Ob
 const XPDR = [["TRANSPONDER STATE:1", "enum"], ["TRANSPONDER CODE:1", "number"], ["TRANSPONDER AVAILABLE", "bool"]]
 const FREEZES = ["FREEZE_LATITUDE_LONGITUDE_SET", "FREEZE_ALTITUDE_SET", "FREEZE_ATTITUDE_SET"]
 const at = (meters, feetUp) => [lat + (meters * Math.cos(hdg * RAD)) / EARTH_M / RAD, lon + (meters * Math.sin(hdg * RAD)) / (EARTH_M * Math.cos(lat * RAD)) / RAD, alt + feetUp, hdg, 0, 0]
-const up = async () => { sim.transmit("THROTTLE_SET", [10_500]); jump(sim, { ...ground, alt: alt + 3000, pitch: -3, bank: 0, airspeed: 165, onGround: false }); await sleep(2000) }
+// --knots sets the speed it's flown at, 165 by default, for an aircraft slower than the Baron.
+const KNOTS = process.argv.includes("--knots") ? Number(process.argv[process.argv.indexOf("--knots") + 1]) : 165
+const up = async () => { sim.transmit("THROTTLE_SET", [10_500]); jump(sim, { ...ground, alt: alt + 3000, pitch: -3, bank: 0, airspeed: KNOTS, onGround: false }); await sleep(2000) }
 const page = (await listPages()).find((p) => /^VCockpit/i.test(p.title ?? "")), insp = page ? await new Inspector(page.id).open() : null
 // The sim's own traffic list is bound in a panel once the panel has a map listener.
 if (insp) await runProbe(insp, `window.DUALINPUT_P60_MAPS = window.DUALINPUT_P60_MAPS || RegisterViewListener("JS_LISTENER_MAPS", function () {})`, { settle: 1500 })
@@ -58,7 +61,11 @@ const listed = async () => {
   const out = (await runProbe(insp, `Coherent.call("GET_AIR_TRAFFIC").then(function (l) { console.log(JSON.stringify(l || [])) }, function (e) { console.log("refused " + e) })`, { settle: 800 })).trim()
   const lists = []
   for (const [type, name] of [[2, "aircraft"], [6, "balloons"]]) { const ids = await sim.byType(type, 3000); lists.push(`SimConnect's ${name} ${ids.includes(figure) ? "have" : "don't have"} it`) }
-  try { const l = JSON.parse(out.split("\n").at(-1)); return `${l.length} in the sim's traffic list${l.some((t) => t.uId === figure) ? ", the figure among them" : ""}; ${lists.join(", ")}` } catch { return `${out}; ${lists.join(", ")}` }
+  // Where the list puts the figure, against where the Baron is: meters ahead and to the right, and feet above, as a TCAS would
+  // show it, with the list's altitude taken as feet.
+  const b = await sim.read(POSE), [blat, blon, balt, bhdg] = POSE.map(([n]) => b.get(n))
+  const offset = (t) => { const n = (t.lat - blat) * RAD * EARTH_M, e = (t.lon - blon) * RAD * EARTH_M * Math.cos(blat * RAD), h = bhdg * RAD; return `${(n * Math.cos(h) + e * Math.sin(h)).toFixed(0)}m ahead, ${(-n * Math.sin(h) + e * Math.cos(h)).toFixed(0)}m right, at ${t.alt.toFixed(0)} against the Baron's ${balt.toFixed(0)}ft${t.isOnGround ? ", on the ground" : ""}` }
+  try { const l = JSON.parse(out.split("\n").at(-1)), mine = l.find((t) => t.uId === figure); return `${l.length} in the sim's traffic list${mine ? `, the figure among them, ${offset(mine)}` : ""}; ${lists.join(", ")}` } catch { return `${out}; ${lists.join(", ")}` }
 }
 const state = async () => { try { const v = await sim.read(XPDR, { object: figure }); return `transponder state ${v.get("TRANSPONDER STATE:1")}, code ${v.get("TRANSPONDER CODE:1")}, available ${v.get("TRANSPONDER AVAILABLE")}` } catch (e) { return `no transponder read: ${e.message}` } }
 const xpdr = (on) => sim.set([XPDR[0]], [on], { object: figure, quiet: true })

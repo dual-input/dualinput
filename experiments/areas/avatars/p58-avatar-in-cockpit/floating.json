@@ -22,5 +22,17 @@
       "borrow": ["flight_model.cfg", "engines.cfg", "systems.cfg"],
       "add": { "flight_model.cfg": "[AIRSHIP_SYSTEM]\nenvelope_volume = 1\nenvelope_center = 0, 0, 0\ndefault_overpressure = 0\ngas_compartment.1 = name:Main#gas_type:helium#default_volume:1\nvalve.1 = name:Main#gas_compartment:1#pressure_setting:1\n" }
     }
+  },
+  {
+    "name": "PlaneAsParachute",
+    "aircraft": { "general": "Category = \"Parachute\"", "borrow": ["flight_model.cfg", "engines.cfg", "systems.cfg"] }
+  },
+  {
+    "name": "PlaneAsTrain",
+    "aircraft": { "general": "Category = \"Train\"", "borrow": ["flight_model.cfg", "engines.cfg", "systems.cfg"] }
+  },
+  {
+    "name": "PlaneAsWinch",
+    "aircraft": { "general": "Category = \"Winch\"", "borrow": ["flight_model.cfg", "engines.cfg", "systems.cfg"] }
   }
 ]

@@ -1,0 +1,103 @@
+{"t":1797850319246,"s":0.032,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797850319263,"s":0.049,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850319263,"s":0.049,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797850319263,"s":0.049,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797850321353,"s":2.139,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850321353,"s":2.139,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850321353,"s":2.139,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850321353,"s":2.139,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797850321353,"s":2.139,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797850321362,"s":2.148,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850321362,"s":2.148,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850321363,"s":2.149,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850321369,"s":2.155,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850321369,"s":2.155,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850321583,"s":2.369,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850321583,"s":2.369,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850329889,"s":10.675,"kind":"result","text":"Parachute, carried_body: 12mm off in the middle, 15mm for 19 in 20, 23mm at most; shivering 1.6mm about its average; on average -9mm ahead, -0mm right, -7mm up; kept 99% of the velocity; moved in 100% of frames; 502 frames at 84 a second (11.9ms, give or take 1.0), 121kt; faced 0° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797850338045,"s":18.831,"kind":"result","text":"Parachute, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; 0 helicopters, 0 balloons; the sim's traffic list has 0, not the figure"}
+{"t":1797850338045,"s":18.831,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850338045,"s":18.831,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850338045,"s":18.831,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850338045,"s":18.831,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797850338045,"s":18.831,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797850338052,"s":18.838,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850338052,"s":18.838,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850338054,"s":18.84,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850338057,"s":18.843,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850338057,"s":18.843,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850338402,"s":19.188,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850338403,"s":19.189,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850346578,"s":27.364,"kind":"result","text":"Parachute, turned_right: 16mm off in the middle, 19mm for 19 in 20, 27mm at most; shivering 2.0mm about its average; on average -14mm ahead, 4mm right, -7mm up; kept 99% of the velocity; moved in 100% of frames; 495 frames at 82 a second (12.1ms, give or take 0.8), 121kt; faced 90° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797850346578,"s":27.364,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850346579,"s":27.365,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850346579,"s":27.365,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850346579,"s":27.365,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797850346579,"s":27.365,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797850346586,"s":27.372,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850346586,"s":27.372,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850346586,"s":27.372,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850346590,"s":27.376,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850346590,"s":27.376,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850346850,"s":27.636,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850346850,"s":27.636,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850355100,"s":35.886,"kind":"result","text":"Parachute, turned_back: 31mm off in the middle, 38mm for 19 in 20, 60mm at most; shivering 5.0mm about its average; on average -29mm ahead, 7mm right, -11mm up; kept 97% of the velocity; moved in 100% of frames; 490 frames at 82 a second (12.2ms, give or take 0.8), 122kt; faced 180° right, -0° nose up, -0° right wing down of the aircraft"}
+{"t":1797850355101,"s":35.887,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850355101,"s":35.887,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850355101,"s":35.887,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850355101,"s":35.887,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797850355101,"s":35.887,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797850355109,"s":35.895,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850355109,"s":35.895,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850355110,"s":35.896,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850355114,"s":35.9,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850355114,"s":35.9,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850355371,"s":36.157,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850355371,"s":36.157,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850363632,"s":44.418,"kind":"result","text":"Parachute, nose_up: 44mm off in the middle, 1815mm for 19 in 20, 2526mm at most; shivering 823.2mm about its average; on average -795mm ahead, -19mm right, 49mm up; kept 96% of the velocity; moved in 100% of frames; 491 frames at 82 a second (12.1ms, give or take 0.9), 124kt; faced -1° right, 59° nose up, -3° right wing down of the aircraft"}
+{"t":1797850363633,"s":44.419,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850363633,"s":44.419,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850363633,"s":44.419,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850363633,"s":44.419,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797850363633,"s":44.419,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797850363641,"s":44.427,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850363641,"s":44.427,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850363642,"s":44.428,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850363646,"s":44.432,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850363646,"s":44.432,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850363894,"s":44.68,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850363894,"s":44.68,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850372151,"s":52.937,"kind":"result","text":"Parachute, nose_down: 28mm off in the middle, 45mm for 19 in 20, 58mm at most; shivering 9.0mm about its average; on average -25mm ahead, -2mm right, -12mm up; kept 97% of the velocity; moved in 100% of frames; 497 frames at 83 a second (12.0ms, give or take 0.9), 123kt; faced 0° right, -60° nose up, -0° right wing down of the aircraft"}
+{"t":1797850372152,"s":52.938,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850372152,"s":52.938,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850372152,"s":52.938,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57327616","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850372152,"s":52.938,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797850372152,"s":52.938,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797850372154,"s":52.94,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850372154,"s":52.94,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850372155,"s":52.941,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850372158,"s":52.944,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850372158,"s":52.944,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850372411,"s":53.197,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850372411,"s":53.197,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850380669,"s":61.455,"kind":"result","text":"Parachute, on_its_side: 10mm off in the middle, 14mm for 19 in 20, 21mm at most; shivering 2.0mm about its average; on average -10mm ahead, 3mm right, -1mm up; kept 99% of the velocity; moved in 100% of frames; 490 frames at 82 a second (12.2ms, give or take 0.9), 118kt; faced -0° right, 0° nose up, 89° right wing down of the aircraft"}
+{"t":1797850380670,"s":61.456,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850380670,"s":61.456,"kind":"jump","text":"back on the ground"}
+{"t":1797850380670,"s":61.456,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797850380678,"s":61.464,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850380678,"s":61.464,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850380679,"s":61.465,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850380683,"s":61.469,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850380683,"s":61.469,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850381411,"s":62.197,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850381411,"s":62.197,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797850383173,"s":63.959,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797850383173,"s":63.959,"kind":"jump","text":"back on the ground"}
+{"t":1797850383173,"s":63.959,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797850383173,"s":63.959,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797850383173,"s":63.959,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797850383174,"s":63.96,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797850383179,"s":63.965,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797850383179,"s":63.965,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797850383433,"s":64.219,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797850383433,"s":64.219,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}

@@ -1,0 +1,188 @@
+{"t":1797848454385,"s":0.025,"kind":"open","text":"SunRise 12.2.282174.999, SimConnect 12.2.0.0","app":"SunRise","appVersion":"12.2.282174.999","simConnectVersion":"12.2.0.0","nodeSimconnect":"4.2.0"}
+{"t":1797848454404,"s":0.044,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848454405,"s":0.045,"kind":"system","text":"Pause_EX1 0 (none)","event":"Pause_EX1","data":0}
+{"t":1797848454405,"s":0.045,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797848454967,"s":0.607,"kind":"result","text":"sim:balloon is \"Asobo PassiveAircraft Hot Air Balloon\", livery \"\""}
+{"t":1797848455017,"s":0.657,"kind":"result","text":"sim:blimp|zeppelin|airship is \"Goodyear Blimp\", livery \"\""}
+{"t":1797848456539,"s":2.179,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57425920","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848456539,"s":2.179,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57425920","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848456539,"s":2.179,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57425920","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848456539,"s":2.179,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797848456540,"s":2.18,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797848456547,"s":2.187,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848456548,"s":2.188,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848456548,"s":2.188,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848456553,"s":2.193,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848456553,"s":2.193,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848456846,"s":2.486,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848456846,"s":2.486,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848464582,"s":10.222,"kind":"system","text":"View 0 (none)","event":"View","data":0}
+{"t":1797848465069,"s":10.709,"kind":"result","text":"sim:balloon, carried_body: 1mm off in the middle, 2mm for 19 in 20, 2mm at most; shivering 0.3mm about its average; on average -1mm ahead, -1mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 461 frames at 77 a second (12.6ms, give or take 1.9), 124kt; faced 0° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797848467016,"s":12.656,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797848473223,"s":18.863,"kind":"result","text":"sim:balloon, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; 0 helicopters, 1 balloons, the figure among them; the sim's traffic list has 16, 6 within 100m of the Baron ([{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57622528,\"lat\":-0.4582826941595035,\"lon\":-90.26351780854952,\"alt\":51.053802490234375,\"heading\":299.34611580334604,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57606144,\"lat\":-0.45831993665024634,\"lon\":-90.26366589387337,\"alt\":51.03587341308594,\"heading\":326.4190305490047,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57589760,\"lat\":-0.4583180342884575,\"lon\":-90.26368252503062,\"alt\":51.00291442871094,\"heading\":68.5631010029465,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57573376,\"lat\":-0.45826965374748385,\"lon\":-90.2635441628027,\"alt\":51.03472900390625,\"heading\":332.66205995343626,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57556992,\"lat\":-0.458019449028671,\"lon\":-90.26391824245252,\"alt\":50.62715148925781,\"heading\":169.36847599223256,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57540608,\"lat\":-0.4583150297788463,\"lon\":-90.2636631132701,\"alt\":51.03227233886719,\"heading\":152.3980548977852,\"isOnGround\":false}])"}
+{"t":1797848473223,"s":18.863,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848473223,"s":18.863,"kind":"jump","text":"back on the ground"}
+{"t":1797848473223,"s":18.863,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848473229,"s":18.869,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848473229,"s":18.869,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848473229,"s":18.869,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848473233,"s":18.873,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848473233,"s":18.873,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848473872,"s":19.512,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848473872,"s":19.512,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848477255,"s":22.895,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57819136","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848477255,"s":22.895,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57819136","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848477255,"s":22.895,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57819136","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848477256,"s":22.896,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797848477256,"s":22.896,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797848477258,"s":22.898,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848477258,"s":22.898,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848477259,"s":22.899,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848477264,"s":22.904,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848477265,"s":22.905,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848477553,"s":23.193,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848477553,"s":23.193,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848485771,"s":31.411,"kind":"result","text":"simobj:balloon, carried_body: 5mm off in the middle, 7mm for 19 in 20, 9mm at most; shivering 1.1mm about its average; on average 1mm ahead, 2mm right, -5mm up; kept 100% of the velocity; moved in 100% of frames; 466 frames at 78 a second (12.8ms, give or take 1.1), 125kt; faced -0° right, 0° nose up, -0° right wing down of the aircraft"}
+{"t":1797848493885,"s":39.525,"kind":"result","text":"simobj:balloon, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; 0 helicopters, 1 balloons, the figure among them; the sim's traffic list has 40, 12 within 100m of the Baron ([{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58015744,\"lat\":-0.45836123279866453,\"lon\":-90.26366727542296,\"alt\":51.06695556640625,\"heading\":294.5276757515967,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57999360,\"lat\":-0.45841078221772613,\"lon\":-90.2638117089812,\"alt\":51.02760314941406,\"heading\":321.6005904972553,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57982976,\"lat\":-0.4584102835257004,\"lon\":-90.263828441161,\"alt\":51.018829345703125,\"heading\":63.74466095119715,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57966592,\"lat\":-0.4583504520162341,\"lon\":-90.26369463194769,\"alt\":51.02824401855469,\"heading\":327.8436199016869,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57950208,\"lat\":-0.4581325528469529,\"lon\":-90.26408840706196,\"alt\":50.653045654296875,\"heading\":176.5821496490389,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57933824,\"lat\":-0.45840565909083586,\"lon\":-90.26380935039171,\"alt\":51.02410888671875,\"heading\":207.74018347263336,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57622528,\"lat\":-0.4582826941595035,\"lon\":-90.26351780854952,\"alt\":51.053802490234375,\"heading\":299.34611580334604,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57606144,\"lat\":-0.45831993665024634,\"lon\":-90.26366589387337,\"alt\":51.03587341308594,\"heading\":338.4511442575604,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57589760,\"lat\":-0.4583180342884575,\"lon\":-90.26368252503062,\"alt\":51.00291442871094,\"heading\":68.5631010029465,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57573376,\"lat\":-0.45826965374748385,\"lon\":-90.2635441628027,\"alt\":51.03472900390625,\"heading\":332.66205995343626,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57556992,\"lat\":-0.458019449028671,\"lon\":-90.26391824245252,\"alt\":50.62715148925781,\"heading\":169.36847599223256,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57540608,\"lat\":-0.4583150297788463,\"lon\":-90.2636631132701,\"alt\":51.03227233886719,\"heading\":116.30171377211809,\"isOnGround\":false}])"}
+{"t":1797848493886,"s":39.526,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848493886,"s":39.526,"kind":"jump","text":"back on the ground"}
+{"t":1797848493886,"s":39.526,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848493894,"s":39.534,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848493894,"s":39.534,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848493895,"s":39.535,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848493899,"s":39.539,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848493899,"s":39.539,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848494475,"s":40.115,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848494475,"s":40.115,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848497923,"s":43.563,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 58212352","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848497924,"s":43.564,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 58212352","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848497924,"s":43.564,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 58212352","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848497924,"s":43.564,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797848497924,"s":43.564,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797848497936,"s":43.576,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848497936,"s":43.576,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848497937,"s":43.577,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848497941,"s":43.581,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848497941,"s":43.581,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848498194,"s":43.834,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848498194,"s":43.834,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848506458,"s":52.098,"kind":"result","text":"Balloon, carried_body: 1mm off in the middle, 1mm for 19 in 20, 1mm at most; shivering 0.1mm about its average; on average -1mm ahead, -0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 454 frames at 76 a second (13.1ms, give or take 0.9), 125kt; faced 0° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797848514581,"s":60.221,"kind":"result","text":"Balloon, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; 0 helicopters, 1 balloons, the figure among them; the sim's traffic list has 50, 13 within 100m of the Baron ([{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58408960,\"lat\":-0.45841314084427315,\"lon\":-90.26370474158753,\"alt\":51.0830078125,\"heading\":304.7288706712425,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58392576,\"lat\":-0.45846727954810057,\"lon\":-90.26384751824779,\"alt\":51.06059265136719,\"heading\":307.7375579997897,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58376192,\"lat\":-0.45844584018475476,\"lon\":-90.2638642309526,\"alt\":51.052947998046875,\"heading\":318.10993736609817,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58359808,\"lat\":-0.4584032397754465,\"lon\":-90.26373242860117,\"alt\":51.05992126464844,\"heading\":326.012701112777,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58343424,\"lat\":-0.4581980324006043,\"lon\":-90.26413296481337,\"alt\":50.68925476074219,\"heading\":186.78334473632276,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58327040,\"lat\":-0.45846208364952146,\"lon\":-90.26384532455168,\"alt\":51.05693054199219,\"heading\":205.90926468372345,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":58015744,\"lat\":-0.45836123279866453,\"lon\":-90.26366727542296,\"alt\":51.06695556640625,\"heading\":294.5276757515967,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57999360,\"lat\":-0.45841078221772613,\"lon\":-90.2638117089812,\"alt\":51.02760314941406,\"heading\":321.6005904972553,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57982976,\"lat\":-0.4584102835257004,\"lon\":-90.263828441161,\"alt\":51.018829345703125,\"heading\":63.74466095119715,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57966592,\"lat\":-0.4583504520162341,\"lon\":-90.26369463194769,\"alt\":51.02824401855469,\"heading\":327.8436199016869,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57950208,\"lat\":-0.4581325528469529,\"lon\":-90.26408840706196,\"alt\":50.653045654296875,\"heading\":176.5821496490389,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57933824,\"lat\":-0.45840565909083586,\"lon\":-90.26380935039171,\"alt\":51.02410888671875,\"heading\":207.74018347263336,\"isOnGround\":false},{\"__Type\":\"JS_NPCPlane\",\"name\":\"\",\"plane_model_icao\":\"\",\"uId\":57622528,\"lat\":-0.4582826941595035,\"lon\":-90.26351780854952,\"alt\":51.053802490234375,\"heading\":299.34611580334604,\"isOnGround\":false}])"}
+{"t":1797848514581,"s":60.221,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848514581,"s":60.221,"kind":"jump","text":"back on the ground"}
+{"t":1797848514581,"s":60.221,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848514588,"s":60.228,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848514589,"s":60.229,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848514589,"s":60.229,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848514593,"s":60.233,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848514593,"s":60.233,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848515132,"s":60.772,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848515132,"s":60.772,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848518637,"s":64.277,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 58605568","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848518637,"s":64.277,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 58605568","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848518637,"s":64.277,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 58605568","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848518637,"s":64.277,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797848518637,"s":64.277,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797848518647,"s":64.287,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848518647,"s":64.287,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848518648,"s":64.288,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848518652,"s":64.292,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848518652,"s":64.292,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848518928,"s":64.568,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848518928,"s":64.568,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848527161,"s":72.801,"kind":"result","text":"Balloon_Big, carried_body: 1mm off in the middle, 1mm for 19 in 20, 1mm at most; shivering 0.2mm about its average; on average -1mm ahead, -0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 454 frames at 76 a second (13.0ms, give or take 1.4), 123kt; faced 0° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797848535271,"s":80.911,"kind":"result","text":"Balloon_Big, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; 0 helicopters, 1 balloons, the figure among them; the sim's traffic list has 1, 0 within 100m of the Baron"}
+{"t":1797848535271,"s":80.911,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848535271,"s":80.911,"kind":"jump","text":"back on the ground"}
+{"t":1797848535271,"s":80.911,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848535279,"s":80.919,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848535279,"s":80.919,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848535279,"s":80.919,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848535282,"s":80.922,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848535282,"s":80.922,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848535787,"s":81.427,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848535788,"s":81.428,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848539302,"s":84.942,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 58605569","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848539302,"s":84.942,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 58605569","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848539302,"s":84.942,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 58605569","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848539302,"s":84.942,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797848539303,"s":84.943,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797848539312,"s":84.952,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848539312,"s":84.952,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848539312,"s":84.952,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848539317,"s":84.957,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848539317,"s":84.957,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848539587,"s":85.227,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848539587,"s":85.227,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848547828,"s":93.468,"kind":"result","text":"sim:blimp|zeppelin|airship, carried_body: 7mm off in the middle, 11mm for 19 in 20, 23mm at most; shivering 2.7mm about its average; on average 3mm ahead, 6mm right, -1mm up; kept 100% of the velocity; moved in 100% of frames; 433 frames at 72 a second (13.4ms, give or take 2.2), 125kt; faced 0° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797848549500,"s":95.14,"kind":"system","text":"View 0 (none)","event":"View","data":0}
+{"t":1797848555945,"s":101.585,"kind":"result","text":"sim:blimp|zeppelin|airship, as traffic: SimConnect lists 2 aircraft within 300m, the figure among them; 0 helicopters, 0 balloons; the sim's traffic list has 1, 0 within 100m of the Baron"}
+{"t":1797848555946,"s":101.586,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848555946,"s":101.586,"kind":"jump","text":"back on the ground"}
+{"t":1797848555946,"s":101.586,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848555952,"s":101.592,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848555952,"s":101.592,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848555952,"s":101.592,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848555956,"s":101.596,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848555956,"s":101.596,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848556512,"s":102.152,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848556513,"s":102.153,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848556677,"s":102.317,"kind":"system","text":"View 2 (cockpit virtual)","event":"View","data":2}
+{"t":1797848560003,"s":105.643,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57540610","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848560004,"s":105.644,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57540610","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848560004,"s":105.644,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57540610","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848560004,"s":105.644,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797848560004,"s":105.644,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797848560012,"s":105.652,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848560013,"s":105.653,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848560013,"s":105.653,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848560017,"s":105.657,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848560017,"s":105.657,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848560279,"s":105.919,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848560279,"s":105.919,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848568531,"s":114.171,"kind":"result","text":"Airship, carried_body: 0mm off in the middle, 1mm for 19 in 20, 1mm at most; shivering 0.2mm about its average; on average -0mm ahead, -0mm right, 0mm up; kept 100% of the velocity; moved in 100% of frames; 468 frames at 78 a second (12.6ms, give or take 1.4), 122kt; faced 0° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797848576644,"s":122.284,"kind":"result","text":"Airship, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; 0 helicopters, 0 balloons; the sim's traffic list has 1, 0 within 100m of the Baron"}
+{"t":1797848576644,"s":122.284,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848576644,"s":122.284,"kind":"jump","text":"back on the ground"}
+{"t":1797848576644,"s":122.284,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848576650,"s":122.29,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848576651,"s":122.291,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848576651,"s":122.291,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848576655,"s":122.295,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848576655,"s":122.295,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848577328,"s":122.968,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848577329,"s":122.969,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848580669,"s":126.309,"kind":"send","text":"K:FREEZE_LATITUDE_LONGITUDE_SET 0 at priority highest, tagged to object 57540611","event":"FREEZE_LATITUDE_LONGITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848580669,"s":126.309,"kind":"send","text":"K:FREEZE_ALTITUDE_SET 0 at priority highest, tagged to object 57540611","event":"FREEZE_ALTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848580669,"s":126.309,"kind":"send","text":"K:FREEZE_ATTITUDE_SET 0 at priority highest, tagged to object 57540611","event":"FREEZE_ATTITUDE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848580669,"s":126.309,"kind":"send","text":"K:THROTTLE_SET 10500 at priority highest, tagged","event":"THROTTLE_SET","values":[10500],"priority":1,"tagged":true}
+{"t":1797848580669,"s":126.309,"kind":"jump","text":"to 3184ft at 165kt, banked 0° to the right"}
+{"t":1797848580670,"s":126.31,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848580670,"s":126.31,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848580671,"s":126.311,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848580677,"s":126.317,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848580677,"s":126.317,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848580905,"s":126.545,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848580906,"s":126.546,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848589202,"s":134.842,"kind":"result","text":"Parachute, carried_body: 12mm off in the middle, 17mm for 19 in 20, 24mm at most; shivering 2.3mm about its average; on average -10mm ahead, -0mm right, -8mm up; kept 99% of the velocity; moved in 100% of frames; 486 frames at 81 a second (12.1ms, give or take 1.3), 124kt; faced 0° right, -0° nose up, 0° right wing down of the aircraft"}
+{"t":1797848597330,"s":142.97,"kind":"result","text":"Parachute, as traffic: SimConnect lists 1 aircraft within 300m, not the figure; 0 helicopters, 0 balloons; the sim's traffic list has 0, 0 within 100m of the Baron"}
+{"t":1797848597331,"s":142.971,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848597331,"s":142.971,"kind":"jump","text":"back on the ground"}
+{"t":1797848597331,"s":142.971,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848597337,"s":142.977,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848597337,"s":142.977,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848597338,"s":142.978,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848597341,"s":142.981,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848597341,"s":142.981,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848597990,"s":143.63,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848597990,"s":143.63,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}
+{"t":1797848599837,"s":145.477,"kind":"send","text":"K:THROTTLE_SET 0 at priority highest, tagged","event":"THROTTLE_SET","values":[0],"priority":1,"tagged":true}
+{"t":1797848599837,"s":145.477,"kind":"jump","text":"back on the ground"}
+{"t":1797848599837,"s":145.477,"kind":"send","text":"K:PARKING_BRAKE_SET 1 at priority highest, tagged","event":"PARKING_BRAKE_SET","values":[1],"priority":1,"tagged":true}
+{"t":1797848599849,"s":145.489,"kind":"system","text":"SimStop 0","event":"SimStop","data":0}
+{"t":1797848599849,"s":145.489,"kind":"system","text":"Sim 0 (not running)","event":"Sim","data":0}
+{"t":1797848599849,"s":145.489,"kind":"system","text":"PositionChanged 0","event":"PositionChanged","data":0}
+{"t":1797848599854,"s":145.494,"kind":"flow","text":"TELEPORT_START","flow":"TELEPORT_START","id":3,"file":"","signal":false}
+{"t":1797848599854,"s":145.494,"kind":"flow","text":"TELEPORT_DONE","flow":"TELEPORT_DONE","id":4,"file":"","signal":false}
+{"t":1797848600113,"s":145.753,"kind":"system","text":"SimStart 0","event":"SimStart","data":0}
+{"t":1797848600114,"s":145.754,"kind":"system","text":"Sim 1 (running)","event":"Sim","data":1}

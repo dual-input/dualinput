@@ -9,6 +9,8 @@
  *   ... --up 3                                                              held 3m above the seat, clear of the cockpit
  *   ... --capture                                                           records each try's screen around the figure's head
  *   ... --no-held                                                           leaves out today's way before and after
+ *   ... --kinds sim:balloon,simobj:balloon,Balloon --legs carried_body      the sim's own hot air balloon, as an aircraft and as a
+ *                                                                           plain object, then p58's, built from floating.json
  *
  * Today's figures are held by writing where the seat will be a frame later, as if the next frame took as long as the last, and
  * with the frame rate free that leaves them 5cm off in the middle and 17cm for one frame in 20 at 160kt (p59). Here,
@@ -35,7 +37,9 @@
  * The turned legs carry a kind by the body velocity turned against the aircraft, to tell whether its drag depends on which way
  * it faces: turned_right (90° right), turned_back (180°), nose_up and nose_down (60°), and on_its_side (banked 90°), with
  * crosscheck-p12-follow 0.7.3 or later. Each line says which way the object faced, as the module read it. Kinds p58 built from
- * its --extra file can be named in --kinds like any other.
+ * its --extra files can be named in --kinds like any other, and sim:<word> is the first of the sim's own hot air balloons or
+ * aircraft with that word in its title, or any of several words split by |, created as the aircraft is, as simobj:<word> is created as a plain object. The traffic
+ * check asks SimConnect for helicopters and hot air balloons nearby too, which an add-on that asks for aircraft doesn't see.
  *
  * On 2026-12-20 the sim moved none of the kinds by the velocity: carried, they sat exactly a frame's travel behind the seat
  * (results/p60-carried-by-speed-2026-12-20-20-44-41.txt). As an aircraft given the body velocity, they sat within 1mm (-21-06-29
@@ -172,6 +176,8 @@ const told = (kind, leg, s) => s.frames < 10
  * other add-ons read, and in the sim's own traffic list, which its traffic displays and TCAS read, asked from a cockpit panel. */
 async function asTraffic(kind) {
   const AIRCRAFT_TYPE = 2, nearby = await sim.byType(AIRCRAFT_TYPE, 300), at = await where()
+  // And SimConnect's lists of helicopters and of hot air balloons, which an add-on asking for aircraft alone doesn't see.
+  const others = { helicopters: await sim.byType(3, 300), balloons: await sim.byType(6, 300) }
   let listed = null, why = ""
   try {
     const page = (await listPages()).find((p) => /^VCockpit/i.test(p.title ?? ""))
@@ -188,8 +194,9 @@ async function asTraffic(kind) {
   const apart = (t) => Math.hypot((t.lat - at.lat) * RAD * EARTH_M, (t.lon - at.lon) * RAD * EARTH_M * Math.cos(at.lat * RAD))
   const close = listed?.filter((t) => apart(t) < 100) ?? []
   line(`${kind}, as traffic: SimConnect lists ${nearby.length} aircraft within 300m, ${nearby.includes(person) ? "the figure among them" : "not the figure"}; `
+    + Object.entries(others).map(([n, ids]) => `${ids.length} ${n}${ids.includes(person) ? ", the figure among them" : ""}`).join(", ") + "; "
     + (listed ? `the sim's traffic list has ${listed.length}, ${close.length} within 100m of the Baron${close.length ? ` (${JSON.stringify(close)})` : ""}` : `the sim's traffic list wasn't read: ${why}`))
-  kept.push({ kind, leg: "traffic", nearby, listed, person })
+  kept.push({ kind, leg: "traffic", nearby, others, listed, person })
 }
 
 // ------------------------------------------------ steering
@@ -228,19 +235,43 @@ const LEGS = {
   steered: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true }, steered_coasting: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true, once: true },
 }
 // An aircraft is created as traffic outside ATC, and let go by the sim's AI pilot, as our FS Copilot work did with traffic.
-const createAircraft = async (init) => {
-  const r = await sim.ask(`create ${AIRCRAFT}`, 5000, (req) => sim.handle.aICreateNonATCAircraftEx1(AIRCRAFT, "", "DI58", init, req), (a) => ({ id: a.objectID }))
+const createAircraft = async (init, title = AIRCRAFT, livery = "") => {
+  const r = await sim.ask(`create ${title}`, 5000, (req) => sim.handle.aICreateNonATCAircraftEx1(title, livery, "DI58", init, req), (a) => ({ id: a.objectID }))
   if (r.id === undefined) return { error: r.error ?? (r.timedOut ? "timed out" : "no reply") }
   sim.release(r.id)
   return r
 }
+// sim:<word> is the first of the sim's own objects whose title has that word, a hot air balloon's or an aircraft's, created as
+// an aircraft is; simobj:<word> is the same object created as a plain one. Kinds p58 built as aircraft, from its --extra file,
+// are created as the aircraft is, and <kind>Object as a plain one.
+const OWN = {}
+for (const word of new Set((ONLY ?? []).filter((k) => /^sim(obj)?:/.test(k)).map((k) => k.split(":")[1].toLowerCase()))) {
+  for (const type of [6, 2]) {
+    const found = (await sim.liveries({ type })).find((l) => word.split("|").some((w) => l.title?.toLowerCase().includes(w)))
+    if (found) { OWN[word] = found; break }
+  }
+  line(OWN[word] ? `sim:${word} is "${OWN[word].title}", livery "${OWN[word].livery}"` : `sim:${word}: none of the sim's balloons or aircraft has "${word}" in its title`)
+}
+const planes = path.join(communityDir(), PACKAGE, "SimObjects", "Airplanes"), isPlane = (k) => k === "Aircraft" || fs.existsSync(path.join(planes, kindTitle(k)))
+async function create(kind, init) {
+  const own = kind.match(/^(sim|simobj):(.+)$/)
+  if (own) {
+    const o = OWN[own[2].toLowerCase()]
+    if (!o) return { error: "not among the sim's objects" }
+    return own[1] === "sim" ? createAircraft(init, o.title, o.livery) : sim.spawn(o.title, o.livery, init)
+  }
+  if (isPlane(kind)) return createAircraft(init, kindTitle(kind))
+  const base = kind.replace(/Object$/, "")
+  if (base !== kind && isPlane(base)) return sim.spawn(kindTitle(base), "", init)
+  return sim.spawn(kindTitle(kind), "", init)
+}
 // --no-held leaves out today's way before and after, for someone watching one kind alone.
 const HELD = process.argv.includes("--no-held") ? [] : [["StaticObject", ["held"]]]
-const runs = [...HELD, ...(ONLY ?? [...KINDS, "Aircraft"]).map((k) => [k, ONLY_LEGS ?? (k === "Aircraft" ? ["carried", "carried_body", "coasting", "coasting_body", "banked", "banked_body"] : ["carried", "coasting", "banked"])]), ...HELD]
+const flying = (k) => isPlane(k) || /^sim:/.test(k)
+const runs = [...HELD, ...(ONLY ?? [...KINDS, "Aircraft"]).map((k) => [k, ONLY_LEGS ?? (flying(k) ? ["carried", "carried_body", "coasting", "coasting_body", "banked", "banked_body"] : ["carried", "coasting", "banked"])]), ...HELD]
 for (const [kind, legs] of runs) {
   const init = Object.assign(new InitPosition(), { ...seatAt(await where()), onGround: false, airspeed: 0 })
-  // AircraftObject is the same aircraft created as a plain object, the way every other kind is, in place of as traffic.
-  const r = kind === "Aircraft" ? await createAircraft(init) : await sim.spawn(kind === "AircraftObject" ? AIRCRAFT : kindTitle(kind), "", init)
+  const r = await create(kind, init)
   if (r.id === undefined) { line(`${kind}: not created, ${r.error}`); continue }
   person = r.id
   await sleep(1500)
@@ -267,7 +298,7 @@ for (const [kind, legs] of runs) {
     else if (captured) fs.writeFileSync(video.replace(/\.mkv$/, ".json"), JSON.stringify({ label: `${kind}, ${leg}`, seconds: SECONDS, width: region.width, height: region.height, person: region.person, cockpit: region.cockpit }))
     line(told(kind, leg, s))
     kept.push({ kind, leg, sums: s, rows: rows.map((x) => x.values) })
-    if (leg === "held" || leg === "carried_body" || (kind === "Aircraft" && leg === "carried")) await asTraffic(kind)
+    if (leg === "held" || leg === "carried_body" || (flying(kind) && leg === "carried")) await asTraffic(kind)
     if (PICTURES && leg !== "coasting") for (let k = 0; k < 10; k++) { await shooter.shot(`${leg}_${kind}-${k}`); await sleep(120) }
   }
   away()

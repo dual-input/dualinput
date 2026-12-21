@@ -19,10 +19,12 @@
  * sim runs. guest.mjs fills them in, and says how they differ.
  *
  * For p60, the pilot's own avatar from --avatar, or else SEATED's person, is also each kind of object in KINDS, as
- * DUALINPUT_P58_KIND_<kind>, and an aircraft, as DUALINPUT_P58_KIND_Aircraft. With --extra <file>, a JSON list of
- * { "name", "category", "sim_cfg", "files" }, it's also each of those, as DUALINPUT_P58_KIND_<name>, with sim_cfg added to
- * the end of its sim.cfg and files, named from its folder, beside it: a try whose settings stay out of this tree until the
- * sim shows what they do.
+ * DUALINPUT_P58_KIND_<kind>, and an aircraft, as DUALINPUT_P58_KIND_Aircraft. With --extra <file>[,<file>...], each a JSON
+ * list of { "name", "category", "sim_cfg", "files" }, it's also each of those, as DUALINPUT_P58_KIND_<name>, with sim_cfg added
+ * to the end of its sim.cfg and files, named from its folder, beside it: a try whose settings can stay out of this tree until
+ * the sim shows what they do. An entry with "aircraft": { "general", "borrow", "add" } is built as the aircraft is, in
+ * SimObjects/Airplanes, with general's lines in its aircraft.cfg's [GENERAL] in place of the Category, the Baron's files that
+ * borrow names, and add's text added to the end of each file it names.
  */
 
 import crypto from "node:crypto"
@@ -75,6 +77,19 @@ const BORROWED = ["flight_model.cfg", "engines.cfg", "systems.cfg"]
 export const fitted = (text, size, file) => { const spare = size - Buffer.byteLength(text); if (spare < 10) throw new Error(`${file} is over ${size} bytes`); return file.endsWith(".xml") ? `${text}<!--${" ".repeat(spare - 8)}-->\n` : text + "\n".repeat(spare) }
 const filled = (text, file) => fitted(text, SLOT_BYTES, file)
 
+/** A person as an aircraft of their own, in SimObjects/Airplanes: general's lines in [GENERAL], the Baron's files that borrow
+ * names, and add's text at the end of each file it names. */
+function aircraftFiles(title, sitter, plays, animations, baron, { general, borrow = [], add = {} }) {
+  const plane = `SimObjects/Airplanes/${title}`, out = {
+    [`${plane}/model.person/${title}.xml`]: modelXml(title.slice(NAME.length + 1), sitter, plays, animations, `${plane}/model.person`), [`${plane}/model.person/model.cfg`]: `[models]\nnormal=${title}.xml\n`,
+    [`${plane}/texture.person/texture.cfg`]: textureCfg(null, sitter.textures, `${plane}/texture.person`),
+    [`${plane}/aircraft.cfg`]: `[VERSION]\nmajor = 1\nminor = 0\n\n[GENERAL]\natc_type = "DUALINPUT"\natc_model = "P58"\n${general.trim()}\n\n[FLTSIM.0]\ntitle = "${title}"\nmodel = "person"\ntexture = "person"\nui_manufacturer = "Dual Input"\nui_type = "p58 person"\nui_variation = "person"\natc_id = "DI58"\natc_id_enable = 0\nisAirTraffic = 0\nisUserSelectable = 0\n`,
+    ...Object.fromEntries(borrow.map((f) => [`${plane}/${f}`, fs.readFileSync(path.join(baron, f), "utf8")])),
+  }
+  for (const [f, text] of Object.entries(add)) out[`${plane}/${f}`] = `${out[`${plane}/${f}`] ?? ""}\n${text.trim()}\n`
+  return out
+}
+
 function build() {
   const skeleton = inRig(readSkeleton(arg("pose")), arg("rig")), { bones } = skeleton, people = JSON.parse(fs.readFileSync(arg("people"), "utf8"))
   const first = people[arg("first", "Tom")], second = people[arg("second", "Priya")], solved = scene(bones)
@@ -116,8 +131,10 @@ function build() {
   }
   // The pilot's own avatar where there is one, so p60's pictures compare with p59's.
   const sitter = own.ME ?? first
-  const extra = arg("extra") ? JSON.parse(fs.readFileSync(arg("extra"), "utf8")) : []
-  for (const { name: kind, category = kind, sim_cfg = "", files: beside = {} } of [...KINDS.map((name) => ({ name })), ...extra]) {
+  const extra = (arg("extra")?.split(",") ?? []).flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")))
+  const baron = path.dirname(path.dirname(COCKPIT))
+  for (const { name: kind, aircraft } of extra.filter((e) => e.aircraft)) Object.assign(files, aircraftFiles(kindTitle(kind), sitter, [...plays, blink], animations, baron, aircraft))
+  for (const { name: kind, category = kind, sim_cfg = "", files: beside = {} } of [...KINDS.map((name) => ({ name })), ...extra.filter((e) => !e.aircraft)]) {
     const home = `SimObjects/Misc/${kindTitle(kind)}`, folder = `${home}/model.${kind}`
     Object.assign(files, {
       [`${folder}/${kindTitle(kind)}.xml`]: modelXml(`KIND_${kind}`, sitter, [...plays, blink], animations, folder), [`${folder}/model.cfg`]: `[models]\nnormal=${kindTitle(kind)}.xml\n`,
@@ -126,13 +143,7 @@ function build() {
       ...Object.fromEntries(Object.entries(beside).map(([f, text]) => [`${home}/${f}`, text])),
     })
   }
-  const plane = `SimObjects/Airplanes/${AIRCRAFT}`, baron = path.dirname(path.dirname(COCKPIT))
-  Object.assign(files, {
-    [`${plane}/model.person/${AIRCRAFT}.xml`]: modelXml("KIND_Aircraft", sitter, [...plays, blink], animations, `${plane}/model.person`), [`${plane}/model.person/model.cfg`]: `[models]\nnormal=${AIRCRAFT}.xml\n`,
-    [`${plane}/texture.person/texture.cfg`]: textureCfg(null, sitter.textures, `${plane}/texture.person`),
-    [`${plane}/aircraft.cfg`]: `[VERSION]\nmajor = 1\nminor = 0\n\n[GENERAL]\natc_type = "DUALINPUT"\natc_model = "P58"\nCategory = "airplane"\n\n[FLTSIM.0]\ntitle = "${AIRCRAFT}"\nmodel = "person"\ntexture = "person"\nui_manufacturer = "Dual Input"\nui_type = "p58 person"\nui_variation = "person"\natc_id = "DI58"\natc_id_enable = 0\nisAirTraffic = 0\nisUserSelectable = 0\n`,
-    ...Object.fromEntries(BORROWED.map((f) => [`${plane}/${f}`, fs.readFileSync(path.join(baron, f), "utf8")])),
-  })
+  Object.assign(files, aircraftFiles(AIRCRAFT, sitter, [...plays, blink], animations, baron, { general: 'Category = "airplane"', borrow: BORROWED }))
   const titles = ["SEATED", "SLOT", "SWAP", ...Object.keys(own), ...guests]
   for (const w of titles) files[`${HOME}/model.${NAME}_${w}/model.cfg`] = `[models]\nnormal=${NAME}_${w}.xml\n`
   files[`${HOME}/sim.cfg`] = "[VERSION]\nmajor=1\nminor=0\n\n" + titles.map((w, k) => `[fltsim.${k}]\ntitle=${NAME}_${w}\nmodel=${NAME}_${w}\ntexture=${NAME}_${w}\n\n`).join("") + "[General]\ncategory=StaticObject\n"

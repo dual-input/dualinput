@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Balloon",
+    "aircraft": {
+      "general": "Category = \"HotAirBalloon\"\nobject_class = \"Balloon\"",
+      "borrow": ["flight_model.cfg", "engines.cfg", "systems.cfg"],
+      "add": { "flight_model.cfg": "[BALLOON]\nballoon_volume = 1\nballoon_area = 1\n" }
+    }
+  },
+  {
+    "name": "Balloon_Big",
+    "aircraft": {
+      "general": "Category = \"HotAirBalloon\"\nobject_class = \"Balloon\"",
+      "borrow": ["flight_model.cfg", "engines.cfg", "systems.cfg"],
+      "add": { "flight_model.cfg": "[BALLOON]\nballoon_volume = 90000\nballoon_area = 2400\n" }
+    }
+  },
+  {
+    "name": "Airship",
+    "aircraft": {
+      "general": "Category = \"Airship\"\nobject_class = \"Airship\"",
+      "borrow": ["flight_model.cfg", "engines.cfg", "systems.cfg"],
+      "add": { "flight_model.cfg": "[AIRSHIP_SYSTEM]\nenvelope_volume = 1\nenvelope_center = 0, 0, 0\ndefault_overpressure = 0\ngas_compartment.1 = name:Main#gas_type:helium#default_volume:1\nvalve.1 = name:Main#gas_compartment:1#pressure_setting:1\n" }
+    }
+  }
+]

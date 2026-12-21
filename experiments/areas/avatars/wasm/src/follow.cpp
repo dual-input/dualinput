@@ -88,6 +88,13 @@
  *                a correction kept on top of that velocity, 0 for none: for an
  *                object whose own drag slows it within each frame, such as a
  *                parachute (from 0.7.2)
+ *   CARRY_ROT_H, CARRY_ROT_P, CARRY_ROT_B   with CARRY_BODY, degrees added to
+ *                the heading, pitch, and bank it's given, with its velocity and
+ *                turning given in its own frame as turned, to tell whether an
+ *                object's drag depends on which way it faces (from 0.7.3)
+ *
+ * and from 0.7.3, OBJ_H, OBJ_P, and OBJ_B, the seat object's heading, pitch,
+ * and bank as read inside the frame, so a turn the object doesn't keep shows.
  *
  * and in every mode it writes ERR_FWD, ERR_RIGHT, and ERR_UP, where the seat
  * object is from where FWD, RIGHT, and UP say, in meters in the aircraft's own
@@ -125,6 +132,7 @@ FsUnitId u_number, u_degrees, u_feet, u_fps, u_rps;
 FsAVarId a_lat, a_lon, a_alt, a_hdg, a_pitch, a_bank;
 FsAVarId a_vel[3], a_turn[3], a_vel_body[3];
 FsLVarId l_carry_pos, l_carry_spin, l_carry_turn, l_carry_fix, l_carry_body, l_carry_trim, l_err[3], l_obj_v[3], l_dt;
+FsLVarId l_carry_rot[3], l_obj_att[3];
 
 // Where the seat object is from where it should be, forward, right, and up in meters, read this frame, and whether it was read.
 double err_now[3] = {0, 0, 0};
@@ -254,6 +262,29 @@ void body_full(const Pos& a, const Pos& p, double sign_pitch, double sign_bank, 
     up              = -(-std::sin(ph) * y1 + std::cos(ph) * z1);
 }
 
+// A vector given in the frame of one attitude, as VELOCITY BODY X, Y, and Z, right, up, and forward, given in the frame of
+// another: out to north, east, and down through the first, undoing body_full's turns, then in through the second as body_full
+// turns a position.
+void reframe(const Pos& from, const Pos& to, double sign_pitch, double sign_bank, double (&v)[3])
+{
+    double th = sign_pitch * from.pitch * RAD, ph = sign_bank * from.bank * RAD, ps = from.hdg * RAD;
+    const double down_b = -v[1];
+    const double y1     = std::cos(ph) * v[0] - std::sin(ph) * down_b;
+    const double z1     = std::sin(ph) * v[0] + std::cos(ph) * down_b;
+    const double x2     = std::cos(th) * v[2] + std::sin(th) * z1;
+    const double down   = -std::sin(th) * v[2] + std::cos(th) * z1;
+    const double north  = std::cos(ps) * x2 - std::sin(ps) * y1;
+    const double east   = std::sin(ps) * x2 + std::cos(ps) * y1;
+    th = sign_pitch * to.pitch * RAD, ph = sign_bank * to.bank * RAD, ps = to.hdg * RAD;
+    const double x2b = std::cos(ps) * north + std::sin(ps) * east;
+    const double y1b = -std::sin(ps) * north + std::cos(ps) * east;
+    const double x1b = std::cos(th) * x2b - std::sin(th) * down;
+    const double z1b = std::sin(th) * x2b + std::cos(th) * down;
+    v[0]             = std::cos(ph) * y1b + std::sin(ph) * z1b;
+    v[1]             = -(-std::sin(ph) * y1b + std::cos(ph) * z1b);
+    v[2]             = x1b;
+}
+
 // Meters between two positions.
 double apart(const Pos& p, const Pos& q)
 {
@@ -359,6 +390,12 @@ extern "C" MSFS_CALLBACK void module_init(void)
     l_err[0]     = fsVarsRegisterLVar("CROSSCHECK_P12_ERR_FWD");
     l_err[1]     = fsVarsRegisterLVar("CROSSCHECK_P12_ERR_RIGHT");
     l_err[2]     = fsVarsRegisterLVar("CROSSCHECK_P12_ERR_UP");
+    l_carry_rot[0] = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_ROT_H");
+    l_carry_rot[1] = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_ROT_P");
+    l_carry_rot[2] = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_ROT_B");
+    l_obj_att[0]   = fsVarsRegisterLVar("CROSSCHECK_P12_OBJ_H");
+    l_obj_att[1]   = fsVarsRegisterLVar("CROSSCHECK_P12_OBJ_P");
+    l_obj_att[2]   = fsVarsRegisterLVar("CROSSCHECK_P12_OBJ_B");
     l_carry_pos  = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_POS");
     l_carry_spin = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_SPIN");
     l_carry_turn = fsVarsRegisterLVar("CROSSCHECK_P12_CARRY_TURN");
@@ -471,6 +508,9 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
         err_now[2] = u - get(l_up);
         for (int i = 0; i < 3; i++) put(l_err[i], err_now[i]);
         err_fresh = true;
+        put(l_obj_att[0], s.hdg);
+        put(l_obj_att[1], s.pitch);
+        put(l_obj_att[2], s.bank);
         double v[3];
         if (read3(a_vel, u_fps, static_cast<FsObjectId>(seat), v))
             for (int i = 0; i < 3; i++) put(l_obj_v[i], v[i]);
@@ -605,9 +645,18 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
     {
         const bool fix = get(l_carry_fix) != 0;
         if (fix) put(l_carry_fix, 0);
-        (void)write_pose(target, p, get(l_carry_pos) != 0 || entering || fix);
+        // Turned against the aircraft by CARRY_ROT, with body velocity only.
+        const bool body   = get(l_carry_body) != 0;
+        Pos        turned = p;
+        if (body)
+        {
+            turned.hdg   = std::fmod(p.hdg + get(l_carry_rot[0]) + 720.0, 360.0);
+            turned.pitch = p.pitch + get(l_carry_rot[1]);
+            turned.bank  = p.bank + get(l_carry_rot[2]);
+        }
+        (void)write_pose(target, turned, get(l_carry_pos) != 0 || entering || fix);
         double v[3];
-        if (get(l_carry_body) != 0)
+        if (body)
         {
             // The correction: what the object fell short by since the last frame, over that frame's time, added up, so a
             // steady drag is cancelled within a few frames. The shortfall is forward, right, and up, and VELOCITY BODY's axes
@@ -626,11 +675,16 @@ extern "C" MSFS_CALLBACK void Update_StandAlone(float dt)
             if (read3(a_vel_body, u_fps, FS_OBJECT_ID_USER_AIRCRAFT, v))
             {
                 for (int i = 0; i < 3; i++) v[i] += trim[i] / FT;
+                reframe(p, turned, get(l_sign_pitch), get(l_sign_bank), v);
                 (void)write3(a_vel_body, u_fps, target, v);
             }
             else fail(-7);
             double w[3];
-            if (get(l_carry_turn) != 0 && read3(a_turn, u_rps, FS_OBJECT_ID_USER_AIRCRAFT, w)) (void)write3(a_turn, u_rps, target, w);
+            if (get(l_carry_turn) != 0 && read3(a_turn, u_rps, FS_OBJECT_ID_USER_AIRCRAFT, w))
+            {
+                reframe(p, turned, get(l_sign_pitch), get(l_sign_bank), w);
+                (void)write3(a_turn, u_rps, target, w);
+            }
             put(l_frames, get(l_frames) + 1);
             return;
         }

@@ -32,6 +32,11 @@
  * stood. Every frame is kept in the run's .full.json, too big to commit, and with --pictures the pictures go in a folder beside
  * it, for shake.ps1.
  *
+ * The turned legs carry a kind by the body velocity turned against the aircraft, to tell whether its drag depends on which way
+ * it faces: turned_right (90° right), turned_back (180°), nose_up and nose_down (60°), and on_its_side (banked 90°), with
+ * crosscheck-p12-follow 0.7.3 or later. Each line says which way the object faced, as the module read it. Kinds p58 built from
+ * its --extra file can be named in --kinds like any other.
+ *
  * On 2026-12-20 the sim moved none of the kinds by the velocity: carried, they sat exactly a frame's travel behind the seat
  * (results/p60-carried-by-speed-2026-12-20-20-44-41.txt). As an aircraft given the body velocity, they sat within 1mm (-21-06-29
  * and -21-09-53), but counted as traffic, which a TCAS warns of (p60-on-tcas.mjs). As a parachute given the body velocity, they
@@ -70,7 +75,8 @@ const lines = [], line = (text) => { lines.push(text); rec.log("result", text); 
 const P12 = (n) => [`L:CROSSCHECK_P12_${n}`, "number"], tell = (values) => sim.set(Object.keys(values).map(P12), Object.values(values), { quiet: true, record: false })
 const POSE = [["PLANE LATITUDE", "degrees"], ["PLANE LONGITUDE", "degrees"], ["PLANE ALTITUDE", "feet"], ["PLANE HEADING DEGREES TRUE", "degrees"], ["PLANE PITCH DEGREES", "degrees"], ["PLANE BANK DEGREES", "degrees"]]
 const VELOCITY = ["X", "Y", "Z"].map((a) => [`VELOCITY WORLD ${a}`, "feet per second"])
-const WATCH = [P12("ALIVE"), P12("DT"), P12("ERR_FWD"), P12("ERR_RIGHT"), P12("ERR_UP"), P12("OBJ_VX"), P12("OBJ_VY"), P12("OBJ_VZ"), P12("ERRORS"), P12("LAST_ERROR"), ...VELOCITY, ["ABSOLUTE TIME", "seconds"], ["AIRSPEED TRUE", "knots"], ["PLANE BANK DEGREES", "degrees"]]
+const WATCH = [P12("ALIVE"), P12("DT"), P12("ERR_FWD"), P12("ERR_RIGHT"), P12("ERR_UP"), P12("OBJ_VX"), P12("OBJ_VY"), P12("OBJ_VZ"), P12("ERRORS"), P12("LAST_ERROR"), ...VELOCITY, ["ABSOLUTE TIME", "seconds"], ["AIRSPEED TRUE", "knots"], ["PLANE BANK DEGREES", "degrees"],
+  P12("OBJ_H"), P12("OBJ_P"), P12("OBJ_B"), ["PLANE HEADING DEGREES TRUE", "degrees"], ["PLANE PITCH DEGREES", "degrees"]]
 const FREEZES = ["FREEZE_LATITUDE_LONGITUDE_SET", "FREEZE_ALTITUDE_SET", "FREEZE_ATTITUDE_SET"]
 const pictures = path.join(path.dirname(rec.files.txt), path.basename(rec.files.txt, ".txt")), shooter = PICTURES ? startShooter(pictures) : null
 let person = null, ground = null, held = false, over = false
@@ -149,11 +155,16 @@ function sums(rows) {
   // The shiver: how far it moves about its own average, which a steady offset doesn't, measured once the first half second is past.
   const late = err.slice(Math.min(40, err.length >> 2)), middle = [0, 1, 2].map((i) => late.reduce((a, e) => a + e[i], 0) / late.length)
   const shiver = Math.sqrt(late.reduce((a, e) => a + e.reduce((b, x, i) => b + (x - middle[i]) ** 2, 0), 0) / late.length)
-  return { shiver, frames: f.length, fps: (f.length - 1) / (f.at(-1)["ABSOLUTE TIME"] - f[0]["ABSOLUTE TIME"]), dtMid, dtSd, mid: at(0.5), p95: at(0.95), max: size.at(-1), mean, share, changed, knots: f.at(-1)["AIRSPEED TRUE"], errors: get(f.at(-1), "ERRORS") - get(f[0], "ERRORS"), lastError: get(f.at(-1), "LAST_ERROR") }
+  // Which way the object faced against the aircraft, as the module read it: degrees right, nose up, and right wing down.
+  const wrap = (x) => ((x + 540) % 360) - 180, median = (xs) => xs.slice().sort((a, b) => a - b)[xs.length >> 1]
+  const faced = get(f[0], "OBJ_H") === 0 && get(f.at(-1), "OBJ_H") === 0 ? null
+    : [median(f.map((v) => wrap(get(v, "OBJ_H") - v["PLANE HEADING DEGREES TRUE"]))), median(f.map((v) => -(get(v, "OBJ_P") - v["PLANE PITCH DEGREES"]))), median(f.map((v) => -(get(v, "OBJ_B") - v["PLANE BANK DEGREES"])))]
+  return { shiver, faced, frames: f.length, fps: (f.length - 1) / (f.at(-1)["ABSOLUTE TIME"] - f[0]["ABSOLUTE TIME"]), dtMid, dtSd, mid: at(0.5), p95: at(0.95), max: size.at(-1), mean, share, changed, knots: f.at(-1)["AIRSPEED TRUE"], errors: get(f.at(-1), "ERRORS") - get(f[0], "ERRORS"), lastError: get(f.at(-1), "LAST_ERROR") }
 }
 const told = (kind, leg, s) => s.frames < 10
   ? `${kind}, ${leg}: only ${s.frames} frames read`
   : `${kind}, ${leg}: ${mm(s.mid)}mm off in the middle, ${mm(s.p95)}mm for 19 in 20, ${mm(s.max)}mm at most; shivering ${fixed(s.shiver * 1000, 1)}mm about its average; on average ${mm(s.mean[0])}mm ahead, ${mm(s.mean[1])}mm right, ${mm(s.mean[2])}mm up; kept ${fixed(s.share * 100)}% of the velocity; moved in ${fixed(s.changed * 100)}% of frames; ${s.frames} frames at ${fixed(s.fps)} a second (${fixed(s.dtMid, 1)}ms, give or take ${fixed(s.dtSd, 1)}), ${fixed(s.knots)}kt${s.errors ? `; ${s.errors} errors, the last ${s.lastError}` : ""}`
+  + (s.faced ? `; faced ${fixed(s.faced[0])}° right, ${fixed(s.faced[1])}° nose up, ${fixed(s.faced[2])}° right wing down of the aircraft` : "; which way it faced wasn't read: the module is older than 0.7.3")
 
 // ------------------------------------------------ as traffic
 
@@ -208,6 +219,11 @@ const LEGS = {
   banked_body: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, freeze: 0, bank: -30 },
   // With the module making up for the figure's own drag (CARRY_TRIM, half of each frame's shortfall), for the parachute.
   carried_body_trim: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_TRIM: 0.5, freeze: 0, bank: 0 }, banked_body_trim: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_TRIM: 0.5, freeze: 0, bank: -30 },
+  // Carried by the body velocity, turned against the aircraft, in its own frame (CARRY_ROT, degrees in the sim's own sense:
+  // pitch is nose down, bank is left wing down).
+  turned_right: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_ROT_H: 90, freeze: 0, bank: 0 }, turned_back: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_ROT_H: 180, freeze: 0, bank: 0 },
+  nose_up: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_ROT_P: -60, freeze: 0, bank: 0 }, nose_down: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_ROT_P: 60, freeze: 0, bank: 0 },
+  on_its_side: { MODE: 6, LEAD: 0, CARRY_POS: 1, CARRY_BODY: 1, CARRY_ROT_B: -90, freeze: 0, bank: 0 },
   // Driven by the kind's own AI toward a waypoint at the aircraft's speed: put in the seat every frame, or once.
   steered: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true }, steered_coasting: { MODE: 1, LEAD: 0, freeze: 0, bank: 0, steer: true, once: true },
 }
@@ -232,7 +248,7 @@ for (const [kind, legs] of runs) {
   for (const leg of legs) {
     const { freeze, bank, steer, once, ...values } = LEGS[leg]
     for (const e of FREEZES) sim.transmit(e, [freeze], { object: person, quiet: true })
-    tell({ CARRY_POS: 1, CARRY_BODY: 0, CARRY_TRIM: 0, ...values })
+    tell({ CARRY_POS: 1, CARRY_BODY: 0, CARRY_TRIM: 0, CARRY_ROT_H: 0, CARRY_ROT_P: 0, CARRY_ROT_B: 0, ...values })
     sim.transmit("THROTTLE_SET", [10_500])
     jump(sim, { ...ground, alt: ground.alt + 3000, pitch: -3, bank, airspeed: 165, onGround: false })
     const steered = steer ? setInterval(() => steering(person).catch(() => {}), 250) : null

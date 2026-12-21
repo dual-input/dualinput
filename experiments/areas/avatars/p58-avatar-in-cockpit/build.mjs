@@ -1,7 +1,7 @@
 /*
  * p58: does one of the sim's own people look right in a cockpit, sitting in a seat and reaching for its controls?
  *
- *   node build.mjs build --pose <animation.gltf> --rig <rig.gltf> --people <parts.json> [--first Tom] [--second Priya] [--avatar <file>] [--guests <folders.json>]
+ *   node build.mjs build --pose <animation.gltf> --rig <rig.gltf> --people <parts.json> [--first Tom] [--second Priya] [--avatar <file>] [--guests <folders.json>] [--extra <kinds.json>]
  *   node build.mjs solve --pose <animation.gltf> --rig <rig.gltf>          works out the reaches again, for the package as it is
  *   node build.mjs install | remove          with the sim closed
  *
@@ -19,7 +19,10 @@
  * sim runs. guest.mjs fills them in, and says how they differ.
  *
  * For p60, the pilot's own avatar from --avatar, or else SEATED's person, is also each kind of object in KINDS, as
- * DUALINPUT_P58_KIND_<kind>, and an aircraft, as DUALINPUT_P58_KIND_Aircraft.
+ * DUALINPUT_P58_KIND_<kind>, and an aircraft, as DUALINPUT_P58_KIND_Aircraft. With --extra <file>, a JSON list of
+ * { "name", "category", "sim_cfg", "files" }, it's also each of those, as DUALINPUT_P58_KIND_<name>, with sim_cfg added to
+ * the end of its sim.cfg and files, named from its folder, beside it: a try whose settings stay out of this tree until the
+ * sim shows what they do.
  */
 
 import crypto from "node:crypto"
@@ -113,12 +116,14 @@ function build() {
   }
   // The pilot's own avatar where there is one, so p60's pictures compare with p59's.
   const sitter = own.ME ?? first
-  for (const kind of KINDS) {
+  const extra = arg("extra") ? JSON.parse(fs.readFileSync(arg("extra"), "utf8")) : []
+  for (const { name: kind, category = kind, sim_cfg = "", files: beside = {} } of [...KINDS.map((name) => ({ name })), ...extra]) {
     const home = `SimObjects/Misc/${kindTitle(kind)}`, folder = `${home}/model.${kind}`
     Object.assign(files, {
       [`${folder}/${kindTitle(kind)}.xml`]: modelXml(`KIND_${kind}`, sitter, [...plays, blink], animations, folder), [`${folder}/model.cfg`]: `[models]\nnormal=${kindTitle(kind)}.xml\n`,
       [`${home}/texture.${kind}/texture.cfg`]: textureCfg(null, sitter.textures, `${home}/texture.${kind}`),
-      [`${home}/sim.cfg`]: `[VERSION]\nmajor=1\nminor=0\n\n[fltsim.0]\ntitle=${kindTitle(kind)}\nmodel=${kind}\ntexture=${kind}\n\n[General]\ncategory=${kind}\n`,
+      [`${home}/sim.cfg`]: `[VERSION]\nmajor=1\nminor=0\n\n[fltsim.0]\ntitle=${kindTitle(kind)}\nmodel=${kind}\ntexture=${kind}\n\n[General]\ncategory=${category}\n${sim_cfg ? `\n${sim_cfg.trim()}\n` : ""}`,
+      ...Object.fromEntries(Object.entries(beside).map(([f, text]) => [`${home}/${f}`, text])),
     })
   }
   const plane = `SimObjects/Airplanes/${AIRCRAFT}`, baron = path.dirname(path.dirname(COCKPIT))

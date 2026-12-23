@@ -13,9 +13,11 @@ import { Failed, output, run } from "./run.ts"
 
 /**
  * Claude Code at a pinned version, so a release of it can't change how the notes are drafted.
+ * The version also decides which model `opus` is, Opus 5.6 in this one, so a new Opus drafts the
+ * notes only once we raise it, by hand, after seeing that the model is a good one.
  * It's installed into target/claude when it's first needed, rather than by every `npm ci`.
  */
-const CLAUDE = "2.1.347"
+const CLAUDE = "2.1.357"
 
 /** The guide the writer follows, and what the reader who sees only the notes is told. */
 const GUIDE = ".agents/skills/release-notes/SKILL.md"

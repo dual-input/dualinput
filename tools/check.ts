@@ -43,6 +43,7 @@ const checks: [string, () => void | Promise<void>][] = [
   ["the banner's panel against its source", checkPanel],
   ["the figure's sources against source.json", checkFigure],
   ["the Coherent GT check on our code in the sim", async () => checkPages(await buildPages())],
+  ["links in Markdown outside record/", checkMarkdownLinks],
   ["the map check", () => run(process.execPath, [path.join("tools", "map-check.ts")])],
   ["the profiles' level files", checkLevels],
   // A clone with no release tags, such as a fork's, checks nothing here.
@@ -179,6 +180,14 @@ function checkStockFiles(): void {
 function checkFigure(): void {
   const mismatched = figureMismatches()
   if (mismatched.length) throw new Failed(`the figure's sources don't match:\n  ${mismatched.join("\n  ")}`)
+}
+
+/** Every Markdown file outside the retired record/ folder has no broken relative file or heading links. */
+function checkMarkdownLinks(): void {
+  const files = output("git", ["ls-files", "--cached", "--others", "--exclude-standard", "*.md"])
+    .split(/\r?\n/)
+    .filter((f) => f && !f.startsWith("record/") && fs.existsSync(path.join(ROOT, f)))
+  if (files.length) run(process.execPath, [path.join("tools", "check-links.mjs"), ...files])
 }
 
 /** Every file under `dir` whose name ends with `suffix`, outside node_modules and target. */

@@ -1,5 +1,5 @@
 // What changed since the last release, read from the commits' conventional titles
-// (.claude/rules/writing.md, "Commit messages"): the next version, and the version written into
+// (AGENTS.md, "Commit messages"): the next version, and the version written into
 // every file that holds it (record/areas/build/01-the-build.md, "A release").
 
 import fs from "node:fs"

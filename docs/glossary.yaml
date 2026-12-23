@@ -1,5 +1,5 @@
 # Every definition a page's <Term> opens, and the glossary page lists, written once here
-# (.claude/rules/docs-writing.md, "Words"). `also` lists other forms a page may wrap, such as a plural.
+# (docs/AGENTS.md). `also` lists other forms a page may wrap, such as a plural.
 # Each definition names its source in a comment, as a page's `sources` does.
 
 # record/areas/architecture/01-spine.md, "Components"; https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-start-with-every-sim-run.md; src/platform/efb-shell/src/lost-service.tsx

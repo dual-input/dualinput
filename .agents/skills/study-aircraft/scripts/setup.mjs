@@ -2,7 +2,7 @@
  * Fetches the tools decode.mjs needs, WABT and prettier, into the skill's bin/ folder,
  * if they're missing.
  *
- *   node .claude/skills/study-aircraft/scripts/setup.mjs
+ *   node .agents/skills/study-aircraft/scripts/setup.mjs
  *
  * Each tool is pinned in tools.json, with its download's SHA-256, so a changed or
  * tampered download is refused. When you bump a version there, bump its hash in the same

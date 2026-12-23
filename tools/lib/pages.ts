@@ -180,7 +180,7 @@ export function makeVCockpit(stock: string, blocks = BLOCKS, root = ROOT): strin
 }
 
 /**
- * Checks each built file: `node --check`, as CLAUDE.md asks of every panel file, then the
+ * Checks each built file: `node --check`, as AGENTS.md asks of every panel file, then the
  * Coherent GT check, whose findings name our source's line. Throws `Failed` naming each.
  */
 export function checkPages(built: Built[]): void {

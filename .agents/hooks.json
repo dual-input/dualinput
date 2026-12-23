@@ -1,0 +1,27 @@
+{
+  "project-memory": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ../tools/memory.ts hook"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "read_file|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../tools/memory.ts hook"
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ../tools/memory.ts hook"
+      }
+    ]
+  }
+}

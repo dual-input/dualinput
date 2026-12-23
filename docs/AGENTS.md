@@ -1,21 +1,16 @@
----
-paths:
-  - "docs/**"
----
-
 # Docs writing
 
 ```text
 Purpose:  What you need to know to write a page in docs/, the docs at docs.dualinput.app.
 Covers:   Every page in docs/. The docs have four sections: Pilots, Profile authors,
           How things work, and Contributing.
-Loaded:   By Claude Code when a file in docs/ is read. It loads beside writing.md,
-          and wins where the two differ.
+Loaded:   When working in docs/ (and by Claude Code via docs/CLAUDE.md). Applies beside
+          root AGENTS.md, and wins where the two differ.
 ```
 
 This guide tells you what the code can't: who reads these pages, what we like, and what went wrong when agents wrote pages before.
 How to shape each page is up to you, because each page has its own job.
-[The docs' tentative decisions](../../record/areas/docs/decisions.md) say what each section covers, and why.
+[The docs' tentative decisions](../record/areas/docs/decisions.md) say what each section covers, and why.
 
 ## Who reads these pages
 
@@ -192,11 +187,11 @@ Each comes with what to aim for instead.
   Give a role to profile keys and names only, not to paths, file names, or what the reader types, so a paragraph doesn't fill with colors.
 - Link to another page by its path on the site, as in `/pilots/who-flies`.
 - Never include anything from our private record.
-- A page doesn't say how we know each thing, as [writing.md](writing.md#how-we-know-something) asks elsewhere, since its `sources` do.
+- A page doesn't say how we know each thing, as [AGENTS.md](../AGENTS.md#how-we-know-something) asks elsewhere, since its `sources` do.
 
 ## Finishing a page
 
 1. Check every claim against the page's sources: each label against the app or its screenshots, and each behavior against the code.
 2. Read the page once as its reader would, arriving from a link, and cut or fix anything that slows them down.
-   For a task page, the `friction-logger` agent does this with fresh eyes.
+   For a task page, run a fresh read-only subagent following [friction-logger.md](../.agents/roles/friction-logger.md) (in Claude Code, the `friction-logger` agent).
 3. You're done when the site builds.

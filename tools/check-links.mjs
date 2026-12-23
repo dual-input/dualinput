@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Finds links in Markdown that lead nowhere: a file that isn't there, or a heading a file doesn't have.
 //
-//   node tools/check-links.mjs <file>...   Checks the files. Exits 1 if a link is broken.
-//   node tools/check-links.mjs --hook      Checks the file a Write or Edit just wrote, from the PostToolUse payload on
-//                                          stdin, and tells the agent. It never blocks the edit.
+//   node tools/check-links.mjs <file>...   Checks the files. Exits 1 if a link is broken. (tools/check.ts runs this.)
+//   node tools/check-links.mjs --hook      Checks the file from a PostToolUse payload on stdin, non-blocking.
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 

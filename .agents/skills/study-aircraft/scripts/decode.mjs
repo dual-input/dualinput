@@ -18,7 +18,7 @@
  * <out>/decode-report.tsv lists every file with what was done to it.
  * An output that already exists is kept, so a rerun only does what's missing.
  *
- *   node .claude/skills/study-aircraft/scripts/decode.mjs <out> <source> [<source> ...]
+ *   node .agents/skills/study-aircraft/scripts/decode.mjs <out> <source> [<source> ...]
  *
  * Before the first run, run scripts/setup.mjs, which fetches the tools this uses.
  */

@@ -26,7 +26,7 @@ experiments/sim-sources/
 experiments/areas/profiles/colors/colors.html
 
 # Tools the study-aircraft skill fetches, pinned in its tools.json
-.claude/skills/study-aircraft/bin/
+.agents/skills/study-aircraft/bin/
 
 # Claude Code: personal settings and throwaway worktrees
 .claude/settings.local.json

@@ -28,11 +28,6 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/tools/check-links.mjs", "--hook"]
-          },
-          {
-            "type": "command",
-            "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/tools/coherent-hook.ts"]
           }
         ]

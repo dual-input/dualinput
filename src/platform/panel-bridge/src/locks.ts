@@ -5,7 +5,7 @@
 //
 // Anything in the pilot's input path must fail open, since a lock left standing takes every
 // press on the display, as FS Copilot's probe that wrapped a sim API left an aircraft's clicks
-// dead (CLAUDE.md, "Before writing code that runs in a panel"). So each lock ends on its own:
+// dead (AGENTS.md, "Before writing code that runs in a panel"). So each lock ends on its own:
 // an unseen lock 2s after its module last renewed it, and a visible lock turns into a warning
 // that blocks nothing once the core has been silent for 8s. Every element of ours carries
 // MARK, so `window.DUALINPUT_BRIDGE_UNLOCK()` removes them all even when the bridge has lost

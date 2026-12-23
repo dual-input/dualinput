@@ -7,7 +7,7 @@
 // PackageSources/HTML_UI/FsCopilot/pointer.js), apart from when it sends.
 //
 // It only adds listeners and dispatches events, and the bridge owns every lock, so a module
-// that fails partway blocks nothing for long (CLAUDE.md, "Before writing code that runs in a
+// that fails partway blocks nothing for long (AGENTS.md, "Before writing code that runs in a
 // panel"). It runs in Coherent GT, so it keeps to ES2017, and esbuild compiles it to es2017.
 
 import type { FromPanel } from "../../../../engines/messages/ts/pointer-sync/FromPanel.ts"

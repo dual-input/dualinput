@@ -1,5 +1,5 @@
 # Places in our apps that a page names with <Ui>, as in <Ui>Session tab</Ui>, which shows the place's icon beside its
-# name, and a picture of it in place when the reader points at it or taps it (.claude/rules/docs-writing.md).
+# name, and a picture of it in place when the reader points at it or taps it (docs/AGENTS.md).
 #
 # name    what a page writes, and `also` other forms it may write
 # label   the words the app shows, which the page sets in bold

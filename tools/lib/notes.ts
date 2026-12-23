@@ -1,5 +1,5 @@
 // A release's notes, which Claude drafts from the commits since the last release by the guide in
-// .claude/skills/release-notes/, and the user edits in the release pull request's description
+// .agents/skills/release-notes/, and the user edits in the release pull request's description
 // (record/areas/build/01-the-build.md, "A release").
 
 import { spawnSync } from "node:child_process"
@@ -18,8 +18,8 @@ import { Failed, output, run } from "./run.ts"
 const CLAUDE = "2.1.347"
 
 /** The guide the writer follows, and what the reader who sees only the notes is told. */
-const GUIDE = ".claude/skills/release-notes/SKILL.md"
-const READER = path.join(ROOT, ".claude", "skills", "release-notes", "reader.md")
+const GUIDE = ".agents/skills/release-notes/SKILL.md"
+const READER = path.join(ROOT, ".agents", "skills", "release-notes", "reader.md")
 
 /** The commits a draft is written from, which `writeCommits` lays out for the writer. */
 const COMMITS = path.join(ROOT, "target", "release-notes")

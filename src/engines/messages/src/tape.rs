@@ -1,6 +1,5 @@
 //! The recorder's messages: the commands the profile extension's language server, `serve`, sends
-//! the core's platform unit `tape`, and the slice `tape` it watches
-//! (record/areas/profiles/05-the-recorder.md, "How it works").
+//! the core's platform unit `tape`, and the slice `tape` it watches.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -56,7 +55,7 @@ pub enum TapeState {
 }
 
 /// Why the recorder can't act, of the reasons the core can see; the open text being unsaved is
-/// `serve`'s to tell (record/areas/profiles/05-the-recorder.md, "When the recorder works").
+/// `serve`'s to tell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "tape/")]

@@ -11,8 +11,7 @@
 //! The profile extension's recorder, the platform unit `tape`, replays the aircraft's path through
 //! the same routines, so control stays with the author. While a recording runs, this crate hands
 //! `tape` each sample it sends, and while a playback runs, it runs `Follow` in place of `Lead`,
-//! fed the recording's samples (record/areas/profiles/05-the-recorder.md, "Flying the recorded
-//! path").
+//! fed the recording's samples.
 //!
 //! It loads no profile, so it flies a session whose aircraft has none, and its routines run on
 //! through a profile's unload, as a test session's reload in flight makes one, since only a unit
@@ -423,7 +422,7 @@ mod tests {
 
     /// The recorder's case: a played sample's stamp moves on by the playback's shift, and the
     /// first sample is stamped a delay and a period before Play, so `Follow`'s first frame finds
-    /// it old enough to draw (record/areas/profiles/05-the-recorder.md, "Cases").
+    /// it old enough to draw.
     #[test]
     fn a_played_sample_moves_by_the_shift_and_the_first_is_old_enough_to_draw_at_play() {
         let recorded = Sample {

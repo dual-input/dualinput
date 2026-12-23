@@ -1,7 +1,7 @@
 //! Dual Input's MCP server, which an AI tool such as Claude Code reaches through
 //! `dualinput-mcp-launcher`. It runs a `serve` of its own, the profile extension's language
 //! server, and gives the AI the extension's features as tools, through the author's own running
-//! Dual Input, with VS Code open or closed (record/areas/profiles/08-the-mcp-server.md).
+//! Dual Input, with VS Code open or closed.
 //!
 //! It sits in `mcp\<release>\` in the core's data folder, beside the builder of its release, so
 //! that folder's grandparent is the data folder whose `port.json` names the core.

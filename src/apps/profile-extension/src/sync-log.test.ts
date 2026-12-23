@@ -1,5 +1,5 @@
 // Tests the extension's copy of the Sync log between `serve` and the log's webview, and the rows as the webview holds and
-// says them (record/areas/profiles/06-the-sync-log.md, "What `serve` keeps" and "The Sync log view").
+// says them.
 //
 //   node --test src/apps/profile-extension/src/sync-log.test.ts
 

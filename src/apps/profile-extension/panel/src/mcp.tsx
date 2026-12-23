@@ -1,7 +1,6 @@
 // The MCP server's island, under the recorder's: Set up copies the MCP server's programs into `mcp\` in Dual Input's
 // data folder, and from then on the island copies what an author pastes into their AI tool, a command for Claude Code or
-// a JSON block for another tool, each running the launcher by its full path (record/areas/profiles/08-the-mcp-server.md,
-// "The island").
+// a JSON block for another tool, each running the launcher by its full path.
 
 import { Button, cx, Link } from "@dualinput/ui"
 import { Bot, Check, Copy } from "lucide-react"

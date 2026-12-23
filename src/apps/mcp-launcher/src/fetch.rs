@@ -1,6 +1,6 @@
 //! Downloads a release's `.vsix`, which every release attaches already, and takes the MCP server
 //! and the builder out of its `extension/bin/`, so the release workflow attaches nothing for the
-//! launcher (record/areas/profiles/08-the-mcp-server.md, "Staying on the core's release").
+//! launcher.
 
 use std::io::{Cursor, Read};
 use std::path::Path;

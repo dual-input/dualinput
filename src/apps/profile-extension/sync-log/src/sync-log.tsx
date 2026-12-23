@@ -1,8 +1,7 @@
 // The Sync log, the extension's view in VS Code's bottom panel: each cause the sync engine on this PC took a decision for,
 // in time order, with its time, its entry, the value it brings, and its latest step, which opens to every step with its
-// time from the first, drawn with the kit in the palette that matches VS Code's theme
-// (record/areas/profiles/06-the-sync-log.md, "The Sync log view"). It draws from rows alone, so the extension wires it to
-// `serve` by posting them, and it never follows the editor's cursor.
+// time from the first, drawn with the kit in the palette that matches VS Code's theme. It draws from rows alone, so the
+// extension wires it to `serve` by posting them, and it never follows the editor's cursor.
 
 import { Button, ButtonGroup, ButtonGroupSeparator, Checkbox, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Input, Link, Popover, PopoverContent, PopoverTrigger, Root } from "@dualinput/ui"
 import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ChevronDown, ChevronRight, CircleCheck, Clock, Copy, Eraser, FileDown, FileOutput, Info, ListFilter, Play, RotateCcw, Search, SearchX, TriangleAlert } from "lucide-react"

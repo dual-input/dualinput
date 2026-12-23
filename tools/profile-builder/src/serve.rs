@@ -131,8 +131,8 @@ pub(crate) fn run(connection: Connection, link: Link) -> Result<(), String> {
         serde_json::from_value(params).map_err(|e| format!("initialize didn't read: {e}"))?;
     // The requests' runtime answers only completion, signature help, and hovers inside a script,
     // and holds 43 MB once it has answered the 58P's, so a client that takes none of them, such as
-    // the MCP server, never loads it (record/areas/profiles/08-the-mcp-server.md, "How it reaches
-    // the core"). A client that takes one has it loaded now, beside the worker's.
+    // the MCP server, never loads it. A client that takes one has it loaded now, beside the
+    // worker's.
     let service = takes_script_requests(&params).then(Service::new);
     let answer = json!({
         "capabilities": capabilities(),

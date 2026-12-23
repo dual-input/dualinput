@@ -1,6 +1,5 @@
 //! The sync engine's own messages: an entry's value, the stamp a value is held under, the state a
-//! catch-up hands over, and the steps of its log (record/areas/profiles/06-the-sync-log.md, "What
-//! the engine logs").
+//! catch-up hands over, and the steps of its log.
 //!
 //! They live apart from any feature's module, since the sync engine is an engine that state sync
 //! runs, and deleting state sync's module would otherwise take the engine's types with it.
@@ -91,7 +90,7 @@ pub struct CatchUpEntry {
 
 /// One step of the Sync log: one decision the sync engine took for one row, in the order it took
 /// them. A row is a cause, and its first step says which; every later step joins the row whose
-/// write left what it decides on (record/areas/profiles/06-the-sync-log.md, "Rows and steps").
+/// write left what it decides on.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LogStep {
     /// The row, numbered from 1 in each load of the profile, whether the log is on or not, so a

@@ -4,9 +4,8 @@
 // needs only a client of its own, and this holds what only VS Code draws: the commands, the
 // Output panel, where the server's log and each build's report go, the palette each theme needs
 // in the author's settings, the Testing panel, and in a session's flight, the boxes after `read:`
-// and `on:` lines, the Dual Input panel, and the Sync log
-// (record/areas/profiles/06-the-sync-log.md, "The Sync log view"). The author's profiles folder,
-// getting it, keeping it current, and submitting from it, is in profiles-folder/
+// and `on:` lines, the Dual Input panel, and the Sync log. The author's profiles folder, getting
+// it, keeping it current, and submitting from it, is in profiles-folder/
 // (record/areas/profiles/09-getting-and-submitting.md).
 
 import { spawn } from "node:child_process"

@@ -1,9 +1,8 @@
 // The Sync log's cases in the sim, for one session with someone at the sim, alone in the Black
-// Square Baron 58P (record/areas/profiles/06-the-sync-log.md, "Cases"). The real core hosts and
-// flies, and the script plays the profile extension: a client whose component is
-// `profile-extension`, which turns state sync's log on while it's connected. It keeps each of
-// state sync's messages with when it arrived, presses the recorder's buttons, and writes
-// report.txt in the run's folder, with each row's steps.
+// Square Baron 58P. The real core hosts and flies, and the script plays the profile extension: a
+// client whose component is `profile-extension`, which turns state sync's log on while it's
+// connected. It keeps each of state sync's messages with when it arrived, presses the recorder's
+// buttons, and writes report.txt in the run's folder, with each row's steps.
 //
 //   node tools/build.ts install                     with the sim closed
 //   node tools/bench.ts sync-log                    once, so target/bench holds this tree
@@ -39,7 +38,7 @@ const OUT = path.join(ROOT, "target", "bench", "release-with-checks")
 const PROFILE = path.join(TEST_PROFILES, "aircraft", "bksq-baronpro.yaml")
 const BARON = /baronpro/i
 
-/** A step's budget to the view, at p95 (record/areas/profiles/06-the-sync-log.md, "Budgets"). */
+/** A step's budget to the view, at p95. */
 const STEP_WITHIN_MS = 150
 
 /**
@@ -279,11 +278,11 @@ async function byHand(c: Session): Promise<void> {
 /**
  * A recording played back: the pilot records the battery, a turn of the heading knob, and the
  * autopilot's vertical modes, moves them elsewhere, and the recorder plays the recording, so its
- * putting back and each played change come from the playback, through state sync's own handlers
- * (record/areas/profiles/05-the-recorder.md, "Playback"). The battery stays on after Stop, since
- * it was off at Record, so putting back has it to turn off. The case finds its rows by when each
- * of the recorder's commands went rather than by the beeps, since a press can come late, and the
- * pilot moves nothing between a command and the beep after it.
+ * putting back and each played change come from the playback, through state sync's own handlers.
+ * The battery stays on after Stop, since it was off at Record, so putting back has it to turn off.
+ * The case finds its rows by when each of the recorder's commands went rather than by the beeps,
+ * since a press can come late, and the pilot moves nothing between a command and the beep after
+ * it.
  */
 async function playedBack(c: Session): Promise<void> {
   c.say("\n=== A recording played back")

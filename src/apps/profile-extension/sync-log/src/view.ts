@@ -1,8 +1,7 @@
 // What the Sync log shows, and what it calls back. `serve` keeps the rows and sends each one that changed in its
 // `dualInput/syncLog` notification, whose JSON these types read, from the view's types in
 // tools/profile-builder/src/serve/sync_log.rs, so change the two together; the extension mirrors the rows and posts them
-// here, and the log draws from them alone, so the dev page can feed it any rows by hand
-// (record/areas/profiles/06-the-sync-log.md, "What `serve` keeps" and "The Sync log view").
+// here, and the log draws from them alone, so the dev page can feed it any rows by hand.
 
 import type { Word } from "../../src/words.ts"
 

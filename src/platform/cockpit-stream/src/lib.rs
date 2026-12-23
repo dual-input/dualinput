@@ -71,16 +71,14 @@ impl Moment for CockpitSent {}
 
 /// The pretend sender's catch-up has ended, every step's writes landed and the aircraft settled,
 /// so a playback's messages can start arriving. They wait for that end, since pointer sync skips
-/// every gesture that comes during a catch-up but preflight's end's
-/// (record/areas/profiles/05-the-recorder.md, "Playback").
+/// every gesture that comes during a catch-up but preflight's end's.
 pub struct PretendCaughtUp;
 
 impl Moment for PretendCaughtUp {}
 
 /// The pretend sender, from which a playback's messages arrive: one origin for the session, with
 /// a pilot ID no member holds, since a member's is a UUID v4, whose version nibble is 4, and
-/// every nibble of this one is f. State sync names a row from it a playback in the Sync log
-/// (record/areas/profiles/06-the-sync-log.md, "How it reaches the view").
+/// every nibble of this one is f. State sync names a row from it a playback in the Sync log.
 pub const PRETEND: Origin = Origin {
     pilot: [0xff; 16],
     restart: 0,
@@ -588,8 +586,7 @@ impl CockpitStream {
                     // A playback's message follows every change this cockpit made before it
                     // applied, so it wins the conflict rule as a crewmate's newer change does,
                     // over this machine's own sends during the playback too, such as the target
-                    // an autopilot sets as a played mode engages
-                    // (record/areas/profiles/05-the-recorder.md, "The pretend sender").
+                    // an autopilot sets as a played mode engages.
                     if m.sender == PRETEND {
                         let number = m.number();
                         m.clock = live.clock.clone();

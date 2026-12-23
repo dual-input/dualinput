@@ -85,9 +85,8 @@ export async function packProfileExtension(programs: { builder: string; server: 
       { path: "bin/dualinput-profile-builder.exe", data: fs.readFileSync(programs.builder) },
       // The MCP server and its launcher go beside the builder, where the Dual Input panel's setup
       // copies the three from, and where the launcher takes the server and the builder from a
-      // release's .vsix (record/areas/profiles/08-the-mcp-server.md, "Setting it up"). The file names
-      // are the ones tools/profile-builder/src/serve/mcp.rs and src/apps/mcp-launcher/src/main.rs
-      // use, so change all three together.
+      // release's .vsix. The file names are the ones tools/profile-builder/src/serve/mcp.rs and
+      // src/apps/mcp-launcher/src/main.rs use, so change all three together.
       { path: "bin/dualinput-mcp-server.exe", data: fs.readFileSync(programs.server) },
       { path: "bin/dualinput-mcp-launcher.exe", data: fs.readFileSync(programs.launcher) },
       ...(await webviewFiles()),

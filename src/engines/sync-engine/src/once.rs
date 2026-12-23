@@ -49,8 +49,7 @@ impl Engine {
             reads,
             written,
         } = self.once(entry, given)?;
-        // A Run's write belongs to no row of the Sync log, which shows state sync's engine alone
-        // (record/areas/profiles/06-the-sync-log.md, "Run and the Sync log").
+        // A Run's write belongs to no row of the Sync log, which shows state sync's engine alone.
         match slot {
             Slot::State(i) => {
                 if let Some(value) = reads {

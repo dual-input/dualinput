@@ -1,5 +1,5 @@
 // Tests the list of the sync engine's words: it holds exactly the words `serve` sends, each with a label and a
-// definition, and the log says each with what it carries (record/areas/profiles/06-the-sync-log.md, "The words").
+// definition, and the log says each with what it carries.
 //
 //   node --test src/apps/profile-extension/src/words.test.ts
 

@@ -79,7 +79,7 @@ pub(crate) enum NotLoaded {
     OtherBuild { version: String },
 }
 
-/// The MCP server's island (record/areas/profiles/08-the-mcp-server.md, "The island").
+/// The MCP server's island.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub(crate) enum Mcp {
@@ -95,8 +95,7 @@ pub(crate) enum Mcp {
     },
 }
 
-/// The recorder's island (record/areas/profiles/05-the-recorder.md, "The recorder's island"),
-/// from the slice `tape` and the saved check.
+/// The recorder's island, from the slice `tape` and the saved check.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub(crate) enum Recorder {
@@ -135,8 +134,7 @@ pub(crate) enum Recorder {
     },
 }
 
-/// Why the recorder's buttons are off, which the island says only where the status line doesn't
-/// (record/areas/profiles/05-the-recorder.md, "When the recorder works").
+/// Why the recorder's buttons are off, which the island says only where the status line doesn't.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum RecorderOff {

@@ -3,9 +3,8 @@
 // ../sync-log/src/view.ts read, and the mirror posts the webview what changed, at most every 100ms, and the whole log
 // when the webview loads, since VS Code drops a hidden webview's page; Clear and each link's reveal go back to `serve`
 // as its commands, Export's copy and save go to the extension with the log's text, and an option goes to the extension
-// to write into the author's settings, which the mirror posts back as they change
-// (record/areas/profiles/06-the-sync-log.md, "What `serve` keeps" and "The Sync log view"). It imports nothing of VS
-// Code's, so Node's test runner tests it alone.
+// to write into the author's settings, which the mirror posts back as they change. It imports nothing of VS Code's, so
+// Node's test runner tests it alone.
 
 import type { FromSyncLog, ToSyncLog } from "../sync-log/src/messages.ts"
 import type { Palette, RowView, SyncLogOptions, Update } from "../sync-log/src/view.ts"

@@ -2707,8 +2707,8 @@ fn an_engine_that_runs_only_what_its_asked_still_runs_a_write_and_its_steps() {
     assert!(m.take().is_empty(), "frame returned only the write's steps");
 }
 
-// The Sync log (record/areas/profiles/06-the-sync-log.md, "Cases"): each case's rows, as the
-// engine logs them, and the log changing nothing the engine decides.
+// The Sync log: each case's rows, as the engine logs them, and the log changing nothing the engine
+// decides.
 
 /// The vertical modes' case of stage 14c and a conflict on the battery, played on `m`, with the
 /// outs it put out.

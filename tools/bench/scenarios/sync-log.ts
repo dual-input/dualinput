@@ -2,8 +2,7 @@
 // profile extension of this release while one is connected, on bench cores in a session on the
 // stand-in sim, alone and with a second core where a case names a crew. The engine's own tests
 // give each decision's steps; this scenario gives what only a core shows: when state sync logs
-// and sends, whom a row names as its sender, a playback's rows, and what the log costs a run
-// (record/areas/profiles/06-the-sync-log.md, "Cases").
+// and sends, whom a row names as its sender, a playback's rows, and what the log costs a run.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

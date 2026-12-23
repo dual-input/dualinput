@@ -1,8 +1,7 @@
 // The engine's words in the log, each with a dotted underline, and the one definition the log shows at a time: on a word
 // the mouse rests on, open while the mouse moves into it to select its text, or pinned by a click, with a link into the
-// authors' docs once they're published
-// (record/areas/profiles/06-the-sync-log.md, "What an author sees"). The log holds thousands of words, so one listener
-// on the log finds the word under the mouse, rather than a popup of the kit's for each.
+// authors' docs once they're published. The log holds thousands of words, so one listener on the log finds the word
+// under the mouse, rather than a popup of the kit's for each.
 
 import { cx } from "@dualinput/ui"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"

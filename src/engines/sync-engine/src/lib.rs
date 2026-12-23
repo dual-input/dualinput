@@ -534,7 +534,7 @@ impl Engine {
 
     /// Turns the log on or off. An engine loads with it off, and while it's off, each decision
     /// costs one check, since the engine is the core's hot path, run for every reading in a
-    /// flight (record/areas/profiles/06-the-sync-log.md, "What the engine logs").
+    /// flight.
     pub fn keep_log(&mut self, on: bool) {
         self.log.on(on);
     }

@@ -90,8 +90,7 @@ impl Router {
         // Claude Code listens again 1s after one is answered with an error, so answering it would
         // have the launcher try to start a server each second while none can start, as with no
         // network. It stays waiting instead, and `swapped` gives it to the next server that
-        // starts (measured, record/areas/profiles/log.md, "2026-11-29: The list_changed patch's
-        // review found the launcher would try to start a server each second while none can").
+        // starts (measured, 2026-11-29).
         let (held, answered): (Vec<_>, Vec<_>) = std::mem::take(&mut self.waiting)
             .into_iter()
             .partition(|(_, line)| listens(line));

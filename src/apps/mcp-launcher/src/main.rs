@@ -1,8 +1,7 @@
 //! The MCP server's launcher, the program an AI tool such as Claude Code runs. It runs the MCP
 //! server of one release as its child and passes MCP's messages both ways, so when the core's
 //! release changes, it can start that release's server in place of the old one while the AI
-//! tool keeps its connection (record/areas/profiles/08-the-mcp-server.md, "Staying on the
-//! core's release").
+//! tool keeps its connection.
 //!
 //! It sits at the top of `%APPDATA%\DualInput\mcp\`, beside `release.txt` and a folder for each
 //! release, and it changes only with the profile extension, so it reads nothing of MCP but each

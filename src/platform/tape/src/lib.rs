@@ -2,7 +2,7 @@
 //! in their cockpit: it records the cockpit stream's messages of the recorded kinds as this
 //! machine sends them, with each catch-up step's payload at Record, and plays them back into the
 //! same cockpit from the stream's pretend sender, which state sync's own handlers apply as a
-//! crewmate's (record/areas/profiles/05-the-recorder.md).
+//! crewmate's.
 //!
 //! It works only alone in a session's flight, since the pretend sender's counter goes into this
 //! machine's clock, and a crewmate's stream would wait for its messages. A member joining, or the
@@ -12,7 +12,7 @@
 //! A feature whose messages travel outside the cockpit stream registers its channel here, as
 //! flight-model sync registers its samples, so the aircraft flies the recorded path too: it hands
 //! `tape` each message it sends while a recording runs, and gets each back at its recorded time
-//! during a playback (record/areas/profiles/05-the-recorder.md, "Flying the recorded path").
+//! during a playback.
 //!
 //! Register it after the cockpit stream, the session, and the profile loader, whose moments it
 //! hears, and before every feature, whose channels register with it.
@@ -126,10 +126,9 @@ enum Running {
         since: u64,
         cursor: Cursor,
         /// The most µs a message has been handed over after its recorded time, which the
-        /// playback's end and its stop log for the 20ms budget
-        /// (record/areas/profiles/05-the-recorder.md, "Budgets"). It counts from the inputs'
-        /// stamps, so it holds how late the timer woke, and not how long its input then waited
-        /// in the loop's queue, which the loop's stats give.
+        /// playback's end and its stop log for the 20ms budget. It counts from the inputs'
+        /// stamps, so it holds how late the timer woke, and not how long its input then waited in
+        /// the loop's queue, which the loop's stats give.
         most_late: u64,
     },
 }
@@ -270,8 +269,7 @@ impl Tape {
     /// Puts the cockpit back as it was at Record, then plays the recording. A Play during a
     /// recording first stops it, keeping what it has, as Stop does, so one press ends the
     /// recording and plays it, and the slice goes from recording to putting back with no recorded
-    /// state between (record/areas/profiles/log.md, "2026-12-03: Play during a recording stops it
-    /// and plays it, in one command to the core").
+    /// state between.
     fn play(me: &mut Tape, _: Value, cx: &mut Cx) -> Result<(), String> {
         refuse(off(&cx.view()))?;
         match me.running {
@@ -427,7 +425,7 @@ impl Tape {
     /// playback's shift. Then sets a timer for the next, at once when more were due than one
     /// input hands over, or ends the playback at the recording's length. The messages arrive at
     /// their times rather than all at once, since the stream caps the gap a message waits at 2s,
-    /// which would shorten a longer pause (record/areas/profiles/05-the-recorder.md, "Playback").
+    /// which would shorten a longer pause.
     fn send_due(&mut self, cx: &mut Cx) {
         let (
             Running::Playing {
@@ -583,8 +581,7 @@ impl Recording {
     }
 }
 
-/// Why the recorder can't act now, of the reasons the core can see
-/// (record/areas/profiles/05-the-recorder.md, "When the recorder works").
+/// Why the recorder can't act now, of the reasons the core can see.
 fn off(view: &View) -> Option<TapeOff> {
     let session = view.read::<Session>();
     if !session.live_in_flight() {
@@ -643,8 +640,7 @@ mod tests {
     }
 
     /// The design's case: a playback hands each message and each sample at its recorded time,
-    /// in order across the two, and ends at the recording's length
-    /// (record/areas/profiles/05-the-recorder.md, "Cases").
+    /// in order across the two, and ends at the recording's length.
     #[test]
     fn a_playback_hands_each_message_and_sample_at_its_time_and_ends_at_the_length() {
         let r = recording(&[100, 300], &[50, 200, 350], 500);

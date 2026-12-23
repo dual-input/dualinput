@@ -6,11 +6,10 @@
 //!
 //! It serves every `serve` whose `hello` carries this core's version at once, a VS Code
 //! window's and each MCP server's, each with a `Live` of its own and a slice built for it, and
-//! acts on what each last sent while this pilot is in a session's flight
-//! (record/areas/profiles/08-the-mcp-server.md, "`authoring` serves several clients"). It
-//! watches through sim variables, and writes through a sync engine for each client loaded from
-//! that client's text, one that runs only the writes it's asked for, so a Run takes the route a
-//! synced write takes, and only state sync puts back a change the pilot flying owns.
+//! acts on what each last sent while this pilot is in a session's flight. It watches through sim
+//! variables, and writes through a sync engine for each client loaded from that client's text, one
+//! that runs only the writes it's asked for, so a Run takes the route a synced write takes, and
+//! only state sync puts back a change the pilot flying owns.
 
 mod inspecting;
 mod live;

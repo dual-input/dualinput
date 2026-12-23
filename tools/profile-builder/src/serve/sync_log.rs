@@ -1,5 +1,5 @@
 //! `serve`'s side of the Sync log: the rows it keeps of the steps state sync's engine logged, and
-//! the notes beside a row (record/areas/profiles/06-the-sync-log.md).
+//! the notes beside a row.
 //!
 //! State sync sends each engine call's steps once, as a `unit` message, so `serve` keeps the
 //! history: the last 10,000 rows, through a save's reload and past the session's end, until the

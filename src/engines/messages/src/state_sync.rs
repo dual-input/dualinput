@@ -33,8 +33,7 @@ pub struct ChecklistRow {
 }
 
 /// State sync's `unit` message to the profile extension: the steps its engine logged in one call,
-/// while an extension of this release is connected (record/areas/profiles/06-the-sync-log.md,
-/// "How it reaches the view").
+/// while an extension of this release is connected.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SyncLog {
     /// The profile's load the steps belong to, by its stamp, since each load numbers its rows

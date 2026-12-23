@@ -4,7 +4,7 @@
 // several clients served at once, the panels every panel keeps while a client is served and the
 // display picker's outline, the slice's size for the 58P with two clients served, and sim
 // variables shared by state sync and authoring; and the MCP server, with its own real `serve`,
-// driven by a stand-in AI tool (record/areas/profiles/08-the-mcp-server.md, "Cases").
+// driven by a stand-in AI tool.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -766,7 +766,7 @@ test("the slice for the 58P's profile stays under a message's 64 KiB, and each r
   const names = openNames(path.join(TEST_PROFILES, FILE))
   assert.ok(names.length > 150, `${names.length} names`)
   // Two clients, as a VS Code window and an AI tool's MCP server, each with every name open, so
-  // the core builds the slice twice a round (record/areas/profiles/08-the-mcp-server.md, "Budgets").
+  // the core builds the slice twice a round.
   const serves = [await serving(t, p), await serving(t, p)]
   for (const serve of serves) {
     assert.equal(await serve.open(names), null)
@@ -894,8 +894,7 @@ test("an MCP server, driven by a stand-in AI tool, tells it at an opening of eit
   assert.match(JSON.parse((await ai.call("play", { file })).text).kind, /^(putting-back|playing)$/)
 
   // What the launcher and the server add to a tool call: status reads the view `serve` last sent
-  // and asks `serve` a command it answers at once, so its time is theirs
-  // (record/areas/profiles/08-the-mcp-server.md, "Budgets").
+  // and asks `serve` a command it answers at once, so its time is theirs.
   const times: number[] = []
   for (let i = 0; i < 20; i++) times.push((await ai.call("status")).ms)
   const slowest = Math.max(...times)

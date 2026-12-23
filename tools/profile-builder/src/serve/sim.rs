@@ -810,7 +810,7 @@ impl Server {
     }
 
     /// The Sync log's rows that changed, sent to the extension, which keeps its own copy for the
-    /// view (record/areas/profiles/06-the-sync-log.md, "What `serve` keeps").
+    /// view.
     fn show_log(&mut self) {
         if let Some(update) = self.sim.log.update() {
             let value = serde_json::to_value(&update).expect("the Sync log's rows should encode");
@@ -2190,8 +2190,7 @@ pub(super) fn in_sim(build: Option<&BuildView>, now: SystemTime) -> (Value, Valu
 
 /// The recorder's island: what `tape` runs, or else why it can't act, which is the core's to say
 /// but for the open text being unsaved, which only `serve` can tell, or loading, as `saving` says
-/// of a save the session hasn't loaded yet (record/areas/profiles/05-the-recorder.md, "When the
-/// recorder works").
+/// of a save the session hasn't loaded yet.
 fn recorder(status: &Status, tape: Option<&TapeSlice>, unsaved: bool, saving: bool) -> Recorder {
     let length = tape.and_then(|t| match t.state {
         TapeState::Recorded { length_ms } => Some(length_ms),

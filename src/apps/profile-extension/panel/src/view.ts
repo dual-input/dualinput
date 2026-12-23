@@ -144,16 +144,16 @@ export type BuildView = {
 export type NotLoaded = { kind: "uncovered"; aircraft: string } | { kind: "unreadable"; error: string } | { kind: "other-build"; version: string }
 
 /**
- * Whether the MCP server is set up for an AI tool, from `serve`'s check of `mcp\` in the core's data folder
- * (record/areas/profiles/08-the-mcp-server.md, "The island"). `launcher` is the full path an AI tool's config runs, and
- * `why` the file or folder that failed and the error, as `C:\...\mcp: Access is denied. (os error 5)`.
+ * Whether the MCP server is set up for an AI tool, from `serve`'s check of `mcp\` in the core's data folder. `launcher`
+ * is the full path an AI tool's config runs, and `why` the file or folder that failed and the error, as `C:\...\mcp:
+ * Access is denied. (os error 5)`.
  */
 export type McpView = { kind: "not-set-up" } | { kind: "set-up"; launcher: string } | { kind: "failed"; why: string }
 
 /**
- * The recorder's state, from `tape`'s slice and `serve`'s saved check (record/areas/profiles/05-the-recorder.md). Its
- * times are in milliseconds as the core last counted them, and the island counts on from there between views, so its
- * readout moves every second whatever the rate views come at.
+ * The recorder's state, from `tape`'s slice and `serve`'s saved check. Its times are in milliseconds as the core last
+ * counted them, and the island counts on from there between views, so its readout moves every second whatever the
+ * rate views come at.
  */
 export type RecorderView =
   /** Nothing recorded since the session started. */
@@ -166,7 +166,7 @@ export type RecorderView =
   /** Record and Play can't act now, and why. `lengthMs` is the recording's, when there is one, which Play plays once they can. */
   | { kind: "off"; why: RecorderOff; lengthMs: number | null }
 
-/** Why the recorder's buttons are off (record/areas/profiles/05-the-recorder.md, "When the recorder works"). */
+/** Why the recorder's buttons are off. */
 export type RecorderOff = "no-flight" | "preflight" | "crew" | "loading" | "unsaved"
 
 /** What stopped a recording or a playback other than Stop: a save, by the profile's reload, or a crewmate joining. */

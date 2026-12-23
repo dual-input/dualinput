@@ -195,7 +195,7 @@ impl<B: DeserializeOwned + 'static> KindOptions<'_, B> {
     }
 
     /// The profile extension's recorder records the kind's messages as this machine sends them,
-    /// and plays them back from a pretend sender (record/areas/profiles/05-the-recorder.md).
+    /// and plays them back from a pretend sender.
     pub fn recorded(mut self) -> Self {
         self.kind().recorded = true;
         self
@@ -275,8 +275,7 @@ impl Cockpit<'_, '_> {
     /// Starts a playback from the pretend sender: the stream takes `payloads`, as `payloads`
     /// made them at Record, as a catch-up, and raises `PretendCaughtUp` once it has ended. Only
     /// alone in a session, which the caller's guards hold, since the pretend sender's counter
-    /// goes into this machine's clock, and a crewmate's stream would wait for its messages
-    /// (record/areas/profiles/05-the-recorder.md, "The pretend sender").
+    /// goes into this machine's clock, and a crewmate's stream would wait for its messages.
     pub fn pretend(&self, payloads: Vec<(u16, Vec<u8>)>) {
         self.cx.call(CockpitStream::pretend, payloads);
     }

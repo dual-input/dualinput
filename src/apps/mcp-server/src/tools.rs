@@ -1,7 +1,7 @@
 //! The tools, each an extension feature an author has, driving the server's own `serve` with
-//! the commands the Dual Input panel sends and giving back the views `serve` sends
-//! (record/areas/profiles/08-the-mcp-server.md, "The tools"). A tool adds no guard or result its
-//! feature lacks, since anything beyond the feature's own is a design call of its own.
+//! the commands the Dual Input panel sends and giving back the views `serve` sends. A tool adds no
+//! guard or result its feature lacks, since anything beyond the feature's own is a design call of
+//! its own.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -140,9 +140,8 @@ fn shown(value: &Value) -> String {
 /// result. Each row carries every step state sync took, and an author's 16 minutes of Runs and
 /// playbacks logged 2,284 rows, 1.2 million characters as pretty JSON, which Claude Code saved
 /// to a file rather than take as a result. The newest 100 of them, compact and with their empty
-/// fields left out, came to 22,966 characters (measured, record/areas/profiles/log.md,
-/// "2026-11-29: A 16-minute Sync log came to 1.2 million characters"). The tool's description
-/// says how many rows it gives from this, so it changes with it.
+/// fields left out, came to 22,966 characters (measured, 2026-11-29). The tool's description says
+/// how many rows it gives from this, so it changes with it.
 const LOG_PAGE: usize = 100;
 
 /// The newest `LOG_PAGE` of `rows` with an ID below `before`, only `entry`'s if it's given, each
@@ -208,8 +207,7 @@ fn note_pick(text: String, line: Option<&Value>) -> Result<Value, String> {
 /// A whole number a tool takes, as `before` and `line`: a number, or the number as text. An AI tool
 /// keeps the list of tools it read from an older release's server when the launcher starts a newer
 /// one under it, and sends a parameter that list didn't type, as `before`, as text (measured,
-/// record/areas/profiles/log.md, "2026-11-29: A 16-minute Sync log came to 1.2 million
-/// characters").
+/// 2026-11-29).
 fn whole_number(value: &Value) -> Option<u64> {
     value
         .as_u64()
@@ -259,9 +257,7 @@ impl ServerHandler for Server {
     // under the same AI tool, and Claude Code keeps the tools it read until a server says they
     // changed. This server can't tell whether its client read another server's tools, so it says
     // they changed at each opening: a 2025-11-25 client's once it's initialized, and a 2026-07-28
-    // client's once it listens for changes (measured, record/areas/profiles/log.md, "2026-11-29:
-    // Claude Code reads a server's tools again when told they changed, if the server said they
-    // can").
+    // client's once it listens for changes (measured, 2026-11-29).
     async fn on_initialized(&self, context: NotificationContext<RoleServer>) {
         let _ = context.peer.notify_tool_list_changed().await;
     }

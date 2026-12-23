@@ -65,7 +65,7 @@ pub fn register(r: &mut Registry) {
     me.on::<ClientLeft>(PointerSync::left);
     // The profile extension's recorder records gestures and plays them back as a crewmate's. It
     // replays only the presses, on whatever page each display shows, since nothing catches up a
-    // display (record/areas/profiles/05-the-recorder.md).
+    // display.
     me.cockpit_kind(GESTURE, PointerSync::play).recorded();
 }
 

@@ -1,6 +1,5 @@
 // The recorder's island, at the panel's bottom: Record, Stop, and Play, as on a tape deck, with a readout of the time,
-// and above them a line when there's something to say, such as why the buttons are off
-// (record/areas/profiles/05-the-recorder.md, "The recorder's island").
+// and above them a line when there's something to say, such as why the buttons are off.
 
 import { Button, cx, part, Room, Spinner, Tooltip, useMoment } from "@dualinput/ui"
 import { Circle, Info, Play, Square, TriangleAlert } from "lucide-react"

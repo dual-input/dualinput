@@ -2,6 +2,6 @@
 
 /**
  * Why the recorder can't act, of the reasons the core can see; the open text being unsaved is
- * `serve`'s to tell (record/areas/profiles/05-the-recorder.md, "When the recorder works").
+ * `serve`'s to tell.
  */
 export type TapeOff = "no-flight" | "crew" | "loading";

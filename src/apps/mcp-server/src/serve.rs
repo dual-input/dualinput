@@ -1,7 +1,6 @@
 //! The MCP server's own `serve`, the profile extension's language server, run as a child and
 //! spoken to over the Language Server Protocol as the extension speaks to it, so every tool
-//! reads what `serve` computes for an author (record/areas/profiles/08-the-mcp-server.md, "How
-//! it reaches the core").
+//! reads what `serve` computes for an author.
 
 use std::collections::BTreeMap;
 use std::io::{BufReader, Write};

@@ -1,7 +1,7 @@
 //! The AI's working copy is the profile's files on disk, which it edits with its own tools, and
 //! `serve` reads an open file's text from its client rather than from disk. So before each tool,
 //! the server tells `serve` what changed on disk since the tool before, and needs no watcher on
-//! the files (record/areas/profiles/08-the-mcp-server.md, "The files and the workspace").
+//! the files.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

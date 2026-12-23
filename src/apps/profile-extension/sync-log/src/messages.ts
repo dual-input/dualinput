@@ -1,5 +1,5 @@
 // The messages between the Sync log's webview and the extension, which mirrors `serve`'s rows and posts them here, so the
-// log draws in the webview as it draws on its dev page (record/areas/profiles/06-the-sync-log.md, "The Sync log view").
+// log draws in the webview as it draws on its dev page.
 
 import type { Syntax } from "../../src/syntax.ts"
 import type { Palette, RowView, SyncLogOptions } from "./view.ts"

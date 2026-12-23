@@ -1,7 +1,6 @@
 // The bench's stand-in for an AI tool such as Claude Code: it lays out `mcp\` in a bench core's data folder as the
 // Dual Input panel's Set up does, starts the launcher from there as an AI tool's config has it, opens MCP at
-// 2025-11-25 or at 2026-07-28, as Claude Code 2.1.284 and 2.1.330 do, and calls the MCP server's tools over stdio
-// (record/areas/profiles/08-the-mcp-server.md, "Cases").
+// 2025-11-25 or at 2026-07-28, as Claude Code 2.1.284 and 2.1.330 do, and calls the MCP server's tools over stdio.
 
 import { type ChildProcess, spawn } from "node:child_process"
 import fs from "node:fs"

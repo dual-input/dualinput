@@ -172,8 +172,7 @@ export type McpSwap = { swapped: string[]; same: string[]; stopped: Running[] }
  * differ is renamed aside to `<name>.old`, since Windows lets a running program be renamed but not
  * deleted, and the new one copied in. Then the server and the builder running from the version's
  * folder stop, and each launcher starts the new server at its client's next request, while a
- * server of another release, which a launcher downloaded for an installed core, keeps running
- * (record/areas/profiles/08-the-mcp-server.md, "Setting it up").
+ * server of another release, which a launcher downloaded for an installed core, keeps running.
  */
 export function swapMcpPrograms(bin: string, mcp: string, version: string, stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14)): McpSwap {
   const swap: McpSwap = { swapped: [], same: [], stopped: [] }

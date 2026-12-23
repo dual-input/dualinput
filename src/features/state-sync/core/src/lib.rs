@@ -51,13 +51,12 @@ pub struct StateSync {
     /// When this sim last reached Flying from Ready to fly, while it stays in Flying.
     rtc_end: Option<u64>,
     /// Each connected profile extension of this core's release, by its socket. While any is
-    /// connected, the engine keeps its log for the extension's Sync log
-    /// (record/areas/profiles/06-the-sync-log.md, "How it reaches the view").
+    /// connected, the engine keeps its log for the extension's Sync log.
     extensions: BTreeSet<u64>,
     /// The runtime the next profile's write functions run in. A profile loads inside a
     /// handler's 1ms, and starting a runtime took about 200µs of the 58P's load (measured on our
-    /// development machine, 2026-11-26, record/areas/profiles/log.md), so state sync starts one
-    /// in an input of its own: the core's first, and each profile's unload.
+    /// development machine, 2026-11-26), so state sync starts one in an input of its own: the
+    /// core's first, and each profile's unload.
     spare: Option<Sandbox>,
 }
 
@@ -449,8 +448,7 @@ impl StateSync {
 impl Live {
     /// Sends the steps the engine logged in the call just made to every connected profile
     /// extension, with the load they belong to and who sent the arrival or the catch-up the call
-    /// took. With no extension connected the engine logs nothing, and `clients` sends to nobody
-    /// (record/areas/profiles/06-the-sync-log.md, "How it reaches the view").
+    /// took. With no extension connected the engine logs nothing, and `clients` sends to nobody.
     fn send_log(&mut self, from: Option<PilotId>, cx: &Cx) {
         let steps = self.engine.take_log();
         if steps.is_empty() {

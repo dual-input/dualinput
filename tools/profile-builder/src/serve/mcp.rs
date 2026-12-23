@@ -1,7 +1,6 @@
 //! The MCP server's setup: the MCP server's launcher, the server, and this builder, copied from
 //! the folder this program runs from, the extension's `bin\`, into `mcp\` in the core's data
-//! folder, where an AI tool's config names the launcher (record/areas/profiles/
-//! 08-the-mcp-server.md, "Setting it up").
+//! folder, where an AI tool's config names the launcher.
 //!
 //! The folder holds the launcher at its top, `release.txt`, and a folder for each release with
 //! its server and builder. It's in the data folder rather than Velopack's, since Velopack's

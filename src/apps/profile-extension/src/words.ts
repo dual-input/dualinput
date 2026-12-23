@@ -1,8 +1,7 @@
 // The sync engine's words, each as the Sync log shows it, with a definition for authors, written once here: the view
-// shows a word's definition on hover or click, and the authors' docs take their glossary from this list (record/areas/profiles/06-the-sync-log.md, "The words").
-// `serve` sends each word by its key, from `said()` and `verdict()` in tools/profile-builder/src/serve/sync_log.rs, so
-// change both together. It imports nothing of VS Code's, so Node's test runner tests it alone, and the Sync log's
-// webview bundles it.
+// shows a word's definition on hover or click, and the authors' docs take their glossary from this list. `serve` sends each word by its key, from `said()` and
+// `verdict()` in tools/profile-builder/src/serve/sync_log.rs, so change both together. It imports nothing of VS Code's, so Node's test runner tests it alone,
+// and the Sync log's webview bundles it.
 
 /**
  * A word's label, as the log shows it, and what it means, read on a hover: one sentence of what happened, to you, in

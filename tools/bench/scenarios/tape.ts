@@ -4,7 +4,7 @@
 // its recorded time, a press on a fake cockpit panel's display included, while the stand-in's
 // aircraft flies the recorded path through `Follow`; what Stop, a member joining, and a save's
 // reload stop; Play during a recording, which stops it and plays it; and what the recorder
-// refuses (record/areas/profiles/05-the-recorder.md, "Cases").
+// refuses.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -269,11 +269,10 @@ async function record(p: Pilot, moves: [number, () => void][], length: number): 
 }
 
 /**
- * Stops `p`'s core, and checks the recorder's 20ms budget for a message's arrival over its run
- * (record/areas/profiles/05-the-recorder.md, "Budgets"). `tape` logs how late its timer handed
- * each playback's messages over, from the inputs' stamps, and the loop's stats for the run give
- * the longest any input then waited in the queue, so their sum bounds how late a message reached
- * the stream.
+ * Stops `p`'s core, and checks the recorder's 20ms budget for a message's arrival over its run.
+ * `tape` logs how late its timer handed each playback's messages over, from the inputs' stamps, and
+ * the loop's stats for the run give the longest any input then waited in the queue, so their sum
+ * bounds how late a message reached the stream.
  */
 async function checkArrival(p: Pilot, playbacks: number, what: string): Promise<void> {
   p.core.send({ kind: "exit" })

@@ -111,9 +111,10 @@ pub(crate) fn tick(groups: &[PickerGroup], id: &str, ticks: &mut BTreeMap<String
 }
 
 /// What Sync writes into `displays`: each ticked row's key, a shared identifier alone once every
-/// row under it is ticked, since it then names them all and survives liveries, and after them each
-/// display `displays` names that no listed panel holds, such as one in a panel the sim hasn't
-/// loaded, which the picker can't show and so mustn't drop.
+/// row under it is ticked, since it then names them all and survives liveries, though never
+/// `WasmInstrument`, for `written_key`'s reason, and after them each display `displays` names that
+/// no listed panel holds, such as one in a panel the sim hasn't loaded, which the picker can't
+/// show and so mustn't drop.
 pub(crate) fn written(groups: &[PickerGroup], displays: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut listed: Vec<&str> = Vec::new();
@@ -127,7 +128,7 @@ pub(crate) fn written(groups: &[PickerGroup], displays: &[String]) -> Vec<String
             }
             PickerGroup::Shared { identifier, rows } => {
                 listed.extend(rows.iter().map(|r| r.full_key.as_str()));
-                if rows.iter().all(|r| r.ticked) {
+                if identifier != WASM && rows.iter().all(|r| r.ticked) {
                     out.push(identifier.clone());
                 } else {
                     out.extend(rows.iter().filter(|r| r.ticked).map(|r| r.key.clone()));
@@ -315,6 +316,38 @@ mod tests {
         tick(&groups, wasm, &mut ticks);
         let cleared = super::groups(&cockpit(), &displays, &ticks);
         assert!(written(&cleared, &displays).is_empty());
+    }
+
+    #[test]
+    fn wasm_gauges_all_ticked_write_their_full_keys_and_keep_the_bare_identifiers_variants() {
+        let gauges = [
+            "WasmInstrument|wasm_module=Gauge/TDSGTNXiGaugeModule.wasm&wasm_gauge=GTNXI650U2",
+            "WasmInstrument|wasm_module=Gauge/TDSGTNXiGaugeModule.wasm&wasm_gauge=GTNXI750U1",
+        ];
+        let mut panels = cockpit();
+        panels.push(panel("VCockpit63", &[gauges[0]]));
+        let none: [String; 0] = [];
+        let mut ticks = BTreeMap::new();
+        tick(
+            &groups(&panels, &none, &ticks),
+            "WasmInstrument",
+            &mut ticks,
+        );
+        assert_eq!(written(&groups(&panels, &none, &ticks), &none), gauges);
+
+        let listed = [Listed {
+            name: "WasmInstrument".into(),
+            variants: vec!["gtnxi".into()],
+            line: 0,
+            end: 0,
+            last: 0,
+        }];
+        let displays = ["WasmInstrument".to_string()];
+        let picked = written(&groups(&panels, &displays, &BTreeMap::new()), &displays);
+        assert_eq!(
+            scoped(picked, &listed),
+            gauges.map(|g| (g.to_string(), vec!["gtnxi".to_string()]))
+        );
     }
 
     #[test]

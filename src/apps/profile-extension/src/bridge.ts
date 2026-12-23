@@ -2,9 +2,8 @@
 // shows. The server sends the panel's view whole, in its `dualInput/panel` notification, and the bridge hands it to the
 // webview with the palette the extension picked and the author's changes, which the extension finds itself; each of the
 // panel's calls goes back to the server as one of its commands, but a reveal, which opens a file, a copy, which writes
-// the clipboard, and the calls on the author's changes, since only VS Code does those
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection"). It imports nothing of VS Code's, so Node's
-// test runner tests it alone.
+// the clipboard, and the calls on the author's changes, since only VS Code does those. It imports nothing of VS Code's,
+// so Node's test runner tests it alone.
 
 import type { FromPanel, ToPanel } from "../panel/src/messages.ts"
 import type { ChangesView, PanelView } from "../panel/src/view.ts"

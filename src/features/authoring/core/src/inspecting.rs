@@ -1,7 +1,5 @@
 //! The instrument inspector's side of the core: which panel's `inspector` module walks the
-//! instrument a client's inspector shows, and the list that comes back
-//! (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows an instrument's
-//! fields as a tree, and names the instrument as the display picker does").
+//! instrument a client's inspector shows, and the list that comes back.
 
 use std::collections::BTreeMap;
 

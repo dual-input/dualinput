@@ -134,10 +134,9 @@ const PANELS: PickerGroup[] = [
 
 /**
  * The C172 IFD Passengers' panels, for the docs' Displays page: the C172 Classic's instruments as the instrument
- * inspector read them (record/areas/profiles/log.md, 2026-11-28), with its GNS 530 and 430 swapped for the IFDs'
- * `wt-ifd_1` and `wt-ifd_2`, as the C172's profile names them, a list made up from those rather than read, since a
- * docs picture's example needn't be real (user, 2026-12-13). None is in `displays` yet, and the two touchscreens are
- * ticked.
+ * inspector read them, with its GNS 530 and 430 swapped for the IFDs' `wt-ifd_1` and `wt-ifd_2`, as the C172's
+ * profile names them, a list made up from those rather than read, since a docs picture's example needn't be real
+ * (user, 2026-12-13). None is in `displays` yet, and the two touchscreens are ticked.
  */
 const IFD_PANELS: PickerGroup[] = [row("KAP140"), row("KR87"), row("KT76C"), row("M803"), row("wt-ifd_1", { ticked: true }), row("wt-ifd_2", { ticked: true })]
 

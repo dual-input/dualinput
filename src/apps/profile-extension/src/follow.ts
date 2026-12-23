@@ -1,8 +1,7 @@
 // Run following the cursor: while the Dual Input panel shows Run, the cursor settling in another entry of the active
 // editor shows Run for that entry. The extension waits for the cursor to settle and tells `serve` where it is, and
 // `serve` decides what Run shows: an entry with a Run lens there, held while a Run is under way, with the value field
-// the author last left on it (record/areas/profiles/04-the-extension-in-the-sim.md, "Run"). It imports nothing of
-// VS Code's, so Node's test runner tests it alone.
+// the author last left on it. It imports nothing of VS Code's, so Node's test runner tests it alone.
 
 import type { Command } from "./bridge.ts"
 

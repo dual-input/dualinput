@@ -2,7 +2,7 @@
 //! connects to the author's own core as a client: live values on the open files' `read:` and
 //! `on:` lines, Run, which writes one entry with a value the author types, the display picker's
 //! and the instrument inspector's list of panels and their outline in the sim, and the
-//! inspector's walk of one instrument (record/areas/profiles/04-the-extension-in-the-sim.md).
+//! inspector's walk of one instrument.
 //!
 //! It serves every `serve` whose `hello` carries this core's version at once, a VS Code
 //! window's and each MCP server's, each with a `Live` of its own and a slice built for it, and
@@ -130,9 +130,7 @@ impl Authoring {
 
     /// The rule of `outline` and `inspector` both: every instrument of every cockpit panel while a
     /// client is served, so every panel stays, by decision 011's own rule, and the display picker
-    /// and the instrument inspector list them all, and the inspector can walk any of them
-    /// (record/areas/profiles/04-the-extension-in-the-sim.md, "Every panel stays while the
-    /// extension is connected").
+    /// and the instrument inspector list them all, and the inspector can walk any of them.
     fn outline_rule(view: &View, instruments: &[String]) -> Vec<String> {
         if view.read::<Authoring>().serving() {
             instruments.to_vec()

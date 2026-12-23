@@ -1,6 +1,5 @@
 //! `serve`'s side of the features that need the sim: live values on `read:` and `on:` lines, Run,
-//! the display picker, and the instrument inspector, through the core's feature `authoring`
-//! (record/areas/profiles/04-the-extension-in-the-sim.md).
+//! the display picker, and the instrument inspector, through the core's feature `authoring`.
 //!
 //! `serve` sends `authoring` the open files' names, the open text's bundle of the session's
 //! profile, what the panel shows, and each Run, and turns the slice `authoring` it watches into the
@@ -431,8 +430,7 @@ impl Server {
                 if let Some(socket) = self.sim.socket.as_mut() {
                     socket.core = Some(core);
                 }
-                // A session that starts later, and a core that restarted, start from these
-                // (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
+                // A session that starts later, and a core that restarted, start from these.
                 if !was && self.sim.ready() {
                     self.send_open();
                     self.send_panel();
@@ -521,8 +519,7 @@ impl Server {
     /// from the session's profile loading again after a save, so the Run lenses stay until the
     /// flight ends or the socket closes, and Run's panel says why a Run refuses. A refusal before
     /// then holds, as for a profile that covers none of the aircraft, so the Run lenses wait for a
-    /// load (record/areas/profiles/log.md, "2026-12-01: Code lenses stay while a profile is typed,
-    /// through a build that fails and YAML that doesn't parse").
+    /// load.
     fn note_loaded(&mut self) {
         let (in_flight, loaded) = self.sim.ours().map_or((false, false), |s| {
             (
@@ -1184,9 +1181,9 @@ impl Server {
     /// the session's flight, and Pick displays above `displays:`, each only in the session's
     /// profile and the modules it imports; and in any profile, while an aircraft the profile
     /// doesn't name by its own path is loaded in a flight, the lens that adds it, above
-    /// `variants:`, or `aircraft:` in a profile with no `variants:` yet
-    /// (record/areas/profiles/07-adding-an-aircraft.md, "The lens"). Text whose YAML doesn't parse
-    /// has its lenses where the outline reads its keys, so a key half typed costs only its own.
+    /// `variants:`, or `aircraft:` in a profile with no `variants:` yet. Text whose YAML doesn't
+    /// parse has its lenses where the outline reads its keys, so a key half typed costs only its
+    /// own.
     pub(super) fn code_lenses(&mut self, uri: &str) -> Value {
         let lenses = self.lenses();
         let Some(file) = path_of(uri) else {

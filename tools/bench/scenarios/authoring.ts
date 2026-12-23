@@ -4,8 +4,7 @@
 // several clients served at once, the panels every panel keeps while a client is served and the
 // display picker's outline, the slice's size for the 58P with two clients served, and sim
 // variables shared by state sync and authoring; and the MCP server, with its own real `serve`,
-// driven by a stand-in AI tool (record/areas/profiles/04-the-extension-in-the-sim.md, "Cases";
-// record/areas/profiles/08-the-mcp-server.md, "Cases").
+// driven by a stand-in AI tool (record/areas/profiles/08-the-mcp-server.md, "Cases").
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

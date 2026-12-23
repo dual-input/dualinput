@@ -1,7 +1,7 @@
 // Tests the bridge between the Dual Input panel's webview and the language server: the server's `dualInput/panel` reaches
 // the webview with the extension's palette and the author's changes, and each of the panel's calls becomes the server's
 // command, but a reveal, opening the Problems panel, a copy, and the calls on the author's changes, which stay in the
-// extension (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
+// extension.
 //
 //   node --test src/apps/profile-extension/src/bridge.test.ts
 

@@ -1,24 +1,8 @@
 # Profiles: log
 
 What our experiments and the build found about the tools for writing profiles, newest entry first.
-Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, those about the profile format, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md), on 2026-12-18, and those about bundles, publishing, loading, and the sandbox, under Profiles' [bundles](https://github.com/dual-input/memory/blob/main/parts/profiles/bundles.md), [publishing](https://github.com/dual-input/memory/blob/main/parts/profiles/publishing.md), [profile loader](https://github.com/dual-input/memory/blob/main/parts/profiles/loader.md), and [sandbox](https://github.com/dual-input/memory/blob/main/parts/profiles/sandbox.md), on 2026-12-18 too, and those about what the profile extension does while an author types, under the [profile extension](https://github.com/dual-input/memory/blob/main/parts/profile-extension.md), on 2026-12-18 as well, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
+Its entries about an aircraft or the sim itself moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-17, those about the profile format, under [Profiles](https://github.com/dual-input/memory/blob/main/parts/profiles.md), on 2026-12-18, and those about bundles, publishing, loading, and the sandbox, under Profiles' [bundles](https://github.com/dual-input/memory/blob/main/parts/profiles/bundles.md), [publishing](https://github.com/dual-input/memory/blob/main/parts/profiles/publishing.md), [profile loader](https://github.com/dual-input/memory/blob/main/parts/profiles/loader.md), and [sandbox](https://github.com/dual-input/memory/blob/main/parts/profiles/sandbox.md), on 2026-12-18 too, and those about what the profile extension does while an author types, under the [profile extension](https://github.com/dual-input/memory/blob/main/parts/profile-extension.md), on 2026-12-18 as well, and those about what it does with the sim running, there too, on 2026-12-23, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
 The raw output of this log's probes is in [experiments/areas/profiles/results](../../../experiments/areas/profiles/results).
-
-## 2026-12-17: Authoring's check of `O()` paths ran in the sim, and stopped after the first session of a core's run
-
-**Asked:** does the check of an `O()` name's path, which had run only on the bench ([2026-12-03](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-can-a-profile-name.md)), tell a right path from a wrong one in a flight?
-
-**Found:** on MSFS 2024 SunRise 12.2.282174.999, in the C172SP Classic Passengers, with the user's C172 profile open in VS Code and the core of b7335858:
-
-- In the core's first session, the check said "an O: name's path names no component" of the profile's IFD 540 and IFD 550 paths, which the Classic doesn't have.
-  Whether it passed every right path in that aircraft we didn't look at.
-- In the next session of the same core, in the same flight, it left every name unchecked, with "the made-up path didn't hold the marker" for each, after 420 lines of "a write named no watch of its unit, or values that don't fit it".
-  Authoring closes its connection to the sim at a session's end, and the check kept the write definitions it had made there, so its markers went nowhere.
-  An author saw no error on a wrong path from their second session on, until Dual Input restarted.
-
-**Changed:** the check forgets its definitions as authoring closes the connection, and the bench's live values case hosts a second session and sees the marker go out again.
-
-**Affects:** nothing in the designs.
 
 ## 2026-12-17: Every commit in the profiles' history became xip's, with the same files, dates, and messages
 
@@ -285,42 +269,6 @@ With it deployed, the user set the app's Interactions Endpoint URL to `https://b
 
 **Changed:** [09-getting-and-submitting](09-getting-and-submitting.md)'s two claims on how Discord delivers interactions are measured.
 
-## 2026-12-04: The status island says why a saved profile isn't in the sim
-
-After a restart, the installed 0.2.0 release had started at login, so a 0.2.0 core answered an extension and a sim package built from `main`.
-The island said `Loading` for 10s after each save, then `Not in the sim`, and nothing said why (user, 2026-12-04).
-The two builds' message crates differ, and the core only logs a client of another hash ([a client whose version differs](../core/02-clients-and-panel-bridge.md#a-client-whose-version-differs)), while the released 0.2.0 core also can't read a bundle that names `O()`, which `main`'s can.
-The user decided that a failure says why wherever Dual Input knows it, in the author's terms, and says what to do only where the author can act on it, since advice about how our builds differ means nothing to an author who can't see what went wrong (user, 2026-12-04).
-
-`serve` already holds what tells why, so neither the core nor its messages change.
-When the sim still runs another bundle 10s after the build, the line under `Not in the sim` gives the first of these that holds, and `Not in the sim` turns amber:
-
-1. **None of the bundle's variants covers the loaded aircraft.**
-   `serve` checks with `profile_engine::covers`, as the core's loader does before it offers a bundle, so the core never offered it.
-   "This profile doesn't cover the aircraft you're flying. Add it to `variants`."
-2. **`authoring` refused the bundle with an error of the profile engine's.**
-   `serve` takes the first error's words from the report in the refusal, since the report's places are lines of the bundle rather than of the author's files.
-   "Dual Input can't read this profile: \`O\` isn't a name."
-3. **The core's slice `core` names another `messages::HASH` than `serve`'s.**
-   "The running Dual Input and this extension come from different code, though both say 0.2.0."
-
-When none holds, `Not in the sim` stays muted, with "Dual Input gave no reason. Check its log: EFB app › Settings › Recordings."
-We drew each reason with a way to fix it first, as "Start the Dual Input that matches this extension", before the user cut the advice an author can't act on.
-
-- The first two hold only while the open text's bundle is the one in the local folder, since `authoring` reports on the open text, and typing after the save changes it.
-- A refusal with no error of the engine's, as one for a profile the session doesn't fly, tells nothing of the load.
-- A core of the extension's own build shares the builder's profile engine, so it reads every bundle the builder reads, and a core that refuses one is another build.
-- The reason waits out the 10s too, since a core of another build may yet load the bundle, and `authoring`'s word on the text before a save can trail the save by a moment.
-- Every 0.2.0 core already sends the slice `core`'s hash, and words its refusal as "the bundle doesn't read: bundle.yaml:270:42: error name-kind: \`O\` isn't a name", the form `serve` reads, so the case that prompted this shows its reason.
-- A save's reload unloads the session's profile until the core has read the new bundle, and the slice names no profile meanwhile, so `serve` keeps the program it found last as the session's while this pilot is in the flight, and the build's `sim` is empty, which reads as loading.
-  Without it, the island showed the hash alone for the moment of the reload.
-- The MCP server's `status` and `build` give `inSim`, `yes`, `loading`, `no`, or null, and `whyNot`, which `serve` works out for the file a tool names, as the island does; `build` waits while it's `loading`.
-  The code review found that reading them from the panel's view gave the panel's file's build, and stopped `build`'s wait at the reload's view.
-
-A known gap: when a crew member's later save is the one the session pinned, the island still says nothing of it, since the slice `profiles` that names whose bundle is pinned is one `serve` doesn't watch.
-
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
-
 ## 2026-12-03: Play during a recording stops it and plays it, in one command to the core
 
 The user asked that Play be on while the recorder records, so one press goes from recording to playback rather than two, Stop and then Play.
@@ -348,68 +296,6 @@ That core refuses a Play during a recording with "the recorder is running, so pr
 
 `serve`'s test `the_status_line_says_where_the_session_stands_and_unsaved_edits_show_only_with_a_crew`, in `tools/profile-builder/src/serve/tests/sim.rs`, checks that a Play during a recording reaches the core as a Play, and as a Stop with the open text unsaved.
 The bench's `tape` scenario checks the core's side: a recording of the battery, played by one press 1.5s in, puts the battery back to Record's 0 and then plays it, and the slice shows no `recorded` between `recording` and `restoring`.
-
-## 2026-12-03: Run follows the cursor into each entry it can run, once a Run has finished showing
-
-The user asked that Run's island follow the cursor while it shows Run, and agreed to the rules below (user, 2026-12-03).
-Until then, Run changed entry only from a lens or "Run entry", so an author working down a profile clicked a lens for every entry.
-
-- The extension waits until the active editor's cursor has rested 200ms, in a profile or a module, and while the panel shows Run, sends `serve` its place in `dualInput.panel.follow`.
-  A lens, "Run entry", and another editor becoming active each drop a move still settling, so a lens's entry isn't overridden by a move just before it.
-- `serve` shows Run for the entry at that place when it has a Run lens: it writes, in the session's profile or a module it imports.
-  A line outside every entry's own lines keeps Run where it is, as a top-level key's, or a blank line or heading between entries, and so does an entry that writes nothing, so the island never empties.
-  The display picker and the instrument inspector don't follow the cursor, and the author has no way to pin Run to stop it following.
-- A review of this entry found that `serve`'s `entry_at`, which "Run entry" uses, counts the blank and comment lines below an entry as the entry's, so a heading between two entries would have moved Run to the entry above.
-  Following counts an entry's own lines alone, from its key to its last field, as the entry's fold does.
-- `serve` keeps each entry's value field as the author left it while `serve` runs, so coming back to an entry, by the cursor or by a lens, finds what was typed.
-- Run holds its entry while a Run of it is under way, and then moves to the entry the cursor last settled in during the Run.
-  A Run is under way in three spans: while `serve` holds it for the bundle, while `serve` has sent it and the slice hasn't reported it, and while the slice's `last` says `going`.
-  `authoring` reports `going` from a Run's taking until 1s after its last action, when its revert notice's window closes, even once the notice has come, so the notice stays in sight.
-  Typing in Run's field, running it, and a lens each drop the entry the cursor settled in during a Run, since each is the author at work on an entry of their own choosing.
-  `going` is a new field of the messages crate, so `messages::HASH` changes; a slice without it, from an older build of the core, reads it as false, so Run follows without the hold until the core updates.
-- Run's value field took the focus as Run opened, which a Run that follows the cursor would take from the editor, along with the keys typed there.
-  The field takes the focus when the panel has it, as a lens and "Run entry" give it, or else at the panel's next focus, since VS Code focuses the page inside a webview 50ms after the webview itself, and `serve`'s view can come first (read in VS Code 1.148.0, `workbench.desktop.main.js`, the webview element's `_doFocus`).
-
-The code-reviewer agent's review of this change, which the user asked for, found four ways it went wrong, and each is fixed (user, 2026-12-03):
-
-- A cursor that settled in another entry during a Run stayed pending after the author went back to the panel to type in Run's field, so the Run's end swapped Run's entry, and its field took the focus and the rest of the typing.
-- `going` had no default, so an older build of the core, which the extension meets between its install and the core's restart after a landing, sent a slice `serve` couldn't read once a Run had a result, and the panel stopped updating.
-- A write whose chain opens with a `wait()` sends nothing as it's taken, so `authoring` never reported it as going; it counts from its taking while its steps are still to go, and its revert notice watches it as any Run's does.
-- A Run held Run's switch after a lens had taken Run off its entry, where its notice could no longer show.
-
-`serve`'s test `run_follows_the_cursor_into_each_entry_it_can_run_once_a_run_has_finished`, in `tools/profile-builder/src/serve/tests/sim.rs`, checks which lines Run follows to, the fields kept, the holds, and what drops a pending entry, and `src/apps/profile-extension/src/follow.test.ts` checks the extension's wait.
-The bench's authoring scenario checks `going` on the core, through a Run that steps, a Run that holds, and one whose value comes back.
-In all three runs on 2026-12-03, its test of the 58P's slice with two clients missed its handler budget, its slowest input at 1,509µs, 1,217µs, and 1,604µs against 1ms, with 3 to 9 of about 2,200 inputs over, while MSFS ran on the same PC; that test runs no Run, so the change reaches it only as an empty `last`, and a run on a quiet PC settles whether the budget holds.
-The cursor's events and where the focus lands are VS Code's, which only a check in VS Code covers, and we haven't watched either there yet: whether a click into an editor in another group reports its selection before VS Code makes that editor active, which the extension would drop, and whether an edit another tool makes moves the cursor into another entry.
-
-## 2026-12-01: Code lenses stay while a profile is typed, through a build that fails and YAML that doesn't parse
-
-The user, writing the C172's profile in the sim, found every lens disappearing for a second whenever the open text had an error, and the line being typed jumping up by as many lines as there were lenses above it, sometimes a couple dozen, then back down (user, 2026-12-01).
-VS Code gives each lens a line of height, so a lens that disappears moves every line below it.
-Two of `serve`'s rules removed them:
-
-- A Run lens showed only while `authoring` held the open text's bundle as loaded, and `authoring` refuses the bundle of text that doesn't build, so a new entry with no `write:` yet, or a TypeScript error, removed every Run lens.
-- `serve` read a file's lenses from the engine's tree, which has nothing for YAML that doesn't parse, so a key half typed with no `:` removed every lens: Run, Pick displays, Pick from the cockpit, the variant filter, and Add.
-
-What changed:
-
-- Once the open text's bundle has loaded in the session's flight, the Run lenses stay until the flight ends, and a Run of text that doesn't build opens the panel on the build's first error.
-  The core sets the loaded aircraft only while a flight loads ([the aircraft](../core/03-sim-seam-and-wasm-module.md#the-aircraft)), so after that first load a refusal comes from the open text, as a build that fails, a bundle that doesn't read, a `maker:` or `name:` other than the session's profile's, or `variants:` that stop covering the loaded aircraft.
-  The one other is "the session's profile hasn't loaded yet", for the moment a save in a test session takes to load the new pin, since the profile loader unloads the old one first (read in `src/platform/profile-loader/src/lib.rs`, `load`).
-  Before any bundle has loaded in the flight, a refusal still keeps the Run lenses away, as for a profile that doesn't cover the loaded aircraft.
-  The lens's title stays `▶ Run`, since a title that changed with each pause's build would flicker above every entry.
-- When the YAML doesn't parse, `serve` reads the lenses' places from the profile language's outline, the reading of a file's lines that every feature of the language uses on text mid-edit.
-  The outline reads by indentation and leaves out a line that's neither a key nor a list item, so a key still missing its `:` takes no other lens with it: a new entry's Run lens comes once its `write:` has its `:`, and every other lens stays on its key's line.
-  The profile language gives the outline's keys as `keys`, and `serve`'s facts take the same reading from the tree or from those keys; a test checks that both give the same facts for text that parses.
-- The instrument inspector's item in the completion list reads the outline the same way.
-  The variant filter's folds are unchanged: `serve` sends them only once the YAML parses, and until then VS Code moves the folds it already has along with the text.
-
-An edit that drops the variant covering the loaded aircraft keeps the Run lenses too.
-A key that loses its `:`, as one renamed by backspacing, takes its own entry's lenses with it until the `:` is back, so the line being typed moves up a line.
-The user accepted that, since keeping them means changing how the outline, which every feature of the language reads, takes a line with no `:` (user, 2026-12-01).
-Two tests in `tools/profile-builder/src/serve/tests/sim.rs` hold this, `run_lenses_stay_through_text_that_doesnt_build_once_a_bundle_loaded_in_the_flight` and `every_lens_stays_through_yaml_that_doesnt_parse_on_the_line_its_key_moved_to`; we haven't watched it in VS Code yet.
-
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
 
 ## 2026-11-30: The Sync log's filter hides what a word with a dash in front would find
 
@@ -516,193 +402,6 @@ The user asked for the Sync log to start empty at each playback, as a Clear befo
 
 [06-the-sync-log](06-the-sync-log.md) gains a note of it.
 
-## 2026-11-29: An `instrument()` path takes any name between its dots, and the inspector's review fixed five bugs
-
-The `code-reviewer` agent reviewed the instrument inspector's 21 commits at the user's asking, and found five bugs an ordinary use reaches:
-
-- The inspector listed a field no `instrument()` path could name, such as `nav-1`, and a pick of it wrote a `read:` line the profile refused, since the engine took only identifiers and whole numbers between a path's dots.
-- Reopened on the same instrument, the inspector showed the list from before until its first new walk, and the MCP server's Instrument paths answered with that list.
-- Instrument paths couldn't open a big object inside another, since it opened only the path it was given, and the panel module lists an object's rows only while every object above it is open.
-- Sizing a closed object read every name of each object inside it, so one with more names than the walk's reads had left cut the list short at the closed object, on every walk, and no row after the closed object showed.
-- A chain of single objects that ended in an empty one showed as an open object with nothing under it.
-
-The panel module reads each step of a path as an own data property, which runs no code whatever the step's text, so the identifier rule guarded nothing the read didn't, and the user chose to widen what a path takes rather than hide such fields (user, 2026-11-29).
-
-Changed:
-
-- A path is names separated by dots, none of them empty, so `radios.nav-1` and `VOR 1` load, and the path `getWaypoint()` reads a field named `getWaypoint()`, parentheses included, and calls nothing.
-  A field whose name holds a dot is the one no path reaches, and the inspector leaves it out.
-  The engine's `instrument_path`, the panel module's `walk`, and the inspector's `names` each name the other two as reading paths the same way.
-  The change stays at level 1, since CI holds a level's files only to release tags from 1.0.0 on ([what is a level of the profile format?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-is-a-level-of-the-profile-format.md)).
-- The core drops the list it holds for a client once that client's inspector stops showing the instrument.
-- Instrument paths opens each object along its `open` path.
-- The walk takes no more of an object's names than it can still read, and only its reads' ceiling cuts the list, so a big object the author never opened starts closed with the rows after it showing.
-- A chain ends before an empty object, which shows as a row of its own.
-- Comments that overstated their evidence, or cited the flat list's entry, say what this log says.
-
-Affects: the notes of 2026-11-29 in [01-plugins](../plugins/01-plugins.md) and 01-format-and-delivery.
-
-Left out: merging the inspector's count of each instrument's panels with the display picker's, which the review offered as a tidy-up.
-
-## 2026-11-29: The instrument inspector hides `eventBus` and `eventMappings` too, as common fields
-
-After trying the inspector, the user asked to hide `eventBus` and `eventMappings` by default as well: whether a gauge holds them on an avionics framework's advice or as its own, no profile reads them (user, 2026-11-29).
-The list the filter hides then holds more than what Asobo's base classes assign, so "Hide base fields" became "Hide common fields", and the label over those rows "Common fields".
-
-Changed: the module's fixed list, `COMMON_FIELDS`, holds the 71 base names and those two, 73 in all, and the panel, `serve`, the messages, and the MCP server's Instrument paths call the hidden rows common fields.
-
-## 2026-11-29: The instrument inspector opened the PMS50 GTN 750 through VS Code with no crash, and a list cut short no longer says so
-
-With the fixed list of base names installed, the user opened the inspector on the Baron 58P's `GTN750_INT`, with the PMS50 GTN 750 selected, from VS Code through the build from main, and MSFS 2024 stayed up (user, 2026-11-29).
-The user then dropped the line at the end of a list the walk's ceiling cut short, "The list stops here, at as many rows as Dual Input reads at once. Close an object to see more.", as more than an author needs (user, 2026-11-29).
-The panel's view keeps `cut`, and the MCP server's Instrument paths gives it to the AI.
-
-## 2026-11-28: The inspector crashed the sim on the PMS50 GTN 750 because it read Asobo's base classes' source before walking, so the base names are a fixed list
-
-With [the hardened walk](#2026-11-28-msfs-2024-crashed-in-webkits-wtfdll-with-the-instrument-inspector-open-on-the-58p-so-its-walk-enters-only-plain-objects-and-arrays) installed, the user opened the inspector on the Baron 58P's `GTN750_INT`, PMS50's GTN 750, and MSFS 2024 crashed again before the first list arrived, at offset `0x3c245` in `WTF.dll`, three bytes from the first crash's (Windows' Application log, 2026-11-28).
-With the TDS GTN selected, `GTN750_INT` is PMS50's stand-in, a bare `BaseInstrument` (read in bksq-aircraft-baronpro, `html_ui\Pages\VCockpit\Instruments\NavSystems\bksq-aircraft-baronpro\pms50_gtn750_int\gtn750_int.js`), so the crash needs the PMS50 GTN.
-
-Three probes then ran on the PMS50 `GTN750_INT` through the sim's inspector, and the sim stayed up for all three (measured on MSFS 2024, 2026-11-28):
-
-- [p12-walk-breadcrumbs.mjs](../../../experiments/areas/profiles/p12-walk-breadcrumbs.mjs) read 3,000 of its objects and 17,844 names, breadth first, with every read the module makes: names, descriptors, `Object.prototype.toString`, and the class name.
-- [p13-walk-depth.js](../../../experiments/areas/profiles/p13-walk-depth.js) ran the module's walk once inside the panel: 5ms, 1,990 reads, cut at the ceiling, its sizing 10 levels deep.
-- [p14-socket-sizes.mjs](../../../experiments/areas/profiles/p14-socket-sizes.mjs) sent messages of 1 KiB to 64 KiB from the panel's WebSocket to a local server, ASCII and with a "…" in them, and every one arrived whole.
-
-So no one read, one walk, or one large message takes the sim down by itself, and the cause lies in the module as it runs under the bridge: its start, its walks arriving, its walk every 250ms, or its sends through the page client, which none of the three exercised.
-
-[p15-watch-bridge.mjs](../../../experiments/areas/profiles/p15-watch-bridge.mjs) then watched the GTN panel every 100ms while the user opened the inspector on it, and the sim crashed a third time.
-The bridge connected and started `inspector` and `outline` at 19:00:49.9; the panel answered every poll for nine seconds, stopped answering at about 19:00:59, and the sim went down at 19:01:07; the panel logged nothing to its console.
-So the panel's JavaScript ran for nine seconds and then stopped for eight before the crash, which reads as work or memory growing until the engine gives up, not one bad read.
-The core sends a panel its walks only when they change (read in `src/features/authoring/core/src/lib.rs`, `send_walks`, and `inspecting.rs`, `told`), so no loop through the core drives the module.
-[p16-walk-repeat.mjs](../../../experiments/areas/profiles/p16-walk-repeat.mjs) then ran the module's own `list()`, bundled from `src/`, inside the GTN panel every 250ms, with no bridge and no send, and the sim crashed a fourth time: 15 walks in about four seconds, the slowest 8ms, each list about 40 KB, then the panel stopped answering and the sim went down seven seconds later.
-So repeating the walk takes the sim down by itself, where one walk (p13) didn't.
-The module's walk does one thing p13's didn't: it cuts each text over 120 characters with `substring`, and a string a gauge builds by joining pieces stays those pieces until something reads its characters, which copies the whole (unverified for Coherent GT's engine; p16's rerun counts the long texts it meets).
-
-Changed: a text longer than the 4 KB an `instrument()` reads shows as "Text of N characters", by its length alone, and the walk never reads its characters.
-
-That didn't stop it: p16 ran again with the change and the sim crashed a fifth time, the panel silent before its first second's count, so within the first few walks.
-So the long texts weren't the cause, or not the only one, and the crash doesn't come on every walk: 15 walks ran clean before the fourth, and fewer than 4 before the fifth.
-Among p12's 3,000 objects, none held more than 2,001 names, and the only objects that weren't plain were `Map`s, `Float64Array`s, and a `MutationObserver`.
-What the module's `list()` does beyond p13's copy: it formats each value, names each object it doesn't enter by its class, through its prototype's `constructor`, and joins chains of single objects.
-Two more runs, on MSFS 2024, 2026-11-28:
-
-- [p18-allocate.mjs](../../../experiments/areas/profiles/p18-allocate.mjs) allocated in the GTN panel what one walk allocates, every 250ms for a minute, reading nothing of the gauge: 234 ticks, the slowest 3ms, and no crash, so allocating isn't the cause.
-- p16 ran [p17-walk-parts-entry.ts](../../../experiments/areas/profiles/p17-walk-parts-entry.ts), a copy of the walk with switches, with formatting, class names, and chains all off, and the sim crashed a sixth time after 4 walks, so the cause is in the walk's core.
-
-The walk's core repeats four operations on the same objects every 250ms: `Object.getOwnPropertyNames`, `Object.getOwnPropertyDescriptor`, `instanceof Node`, and `Object.prototype.toString` to decide whether to enter an object.
-WebKit's JavaScript engine caches `Object.prototype.toString`'s answer on each object's shape and watches the shape for changes, which a gauge that keeps reshaping its objects sets off (unverified for Coherent GT's engine).
-p16 with `tag` off too, deciding by `instanceof` against maps, sets, and typed arrays, crashed the sim a seventh time, silent within its first second, so `toString` isn't the cause.
-What's left of the core, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, and `instanceof Node`, ran clean 3,000 objects deep in p12, where each step was a short evaluation of its own.
-p16 held to depth 0, reading only the GTN's own 299 fields and entering none, crashed the sim an eighth time, silent within its first second.
-A few hundred reads of one element are unlikely to take the sim down, so the reads may not be the trigger at all.
-Every crashing run calls the module's `baseNames()` first, which reads the source of `UIElement`, `TemplateElement`, and `BaseInstrument` through `Function.prototype.toString` and scans it, and no clean run did; the GTN's panel also logs `SyntaxError: Can't create duplicate variable: 'NavSystemTouch_NRST_Airport'` as it loads, PMS50's scripts declaring one name twice.
-Then, on MSFS 2024, 2026-11-28, in one sim session:
-
-- p16 calling `baseNames()` with a timer that walks nothing ran a minute clean, 234 ticks, so neither `baseNames()` nor the bundle is the cause.
-- [p19-root-ops.mjs](../../../experiments/areas/profiles/p19-root-ops.mjs), hand-written ES5, repeated on the GTN's own fields every 250ms the names, the descriptors, `instanceof Node`, `toString`, and the list as JSON, one more each 15s phase: every phase ran clean, 293 ticks.
-- In the GTN's panel, every built-in the walk uses is native; PMS50 adds only `humanSort` to `Array.prototype`.
-- [p20-es5-walk-repeat.mjs](../../../experiments/areas/profiles/p20-es5-walk-repeat.mjs) ran p13's hand-written ES5 copy of the whole walk every 250ms for a minute: 233 walks of 1,990 reads and 214 objects, the slowest 18ms, and no crash.
-- The module rewritten with index loops and arrays in place of `for...of` and `Set`, bundled and run by p16, crashed the sim a ninth time within its first second, so those weren't the cause; its loops stay, since they read as well.
-
-So every walk esbuild compiled to ES2017 crashed, and every hand-written ES5 one ran clean, with the same reads.
-The compiled code keeps `let` and `const` in loops, arrow functions, closures, and template strings, and an engine that compiles hot code may handle one of those wrongly (unverified for Coherent GT).
-p16 then ran the module's own walk with esbuild lowering its arrows, template strings, and default parameters and every `let` and `const` made `var`, no ES2015 syntax left, and the sim crashed a tenth time within the first second, so the syntax isn't the cause either.
-What still sets the crashing runs apart from p20, the clean one: they call `baseNames()` first, part the GTN's fields into its own and its 63 base ones, and read the base ones before walking, where p20 calls no `baseNames()` and reads every field in order; `baseNames()` with no walk ran clean.
-Then, in one sim session on MSFS 2024, 2026-11-28, every run clean:
-
-| Run | Base names | Walks in a minute |
-| --- | --- | --- |
-| p20 again | none | 234 |
-| p16 `nobase`, the module's walk | none | 234 |
-| p16 `listbase`, the module's walk | the 71 names as a fixed list, read from the classes' source on disk | 235 |
-| p16 `listbase` again | the same | 233 |
-| p16 with the changed module | its own fixed list | 233 |
-
-So taking the base classes' source with `Function.prototype.toString` and then walking the GTN crashes the sim, where either alone runs clean; why the engine fails after giving out that source is unknown.
-
-Changed: the module carries the 71 base names as a fixed list, `BASE_FIELDS`, read from the sim's `html_UI/JS/common.js` and `html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js`, and calls no `toString`.
-A field a sim update adds to those classes shows as the gauge's own until the list gains it, the fallback the user agreed to when the names were first read at run time.
-The module keeps the index loops and the hardening above, which cost nothing, and the inspector still needs a try on the PMS50 GTN 750 through VS Code.
-
-## 2026-11-28: MSFS 2024 crashed in WebKit's WTF.dll with the instrument inspector open on the 58P, so its walk enters only plain objects and arrays
-
-The user reloaded the Baron 58P's profile and opened the instrument inspector while it loaded, and MSFS 2024 crashed with an access violation, `0xc0000005`, at offset `0x3c242` in `WTF.dll`, WebKit's base library under the JavaScript engine the panels run in (Windows' Application log, 2026-11-28).
-The core's log shows the profile loading about five minutes before the crash, and four of the 58P's panels, `VCockpit47`, `48`, `63`, and `64`, coming back with no instrument about 30s before it, and nothing that names the instrument the inspector walked.
-
-Nothing proves the walk caused it, but the panel module had three paths without a bound:
-
-- It entered any object but a DOM node, a window included, and asking a browser object for a property's descriptor can run the browser's native code for it.
-- It listed all of an object's names before its ceiling counted any, so an object used as a dictionary made its whole list again every 250ms.
-- It went on walking an instrument after its panel had taken it out of the page.
-
-Changed: the walk enters only plain objects and arrays, as `Object.prototype.toString` names them, and shows any other object as one row by its class; an object with more names than the walk can still read cuts the list short there; and an instrument no longer in its panel's page isn't walked.
-If the sim crashes again with the inspector open, the next step is the module reporting each walk's instrument, reads, and names to the core's log, which this crash's log couldn't say.
-
-## 2026-11-28: The instrument inspector shows an instrument's fields as a tree, and names the instrument as the display picker does
-
-The user reviewed the instrument inspector's frames on the profile extension's dev page, and changed the design [the entry below](#2026-11-28-an-instruments-own-fields-are-those-its-base-classes-dont-assign-and-the-instrument-inspector-lists-them-flat-with-big-groups-closed) gives (user, 2026-11-28):
-
-- The fields show as a tree in the instrument's field order, since the flat list under whole-path headings was hard to parse: each object is a row with a chevron over its fields a level in, with a faint guide down each level.
-  An object of 50 rows or fewer starts open, so an author flipping a switch sees most rows change in place, and an instrument with nothing to fold, as most Asobo gauges, is a plain list.
-- Base fields hide behind a filter button that says how many it hides, in place of a switch, which drew too much of the eye; shown, they come after the instrument's own fields under a label, so turning them on moves none of the rows an author was watching.
-- The position warning is left out for now.
-- A click puts you on a field, and Enter, a double-click, or Select value writes it.
-- shadcn/ui has no tree of its own, and the tree is drawn from the panel's own rows, as the display picker's list is, since `serve` holds which objects are open, which decides what the panel walks, and sends the rows with their depth.
-
-Building it added two more:
-
-- A walk stops at 2,000 reads or 32 KiB of rows, and a list cut there says so at its end.
-  MSFS 2024 went down twice while our probes read its panels, once within a second of a walk of all of the WT530's 149,333 rows, which nothing proves caused it, so the panel module walks only the objects that are open and sizes each closed one at most 51 rows in.
-- A pick names the instrument as the display picker names a display: by its identifier when no other instrument in the cockpit carries it, and by its full key otherwise, or for a WASM gauge, since a key's query can carry the livery, as the A220's `DisplayUnits|config=N324DU` does ([which displays does a profile sync?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/which-displays-does-a-profile-sync.md)).
-  `instrument()` already reads an identifier as `displays` does (read in `src/platform/sim-variables/src/panels.rs`, which matches with the profile engine's `key_names`).
-
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md)'s note of 2026-11-28 points here.
-
-## 2026-11-28: An instrument's own fields are those its base classes don't assign, and the instrument inspector lists them flat with big groups closed
-
-The user asked for a way to see the values inside a cockpit's instruments, since an author writing `instrument(key, path)` can't see what a path could name (user, 2026-11-28).
-We read each of the six instruments of the Asobo C172SP Classic through the sim's inspector, changing nothing, with [p09-instrument-fields.js](../../../experiments/areas/profiles/p09-instrument-fields.js) and [p10-flat-rows.js](../../../experiments/areas/profiles/p10-flat-rows.js), whose output is in [results](../../../experiments/areas/profiles/results).
-
-Found, on MSFS 2024, 2026-11-28:
-
-- Every instrument is an element whose class extends Asobo's `BaseInstrument`, which extends `TemplateElement` and `UIElement`.
-  The three classes assign 71 field names between them, and each instrument carried 63 or 64 of them among its 73 to 86 fields.
-- Coherent GT gives a class's whole source through `Function.prototype.toString` as the sim runs, so a panel module can take the 71 names from Asobo's code rather than from a list of ours.
-  A top-level class is a global binding but not a property of `window`, so the code names `BaseInstrument` directly.
-- With the base fields, functions, and screen elements left out, what's left is the gauge's own state:
-
-| Instrument | Fields | Rows left | Among them |
-| --- | --- | --- | --- |
-| KR87 | 76 | 5 | `AntMode`, `BfoMode`, `RightDisplayMode`, `chronoStarted`, `chronoValue` |
-| KT76C | 73 | 7 | `newCode.0` to `newCode.3`, `currEdit`, `editTime` |
-| M803 | 74 | 8 | `topSelectorMode`, `bottomSelectorMode`, `chronoValue` |
-| KAP140 | 86 | 14 | `RollMode`, `PitchMode`, `BaroMode` |
-| AS530 | 75 | 149,333 | `mainScreen._instance.cdiNavSource.gnsCdiMode.value` |
-| AS430 | 75 | over 20,000, where the walk stopped | |
-
-- The AS530 is Working Title's `WT530`, on Asobo's avionics framework: its 149,333 rows run 41 levels deep, 145,703 of them inside arrays, and 139,793 under `mainScreen._instance.pageContainer`, its screen pages.
-  Leaving arrays of more than 16 entries closed leaves 48,898 rows, and stopping at 6 levels as well leaves 2,942.
-  Walking all of it took 311ms inside its panel.
-- Its state sits in small objects deep down, each in an own data field a path reaches: a setting's in `_value`, as `settingSaveManager.entries.12.setting._value` reads `"NorthUp"`, and a subject's in `value`, as `gnsCdiMode.value` reads 1.
-- The 12 is that setting's position among 59, and its name, `map_orientation`, sits beside it in `definition.name`, which a path can't pick by.
-  An update that adds a setting ahead of it moves the path onto another setting, which still reads a value, so nothing reports it.
-- A `Map`'s or a `Set`'s entries, such as the event bus's topics, and a value behind a getter, such as a screen element's text, are beyond any path.
-- `cdiNavSource.cdiSimVar` reads `"L:AS530_CDI_Source_1"`, so the WT530 may keep its CDI source in that variable, which a profile would watch instead (unverified; reading it while pressing CDI would settle it).
-
-Changed: the user designed an instrument inspector for the profile extension with us, and decided it's a patch rather than a stage (user, 2026-11-28):
-
-- A lens on each `read: instrument(...)` line, and an item in the completion list inside `instrument(`, open it in Run's island during a session's flight.
-- It lists the cockpit's instruments as the display picker does, outlining the one you're on in the sim, and opening one lists its fields with their live values.
-- The list is flat: each object is a heading over its fields, and a chain of single objects is one heading, as GitHub shows a folder that holds only a folder.
-  An object of more than 50 rows, a starting value, shows as one closed heading with its count, and opens in place, so the Asobo gauges show whole and an author flipping a switch sees every row at once; counting stops at 50.
-- "Hide base fields" is on by default, from the base classes' own source; functions and screen elements never show; an empty field shows, since it can take a value later, as `BaseInstrument` fills `debugFps` once the panel's `displayVCockpitFps` attribute turns true (read in the sim's `html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js`, through its inspector, 2026-11-28).
-- Picking a row replaces the value of the `read:` line it opened on with the row's `instrument()`, with `'string'` for text; a row whose path has a number in it says it picks by position, and can break when an update to the aircraft reorders that list.
-- The MCP server gains Instrument paths, the inspector as a tool, since the AI has no other way to see an instrument's fields.
-- A changing value isn't highlighted, since a live value in the editor isn't either, and both get one or neither.
-- A change finder, which lists the fields that changed after a press, was turned down, since fsc-editor's was unreliable, with noise that differed from run to run; so was a search by value, since what a display shows may be a number in the gauge (user, 2026-11-28).
-
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) and [08-the-mcp-server](08-the-mcp-server.md) gain a note of it.
-
 ## 2026-11-28: One dev page draws the profile extension in a copy of VS Code's window, which the screenshot tool pictures
 
 The user asked for the Dual Input panel's and the Sync log's dev pages to become one, set out as the EFB app's was, and drawn inside a copy of their VS Code window, with VS Code's parts plain and ours real, so the screenshot tool can picture the extension where an author sees it (user, 2026-11-28).
@@ -723,41 +422,12 @@ It draws a VS Code window of 1,300 by 886px, the size of the user's at 100% scal
 [01-the-build](../build/01-the-build.md) gains a note of it.
 [05-the-recorder](05-the-recorder.md), [06-the-sync-log](06-the-sync-log.md), and [08-the-mcp-server](08-the-mcp-server.md) each gain a note naming `profile-extension` as the page that replaces the one their drafts were refined on, `profile-panel` or `sync-log`.
 
-## 2026-11-28: An open's names are read in a job, off the loop
-
-The entry below found the first client's `authoring.open` of the 58P's 230 names taking 817 to 1,070µs against a handler's 1ms, 426 to 586µs of it in `Names::open`, so the two-client case passed or failed on whether that input and the session's bundle both went over 1ms in one run.
-A profile with more names takes an open further over, and an open comes each time an author's typing pauses in a flight, so the user chose to take the reading off the loop (user, 2026-11-28).
-
-Changed: `authoring` reads each open's names in a job, as it reads a bundle: the job parses each name, keeps each text and each name's key once, and writes the keys, and on the loop the job's result only starts the names' watch.
-A newer open's job takes the place of an older one's, and until a client's first names are read, its slice shows them as waiting, as before its flight.
-
-Run alone 5 times, alternating with `aa16067d`, on our development machine with MSFS 2024 closed ([results](results/2026-11-28-names-in-a-job.txt)):
-
-| Tree | Slowest input in each run | Runs with an input over 1ms |
-| --- | --- | --- |
-| `aa16067d`, stage 22o before its rebase, which measured as `3b4fd49f` did in the entry below | 952, 1,324, 999, 930, and 1,071µs | 2, with 1 each |
-| This change | 929, 932, 930, 941, and 915µs | none |
-
-With this change the session's bundle was the slowest input of every run.
-It went over 1ms in none of these 5 runs and in 2 of the 3 with the timing patch, and the bench allows any one input over 1ms in a run.
-
-With the timing patch, the slowest of each of these in each of 3 runs was:
-
-- a client's `authoring.open`, 235 to 385µs
-- the job's result, which starts the watch and hands on the 178 values sim variables already held, 417 to 495µs
-- a round of the two slices, 494 to 609µs
-
-Both of the open's inputs still grow with its names: scaled in proportion from the job's result's 495µs at 230 names, an open of about 465 names takes it past 1ms (unverified; a bench case with a profile of that many names would settle it).
-
-Our first 5 runs of each tree measured the PC instead: another session's release build ran through them, total CPU stood at 69 to 82%, and the unchanged tree failed too, so the results keep those runs as block 1, and we ran both trees again once the build had ended.
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
-
 ## 2026-11-28: The 58P's two-client case lost nothing in the merge, and its two slowest inputs are the session's bundle and a client's open, each near 1ms
 
 We asked why the authoring case "the slice for the 58P's profile stays under a message's 64 KiB, and each round, with two clients served, under a handler's 1ms" took 909µs on stage 22o's own tree and 1,080 to 1,104µs after its rebase onto stages 22l, 22m, and 22n, as [the entry on stage 22o's budgets](#2026-11-28-the-mcp-server-adds-at-most-06ms-to-a-tool-call-and-two-clients-of-the-58ps-profile-keep-the-cores-handlers-within-1ms) says.
 We expected one of the three stages to have slowed the slice's build.
 
-Run alone 5 times on each tree, alternating, on our development machine with MSFS 2024 closed, the two trees measured the same ([results](results/2026-11-28-58p-two-clients-case.txt)):
+Run alone 5 times on each tree, alternating, on our development machine with MSFS 2024 closed, the two trees measured the same ([results](../../../experiments/areas/profiles/results/2026-11-28-58p-two-clients-case.txt)):
 
 | Tree | Slowest input in each run | Runs with an input over 1ms |
 | --- | --- | --- |
@@ -808,17 +478,6 @@ The AI found ten things unclear, and these changed: `status` reads the recorder 
 Left as they are, each the Sync log's or the core's own: a build whose hash equals the bundle the session runs leaves that bundle in place, and `status`'s `local` false; the Sync log doesn't mark a Run's rows apart from a pilot's change; and its verdict `sent` doesn't say whether anyone was there to take it.
 [08-the-mcp-server](08-the-mcp-server.md) gains a note of `values`' entry.
 
-## 2026-11-28: A live value's box sits after the name, before a trailing comment, and keeps its place as the line is edited
-
-The user saw a box drawn after the comment of `watch: B('ELECTRICAL_BREAKER_XPNDR') # Not a typo`, away from the name it reads (user, 2026-11-28).
-[The box](04-the-extension-in-the-sim.md#the-box) put each live value at the end of its line, so a trailing comment came between the name and its value.
-The extension draws the box right after the line's YAML value instead, before the first `#` that starts a YAML comment, which is one after a space and outside quotes, so the `#` of `L('LIGHT #1')` stays part of the name.
-
-When the user deleted the comment and typed it again, the comment landed before the box once more, and stayed there until the file was next shown: VS Code moves a drawn decoration as its line is typed in, and `serve` sends no new boxes while their lines stay the same.
-So when an edit adds or removes no lines, the extension draws every box in the file again at once, each after its line's YAML value as the line then reads.
-When an edit adds or removes lines, the extension waits for `serve`'s next boxes, whose lines take the change into account.
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
-
 ## 2026-11-28: The Sync log exports itself as text, every row whatever its filters hide
 
 The user asked for a way for an author to send us the Sync log of a sync that went wrong (user, 2026-11-27).
@@ -846,31 +505,6 @@ With the test removing the list, the scenario passed 8 of 8.
 
 The launcher's switch, which its own tests cover only in parts, passed 7 checks by hand, with a stand-in for an older release's server that answers `initialize` and then asks for another release: the launcher started that release's real server, replayed `initialize`, and answered the waiting `tools/list` on the AI tool's connection; a release whose folder wasn't there failed to download, with GitHub's 404 in the waiting request's error, and the next request, once the folder was there, started it; and a new start kept `release.txt`'s release and the newest, and deleted the rest.
 
-## 2026-11-27: The status island shows the profile's build, and whether the sim runs it
-
-The status bar's `Dual Input 1a2b3c4` says a save built, but not whether the sim took the build up.
-An author had to read that off the EFB app's session card, and the user found the build's state too hidden (user, 2026-11-27).
-The Dual Input panel's status island gains a lower part, under a 1px cut, which speaks of the sim rather than the flight, since an author works in the sim (user, 2026-11-27):
-
-| When | It says |
-| --- | --- |
-| The sim runs the bundle in the local folder | `Profile 1a2b3c4`, a check, and `In the sim`, with the build's time |
-| The sim runs another bundle, up to 10s after the build | `Profile 1a2b3c4` and `Loading`, with the build's time |
-| The sim still runs another bundle after 10s | `Profile 1a2b3c4` and `Not in the sim`, with the build's time |
-| The last build failed | `Profile build failed · 2 errors`, then `An older build is in the sim.` when it is, and `Show problems`, which opens the Problems panel |
-| No bundle and no errors | `Profile not built yet` and `Save with Ctrl+S to build it` |
-| Outside the session's flight | `Profile 1a2b3c4`, with the build's time |
-
-- The hash is always the local bundle's, never the one the sim runs.
-- It shows the build of the panel's file when that's a profile, and the session's profile's when it's a module that profile imports; in any other module, the cut and the lower part go.
-- The 10s covers a save's way to the sim, up to 2s for the build and about 3s more for the reload ([how does a test session reload the profile?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-test-session-reload-the-profile.md)).
-- `serve` reports a build only once it's done, so there's no "Building" state; one would need a message of its own when a build starts.
-- `serve` keeps when each bundle in the local folder was built, and the panel's view carries the bundle's hash, its last build's errors, and the hash the session pinned.
-- The status bar keeps its item, which says a save built where the panel is closed, and for every profile a module's save builds (user, 2026-11-27).
-
-We drew it as an island of its own, first under the recorder's and then under the status island, before the user folded it into the status island.
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
-
 ## 2026-11-27: The Sync log hides a playback's catch-up from a Filters menu, and its toolbar keeps its place
 
 A playback starts by putting every entry where the recording began, so a profile of 200 entries opens each playback with 200 catch-up rows above the changes it plays, and the user asked for a filter (user, 2026-11-27):
@@ -883,24 +517,6 @@ A playback starts by putting every entry where the recording began, so a profile
 
 We tried a switch in the toolbar first, shown only over a playback's catch-up, before the menu.
 [06-the-sync-log](06-the-sync-log.md) gains a note of it.
-
-## 2026-11-27: An entry for another variant shows no error box for a name the loaded aircraft lacks
-
-The user saw "the loaded aircraft has no input event of this name" boxed on `standby_battery`, whose `only: g1000` leaves out the variant that covers the loaded C172 (user, 2026-11-27).
-[The entry of 2026-11-26](#2026-11-26-a-profile-for-another-aircraft-shows-no-box-for-a-name-the-sim-refuses) left out error boxes only in a profile none of whose variants covers the loaded aircraft.
-`serve` also leaves out the error box of each entry whose `only` doesn't name the variant that covers it; an entry with no `only` is every variant's and keeps its errors, and values show in every entry.
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
-
-## 2026-11-27: The extension's islands are cut rather than lined, and a tool's island ends at its content
-
-Trying the extension in the sim, the user reworked the islands of the Dual Input panel and the Sync log (user, 2026-11-27):
-
-- Every divider in the two webviews is a 1px cut between two pieces of an island, which shows VS Code's color behind the view as the gap between islands does, rather than a line of one more color.
-- An island's head, a tool's title or the Sync log's toolbar, is 44px, the Sync log's filter field and the room around it, and the content under a cut starts 16px down, as far as it sits from the sides.
-- A tool's island, Run, Pick displays, or Add this aircraft, is as tall as its content, up to the room between the status island and the recorder's, where a long list scrolls, and an empty island fills the rest, so its buttons sit under what they act on and the panel keeps its shape.
-
-We tried a tool's island at its content with nothing below it, and its buttons right under its content in an island that filled the room; the user found both odd.
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
 
 ## 2026-11-27: Stage 22o's code review found Play acting on text from before an edit, and tools crossing on one panel
 
@@ -984,13 +600,6 @@ None of these pages says which revision Claude Code speaks.
 Changed: the MCP server speaks only 2026-07-28, through `rmcp`, so its launcher replays nothing when it starts a new server, and stage 22o starts by checking which revision Claude Code speaks (user, 2026-11-27).
 Affects [08-the-mcp-server](08-the-mcp-server.md#the-mcp-revision-and-the-library).
 
-## 2026-11-26: A profile for another aircraft shows no box for a name the sim refuses
-
-The user saw "the loaded aircraft has no input event of this name" boxed at the end of a watch line in a profile whose variants don't cover the loaded aircraft, where a name only its own aircraft has is bound to fail (user, 2026-11-26).
-`serve` leaves out each error box in a profile under `profiles/aircraft/` that doesn't cover the loaded aircraft, and keeps its values and every box of a module and of the profile that covers it.
-The user's wider direction, errors as underlines rather than boxes, waits for a stage of its own.
-[04-the-extension-in-the-sim](04-the-extension-in-the-sim.md) gains a note of it.
-
 ## 2026-11-26: The hint at the end of a `watch:` line goes, since an author who wants a verdict opens the Sync log
 
 After using stage 22i's Sync log, the user judged the hint after each entry's first box, its latest step as `landed 84ms`, unnecessary: it repeats the log's verdicts on every watched line, beside the live values an author reads the line for, and an author who cares about a verdict opens the log (user, 2026-11-26).
@@ -998,12 +607,6 @@ A stopped entry still raises state sync's notification, and every word keeps its
 
 Changed: `serve` sends the boxes alone, without a hint or the index of each entry's latest row that found it, and the extension draws the boxes alone, in one decoration type for each kind of box, which takes away the retry that kept the hint's types ordered after the box's.
 [06-the-sync-log](06-the-sync-log.md) gains a note of it.
-
-## 2026-11-26: In the sim, the lens and the island added the C172 G1000 Skis' preset to a profile whose `g1000` names its folder
-
-We asked whether [adding an aircraft](07-adding-an-aircraft.md) works on a real load, out of any session, as the design's case in the sim has it.
-In MSFS 2024, with the C172 G1000 Skis loaded and the tree's core and extension, the user reported each step as the design has it: the lens read "Add C172SP G1000 Passengers Skis", the island said `g1000` covers the aircraft through its folder, and adding its preset into a new variant, `skis`, wrote `skis: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`.
-The case's second half, a session's profile loading on `skis`, wasn't run in the sim; the profile engine's tests cover a variant naming a preset beating one naming its folder.
 
 ## 2026-11-26: In the sim, the Sync log's five cases passed on the 58P, and a step reached the extension 1.2ms after its input at p95
 
@@ -1186,62 +789,3 @@ Not measured: the recorder's budgets of 20ms for a message's arrival, beyond the
 Not covered: the 58P's vertical-mode case, since the stand-in has no vertical-mode rules, and a new value cutting a knob's steps short, which the stand-in's calls can't tell from steps that ran out.
 
 **Changed:** 05-the-recorder's line on Stop.
-
-## 2026-11-23: Stage 22g's session in the sim passed its 32 cases in the 58P, every budget held
-
-**Asked:** do the [cases](04-the-extension-in-the-sim.md#cases) and [budgets](04-the-extension-in-the-sim.md#budgets) of live values, Run, and the display picker hold in the sim?
-`tools/sim/authoring.ts` had a real core flying the Black Square Baron 58P Professional host, and a bench core on a stand-in join as the second pilot, and played the extension's `serve` with the tree's `bksq-baronpro.yaml` open.
-
-**Expected:** each case passes, as on the bench.
-
-**Found:** on MSFS 2024 on our development machine, 2026-11-23, the night's last run passed all 32 cases, with none skipped ([results](results/2026-11-23-authoring-in-the-sim.txt)).
-
-| Budget | Measured | Against |
-| --- | --- | --- |
-| A box after the sim's change, at p95 | 24ms for the left mixture lever over 176 changes, 27ms for the beacon switch over 8 | 150ms |
-| A Run, from the command to the panel's reading | 21ms to 60ms, over the 10 timed Runs on `L:`, `A:`, `K:`, `B:`, and `H:` entries | 100ms to its first action |
-| The slice with every name open | 21,948 bytes | 65,536 bytes for a message |
-
-A Run's time runs from the command to the panel's reading, a frame or more after the first action went out, and the panel's clock read from -17ms to 55ms off the PC's, so the slowest Run's first action went out within 77ms.
-The slice's round with the 58P's profile open is a bench case, and the `authoring` scenario passed it in CI on 762d432f.
-
-The rest of the run:
-- All 225 names on the profile's watch lines got a value or firings within 30s, and a misspelled `L:` read 0.
-- Three test buttons that spring back gave the revert notice, after 49ms to 83ms, and the transponder's code, which holds, gave none.
-- The picker listed the 58P's 20 panels, outlined each row's instrument in its own panel, and cleared every outline as it closed.
-- State sync's routes through `sim-variables` held: our module fired a burst of two `H:adf_SetRst`, the `h-events` module heard the pilot's SET RST, `instrument-reads` saw BFO change the KR87A's `bfoMode`, and the second pilot's battery switch moved the 58P's through its preset 84ms and 97ms after.
-- The real core's loop was 1.57% busy in the last minute, its slowest input took 4,718µs in the first minute and 1,838µs in the last, and 3 to 11 inputs a minute went over 1ms, with the sim running on the same PC.
-- The replay of the core's recording matched all 193 checkpoints.
-
-The first runs that night stopped at the script's 20s wait for the second pilot's catch-up, which crawls because its stand-in takes none of the 58P's writes ([sync log](../sync/log.md#2026-11-23-a-catch-up-crawls-when-its-writes-never-land-since-each-toggle-stepping-write-or-write-function-waits-out-the-15s-check-of-the-write-before-it)).
-In the next two, the script waited up to 90s, and the catch-up took 24.6s and 26.1s.
-The first of those was stopped partway, and the second ran every case and failed five, each on how the script measured:
-- The left mixture lever's box read 11,448ms behind the lever at p95, and the beacon's 2.7s behind its switch, the spacing of two flips, since the script paired each change of a box only with the panel's frames before it, and a box can show a value before the panel's frame reads it, so the script looks up to 100ms past the box's change.
-- `adf_bfo`'s second Run, sent 126ms after its first, moved nothing, since a toggle decides from the core's last reading and `instrument()` reads every 250ms, so the script waits for the box to show the first Run's value.
-- `annunciator_test` and `audio_marker_test` gave the notice after 32ms and 28ms, and the panel read no change, since the button sprang back within one of its frames, so the script skips a revert case whose notice comes within two of the panel's frames while the panel reads no change.
-  In the last run the panel read both buttons back after 36ms and 34ms, so a later run may skip them.
-
-**Changed:** the script, in e0f36bd8; nothing in the product.
-
-**Affects:** [stage 22g](../build/plan.md#22g-the-extension-in-the-sim)'s exit.
-
-## 2026-11-22: Building 22g found that moving state sync's routes to the platform moved their code but not their lifetimes, so sim-variables has one of its own
-
-**Asked:** does [stage 22g](../build/plan.md#22g-the-extension-in-the-sim)'s design for the platform's routes by name, which moved state sync's watches, writes, routine, and two panel modules one tier down for every feature, hold against the code it changes ([reaching the sim by name](04-the-extension-in-the-sim.md#reaching-the-sim-by-name))?
-
-**Expected:** a move of the same code, with each call made on the connection of the feature that asked.
-
-**Found:** the agent building it stopped before changing a file, and the sync engine's single write showed a fourth gap; each was something state sync had supplied by owning the piece, which the move left behind (read in the tree at 490966f8):
-
-- **Order.** `clients` answered every cockpit panel at the profile's load (`src/platform/clients/src/panels.rs`, `loaded`), which was right while state sync's rules read the loaded profile; with rules that ask what features watch, the answer came before state sync's watches arrived, so every panel would have been told `none` and closed.
-- **Lifetime.** Only a profile's unload closes a feature's connection and ends its routines, and only for a feature marked to end with the profile (`src/platform/sim-service/src/connections.rs`, `unloaded`), so `NamedEvents`, moved into the platform, would have run on after every session.
-- **Scope.** Failing an `instrument()` as "no panel holds" its key is true only while the extension keeps every panel, so in the platform it would have failed state sync's entries whenever a profile loaded before its panels said hello.
-- **Role.** A sync engine loaded to run single writes still put back a PM's change to a PF-owned entry, which state sync already does, and the builder's way around it, telling that engine preflight never ended, used a flag for its side effect.
-
-The user asked why, and what we'd missed: the design said where each piece lives and never walked when each starts, answers, and ends, through the code; the review round had walked authors' scenarios, not the core's load, reload, and teardown (user, 2026-11-22).
-A second walk, of a reworked design through the core's start, a profile's load, a test session's reload, control passing, leaving the flight, a second flight in one run, a lost connection, and the sim closing, held once four rules were stated, and we read the code behind its claims: a watch reports only changes (`src/engines/sim-client/src/client.rs`, `watch_on`), the sim client can't take a watch back since its setup only grows, `clients` stops every module at an unload and answers no panel with no profile loaded, and two of state sync's entries listening to one `K:` event have the second listen overwrite the first's handle (`src/platform/sim-service/src/calls.rs`, `listen_for`).
-
-**Changed:** the user took the reworked crate on 2026-11-22, named `sim-variables`, with state sync's `NamedEvents` renamed `HtmlAndInputEvents`: one connection and one lifetime of its own, a flight, closed through a new `close` in the sim service; watches shared by what SimConnect reads, with each one's last reading kept for a feature that starts watching later; its panel modules running while a feature watches what they serve, with `clients` answering the panels once every unit has handled the load; and its own types for watches and actions on the profile engine's `Name`. The no-panel check went to `authoring`, and the sync engine gained the mark of an engine that only runs the writes it's asked for.
-
-**Affects:** [04-the-extension-in-the-sim](04-the-extension-in-the-sim.md), edited in place before its first commit, and the notes of stage 22g in [the code map](../architecture/02-code-map.md), [sync's units](../sync/05-units.md), [clients and the panel bridge](../core/02-clients-and-panel-bridge.md), and [the sim seam](../core/03-sim-seam-and-wasm-module.md).
-

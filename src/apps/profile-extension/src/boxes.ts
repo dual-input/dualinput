@@ -1,8 +1,7 @@
 // The boxes after the name on `read:` and `on:` lines and on a counting map's lines, which show each name's value or
 // firings during a session's flight, in the kit's lime for a live value on a 10% tint of it, in the shape of fsc-editor's
-// box, with 3px corners (record/areas/profiles/04-the-extension-in-the-sim.md, "The box"). `serve` sends each open file's
-// boxes, and this gives each kind its look in each palette. It imports nothing of VS Code's, so Node's test runner tests
-// it alone.
+// box, with 3px corners. `serve` sends each open file's boxes, and this gives each kind its look in each palette. It
+// imports nothing of VS Code's, so Node's test runner tests it alone.
 
 import type { Palette } from "./palette.ts"
 

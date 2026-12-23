@@ -1,8 +1,7 @@
 // The display picker, in Run's place: a row for each of the cockpit's panels, from their `hello`s, ticked for those
-// already in `displays`, with the row you're on outlined in the sim, which is how you tell which panel a key names
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The display picker"). The keys and the mouse reach the same
-// rows: Up and Down move, Space ticks, Enter selects the ticked rows, Escape closes the picker as its title's button
-// does, and a click moves to a row and ticks it.
+// already in `displays`, with the row you're on outlined in the sim, which is how you tell which panel a key names.
+// The keys and the mouse reach the same rows: Up and Down move, Space ticks, Enter selects the ticked rows, Escape
+// closes the picker as its title's button does, and a click moves to a row and ticks it.
 
 import { Button, Checkbox, cx, fadeMask, NO_SCROLLBAR, useScroller } from "@dualinput/ui"
 import { useEffect } from "react"

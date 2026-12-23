@@ -1,6 +1,5 @@
 //! One entry's write outside a sync, which the profile extension's Run makes with a value its
-//! author types, and the write's plan, which Run's preview shows
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "The sync engine's single write").
+//! author types, and the write's plan, which Run's preview shows.
 //!
 //! Both build the write the same way, and only `write_once` starts it, so from the same
 //! readings the preview is what Run then sends.

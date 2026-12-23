@@ -1,7 +1,5 @@
 //! What the editor shows of the sim: the boxes after `read:` and `on:` lines, which
-//! `dualInput/values` carries, and the Dual Input panel's view, which `dualInput/panel` carries
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "Live values" and "The Dual Input
-//! panel").
+//! `dualInput/values` carries, and the Dual Input panel's view, which `dualInput/panel` carries.
 //!
 //! The view's types serialize to the JSON src/apps/profile-extension/panel/src/view.ts reads, a
 //! `PanelView` without its `palette`, which the extension adds; the test
@@ -66,9 +64,7 @@ pub(crate) struct BuildView {
     pub(crate) why: Option<NotLoaded>,
 }
 
-/// Why the sim doesn't run the profile's bundle in the local folder, for the author to act on
-/// (record/areas/profiles/log.md, "2026-12-04: The status island says why a saved profile isn't
-/// in the sim").
+/// Why the sim doesn't run the profile's bundle in the local folder, for the author to act on.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub(crate) enum NotLoaded {
@@ -278,7 +274,7 @@ pub(crate) struct FieldShown {
 }
 
 /// The loaded aircraft, by the path the core matches a profile on, and what in the open profile
-/// covers it (record/areas/profiles/07-adding-an-aircraft.md, "The island").
+/// covers it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub(crate) struct AddView {
     pub(crate) title: String,

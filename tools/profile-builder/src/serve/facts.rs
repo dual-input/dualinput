@@ -1,7 +1,7 @@
 //! What the sim's features read of a profile's or a module's text: its maker and model, each name
 //! call on a `read:` or `on:` line with how its line watches it, each entry with whether it writes and
 //! who owns it, its `import` and `displays` with each item's variants, and its `aircraft:` and
-//! `variants:` (record/areas/profiles/04-the-extension-in-the-sim.md, 07-adding-an-aircraft.md).
+//! `variants:`.
 //!
 //! It reads the engine's tree, which holds each node's place, so a file whose YAML doesn't parse
 //! has no facts, and the server keeps the ones its last text that parsed gave. The code lenses

@@ -1,5 +1,5 @@
 // Tests the boxes' look for each kind in each palette, the split of a file's boxes by kind, and where on its line a box
-// goes (record/areas/profiles/04-the-extension-in-the-sim.md, "The box").
+// goes.
 //
 //   node --test src/apps/profile-extension/src/boxes.test.ts
 

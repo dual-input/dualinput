@@ -1,6 +1,5 @@
 //! The display picker: its rows, from the cockpit panels' `hello`s, and Sync's edit, which writes
-//! the ticked rows into `displays` (record/areas/profiles/04-the-extension-in-the-sim.md, "The
-//! display picker").
+//! the ticked rows into `displays`.
 
 use std::collections::{BTreeMap, BTreeSet};
 

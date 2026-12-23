@@ -1,6 +1,5 @@
 //! Sim variables, the platform's way for any feature to read and write the sim's variables and
-//! fire its events by the names a profile writes, each kind of name by its route
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "Reaching the sim by name"):
+//! fire its events by the names a profile writes, each kind of name by its route:
 //!
 //! | Name | Watch | Act |
 //! | --- | --- | --- |

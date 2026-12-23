@@ -1,7 +1,6 @@
 // Tests Run following the cursor in the extension: a move tells the server where the cursor is once it has rested
-// `SETTLE`, only while the panel shows Run, and a move still settling is dropped when told to stop
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "Run"). The server decides what Run shows, which
-// tools/profile-builder/src/serve/tests/sim.rs tests.
+// `SETTLE`, only while the panel shows Run, and a move still settling is dropped when told to stop. The server
+// decides what Run shows, which tools/profile-builder/src/serve/tests/sim.rs tests.
 //
 //   node --test src/apps/profile-extension/src/follow.test.ts
 

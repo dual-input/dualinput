@@ -65,8 +65,7 @@ impl Clients {
     /// module's rule asks what features watch through sim variables, and a feature's watch
     /// reaches sim variables in a call it queues as it handles `ProfileLoaded`, which runs after
     /// this one. So the answers, and the check for a panel that never comes, go in a call of
-    /// their own, queued behind those (record/areas/profiles/04-the-extension-in-the-sim.md,
-    /// "Reaching the sim by name").
+    /// their own, queued behind those.
     pub(crate) fn loaded(me: &mut Clients, _: (), cx: &mut Cx) {
         me.profile.loaded = true;
         cx.call(Clients::answer_loaded, ());

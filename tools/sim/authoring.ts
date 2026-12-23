@@ -1,11 +1,10 @@
 // Authoring's cases in the sim, for one session with someone at the sim, in the Black Square
-// Baron 58P (record/areas/profiles/04-the-extension-in-the-sim.md, "Cases"). The real core flies
-// the 58P and hosts, and the script plays the profile extension's language server, `serve`,
-// through the bench's fake (tools/bench/serve.ts), with the test profiles' 58P open: every name on
-// its `read:` and `on:` lines, and the bundle the tree's builder makes of it. State sync acts only with a
-// crew, so a bench core on a stand-in joins as the second pilot, as in tools/sim/state-sync.ts,
-// for the cases on state sync's routes, and stays for every case. A sampler in the ADF
-// radio's panel reads what each case changes, frame by frame, through the sim's inspector, and
+// Baron 58P. The real core flies the 58P and hosts, and the script plays the profile extension's language
+// server, `serve`, through the bench's fake (tools/bench/serve.ts), with the test profiles' 58P open:
+// every name on its `read:` and `on:` lines, and the bundle the tree's builder makes of it. State sync
+// acts only with a crew, so a bench core on a stand-in joins as the second pilot, as in
+// tools/sim/state-sync.ts, for the cases on state sync's routes, and stays for every case. A sampler in
+// the ADF radio's panel reads what each case changes, frame by frame, through the sim's inspector, and
 // the script writes report.txt in the run's folder.
 //
 //   node tools/build.ts install                     with the sim closed
@@ -56,7 +55,7 @@ const OUT = path.join(ROOT, "target", "bench", "release-with-checks")
 const PROFILE = path.join(TEST_PROFILES, "aircraft", "bksq-baronpro.yaml")
 const BARON = /baronpro/i
 
-/** The budgets (record/areas/profiles/04-the-extension-in-the-sim.md, "Budgets"). */
+/** The budgets. */
 const BOX_WITHIN_MS = 150
 const RUN_WITHIN_MS = 100
 
@@ -203,8 +202,7 @@ async function run(program: string): Promise<void> {
 
   // `serve` connects once the session's flight has started, as when an author opens VS Code
   // mid-flight, so authoring calls back every panel told `none` at the session's start, which
-  // the picker then lists (record/areas/profiles/04-the-extension-in-the-sim.md, "Every panel
-  // stays while the extension is connected").
+  // the picker then lists.
   serve = new FakeServe(data)
   const arrivals = stampArrivals(serve)
   await serve.ready()

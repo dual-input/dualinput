@@ -24,7 +24,7 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/profiles/08-the-mcp-server.md](areas/profiles/08-the-mcp-server.md): the MCP server through which an AI tool helps a profile's author, and how `authoring` serves several clients at once.
 - [areas/profiles/09-getting-and-submitting.md](areas/profiles/09-getting-and-submitting.md): how an author gets the profiles and submits a change with no git, and the submission bot that carries it from Discord to live.
 - [areas/profiles/bot-setup.md](areas/profiles/bot-setup.md): everything the submission bot depends on outside this repository, and how to make or redo each piece.
-- [areas/profiles/log.md](areas/profiles/log.md): what our experiments and the build found about the tools for writing profiles: the profile extension's tools in the sim, the recorder, the Sync log, the MCP server, and the submission bot.
+- [areas/profiles/log.md](areas/profiles/log.md): what our experiments and the build found about the tools for writing profiles: the recorder, the Sync log, the MCP server, and the submission bot.
 - [areas/product/plan.md](areas/product/plan.md): Dual Input's master plan, the steps from ideas to a released v1, and where each one stands.
 - [areas/product/01-aims.md](areas/product/01-aims.md): who Dual Input is for, what it aims at, what it won't do, and its relay and license commitments.
 - [areas/product/02-users.md](areas/product/02-users.md): the kinds of pilots Dual Input is designed for, and the problems each runs into.

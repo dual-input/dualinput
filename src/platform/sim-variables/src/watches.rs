@@ -2,8 +2,7 @@
 //! however many features watch it, and keeps its last reading, so a feature that starts
 //! watching it later gets that reading at once. A watch already live in the sim reports only
 //! changes (read in src/engines/sim-client/src/client.rs, `watch_on`, `FLAG_CHANGED`), so a
-//! profile reloaded in a test session would otherwise never read its switches
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "Reaching the sim by name").
+//! profile reloaded in a test session would otherwise never read its switches.
 
 use std::collections::BTreeMap;
 
@@ -19,9 +18,7 @@ pub(crate) enum Source {
     /// `L('X')` and `L('X', 'Number')` are one. SimConnect takes a `Z:` by its prefix, on the
     /// object a request names, which for a profile is the user's aircraft (documented,
     /// SimConnect_AddToDataDefinition, "Z (or L:1) variables"), and an `O:` the same way, by its
-    /// component's path and its name (measured on MSFS 2024, 2026-12-03,
-    /// record/areas/profiles/log.md, "An `O:` variable reads and writes through SimConnect in
-    /// either kind of aircraft").
+    /// component's path and its name (measured on MSFS 2024, 2026-12-03).
     Variable { name: String, unit: String },
     /// A `K:` event, which one listen hears.
     Key(String),

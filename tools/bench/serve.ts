@@ -2,8 +2,7 @@
 // bench core, which speaks authoring's protocol from the message crate's types: it finds the
 // core through `port.json`, says hello as `profile-extension` with no Origin, watches the slice
 // `authoring`, sends `authoring.open`, `authoring.panel`, and `authoring.run`, and on each new
-// socket sends its last `open`, its bundle included, and its last `panel` again
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
+// socket sends its last `open`, its bundle included, and its last `panel` again.
 
 import fs from "node:fs"
 import path from "node:path"

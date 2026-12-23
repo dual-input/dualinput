@@ -1,7 +1,6 @@
 //! The instrument inspector: what it holds for the `read:` line it opened on, its view, from the
 //! panels' `hello`s and the list `authoring` carries from the instrument's panel, and the pick's
-//! edit of that line (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows
-//! an instrument's fields as a tree, and names the instrument as the display picker does").
+//! edit of that line.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;

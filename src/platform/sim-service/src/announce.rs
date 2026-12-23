@@ -39,8 +39,7 @@ pub fn announce(cx: &Cx, session: bool) {
 /// Asks for every cockpit panel again: the announcement's `panels` count goes up, and goes out
 /// at once, so each panel told `none` under the count before connects again and is answered
 /// anew, as the profile extension's feature `authoring` asks for every panel as its server
-/// connects (record/areas/profiles/04-the-extension-in-the-sim.md, "Every panel stays while the
-/// extension is connected").
+/// connects.
 pub fn recall_panels(cx: &Cx) {
     cx.call(SimService::recall, ());
 }

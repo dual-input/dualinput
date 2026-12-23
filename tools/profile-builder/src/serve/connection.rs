@@ -1,5 +1,4 @@
-//! The socket to the author's own core, through which `serve` reaches the sim
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection"). A thread of its own
+//! The socket to the author's own core, through which `serve` reaches the sim. A thread of its own
 //! runs the WebSocket client on a current-thread tokio runtime, and hands what the core sends to
 //! the rest of `serve` over a crossbeam channel, which `serve`'s loop waits on beside the editor's.
 //!

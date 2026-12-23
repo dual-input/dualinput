@@ -1,7 +1,6 @@
 //! Authoring's messages: what the profile extension's language server, `dualinput-profile-builder
 //! serve`, sends the core's feature `authoring` as commands, the slice `authoring` it watches, and
-//! what `authoring` and its panel modules `outline` and `inspector` tell each other
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
+//! what `authoring` and its panel modules `outline` and `inspector` tell each other.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -192,8 +191,7 @@ pub struct FieldList {
 /// One row of an instrument's tree, in the instrument's field order, `depth` levels in from its
 /// own fields at 0, with `name` the part of `path` the row shows, so an open object's rows follow
 /// it a level deeper, and a chain of objects that each hold only the next is one row, named as
-/// `mainScreen._instance` (record/areas/profiles/log.md, "2026-11-28: The instrument inspector
-/// shows an instrument's fields as a tree, and names the instrument as the display picker does").
+/// `mainScreen._instance`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "t", rename_all = "kebab-case")]
 #[ts(export, export_to = "authoring/")]

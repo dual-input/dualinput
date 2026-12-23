@@ -2,9 +2,7 @@
 //! sees a wrong path where the name's box or Run's preview would otherwise show a value. SimConnect
 //! takes any path, and one that names no component reads and writes a variable every such path
 //! shares, so a wrong path reads back what a Run wrote and moves nothing in the cockpit. An alias
-//! that names no model or attachment reads 0 and drops a write (measured on MSFS 2024, 2026-12-03,
-//! record/areas/profiles/log.md, "An `O:` variable reads and writes through SimConnect in either
-//! kind of aircraft").
+//! that names no model or attachment reads 0 and drops a write (measured on MSFS 2024, 2026-12-03).
 //!
 //! So authoring writes a marker at a made-up path with the name's alias and variable, reads it
 //! there and at the name's own path, and puts back what the made-up path held: a name that reads
@@ -17,8 +15,8 @@
 //! rounds, one at a time: a round takes every name waiting, reads each made-up path, writes the
 //! marker into each, and reads each made-up path and each name together. A wrong path in the
 //! session's own profile shares the made-up path's variable too, so state sync sees the marker
-//! come and go there, and sends both changes to the crew, a known limit of
-//! record/areas/profiles/04-the-extension-in-the-sim.md's note of 2026-12-03.
+//! come and go there, and sends both changes to the crew, a limit we accepted, since without the
+//! check that path would sync nothing at all.
 
 use std::collections::{BTreeMap, BTreeSet};
 

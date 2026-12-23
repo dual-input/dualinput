@@ -1,7 +1,5 @@
 // Authoring's panel module that lists one instrument's fields for the profile extension's
-// instrument inspector, so an author sees what an `instrument()` path can name
-// (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows an instrument's
-// fields as a tree, and names the instrument as the display picker does").
+// instrument inspector, so an author sees what an `instrument()` path can name.
 //
 // It only reads, each read in a try, and installs no listener or wrapper, so nothing of it sits in
 // the pilot's input path, and a gauge whose read throws keeps running; `window.DUALINPUT_BRIDGE_UNLOCK()`
@@ -12,7 +10,7 @@
 // its panels, once within a second of a walk of all of them, which nothing proves caused it. So
 // the module never walks a whole instrument: it walks only the objects that show open, sizes each
 // object it meets by counting at most 51 of its rows, and stops at a ceiling, marking the list
-// cut short (measured on MSFS 2024, 2026-11-28, record/areas/profiles/log.md).
+// cut short (measured on MSFS 2024, 2026-11-28).
 
 import type { FieldItem } from "../../../../engines/messages/ts/authoring/FieldItem.ts"
 import type { FieldList } from "../../../../engines/messages/ts/authoring/FieldList.ts"
@@ -42,8 +40,7 @@ const BIG_OVER = 50
 /**
  * The most own properties one walk reads, sizing included, past which it stops and marks the list
  * cut short. All 149,333 rows of the WT530 took 311ms in its panel, about 2µs a row, so a walk at
- * the ceiling takes about 4ms of every 250ms (measured on MSFS 2024, 2026-11-28,
- * record/areas/profiles/log.md).
+ * the ceiling takes about 4ms of every 250ms (measured on MSFS 2024, 2026-11-28).
  */
 const MOST_READS = 2000
 
@@ -69,15 +66,14 @@ const READ_TEXT = 4 * 1024
  * Most are the fields Asobo's base classes, `UIElement`, `TemplateElement`, and `BaseInstrument`,
  * assign, as `this.electricity =` (read in the sim's html_UI/JS/common.js and
  * html_UI/Pages/VCockpit/Instruments/Shared/BaseInstrument.js, MSFS 2024, 2026-11-28), of which
- * each of the C172's six instruments held 63 or 64 (measured on MSFS 2024, 2026-11-28,
- * record/areas/profiles/log.md). The last two, `eventBus` and `eventMappings`, are where gauges keep the plumbing of
- * their events.
+ * each of the C172's six instruments held 63 or 64 (measured on MSFS 2024, 2026-11-28). The last two, `eventBus` and
+ * `eventMappings`, are where gauges keep the plumbing of their events.
  *
  * The base classes' fields are written here rather than read from the classes' source as the panel
  * runs. Taking that source with `Function.prototype.toString` and then walking the PMS50 GTN 750
  * crashed MSFS 2024 within seconds every time, where either alone ran clean (measured on MSFS 2024,
- * 2026-11-28, record/areas/profiles/log.md). When a sim update adds a field to those classes, add
- * it here, since until then it shows as the gauge's own.
+ * 2026-11-28). When a sim update adds a field to those classes, add it here, since until then it
+ * shows as the gauge's own.
  */
 export const COMMON_FIELDS: readonly string[] = [
   "isSelectableThisFrame",
@@ -184,8 +180,8 @@ function isObject(v: unknown): v is object {
  * own data. A browser object, such as a window, a style, or a typed array, keeps its state in the
  * browser's native code, and asking it for a property's descriptor can run that code, which in a
  * panel being torn down may touch what the sim has freed. MSFS 2024 crashed in WebKit's WTF.dll
- * with the inspector open on the Baron 58P (measured on MSFS 2024, 2026-11-28,
- * record/areas/profiles/log.md), so such an object is one row, by its class, and never entered.
+ * with the inspector open on the Baron 58P (measured on MSFS 2024, 2026-11-28), so such an object
+ * is one row, by its class, and never entered.
  */
 function walkable(v: object): boolean {
   let tag = ""

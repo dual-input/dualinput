@@ -1,8 +1,7 @@
 // The Dual Input panel, the extension's view in VS Code's secondary side bar: an island for the status line and the
 // profile's build, one for Run on one entry, or the display picker or adding the loaded aircraft in its place, the
-// recorder's, and the MCP server's, drawn with the kit in the palette that matches VS Code's theme
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The Dual Input panel"). It draws from a `PanelView` alone, so
-// the extension wires it to `serve` by posting views and answering the host's calls.
+// recorder's, and the MCP server's, drawn with the kit in the palette that matches VS Code's theme. It draws from a
+// `PanelView` alone, so the extension wires it to `serve` by posting views and answering the host's calls.
 
 import { Button, Card, cx, Root } from "@dualinput/ui"
 import { Info, Plane, Play, SquareMousePointer, X } from "lucide-react"

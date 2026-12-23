@@ -11,8 +11,7 @@
 //! it began.
 //!
 //! In a session's flight, it reaches the sim through the author's own core, as one more of its
-//! clients, over a socket a thread of its own holds (record/areas/profiles/
-//! 04-the-extension-in-the-sim.md, "The connection").
+//! clients, over a socket a thread of its own holds.
 
 mod connection;
 mod convert;

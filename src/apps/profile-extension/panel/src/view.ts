@@ -1,7 +1,7 @@
 // What the Dual Input panel shows, and what it calls back. The extension builds a `PanelView` from `serve`'s messages and
 // posts it to the webview, and the panel draws from it alone, so the panel holds none of the sim's state and the dev page
 // can feed it any state by hand. A call on `PanelHost` goes back to the extension, which sends `serve` the matching
-// `authoring.panel` or `authoring.run` (record/areas/profiles/04-the-extension-in-the-sim.md, "The Dual Input panel").
+// `authoring.panel` or `authoring.run`.
 
 import type { Syntax } from "../../src/syntax.ts"
 
@@ -136,11 +136,10 @@ export type BuildView = {
 }
 
 /**
- * Why the sim doesn't run the profile's bundle in the local folder (record/areas/profiles/log.md, "2026-12-04: The status
- * island says why a saved profile isn't in the sim"). `uncovered` names the loaded aircraft by its `A:TITLE`, which none of
- * the bundle's variants cover, so Dual Input never offers the bundle to the session. `unreadable` gives the first error
- * Dual Input found in the bundle, such as "`O` isn't a name" from a profile engine older than the extension's. And
- * `other-build` is a Dual Input of the extension's release, `version`, from another build.
+ * Why the sim doesn't run the profile's bundle in the local folder. `uncovered` names the loaded aircraft by its `A:TITLE`,
+ * which none of the bundle's variants cover, so Dual Input never offers the bundle to the session. `unreadable` gives the
+ * first error Dual Input found in the bundle, such as "`O` isn't a name" from a profile engine older than the extension's.
+ * And `other-build` is a Dual Input of the extension's release, `version`, from another build.
  */
 export type NotLoaded = { kind: "uncovered"; aircraft: string } | { kind: "unreadable"; error: string } | { kind: "other-build"; version: string }
 
@@ -200,9 +199,8 @@ export type Body =
 /**
  * The instrument inspector, for the `read:` line it opened on: first the cockpit's instruments, with the one you're on
  * outlined in the sim, then one instrument's fields with their live values, and a pick writes the field's
- * `instrument()` into that line (record/areas/profiles/log.md, "2026-11-28: The instrument inspector shows an
- * instrument's fields as a tree, and names the instrument as the display picker does"). A line that already names an
- * instrument the cockpit holds opens on that instrument's fields.
+ * `instrument()` into that line. A line that already names an instrument the cockpit holds opens on that instrument's
+ * fields.
  */
 export type InspectorView =
   | { kind: "instruments"; instruments: InstrumentRow[]; active: string }
@@ -244,8 +242,8 @@ export type FieldItem =
 export type FieldValue = { kind: "number" | "boolean" | "text" | "empty" | "object"; text: string }
 
 /**
- * The loaded aircraft, by the path the core matches a profile on, and what in the open profile covers it
- * (record/areas/profiles/07-adding-an-aircraft.md, "The island").
+ * The loaded aircraft, by the path the core matches a profile on, and what in the open profile covers
+ * it.
  */
 export type AddView = {
   /** Its `A:TITLE`, as `C172SP G1000 Passengers Skis`, which names it for a person and plays no part in a match. */

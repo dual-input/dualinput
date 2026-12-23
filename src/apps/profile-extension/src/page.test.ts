@@ -1,5 +1,5 @@
 // Tests the page of the extension's webviews, the Dual Input panel's and the Sync log's, and the Content Security Policy
-// it runs under (record/areas/profiles/04-the-extension-in-the-sim.md, "The Dual Input panel").
+// it runs under.
 //
 //   node --test src/apps/profile-extension/src/page.test.ts
 

@@ -1,7 +1,6 @@
 // The messages between the Dual Input panel's webview and the extension. The extension posts each `PanelView` that
 // `serve` sends, and the webview posts each of `PanelHost`'s calls back, so the panel draws in the webview as it draws on
-// its dev page, with the extension standing where the dev page's stand-in stands
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The connection").
+// its dev page, with the extension standing where the dev page's stand-in stands.
 
 import type { Adding, Going, PanelView } from "./view.ts"
 

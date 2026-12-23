@@ -1,8 +1,7 @@
 //! The features that need the sim, through the server, with the author's core faked behind the
-//! connection's channels (record/areas/profiles/04-the-extension-in-the-sim.md, "Cases"): what
-//! `serve` sends `authoring`, the boxes and the panel's view it makes of the slice, the code
-//! lenses, the panel's commands, the picker's Sync, a new socket, and the views as the
-//! extension's types read them.
+//! connection's channels: what `serve` sends `authoring`, the boxes and the panel's view it makes
+//! of the slice, the code lenses, the panel's commands, the picker's Sync, a new socket, and the
+//! views as the extension's types read them.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

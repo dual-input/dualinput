@@ -1,10 +1,9 @@
 // Authoring's panel module, which outlines in the sim the instrument the profile extension's
-// display picker is on, so an author walking the list sees which display each row is
-// (record/areas/profiles/04-the-extension-in-the-sim.md, "The display picker"). Its box passes
-// every press, with `pointer-events: none` and no listener, so nothing of it sits in the pilot's
-// input path, and its `stop` removes every box, as `window.DUALINPUT_BRIDGE_UNLOCK()` stops it
-// with every module. It runs in Coherent GT, so it keeps to ES2017, and esbuild compiles it to
-// es2017.
+// display picker is on, so an author walking the list sees which display each row is. Its box
+// passes every press, with `pointer-events: none` and no listener, so nothing of it sits in the
+// pilot's input path, and its `stop` removes every box, as `window.DUALINPUT_BRIDGE_UNLOCK()`
+// stops it with every module. It runs in Coherent GT, so it keeps to ES2017, and esbuild compiles
+// it to es2017.
 
 import type { Outline } from "../../../../engines/messages/ts/authoring/Outline.ts"
 import { keyFor, type PanelCtx, type PanelModuleDef } from "../../../../platform/panel-bridge/src/bridge.ts"

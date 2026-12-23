@@ -1,7 +1,6 @@
 // Adding the loaded aircraft, in Run's place: the aircraft by the path the core matches a profile on, what in the open
 // profile covers it now and why an author would add more, and a choice of its preset or its whole folder, into the
-// variant the author names (record/areas/profiles/07-adding-an-aircraft.md, "The island"). A choice whose path a variant
-// already names is closed, so Add never writes a path twice.
+// variant the author names. A choice whose path a variant already names is closed, so Add never writes a path twice.
 
 import { Button, Card, cx, fadeMask, Input, NO_SCROLLBAR, RadioGroup, RadioGroupItem, useScroller } from "@dualinput/ui"
 import { Check, Plus } from "lucide-react"

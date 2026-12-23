@@ -1,8 +1,6 @@
 //! What authoring holds while it serves a client in this pilot's flight: the names it watches,
 //! the open text's bundle in an engine of its own, Run, its preview and its revert notice, the
-//! outline of the display picker's and the instrument inspector's row, and the inspector's list
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "What
-//! `authoring` does").
+//! outline of the display picker's and the instrument inspector's row, and the inspector's list.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -28,9 +26,8 @@ use crate::names::{self, For, Key, Names, Read, key_of};
 use crate::{Authoring, PanelSeen};
 
 /// How long after a Run's last action its revert notice watches for the value to come back,
-/// which caught 97.4% of the 6,760 reverts fsc-editor saw across 101 variables
-/// (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run"), and so how long the
-/// slice reports the Run as `going`. `QUIET_FOR` in src/apps/mcp-server/src/tools.rs waits a
+/// which caught 97.4% of the 6,760 reverts fsc-editor saw across 101 variables, and so how long
+/// the slice reports the Run as `going`. `QUIET_FOR` in src/apps/mcp-server/src/tools.rs waits a
 /// little past it, so change both together.
 const REVERT_WINDOW: Duration = Duration::from_secs(1);
 
@@ -148,8 +145,7 @@ impl Live {
     /// The open files' names, which an open sends each time the author's typing pauses. Read on
     /// the loop, they took that input to a handler's 1ms and past it, so a job reads them, as
     /// `load` reads a bundle, and its result only starts their watch. The 58P's 230 names took
-    /// 426 to 586µs of an input of 817 to 1,070µs (record/areas/profiles/log.md, "2026-11-28: An
-    /// open's names are read in a job, off the loop").
+    /// 426 to 586µs of an input of 817 to 1,070µs (measured on our development machine, 2026-11-28).
     ///
     /// Until a `Live`'s first read lands, the slice shows the client's names as waiting, and
     /// after it, the last read's names until the next lands. A newer open's job takes the place

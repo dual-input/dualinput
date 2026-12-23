@@ -1,6 +1,5 @@
 //! Adding the loaded aircraft: which of the open profile's variants covers it, the ID its field
-//! starts with, and Add's edit, which writes its preset's path or its folder into `variants`
-//! (record/areas/profiles/07-adding-an-aircraft.md).
+//! starts with, and Add's edit, which writes its preset's path or its folder into `variants`.
 //!
 //! A path here is the core's, cut below `SimObjects\Airplanes\` and lowercased, as
 //! `asobo_c172sp_g1000/presets/asobo/c172sp_avionics_passengers_skis`, whose first part is the

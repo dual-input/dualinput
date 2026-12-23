@@ -1,5 +1,5 @@
-//! Sim variables' messages: what its two panel modules tell the core and what the core tells them
-//! (record/areas/profiles/04-the-extension-in-the-sim.md, "Reaching the sim by name").
+//! Sim variables' messages: what its two panel modules tell the core and what the core tells
+//! them.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

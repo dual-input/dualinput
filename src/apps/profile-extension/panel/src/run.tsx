@@ -1,6 +1,6 @@
 // Run, for the entry whose Run lens you clicked, or the entry the editor's cursor settled in since: its live value, the
 // value field, the values its watch has seen, what Run sends for the value typed, and a notice when the aircraft puts a
-// run's value back (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run").
+// run's value back.
 
 import { Button, Card, cx, fadeMask, Input, Link, NO_SCROLLBAR, Tooltip, useScroller } from "@dualinput/ui"
 import { CircleAlert, Lock, Play, RotateCcw } from "lucide-react"

@@ -13,8 +13,7 @@ description = "Checks each profile and builds its bundle, for authors and CI, an
 # The connection to the author's core is a WebSocket client, tokio-websockets 0.13.3, the
 # implementation the core's own server and the desktop app's client use, so the workspace stays
 # at one, on a current-thread tokio runtime in a thread of its own, which hands the core's
-# messages to the rest of the server over crossbeam (record/areas/profiles/
-# 04-the-extension-in-the-sim.md, "The connection"). Its `client` feature needs a SHA-1 and a
+# messages to the rest of the server over crossbeam. Its `client` feature needs a SHA-1 and a
 # random source, and sha1_smol and getrandom are the ones the lockfile already builds it with, so
 # the client adds no package. futures-util gives the socket's `send` and `next`, as in the core.
 #

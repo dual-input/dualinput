@@ -1,7 +1,7 @@
 //! What `authoring` watches through sim variables: every name the open files' `read:` and `on:`
 //! lines name, and every name its engine's bundle reads, so a write function sees `state` as this
 //! cockpit stands. For each it keeps the last reading or error, its firings, and its distinct
-//! values (record/areas/profiles/04-the-extension-in-the-sim.md, "What `authoring` does").
+//! values.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -14,7 +14,7 @@ use sim_variables::{Got, VariablesCx, VariablesEvent, Watch};
 use sync_engine::Watching;
 
 /// The most distinct values a name keeps, one more than the panel shows, so it tells 8 from
-/// more than 8 (record/areas/profiles/04-the-extension-in-the-sim.md, "The panel's Run").
+/// more than 8.
 const KEPT: usize = 9;
 
 /// A name as it's watched: the name call as `Name`'s `Display` writes it, so two spellings of

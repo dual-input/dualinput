@@ -1,6 +1,6 @@
 //! A file's keys and list items, where each sits and what it holds, for a reader outside the
 //! language that needs places in a file mid-edit, whose YAML may not parse, as the extension's code
-//! lenses do (record/areas/profiles/04-the-extension-in-the-sim.md, "Starting one").
+//! lenses do.
 
 use crate::Pos;
 use crate::outline::{self, Head, Item};

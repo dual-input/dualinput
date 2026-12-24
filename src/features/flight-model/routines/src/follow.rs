@@ -40,10 +40,11 @@ const AT_ONCE_M: f64 = 1_000.0;
 /// placement moves the aircraft, for `Follow` to take the avatar along, in meters; past either,
 /// the pilot stays where they stand. An avatar farther off isn't a pilot beside the aircraft,
 /// since even an A380's wingtip is only 40m out, and `Follow` reads the avatar during the Ready to
-/// fly cutscene, where what the sim gives for it is unmeasured, so a place read wrong, such as a
-/// latitude of 0, would carry the pilot far off. A longer move would carry them at their old
-/// altitude above sea level, which at another airport is under the ground or above it, while the
-/// only move measured was 4m on a level apron (user, 2026-12-06).
+/// fly cutscene, where the one run that logged it had the avatar's new place 0.4s before `Follow`
+/// moved it (the 58P, 2026-12-17), so a place read wrong, such as a latitude of 0, would carry the
+/// pilot far off. A longer move would carry them at their old altitude above sea level, which at
+/// another airport is under the ground or above it, while the only move measured was 4m on a level
+/// apron (user, 2026-12-06).
 const BESIDE_M: f64 = 100.0;
 
 /// The most samples `Follow` keeps. At 20 a second, the delay's 400ms holds 8, so this many

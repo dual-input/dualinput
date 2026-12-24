@@ -2,7 +2,9 @@
 //!
 //! A hand goes out on a spring damped just enough not to overshoot, 95% of the way in 0.15s,
 //! and back to rest or to a grip along a curve that sags 6cm toward its shoulder and eases out
-//! by 1 − (1 − t)³ over 0.3s, as our probe p27 drove them (measured on MSFS 2024, 2026-10-04);
+//! by 1 − (1 − t)³ over 0.3s. Those times and the 6cm are our probe p27's, tuned by eye on MSFS
+//! 2024 on 2026-10-04, whose way home sagged down and in toward the body instead, and sagged less
+//! and took less time from nearer (experiments/areas/avatars/p27-a350-figure.mjs, `startReturn`);
 //! the head closes 1 − e^(−dt/0.12s) of what's left each frame, as the probe p25's did (read in
 //! experiments/areas/avatars/p25-figure-hands.mjs, `EASE_S`). A part within what shows of its
 //! target, at rest, snaps to it, so it stops changing and `Figure` stops writing it.

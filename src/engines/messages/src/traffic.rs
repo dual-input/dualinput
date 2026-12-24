@@ -108,8 +108,9 @@ pub struct State {
     /// `A:GEAR HANDLE POSITION`, in percent.
     pub gear: u8,
     /// `A:TRAILING EDGE FLAPS LEFT PERCENT`, `RIGHT`, `A:LEADING EDGE FLAPS LEFT PERCENT`, and
-    /// `RIGHT`, in percent: the surfaces a model draws, though two of BeyondATC's 737s read 0
-    /// on all four with their flaps out (measured on MSFS 2024, 2026-11-15).
+    /// `RIGHT`, in percent: the surfaces a model draws, though while they read 0, FSLTL's
+    /// airliners put their flaps out by their landing light and height (read in
+    /// fsltl-traffic-base 1.6.1, 2026-12-24).
     pub flaps: [u8; 4],
     /// The five light switches, a bit each in `LIGHTS`' order.
     pub lights: u8,

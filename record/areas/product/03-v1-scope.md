@@ -7,6 +7,9 @@ Decides:     The scope of every v1 feature.
 ```
 
 > **Note**
+> [Hearing ATC](#hearing-atc)'s 130ms left out capturing the sound and filling its first 20ms piece, so ATC plays about 155ms to 185ms behind on one PC ([how far behind shared ATC plays](https://github.com/dual-input/memory/blob/main/notes/findings/how-far-behind-does-shared-atc-play.md); 2026-12-24).
+
+> **Note**
 > From 2026-12-15, in [preflight](#preflight), every pilot works through the checklist, where this document gives it to the PF, and it also holds the items the profile's authors wrote ([the checklist](../interface/decisions.md#the-checklist-takes-any-entry-an-author-writes-and-every-pilot-has-one); user, 2026-12-15).
 > So every pilot may touch what the checklist names during preflight, and nothing beyond it.
 

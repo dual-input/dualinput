@@ -112,7 +112,7 @@ An aircraft that keeps its own fuel model gets its fuel synced through that mode
 ATC audio captured on one machine plays on the other, as in our FS Copilot fork's traffic and ATC work (FS Copilot fork, `record/traffic-atc/docs/01-design.md`).
 A tester asked for the reverse too: the other pilot's mic reaching ATC.
 
-- **Tech:** our FS Copilot fork captured BeyondATC's audio by process and played it back about 130ms later, plus the network delay (measured on MSFS 2024, 2026-09-06, FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 3: the audio path works on one machine — Q10, Q12, Q13 settled").
+- **Tech:** our FS Copilot fork captured BeyondATC's audio by process and played it back about 155ms to 185ms later, plus the network delay ([how far behind shared ATC plays](https://github.com/dual-input/memory/blob/main/notes/findings/how-far-behind-does-shared-atc-play.md)).
 - **Open questions:** capturing by process reaches any ATC app that runs as its own process, but the sim's own ATC plays from the sim's process with the rest of its sound (unverified).
   Sending the other pilot's mic to VATSIM, SayIntentions, or BeyondATC is an integration for each.
   How a pilot chooses when their mic goes to ATC: a push-to-talk key in Dual Input, a toggle in [Dual Input's interface](#dual-inputs-interface-in-the-efb-and-on-a-tablet), or the aircraft's audio panel where its profile maps one.

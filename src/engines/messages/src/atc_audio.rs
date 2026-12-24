@@ -1,6 +1,5 @@
 //! ATC audio's messages: the ATC host's key, the frames the ATC host's core sends the crew, its
-//! settings, and the slice the ATC audio tab draws from
-//! (record/areas/traffic-atc/01-traffic-and-atc.md, "ATC audio").
+//! settings, and the slice the ATC audio tab draws from.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -40,10 +39,9 @@ impl OneOff for Frame {
 }
 
 /// The programs Automatic captures, the first that's running, by their files' names without
-/// `.exe`: BeyondATC's and SayIntentions', as their Start menu shortcuts start them
-/// (record/areas/traffic-atc/01-traffic-and-atc.md, "The ATC host"). `AUTOMATIC` in
-/// src/features/atc-audio/efb/part.tsx lists them first in the ATC app picker, so change both
-/// together.
+/// `.exe`: BeyondATC's and SayIntentions', as their Start menu shortcuts start them (read on
+/// 2026-10-17). `AUTOMATIC` in src/features/atc-audio/efb/part.tsx lists them first in the ATC
+/// app picker, so change both together.
 pub const AUTOMATIC: [&str; 2] = ["BeyondATC", "SayIntentionsAI"];
 
 /// The ATC app setting: the program the ATC host captures, by its file's name without `.exe`,

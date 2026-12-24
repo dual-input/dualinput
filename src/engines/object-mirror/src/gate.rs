@@ -19,8 +19,7 @@ pub trait Sample: Clone {
 /// stopped until the next heartbeat, lost or not. A repeat at a later time gives the copy a
 /// segment that stands still, and one that comes after a lost stop brings the copy to it a poll
 /// late. FS Copilot repeated the stop at the stop's own time, and a receiving machine that
-/// already held it dropped each repeat as no newer (record/areas/traffic-atc/log.md,
-/// 2026-11-15).
+/// already held it dropped each repeat as no newer (2026-11-15).
 const REPEATS: u32 = 2;
 
 /// What the gate keeps of one object.

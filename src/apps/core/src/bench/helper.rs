@@ -92,8 +92,7 @@ impl BenchHelper {
                 core_helper_service::capture(cx, "bench", capture);
             }
             HelperAct::Stream { on } => {
-                // ATC audio's buffer (record/areas/traffic-atc/01-traffic-and-atc.md, "The
-                // buffer").
+                // ATC audio's buffer.
                 let buffer = on.then_some(Buffer {
                     least_ms: 60,
                     most_ms: 300,

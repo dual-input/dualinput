@@ -1,8 +1,7 @@
 // A test may panic and index freely, which the crate's lints forbid the routine.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
-//! `Traffic`'s cases, on a clock the test steps and feeds it makes
-//! (record/areas/traffic-atc/01-traffic-and-atc.md, "Cases for the bench").
+//! `Traffic`'s cases, on a clock the test steps and feeds it makes.
 
 use std::collections::BTreeMap;
 
@@ -249,8 +248,7 @@ fn moving_copies_frame_time() {
 
 /// The mix of traffic's first session in the sim, natively: 4 copies moving, and 101 parked,
 /// each fed a heartbeat every 5s, which in the sim added about 85µs to our module's update at
-/// p50 while every value was written each frame (record/areas/traffic-atc/log.md, "In the sim,
-/// copies drew at 0.16 on FS Copilot's jitter measure"):
+/// p50 while every value was written each frame (2026-11-15):
 ///   cargo test -p traffic-routines --release -- --ignored --nocapture parked_copies
 #[test]
 #[ignore = "a timing, measured by hand in a release build"]

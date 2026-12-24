@@ -1,10 +1,9 @@
 //! This PC's traffic packs, which every pilot's Traffic tab lists for pilots to compare with
 //! the host's by hand: each folder in a packages folder whose name a known pack starts, with
-//! its manifest's `package_version` (record/areas/traffic-atc/01-traffic-and-atc.md, "Traffic
-//! packs"). It reads folder names and manifests alone, where finding the package of each of the
-//! host's titles would read every `aircraft.cfg` and `livery.cfg`: 2,690 files in our
-//! development machine's Community folder, 2,551 of them in `fsltl-traffic-base` (read on
-//! 2026-10-17).
+//! its manifest's `package_version`. It reads folder names and manifests alone, where finding
+//! the package of each of the host's titles would read every `aircraft.cfg` and `livery.cfg`:
+//! 2,690 files in our development machine's Community folder, 2,551 of them in
+//! `fsltl-traffic-base` (read on 2026-10-17).
 
 use clients::Clients;
 use kernel::{Cx, Job, JobId};

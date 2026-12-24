@@ -574,8 +574,7 @@ impl Sim {
                     self.hold_polls -= 1;
                     objects.pop();
                 }
-                // A poll that finds nothing answers once, with a count of 0
-                // (record/areas/traffic-atc/01-traffic-and-atc.md, "Polling").
+                // A poll that finds nothing answers once, with a count of 0.
                 if out_of == 0 {
                     let none = Data {
                         request,

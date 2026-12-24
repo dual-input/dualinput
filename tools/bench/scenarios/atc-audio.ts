@@ -1,7 +1,6 @@
 // ATC audio between bench cores in a session, each with a stand-in core helper: the ATC host's
 // capture, its frames reaching the other machine's playback stream, the stream's gain from the
-// ATC volume, and the key moving (record/areas/traffic-atc/01-traffic-and-atc.md, "Cases for the
-// bench"). The buffer's cases are the real helper's own tests.
+// ATC volume, and the key moving. The buffer's cases are the real helper's own tests.
 
 import assert from "node:assert/strict"
 import { test, type TestContext } from "node:test"

@@ -6,6 +6,7 @@ Its decisions about the EFB app, the banner, the kit their pages draw with, and 
 Its decision that Go to runs through the menu script, so BlurPage stays, moved the same day, to [why the world map's requests go through a script in the menu](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-the-world-maps-requests-go-through-a-script-in-the-menu.md), under [the menu](https://github.com/dual-input/memory/blob/main/parts/sim/menu.md).
 Its decisions on Join and the take-control button moved on 2026-12-24, to [how Join sets up a joiner's flight](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-join-set-up-a-joiners-flight.md) and [how a pilot takes control](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-pilot-take-control.md).
 Its decision on how a locked display looks moved the same day, to [when a display locks](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-display-lock.md).
+So did its two on traffic and ATC audio, to [why they're two roles](https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-traffic-and-atc-audio-two-roles.md) and [which of a sim's traffic is shared](https://github.com/dual-input/memory/blob/main/notes/decisions/which-of-a-sims-traffic-is-shared.md).
 The ones left here are about other parts of Dual Input, and move with those parts.
 
 ## The Coherent GT check covers the CSS we ship into the sim
@@ -20,40 +21,6 @@ The ones left here are about other parts of Dual Input, and move with those part
   - The check already runs on every JavaScript file we ship into the sim, after each edit and in `tools/check.ts`, from a data file that holds the lists in [Coherent GT's JavaScript and CSS](../architecture/coherent-gt.md) ([the Coherent GT check](../build/01-the-build.md#the-coherent-gt-check)).
   - A list of what the engine drops would pass everything no probe tried, which is where a silent drop hides, while a list of what it keeps fails that CSS where the developer writing it sees the failure.
 - **Leaves out:** its CSS parser; how its data comes from p14's results, so a run of p14 after a sim update refreshes it; and CSS written in a component's markup rather than a stylesheet, which the stage's design of the check settles.
-
-## Traffic and ATC audio are shared apart, each by a switch of its own
-
-Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md) on 2026-12-15.
-
-- **Decided:** traffic and ATC audio are shared as two features, each with its own host and its own switch, and Dual Input doesn't check whether one pilot holds both roles.
-  The Traffic tab's "Share my traffic" writes the traffic host's key, and the ATC audio tab's "Share my ATC" writes the ATC host's, each by itself, so a pilot can share either without the other, and a crew that wants one host for both turns both on.
-  Each role keeps the rest of its row in [the table of roles](../session/01-roles-and-members.md#the-table-of-roles): any pilot takes it at any time by turning their own switch on, which turns the old holder's off, and only leaving the session releases it.
-  On the session page, each host's crew row carries a chip with the icon of the tab whose role they hold, a plane for traffic and a headset for ATC.
-  Each switch sends the session crate's `session.share` with its own role's key, which claims that key alone or releases it, and no request claims several together (user, 2026-11-15).
-  This changes [03-v1-scope](../product/03-v1-scope.md#hearing-atc)'s rule that the traffic host is also the ATC host, [roles and members](../session/01-roles-and-members.md#the-traffic-and-atc-host), the code map's [traffic and ATC switch](../architecture/02-code-map.md#the-traffic-and-atc-switch), and the architecture's tentative decision that [one request claims both](../architecture/decisions.md#traffic-and-atc-audio-each-hold-a-role-and-one-request-claims-both), and [decision 044](../../decisions/044-table-of-roles.md), which gives the two one role that can split ([decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)).
-  Settled by the user on 2026-10-31.
-- **Because:**
-  - Each half has crews that want it alone.
-    ATC without traffic suits a crewmate who can't match the traffic host's traffic packs or scenery, whose copies would go missing, fall back to stand-ins, or float or sink ([traffic sync](../product/03-v1-scope.md#traffic-sync)).
-    Traffic without ATC suits a host whose traffic comes from an injector with no ATC voice.
-    And [decision 044](../../decisions/044-table-of-roles.md) set aside the case that wants two hosts, an ATC app that injects no traffic on one machine beside a traffic injector on another, as too rare for v1.
-  - The two roles already exist, since traffic and ATC audio each declare a key ([02-code-map](../architecture/02-code-map.md#the-traffic-and-atc-switch)), so a switch for each that writes its own key needs nothing a session key doesn't already do, where one host choosing either half would need a rule that both keys name the same pilot (user, 2026-10-31).
-  - One switch for two tabs had no clean place: on one tab and explained on the other, or the same switch on both (user, 2026-10-31).
-  - FS Copilot's build gave traffic and ATC audio a host each (FS Copilot fork, `record/traffic-atc/docs/03-implementation-plan.md`, "Decisions locked with the user (2026-09-06)", row 1).
-- **Leaves out:**
-  - A crew whose ATC and traffic come from two pilots may hear ATC talk about aircraft it doesn't see, since an ATC app works with the traffic in its own pilot's sim (unverified, and likely to differ by app); the crew settles that on voice, as it settles a tussle over a switch ([decision 044](../../decisions/044-table-of-roles.md)).
-
-## Traffic polls within the sim's 200km cap, with no radius setting
-
-- **Decided:** traffic has no radius setting: the traffic host polls AI aircraft and helicopters within 200km, the most the SDK allows, and ground objects within 1km, as before.
-  The sharing pilot's Traffic tab notes, under how traffic sharing works, that traffic is shared as it is, so a slower PC than theirs can struggle, and they then lower the density in their AI traffic app.
-  This changes [03-v1-scope](../product/03-v1-scope.md#traffic-sync), which gives a radius as a setting, [traffic and ATC](../traffic-atc/01-traffic-and-atc.md#settings)'s polling and settings, and [the Traffic and ATC audio tabs](https://github.com/dual-input/memory/blob/main/notes/decisions/what-do-the-traffic-and-atc-audio-tabs-show.md), which held the setting.
-  Settled by the user on 2026-10-31.
-- **Because:**
-  - A smaller radius leaves the aircraft that cost the most: at EGLL, reading AI aircraft within 100km in place of 200km kept 519.3 of 521.2 inputs a second, and within 50km kept 445.5 ([architecture log](../architecture/log.md#2026-10-16-reading-traffic-only-as-it-changes-within-50km-once-a-second-and-the-flight-model-and-camera-at-their-send-rates-would-shrink-p10s-recording-from-45-to-13-mb-an-hour)), so the traffic generators keep their aircraft near the pilot, and the airport's own aircraft, parked and taxiing, stay at any radius a pilot would pick (user, 2026-10-31).
-  - Each copy costs a receiving sim about what the same AI traffic costs the host's: 44.7 fps with none, 38.0 with BeyondATC's 73 aircraft, and 32.5 with 132 copies in FS Copilot's measure ([budgets](../traffic-atc/01-traffic-and-atc.md#budgets)), so lowering the density at its source lightens the host's sim and every receiving sim alike.
-  - A setting that changes little is one more thing every pilot reads past.
-- **Leaves out:** whether a copy far away costs a receiving sim the frame time one at the gate does, which nobody has measured.
 
 ## The desktop app shows Velopack's windows and its own figures, and the build designs the rest
 

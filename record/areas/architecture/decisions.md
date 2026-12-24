@@ -7,6 +7,7 @@ Its five decisions on the figures, that the core works out where a figure's hand
 Its decisions about the core, its clients and the panel bridge, the core helper, and recording moved into the [project memory](https://github.com/dual-input/memory)'s parts [core](https://github.com/dual-input/memory/blob/main/parts/architecture/core.md) and [recording](https://github.com/dual-input/memory/blob/main/parts/architecture/recording.md) on 2026-12-18, so a link to one of them finds no heading here.
 Its decisions about the session, who flies, preflight, pause, and Join moved into the project memory's part [session](https://github.com/dual-input/memory/blob/main/parts/session.md) on 2026-12-24, so a link to one of them finds no heading here either.
 Its decisions about presses on displays, and about plugins, moved into the project memory on 2026-12-24 too, under [pointer sync](https://github.com/dual-input/memory/blob/main/parts/pointer-sync.md) and in [why v1 builds no plugins](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-v1-build-no-plugins.md).
+Its decisions about AI traffic, ATC audio, and the core running Dual Input's audio did too, under [traffic](https://github.com/dual-input/memory/blob/main/parts/traffic.md), [ATC audio](https://github.com/dual-input/memory/blob/main/parts/atc-audio.md), and [the core helper](https://github.com/dual-input/memory/blob/main/parts/architecture/core/helper.md).
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -26,17 +27,6 @@ Numbered as [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-curre
   Settled in node 1.1 by the user, 2026-10-07.
 - **Because:** the sim loads a package only when it boots ([installing and updating](../product/03-v1-scope.md#installing-and-updating)), so the copy has to be right before the sim starts, when the core may not be running yet, and the watcher, which starts with Windows, runs then.
 - **Leaves out:** whether a sim update can change `fs-base-ui` while the sim boots, after the watcher's last check, which no run has tried ([interface log](../interface/log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly)).
-
-## The core runs Dual Input's audio
-
-Numbered as [decision 007](../../decisions/007-core-runs-audio.md) on 2026-10-13.
-
-- **Decided:** the core captures the pilot's microphone and runs the speech recognizer, captures the ATC app's audio by process, and plays ATC and Dual Input's own sounds on the device the pilot picks, in the helper the core starts ([its note](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-cores-input-and-audio-work-run-in-a-helper.md)), so the desktop app stays optional.
-  Settled in node 1.1 by the user, 2026-10-07, and the helper in node 1.3 by the user, 2026-10-08.
-- **Because:**
-  - ATC and the handover cues play with no window open, so a pilot in VR hears them ([hearing ATC](../product/03-v1-scope.md#hearing-atc)).
-  - FS Copilot's desktop process captures the ATC app by process with WASAPI's process loopback and plays it back (read in the FS Copilot fork, `FsCopilot/Audio/`), and the fork's `tools/AtcAudio` captured BeyondATC that way in a live flight (measured on MSFS 2024, 2026-09-06, FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 3: the audio path works on one machine — Q10, Q12, Q13 settled").
-- **Leaves out:** the choice of recognizer, which is made when the voice phrases are built ([the product plan](../product/plan.md#6-probes-that-retire-architecture-risks)).
 
 ## The sim's pages find the core over the CommBus and talk to it over a WebSocket
 
@@ -328,20 +318,6 @@ Numbered as [decision 043](../../decisions/043-driven-entries-and-putting-back.m
     Only the platform can ask every guard, so only the platform can say why not before a pilot presses the button, as [04-order-and-recovery](../sync/04-order-and-recovery.md#catch-up) asks (node 5.1's review, 2026-10-14).
 - **Leaves out:** which hooks plugins reach through QuickJS-ng, for node 6's design of plugins, once the features they may plug into are designed (user, 2026-10-14).
 
-## Traffic and ATC audio each hold a role, and one request claims both
-
-> **Note**
-> Since 2026-10-31, each switch writes its own feature's key, and nothing sends the request that claims both, since [traffic and ATC audio are shared apart](../interface/decisions.md#traffic-and-atc-audio-are-shared-apart-each-by-a-switch-of-its-own) (user).
-
-- **Decided:** traffic declares the traffic host's key and ATC audio the ATC host's, and the platform offers one request that claims several keys together, refused whole if any guard denies one.
-  The apps' "Share my traffic and ATC" switch sends it with both keys, and shows on while the pilot holds both, so the platform never knows what either key is for.
-  This changes [roles and members](../session/01-roles-and-members.md#the-traffic-and-atc-host), which gives the two one role that can split.
-  Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#the-traffic-and-atc-switch)).
-- **Because:**
-  - With one shared role, deleting traffic would take ATC's role with it, while with two, deleting traffic leaves the switch claiming ATC alone, and the apps lose traffic's key from the switch as they lose any deleted feature's section.
-  - A command that traffic or ATC audio owned would go with its feature, or reach the other feature's key, and a command the platform owned would make the platform know both features (node 5.1's review, 2026-10-14).
-
-
 ## The core meets the sim at SimConnect's own calls, and makes sense of them on the loop
 
 - **Decided:** the seam between the core's code and the sim is SimConnect's calls and what comes back: each message, copied whole, each `SimConnect_Open`'s result, and each connection's loss, stamped and recorded.
@@ -582,63 +558,6 @@ Numbered as [decision 059](../../decisions/059-control-changes-only-through-its-
   - Only the flying machine sends samples, and the network hands each message to its handler with its sender's pilot ID ([channels and sends](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-channels-carry-a-session.md)), so the sender check drops an ex-PF's late samples and a new PF's that come before the key.
   - Flight-model sync can't change control, which the session crate holds, and the next sample after the key replaces each one dropped.
 - **Leaves out:** a sample delayed across two handovers that hand control back to its sender, which the sender check passes and which can draw one stale point.
-
-## Traffic polls twice a second, and a receiving machine draws each frozen copy every frame from a routine of traffic's, 1s behind
-
-- **Decided:** while its pilot holds traffic's key and is in the flight, the traffic host polls every 500ms and sends an object's state past FS Copilot's gate or every 5s; a receiving machine creates each copy, releases it, freezes it through key events on its object ID, and writes its gear, flaps, lights, and engines on change, from traffic's crate in the core; and traffic's routine `Traffic`, fed each batch of states on the core's counter, writes each copy's pose every frame through `fsVarsAVarSet`, 1s behind the traffic host's reads, carrying it past its newest sample for as long as the last gap between samples, up to 600ms.
-  A copy with no state for 15s goes and keeps its identity, so its next state creates it again, and the traffic host forgets the objects it tracked whenever it stops polling.
-  The gate and the playout are an engine, `object-mirror`, generic over the sample, which `traffic-routines` may use.
-  This changes [the code map](02-code-map.md#cases-for-the-bench), whose case for the bench writes the copies each `Frame` event through the loop, whose left open moves the writes into the edge if those move less smoothly than FS Copilot's, and whose [tiers](02-code-map.md#tiers) let a routine depend on the message crate and the routine host alone; and [roles and members](../session/01-roles-and-members.md#the-traffic-and-atc-host), which forgets a copy's identity at 15s.
-  Settled in node 6.14 by the user, 2026-10-17 ([`Traffic`, each frame](../traffic-atc/01-traffic-and-atc.md#traffic-each-frame)).
-- **Because:**
-  - A frozen object moves only where it's written, and FS Copilot's copies scored 0.17 on its jitter measure written on each `Frame` event, and 1.65 written at 20Hz into a sim at about 33 fps (FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "Jitter measured, not eyeballed").
-  - Through the loop, 130 copies at 60 fps would be 7,800 SimConnect calls a second, each a `Frame` event's round trip through the queue, the loop, and the edge (arithmetic).
-  - For an object in a moving cockpit, SimConnect read seat objects about 2.3m behind a flying aircraft and writes from outside trailed it, while a module writing inside the frame kept up ([avatars log](../avatars/log.md#2026-10-03-writes-from-outside-the-sim-place-an-object-in-a-moving-cockpit-but-cant-hold-it-still); [same log](../avatars/log.md#2026-10-03-written-from-inside-the-sims-frame-by-a-wasm-module-an-object-keeps-up-with-a-flying-aircraft)), an argument for copies in the world rather than a measurement of them.
-  - FS Copilot drew 700ms behind times it took from the host's reads, at its samples' spacing plus 200ms (read in the FS Copilot fork, `FsCopilot/Simulation/TrafficReceiver.cs`, `OnStates`), and 1s covers the 500ms between samples and up to 500ms of lateness, near the 534ms 99th percentile through a far relay at 3% loss ([the relays](https://github.com/dual-input/memory/blob/main/notes/findings/how-late-do-packets-run-through-the-relay-on-a-lossy-connection.md)).
-  - Created only once a state arrives, a copy that kept its identity spawns with a pose, where forgetting it would take a parked copy away for the session after two of its 5s samples were lost in a row.
-- **Leaves out:** `Traffic`'s cost a frame, which the bench measures.
-
-## Traffic carries aircraft and helicopters within its radius, and ground objects within 1km only by an allowlist of titles
-
-> **Note**
-> Stage 11b's tentative decision that [traffic polls within the sim's 200km cap, with no radius setting](../interface/decisions.md#traffic-polls-within-the-sims-200km-cap-with-no-radius-setting) takes out the radius setting, so the traffic host carries the AI aircraft and helicopters within 200km (user, 2026-10-31).
-> The allowlist's one prefix is `ASO_Pushback_`: GSX's tugs stay off it, with GSX's other vehicles, until [ground operations sync](../product/ideas.md#ground-operations-sync) carries them (user, 2026-11-15; [traffic and ATC log](../traffic-atc/log.md#2026-11-15-in-the-sim-copies-drew-at-016-on-fs-copilots-jitter-measure-written-lights-and-flaps-took-on-them-and-ai-aircrafts-light-switches-showed-what-the-sim-drew-where-no-flap-variable-did)).
-
-- **Decided:** the traffic host carries the AI aircraft and helicopters within its radius setting, 200km at most and at first, and the ground objects within 1km whose title starts with a prefix on a list in traffic's crate, which starts with `ASO_Pushback_` and takes other pushback tugs, GSX's among them, as the build finds them; it never carries the pilot's own aircraft or avatar, an object traffic created, or a title starting `DUALINPUT_`.
-  This changes [traffic sync](../product/03-v1-scope.md#traffic-sync), which carries ground vehicles, GSX's tugs, fuel trucks, and catering among them (user, 2026-10-17).
-  Settled in node 6.14 by the user, 2026-10-17 ([which objects the host carries](../traffic-atc/01-traffic-and-atc.md#which-objects-the-host-carries)).
-- **Because:**
-  - At EGLL, 823 of the 850 ground objects within 5km were GSX's gate signs and walls, which each sim that runs GSX likely makes for itself (unverified), and 27 were the sim's pushback tugs ([traffic and ATC log](../traffic-atc/log.md)); no variable the SDK documents says who spawned an object.
-  - GSX's people report `CATEGORY` `GroundVehicle` too, and come with GSX's other vehicles through [ground operations sync](../product/ideas.md#ground-operations-sync) (user, 2026-10-17).
-  - A tug about 5m long spans about 3 pixels at 1km on a 1,920 by 1,080 screen at a 90° field of view, which the sim measures as the view's height (arithmetic).
-- **Leaves out:** the titles beyond `ASO_Pushback_`, which the build adds.
-
-## A receiving machine tells its pilot of other traffic and of missing copies by notifications, and a page lists the machine's traffic packs on demand, so the match check has no traffic item
-
-> **Note**
-> Stage 11b's tentative decision that [the Traffic and ATC audio tabs hold their sharing, settings, and warnings](../interface/decisions.md#the-traffic-and-atc-audio-tabs-hold-their-sharing-settings-and-warnings-flagged-by-a-dot-on-the-tabs-icon) puts both warnings on a receiving pilot's Traffic tab in place of the two notifications, as two counts kept live, with a dot on the tab's icon while either is above 0 (user, 2026-10-31).
-> One counts the traffic host's aircraft this sim shows as stand-ins or not at all, and the other the aircraft that aren't the traffic host's.
-> Each pilot's Traffic tab lists the traffic packs on their own PC.
-
-- **Decided:** while another member holds traffic's key and its pilot is in the flight, a receiving machine counts every 10s the aircraft and helicopters within 200km that are neither its pilot's nor its copies, and raises a notification after two counts above 0; it raises another while any of the traffic host's aircraft and helicopters shows as a stand-in or not at all; and when a page asks, a job lists this machine's traffic packs, from a list of known folder names in traffic's crate starting with `fsltl-traffic-base`, with each one's manifest version, into traffic's slice.
-  This changes [the session's units](../session/02-units.md#the-match-check), whose match check has an item of traffic's for traffic packs, injectors, and multiplayer, and [traffic sync](../product/03-v1-scope.md#traffic-sync), which puts them in the match check's list.
-  Settled in node 6.14 by the user, 2026-10-17 ([notifications](../traffic-atc/01-traffic-and-atc.md#notifications); [traffic packs](../traffic-atc/01-traffic-and-atc.md#traffic-packs)).
-- **Because:**
-  - The count catches the sim's own AI traffic and any injector by what shows, as FS Copilot's receiver counted aircraft (read in the FS Copilot fork, `FsCopilot/Simulation/TrafficReceiver.cs`, `ForeignPoll`), and the stand-ins catch the packs that differ by what the copies do.
-  - Folder names and manifests take no reading of the 2,690 `aircraft.cfg` and `livery.cfg` files that finding each title's package would, and traffic packs rarely rename their folders (user, 2026-10-17).
-- **Leaves out:** how a page shows the list, and whether it shows the crew's, the user's with [6.16](plan.md#616-the-apps); whether the count sees multiplayer's other pilots, a check in the sim; and whether traffic feeds a match item, since the reason it feeds none, its polls left out of the recording, went with partial recording ([recording log](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-recording-keep-every-input.md)).
-
-## ATC audio finds its app by a list of program names, stamps each frame, and plays behind a depth picked at each transmission's start
-
-- **Decided:** the ATC app setting is Automatic, the first running of `BeyondATC` and `SayIntentionsAI`, or one program the pilot picks; each frame carries its number, counting the frames sent, and the stamp of its first sample, with a deadline 300ms after that stamp; a receiving helper starts a transmission at a frame whose stamp is more than 30ms past what its number says from the frame before, holds its first frame for the smallest depth that would have played 98% of the last 500 frames received on time (the design review after node 6, user, 2026-10-18), between 60ms and 300ms, and keeps that depth through the transmission; and an ATC volume setting sets the stream's gain.
-  This settles what [04-core-helper](https://github.com/dual-input/memory/blob/main/parts/architecture/core/helper.md) leaves to 6.14: the bitrate, the gate, the buffer's rule, and how the ATC app is picked.
-  Settled in node 6.14 by the user, 2026-10-17 ([ATC audio](../traffic-atc/01-traffic-and-atc.md#atc-audio)).
-- **Because:**
-  - SayIntentions' Start menu shortcut starts `SayIntentionsAI.exe`, which FS Copilot's `SayIntentions` doesn't match, and BeyondATC's starts `BeyondATC.exe` (read on our development machine, 2026-10-17); the user has had reports of SayIntentions working well (reported by the user, 2026-10-17).
-  - At 3% loss through a relay 97ms to 131ms from the sender, 6% to 11% of frames came more than 170ms late ([the relays](https://github.com/dual-input/memory/blob/main/notes/findings/how-late-do-packets-run-through-the-relay-on-a-lossy-connection.md)), so FS Copilot's fixed 60ms would conceal at least that many.
-  - A depth changed only between transmissions stretches no word.
-  - The helper mixes ATC and the sounds into one output stream, so the Windows mixer can't turn ATC down alone.
-- **Leaves out:** the buffer's limits, which friends' sessions tune from the helper's report on each transmission.
 
 ## A feature shows itself in each app through one part the app lists, and no shell names a feature
 

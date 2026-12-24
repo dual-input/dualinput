@@ -43,10 +43,10 @@ function offered(programs: string[]): string[] {
 
 /**
  * The ATC app setting, as FS Copilot's dropdown was: Automatic, which captures the first known ATC app that's
- * running, then every program playing audio, the known ATC apps first (record/areas/traffic-atc/01-traffic-and-atc.md,
- * "The ATC host"). Closed, it says what it captures, with a green dot by the chevron while it does, as in "Automatic ·
- * BeyondATC", or "Automatic" alone while no ATC app runs; open, the dot sits beside the program it captures. A program
- * picked that isn't playing audio stays in the list, so the picker can say what's set (user, 2026-10-31).
+ * running, then every program playing audio, the known ATC apps first. Closed, it says what it captures, with a green
+ * dot by the chevron while it does, as in "Automatic · BeyondATC", or "Automatic" alone while no ATC app runs; open,
+ * the dot sits beside the program it captures. A program picked that isn't playing audio stays in the list, so the
+ * picker can say what's set (user, 2026-10-31).
  */
 function AtcAppPicker({ capturing }: { capturing: string | undefined }) {
   const { link, tab } = useShell()

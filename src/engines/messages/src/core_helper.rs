@@ -145,8 +145,7 @@ pub struct Capture {
     pub hangover_ms: u32,
 }
 
-/// How a playback stream holds its frames before it plays them
-/// (record/areas/traffic-atc/01-traffic-and-atc.md, "The buffer").
+/// How a playback stream holds its frames before it plays them.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Buffer {
     /// The depth each transmission starts at lies between these.

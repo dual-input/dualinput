@@ -21,11 +21,10 @@ const NAME = "traffic"
 
 /**
  * What the check says: on a receiving pilot's tab, the traffic host's aircraft this sim shows as stand-ins or not at
- * all, and the aircraft that aren't the host's (record/areas/traffic-atc/01-traffic-and-atc.md, "Notifications"). The
- * first count sees only the creates the sim refused, so its passing line says the aircraft loaded, not that they show.
- * The host's own sim has nothing to check, so their tab has no check. While nobody shares, and outside a session, the
- * same place holds the rules, in the user's words (user, 2026-10-31); multiplayer off is a rule for all of Dual Input,
- * so it isn't here.
+ * all, and the aircraft that aren't the host's. The first count sees only the creates the sim refused, so its passing
+ * line says the aircraft loaded, not that they show. The host's own sim has nothing to check, so their tab has no
+ * check. While nobody shares, and outside a session, the same place holds the rules, in the user's words (user,
+ * 2026-10-31); multiplayer off is a rule for all of Dual Input, so it isn't here.
  */
 function lines(sharer: string | undefined, mine: boolean, counts: TrafficSlice | undefined): CheckLine[] {
   if (mine) return []

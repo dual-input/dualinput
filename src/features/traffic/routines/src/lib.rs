@@ -1,6 +1,5 @@
 //! Traffic's routine in our WASM module, `Traffic`, on a receiving machine: it draws every copy
-//! of the traffic host's AI objects each frame, 1s behind the traffic host's reads
-//! (record/areas/traffic-atc/01-traffic-and-atc.md, "`Traffic`, each frame").
+//! of the traffic host's AI objects each frame, 1s behind the traffic host's reads.
 //!
 //! Each copy is frozen, so the sim moves it only where it's written, and a moving copy must be
 //! written every frame: written at 20Hz into a sim at about 33 fps, FS Copilot's copies scored
@@ -148,8 +147,7 @@ impl Routine for Traffic {
         // alone, and a parked copy costs no writes at all. In the sim, with about 105 copies, 4
         // of them moving, `Traffic` took about 85µs a frame writing every value and about 60µs
         // writing only what changed, where the same frames took under 5µs natively
-        // (measured on MSFS 2024, 2026-11-15, record/areas/traffic-atc/log.md, "In the sim,
-        // copies drew at 0.16 on FS Copilot's jitter measure" and "Writing only what changed").
+        // (measured on MSFS 2024, 2026-11-15).
         let written = &mut self.written;
         self.playout
             .each(frame.now.saturating_sub(DELAY), |object, drawn| {

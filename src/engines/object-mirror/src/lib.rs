@@ -1,7 +1,6 @@
 //! Mirroring objects from one sim into another: the gate, which decides which of a sending
 //! machine's samples go out, and the playout, which gives a copy's pose at a time from the
-//! samples that arrived (record/areas/traffic-atc/01-traffic-and-atc.md, "The object-mirror
-//! engine").
+//! samples that arrived.
 //!
 //! Both read no clock and do no I/O, and both are generic over what they carry, so traffic runs
 //! the gate in the core and the playout in its routine `Traffic`, in our WASM module, and a

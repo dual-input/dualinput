@@ -1,7 +1,6 @@
 //! The traffic host: while this pilot holds traffic's key and is in the flight, it polls the
 //! sim's AI aircraft, helicopters, and nearby ground objects twice a second, reads each new
-//! object's identity once, and sends the crew each identity and the states the gate lets out
-//! (record/areas/traffic-atc/01-traffic-and-atc.md, "The traffic host").
+//! object's identity once, and sends the crew each identity and the states the gate lets out.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
@@ -33,30 +32,25 @@ const POLL_WITHIN: u64 = 2_000_000;
 /// none, after which a receiving machine removes its copy.
 const HEARTBEAT: u64 = 5_000_000;
 
-/// The radius aircraft and helicopters are polled within, the most the SDK allows, in meters
-/// (record/areas/interface/decisions.md, "Traffic polls within the sim's 200km cap, with no
-/// radius setting").
+/// The radius aircraft and helicopters are polled within, the most the SDK allows, in meters.
 pub(crate) const AIRCRAFT_RADIUS: u32 = 200_000;
 
 /// The radius ground objects are polled within, in meters: a tug about 5m long spans about 3
-/// pixels at 1km on a 1,920 by 1,080 screen at a 90° field of view
-/// (record/areas/traffic-atc/01-traffic-and-atc.md, "Which objects the host carries").
+/// pixels at 1km on a 1,920 by 1,080 screen at a 90° field of view.
 const GROUND_RADIUS: u32 = 1_000;
 
 /// The title prefixes of the ground objects the host carries: the sim's pushback tugs,
 /// `ASO_Pushback_White` and `ASO_Pushback_Blue` at EGLL and KSFO, which push AI aircraft back.
 /// GSX's signs, its tugs, about 60 within 1km at KSFO, most parked at gates, and the sim's other
 /// vehicles stay on the machine that runs them, since a receiving pilot who runs GSX would see
-/// GSX's twice (record/areas/traffic-atc/log.md, 2026-10-17, and 2026-11-15, "In the sim, copies
-/// drew at 0.16 on FS Copilot's jitter measure").
+/// GSX's twice (measured on MSFS 2024, at EGLL on 2026-10-16 and at KSFO on 2026-11-15).
 const GROUND_ALLOWED: [&str; 1] = ["ASO_Pushback_"];
 
 /// How many objects the host carries at most, the first it finds, counting those whose
 /// identity it's still reading. Leaving or entering the flight queues a call for each copy in
 /// one input, which the kernel stops past 1,000, and a busy hub's traffic is under 180 objects:
 /// at EGLL our probe p10 counted 142 to 153 aircraft, and 23 of the sim's pushback tugs came
-/// within 1km of the pilot's aircraft (user, 2026-11-15;
-/// record/areas/traffic-atc/01-traffic-and-atc.md, the note at its top).
+/// within 1km of the pilot's aircraft (user, 2026-11-15).
 const MOST_CARRIED: usize = 500;
 
 /// What starts the title of every SimObject of ours, such as avatars' figure,
@@ -104,8 +98,7 @@ pub(crate) struct Hosting {
     tracked: BTreeMap<u32, Tracked>,
     gate: Gate<Read>,
     /// The copies this machine removed as its pilot took the role, which its polls find until
-    /// their removal lands (record/areas/traffic-atc/01-traffic-and-atc.md, "Which objects the
-    /// host carries").
+    /// their removal lands.
     removing: BTreeSet<u32>,
     /// Whether the host has logged that it reached `MOST_CARRIED`, which it does once.
     capped: bool,

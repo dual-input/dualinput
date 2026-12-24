@@ -1,7 +1,7 @@
 //! A playback stream's buffer: frames by the sender's number, held at each transmission's
 //! start for a depth picked from the frames before, then played one each 20ms as the output
 //! device asks for them, with a frame that comes after its turn dropped and a missing one
-//! concealed (record/areas/traffic-atc/01-traffic-and-atc.md, "The buffer").
+//! concealed.
 //!
 //! The device's own clock paces the playing, since the output thread asks for the next frame
 //! whenever the device needs one, so a sender whose clock drifts from the device's slowly

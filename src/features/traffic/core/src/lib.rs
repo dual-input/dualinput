@@ -1,5 +1,4 @@
-//! Traffic, the feature that shows the traffic host's AI traffic in every other pilot's sim
-//! (record/areas/traffic-atc/01-traffic-and-atc.md).
+//! Traffic, the feature that shows the traffic host's AI traffic in every other pilot's sim.
 //!
 //! On the traffic host, the pilot traffic's key names, it polls the sim's AI aircraft,
 //! helicopters, and nearby ground objects twice a second, and sends the crew each object's
@@ -172,8 +171,7 @@ impl Traffic {
                 let hosts = me.hosting.as_mut().is_some_and(|h| h.refused(call));
                 if !hosts && !me.receiving.refused(call, cx) {
                     // A release, which failed on every `StaticObject` our probes created while
-                    // their freeze held anyway, or a write of a copy's dress
-                    // (record/areas/traffic-atc/results/2026-10-17-sdk-and-probes.txt, section B).
+                    // their freeze held anyway, or a write of a copy's dress.
                     tracing::info!(exception, index, "the sim refused a call of traffic's");
                 }
             }

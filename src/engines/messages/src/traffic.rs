@@ -1,7 +1,6 @@
 //! Traffic's messages: the traffic host's key, each AI object's identity and states, which the
 //! traffic host's core sends the crew, the routine `Traffic`, which draws each copy in our WASM
-//! module, and the slice the Traffic tab draws from
-//! (record/areas/traffic-atc/01-traffic-and-atc.md, "What goes out").
+//! module, and the slice the Traffic tab draws from.
 
 pub mod slots;
 
@@ -13,9 +12,7 @@ use crate::net::{Channel, Delivery, OneOff, PilotId, Wait};
 use crate::session::{Key, Writer};
 
 /// The traffic host, a role's key that any member writes through the Traffic tab's switch,
-/// which names the pilot whose AI traffic every other pilot's sim shows
-/// (record/areas/interface/decisions.md, "Traffic and ATC audio are shared apart, each by a
-/// switch of its own").
+/// which names the pilot whose AI traffic every other pilot's sim shows.
 pub const HOST: Key<Option<PilotId>> = Key::role(7, Writer::Anyone);
 
 /// Each object's identity, the newest value of each, on a stream below the cockpit's, sent
@@ -111,8 +108,8 @@ pub struct State {
     /// `A:GEAR HANDLE POSITION`, in percent.
     pub gear: u8,
     /// `A:TRAILING EDGE FLAPS LEFT PERCENT`, `RIGHT`, `A:LEADING EDGE FLAPS LEFT PERCENT`, and
-    /// `RIGHT`, in percent, the surfaces the original's model draws
-    /// (record/areas/traffic-atc/01-traffic-and-atc.md's note of 2026-11-15).
+    /// `RIGHT`, in percent: the surfaces a model draws, though two of BeyondATC's 737s read 0
+    /// on all four with their flaps out (measured on MSFS 2024, 2026-11-15).
     pub flaps: [u8; 4],
     /// The five light switches, a bit each in `LIGHTS`' order.
     pub lights: u8,
@@ -123,9 +120,7 @@ pub struct State {
 
 /// The light switches a state carries, in the order of its bits, lowest first, the variables
 /// the traffic host reads and a copy is written, rather than `LIGHT … ON`, which read on for
-/// every parked AI aircraft in FS Copilot's captures (record/areas/traffic-atc/log.md,
-/// "2026-11-15: FS Copilot's host read all five lights on for every parked AI aircraft, so
-/// its copies lit up at the gate").
+/// every parked AI aircraft in FS Copilot's captures (2026-09-06).
 pub const LIGHTS: [&str; 5] = [
     "A:LIGHT STROBE",
     "A:LIGHT LANDING",
@@ -177,8 +172,8 @@ mod tests {
     use super::*;
 
     /// The design counts about 23 states to a batch under 1,162 bytes, a state at FS Copilot's
-    /// precision with each flap surface a byte (record/areas/traffic-atc/01-traffic-and-atc.md's
-    /// note of 2026-11-15). postcard writes each integer in as few bytes as its value takes.
+    /// precision with each flap surface a byte. postcard writes each integer in as few bytes as
+    /// its value takes.
     #[test]
     fn a_taxiing_airliners_state_lets_23_fit_a_batch_and_the_largest_takes_60_bytes() {
         let taxiing = State {

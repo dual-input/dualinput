@@ -113,7 +113,7 @@ pub enum Act {
     /// Lacks the SimObject titled `title`, so a create naming it fails with an exception
     /// tagged with the call. Which exception the sim sends is unverified, so the stand-in
     /// sends `SIMCONNECT_EXCEPTION_CREATE_OBJECT_FAILED`, which the SDK lists among a
-    /// create's (record/areas/traffic-atc/log.md, 2026-10-17).
+    /// create's.
     Lack { title: String },
     /// Hands up `count` `Frame` events at once on each connection subscribed to it, as FS
     /// Copilot's traffic thread got several in one read when the sim outpaced it (read in the

@@ -1,6 +1,5 @@
 //! What the traffic host reads of each object at each poll, how the gate compares two reads,
-//! and how a read goes between cores as a state, at FS Copilot's precision
-//! (record/areas/traffic-atc/01-traffic-and-atc.md, "Polling" and "What goes out").
+//! and how a read goes between cores as a state, at FS Copilot's precision.
 
 use messages::traffic::slots::Entry;
 use messages::traffic::{FLAPS, LIGHTS, State};
@@ -34,8 +33,7 @@ pub(crate) struct Read {
 /// What a poll reads, in `Read`'s order: FS Copilot's state, less `VERTICAL SPEED`, which
 /// nothing on a receiving machine writes, with the five light switches and the four flap
 /// surfaces in place of its `LIGHT … ON` and `FLAPS HANDLE INDEX`, and `IS USER SIM` (read in the
-/// FS Copilot fork, `FsCopilot/Simulation/TrafficDefinitions.cs`, `ObjectState`;
-/// record/areas/traffic-atc/01-traffic-and-atc.md's note of 2026-11-15).
+/// FS Copilot fork, `FsCopilot/Simulation/TrafficDefinitions.cs`, `ObjectState`).
 pub(crate) fn polled() -> Vec<Var> {
     let mut vars = vec![
         Var::number("A:PLANE LATITUDE", "degrees"),

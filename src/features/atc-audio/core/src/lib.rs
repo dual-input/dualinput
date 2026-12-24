@@ -1,5 +1,4 @@
-//! ATC audio, the feature that plays the ATC host's ATC app in every other pilot's headset
-//! (record/areas/traffic-atc/01-traffic-and-atc.md, "ATC audio").
+//! ATC audio, the feature that plays the ATC host's ATC app in every other pilot's headset.
 //!
 //! On the ATC host, the pilot ATC audio's key names, the core helper captures the ATC app, and
 //! this crate sends the crew each 20ms Opus frame with its number and stamp. On every other
@@ -34,10 +33,9 @@ const BITRATE: u32 = 32_000;
 const GATE_DBFS: f32 = -50.0;
 const HANGOVER_MS: u32 = 300;
 
-/// The buffer's rule (record/areas/traffic-atc/01-traffic-and-atc.md, "The buffer"): each
-/// transmission starts at the smallest depth between 60ms and 300ms that would have played 98%
-/// of the last 500 frames on time, and a stamp 30ms past what consecutive numbers account for
-/// starts a new one.
+/// The buffer's rule: each transmission starts at the smallest depth between 60ms and 300ms that
+/// would have played 98% of the last 500 frames on time, and a stamp 30ms past what consecutive
+/// numbers account for starts a new one.
 const LEAST_MS: u16 = 60;
 const MOST_MS: u16 = 300;
 const ON_TIME_PERCENT: u8 = 98;
@@ -138,8 +136,7 @@ impl AtcAudio {
                 core_helper_service::capture(cx, ATC, None);
                 self.capturing = None;
             }
-            // A new ATC host gets a fresh decoder and buffer, as FS Copilot's receiver did
-            // (record/areas/traffic-atc/results/2026-10-17-fsc-atc-code.txt, point 8).
+            // A new ATC host gets a fresh decoder and buffer, as FS Copilot's receiver did.
             (Role::Listen { .. }, _) => core_helper_service::stream(cx, ATC, None),
             (Role::Neither, _) => {}
         }

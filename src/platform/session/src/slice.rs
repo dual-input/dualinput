@@ -1,6 +1,5 @@
 //! What the apps see of the session: its slice, and each sharing card's switch, which claims
-//! its role's key (record/areas/interface/decisions.md, "Traffic and ATC audio are shared
-//! apart, each by a switch of its own").
+//! its role's key.
 
 use kernel::{Cx, Verdict, View};
 use messages::net::PilotId;

@@ -1,7 +1,7 @@
 //! A receiving machine, any whose pilot isn't the traffic host: it keeps each sender's
 //! identities and newest states, and while its pilot is in the flight shows the traffic host's
 //! objects as copies, each created, released, frozen, dressed, and fed to `Traffic`, which draws
-//! it (record/areas/traffic-atc/01-traffic-and-atc.md, "A receiving machine").
+//! it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
@@ -20,8 +20,7 @@ use crate::wire::{entry, init_position};
 /// otherwise take a parked copy away for the rest of the session.
 const STALE: u64 = 15_000_000;
 
-/// How long a state that came before its identity waits for it, in µs, as FS Copilot's did
-/// (record/areas/traffic-atc/results/2026-10-17-fsc-traffic-code.txt, point 2).
+/// How long a state that came before its identity waits for it, in µs, as FS Copilot's did.
 const PENDING: u64 = 10_000_000;
 
 /// How often the machine looks for stale copies.
@@ -31,9 +30,7 @@ pub(crate) const UPKEEP: Duration = Duration::from_secs(1);
 /// helicopter; a ground object has none. The aircraft's is FS Copilot's (read in the FS Copilot
 /// fork, `FsCopilot/Simulation/TrafficFallbacks.cs`). Its helicopter, `Asobo PassiveAircraft
 /// Bell 407`, isn't among MSFS 2024's passive helicopters, which refused it, so the helicopter's
-/// is the Bell 505, the nearest that is (measured on MSFS 2024, 2026-11-15,
-/// record/areas/traffic-atc/log.md, "In the sim, copies drew at 0.16 on FS Copilot's jitter
-/// measure" and "Writing only what changed").
+/// is the Bell 505, the nearest that is (measured on MSFS 2024, 2026-11-15).
 const STAND_IN_AIRCRAFT: &str = "Asobo PassiveAircraft Citation CJ4";
 const STAND_IN_HELICOPTER: &str = "Asobo PassiveAircraft B505";
 

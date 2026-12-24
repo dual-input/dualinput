@@ -4,8 +4,7 @@
 use bytemuck::{Pod, Zeroable};
 
 /// How many entries one feed carries: a routine's slot holds 8,192 bytes, the header takes 24,
-/// and an entry 80, so 100 leave room (record/areas/traffic-atc/01-traffic-and-atc.md,
-/// "`Traffic`, each frame").
+/// and an entry 80, so 100 leave room.
 pub const ENTRIES: usize = 100;
 
 /// What `Traffic` is fed: one batch's states, each with its copy's object ID, and an entry for

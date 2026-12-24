@@ -56,8 +56,7 @@ export type RoleChip = { label: string; says: string; icon: ComponentType<{ clas
 
 /**
  * A role's chip: its tab's icon alone, since a row already holds a name of up to 20 characters, Pilot flying, and
- * the link, and a tooltip says what it means (record/areas/interface/decisions.md, "Traffic and ATC audio are shared
- * apart, each by a switch of its own").
+ * the link, and a tooltip says what it means.
  */
 function HostChip({ chip }: { chip: RoleChip }) {
   return (

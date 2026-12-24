@@ -1,7 +1,7 @@
 //! The bench's socket: TCP on 127.0.0.1, at a port Windows picks, which the core writes to
 //! `bench-port` in its data folder, so the bench finds a core whichever program started it.
 //! Each line is a message of `messages::bench` as JSON, and the core's first is its version
-//! and hash (record/areas/build/02-testing.md, "Its place").
+//! and hash.
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};

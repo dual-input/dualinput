@@ -3,8 +3,7 @@
 //!
 //! The crate holds no function: the sim edge alone declares SimConnect's, so the crate graph
 //! shows that only the edge can call SimConnect.dll, where one crate holding both would let
-//! any crate that reads a message's layout call the sim unseen
-//! (record/areas/architecture/02-code-map.md, "The sim seam").
+//! any crate that reads a message's layout call the sim unseen.
 
 #[allow(
     non_camel_case_types,

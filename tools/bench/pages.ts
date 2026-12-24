@@ -1,7 +1,7 @@
 // The bench's fake pages, which stand in for the sim's pages from the socket outward: each
 // hears the stand-in's announcement, as a page hears the core's on the CommBus, and runs our
 // own page-client over the core's real WebSocket, sending the sim's Origin, so the core
-// can't tell a fake page from a real one (record/areas/build/02-testing.md, "The sim's pages").
+// can't tell a fake page from a real one.
 
 import type { Played } from "../../src/engines/messages/ts/bench/Played.ts"
 import type { EfbAppOrder } from "../../src/engines/messages/ts/clients/EfbAppOrder.ts"

@@ -1,7 +1,6 @@
 //! The test unit that stands in for the features that want things of the core helper:
 //! take-control's binding, next press, and sounds, avatars' mouse, and ATC audio's capture and
-//! stream. It tells the bench what each want brings, as a line of text
-//! (record/areas/build/02-testing.md, "Its place").
+//! stream. It tells the bench what each want brings, as a line of text.
 
 use std::time::Duration;
 

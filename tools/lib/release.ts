@@ -1,7 +1,6 @@
 // A release: the folder Setup.exe installs as `current\`, laid out from release builds, and
 // packed with Velopack's `vpk` into a Setup.exe, a full package, and a delta from the release
-// before when that one is in the output folder (record/areas/build/01-the-build.md, "What a
-// release holds" and "A release").
+// before when that one is in the output folder.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -25,13 +24,13 @@ const PACK_ID = "DualInput"
 export function fullPackage(version: string): string {
   return `${PACK_ID}-${version}-full.nupkg`
 }
-/** The C runtime's DLLs `SimConnect.dll` imports, which the core loads beside it (record/areas/build/01-the-build.md, "The C runtime"). */
+/** The C runtime's DLLs `SimConnect.dll` imports, which the core loads beside it. */
 const RUNTIME_DLLS = ["VCRUNTIME140.dll", "VCRUNTIME140_1.dll", "MSVCP140.dll"]
 
 /**
  * The `velopack` crate's version in the desktop app's Cargo.lock. `vpk` packs its own
  * Update.exe, which that crate drives, and doesn't check that the two match for a Rust
- * program, so `vpk` runs at this version (record/areas/build/01-the-build.md, "A release").
+ * program, so `vpk` runs at this version.
  */
 export function velopackVersion(lock = fs.readFileSync(path.join(ROOT, "src", "apps", "desktop", "Cargo.lock"), "utf8")): string {
   const found = /\[\[package\]\]\r?\nname = "velopack"\r?\nversion = "([^"]+)"/.exec(lock)
@@ -84,8 +83,8 @@ export function layOutRelease(programs: ReleasePrograms, pkg: string, folder = R
 /**
  * Packs `folder` as version `version` with the desktop app as Velopack's main program, a
  * Start-menu shortcut, and WebView2 as a prerequisite, and no portable copy, which no design
- * covers (record/areas/build/01-the-build.md, "A release"). The package carries `notes`, a
- * Markdown file, which `vpk upload github` makes the release's body.
+ * covers. The package carries `notes`, a Markdown file, which `vpk upload github` makes the
+ * release's body.
  */
 export function pack(version: string, notes: string, folder = RELEASE_FOLDER, releases = RELEASES): void {
   const icons = path.join(ROOT, "src", "apps", "desktop", "icons")

@@ -1,11 +1,9 @@
 // A released level of the profile format never changes: a bundle published at it stays
 // published for good, and every core of a release at or above it reads the bundle by the
-// level's schema and declarations as that release's tag holds them
-// (record/areas/architecture/02-code-map.md, "Profiles in this repository"). So CI fails on a
-// tree whose levels/<n>/ differs from a release tag that holds level n. A release before 1.0.0
-// freezes no level, since nobody flies one: its core may refuse a bundle published after its level
-// changed, until it updates. Every tag on this repository is a release's bare version
-// (record/areas/build/01-the-build.md, "A release").
+// level's schema and declarations as that release's tag holds them. So CI fails on a tree whose
+// levels/<n>/ differs from a release tag that holds level n. A release before 1.0.0 freezes no
+// level, since nobody flies one: its core may refuse a bundle published after its level changed,
+// until it updates. Every tag on this repository is a release's bare version.
 
 import { spawnSync } from "node:child_process"
 

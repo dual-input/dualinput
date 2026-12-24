@@ -48,8 +48,7 @@ export function buildModule(): string {
  * since the module's build script reads the two variables cargo-msfs sets: the SDK's folder,
  * and the WASI sysroot inside it. A panic in the module stops every routine in the sim, so
  * the module and every crate built into it deny the commonest panics, and only this run
- * holds the module to that (record/areas/architecture/02-code-map.md, "When the module
- * stops").
+ * holds the module to that.
  */
 export function clippyModule(): void {
   const sdk = sdkFolder()

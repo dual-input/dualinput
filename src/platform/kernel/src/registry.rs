@@ -214,8 +214,7 @@ impl<S: 'static> Unit<'_, S> {
     /// Declares a request `R` this unit decides, for a crate of the platform's, such as the
     /// session crate's control. `decide` runs once every guard on a request allows it, and
     /// `build` gives the request this pilot would make if they asked now, so the kernel can
-    /// keep each request's verdict current for the apps to show
-    /// (record/areas/architecture/02-code-map.md, "Guards").
+    /// keep each request's verdict current for the apps to show.
     pub fn request<R: 'static>(
         &mut self,
         decide: fn(&mut S, R, &mut Cx),

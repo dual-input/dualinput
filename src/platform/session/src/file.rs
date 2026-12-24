@@ -1,7 +1,6 @@
 //! The session file, `session.json` in the data folder: what a core that restarts needs to
 //! come back to its session, from the pilot's start or first join until the session ends for
-//! them (record/areas/architecture/01-spine.md, "The session file, and a core that
-//! restarts").
+//! them.
 //!
 //! It holds the session's endpoint key in plain text, which a recording's first input holds
 //! too, and which lets whoever holds it act as the pilot's endpoint until the session ends.

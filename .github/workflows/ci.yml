@@ -1,8 +1,7 @@
-# CI for every pull request and every push to main: the checks the code map lists, and the
-# bench as one job per scenario, on programs one job builds
-# (record/areas/build/02-testing.md, "What keeps CI green"; record/areas/build/01-the-build.md,
-# "CI"). A push to main blocks nothing. When a run on main passes, backend.yml deploys the
-# backend, and release.yml releases the commit if it's a release commit.
+# CI for every pull request and every push to main: tools/check.ts's checks, and the bench as
+# one job per scenario, on programs one job builds. A push to main blocks nothing.
+# When a run on main passes, backend.yml deploys the backend, and release.yml releases the
+# commit if it's a release commit.
 name: CI
 
 on:

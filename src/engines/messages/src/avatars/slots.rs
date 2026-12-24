@@ -2,9 +2,8 @@
 //! `slots.rs` into `SLOTS_HASH`, so a change here gives a build another hash.
 //!
 //! The slot holds every figure this machine draws and each yoke's animations, within the
-//! 8,192 bytes of a client data area, its header included
-//! (record/areas/architecture/02-code-map.md, "Routines in our WASM module"). Its size is
-//! checked below, so a field added past that fails the build.
+//! 8,192 bytes of a client data area, its header included. Its size is checked below, so a
+//! field added past that fails the build.
 
 use bytemuck::{Pod, Zeroable};
 

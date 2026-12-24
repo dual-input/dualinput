@@ -2,7 +2,7 @@
 // SimConnect_Open returns S_OK, before the sim's open reply; a connection the sim loses opens
 // again with its setup made again; a message for a connection that's gone is dropped; a
 // variable the sim rejects leaves the watch's other values arriving; and a call with no sim
-// fails at once (record/areas/architecture/02-code-map.md, "Cases for the bench").
+// fails at once.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
@@ -70,7 +70,7 @@ test("an AI create whose title the sim lacks has its exception reach the call, a
 test("the platform's connection takes its masking group before the sim's open reply", { timeout: 30_000 }, async (t) => {
   const run = new BenchRun("sim-mask", t)
   const core = await run.core("a")
-  // The sim sent its open reply 46s after S_OK as it booted (record/areas/architecture/01-spine.md, "The core").
+  // The sim sent its open reply 46s after S_OK as it booted (measured, 2026-10-09).
   core.act({ act: "open-reply", delay_ms: 60_000 })
   core.act({ act: "watch", process: run.stub().id })
   const report = await until(core, (r) => r.calls.some((c) => c.function === "SetNotificationGroupPriority"))

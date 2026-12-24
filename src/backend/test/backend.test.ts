@@ -1,8 +1,7 @@
 // The backend's requests against the Worker on a local D1. Each body is written out as the
 // JSON a core sends, not built from the message crate's types, so a change to those types
 // can't change what a released path is held to. Once a path is released, its tests here are
-// never edited: a change to its bodies takes a new path, with tests of its own
-// (record/areas/build/01-the-build.md, "The backend").
+// never edited: a change to its bodies takes a new path, with tests of its own.
 
 import assert from "node:assert/strict"
 import { generateKeyPairSync, sign } from "node:crypto"

@@ -6,8 +6,7 @@ use bytemuck::{Pod, Zeroable};
 
 /// What starts every routine's slot. The core writes it with each feed, and again every
 /// 200ms until the next one, so the routine host can tell a new feed from a rewrite, and a
-/// routine's end from a core that stopped writing
-/// (record/areas/architecture/02-code-map.md, "Routines in our WASM module").
+/// routine's end from a core that stopped writing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Pod, Zeroable)]
 #[repr(C)]
 pub struct SlotHeader {

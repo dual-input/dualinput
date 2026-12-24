@@ -1,9 +1,8 @@
 # The release pull request: on each push to main, the `release` branch becomes main plus one
 # commit that writes the next version into every file that holds it, and Claude drafts the
-# release's notes into the pull request's description, where the user edits them
-# (record/areas/build/01-the-build.md, "A release"). Merging it is what releases: CI runs on the
-# merged commit, and release.yml publishes it once CI passes, then starts this workflow, since
-# no push to main may come after a release for a while.
+# release's notes into the pull request's description, where the user edits them. Merging it is
+# what releases: CI runs on the merged commit, and release.yml publishes it once CI passes, then
+# starts this workflow, since no push to main may come after a release for a while.
 name: Release pull request
 
 on:

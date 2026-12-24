@@ -83,8 +83,7 @@ impl Moment for ControlPassed {}
 impl Moment for PreflightEnded {}
 
 /// A request to write session keys, which every feature makes through `cx.ask`, so a guard
-/// on any one key refuses the whole request (record/areas/architecture/02-code-map.md,
-/// "Guards").
+/// on any one key refuses the whole request.
 pub struct WriteKeys {
     /// Each key by its number, and its value in postcard, or `None` to clear it.
     pub writes: Vec<(u16, Option<Vec<u8>>)>,

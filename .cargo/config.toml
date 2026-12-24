@@ -20,7 +20,7 @@ rustflags = ["-C", "target-feature=+crt-static"]
 # Messages reach TypeScript as JSON, which `JSON.parse` reads as plain numbers, so 64-bit
 # integers are typed as `number` rather than ts-rs's default, `bigint`. A number holds an
 # integer exactly only up to 2^53. So when you add an integer field that can pass that,
-# such as an ID, send it as text (decision 025).
+# such as an ID, send it as text.
 #
 # A type that names another imports it by its file, `.ts` included, as Node runs our tools
 # by stripping their types, and Node resolves an import only by its whole file name.

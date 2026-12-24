@@ -72,8 +72,7 @@ export function layOutPackage(wasm: string, pages: Built[], dir = PACKAGE, versi
   fs.writeFileSync(path.join(dir, "layout.json"), `{\n  "content": [\n${entries.join(",\n")}\n  ]\n}\n`)
 
   // The fields p08's package carried, with the order hint FS Copilot's package takes, whose
-  // VCockpit.js override ran in a cockpit's panels (record/areas/build/01-the-build.md, "Our
-  // package").
+  // VCockpit.js override ran in a cockpit's panels.
   const manifest = {
     dependencies: [],
     content_type: "MISC",

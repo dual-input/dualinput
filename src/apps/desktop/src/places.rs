@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 use messages::clients::PORT_FILE;
 use serde_json::Value;
 
-/// The core's program, which a release lays out beside this one (record/areas/build/01-the-build.md, "What a release holds").
+/// The core's program, which a release lays out beside this one.
 const CORE: &str = "dualinput-core.exe";
 /// The session file, which the core writes in the data folder while a session is held. `NAME` in
 /// src/platform/session/src/file.rs names the same file, so change both together.

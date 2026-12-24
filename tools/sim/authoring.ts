@@ -771,12 +771,11 @@ async function whenLanded(landed: Landed, since: number, ms = 3_000): Promise<nu
 /**
  * Starts reading `probes` each frame of the ADF radio's panel, in place of what it read before. An
  * inspector call opens a socket to its page each time, too slowly to time a change, so the panel
- * keeps each change with its time, and every `H:` event it hears, in `DUALINPUT_CHECK_READINGS`
- * (record/areas/architecture/02-code-map.md, "Names the sim shares"), and the script fetches them.
- * A time is the panel's clock as it started plus performance.now() since, and `clockBounds` says
- * how far that is from the PC's. The listener goes in once a page and stays until the panel
- * reloads, as tools/sim/state-sync.ts's does; the reads stop after `SAMPLE_FOR_MS`, or at
- * `stopSampling`. Runs in Coherent GT, so it's ES2017.
+ * keeps each change with its time, and every `H:` event it hears, in `DUALINPUT_CHECK_READINGS`,
+ * and the script fetches them. A time is the panel's clock as it started plus performance.now()
+ * since, and `clockBounds` says how far that is from the PC's. The listener goes in once a page and
+ * stays until the panel reloads, as tools/sim/state-sync.ts's does; the reads stop after
+ * `SAMPLE_FOR_MS`, or at `stopSampling`. Runs in Coherent GT, so it's ES2017.
  */
 async function sample(probes: Probe[]): Promise<void> {
   await inPanel(

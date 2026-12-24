@@ -1,7 +1,7 @@
 //! The sim client, on the core's loop: what crosses the sim seam, the line where the core's
 //! code meets SimConnect's own calls and messages. Below the seam sits the sim edge on
 //! SimConnect.dll, the bench's stand-in sim, or a replay of the recorded queue, and nothing
-//! above it can tell which (record/areas/architecture/02-code-map.md, "The sim seam").
+//! above it can tell which.
 //!
 //! Everything that comes up is an input, recorded like any other, so the loop decides
 //! when to open a connection and when to try again, and a replay runs a sim's boot and

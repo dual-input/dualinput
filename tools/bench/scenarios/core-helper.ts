@@ -1,7 +1,6 @@
 // The core helper on the bench: a bench core starts the stand-in core helper over the real
 // pipe, through the development setting that names the helper's program, and the core helper's
-// test unit stands in for the features that want things of it
-// (record/areas/build/02-testing.md, "The stand-in core helper").
+// test unit stands in for the features that want things of it.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

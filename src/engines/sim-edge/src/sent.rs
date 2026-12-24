@@ -1,7 +1,6 @@
 //! The packet IDs of a connection's last calls, so an exception goes up with the tag of the
 //! call that caused it: an exception names its call only by the packet ID that
-//! `SimConnect_GetLastSentPacketID` gave the call (record/areas/architecture/02-code-map.md,
-//! "The sim seam").
+//! `SimConnect_GetLastSentPacketID` gave the call.
 
 use std::collections::VecDeque;
 

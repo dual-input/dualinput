@@ -1,6 +1,5 @@
 //! Named variables, which a routine reads during its frame and writes once every routine's
-//! frame has run, on the pilot's aircraft or on an object by its ID
-//! (record/areas/architecture/02-code-map.md, "What a routine can ask for").
+//! frame has run, on the pilot's aircraft or on an object by its ID.
 //!
 //! `Figure` writes up to 35 variables on each figure every frame, so a lookup by name for
 //! each would cost a frame what it costs to compare every name. So a routine names a variable

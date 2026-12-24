@@ -2,7 +2,7 @@
 //! each freeze holding its part of the pose and none of them the velocities, as the sim's
 //! freezes held a Baron's pose while its velocities ran on (measured on MSFS 2024,
 //! 2026-10-03). So a leading aircraft's samples move, and a follower let go flies on from the
-//! velocities last written (record/areas/build/02-testing.md, "What it models").
+//! velocities last written.
 //!
 //! The stand-in has no flight model: nothing changes a velocity but a write, so an aircraft
 //! flies straight on at the speed it was given, or turns at the rate it was given.

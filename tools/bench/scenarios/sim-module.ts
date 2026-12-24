@@ -1,8 +1,7 @@
 // Our WASM module, as the stand-in runs it natively: its status, a module from another build,
 // a module the core never hears of, a routine's life between feedings, the module taken as stopped once its counter stays still
 // with a routine live in Flying, unpaused, and the core lifting the freeze only when that
-// routine ends (record/areas/architecture/log.md, "2026-10-23: A review against the simplicity rule cut eight guards, and kept
-// every designed feature it questioned").
+// routine ends.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

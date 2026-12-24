@@ -51,8 +51,7 @@ const MOST_A_INPUT: u32 = 50;
 
 /// This machine's own change went out on the cockpit stream, with the message's clock, and for a
 /// kind whose key names a profile entry, the entry's number as its body gives it, which avatars
-/// reaches the figure's hand for (record/areas/architecture/02-code-map.md, "What a handler sees
-/// and does").
+/// reaches the figure's hand for.
 pub struct CockpitSent {
     pub kind: u16,
     pub key: String,

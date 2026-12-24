@@ -1,6 +1,5 @@
 //! The sim's events a routine sends with a value, as `Follow` moves a following aircraft's
-//! yoke, pedals, and toe brakes (record/areas/architecture/02-code-map.md, "What a routine can
-//! ask for").
+//! yoke, pedals, and toe brakes.
 
 /// One of the sim's key events that takes a value. The sim's Events API takes an event's
 /// number, which the SDK's headers define, so the module's edge holds each one's number and

@@ -5,8 +5,7 @@
 // The bodies are the message crate's types, through the TypeScript ts-rs writes from it. The
 // backend running is always the newest release's and answers older releases' cores too, so
 // a released path's bodies never change: a change takes a new path beside the old one, and
-// each path's literal-JSON tests in src/backend/test/ are never edited after its release
-// (record/areas/build/01-the-build.md, "The backend").
+// each path's literal-JSON tests in src/backend/test/ are never edited after its release.
 
 import type { Created } from "../../engines/messages/ts/backend/Created.ts"
 import type { Entry } from "../../engines/messages/ts/backend/Entry.ts"

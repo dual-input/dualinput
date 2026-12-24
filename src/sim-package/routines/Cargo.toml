@@ -6,7 +6,7 @@ publish = false
 
 # The module's list of routines, a library of its own, so our WASM module and the bench
 # build of the core both link it: the module builds only as a cdylib, which nothing else
-# can link (record/areas/build/02-testing.md, "Our WASM module").
+# can link.
 [dependencies]
 avatars-routines = { path = "../../features/avatars/routines" }
 flight-model-routines = { path = "../../features/flight-model/routines" }

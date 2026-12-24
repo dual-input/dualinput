@@ -20,8 +20,7 @@ pub const STATUS: &str = "DUALINPUT_MODULE_STATUS";
 pub struct RoutineId {
     pub name: &'static str,
     /// Whether it asks the routine host to freeze the aircraft. A module that stopped can't
-    /// lift that freeze, so the core lifts it when the last such routine ends
-    /// (record/areas/architecture/log.md, 2026-10-23).
+    /// lift that freeze, so the core lifts it when the last such routine ends.
     pub freezes: bool,
 }
 

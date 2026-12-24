@@ -1,8 +1,7 @@
 //! The bench's stand-in core helper. A bench core starts it in the real helper's place, so the
 //! core's own path runs: it starts the program, sends it every want, reads its `Hello`, and
 //! starts it again when it exits. Only the Windows calls behind the pipe differ, which the
-//! helper's own tests and its cases in the sim run (record/areas/build/02-testing.md, "The
-//! stand-in core helper").
+//! helper's own tests and its cases in the sim run.
 //!
 //! The core owns both ends of the pipe, so the bench reaches the stand-in over a line of its
 //! own: the bench starts the core with `DUALINPUT_BENCH_HELPER` naming a local port, the

@@ -1,5 +1,5 @@
 // The figure's SimObject, avatars' DUALINPUT_FIGURE_PILOT, and the model of the outfit that hides
-// the sim's own avatar (record/areas/build/01-the-build.md, "Files compiled with the sim").
+// the sim's own avatar.
 //
 //   node tools/figure.ts generate    writes src/features/avatars/figure/source/ from figure.json,
 //                                    model.ts, and outfit.ts, and prints what each level of detail
@@ -74,8 +74,7 @@ function recompile(): void {
   const outfit = path.join(out, "Packages", PACKAGE, OUTFIT_OBJECT, "model")
   for (const each of [built, outfit]) if (run.status !== 0 || !fs.existsSync(each)) throw new Failed(`fspackagetool built no ${each}`)
   // Only the SimObject's own files: the package's manifest.json is tools/build.ts's, and
-  // _PackageInt\ holds the home folder's path (record/areas/build/01-the-build.md, "Files
-  // compiled with the sim").
+  // _PackageInt\ holds the home folder's path.
   fs.rmSync(COMPILED, { recursive: true, force: true })
   fs.cpSync(built, COMPILED, { recursive: true })
   // The sim reads a part's model from its XML, so the SimObject's model.cfg stays out.

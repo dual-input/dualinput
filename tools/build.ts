@@ -4,8 +4,7 @@
 // target/sim-package/dualinput. It first checks that the installed MSFS SDK is the version
 // msfs-sdk.txt names, so no build uses another, and that the sim's stock files our copies
 // start from are the ones in src/sim-package/stock/. When you add a program or package that
-// `cargo build` doesn't build, add its build here
-// (record/areas/architecture/02-code-map.md, "Building every target").
+// `cargo build` doesn't build, add its build here.
 //
 //   node tools/build.ts
 //   node tools/build.ts install
@@ -16,13 +15,11 @@
 //
 // `install` then copies the package into each of the sim's Community folders, and refuses
 // while the sim runs. Only an installed desktop app writes our package there otherwise, and
-// it doesn't copy a rebuild in, since a rebuild keeps the version
-// (record/areas/build/01-the-build.md, "Our package").
+// it doesn't copy a rebuild in, since a rebuild keeps the version.
 //
 // `release` then builds the programs a release ships with Cargo's release profile, and lays out
 // the folder Setup.exe installs as `current\` in target/release-folder, which
-// `node tools/release.ts pack` packs (record/areas/build/01-the-build.md, "What a release
-// holds"), and packs the profile extension as `extension` does.
+// `node tools/release.ts pack` packs, and packs the profile extension as `extension` does.
 //
 // `extension` builds only the profile extension, the VS Code extension for writing profiles: the
 // profile builder with Cargo's release profile, since the extension's language server is its

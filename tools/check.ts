@@ -1,7 +1,6 @@
-// This runs the checks the code map gives CI for every pull request that changes code
-// (record/areas/architecture/02-code-map.md, "CI"), so a problem shows up before a push
-// rather than after. Run it before every push; it stops at the first check that fails.
-// When you add a check to that list, add it here too.
+// This runs the checks CI runs for every pull request that changes code, so a problem shows up
+// before a push rather than after. Run it before every push; it stops at the first check that
+// fails. CI runs this file, so a check you add here runs there too.
 //
 //   node tools/check.ts
 

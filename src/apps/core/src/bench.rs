@@ -1,7 +1,7 @@
 //! The bench build's own edge and test units, which only a build with the `stand-in`
 //! feature has: the socket the bench drives the core through, the stand-in sim in the sim
 //! edge's place, and the units its scenarios name. Everything else in a bench build is a
-//! release's code (record/areas/build/02-testing.md, "Its place").
+//! release's code.
 
 mod clients;
 mod cockpit;

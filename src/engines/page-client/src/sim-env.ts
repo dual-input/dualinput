@@ -44,8 +44,7 @@ export function simEnv(): Env {
     now: () => Date.now(),
     listen(hear) {
       // Coherent calls a CommBus name's handlers with no try, so one that throws would stop
-      // the aircraft's own handlers after it (record/areas/architecture/02-code-map.md,
-      // "What the bridge owns").
+      // the aircraft's own handlers after it.
       const heard = (data: string) => {
         try {
           hear(data)

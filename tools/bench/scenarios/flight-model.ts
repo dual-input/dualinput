@@ -1,7 +1,6 @@
 // Flight-model sync between bench cores in a session in the Baron 58P: the flying core's
 // stand-in aircraft moves by its velocities, `Lead` reports it, and each following core's
-// `Follow` draws its own stand-in aircraft 400ms behind
-// (record/areas/architecture/02-code-map.md, "Cases for the bench, for work in the sim").
+// `Follow` draws its own stand-in aircraft 400ms behind.
 //
 // Each stand-in sends its aircraft's place after every frame, stamped with the PC's own time,
 // which two cores on one PC share, so a scenario lays one aircraft's path over another's.

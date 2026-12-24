@@ -56,7 +56,7 @@ export const pages = loader({
   icon: (name) => (name && name in icons ? createElement(icons[name]) : undefined),
 })
 
-/** llms.txt, one file of every page, and each page's Markdown copy (record/areas/build/01-the-build.md, "The docs"). */
+/** llms.txt, one file of every page, and each page's Markdown copy. */
 export const pagesForAssistants = llms(pages, {
   renderPage: async (p) => `# ${p.data.title} (${p.url})\n\n${forAssistants(await p.data.getText("processed"))}`,
   renderUrl: (item) => (/^\/.*\.(md|txt)$/.test(item.url) ? `/llms.mdx${item.url}` : item.url),

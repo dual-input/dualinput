@@ -2,9 +2,7 @@
 //! every 200ms until a feature feeds another or ends the routine, and the module's status. A
 //! module that stopped can't lift the freeze its routine holds, so the core lifts it when the
 //! routine ends, as the pilot takes control or leaves, rather than the moment the module
-//! stops, which would hand the pilot a flying aircraft unasked (user, 2026-10-23,
-//! record/areas/architecture/log.md, "2026-10-23: A review against the simplicity rule cut
-//! eight guards, and kept every designed feature it questioned").
+//! stops, which would hand the pilot a flying aircraft unasked (user, 2026-10-23).
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -42,7 +40,7 @@ pub use messages::sim::ModuleState as Status;
 
 /// Feeds preflight's `Hold`, the platform's own routine, on the platform's connection, or ends
 /// it, which the session crate asks for as its pilot enters the flight in preflight and as
-/// preflight ends (record/areas/architecture/02-code-map.md, "Routines in our WASM module").
+/// preflight ends.
 pub fn hold(cx: &Cx, on: bool) {
     cx.call(SimService::hold_preflight, on);
 }

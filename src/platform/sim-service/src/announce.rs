@@ -19,8 +19,7 @@ use crate::connections::Origin;
 use crate::module::Status;
 
 /// How often the core announces itself while the sim takes its calls. A page that loaded
-/// before the core hears the next one, so no page asks (record/areas/architecture/01-spine.md,
-/// "Finding the core").
+/// before the core hears the next one, so no page asks.
 pub const ANNOUNCE_EVERY: Duration = Duration::from_secs(2);
 
 /// The one trouble notification for our package, which the check of our package on disk raises

@@ -2,7 +2,7 @@
 # (docs/AGENTS.md). `also` lists other forms a page may wrap, such as a plural.
 # Each definition names its source in a comment, as a page's `sources` does.
 
-# record/areas/architecture/01-spine.md, "Components"; https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-start-with-every-sim-run.md; src/platform/efb-shell/src/lost-service.tsx
+# https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-does-dual-input-run-and-when.md; https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-start-with-every-sim-run.md; src/platform/efb-shell/src/lost-service.tsx
 - term: Dual Input service
   also: [service, core, cores]
   definition: Dual Input's main program on each pilot's PC. It runs while the sim runs, and talks to the sim and to the other pilots' PCs. Its code calls it the core.
@@ -117,6 +117,6 @@
   also: [joins late, joined late, join late]
   definition: Joining a session whose crew is already flying, where Dual Input moves your aircraft to the pilot flying's and catches your cockpit up.
 
-# record/areas/architecture/01-spine.md, "Components"
+# https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-does-dual-input-run-and-when.md
 - term: WASM module
   definition: The part of Dual Input inside the sim that holds your aircraft still in preflight, makes it follow the pilot flying's, and places the crew's figures.

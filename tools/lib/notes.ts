@@ -1,6 +1,5 @@
 // A release's notes, which Claude drafts from the commits since the last release by the guide in
-// .agents/skills/release-notes/, and the user edits in the release pull request's description
-// (record/areas/build/01-the-build.md, "A release").
+// .agents/skills/release-notes/, and the user edits in the release pull request's description.
 
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"

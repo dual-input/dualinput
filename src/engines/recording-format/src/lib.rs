@@ -34,9 +34,9 @@ use serde::{Deserialize, Serialize};
 /// tools/replay.ts holds the same bytes, so change both together.
 pub const MAGIC: &[u8] = b"DualInput recording\n";
 
-/// The level p10's sizes above were measured at (record/areas/architecture/log.md,
-/// 2026-10-16). src/engines/aircraft-model/tests/installed.rs compresses at the same level to
-/// size the model's job's result in a recording, so change both together.
+/// The level p10's sizes above were measured at, on 2026-10-16.
+/// src/engines/aircraft-model/tests/installed.rs compresses at the same level to size the
+/// model's job's result in a recording, so change both together.
 const LEVEL: i32 = 3;
 
 const INPUT: u8 = 0;

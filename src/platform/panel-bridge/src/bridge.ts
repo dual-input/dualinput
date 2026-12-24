@@ -1,8 +1,7 @@
 // The panel bridge, which our VCockpit.js loads into every cockpit panel: it records each
 // instrument the sim creates, joins the core once a session runs, and loads the panel modules
 // the core names for this panel's instruments, each from a file of its own, calling each
-// module's start and stop in a try, so one that throws stops only itself
-// (record/areas/architecture/02-code-map.md, "Modules in the panel bridge").
+// module's start and stop in a try, so one that throws stops only itself.
 //
 // This runs in Coherent GT, so it keeps to ES2017 and to what the engine has, and esbuild
 // compiles it to es2017.
@@ -109,15 +108,13 @@ export class Bridge {
       if (message.t === "load") this.load(message.modules)
       else if (message.t === "stop") {
         this.stop(message.modules)
-        // A panel left with no module closes its socket, as when the profile unloads
-        // (record/areas/architecture/02-code-map.md, "How work in the sim ends").
+        // A panel left with no module closes its socket, as when the profile unloads.
         if (!this.running.size && !this.loading.size) client.close()
       }
     })
     // With the core's socket closed, every panel module stops at once, and its locks drop
     // with it, as when the core exits. A core that hangs keeps the socket open, so the page
-    // client's silence after 8s turns each visible lock into a warning that blocks nothing
-    // (record/areas/architecture/02-code-map.md, "How work in the sim ends").
+    // client's silence after 8s turns each visible lock into a warning that blocks nothing.
     client.onState((state) => {
       if (state === "closed" || state === "quit") this.stopAll()
       this.locks.setSilent(state === "silent")

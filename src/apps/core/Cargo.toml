@@ -6,7 +6,7 @@ publish = false
 
 # The bench build of the core, which no release turns on: the bench's socket, the test
 # units its scenarios drive, and the stand-in sim in the sim edge's place, running our WASM
-# module's routines natively (record/areas/build/02-testing.md, "Its place").
+# module's routines natively.
 [features]
 stand-in = [
     "dep:bytemuck",

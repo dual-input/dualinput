@@ -3,8 +3,7 @@
 //! Every build of Dual Input uses the one SDK version the root's msfs-sdk.txt names, so a
 //! build of an old commit, such as one that replays a pilot's recording, reads the headers
 //! that commit was built with. This script reads the SDK that `node tools/setup.ts`
-//! installed, and stops the build when it isn't that version
-//! (record/areas/build/01-the-build.md, "The SDK").
+//! installed, and stops the build when it isn't that version.
 
 // A build script runs as the crate builds, never on the core's loop, so reading files and
 // the environment is its job, which the root's clippy.toml forbids only in code on the loop.

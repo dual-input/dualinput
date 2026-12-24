@@ -1,6 +1,6 @@
 //! Our WASM module as the stand-in runs it: the routine host with the module's list of
 //! routines and the bench's own test routine, natively, on the stand-in's aircraft and
-//! objects (record/areas/build/02-testing.md, "Our WASM module").
+//! objects.
 
 use bytemuck::{Pod, Zeroable};
 use messages::avatars::FIGURE;

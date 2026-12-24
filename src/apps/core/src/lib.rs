@@ -8,9 +8,8 @@
 
 // The core's math has to be its own program's, so a replay computes what the run did. Any
 // RUSTFLAGS, even an empty one, replaces the `+crt-static` that .cargo/config.toml sets,
-// without a warning, and the core would then take its math from the pilot's Windows
-// (record/areas/build/01-the-build.md, "The C runtime"). rustdoc never gets those flags,
-// and builds no program, so the guard leaves it be.
+// without a warning, and the core would then take its math from the pilot's Windows.
+// rustdoc never gets those flags, and builds no program, so the guard leaves it be.
 #[cfg(all(
     target_env = "msvc",
     not(target_feature = "crt-static"),

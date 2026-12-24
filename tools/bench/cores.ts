@@ -1,7 +1,6 @@
 // What the bench's scenarios run: bench builds of the core, each with a data folder of its
 // own in the run's folder, which a scenario reaches only from outside, through the bench's
-// socket, the process, and the files the core writes (record/areas/build/02-testing.md,
-// "The bench").
+// socket, the process, and the files the core writes.
 
 import assert from "node:assert/strict"
 import { spawn, spawnSync, type ChildProcess } from "node:child_process"
@@ -326,11 +325,11 @@ export class Core {
   }
 
   /**
-   * Checks the loop's stats for the whole run, which the core logs as it exits, against the
-   * code map's 1ms for a handler. Windows now and then pauses the loop's thread mid-input,
+   * Checks the loop's stats for the whole run, which the core logs as it exits, against a
+   * handler's budget of 1ms. Windows now and then pauses the loop's thread mid-input,
    * and the stats time inputs by the wall clock, which can't tell a pause from work, so a run
    * may hold one input over 1ms if it's under 2ms, and a handler slow each time it runs still
-   * fails (record/areas/build/02-testing.md, "Building what it runs").
+   * fails.
    */
   checkHandlers(run: string, { pauseUs = 2_000 } = {}): void {
     const stats = this.log().split("\n").filter((l) => l.includes("the loop's stats")).at(-1) ?? ""
@@ -537,7 +536,7 @@ class Lines {
 /**
  * The process that stands for the sim's: a ping that runs for 10 minutes, which the bench
  * kills to crash the sim. Each stand-in watches its own stub by its ID, so the stub's name
- * matters only to the desktop app (record/areas/build/02-testing.md, "The sim's process").
+ * matters only to the desktop app.
  */
 export class Stub {
   readonly process: ChildProcess

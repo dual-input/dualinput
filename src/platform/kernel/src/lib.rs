@@ -24,7 +24,7 @@ pub use run::{Cx, Kernel, Output, Verdict, View, running_unit};
 /// A moment is something a crate of the platform's tells every unit that registered for it,
 /// such as a link lost. Its type lives in the crate that raises it, so a unit that handles
 /// it depends on that crate, and a feature never raises one: the map check fails a feature
-/// that implements this trait (record/areas/architecture/02-code-map.md, "The map check").
+/// that implements this trait.
 pub trait Moment: 'static {}
 
 /// The kernel raises this once the core's first input has handed each unit its start files,

@@ -97,8 +97,7 @@ impl Flow {
     }
 }
 
-/// One run of the sim, which its process's ID and creation time name together
-/// (record/areas/architecture/01-spine.md, "IDs").
+/// One run of the sim, which its process's ID and creation time name together.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SimRun {
     pub process: u32,

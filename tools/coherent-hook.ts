@@ -1,6 +1,6 @@
 // Checks code that runs in the sim against what Coherent GT runs: experiment panel scripts on
 // their own, and product code by rebuilding its esbuild bundles and checking them at our
-// TypeScript's line (record/areas/build/01-the-build.md, "The Coherent GT check").
+// TypeScript's line.
 //
 //   node tools/coherent-hook.ts <file>...   checks the files; exits 1 if a check fails
 //   node tools/coherent-hook.ts             Claude Code runs it, with the edit on stdin
@@ -18,8 +18,7 @@ async function checkTargets(files: string[], cli: boolean): Promise<string[]> {
     const abs = path.resolve(file)
     const rel = fromRoot(abs)
     // An experiment's panel files are JavaScript as written, so each gets the check alone; its
-    // Node probes are .mjs, which the check skips (record/areas/build/01-the-build.md, "The
-    // Coherent GT check").
+    // Node probes are .mjs, which the check skips.
     if (rel.startsWith("experiments/") && rel.endsWith(".js")) {
       const { checkFile, format } = await import("coherent-checks")
       findings.push(...checkFile(abs).map((f) => format(rel, f)))

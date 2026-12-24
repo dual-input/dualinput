@@ -2,7 +2,7 @@
 // something: on our development machine, where each stage measures its budgets. A GitHub
 // runner shares its machine with other jobs' load, which moves a timing from run to run, so CI's
 // bench jobs set DUALINPUT_BENCH_BUDGETS to `report`, and there a missed budget is printed
-// and passes (record/areas/build/02-testing.md, "What keeps CI green").
+// and passes.
 //
 // A timer the design sets, such as a link lost no sooner than 5s into a cut, is behavior, and
 // stays an assertion.

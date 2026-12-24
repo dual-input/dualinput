@@ -301,8 +301,7 @@ fn a_replay_with_other_local_changes_warns_and_matches() {
     );
 }
 
-/// The core links the C runtime statically, so it imports none of the runtime's DLLs
-/// (record/areas/build/01-the-build.md, "Cases for the bench").
+/// The core links the C runtime statically, so it imports none of the runtime's DLLs.
 #[test]
 fn the_core_imports_no_c_runtime_dll() {
     let mut dumpbin = cc::windows_registry::find("x86_64-pc-windows-msvc", "dumpbin.exe")

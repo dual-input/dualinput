@@ -1,6 +1,6 @@
-// The sandbox's own cases, with no core and no sim (record/areas/build/02-testing.md, "The
-// sandbox's cases"). Tests run off the core's loop, so they may start the thread a deep stack
-// needs and read the clock, which the root's clippy.toml forbids only the loop.
+// The sandbox's own cases, with no core and no sim. Tests run off the core's loop, so they may
+// start the thread a deep stack needs and read the clock, which the root's clippy.toml forbids
+// only the loop.
 #![allow(clippy::disallowed_methods)]
 
 use std::cell::RefCell;

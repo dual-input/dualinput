@@ -7,7 +7,7 @@ publish = false
 # Our WASM module, the one file of ours the sim runs as code, which cargo-msfs builds for
 # wasm32. cargo-msfs refuses a crate whose build outputs more than one file, so this crate is
 # a cdylib alone, and the routine host and the routines are crates of their own, which the
-# bench links natively (record/areas/architecture/02-code-map.md, "Building every target").
+# bench links natively.
 [lib]
 crate-type = ["cdylib"]
 

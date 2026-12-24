@@ -1,5 +1,5 @@
 // The sim's own files that our package ships changed copies of, kept byte for byte in
-// src/sim-package/stock/ (record/areas/build/01-the-build.md, "The sim's stock files").
+// src/sim-package/stock/.
 
 import { createHash } from "node:crypto"
 import fs from "node:fs"

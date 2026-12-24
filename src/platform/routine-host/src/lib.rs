@@ -1,6 +1,5 @@
 //! The routine host, in our WASM module: it runs the routines features feed it, one frame
-//! at a time, and does what they ask of the sim, so no routine calls the sim itself
-//! (record/areas/architecture/02-code-map.md, "Work in the sim").
+//! at a time, and does what they ask of the sim, so no routine calls the sim itself.
 //!
 //! A routine runs from its feature's first feed until the feature ends it, or until 1s
 //! passes with no write to its slot, which the core writes again every 200ms while it runs.
@@ -11,9 +10,8 @@
 //! and each frame, and carries out its wants through `Sim`.
 
 // A panic in our module puts it in the sim's `DIRTY` state, and the sim stops running it, so
-// one routine's bug would stop every routine (record/areas/architecture/02-code-map.md,
-// "When the module stops"). So the commonest panics fail Clippy, which tools/check.ts runs on
-// the module.
+// one routine's bug would stop every routine. So the commonest panics fail Clippy, which
+// tools/check.ts runs on the module.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -132,8 +130,7 @@ pub struct Pose {
 
 /// What the routines ask of the sim in one frame: reads, which the host makes at once, and
 /// the rest, which it carries out once every routine's frame has run. A routine that needs
-/// a want this lacks adds it here (record/areas/architecture/02-code-map.md, "What a
-/// routine can ask for").
+/// a want this lacks adds it here.
 pub struct Wants<'f> {
     freeze: bool,
     placed: Option<Pose>,

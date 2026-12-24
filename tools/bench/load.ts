@@ -1,8 +1,7 @@
 // The loop under load, by hand, since it measures timing: one bench core plays p10's
 // capture of a flight `plays` times over, with a session's made-up inputs beside it, then
 // exits. This reads the loop's stats from the core's log, replays its recording, and prints
-// each budget beside what it measured (record/areas/build/02-testing.md, "The loop under
-// load"). tools/bench.ts builds the core and runs this:
+// each budget beside what it measured. tools/bench.ts builds the core and runs this:
 //
 //   node tools/bench.ts load [plays]
 
@@ -19,7 +18,7 @@ const CAPTURE_S = 600.016
 /** Once a minute the load unit stops the loop for 100ms, as a write function at its limit. */
 const STOP_EVERY_S = 60
 
-// The budgets, from the code map's "Budgets" and 01-loop-and-edge's.
+// The budgets.
 const QUEUE_P99_US = 11_200
 const BUSY_PERCENT = 20
 const REPLAY_S_PER_HOUR = 360
@@ -29,7 +28,7 @@ if (!Number.isInteger(plays) || plays < 1) throw new Error(`plays should be a wh
 
 // Beside the sim, Windows gives the sim the CPU in turns, and a handler the loop's thread
 // waits through takes over 1ms by the wall clock, so there the queue's wait alone judges the
-// loop (user, 2026-11-10; record/areas/build/02-testing.md, "The loop under load").
+// loop (user, 2026-11-10).
 const besideSim = simRunning()
 const run = new BenchRun("load")
 const core = await run.core("a")

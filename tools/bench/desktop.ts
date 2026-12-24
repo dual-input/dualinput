@@ -1,11 +1,11 @@
-// The desktop app on the bench, for its own cases and for those where it starts a core again
-// (record/areas/build/02-testing.md, "What it runs"). The bench lays out a folder as Velopack
-// installs one, with the desktop app and a bench build of the core named dualinput-core.exe in
-// its `current\`, so the app's real path runs: it finds itself installed, starts the core from
-// its own folder, and writes our package. A stub named FlightSimulator2024.exe stands for the
-// sim's process, which the app finds by its name, so no other scenario and no sim may run beside
-// these cases. The app reaches the run's packages folder, its update feed, and a local port of
-// its own through development settings in its data folder's settings.json.
+// The desktop app on the bench, for its own cases and for those where it starts a core again.
+// The bench lays out a folder as Velopack installs one, with the desktop app and a bench build
+// of the core named dualinput-core.exe in its `current\`, so the app's real path runs: it finds
+// itself installed, starts the core from its own folder, and writes our package. A stub named
+// FlightSimulator2024.exe stands for the sim's process, which the app finds by its name, so no
+// other scenario and no sim may run beside these cases. The app reaches the run's packages
+// folder, its update feed, and a local port of its own through development settings in its data
+// folder's settings.json.
 
 import assert from "node:assert/strict"
 import { type ChildProcess, spawn, spawnSync } from "node:child_process"

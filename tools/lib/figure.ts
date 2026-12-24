@@ -1,8 +1,7 @@
 // The figure's SimObject: the sources src/features/avatars/figure/model.ts builds from
 // figure.json, what fspackagetool compiled from them in compiled/, and source.json, each
-// source's SHA-256 as of that compile (record/areas/build/01-the-build.md, "Files compiled with
-// the sim"). The model of the outfit that hides the sim's avatar compiles beside it, so one
-// recompile covers both.
+// source's SHA-256 as of that compile. The model of the outfit that hides the sim's avatar
+// compiles beside it, so one recompile covers both.
 
 import crypto from "node:crypto"
 import fs from "node:fs"

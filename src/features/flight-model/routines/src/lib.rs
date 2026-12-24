@@ -6,8 +6,8 @@
 //! cockpit (measured on MSFS 2024, 2026-10-03).
 
 // A panic in our module puts it in the sim's `DIRTY` state, and the sim stops running it, so
-// one routine's bug would stop every routine (record/areas/architecture/02-code-map.md, "When
-// the module stops"). So the commonest panics fail Clippy, as in the routine host.
+// one routine's bug would stop every routine. So the commonest panics fail Clippy, as in the
+// routine host.
 #![cfg_attr(
     not(test),
     deny(

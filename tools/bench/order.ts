@@ -1,7 +1,6 @@
 // CI runs each scenario file as a job of its own, named by its title, so each check a pull
-// request shows is one scenario, and a failed one reruns alone (record/areas/build/02-testing.md,
-// "What keeps CI green"). The jobs start longest first, since GitHub runs only so many at once
-// and the run lasts until its longest scenario ends.
+// request shows is one scenario, and a failed one reruns alone. The jobs start longest first,
+// since GitHub runs only so many at once and the run lasts until its longest scenario ends.
 
 /**
  * Each scenario file's title, and its time in seconds on our development machine: the 12

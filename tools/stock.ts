@@ -1,8 +1,7 @@
 // Copies the sim's own files that our package ships changed copies of, VCockpit.js and
 // BlurPage's two files, into src/sim-package/stock/, and writes stock.json with the sim's release
 // and each file's SHA-256. Run it when a build stops because a sim update changed one, then
-// commit what it changed, which shows what the update changed
-// (record/areas/build/01-the-build.md, "The sim's stock files").
+// commit what it changed, which shows what the update changed.
 //
 //   node tools/stock.ts
 

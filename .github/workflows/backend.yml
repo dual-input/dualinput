@@ -1,7 +1,7 @@
-# The backend deploys whenever CI passes on main: D1's migrations, then the Worker
-# (record/areas/build/01-the-build.md, "The backend"). Its tests hold every released path's
-# requests and answers as literal JSON, so a main that passes CI answers every released core,
-# and the backend running is main's. It can also be run by hand on main, to deploy again.
+# The backend deploys whenever CI passes on main: D1's migrations, then the Worker. Its tests
+# hold every released path's requests and answers as literal JSON, so a main that passes CI
+# answers every released core, and the backend running is main's. It can also be run by hand
+# on main, to deploy again.
 name: Backend
 
 on:

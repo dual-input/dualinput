@@ -1,7 +1,7 @@
 // A flight load, played from the signals p08's client heard around one in MSFS 2024, raises
 // one Loading, one Ready to fly, and one Flying, with the PA-24's folder and preset, and the
 // main menu's two `AircraftLoaded` before it raise nothing; the core reads the loaded flight
-// file's `[Departure]` (record/areas/architecture/02-code-map.md, "Cases for the bench").
+// file's `[Departure]`.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

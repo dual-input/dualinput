@@ -28,7 +28,7 @@ use crate::{
 
 /// What the sim's open message names, as MSFS 2024's named SunRise 12.2, build 282174.999,
 /// and SimConnect 12.2.0.0 on sim releases 1.8.14, 1.8.16, and 1.9.18 (measured,
-/// record/areas/build/results/2026-10-18-msfs-packages-and-sdk.txt).
+/// 2026-10-18).
 const APPLICATION: &str = "SunRise";
 const APPLICATION_VERSION: [u32; 4] = [12, 2, 282_174, 999];
 const SIMCONNECT_VERSION: [u32; 4] = [12, 2, 0, 0];
@@ -767,8 +767,7 @@ impl Sim {
             let clock = self.clock();
             let (module, world) = (&mut self.module, &mut self.world);
             // A panic in our module stops it in the sim, which marks it DIRTY and runs it no
-            // more, while the sim runs on, so the stand-in stops it too
-            // (record/areas/build/02-testing.md, "Our WASM module").
+            // more, while the sim runs on, so the stand-in stops it too.
             match std::panic::catch_unwind(AssertUnwindSafe(|| module.frame(clock, world))) {
                 Ok(writes) => {
                     for (slot, bytes) in writes {

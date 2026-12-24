@@ -1,7 +1,6 @@
 // Building our programs with Cargo, and finding each by the path Cargo reports, so a tool never
 // runs a program from another build: FS Copilot's exerciser ran whatever its checkout had
-// compiled last, which cost two sessions (record/areas/build/02-testing.md, "Building what it
-// runs").
+// compiled last, which cost two sessions.
 
 import { spawnSync } from "node:child_process"
 import path from "node:path"

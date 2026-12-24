@@ -90,7 +90,7 @@ impl Traffic {
     /// Traffic's connection was lost, with everything traffic had in the sim: each copy is
     /// created again at its next state, and each object the host was reading is read again at
     /// the next poll. A profile's unload leaves the connection open, since traffic's work doesn't
-    /// end with the profile (record/areas/architecture/02-code-map.md's note of 2026-11-21).
+    /// end with the profile.
     fn connection_gone(&mut self, cx: &mut Cx) {
         self.receiving.lost(cx);
         if let Some(hosting) = &mut self.hosting {

@@ -1,7 +1,6 @@
 //! Each feature's module of the format: the blocks and the fields of an entry a feature adds,
 //! with their checks, their lines in a bundle, and their schema, kept here so the core, CI,
-//! and the IDE share them, and deleting a feature deletes its module with it
-//! (record/areas/architecture/02-code-map.md, "Tiers").
+//! and the IDE share them, and deleting a feature deletes its module with it.
 //!
 //! A feature's module is a file in `features/`, with its own types, and one `Module` value.
 //! It joins the format through its lines here: its `mod`, its place in `MODULES`, its field in

@@ -499,9 +499,8 @@ async function controls(): Promise<{ aileron: number; elevator: number; rudder: 
 
 /**
  * Starts reading `READ` in a cockpit panel once each of the panel's frames, for `seconds`, into
- * `DUALINPUT_CHECK_FLIGHT` (record/areas/architecture/02-code-map.md, "Names the sim shares").
- * The panel's clock gives each frame's time, set against the PC's time once, at the start. Runs
- * in Coherent GT, so it's ES2017.
+ * `DUALINPUT_CHECK_FLIGHT`. The panel's clock gives each frame's time, set against the PC's time
+ * once, at the start. Runs in Coherent GT, so it's ES2017.
  */
 async function record(seconds: number): Promise<void> {
   await evaluateInPanel(`(function () {

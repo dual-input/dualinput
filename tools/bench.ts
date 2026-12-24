@@ -1,9 +1,8 @@
 // The bench: bench builds of the core on one PC, each with a data folder of its own, which
-// the scenarios drive only from outside, where a pilot's surroundings reach a core
-// (record/areas/build/02-testing.md, "The bench"). It builds the bench build from the tree
-// first, and runs that build by the path Cargo reported, so it never runs a core from
-// another commit, and the stand-in core helper beside it. A stage's code passes both this and
-// tools/check.ts.
+// the scenarios drive only from outside, where a pilot's surroundings reach a core. It builds the
+// bench build from the tree first, and runs that build by the path Cargo reported, so it never runs
+// a core from another commit, and the stand-in core helper beside it. A stage's code passes both
+// this and tools/check.ts.
 //
 //   node tools/bench.ts                        runs every scenario in tools/bench/scenarios/
 //   node tools/bench.ts <scenario>...          runs the scenarios named, such as `network network-loss`,
@@ -142,8 +141,7 @@ function failures(tap: string): { name: string; error: string }[] {
 /**
  * Builds what the scenarios run from the tree. The loop under load builds with the release
  * profile, as a pilot's core runs; the scenarios with overflow checks and debug assertions on,
- * and without `lto`, which only slows their build (record/areas/build/02-testing.md, "Building
- * what it runs").
+ * and without `lto`, which only slows their build.
  */
 function prepare(release: boolean): Programs {
   requireSdk()

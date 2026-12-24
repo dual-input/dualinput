@@ -1,13 +1,10 @@
 //! The loop under load's test unit, which stands in for the sim service and the network, and
-//! runs state sync's write functions, in one sync engine of its own
-//! (record/areas/build/02-testing.md, "The loop under load"). The playback feeds it.
+//! runs state sync's write functions, in one sync engine of its own. The playback feeds it.
 //!
 //! The rates and costs are p10's, the probe that first ran this load on a loop of its own:
 //! a flight's capture at the pace it was captured, made-up inputs at a session's rates, 100
 //! write functions on each flight-model input, and a write function stopped at its limit
-//! once a minute (record/areas/architecture/log.md, "2026-10-16: A flying machine that hosts
-//! traffic at EGLL takes in 285 MB of inputs an hour, 45 MB with zstd, mostly traffic, and one
-//! loop carries them at 0.5% of a core and replays them exactly").
+//! once a minute.
 //!
 //! The engine gets what state sync gives it: a frame before each flight-model input, and each
 //! write back as the sim's reading of it. Without both, every write's value stayed pending, and
@@ -61,8 +58,7 @@ const PF: Origin = Origin {
     pilot: [1; 16],
     restart: 0,
 };
-/// The limit a write function is stopped at (record/areas/architecture/02-code-map.md,
-/// "Budgets").
+/// The limit a write function is stopped at.
 const LIMIT: Duration = Duration::from_millis(100);
 const STOP_EVERY: Duration = Duration::from_secs(60);
 /// p10's timer firings, 5 a second, and its jobs, one every 30s with a 1 KB result, which

@@ -11,8 +11,7 @@ use kernel::Input;
 /// with the next input.
 const MINUTE: Duration = Duration::from_secs(60);
 
-/// The code map's budget for a handler, so the line counts the inputs that went past it
-/// (record/areas/architecture/02-code-map.md, "Budgets").
+/// A handler's budget, so the line counts the inputs that went past it.
 const HANDLER: Duration = Duration::from_millis(1);
 
 pub struct Stats {

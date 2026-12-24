@@ -36,7 +36,7 @@ use crate::settings::Settings;
 const ALIVE: Duration = Duration::from_secs(2);
 
 /// A socket the core hasn't heard from in this long, in µs, is closed, since a page's socket
-/// stays open after the page is gone (record/areas/architecture/01-spine.md, "The sim's pages").
+/// stays open after the page is gone.
 const QUIET: u64 = 8_000_000;
 
 /// How long a one-time notification stays in the slice, in µs: past its card's 6s, `ONCE_MS` in

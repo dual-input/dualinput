@@ -5,8 +5,8 @@
 //! refuse each other (decisions 025 and 026).
 
 // Our WASM module builds this crate in, and a panic there stops every routine in the sim,
-// so the commonest panics fail Clippy, which tools/check.ts runs on the module
-// (record/areas/architecture/02-code-map.md, "When the module stops"). Tests may panic.
+// so the commonest panics fail Clippy, which tools/check.ts runs on the module. Tests may
+// panic.
 #![cfg_attr(
     not(test),
     deny(

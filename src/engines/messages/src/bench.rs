@@ -1,7 +1,7 @@
 //! The lines the bench and a bench build of the core trade over the bench's socket, a TCP
 //! socket on 127.0.0.1 that only a build with the `stand-in` feature opens. The bench
 //! drives the core's test units and its stand-in sim through it, from outside the core, as
-//! a pilot's surroundings would (record/areas/build/02-testing.md, "Its place").
+//! a pilot's surroundings would.
 //!
 //! Each line is one of these as JSON. The bench is TypeScript, so ts-rs writes their types
 //! into ts/bench/ when this crate's tests run.
@@ -138,8 +138,7 @@ pub enum HelperAct {
     },
 }
 
-/// What the bench tells the stand-in core helper over the line the stand-in opens to it
-/// (record/areas/build/02-testing.md, "The stand-in core helper").
+/// What the bench tells the stand-in core helper over the line the stand-in opens to it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "act", rename_all = "kebab-case")]
 #[ts(export, export_to = "bench/")]

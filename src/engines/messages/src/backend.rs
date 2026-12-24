@@ -4,7 +4,7 @@
 //! The backend running is always the newest release's, and answers older releases' cores
 //! too, so a released path's bodies never change: a change to one takes a new path beside
 //! it, as `/v2/lookup` beside `/v1/lookup`, and each path's literal-JSON tests in src/backend/
-//! are never edited after its release (record/areas/build/01-the-build.md, "The backend").
+//! are never edited after its release.
 //!
 //! Every request but a lookup carries the member's endpoint ID in `ENDPOINT_HEADER` and an
 //! Ed25519 signature over the body's bytes by the endpoint key in `SIGNATURE_HEADER`, each as

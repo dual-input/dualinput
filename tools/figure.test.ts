@@ -1,5 +1,5 @@
 // The figure's check: its sources as the generator writes them, and compiled since they last
-// changed (record/areas/build/01-the-build.md, "Cases for the bench").
+// changed.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

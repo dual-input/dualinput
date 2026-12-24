@@ -1,6 +1,5 @@
 //! Each unit's connection: opening it, making calls on it, and making its setup again on
-//! the next connection after a loss (record/areas/architecture/02-code-map.md, "A
-//! connection for each feature, for each load").
+//! the next connection after a loss.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -17,10 +16,9 @@ const RECENT: usize = 4_096;
 /// The profile unloaded. The profile loader says so right after it raises `ProfileUnloaded`,
 /// so this runs once every unit has handled that moment: the routines end, and the connections
 /// close, of each unit whose sim work ends with the profile, taking what it set up and created
-/// in the sim with them, so its first call after the next load opens an empty one
-/// (record/areas/architecture/02-code-map.md, "A connection for each feature, for each load",
-/// and its note of 2026-11-21). A sim call such a unit makes as it hears `ProfileUnloaded` runs
-/// after this, and opens its connection again, so it makes none then.
+/// in the sim with them, so its first call after the next load opens an empty one. A sim call
+/// such a unit makes as it hears `ProfileUnloaded` runs after this, and opens its connection
+/// again, so it makes none then.
 pub fn profile_unloaded(cx: &Cx) {
     cx.call(SimService::unloaded, ());
 }
@@ -304,9 +302,8 @@ impl SimService {
 
     /// Closes `unit`'s connection on purpose, as its profile unloads: removes each object it
     /// created first, on the same connection, since the SDK says a close removes them but only
-    /// a killed client has been measured to (record/areas/architecture/02-code-map.md, "A
-    /// connection for each feature, for each load"), then forgets its setup. The unit hears
-    /// no loss, since it asked for nothing to outlive its profile.
+    /// a killed client has been measured to, then forgets its setup. The unit hears no loss,
+    /// since it asked for nothing to outlive its profile.
     pub(crate) fn close(&mut self, unit: UnitId, cx: &Cx) {
         let Some(holder) = self.holders.get_mut(&unit.place()) else {
             return;

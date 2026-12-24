@@ -3,8 +3,7 @@
 // MCP programs. Windows won't delete a running program's files, and the sim reads packages only
 // as it starts, so `stage` builds into target/release-folder-next and touches nothing that runs.
 // `switch` then puts the build in place in seconds, and installs our package only when it
-// differs from the copy in Community, so the sim closes only for a changed package
-// (record/areas/build/01-the-build.md, the note of 2026-12-03).
+// differs from the copy in Community, so the sim closes only for a changed package.
 
 import fs from "node:fs"
 import path from "node:path"

@@ -8,7 +8,7 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 
 ## Layout
 
-- `src/` holds the product's code, in the folders [the workspace](record/areas/architecture/02-code-map.md#the-workspace) lays out, and `tools/` holds what builds, checks, and tests it, so a new part of Dual Input goes in a folder under `src/`, never a new one at the root.
+- `src/` holds the product's code, in the folders that [where does each piece of our code live?](https://github.com/dual-input/memory/blob/main/notes/how-it-works/where-does-each-piece-of-our-code-live.md) lists, and `tools/` holds what builds, checks, and tests it, so a new part of Dual Input goes in a folder under `src/`, never a new one at the root.
   `node tools/check.ts` runs all repo checks (format, lint, types, tests, Coherent GT, Markdown links), and `node tools/dev.ts <page>` runs a local dev server for UI pages (`desktop`, `welcome`, `efb`, `profile-extension`, `bot`).
 - The live profiles are in their own repository, `dual-input/profiles`, checked out at `../profiles`, so a fix to a profile goes there, pushed only when the user says, since a push publishes it to every pilot.
   `tools/test-profiles/` holds the copies our tests read, which change only when a test needs them, since a test that read the live profiles would fail on a community fix.
@@ -95,7 +95,7 @@ Name each group's folder, and each file, for what it holds, as in `edges/timer.r
 **Name everything the sim shares `DUALINPUT_<KIND>_<NAME>`.**
 That covers panel globals, CommBus events, client data areas, and `L:` variables.
 Every package in the Community folder shares these namespaces, and FS Copilot's `FSC_` and fsc-editor's `FSCEDITOR_` are already in use there.
-The kind is what owns the name, from the list in [02-code-map](record/areas/architecture/02-code-map.md#names-the-sim-shares), or a probe's ID such as `P08`, so a reader can tell a routine's slot from the module's own, and names of two kinds never collide.
+The kind is what owns the name, from [the list of kinds](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-names-does-dual-input-share-with-the-sim.md), or a probe's ID such as `P08`, so a reader can tell a routine's slot from the module's own, and names of two kinds never collide.
 Probes from before 2026-10-19 keep `CROSSCHECK_`, the product's earlier name, as [Our words](#our-words) says.
 
 **Never delete as a side effect.**

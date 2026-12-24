@@ -86,8 +86,8 @@ const VIEWPORT = { width: 1280, height: 1400 }
 // start: every scene runs the same 5s of its own time, in 100ms steps. React renders outside that clock, in tasks it
 // posts on a MessageChannel, so after each step the page posts tasks of its own on one, which run after React's, and the
 // picture is taken again until two in a row match. The standing figure's idle motion followed the browser's timing even
-// so, and the EFB app's dev page holds it still (record/areas/build/log.md, 2026-11-21). The clock's date is any fixed
-// one, since a page shows times relative to it.
+// so, and the EFB app's dev page holds it still (measured, 2026-11-21). The clock's date is any fixed one, since a page
+// shows times relative to it.
 const CLOCK = new Date("2026-11-21T14:05:00Z")
 /** How long a scene runs before its picture, in ms of its own time, unless its page names a time of its own for it. */
 const RUN_MS = 5000
@@ -350,8 +350,8 @@ main(async () => {
   let browser: Browser
   try {
     // Drawn by the GPU, a picture can come out a level apart from run to run, which the palette spreads into a changed
-    // file, and drawn in software it doesn't (record/areas/build/log.md, 2026-11-21). Text is smoothed in gray, since
-    // ClearType's colored edges suit only the screen that drew them.
+    // file, and drawn in software it doesn't (measured, 2026-11-21). Text is smoothed in gray, since ClearType's colored
+    // edges suit only the screen that drew them.
     browser = await chromium.launch({ channel: "msedge", args: ["--disable-gpu", "--disable-lcd-text"] })
   } catch (error) {
     throw new Failed(`Edge didn't start for playwright-core, which drives the Edge Windows installs: ${(error as Error).message}`)

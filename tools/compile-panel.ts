@@ -1,7 +1,6 @@
 // Compiles the banner's in-game panel definition, the one file of ours in the sim's own binary format apart from the
 // figure's model, with the sim's fspackagetool, and commits nothing itself: it leaves what came out in
-// src/sim-package/panel/compiled/, with source.json holding the source's SHA-256, for you to commit
-// (record/areas/build/01-the-build.md, "Files compiled with the sim").
+// src/sim-package/panel/compiled/, with source.json holding the source's SHA-256, for you to commit.
 //
 // When you change src/sim-package/panel/InGamePanels/dualinput-banner.xml:
 //   1. Close the sim in full, since fspackagetool hangs while it runs and fails while a crashed one lingers.

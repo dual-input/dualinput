@@ -1,5 +1,4 @@
-// A release's steps, each one step of a workflow (record/areas/build/01-the-build.md, "A
-// release"):
+// A release's steps, each one step of a workflow:
 //
 //   node tools/release.ts pr                opens or updates the release pull request, from the
 //                                           commits since the last release, with the notes Claude

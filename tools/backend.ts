@@ -1,6 +1,6 @@
 // Deploys the backend to Cloudflare: D1's migrations, then the Worker, so a Worker never runs
-// on a database older than it reads (record/areas/build/01-the-build.md, "The backend").
-// .github/workflows/backend.yml runs it whenever CI passes on main.
+// on a database older than it reads. .github/workflows/backend.yml runs it whenever CI passes
+// on main.
 //
 //   node tools/backend.ts deploy <commit>
 //

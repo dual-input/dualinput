@@ -26,7 +26,7 @@ export const FIGURE_MARKS = { target: "data-figure-target", press: "data-figure-
 /**
  * Whether the figure stands still at rest, neither breathing nor shifting, which the EFB app's dev page sets for
  * tools/screenshots.ts. At rest it poses only every so often, so a picture would catch it at a moment the browser's
- * timing picks, and the same screen would come out different from run to run (record/areas/build/log.md, 2026-11-21).
+ * timing picks, and the same screen would come out different from run to run (measured, 2026-11-21).
  */
 export const FigureStill = createContext(false)
 

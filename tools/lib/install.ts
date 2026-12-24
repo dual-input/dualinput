@@ -1,6 +1,5 @@
 // Copies a development build's package into the sim's Community folders, as the desktop app
-// copies a release's, so a developer can run our code in the sim
-// (record/areas/build/01-the-build.md, "Our package").
+// copies a release's, so a developer can run our code in the sim.
 
 import fs from "node:fs"
 import path from "node:path"

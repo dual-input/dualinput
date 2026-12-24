@@ -2,7 +2,7 @@
 //! setting, a command, a notification, and a panel module that echoes its panel's messages,
 //! which the clients crate answers each cockpit panel with once the profile loader has loaded
 //! a profile. Its rule reads no profile, so the module carries on through an unload, as the
-//! profile extension's `outline` does (record/areas/build/02-testing.md, "Its place").
+//! profile extension's `outline` does.
 
 use std::time::Duration;
 

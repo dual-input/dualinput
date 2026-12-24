@@ -313,8 +313,7 @@ async function readSim(name: string, unit = "number"): Promise<number> {
 
 /**
  * Starts reading `READ` in a cockpit panel once each of the panel's frames, for `seconds`, into
- * `DUALINPUT_CHECK_HANDOVER` (record/areas/architecture/02-code-map.md, "Names the sim shares").
- * Runs in Coherent GT, so it's ES2017.
+ * `DUALINPUT_CHECK_HANDOVER`. Runs in Coherent GT, so it's ES2017.
  */
 async function record(seconds: number): Promise<void> {
   await evaluateInPanel(`(function () {

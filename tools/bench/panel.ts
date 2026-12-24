@@ -1,8 +1,7 @@
 // The bench's fake cockpit panel for pointer sync: the panel bridge and the `pointer-sync`
 // panel module themselves, run in Node over the fake document, on a fake page's socket to a
 // bench core, so a pilot's tap, drag, or hold there goes out as it would from the sim's panel,
-// and another pilot's plays on its display (record/areas/build/02-testing.md, "The sim's
-// pages").
+// and another pilot's plays on its display.
 //
 // The display is the Baron 58P's tablet, which its test profile names, unless a session in the
 // sim names another, at 0,0, 800 by 600, with a 4 by 3 grid of buttons, each 200 by 200, whose

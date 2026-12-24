@@ -5,7 +5,7 @@ import { PageClient } from "../../../engines/page-client/src/page-client.ts"
 import { simEnv } from "../../../engines/page-client/src/sim-env.ts"
 import { Bridge, type BridgeStatus, type PanelModuleDef } from "./bridge.ts"
 
-/** The bridge's globals, each `DUALINPUT_BRIDGE_`, since every package shares a panel's `window` (record/areas/architecture/02-code-map.md, "Names the sim shares"). */
+/** The bridge's globals, each `DUALINPUT_BRIDGE_`, since every package shares a panel's `window`. */
 declare global {
   interface Window {
     DUALINPUT_BRIDGE_API?: {

@@ -1,6 +1,6 @@
 // What changed since the last release, read from the commits' conventional titles
 // (AGENTS.md, "Commit messages"): the next version, and the version written into
-// every file that holds it (record/areas/build/01-the-build.md, "A release").
+// every file that holds it.
 
 import fs from "node:fs"
 import path from "node:path"

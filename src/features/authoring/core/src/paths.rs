@@ -24,8 +24,7 @@ use kernel::{Cx, Handle};
 use profile_engine::Name;
 use sim_service::{Period, SimCx, SimEvent, Value, Var};
 
-/// The made-up path the check writes its marker at, which no aircraft's component has. Its kind
-/// is in record/areas/architecture/02-code-map.md, "Names the sim shares".
+/// The made-up path the check writes its marker at, which no aircraft's component has.
 const MADE_UP: &str = "DUALINPUT_AUTHORING_CHECK";
 
 /// A value no cockpit variable holds by chance.

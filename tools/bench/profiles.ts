@@ -1,8 +1,7 @@
 // The bench's profiles' site: a local server that serves `index.json` and
 // `bundles/<hash>.yaml` as the Pages site does, from the folder the profile builder's
 // `publish` laid out, answering a repeat fetch of an unchanged file with a 304. A scenario can
-// hold its answers back, cut it, or publish more profiles into it
-// (record/areas/build/02-testing.md, "What it touches").
+// hold its answers back, cut it, or publish more profiles into it.
 
 import { spawnSync } from "node:child_process"
 import crypto from "node:crypto"

@@ -1,10 +1,8 @@
-//! Our WASM module's one list of routines, each a feature's crate built into the module
-//! (record/areas/architecture/02-code-map.md, "Routines in our WASM module"). When you add
-//! a feature's routine, add its type to the list.
+//! Our WASM module's one list of routines, each a feature's crate built into the module.
+//! When you add a feature's routine, add its type to the list.
 
 // A panic in our module stops every routine in the sim, so the commonest panics fail Clippy,
-// which tools/check.ts runs on the module (record/areas/architecture/02-code-map.md, "When
-// the module stops").
+// which tools/check.ts runs on the module.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,

@@ -1,7 +1,6 @@
 // Installs the two things our builds need besides the compilers: cargo-msfs, the tool that
 // builds our WASM module, at the tag our builds use, and the MSFS SDK version msfs-sdk.txt
-// names, in the folder cargo-msfs reads it from. A new PC's setup runs it after `npm ci`
-// (record/areas/architecture/02-code-map.md, "Building every target").
+// names, in the folder cargo-msfs reads it from. A new PC's setup runs it after `npm ci`.
 //
 //   node tools/setup.ts
 //

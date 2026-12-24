@@ -1,9 +1,9 @@
 # A release, which runs when CI passes on main on a release commit, `chore(release): <version>`:
-# the release pull request's commit, once merged, or the first release's, pushed by hand
-# (record/areas/build/01-the-build.md, "A release"). CI already passed on that commit, so this
-# runs neither the checks nor the bench again. A job that can't write to the repository builds
-# and packs the release, and a job that can uploads it as a draft, checks the draft, and
-# publishes it. A run that fails partway is run again with "Re-run failed jobs".
+# the release pull request's commit, once merged, or the first release's, pushed by hand. CI
+# already passed on that commit, so this runs neither the checks nor the bench again. A job that
+# can't write to the repository builds and packs the release, and a job that can uploads it as a
+# draft, checks the draft, and publishes it. A run that fails partway is run again with "Re-run
+# failed jobs".
 name: Release
 
 on:

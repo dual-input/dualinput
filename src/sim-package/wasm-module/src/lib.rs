@@ -7,9 +7,8 @@
 
 // A panic puts our module in the sim's `DIRTY` state, and the sim stops running it, so one
 // mistake here would stop every routine, and the routine host with them, which then never
-// undoes the freeze (record/areas/architecture/02-code-map.md, "When the module stops"). So
-// the commonest panics fail Clippy, which tools/check.ts runs on the module, as in every
-// crate built into it.
+// undoes the freeze. So the commonest panics fail Clippy, which tools/check.ts runs on the
+// module, as in every crate built into it.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,

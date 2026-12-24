@@ -1,5 +1,5 @@
 // The banner's in-game panel definition: its source, and what the sim compiled from it, committed beside it, since the
-// compiler runs the sim, which no CI runner has (record/areas/build/01-the-build.md, "Files compiled with the sim").
+// compiler runs the sim, which no CI runner has.
 
 import { createHash } from "node:crypto"
 import fs from "node:fs"
@@ -11,7 +11,7 @@ const PANEL = path.join(ROOT, "src", "sim-package", "panel")
 export const PANEL_SOURCE = path.join(PANEL, "InGamePanels", "dualinput-banner.xml")
 export const COMPILED = path.join(PANEL, "compiled")
 export const SOURCE_JSON = path.join(COMPILED, "source.json")
-/** The compiled file's name, which fspackagetool takes from the source file's, whatever the source's `Filename` element says (measured on our development machine, 2026-11-01, record/areas/build/log.md, "fspackagetool names a compiled panel after its source file, and compiled it with a game running"). */
+/** The compiled file's name, which fspackagetool takes from the source file's, whatever the source's `Filename` element says (measured on our development machine, 2026-11-01). */
 export const SPB = "dualinput-banner.spb"
 
 export function panelSourceHash(source = PANEL_SOURCE): string {

@@ -1,8 +1,8 @@
 // Dual Input's code is split so that deleting a feature leaves everything else building
-// and passing its tests, and so that an engine works outside Dual Input. The code map is
-// the design that says which code may use which, and this checks our code against it.
+// and passing its tests, and so that an engine works outside Dual Input. This checks that
+// our code uses only what the split lets it.
 //
-// The map sorts code into tiers by folder, and each folder in a tier, such as
+// The split sorts code into tiers by folder, and each folder in a tier, such as
 // src/engines/messages, is a unit:
 //
 //   src/engines/    libraries that know nothing of Dual Input, such as the message crate
@@ -21,8 +21,7 @@
 // the loop's inputs.
 //
 // The check reads crates' dependencies from Cargo and TypeScript's imports from the
-// compiler, and searches the source for the few rules neither shows
-// (record/areas/architecture/02-code-map.md).
+// compiler, and searches the source for the few rules neither shows.
 //
 //   node tools/map-check.ts [root]
 //
@@ -50,7 +49,7 @@ import { fromRoot, ROOT } from "./lib/repo.ts"
  * using another's module there, and the check searches the source for it instead.
  */
 export type Rule =
-  | "unmapped" // a crate or file is in a folder the code map has no unit for
+  | "unmapped" // a crate or file is in a folder that holds no unit
   | "down-the-tiers" // a feature may use the platform and engines, the platform may use engines, and an engine neither
   | "lines-below" // an engine, or a crate of the core's platform, may use only units on lower lines (see ENGINE_LINES)
   | "outside-the-core" // the platform outside the core and the core's crates may not use each other, and the routine host may use only messages
@@ -67,11 +66,10 @@ export type Rule =
 
 export type Finding = { rule: Rule; where: string; detail: string }
 
-// The code map draws the engines, and the core's platform, as units in stacked lines, top
-// line first, and a unit may use only units on lower lines, so messages, on the bottom
-// line, may use no other engine. These copy that picture, in the code map's "The units".
-// When you add a unit, add it to the picture and here; until it's here, the check reports
-// it as unmapped.
+// The engines, and the core's platform, are units in stacked lines, top line first, and a
+// unit may use only units on lower lines, so messages, on the bottom line, may use no other
+// engine. When you add a unit, add it here; until it's here, the check reports it as
+// unmapped.
 const ENGINE_LINES = [
   ["sync-engine", "profile-build", "profile-language", "sim-edge", "stand-in-sim"],
   ["sandbox", "profile-engine", "recording-format", "aircraft-model", "sim-client", "sim-awareness", "transport", "page-client"],
@@ -105,7 +103,7 @@ const TOOL_ENGINES = ["profile-language"]
 
 // The crates that do I/O, which no loop crate may reach. A crate that does I/O but isn't
 // listed passes, so when you add a dependency to a loop crate, check what it does, and
-// list it here and in the code map's "The map check" if it does I/O.
+// list it here if it does I/O.
 const IO_CRATES = new Set([
   ...["tokio", "mio", "async-std", "smol", "async-io", "polling"],
   ...["socket2", "hyper", "reqwest", "ureq", "tungstenite", "tokio-tungstenite", "axum", "iroh", "iroh-relay", "quinn", "noq"],
@@ -175,9 +173,8 @@ const sameUnit = (a: Unit, b: Unit) =>
 function crateRule(from: Unit, to: Unit): Rule | null {
   if (to.tier === "engine" && TOOL_ENGINES.includes(to.name) && from.tier !== "tool") return "tool-engines"
   if (to.tier === "app" || to.tier === "sim-package" || to.tier === "tool") {
-    // The one exception, which the note at the top of the code map allows: src/apps/core links
-    // src/sim-package/routines, so tests can run our WASM module's routines inside the core,
-    // and src/sim-package/wasm-module links it as well.
+    // The one exception: src/apps/core links src/sim-package/routines, so tests can run our
+    // WASM module's routines inside the core, and src/sim-package/wasm-module links it as well.
     const routines = to.tier === "sim-package" && to.name === "routines"
     if (routines && ((from.tier === "app" && from.name === "core") || from.tier === "sim-package")) return null
     if (from.tier === "tool" && to.tier === "tool") return null
@@ -292,7 +289,7 @@ function checkCrates(root: string, features: Set<string>, findings: Finding[]): 
 
   for (const crate of ours.values()) {
     if (!crate.unit) {
-      findings.push({ rule: "unmapped", where: crate.rel, detail: `crate ${crate.name} is in no unit of the code map's picture` })
+      findings.push({ rule: "unmapped", where: crate.rel, detail: `crate ${crate.name} is in no unit` })
       continue
     }
     for (const dep of deps.get(crate.id) ?? []) {
@@ -452,7 +449,7 @@ function checkImports(root: string, features: Set<string>, findings: Finding[]):
       const toUnit = unitOf(to)
       if (fromUnit === null || toUnit === null) continue
       if (!fromUnit || !toUnit) {
-        findings.push({ rule: "unmapped", where: fromUnit ? to : from, detail: "is in no unit of the code map's picture" })
+        findings.push({ rule: "unmapped", where: fromUnit ? to : from, detail: "is in no unit" })
         continue
       }
       const rule = importRule(fromUnit, toUnit, to, features)
@@ -516,5 +513,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.error(`\nmap check: ${findings.length} finding${findings.length === 1 ? "" : "s"}`)
     process.exit(1)
   }
-  console.log("map check: every dependency and import follows the code map")
+  console.log("map check: every dependency and import is one our code's split allows")
 }

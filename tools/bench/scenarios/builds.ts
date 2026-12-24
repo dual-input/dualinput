@@ -1,8 +1,7 @@
 // A bench build and a release build of one commit carry one message crate's hash, and the
-// release build reaches no stand-in sim (record/areas/build/02-testing.md, "Cases for the
-// bench"). A release turns on no feature, so `cargo tree` of the core with none is the
-// release build's graph, whichever profile builds it. The bench's cores also check the
-// hash in their first line against the bench's own types.
+// release build reaches no stand-in sim. A release turns on no feature, so `cargo tree`
+// of the core with none is the release build's graph, whichever profile builds it. The
+// bench's cores also check the hash in their first line against the bench's own types.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

@@ -327,7 +327,7 @@ async function ask(c: Pick<Flight, "say" | "guide">, question: string, ms = 20_0
  * Installs a handler beside the stock one in every cockpit panel, since which panels hear an
  * `H:` event our module fires is what the case finds out, and `heardH` reads them. The handler
  * stays until the panel reloads, at the next flight's load, so it keeps at most 1,000 names
- * (`DUALINPUT_CHECK_HEARD` in record/areas/architecture/02-code-map.md, "Names the sim shares").
+ * (`DUALINPUT_CHECK_HEARD`).
  */
 async function listenForH(): Promise<void> {
   for (const page of await cockpits()) {
@@ -425,9 +425,8 @@ async function poweredKr87a(ms: number): Promise<boolean> {
 /**
  * Whether a group on one SimConnect connection keeps hearing a sim event while a group on
  * another is cleared, which decides whether the rule against clearing a group while another
- * of the core's groups hears that event covers one connection or all of them
- * (record/areas/architecture/02-code-map.md, "A connection for each feature, for each load").
- * Two of p08's clients are the two connections, each asked for by a stdin command.
+ * of the core's groups hears that event covers one connection or all of them. Two of p08's
+ * clients are the two connections, each asked for by a stdin command.
  */
 async function groupCleared(c: Flight): Promise<void> {
   if (!fs.existsSync(P08_CLIENT)) {

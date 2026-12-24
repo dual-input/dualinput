@@ -1,6 +1,5 @@
 //! The bench's sim. In a bench build of the core it takes the sim edge's place, below the
-//! sim seam, and answers the loop's calls as the sim would, with SimConnect's own messages
-//! (record/areas/build/02-testing.md, "The stand-in sim").
+//! sim seam, and answers the loop's calls as the sim would, with SimConnect's own messages.
 //!
 //! It runs where the edge runs, off the loop on a thread of its own, and hands up what the
 //! edge would, for the core to stamp and record, so a bench run's recording replays with no
@@ -33,7 +32,7 @@ use crate::sim::Sim;
 
 /// Our WASM module, as the stand-in runs it: natively, in its frames. The bench build fills
 /// it with the routine host and the module's list of routines, so the stand-in, an engine,
-/// depends on no platform code (record/areas/build/02-testing.md, "Our WASM module").
+/// depends on no platform code.
 pub trait Module: Send {
     /// The client data areas the module creates as it starts, by name.
     fn slots(&self) -> Vec<String>;
@@ -81,8 +80,7 @@ pub enum Act {
     /// exception tagged with the call.
     Reject { name: String },
     /// Holds back the sim's open message for this long after an open returns, as the sim
-    /// sent it 46s after `S_OK` as it booted (record/areas/architecture/01-spine.md, "The
-    /// core").
+    /// sent it 46s after `S_OK` as it booted (measured on MSFS 2024, 2026-10-09).
     OpenReply { delay: Duration },
     /// Sets how many frames the sim runs a second, 0 to stop them, as through a load.
     Frames { per_second: u32 },
@@ -91,8 +89,7 @@ pub enum Act {
     /// Runs this module from now on, such as one from another build.
     Module(Box<dyn Module>),
     /// Hands up one more message on the unit's last connection that's gone, as the edge can
-    /// bring one for a connection the sim service has since closed
-    /// (record/areas/architecture/02-code-map.md, "A connection for each feature, for each load").
+    /// bring one for a connection the sim service has since closed.
     Stale { unit: u32 },
     /// Sets the aircraft's variables, each a number or a text, such as `SIM ON GROUND` or
     /// `TITLE`, as the sim's aircraft holds them.
@@ -165,7 +162,7 @@ pub struct Ai {
 }
 
 /// One thing the aircraft does on its own, such as "when this variable is written, set that one
-/// 2s later" (record/areas/build/02-testing.md, "What it models").
+/// 2s later".
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rule {
     pub when: When,
@@ -289,7 +286,7 @@ impl StandIn {
     /// Starts the stand-in's thread, running `module` in its frames, which hands each input
     /// up through `up`, as the edge hands its own to the core's queue, and hands `pages` each
     /// `Page` the sim would hand its JavaScript, so the bench's fake pages hear the core's
-    /// announcement and each `H:` event (record/areas/build/02-testing.md, "The sim's pages").
+    /// announcement and each `H:` event.
     pub fn start(
         up: impl FnMut(Up) + Send + 'static,
         pages: impl FnMut(Page) + Send + 'static,

@@ -4,9 +4,9 @@ Files the bench plays into a bench build of the core, each recorded from the rea
 
 ## flight-58p-egll-600s.bin.zst
 
-Every input a flying machine's core would take from the sim through 600s of a flight in the Black Square Baron 58P at EGLL with AI traffic on, as p10's capture recorded them on MSFS 2024 on 2026-10-16 ([architecture log](../../../record/areas/architecture/log.md#2026-10-16-a-flying-machine-that-hosts-traffic-at-egll-takes-in-285-mb-of-inputs-an-hour-45-mb-with-zstd-mostly-traffic-and-one-loop-carries-them-at-05-of-a-core-and-replays-them-exactly)).
+Every input a flying machine's core would take from the sim through 600s of a flight in the Black Square Baron 58P at EGLL with AI traffic on, as p10's capture recorded them on MSFS 2024 on 2026-10-16 ([what the loop made of them](https://github.com/dual-input/memory/blob/main/notes/findings/does-the-cores-loop-keep-up-with-a-busy-flight.md)).
 It's that capture byte for byte: 312,702 records, 47.5 MB before zstd.
-The [loop under load](../../../record/areas/build/02-testing.md#the-loop-under-load) plays it.
+`node tools/bench.ts load` plays it, the loop under load.
 
 Uncompressed, it's one record after another, each little-endian:
 

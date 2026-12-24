@@ -8,8 +8,7 @@
 //! message runs on the loop, where a replay runs it again, and the edge runs only live.
 //!
 //! It's the one crate that declares SimConnect's functions, so the crate graph shows that
-//! only the edge can call SimConnect.dll (record/areas/architecture/02-code-map.md, "The
-//! sim seam").
+//! only the edge can call SimConnect.dll.
 
 mod process;
 mod sent;

@@ -5,8 +5,7 @@
 //! A build without that variable, a developer's or a pull request's, compiles the list with
 //! no tokens, so its cores reach no relay of ours until a setting names one, and the bench
 //! names its own. A build with it stops when a relay has no token, so no release ships a relay
-//! it can't use (record/areas/build/01-the-build.md, "A release"). tests/relays.rs compiles
-//! this file into the tests to check both.
+//! it can't use. tests/relays.rs compiles this file into the tests to check both.
 
 // A build script runs at build time, off the core's loop, so it may read files and the
 // environment, which the root's clippy.toml forbids only the loop.

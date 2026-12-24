@@ -1,15 +1,14 @@
-// The steps of CI's workflows, in .github/workflows/, that take more than one command
-// (record/areas/build/01-the-build.md, "CI"). Each runs only in a workflow, which sets the
-// variables it reads.
+// The steps of CI's workflows, in .github/workflows/, that take more than one command. Each runs
+// only in a workflow, which sets the variables it reads.
 //
 //   node tools/ci.ts changes
 //
 // `changes` tells each job of ci.yml what the push or pull request changed: `code`, unless
 // every file it changed is in record/, docs/, experiments/, .claude/, or .agents/, or is Markdown. A pull
 // request that changes no code runs none of the checks or the bench. A push to `main` runs
-// everything, so every commit on `main` has a run of its own that a release can take
-// (record/areas/architecture/02-code-map.md, "CI"), but for `bench` on a release commit whose
-// parent passed it, since the two hold the same code but for the version.
+// everything, so every commit on `main` has a run of its own that a release can take, but for
+// `bench` on a release commit whose parent passed it, since the two hold the same code but for
+// the version.
 
 import fs from "node:fs"
 import path from "node:path"

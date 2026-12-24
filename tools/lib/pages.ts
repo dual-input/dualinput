@@ -1,7 +1,7 @@
 // Builds our code in the sim: each esbuild bundle at es2017; the EFB app's and the banner's
 // stylesheets, fonts, and icons; our BlurPage copy; and our VCockpit.js, made from the sim's
 // stock file with our two blocks put in at named anchors. Then it checks each file against
-// what Coherent GT runs (record/areas/build/01-the-build.md, "The Coherent GT check").
+// what Coherent GT runs.
 
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"

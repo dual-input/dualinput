@@ -14,8 +14,7 @@ use crate::names::Allowed;
 /// TypeScript checks with `noLib`, so these are the scripts' whole world. Level 1's first part
 /// is the JavaScript the sandbox runs, which tools/javascript-types.ts generates from
 /// TypeScript's own libraries and the globals javascript/sandbox.json lists, so a script that
-/// names something the sandbox lacks, such as `Date` or `Math.random`, fails its type check
-/// (record/areas/architecture/02-code-map.md, "One loop").
+/// names something the sandbox lacks, such as `Date` or `Math.random`, fails its type check.
 ///
 /// `PRELUDE` in src/engines/sync-engine/src/script.rs defines at run time what the second part
 /// declares, so change both together.

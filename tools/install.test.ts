@@ -3,7 +3,7 @@
 // Each case lays out UserCfg.opt files and packages folders of its own in a temporary
 // folder, so the real Community folders are never touched, and a copy of Windows' PING.EXE
 // under a name of its own stands in for the sim. The name isn't FlightSimulator2024.exe, which
-// a core holding no sim would find (record/areas/build/02-testing.md, "The sim's process").
+// a core holding no sim would find.
 //
 //   node --test tools/install.test.ts
 

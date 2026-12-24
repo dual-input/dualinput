@@ -517,8 +517,8 @@ fn a_toggle_over_a_lamp_that_lights_late_flips_once_and_is_flagged() {
     assert_eq!(pm.flags(), 1);
 }
 
-/// The C172's pitot cover flips only when its preset gets 1 (record/areas/profiles/log.md,
-/// 2026-11-27), so its toggle sends the preset's own value, whichever way the cover goes.
+/// The C172's pitot cover flips only when its preset gets 1, so its toggle sends the preset's own
+/// value, whichever way the cover goes.
 #[test]
 fn a_toggle_of_a_b_with_its_own_value_sends_that_value_only_where_the_readings_differ() {
     let cover = Name::A {
@@ -3498,9 +3498,7 @@ fn a_stop_ends_every_row_whose_write_it_cuts_off() {
 }
 
 /// The C172's heading indicator: its setting is the gyro's drift, which its function turns with
-/// whole degrees of `K:GYRO_DRIFT_SET`, an event that adds its value
-/// (record/areas/profiles/log.md, "The C172's heading indicator keeps its setting as the gyro's
-/// drift, which moves on its own, so a state entry gains a tolerance").
+/// whole degrees of `K:GYRO_DRIFT_SET`, an event that adds its value.
 fn heading_indicator(owner: Owner, tolerance: Option<f64>) -> (Name, Resolved) {
     let drift = l("GYRO_DRIFT");
     let function = r#"(value) => {

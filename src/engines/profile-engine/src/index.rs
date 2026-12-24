@@ -39,8 +39,7 @@ pub struct IndexModule {
     pub contributors: Vec<Contribution>,
 }
 
-/// One person's part of a profile or module
-/// (record/areas/profiles/09-getting-and-submitting.md, "Credit").
+/// One person's part of a profile or module.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Contribution {
     /// Their account's ID, which `Index::people` holds them by.

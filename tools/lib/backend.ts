@@ -1,6 +1,6 @@
 // A Worker of ours run on this PC, under `wrangler dev --local`, on a local D1 in a folder of
 // its own with the Worker's migrations applied: the backend, for its tests and the bench, and the
-// submission bot, for its tests (record/areas/profiles/09-getting-and-submitting.md, "Cases").
+// submission bot, for its tests.
 
 import { spawn, spawnSync } from "node:child_process"
 import fs from "node:fs"

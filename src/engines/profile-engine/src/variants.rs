@@ -236,8 +236,7 @@ impl Witness {
 /// `variant-overlap`, since the editor runs the checks on every pause in typing. Patterns that
 /// each can match anywhere in a part, as `*_cfm*`, `*_pax*`, and `*_vip*`, can all match one
 /// aircraft, so every set of them meets, and ten of them make 1,023 sets, where the C172's layers
-/// take 11 aircraft and a made-up family of 25 paths in one folder takes 390
-/// (record/areas/profiles/log.md, 2026-12-05).
+/// take 11 aircraft and a made-up family of 25 paths in one folder takes 390.
 pub(crate) const MOST_AIRCRAFT: usize = 1_000;
 
 /// The aircraft a check across variants walks, and whether the variants' paths meet in more ways

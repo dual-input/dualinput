@@ -3,9 +3,9 @@
 // are, and writes their IDs into src/bot/src/emojis.ts, which the Worker reads.
 //
 // An emoji keeps its colors in both of Discord's themes, so a color chosen for the dark theme
-// can vanish on the light one's white: the dark theme's text color measured 1.35:1 there. Each
-// color here is a mid-tone that keeps about 3:1 or more against both the light theme's white card
-// and the dark theme's card, #393a41 and darker (record/areas/profiles/log.md, 2026-12-07).
+// can vanish on the light one's white: the dark theme's text color measured 1.35:1 there
+// (2026-12-07). Each color here is a mid-tone that keeps about 3:1 or more against both the light
+// theme's white card and the dark theme's card, #393a41 and darker.
 
 /** One gray for every icon that isn't a status color: beside a word, on the More button, and for a state that waits or has ended. */
 const GRAY = "#8b8b93"

@@ -1,8 +1,7 @@
 //! `publish`, CI's command: builds every profile, and lays the bundles a release supports out
 //! in the Pages tree, adding to what the folder holds and never deleting a file there, since a
 //! session may pin any bundle ever published. It lays out every profile's and module's file there
-//! too, which the profile extension gets an author's files from
-//! (record/areas/profiles/09-getting-and-submitting.md, "Where the files come from").
+//! too, which the profile extension gets an author's files from.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

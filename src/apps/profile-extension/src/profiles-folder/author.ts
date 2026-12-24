@@ -1,8 +1,8 @@
 // What an author does with their profiles folder, in VS Code: getting the profiles, keeping them current, the changes
 // the Dual Input panel shows, each of the panel's calls on them, Submit among them, and the `vscode://` links the
-// browser hands back from the submission bot (record/areas/profiles/09-getting-and-submitting.md). What each file
-// shows and what staying current does are decided in the modules beside this one, which Node's test runner tests, and
-// this holds what only VS Code does: its editors, dialogs, secret storage, and settings.
+// browser hands back from the submission bot. What each file shows and what staying current does are decided in the
+// modules beside this one, which Node's test runner tests, and this holds what only VS Code does: its editors,
+// dialogs, secret storage, and settings.
 
 import { execFile } from "node:child_process"
 import fs from "node:fs"
@@ -695,7 +695,7 @@ export class Author implements vscode.Disposable {
    * "Get Dual Input's profiles": the author picks where, `Documents\Dual Input\` unless they choose another, and the
    * extension makes `Profiles\` there, downloads every profile and module into it, names it in `dualInput.profilesFolder`,
    * and opens it. The folder is always named `Profiles`, since the language knows a profile by `profiles/aircraft/` in
-   * its path (record/areas/profiles/09-getting-and-submitting.md, "Getting the profiles").
+   * its path.
    */
   async getProfiles(): Promise<void> {
     const documents = await documentsFolder()

@@ -7,7 +7,7 @@
 //! entries it reads, which most functions find the same on every set. So each function gets a
 //! check file for each way what it reads differs across its sets, declaring only what it reads: a
 //! made-up family of 25 overlapping paths in one folder checks each of its 116 functions once,
-//! across the 334 sets an aircraft of it can carry (record/areas/profiles/log.md, 2026-12-05).
+//! across the 334 sets an aircraft of it can carry.
 //!
 //! profile-build's driver.js finds the scripts as the values of a file's top-level constants,
 //! the only declarations here with a value, to refuse a script that declares a name Dual Input

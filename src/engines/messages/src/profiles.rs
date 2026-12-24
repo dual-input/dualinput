@@ -136,8 +136,7 @@ pub struct AuthorsNotes {
     pub contributors: Vec<Contributor>,
 }
 
-/// Someone who wrote some of a profile, as its index names them
-/// (record/areas/profiles/09-getting-and-submitting.md, "Credit").
+/// Someone who wrote some of a profile, as its index names them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "profiles/")]
 pub struct Contributor {

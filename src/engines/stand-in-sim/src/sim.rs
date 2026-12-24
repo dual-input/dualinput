@@ -820,9 +820,7 @@ impl Sim {
                         self.move_control(&name, data[0] as i32);
                         // From calculator code, the sim handed a listener an event of two
                         // values as `_EX1`'s message, and one of one value as the legacy
-                        // call's (measured on MSFS 2024, 2026-11-27,
-                        // record/areas/profiles/log.md, "The Baron took each index event of
-                        // its profile through SimConnect and as calculator code").
+                        // call's (measured on MSFS 2024, 2026-11-27).
                         self.event_sent(&name, data, values.len() > 1);
                         self.keys.push((name, values));
                     }

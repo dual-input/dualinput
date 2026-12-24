@@ -2,8 +2,7 @@
 import type { JsonValue } from "../serde_json/JsonValue.ts";
 
 /**
- * Someone who wrote some of a profile, as its index names them
- * (record/areas/profiles/09-getting-and-submitting.md, "Credit").
+ * Someone who wrote some of a profile, as its index names them.
  */
 export type Contributor = { 
 /**

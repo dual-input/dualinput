@@ -5,8 +5,7 @@
 // Output panel, where the server's log and each build's report go, the palette each theme needs
 // in the author's settings, the Testing panel, and in a session's flight, the boxes after `read:`
 // and `on:` lines, the Dual Input panel, and the Sync log. The author's profiles folder, getting
-// it, keeping it current, and submitting from it, is in profiles-folder/
-// (record/areas/profiles/09-getting-and-submitting.md).
+// it, keeping it current, and submitting from it, is in profiles-folder/.
 
 import { spawn } from "node:child_process"
 import { randomBytes } from "node:crypto"

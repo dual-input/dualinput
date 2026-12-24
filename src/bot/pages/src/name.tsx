@@ -1,7 +1,6 @@
 // The page Discord's sign-in returns to at an author's first Submit, where they pick the name their profiles credit them
-// by. It comes filled in with their Discord username, so most authors click Continue
-// (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord"). Its words and layout are a draft the user
-// settles by eye, through `node tools/dev.ts bot`.
+// by. It comes filled in with their Discord username, so most authors click Continue. Its words and layout are a draft
+// the user settles by eye, through `node tools/dev.ts bot`.
 
 import { useState } from "react"
 

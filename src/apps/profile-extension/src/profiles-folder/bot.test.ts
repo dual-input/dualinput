@@ -1,7 +1,6 @@
 // Tests the submission bot's requests as the extension makes them, against a fake bot: each carries the author's token
 // once they've linked, the Waiting list reads with its stages, a refusal comes back as the bot's kind and sentence, and
-// each refusal leads the extension to what the panel should show (record/areas/profiles/09-getting-and-submitting.md,
-// "The bot's requests").
+// each refusal leads the extension to what the panel should show.
 //
 //   node --test src/apps/profile-extension/src/profiles-folder/bot.test.ts
 

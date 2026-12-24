@@ -1,8 +1,11 @@
-# The submission bot's setup
+# The submission bot
 
-Everything the submission bot depends on outside this repository, and how to make or redo each piece.
-Why the bot is built this way is in [09-getting-and-submitting](09-getting-and-submitting.md#how-it-works).
-Every ID the bot reads is a key in [src/bot/wrangler.jsonc](../../../src/bot/wrangler.jsonc), named below rather than copied.
+Dual Input's Discord bot, a Cloudflare Worker that takes a profile author's change from VS Code to a post on Discord, and into `dual-input/profiles` once it's approved.
+How it works, and why it's built this way, is in the project memory, under [Submission bot](https://github.com/dual-input/memory/blob/main/parts/profiles/submission-bot.md).
+
+This page is its setup: everything it depends on outside this repository, and how to make or redo each piece.
+Every ID the bot reads is a key in [wrangler.jsonc](wrangler.jsonc), named below rather than copied.
+"The user" is the person who runs Dual Input, and owns its Discord server.
 
 ## Cloudflare
 
@@ -10,7 +13,7 @@ Every ID the bot reads is a key in [src/bot/wrangler.jsonc](../../../src/bot/wra
 | --- | --- | --- |
 | The Worker | `dualinput-bot`, at the custom domain `bot.dualinput.app` | `node tools/bot.ts deploy`, which builds the bot's pages, applies D1's migrations, then deploys the Worker; `.github/workflows/bot.yml` runs it on main's commit whenever CI passes on main |
 | The database | D1's `dualinput-bot`, bound as `DB` (`database_id`) | `node node_modules/wrangler/bin/wrangler.js d1 create dualinput-bot`, then its printed ID into `database_id`, then `node tools/bot.ts deploy`, which applies the migrations; a deploy alone makes no database |
-| The daily check | A Cron Trigger at 06:00 UTC (`triggers`) | Deployed with the Worker; the Workers Free plan allows an account 5 Cron Triggers ([Cloudflare's Workers limits](https://developers.cloudflare.com/workers/platform/limits/)), and the backend's hourly sweep and [the status bot](../../decisions/070-our-own-status-bot.md) use two more |
+| The daily check | A Cron Trigger at 06:00 UTC (`triggers`) | Deployed with the Worker; the Workers Free plan allows an account 5 Cron Triggers ([Cloudflare's Workers limits](https://developers.cloudflare.com/workers/platform/limits/)), and the backend's hourly sweep and [the status bot](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-we-check-our-servers-with-a-bot-of-our-own.md) use two more |
 | The steps' queue | The Queue `dualinput-bot-steps`, bound as `STEPS`, whose consumer is the same Worker (`queues`) | `node node_modules/wrangler/bin/wrangler.js queues create dualinput-bot-steps`, then `node tools/bot.ts deploy`; a deploy alone makes no queue |
 | The log | The Worker's live log, which shows each step as a run of its own | `node node_modules/wrangler/bin/wrangler.js tail dualinput-bot` |
 
@@ -22,7 +25,7 @@ The token needs edit rights to D1, Workers Scripts, and Queues on the account, s
 To run the daily check outside its schedule:
 
 1. Add `"*/2 * * * *"` to `triggers.crons`, and run `node tools/bot.ts deploy`.
-2. Run the live log and wait for the check's run, which started 7 to 9 minutes after the deploy (measured 2026-12-07, twice, [profiles log](log.md#2026-12-07-a-new-cron-trigger-first-ran-7-to-9-minutes-after-its-deploy)).
+2. Run the live log and wait for the check's run, which started 7 to 9 minutes after the deploy both times we measured it, on 2026-12-07.
 3. Take the schedule out, and run `node tools/bot.ts deploy` again.
 
 ## Secrets
@@ -64,7 +67,7 @@ In the Developer Portal, the app `DISCORD_APPLICATION_ID`:
 | The user | The server's owner, who alone may `/block` and `/unblock`, and who may close a waiting submission without the Reviewer role, as a reviewer may | `DISCORD_OWNER` |
 
 - Turning off Create Posts for @everyone turns it off for the bot too, unless the forum allows it for the bot's role.
-- "Mention @everyone, @here, and All Roles" is off for @everyone, Reviewer, and Profile developer, so @everyone and @here are the user's alone, as the server's owner (user, 2026-12-08); Discord turns it on for @everyone in a new server.
+- "Mention @everyone, @here, and All Roles" is off for @everyone, Reviewer, and Profile developer, so @everyone and @here are the user's alone, as the server's owner; Discord turns it on for @everyone in a new server.
   The bot's role, "Dual Input", keeps it, since a post's followers' role isn't mentionable, and only someone holding it pings a role that isn't; every message the bot sends allows mentions of people and roles at most, never @everyone or @here, and the bot makes each followers' role with no permissions of its own.
 - The bot's role must sit above every role it gives, since a role manages only the roles below it.
 - No role but the bot's holds Manage Threads or Manage Messages, in the server or in either forum, so only the server's owner can delete a post or a card (read from Discord's roles and the forums' overrides, 2026-12-08), and the bot doesn't remake either, so [a deleted post or card](#a-deleted-post-or-card) is put right by hand.

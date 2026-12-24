@@ -1,6 +1,6 @@
 # The submission bot deploys whenever CI passes on main: its pages, D1's migrations, then the
-# Worker (record/areas/profiles/bot-setup.md, "Cloudflare"). CI runs the bot's tests, so the bot
-# running is main's. It can also be run by hand on main, to deploy again.
+# Worker. CI runs the bot's tests, so the bot running is main's. It can also be run by hand on
+# main, to deploy again.
 name: Bot
 
 on:

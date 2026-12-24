@@ -199,9 +199,7 @@ pub enum Then {
         value: Option<f64>,
     },
     /// Adds `by` to the variable each time the rule acts, so a scenario can drift it, as the
-    /// C172's gyro raises `A:GYRO DRIFT ERROR` on its own (record/areas/profiles/log.md, "The
-    /// C172's heading indicator keeps its setting as the gyro's drift, which moves on its own,
-    /// so a state entry gains a tolerance").
+    /// C172's gyro raises `A:GYRO DRIFT ERROR` on its own.
     Add {
         name: String,
         by: f64,

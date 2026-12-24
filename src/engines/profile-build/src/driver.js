@@ -167,9 +167,9 @@ var dualInputBuild = {
 
   // Compiles every script to JavaScript at ES2020, in one call, since each call parses
   // TypeScript afresh: 300 calls took 1.2s on our development machine, where the type check took
-  // 0.64s (record/areas/profiles/log.md, 2026-10-24). Each script is wrapped in parentheses as a
-  // constant's value at the top level, which the output keeps, so the output splits back into
-  // the scripts at each constant, found at the start of a line, whatever TypeScript prints first.
+  // 0.64s (2026-10-24). Each script is wrapped in parentheses as a constant's value at the top
+  // level, which the output keeps, so the output splits back into the scripts at each constant,
+  // found at the start of a line, whatever TypeScript prints first.
   compile: function (json) {
     var scripts = JSON.parse(json);
     var name = function (i) { return "const __dualInputScript" + i + " = ("; };

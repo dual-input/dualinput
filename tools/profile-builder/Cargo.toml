@@ -19,8 +19,7 @@ description = "Checks each profile and builds its bundle, for authors and CI, an
 #
 # An author's file merges with a profile's live version through diffy's three-way merge, which
 # writes git's conflict markers itself and adds no package the lockfile lacks, where similar
-# diffs two texts and merges none, and gix-merge, gitoxide's, brings much of gitoxide with it
-# (record/areas/profiles/09-getting-and-submitting.md, "The merge").
+# diffs two texts and merges none, and gix-merge, gitoxide's, brings much of gitoxide with it.
 [dependencies]
 crossbeam-channel = "0.5.15"
 diffy = "0.5.2"

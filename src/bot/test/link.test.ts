@@ -1,5 +1,4 @@
-// Linking Discord, against the Worker on a local D1 and a stand-in for Discord's API
-// (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord", and its cases).
+// Linking Discord, against the Worker on a local D1 and a stand-in for Discord's API.
 
 import assert from "node:assert/strict"
 import path from "node:path"

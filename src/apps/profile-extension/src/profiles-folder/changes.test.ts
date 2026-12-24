@@ -1,7 +1,6 @@
 // Tests what the Dual Input panel shows of each changed file: where it stands, in its order of what holds first, the
-// version it started from, the lines it changes against that version, its clashes, and its name and maker
-// (record/areas/profiles/09-getting-and-submitting.md, "Staying current", "Submitting", and "When a profile changed while
-// you worked"). The people, Mia and Kai, and every address are made up.
+// version it started from, the lines it changes against that version, its clashes, and its name and maker. The people,
+// Mia and Kai, and every address are made up.
 //
 //   node --test src/apps/profile-extension/src/profiles-folder/changes.test.ts
 

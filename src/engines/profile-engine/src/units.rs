@@ -3,8 +3,7 @@
 //!
 //! A unit that isn't on the list gets no warning of its own: the SDK's units page left out 14
 //! names its variable pages use, such as `Feet per second` for 23 variables, and one the sim read,
-//! `Feet per minute`, so the sim may read others nobody has listed (record/areas/profiles/log.md,
-//! 2026-11-29).
+//! `Feet per minute`, so the sim may read others nobody has listed.
 
 use std::collections::HashSet;
 use std::sync::OnceLock;

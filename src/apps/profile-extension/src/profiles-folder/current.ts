@@ -1,10 +1,9 @@
 // Getting the profiles and keeping them current: each time VS Code starts in the profiles folder and each time its window
-// comes back into focus, the extension asks the profiles' site for sources.json and brings the folder up to it
-// (record/areas/profiles/09-getting-and-submitting.md, "Staying current"). A file the author hasn't changed moves to its
-// newest version, a newly published one appears, and one taken out of the repository goes, while a file the author
-// changed stays as they left it, and the Dual Input panel says its live version moved on. Getting the profiles is the
-// same check on a folder with no record yet, where every file is new. It imports nothing of VS Code's, so Node's test
-// runner tests it against a fake site.
+// comes back into focus, the extension asks the profiles' site for sources.json and brings the folder up to it. A file
+// the author hasn't changed moves to its newest version, a newly published one appears, and one taken out of the
+// repository goes, while a file the author changed stays as they left it, and the Dual Input panel says its live version
+// moved on. Getting the profiles is the same check on a folder with no record yet, where every file is new. It imports
+// nothing of VS Code's, so Node's test runner tests it against a fake site.
 
 import fs from "node:fs"
 import path from "node:path"

@@ -1,9 +1,9 @@
 // The `.dualinput\` folder inside the author's profiles folder, which keeps the version each file started from, its hash
-// and a copy, so the extension knows what the author changed, and where a merge starts
-// (record/areas/profiles/09-getting-and-submitting.md, "Staying current"). It lives inside the profiles folder, so it
-// moves with it, and package.json's `configurationDefaults` hides it from the Explorer. Its `state.json` is also what
-// makes a folder a profiles folder, where the extension updates files and submits them, so a checkout of the profiles'
-// repository, which has none, is left to git. It imports nothing of VS Code's, so Node's test runner tests it alone.
+// and a copy, so the extension knows what the author changed, and where a merge starts. It lives inside the profiles
+// folder, so it moves with it, and package.json's `configurationDefaults` hides it from the Explorer. Its `state.json`
+// is also what makes a folder a profiles folder, where the extension updates files and submits them, so a checkout of
+// the profiles' repository, which has none, is left to git. It imports nothing of VS Code's, so Node's test runner tests
+// it alone.
 
 import fs from "node:fs"
 import path from "node:path"

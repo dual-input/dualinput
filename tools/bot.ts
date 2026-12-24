@@ -1,5 +1,4 @@
-// The submission bot's tools, run by hand (record/areas/profiles/09-getting-and-submitting.md,
-// "How it works").
+// The submission bot's tools, run by hand.
 //
 //   node tools/bot.ts preview <channel ID>
 //   node tools/bot.ts chips
@@ -343,12 +342,12 @@ async function chips(): Promise<void> {
   const font = fs.readFileSync(path.join(ROOT, "src", "packages", "ui", "fonts", "Geist-Medium.ttf")).toString("base64")
   const svg = (name: keyof typeof icons, size: number) => renderToStaticMarkup(createElement(icons[name], { size, strokeWidth: 2, "aria-hidden": true }))
   // A picture keeps its colors in both of Discord's themes, and see-through fills all but
-  // vanished on the light theme's white (record/areas/profiles/log.md, 2026-12-07). So each tile is
-  // opaque, a dark chip on the light theme, and flat: a hairline edge drawn at 2x landed between
-  // pixels once Discord drew the tile at 85px, and looked thin and uneven at the corners on a
-  // screen of ordinary density (user, 2026-12-07). Complete stands a step lighter than Partial, and
-  // Flawless a step lighter again, with the violet-to-sky of the apps' Flawless badge only tinting
-  // its gray, so it reads as the best status without turning colorful.
+  // vanished on the light theme's white. So each tile is opaque, a dark chip on the light theme,
+  // and flat: a hairline edge drawn at 2x landed between pixels once Discord drew the tile at 85px,
+  // and looked thin and uneven at the corners on a screen of ordinary density (user, 2026-12-07).
+  // Complete stands a step lighter than Partial, and Flawless a step lighter again, with the
+  // violet-to-sky of the apps' Flawless badge only tinting its gray, so it reads as the best status
+  // without turning colorful.
   const NEUTRAL = "background: #2e2f34"
   const STATUSES = {
     flawless: ["Flawless", "Gem", "background: linear-gradient(90deg, #4e4d5c, #44515c); color: #ece9fb"],

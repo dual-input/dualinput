@@ -1,7 +1,7 @@
 // GitHub's REST API, as the bot calls it: as its GitHub App, installed on the profiles' repository
-// alone (record/areas/profiles/09-getting-and-submitting.md, "How it works"). The app signs a JWT
-// with its private key, trades it for an installation token, which lasts an hour, and makes each
-// call with that. `GITHUB_API` names GitHub's address, and a test's stand-in's in its place.
+// alone. The app signs a JWT with its private key, trades it for an installation token, which lasts
+// an hour, and makes each call with that. `GITHUB_API` names GitHub's address, and a test's
+// stand-in's in its place.
 
 import { hashBytes } from "./ids.ts"
 import type { Env } from "./index.ts"

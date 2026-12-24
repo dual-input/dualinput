@@ -1,8 +1,7 @@
 // The words of VS Code's own dialogs and notifications that submitting profiles shows, written once here: the extension
-// shows them through `showInformationMessage` and `showWarningMessage`, and the bench draws them in its window
-// (record/areas/profiles/09-getting-and-submitting.md, "What Submit does" and "When a profile changed while you
-// worked"). Each says what happened or what's asked in a sentence, since the panel's pages say the rest. It imports
-// nothing of VS Code's, so the bench bundles it.
+// shows them through `showInformationMessage` and `showWarningMessage`, and the bench draws them in its window. Each
+// says what happened or what's asked in a sentence, since the panel's pages say the rest. It imports nothing of VS
+// Code's, so the bench bundles it.
 
 /** A modal dialog: VS Code adds its own Cancel after `button`. */
 export type Dialog = { icon: "info" | "warning"; message: string; detail: string; button: string }

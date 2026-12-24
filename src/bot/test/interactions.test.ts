@@ -1,6 +1,5 @@
 // The card's buttons, Close's form, and the commands, against the Worker on a local D1 and stand-ins
-// for Discord and GitHub (record/areas/profiles/09-getting-and-submitting.md, "Approving", "A
-// submission's card", and its cases).
+// for Discord and GitHub.
 
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"

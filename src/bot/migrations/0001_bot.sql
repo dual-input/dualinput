@@ -1,5 +1,4 @@
--- The submission bot's tables (record/areas/profiles/09-getting-and-submitting.md, "The bot's
--- tables"). Times are ms since 1970, and IDs of ours are random hex.
+-- The submission bot's tables. Times are ms since 1970, and IDs of ours are random hex.
 
 -- Each person, by an ID of ours that holds their linked Discord account and their display name,
 -- so a rename changes one field and a move to another Discord account keeps their contributions.

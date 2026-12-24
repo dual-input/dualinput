@@ -1,8 +1,7 @@
 // The submission bot: Dual Input's Discord bot, in a Cloudflare Worker of its own, which takes
 // an author's change from the profile extension, posts its card in the profile's post on
 // Dual Input's Discord server, and merges it into dual-input/profiles once someone allowed to
-// approve it does (record/areas/profiles/09-getting-and-submitting.md, "How it works"). It
-// answers requests and holds no connection to Discord.
+// approve it does. It answers requests and holds no connection to Discord.
 
 import { meRequest } from "./accounts.ts"
 import { verified } from "./discord.ts"

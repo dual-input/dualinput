@@ -7,7 +7,7 @@
 //! A profile loads on the core's loop, inside a handler's 1ms, and compiling took about 20µs a
 //! function, so the 58P's 18 cost 350µs of its 1,500µs load; a function compiles at its first
 //! run instead, which costs that run the same 20µs (measured on our development machine,
-//! 2026-11-26, record/areas/profiles/log.md).
+//! 2026-11-26).
 //!
 //! A run's actions come back whole once the function returns, so the engine sees every action
 //! before any goes out, and a function that throws or reaches a limit writes nothing.

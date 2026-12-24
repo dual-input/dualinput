@@ -2,7 +2,7 @@
 // buttons: CI's checks of its pull request, a merge or a close however it came, a publish of `main`
 // that takes merged submissions live, `main` moving, which rebases or outdates the waiting ones and
 // takes a removed profile out or follows a renamed one, comments and reviews, and pull requests
-// from outside the bot (record/areas/profiles/09-getting-and-submitting.md, "Going live", "The bot's requests").
+// from outside the bot.
 
 import { memberRole } from "./followers.ts"
 import { commitFile, compared, fileAt, github, mainHead, repo, setBranch, webPage } from "./github.ts"

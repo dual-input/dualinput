@@ -213,8 +213,7 @@ pub(crate) fn written_of(action: &Action) -> crate::Written {
 /// input event set, a `K:` event sent with the value where `value` stands among its own values,
 /// or after them, so its values keep the order the SDK documents, and an `H:` event fired. A
 /// `B()` with its own value sends that one, as a toggle needs for a preset that flips only on 1,
-/// and the checker and `write()` keep any other from it (record/areas/profiles/log.md,
-/// 2026-11-27).
+/// and the checker and `write()` keep any other from it.
 pub(crate) fn action(name: &Name, value: Option<&Value>) -> Action {
     match name {
         Name::B {

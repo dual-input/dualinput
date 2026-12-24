@@ -32,13 +32,12 @@ const SERVICE: &str = include_str!("service.js");
 /// The stack of the thread a `Compiler` or a `Service` runs on. TypeScript's checker recurses
 /// deeply, and QuickJS-ng throws a stack overflow at its own limit, which has to sit below the
 /// thread's, or the thread dies first; a check of 300 write functions passed on a thread of 1 MB
-/// (record/areas/profiles/log.md, 2026-10-16).
+/// (2026-10-16).
 pub const STACK: usize = 8 * 1024 * 1024;
 
 /// The most memory a build may take, the budget's 128 MB, past which QuickJS-ng throws, so a
 /// build that grows past it fails rather than slowing every other build. A `Service` takes the
-/// same limit; one held 43 MB once it had answered the 58P's requests
-/// (record/areas/profiles/log.md, 2026-11-22).
+/// same limit; one held 43 MB once it had answered the 58P's requests (2026-11-22).
 pub const MEMORY: usize = 128 * 1024 * 1024;
 
 /// A QuickJS-ng runtime of its own, with `typescript.js` and our scripts loaded.
@@ -158,8 +157,7 @@ impl Default for Compiler {
 }
 
 impl Compiler {
-    /// Loads the compiler, which took about 240ms on our development machine
-    /// (record/areas/profiles/log.md, 2026-10-16).
+    /// Loads the compiler, which took about 240ms on our development machine (2026-10-16).
     pub fn new() -> Compiler {
         Compiler {
             js: Js::load(&[("typescript.js", TYPESCRIPT), ("driver.js", DRIVER)]),

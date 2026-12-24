@@ -109,7 +109,7 @@ fn a_profile_and_its_module_check_with_nothing_to_report() {
 }
 
 /// A `B()` with its own value goes where a write sends the name alone, as the C172's pitot cover
-/// needs (record/areas/profiles/log.md, 2026-11-27), and a bundle keeps the value.
+/// needs, and a bundle keeps the value.
 #[test]
 fn a_b_with_its_own_value_loads_in_a_toggle_an_inc_and_a_dec() {
     let yaml = "\

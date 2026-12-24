@@ -1,6 +1,6 @@
 // The page a submission card's "Open in VS Code" opens. Discord won't link `vscode://` from a bot's message, so the
-// button links here, and the page hands the browser that link (record/areas/profiles/09-getting-and-submitting.md, "What
-// Submit does"). Its words and layout are a draft the user settles by eye, through `node tools/dev.ts bot`.
+// button links here, and the page hands the browser that link. Its words and layout are a draft the user settles by eye,
+// through `node tools/dev.ts bot`.
 
 import { Button, Link } from "@dualinput/ui"
 import { Check, CircleX, Plane, Puzzle, TriangleAlert } from "lucide-react"

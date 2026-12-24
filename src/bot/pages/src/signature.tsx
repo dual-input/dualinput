@@ -1,6 +1,5 @@
 // The page an author picks their signature on: after their contributor name at their first Submit, and from the link
-// `/profiles signature` answers with (record/areas/profiles/09-getting-and-submitting.md, "Signatures"). Its bench is
-// `node tools/dev.ts bot`.
+// `/profiles signature` answers with. Its bench is `node tools/dev.ts bot`.
 
 import { useLayoutEffect, useRef, useState } from "react"
 

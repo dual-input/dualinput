@@ -1,8 +1,7 @@
 // A profile's followers: everyone who reacted to its summary with the bell holds its role, which the
-// update that a change went live mentions, so the post pings one role rather than a list of people
-// (record/areas/profiles/09-getting-and-submitting.md, "Following a profile"). The bot hears no
-// reaction as it's made, since it holds no connection to Discord, so it reads who reacted only
-// when it's about to ping them.
+// update that a change went live mentions, so the post pings one role rather than a list of people.
+// The bot hears no reaction as it's made, since it holds no connection to Discord, so it reads who
+// reacted only when it's about to ping them.
 
 import type { Env } from "./index.ts"
 import { closeEnded, type PostRow, postOf } from "./posts.ts"
@@ -64,7 +63,8 @@ export async function ping(env: Env, step: PingStep): Promise<void> {
  * makes the server's defaults, among them mentioning every role, unless it's told otherwise; and it
  * isn't mentionable, so only the bot and those the server lets mention every role ping it.
  * A server holds a limited number of roles, so when it's full the bot deletes the role of the post
- * that has gone longest without a change, whose followers stop getting pings, and tries once more.
+ * that has gone longest without a change, whose next ping makes a new one and gives it to everyone
+ * who reacted, and tries once more.
  */
 async function makeRole(env: Env, post: PostRow, title: string): Promise<string> {
   const make = () => discord<{ id: string }>(env, "POST", `/guilds/${env.DISCORD_SERVER_ID}/roles`, { name: title.slice(0, 100), permissions: "0", mentionable: false })

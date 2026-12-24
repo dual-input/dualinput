@@ -322,7 +322,7 @@ fn an_event_entrys_function_that_names_expect_fails_at_its_place() {
 }
 
 /// A write function gets the JavaScript the sandbox runs, and nothing it lacks, which fails
-/// the type check rather than the write (record/areas/profiles/log.md, 2026-10-24).
+/// the type check rather than the write.
 #[test]
 fn a_write_function_types_what_the_sandbox_runs_and_nothing_it_lacks() {
     let profile = |body: &str| {

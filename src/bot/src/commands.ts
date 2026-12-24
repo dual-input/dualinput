@@ -1,7 +1,7 @@
 // The bot's commands, as `node tools/bot.ts commands` registers them in Dual Input's server: `/profiles`
 // for everyone, holding each command of the submissions, so another bot's commands never share
 // their names, and the user's own `/block` and `/unblock`, which Discord shows to the server's
-// admins alone (record/areas/profiles/09-getting-and-submitting.md, "Discord").
+// admins alone.
 
 import { ApplicationCommandOptionType, type RESTPutAPIApplicationGuildCommandsJSONBody } from "discord-api-types/v10"
 

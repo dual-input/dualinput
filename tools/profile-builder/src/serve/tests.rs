@@ -1705,9 +1705,8 @@ fn of_code<'a>(p: &'a Value, code: &str) -> Vec<&'a Value> {
         .collect()
 }
 
-/// The merge the extension asks for when a profile changed while its author worked
-/// (record/areas/profiles/09-getting-and-submitting.md, "When a profile changed while you
-/// worked"), where `merge`'s own cases hold its parts one at a time.
+/// The merge the extension asks for when a profile changed while its author worked, where `merge`'s
+/// own cases hold its parts one at a time.
 #[test]
 fn the_merge_answers_with_the_merged_text_and_its_count_of_clashes() {
     let mut s = Session::start("merge", &[("aircraft/test.yaml", PROFILE)], json!({}));

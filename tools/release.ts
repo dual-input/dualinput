@@ -42,8 +42,7 @@ const USAGE = "usage: node tools/release.ts pr | notes [<commit>] | start <commi
 /**
  * vsce, Microsoft's tool that publishes an extension on the Marketplace, at a pinned version,
  * whose `--oidc` came in by 4.1.1. It runs through npx in the release workflow's Marketplace job
- * alone, since it would add 135 packages to every `npm ci` (record/areas/profiles/log.md,
- * 2026-11-22).
+ * alone, since it would add 135 packages to every `npm ci` (2026-11-22).
  */
 const VSCE = "@vscode/vsce@4.1.1"
 

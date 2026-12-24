@@ -1,9 +1,8 @@
-// The submission bot's requests, as the extension makes them (record/areas/profiles/09-getting-and-submitting.md, "The
-// bot's requests"): Waiting, which every submission still open; Changes, whose submissions to a file went live since the
-// author started; Submit, Withdraw, and Version; Token, which trades linking's one-time code for the token each other
-// request carries and the account's contributor name; and Me, which gives that name again, after a rename. A refusal
-// comes back as the bot's kind and sentence, since the extension acts on its kind. It imports nothing of VS Code's, so
-// Node's test runner tests it against a fake bot.
+// The submission bot's requests, as the extension makes them: Waiting, which every submission still open; Changes, whose
+// submissions to a file went live since the author started; Submit, Withdraw, and Version; Token, which trades linking's
+// one-time code for the token each other request carries and the account's contributor name; and Me, which gives that
+// name again, after a rename. A refusal comes back as the bot's kind and sentence, since the extension acts on its kind.
+// It imports nothing of VS Code's, so Node's test runner tests it against a fake bot.
 
 import { randomBytes } from "node:crypto"
 

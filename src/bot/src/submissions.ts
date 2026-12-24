@@ -1,8 +1,7 @@
 // Submissions: an author's Submit, which the bot turns into a branch with one commit, a pull
 // request, and a card in the profile's post; a new version from its submitter; and its ending by
-// Withdraw (record/areas/profiles/09-getting-and-submitting.md, "Submitting"). The rest of a
-// submission's life, its checks, approval, and going live, comes from the card's buttons and
-// GitHub's webhooks.
+// Withdraw. The rest of a submission's life, its checks, approval, and going live, comes from the
+// card's buttons and GitHub's webhooks.
 
 import { MessageFlags } from "discord-api-types/v10"
 
@@ -305,9 +304,8 @@ export async function cardViewOf(env: Env, row: SubmissionRow): Promise<CardView
 /**
  * The contributors who may approve a change to a submission's file, besides reviewers, who approve
  * anything: everyone with a change merged into the file, its submitter only when they submitted
- * the file first, and nobody blocked (record/areas/profiles/09-getting-and-submitting.md,
- * "Approving"). A new profile or module needs a reviewer, so this holds for a change alone. The
- * card's list and Approve's check both read it.
+ * the file first, and nobody blocked. A new profile or module needs a reviewer, so this holds for a
+ * change alone. The card's list and Approve's check both read it.
  */
 export async function approvingContributors(env: Env, row: SubmissionRow): Promise<Contributor[]> {
   const contributors = await contributorsOf(env, row.file)

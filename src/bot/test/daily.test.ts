@@ -1,6 +1,5 @@
 // The daily check and the contributors request, against the Worker on a local D1 and stand-ins for
-// Discord and GitHub (record/areas/profiles/09-getting-and-submitting.md, "A profile's post", "The
-// bot's requests", and its cases).
+// Discord and GitHub.
 
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"

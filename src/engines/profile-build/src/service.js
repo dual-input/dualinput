@@ -4,9 +4,9 @@
 // a column in UTF-16 code units, as TypeScript and the Language Server Protocol count them.
 
 // QuickJS-ng as rquickjs builds it has no `Intl`, and TypeScript sorts completions with
-// `Intl.Collator`, so completion failed with "Intl is not defined"
-// (record/areas/profiles/log.md, 2026-11-22). This stand-in compares by code unit; the order
-// never reaches an author, since an editor sorts completions by their sort text.
+// `Intl.Collator`, so completion failed with "Intl is not defined". This stand-in compares by
+// code unit; the order never reaches an author, since an editor sorts completions by their
+// sort text.
 var Intl = {
   Collator: function () {
     return { compare: function (a, b) { return a < b ? -1 : a > b ? 1 : 0; } };

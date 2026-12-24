@@ -1,8 +1,7 @@
 // Builds the submission bot's three pages into src/bot/public/pages/, which the bot's Worker serves
 // as static files: the script, React and the kit with the pages' own code, the kit's stylesheet,
-// and its fonts, with the handwritings people sign in
-// (record/areas/profiles/09-getting-and-submitting.md, "The bot's pages"). A deploy runs this first,
-// since the folder isn't committed.
+// and its fonts, with the handwritings people sign in. A deploy runs this first, since the folder
+// isn't committed.
 
 import fs from "node:fs"
 import path from "node:path"

@@ -31,9 +31,8 @@ export type PanelView = {
 
 /**
  * The author's changes: each file that differs from the version it started from, which the extension keeps in
- * `.dualinput\` (record/areas/profiles/09-getting-and-submitting.md, "Staying current"), and where it stands. The panel
- * shows them as a tile over its islands while there are any, and as pages in the islands' place once the author opens
- * the tile.
+ * `.dualinput\`, and where it stands. The panel shows them as a tile over its islands while there are any, and as pages
+ * in the islands' place once the author opens the tile.
  */
 export type ChangesView = {
   files: ChangedFile[]

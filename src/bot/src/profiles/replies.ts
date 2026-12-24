@@ -1,7 +1,6 @@
 // The bot's replies that only their presser sees: to a card's buttons, to Close's form, and to the
-// commands (record/areas/profiles/09-getting-and-submitting.md, "A submission's card"). Each is a
-// small card, as the bot's other messages are. Their words were settled by eye in Discord, through
-// `node tools/bot.ts preview`, which posts each of these.
+// commands. Each is a small card, as the bot's other messages are. Their words were settled by eye
+// in Discord, through `node tools/bot.ts preview`, which posts each of these.
 
 import { ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder } from "@discordjs/builders"
 import { type APIContainerComponent, ButtonStyle } from "discord-api-types/v10"

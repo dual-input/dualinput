@@ -1,8 +1,7 @@
 // The profiles' site, where the author's profiles folder gets every profile and module. CI publishes each file's every
 // version under its SHA-256, as `sources/<hash>.yaml`, kept for good, and `sources.json`, which maps each file's path
-// to the hash of its newest version (record/areas/profiles/09-getting-and-submitting.md, "Where the files come from").
-// The extension never asks GitHub, which allows an address with no account 60 requests an hour. It imports nothing of
-// VS Code's, so Node's test runner tests it against a fake site.
+// to the hash of its newest version. The extension never asks GitHub, which allows an address with no account 60
+// requests an hour. It imports nothing of VS Code's, so Node's test runner tests it against a fake site.
 
 import { createHash } from "node:crypto"
 

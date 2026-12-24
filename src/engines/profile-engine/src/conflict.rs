@@ -1,6 +1,5 @@
 //! A clash's conflict markers, which the merge of an author's file with its profile's live version
-//! writes where both changed the same lines, so the author picks a version before they submit
-//! (record/areas/profiles/09-getting-and-submitting.md, "When a profile changed while you worked").
+//! writes where both changed the same lines, so the author picks a version before they submit.
 //!
 //! A file that holds one fails with `conflict` at its first marker, since YAML's own error there
 //! says nothing of a clash. The language server reads the same clashes to put the buttons that

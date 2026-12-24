@@ -21,10 +21,7 @@ pub struct Events {
 /// its own cockpit's code sends it. The code takes the event's values from its stack, the first
 /// value pushed last, and a count before the name for more than one, so `COVER_SET` with 2 and 1
 /// is `1 2 (>K:2:COVER_SET)`, as the C172's pitot cover runs it. That cover ignored the same
-/// values sent through SimConnect (measured on MSFS 2024, 2026-11-27,
-/// record/areas/profiles/log.md, "The C172's pitot cover takes `K:COVER_SET` from calculator
-/// code and not through SimConnect, and flips only when its preset gets 1, so `B()` takes a value
-/// of its own").
+/// values sent through SimConnect (measured on MSFS 2024, 2026-11-27).
 ///
 /// A component's name goes as the code's `'BUS_1_To_AVIONICS_BUS_1'_n`, from which the sim takes
 /// the component's index as it runs the code, as the C172's avionics switch sends its line.

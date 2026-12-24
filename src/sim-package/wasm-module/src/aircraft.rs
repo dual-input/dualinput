@@ -137,10 +137,9 @@ pub(crate) struct Aircraft {
 /// code's parenthesis or add a word to it is no event's, so it fires nothing. The brackets are
 /// in the set because the C172 Classic's KR87 names its input events with a literal `[UID]`, as
 /// `AS87_FREQUENCY_MHZ_[UID]`, and calculator code called their presets by those names (measured
-/// on MSFS 2024, 2026-12-02, record/areas/profiles/log.md, "Calculator code calls the presets of
-/// the C172 Classic's `[UID]` input events, so our module sends their names").
-/// `sent_name_problem` in src/engines/profile-engine/src/names.rs refuses each event's name this
-/// refuses, at load and as a write function runs, so change both together.
+/// on MSFS 2024, 2026-12-02). `sent_name_problem` in src/engines/profile-engine/src/names.rs
+/// refuses each event's name this refuses, at load and as a write function runs, so change both
+/// together.
 fn plain(name: &str) -> bool {
     !name.is_empty()
         && name
@@ -308,11 +307,9 @@ impl Sim for Aircraft {
 
     /// Fires the `K:` event as calculator code, which `key_code` in the routine host spells, as
     /// a cockpit's own code fires it. The C172's covers ignored `K:COVER_SET` sent through
-    /// SimConnect and took the same values as calculator code (measured on MSFS 2024,
-    /// 2026-11-27, record/areas/profiles/log.md, "The C172's pitot cover takes `K:COVER_SET` from
-    /// calculator code and not through SimConnect, and flips only when its preset gets 1, so
-    /// `B()` takes a value of its own"). A component's name among the values goes into the code
-    /// in quotes, so one that isn't plain fires nothing, as an event's name that isn't does.
+    /// SimConnect and took the same values as calculator code (measured on MSFS 2024, 2026-11-27).
+    /// A component's name among the values goes into the code in quotes, so one that isn't plain
+    /// fires nothing, as an event's name that isn't does.
     fn fire_key(&mut self, name: &str, values: &[KeyValue]) {
         let named_plain = values.iter().all(|v| match v {
             KeyValue::Named(n) => plain(n),

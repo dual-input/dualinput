@@ -7,8 +7,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 /**
  * The profiles the bench, the tools in the sim, and the tests read: copies of the Baron, the C172,
  * and its modules, laid out as dual-input/profiles is, which change only when a test needs them,
- * since a test that read the live profiles would fail on a community fix
- * (record/areas/profiles/09-getting-and-submitting.md, "The profiles' repository").
+ * since a test that read the live profiles would fail on a community fix.
  */
 export const TEST_PROFILES = path.join(ROOT, "tools", "test-profiles")
 

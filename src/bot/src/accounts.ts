@@ -1,5 +1,4 @@
-// Who a request from the extension comes from: the account its token was given to at linking
-// (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord").
+// Who a request from the extension comes from: the account its token was given to at linking.
 
 import { hashOf } from "./ids.ts"
 import type { Env } from "./index.ts"

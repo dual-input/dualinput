@@ -1,7 +1,7 @@
 // What people picked for themselves since their commits, a new name and a signature, kept in
-// people.yaml in the profiles' repository, where the publish reads them into the index
-// (record/areas/profiles/09-getting-and-submitting.md, "Credit"). A person's commits carry their
-// account's ID and the name they had at the time, so the file holds only who changed something.
+// people.yaml in the profiles' repository, where the publish reads them into the index. A person's
+// commits carry their account's ID and the name they had at the time, so the file holds only who
+// changed something.
 
 import { parseDocument, Scalar } from "yaml"
 
@@ -14,7 +14,7 @@ import { send } from "./steps.ts"
 /** `PEOPLE` in tools/profile-builder/src/credits.rs reads the same file, so change both together. */
 export const PEOPLE = "people.yaml"
 
-/** How many times the step starts again from main's newest commit when another lands under it. */
+/** How many times the step tries, starting again from main's newest commit when another lands under it. */
 const TRIES = 5
 
 type Picked = { id: string; name: string; renamed: number; signature: string | null }

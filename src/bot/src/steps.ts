@@ -1,9 +1,8 @@
 // The bot's steps: work a run would do for each of many posts, submissions, or people, sent to a
-// Cloudflare Queue one item at a time, and taken back one a run (record/areas/profiles/
-// 09-getting-and-submitting.md, "The bot's steps"). The Workers Free plan lets one run make 50
-// calls to GitHub and Discord, and the 51st fails, so a run that looped over a list that grows
-// with use would fail once the list did. A step makes a few calls, except a ping, whose list of
-// people can be long, so it does part of the list and sends itself again.
+// Cloudflare Queue one item at a time, and taken back one a run. The Workers Free plan lets one
+// run make 50 calls to GitHub and Discord, and the 51st fails, so a run that looped over a list
+// that grows with use would fail once the list did. A step makes a few calls, except a ping,
+// whose list of people can be long, so it does part of the list and sends itself again.
 
 import { ping } from "./followers.ts"
 import type { Env } from "./index.ts"

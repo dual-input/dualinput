@@ -1,8 +1,7 @@
 // Each profile's and module's contributors. Who a post credits comes from the published index, where
-// the profiles' publish adds up who wrote each line
-// (record/areas/profiles/09-getting-and-submitting.md, "Credit"). Who may approve a change comes
-// from the bot's own table of the submissions that went live, and so do the Contributors request,
-// which the docs' list of supported aircraft makes, and the Changes request.
+// the profiles' publish adds up who wrote each line. Who may approve a change comes from the bot's
+// own table of the submissions that went live, and so do the Contributors request, which the docs'
+// list of supported aircraft makes, and the Changes request.
 
 import { fileAt } from "./github.ts"
 import type { Env } from "./index.ts"

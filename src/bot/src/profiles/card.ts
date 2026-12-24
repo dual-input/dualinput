@@ -1,7 +1,7 @@
 // A submission's card: the message the bot posts in the profile's post and keeps current as
 // the submission waits, is approved, and goes live, so everyone following the post sees where
-// it stands (record/areas/profiles/09-getting-and-submitting.md, "Going live"). Its words and
-// layout are a draft the user settles by eye in Discord, through `node tools/bot.ts preview`.
+// it stands. Its words and layout are a draft the user settles by eye in Discord, through `node
+// tools/bot.ts preview`.
 
 import { ActionRowBuilder, ButtonBuilder, ContainerBuilder, SeparatorBuilder, TextDisplayBuilder } from "@discordjs/builders"
 import { type APIMessageTopLevelComponent, ButtonStyle, MessageFlags, type RESTPostAPIChannelMessageJSONBody, SeparatorSpacingSize } from "discord-api-types/v10"

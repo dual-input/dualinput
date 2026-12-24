@@ -1,6 +1,5 @@
 // Signatures and changed names, against the Worker on a local D1 and stand-ins for Discord and GitHub: the link
-// `/profiles signature` answers with, and what reaches people.yaml in the profiles' repository
-// (record/areas/profiles/09-getting-and-submitting.md, "Credit" and "Signatures").
+// `/profiles signature` answers with, and what reaches people.yaml in the profiles' repository.
 
 import assert from "node:assert/strict"
 import { after, before, test } from "node:test"

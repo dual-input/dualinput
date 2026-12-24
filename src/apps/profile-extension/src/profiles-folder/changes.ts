@@ -1,6 +1,5 @@
 // The author's changed files as the Dual Input panel shows them: each file of the profiles folder that differs from the
-// version it started from, or that's new, with the lines it changes and where it stands
-// (record/areas/profiles/09-getting-and-submitting.md, "Staying current" and "Submitting"). The extension gathers the
+// version it started from, or that's new, with the lines it changes and where it stands. The extension gathers the
 // facts, the files' text, their starting versions, VS Code's diagnostics, and the bot's Waiting list, and this decides
 // what each file shows. It imports nothing of VS Code's, so Node's test runner tests it alone.
 

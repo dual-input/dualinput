@@ -1,6 +1,5 @@
 //! The merge that brings a profile's live version into an author's file when the profile changed
-//! while they worked, and the buttons above each clash it leaves, which keep one version or both
-//! (record/areas/profiles/09-getting-and-submitting.md, "When a profile changed while you worked").
+//! while they worked, and the buttons above each clash it leaves, which keep one version or both.
 //!
 //! The extension asks for the merge with `dualInput/merge`, giving the version the author started
 //! from, the live one, and theirs, and writes the text it gets back into their file. The merge

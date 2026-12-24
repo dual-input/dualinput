@@ -1,5 +1,4 @@
-// GitHub's webhooks, against the Worker on a local D1 and stand-ins for Discord and GitHub
-// (record/areas/profiles/09-getting-and-submitting.md, "Going live" and its cases).
+// GitHub's webhooks, against the Worker on a local D1 and stand-ins for Discord and GitHub.
 
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"

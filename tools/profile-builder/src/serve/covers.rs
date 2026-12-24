@@ -1,7 +1,6 @@
 //! The error at a profile's variant whose path another profile covers, from the other profiles in
 //! its folder and from the submissions waiting for approval, so an author learns as they type that
-//! their aircraft has a profile, rather than after building a whole one
-//! (record/areas/profiles/09-getting-and-submitting.md, "A new profile").
+//! their aircraft has a profile, rather than after building a whole one.
 //!
 //! It holds the rule `publish` applies to the whole folder: a core takes the first profile in the
 //! index that covers its aircraft, so two profiles whose paths can cover one aircraft would leave

@@ -25,9 +25,7 @@ pub enum Name {
     /// An `O:` variable, a cockpit component's own, by the component's path and the variable's
     /// name after it, as `CLOCK_DIGITAL_01:INSTRUMENT_CLOCK_OAT_BUTTON:_ButtonAnimVar`, in its
     /// unit, `Number` when the name gives none. SimConnect takes any path, and one that names no
-    /// component reads and writes a variable every such path shares
-    /// (record/areas/profiles/log.md, "2026-12-03: An `O:` variable reads and writes through
-    /// SimConnect in either kind of aircraft").
+    /// component reads and writes a variable every such path shares (measured 2026-12-03).
     O {
         name: String,
         unit: Option<String>,
@@ -39,8 +37,7 @@ pub enum Name {
     },
     /// An input event: watched, its value; written, the preset its name gives. `value`, when the
     /// name gives one, is what every write of the preset sends, since the C172's pitot cover flips
-    /// only on `1 (>B:UNKNOWN_COVER_PITOT_Set)` and a toggle sends its name with no value
-    /// (record/areas/profiles/log.md, 2026-11-27).
+    /// only on `1 (>B:UNKNOWN_COVER_PITOT_Set)` and a toggle sends its name with no value.
     B {
         name: String,
         value: Option<f64>,
@@ -737,8 +734,7 @@ pub fn count_in_k_name(name: &str) -> Option<String> {
 /// `Z()` to write, unit and all. SimConnect reads `L:1:X` as the `Z:` variable `X`, so the
 /// profile would name one variable two ways, and its two names would show as two variables
 /// wherever names are compared. A write function builds its names at run time, so the sync
-/// engine checks them here too (record/areas/profiles/log.md, "2026-11-27: `L:1:` is `Z:`, MSFS
-/// 2024's own templates keep their state in it, and the format gains `Z()`").
+/// engine checks them here too.
 pub fn scope_in_l_name(name: &str, unit: Option<&str>) -> Option<String> {
     name.strip_prefix("1:").map(|bare| {
         let z = Name::Z {

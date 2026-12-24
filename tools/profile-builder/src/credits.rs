@@ -1,6 +1,6 @@
-//! Who wrote each profile and module, and how much of it, from the profiles repository's own history
-//! (record/areas/profiles/09-getting-and-submitting.md, "Credit"). `publish` writes it into the
-//! index, and `credits`, CI's check, prints it and fails on a commit whose author isn't one of ours.
+//! Who wrote each profile and module, and how much of it, from the profiles repository's own
+//! history. `publish` writes it into the index, and `credits`, CI's check, prints it and fails on a
+//! commit whose author isn't one of ours.
 //!
 //! A line counts for its author when the file holds more copies of it than it ever has. So a line
 //! that's moved or indented again, or that a revert or a restored file brings back, counts for

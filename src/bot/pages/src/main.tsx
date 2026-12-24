@@ -1,6 +1,5 @@
 // The bot's pages as a browser runs them: the Worker writes the page's data into its HTML, and this
-// draws the page from it and sends its buttons' requests to the bot
-// (record/areas/profiles/09-getting-and-submitting.md, "The bot's pages").
+// draws the page from it and sends its buttons' requests to the bot.
 
 import { useEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"

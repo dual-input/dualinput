@@ -1,8 +1,7 @@
 // Tests getting the profiles and staying current, in a folder of the test's own, against a fake profiles' site: an
 // unchanged file moves to its newest version, a changed one stays and the panel shows its live version moved on, a newly
-// published one appears, and one taken out of the repository goes (record/areas/profiles/09-getting-and-submitting.md,
-// "Staying current" and its cases). A save during a check, a file that doesn't read, and a sources.json the extension
-// can't read leave the author's files as they are.
+// published one appears, and one taken out of the repository goes. A save during a check, a file that doesn't read, and
+// a sources.json the extension can't read leave the author's files as they are.
 //
 //   node --test src/apps/profile-extension/src/profiles-folder/current.test.ts
 

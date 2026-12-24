@@ -1,6 +1,5 @@
 // The page a submission card's "Open in VS Code" opens, which hands the browser the submission's
-// `vscode://` link, since Discord won't link one from a bot's message
-// (record/areas/profiles/09-getting-and-submitting.md, "What Submit does").
+// `vscode://` link, since Discord won't link one from a bot's message.
 
 import type { Env } from "./index.ts"
 import type { OpenStep } from "./page-data.ts"

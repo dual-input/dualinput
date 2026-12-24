@@ -1,7 +1,6 @@
 // What a display name may hold, the name an author picks at linking and changes with
 // `/profiles name`, which the docs' credits and the profiles' commits show: 2 to 32 characters of
-// letters and digits in any language, spaces between words, and . - _ '
-// (record/areas/profiles/09-getting-and-submitting.md, "The bot's pages"). The name page and the
+// letters and digits in any language, spaces between words, and . - _ '. The name page and the
 // Worker both check it here, so the page refuses what the Worker would.
 
 /** The shortest and longest a name may be, in characters once trimmed. */

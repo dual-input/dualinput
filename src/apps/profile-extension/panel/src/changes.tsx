@@ -1,10 +1,9 @@
-// The author's changes, in depths that show one thing at a time (record/areas/profiles/09-getting-and-submitting.md,
-// "Staying current" and "Submitting"). While any file differs from its live version, a tile over the panel's islands
-// sums them up. Opening it turns the panel into one island of their changes: the overview, where a submission on its
-// way and an edit not yet sent are two kinds of row, and a row opens its file's page, where linking Discord stands in
-// the place of what you write until it's done. Like every island, a page is cut into
-// pieces rather than split into islands, and each status takes the icon and color the submission's card on Discord
-// gives it, so the two read as one thing.
+// The author's changes, in depths that show one thing at a time. While any file differs from its live version, a tile
+// over the panel's islands sums them up. Opening it turns the panel into one island of their changes: the overview,
+// where a submission on its way and an edit not yet sent are two kinds of row, and a row opens its file's page, where
+// linking Discord stands in the place of what you write until it's done. Like every island, a page is cut into pieces
+// rather than split into islands, and each status takes the icon and color the submission's card on Discord gives it,
+// so the two read as one thing.
 
 import { Badge, Button, cx, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, fadeMask, Link, NO_SCROLLBAR, Popover, PopoverContent, PopoverTrigger, Spinner, useScroller } from "@dualinput/ui"
 import type { BadgeVariant } from "@dualinput/ui"

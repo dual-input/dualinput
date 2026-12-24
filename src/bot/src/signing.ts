@@ -1,6 +1,5 @@
-// Making a signature: the page `/profiles signature` links, and what it saves
-// (record/areas/profiles/09-getting-and-submitting.md, "Signatures"). Discord said who typed the
-// command, so the link it answers with, which only they see, stands in for a sign-in.
+// Making a signature: the page `/profiles signature` links, and what it saves. Discord said who
+// typed the command, so the link it answers with, which only they see, stands in for a sign-in.
 
 import { type Hand, handFrom, handOf } from "@dualinput/signature/hand"
 

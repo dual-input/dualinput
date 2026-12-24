@@ -1,7 +1,6 @@
 // What the bot does with an interaction: a press of a card's buttons or of a reply's, Close's form,
-// and its commands (record/areas/profiles/09-getting-and-submitting.md, "Approving" and "A
-// submission's card"). Discord waits 3s for an answer, so work that calls GitHub or edits a card
-// runs after the answer, through `waitUntil`, and the reply its presser sees changes when it's done.
+// and its commands. Discord waits 3s for an answer, so work that calls GitHub or edits a card runs
+// after the answer, through `waitUntil`, and the reply its presser sees changes when it's done.
 
 import {
   type APIApplicationCommandInteraction,

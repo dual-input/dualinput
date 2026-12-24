@@ -21,9 +21,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/plugins/log.md](areas/plugins/log.md): what we found reading the Baron 58P's gauges for the settings only their JavaScript holds, and QuickJS-ng for what a replay can't repeat.
 - [areas/plugins/01-plugins.md](areas/plugins/01-plugins.md): why v1 has no plugins, how a profile reads a gauge's JavaScript through `instrument()` and writes it through the gauge's `H:` events, and the sandbox's rules for profiles' scripts.
 - [areas/session/01-roles-and-members.md](areas/session/01-roles-and-members.md): who is in a session, the table of roles with the PF and the traffic and ATC host, and how each role moves.
-- [areas/profiles/09-getting-and-submitting.md](areas/profiles/09-getting-and-submitting.md): how an author gets the profiles and submits a change with no git, and the submission bot that carries it from Discord to live.
-- [areas/profiles/bot-setup.md](areas/profiles/bot-setup.md): everything the submission bot depends on outside this repository, and how to make or redo each piece.
-- [areas/profiles/log.md](areas/profiles/log.md): what our experiments and the build found about getting and submitting profiles, and the submission bot.
 - [areas/product/plan.md](areas/product/plan.md): Dual Input's master plan, the steps from ideas to a released v1, and where each one stands.
 - [areas/product/01-aims.md](areas/product/01-aims.md): who Dual Input is for, what it aims at, what it won't do, and its relay and license commitments.
 - [areas/product/02-users.md](areas/product/02-users.md): the kinds of pilots Dual Input is designed for, and the problems each runs into.

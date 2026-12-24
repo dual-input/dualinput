@@ -1,6 +1,5 @@
-// Each profile's post in the Aircraft forum and each module's in the Modules forum, whose first message is its summary card
-// (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"): opened at its first
-// submission, opened again when a profile that ended is submitted again, and ended, with the
+// Each profile's post in the Aircraft forum and each module's in the Modules forum, whose first message is its summary
+// card: opened at its first submission, opened again when a profile that ended is submitted again, and ended, with the
 // Closed tag, when nothing of it is live and nothing waits.
 
 import { accountByDiscord } from "./accounts.ts"
@@ -81,8 +80,7 @@ export async function dailyPosts(env: Env): Promise<void> {
 /**
  * A file's post, as the daily check keeps it: a live file gets its post if it has none; a post that
  * hasn't ended opens again if Discord closed it for want of messages, which Discord does after a
- * week at most, so the open posts are the profiles pilots can fly or that wait
- * (record/areas/profiles/09-getting-and-submitting.md, "A profile's post"); and a live file's
+ * week at most, so the open posts are the profiles pilots can fly or that wait; and a live file's
  * title and summary are drawn again, so a redrawn badge, a contributor's new name, or a name or
  * maker changed on `main` reaches every post. Opening the post and titling it are one call.
  */

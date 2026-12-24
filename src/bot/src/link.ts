@@ -1,8 +1,7 @@
 // Linking Discord: an author's first Submit opens Discord's sign-in through the bot, the bot checks
 // that the account is in Dual Input's server, the author picks a display name on the bot's page and
-// makes their signature, and the browser hands VS Code a one-time code, which the extension trades for a token
-// (record/areas/profiles/09-getting-and-submitting.md, "Linking Discord"). The code travels in a
-// `vscode://` link, so the token itself never sits in the browser's history.
+// makes their signature, and the browser hands VS Code a one-time code, which the extension trades for a
+// token. The code travels in a `vscode://` link, so the token itself never sits in the browser's history.
 
 import { handFrom, handOf } from "@dualinput/signature/hand"
 

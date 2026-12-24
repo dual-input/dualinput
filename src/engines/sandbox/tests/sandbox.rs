@@ -43,8 +43,7 @@ struct Global {
 
 /// Every global by its string name, with its type, its own properties, and its prototype's,
 /// a symbol among them by its text, as `Symbol(Symbol.iterator)`: the walk p03 made, which
-/// sandbox.json keeps (record/areas/profiles/log.md, 2026-10-24). It runs in a function of its
-/// own, so it leaves no global behind.
+/// sandbox.json keeps. It runs in a function of its own, so it leaves no global behind.
 const WALK: &str = r#"
 (() => {
   const names = (o) => Object.getOwnPropertyNames(o).concat(Object.getOwnPropertySymbols(o).map(String))
@@ -60,7 +59,7 @@ const WALK: &str = r#"
 
 /// Level 1 of the profile format types write functions by sandbox.json's list, so a member the
 /// context lacks would pass a write function's type check and fail its write, and one the list
-/// lacks would be refused though the sandbox runs it (record/areas/profiles/log.md, 2026-10-24).
+/// lacks would be refused though the sandbox runs it.
 #[test]
 fn the_context_defines_exactly_what_sandbox_json_lists() {
     let listed: BTreeMap<String, Global> =

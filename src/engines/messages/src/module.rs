@@ -1,7 +1,6 @@
 //! What the core and our WASM module trade through the sim's client data areas, the slots:
 //! each routine's slot, which the core writes and the module reads, and each routine's report
-//! slot and the module's status slot, which the module writes and the core reads
-//! (record/areas/core/03-sim-seam-and-wasm-module.md, "Its slots").
+//! slot and the module's status slot, which the module writes and the core reads.
 //!
 //! The module reads a slot in place, as the bytes of a `#[repr(C)]` struct, so the slots'
 //! structs live in files named `slots.rs`, which build.rs hashes into `SLOTS_HASH`. A module

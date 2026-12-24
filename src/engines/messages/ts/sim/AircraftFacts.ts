@@ -4,7 +4,7 @@ import type { Location } from "./Location.ts";
 
 /**
  * The loaded aircraft's facts, aircraft awareness, which the sim service finds while a
- * session is held (record/areas/core/03-sim-seam-and-wasm-module.md, "The aircraft's facts").
+ * session is held.
  */
 export type AircraftFacts = { 
 /**

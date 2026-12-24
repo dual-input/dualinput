@@ -14,8 +14,7 @@ pub(crate) struct Sent {
 
 impl Sent {
     /// Traffic's routine writes its copies each frame, so traffic's connection makes a few
-    /// calls a second, and 4,096 calls hold far more than 1s of them
-    /// (record/areas/core/03-sim-seam-and-wasm-module.md, "Its thread"). `RECENT` in
+    /// calls a second, and 4,096 calls hold far more than 1s of them. `RECENT` in
     /// src/platform/sim-service/src/connections.rs is the sim service's count, so change both
     /// together.
     pub(crate) const KEPT: usize = 4_096;

@@ -7,7 +7,7 @@
 // A head draws by one pass a frame, blended into the passes before, so its edges smooth over a few frames,
 // and only while its look moves and for a few frames after, so a still cursor costs nothing. One loop draws
 // every head, in at most a few milliseconds a frame. Coherent GT has no IntersectionObserver, so the loop
-// measures which heads show (record/areas/architecture/coherent-gt.md, "Web APIs").
+// measures which heads show.
 
 import { useLayoutEffect, useRef } from "react"
 import type { RefObject } from "react"
@@ -387,7 +387,7 @@ function tick(): void {
   // A head that doesn't watch stops needing frames once it's smoothed, so a page of them costs nothing.
   const needed = Array.from(lives).some((head) => head.mind || head.stale || head.still <= LIVE.stillPasses)
   loop = needed ? requestAnimationFrame(tick) : 0
-  // The cursor's samples and a nod's start read this clock, and in Coherent GT a frame's own timestamp counts from another moment (record/areas/architecture/coherent-gt.md).
+  // The cursor's samples and a nod's start read this clock, and in Coherent GT a frame's own timestamp counts from another moment.
   const now = performance.now()
   if (now - lastFrame < 1000 / LIVE.fps - 2) return
   lastFrame = now

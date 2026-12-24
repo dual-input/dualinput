@@ -62,7 +62,7 @@ export function Checklist({ items }: { items: ChecklistItem[] }) {
           const checked = done.includes(item.id)
           return (
             <li key={item.id}>
-              {/* Not a button, whose content Coherent GT sizes to fit, so a row's dots couldn't reach its end (record/areas/architecture/coherent-gt.md). */}
+              {/* Not a button, whose content Coherent GT sizes to fit, so a row's dots couldn't reach its end. */}
               <div
                 role="checkbox"
                 tabIndex={0}
@@ -79,7 +79,7 @@ export function Checklist({ items }: { items: ChecklistItem[] }) {
                 <div className="flex items-center">
                   <Box checked={checked} />
                   <Name text={item.name} sliding={pointed === item.id} />
-                  {/* No width of its own, since Coherent GT gives a flex item room for its text however it's clipped (record/areas/architecture/coherent-gt.md); it takes what's left, and keeps at least three dots. */}
+                  {/* No width of its own, since Coherent GT gives a flex item room for its text however it's clipped; it takes what's left, and keeps at least three dots. */}
                   <span className="relative top-px mr-3 w-0 min-w-6 grow overflow-hidden whitespace-nowrap opacity-40">{LEADER}</span>
                   <span className="relative top-px max-w-[50%] shrink-0 break-words text-right">{capFirst(item.value)}</span>
                 </div>

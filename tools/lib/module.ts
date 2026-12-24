@@ -11,8 +11,7 @@ export const MODULE = path.join(ROOT, "target", "sim-package", "dualinput.wasm")
 /**
  * What the sim calls in a standalone module, which p03 checked each of our builds for:
  * `module_init`, `module_deinit`, and `Update_StandAlone`, and the allocator's functions
- * that cargo-msfs exports from the SDK's C library (measured on MSFS 2024, 2026-10-08,
- * record/areas/architecture/log.md, the entry on the standalone module built from Rust).
+ * that cargo-msfs exports from the SDK's C library (measured on MSFS 2024, 2026-10-08).
  */
 export const REQUIRED_EXPORTS = [
   "module_init",

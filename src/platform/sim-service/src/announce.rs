@@ -2,8 +2,7 @@
 //! platform's connection opening, and at once when the session crate calls `announce` or a
 //! unit calls `recall_panels`, a CommBus call for JavaScript with the clients crate's port,
 //! whether a session runs, and the count of asks for every cockpit panel, so every page in the
-//! sim finds the core (record/areas/core/03-sim-seam-and-wasm-module.md,
-//! "The announcement"); the slice of client state `sim`; and the module's trouble notifications.
+//! sim finds the core; the slice of client state `sim`; and the module's trouble notifications.
 
 use std::time::Duration;
 

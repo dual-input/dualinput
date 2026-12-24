@@ -73,10 +73,7 @@ pub enum Act {
     /// Loses the newest connection of the unit at `unit`, as a failed call on it would.
     Lose { unit: u32 },
     /// Sends the quit message on every open connection, as the sim's window's close button
-    /// sent it 8.8s before the sim's process exited (measured on MSFS 2024, 2026-10-21,
-    /// record/areas/core/log.md, "Stage 4's core follows the sim through three boots and five
-    /// loads, and replays all of it, but ending a flight sends no BACK_TO_MAIN_MENU, and a
-    /// failed open blocks for 4.5s").
+    /// sent it 8.8s before the sim's process exited (measured on MSFS 2024, 2026-10-21).
     Quit,
     /// Plays `signals`, each the given ms after the one before.
     Play(Vec<(u64, Signal)>),
@@ -120,8 +117,7 @@ pub enum Act {
     /// FS Copilot fork, `FsCopilot/Connection/SimTraffic.cs`).
     FrameBurst { count: u32 },
     /// Resets the sim's variables, as an aircraft change does: the module hears the reset,
-    /// and every ID the Vars API gave it names nothing
-    /// (record/areas/core/03-sim-seam-and-wasm-module.md, "Wants and the sim's APIs").
+    /// and every ID the Vars API gave it names nothing.
     ResetVars,
     /// Sets the aircraft's input events, each with its value, the ones
     /// `SimConnect_EnumerateInputEvents` lists. It reports nothing, as a load reports nothing.
@@ -137,9 +133,9 @@ pub enum Act {
     /// Hands up the next report written into the report slot named `slot`, such as
     /// `DUALINPUT_REPORT_LEAD`, this long after the module made it, as a variable requested
     /// through SimConnect once came 193ms after the slot from its frame (measured on MSFS 2024,
-    /// 2026-10-09, record/areas/architecture/log.md). The reports after it come on time, so the
-    /// late one arrives behind newer ones. It names its slot, since the platform's `Camera`
-    /// reports every frame beside the routine a scenario means.
+    /// 2026-10-09). The reports after it come on time, so the late one arrives behind newer ones.
+    /// It names its slot, since the platform's `Camera` reports every frame beside the routine a
+    /// scenario means.
     LateReport { slot: String, delay: Duration },
     /// Hands the sim's pages the aircraft's variables `names`, as numbers, once each frame
     /// from now on, after the module's frame, or stops with no names. A scenario follows the

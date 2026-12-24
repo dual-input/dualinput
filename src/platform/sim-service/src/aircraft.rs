@@ -2,8 +2,7 @@
 //! avatars read, so no feature takes the aircraft's package from another's key. While a
 //! session is held, at each aircraft load, a job finds the package that holds the aircraft's
 //! folder in the packages folders `UserCfg.opt` names, and reads its `package_version`; and at
-//! each load, the platform's connection reads the aircraft's title and livery
-//! (record/areas/core/03-sim-seam-and-wasm-module.md, "The aircraft's facts").
+//! each load, the platform's connection reads the aircraft's title and livery.
 //!
 //! The same search names the aircraft the sim last loaded, in a session or not, from its
 //! `aircraft.cfg`, and finds whether a package on disk holds a folder a profile covers.

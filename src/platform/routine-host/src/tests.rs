@@ -628,8 +628,7 @@ fn a_routine_reads_now_and_writes_after_every_frame_on_the_object_it_names() {
     assert_eq!(sim.lookups, 2, "each ID looked up once, on its first read");
 }
 
-/// 03's case: after a `RESET`, `Figure`'s `Z:` writes still land
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the bench").
+/// After a `RESET`, `Figure`'s `Z:` writes still land.
 #[test]
 fn after_a_reset_the_host_looks_each_id_up_again_and_its_writes_land() {
     let mut host = Host::new(routines![Double], HASH, "0.1.0");

@@ -8,6 +8,7 @@ Its decisions about the core, its clients and the panel bridge, the core helper,
 Its decisions about the session, who flies, preflight, pause, and Join moved into the project memory's part [session](https://github.com/dual-input/memory/blob/main/parts/session.md) on 2026-12-24, so a link to one of them finds no heading here either.
 Its decisions about presses on displays, and about plugins, moved into the project memory on 2026-12-24 too, under [pointer sync](https://github.com/dual-input/memory/blob/main/parts/pointer-sync.md) and in [why v1 builds no plugins](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-v1-build-no-plugins.md).
 Its decisions about AI traffic, ATC audio, and the core running Dual Input's audio did too, under [traffic](https://github.com/dual-input/memory/blob/main/parts/traffic.md), [ATC audio](https://github.com/dual-input/memory/blob/main/parts/atc-audio.md), and [the core helper](https://github.com/dual-input/memory/blob/main/parts/architecture/core/helper.md).
+So did its decisions about how the core reaches the sim, our code inside the sim, and the browser engine there, under [the core's connection to the sim](https://github.com/dual-input/memory/blob/main/parts/architecture/core/sim-connection.md), [our code in the sim](https://github.com/dual-input/memory/blob/main/parts/architecture/in-the-sim.md), and [Coherent GT](https://github.com/dual-input/memory/blob/main/parts/sim/coherent-gt.md).
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -27,39 +28,6 @@ Numbered as [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-curre
   Settled in node 1.1 by the user, 2026-10-07.
 - **Because:** the sim loads a package only when it boots ([installing and updating](../product/03-v1-scope.md#installing-and-updating)), so the copy has to be right before the sim starts, when the core may not be running yet, and the watcher, which starts with Windows, runs then.
 - **Leaves out:** whether a sim update can change `fs-base-ui` while the sim boots, after the watcher's last check, which no run has tried ([interface log](../interface/log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly)).
-
-## The sim's pages find the core over the CommBus and talk to it over a WebSocket
-
-Numbered as [decision 009](../../decisions/009-sim-pages-find-core-over-commbus.md) on 2026-10-13.
-
-- **Decided:** the core announces its port and whether a session runs on the CommBus every 2s, and at once when a session starts or ends, and a page in the sim that hears it opens a WebSocket to the core on 127.0.0.1.
-  The CommBus carries only those announcements, and the core listens on a port Windows picks.
-  Settled in node 1.2 by the user, 2026-10-08.
-- **Because:**
-  - In the main menu, 13 of the 14 pages heard a SimConnect client's CommBus calls, mainUi, the toolbar's page, and the EFB's among them, and in a flight, 30 of 31, among them all 16 of the A2A PA-24's cockpit panels (measured on MSFS 2024, 2026-10-08, [interface log](../interface/log.md#2026-10-08-a-pages-websocket-stays-open-after-the-page-is-gone-and-the-commbus-reaches-every-page-we-use-in-the-menu-and-every-cockpit-panel)).
-    A page asking is less sure: a call the toolbar's page made before its listener reported ready never arrived (same entry).
-  - Every page held a WebSocket to a program on the PC ([interface log](../interface/log.md#2026-10-08-every-page-we-use-reaches-the-core-by-websocket-and-by-the-commbus-but-the-menus-page-cant-read-an-l-variable-and-a-flight-load-resets-one)).
-  - An `L:` variable couldn't carry the port: the menu's page can't read one, and a flight load reset ours to 0 (same entry).
-  - The CommBus joins modules, panel JavaScript, and SimConnect clients ([05-02](../../learn/foundations/05-02-simconnect-and-the-commbus.md#the-commbus-wasm-to-js-to-wasm)), so among programs outside the sim, only a SimConnect client of the pilot's sim can call on its CommBus.
-    The core needs no fixed port that another program could take first, and a development core attached to a stand-in sim can't reach the real sim's pages, which no run has tried.
-    FS Copilot's panels scan ports 9020 to 9024 and take whichever instance answers first, one of the three reasons its test bench can't run beside a live sim (documented in the FS Copilot fork, `record/pointer-forwarding/docs/14-test-bench.md`, "Do not run the simulator during a bench run").
-  - FS Copilot refused to announce its port over its CommBus path, because a bus that's down would take the WebSocket with it (documented in the FS Copilot fork, `record/pointer-forwarding/docs/13-pr-prep.md`, "4.2 Port discovery: range scan 9020–9024").
-    That path ran through its WASM module; ours runs through the core's own SimConnect connection, without which the core has no sim to serve.
-  - A CommBus call reaches every page listening on its name, so carrying the session over it would have every page sort every message, while a socket in each of 16 cockpit panels cost no frame time we could measure (same entry).
-- **Leaves out:**
-  - a sim update that changes how mainUi takes view listeners' events, which its route rests on (read in fs-base-ui 0.1.10, `html_ui/Global/lib.js`, `ViewListenerMgr`)
-  - the CommBus's limits for a SimConnect client, which nobody has measured; our probes' 12 or 13 calls to each page all arrived ([interface log](../interface/log.md#2026-10-08-a-pages-websocket-stays-open-after-the-page-is-gone-and-the-commbus-reaches-every-page-we-use-in-the-menu-and-every-cockpit-panel))
-
-## Cockpit panels connect only in a session, and only the ones in use stay
-
-Numbered as [decision 011](../../decisions/011-cockpit-panels-connect-only-in-session.md) on 2026-10-13.
-
-- **Decided:** the panel bridge in a cockpit panel connects when it hears that a session started, names the instruments it holds in its first message, and gets back the modules to load, and a panel the core gives nothing closes its socket.
-  Settled in node 1.2 by the user, 2026-10-08.
-- **Because:**
-  - With no session, nothing watches the cockpit ([01-spine](01-spine.md#components-with-no-session)).
-  - The exchange is cheap: one per panel at a session's start, 20 on the Baron, whose cockpit has 20 panels ([interface log](../interface/log.md#2026-10-04-an-ai-copy-of-the-pilots-aircraft-opens-its-livery-painting-and-none-of-its-cockpit-gauges)).
-  - A first message from every panel tells the core the panel bridge loaded at all, which it doesn't when another package's `VCockpit.js` override wins ([installing and updating](../product/03-v1-scope.md#installing-and-updating)) or our own bridge fails to parse ([CLAUDE.md](../../../CLAUDE.md#before-writing-code-that-runs-in-a-panel)).
 
 ## The EFB app's code opens the banner panel
 
@@ -87,19 +55,6 @@ Numbered as [decision 015](../../decisions/015-watcher-reads-files-core-writes.m
 - **Leaves out:**
   - how recent a last session has to be for the watcher to warn, which [installing and updating](../product/03-v1-scope.md#installing-and-updating) leaves open
   - plugins' changes to aircraft files, which the watcher would apply before the sim boots from files the core writes, and which wait with how a plugin changes an aircraft's files ([plugin code runs only in the core](#plugin-code-runs-only-in-the-core))
-
-## The core writes the WASM module's control slot every 200ms
-
-Numbered as [decision 017](../../decisions/017-core-writes-control-slot-every-200ms.md) on 2026-10-13.
-
-- **Decided:** in a session, the core writes the WASM module's control slot every 200ms, with the session's state and a counter, and each kind of message has a SimConnect client data area, a data slot, of its own.
-  The module leaves its version in a slot when it loads, and writes a counter every second.
-  Settled in node 1.2 by the user, 2026-10-08.
-- **Because:**
-  - The module can't open a socket, so data slots are its link ([05-02](../../learn/foundations/05-02-simconnect-and-the-commbus.md#simconnect-from-inside-a-module)).
-  - FS Copilot's app writes its module's control slot every 200ms (read in the FS Copilot fork, `FsCopilot/Connection/SimClient.cs`, the constructor), and its module unfreezes after 1s with none, which we've flown with ([why our module writes the following aircraft](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-our-module-write-the-following-aircraft.md)).
-  - Whether two writes to one slot in one frame both arrive is unmeasured ([04-03](../../learn/foundations/04-03-client-data-ai-and-throughput.md#client-data-areas-and-their-size-limits)), so no two kinds of message share a slot.
-  - A slot keeps its last value after its writer restarts (documented, same chapter), so a value that stays put can't show that the module still runs, and only a counter that moves tells the core it does.
 
 ## Dual Input is written in Rust, and in TypeScript where an engine runs it
 
@@ -153,54 +108,6 @@ Numbered as [decision 028](../../decisions/028-desktop-pages-react-vite-tailwind
   - Tauri "is frontend agnostic and supports most frontend frameworks out of the box", and recommends Vite for React (documented, [Tauri's frontend configuration](https://v2.tauri.app/start/frontend/), as of 2026-10-09).
   - The EFB app is its own app on the sim's EFB framework, not the desktop app reused ([03-v1-scope](../product/03-v1-scope.md#efb-app)), so its interface is built from that framework's FSComponent components, which are class-based and don't re-render on new props ([06-01](../../learn/foundations/06-01-the-engine-and-instruments.md#the-msfs-avionics-framework-and-working-title-avionics)), and the desktop app's choice of framework doesn't reach it.
 - **Leaves out:** nothing; the shared logic's compiling is settled [below](#our-code-in-the-sim-is-type-checked-against-es2017-and-bundled-by-esbuild-at-es2017).
-
-## Our interface in the sim is built on the MSFS Avionics Framework
-
-Numbered as [decision 029](../../decisions/029-in-sim-interface-on-msfs-avionics-framework.md) on 2026-10-13.
-
-- **Decided:** the EFB app and the banner panel draw their interface with the MSFS Avionics Framework's FSComponent, in TypeScript, and the EFB app registers with the sim's EFB through Asobo's EFB API.
-  The banner panel bundles our own copy of `@microsoft/msfs-sdk`, pinned to one exact version, not the copy the sim provides.
-  Settled in node 1.6 by the user, 2026-10-09.
-- **Because:**
-  - The framework is Microsoft's, Asobo's, and Working Title's library for glass cockpits in Coherent GT, and the SDK says many of MSFS 2024's own aircraft use it (documented, [06-01](../../learn/foundations/06-01-the-engine-and-instruments.md#the-msfs-avionics-framework-and-working-title-avionics)).
-  - Shipping EFB apps are built on it: A2A's tablet is TSX on Asobo's EFB API and the framework (read in a2a-aircraft-aerostar600 1.0.6, `A2ATabletApp.js`; [03-v1-scope](../product/03-v1-scope.md#efb-app)), and our own probe apps registered through the EFB API and drew with the copy of the framework the sim provides, its global `msfssdk` (measured on MSFS 2024, 2026-10-06 and 2026-10-09, [interface log](../interface/log.md#2026-10-06-our-efb-apps-own-code-opens-the-efb-onto-it-wherever-it-sits-in-a-crowded-efb-and-runs-while-the-efb-is-closed)).
-  - Its components don't re-render on new props, and state reaches the page through values that update it directly ([06-01](../../learn/foundations/06-01-the-engine-and-instruments.md#the-msfs-avionics-framework-and-working-title-avionics)), which suits an interface showing state the core streams to it.
-  - One way of drawing serves both of our pages in the sim, while the desktop app's pages stay React ([above](#the-desktop-apps-pages-are-react-built-with-vite-and-styled-with-tailwind); user, 2026-10-09).
-  - The framework's authors pin and ship their own copy: Working Title's G1000 pins `@microsoft/msfs-sdk` 2.4.3 and copies it into its own folder, while the copy the sim provides can change with a sim update, and the framework's license is MIT, for use only in Microsoft Flight Simulator ([architecture log](log.md#2026-10-09-coherent-gts-makers-last-placed-its-engine-near-safari-101-the-msfs-avionics-framework-and-flybywire-compile-to-es2017-nobody-maintains-a-rule-set-for-the-engine-and-working-title-ships-its-own-pinned-copy-of-the-framework); user, 2026-10-09).
-- **Leaves out:**
-  - whether the EFB app can bundle our pinned copy too, since no run has registered an EFB app drawn with a second copy of the framework, which p08's EFB app rebuilt against a bundled copy settles ([01-spine](01-spine.md#left-open))
-  - which version we pin, since 2.4.3 isn't on npm and 2.3.3 is its newest there as of 2026-10-09, and how the framework's versions track sim updates, which no document states, for the apps' stage ([01-spine](01-spine.md#left-open))
-
-## Our code in the sim is type-checked against ES2017 and bundled by esbuild at es2017
-
-Numbered as [decision 030](../../decisions/030-in-sim-code-es2017-esbuild.md) on 2026-10-13.
-
-- **Decided:** TypeScript checks the types of our code in the sim with its `lib` set to `DOM`, `DOM.Iterable`, `ES2017`, and `ES2021.WeakRef`, and esbuild bundles each page's code, our pinned framework included, at `es2017`.
-  The EFB app and the desktop app's pages share TypeScript logic and ts-rs's types, compiled this way for the EFB app.
-  Settled in node 1.6 by the user, 2026-10-09.
-- **Because:**
-  - Coherent GT parses all of ES2017 and object rest, and no other syntax from ES2018 on, and has every ES2015 to ES2017 built-in we tried and `WeakRef`, and no other from ES2018 on of its own (measured on MSFS 2024, 2026-10-09, [architecture log](log.md#2026-10-09-coherent-gt-parses-all-of-es2017-and-object-rest-but-no-other-syntax-from-es2018-on-has-no-built-in-from-es2018-on-of-its-own-but-weakref-and-runs-typescript-compiled-to-es2017-by-tsc-and-by-esbuild)).
-  - A module using `?.`, `??`, `??=`, class and `#private` fields, object spread and rest, and a numeric separator, bundled by esbuild 0.28.2 at `es2017`, ran in the EFB's document and a cockpit panel and passed each of its checks, as it did compiled by TypeScript 7.0.2 (same entry).
-  - The framework compiles to `es2017` with the same `lib`, and FlyByWire and every other project we read compile to `es2017` or near it (read, [architecture log](log.md#2026-10-09-coherent-gts-makers-last-placed-its-engine-near-safari-101-the-msfs-avionics-framework-and-flybywire-compile-to-es2017-nobody-maintains-a-rule-set-for-the-engine-and-working-title-ships-its-own-pinned-copy-of-the-framework)).
-  - esbuild applies its target to every file it bundles, packages included, while the framework's own pipeline compiles only its own files with TypeScript and has Rollup bundle them with no second compile (read in microsoft/msfs-avionics-mirror, its main branch on 2026-10-09, `src/sdk`), so an npm package that pipeline bundled would reach Coherent GT as its author wrote it.
-  - esbuild refused FlyByWire's `safari11` target for an object rest in a parameter ([architecture log](log.md#2026-10-09-coherent-gt-parses-all-of-es2017-and-object-rest-but-no-other-syntax-from-es2018-on-has-no-built-in-from-es2018-on-of-its-own-but-weakref-and-runs-typescript-compiled-to-es2017-by-tsc-and-by-esbuild)), so `es2017` is the target both compilers take.
-- **Leaves out:** whether the framework's `for`-`of` rewrite, which esbuild can't run, pays for itself in our interface ([01-spine](01-spine.md#left-open)).
-
-## A tool of our own checks every file we ship into the sim against Coherent GT's measured limits
-
-Numbered as [decision 031](../../decisions/031-coherent-gt-check-tool.md) on 2026-10-13.
-
-- **Decided:** every JavaScript file we ship into the sim, experiments' files included, passes a check run after every edit and in CI.
-  The check parses each file at ECMAScript 2017, with the pattern of each regex literal and of each `new RegExp(...)` given a fixed string, and fails any use of a built-in or web API [Coherent GT's JavaScript](coherent-gt.md) lists as missing or filled in only in some documents.
-  It's a tool of its own, holding that list as one data file, built for our needs in a repository of its own under Dual Input's GitHub organization, and published as it is, for anyone to use, without support.
-  Settled in node 1.6 by the user, 2026-10-09.
-- **Because:**
-  - Step 7 asks for a check that every file run in Coherent GT, experiments included, parses within the engine's measured limits, run in CI and after edits ([the product plan](../product/plan.md#7-tech-stack-and-architecture)), and nobody maintains a rule set for the engine we could use instead ([architecture log](log.md#2026-10-09-coherent-gts-makers-last-placed-its-engine-near-safari-101-the-msfs-avionics-framework-and-flybywire-compile-to-es2017-nobody-maintains-a-rule-set-for-the-engine-and-working-title-ships-its-own-pinned-copy-of-the-framework)).
-  - A syntax error takes out the whole file, and `node --check` passes the syntax the engine rejects, such as `?.` ([06-01](../../learn/foundations/06-01-the-engine-and-instruments.md#coherent-gt-the-chrome-49-engine-and-its-limits)).
-  - Neither TypeScript 7.0.2 nor esbuild 0.28.2 makes the regex features from ES2018 on work: TypeScript leaves them as written and flags some, and esbuild hides each in a `new RegExp(...)` call that a check of its output can't see (measured on our development machine, 2026-10-09, [architecture log](log.md#2026-10-09-coherent-gt-parses-all-of-es2017-and-object-rest-but-no-other-syntax-from-es2018-on-has-no-built-in-from-es2018-on-of-its-own-but-weakref-and-runs-typescript-compiled-to-es2017-by-tsc-and-by-esbuild)).
-  - TypeScript's DOM types declare web APIs the engine lacks, such as `ResizeObserver`, ES5's lib declares `Intl`, which the engine lacks too, and the sim's own scripts fill in some built-ins in some documents only (same entry).
-  - Other MSFS projects have no such check either, and the user wants ours usable by them without our supporting it (user, 2026-10-09).
-- **Leaves out:** a regex built from a pattern computed at run time, which a parse can't see; and how the tool is built, for the build's stage of step 8 ([01-spine](01-spine.md#left-open)).
 
 ## A cut link comes back by replay, and a sim, core, or PC that went down comes back as a late joiner
 
@@ -318,72 +225,6 @@ Numbered as [decision 043](../../decisions/043-driven-entries-and-putting-back.m
     Only the platform can ask every guard, so only the platform can say why not before a pilot presses the button, as [04-order-and-recovery](../sync/04-order-and-recovery.md#catch-up) asks (node 5.1's review, 2026-10-14).
 - **Leaves out:** which hooks plugins reach through QuickJS-ng, for node 6's design of plugins, once the features they may plug into are designed (user, 2026-10-14).
 
-## The core meets the sim at SimConnect's own calls, and makes sense of them on the loop
-
-- **Decided:** the seam between the core's code and the sim is SimConnect's calls and what comes back: each message, copied whole, each `SimConnect_Open`'s result, and each connection's loss, stamped and recorded.
-  The edge, an engine the core and the IDE both link, makes each call through `SimConnect.dll` and tags each exception with its call's handle; the sim client, an engine on the loop, hands out SimConnect's IDs, parses each message, routes it to the call that caused it, and makes a lost connection's definitions, requests, and subscriptions again when the platform opens it again.
-  A stand-in sim in the edge's place, or a replay of the recorded queue, takes the sim's place below the seam.
-  A feature calls the sim through its outbox, naming variables and events as the sim spells them, and gets back each value, object ID, and exception with the handle of the call that caused it.
-  Masking, the WASM module's version and counter, and the CommBus event that announces the core's port stay the platform's, and sim awareness raises one moment for each load, and one for the load it finds when the platform connects to a sim already in a flight.
-  Settled in node 5.2 by the user, 2026-10-15 ([02-code-map](02-code-map.md#the-sim-seam)).
-- **Because:** each failure our earlier sim layers had sits above the seam, where the bench runs it and a replay runs it again: values read in definition order, which a rejected variable cut short ([04-01](../../learn/foundations/04-01-connection-and-data.md#data-definitions-and-requests)); a watch set never defined on a new connection, and a replay that ran its steps beside the live path, where a bug shipped (fsc-editor, `src/main/sim/session.ts` and `src/main/sim/fixtures/README.md`); and exceptions FS Copilot's `SimClient` never read, and a bench that couldn't run with the sim open (FS Copilot fork, `FsCopilot/Connection/SimConnectConsumer.cs` and `record/pointer-forwarding/docs/14-test-bench.md`); [02-code-map](02-code-map.md#why-the-seam-sits-at-simconnects-calls) quotes each.
-- **Leaves out:** the stand-in's model, and whether tagging exceptions through `SimConnect_GetLastSentPacketID`, which the SDK intends for debugging and testing, holds among writes each frame, for node 7.
-  Node 6.3 made the logic in sim awareness that reads a load's signals an engine of its own, and added the sim's process as a fourth kind of input ([below](#sim-awareness-is-an-engine-whose-stages-each-load-enters-once)).
-
-## Each feature reaches the sim on a connection of its own for each load, beside the platform's
-
-- **Decided:** the platform holds one SimConnect connection from the moment `SimConnect_Open` succeeds until the sim closes, for sim awareness, masking, the module's version and counter, and the core's CommBus announcement.
-  It opens one for each feature at the feature's first sim call after its profile loads, and closes it when the profile unloads or the feature closes it, and a closed connection's setup goes with it.
-  No feature sees a connection, so the platform can put features on one connection without any feature changing.
-  Settled in node 5.2 by the user, 2026-10-15 ([02-code-map](02-code-map.md#a-connection-for-each-feature-for-each-load)).
-- **Because:**
-  - Closing a connection ends a feature's work in the sim: the SDK says the server then removes "all objects, menu items, group definitions and so on" the client defined or requested (documented, [SimConnect_Close](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/general/simconnect_close/)), and killing a client removed its AI objects (measured on MSFS 2024, 2026-09-06, FS Copilot fork, `record/traffic-atc/docs/build/log.md`, "2026-09-06 · Stage 0 capture read; TrafficInject built and smoke-tested — Q01, Q08 settled") and its masks ([flight-controls log](../flight-controls/log.md#2026-10-01-masking-stops-a-pilots-hardware-input-and-closing-the-masking-client-gives-it-back)).
-  - In one client, clearing one group cut another group off from the sim event both held ([architecture log](log.md#2026-10-09-in-a-flight-a-rust-client-on-simconnectdll-masks-creates-ai-objects-with-liveries-sets-input-events-reads-the-camera-and-follows-the-load-the-rust-module-echoes-raw-input-gets-a-persons-key-and-button-and-the-modules-clock-counts-the-counters-ticks-from-near-the-sims-start)), so on a shared connection one feature's teardown could silence another's listener; that a group on another connection keeps hearing is unverified.
-  - A masking group that registers after an aircraft's module sits behind it ([flight-controls log](../flight-controls/log.md#2026-10-01-the-mask-registered-first-gets-ahead-of-accu-sims)), so the platform's connection opens as the sim starts and holds the group from then.
-- **Leaves out:** whether closing a connection removes what killing its client did, whether a group on another connection keeps hearing, and what a connection costs the sim's frame, for [node 7](plan.md#7-testing)'s tests in the sim; if closing leaves objects or masks behind, the sim service removes each feature's objects before closing its connection, and if connections cost too much, it puts the features on one.
-
-## A feature's work in the sim is routines in our WASM module and panel modules, each its own
-
-- **Decided:** a feature adds work to our WASM module as routines, each a crate of its own built into the module's one binary through one line in the module's list, and to the panel bridge as panel modules, each a TypeScript file the bridge loads by name when the core answers a panel's first message, so deleting a feature deletes its routines, their line in the list, and its panel modules.
-  A routine never calls the sim: each frame it asks the routine host to read or write named variables, of the pilot's aircraft or of an object by its ID, to freeze the aircraft, or to run calculator code, and only the module's edge calls the sim's APIs, so node 7's bench can run the routine host and the routines natively.
-  A plugin ships no code into the sim, and drives the same mechanisms through the platform.
-  Settled in node 5.3 by the user, 2026-10-15 ([02-code-map](02-code-map.md#work-in-the-sim)).
-- **Because:**
-  - A following aircraft's smoothing and a figure's place in the cockpit are each one feature's logic, so generic mechanisms driven from the core would put that logic in the platform, where deleting the feature would leave it behind (user, 2026-10-15).
-  - A syntax error in a panel file takes out the whole file ([04-room-for-later](../product/04-room-for-later.md#code-inside-the-sim)), so a file for each panel module keeps one module's mistake out of the others' files; whether a file that fails to parse stops the bridge's later loads is unverified, and a bench case settles it.
-- **Leaves out:** which operations the bridge's `ops` module offers plugins, for [node 6](plan.md#6-systems); where routines and panel modules live, and whether the module builds in the core's Cargo workspace, for [5.4](plan.md#54-the-workspace).
-  Node 6.3 chose the sim's API for each want ([below](#our-wasm-module-runs-no-routine-on-a-feed-from-another-build-and-carries-each-want-through-the-sims-fsvars-and-fsevents-apis)).
-
-## A routine runs while its feature feeds it, and the routine host undoes only the freeze
-
-Numbered as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md) on 2026-12-15.
-
-- **Decided:** a routine runs from its feature's first feed until the feature's end mark, or until 1s passes with no write to its slot.
-  The sim service writes each feed on the feature's own connection and writes the last one again every 200ms until the feature feeds another or ends the routine, and the routine host makes a routine new at its first feed.
-  Preflight's hold and the plugins' mechanisms are the platform's own routines, which live in the routine host and are fed on the platform's connection.
-  Each frame a routine asks for what it wants, and the routine host freezes the aircraft while any routine asks, and unfreezes it, if it froze it, once none does, so no routine keeps a flag the routine host must clear; following asks for the freeze in every frame it runs, with a pose to write or not.
-  The platform ends each of a feature's routines before it closes the feature's connection, and when the module's counter hasn't moved for 3s in a flight that's neither loading nor paused, while a routine of ours is live, the core takes the module as stopped and raises its notification, and unfreezes the aircraft through its own connection once the last routine that holds the freeze ends, as the pilot takes control or leaves, rather than handing the pilot a flying aircraft unasked (user, 2026-10-23; [architecture log](log.md#2026-10-23-a-review-against-the-simplicity-rule-cut-eight-guards-and-kept-every-designed-feature-it-questioned)).
-  The module never learns the session's state, so routines' slots replace [decision 017](../../decisions/017-core-writes-control-slot-every-200ms.md)'s control slot, which carries that state, as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md) records; the module still leaves its version in a slot and writes a counter every second.
-  Settled in node 5.3 by the user, 2026-10-15 ([02-code-map](02-code-map.md#routines-in-our-wasm-module)).
-- **Because:**
-  - A routine's life is its feeding: it starts at the first write, and ends at its feature's end mark, or 1s after the last write when the core is gone, so nothing in the module needs the session's state (user, 2026-10-15).
-  - FS Copilot's module, on its timeout, sends the unfreeze whoever froze the aircraft and leaves its own `frz_by_me` set, so `interpolate` stays armed and writes whatever pose its buffer returns into the aircraft it unfroze (read in the FS Copilot fork, `FsCopilot.Bridge.Wasm/wasm_module.cpp`, `Update_StandAlone` and `interpolate`, and `stream_buffer.h`; not run).
-  - A module whose code hits an error goes `DIRTY`, and the sim stops running it (documented, [05-03](../../learn/foundations/05-03-toolchain-versioning-and-debugging.md#debugging-crashes-required-exports)), which would leave nothing in the sim to unfreeze the aircraft; whether a Rust panic puts our module there is unverified.
-  - A client outside the sim released a frozen Baron by sending the three freeze events with 0 (measured on MSFS 2024, 2026-10-03, [flight-model log](../flight-model/log.md#2026-10-03-freezing-holds-the-pose-but-not-the-velocities-so-a-follower-has-to-write-them-all)).
-- **Leaves out:** two cores in sessions on one sim, which would write the same slots, and which a developer doesn't run (user, 2026-10-15); whether the sim runs a standalone module's update during a pause, for [node 7](plan.md#7-testing)'s tests in the sim.
-
-## The panel bridge owns only what can block the pilot's input
-
-- **Decided:** a panel module adds its own listeners, removes them in its own `stop`, and wraps none of the sim's APIs.
-  The bridge owns the locks, the overlays it places for pointer sync, a visible one over a display blocked through an outage and an unseen one while another pilot's gesture replays, with a hit test that looks past them; a lock holds only while the core renews it over the panel's socket every 2s, 8s to 10s after the last renewal a visible lock turns into a warning that blocks nothing and an unseen one goes, and a lock drops at once when the panel module that asked for it stops or the socket closes.
-  It also owns any API a later feature has wrapped, suppressed only for one dispatch and cleared unconditionally after it, restored by `window.DUALINPUT_BRIDGE_UNLOCK()`, and uninstalled after 120s idle; each CommBus handler of ours, run in a `try`; and `window.DUALINPUT_BRIDGE_UNLOCK()`, which removes every lock and wrapper in its document and stops every panel module, its name by [names the sim shares](02-code-map.md#names-the-sim-shares).
-  A panel's first message naming the instruments another socket holds replaces that socket, which the core closes.
-  Settled in node 5.3 by the user, 2026-10-15 ([02-code-map](02-code-map.md#what-the-bridge-owns)).
-- **Because:**
-  - A listener a buggy `stop` leaves behind reads clicks and blocks none, while a wrapper left behind took every click on an A350 display, with the only handle to the original deleted ([06-02](../../learn/foundations/06-02-apis-debugger-and-injection.md#injecting-code-into-panels-overriding-vcockpit-load-order-conflicts-failing-open)).
-  - `Coherent._trigger` calls a name's handlers with no `try`, so a handler of ours that throws would stop the aircraft's own handlers after it (read in the sim's `Coherent._trigger`, [CommBus log](../commbus/log.md#2026-09-28-a-script-that-arrives-after-a-panel-loaded-can-list-every-commbus-name-the-panel-registered); not run).
-  - The core's CommBus announcement goes on with no session, so it can't renew a lock; and a page's socket stays open after the page reloads ([decision 010](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-the-core-and-each-client-send-something-every-2s.md)), so without the replacement a reloaded panel's presses could go to its old socket (node 5.3's review, 2026-10-15).
-
 ## One repository holds Dual Input's code, its folders by tier, with each feature's parts in one folder
 
 - **Decided:** one repository holds Dual Input's programs, our WASM module, our code in the sim, the backend, and the Dual Input IDE once it's built, and the profiles live in a public repository of their own, `dual-input/profiles` ([09-getting-and-submitting](../profiles/09-getting-and-submitting.md#the-profiles-repository); user, 2026-12-06).
@@ -466,43 +307,6 @@ Numbered as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md)
   - p10's loop has 11 crates besides itself among its normal dependencies, rquickjs and zstd among them, none on the list (measured on our development machine, 2026-10-15, [architecture log](log.md#2026-10-15-cargo-refuses-two-crates-of-one-name-in-a-workspace-and-p10s-loop-reaches-no-crate-that-does-io)), while p07's message crate turned on uuid's `v4`, which reaches `getrandom` (read in `experiments/areas/architecture/types/messages/Cargo.toml` and `types/Cargo.lock`), so the message crate keeps it off.
   - With SimConnect's functions declared in the edges alone, the crate graph shows which crate can call `SimConnect.dll`, which one bindings crate holding both would hide, and the source search catches a crate that declares its own.
 - **Leaves out:** an outside crate that calls std's file, socket, or clock functions itself, which passes the check and which we review as each dependency is added; and whether [node 7](plan.md#7-testing) frees the stand-in sim from the loop's rules.
-
-## Sim awareness is an engine, whose stages each load enters once
-
-- **Decided:** sim awareness is an engine, `sim-awareness`: one step function, with no clock and no I/O, from the sim's signals to its state, the stage, the aircraft, the pause flags, the run of the sim, and how the last run ended.
-  The stages are Closed, Starting, Menu, Loading, Ready to fly, and Flying; a load starts at `FlightLoaded`, Ready to fly at `RTC_START`, Flying at `RTC_END`, and Menu at `BACK_TO_MAIN_MENU`, or at `FLIGHT_END` from Ready to fly or Flying, since the pause menu's End flight sends `FLIGHT_END` and no `BACK_TO_MAIN_MENU`; a Restart's or a reload's `FLIGHT_END` comes while Loading and moves no stage, and every other signal leaves the stage as it is.
-  A core that connects mid-run leaves Starting by the menu script's master page, `MasterPage` for Menu and `MasterPage_InGame` for Flying, or by a load's signal.
-  The aircraft is the last `AircraftLoaded` path heard while Loading, lowercased and cut below `simobjects/airplanes/`, which names the folder and the preset, and the core logs `A:TITLE` beside it.
-  The sim service raises one moment, `SimChanged`, for each change, so a load is one entry into Loading.
-  Settled in node 6.3 by the user, 2026-10-15 ([03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md#sim-awareness)), and changed for `FLIGHT_END` by the user, 2026-10-21 ([core log](../core/log.md#2026-10-21-stage-4s-core-follows-the-sim-through-three-boots-and-five-loads-and-replays-all-of-it-but-ending-a-flight-sends-no-back_to_main_menu-and-a-failed-open-blocks-for-45s)).
-- **Because:**
-  - The IDE can link it, as it links the sim client, where fsc-editor worked the sim's state out again on every `AircraftLoaded` (read in fsc-editor, `src/main/sim/session.ts`, `aircraftChanged`), and the bench can feed it recorded signals with nothing else running (user, 2026-10-15).
-  - p08's client heard two of its three `AircraftLoaded` in the main menu, and `FLT_LOAD` three times in one load ([core log][c05]).
-  - `Sim` read 1 in the main menu and through a load's screen, and a Restart sent `FLIGHT_END` inside its load ([core log][c06]).
-  - The path names the preset on the PA-24 and the A350, and a profile names a preset by that path ([01-format-and-delivery](../profiles/01-format-and-delivery.md#the-aircraft-and-its-variants)), while `A:TITLE` carries the livery in an aircraft that isn't modular ([02-02](../../learn/foundations/02-02-aircraft.md#how-an-aircraft-is-identified)).
-- **Leaves out:** a core that connects mid-flight without our copy of BlurPage, which brings the menu script, stays Starting until the next load.
-
-## The core's edge watches the sim's process, and a sim whose process ends with no quit message before it crashed
-
-- **Decided:** the sim edge looks for `FlightSimulator2024.exe` every 2s while it holds no process, and hands up the process's ID and creation time when it finds it and its exit code when it ends, a fourth kind of input through the sim seam.
-  A run of the sim ends as a close when the sim's quit message arrives on the platform's connection, and as a crash when its process exits with no quit message before it; after the quit message, the core opens nothing until another process is found.
-  Settled in node 6.3 by the user, 2026-10-15 ([03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md#a-crash-and-a-close)).
-- **Because:**
-  - Every sim crash in our aircraft harness closed SimConnect's connection with no quit message before it ([core log][c04]).
-  - The session file holds the run of the sim, which the spine names by its process's ID and creation time ([IDs](01-spine.md#ids)), and the process's end ends a run even when SimConnect reports nothing.
-- **Leaves out:** whether a clean close sends the quit message, for [node 7](plan.md#7-testing)'s tests in the sim, after which the exit code decides if it doesn't; and whether the Microsoft Store edition's process has the same name, which a pilot's crash report on the SDK's forum gives (unverified, [CTD always on startup](https://devsupport.flightsimulator.com/t/ctd-always-on-startup/10774)).
-
-## Our WASM module runs no routine on a feed from another build, and carries each want through the sim's fsVars and fsEvents APIs
-
-- **Decided:** the module leaves its version, the slots hash, a hash of the slot structs alone, and its counter in `DUALINPUT_MODULE_STATUS`, in a layout that never changes, and each routine's slot header carries the slots hash; the routine host ignores a feed whose slots hash isn't its own, and the sim service logs both versions and reports the module as differing.
-  The routine host reads and writes `A:`, `L:`, and `Z:` variables through `fsVarsAVarGet`, `fsVarsAVarSet`, `fsVarsLVarGet`, `fsVarsLVarSet`, `fsVarsZVarGet`, and `fsVarsZVarSet`, freezes through `fsEventsTriggerKeyEvent` with the SDK's `KEY_FREEZE_*_SET` numbers, and runs a plugin's calculator code through `execute_calculator_code`.
-  The core takes the module as stopped once the counter has been still for 3s spent in Flying, unpaused, with a routine of ours live, and unfreezes the aircraft when the last routine that holds the freeze ends (user, 2026-10-23).
-  Settled in node 6.3 by the user, 2026-10-15 ([03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md#our-wasm-module)).
-- **Because:**
-  - A routine reads its slot in place, so a struct laid out by another build could become wrong values written into the pilot's aircraft, and a hash of the slot structs alone spares a developer a sim restart for a change to a WebSocket message.
-  - p12 read and wrote `A:` variables through `fsVarsAVarGet` and `fsVarsAVarSet` in the sim (read in `experiments/areas/avatars/wasm/src/follow.cpp`, `read_pose` and `write_pose`), and SDK 1.7.3 marks `execute_calculator_code` deprecated while nothing else runs calculator code (read in MSFS 2024 SDK 1.7.3, `WASM/include/MSFS/Legacy/gauges.h`).
-  - The session sits above the sim service, which can't read it, and a stopped module can't lift the freeze its routine holds.
-- **Leaves out:** whether `fsVarsAVarSet` holds the pilot's own aircraft's pose and whether `fsEventsTriggerKeyEvent` freezes it, for [node 7](plan.md#7-testing)'s tests in the sim, after which calculator code carries either that fails, as FS Copilot's module writes its pose and freeze; and whether bindgen brings in the freeze events' numbers, since p08's build generated bindings only from `SimConnect.h` and `MSFS_Vars.h`.
 
 ## Every name the sim shares is DUALINPUT_, a kind, and a name
 
@@ -724,18 +528,6 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
   - Both files rarely change, and owning their formats against each sim update would cost more than a recompile (user, 2026-10-18).
 - **Leaves out:** whether a SimObject in a `PANEL_PATCH` package spawns, and whether our BlurPage copy, an in-game panel, and the EFB app load from one, which one boot in the sim settles; and the procedure and script for the recompile, which node 8's stage that first ships either file writes.
 
-## The Coherent GT check is a standalone Node tool on acorn, run after each edit and in CI, and no for-of rewrite runs
-
-- **Decided:** decision 031's check parses each file at ES2017 with acorn, checks each `RegExp` call's constant pattern with regexpp, finds banned globals through eslint-scope's unresolved references and banned members by name, passes a package's own fill-in by four rules, and names each failure's line in the bundle and in our source through esbuild's map; a hook runs esbuild and the check after each edit, CI runs it on every file we ship into the sim, and it offers no ESLint config in v1.
-  No step of the build rewrites `for`-`of` loops.
-  This settles the spine's items in [left open](01-spine.md#left-open) on how the check's tool is built and on the framework's `for`-`of` rewrite.
-  Settled in node 6.18 by the user, 2026-10-18 ([the Coherent GT check](../build/01-the-build.md#the-coherent-gt-check)).
-- **Because:**
-  - acorn at 2017 rejected all 20 of p09's samples the engine fails and accepted all 22 from ES2015 to ES2017, the framework's whole bundle gave 2 false hits by name, both cleared by resolving the receiver, and the check took 458ms on a 2.5 MB bundle against 1,358ms for ESLint with eslint-plugin-es-x, which has no rule for any web API (measured on our development machine, 2026-10-18, [build log](../build/log.md#2026-10-18-acorn-at-es2017-fails-every-p09-sample-the-engine-fails-and-the-frameworks-whole-bundle-gives-two-false-hits-by-name)).
-  - typescript-eslint refuses TypeScript 7, and a prototype of the check mapped each finding to our TypeScript's line through esbuild's map (same entry).
-  - The framework's transformer needs TypeScript 5's type checker, which neither esbuild nor TypeScript 7 runs, and the framework's own bundle already runs 140 `for`-`of` loops (same entry).
-- **Leaves out:** the check's name and where our `package.json` takes it from, for its repository; and an ESLint config generated from the same data file, for later.
-
 ## The message crate's hash is SHA-256 over its own source and the locked versions of what it depends on, and a committed stamp carries it and the version to TypeScript
 
 - **Decided:** the message crate's build script hashes its `Cargo.toml`, its build script, and every file under `src/`, with CRLF taken as LF, then the name and version of every package `Cargo.lock` reaches from it, into `messages::HASH`, and runs again only when one of those files changes; the `cargo test` that writes ts-rs's types also writes `src/engines/messages/ts/stamp.ts` with the version and the hash, which is committed and which CI's check for a difference covers.
@@ -757,17 +549,6 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
   - `vpk pack` writes a portable copy unless told not to, which no design covers (read, same entry).
   - The backend's tests hold every released path's requests and answers as literal JSON, so a `main` that passes CI answers every released core, and deploying it on every pass keeps a path a release uses live before that release ships.
 - **Leaves out:** nothing.
-
-## The sim service holds the loaded aircraft's facts, which the match check and avatars read
-
-- **Decided:** aircraft awareness, in the sim service's state: the package that holds the loaded aircraft's folder, its folder on disk, where it's installed, its `package_version` where it has one, and the livery, beside sim awareness's aircraft path; a job of the sim service finds the package while a session is held, at each aircraft load and when a session starts with an aircraft loaded, and the sim service raises `AircraftChanged`; the session crate's match items and avatars' model job read it there.
-  This changes the session's units, whose match check finds the package in a job of the session crate's, and avatars, which takes the package folder from this member's `match` key.
-  Settled in the design review after node 6 by the user, 2026-10-18 ([03-sim-seam-and-wasm-module](../core/03-sim-seam-and-wasm-module.md)).
-- **Because:**
-  - Avatars waited for the match check's key to learn the folder, one need riding on another mechanism's side effect, while what aircraft is loaded and where it comes from had no one owner (session/02-units, The match check; avatars/01-avatars, Finding the files).
-  - The search is file I/O, which the sim service already does for the packages folders, while sim awareness stays a model of the sim's stage with no I/O.
-  - Every v1 reader is in a session, so the search runs only while one is held.
-- **Leaves out:** a reader outside a session, which a later feature can add by running the search then.
 
 ## Dual Input is tested at four levels, and CI keeps the unit tests and the bench green on every pull request
 
@@ -813,7 +594,4 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
 - **Leaves out:** nothing.
 
 [a1009]: log.md#2026-10-09-in-a-flight-a-rust-client-on-simconnectdll-masks-creates-ai-objects-with-liveries-sets-input-events-reads-the-camera-and-follows-the-load-the-rust-module-echoes-raw-input-gets-a-persons-key-and-button-and-the-modules-clock-counts-the-counters-ticks-from-near-the-sims-start
-[c04]: ../core/log.md#2026-10-15-every-sim-crash-our-aircraft-harness-saw-closed-simconnects-connection-with-no-quit-message-before-it
-[c05]: ../core/log.md#2026-10-15-two-of-the-three-aircraftloaded-our-client-heard-around-a-flight-load-came-in-the-main-menu
-[c06]: ../core/log.md#2026-10-15-the-sim-state-reads-1-in-the-main-menu-and-through-a-loads-screen-and-a-restart-sends-flight_end-inside-its-load
 [n22]: https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-messages-between-pcs-packed-with-postcard.md

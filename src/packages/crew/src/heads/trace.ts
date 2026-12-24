@@ -249,8 +249,7 @@ export function offset(pass: number): [number, number] {
 /**
  * Draws what a pass has summed over the box it reached, each pixel weighted by its opacity. The backdrop stays
  * clear, so the box behind the canvas draws it. It fills a 1px rectangle for each pixel, since Coherent GT's
- * canvas has no way to hand it pixels: `putImageData` and `drawImage` draw nothing, and `getImageData` throws
- * (record/areas/architecture/coherent-gt.md).
+ * canvas has no way to hand it pixels: `putImageData` and `drawImage` draw nothing, and `getImageData` throws.
  */
 export function present(ctx: CanvasRenderingContext2D, sum: Float32Array, size: number, box: number[]): void {
   ctx.clearRect(box[0]!, box[1]!, box[2]! - box[0]!, box[3]! - box[1]!)

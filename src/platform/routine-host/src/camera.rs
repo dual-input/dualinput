@@ -8,9 +8,8 @@ use crate::{Frame, Routine, Wants};
 /// aircraft `Follow` moves along the pilot flying's path, the camera read from outside the sim
 /// lands one frame of the aircraft's travel behind the pilot's eye, and read here, during a
 /// routine's frame, it lands at the eye, so the platform reads it here, and no feature has to
-/// know (record/areas/core/03-sim-seam-and-wasm-module.md, the
-/// note on the camera). It reports both referentials each frame, so a pilot getting up or
-/// sitting down needs no new feed.
+/// know. It reports both referentials each frame, so a pilot getting up or sitting down needs no
+/// new feed.
 #[derive(Default)]
 pub struct Camera;
 

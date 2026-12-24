@@ -23,8 +23,7 @@ pub const NAME: &str = "pointer-sync";
 pub const GESTURE: CockpitKind<Gesture> = CockpitKind::new(10);
 
 /// One message of a gesture. Its point is `point` rather than `at`, since the Coherent GT check
-/// reads any `.at` in our code in the sim as `Array.prototype.at`, which the engine lacks
-/// (record/areas/architecture/coherent-gt.md, "Built-ins").
+/// reads any `.at` in our code in the sim as `Array.prototype.at`, which the engine lacks.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "pointer-sync/")]

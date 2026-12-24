@@ -1,6 +1,5 @@
 //! One connection's bookkeeping on the loop: the IDs it hands out, the calls that set it
-//! up, and what turns a unit's call into SimConnect's calls
-//! (record/areas/core/03-sim-seam-and-wasm-module.md, "The sim client").
+//! up, and what turns a unit's call into SimConnect's calls.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -136,8 +135,7 @@ pub struct Client<K> {
 }
 
 /// The loaded aircraft's input events on this connection. The sim names each by a hash that
-/// only `EnumerateInputEvents` gives, so a `B:` call waits until the list is whole
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "The sim client").
+/// only `EnumerateInputEvents` gives, so a `B:` call waits until the list is whole.
 struct Inputs<K> {
     /// The request the list's pages come under, once asked for.
     asked: Option<u32>,
@@ -223,7 +221,7 @@ impl<K: Clone> Default for Client<K> {
 impl<K: Clone> Client<K> {
     /// The calls that set the connection up, in the order they were made, which the next
     /// connection after a loss makes again: every call but a read once, a write, and an
-    /// event sent (record/areas/core/03-sim-seam-and-wasm-module.md, "The sim client").
+    /// event sent.
     pub fn setup(&self) -> &[(K, Op)] {
         &self.setup
     }

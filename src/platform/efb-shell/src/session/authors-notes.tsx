@@ -26,7 +26,7 @@ const HAND: CSSProperties = { fontFamily: '"DualInput Kalam", "DualInput Geist",
 const FADE = 32
 /** How long the slip takes to go as a session starts, and to come once home is back, in milliseconds. */
 const GO_MS = 150
-/** How often an underline checks where its words sit, in milliseconds, since the font loads after they first show, and Coherent GT has no ResizeObserver (record/areas/architecture/coherent-gt.md, "Web APIs"). */
+/** How often an underline checks where its words sit, in milliseconds, since the font loads after they first show, and Coherent GT has no ResizeObserver. */
 const MEASURE_EVERY = 250
 
 const capFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

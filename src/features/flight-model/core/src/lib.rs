@@ -15,8 +15,8 @@
 //!
 //! It loads no profile, so it flies a session whose aircraft has none, and its routines run on
 //! through a profile's unload, as a test session's reload in flight makes one, since only a unit
-//! marked `ends_with_profile` has its routines ended there (record/areas/architecture/log.md,
-//! 2026-11-21). Register it after every crate of the platform.
+//! marked `ends_with_profile` has its routines ended there. Register it after every crate of the
+//! platform.
 
 use std::time::Duration;
 

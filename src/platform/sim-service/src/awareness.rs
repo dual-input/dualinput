@@ -1,7 +1,6 @@
 //! The platform's connection's own uses for sim awareness: the system events and flow events
 //! it subscribes to, the state it asks for, and the flight file it reads, each turned into a
-//! signal for the sim awareness engine (record/areas/core/03-sim-seam-and-wasm-module.md,
-//! "What the platform's connection holds").
+//! signal for the sim awareness engine.
 
 use kernel::{Cx, Job, JobId};
 use messages::sim::MenuPage;
@@ -143,7 +142,7 @@ impl SimService {
 
     /// Each load that reaches Ready to fly or Flying: the aircraft's facts start again, with
     /// its title read once to log beside the aircraft's path, since the path, not the title,
-    /// names the preset (record/areas/core/03-sim-seam-and-wasm-module.md, "The aircraft").
+    /// names the preset.
     pub(crate) fn sim_changed(me: &mut SimService, changed: &SimChanged, cx: &mut Cx) {
         let awareness = cx.read::<SimAwareness>();
         if awareness.selected != changed.before.selected {

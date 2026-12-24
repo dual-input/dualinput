@@ -1,7 +1,7 @@
 //! The edge's wake-ups in the run's log, once a minute, so a session in the sim reads two
 //! things there: whether the edge puts a message on the queue within 1ms of SimConnect
 //! signaling it, at p99, and whether a connection's event, rather than the 2ms timeout,
-//! wakes the edge (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the bench").
+//! wakes the edge.
 
 use std::time::{Duration, Instant};
 

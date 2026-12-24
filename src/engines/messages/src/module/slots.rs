@@ -50,8 +50,7 @@ pub struct EventsSlot {
 #[repr(C)]
 pub struct CameraSlot {}
 
-/// The camera in one referential, as `SimConnect_CameraGet` and `fsCameraGet` give it
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, the note on the camera).
+/// The camera in one referential, as `SimConnect_CameraGet` and `fsCameraGet` give it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable)]
 #[repr(C)]
 pub struct CameraRead {

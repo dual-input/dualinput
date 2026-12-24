@@ -24,7 +24,7 @@ const PULSE_MS = 600
 
 const RING = { size: 16, center: 8, radius: 6.5, stroke: 2 }
 
-/** Fills over the hold, a frame at a time by redrawing its arc, since Coherent GT draws an SVG stroke with no dashes (record/areas/architecture/coherent-gt.md). It sits left of the label, the key's side kept free for a long binding's name. */
+/** Fills over the hold, a frame at a time by redrawing its arc, since Coherent GT draws an SVG stroke with no dashes. It sits left of the label, the key's side kept free for a long binding's name. */
 function HoldRing() {
   const arc = useRef<SVGPathElement>(null)
   useEffect(() => {

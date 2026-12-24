@@ -6,7 +6,7 @@ import { cx } from "../lib/cx.ts"
 // narrow one beside it that opens a menu (read in https://ui.shadcn.com/r/styles/base-luma/button-group.json on
 // 2026-11-29). It takes the horizontal group alone. Coherent GT drops `:has()`, which shadcn's uses to find the last
 // button and to style fields and selects inside a group, so the last button is `:last-child` here, and the rules for
-// fields wait for a group that holds one (record/areas/architecture/coherent-gt.md, "CSS").
+// fields wait for a group that holds one.
 
 /**
  * Buttons side by side with their inner corners square, so they read as one control. Two buttons that meet lose the

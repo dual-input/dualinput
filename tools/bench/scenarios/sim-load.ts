@@ -1,8 +1,7 @@
 // A flight load, played from the signals p08's client heard around one in MSFS 2024, raises
 // one Loading, one Ready to fly, and one Flying, with the PA-24's folder and preset, and the
 // main menu's two `AircraftLoaded` before it raise nothing; the core reads the loaded flight
-// file's `[Departure]` (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the
-// bench"; record/areas/architecture/02-code-map.md, "Cases for the bench").
+// file's `[Departure]` (record/areas/architecture/02-code-map.md, "Cases for the bench").
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -27,10 +26,8 @@ const PA24 =
 
 /**
  * p08's signals, in their order, from experiments/areas/architecture/results/
- * p08-flight-2026-10-09-17-12-31.ndjson, which record/areas/core/log.md's entry "2026-10-15:
- * Two of the three `AircraftLoaded` our client heard around a flight load came in the main
- * menu" tabulates, with the gaps cut to tens of ms so the scenario runs quickly.
- * The flight file is one the scenario writes.
+ * p08-flight-2026-10-09-17-12-31.ndjson, with the gaps cut to tens of ms so the scenario runs
+ * quickly. The flight file is one the scenario writes.
  */
 function p08(flight: string): Played[] {
   const flow = (event: number): Played => ({ after_ms: 20, signal: { signal: "flow", event } })

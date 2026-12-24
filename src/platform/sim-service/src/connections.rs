@@ -10,8 +10,7 @@ use sim_client::{Client, Connection, Op, SimCall, Tag, Watch};
 use crate::{SimEvent, SimService};
 
 /// The edge keeps the packet IDs of this many recent calls on each connection, and the
-/// service their origins, so an exception the sim sends late still finds its call
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "Its thread"). `KEPT` in
+/// service their origins, so an exception the sim sends late still finds its call. `KEPT` in
 /// src/engines/sim-edge/src/sent.rs is the edge's count, so change both together.
 const RECENT: usize = 4_096;
 

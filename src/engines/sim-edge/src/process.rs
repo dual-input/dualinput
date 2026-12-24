@@ -1,5 +1,5 @@
 //! Finding the sim's process among the running ones, and reading its creation time and its
-//! exit code (record/areas/core/03-sim-seam-and-wasm-module.md, "The sim's process").
+//! exit code.
 
 use windows_sys::Win32::Foundation::{FILETIME, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{

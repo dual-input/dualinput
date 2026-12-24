@@ -1,6 +1,5 @@
 //! The design's cases for the bench that sim awareness answers alone, each fed the signals a
-//! run of the sim recorded, restated here with their source
-//! (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the bench").
+//! run of the sim recorded, restated here with their source.
 
 use sim_awareness::{
     Departure, Ending, Flow, MenuPage, Process, Signal, SimAwareness, SimRun, Stage,
@@ -86,8 +85,7 @@ fn flying(path: &str) -> SimAwareness {
 /// What p08's client heard on MSFS 2024 on 2026-10-09, from its subscription as the sim
 /// booted to the pilot pressing Ready to fly, with seconds from the probe's start in the
 /// comments (read in experiments/areas/architecture/results/
-/// p08-flight-2026-10-09-17-12-31.ndjson; record/areas/core/log.md, "2026-10-15: Two of the
-/// three `AircraftLoaded` our client heard around a flight load came in the main menu").
+/// p08-flight-2026-10-09-17-12-31.ndjson).
 #[test]
 fn p08s_load_is_one_loading_one_ready_to_fly_and_one_flying() {
     let mut sim = SimAwareness::default();
@@ -145,9 +143,7 @@ fn p08s_load_is_one_loading_one_ready_to_fly_and_one_flying() {
 /// A Restart from the pause menu in sync's p01, on MSFS 2024 on 2026-10-05, from a flight in
 /// the Baron, with the system events and flow events our platform's connection subscribes to
 /// and seconds from the probe's start (read in experiments/areas/sync/results/
-/// p01-guided-load-2026-10-05-17-29-24.ndjson; record/areas/core/log.md, "2026-10-15: The
-/// `Sim` state reads 1 in the main menu and through a load's screen, and a Restart sends
-/// `FLIGHT_END` inside its load").
+/// p01-guided-load-2026-10-05-17-29-24.ndjson).
 #[test]
 fn a_restart_is_one_loading_and_no_menu() {
     let mut sim = flying(BARON);
@@ -194,8 +190,7 @@ fn the_a350s_two_paths_for_one_load_name_one_aircraft() {
 }
 
 /// `AircraftLoaded` in the main menu, inside the load, and in the flight, the last as
-/// Developer Mode's Aircraft Selector would send it (record/areas/core/
-/// 03-sim-seam-and-wasm-module.md, "The aircraft").
+/// Developer Mode's Aircraft Selector would send it.
 #[test]
 fn aircraft_loaded_around_one_load_moves_no_stage() {
     let mut sim = SimAwareness::default();
@@ -343,9 +338,7 @@ fn ending_a_flight_from_the_pause_menu_reaches_menu() {
 }
 
 /// The sim's window's close button sent the quit message, and the sim exited with code 0
-/// (measured on MSFS 2024, 2026-10-21, record/areas/core/log.md, "Stage 4's core follows the
-/// sim through three boots and five loads, and replays all of it, but ending a flight sends no
-/// BACK_TO_MAIN_MENU, and a failed open blocks for 4.5s").
+/// (measured on MSFS 2024, 2026-10-21).
 #[test]
 fn the_quit_message_then_the_exit_ends_the_run_as_a_close() {
     let mut sim = flying(PA24);
@@ -369,9 +362,7 @@ fn the_quit_message_then_the_exit_ends_the_run_as_a_close() {
     assert_eq!(sim.run, None);
 }
 
-/// Each sim crash in our aircraft harness logged exception `0xc0000005` (record/areas/core/
-/// log.md, "2026-10-15: Every sim crash our aircraft harness saw closed SimConnect's
-/// connection with no quit message before it").
+/// Each sim crash in our aircraft harness logged exception `0xc0000005` (2026-10-01).
 #[test]
 fn an_exit_with_no_quit_message_is_a_crash_with_its_code() {
     let mut sim = flying(PA24);

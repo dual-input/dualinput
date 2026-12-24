@@ -434,7 +434,7 @@ export const NAVIGATOR: NavigatorSection[][] = [
 
 /**
  * Each state's ID in the navigator's order, with the name a person reads, its situation's and its own, as "James flies:
- * Link lost". Loops, since Coherent GT has no `flat` or `flatMap` (record/areas/architecture/coherent-gt.md).
+ * Link lost". Loops, since Coherent GT has no `flat` or `flatMap`.
  */
 export const SCENE_NAMES: [scene: string, name: string][] = []
 for (const column of NAVIGATOR) {

@@ -691,8 +691,7 @@ test("after a reset of the sim's variables Figure's writes still land, and after
   t.diagnostic(`after the reset, the head turned from ${before.toFixed(1)} to ${turned.toFixed(1)} degrees`)
 
   // The sim loads the flight again, which unloads the profile, whose connection takes its
-  // figures with it, and resets the variables as an aircraft change does
-  // (record/areas/core/03-sim-seam-and-wasm-module.md, "Wants and the sim's APIs").
+  // figures with it, and resets the variables as an aircraft change does.
   await toMenu(a.core)
   for (const started = Date.now(); (await a.core.report()).objects.some((o) => o.id === own); await sleep(50)) {
     assert.ok(Date.now() - started < 10_000, "the figures stayed after the profile unloaded")

@@ -6,7 +6,7 @@ import { cx } from "../lib/cx.ts"
 // shadcn's empty state in its Luma style, for a place with nothing in it yet: an icon, a title, a line on what fills
 // it, and what to do (read in https://ui.shadcn.com/r/styles/base-luma/empty.json on 2026-11-25). It spaces its parts
 // with margins where shadcn's has `gap`, which msfs-tailwind turns off since Coherent GT drops it, and leaves out
-// `text-balance` for the same reason (record/areas/architecture/coherent-gt.md, "CSS").
+// `text-balance` for the same reason.
 
 /** Whether the empty place is compact, which its parts read to size themselves. */
 const Compact = createContext(false)

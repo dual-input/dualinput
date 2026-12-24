@@ -11,8 +11,7 @@
 //! Our WASM module reads a routine's slot in place, so it needs only the slots' layouts to
 //! match the core's, and the slots hash covers only the files named `slots.rs`. A change to
 //! any other message then leaves our module's build as good as it was, and a developer
-//! needn't restart the sim for one (record/areas/core/03-sim-seam-and-wasm-module.md, "A
-//! module from another build").
+//! needn't restart the sim for one.
 //!
 //! tests/hash.rs compiles this file into its tests, so the functions they call are `pub`.
 

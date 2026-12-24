@@ -2,9 +2,7 @@
 // SimConnect_Open returns S_OK, before the sim's open reply; a connection the sim loses opens
 // again with its setup made again; a message for a connection that's gone is dropped; a
 // variable the sim rejects leaves the watch's other values arriving; and a call with no sim
-// fails at once (record/areas/architecture/02-code-map.md, "Cases for the bench";
-// record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the bench" and "What a
-// feature calls").
+// fails at once (record/areas/architecture/02-code-map.md, "Cases for the bench").
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

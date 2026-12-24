@@ -199,7 +199,7 @@ function SeatFromAbove({ x, y }: { x: number; y: number }) {
   )
 }
 
-/** The arc of a circle as short lines, 3px on and 4px off, since Coherent GT's stroke ignores `stroke-dasharray` (record/areas/architecture/coherent-gt.md). */
+/** The arc of a circle as short lines, 3px on and 4px off, since Coherent GT's stroke ignores `stroke-dasharray`. */
 function dashedArc(x: number, y: number, r: number, from: number, to: number): string {
   const on = 3 / r
   const every = 7 / r

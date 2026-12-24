@@ -1,6 +1,5 @@
 //! What the core knows of the sim, which the apps show: the stage the sim is in, the menu's
-//! page, and the loaded aircraft (record/areas/core/03-sim-seam-and-wasm-module.md, "Sim
-//! awareness").
+//! page, and the loaded aircraft.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -111,7 +110,7 @@ pub enum Location {
 }
 
 /// The loaded aircraft's facts, aircraft awareness, which the sim service finds while a
-/// session is held (record/areas/core/03-sim-seam-and-wasm-module.md, "The aircraft's facts").
+/// session is held.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "sim/")]
 pub struct AircraftFacts {
@@ -141,8 +140,7 @@ pub enum Ending {
     Crash { code: u32 },
 }
 
-/// Our WASM module's status, as the sim service reads it
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "The module's status").
+/// Our WASM module's status, as the sim service reads it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "sim/")]
@@ -159,8 +157,7 @@ pub enum ModuleState {
 }
 
 /// The menu script's report of its master page, a `unit` message to the sim service, which
-/// asks for one with an empty `unit` message as the script's socket joins
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "Leaving Starting").
+/// asks for one with an empty `unit` message as the script's socket joins.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "sim/")]
 pub struct MenuReport {

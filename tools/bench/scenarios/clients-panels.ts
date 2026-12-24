@@ -51,8 +51,7 @@ test("panels connect only in a session, each of 20 is answered within 1s of the 
   assert.equal(panels.filter((p) => p.opened.length).length, 0, "no panel connects with no session")
 
   // The announcement goes out within one input of the session crate's call, in the input of
-  // the backend's answer, so long before the next 2s one
-  // (record/areas/core/03-sim-seam-and-wasm-module.md, "Budgets").
+  // the backend's answer, so long before the next 2s one.
   const announced = nextAnnouncement(core, true)
   await host(core, "Host")
   const ms = await announced
@@ -85,7 +84,7 @@ test("panels connect only in a session, each of 20 is answered within 1s of the 
   const told = panels.find((_, i) => i >= 3 && i !== hEvents[0])!
   await sleep(4_500)
   assert.equal(told.opened.length, 1, "a panel told none connected again in the same session")
-  // A session's end closes every panel's socket, those with modules among them (decision 011).
+  // A session's end closes every panel's socket, those with modules among them.
   await (await app(core)).ok("session.leave")
   await panels[0]!.until(() => panels.every((p) => p.client.state === "closed"), "every panel's socket closing at the session's end")
   await host(core, "Host")

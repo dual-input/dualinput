@@ -66,8 +66,7 @@ impl Connection {
             reports: reports.to_vec(),
         };
         // The core trusts the status slot to say whether our module runs, and the read-only
-        // flag lets only the slot's creator, this connection, write it
-        // (record/areas/core/03-sim-seam-and-wasm-module.md, "Its slots").
+        // flag lets only the slot's creator, this connection, write it.
         connection.create(
             STATUS_AREA,
             STATUS,
@@ -220,8 +219,8 @@ thread_local! {
     // What `gather` collects for `dispatch`. With the buffer passed as
     // `SimConnect_CallDispatch`'s context, our module read none of the core's writes in the
     // sim, and with this slot it read every one, so the callback takes no context (measured
-    // on MSFS 2024, 2026-10-24, record/areas/core/log.md). A module runs on one thread, so a
-    // thread's own slot holds it.
+    // on MSFS 2024, 2026-10-24). A module runs on one thread, so a thread's own slot holds
+    // it.
     static GATHERED: RefCell<Gathered> = const { RefCell::new(Vec::new()) };
     /// The object ID `gather` read off an answer by type, until `take_aircraft` takes it.
     static AIRCRAFT: Cell<Option<u32>> = const { Cell::new(None) };

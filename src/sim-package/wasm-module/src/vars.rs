@@ -1,6 +1,5 @@
 //! The routine host's named variables, through the sim's Vars API, which takes IDs the host
-//! looks up here once and keeps (record/areas/core/03-sim-seam-and-wasm-module.md, "Wants and
-//! the sim's APIs").
+//! looks up here once and keeps.
 
 use std::ffi::CString;
 use std::ptr;

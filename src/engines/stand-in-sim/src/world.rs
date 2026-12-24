@@ -19,8 +19,7 @@ const FIRST_OBJECT: u32 = 0x100;
 /// What the stand-in's sim holds that the core's calls and the module read and write: the
 /// pilot's aircraft, their avatar on foot, and the objects connections created, each a
 /// table of its variables; and the IDs the Vars API hands the module for them, which a reset
-/// of the sim's variables makes stale, as an aircraft change does in the sim
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "Wants and the sim's APIs").
+/// of the sim's variables makes stale, as an aircraft change does in the sim.
 #[derive(Default)]
 pub struct World {
     pub aircraft: Aircraft,

@@ -7,20 +7,8 @@ Its decision that Go to runs through the menu script, so BlurPage stays, moved t
 Its decisions on Join and the take-control button moved on 2026-12-24, to [how Join sets up a joiner's flight](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-join-set-up-a-joiners-flight.md) and [how a pilot takes control](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-pilot-take-control.md).
 Its decision on how a locked display looks moved the same day, to [when a display locks](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-display-lock.md).
 So did its two on traffic and ATC audio, to [why they're two roles](https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-traffic-and-atc-audio-two-roles.md) and [which of a sim's traffic is shared](https://github.com/dual-input/memory/blob/main/notes/decisions/which-of-a-sims-traffic-is-shared.md).
+And its decision on checking the CSS we ship into the sim, to [what the Coherent GT check catches](https://github.com/dual-input/memory/blob/main/notes/how-it-works/what-does-the-coherent-gt-check-catch.md).
 The ones left here are about other parts of Dual Input, and move with those parts.
-
-## The Coherent GT check covers the CSS we ship into the sim
-
-- **Decided:** the check [decision 031](../../decisions/031-coherent-gt-check-tool.md) gives every JavaScript file we ship into the sim also checks every CSS file we ship there, and stage 11b builds it, since the kit is the first CSS we ship there.
-  It passes only what our probe p14 measured the engine keeping, so CSS no run has tried fails until a probe measures it.
-  It also fails what the engine parses and then ignores, which a parse alone would pass: layout cases in p13 and p14 found three, `column-gap`, `justify-content: end`, and `display: contents`, which computes as `inline`.
-  Settled by the user on 2026-10-25.
-- **Because:**
-  - Coherent GT drops what it can't parse with no error, so a dropped `gap` shows only as a wrong layout in the sim, while the same CSS draws in a browser ([architecture log][p13]).
-  - p14 found that it drops 250 properties, 44 selectors, and 50 of our function samples that Chromium 152 keeps ([architecture log][p14]).
-  - The check already runs on every JavaScript file we ship into the sim, after each edit and in `tools/check.ts`, from a data file that holds the lists in [Coherent GT's JavaScript and CSS](../architecture/coherent-gt.md) ([the Coherent GT check](../build/01-the-build.md#the-coherent-gt-check)).
-  - A list of what the engine drops would pass everything no probe tried, which is where a silent drop hides, while a list of what it keeps fails that CSS where the developer writing it sees the failure.
-- **Leaves out:** its CSS parser; how its data comes from p14's results, so a run of p14 after a sim update refreshes it; and CSS written in a component's markup rather than a stylesheet, which the stage's design of the check settles.
 
 ## The desktop app shows Velopack's windows and its own figures, and the build designs the rest
 
@@ -90,5 +78,3 @@ The ones left here are about other parts of Dual Input, and move with those part
   Authors' standards differ, so `complete` is a claim most can make honestly, and `flawless` admits no issue at all, for a pilot who wants a crew's best experience.
   The key isn't `rating`, which stays free for a rating pilots may give profiles later.
 
-[p13]: ../architecture/log.md#2026-10-25-coherent-gt-drops-layer-oklch-color-mix-and-every-gap-but-grid-gap-so-tailwind-4s-output-cant-style-a-page-there
-[p14]: ../architecture/log.md#2026-10-25-coherent-gt-keeps-304-of-the-554-css-properties-chromium-152-keeps-and-lays-out-flexbox-and-grid-as-chromium-does-but-for-gap-justify-content-end-and-subgrid

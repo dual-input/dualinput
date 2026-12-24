@@ -14,8 +14,7 @@ import type { Note } from "./note.ts"
 
 /**
  * Takes a card's click from under its content, which lets presses through, so hovering its × or Ready lights that and
- * not the card, with no `:has()`, which Coherent GT drops (record/areas/architecture/coherent-gt.md). It carries the card's edge, since its hover
- * fill would cover an edge drawn under it.
+ * not the card, with no `:has()`, which Coherent GT drops. It carries the card's edge, since its hover fill would cover an edge drawn under it.
  */
 export const CARD_LAYER = "absolute inset-x-0 inset-y-0 rounded-4xl ring-1 ring-inset ring-foreground/10 hover:bg-muted"
 /** A card nudges down one real pixel while it's pressed, as the kit's buttons do. */

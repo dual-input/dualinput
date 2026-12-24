@@ -207,7 +207,7 @@ export function SessionTab({ parts }: { parts: Part[] }) {
         >
           {/* Pinned by a class, since the stylesheet gives it both spellings, and each engine takes one: Coherent GT `-webkit-sticky`, and a browser, which draws the dev page and the docs' pictures, `sticky`. An inline style holds one, and with Coherent GT's the folded card scrolled away in a browser. */}
           <div className={cx("flex shrink-0 flex-col", scrolls ? "sticky top-0 z-20 -mx-5 bg-background px-5" : "relative")}>
-            {/* Reaches past the pinned card's top, since Coherent GT pins it a pixel or two below the box's edge, where what scrolls under would show above it (record/areas/architecture/coherent-gt.md). The box's clip cuts this off at its edge. */}
+            {/* Reaches past the pinned card's top, since Coherent GT pins it a pixel or two below the box's edge, where what scrolls under would show above it. The box's clip cuts this off at its edge. */}
             {scrolls && <div className="absolute inset-x-0 bottom-full h-2 bg-background" />}
             {/* A layer under the pinned card, where the box's mask can't reach, once something has gone under the folded card; only then, or hanging below it would make a short page scroll by its overhang. */}
             {scrolls && fold.goneUnder && <div className="pointer-events-none absolute inset-x-0 top-full -mt-px h-[25px]" style={{ background: "linear-gradient(to bottom, rgba(var(--background), 1), rgba(var(--background), 0))" }} />}
@@ -250,7 +250,7 @@ export function SessionTab({ parts }: { parts: Part[] }) {
                 </div>
               </div>
             </Card>
-            {/* A pill reads as a handle to grab, as a phone's sheet grabber does, and is wider to hit with a mouse in the sim. It's centered on the card's bottom edge by its offsets, since Coherent GT drops the translate property (record/areas/architecture/coherent-gt.md), and sky, the app's color for what can be pressed. */}
+            {/* A pill reads as a handle to grab, as a phone's sheet grabber does, and is wider to hit with a mouse in the sim. It's centered on the card's bottom edge by its offsets, since Coherent GT drops the translate property, and sky, the app's color for what can be pressed. */}
             {canFold && (
               <button
                 type="button"

@@ -73,11 +73,11 @@ export function useEverShown(): boolean {
 const LAID_OUT = 150
 
 /**
- * Follows the view through each thing the EFB says as it changes one, since Coherent GT has no ResizeObserver
- * (record/areas/architecture/coherent-gt.md, "Web APIs"). A change of the tablet's size or turn fires a few `resize` events,
- * then changes `PanelSize`. At the world map, the EFB's page is wider while it's closed, and opening it changes `PanelSize`
- * alone, with no `resize`, and no `onResume` while our app is still the current one. The view takes its new size up to 80ms
- * after either, so it's measured again a moment later (measured on MSFS 2024, 2026-10-30 and 2026-12-17).
+ * Follows the view through each thing the EFB says as it changes one, since Coherent GT has no ResizeObserver. A change of
+ * the tablet's size or turn fires a few `resize` events, then changes `PanelSize`. At the world map, the EFB's page is wider
+ * while it's closed, and opening it changes `PanelSize` alone, with no `resize`, and no `onResume` while our app is still
+ * the current one. The view takes its new size up to 80ms after either, so it's measured again a moment later (measured on
+ * MSFS 2024, 2026-10-30 and 2026-12-17).
  */
 export function useViewSize(host: HTMLElement | null): ViewSize {
   const [size, setSize] = useState<ViewSize>({ width: DESIGN_WIDTH, height: DESIGN_WIDTH, scale: 1 })

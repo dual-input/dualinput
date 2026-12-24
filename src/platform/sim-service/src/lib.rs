@@ -1,8 +1,7 @@
 //! The sim service, the platform's crate for the sim: it opens and closes every SimConnect
 //! connection, makes the calls features ask for on each feature's own connection, routes
 //! what comes back to the call that caused it, keeps our WASM module's status, and raises
-//! `SimChanged` as sim awareness follows the sim
-//! (record/areas/core/03-sim-seam-and-wasm-module.md, "The sim service").
+//! `SimChanged` as sim awareness follows the sim.
 //!
 //! Everything the sim's side of the seam hands up arrives as an input under `sim_client::Seam`
 //! and is parsed here, on the loop, so a replay runs the same path as the sim did.

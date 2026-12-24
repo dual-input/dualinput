@@ -37,7 +37,7 @@ export function ReadyButton({ ready, why, onToggle }: { ready: boolean; why: str
       {pulses > 0 && <span key={pulses} className="pointer-events-none absolute -bottom-px -left-px -right-px -top-px rounded-4xl text-success" style={{ animation: `dualinput-ready-pulse ${PULSE_MS}ms ease-out both` }} />}
       <Button size="sm" variant={ready ? "success" : "outline"} onClick={onToggle}>
         <span className="inline-flex items-center">
-          {/* The check is out of the flow, since Coherent GT sizes the button by what a room holds, whatever the room's width (record/areas/architecture/coherent-gt.md). */}
+          {/* The check is out of the flow, since Coherent GT sizes the button by what a room holds, whatever the room's width. */}
           <span className="relative inline-block h-4 overflow-hidden" style={{ width: ready ? 20 : 0, transition: `width ${READY_EASE.room}ms ease-out` }}>
             <Check
               className="absolute left-0 top-0 size-4"
@@ -92,7 +92,7 @@ const RING = { size: 28, stroke: 2.5, out: 150 }
  * The countdown: a ring just before this pilot's Ready, the button that stops it, with the seconds left rolling
  * inside it and its arc draining over them, so it takes no row of its own and moves nothing as it comes and goes.
  * It's green, as a pressed Ready is, since it runs because every Ready is. It's an SVG stroke, since Coherent GT
- * draws no conic gradient (record/areas/architecture/coherent-gt.md).
+ * draws no conic gradient.
  */
 export function CountdownRing({ left }: { left: number | null }) {
   const running = left !== null
@@ -102,8 +102,8 @@ export function CountdownRing({ left }: { left: number | null }) {
   const { mounted } = usePresence(running, RING.out)
   const center = RING.size / 2
   const radius = center - RING.stroke / 2
-  // Each run drains from full, a frame at a time, by redrawing its arc, since Coherent GT draws an SVG stroke with no dashes
-  // (record/areas/architecture/coherent-gt.md, "CSS").
+  // Each run drains from full, a frame at a time, by redrawing its arc, since Coherent GT draws an SVG stroke with no
+  // dashes.
   const arc = useRef<SVGPathElement>(null)
   useEffect(() => {
     if (!running) return

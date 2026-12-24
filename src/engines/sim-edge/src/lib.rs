@@ -1,6 +1,5 @@
 //! The sim edge: the one thread in the core that holds every SimConnect connection, below
-//! the sim seam, the line where the core's code meets SimConnect's own calls and messages
-//! (record/areas/core/03-sim-seam-and-wasm-module.md, "The edge").
+//! the sim seam, the line where the core's code meets SimConnect's own calls and messages.
 //!
 //! It makes each `SimCall` the loop puts out, and hands up what comes back as the seam's
 //! inputs, for the core to stamp and record: each message copied whole, with the tag of the
@@ -43,15 +42,14 @@ use crate::stats::{Stats, Woke};
 
 /// The program the edge looks for among the running processes: the name Windows'
 /// Application log gave the sim's process on the Steam edition, and a pilot's crash report
-/// on a forum gave it on the Microsoft Store's
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "The sim's process"). `SIM` in
-/// src/apps/desktop/src/processes.rs names the same one, so change both together.
+/// on a forum gave it on the Microsoft Store's. `SIM` in src/apps/desktop/src/processes.rs
+/// names the same one, so change both together.
 const SIM: &str = "FlightSimulator2024.exe";
 
 /// The longest the edge waits before reading its connections again, while one is open, so
 /// it still reads a connection whose event never fires: the SDK doesn't say when the sim
-/// sets one (record/areas/core/03-sim-seam-and-wasm-module.md, "Its thread"). It's in
-/// 100ns units, negative for a time from now, as `SetWaitableTimer` takes it.
+/// sets one. It's in 100ns units, negative for a time from now, as `SetWaitableTimer` takes
+/// it.
 const POLL: i64 = -20_000;
 
 enum Message {
@@ -188,8 +186,7 @@ impl Link {
     /// Hands up each message waiting on the connection, in order, until
     /// `SimConnect_GetNextDispatch` returns anything but S_OK, which p08's client took to
     /// mean none was left. Whether a failed dispatch returns anything else is unverified, so
-    /// a failure raises nothing (record/areas/core/03-sim-seam-and-wasm-module.md, "Its
-    /// inputs").
+    /// a failure raises nothing.
     fn drain(
         &mut self,
         connection: Connection,
@@ -256,8 +253,7 @@ struct Edge {
 impl Edge {
     /// Waits on each open connection's event, the sim's process, and `wake`, and with a
     /// connection open, for at most 2ms; then makes the queued calls in order, and hands up
-    /// each connection's messages (record/areas/core/03-sim-seam-and-wasm-module.md, "Its
-    /// thread").
+    /// each connection's messages.
     fn run(mut self, from: &mpsc::Receiver<Message>, wake: &Object, poll: &Object) {
         loop {
             // WaitForMultipleObjects names the first of the handles that's set, so the
@@ -306,8 +302,7 @@ impl Edge {
                 link.drain(connection, &mut *self.up, &mut self.stats, self.woke);
             }
             // The sim service tells a close from a crash by the quit message before the
-            // process's end, so the end goes up after the messages the sim sent before it
-            // (record/areas/core/03-sim-seam-and-wasm-module.md, "A crash and a close").
+            // process's end, so the end goes up after the messages the sim sent before it.
             if process == Some(index) {
                 self.ended();
             }

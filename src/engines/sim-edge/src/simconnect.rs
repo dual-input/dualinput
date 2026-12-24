@@ -20,13 +20,11 @@ use windows_sys::core::HRESULT;
 // A parameter declared at the wrong width still builds, and the sim's calls fail later: our
 // WASM module once declared SimConnect's HANDLE 32 bits wide where the SDK's headers give
 // 64, and SimConnect_Open returned S_OK while the first call after it returned E_FAIL
-// (measured on MSFS 2024, 2026-10-08, record/areas/architecture/log.md, "A standalone
-// module built from Rust with cargo-msfs, and packaged by our own script, runs on MSFS 2024
-// and trades data slots with a SimConnect client, once its SimConnect handle is 64 bits
-// wide"). So each parameter takes its type from simconnect-types, which bindgen generates
-// from SimConnect.h, or from windows-sys for Windows' own types, and each declaration
-// follows its function's line in the header of the SDK the root's msfs-sdk.txt names. When
-// you add an `Op`, declare its function here from that header.
+// (measured on MSFS 2024, 2026-10-08). So each parameter takes its type from
+// simconnect-types, which bindgen generates from SimConnect.h, or from windows-sys for
+// Windows' own types, and each declaration follows its function's line in the header of the
+// SDK the root's msfs-sdk.txt names. When you add an `Op`, declare its function here from
+// that header.
 #[link(name = "SimConnect")]
 unsafe extern "system" {
     pub(crate) fn SimConnect_Open(

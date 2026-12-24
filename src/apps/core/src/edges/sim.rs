@@ -1,6 +1,5 @@
 //! The sim thread: the sim edge, which holds every SimConnect connection, pushes what the
-//! sim hands up under the sim service's source, and makes each call the loop puts out
-//! (record/areas/core/03-sim-seam-and-wasm-module.md, "The edge").
+//! sim hands up under the sim service's source, and makes each call the loop puts out.
 
 use std::sync::Arc;
 use std::thread::JoinHandle;

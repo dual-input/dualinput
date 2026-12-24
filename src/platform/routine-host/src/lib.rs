@@ -44,8 +44,7 @@ use crate::freeze::Freeze;
 use crate::vars::{Vars, Write};
 
 /// The sim, as the host reaches it: through the sim's own APIs in our module, and through
-/// the stand-in's objects on the bench (record/areas/core/03-sim-seam-and-wasm-module.md,
-/// "Wants and the sim's APIs").
+/// the stand-in's objects on the bench.
 pub trait Sim {
     /// Whether the pilot's aircraft has `flag` on.
     fn frozen(&mut self, flag: Flag) -> bool;
@@ -387,8 +386,7 @@ impl Host {
         };
         let header: SlotHeader = bytemuck::pod_read_unaligned(header);
         // A core of another build lays its structs out another way, which this module would
-        // read in place, and could write wrong values into the pilot's aircraft from
-        // (record/areas/core/03-sim-seam-and-wasm-module.md, "A module from another build").
+        // read in place, and could write wrong values into the pilot's aircraft from.
         if header.slots_hash != self.slots_hash || body.len() < slot.kind.size {
             return;
         }

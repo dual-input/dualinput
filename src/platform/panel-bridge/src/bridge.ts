@@ -4,8 +4,8 @@
 // module's start and stop in a try, so one that throws stops only itself
 // (record/areas/architecture/02-code-map.md, "Modules in the panel bridge").
 //
-// This runs in Coherent GT, so it keeps to ES2017 and to what the engine has
-// (record/areas/architecture/coherent-gt.md), and esbuild compiles it to es2017.
+// This runs in Coherent GT, so it keeps to ES2017 and to what the engine has, and esbuild
+// compiles it to es2017.
 
 import type { PanelModule } from "../../../engines/messages/ts/clients/PanelModule.ts"
 import type { JsonValue } from "../../../engines/messages/ts/serde_json/JsonValue.ts"
@@ -60,7 +60,7 @@ export interface BridgeEnv {
   readonly document: Document
   /** Adds a script element of our own for `src`, calling `failed` if it doesn't load. */
   addScript(src: string, failed: () => void): void
-  /** A `MouseEvent`, which Coherent GT has where it has no `PointerEvent` (record/areas/architecture/coherent-gt.md). */
+  /** A `MouseEvent`, which Coherent GT has where it has no `PointerEvent`. */
   mouseEvent(type: MouseType, init: MouseEventInit): Event
   log(message: string): void
 }

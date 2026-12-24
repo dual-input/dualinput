@@ -1,8 +1,8 @@
 // A run of the sim ends as a close when its quit message comes before its process exits, and
 // as a crash when the process exits with none, and between the quit message and the exit
-// the core opens nothing (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the
-// bench"). Two bench cores on one PC each see only their own stub, and killing one stub
-// ends that core's sim alone (record/areas/build/02-testing.md, "Cases for the bench").
+// the core opens nothing. Two bench cores on one PC each see only their own stub, and killing
+// one stub ends that core's sim alone (record/areas/build/02-testing.md, "Cases for the
+// bench").
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

@@ -3,7 +3,6 @@ import type { MenuPage } from "./MenuPage.ts";
 
 /**
  * The menu script's report of its master page, a `unit` message to the sim service, which
- * asks for one with an empty `unit` message as the script's socket joins
- * (record/areas/core/03-sim-seam-and-wasm-module.md, "Leaving Starting").
+ * asks for one with an empty `unit` message as the script's socket joins.
  */
 export type MenuReport = { master: MenuPage, };

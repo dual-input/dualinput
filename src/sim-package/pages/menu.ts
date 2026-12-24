@@ -2,10 +2,9 @@
 // BlurPage loads into the sim's menu document. It joins the core as `menu-script`, and when
 // the sim service asks, as its socket joins, it reports the master page, `MasterPage` in the
 // main menu and `MasterPage_InGame` in a flight, which tells a core that found the sim already
-// running where the pilot is (record/areas/core/03-sim-seam-and-wasm-module.md, "Leaving
-// Starting"). From then on it reports each change, which is how the aircraft picker and Join
-// know the pilot is at the world map. It also makes the world map's requests the sim service
-// hands it, which Join sends (world-map.ts).
+// running where the pilot is. From then on it reports each change, which is how the aircraft
+// picker and Join know the pilot is at the world map. It also makes the world map's requests the
+// sim service hands it, which Join sends (world-map.ts).
 //
 // It touches no input, so it has nothing to fail open from.
 

@@ -12,9 +12,9 @@ export type ChoiceProps<T extends string> = {
 /**
  * A few choices side by side at a row's 32px, where a switch would name only one of them. The picked one's pill
  * slides to a press at once, as a switch's thumb does, since a control a pilot pressed answers outside the page's
- * moment. Coherent GT has no ResizeObserver, so the pill is measured from the buttons' offsets after every render
- * (record/areas/architecture/coherent-gt.md). A hidden page measures nothing, so a pill stays as it was until its
- * page shows, rather than sliding in from the left each time.
+ * moment. Coherent GT has no ResizeObserver, so the pill is measured from the buttons' offsets after every
+ * render. A hidden page measures nothing, so a pill stays as it was until its page shows, rather than sliding in
+ * from the left each time.
  */
 export function Choice<T extends string>({ value, options, onChange, className }: ChoiceProps<T>) {
   const buttons = useRef(new Map<T, HTMLButtonElement>())

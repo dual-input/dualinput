@@ -1,10 +1,8 @@
-// The sim seam's cases in the sim, for a session with someone at the sim
-// (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the bench"). It builds the
-// release core from the tree, starts it on a data folder of its own, and reports each thing
-// the cases look for as the core's log shows it: the sim found, its connection open, our
-// module running, each stage with the loaded aircraft, the quit message and the process's
-// exit, and the sim edge's wake-ups each minute. It writes the same report to report.txt in
-// the run's folder.
+// The sim seam's cases in the sim, for a session with someone at the sim. It builds the release
+// core from the tree, starts it on a data folder of its own, and reports each thing the cases look
+// for as the core's log shows it: the sim found, its connection open, our module running, each
+// stage with the loaded aircraft, the quit message and the process's exit, and the sim edge's
+// wake-ups each minute. It writes the same report to report.txt in the run's folder.
 //
 //   node tools/sim/sim-seam.ts                     builds the release core, then runs it
 //   node tools/sim/sim-seam.ts --core <program>    runs a core already built, such as one
@@ -23,7 +21,7 @@ import { ROOT } from "../lib/repo.ts"
 import { Failed, main } from "../lib/run.ts"
 import { requireSdk } from "../lib/sdk.ts"
 
-/** The sim's process, as the edge finds it (record/areas/core/03-sim-seam-and-wasm-module.md, "The sim's process"). */
+/** The sim's process, as the edge finds it. */
 const SIM = "FlightSimulator2024.exe"
 
 /**

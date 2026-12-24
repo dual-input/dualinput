@@ -34,7 +34,7 @@ const APPLICATION_VERSION: [u32; 4] = [12, 2, 282_174, 999];
 const SIMCONNECT_VERSION: [u32; 4] = [12, 2, 0, 0];
 
 /// Frames a second unless a scenario sets another rate: our module's update rate with the
-/// PA-24 parked (measured on MSFS 2024, 2026-10-09, record/areas/architecture/log.md).
+/// PA-24 parked (measured on MSFS 2024, 2026-10-09).
 const FRAMES: u32 = 89;
 
 /// The sim's freeze events, and the variable each sets.
@@ -219,8 +219,7 @@ impl Sim {
 }
 
 /// Waits on its messages, the sim's process, and its next frame or signal, as the edge waits
-/// on its connections and the sim's process (record/areas/core/03-sim-seam-and-wasm-module.md,
-/// "Its thread").
+/// on its connections and the sim's process.
 pub(crate) fn run(mut sim: Sim, from: &mpsc::Receiver<ToThread>, wake: &Object) {
     loop {
         while let Ok(message) = from.try_recv() {
@@ -278,11 +277,7 @@ impl Sim {
 
     fn open(&mut self, connection: Connection) {
         // SimConnect_Open returned E_FAIL until the sim took connections, 109s into its
-        // boot (measured on MSFS 2024, 2026-10-09, record/areas/architecture/log.md, "In a
-        // flight, a Rust client on SimConnect.dll masks, creates AI objects with liveries, sets
-        // input events, reads the camera, and follows the load; the Rust module echoes; Raw
-        // Input gets a person's key and button; and the module's clock counts the counter's
-        // ticks from near the sim's start").
+        // boot (measured on MSFS 2024, 2026-10-09).
         if self.process.is_none() {
             self.hand_up(Up::Opened {
                 connection,
@@ -290,8 +285,7 @@ impl Sim {
             });
             return;
         }
-        // A sim that is shutting down may still return S_OK, which is unverified
-        // (record/areas/core/03-sim-seam-and-wasm-module.md, "Connections"). The stand-in
+        // A sim that is shutting down may still return S_OK, which is unverified. The stand-in
         // plays that case, a connection that never answers, so a bench case shows the core
         // opening nothing after the quit message.
         if self.quit {
@@ -1227,10 +1221,7 @@ impl Sim {
 
     /// Hands up the exit code of the sim's process, and nothing more for the connections it
     /// drops, as a kill of the sim reached the core as its process's exit, with no lost
-    /// connection or failed call before it (measured on MSFS 2024, 2026-10-21,
-    /// record/areas/core/log.md, "Stage 4's core follows the sim through three boots and five
-    /// loads, and replays all of it, but ending a flight sends no BACK_TO_MAIN_MENU, and a
-    /// failed open blocks for 4.5s").
+    /// connection or failed call before it (measured on MSFS 2024, 2026-10-21).
     fn exited(&mut self) {
         let Some((id, process)) = self.process.take() else {
             return;

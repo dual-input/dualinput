@@ -176,9 +176,7 @@ async function run(program: string): Promise<void> {
  * sync's messages is kept with the moment it reached the socket, on the clock of the steps' `at`,
  * so the budget's case subtracts one from the other: a step's `at` is its input's stamp, in µs on
  * the PC's `QueryPerformanceCounter` (src/apps/core/src/clock.rs), and Node's `process.hrtime`
- * reads the same counter, in ns from the same origin (measured on 2026-10-09,
- * record/areas/architecture/log.md, "The pages' clocks" in the entry "2026-10-09: In a flight, a
- * Rust client on SimConnect.dll masks, …").
+ * reads the same counter, in ns from the same origin (measured on 2026-10-09).
  */
 async function connect(data: string): Promise<Extension> {
   const port = (JSON.parse(fs.readFileSync(path.join(data, "port.json"), "utf8")) as { port: number }).port

@@ -3,8 +3,7 @@
 //! once a frame, and `module_deinit` as it unloads it. Each frame, the module hands the
 //! routine host the core's writes to the routines' slots, runs the host's frame, which
 //! carries out the routines' wants on the pilot's aircraft, and writes the routines' reports
-//! and the status the host returns (record/areas/core/03-sim-seam-and-wasm-module.md, "Our
-//! WASM module").
+//! and the status the host returns.
 
 // A panic puts our module in the sim's `DIRTY` state, and the sim stops running it, so one
 // mistake here would stop every routine, and the routine host with them, which then never
@@ -88,9 +87,8 @@ fn with_module(f: impl FnOnce(&mut Option<Module>)) {
 #[unsafe(no_mangle)]
 pub extern "C" fn module_init() {
     // `module_init` may run again in one run of the sim, after a sign-in, and whether the
-    // module starts fresh then is unverified (record/areas/core/03-sim-seam-and-wasm-module.md,
-    // "Left open"). So a second call stops the first's module, as `module_deinit` would,
-    // rather than leave its connection open.
+    // module starts fresh then is unverified. So a second call stops the first's module, as
+    // `module_deinit` would, rather than leave its connection open.
     module_deinit();
     let host = Host::new(routines::list(), messages::SLOTS_HASH, messages::VERSION);
     // Without a connection the module runs nothing and writes no status, so the core reports
@@ -141,11 +139,8 @@ unsafe extern "C" {
 
 /// WASI's monotonic clock, in µs. It counted `QueryPerformanceCounter`'s ticks in a flight,
 /// and the core stamps each slot's header on that counter, so the routine host keeps its
-/// estimate of the core's counter from this clock (measured on MSFS 2024, 2026-10-09,
-/// record/areas/architecture/log.md, "In a flight, a Rust client on SimConnect.dll masks, creates
-/// AI objects with liveries, sets input events, reads the camera, and follows the load; the Rust
-/// module echoes; Raw Input gets a person's key and button; and the module's clock counts the
-/// counter's ticks from near the sim's start"). It reads 0 if the sim refuses the call.
+/// estimate of the core's counter from this clock (measured on MSFS 2024, 2026-10-09). It reads 0
+/// if the sim refuses the call.
 fn clock_us() -> u64 {
     const MONOTONIC: u32 = 1;
     let mut ns = 0;

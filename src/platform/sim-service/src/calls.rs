@@ -1,8 +1,7 @@
 //! What a feature calls: `on_sim` at registration, and in a handler `cx.sim()` and
 //! `cx.module()`. Each call returns at once, the kernel runs it on the service once the
 //! feature's handler has returned, and whatever the sim answers reaches the feature's
-//! `on_sim` with the call's handle (record/areas/core/03-sim-seam-and-wasm-module.md, "What
-//! a feature calls").
+//! `on_sim` with the call's handle.
 
 use bytemuck::Pod;
 use kernel::{Cx, Handle, Unit, UnitId};
@@ -24,8 +23,7 @@ pub trait SimUnit {
     /// figures are: when the profile unloads, the service ends the unit's routines and closes
     /// its connection, taking what it set up and created with it. An unmarked unit keeps its
     /// connection and routines through an unload, since a test session reloads the profile in
-    /// flight, and flight-model sync's `Follow` would otherwise end with it
-    /// (record/areas/architecture/log.md, 2026-11-21).
+    /// flight, and flight-model sync's `Follow` would otherwise end with it.
     fn ends_with_profile(&mut self) -> &mut Self;
 }
 

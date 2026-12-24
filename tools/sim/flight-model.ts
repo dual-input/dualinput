@@ -359,7 +359,7 @@ async function inTheAir(c: Session): Promise<void> {
   }
 }
 
-/** The sim seam's case: through a second flight load in one run of the sim, Follow starts new at its first feed (record/areas/core/03-sim-seam-and-wasm-module.md, "Cases for the bench"). */
+/** The sim seam's case: through a second flight load in one run of the sim, Follow starts new at its first feed. */
 async function secondLoad(c: Session): Promise<void> {
   const { real, second, say, result } = c
   say("\n=== A second flight load")

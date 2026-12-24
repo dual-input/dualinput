@@ -1,6 +1,6 @@
 //! The pilot's aircraft and the objects in the sim, as the routine host reaches them through
 //! the sim's Vars and Events APIs, and the freeze through the module's own SimConnect
-//! connection (record/areas/core/03-sim-seam-and-wasm-module.md, "Wants and the sim's APIs").
+//! connection.
 
 use std::ffi::{CStr, CString, c_void};
 use std::ptr;

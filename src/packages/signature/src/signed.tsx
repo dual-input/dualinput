@@ -49,7 +49,7 @@ export function Signed({ name, hand, size, left, top, long, hidden, measured, da
       {name}
       {!!long && hand.underline !== "none" && (
         // Nearly the stroke's own size, since Coherent GT rounds a box of 1px down to nothing on a small tablet, whose page is
-        // zoomed below 1 (record/areas/architecture/coherent-gt.md, "Scaling"), and an empty box draws nothing.
+        // zoomed below 1, and an empty box draws nothing.
         <svg aria-hidden style={{ position: "absolute", left: 0, top: baseline, width: long, height: size, overflow: "visible" }}>
           <path d={stroke(hand.underline, name, long, size)} fill={pen} />
         </svg>

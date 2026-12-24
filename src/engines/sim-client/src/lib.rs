@@ -23,8 +23,7 @@ pub struct Seam;
 
 /// One SimConnect connection: the place of the unit that holds it, and which of that unit's
 /// opens it is, so the sim service hands each message to its unit and drops one from a
-/// connection it has since closed (record/areas/core/03-sim-seam-and-wasm-module.md,
-/// "Connections").
+/// connection it has since closed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Connection {
     pub unit: u32,
@@ -37,8 +36,7 @@ pub struct Connection {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Tag(pub u64);
 
-/// What the sim's side of the seam hands up, as one input's bytes
-/// (record/areas/core/03-sim-seam-and-wasm-module.md, "Its inputs").
+/// What the sim's side of the seam hands up, as one input's bytes.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Up {
     /// A message SimConnect handed over on a connection, copied whole, starting with its
@@ -98,10 +96,9 @@ pub enum SimCall {
 }
 
 /// One call of a SimConnect function, with its arguments owned, so the edge makes it as
-/// one call, and the stand-in answers it as the sim would (record/areas/core/
-/// 03-sim-seam-and-wasm-module.md, "The sim client"). Each takes the connection's handle
-/// first, which the edge holds. When a unit's call needs a function this lacks, add it
-/// here, to the edge, and to the stand-in together.
+/// one call, and the stand-in answers it as the sim would. Each takes the connection's handle
+/// first, which the edge holds. When a unit's call needs a function this lacks, add it here, to
+/// the edge, and to the stand-in together.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Op {
     /// `SimConnect_MapClientEventToSimEvent`: the sim's event `name`, such as

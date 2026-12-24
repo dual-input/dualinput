@@ -46,8 +46,7 @@ impl SimService {
 
     /// The menu script's socket joined: the service asks it for its master page, which ends
     /// Starting for a core that found the sim already running, since no SimConnect signal tells
-    /// the main menu from a flight then (record/areas/core/03-sim-seam-and-wasm-module.md,
-    /// "Leaving Starting").
+    /// the main menu from a flight then.
     pub(crate) fn client_joined(me: &mut SimService, joined: &ClientJoined, cx: &mut Cx) {
         if joined.component != component::MENU_SCRIPT {
             return;

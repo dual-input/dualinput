@@ -270,8 +270,7 @@ impl SimService {
     /// Counts the time the module's counter has been still, or unheard, while Stopped's
     /// conditions held, at each moment one of them can change, so the 3s count only while all
     /// three hold, and a module unpaused after a long pause isn't taken as stopped, nor as
-    /// missing by a core that restarted during the pause, before its next write
-    /// (record/areas/core/03-sim-seam-and-wasm-module.md, "The module's status").
+    /// missing by a core that restarted during the pause, before its next write.
     pub(crate) fn check_stall(&mut self, cx: &Cx) {
         let now = cx.now();
         if let Some(since) = self.module.holding_since {

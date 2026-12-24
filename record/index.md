@@ -8,7 +8,6 @@ The documents agents write for Dual Input live here, in the kinds [writing.md](.
 Documentation written deliberately for people lives in `docs/` instead: for pilots, developers of Dual Input's code, and profile authors.
 
 - [learn/foundations/outline.md](learn/foundations/outline.md): the foundations course, the concepts we need to build Dual Input, in the order we'll learn them, with the depth each one gets.
-- [areas/commbus/log.md](areas/commbus/log.md): what our experiments found about reading an aircraft's CommBus traffic from panel JavaScript, on the Synaptic A220, the A2A PA-24, and the iniBuilds A350, and listening and publishing on the avionics framework's `wt.eb.evt`.
 - [areas/interface/log.md](areas/interface/log.md): what's left of the interface log once the rest moved into the memory: what the tray app's window costs while it's open, and whether its memory figure matches Windows'.
 - [areas/interface/decisions.md](areas/interface/decisions.md): what the apps' design settled about other parts of Dual Input, such as Join, take control, traffic, the tray app's screens, and the profile format, and on what findings.
 - [areas/product/plan.md](areas/product/plan.md): Dual Input's master plan, the steps from ideas to a released v1, and where each one stands.
@@ -17,18 +16,12 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/product/03-v1-scope.md](areas/product/03-v1-scope.md): what each v1 feature does, where v1 stops, and the rules for its behavior.
 - [areas/product/04-room-for-later.md](areas/product/04-room-for-later.md): what each feature after v1 needs from what v1 builds, and what v1 builds so it slots in without rework.
 - [areas/product/log.md](areas/product/log.md): what we found about Dual Input as a whole, such as what it costs the PC that runs the sim against FS Copilot.
-- [decisions/009-sim-pages-find-core-over-commbus.md](decisions/009-sim-pages-find-core-over-commbus.md): The sim's pages find the core over the CommBus and talk to it over a WebSocket.
-- [decisions/011-cockpit-panels-connect-only-in-session.md](decisions/011-cockpit-panels-connect-only-in-session.md): Cockpit panels connect only in a session, and only the ones in use stay.
 - [decisions/015-watcher-reads-files-core-writes.md](decisions/015-watcher-reads-files-core-writes.md): The watcher reads what its jobs need from files the core writes.
-- [decisions/017-core-writes-control-slot-every-200ms.md](decisions/017-core-writes-control-slot-every-200ms.md): The core writes the WASM module's control slot every 200ms.
 - [decisions/018-rust-and-typescript.md](decisions/018-rust-and-typescript.md): Dual Input is written in Rust, and in TypeScript where an engine runs it.
 - [decisions/025-messages-in-one-rust-crate.md](decisions/025-messages-in-one-rust-crate.md): Messages are defined in one Rust crate: JSON typed by ts-rs for TypeScript, fixed-width structs in data slots, and length-prefixed binary to the helper.
 - [decisions/028-desktop-pages-react-vite-tailwind.md](decisions/028-desktop-pages-react-vite-tailwind.md): The desktop app's pages are React, built with Vite and styled with Tailwind.
-- [decisions/030-in-sim-code-es2017-esbuild.md](decisions/030-in-sim-code-es2017-esbuild.md): Our code in the sim is type-checked against ES2017 and bundled by esbuild at es2017.
-- [decisions/031-coherent-gt-check-tool.md](decisions/031-coherent-gt-check-tool.md): A tool of our own checks every file we ship into the sim against Coherent GT's measured limits.
 - [decisions/049-docs-fumadocs-site-on-cloudflare.md](decisions/049-docs-fumadocs-site-on-cloudflare.md): The docs are a Fumadocs site at docs.dualinput.app, served by a Cloudflare Worker, and deployed on every push to `main`.
 - [decisions/050-desktop-app-does-watchers-jobs.md](decisions/050-desktop-app-does-watchers-jobs.md): Dual Input has no watcher, and the desktop app does its jobs.
-- [decisions/054-each-routine-has-its-own-slot.md](decisions/054-each-routine-has-its-own-slot.md): Each routine in our WASM module has a slot of its own, and the module never learns the session's state.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.
 - [areas/architecture/plan.md](areas/architecture/plan.md): how we design Dual Input's v1 architecture, step 7, and v1's code map, systems, tests, and build order, step 8, as a tree of questions that goes a level deeper only when the work shows a need, and where each question stands.
 - [areas/architecture/01-spine.md](areas/architecture/01-spine.md): the spine every other part of Dual Input rests on, one section for each child of the architecture plan's node 1.
@@ -37,9 +30,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [areas/architecture/v1-design-map.html](areas/architecture/v1-design-map.html): v1's whole design as node 6 left it, on one page to open in a browser, drawn on 2026-10-18: what runs where and how it connects, every code unit by tier, eight end-to-end flows, and the build.
 - [areas/architecture/decisions.md](areas/architecture/decisions.md): what the architecture's nodes settled, and on what findings, with those numbered as decisions 002 to 046 and 050 to 069 linked to them.
 - [areas/architecture/log.md](areas/architecture/log.md): what our experiments found for the architecture plan's nodes.
-- [areas/architecture/coherent-gt.md](areas/architecture/coherent-gt.md): the syntax, built-ins, and web APIs Coherent GT has, as measured, which our code in the sim keeps within.
-- [areas/core/03-sim-seam-and-wasm-module.md](areas/core/03-sim-seam-and-wasm-module.md): how the core reaches the sim and knows what it's doing, how it tells a crash from a close, and how our WASM module runs the routines features feed it.
-- [areas/core/log.md](areas/core/log.md): what's left of what we found about the core once the rest moved into the memory: how it reaches the sim and our WASM module, such as how it tells a crash of the sim from a close.
 - [areas/install/01-installing-and-updating.md](areas/install/01-installing-and-updating.md): how the desktop app runs from login as a tray icon in place of a watcher, how Velopack installs and updates Dual Input for the pilot's own account, when an update applies, and how our Community package gets written and the firewall rule added.
 - [areas/install/log.md](areas/install/log.md): what we found about installers and updaters for Dual Input, Windows' firewall, Smart App Control, and notifications, and how MSFS 2024 names and mounts its packages.
 - [areas/build/01-the-build.md](areas/build/01-the-build.md): what a release holds, how every program links its C runtime and which SDK it builds against, where the sim's stock files live, our package's name and order, the Coherent GT check, the message crate's hash, and how CI builds, checks, and publishes each release.

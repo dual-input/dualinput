@@ -128,8 +128,9 @@ impl Authoring {
     }
 
     /// The rule of `outline` and `inspector` both: every instrument of every cockpit panel while a
-    /// client is served, so every panel stays, by decision 011's own rule, and the display picker
-    /// and the instrument inspector list them all, and the inspector can walk any of them.
+    /// client is served, so every panel stays connected, as a panel some module uses does, and the
+    /// display picker and the instrument inspector list them all, and the inspector can walk any of
+    /// them.
     fn outline_rule(view: &View, instruments: &[String]) -> Vec<String> {
         if view.read::<Authoring>().serving() {
             instruments.to_vec()

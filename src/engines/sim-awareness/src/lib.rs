@@ -1,14 +1,12 @@
 //! Sim awareness: one step function from a signal of the sim to what the sim is doing, its
 //! stage, the menu's page, the loaded aircraft and where its flight departed, the pause, and
-//! the run of the sim and how it ended (record/areas/core/03-sim-seam-and-wasm-module.md,
-//! "Sim awareness").
+//! the run of the sim and how it ended.
 //!
 //! The sim sends many signals for one load, and the sim service raises `SimChanged` for each
 //! step that returns true, so a stage moves only on the few signals the design's table of
 //! stages names. p08 heard `FLT_LOAD` three times inside one load, and `AircraftLoaded` twice
 //! in the main menu before it, and each of those changes nothing here (measured on MSFS 2024,
-//! 2026-10-09, record/areas/core/log.md, "2026-10-15: Two of the three `AircraftLoaded` our
-//! client heard around a flight load came in the main menu").
+//! 2026-10-09).
 //!
 //! It holds no clock and does no I/O, so the core's loop, the bench, and the IDE reach the
 //! same state from the same signals, which the sim service makes from SimConnect's messages,
@@ -211,9 +209,9 @@ impl SimAwareness {
                 }
             }
             Signal::Flow(Flow::BackToMainMenu) => self.stage = Stage::Menu,
-            // The pause menu's End flight sends FLIGHT_END and no BACK_TO_MAIN_MENU (measured
-            // on MSFS 2024, 2026-10-21, record/areas/core/log.md). A Restart or a reload sends
-            // FlightLoaded first, so its FLIGHT_END comes while Loading, and moves nothing.
+            // The pause menu's End flight sends FLIGHT_END and no BACK_TO_MAIN_MENU (measured on
+            // MSFS 2024, 2026-10-21). A Restart or a reload sends FlightLoaded first, so its
+            // FLIGHT_END comes while Loading, and moves nothing.
             Signal::Flow(Flow::FlightEnd) => {
                 if matches!(self.stage, Stage::ReadyToFly | Stage::Flying) {
                     self.stage = Stage::Menu;
@@ -235,8 +233,7 @@ impl SimAwareness {
                 self.page = page;
                 // No SimConnect signal tells a core that found the sim mid-run whether it's in
                 // the main menu or a flight, so the master page decides that once, and the
-                // sim's own signals move the stage from there (record/areas/core/
-                // 03-sim-seam-and-wasm-module.md, "Leaving Starting").
+                // sim's own signals move the stage from there.
                 if self.stage == Stage::Starting {
                     match page {
                         MenuPage::Main | MenuPage::WorldMap => self.stage = Stage::Menu,

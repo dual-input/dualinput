@@ -2,8 +2,8 @@
 // opens a WebSocket to the port it names, says hello, sends something every 2s, and connects
 // again at the next announcement once its socket closes, so it needs no backoff.
 //
-// This runs in Coherent GT, so it keeps to ES2017 and to what the engine has
-// (record/areas/architecture/coherent-gt.md), and esbuild compiles it to es2017.
+// This runs in Coherent GT, so it keeps to ES2017 and to what the engine has, and esbuild
+// compiles it to es2017.
 
 import type { Announce } from "../../messages/ts/clients/Announce.ts"
 import type { FromClient } from "../../messages/ts/clients/FromClient.ts"
@@ -51,7 +51,7 @@ export interface Env {
 export interface Options {
   /** The component the page's `hello` names, such as `panel-bridge`. */
   component: string
-  /** Whether the page connects only to an announcement that says a session runs, as a cockpit panel does (decision 011). */
+  /** Whether the page connects only to an announcement that says a session runs, as a cockpit panel does. */
   sessionOnly?: boolean
   /** The cockpit panel's name its `hello` names, as the sim names it, such as `VCockpit66`. */
   panel?: () => string | undefined
@@ -209,8 +209,7 @@ export class PageClient {
     const told = this.toldNone
     if (told && (!announce.session || announce.port !== told.port || announce.panels !== told.panels)) this.toldNone = null
     if (this.options.sessionOnly && !announce.session) {
-      // A cockpit panel connects only in a session, so one that ends closes its socket
-      // (decision 011).
+      // A cockpit panel connects only in a session, so one that ends closes its socket.
       this.close()
       return
     }

@@ -309,10 +309,10 @@ fn read_ours(me: u32) -> (u64, HashMap<u32, u64>) {
 /// a 0% one minute and a jump the next. Windows adds a process's time a whole 15.6ms clock tick at a time, to whichever thread
 /// runs as the tick fires, so three runs of the same quiet minute of this app read 0.130% to 0.234% of a core from its times,
 /// where the cycles Windows counts for it read 0.139% and 0.154%, and a 3,000ms spin as 2,995.1ms at the processor's base clock
-/// (record/areas/install/log.md, "2026-11-11: The bench read the desktop app's CPU in whole 15.6ms clock ticks"). So these are
-/// the cycles each process used against the time-stamp counter's over the same moment, which ticks at that base clock. A
-/// process that started since counts all its cycles, so a window's first seconds show. A moment too short to read counts as if
-/// it were 1s long, since a tray menu's first figure otherwise divides by next to nothing.
+/// (measured, 2026-11-11). So these are the cycles each process used against the time-stamp counter's over the same moment,
+/// which ticks at that base clock. A process that started since counts all its cycles, so a window's first seconds show. A
+/// moment too short to read counts as if it were 1s long, since a tray menu's first figure otherwise divides by next to
+/// nothing.
 fn cpu_share(
     seen: &HashMap<u32, u64>,
     now: &HashMap<u32, u64>,
@@ -344,9 +344,8 @@ pub fn tray_line(sample: &Sample) -> String {
 
 /// A share of the PC's cores, so a pilot never reads the app as stuck: to one decimal as Task Manager shows it, or below 0.1%
 /// to its first digit that isn't 0, as 0.004%. Idle, the app uses about 0.065% of one core, so 0.004% of a 16-thread PC's,
-/// which one decimal would show as 0.0% (record/areas/install/log.md, "2026-11-16: The desktop app's walk for the sim cost
-/// 4.0ms"). `cpuText` in src/platform/desktop-shell/src/usage.ts formats the window's figures the same way, so change both
-/// together.
+/// which one decimal would show as 0.0% (measured, 2026-11-16). `cpuText` in src/platform/desktop-shell/src/usage.ts formats
+/// the window's figures the same way, so change both together.
 fn cpu_text(percent: f32) -> String {
     let percent = f64::from(percent);
     if percent <= 0.0 {

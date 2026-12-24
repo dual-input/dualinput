@@ -10,7 +10,7 @@ version = "0.6.1"
 edition = "2024"
 publish = false
 
-# Tauri builds the window's webview, and the tray icon it took 2.2 MB to hold (record/areas/install/log.md, p01).
+# Tauri builds the window's webview, and the tray icon it took 2.2 MB to hold (measured, 2026-10-18).
 # custom-protocol serves the pages from the program, as the Tauri CLI's release build does, so a plain `cargo build`
 # needs no CLI.
 [dependencies]
@@ -27,9 +27,8 @@ tokio = { version = "1.53.3", features = ["net", "rt", "sync", "macros", "time"]
 # The same WebSocket implementation as the core's server, so the workspace stays at one. The client sends the core its
 # Quit, and masks what it sends with fastrand's numbers.
 tokio-websockets = { version = "0.13.3", default-features = false, features = ["client", "fastrand", "server", "sha1_smol"] }
-# Installs and updates the app per user, swapping one release's folder for the next by rename, and downloads deltas
-# (record/areas/install/01-installing-and-updating.md, "The installer and the updater"). Its Update.exe is the one `vpk`
-# packs, so tools/lib/release.ts runs `vpk` at the version Cargo.lock gives this crate.
+# Installs and updates the app per user, swapping one release's folder for the next by rename, and downloads deltas. Its
+# Update.exe is the one `vpk` packs, so tools/lib/release.ts runs `vpk` at the version Cargo.lock gives this crate.
 velopack = "=1.2.161"
 
 # Windows Firewall's rules are COM objects, which windows-sys doesn't wrap. Tauri already builds this crate, at this version.

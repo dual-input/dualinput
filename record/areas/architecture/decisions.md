@@ -9,6 +9,7 @@ Its decisions about the session, who flies, preflight, pause, and Join moved int
 Its decisions about presses on displays, and about plugins, moved into the project memory on 2026-12-24 too, under [pointer sync](https://github.com/dual-input/memory/blob/main/parts/pointer-sync.md) and in [why v1 builds no plugins](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-v1-build-no-plugins.md).
 Its decisions about AI traffic, ATC audio, and the core running Dual Input's audio did too, under [traffic](https://github.com/dual-input/memory/blob/main/parts/traffic.md), [ATC audio](https://github.com/dual-input/memory/blob/main/parts/atc-audio.md), and [the core helper](https://github.com/dual-input/memory/blob/main/parts/architecture/core/helper.md).
 So did its decisions about how the core reaches the sim, our code inside the sim, and the browser engine there, under [the core's connection to the sim](https://github.com/dual-input/memory/blob/main/parts/architecture/core/sim-connection.md), [our code in the sim](https://github.com/dual-input/memory/blob/main/parts/architecture/in-the-sim.md), and [Coherent GT](https://github.com/dual-input/memory/blob/main/parts/sim/coherent-gt.md).
+And so did its decisions about the desktop app, installing, and updating, under the [tray app](https://github.com/dual-input/memory/blob/main/parts/tray-app.md).
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -18,16 +19,6 @@ The watcher that step 7's decisions name is the desktop app since [decision 050]
 
 > **Note**
 > From 2026-12-18, the section on v1 shipping the profile extension is in the project memory, as [why does v1 ship a VS Code extension for writing profiles?](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-v1-ship-a-vs-code-extension-for-writing-profiles.md), under the [profile extension](https://github.com/dual-input/memory/blob/main/parts/profile-extension.md).
-
-## The watcher keeps the BlurPage copy current
-
-Numbered as [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-current.md) on 2026-10-13.
-
-- **Decided:** the watcher, not the core, makes our copy of the sim's BlurPage component from the sim's own file, watches that file, and makes the copy again whenever the file's hash differs from the one the copy was made from.
-  This changes the [interface log's 2026-10-06 entry](../interface/log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly), which gives the job to the core.
-  Settled in node 1.1 by the user, 2026-10-07.
-- **Because:** the sim loads a package only when it boots ([installing and updating](../product/03-v1-scope.md#installing-and-updating)), so the copy has to be right before the sim starts, when the core may not be running yet, and the watcher, which starts with Windows, runs then.
-- **Leaves out:** whether a sim update can change `fs-base-ui` while the sim boots, after the watcher's last check, which no run has tried ([interface log](../interface/log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly)).
 
 ## The EFB app's code opens the banner panel
 
@@ -42,19 +33,6 @@ Numbered as [decision 012](../../decisions/012-efb-app-opens-banner-panel.md) on
   - The EFB app's code runs from the sim's start with the EFB closed ([interface log](../interface/log.md#2026-10-06-our-efb-apps-own-code-opens-the-efb-onto-it-wherever-it-sits-in-a-crowded-efb-and-runs-while-the-efb-is-closed)), so it's there whenever the core has something to show.
   - A toolbar script did the same in the same run, but it reaches the toolbar's document through markup in our toolbar icon, which the toolbar runs, a trick a sim update could stop ([interface log](../interface/log.md#2026-10-04-our-toolbar-icon-loads-a-script-of-ours-into-the-toolbars-document-and-it-opens-our-panel-with-no-click)), and it would be one more component to ship and watch (user, 2026-10-09).
 - **Leaves out:** opening the panel during a flight load, before Ready to fly, and after a second flight load in one run of the sim, which no run has tried ([01-spine](01-spine.md#left-open)); and how the banner shows in VR, which waits for a headset ([the product plan](../product/plan.md#6-probes-that-retire-architecture-risks)).
-
-## The watcher reads what its jobs need from files the core writes
-
-Numbered as [decision 015](../../decisions/015-watcher-reads-files-core-writes.md) on 2026-10-13.
-
-- **Decided:** beside the port file, the core writes what the watcher's jobs need, the date of the pilot's last session.
-  The watcher reads it, and opens no socket to the core.
-  Settled in node 1.2 by the user, 2026-10-09, after node 1's walk through a session reopened it.
-- **Because:**
-  - The watcher warns of a waiting update only if the pilot flew lately ([installing and updating](../product/03-v1-scope.md#installing-and-updating)), while the core, which knows when they last flew, may not be running ([01-spine](01-spine.md#components-with-no-session)).
-- **Leaves out:**
-  - how recent a last session has to be for the watcher to warn, which [installing and updating](../product/03-v1-scope.md#installing-and-updating) leaves open
-  - plugins' changes to aircraft files, which the watcher would apply before the sim boots from files the core writes, and which wait with how a plugin changes an aircraft's files ([plugin code runs only in the core](#plugin-code-runs-only-in-the-core))
 
 ## Dual Input is written in Rust, and in TypeScript where an engine runs it
 
@@ -95,19 +73,6 @@ Numbered as [decision 025](../../decisions/025-messages-in-one-rust-crate.md) on
   - The desktop app's Rust side and its pages trade serde_json's text as a string, which each side parses, so each reads the same text p07 checked ts-rs's types against, whatever Tauri does with a value it serializes itself ([01-spine](01-spine.md#messages-and-their-types)).
   - The data slots' structs kept one layout on x86_64 and wasm32, while a struct with a pointer-sized field didn't (measured on our development machine, 2026-10-09, [architecture log](log.md#2026-10-09-ts-rs-with-64-bit-integers-set-to-numbers-generates-typescript-that-matches-what-serde_json-sends-specta-needs-two-opt-ins-typeshare-cant-express-our-messages-and-the-data-slots-keep-one-layout-on-x86_64-and-wasm32)).
 - **Leaves out:** the encoding between cores, for the node on how the cores reach each other; whether the desktop app's pages and its Rust side trade the messages' text through Tauri's commands or its events, and whether tauri-specta types the command calls; and the choices inside the crate's build ([01-spine](01-spine.md#left-open)).
-
-## The desktop app's pages are React, built with Vite and styled with Tailwind
-
-Numbered as [decision 028](../../decisions/028-desktop-pages-react-vite-tailwind.md) on 2026-10-13.
-
-- **Decided:** the desktop app's pages are TypeScript and React, built with Vite and styled with Tailwind.
-  They share no interface with the EFB app, only TypeScript logic and the types ts-rs generates from the message crate.
-  Settled in node 1.6 by the user, 2026-10-09.
-- **Because:**
-  - fsc-editor, our last desktop app, is built that way, on React 19, Vite 7, and Tailwind 4 (read in fsc-editor, `package.json`).
-  - Tauri "is frontend agnostic and supports most frontend frameworks out of the box", and recommends Vite for React (documented, [Tauri's frontend configuration](https://v2.tauri.app/start/frontend/), as of 2026-10-09).
-  - The EFB app is its own app on the sim's EFB framework, not the desktop app reused ([03-v1-scope](../product/03-v1-scope.md#efb-app)), so its interface is built from that framework's FSComponent components, which are class-based and don't re-render on new props ([06-01](../../learn/foundations/06-01-the-engine-and-instruments.md#the-msfs-avionics-framework-and-working-title-avionics)), and the desktop app's choice of framework doesn't reach it.
-- **Leaves out:** nothing; the shared logic's compiling is settled [below](#our-code-in-the-sim-is-type-checked-against-es2017-and-bundled-by-esbuild-at-es2017).
 
 ## A cut link comes back by replay, and a sim, core, or PC that went down comes back as a late joiner
 
@@ -402,88 +367,6 @@ Numbered as [decision 056](../../decisions/056-banner-stays-open-through-flights
   - The call opened our panel from the EFB's document (measured on MSFS 2024, 2026-10-04 and 2026-10-09, [interface log](../interface/log.md#2026-10-09-installed-from-the-community-folder-our-toolbar-script-loads-at-the-flight-load-and-it-and-our-efb-apps-code-each-open-the-banner-when-the-client-asks-over-the-commbus)), and a closed panel's socket stayed open for the 35s a run watched ([interface log](../interface/log.md#2026-10-08-a-pages-websocket-stays-open-after-the-page-is-gone-and-the-commbus-reaches-every-page-we-use-in-the-menu-and-every-cockpit-panel)), so the socket `clients` closes 8s after the page's last message says whether it's up.
   - When a notification shows is a screen decision, which belongs in the banner's page, not the core's protocol.
 - **Leaves out:** whether clicks reach the cockpit through the panel's see-through part, which a case in the sim checks and which, if they don't, brings the banner's shape back to design; where it sits, how it shows in VR, and where a click on a notification lands in the EFB app, which the apps' stage settles.
-
-## Dual Input has no watcher, and the desktop app runs from login as a tray icon doing its jobs
-
-Numbered as [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md) on 2026-12-15.
-
-- **Decided:** the desktop app starts at login as a tray icon alone, from a Run value with `--tray` that Velopack's install hook writes, and its Rust side does every job the spine and decision 002 give the watcher; one copy runs for each data folder, so a second start opens the running one's window; closing the window destroys it; its socket to the core is open while its window is open; and the tray's Quit sends the session crate's Quit and ends the app.
-  It wants a core while the sim runs, its window is open, or a session file exists, starts one from its own folder when the port file names none that runs, starts one again 2s after an exit other than 0, and after an exit with 0 starts none until the sim next starts or its window next opens.
-  This changes [decision 002](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-core-start-with-every-sim-run.md), whose watcher the desktop app replaces, and drops [decision 015](../../decisions/015-watcher-reads-files-core-writes.md) ([decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md)).
-  Settled in node 6.17 by the user, 2026-10-18 ([one program from login](../install/01-installing-and-updating.md#one-program-from-login)).
-- **Because:**
-  - A Tauri 2 app with a tray icon and no window took 2.2 MB of Task Manager's memory, and 3.7 MB once a window it had opened was destroyed, while a hidden window kept WebView2's 72.3 MB (measured on our development machine, 2026-10-18, [install log](../install/log.md#2026-10-18-a-tauri-2-app-idles-as-a-tray-icon-in-22-mb-and-gives-back-webview2s-69-mb-once-its-window-is-destroyed-but-not-while-its-hidden)).
-  - A pilot whose sim closed while the crew flies on holds the session ([in the flight](../session/02-units.md#in-the-flight)), so the core they need then has no sim and no window to want it.
-  - A watcher that never talks to the core needed a file each way, its own quit message, and a relay of its update's state to the apps, where one program shows its state and sends the core's existing commands (user, 2026-10-18).
-  - The exit code says whether the core meant to stop ([exiting](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-the-core-start-and-exit.md)), whoever reads it.
-- **Leaves out:** the tray's menu, the window, and the figures' look, for the apps' stage.
-
-## Velopack installs and updates Dual Input per-user, with the desktop app as Velopack's main program
-
-- **Decided:** Velopack's Setup.exe installs Dual Input to `%LOCALAPPDATA%\DualInput\`, with the desktop app, the core, the core helper, and our Community package in `current\`, and a Start-menu shortcut to the desktop app; the desktop app links the `velopack` crate with auto-apply at startup off, and alone applies updates, which it reads through Velopack's `GithubSource` from the newest 10 GitHub releases; the core's data folder is `%APPDATA%\DualInput\`, with the app's own files in its `app\` subfolder; our package goes in each packages folder's `Community`; and v1 ships unsigned.
-  This settles 02-code-map's item in [left open](02-code-map.md#left-open) on where the installer lives: it's Velopack's, not a program of ours.
-  Settled in node 6.17 by the user, 2026-10-18 ([the installer and the updater](../install/01-installing-and-updating.md#the-installer-and-the-updater)).
-- **Because:**
-  - Setup.exe and Update.exe ask for no administrator, and an update replaces `current\` by two renames, so the core's path, which the firewall rule names, stays the same (read in velopack 1.2.161, `src/bins/src/commands/apply_windows_impl.rs`).
-  - `vpk pack` makes a delta from the previous release (documented, [Velopack's deltas](https://docs.velopack.io/packaging/deltas)), and `GithubSource` downloads each file from the release that holds it, so a pilot up to 10 releases behind gets deltas, where a plain URL at `releases/latest/download/` reaches only the newest release's files (read in `src/lib-rust/src/sources/github.rs` and `http.rs`; the first unverified by a run).
-  - Tauri's own installer and updater would sign each update with our key and need no .NET in CI, but download the whole installer for every update and write it in place (read in tauri-bundler 2.10.3, `installer.nsi`, and tauri-plugin-updater 2.14.0, `plugins/updater/src/updater.rs`), and deltas decide it (user, 2026-10-18).
-  - `VelopackApp::build().run()` applies a downloaded update at its caller's start unless auto-apply is off (read in `src/lib-rust/src/app.rs`), which would apply one with the sim running.
-  - Code signing stays out of v1 (user, 2026-10-18), though an enforcing Smart App Control blocks an unsigned release until it has a positive reputation, with "no way to bypass" it for one app (documented, [SmartScreen reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) and [its FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)).
-- **Leaves out:** our package's folder name and whether our WASM module needs a package of its own, which [6.18](../build/01-the-build.md#our-package) settles.
-
-## An update applies only with the sim closed, no session held, and no core running, and Install now quits the core to get there
-
-- **Decided:** the desktop app checks for an update at its start, each time the sim closes, every 3 hours, and on Check now, and downloads one at once; it applies one only while the sim is closed, no session file exists, and no core runs, then hands Update.exe the swap and exits, and the new app starts as a tray icon; its window shows the update's state, and its Install now waits while the sim runs or a session is held, and otherwise sends the session crate's Quit and applies, and the new app opens its window.
-  No Windows notification warns of a waiting update as the sim loads, so the core writes no date of the pilot's last session.
-  Settled in node 6.17 by the user, 2026-10-18 ([updates](../install/01-installing-and-updating.md#updates)).
-- **Because:**
-  - Update.exe force-kills every process running from its folder but itself (read in velopack 1.2.161, `src/bins/src/shared/util_windows.rs`, `force_stop_package`), and the sim loads a package only at boot ([02-01](../../learn/foundations/02-01-installs-and-packages.md)).
-  - The join check tells the pilot who is behind to close the sim, so the check as the sim closes is the one a refused join leans on, and a pilot who opens the window while a check runs has to see it, or may end our programs to start one (user, 2026-10-18).
-  - Focus assist turns on by default while a game runs, Do Not Disturb sends other apps' banners to the notification center, and a Windows 11 tray balloon that times out isn't kept there (documented, [Focus](https://support.microsoft.com/en-us/windows/turn-off-notifications-in-windows-during-certain-times-81ed1b25-809b-741d-549c-7696474d15d3), [Notifications and Do Not Disturb](https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows), and [Shell_NotifyIconW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyiconw)), so the warning would rarely be seen (user, 2026-10-18); that the default holds on Windows 11 25H2 is unverified.
-  - Only the pilot can close the sim or leave a session (user, 2026-10-18).
-- **Leaves out:** a sim started in the seconds Update.exe takes to swap, which boots with the old package beside a new core.
-
-## The desktop app writes our finished package wherever it's missing or of another version, and the BlurPage copy ships in it
-
-Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-package.md) on 2026-12-15.
-
-- **Decided:** while the sim is closed, at its start and each time the sim closes, the desktop app copies our package, as the build finished it, into each packages folder's `Community` where it's missing or its `manifest.json`'s `package_version` isn't the app's version, and, since node 6.18, only when the app runs from Velopack's `current\` folder, as an installed app does ([our package](../build/01-the-build.md#our-package)), copying it into `DualInput\` beside `Community` first and swapping it in by rename, and nothing watches `Community` between those moments (user, 2026-10-18).
-  The BlurPage copy ships in the package, built from the sim's stock file as our `VCockpit.js` is, and a release follows any sim update that changes either (user, 2026-10-18).
-  This changes [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-current.md), whose watcher makes the copy on each pilot's PC ([decision 051](../../decisions/051-blurpage-copy-ships-in-our-package.md)).
-  Nothing asks the pilot for a packages folder.
-  Settled in node 6.17 by the user, 2026-10-18 ([our package](../install/01-installing-and-updating.md#our-package), [the packages folders](../install/01-installing-and-updating.md#the-packages-folders)).
-- **Because:**
-  - One rule covers an install, an update, a reinstall, and a package deleted between them, with no record of what was written.
-  - A shipped copy reaches every pilot the same, the Microsoft Store edition's too, whose install folder a program may not be able to read (unverified), and no PC reads or watches the sim's files; on our Steam install BlurPage's files were last written on 2025-11-04 (read on our development machine, 2026-10-18, [install log](../install/log.md#2026-10-18-the-sims-blurpage-files-havent-changed-since-2025-11-04)), so the copy should rarely fall behind.
-  - The sim's `Content.xml` names every folder in `Community` by its name, suffixes included (read on our development machine, 2026-10-18), so a copy built there would most likely mount as a second package, and our FS Copilot exerciser's in-process sync of a build into its own folder "deleted 349 of 355 files" before its fix staged and swapped (FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "2026-09-19 — The exerciser leaves the tree, and takes four compile-time couplings with it").
-  - The sim "will only look at this file to determine where the Official and Community folders are" (documented, [Virtual File System Information](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/virtual-file-system/virtual-file-system-information/)), so a folder a pilot names before the sim has written one may not be the sim's.
-- **Leaves out:** whether the sim's first run writes `UserCfg.opt`, which a fresh install settles; and how the build notices a sim update that changes BlurPage, and where it keeps the stock files, which [6.18](../build/01-the-build.md#the-sims-stock-files) settles.
-
-## The desktop app adds the firewall rule on its first run, and offers the fix while it's missing or blocked
-
-- **Decided:** on its first run after an install, before it starts any core, the desktop app reads the rules and, if none allows the core or one blocks it, runs itself with the `runas` verb and a flag it acts on before handing a second start to the running app, and that copy adds an inbound rule allowing UDP to `current\dualinput-core.exe` on every profile and deletes every block rule naming that path, comparing paths without regard to letter case; at each start the app reads the rules again and offers the same fix while the rule is missing or blocked; an uninstall leaves the rule, so a reinstall asks nothing.
-  This changes the network's design of 2026-10-11 ([the way through home routers](https://github.com/dual-input/memory/blob/main/notes/findings/how-often-do-two-home-pcs-connect-directly.md)), whose installer adds the rule and whose core looks for it.
-  Settled in node 6.17 by the user, 2026-10-18 ([the firewall rule](../install/01-installing-and-updating.md#the-firewall-rule)).
-- **Because:**
-  - "The Netsh advfirewall command requires administrator permissions to run" (documented, [the Windows 8.1 answer-file page](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-8.1-and-8/hh825692(v=win.10)); no add was tried without one), and a pilot who isn't an administrator gets block rules when prompted, whatever they click, which win over allow rules (documented, [Windows Firewall rules](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules)); our machine holds that pair for FS Copilot's `fscopilot.exe` (read on our development machine, 2026-10-18).
-  - Velopack's hooks may show no UI (documented, [Velopack's hooks](https://docs.velopack.io/integrating/hooks)), so the prompt doesn't come from its install or uninstall hook.
-  - A program with no administrator read all 896 of our machine's rules (measured on our development machine, 2026-10-18).
-- **Leaves out:** whether the core's UDP socket raises Windows' prompt at all, which a case in the sim settles.
-
-## The sim service warns of packages that override our files and checks our own, and Dual Input turns no package off
-
-> **Note**
-> Since 2026-10-23, the sim service searches no other package for files that override ours and checks nothing of our own package on disk: our `VCockpit.js` won over FS Copilot's on 2026-10-22, against the mount order this rested on, the clients crate's notification when no cockpit panel connects names another package's `VCockpit.js` as the likeliest cause, and the module's Missing and Differs cover our own package (user, 2026-10-23; [architecture log](log.md#2026-10-23-a-review-against-the-simplicity-rule-cut-eight-guards-and-kept-every-designed-feature-it-questioned)).
-> It still reads the packages folders from `UserCfg.opt` for the session crate's search, and Dual Input still turns no package off.
-
-- **Decided:** the sim service reads the packages folders from `UserCfg.opt`, and gives them to the session crate's search for an aircraft's package; at the core's start and at each sim start it searches other packages' `layout.json` in `Community` and `Community2024` for the paths ours lists outside our own folders, `VCockpit.js` and BlurPage's component, without regard to letter case, since FS Copilot's lists its `VCockpit.js` in lowercase (read in the FS Copilot fork, `FsCopilot.Bridge/Packages/fscopilot-bridge/layout.json`), skipping a package the sim's `Content.xml` marks `UserDisabled`, and raises a warning notification for each package found, which the match check shows as one item; and it checks that our own package is there, at the core's version, and not off in the sim, raising a trouble notification otherwise, one notification with the module's status of Missing or Differs (the design review after node 6, user, 2026-10-18).
-  Removing or turning off a package the warning names is the pilot's, and the offer to disable it, which [installing and updating](../product/03-v1-scope.md#installing-and-updating) gives the desktop app, moves to Later (user, 2026-10-18).
-  Settled in node 6.17 by the user, 2026-10-18 ([how package trouble shows](../install/01-installing-and-updating.md#how-package-trouble-shows)).
-- **Because:**
-  - Of two packages with the same order hint that override one file, the one mounted later wins (documented, [Virtual File System Information](https://docs.flightsimulator.com/msfs2024/retail/devmode/menus/tools_info/virtual-file-system/virtual-file-system-information/)), so our BlurPage copy can lose to another package's by the mount order, which [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-current.md) accepts.
-  - The EFB app and the banner never connecting goes only to the log ([trouble](../interface/01-apps.md#trouble)), so a missing package showed nowhere outside a session.
-  - Turning another package off took a mechanism of our own, with its folder, its settings, and an open question on how the sim mounts it, for a case the warning already names (user, 2026-10-18).
-- **Leaves out:** nothing.
 
 ## Every x86_64 program links the C runtime statically through one line of the workspace's Cargo config
 

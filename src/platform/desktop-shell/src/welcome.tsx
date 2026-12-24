@@ -1,7 +1,6 @@
 // The first run's welcome: a greeting, then the firewall rule, where the app lives, and where to find it in the sim, one
 // step at a time in a small window with no title bar and no close button, since three short steps ask little, and Alt+F4 or
-// the taskbar still close it (record/areas/interface/decisions.md, "The desktop app shows
-// Velopack's windows and its own figures, and the build designs the rest").
+// the taskbar still close it.
 
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"

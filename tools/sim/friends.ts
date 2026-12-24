@@ -15,8 +15,7 @@
 // With `--feed`, it also serves that folder of packed releases, as `node tools/release.ts pack`
 // writes them into target/releases, and prints `desktop.update-feed`, the setting that points
 // an installed desktop app's update check at it. A release copied into the folder mid-session
-// is one the app's next check finds (record/areas/install/01-installing-and-updating.md,
-// "Cases for the bench").
+// is one the app's next check finds.
 //
 // The tunnels carry HTTP alone, so the relay's QUIC address discovery doesn't cross them, and
 // the two cores may find no direct path: the session then stays on the relay.

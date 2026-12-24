@@ -1,7 +1,7 @@
 //! Where the desktop app finds what it reads and writes. One runs for each data folder, as one core does: the pilot's,
-//! `%APPDATA%\DualInput\`, unless `--data` names a development core's, as the bench's does (record/areas/install/
-//! 01-installing-and-updating.md, "One program from login"). The app reads the development settings it shares with the core
-//! from the core's `settings.json` there, so one file says where a development build's packages folders are for both.
+//! `%APPDATA%\DualInput\`, unless `--data` names a development core's, as the bench's does. The app reads the development
+//! settings it shares with the core from the core's `settings.json` there, so one file says where a development build's
+//! packages folders are for both.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;

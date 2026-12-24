@@ -167,8 +167,7 @@ fn main() {
     }
     // Velopack runs its hooks here, each of which exits once it's done, and says whether this is the first run after an
     // install. Auto-apply is off, since the jobs apply an update only once nothing holds it, and Update.exe would kill the
-    // core under a pilot's session (record/areas/install/01-installing-and-updating.md, "The installer and the updater").
-    // The log isn't open yet, so the uninstall hook can delete the data folder it's in.
+    // core under a pilot's session. The log isn't open yet, so the uninstall hook can delete the data folder it's in.
     let first_run = Cell::new(false);
     VelopackApp::build()
         .set_auto_apply_on_startup(false)

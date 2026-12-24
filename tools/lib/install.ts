@@ -13,10 +13,9 @@ export const SIM_PROCESS = "FlightSimulator2024.exe"
 
 /**
  * Where each edition of the sim keeps its UserCfg.opt: Steam's in `%APPDATA%`, and the
- * Microsoft Store's in `%LOCALAPPDATA%` (record/areas/install/01-installing-and-updating.md,
- * "The packages folders"). `USER_CFGS` in src/platform/sim-service/src/aircraft.rs, in
- * src/apps/desktop/src/places.rs, and in tools/profile-author's cockpit.rs name the same
- * files, so change all four together.
+ * Microsoft Store's in `%LOCALAPPDATA%`. `USER_CFGS` in
+ * src/platform/sim-service/src/aircraft.rs, in src/apps/desktop/src/places.rs, and in
+ * tools/profile-author's cockpit.rs name the same files, so change all four together.
  */
 export function userCfgs(env: NodeJS.ProcessEnv = process.env): string[] {
   const files: string[] = []
@@ -84,8 +83,8 @@ export function install(pkg: string, cfgs: string[], simProcess = SIM_PROCESS): 
  * one in, and deletes the old one. A copy made inside Community could mount as a second
  * package, since the sim names each folder there by its name, and our FS Copilot
  * exerciser's sync that deleted before it copied "deleted 349 of 355 files" before it
- * reached one in use (record/areas/install/01-installing-and-updating.md, "Our package").
- * `write` in src/apps/desktop/src/jobs/package.rs copies the same way, so change both together.
+ * reached one in use. `write` in src/apps/desktop/src/jobs/package.rs copies the same way, so
+ * change both together.
  */
 function copyInto(pkg: string, community: string): string {
   fs.mkdirSync(community, { recursive: true })

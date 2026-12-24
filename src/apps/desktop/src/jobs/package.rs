@@ -1,7 +1,7 @@
 //! Writing our package into each packages folder's `Community` where it's missing or of another version, at the app's start
 //! and each time the sim closes, which writes it at an install, after an update or a reinstall, and after a pilot or a mod
-//! deletes it (record/areas/install/01-installing-and-updating.md, "Our package"). Only an installed app writes it, since a
-//! rebuild keeps the version and this rule would never copy a developer's rebuild in; `node tools/build.ts install` does.
+//! deletes it. Only an installed app writes it, since a rebuild keeps the version and this rule would never copy a
+//! developer's rebuild in; `node tools/build.ts install` does.
 
 use std::fs;
 use std::io;
@@ -50,9 +50,8 @@ pub fn write(
     fs::create_dir_all(&community)?;
     // A pilot can make Community a junction to another drive, and a rename can't cross drives, so the copy goes beside the
     // folder the junction leads to. That folder can be anything, such as %APPDATA%, where a fixed name could be the pilot's
-    // data folder, so the copy goes in a folder made fresh for it, and nothing it didn't make is deleted
-    // (record/areas/install/log.md, 2026-10-21). `copyInto` in tools/lib/install.ts copies the same way, so change both
-    // together.
+    // data folder, so the copy goes in a folder made fresh for it, and nothing it didn't make is deleted. `copyInto` in
+    // tools/lib/install.ts copies the same way, so change both together.
     let real = fs::canonicalize(&community)?;
     let beside = real.parent().unwrap_or(&real);
     let stage = fresh_folder(beside)?;
@@ -70,8 +69,7 @@ fn swap_in(
     sim_running: &impl Fn() -> bool,
 ) -> io::Result<Wrote> {
     // A copy made inside Community would most likely mount as a second package, and our FS Copilot exerciser's sync that
-    // deleted before it copied "deleted 349 of 355 files" before it reached one in use, so it copies first, then swaps
-    // (record/areas/install/01-installing-and-updating.md, "Our package").
+    // deleted before it copied "deleted 349 of 355 files" before it reached one in use, so it copies first, then swaps.
     let fresh = stage.join(NAME);
     copy_folder(package, &fresh)?;
     if sim_running() {

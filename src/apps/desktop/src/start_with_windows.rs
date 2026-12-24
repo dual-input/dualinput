@@ -1,8 +1,7 @@
 //! Starting with Windows, a value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` that runs the desktop app with
-//! `--tray`, so it comes up as a tray icon alone (record/areas/install/01-installing-and-updating.md, "One program from
-//! login"). Windows' own switch for the value sits apart, under `StartupApproved`, where a pilot's off stands: a program that
-//! writes over it overrides their choice, so this only reads it, and the EFB app tells them where to turn it back on
-//! (record/areas/install/results/2026-10-18-windows-and-msfs-facts.txt).
+//! `--tray`, so it comes up as a tray icon alone. Windows' own switch for the value sits apart, under `StartupApproved`,
+//! where a pilot's off stands: a program that writes over it overrides their choice, so this only reads it, and the EFB app
+//! tells them where to turn it back on.
 
 use messages::desktop::StartWithWindows;
 use windows_sys::Win32::Foundation::ERROR_SUCCESS;
@@ -159,7 +158,7 @@ mod tests {
         assert!(!reads_as_off(&[2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
         assert!(reads_as_off(&[3, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8]));
         assert!(!reads_as_off(&[]));
-        // What Windows 11's Startup apps page wrote for this value (measured, 2026-11-02, record/areas/install/log.md).
+        // What Windows 11's Startup apps page wrote for this value (measured, 2026-11-02).
         assert!(reads_as_off(&[
             0x01, 0, 0, 0, 0x68, 0xD2, 0x9B, 0x9C, 0xD3, 0x6A, 0xDD, 0x01
         ]));

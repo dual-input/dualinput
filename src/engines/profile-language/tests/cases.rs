@@ -1215,9 +1215,7 @@ fn an_o_outside_a_script_hovers_with_what_its_check_catches() {
 }
 
 /// An event entry takes `notes` too, which completion offers and the formatter puts after `name`,
-/// and its block is text for pilots, so a `# @test` line in it is no test note
-/// (record/areas/interface/decisions.md, "The profile format gains a name, a status, and an
-/// entry's notes").
+/// and its block is text for pilots, so a `# @test` line in it is no test note.
 #[test]
 fn an_event_entry_takes_notes_after_its_name_and_they_hold_no_test_note() {
     let entry = "state:\n  go_around:\n    name: Go-around\n    on: K('AUTO_THROTTLE_TO_GA')\n    ";

@@ -1,6 +1,5 @@
 //! Velopack's side of updates: where the app checks, what a check found, and the download and the swap, which its Update.exe
-//! does once the app exits (record/areas/install/01-installing-and-updating.md, "The installer and the updater"). Each call
-//! here blocks on the network or the disk, so the jobs run them on threads of their own.
+//! does once the app exits. Each call here blocks on the network or the disk, so the jobs run them on threads of their own.
 
 use std::sync::mpsc;
 
@@ -11,8 +10,7 @@ use velopack::{UpdateCheck, UpdateInfo, UpdateManager, VelopackAsset};
 /// such as a folder `vpk pack` wrote. The bench and a developer's test of an update use it.
 pub const FEED_SETTING: &str = "desktop.update-feed";
 /// Our repository, whose newest 10 releases `GithubSource` reads, so a pilot up to 10 releases behind gets deltas (read in
-/// velopack 1.2.161, unverified by a run; record/areas/install/01-installing-and-updating.md, "The installer and the
-/// updater"). `REPOSITORY` in tools/replay.ts, and the release's address in
+/// velopack 1.2.161, unverified by a run). `REPOSITORY` in tools/replay.ts, and the release's address in
 /// src/apps/mcp-launcher/src/main.rs, name the same repository, so change all three together.
 const REPOSITORY: &str = "https://github.com/dual-input/dualinput";
 

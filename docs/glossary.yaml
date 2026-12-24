@@ -7,7 +7,7 @@
   also: [service, core, cores]
   definition: Dual Input's main program on each pilot's PC. It runs while the sim runs, and talks to the sim and to the other pilots' PCs. Its code calls it the core.
 
-# record/areas/interface/decisions.md, "The desktop app shows Velopack's windows and its own figures"
+# https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-one-program-run-from-login.md
 - term: tray app
   also: [desktop app]
   definition: Dual Input's program that starts with Windows and sits among the icons in the taskbar's corner. It gets Dual Input ready each time the sim starts, and installs updates. Its code calls it the desktop app.

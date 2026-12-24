@@ -15,7 +15,7 @@ use windows_sys::Win32::UI::Shell::{
 };
 
 /// `%APPDATA%\DualInput\`, outside the folder Velopack installs into, whose contents an
-/// uninstall deletes (record/areas/install/01-installing-and-updating.md, "On disk").
+/// uninstall deletes.
 pub fn default_folder() -> PathBuf {
     let mut path = std::ptr::null_mut();
     // SAFETY: SHGetKnownFolderPath writes a string it allocated to `path`, which we read up to

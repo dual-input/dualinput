@@ -1,7 +1,6 @@
 //! Closing the sim and starting it again, for the EFB app's Install and restart and its Restart the sim, both of which leave
 //! the pilot where the sim starts. The Steam edition closed on the window message, asking the pilot nothing, and started
-//! again through Steam (measured on MSFS 2024, 2026-11-10, record/areas/install/log.md); the Microsoft Store edition is
-//! unverified until a run does each.
+//! again through Steam (measured on MSFS 2024, 2026-11-10); the Microsoft Store edition is unverified until a run does each.
 
 use std::path::Path;
 use std::ptr::null;

@@ -3,6 +3,7 @@
 What our experiments found for the [architecture plan](plan.md)'s nodes, newest entry first.
 The probes and their raw output are in [experiments/areas/architecture](../../../experiments/areas/architecture), with the results in its `results/` folder.
 Its entries on Coherent GT, SimConnect, and our module inside the sim moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-24, under [Coherent GT](https://github.com/dual-input/memory/blob/main/parts/sim/coherent-gt.md), [SimConnect](https://github.com/dual-input/memory/blob/main/parts/sim/simconnect.md), and [our code in the sim](https://github.com/dual-input/memory/blob/main/parts/architecture/in-the-sim.md), so a link to one of them finds no heading here.
+So did its two on what a window and a tray icon cost, to [why the tray app is built with Tauri](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-tray-app-built-with-tauri.md).
 
 ## 2026-10-23: A review against the simplicity rule cut eight guards, and kept every designed feature it questioned
 
@@ -271,34 +272,6 @@ What we haven't run: a real profile's write functions and a real plugin, and the
 
 **Evidence:** `results/p04-embedded-engine-2026-10-08-20-01-09.txt` and `-20-03-54.txt`.
 
-## 2026-10-08: A Tauri 2 window takes 72.3 MB of memory over seven processes against Electron's 66.5 MB over four, its program is 8.0 MB against 347.4 MB, and its Rust side's WebSocket sends no Origin
-
-**Asked:** what does a Tauri 2 window cost in memory against an Electron window showing the same page, and what `Origin` does a WebSocket send from a Tauri page and from Tauri's Rust side (node 1.3.6)?
-
-**Expected:** Tauri lighter in memory as well as on disk, since its pages run in the system's shared WebView2 rather than a Chromium of its own.
-
-**Found:** on our development machine, Windows 10.0.26200, while MSFS 2024 was starting, with p05's two apps each showing one static page: Tauri 2.12.1 on WebView2 Runtime 154.0.4258.62, built by rustc 1.95.0 with no Tauri CLI, and Electron 43.4.0.
-Memory is the private working set, which Task Manager's Memory column shows, at the end of 60s idle after 15s to settle, summed over each app's processes:
-
-| App | Processes | Memory | Working set | Private bytes | CPU over the 60s | On disk |
-| --- | --- | --- | --- | --- | --- | --- |
-| Tauri 2 | 7: the app and WebView2's browser, GPU, renderer, network, storage, and crash handler | 72.3 MB | 334.7 MB | 151.7 MB | 0.16% of one processor | 8.0 MB |
-| Electron 43 | 4: main, GPU, renderer, and network | 66.5 MB | 274.3 MB | 147.0 MB | 0.18% of one processor | 347.4 MB |
-
-- The Tauri app's own process took 3.9 MB, and WebView2's browser process 26.5 MB of the rest.
-  WebView2's runtime takes 861.2 MB on disk, shared by every app that uses it and installed with Windows 11, so we wouldn't ship it.
-- Tauri's page sent the `Origin` `http://tauri.localhost`, Tauri's Rust side, through tokio-tungstenite 0.30.0, sent none, and Electron's page sent `file://`.
-- Each app ran once, and the Tauri app had run once for 10s before, so its WebView2 data folder already existed.
-
-**Changed:** Tauri saves disk, not memory: its window took 5.8 MB more than Electron's.
-A Tauri desktop app passes the core's `Origin` check by connecting from its Rust side, as an Electron one does from its main process.
-
-What we haven't run: a second run of each, and a real interface rather than a static page.
-
-**Affects:** node 1.3's answer, and the tentative decision on [the core's `Origin` check](decisions.md#the-core-accepts-a-websocket-only-with-the-sims-origin-or-none).
-
-**Evidence:** `results/p05-tauri-window-2026-10-08-19-40-06.txt`.
-
 ## 2026-10-08: A Rust program captures one process's audio, plays on a device it looks up by name, and receives keyboard and HID input through Raw Input in sink mode, and builds with Visual Studio's linker
 
 **Asked:** can a Rust program do the native work the core's helper would do, which is to capture one process's audio through WASAPI's process loopback, capture a microphone, play on an output device it picks, and read input through Raw Input in sink mode, and does it build without Visual Studio (node 1.3.3)?
@@ -328,30 +301,3 @@ What we haven't run: Raw Input with the sim in front, which the take-control inp
 
 **Evidence:** `results/p02-rust-helper-2026-10-08-17-14-54.txt`.
 
-## 2026-10-08: A tray icon alone costs 1.0 MB of memory in Rust, 1.6 MB in .NET Native AOT, 5.1 MB in WinForms, and 39.7 MB over three processes in Electron
-
-**Asked:** what does a process that shows only a tray icon cost, idle, in each runtime the watcher could run in (node 1.3.1)?
-
-**Expected:** Electron well above the others, since its executable took 35 MB running as plain Node (measured on our development machine, 2026-10-06, with Node 22.23.1).
-
-**Found:** on our development machine, Windows 10.0.26200 with 16 logical processors, p01 started each program, waited 15s after its icon appeared, then left it idle for 60s.
-Memory is the private working set, which Task Manager's Memory column shows, summed over the program and every process it started:
-
-| Runtime | Processes | Memory | Working set | Private bytes | On disk |
-| --- | --- | --- | --- | --- | --- |
-| Node v22.23.1, no tray icon, for comparison | 2, with `conhost` | 11.0 MB | 38.4 MB | 16.7 MB | 83.0 MB |
-| Electron 43.4.0's main process | 3 | 39.7 MB | 165.9 MB | 104.7 MB | 347.4 MB |
-| .NET 9 WinForms, self-contained single file | 1 | 5.1 MB | 33.3 MB | 8.1 MB | 107.7 MB |
-| .NET 9 Native AOT, calling `Shell_NotifyIconW` | 1 | 1.6 MB | 11.3 MB | 3.3 MB | 1.1 MB |
-| Rust 1.95.0, calling `Shell_NotifyIconW` | 1 | 1.0 MB | 9.6 MB | 1.4 MB | 0.1 MB |
-
-- None of them used any processor time that Windows recorded in the 60s.
-- Electron started two processes beside its main one, of 15.4 MB and 6.3 MB.
-- Node's working set, 31.3 MB for `node` itself, agrees with the 29 MB measured on 2026-10-06.
-- The Native AOT build linked with Visual Studio 2022's `link.exe`, and found it only once the Visual Studio Installer's folder was on `PATH`.
-
-**Changed:** a watcher in Rust costs the pilot about 1 MB all day, a tenth of an idle Node process, and one in Electron about 40 MB.
-
-**Affects:** node 1.3's answer, and the watcher's row in [01-spine](01-spine.md#components).
-
-**Evidence:** `results/p01-tray-runtimes-2026-10-08-17-12-53.txt`.

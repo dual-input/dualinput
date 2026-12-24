@@ -1,7 +1,6 @@
 //! One desktop app for each data folder. Without it, a second start, from the Start menu while the app sits in the tray, would
 //! make a second tray icon and a second writer to the usage file. The first app holds a named pipe named for its data folder, and
-//! a second start that finds it writes what it was started for, and exits, so the running app opens its window
-//! (record/areas/install/01-installing-and-updating.md, "One program from login").
+//! a second start that finds it writes what it was started for, and exits, so the running app opens its window.
 //!
 //! The pipe is the lock as well as the line: Windows lets only one process create a pipe's first instance, so two apps
 //! started at once can't both take it. Its default security lets only this account's processes write to it, so another

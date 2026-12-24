@@ -1,7 +1,7 @@
 # Stage 11b outline: settled calls from the PC session
 
 The calls settled in the stage 11b PC session, from 2026-10-25 to 2026-10-31, one dated bullet per call, with the user's words where they gave them, and what was tried and dropped.
-[The cloud session's file](stage-11b-calls-cloud.md) holds the calls after these, and [the interface's tentative decisions](../../../../record/areas/interface/decisions.md) hold what both settled, so a value or a word here that a later bullet changes no longer holds.
+[The cloud session's file](stage-11b-calls-cloud.md) holds the calls after these, and the project memory's notes on [the EFB app](https://github.com/dual-input/memory/blob/main/parts/efb-app.md) and [the tray app](https://github.com/dual-input/memory/blob/main/parts/tray-app.md) hold what both settled, so a value or a word here that a later bullet changes no longer holds.
 
 ## Walk 1: install to the first sim start
 

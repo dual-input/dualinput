@@ -1,7 +1,6 @@
 //! The jobs a watcher would otherwise run beside the core: noticing the sim, starting the core and starting it again, writing
-//! our package, the firewall rule, and updates (record/areas/install/01-installing-and-updating.md). They run on one task, so
-//! each decision reads one state, and whatever blocks, a wait on a process, the network, or the disk, runs on a thread of its
-//! own and comes back as an event.
+//! our package, the firewall rule, and updates. They run on one task, so each decision reads one state, and whatever blocks,
+//! a wait on a process, the network, or the disk, runs on a thread of its own and comes back as an event.
 
 mod core;
 mod firewall;
@@ -30,18 +29,17 @@ use updates::{Found, Updates};
 pub use firewall::{FIX_FLAG, fix_and_exit};
 
 /// How often the app walks the processes for the sim while it holds none. `processes::sim_id`'s walk took 0.8ms of CPU, so
-/// a walk every 2s costs about 0.04% of one core (measured on our development machine, 2026-11-16,
-/// record/areas/install/log.md).
+/// a walk every 2s costs about 0.04% of one core (measured on our development machine, 2026-11-16).
 const WALK_EVERY: Duration = Duration::from_secs(2);
 /// How often it checks for an update, beside its start and each time the sim closes.
 const CHECK_EVERY: Duration = Duration::from_secs(3 * 60 * 60);
 /// The EFB app's note sends a pilot to Windows' startup list to turn Start with Windows back on, and Windows tells a running
 /// program nothing of it, so without this the switch stays wrong until the app next starts (measured on Windows 11,
-/// 2026-11-02, record/areas/install/log.md).
+/// 2026-11-02).
 const READ_WINDOWS_EVERY: Duration = Duration::from_secs(5);
 /// How long the sim has to close once asked, before the app stops waiting to start it again. The Steam edition closed 13s
-/// after the ask, asking the pilot nothing (measured on MSFS 2024, 2026-11-10, record/areas/install/log.md); the 2 minutes
-/// leave room for a sim slower to shut down, or one that asks the pilot first, which no run has shown.
+/// after the ask, asking the pilot nothing (measured on MSFS 2024, 2026-11-10); the 2 minutes leave room for a sim slower
+/// to shut down, or one that asks the pilot first, which no run has shown.
 const CLOSE_WAIT: Duration = Duration::from_secs(120);
 /// The argument the app starts with after an update that closed the sim, naming the sim's program, which it starts again.
 pub const START_SIM_FLAG: &str = "--start-sim";
@@ -580,8 +578,8 @@ impl Jobs {
     }
 
     /// Applies a downloaded update once the sim is closed, no session is held, and no core runs, since Update.exe kills
-    /// every program running from its folder (record/areas/install/01-installing-and-updating.md, "What holds an update
-    /// back"). An install the pilot asked for gets there itself: it closes the sim and quits the core.
+    /// every program running from its folder. An install the pilot asked for gets there itself: it closes the sim and
+    /// quits the core.
     fn install(&mut self, now: Instant) {
         // Update.exe would kill the app partway through a copy, and leave the copy's folder behind.
         let Some(release) = self.ready.clone().filter(|_| !self.writing_package) else {
@@ -721,9 +719,8 @@ pub fn installed() {
         log::line(&format!("starting with Windows wasn't turned on: {error}"));
     }
     // The pilot sees Setup.exe's splash for longer than a flash. An install takes about 0.3s on our development machine,
-    // and Setup.exe keeps its splash up while this hook runs, waiting up to 30s, so the hook waits 3s. (measured,
-    // record/areas/install/log.md, "2026-11-10: Velopack's splash stays up 0.3s to 1.0s on our install, so the app's
-    // install hook holds it 3s for the splash to play")
+    // and Setup.exe keeps its splash up while this hook runs, waiting up to 30s, so the hook waits 3s (measured,
+    // 2026-11-10).
     std::thread::sleep(Duration::from_secs(3));
 }
 

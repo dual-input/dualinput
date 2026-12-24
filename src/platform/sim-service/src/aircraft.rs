@@ -24,10 +24,9 @@ use crate::connections::Origin;
 /// names the same key, so change both together.
 pub const USER_CFG: &str = "sim.user-cfg";
 
-/// Steam's `UserCfg.opt`, then the Microsoft Store's
-/// (record/areas/install/01-installing-and-updating.md, "The packages folders"). `userCfgs` in
-/// tools/lib/install.ts, `USER_CFGS` in src/apps/desktop/src/places.rs, and `USER_CFGS` in
-/// tools/profile-author's cockpit.rs name the same files, so change all four together.
+/// Steam's `UserCfg.opt`, then the Microsoft Store's. `userCfgs` in tools/lib/install.ts,
+/// `USER_CFGS` in src/apps/desktop/src/places.rs, and `USER_CFGS` in tools/profile-author's
+/// cockpit.rs name the same files, so change all four together.
 const USER_CFGS: &str = r"%APPDATA%\Microsoft Flight Simulator 2024\UserCfg.opt;%LOCALAPPDATA%\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\UserCfg.opt";
 
 /// The facts changed, the search's result included.

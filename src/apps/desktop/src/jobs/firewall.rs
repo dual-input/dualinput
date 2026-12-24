@@ -1,8 +1,7 @@
 //! The firewall rule that lets other pilots' connections reach the core. Adding it needs an administrator, and a pilot who
 //! isn't one, prompted as the core first listens, gets block rules whatever they click, which win over allow rules. So the app
 //! reads the rules, which needs no administrator, and when none allows the core or a block rule names it, runs itself with
-//! the `runas` verb and `--fix-firewall`, which shows one UAC prompt, and that copy mends the rules and exits
-//! (record/areas/install/01-installing-and-updating.md, "The firewall rule").
+//! the `runas` verb and `--fix-firewall`, which shows one UAC prompt, and that copy mends the rules and exits.
 
 use std::path::Path;
 
@@ -130,8 +129,7 @@ fn each_rule(rules: &INetFwRules) -> Result<Vec<(INetFwRule, Rule)>, String> {
 }
 
 /// Reads the rules for `core`, which a program with no administrator did, all 896 of our development machine's (measured,
-/// 2026-10-18, record/areas/install/results/2026-10-18-windows-and-msfs-facts.txt). It blocks, so it runs on a thread of its
-/// own.
+/// 2026-10-18). It blocks, so it runs on a thread of its own.
 pub fn read(core: &Path) -> Result<Firewall, String> {
     let _com = Com::start()?;
     let rules = each_rule(&rules_collection()?)?;

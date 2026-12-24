@@ -852,9 +852,7 @@ fn a_profile_needs_a_maker_a_name_and_a_status_and_a_module_a_maker_or_null_and_
     );
 }
 
-/// Every entry takes `notes`, and none takes `description`, so one word names an entry's notes
-/// (record/areas/interface/decisions.md, "The profile format gains a name, a status, and an
-/// entry's notes").
+/// Every entry takes `notes`, and none takes `description`, so one word names an entry's notes.
 #[test]
 fn every_entry_takes_notes_and_none_takes_a_description() {
     let report = |field: &str, kind: &str| {

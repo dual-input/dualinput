@@ -1,7 +1,7 @@
 //! When the app starts a core. It wants one while the sim runs or a session file exists, so a pilot whose sim closed while
 //! the crew flies on keeps a core that comes back after a crash. A core that exits with a code other than 0 crashed, and
 //! starts again 2s later; one that exits with 0 chose to stop, by a quit or once the sim had closed, and none starts until
-//! the sim next starts (record/areas/install/01-installing-and-updating.md, "The sim and the core").
+//! the sim next starts.
 //!
 //! A core can exit with 0 for a run of the sim that closed while the next run was already starting, since the core takes a
 //! moment to exit, and that next run needs a core. So an exit with 0 stops nothing when the sim the app holds started while

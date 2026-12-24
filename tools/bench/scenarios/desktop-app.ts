@@ -1,9 +1,7 @@
 // The desktop app's jobs, on a stand-in install with a bench core as its dualinput-core.exe and
 // a stub named FlightSimulator2024.exe as the sim's process: starting the core with the sim and
-// again after a crash, writing our package, a second start, and update checks
-// (record/areas/install/01-installing-and-updating.md, "Cases for the bench" and "Budgets").
-// The app finds the sim by its program's name, so no sim and no other scenario may run beside
-// these.
+// again after a crash, writing our package, a second start, and update checks. The app finds the
+// sim by its program's name, so no sim and no other scenario may run beside these.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -19,7 +17,7 @@ import { BenchRun } from "../cores.ts"
 import { DesktopApp, DesktopBench, ended, figures, kill, running, writeFeed } from "../desktop.ts"
 import { BenchNetwork, host, join } from "../network.ts"
 
-/** The design's budgets for starting the core with the sim and again after a crash (record/areas/install/01-installing-and-updating.md, "Budgets"). */
+/** The design's budgets for starting the core with the sim and again after a crash. */
 const START_MS = 3_000
 /** How long the app's walk for the sim can take to come round, every 2s, with room for the start. */
 const WALK_MS = 2_500

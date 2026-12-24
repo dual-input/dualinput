@@ -315,9 +315,8 @@ export class DesktopLink {
  * The PowerShell that prints a process's CPU time in ms from the cycles Windows counts for it, over the processor's base
  * clock, at which its cycle counter runs. `TotalProcessorTime` can't judge an app this quiet: Windows charges it a whole
  * 15.625ms tick at a time, to whichever thread runs as the clock interrupt fires, so an app working in 1ms bursts read 5 to
- * 9 ticks over the same quiet minute, 0.130% to 0.234% of a core around a 0.2% budget (measured on our development
- * machine, 2026-11-11, record/areas/install/log.md, "2026-11-11: The bench read the desktop app's CPU in whole 15.6ms
- * clock ticks; read from cycles, the app uses 0.14% to 0.15% of a core").
+ * 9 ticks over the same quiet minute, 0.130% to 0.234% of a core around a 0.2% budget (measured on our development machine,
+ * 2026-11-11).
  */
 const CPU_MS = (pid: number) => `
 Add-Type -Namespace DualInputBench -Name Cycles -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool QueryProcessCycleTime(IntPtr process, out ulong cycles);'

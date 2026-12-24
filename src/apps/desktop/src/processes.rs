@@ -40,8 +40,8 @@ impl Drop for Object {
     }
 }
 
-/// Every running process, which took 2.8ms at 291 processes (measured on our development machine, 2026-10-18,
-/// record/areas/install/results/2026-10-18-windows-and-msfs-facts.txt).
+/// Every running process, which took 2.8ms at 291 processes (measured on our development machine,
+/// 2026-10-18).
 pub fn running() -> Vec<Running> {
     let mut all = Vec::new();
     // SAFETY: a snapshot of every process takes no pointer.
@@ -76,8 +76,7 @@ pub fn running() -> Vec<Running> {
 /// `NtQuerySystemInformation`'s process list names each process, and holds a record for each of its threads too, so it costs
 /// more with every thread the PC runs: a walk took 4.0ms of CPU at 348 processes and 7,146 threads, which at one walk every
 /// `WALK_EVERY` took the whole 0.2%, and Toolhelp's snapshot cost more. So the walk takes the process IDs alone, from
-/// `EnumProcesses`, and opens each process for its program's name (measured on our development machine,
-/// record/areas/install/log.md, 2026-11-16).
+/// `EnumProcesses`, and opens each process for its program's name (measured on our development machine, 2026-11-16).
 pub fn sim_id() -> Option<u32> {
     find_named(SIM)
 }
@@ -164,8 +163,7 @@ pub struct Held {
 
 impl Held {
     /// Opens the process `id` to wait on, while it runs, which a program with no administrator could do to another of the
-    /// pilot's processes (measured on our development machine, 2026-10-18, record/areas/install/results/
-    /// 2026-10-18-windows-and-msfs-facts.txt).
+    /// pilot's processes (measured on our development machine, 2026-10-18).
     pub fn open(id: u32) -> Option<Self> {
         // SAFETY: OpenProcess takes access rights, an inherit flag, and an ID.
         let handle = unsafe {
@@ -182,10 +180,8 @@ impl Held {
         // A core that just crashed has to read as gone. The port file, where a running core names its process, outlives a
         // crash, so otherwise the jobs find the dead core through it, wait on it, hear its exit at once, and loop, and its
         // restart waits until the loop ends. A process that has exited still opens, with the same ID and creation time,
-        // while anything holds it open, and something held a killed core's process for up to 1.2s on the bench. (measured,
-        // record/areas/install/log.md, "2026-11-16: A crashed core came back up to 1.2s late, because the desktop app took
-        // the dead core for a running one while something held its process open, and with that fixed it comes back in
-        // 2.03s to 2.06s")
+        // while anything holds it open, and something held a killed core's process for up to 1.2s on the bench (measured,
+        // 2026-11-16).
         // SAFETY: the handle stays open through the call, and a 0ms wait only reads whether the process has exited.
         if unsafe { WaitForSingleObject(handle.0, 0) } != WAIT_TIMEOUT {
             return None;

@@ -1,7 +1,5 @@
 // The desktop app's window. Every screen a pilot uses Dual Input through is in the EFB app, so this answers only a pilot who
-// asks why this app is always running: what it takes of the PC, what it does, and what quitting it costs
-// (record/areas/interface/decisions.md, "The desktop app shows Velopack's windows and its own figures, and the build designs
-// the rest").
+// asks why this app is always running: what it takes of the PC, what it does, and what quitting it costs.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
@@ -94,7 +92,7 @@ function StartWithWindows({ view, ask }: { view: View; ask: DesktopLink["ask"] }
 function Version({ version, view, ask }: { version: string; view: View; ask: DesktopLink["ask"] }) {
   const update = view.desktop.update
   const check = () => ask({ t: "check-for-updates" })
-  // What holds a ready update back, which the pilot ends first (record/areas/install/01-installing-and-updating.md, "Install now").
+  // What holds a ready update back, which the pilot ends first.
   const held = view.sessionHeld ? " It installs once you leave your session." : view.simRunning ? " It installs once the sim is closed." : ""
   return (
     <div className="flex items-center justify-between border-t border-border pt-2.5">

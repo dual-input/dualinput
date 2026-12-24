@@ -17,8 +17,7 @@ export const RELEASES = path.join(ROOT, "target", "releases")
 /** Where `vpk` is installed, inside the build's own folder, so nothing goes on the PATH. */
 const VPK_FOLDER = path.join(ROOT, "target", "vpk")
 /**
- * Setup.exe's folder takes this name, `%LOCALAPPDATA%\DualInput\`, so it never changes
- * (record/areas/install/01-installing-and-updating.md, "On disk").
+ * Setup.exe's folder takes this name, `%LOCALAPPDATA%\DualInput\`, so it never changes.
  */
 const PACK_ID = "DualInput"
 

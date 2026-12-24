@@ -1,7 +1,7 @@
 //! The desktop app's one window, and what its page asks of this side. A window costs 73 MB to 114 MB while it lives and gives
-//! it back once destroyed, and a hidden one keeps it, so closing it destroys it (measured on our development machine, 2026-10-18,
-//! record/areas/install/log.md, and 2026-11-04, record/areas/interface/log.md). It opens hidden and shows once its page has said
-//! how tall it is, so a pilot sees neither a white frame nor a jump.
+//! it back once destroyed, and a hidden one keeps it, so closing it destroys it (measured on our development machine, 2026-10-18
+//! and 2026-11-04). It opens hidden and shows once its page has said how tall it is, so a pilot sees neither a white frame nor a
+//! jump.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -114,8 +114,7 @@ pub fn open(app: &AppHandle, screen: Screen) {
         // The kit's `background`, for the moment before the page draws. tools/lib/desktop-pages.ts and
         // src/packages/ui/palette/palette.ts name the same color, so change all three together.
         .background_color(Color(10, 10, 10, 255));
-    // WebView2's data goes beside Velopack's folder, so an uninstall deletes it too
-    // (record/areas/install/01-installing-and-updating.md, "On disk").
+    // WebView2's data goes beside Velopack's folder, so an uninstall deletes it too.
     if let Ok(local) = app.path().local_data_dir() {
         builder = builder.data_directory(local.join("DualInput").join("webview"));
     }

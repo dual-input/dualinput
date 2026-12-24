@@ -1,9 +1,7 @@
 // Go to, which the EFB app labels Join, between bench cores in a session: the pilot flying's
 // spot from their position, the ground, and their engines, Join from the world map through a fake
 // menu script, Set up only with each ground start and Join now in the air through to Ready to fly,
-// a step that fails, and each reason Join is unavailable (record/areas/session/02-units.md, "Go
-// to" and "Cases for the bench"; record/areas/interface/decisions.md, "Join takes a joiner from the
-// world map into the PF's flight, or only sets it up").
+// a step that fails, and each reason Join is unavailable.
 
 import assert from "node:assert/strict"
 import { test, type TestContext } from "node:test"

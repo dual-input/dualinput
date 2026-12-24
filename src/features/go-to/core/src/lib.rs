@@ -1,11 +1,9 @@
 //! Go to, which the EFB app labels Join: the pilot flying's core writes where they are, and a
 //! pilot out of the flight, at Free flight's world map, has the menu script set the world map to
 //! the pilot flying's aircraft, their livery, and their spot, with the start their engines and
-//! the ground call for, and with Join now also start the flight and press Ready to fly
-//! (record/areas/session/02-units.md, "Go to"; record/areas/interface/decisions.md, "Join takes
-//! a joiner from the world map into the PF's flight, or only sets it up"). Flight-model sync then
-//! puts the joiner's aircraft exactly where the pilot flying's is, heading included, as it does
-//! for every pilot who enters the flight.
+//! the ground call for, and with Join now also start the flight and press Ready to fly.
+//! Flight-model sync then puts the joiner's aircraft exactly where the pilot flying's is, heading
+//! included, as it does for every pilot who enters the flight.
 
 mod join;
 
@@ -229,9 +227,7 @@ impl GoTo {
                 .aircraft_facts()
                 .and_then(|facts| facts.livery.clone())
                 // The Baron 58P read no `A:LIVERY NAME`, and its livery is in its title
-                // (measured on MSFS 2024, 2026-11-17, record/areas/session/log.md, "In the sim,
-                // Join set the world map and started the flight within 0.9s, and active pause
-                // followed from our EFB app's code in 264ms, once the menu script parsed").
+                // (measured on MSFS 2024, 2026-11-17).
                 .filter(|livery| !livery.is_empty()),
         })
     }

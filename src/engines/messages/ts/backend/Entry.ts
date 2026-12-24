@@ -2,8 +2,7 @@
 import type { Kind } from "./Kind.ts";
 
 /**
- * A member's entry, which each member writes about itself
- * (record/areas/session/01-roles-and-members.md, "The member list").
+ * A member's entry, which each member writes about itself.
  */
 export type Entry = { 
 /**

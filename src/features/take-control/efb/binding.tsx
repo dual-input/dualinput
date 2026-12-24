@@ -1,7 +1,7 @@
-// The key or button that takes control, and whether it takes a press or a hold (record/areas/control/01-take-control.md,
-// "The binding"). A pilot binds it here, in the sim, with the sim's window in front, where a bound key counts. The core
-// hands over the next press, which this section writes into the setting, so the setting changes as any setting does, and
-// the core helper's service sends the helper the new binding.
+// The key or button that takes control, and whether it takes a press or a hold. A pilot binds it here, in the sim, with
+// the sim's window in front, where a bound key counts. The core hands over the next press, which this section writes
+// into the setting, so the setting changes as any setting does, and the core helper's service sends the helper the new
+// binding.
 
 import { Button, Choice, Kbd, part, useMoment } from "@dualinput/ui"
 import { X } from "lucide-react"

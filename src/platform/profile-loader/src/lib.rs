@@ -651,9 +651,9 @@ impl Profiles {
 
 /// The match check's comparison: a member with no profile, or without the session's, is an
 /// error, even when every member shows it, since state sync, pointer sync, and avatars find
-/// nothing to load (record/areas/session/02-units.md, "The match check"). The words are the
-/// frames' (`HEADS_UP` in experiments/areas/interface/bench/src/frames/home.tsx), from the side of
-/// the pilot reading them, `mine` (user, 2026-11-17).
+/// nothing to load. The words are the frames' (`HEADS_UP` in
+/// experiments/areas/interface/bench/src/frames/home.tsx), from the side of the pilot reading them,
+/// `mine` (user, 2026-11-17).
 fn compare(values: &[(String, Bundle)], mine: Option<usize>) -> Option<Found> {
     if values.iter().any(|(_, v)| *v == Bundle::NoProfile) {
         return Some(Found {

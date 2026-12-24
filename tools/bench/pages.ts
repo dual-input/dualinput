@@ -140,9 +140,9 @@ export class FakePage {
 /**
  * The menu script, as the bench fakes it: a page that joins as `menu-script` and answers the
  * sim service's ask with the master page the scenario gives, `main` for the main menu's and
- * `in-game` for a flight's, and each world map request as `answer` says, by default as done
- * (record/areas/session/02-units.md, "The menu script"). Its aircraft list holds `aircraft`, and
- * the flight it starts loads the one selected, as the sim's load signals it on the core's stand-in.
+ * `in-game` for a flight's, and each world map request as `answer` says, by default as done. Its
+ * aircraft list holds `aircraft`, and the flight it starts loads the one selected, as the sim's
+ * load signals it on the core's stand-in.
  */
 export class FakeMenuScript extends FakePage {
   /** Each world map request, oldest first. */
@@ -245,7 +245,7 @@ export class FakeEfbApp extends FakePage {
   /**
    * Makes rate and pause's part's toolbar call, as the EFB app's part does, by playing
    * `Pause_EX1` with active pause's flag, 4, on `core`'s stand-in, which the sim sends when the
-   * call turns it on or off (record/areas/session/02-units.md, "Rate and pause").
+   * call turns it on or off.
    */
   makesToolbarCall(core: Core): void {
     this.client.onUnit("rate-and-pause", (body) => {

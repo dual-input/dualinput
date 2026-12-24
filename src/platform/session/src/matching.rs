@@ -1,7 +1,6 @@
 //! The match check: each item's owner hands the session crate its value whenever it changes,
 //! this core writes its own values into its `MATCH` key, and every core compares every
-//! member's values item by item, with each item's own comparison
-//! (record/areas/session/02-units.md, "The match check").
+//! member's values item by item, with each item's own comparison.
 
 use kernel::Cx;
 use messages::session::{self as wire, Difference, Installed, MatchItem, MatchValues, Severity};

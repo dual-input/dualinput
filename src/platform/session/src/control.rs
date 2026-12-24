@@ -1,7 +1,5 @@
 //! Control: the one value of who flies, a generation and the pilot flying's ID, which every
-//! change raises, and which rides the session channel as its own key
-//! (record/areas/session/02-units.md, "Control"; record/areas/network/01-between-machines.md,
-//! "Control").
+//! change raises, and which rides the session channel as its own key.
 
 use kernel::{Cx, View};
 use messages::cockpit::CAUGHT_UP;
@@ -153,7 +151,7 @@ pub(crate) fn build_take(me: &Session, _: &View) -> Option<TakeControl> {
 
 /// The session crate's own guard on control: the take-control input is live only while its
 /// pilot is in the flight, after preflight, so nobody takes control in the main menu or at
-/// the gate before the countdown (record/areas/session/01-roles-and-members.md, "The PF").
+/// the gate before the countdown.
 pub(crate) fn own_guard(me: &Session, _: &TakeControl, _: &View) -> Result<(), String> {
     let Some(mine) = me.me() else {
         return Err("There's no session".into());

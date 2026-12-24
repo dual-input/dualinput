@@ -30,8 +30,7 @@ const POLL: Duration = Duration::from_millis(500);
 const POLL_WITHIN: u64 = 2_000_000;
 
 /// How long a sample may go unsent, in µs, which keeps a parked aircraft from going 15s with
-/// none, after which a receiving machine removes its copy
-/// (record/areas/session/01-roles-and-members.md, "The traffic and ATC host").
+/// none, after which a receiving machine removes its copy.
 const HEARTBEAT: u64 = 5_000_000;
 
 /// The radius aircraft and helicopters are polled within, the most the SDK allows, in meters

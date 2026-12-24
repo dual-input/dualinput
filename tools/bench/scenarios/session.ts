@@ -1,8 +1,7 @@
 // The session: two cores, each on the stand-in sim, joined through the bench's backend and
 // relay, with a fake desktop app on each sending the session crate's commands: who is in the
 // flight, preflight and its hold, control's passes, leaving and quitting, a restarted core,
-// the match check, and when a core exits (record/areas/session/02-units.md, "Cases for the
-// bench").
+// the match check, and when a core exits.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

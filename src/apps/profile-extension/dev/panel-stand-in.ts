@@ -185,9 +185,9 @@ const INSPECTING: Record<string, Scene> = {
 
 /**
  * Adding the loaded aircraft, from aircraft loaded on 2026-11-26 and the paths and titles the core logged for them
- * (experiments/areas/aircraft/results/2026-11-26-c172-and-pc-6-loads.txt), the Baron's title from 2026-11-17
- * (record/areas/session/log.md). The profiles' variants are hypothetical, and each suggestion is what the design's rule
- * gives: a preset's title words that its folder's name doesn't hold, separators aside, and a folder's last part.
+ * (experiments/areas/aircraft/results/2026-11-26-c172-and-pc-6-loads.txt), the Baron's title from 2026-11-17. The
+ * profiles' variants are hypothetical, and each suggestion is what the design's rule gives: a preset's title words that
+ * its folder's name doesn't hold, separators aside, and a folder's last part.
  */
 function adding(view: Omit<AddView, "cover" | "named" | "variants"> & Partial<AddView>, status: Status): Scene {
   return { status, unpinned: false, body: { kind: "add", add: { cover: null, named: { preset: null, folder: null }, variants: [], ...view } }, recorder: recorderFor(status), build: buildFor(status), mcp: NOT_SET_UP, changes: null }

@@ -1,7 +1,6 @@
 //! Take-control, the feature that lets a pilot become the pilot flying, from a bound key or
 //! hardware button or from the button under the EFB app's tabs, and marks each pass of control on
-//! every machine in the flight with a cue and a notification
-//! (record/areas/control/01-take-control.md).
+//! every machine in the flight with a cue and a notification.
 //!
 //! Every way of asking meets one request of the session crate's, whose guards decide, and a
 //! refused press answers with a cue of its own, since a pilot pressing hardware in VR may not be
@@ -126,7 +125,7 @@ fn holds_control(session: &Session) -> bool {
 
 /// The pilot flying, while this core's link to them is lost. A pilot flying who left the session
 /// counts as gone rather than lost, since their Leave's close says they've gone, so no warning
-/// shows (record/areas/network/01-between-machines.md, "Leaving").
+/// shows.
 fn lost_pf(session: &Session, network: &Network) -> Option<PilotId> {
     let pf = session.pf()?;
     (session.me() != Some(pf) && session.members().contains(&pf) && !network.up(&pf)).then_some(pf)
@@ -135,14 +134,13 @@ fn lost_pf(session: &Session, network: &Network) -> Option<PilotId> {
 /// The warning while the link to the PF is lost. Taking control then raises control's generation,
 /// so on reconnect it wins, the PF's aircraft moves to this pilot's, and what the PF changed alone
 /// is undone. The line names none of that, so the pilot opens its Learn more, where the docs weigh
-/// it (record/areas/interface/decisions.md, "Take control is a held button under the tabs").
+/// it.
 const WARNING: &str = "If you take control, your session might desync.";
 
 impl TakeControl {
     /// The sounds run the whole of a session, so the cues play for a pilot who takes control from
     /// the buttons alone. The binding does too, though the service wants nothing of the helper
-    /// for it until a key or button is set, so a pilot can bind mid-session
-    /// (record/areas/control/01-take-control.md, "What it registers").
+    /// for it until a key or button is set, so a pilot can bind mid-session.
     fn started(_: &mut TakeControl, _: &SessionStarted, cx: &mut Cx) {
         core_helper_service::sounds(cx, true);
         core_helper_service::watch(cx, INPUT, true);
@@ -182,9 +180,9 @@ impl TakeControl {
         me.ask(cx);
     }
 
-    /// What the binding and the button both ask (record/areas/control/01-take-control.md, "Taking
-    /// control"). This pilot holding control, and the input not counting, end it with no cue,
-    /// where the session crate's own guard would deny the request and play the refusal.
+    /// What the binding and the button both ask. This pilot holding control, and the input not
+    /// counting, end it with no cue, where the session crate's own guard would deny the request and
+    /// play the refusal.
     fn ask(&mut self, cx: &Cx) {
         let session = cx.read::<Session>();
         if holds_control(session) {
@@ -241,7 +239,7 @@ impl TakeControl {
 
     /// The cue and the notification, on every machine whose pilot is in the flight, at each pass
     /// from one pilot to another: not a joiner's first hearing of who flies, and not a machine
-    /// whose pilot just left the flight (record/areas/control/01-take-control.md, "A pass").
+    /// whose pilot just left the flight.
     fn passed(me: &mut TakeControl, passed: &ControlPassed, cx: &mut Cx) {
         me.hold_warning(cx);
         let Some(before) = passed.before.filter(|before| before.pf != passed.after.pf) else {

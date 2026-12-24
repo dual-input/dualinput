@@ -1,6 +1,5 @@
 //! The session's keys as this core holds them: each key's newest value by its stamp, one
-//! copy for each member of a key every member writes, and one for any other key
-//! (record/areas/network/01-between-machines.md, "Channels").
+//! copy for each member of a key every member writes, and one for any other key.
 
 use std::collections::BTreeMap;
 
@@ -20,9 +19,9 @@ pub(crate) struct Store {
     values: BTreeMap<(u16, Option<PilotId>), Held>,
 }
 
-/// The most members whose own copy of a key this core holds. No crew comes near it, and it bounds
-/// what a crewmate's crafted messages can make this core hold, and dial, since each member it holds
-/// an entry for and has no link to is dialed after every message.
+/// The most members whose own copy of a key this core holds, over the 25 pilots we support. It
+/// bounds what a crew member's crafted messages can make this core hold, and dial, since each
+/// member it holds an entry for and has no link to is dialed after every message.
 const MOST_WRITERS: usize = 32;
 
 /// Where a key's value sits: under its writer for a member's own key, and once for the

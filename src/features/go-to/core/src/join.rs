@@ -1,5 +1,5 @@
 //! Join: the world map's requests, each sent once the one before has answered, so a step that
-//! fails stops the rest and says which it was (record/areas/session/02-units.md, "Go to").
+//! fails stops the rest and says which it was.
 
 use std::collections::VecDeque;
 use std::time::Duration;

@@ -1,6 +1,5 @@
 //! Joining and leaving: Host, Join, the join from the clipboard, Leave, and Quit; the session
-//! file; a core that starts and finds one; and when the core exits
-//! (record/areas/session/02-units.md, "Joining and leaving" and "The session file").
+//! file; a core that starts and finds one; and when the core exits.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
@@ -25,7 +24,7 @@ use crate::{Held, Session, SessionEnded, SessionStarted, control, matching, pref
 
 /// A pilot flying who leaves passes control as an ordinary handover, and closes this long
 /// after, since a goodbye sent just before a close can be lost, and the leaving core writes
-/// the new control value itself (record/areas/network/01-between-machines.md, "Leaving").
+/// the new control value itself.
 const CLOSE_AFTER_PASSING: Duration = Duration::from_secs(1);
 
 /// Host or Join, waiting for the backend's answer.
@@ -437,8 +436,7 @@ pub(crate) fn endpoint_bound(me: &mut Session, _: &EndpointBound, _: &mut Cx) {
 }
 
 /// The core started and found a session file: it raises the restart count, writes it, and
-/// dials the crew it holds, as a late joiner, or with no crew, takes control as a host does
-/// (record/areas/network/01-between-machines.md, "A session file after a long outage").
+/// dials the crew it holds, as a late joiner, or with no crew, takes control as a host does.
 pub(crate) fn session_file(me: &mut Session, bytes: Option<&[u8]>, cx: &mut Cx) {
     let Some(bytes) = bytes else {
         return;
@@ -767,8 +765,7 @@ impl Session {
 }
 
 /// The core exits once the sim has closed and no session is held, whatever the desktop app has
-/// open (record/areas/session/02-units.md, its note on the desktop app). A core that started with
-/// no sim waits for one, so only a sim that ran and closed counts.
+/// open. A core that started with no sim waits for one, so only a sim that ran and closed counts.
 pub(crate) fn check_exit(me: &mut Session, cx: &mut Cx) {
     if me.held.is_some() || me.asking.is_some() || me.quitting {
         return;

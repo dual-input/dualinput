@@ -1,8 +1,7 @@
 // Rate and pause between bench cores in a session in the Baron 58P, each with a fake EFB app whose
 // part makes the toolbar's call on its stand-in: active pause from either pilot, the flag that
 // comes back, two presses at once and twice within a round trip, the simulation rate, the EFB app
-// reconnecting, the pilot flying in the pause menu, and the time of day
-// (record/areas/session/02-units.md, "Cases for the bench").
+// reconnecting, the pilot flying in the pause menu, and the time of day.
 
 import assert from "node:assert/strict"
 import { test, type TestContext } from "node:test"
@@ -19,11 +18,11 @@ import { type FakeApp, FakeEfbApp } from "../pages.ts"
 /** A pilot: a core with the bench's network, its sim running, the fake desktop app the session's commands go through, and a fake EFB app whose part makes the toolbar's call. */
 type Pilot = { core: Core; app: FakeApp; efb: FakeEfbApp; name: string }
 
-/** `Pause_EX1`'s flags: active pause, and the pause menu's sim pause (record/areas/session/02-units.md, "Rate and pause"). */
+/** `Pause_EX1`'s flags: active pause, and the pause menu's sim pause. */
 const ACTIVE = 4
 const MENU = 8
 
-/** A following machine's active pause, applied within this long of the key arriving (record/areas/session/02-units.md, "Budgets"). */
+/** A following machine's active pause, applied within this long of the key arriving. */
 const PAUSE_BUDGET_MS = 500
 
 async function pilot(t: TestContext, run: BenchRun, net: BenchNetwork, name: string): Promise<Pilot> {

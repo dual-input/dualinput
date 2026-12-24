@@ -3,7 +3,6 @@ import type { WorldMapRequest } from "./WorldMapRequest.ts";
 
 /**
  * A world map request, which the sim service sends the menu script as a `unit` message, with
- * the number of the call its answer names (record/areas/session/02-units.md, "The menu
- * script").
+ * the number of the call its answer names.
  */
 export type WorldMapCall = { call: number, request: WorldMapRequest, };

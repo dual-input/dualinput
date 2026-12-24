@@ -1,5 +1,5 @@
 //! Rate and pause's messages: its two session keys, the `unit` message its part in the EFB app
-//! hears, and the time of day's match item (record/areas/session/02-units.md, "Rate and pause").
+//! hears, and the time of day's match item.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

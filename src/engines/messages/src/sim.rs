@@ -182,8 +182,7 @@ pub enum FromMenuScript {
 }
 
 /// A world map request, which the sim service sends the menu script as a `unit` message, with
-/// the number of the call its answer names (record/areas/session/02-units.md, "The menu
-/// script").
+/// the number of the call its answer names.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "sim/")]
 pub struct WorldMapCall {

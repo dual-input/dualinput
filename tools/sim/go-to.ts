@@ -1,11 +1,10 @@
-// Go to's cases in the sim, in one session with someone at the sim (record/areas/session/02-units.md,
-// "Go to"): Join now from Free flight's world map with the pilot flying parked cold and dark, then
-// with their engines running, then in the air. Each time, the world map starts the joiner at the
-// pilot flying's coordinates, in the start their engines and the ground call for, and flight-model
-// sync puts the aircraft at the pilot flying's at once, heading and altitude included, during the
-// Ready to fly cutscene. A bench core plays the pilot flying, James, in a Baron 58P on a stand-in sim
-// on KSFO's apron, and the real core, built from this tree, joins James's session as Adam. It writes
-// the report to report.txt in the run's folder.
+// Go to's cases in the sim, in one session with someone at the sim: Join now from Free flight's world
+// map with the pilot flying parked cold and dark, then with their engines running, then in the air.
+// Each time, the world map starts the joiner at the pilot flying's coordinates, in the start their
+// engines and the ground call for, and flight-model sync puts the aircraft at the pilot flying's at
+// once, heading and altitude included, during the Ready to fly cutscene. A bench core plays the pilot
+// flying, James, in a Baron 58P on a stand-in sim on KSFO's apron, and the real core, built from this
+// tree, joins James's session as Adam. It writes the report to report.txt in the run's folder.
 //
 //   node tools/build.ts install                   with the sim closed, so our package holds this
 //                                                  tree's menu script and WASM module

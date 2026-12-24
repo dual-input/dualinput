@@ -1,7 +1,7 @@
 //! The session's messages: the session channel, which carries the session's keys between
 //! cores; the key, its writers, and its stamp, which every feature's own keys use; the
 //! session crate's own keys; the match check's items; and the session crate's slice,
-//! commands, and setting (record/areas/session/02-units.md).
+//! commands, and setting.
 
 use std::marker::PhantomData;
 
@@ -71,7 +71,7 @@ impl<T> Clone for Key<T> {
 impl<T> Copy for Key<T> {}
 
 /// The control value: a generation, raised by every change of pilot flying, and the pilot
-/// flying's ID (record/areas/network/01-between-machines.md, "Control").
+/// flying's ID.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Control {
     pub generation: u64,
@@ -198,8 +198,7 @@ pub struct Preflight {
     pub phase: Phase,
 }
 
-/// Where preflight stands, which every core follows from the pilot flying's
-/// (record/areas/session/02-units.md, "Preflight").
+/// Where preflight stands, which every core follows from the pilot flying's.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "session/")]
@@ -302,8 +301,9 @@ pub enum Attempting {
 #[ts(export, export_to = "session/")]
 pub struct Attempt {
     pub on: Attempting,
-    /// Whether the backend found a join's code, and it's reaching the crew, which never gives up
-    /// on its own, rather than waiting on the backend.
+    /// Whether the backend found a join's code, and it's reaching the crew, rather than waiting on
+    /// the backend. It goes on until a member answers, the backend says the session is over, or 30
+    /// minutes pass.
     pub dialing: bool,
     /// The code a join tries, which the EFB app shows in its box, since a join can start from the
     /// clipboard.
@@ -381,7 +381,7 @@ pub struct Difference {
 /// How much a difference matters: an error says something will likely go wrong, a warning
 /// that it might, and an info states a limit, such as avatars' for a model a machine can't
 /// read, with nothing gone wrong. None stops the flight (record/areas/product/03-v1-scope.md,
-/// "Preflight match check"; record/areas/session/02-units.md, "The match check").
+/// "Preflight match check").
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export, export_to = "session/")]

@@ -1,7 +1,6 @@
 //! Preflight: the pilot flying's core sets the session's aircraft, counts who is ready, and
 //! ends preflight on a 3s countdown, and every core holds its aircraft still through
-//! preflight while its pilot is in the flight (record/areas/session/02-units.md,
-//! "Preflight").
+//! preflight while its pilot is in the flight.
 
 use std::time::Duration;
 
@@ -262,8 +261,7 @@ pub(crate) fn ended(me: &mut Session, cx: &Cx) {
     }
     held.ended_seen = true;
     // The session's budget holds its keys and members under 1 MB, and preflight's end is
-    // when every member has written all of its own (record/areas/session/02-units.md,
-    // "Budgets").
+    // when every member has written all of its own.
     tracing::info!(
         bytes = held.store.bytes(),
         members = held.others.len() + 1,

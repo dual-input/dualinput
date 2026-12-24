@@ -2,10 +2,10 @@
 // BlurPage loads into the sim's menu document. It joins the core as `menu-script`, and when
 // the sim service asks, as its socket joins, it reports the master page, `MasterPage` in the
 // main menu and `MasterPage_InGame` in a flight, which tells a core that found the sim already
-// running where the pilot is (record/areas/session/02-units.md, "The menu script";
-// record/areas/core/03-sim-seam-and-wasm-module.md, "Leaving Starting"). From then on it reports
-// each change, which is how the aircraft picker and Join know the pilot is at the world map. It
-// also makes the world map's requests the sim service hands it, which Join sends (world-map.ts).
+// running where the pilot is (record/areas/core/03-sim-seam-and-wasm-module.md, "Leaving
+// Starting"). From then on it reports each change, which is how the aircraft picker and Join
+// know the pilot is at the world map. It also makes the world map's requests the sim service
+// hands it, which Join sends (world-map.ts).
 //
 // It touches no input, so it has nothing to fail open from.
 
@@ -22,7 +22,7 @@ const COMPONENT = "menu-script"
 /** The unit its report goes to, which asks for it. `MENU_UNIT` in src/engines/messages/src/sim.rs names it too. */
 const UNIT = "sim-service"
 
-/** How often it looks for a change of page, in milliseconds (record/areas/session/02-units.md, "The menu script"). */
+/** How often it looks for a change of page, in milliseconds. */
 const WATCH_MS = 500
 
 /**
@@ -30,9 +30,7 @@ const WATCH_MS = 500
  * `MasterPage_InGame`, so a flight's master page decides first (measured on MSFS 2024,
  * 2026-10-06). The world map shows as the large page component `FreeFlightPage` over the main
  * menu's master page (the same day), and the menu script found it in this form (measured on MSFS
- * 2024, 2026-11-17, record/areas/session/log.md, "In the sim, Join set the world map and started
- * the flight within 0.9s, and active pause followed from our EFB app's code in 264ms, once the
- * menu script parsed").
+ * 2024, 2026-11-17).
  */
 function masterPage(): MenuPage {
   if (document.querySelector('ui-resource-element[name="MasterPage_InGame"]')) return "in-game"

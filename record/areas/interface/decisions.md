@@ -4,34 +4,8 @@ What stage 11b's design of the apps has settled so far, each with the findings b
 The apps' design in this area confirms each one, changes it, or drops it, as [stage 11b](../build/plan.md#11b-the-apps) writes it, and the user leads that design.
 Its decisions about the EFB app, the banner, the kit their pages draw with, and Dual Input's icon moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-18, under [EFB app](https://github.com/dual-input/memory/blob/main/parts/efb-app.md), so a link to one of them finds no heading here: `node tools/memory.ts part efb-app` lists them, and `node tools/memory.ts search <words>` finds what one said.
 Its decision that Go to runs through the menu script, so BlurPage stays, moved the same day, to [why the world map's requests go through a script in the menu](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-the-world-maps-requests-go-through-a-script-in-the-menu.md), under [the menu](https://github.com/dual-input/memory/blob/main/parts/sim/menu.md).
+Its decisions on Join and the take-control button moved on 2026-12-24, to [how Join sets up a joiner's flight](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-join-set-up-a-joiners-flight.md) and [how a pilot takes control](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-pilot-take-control.md).
 The ones left here are about other parts of Dual Input, and move with those parts.
-
-## Join takes a joiner from the world map into the PF's flight, or only sets it up
-
-- **Decided:** Join is a convenience: it lets a following pilot spawn in at the pilot flying with a single click (user, 2026-11-22).
-  Go to, which the EFB app labels Join, sits at the end of the pilot flying's (PF's) row in a joiner's crew list, offered at Free flight's world map, and a press asks first, in the kit's confirm popover, with two answers:
-  - Set up only: the menu script sets the PF's aircraft, their livery where the joiner has it, and their spot by its coordinates, with the start their engines and the ground call for, and the joiner starts the flight.
-  - Join now: the same, then the script starts the flight and presses Ready to fly.
-    Its button takes the sim's own flight-button yellow, `#FFDE03` with `#242934` text, the world map's Start flight button's `--colorSpecial` and `--colorSpecial_Content` (read in fs-base-ui 0.1.10, `components/shared/variables.css`).
-
-  So loading a pilot's flight for them, which [03-v1-scope](../product/03-v1-scope.md#preflight) leaves out of v1, is in v1 from the world map, and Go to from any other page stays [an idea](../product/ideas.md#the-pfs-spot-on-the-world-map).
-  The spot is where the PF's aircraft is, which the world map's departure search takes as decimal coordinates, and its start is the one the spot's list names "Airborne - 1500 Feet" while the PF is in the air, "On ground - Ready for takeoff" while an engine of theirs runs on the ground, and "On ground - Shut down" otherwise, so a joiner who starts cold and dark is on foot beside the aircraft (user, 2026-12-06; [a flight at a given spot][spot]).
-  Flight-model sync then places the joiner's aircraft at the PF's at once, heading and altitude included, which the world map's starts don't take ([where a joiner's aircraft goes](https://github.com/dual-input/memory/blob/main/notes/how-it-works/where-does-a-joiners-aircraft-go-as-they-enter-the-flight.md)).
-  Join is disabled, and says why, while the PF has loaded no flight, while the joiner lacks the PF's aircraft, while the joiner is in a flight in another aircraft, which it says to end (user, 2026-11-01), and while Dual Input has no copy of BlurPage.
-  Its words name the PF and never use he or she, since Dual Input doesn't know a pilot's pronouns (user, 2026-10-29).
-  A step that fails says which one ([Go to](../session/02-units.md#go-to)), in a toast that waits until the EFB shows our app, so a pilot who presses Join and closes the EFB still sees it, and Join stays hidden while this pilot's own flight loads (user, 2026-11-17).
-  Its toasts say no more than the pilot needs: "Departure set. Start the flight when you're ready." after Set up only, and "Join couldn't set your departure." where the spot fails (user, 2026-12-06).
-  Settled by the user on 2026-10-29, and the spot by its coordinates on 2026-12-06, in place of the PF's stand or a runway at their departure airport, after a stand Join showed as "none N" matched none of the world map's and started a joiner on a runway (reported by the user, 2026-12-06).
-- **Because:**
-  - v1 left it out on 2026-10-05 because Go to would have had to start from whatever page the pilot was on, which would add days to v1's build ([03-v1-scope](../product/03-v1-scope.md#preflight)).
-    Since [Dual Input's one full window is its EFB app](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-efb-app-dual-inputs-one-full-window.md), and the EFB opens at Free flight's world map, Go to is offered only there, so it starts from one page.
-  - Every request Go to makes ran in the menu's document, `mainUi`, at the world map: the aircraft, the livery, and `launchFlight` ([setting up a flight on the world map][p08]), and the spot and its start, which put a C172 0.21m from the coordinates typed, on the ground with its engine off or running as its start said ([a flight at a given spot][spot]).
-    Our script, brought in by our copy of BlurPage, made those requests and pressed Ready to fly from a closed sim ([taking the sim to Ready to fly][p10]).
-  - The PF's spot by its coordinates holds wherever they are on the ground, at a stand or taxiing, and needs no flight file, where a stand by its name failed to match; an airborne start from coordinates hasn't run.
-  - Set up only keeps a pilot's chance to set the fuel, the payload, or the weather before the flight starts (user, 2026-10-29).
-- **Leaves out:**
-  - The PF's heading and altitude, which the world map's starts don't take, and the PF's movement while the joiner loads, which flight-model sync's placement covers.
-  - A pilot in walkaround whom the placement leaves where the aircraft stood, after it turns to the PF's heading.
 
 ## The Coherent GT check covers the CSS we ship into the sim
 
@@ -126,20 +100,6 @@ Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)
   Settled by the user on 2026-10-25.
 - **Because:** a display name equal to the username would otherwise be scrubbed, and display names make a crew's recordings readable to us.
 
-## Take control is a held button under the tabs, with one hold of 0.35s
-
-- **Decided:** one large button sits under the tab bar on every tab.
-  A click does nothing, and holding it fills a narrow bar left of the label, which appears at once on the press, so a fast clicker sees it needs a hold.
-  The hold is 0.35s, and a bound key's long press moves to 0.35s with it, so the gesture has one number; this changes [the binding](../control/01-take-control.md#the-binding)'s and [the scope's](../product/03-v1-scope.md#take-control-key) 1s.
-  The bound key's name shows as an outline at the button's other end, and with no key bound there's none.
-  The PF sees the same element as a state, "You have control", in a sky tint.
-  Lines go under the button with an icon of their own: while catching up, a neutral spinner and "Taking control disabled while you catch up", with the button dimmed; while the link to the PF is lost, the amber triangle and "If you take control, your session might desync.", then Learn more, in medium weight with the external-link icon so it reads as a link in the line's own amber, which opens in the pilot's browser the section of the docs for pilots on taking control while the connection is down, `https://docs.dualinput.app/pilots/who-flies#taking-control-while-the-connection-is-down`, which [stage 22e](../build/plan.md#22e-the-docs) will publish, naming the PF's aircraft jumping to this pilot's when the PF reconnects, with a toast, "Opening the docs on your desktop", since it opens behind the sim (user, 2026-11-25).
-  The lost link's notification on the banner carries the same line as its detail, with no Learn more, since no notification carries a button in v1.
-  Settled by the user on 2026-10-31 and 2026-11-25.
-- **Because:** a takeover through a lost link raises control's generation, so on reconnect it wins, the old PF's aircraft moves to the new PF's, and their solo changes are dropped and undone by a catch-up ([between machines](../network/01-between-machines.md#control)), which a pilot reaching for the key should read first.
-  The line warns without explaining, so the pilot opens Learn more, where the docs lay out that trade-off and the pilot decides (user, 2026-11-25).
-- **Leaves out:** left-aligning the label when a binding is set, which the user skipped for now.
-
 ## A visible lock is a red-orange layer with its words, and the warning a gray one that blocks nothing
 
 - **Decided:** each lock is a layer over the whole display, the bridge's overlay in [what the bridge owns](../architecture/02-code-map.md#what-the-bridge-owns), as stage 19 built it ([pointer sync log](../pointer-sync/log.md#2026-10-25-stage-19-builds-pointer-sync-and-a-pfs-press-made-before-the-pms-catch-up-ask-reaches-the-pf-drops-on-the-pm); read in `src/platform/panel-bridge/src/locks.ts`, `RED_ORANGE`, `GRAY`, and `WARNING`):
@@ -176,8 +136,5 @@ Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)
   Authors' standards differ, so `complete` is a claim most can make honestly, and `flawless` admits no issue at all, for a pilot who wants a crew's best experience.
   The key isn't `rating`, which stays free for a rating pilots may give profiles later.
 
-[p08]: https://github.com/dual-input/memory/blob/main/notes/findings/how-does-code-set-up-a-flight-on-the-world-map.md
-[p10]: https://github.com/dual-input/memory/blob/main/notes/findings/can-a-script-in-the-menu-take-the-sim-to-ready-to-fly.md
-[spot]: https://github.com/dual-input/memory/blob/main/notes/findings/can-the-world-map-start-a-flight-at-a-given-spot.md
 [p13]: ../architecture/log.md#2026-10-25-coherent-gt-drops-layer-oklch-color-mix-and-every-gap-but-grid-gap-so-tailwind-4s-output-cant-style-a-page-there
 [p14]: ../architecture/log.md#2026-10-25-coherent-gt-keeps-304-of-the-554-css-properties-chromium-152-keeps-and-lays-out-flexbox-and-grid-as-chromium-does-but-for-gap-justify-content-end-and-subgrid

@@ -1,5 +1,4 @@
-//! The members: who takes part in the session, each one's status, and who is in the flight
-//! (record/areas/session/02-units.md, "Members" and "In the flight").
+//! The members: who takes part in the session, each one's status, and who is in the flight.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -61,7 +60,7 @@ pub(crate) fn link_up(me: &mut Session, up: &LinkUp, cx: &mut Cx) {
 }
 
 /// A member's link was lost. A member that loses a link during preflight writes its Ready
-/// off, so it comes back unready (record/areas/session/02-units.md, "Preflight").
+/// off, so it comes back unready.
 pub(crate) fn link_lost(me: &mut Session, lost: &LinkLost, cx: &mut Cx) {
     let Some(held) = &mut me.held else {
         return;
@@ -153,8 +152,7 @@ impl Session {
 /// After keys arrive: dials a member another's entry names that this core holds no link to,
 /// so two pilots who join at once, each listed by the backend without the other, still find
 /// each other; and counts out a member another member's status lists as left, since that
-/// member's leave may not reach this core (record/areas/network/01-between-machines.md,
-/// "Channels" and "Leaving").
+/// member's leave may not reach this core.
 pub(crate) fn learn(me: &mut Session, _from: network::Sender, cx: &mut Cx) {
     let Some(held) = &me.held else {
         return;
@@ -415,10 +413,9 @@ pub(crate) fn clear_notifications(held: &crate::Held, cx: &Cx) {
 }
 
 /// Once preflight has ended, a session with no pilot in the flight ends, so control never
-/// rests with a pilot who has no aircraft (record/areas/session/01-roles-and-members.md, "The
-/// PF"). A core that joined or came back from a restart first hears from everyone it knows of,
-/// since the first it reaches may be the one who isn't in the flight. A pilot it can't reach
-/// still flies when another member says so.
+/// rests with a pilot who has no aircraft. A core that joined or came back from a restart first
+/// hears from everyone it knows of, since the first it reaches may be the one who isn't in the
+/// flight. A pilot it can't reach still flies when another member says so.
 pub(crate) fn end_if_nobody_flies(me: &mut Session, cx: &mut Cx) {
     if me.preflight().phase != Phase::Ended {
         return;

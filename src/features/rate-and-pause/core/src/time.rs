@@ -1,6 +1,5 @@
 //! The match check's time of day: the sims' dates and times of day aren't synced, so a crew whose
-//! sims differ by more than 10 minutes, or are on different dates, sees a warning
-//! (record/areas/session/02-units.md, "The match check").
+//! sims differ by more than 10 minutes, or are on different dates, sees a warning.
 
 use messages::rate_and_pause::TimeOfDay;
 use messages::session::Severity;

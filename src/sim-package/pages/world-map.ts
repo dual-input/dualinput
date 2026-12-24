@@ -2,9 +2,8 @@
 // world map's own code makes them: the departure search's view listener events, and the store's
 // requests through `engine.call("requestData", path, arg)`, with its lists read through
 // `requestArrayElements` (measured on MSFS 2024, 2026-10-05, 2026-10-06, and 2026-12-06, by p07, p08,
-// p10, p42, and p43; record/areas/session/02-units.md, "The menu script").
-// Each request answers once the store reads back what it set, or says why not, and decides nothing
-// beyond which list entry matches.
+// p10, p42, and p43). Each request answers once the store reads back what it set, or says why not,
+// and decides nothing beyond which list entry matches.
 //
 // Each awaited value goes into a const before anything else reads it. Coherent GT rejects
 // `if (!await x)` as a syntax error, which takes out the whole menu script, and esbuild drops the
@@ -86,8 +85,8 @@ export function folderOf(thumbnailPath: string | undefined): string | undefined 
  * The aircraft list's entry for the aircraft in `folder`: the one whose variation is `title`,
  * `A:TITLE`, or else the folder's first. p08's A380 had an entry for each preset, whose variation was
  * its `A:TITLE`, while the Baron 58P's folder held one entry, whose variation was its selected
- * livery's (measured on MSFS 2024, 2026-11-17, record/areas/session/log.md). That `isUsable`
- * marks an aircraft a pilot owns is unverified.
+ * livery's (measured on MSFS 2024, 2026-11-17). That `isUsable` marks an aircraft a pilot owns is
+ * unverified.
  */
 export function aircraftFor(list: ListedAircraft[], folder: string, title: string | null): ListedAircraft | undefined {
   const inFolder = list.filter((entry) => entry.isUsable !== false && folderOf(entry.thumbnailPath)?.toLowerCase() === folder.toLowerCase())
@@ -102,7 +101,7 @@ export type ListedLivery = { id: string; title?: string }
  * The livery list's entry for the pilot flying's livery: the one whose title is their `A:LIVERY NAME`, or, for an
  * aircraft that leaves it empty, the one whose title ends their `A:TITLE`. The Baron 58P read no `A:LIVERY NAME`,
  * and its liveries' titles, such as `N515MR`, end its `A:TITLE`, `Black Square Baron 58P Professional N515MR`
- * (measured on MSFS 2024, 2026-11-17, record/areas/session/log.md).
+ * (measured on MSFS 2024, 2026-11-17).
  */
 export function liveryFor(list: ListedLivery[], livery: string | null, title: string): ListedLivery | undefined {
   const named = (entry: ListedLivery) => (entry.title ?? "").toLowerCase()

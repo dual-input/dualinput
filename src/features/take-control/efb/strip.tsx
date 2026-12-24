@@ -1,6 +1,6 @@
 // Taking control, the flight's one action, which can't wait for a tab switch, so it sits under the tabs on every page
-// while this pilot is in the flight (record/areas/interface/decisions.md, "Take control is a held button under the tabs").
-// It's the same element in every state, so nothing on the page moves when control passes.
+// while this pilot is in the flight. It's the same element in every state, so nothing on the page moves when control
+// passes.
 
 import { arcFromTop, cx, Kbd, Link, Room, Spinner, toast } from "@dualinput/ui"
 import { ExternalLink, TriangleAlert } from "lucide-react"

@@ -5,6 +5,7 @@ Its three decisions on the flight model, that our WASM module writes the followi
 Its decisions about the network moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-18, so a link to one of them finds no heading here: `node tools/memory.ts search <words>` finds what it said.
 Its five decisions on the figures, that the core works out where a figure's hand goes, that a pilot's own core works out their figure and every machine draws it, that the nearest eye takes a seat, that the aircraft model is four engines of our own, and when a change made without a click brings the hand, moved into the project memory's part [figures](https://github.com/dual-input/memory/blob/main/parts/figures.md) on 2026-12-18, so a link to one of them finds no heading here either.
 Its decisions about the core, its clients and the panel bridge, the core helper, and recording moved into the [project memory](https://github.com/dual-input/memory)'s parts [core](https://github.com/dual-input/memory/blob/main/parts/architecture/core.md) and [recording](https://github.com/dual-input/memory/blob/main/parts/architecture/recording.md) on 2026-12-18, so a link to one of them finds no heading here.
+Its decisions about the session, who flies, preflight, pause, and Join moved into the project memory's part [session](https://github.com/dual-input/memory/blob/main/parts/session.md) on 2026-12-24, so a link to one of them finds no heading here either.
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -24,18 +25,6 @@ Numbered as [decision 003](../../decisions/003-watcher-keeps-blurpage-copy-curre
   Settled in node 1.1 by the user, 2026-10-07.
 - **Because:** the sim loads a package only when it boots ([installing and updating](../product/03-v1-scope.md#installing-and-updating)), so the copy has to be right before the sim starts, when the core may not be running yet, and the watcher, which starts with Windows, runs then.
 - **Leaves out:** whether a sim update can change `fs-base-ui` while the sim boots, after the watcher's last check, which no run has tried ([interface log](../interface/log.md#2026-10-06-our-copy-of-blurpage-brings-our-script-into-the-menu-from-the-first-screen-and-from-there-it-runs-the-whole-join-to-ready-to-fly)).
-
-## The core catches the take-control key and buttons
-
-Numbered as [decision 006](../../decisions/006-core-catches-take-control-input.md) on 2026-10-13.
-
-- **Decided:** the core reads the pilot's keyboard and flight hardware through Windows' input APIs, by way of the helper it starts ([its note](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-cores-input-and-audio-work-run-in-a-helper.md)), rather than mapping the input through SimConnect.
-  Settled in node 1.1 by the user, 2026-10-07, and the helper in node 1.3 by the user, 2026-10-08.
-- **Because:**
-  - Pilots bind the key or a hardware button in Dual Input's settings, as a single press or a long press ([take-control key](../product/03-v1-scope.md#take-control-key)), so Dual Input needs each press and release.
-  - A shortcut API in the desktop app, such as Electron's `globalShortcut`, which reports no release (documented in fsc-editor, `docs/sim-vars/08-marks.md`), would stop whenever the pilot closes the optional desktop app.
-  - SimConnect's input mapping takes an event for the press and one for the release (read in MSFS 2024 SDK 1.7.3, `SimConnect.h`, `SimConnect_MapInputEventToClientEvent_EX1`), and the user ruled it out as a hack (user, 2026-10-07).
-  - Through Raw Input in sink mode, with the sim in front, a Rust helper got all 3 Page Down presses a person made, and 22 changes of a flight-hardware button's state in 10s, named by its device's vendor and product ID (measured on MSFS 2024, 2026-10-09, [architecture log](log.md#2026-10-09-in-a-flight-a-rust-client-on-simconnectdll-masks-creates-ai-objects-with-liveries-sets-input-events-reads-the-camera-and-follows-the-load-the-rust-module-echoes-raw-input-gets-a-persons-key-and-button-and-the-modules-clock-counts-the-counters-ticks-from-near-the-sims-start)).
 
 ## The core runs Dual Input's audio
 
@@ -165,49 +154,6 @@ Numbered as [decision 020](../../decisions/020-plugin-code-runs-only-in-core.md)
   - a plugin that needs logic inside the frame beyond what calculator code expresses, which no v1 plugin is known to need
   - how a plugin changes an aircraft's files, which waits until a plugin needs it, with [decision 001](../../decisions/001-changing-other-developers-packages.md) holding meanwhile (user, 2026-10-11)
 
-## Sessions and pilots are named by random UUIDs, carried as text where JSON or TypeScript reads them
-
-Numbered as [decision 022](../../decisions/022-random-uuids-as-text.md) on 2026-10-13.
-
-- **Decided:** a session's ID and a pilot's ID are each a version 4 UUID, which has 122 random bits.
-  The host's core draws the session's when it starts the session, and each pilot's core draws theirs when they start or join a session, and keeps it through every rejoin of it; each crosses as its lowercase text wherever JSON or TypeScript reads it.
-  A run of the sim is named by its process's ID and the time the process was created.
-  This answers [03-v1-scope](../product/03-v1-scope.md#recording-and-bug-reports)'s question of what form the session's ID takes, and [02-live-sync](../sync/02-live-sync.md#when-two-pilots-change-one-entry)'s of a pilot ID's form.
-  Settled in node 1.4 by the user, 2026-10-09.
-- **Because:**
-  - The user chose 122 random bits over 64 for the margin against two sessions sharing an ID (user, 2026-10-09).
-    As text, an ID costs 36 characters each time it crosses: once per join or link, in every message on a link that carries several senders' messages, and in every message if the vector clocks name each counter by ID ([01-spine](01-spine.md#ids)).
-  - `BigInt` was missing from the one cockpit panel's document we probed for it, and a JavaScript number holds every integer exactly only up to 2^53, which our QuickJS-ng run showed, so a 128-bit ID can't cross as a JavaScript number ([01-spine](01-spine.md#ids)).
-  - The invite code can't name a session for a bug report, since a later session can draw the same six characters ([recording and bug reports](../product/03-v1-scope.md#recording-and-bug-reports)).
-  - A process's ID "may be reused" once "all handles to the process are closed and the process object is freed" (documented, [PROCESS_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-process_information)), so the ID alone can't tell one run of the sim from the next.
-- **Leaves out:** how the cores pack each vector clock counter's key, by pilot ID and restart count or by place in the member list ([01-spine](01-spine.md#left-open)).
-
-## A pilot keeps their ID through a core restart, and the core counts its restarts
-
-Numbered as [decision 023](../../decisions/023-pilot-id-and-restart-count.md) on 2026-10-13.
-
-- **Decided:** the core keeps a session file in its data folder, from when the pilot starts or first joins a session until they press Leave session, the session ends for them after 30 minutes cut off ([when a link counts as lost](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-link-count-as-lost-and-how-does-it-come-back.md)), or the core learns the session has ended.
-  The file holds the session's ID and invite code, the pilot's ID, the core's restart count, the run of the sim the pilot was in, the core's endpoint key for the session, the crew's endpoint IDs, and the session's relay list with its tokens ([how a pilot joins a session](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-pilot-join-a-session.md)).
-  The restart count goes up by 1 each time the core starts while the file exists, and the core flushes the raised count to disk before it opens any link.
-  Between cores, every message is named by its sender's pilot ID, restart count, channel, and number: a link that carries only its sender's messages names the pilot ID and restart count once, as it opens, and a link that carries several senders' messages carries them with each message; a receiver keeps what it knew of a sender's numbers when its link opens again with the same count, and starts them afresh when it sees a higher count for that sender, on a link that opens with it or on a message that carries it.
-  In the vector clocks, each counter belongs to a pilot's ID and a restart count.
-  This changes [02-live-sync](../sync/02-live-sync.md#one-stream-in-causal-order)'s and [04-room-for-later](../product/04-room-for-later.md#people-beyond-the-crew)'s one counter per pilot, and gives 02-live-sync's message ID its form.
-  A core that restarts rejoins the pilot under the same ID as a late joiner, whether its sim kept running or restarted too ([below](#a-core-that-crashes-comes-back-as-a-late-joiner)).
-  This settles node 1.4's question of what a pilot's identity is across a core restart ([architecture plan](plan.md#14-shared-conventions)).
-  Settled in node 1.4 by the user, 2026-10-09, and a restarted core's late join in node 3 by the user, 2026-10-12.
-- **Because:**
-  - A receiver drops a message it has already applied ([02-live-sync](../sync/02-live-sync.md#keeping-a-change-from-applying-twice)), so a receiver that didn't know a core restarted would take its messages, numbered from 1 again, for copies of old ones.
-    A link back from an outage under the same count is the same core, whose replay the receiver dedupes against the numbers it kept.
-  - FS Copilot made a restarted app a new peer, and the fix its pre-PR review settled on lived with three limits: up to one acknowledgment interval of events could apply twice on a restarted peer, a restarted sender's history was gone, and a new third person got a replay they didn't need (documented in the FS Copilot fork, `record/pointer-forwarding/docs/12-pre-pr-review.md`, R03); the third doesn't arise in Dual Input, since a first join catches up state ([01-spine](01-spine.md#the-session-file-and-a-core-that-restarts)).
-  - [The connection](../product/03-v1-scope.md#the-connection) reconnects a returning pilot from session state saved on their machine; the user first chose that a crashed core replays what its pilot missed (user, 2026-10-09), then that it comes back as a late joiner, the path a sim crash already takes (user, 2026-10-12).
-  - A core could instead save the number of each message it sends and go on numbering after a restart, but that puts a disk write ahead of every send, where the restart count costs one write per start.
-- **Leaves out:**
-  - how a restarted core recovers everything the sync engine held only in memory, and gets the others the changes its pilot made that never reached them, which node 3 answers with a late join ([below](#a-core-that-crashes-comes-back-as-a-late-joiner))
-  - how each channel tells a copy from a late message, for the part that designs sync and the node on how the cores reach each other ([01-spine](01-spine.md#left-open))
-  - how the conflict rule orders two changes from one pilot under two restart counts, which comparing pilot IDs can't, for the part that designs sync ([01-spine](01-spine.md#left-open))
-  - what a core does when it starts and finds a session file after being down long enough that its pilot may have been cut off for more than 30 minutes, which node 2 answers ([01-between-machines](../network/01-between-machines.md#a-session-file-after-a-long-outage))
-  - what a core that restarts mid-flight gives up by registering its masks after the aircraft loaded ([01-spine](01-spine.md#left-open))
-
 ## Messages are defined in one Rust crate: JSON typed by ts-rs for TypeScript, fixed-width structs in data slots, and length-prefixed binary to the helper
 
 Numbered as [decision 025](../../decisions/025-messages-in-one-rust-crate.md) on 2026-10-13.
@@ -284,48 +230,6 @@ Numbered as [decision 031](../../decisions/031-coherent-gt-check-tool.md) on 202
   - TypeScript's DOM types declare web APIs the engine lacks, such as `ResizeObserver`, ES5's lib declares `Intl`, which the engine lacks too, and the sim's own scripts fill in some built-ins in some documents only (same entry).
   - Other MSFS projects have no such check either, and the user wants ours usable by them without our supporting it (user, 2026-10-09).
 - **Leaves out:** a regex built from a pattern computed at run time, which a parse can't see; and how the tool is built, for the build's stage of step 8 ([01-spine](01-spine.md#left-open)).
-
-## Control is one value, a generation and the PF's pilot ID
-
-Numbered as [decision 036](../../decisions/036-control-is-one-value.md) on 2026-10-13.
-
-- **Decided:** every change of PF, by the take-control key, by voice, by a PF leaving the flight, or by a takeover while a link is lost, raises the generation one past the highest its maker has seen, and of two changes with the same generation, the one naming the lower pilot ID wins.
-  The value rides the session channel as one key, in a new connection's first message, and every cockpit message and flight-model sample carries the whole value it was made under.
-  A receiver drops a sample made under an older value than the newest it knows, and of cockpit messages only those a superseded value's PF made under it that the change of control's vector clock doesn't include, live or in a replay (changed in node 3, [04-order-and-recovery](../sync/04-order-and-recovery.md#a-change-of-control)); a dropped message counts as delivered for the cockpit's causal order.
-  A receiver that meets a newer value on any message or sample adopts it.
-  A PF who leaves the flight or the session, or quits, passes control as an ordinary handover to a pilot still in the flight, in v1 the PM, and leaves only once that pilot's messages carry the new value or 1s has passed; a PF whose sim closes, by a crash or otherwise, has left the flight, and its core, which stays up, passes control the same way (user, 2026-10-11, in node 3; [04-order-and-recovery](../sync/04-order-and-recovery.md#a-sim-that-closed)); and if no pilot is in the flight once preflight has ended, the session ends ([below](#v1s-table-of-roles-holds-the-pf-and-the-traffic-and-atc-host-whom-a-pilot-chooses-by-hand)).
-  This replaces [the take-control key](../product/03-v1-scope.md#take-control-key)'s rule that the earlier press wins, however small the gap.
-  Settled in node 2 by the user, 2026-10-11.
-- **Because:**
-  - Two machines that compare the moments of two presses, each through its own estimate of the other's clock, can order them differently, and a generation and a pilot ID compare the same on both; two presses within one round trip are settled by pilot ID, which no pilot can notice (user, 2026-10-11).
-  - A replay of an ex-PF's solo flying into the new PF's cockpit would repeat FS Copilot's replay of solo input into a fresh session (FS Copilot fork, `record/pointer-forwarding/docs/12-pre-pr-review.md`, R04).
-  - A switch the PF flipped in the round trip before it learned of a takeover is in its own cockpit and nobody else's, so the ex-PF catches up state from the new PF, which undoes it in its cockpit too.
-  - Two pilots who take control from the same generation make values that differ only in the PF, so a message tagged with the generation alone couldn't tell the loser's from the winner's.
-  - A sim that closed has lost its pages, FMS, and avionics state, which nothing restores, so the machine whose cockpit is intact flies on (user, 2026-10-11).
-  - noq lets a peer drop stream data it hasn't delivered once a close arrives (read in noq 1.3.0, `src/connection.rs`, `Connection::close`), so a handover sent just before a Leave's close could be lost; FS Copilot's master leaving on purpose locked the other pilot, and making that pilot master was deferred (FS Copilot fork, `record/pointer-forwarding/docs/12-pre-pr-review.md`, R02).
-- **Leaves out:** who may change control and when, which the table of roles sets ([roles and members](../session/01-roles-and-members.md#the-pf)).
-
-## While a link is lost, the PF flies on, a PM that lost the flying machine locks, and any pilot can take control
-
-Numbered as [decision 037](../../decisions/037-while-a-link-is-lost.md) on 2026-10-13.
-
-- **Decided:** iroh's path idle timeout is 2s and its path keep-alive 0.67s, and the core sends no copies over a second path.
-  Through a short gap, the following machine carries the aircraft on its last velocities and eases it to the true position when samples come again.
-  While a link is lost, the PF flies on, a PM that lost the flying machine locks its synced displays, every pilot's banner lists each crew member's link and whether this PC reaches the internet, and any pilot whose role may hold control can take it, a PM with a warning that names what follows; no core decides who lost the connection.
-  A new connection's first message carries the session's state whole, control among it, and then each side sends the cockpit stream's replay: each core keeps every sender's cockpit messages it applied until every member has acknowledged them on the heartbeat, for up to 30 minutes, and sends the other what it lacks.
-  Within 30 minutes a returning pilot whose sim and core kept running gets a replay, which its 2s cap on each gap bounds at 2s a change ([04-order-and-recovery](../sync/04-order-and-recovery.md#the-replay)); at 30 minutes without a connection to any member, a core leaves the session, PF or PM.
-  A core that starts with a session file asks the crew whether its pilot is still in, since a crew member timed the silence.
-  Leave session's goodbye is QUIC's close, with an application code that only Leave sends, and closing Dual Input any other way sends a quit code that the others treat as a Leave.
-  This changes [the take-control key](../product/03-v1-scope.md#take-control-key)'s rule that control passes to the PM when the PF's connection drops, and [the connection](../product/03-v1-scope.md#the-connection)'s 5-minute cut-off, and answers which ways to soften a short gap v1 builds ([the connection](../product/03-v1-scope.md#the-connection)) and what a core does with a session file found after a long outage ([01-spine](01-spine.md#left-open)).
-  Settled in node 2 by the user, 2026-10-10 and 2026-10-11.
-- **Because:**
-  - iroh moved to the relay 2.0s after a firewall cut the direct path, every time, and samples came again through the relay at once; no move happened that a cut didn't cause ([network log, 2.3][n23]).
-  - Telling which pilot lost the connection takes a third party both cores trust, and a pilot who sees the crew's links, warned of what a takeover does, decides as well (user, 2026-10-11).
-  - A replay brings back what a profile can't read, such as a display's page or an FMS, so after a long outage a few minutes of replay beat a quick catch-up of state, and a flight cut off for 30 minutes has usually ended (user, 2026-10-11).
-  - noq lets a peer drop stream data it hasn't delivered once a close arrives, and closes a connection with code 0 when every handle to it is dropped (read in noq 1.3.0, `src/connection.rs`).
-  - One friend's router forgot an idle port within 30s ([network log, 2.3][n23]).
-  - iroh sends on one path at a time ([network log, 2.1][n21]).
-- **Leaves out:** tuning the 5s, the 2s, and the 30 minutes from v1's recordings; how far the following machine carries the aircraft, how it eases, and the marker for a sim stopped on purpose, for the flight-model sync; and how an ex-PF's cockpit comes to the new PF's state, which [04-order-and-recovery](../sync/04-order-and-recovery.md#a-change-of-control) settles.
 
 ## A cut link comes back by replay, and a sim, core, or PC that went down comes back as a late joiner
 
@@ -412,29 +316,6 @@ Numbered as [decision 043](../../decisions/043-driven-entries-and-putting-back.m
   - FS Copilot wrote no PF-owned value back, so a PM's throttle could spool up their own engine until the PF next moved theirs ([take-control key](../product/03-v1-scope.md#take-control-key)), and the pitch axis fired no event inside a dead zone set in MSFS, while the throttle, propeller, and mixture axes are unmeasured ([flight-controls log](../flight-controls/log.md#2026-10-01-inside-a-dead-zone-set-in-msfs-the-axis-fires-no-event)).
 - **Leaves out:** tuning the 3s and the 30s from v1's recordings.
 
-## v1's table of roles holds the PF and the traffic and ATC host, whom a pilot chooses by hand
-
-> **Note**
-> Stage 11b's tentative decision that [traffic and ATC audio are shared apart](../interface/decisions.md#traffic-and-atc-audio-are-shared-apart-each-by-a-switch-of-its-own) makes the traffic host and the ATC host two roles, each taken by a switch of its own, "Share my traffic" or "Share my ATC", in place of one "Share my traffic and ATC" switch, and each keeps the rest of this role's rules (user, 2026-10-31).
-
-Numbered as [decision 044](../../decisions/044-table-of-roles.md) on 2026-10-13.
-
-- **Decided:** each member writes its own entry on the session channel, crew in v1 and passenger later; crew members hold vector clock counters and acknowledge on the heartbeat, and a passenger, on a one-way feed off the crew's links, holds nothing up.
-  The table of roles gives each role who may hold it, how it moves, and what happens when its holder loses the link, leaves the flight, or leaves the session.
-  Any crew member may hold control, which moves by the take-control key or button, or by voice, to any pilot but one whose own catch-up or replay runs over a link that's up, or, when the PF leaves the flight or the session or their sim run ends, to a pilot still in the flight, an up-to-date one where there is one, the PM in v1; a lost link changes nothing.
-  The take-control input is live only while its pilot is in the flight, after preflight; once preflight has ended, a session with no pilot in the flight ends; and a session flies one aircraft, its PF's, with preflight only at its start.
-  The traffic and ATC host is one role, which any pilot takes at any time by turning on "Share my traffic and ATC", turning the old host's switch off, two at once settled by the stamp, and which the host releases by turning theirs off; through a lost link, a flight left, or a crash it stays with its holder until they leave the session.
-  Two rules remove a host's copies: when the session channel stops naming a pilot as host, every machine removes that host's copies, and a copy with no sample for 15s is removed and its identity forgotten, while the host sends each object's sample at least every 5s; a receiver keeps each sender's identities apart and shows the host's.
-  This answers [traffic sync](../product/03-v1-scope.md#traffic-sync)'s question of how the host is chosen, and builds the table [04-room-for-later](../product/04-room-for-later.md#roles) asks v1 for.
-  Settled in node 3 by the user, 2026-10-11; the take-control input, a session's end, and one aircraft a session by the user, 2026-10-12; and taking the host's role at any time by the user, 2026-10-13 ([roles and members](../session/01-roles-and-members.md)).
-- **Because:**
-  - FS Copilot's build had no taking over, "a toggle is disabled while someone else hosts that feature", removed a host's traffic once the host stopped, withdrew hosting while the host's sim was disconnected, and removed a copy after 15s without a sample (FS Copilot fork, `record/traffic-atc/docs/03-implementation-plan.md`, "Decisions locked with the user (2026-09-06)", rows 2 and 4, and "Key invariants"); it dropped a disconnected host's claim after the 15s its networking took to call a peer gone, sent each object at least every 5s, and forgot an identity with its stale copy (read in the FS Copilot fork, `FsCopilot/Simulation/ShareSwitch.cs`, `OnPeers`, `FsCopilot/Network/RelayNetwork.cs`, `DisconnectTimeout`, `FsCopilot/Simulation/TrafficHost.cs`, `Heartbeat`, and `TrafficReceiver.cs`, line 413).
-  - Taking the role automatically would need Dual Input to tell which pilot runs a traffic injector, which is unknown ([traffic sync](../product/03-v1-scope.md#traffic-sync)).
-  - Pilots who all want the best for the session settle a tussle over the switch on voice, so a role anyone can take needs no rule that frees it from a host who went quiet, and covers a host who doesn't come back (user, 2026-10-13).
-  - Control that rests only with a pilot in the flight never lands on one with no aircraft, and a session with nobody in the flight has nothing left to sync, so starting a new one is the clean way back (user, 2026-10-12).
-  - Keeping the role while its holder is quiet costs up to 15s of copies standing still, which the user accepted for the simpler design (user, 2026-10-11).
-- **Leaves out:** which pilot receives control when the PF leaves a crew of more than two, and hosts of their own for traffic and ATC, for the picks that need them.
-
 ## Dual Input's code is a platform, engines, and features, and deleting a feature's crate leaves the rest whole
 
 - **Decided:** Dual Input's code is in three tiers: the platform, the services every feature uses, in the core and, through the panel bridge and our WASM module, in the sim; engines, libraries that know nothing of the app; and features, each one thing a pilot gets.
@@ -465,17 +346,6 @@ Numbered as [decision 044](../../decisions/044-table-of-roles.md) on 2026-10-13.
   - A guard lets a later feature, such as a hypothetical one that lets only an instructor take control, block a request without the platform knowing it exists.
     Only the platform can ask every guard, so only the platform can say why not before a pilot presses the button, as [04-order-and-recovery](../sync/04-order-and-recovery.md#catch-up) asks (node 5.1's review, 2026-10-14).
 - **Leaves out:** which hooks plugins reach through QuickJS-ng, for node 6's design of plugins, once the features they may plug into are designed (user, 2026-10-14).
-
-## A role is a session key that names its holder
-
-Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md) on 2026-12-15.
-
-- **Decided:** a role a feature holds is one of its session keys, whose value names the member who holds it and which the platform clears of a member who leaves the session; who may hold a role, where a later role limits it, is a guard on writing its key.
-  The table of roles stays in [roles and members](../session/01-roles-and-members.md#the-table-of-roles) as the session's documentation, and the code holds no registry of roles.
-  This changes [decision 044](../../decisions/044-table-of-roles.md), and [04-room-for-later](../product/04-room-for-later.md#roles)'s "one table of roles" that v1 builds ([decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)).
-  Settled in node 5.1 by the user, 2026-10-14 ([02-code-map](02-code-map.md#what-a-feature-registers)).
-- **Because:** each column of v1's rows for the traffic host and the ATC host is what a session key already does: any crew member writes it, the session channel's stamp settles two writes at once, it keeps its value through a lost link or a flight left, and it's cleared when its holder leaves the session ([01-between-machines](../network/01-between-machines.md#channels); node 5.1's review, 2026-10-14).
-  A later flight engineer, whom control never passes to by request, is a guard on taking control, and the PF stays the platform's control value.
 
 ## Traffic and ATC audio each hold a role, and one request claims both
 
@@ -685,56 +555,6 @@ Numbered as [decision 054](../../decisions/054-each-routine-has-its-own-slot.md)
 - **Because:** a reader can tell what owns a name at a glance, and names of two kinds in one namespace never collide, where without the kind a routine whose ID was `MODULE` would take the module's own status slot (user, 2026-10-15).
 - **Leaves out:** the figure's SimObject title, `CROSSCHECK_Figure`, for node 6's design of avatars.
 
-## Every core works out who is in the flight from each member's own key, and a pilot in another aircraft joins out of the flight
-
-- **Decided:** each member writes its sim's stage, aircraft, and pause flags, how its last sim run ended, and its links, as a session key of its own, and every core counts a member in the flight while that key says Ready to fly or Flying in the session's aircraft; a pilot in another aircraft joins and waits out of the flight with a notification, which replaces the rule that such a pilot can't join; control passes, preflight counts, and the session ends by that one rule.
-  Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#in-the-flight)).
-- **Because:** refusing every join from a flight would make a pilot cut off for 30 minutes, or who pressed Leave by mistake, quit their flight to come back, and refusing only another aircraft would need the session's aircraft before the join (user, 2026-10-16).
-- **Leaves out:** nothing.
-
-## A session key is written by a member, anyone, or the PF alone, and every write is a request the session crate decides
-
-Numbered as [decision 058](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-channel-declare-only-its-delivery-and-priority.md) on 2026-12-15.
-
-- **Decided:** a key declares its writer as each member of itself, any member, settled by the stamp, or the PF alone, whose key the session crate drops from anyone else; every write goes through `WriteKeys`, which any guard on one of its keys refuses whole; the session crate's own keys are `control`, `preflight`, which holds the session's aircraft and preflight's phase, and each member's `member`, `status`, `ready`, which also names whom that member goes without, and `match`.
-  This adds a writer to decision 035's session keys, which [01-between-machines](../network/01-between-machines.md#channels) keeps, ([decision 058](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-channel-declare-only-its-delivery-and-priority.md)).
-  Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#session-keys)).
-- **Because:** the simulation rate, the session's aircraft, and preflight's phase come only from the flying machine, the session's authority ([the connection](../product/03-v1-scope.md#the-connection)), and a key a follower could write would need each feature to check its writer; a Go without written in each member's own key loses no write when two pilots go without two members at once.
-- **Leaves out:** nothing.
-
-## The PF's core sets the session's aircraft and runs preflight, and its profile loader pins the session's bundle
-
-- **Decided:** the host's core writes `control` naming its pilot when the session starts; the PF's core writes the session's aircraft whenever its pilot is in a flight and the key holds none or, before preflight ends, another; runs the countdown, and ends preflight with a key every core follows; ends it at once when its aircraft is first in a flight with `A:SIM ON GROUND` at 0; and its profile loader writes, as a key of its own, a local bundle that covers that aircraft, or else the bundle its cached index gives its level, which every other core loads by hash ([the pin](../profiles/02-units.md#the-pin)).
-  The crew can't go without a PF who dropped out; before preflight ends with nobody in the flight, a PF who leaves the session passes control to the other member anyway, and one who only leaves the flight keeps it.
-  Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#preflight); [which bundle a session pins](../session/02-units.md#which-bundle-a-session-pins)).
-- **Because:**
-  - Every pilot in a session runs one release, so two caches differ only by when each core started, and the PF's choice settles it without the cores comparing caches.
-  - A host who loaded the wrong aircraft reloads before preflight ends (user, 2026-10-16).
-  - Two cores each running a countdown could end preflight apart, one before an un-ready reached it and one after.
-  - A preflight with no PF could never end, since only the PF writes `preflight`.
-- **Leaves out:** how the session crate tells which of several pilots in the flight is up to date for a pass, for the pick that brings larger crews.
-
-## Active pause is set through the EFB app's call to the toolbar's `TOOLBAR_SET_ACTIVE_PAUSE`
-
-- **Decided:** rate and pause has a part in the EFB app, which calls `Coherent.call("TOOLBAR_SET_ACTIVE_PAUSE", on)` when the core asks, so a following machine takes the crew's active pause; the simulation rate is stepped with `K:SIM_RATE_INCR` and `K:SIM_RATE_DECR` toward the flying machine's.
-  Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#rate-and-pause)).
-- **Because:** none of the SimConnect events we tried set active pause, `K:PAUSE_ON` raised the sim pause, and the toolbar's call, run through the inspector, worked from the toolbar's and the EFB's documents, with the EFB closed (user, 2026-10-16), and from neither the one cockpit panel nor mainUi ([environment log][p02]).
-- **Leaves out:** whether our EFB app's own code can make the call, as the inspector made it in the EFB's document, which a case in the sim settles.
-
-## Go to puts a joiner at the PF's stand, or on a runway while the PF's engines run
-
-- **Decided:** the PF's core writes its departure airport and stand from its flight file's `[Departure]`, and whether any engine runs; Go to selects that stand while the PF's engines are off, and the first runway the world map lists for that airport while they run; it never names a stand the PF taxied to.
-  Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#go-to)).
-- **Because:** catch-up writes each entry once at the PF's value, so it can't start an engine, whose start takes time (inference), and a runway start runs the engines (reported by the user, 2026-10-16); a joiner is moved to the PF anyway, so the stand matters only for where they load.
-- **Leaves out:** how a gate's name in the world map's list matches the flight file's `GateName` and `GateNumber`, and whether the runway request takes a runway's ID or its place in the list, which cases in the sim settle.
-
-## The match check compares an aircraft's package, where it's installed, and its manifest's version, and a streamed copy has none
-
-- **Decided:** the match check reads an aircraft's version from its package's `manifest.json`, found under the sim's packages folder, and compares the package, whether it's in Community, Official, or streamed, and the version; a streamed copy against an installed one shows a warning that its version can't be read and asks both pilots to compare; a session in an aircraft with no published profile flies, with the missing profile shown as an error.
-  Settled in node 6.7 by the user, 2026-10-16 ([the session's units](../session/02-units.md#the-match-check)).
-- **Because:** on our development machine, none of 1,221 streamed packages had a `manifest.json`, the sim's `Content.xml` lists only names and activation, and the world map's aircraft list carried no version ([aircraft log](../aircraft/log.md#2026-10-16-a-streamed-package-keeps-no-version-on-disk-while-every-installed-one-with-a-manifest-has-its-package_version)).
-- **Leaves out:** nothing.
-
 ## The catching-up machine asks for its catch-up, whose order each machine keeps in memory
 
 Numbered as [decision 061](../../decisions/061-catch-up-order-kept-in-memory.md) on 2026-12-15.
@@ -812,19 +632,6 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
   - The core sends a message to every panel at least every 2s, so a lock it renewed would outlive a module that failed partway.
   - A lock lifting under a held press would let its release act on a control behind it and go unsent.
 - **Leaves out:** the look and words of the visible lock and the flash's color, for [6.16](plan.md#616-the-apps) and the build.
-
-## The take-control input takes control on its down or held 1s, and a pass plays a cue and a notification with no recorded line
-
-- **Decided:** a bound key or button takes control on its down, or, set as a long press, once held 1s, before its release, and has no default binding; a bound key counts only while a window of the sim is in front, and the desktop app asks the pilot to keep the input unbound in the sim; outside the flight or before preflight's end it does nothing; a press the guards refuse plays a refusal cue and shows each denial's reason; a press while the link to the PF is lost takes control at once and shows the warning after, the apps' buttons showing it before; and a pass plays the control-passed cue on every machine in the flight, with a notification naming the new PF and no recorded line.
-  This changes [03-v1-scope](../product/03-v1-scope.md#take-control-key)'s take-control key, under which the new PF hears "you have control" and the old one "they have control" (user, 2026-10-17).
-  Settled in node 6.12 by the user, 2026-10-17 ([take-control](../control/01-take-control.md)).
-- **Because:**
-  - The helper reads Raw Input whichever program is in front ([raw input](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-the-helper-read-a-bound-key-or-button.md)), so without the rule on keys, a bound key typed in a chat would take control (user, 2026-10-17); nobody types on a yoke, so buttons need no such rule.
-  - Dual Input can't read the sim's own bindings, so it asks the pilot instead, and a Soon pick reads them if they can be read (user, 2026-10-17).
-  - A long press keeps a brushed button from taking control.
-  - A pilot pressing hardware in VR gets no other sign of a refusal before looking at the banner.
-  - Good neutral voice lines are hard to come by, and the cue and the banner already mark the pass (user, 2026-10-17).
-- **Leaves out:** the cues' sounds, which the build makes; and the notifications' words, for [6.16](plan.md#616-the-apps).
 
 ## Traffic polls twice a second, and a receiving machine draws each frozen copy every frame from a routine of traffic's, 1s behind
 
@@ -1111,24 +918,6 @@ Numbered as [decision 051](../../decisions/051-blurpage-copy-ships-in-our-packag
   - Every v1 reader is in a session, so the search runs only while one is held.
 - **Leaves out:** a reader outside a session, which a later feature can add by running the search then.
 
-## The design review after node 6 trims parts of decisions 019, 036, and 037, and holds each entry's writes until its first reading
-
-Numbered on 2026-12-15 as parts of decisions [055](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-core-helper-started-again-only-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md).
-
-- **Decided:** each of these goes, from the numbered decisions named, as decisions [055](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-core-helper-started-again-only-when-it-exits.md), [059](../../decisions/059-control-changes-only-through-its-key.md), [060](../../decisions/060-restarted-core-rejoins-without-asking.md), and [061](../../decisions/061-catch-up-order-kept-in-memory.md) record (user, 2026-10-18):
-  - from [decision 019](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-the-cores-input-and-audio-work-run-in-a-helper.md), the core restarting a helper it hasn't heard from in 8s: the helper sends no `Alive`, and counts as down only when it exits or its `Hello` differs;
-  - from [decision 036](../../decisions/036-control-is-one-value.md), a receiver adopting a newer control value met on any message or sample, since control changes only through the session's control key; and a leaving PF closing once the PM's messages carry the new value, since it closes 1s after the pass;
-  - from [decision 037](../../decisions/037-while-a-link-is-lost.md), a core that starts with a session file asking the crew whether its pilot is still in, since it rejoins as a late joiner whenever a member answers.
-  Catch-up holds an entry's write until its first reading, where [decision 040](../../decisions/040-catch-up-first-final-value-order.md)'s commitment has it write an input event whose first read hasn't returned; a counted or event entry is exempt, and a refused read drops the held write.
-  The review's other changes are in the docs they change, in their text or in the notes at their top, and in the tentative decisions above, edited in place.
-  Settled in the design review after node 6 by the user, 2026-10-18.
-- **Because:**
-  - The writer thread that sent `Alive` kept sending while any other thread hung, so the 8s kill caught only a deadlock of our own writer, and a crashed helper already shows by exiting ([04-core-helper](https://github.com/dual-input/memory/blob/main/notes/decisions/why-is-the-core-helper-started-again-only-when-it-exits.md)).
-  - No unit adopts control from a message: flight-model sync drops samples until the key arrives, and the cockpit stream waits for the `CONTROL` message ([flight-model sync](../flight-model/01-flight-model-sync.md); [the sync units](../sync/05-units.md)); and the leaving core writes the new value itself, so the PM sends nothing carrying it promptly ([the session's units](../session/02-units.md)).
-  - [Decision 041](../../decisions/041-core-crash-comes-back-as-late-joiner.md) brings every restarted core back as a late joiner, however long it was gone, and in a crew of two the member who counted it out has left the session.
-  - A toggle can't compare against a reading that hasn't come, so the 58P's battery and beacon, toggles on input events, could flip the wrong way in catch-up ([04-order-and-recovery](../sync/04-order-and-recovery.md#catch-up)).
-- **Leaves out:** nothing.
-
 ## Dual Input is tested at four levels, and CI keeps the unit tests and the bench green on every pull request
 
 - **Decided:** Dual Input is tested by each crate's and each TypeScript part's own tests; on the bench, two or three bench builds of the core on one PC, each on a stand-in sim; in the sim, with a bench core on a stand-in as the second pilot where a case needs a crew; and with friends on two PCs.
@@ -1176,7 +965,4 @@ Numbered on 2026-12-15 as parts of decisions [055](https://github.com/dual-input
 [c04]: ../core/log.md#2026-10-15-every-sim-crash-our-aircraft-harness-saw-closed-simconnects-connection-with-no-quit-message-before-it
 [c05]: ../core/log.md#2026-10-15-two-of-the-three-aircraftloaded-our-client-heard-around-a-flight-load-came-in-the-main-menu
 [c06]: ../core/log.md#2026-10-15-the-sim-state-reads-1-in-the-main-menu-and-through-a-loads-screen-and-a-restart-sends-flight_end-inside-its-load
-[n21]: https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-dual-input-connect-through-iroh.md
 [n22]: https://github.com/dual-input/memory/blob/main/notes/decisions/why-are-messages-between-pcs-packed-with-postcard.md
-[n23]: https://github.com/dual-input/memory/blob/main/notes/findings/how-fast-does-a-connection-move-to-the-relay-when-its-direct-path-dies.md
-[p02]: ../environment/log.md#2026-10-16-the-toolbars-toolbar_set_active_pause-called-from-the-toolbars-or-the-efbs-document-turns-active-pause-on-and-off-and-no-simconnect-event-we-tried-does

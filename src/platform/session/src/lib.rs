@@ -1,7 +1,6 @@
 //! The session crate, the platform's crate for who is in a session and what they share: the
 //! members and who is in the flight, the session's keys, control, the session file, joining
-//! and leaving, preflight and its hold, the match check, and when the core exits
-//! (record/areas/session/02-units.md).
+//! and leaving, preflight and its hold, the match check, and when the core exits.
 //!
 //! Every core works out who is in the flight from a key each member writes about its own
 //! sim, with one function, so control, preflight, and the session's end all turn on one rule
@@ -55,8 +54,7 @@ pub struct MemberJoined {
 pub struct MemberGone {
     pub member: PilotId,
 }
-/// A member entered the flight or left it (record/areas/session/02-units.md, "In the
-/// flight").
+/// A member entered the flight or left it.
 pub struct FlightChanged {
     pub member: PilotId,
     pub in_flight: bool,
@@ -290,8 +288,7 @@ impl Session {
     }
 
     /// Whether this pilot is in the flight and preflight has ended, the only time what they do
-    /// in the cockpit reaches the crew and the take-control input counts
-    /// (record/areas/session/01-roles-and-members.md, "The PF").
+    /// in the cockpit reaches the crew and the take-control input counts.
     pub fn live_in_flight(&self) -> bool {
         self.preflight().phase == Phase::Ended && self.me().is_some_and(|me| self.in_flight(&me))
     }
@@ -548,8 +545,7 @@ impl Session {
 
     /// Writes every session-wide key again under the control value, as the core that becomes
     /// the pilot flying does, so nothing an ex-pilot flying set during a cut, such as a sim
-    /// rate or a pause, outranks the new pilot flying's session
-    /// (record/areas/network/01-between-machines.md, "Channels").
+    /// rate or a pause, outranks the new pilot flying's session.
     pub(crate) fn stamp_again(&mut self, cx: &Cx) {
         let Some(held) = &mut self.held else {
             return;
@@ -587,8 +583,7 @@ impl Session {
     }
 
     /// As each connection comes up, its first message carries every key this core holds, whose
-    /// size the session's budget holds under 4 KB with two pilots
-    /// (record/areas/session/02-units.md, "Budgets").
+    /// size the session's budget holds under 4 KB with two pilots.
     fn opened(me: &mut Session, opened: network::Opened, cx: &mut Cx) {
         let keys = me.all_keys();
         tracing::info!(

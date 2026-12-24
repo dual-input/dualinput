@@ -3,8 +3,9 @@ import type { Attempting } from "./Attempting.ts";
 
 export type Attempt = { on: Attempting, 
 /**
- * Whether the backend found a join's code, and it's reaching the crew, which never gives up
- * on its own, rather than waiting on the backend.
+ * Whether the backend found a join's code, and it's reaching the crew, rather than waiting on
+ * the backend. It goes on until a member answers, the backend says the session is over, or 30
+ * minutes pass.
  */
 dialing: boolean, 
 /**

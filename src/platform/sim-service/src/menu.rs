@@ -1,7 +1,6 @@
 //! The menu script, our script in the sim's menu document, which our copy of BlurPage brings in:
 //! the service asks it for its master page as its socket joins, hears each change of page, and
-//! hands it the world map's requests a feature calls, routing each answer back to that call
-//! (record/areas/session/02-units.md, "The menu script").
+//! hands it the world map's requests a feature calls, routing each answer back to that call.
 
 use clients::{ClientJoined, ClientLeft, Sender, To};
 use kernel::{Cx, Handle};

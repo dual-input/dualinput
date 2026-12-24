@@ -8,7 +8,7 @@ import type { Bound } from "../core_helper/Bound.ts";
 export type TakeControlSlice = { 
 /**
  * This pilot is in the flight and preflight has ended, the only time the input counts and the
- * button shows (record/areas/session/01-roles-and-members.md, "The PF").
+ * button shows.
  */
 live: boolean, 
 /**

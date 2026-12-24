@@ -1,7 +1,7 @@
 //! Every session key is a constant in this crate, made with `Key::new` or `Key::role`, so a
 //! test can find them all in its source and fail on two with one number, which would put one
-//! key's values in the other's place (record/areas/session/02-units.md, "Session keys"). Each
-//! match item is made with `MatchItem::new`, and the same holds for them.
+//! key's values in the other's place. Each match item is made with `MatchItem::new`, and the
+//! same holds for them.
 
 // Tests run off the core's loop, so they may read files, which the root's clippy.toml forbids
 // only the loop.

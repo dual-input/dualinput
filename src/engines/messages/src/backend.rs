@@ -44,8 +44,7 @@ pub fn invite_code(text: &str) -> Option<String> {
 pub const ENDPOINT_HEADER: &str = "DualInput-Endpoint";
 pub const SIGNATURE_HEADER: &str = "DualInput-Signature";
 
-/// A member's entry, which each member writes about itself
-/// (record/areas/session/01-roles-and-members.md, "The member list").
+/// A member's entry, which each member writes about itself.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "backend/")]
 pub struct Entry {

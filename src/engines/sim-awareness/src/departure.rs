@@ -1,6 +1,5 @@
 //! Where a flight departed, from the flight file the sim names in `FlightLoaded`, which Go to
-//! reads to put a joining pilot at the pilot flying's airport and stand (record/areas/session/
-//! 02-units.md, "Go to").
+//! reads to put a joining pilot at the pilot flying's airport and stand.
 
 /// A flight's departure: its `[Departure]` section's `ICAO`, `GateName`, and `GateNumber`.
 #[derive(Clone, Debug, PartialEq, Eq)]

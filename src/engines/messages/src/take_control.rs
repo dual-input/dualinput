@@ -1,5 +1,5 @@
 //! Take-control's messages: the names of its settings and commands, and the slice its part in the
-//! EFB app draws from (record/areas/control/01-take-control.md).
+//! EFB app draws from.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -45,7 +45,7 @@ pub struct Bind {
 #[ts(export, export_to = "take-control/")]
 pub struct TakeControlSlice {
     /// This pilot is in the flight and preflight has ended, the only time the input counts and the
-    /// button shows (record/areas/session/01-roles-and-members.md, "The PF").
+    /// button shows.
     pub live: bool,
     /// This pilot holds control.
     pub mine: bool,

@@ -1,7 +1,5 @@
 //! The messages of Go to, which the EFB app labels Join: the pilot flying's spot, Join's command,
-//! and the slice its part in the EFB app draws from (record/areas/session/02-units.md, "Go to";
-//! record/areas/interface/decisions.md, "Join takes a joiner from the world map into the PF's
-//! flight, or only sets it up").
+//! and the slice its part in the EFB app draws from.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

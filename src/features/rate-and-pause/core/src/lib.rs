@@ -1,7 +1,6 @@
 //! Rate and pause, the feature that keeps every pilot's active pause and the pilot flying's
 //! simulation rate the same on every machine in the flight, says when the pilot flying is in the
-//! pause menu, and compares the sims' times of day (record/areas/session/02-units.md, "Rate and
-//! pause").
+//! pause menu, and compares the sims' times of day.
 //!
 //! Active pause turns on and off only through the call the sim's toolbar makes,
 //! `TOOLBAR_SET_ACTIVE_PAUSE`, which no SimConnect event we tried makes (measured on MSFS 2024,
@@ -31,9 +30,7 @@ const MENU: u32 = 8;
 /// How long an ask of the EFB app's part counts as on its way, in µs. An ask whose call changed
 /// nothing would otherwise keep the pilot's own press to that value from reaching the crew. In
 /// the sim, another pilot's press set this sim's flag through the call within 264ms (measured on
-/// MSFS 2024, 2026-11-17, record/areas/session/log.md, "In the sim, Join set the world map and
-/// started the flight within 0.9s, and active pause followed from our EFB app's code in 264ms,
-/// once the menu script parsed").
+/// MSFS 2024, 2026-11-17).
 const ASK_LIVES: u64 = 2_000_000;
 
 /// The notification while the pilot flying is in the pause menu.
@@ -81,8 +78,7 @@ pub fn register(r: &mut Registry) {
         .on::<ClientLeft>(RateAndPause::client_left);
 }
 
-/// Whether this pilot is in the flight, the only time either key is written or applied
-/// (record/areas/session/02-units.md, "Rate and pause").
+/// Whether this pilot is in the flight, the only time either key is written or applied.
 fn in_flight(session: &Session) -> bool {
     session.me().is_some_and(|me| session.in_flight(&me))
 }
@@ -170,7 +166,7 @@ impl RateAndPause {
 
     /// A member entered the flight or left it. This pilot entering takes the crew's pause and
     /// rate, and anyone entering hands the match check the sim's time again, so a late join
-    /// compares fresh values (record/areas/session/02-units.md, "The match check").
+    /// compares fresh values.
     fn flight_changed(me: &mut RateAndPause, changed: &FlightChanged, cx: &mut Cx) {
         let session = cx.read::<Session>();
         if changed.in_flight && in_flight(session) {

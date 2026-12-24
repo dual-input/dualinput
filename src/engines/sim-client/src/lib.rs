@@ -214,7 +214,8 @@ pub enum Op {
     /// `SimConnect_AIRemoveObject`.
     AIRemoveObject { object: u32, request: u32 },
     /// `SimConnect_CameraGet`, in the referential `referential`, such as
-    /// `SIMCONNECT_POSITION_REFERENTIAL_SIMOBJECT`.
+    /// `SIMCONNECT_POSITION_REFERENTIAL_SIMOBJECT`. The core reads the camera in our module
+    /// instead, so only tools/profile-author makes this call, with no routine moving its aircraft.
     CameraGet { referential: u32 },
 }
 
